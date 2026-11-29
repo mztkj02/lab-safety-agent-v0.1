@@ -21,11 +21,21 @@ SPILL_WEAK = ("水渍", "反光", "阴影", "光斑")
 SPILL_MAYBE = ("可能", "疑似", "也许", "似乎")
 SPILL_STRONG = ("液流", "大面积", "倾倒", "破碎", "液体滩")
 INFER = ("不明液体", "似乎", "无法确定")
+# R4：只凭「推测液体是什么」定易燃风险，且没描述任何看得见的燃料容器/点火条件
+GUESS_SUBSTANCE = ("可能是易燃", "可能为易燃", "推测是易燃", "可能是乙醇", "可能是丙酮",
+                   "可能为乙醇", "可能为丙酮")
+VISIBLE_FUEL_CUE = ("周围", "旁边有", "附近有", "敞口", "泄漏", "洒", "溶剂瓶", "试剂瓶", "酒精灯")
+# R5：试剂结论没有任何「看得见的违规」关键词，只有推断措辞
+REAGENT_CONCRETE = ("无标签", "没有标签", "标签脱落", "标签缺失", "未封", "敞口", "混放",
+                    "地面", "通道", "堆放", "遮挡", "超量", "倒置", "倾斜", "散落")
+REAGENT_GUESS = ("可能", "似乎", "表明", "推测", "疑")
 
 RULE_DESCRIPTIONS = {
     "R1": "证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
     "R2": "证据是台面水渍/反光等弱迹象（无液流、倾倒、破碎等硬证据）",
     "R3": "试剂问题靠推断得出（不明液体/似乎/无法确定）",
+    "R4": "易燃风险只凭「推测液体是乙醇/丙酮」得出，没有可见的燃料容器或泄漏",
+    "R5": "试剂结论没有指出任何看得见的违规（无标签/敞口/混放/堆放等），只有推断",
 }
 
 
@@ -43,13 +53,19 @@ def match_rule(risk_type: str, evidence: str) -> str:
         if _hit(evidence, SPILL_WEAK) and _hit(evidence, SPILL_MAYBE) \
                 and not _hit(evidence, SPILL_STRONG):
             return "R2"
+    if risk_type == "flammable_near_heat":
+        if _hit(evidence, GUESS_SUBSTANCE) and not _hit(evidence, VISIBLE_FUEL_CUE):
+            return "R4"
     if risk_type == "reagent_management":
         if _hit(evidence, INFER):
             return "R3"
+    if risk_type == "reagent_management":
+        if _hit(evidence, REAGENT_GUESS) and not _hit(evidence, REAGENT_CONCRETE):
+            return "R5"
     return ""
 
 
-DEFAULT_RULES = ("R1", "R2")
+DEFAULT_RULES = ("R1", "R2", "R4", "R5")
 
 
 def apply_rules(findings: List, enabled=DEFAULT_RULES) -> Tuple[List, Dict[str, int]]:
