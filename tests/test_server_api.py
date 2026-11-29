@@ -165,3 +165,36 @@ def test_compare_counts_uploaded_prediction(tmp_path):
     # 预测对上了真值：这条样本应记为 TP，而不是"没有预测"
     assert compare["metrics"]["totals"]["tp"] >= 1
     assert compare["metrics"]["miss_rate"] == 0.0
+
+def test_inventory_api_roundtrip(tmp_path):
+    """界面登记试剂：新增 → 出现在列表与相容性提醒里 → 删除。"""
+    client = create_app(_make_project(tmp_path)).test_client()
+    resp = client.post("/api/inventory", json={
+        "name": "丙酮", "hazard_class": "flammable", "storage": "试剂柜A-1",
+        "aliases": "acetone", "by": "张三",
+    })
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["count"] == 1
+    assert data["items"][0]["name"] == "丙酮"
+    assert data["items"][0]["annotated_by"] == "张三"
+
+    resp = client.post("/api/inventory", json={
+        "name": "高锰酸钾", "hazard_class": "oxidizer", "storage": "试剂柜B-2",
+    })
+    data = resp.get_json()
+    assert data["count"] == 2
+    pairs = [set(w["items"]) for w in data["warnings"]]
+    assert {"丙酮", "高锰酸钾"} in pairs, "新增后应立刻给出相容性提醒"
+
+    resp = client.delete("/api/inventory/丙酮")
+    assert resp.status_code == 200
+    assert resp.get_json()["count"] == 1
+
+
+def test_inventory_api_rejects_bad_input(tmp_path):
+    client = create_app(_make_project(tmp_path)).test_client()
+    assert client.post("/api/inventory", json={"name": ""}).status_code == 400
+    resp = client.post("/api/inventory", json={"name": "某试剂", "hazard_class": "radioactive"})
+    assert resp.status_code == 400
+    assert client.delete("/api/inventory/不存在").status_code == 404

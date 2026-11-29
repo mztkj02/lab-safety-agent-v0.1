@@ -19,7 +19,9 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from evaluate import evaluate_run, load_costs, load_labels, load_predictions  # noqa: E402
+from lab_memory import HAZARD_CLASSES, LabInventory  # noqa: E402
 from llm import describe_backend  # noqa: E402
+from reagent_rules import check_incompatibility, load_rules as load_compat_rules  # noqa: E402
 from pipeline import IMAGE_SUFFIXES, VIDEO_SUFFIXES, SafetyAnalysisPipeline  # noqa: E402
 from self_evolution import (  # noqa: E402
     analyze_cases,
@@ -253,6 +255,60 @@ def create_app(project_root: Path | None = None) -> Flask:
         except ValueError as err:
             return jsonify({"ok": False, "error": str(err)}), 400
         return jsonify({"ok": True, "current": str(target), "version": version})
+
+    # ------------------------------------------------------------ 试剂登记表
+    def _inventory():
+        return LabInventory(project_root / "memory" / "lab_inventory.json")
+
+    def _inventory_payload() -> Dict[str, Any]:
+        inv = _inventory()
+        items = inv.items()
+        warnings = check_incompatibility(items, load_compat_rules())
+        return {
+            "ok": True,
+            "items": items,
+            "count": len(items),
+            "warnings": warnings,
+            "hazard_classes": list(HAZARD_CLASSES),
+        }
+
+    @app.get("/api/inventory")
+    def api_inventory():
+        """人工登记的试剂/物品 + 当前所有相容性提醒。"""
+        return jsonify(_inventory_payload())
+
+    @app.post("/api/inventory")
+    def api_inventory_add():
+        data = request.get_json(silent=True) or {}
+        name = str(data.get("name") or "").strip()
+        if not name:
+            return jsonify({"ok": False, "error": "试剂名称不能为空"}), 400
+        aliases = data.get("aliases") or []
+        if isinstance(aliases, str):
+            aliases = [a for a in aliases.replace("，", ",").split(",") if a.strip()]
+        try:
+            item = _inventory().upsert(
+                name,
+                aliases=aliases,
+                hazard_class=str(data.get("hazard_class") or "inert"),
+                state=str(data.get("state") or "liquid"),
+                container=str(data.get("container") or ""),
+                storage=str(data.get("storage") or ""),
+                hazard=str(data.get("hazard") or ""),
+                annotated_by=str(data.get("by") or ""),
+                notes=str(data.get("notes") or ""),
+            )
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        payload = _inventory_payload()
+        payload["item"] = item
+        return jsonify(payload)
+
+    @app.delete("/api/inventory/<path:name>")
+    def api_inventory_remove(name: str):
+        if not _inventory().remove(name):
+            return jsonify({"ok": False, "error": f"登记表里没有「{name}」"}), 404
+        return jsonify(_inventory_payload())
 
     @app.get("/api/versions")
     def api_versions():
