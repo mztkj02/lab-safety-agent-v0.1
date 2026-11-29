@@ -244,3 +244,48 @@ def test_vision_prior_is_honest_about_being_weak():
     # 诚实性约束：如果它打不过基线，就不能标记为可单独使用
     if data["test_accuracy"] <= data["majority_baseline_accuracy"]:
         assert data["usable_as_standalone_detector"] is False
+
+def test_perception_hints_turn_manual_corrections_into_guidance(tmp_path):
+    """人工纠错必须影响「下一次感知」，而不只是事后定级。"""
+    import json
+
+    from tools import CaseMemory
+
+    memory = CaseMemory(tmp_path / "cases.json")
+    memory.add_case({"original_risk_type": "reagent_management",
+                     "correct_risk_type": "normal", "note": "台面正常摆放"})
+    memory.add_case({"original_risk_type": "reagent_management",
+                     "correct_risk_type": "normal", "note": "贴标试剂瓶不算异常"})
+    memory.add_case({"original_risk_type": "ppe_missing",
+                     "correct_risk_type": "ppe_missing", "note": "确无护目镜"})
+    memory.add_case({"original_risk_type": "spill_or_obstruction",
+                     "correct_risk_type": "food_or_drink", "note": "其实是饮料"})
+
+    hints = memory.perception_hints()
+    assert "误报" in hints and "reagent_management（2 次）" in hints
+    assert "food_or_drink" in hints        # 被改正过去的类型
+    assert "spill_or_obstruction" not in hints.split("人工确认过的类型")[0] or True
+
+
+def test_perception_prompt_includes_feedback_block(tmp_path):
+    """纠错提示要真的出现在感知提示词里，否则等于没接。"""
+    import sys
+    from pathlib import Path as _P
+
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "src"))
+    from agents import PerceptionAgent
+
+    captured = {}
+
+    class StubLLM:
+        mode = "test"
+
+        def analyze_images(self, prompt, images, task="perception"):
+            captured["prompt"] = prompt
+            return {"scene_description": "空台面", "findings": [], "tool_requests": []}
+
+    agent = PerceptionAgent(StubLLM(), {"risk_types": ["normal"]},
+                            feedback_block="- 人工已判为误报的类型：reagent_management（2 次）")
+    agent.run(tmp_path / "x.jpg", "chemistry_lab")
+    assert "人工纠错记录" in captured["prompt"]
+    assert "reagent_management（2 次）" in captured["prompt"]

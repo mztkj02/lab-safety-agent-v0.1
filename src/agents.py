@@ -125,6 +125,7 @@ class PerceptionAgent:
         registry: Optional[ToolRegistry] = None,
         inventory_block: str = "",
         plan_tools: bool = False,
+        feedback_block: str = "",
     ):
         self.llm = llm
         self.strategy = strategy
@@ -134,6 +135,8 @@ class PerceptionAgent:
         #: 把两件事拆开才拿得到真正的工具决策——这不是逼模型调工具，而是给它一次
         #: 只做决策的机会；选哪个工具仍由模型自己定。
         self.plan_tools = plan_tools
+        #: 人工纠错提炼出的提示（误报类型/确认类型），由 pipeline 每次注入
+        self.feedback_block = feedback_block
         #: 人工标注的试剂/物品登记表（可能为空串）：让模型用登记过的名字称呼物品，
         #: 危险类型才能和"实际是什么试剂"挂钩，而不是只看容器外观。
         self.inventory_block = inventory_block
@@ -146,6 +149,8 @@ class PerceptionAgent:
         )
         if self.inventory_block:
             prompt += "\n\n" + self.inventory_block
+        if self.feedback_block:
+            prompt += "\n\n【人工纠错记录】\n" + self.feedback_block
         notes = self.strategy.get("risk_type_notes") or {}
         if notes:
             lines = [f"- {k}：{v}" for k, v in notes.items()]

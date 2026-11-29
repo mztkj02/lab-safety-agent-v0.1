@@ -173,9 +173,15 @@ class SafetyAnalysisPipeline:
     ) -> Tuple[List[RiskFinding], List[AgentTrace]]:
         traces: List[AgentTrace] = []
 
+        feedback_block = ""
+        try:
+            feedback_block = self.memory.perception_hints() if self.memory else ""
+        except Exception:  # noqa: BLE001
+            feedback_block = ""
         perception_agent = PerceptionAgent(
             self.llm, self.strategy, registry=registry,
             inventory_block=self.inventory_block,
+            feedback_block=feedback_block,
             # 只有多 Agent 形态才做工具规划；baseline 保持「单模型直出」不变
             plan_tools=self.analysis_mode != "baseline",
         )

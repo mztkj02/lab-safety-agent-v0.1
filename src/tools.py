@@ -135,6 +135,39 @@ class CaseMemory:
         ]
         return matched[-limit:]
 
+    def perception_hints(self, limit: int = 6) -> str:
+        """把人工纠错提炼成感知 Agent 能直接用的提示。
+
+        为什么单独做这件事：早前纠错只进「风险分析 Agent」的定级环节，
+        感知 Agent 照样先把同一个误报抛出来，分析环节只能降级、不能阻止它出现。
+        用户要的是「手动纠错一次，下次别再犯」，所以把误报类型与确认类型
+        直接写进感知提示词。
+        """
+        cases = self.load()
+        if not cases:
+            return ""
+        false_alarm: Dict[str, int] = {}
+        confirmed: Dict[str, int] = {}
+        for case in cases[-200:]:
+            original = str(case.get("original_risk_type") or "").strip()
+            corrected = str(case.get("correct_risk_type") or "").strip().lower()
+            if not original:
+                continue
+            if corrected in ("", "normal", "none", "无", "无风险", "误报"):
+                false_alarm[original] = false_alarm.get(original, 0) + 1
+            elif corrected and corrected != original:
+                confirmed[corrected] = confirmed.get(corrected, 0) + 1
+        lines = []
+        if false_alarm:
+            top = sorted(false_alarm.items(), key=lambda kv: -kv[1])[:limit]
+            lines.append("- 人工已判为误报的类型（没有新的、画面里清楚可见的证据时，不要再报）："
+                         + "；".join(f"{rt}（{n} 次）" for rt, n in top))
+        if confirmed:
+            top = sorted(confirmed.items(), key=lambda kv: -kv[1])[:limit]
+            lines.append("- 人工确认过的类型（同类情形要敢于报，并写清具体证据）："
+                         + "；".join(f"{rt}（{n} 次）" for rt, n in top))
+        return "\n".join(lines)
+
     def stats(self) -> Dict[str, Any]:
         """给自进化模块用：统计哪些风险类型最常被纠错。"""
         from collections import Counter
