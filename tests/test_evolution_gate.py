@@ -105,6 +105,39 @@ def test_gate_decision_is_written_into_version(tmp_path):
     assert data["change_log"][0]["dev_metrics"]["dev_macro_f1_before"] == 0.5
 
 
+def test_gate_rejects_when_fpr_rises_even_if_f1_improves(tmp_path):
+    """误报优先：F1 涨了但误报率明显上升，闸门也必须拒绝。
+
+    用户要求「把误报率降到特别低」；只看 F1 的话，进化完全可能用误报换召回
+    （v0.4 当年就是这么把 F1 从 0.500 拉到 0.397 的）。
+    """
+    root = _make_project(tmp_path)
+    draft = root / "versions" / "strategy_v0.2.json"
+    before = {"macro": {"f1": 0.50}, "false_positive_rate": 0.10}
+    after = {"macro": {"f1": 0.60}, "false_positive_rate": 0.35}
+    decision = record_gate_decision(root, draft, before, after, accepted=False,
+                                    reviewer="王五", margin=0.0, fpr_margin=0.02)
+
+    assert decision["accepted"] is False
+    assert decision["dev_fpr_before"] == 0.1
+    assert decision["dev_fpr_after"] == 0.35
+    note = decision["detail_note"]
+    assert "误报率上升" in note and "F1" in note
+    data = json.loads(draft.read_text(encoding="utf-8"))
+    assert data["change_log"][0]["status"] == "rejected_by_dev_gate"
+
+
+def test_gate_records_fpr_for_accepted_version(tmp_path):
+    root = _make_project(tmp_path)
+    draft = root / "versions" / "strategy_v0.2.json"
+    before = {"macro": {"f1": 0.50}, "false_positive_rate": 0.20}
+    after = {"macro": {"f1": 0.55}, "false_positive_rate": 0.15}
+    decision = record_gate_decision(root, draft, before, after, accepted=True, reviewer="王五")
+    assert decision["accepted"] is True
+    assert decision["dev_fpr_after"] == 0.15
+    assert decision["fpr_margin"] == 0.02
+
+
 def test_note_that_weakens_a_real_risk_type_is_rejected():
     assert _note_conflicts_with_ontology(
         "food_or_drink", "检测到食物饮料时，应考虑是否为正常操作", ["food_or_drink"]

@@ -74,6 +74,7 @@ def run_group(
     resume: bool = False,
     ablation: Optional[Dict[str, bool]] = None,
     strategy_path: Optional[Path] = None,
+    workers: int = 1,
 ) -> Dict[str, int]:
     """跑一组样本。
 
@@ -87,15 +88,72 @@ def run_group(
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    pipeline = SafetyAnalysisPipeline(
-        PROJECT_ROOT, strategy_path or CURRENT_STRATEGY, force_mock=mock,
-        analysis_mode=analysis_mode, ablation=ablation,
-    )
-    print(f"\n--- 运行实验组：{name}（{len(samples)} 个样本，模式 {analysis_mode}）---")
+    def make_pipeline() -> SafetyAnalysisPipeline:
+        # 并发时每个线程一个实例：Pipeline 内部有计数器与工具日志句柄，共享会串账。
+        return SafetyAnalysisPipeline(
+            PROJECT_ROOT, strategy_path or CURRENT_STRATEGY, force_mock=mock,
+            analysis_mode=analysis_mode, ablation=ablation,
+        )
+
+    pipeline = make_pipeline()
+    workers = max(1, int(workers))
+    print(f"\n--- 运行实验组：{name}（{len(samples)} 个样本，模式 {analysis_mode}"
+          + (f"，并发 {workers}" if workers > 1 else "") + "）---")
 
     done = skipped = 0
     failures: List[str] = []
     started = time.time()
+
+    if workers > 1:
+        # 并发只对「一批样本」有意义：真实模型单次 3~5 秒，串行 43 个约 10 分钟；
+        # 4 路并发能压到 3 分钟以内。写目录互不重叠，报告各自落盘。
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+
+        lock = threading.Lock()
+        local = threading.local()
+        counter = {"done": 0}
+
+        def run_one(idx_row):
+            idx, row = idx_row
+            sample_id = row.get("sample_id") or Path(row["file_path"]).stem
+            report_stem = normalize_sample_id(sample_id)
+            report_path = out_dir / f"{report_stem}_report.json"
+            if resume and report_path.exists():
+                with lock:
+                    counter["done"] += 1
+                return ("skipped", sample_id)
+            input_path = PROJECT_ROOT / row["file_path"]
+            if not input_path.exists():
+                return ("missing", row["file_path"])
+            pipe = getattr(local, "pipeline", None)
+            if pipe is None:
+                pipe = local.pipeline = make_pipeline()
+            try:
+                pipe.analyze(input_path, row.get("scene") or "chemistry_lab", out_dir)
+            except Exception as err:  # noqa: BLE001
+                return ("failed", f"{input_path.name}：{err}")
+            with lock:
+                counter["done"] += 1
+                elapsed = time.time() - started
+                d = counter["done"]
+                eta = (elapsed / d) * (len(samples) - idx) if d else 0
+                print(f"  [{idx}/{len(samples)}] {input_path.name}"
+                      f"  (已用 {elapsed/60:.1f} min，预计还需 {eta/60:.1f} min)")
+            return ("ok", sample_id)
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(run_one, list(enumerate(samples, 1))))
+
+        for status, info in results:
+            if status == "skipped":
+                skipped += 1
+            elif status in ("failed", "missing"):
+                failures.append(info)
+        done = counter["done"] - skipped
+        print(f"  完成 {done} 个（其中续跑跳过 {skipped} 个），失败 {len(failures)} 个")
+        write_run_manifest(out_dir, name, samples, mock, strategy_path)
+        return {"done": done, "skipped": skipped, "failed": len(failures)}
 
     for idx, row in enumerate(samples, 1):
         sample_id = row.get("sample_id") or Path(row["file_path"]).stem
@@ -199,7 +257,7 @@ def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
 def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir: Path,
                 sleep: float = 0.0, resume: bool = False,
                 dev_labels_path: Optional[Path] = None,
-                gate: bool = True, gate_margin: float = 0.0,
+                gate: bool = True, gate_margin: float = 0.0, gate_fpr_margin: float = 0.02,
                 reviewer: str = "") -> None:
     """在开发集上完成若干轮「纠错 -> 提案 -> 开发集验证 -> 晋升/拒绝」。
 
@@ -241,11 +299,19 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
             after = _dev_metrics(samples, post_dir, dev_labels_path)
             before_f1 = before.get("macro", {}).get("f1", 0.0)
             after_f1 = after.get("macro", {}).get("f1", 0.0)
-            accepted = after_f1 >= before_f1 + gate_margin
+            before_fpr = before.get("false_positive_rate", 0.0)
+            after_fpr = after.get("false_positive_rate", 0.0)
+            # 两道门：F1 不能降，误报率也不能升。只看 F1 时进化会拿误报换召回
+            # （v0.4 就是这么把 F1 从 0.500 拉到 0.397 的）。
+            f1_ok = after_f1 >= before_f1 + gate_margin
+            fpr_ok = after_fpr <= before_fpr + gate_fpr_margin
+            accepted = f1_ok and fpr_ok
             print(f"  开发集闸门：F1 {before_f1:.3f} -> {after_f1:.3f}"
-                  f"（门槛 +{gate_margin:.2f}）=> {'通过' if accepted else '拒绝'}")
+                  f"（门槛 +{gate_margin:.2f}）｜误报率 {before_fpr:.3f} -> {after_fpr:.3f}"
+                  f"（上限 +{gate_fpr_margin:.2f}）=> {'通过' if accepted else '拒绝'}")
             record_gate_decision(PROJECT_ROOT, draft, before, after, accepted,
-                                 reviewer=reviewer or "auto_dev_loop", margin=gate_margin)
+                                 reviewer=reviewer or "auto_dev_loop", margin=gate_margin,
+                                 fpr_margin=gate_fpr_margin)
 
         if accepted:
             promote_strategy(
@@ -321,12 +387,16 @@ def main() -> None:
     parser.add_argument("--rounds", type=int, default=2, help="自进化轮数")
     parser.add_argument("--no-gate", action="store_true",
                         help="关闭开发集闸门（不推荐：关掉就等于候选版本一律晋升，v0.4 的退步就是这么来的）")
+    parser.add_argument("--gate-fpr-margin", type=float, default=0.02,
+                        help="闸门允许的误报率上升上限（默认 0.02；想更严可设 0.0）")
     parser.add_argument("--gate-margin", type=float, default=0.0,
                         help="开发集闸门要求的最小提升（macro F1 绝对值），默认 0 表示不许变差")
     parser.add_argument("--reviewer", default="",
                         help="确认人（写入 change_log 的 approved_by；留空记为 auto_dev_loop）")
     parser.add_argument("--out", default="reports/experiments", help="输出根目录")
     parser.add_argument("--mock", action="store_true", help="强制模拟模式")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="并发样本数（真实模型建议 3~4；免费模型可能 429，失败会记在报告里）")
     parser.add_argument("--sleep", type=float, default=1.0,
                         help="每个样本之间的间隔秒数（默认 1.0；免费模型并发低，调大可减少 429）")
     parser.add_argument("--resume", action="store_true",
@@ -358,7 +428,7 @@ def main() -> None:
 
     names = {"base": "基础识别系统（单模型直出）", "multi": "多 Agent + 工具调用", "evolved": "两轮自进化后"}
     run_dirs: List[tuple] = []
-    kw = {"sleep": args.sleep, "resume": args.resume}
+    kw = {"sleep": args.sleep, "resume": args.resume, "workers": args.workers}
 
     if "base" in groups:
         run_group(names["base"], test_samples, out_root / "base", args.mock, "baseline", **kw)
@@ -380,6 +450,7 @@ def main() -> None:
                 dev_samples, args.rounds, args.mock, out_root / "_dev",
                 dev_labels_path=PROJECT_ROOT / args.dev_labels,
                 gate=not args.no_gate, gate_margin=args.gate_margin,
+                gate_fpr_margin=args.gate_fpr_margin,
                 reviewer=args.reviewer or "auto_dev_loop", **kw,
             )
             run_group(names["evolved"], test_samples, out_root / "evolved", args.mock, "multi_agent", **kw)

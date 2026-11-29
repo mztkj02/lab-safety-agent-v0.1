@@ -544,6 +544,7 @@ def record_gate_decision(
     accepted: bool,
     reviewer: str = "",
     margin: float = 0.0,
+    fpr_margin: float = 0.02,
 ) -> Dict[str, Any]:
     """把「开发集闸门」的判定结果写回草案，供报告与答辩引用。
 
@@ -555,17 +556,31 @@ def record_gate_decision(
     data = json.loads(version_path.read_text(encoding="utf-8"))
     change = after.get("macro", {}).get("f1", 0.0)
     base = before.get("macro", {}).get("f1", 0.0)
+    fpr_before = before.get("false_positive_rate", 0.0)
+    fpr_after = after.get("false_positive_rate", 0.0)
+    reason = ""
+    if not accepted:
+        if change < base + margin and fpr_after > fpr_before + fpr_margin:
+            reason = "候选版本在开发集上 macro F1 未提升、误报率还上升了，已拒绝晋升并保留当前版本。"
+        elif change < base + margin:
+            reason = "候选版本在开发集上 macro F1 未提升，已拒绝晋升并保留当前版本。"
+        else:
+            reason = (f"候选版本 macro F1 有提升，但误报率上升 {fpr_after - fpr_before:.3f}"
+                      f"（上限 +{fpr_margin:.2f}），已拒绝晋升并保留当前版本。")
     decision = {
         "gate": "dev_set_ab",
         "dev_macro_f1_before": round(base, 4),
         "dev_macro_f1_after": round(change, 4),
         "delta": round(change - base, 4),
+        "dev_fpr_before": round(fpr_before, 4),
+        "dev_fpr_after": round(fpr_after, 4),
+        "fpr_margin": fpr_margin,
         "margin": margin,
         "accepted": bool(accepted),
         "reviewer": reviewer or "auto_dev_loop",
         "decided_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "detail_note": (
-            "候选版本在开发集上 macro F1 未提升，已拒绝晋升并保留当前版本。"
+            (reason or "候选版本在开发集上未通过闸门，已拒绝晋升并保留当前版本。")
             if not accepted else
             "候选版本在开发集上通过闸门，允许晋升。"
         ),
