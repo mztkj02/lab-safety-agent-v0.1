@@ -74,7 +74,9 @@
         "新增 use_agent_tools 消融开关"
       ],
       "status": "superseded",
-      "status_note": "历史遗留：早期同一时刻存在多个 active，2026-11-29 统一为只保留最后生效版本"
+      "status_note": "历史遗留：早期同一时刻存在多个 active，2026-11-29 统一为只保留最后生效版本",
+      "dev_metrics": null,
+      "gate_note": "该轮自动晋升时流程尚无开发集闸门，未留 dev 指标（2026-11-29 补记）"
     },
     {
       "time": "2026-10-23 16:15:05",
@@ -116,7 +118,9 @@
         "false_positive_count": 2
       },
       "status": "superseded",
-      "status_note": "历史遗留：早期同一时刻存在多个 active，2026-11-29 统一为只保留最后生效版本"
+      "status_note": "历史遗留：早期同一时刻存在多个 active，2026-11-29 统一为只保留最后生效版本",
+      "dev_metrics": null,
+      "gate_note": "该轮自动晋升时流程尚无开发集闸门，未留 dev 指标（2026-11-29 补记）"
     },
     {
       "time": "2026-10-23 16:21:06",
@@ -184,7 +188,9 @@
         "false_positive_count": 4
       },
       "status": "active",
-      "approved_by": "历史版本（未留名）"
+      "approved_by": "历史版本（未留名）",
+      "dev_metrics": null,
+      "gate_note": "该轮自动晋升时流程尚无开发集闸门，未留 dev 指标（2026-11-29 补记）"
     }
   ],
   "proposed_rules": [
@@ -217,5 +223,10 @@
       "recommendation": "若无安全隐患，忽略警报。",
       "source": "待补充权威来源"
     }
-  ]
+  ],
+  "history_note": {
+    "normalized_at": "2026-11-29 15:52",
+    "what": "change_log 里 v0.2/v0.3 原本也是 active（同一时刻三条 active），已统一为 superseded；v0.4 补记 approved_by 为「历史版本（未留名）」。proposal 内容、证据与时间戳未改。",
+    "gate_evidence": "v0.2~v0.4 是 2026-10-23 由 run_experiment --auto-evolve 自动晋升，当时还没有开发集闸门，因此 dev_metrics 为 null；闸门与 approved_by 是 2026-11 才加的。"
+  }
 }
