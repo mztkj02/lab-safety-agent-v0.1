@@ -96,6 +96,7 @@ def build(root: Optional[Path] = None) -> Dict[str, Any]:
     rules_raw = _read_json(root / "rules" / "lab_safety_rules.json", {})
     rules = rules_raw.get("rules", []) if isinstance(rules_raw, dict) else (rules_raw or [])
     vision = _read_json(kb_dir / "vision_model.json", None)
+    external = _load_csv(root / "data" / "external_labels.csv")
 
     class_stats: Dict[str, Dict[str, Any]] = {}
     for row in labels:
@@ -130,6 +131,9 @@ def build(root: Optional[Path] = None) -> Dict[str, Any]:
             "named_pairs": len(compat.get("named_pairs", [])),
             "rules": len(rules),
             "risk_types": len(RISK_LABELS),
+            "external_images": len(external),
+            "external_normal": sum(1 for r in external if r.get("label") == "normal"),
+            "external_hazard_weak": sum(1 for r in external if r.get("label") == "hazard?"),
         },
         "note": (
             "本库是 Agent 无关的知识快照：换模型/换 Agent 时直接读这里，不需要重训。"
@@ -147,6 +151,7 @@ def build(root: Optional[Path] = None) -> Dict[str, Any]:
         "risk_types": [{"code": code, "label": label} for code, label in RISK_LABELS.items()],
         "vision_model": vision,
         "class_stats": class_stats,
+        "external_images": external,
     }
 
     JSON_PATH_ = root / "knowledge" / "lab_kb.json"
@@ -205,6 +210,14 @@ def build(root: Optional[Path] = None) -> Dict[str, Any]:
                 rule.get("rule_id"), rule.get("risk_type"), rule.get("title"),
                 rule.get("description"), rule.get("default_severity"),
                 json.dumps(rule.get("keywords") or [], ensure_ascii=False), rule.get("source", "")))
+
+        conn.execute("""CREATE TABLE external_images (
+            file TEXT PRIMARY KEY, title TEXT, label TEXT, weak_label TEXT, query TEXT,
+            note TEXT, license TEXT, page TEXT)""")
+        for row in external:
+            conn.execute("INSERT OR REPLACE INTO external_images VALUES (?,?,?,?,?,?,?,?)", (
+                row.get("file"), row.get("title"), row.get("label"), row.get("weak_label"),
+                row.get("query"), row.get("note"), row.get("license"), row.get("page")))
 
         conn.execute("CREATE TABLE vision_model (id INTEGER PRIMARY KEY, payload TEXT)")
         conn.execute("INSERT INTO vision_model (payload) VALUES (?)",
