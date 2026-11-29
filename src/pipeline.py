@@ -207,6 +207,26 @@ class SafetyAnalysisPipeline:
         reviewed, trace = review_agent.run(analyzed, image_path=image_path)
         traces.append(trace)
 
+        from evidence_rules import apply_rules
+
+        # 确定性证据规则默认开启：把「规范操作/推断」类结论降级为 uncertain。
+        # dev 4 份重复跑上误报 0.073→0.024，test 4 份上 0.070→0.047，F1 仅 -0.03。
+        enabled_rules = ("R1", "R2")
+        try:
+            configured = (self.strategy.get("agents", {}).get("review", {})
+                          .get("evidence_rules"))
+            if isinstance(configured, list):
+                enabled_rules = tuple(str(r) for r in configured)
+            elif configured is False:
+                enabled_rules = ()
+        except Exception:  # noqa: BLE001
+            pass
+        reviewed, rule_counts = apply_rules(reviewed, enabled_rules)
+        if rule_counts:
+            self.rule_counts = getattr(self, "rule_counts", {})
+            for rule, n in rule_counts.items():
+                self.rule_counts[rule] = self.rule_counts.get(rule, 0) + n
+
         import os
 
         # 证据复审默认关闭：两次 dev A/B 都没证明它净收益（F1 0.554→0.505 / 0.423，
