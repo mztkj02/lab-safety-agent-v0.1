@@ -156,6 +156,14 @@ SAFETY_LLM_IMAGE_FORMAT=base64
 | `evaluate` | 按标注 CSV 计算精确率 / 召回率 / 误报 / 漏报 / 成本 |
 | `serve` | 启动本地 Web 界面 |
 
+演示/答辩前先跑一次自检（检查环境、标注与 `dataset_summary` 是否对得上、策略与规则库、
+实验产物、演示素材，最后跑 pytest）：
+
+```bash
+python scripts/preflight_check.py          # 全量，含测试
+python scripts/preflight_check.py --fast   # 跳过测试，几秒出结果
+```
+
 `analyze` 的消融开关（用于课程要求的“关闭一项关键功能进行对比”）：
 
 ```bash
