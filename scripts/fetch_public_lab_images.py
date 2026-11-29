@@ -49,11 +49,29 @@ QUERIES: Dict[str, str] = {
 }
 
 
+_LAST_API = [0.0]
+
+
 def _api(params: Dict[str, Any]) -> Dict[str, Any]:
     query = urllib.parse.urlencode({**params, "format": "json", "formatversion": "2"})
-    req = urllib.request.Request(f"{API}?{query}", headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    # Commons 对密集调用返回 429；每次 API 调用间隔 3 秒，失败退避重试。
+    wait = 3.0 - (time.time() - _LAST_API[0])
+    if wait > 0:
+        time.sleep(wait)
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(f"{API}?{query}", headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            _LAST_API[0] = time.time()
+            return data
+        except Exception as err:  # noqa: BLE001
+            if "429" in str(err) and attempt < 3:
+                time.sleep(10 * (attempt + 1))
+                continue
+            raise
+    _LAST_API[0] = time.time()
+    return {}
 
 
 def _license_ok(meta: Dict[str, Any]) -> bool:
@@ -66,14 +84,18 @@ def _license_ok(meta: Dict[str, Any]) -> bool:
 
 
 CATEGORIES: Dict[str, str] = {
-    "Category:Laboratory accidents": "hazard?",
-    "Category:Chemical spills": "spill_or_obstruction?",
-    "Category:Broken glassware": "spill_or_obstruction?",
-    "Category:Laboratory safety": "normal?",
-    "Category:Chemical laboratories": "normal?",
-    "Category:Fume hoods": "normal?",
-    "Category:Laboratory glassware": "normal?",
-    "Category:Bunsen burners": "flammable_near_heat?",
+    # 无风险 / 正常场景（实测有内容，合计约 190 张候选）
+    "Category:Laboratories": "normal",
+    "Category:Chemistry laboratories": "normal",
+    "Category:Fume hoods": "normal",
+    "Category:Laboratory glassware": "normal",
+    "Category:Laboratory equipment": "normal",
+    "Category:Bunsen burners": "normal",
+    "Category:Microbiology laboratories": "normal",
+    "Category:Physics laboratories": "normal",
+    # 事故类（非实验室专属，只作「有风险迹象」的弱标注）
+    "Category:Industrial accidents": "hazard?",
+    "Category:Explosions": "hazard?",
 }
 
 
@@ -86,7 +108,7 @@ def _category(title: str, limit: int) -> List[Dict[str, Any]]:
         "gcmlimit": str(min(limit, 50)),
         "prop": "imageinfo",
         "iiprop": "url|size|mime|extmetadata",
-        "iiurlwidth": "1024",
+        "iiurlwidth": "800",
     })
     return _filter((data.get("query") or {}).get("pages") or [])
 
@@ -103,7 +125,13 @@ def _filter(pages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             continue
         if not _license_ok(meta):
             continue
+        # 用 Special:FilePath?width=800：它会 302 到 upload.wikimedia.org 的标准缩略图，
+        # 比直接抓 thumburl 更不容易触发 429（thumb.wikimedia.org 对密集抓取限流更狠）。
+        title = (page.get("title") or "").replace("File:", "")
         url = info.get("thumburl") or info.get("url")
+        if title:
+            url = ("https://commons.wikimedia.org/wiki/Special:FilePath/"
+                   + urllib.parse.quote(title) + "?width=800")
         if not url:
             continue
         out.append({
@@ -127,7 +155,7 @@ def _search(query: str, limit: int) -> List[Dict[str, Any]]:
         "gsrlimit": str(min(limit, 50)),
         "prop": "imageinfo",
         "iiprop": "url|size|mime|extmetadata",
-        "iiurlwidth": "1280",
+        "iiurlwidth": "800",
     })
     pages = (data.get("query") or {}).get("pages") or []
     return _filter(pages)
@@ -143,7 +171,8 @@ def _download(url: str, dest: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--per-query", type=int, default=30)
+    parser.add_argument("--per-query", type=int, default=50)
+    parser.add_argument("--max-total", type=int, default=260, help="累计最多保存多少张")
     parser.add_argument("--query", default="")
     args = parser.parse_args()
 
@@ -162,6 +191,9 @@ def main() -> None:
     with MANIFEST.open("a", encoding="utf-8") as fh:
         plan = [(q, w, "search") for q, w in queries.items()] +                [(c, w, "category") for c, w in cats.items()]
         for query, weak, kind in plan:
+            if saved + skipped >= args.max_total:
+                print(f"已达到上限 {args.max_total} 张，停止抓取")
+                break
             try:
                 items = (_category(query, args.per_query) if kind == "category"
                          else _search(query, args.per_query))
@@ -176,20 +208,20 @@ def main() -> None:
                     skipped += 1
                     continue
                 sha = ""
-                for attempt in range(3):
+                for attempt in range(5):
                     try:
                         sha = _download(item["url"], dest)
                         break
                     except Exception as err:  # noqa: BLE001
-                        if "429" in str(err) and attempt < 2:
-                            time.sleep(4 * (attempt + 1))
+                        if "429" in str(err) and attempt < 4:
+                            time.sleep(8 * (attempt + 1))
                             continue
                         failed += 1
                         print(f"  下载失败：{err}")
                         break
                 if not sha:
                     continue
-                time.sleep(1.2)
+                time.sleep(2.0)
                 if sha in seen:
                     dest.unlink(missing_ok=True)
                     skipped += 1

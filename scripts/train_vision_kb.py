@@ -42,6 +42,43 @@ CLASSES = ["normal", "ppe_missing", "reagent_management", "flammable_near_heat",
            "food_or_drink", "spill_or_obstruction"]
 
 
+def load_external_normals(root: Path) -> tuple[list[Path], list[Path]]:
+    """读外部图初筛结果，返回 (训练用正常图, 留出正常图)。
+
+    外部图来自 Wikimedia Commons（见 scripts/fetch_public_lab_images.py）：
+    关键词/分类只给弱标签，这里只取「人工初筛为普通实验室场景」的那一批当负样本，
+    按文件名哈希 7:3 切分，留出集不参与训练，用来量「正常实验室照片会不会被误判成风险」。
+    """
+    import csv
+    import hashlib
+
+    label_csv = root / "data" / "external_labels.csv"
+    manifest = root / "data" / "external" / "manifest.jsonl"
+    if not label_csv.exists() or not manifest.exists():
+        return [], []
+    triage = {}
+    with label_csv.open(encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            triage[row["file"]] = row
+    normals = []
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        import json
+
+        item = json.loads(line)
+        row = triage.get(item["file"])
+        if row and row["label"] == "normal":
+            path = root / "data" / "external" / item["file"]
+            if path.exists():
+                normals.append(path)
+    train, holdout = [], []
+    for path in normals:
+        bucket = int(hashlib.sha256(path.name.encode()).hexdigest(), 16) % 10
+        (train if bucket < 7 else holdout).append(path)
+    return train, holdout
+
+
 def _load_labels(csv_path: Path) -> List[Dict[str, str]]:
     with csv_path.open(encoding="utf-8-sig", newline="") as fh:
         return [row for row in csv.DictReader(fh)]
@@ -159,6 +196,20 @@ def main() -> None:
 
     X_train, y_train, train_ids = build(dev_rows)
     X_test, y_test, test_ids = build(test_rows)
+
+    ext_train, ext_holdout = load_external_normals(PROJECT_ROOT)
+    if ext_train:
+        ext_feats = []
+        for path in ext_train:
+            try:
+                ext_feats.append(features(path))
+            except Exception:  # noqa: BLE001
+                continue
+        if ext_feats:
+            X_train = np.vstack([X_train, np.stack(ext_feats)])
+            y_train = np.concatenate([y_train, np.zeros(len(ext_feats), dtype=np.int64)])
+            train_ids = train_ids + [p.stem for p in ext_train][:len(ext_feats)]
+            print(f"并入外部正常图 {len(ext_feats)} 张（留出 {len(ext_holdout)} 张不参与训练）")
     print(f"训练集（dev）：{len(train_ids)} 张｜测试集：{len(test_ids)} 张｜特征 {X_train.shape[1]} 维")
 
     mean = X_train.mean(axis=0)
@@ -205,6 +256,21 @@ def main() -> None:
         if row:
             print("  ", cls, row)
 
+    holdout_fpr = None
+    if ext_holdout:
+        holdout_probs = []
+        for path in ext_holdout:
+            try:
+                vec = (features(path) - mean) / std
+            except Exception:  # noqa: BLE001
+                continue
+            prob = model.predict_proba(vec[None, :])[0]
+            holdout_probs.append(1.0 - float(prob[0]))  # 非 normal 的概率
+        if holdout_probs:
+            holdout_fpr = float(sum(1 for p in holdout_probs if p > 0.5) / len(holdout_probs))
+            print(f"外部留出正常图误报率（先验口径）：{holdout_fpr:.3f}"
+                  f"（{len(holdout_probs)} 张，被先验判成非 normal 的比例）")
+
     payload = {
         "trained_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "feature_spec": FEATURE_SPEC,
@@ -223,6 +289,10 @@ def main() -> None:
         "knn5_accuracy": round(knn_acc, 4),
         "knn5_macro_f1": round(knn_f1, 4),
         "usable_as_standalone_detector": bool(test_acc > majority_acc and test_f1 > 0.3),
+        "external_normal_train": len(ext_train),
+        "external_normal_holdout": len(ext_holdout),
+        "external_holdout_false_positive_rate": (round(holdout_fpr, 4)
+                                                 if holdout_fpr is not None else None),
         "confusion": confusion,
         "honest_note": (
             "特征 + 多项逻辑回归的轻量分类器，不是深度视觉模型；84 张标注图只能支撑这种规模。"
