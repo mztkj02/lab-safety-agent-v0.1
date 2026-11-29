@@ -21,7 +21,7 @@ from evaluate import (  # noqa: E402
     render_console,
     render_markdown,
 )
-from llm import describe_backend  # noqa: E402
+from llm import describe_backend, get_llm  # noqa: E402
 from pipeline import SafetyAnalysisPipeline  # noqa: E402
 from self_evolution import (  # noqa: E402
     analyze_cases,
@@ -97,13 +97,22 @@ def cmd_feedback(args) -> None:
 
 
 def cmd_promote(args) -> None:
-    target = promote_strategy(PROJECT_ROOT, args.version)
+    target = promote_strategy(
+        PROJECT_ROOT, args.version,
+        approved_by=getattr(args, "approved_by", "") or "",
+        note="CLI 人工确认后晋升",
+    )
     print(f"已晋升为当前生效策略：{target}")
 
 
 def cmd_rollback(args) -> None:
-    target = promote_strategy(PROJECT_ROOT, args.version)
-    print(f"已回滚到 {args.version}：{target}")
+    from self_evolution import rollback_strategy
+
+    target = rollback_strategy(
+        PROJECT_ROOT, args.version,
+        approved_by=getattr(args, "approved_by", "") or "rollback",
+    )
+    print(f"已回滚到 {args.version}（配置 + 规则库一起回退）：{target}")
 
 
 def cmd_versions(args) -> None:
@@ -200,10 +209,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("promote", help="把草案晋升为当前生效策略")
     p.add_argument("--version", required=True, help="例如 v0.2")
+    p.add_argument("--approved-by", default="", help="确认人姓名（写入 change_log，课程要求“经组员确认”）")
     p.set_defaults(func=cmd_promote)
 
     p = sub.add_parser("rollback", help="回退策略版本")
     p.add_argument("--version", required=True, help="例如 v0.1")
+    p.add_argument("--approved-by", default="", help="操作人姓名")
     p.set_defaults(func=cmd_rollback)
 
     p = sub.add_parser("versions", help="列出所有策略版本")

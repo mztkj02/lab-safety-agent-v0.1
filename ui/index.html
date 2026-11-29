@@ -182,6 +182,7 @@
         <label class="switch"><input type="checkbox" id="noRules" /> 关闭规则检索 <small>预期：漏报上升</small></label>
         <label class="switch"><input type="checkbox" id="noMemory" /> 关闭案例记忆 <small>预期：同类错误重复出现</small></label>
         <label class="switch"><input type="checkbox" id="noReview" /> 关闭证据复核 Agent <small>预期：误报显著上升</small></label>
+        <label class="switch"><input type="checkbox" id="noAgentTools" /> 关闭 Agent 自主工具调用 <small>预期：证据薄弱处判断变差</small></label>
       </div>
 
       <button class="primary" id="runBtn">运行分析</button>
@@ -397,6 +398,7 @@ async function runAnalysis() {
   fd.append('no_rules', $('noRules').checked);
   fd.append('no_memory', $('noMemory').checked);
   fd.append('no_review', $('noReview').checked);
+  fd.append('no_agent_tools', $('noAgentTools').checked);
 
   try {
     const res = await fetch('/api/analyze', { method: 'POST', body: fd });
@@ -595,29 +597,50 @@ function renderVersions() {
 
 async function promote(version) {
   if (!state.live) return;
+  // 课程要求「经组员确认后更新系统」：确认人要留名，空着就是没确认。
+  const reviewer = (prompt(`把 ${version} 设为当前生效策略。\n请输入确认人姓名（会写进 change_log）：`, '') || '').trim();
+  if (!reviewer) { alert('未填写确认人，已取消晋升。'); return; }
   try {
     const res = await fetch('/api/promote', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ version })
+      body: JSON.stringify({ version, reviewer })
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '切换失败');
     await refreshVersions();
-    alert(`已切换到策略 ${version}，下次分析将使用该版本。`);
+    alert(`已切换到策略 ${version}（确认人：${reviewer}），下次分析将使用该版本。`);
   } catch (err) { alert(err.message); }
 }
 
 /* ---------------- 报告下载 ---------------- */
-function download(kind) {
+async function download(kind) {
   if (!state.report) { alert('请先运行一次分析'); return; }
+  const sampleId = state.report.sample_id;
+
+  // Markdown 优先下载“服务端生成的那一份”：它含 Agent 执行过程、工具调用理由与
+  // 跨帧时间维度；前端 buildMarkdown 只是简化版，两者内容曾经不一致。
+  if (kind === 'md' && state.live && sampleId) {
+    try {
+      const res = await fetch(`/api/report/${encodeURIComponent(sampleId)}?format=md`);
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `${sampleId}_report.md`; a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
+    } catch (err) { /* 退回本地拼装 */ }
+  }
+
   let content, name, type;
   if (kind === 'md') {
     content = buildMarkdown(state.report);
-    name = `${state.report.sample_id}_report.md`;
+    name = `${sampleId}_report.md`;
     type = 'text/markdown;charset=utf-8';
   } else {
     content = JSON.stringify(state.report, null, 2);
-    name = `${state.report.sample_id}_report.json`;
+    name = `${sampleId}_report.json`;
     type = 'application/json;charset=utf-8';
   }
   const url = URL.createObjectURL(new Blob([content], { type }));

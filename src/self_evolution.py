@@ -124,10 +124,24 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
     confusions: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
     severity_fixes: List[Dict[str, Any]] = []
     false_positives = 0
+    informative = 0
+    empty_spin = 0
 
     for case in cases:
         orig = case.get("original_risk_type") or "unknown"
         corrected = case.get("correct_risk_type")
+        has_correction = bool(corrected and corrected != orig) or bool(
+            case.get("correct_severity")
+            and case.get("original_severity")
+            and case["correct_severity"] != case["original_severity"]
+        )
+        if has_correction:
+            informative += 1
+        else:
+            # 「漏报但没有具体错判」的案例：original == correct，不含任何纠错信息。
+            # 历史案例库 20 条里有 12 条是这种空转，早前被算进 total_cases，
+            # 让进化依据看起来比实际厚。
+            empty_spin += 1
         if corrected and corrected != orig:
             confusions.setdefault((orig, corrected), []).append(case)
             if corrected == "normal":
@@ -148,6 +162,8 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
 
     return {
         "total_cases": len(cases),
+        "informative_cases": informative,
+        "empty_spin_cases": empty_spin,
         "confusion_pairs": rows,
         "false_positive_count": false_positives,
         "severity_fix_count": len(severity_fixes),
@@ -241,6 +257,24 @@ class EvolutionAgent:
 # ---------------------------------------------------------------- 版本管理
 
 
+def _note_conflicts_with_ontology(
+    key: str, text: str, risk_types: List[str]
+) -> bool:
+    """判断一条「易混淆说明」是否在削弱已定义的风险类型。
+
+    典型翻车案例：第一轮进化给 `food_or_drink` 写了
+    「检测到食物或饮料时，应考虑是否为正常操作」——但「实验区饮食」
+    本身就是定义好的违规项，这条说明等于教模型放过它。
+    """
+    if "↔" in key:
+        # 「A↔normal」是在总结误报，属于合法用法，不在这里拦。
+        return False
+    if key not in risk_types:
+        return False
+    weakening = ("属于正常", "视为正常", "正常操作", "可忽略", "无需处理", "不算风险", "不必报警")
+    return any(word in text for word in weakening)
+
+
 def list_versions(project_root: Path) -> List[str]:
     versions_dir = project_root / "versions"
     found = set()
@@ -297,13 +331,39 @@ def propose_strategy_version(
     changes: List[str] = []
 
     # 1) 易混淆说明（提示词上下文）
+    #
+    # 这里加了三道卫生规则，因为前两轮实测暴露出问题：
+    # - 说明只增不减：v0.4 时已累积 10 条，每张图都注入，模型被塞满互相拉扯的约束；
+    # - 有的说明方向是反的（例如给 ppe_missing 写「应立即报警」，
+    #   与该轮「减少误报」的目标相反）；
+    # - 还有把真违规说成可忽略的（food_or_drink「考虑是否为正常操作」），
+    #   直接和风险定义打架。
+    MAX_NOTES = 12
     notes: Dict[str, str] = dict(strategy.get("risk_type_notes") or {})
+    rejected: List[str] = []
     added = 0
     for key, text in (proposal.get("risk_type_notes") or {}).items():
-        if key not in notes:
-            notes[key] = text
-            added += 1
-            changes.append(f"新增易混淆说明：{key}")
+        text = (text or "").strip()
+        if not text:
+            continue
+        if _note_conflicts_with_ontology(key, text, strategy.get("risk_types") or []):
+            rejected.append(key)
+            continue
+        if key in notes:
+            if notes[key] != text:
+                notes[key] = text
+                changes.append(f"更新易混淆说明：{key}")
+            continue
+        notes[key] = text
+        added += 1
+        changes.append(f"新增易混淆说明：{key}")
+
+    if len(notes) > MAX_NOTES:
+        trimmed = len(notes) - MAX_NOTES
+        notes = dict(list(notes.items())[-MAX_NOTES:])
+        changes.append(f"易混淆说明超过上限 {MAX_NOTES} 条，丢弃最早 {trimmed} 条")
+    if rejected:
+        changes.append(f"拒绝 {len(rejected)} 条与风险定义冲突的说明：{'、'.join(rejected)}")
     strategy["risk_type_notes"] = notes
 
     # 2) 提示词补丁：替换上一轮的进化块，避免提示词无限膨胀
@@ -339,6 +399,8 @@ def propose_strategy_version(
         "changes": changes,
         "evidence": {
             "total_cases": analysis["total_cases"],
+            "informative_cases": analysis.get("informative_cases", analysis["total_cases"]),
+            "empty_spin_cases": analysis.get("empty_spin_cases", 0),
             "confusion_pairs": analysis["confusion_pairs"],
             "false_positive_count": analysis["false_positive_count"],
         },
@@ -352,26 +414,147 @@ def propose_strategy_version(
     return out
 
 
-def promote_strategy(project_root: Path, version: str) -> Path:
-    """把某个已确认的草案晋升为当前生效策略，并把新规则写入规则库。"""
+def promote_strategy(
+    project_root: Path,
+    version: str,
+    approved_by: str = "",
+    note: str = "",
+) -> Path:
+    """把某个已确认的草案晋升为当前生效策略，并把新规则写入规则库。
+
+    `approved_by` 记录「谁确认的」——课程要求是「经组员确认后更新系统」，
+    没有这个名字就等于没确认过。`auto_dev_loop` 只允许出现在自动化的开发集循环里，
+    评审看到它就知道这一版没有人工介入。
+    """
     source = project_root / "versions" / f"strategy_{version}.json"
     if not source.exists():
         raise FileNotFoundError(f"找不到策略版本: {version}")
     data = json.loads(source.read_text(encoding="utf-8"))
     data["version"] = version
 
-    applied_rules = _merge_rules_into_library(project_root, data.get("proposed_rules") or [])
+    # 规则库快照：回退时要连带把规则库还原。
+    # 早前只回滚 configs/strategy_current.json，规则库里新增的条目会永久留着，
+    # README 说的「效果不好就回退」其实不成立。
+    # 语义：rules_<ver>.json = 该版本生效时的规则库状态。
+    from_version = next(
+        (e.get("from") for e in data.get("change_log", []) if e.get("to") == version), ""
+    )
+    if from_version:
+        _ensure_rules_snapshot(project_root, from_version)
 
+    applied_rules = _merge_rules_into_library(project_root, data.get("proposed_rules") or [])
+    _write_rules_snapshot(project_root, version)
+
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
     for entry in data.get("change_log", []):
         if entry.get("to") == version:
             entry["status"] = "active"
+            entry["approved_by"] = approved_by or "unspecified"
+            entry["approved_at"] = now
+            if note:
+                entry["decision_note"] = note
             if applied_rules:
                 entry.setdefault("changes", []).append(
                     f"已把 {len(applied_rules)} 条新规则写入规则库：{'、'.join(applied_rules)}"
                 )
+        elif entry.get("status") == "active":
+            # 同一时刻只能有一个 active 版本，否则 change_log 里会出现
+            # v0.2→v0.3 与 v0.3→v0.4 同时生效的自相矛盾记录。
+            entry["status"] = "superseded"
 
     target = project_root / "configs" / "strategy_current.json"
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 草案本身也要同步，否则 versions/ 里那份仍写着 pending_human_confirmation，
+    # 而它已经是当前生效版本了。
+    source.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return target
+
+
+def _rules_path(project_root: Path) -> Path:
+    return project_root / "rules" / "lab_safety_rules.json"
+
+
+def _write_rules_snapshot(project_root: Path, version: str) -> Optional[Path]:
+    """把当前规则库抄一份到 versions/rules_<version>.json。"""
+    rules_path = _rules_path(project_root)
+    if not rules_path.exists():
+        return None
+    versions_dir = project_root / "versions"
+    versions_dir.mkdir(parents=True, exist_ok=True)
+    out = versions_dir / f"rules_{version}.json"
+    out.write_text(rules_path.read_text(encoding="utf-8"), encoding="utf-8")
+    return out
+
+
+def _ensure_rules_snapshot(project_root: Path, version: str) -> Optional[Path]:
+    """只在快照缺失时写：它记录的是「这个版本生效时」的规则库，不能被覆盖。"""
+    target = project_root / "versions" / f"rules_{version}.json"
+    if target.exists():
+        return target
+    return _write_rules_snapshot(project_root, version)
+
+
+def _restore_rules_snapshot(project_root: Path, version: str) -> bool:
+    """把规则库还原成 versions/rules_<version>.json 的样子。"""
+    snapshot = project_root / "versions" / f"rules_{version}.json"
+    if not snapshot.exists():
+        return False
+    _rules_path(project_root).write_text(snapshot.read_text(encoding="utf-8"), encoding="utf-8")
+    return True
+
+
+def record_gate_decision(
+    project_root: Path,
+    version_path: Path,
+    before: Dict[str, Any],
+    after: Dict[str, Any],
+    accepted: bool,
+    reviewer: str = "",
+    margin: float = 0.0,
+) -> Dict[str, Any]:
+    """把「开发集闸门」的判定结果写回草案，供报告与答辩引用。
+
+    自进化的价值不在「又生成了一版 JSON」，而在「改动有没有被证明有效」。
+    早前提案生成后直接晋升，结果 v0.4 把 macro F1 从 0.500 拉到 0.397，
+    系统自己都不知道变差了。这里要求：候选版本必须先在开发集上跑一遍，
+    F1 不升反降就不许晋升。
+    """
+    data = json.loads(version_path.read_text(encoding="utf-8"))
+    change = after.get("macro", {}).get("f1", 0.0)
+    base = before.get("macro", {}).get("f1", 0.0)
+    decision = {
+        "gate": "dev_set_ab",
+        "dev_macro_f1_before": round(base, 4),
+        "dev_macro_f1_after": round(change, 4),
+        "delta": round(change - base, 4),
+        "margin": margin,
+        "accepted": bool(accepted),
+        "reviewer": reviewer or "auto_dev_loop",
+        "decided_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "detail_note": (
+            "候选版本在开发集上 macro F1 未提升，已拒绝晋升并保留当前版本。"
+            if not accepted else
+            "候选版本在开发集上通过闸门，允许晋升。"
+        ),
+    }
+    for entry in data.get("change_log", []):
+        if entry.get("to") == data.get("version"):
+            entry["dev_metrics"] = decision
+            entry["status"] = "promoted_pending_confirmation" if accepted else "rejected_by_dev_gate"
+    version_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return decision
+
+
+def rollback_strategy(project_root: Path, version: str, approved_by: str = "") -> Path:
+    """回退到历史版本：配置 + 规则库一起回退。"""
+    restored = _restore_rules_snapshot(project_root, version)
+    target = promote_strategy(
+        project_root,
+        version,
+        approved_by=approved_by or "rollback",
+        note=(f"回退到 {version}；规则库"
+              + ("已按快照还原" if restored else "无该版本快照，规则库保持现状")),
+    )
     return target
 
 
@@ -392,8 +575,3 @@ def _merge_rules_into_library(project_root: Path, new_rules: List[Dict[str, Any]
     if applied:
         rules_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
     return applied
-
-
-def rollback_strategy(project_root: Path, version: str) -> Path:
-    """回退到历史版本。"""
-    return promote_strategy(project_root, version)

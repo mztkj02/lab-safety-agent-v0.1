@@ -162,6 +162,16 @@ class VideoFrameExtractor:
             return False
 
     def extract(self, video_path: Path, output_dir: Path) -> List[Path]:
+        """兼容旧调用：只要文件路径。"""
+        return [path for path, _ in self.extract_with_times(video_path, output_dir)]
+
+    def extract_with_times(self, video_path: Path, output_dir: Path) -> List[Tuple[Path, float]]:
+        """抽帧并带上每一帧在视频里的时间戳（秒）。
+
+        早前只返回路径、不记时间：报告里只能说「第 2~4 帧」，
+        而课程要求输出的是「时间段」；跨帧融合也只能按帧数算占比，
+        同一张图被重复拼进视频时会被误读成「风险持续存在」。
+        """
         output_dir.mkdir(parents=True, exist_ok=True)
         try:
             import cv2  # type: ignore
@@ -174,6 +184,7 @@ class VideoFrameExtractor:
 
         try:
             frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
             if frame_count <= 0:
                 positions = list(range(self.max_frames))
             else:
@@ -182,7 +193,7 @@ class VideoFrameExtractor:
                     for i in range(self.max_frames)
                 ]
 
-            saved: List[Path] = []
+            saved: List[Tuple[Path, float]] = []
             for pos in positions:
                 cap.set(cv2.CAP_PROP_POS_FRAMES, pos)
                 ok, frame = cap.read()
@@ -190,7 +201,10 @@ class VideoFrameExtractor:
                     continue
                 out = output_dir / f"{video_path.stem}_frame_{len(saved) + 1:02d}.jpg"
                 if cv2.imwrite(str(out), frame):
-                    saved.append(out)
+                    # fps 缺失（部分容器读不到）时退回按帧序号等分，
+                    # 至少保证时间轴单调，不假装精确。
+                    timestamp = pos / fps if fps > 0 else float(pos)
+                    saved.append((out, round(timestamp, 3)))
             return saved
         finally:
             cap.release()

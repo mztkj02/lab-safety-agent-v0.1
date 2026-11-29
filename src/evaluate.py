@@ -58,15 +58,28 @@ def load_labels(labels_path: Path) -> Dict[str, Set[str]]:
     return dict(labels)
 
 
+def _iter_report_files(reports_dir: Path):
+    """报告可能平铺，也可能一层层按会话建子目录（Web 端 reports/sessions/<id>/）。
+
+    早期只用 `glob("*_report.json")`，导致 Web 端评测一个报告都读不到、
+    「全部样本都被判成没预测」，指标恒等于全漏报。这里改成递归，
+    同一个 sample_id 出现多份时以路径排序最后一份为准（且会被显式记录）。
+    """
+    reports_dir = Path(reports_dir)
+    if not reports_dir.exists():
+        return []
+    return sorted(reports_dir.rglob("*_report.json"))
+
+
 def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
     """从报告目录读取预测。返回 sample_id -> {positive, abstain, failed}。"""
     predictions: Dict[str, Dict[str, Set[str]]] = {}
-    for path in sorted(reports_dir.glob("*_report.json")):
+    for path in _iter_report_files(reports_dir):
         data = json.loads(path.read_text(encoding="utf-8"))
         sample_id = normalize_sample_id(
             data.get("sample_id") or path.stem.replace("_report", "")
         )
-        positive, abstain = set(), set()
+        positive, abstain, rejected = set(), set(), set()
         for finding in data.get("findings", []):
             status = finding.get("status", "")
             risk_type = finding.get("risk_type")
@@ -76,9 +89,14 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
                 positive.add(risk_type)
             elif status in ABSTAIN_STATUSES:
                 abstain.add(risk_type)
+            elif status == "rejected":
+                # 复核驳回的条目早前被彻底忽略：既不算误报也不计数，
+                # 于是「复核到底压掉了多少结论」在指标里完全看不见。
+                rejected.add(risk_type)
         predictions[sample_id] = {
             "positive": positive,
             "abstain": abstain,
+            "rejected": rejected,
             # 分析彻底失败的样本：模型没跑成，它的「无风险」不是结论，不能算进 P/R。
             # 早期版本没这个字段，失败样本被当成正常样本，漏报率被严重低估。
             "failed": bool(data.get("analysis_errors")),
@@ -89,9 +107,11 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
 def load_costs(reports_dir: Path) -> Dict[str, Dict[str, float]]:
     """读取每个样本的处理耗时与调用成本，用于成本对比。"""
     costs: Dict[str, Dict[str, float]] = {}
-    for path in sorted(reports_dir.glob("*_report.json")):
+    for path in _iter_report_files(reports_dir):
         data = json.loads(path.read_text(encoding="utf-8"))
-        sample_id = data.get("sample_id") or path.stem.replace("_report", "")
+        sample_id = normalize_sample_id(
+            data.get("sample_id") or path.stem.replace("_report", "")
+        )
         costs[sample_id] = {
             "duration_ms": float(data.get("duration_ms") or 0),
             "model_calls": float(data.get("model_calls") or 0),
@@ -115,6 +135,9 @@ def evaluate_run(
     false_positive_samples: List[str] = []
     failed_samples: List[str] = []
     evaluated = 0
+    rejected_total = 0
+    normal_samples = 0
+    fp_on_normal = 0
 
     for sample_id, true_set in labels.items():
         true_risks = {t for t in true_set if t != NORMAL}
@@ -129,10 +152,19 @@ def evaluate_run(
 
         pred_set = set(pred_all["positive"]) if pred_all else set()
         abstain_set = set(pred_all["abstain"]) if pred_all else set()
+        rejected_total += len(pred_all["rejected"]) if pred_all else 0
 
         evaluated += 1
         if not pred_set and abstain_set:
             abstained_samples += 1
+
+        if not true_risks:
+            # 只有「真值全是 normal」的样本才能回答「正常图被误报的比例」；
+            # 早前的 false_positive_rate 分母是全部样本（含风险图），
+            # 和常规 FPR 不是一个东西，容易被当成算错。
+            normal_samples += 1
+            if pred_set:
+                fp_on_normal += 1
 
         for risk_type in true_risks:
             if risk_type in pred_set:
@@ -176,7 +208,12 @@ def evaluate_run(
     fp_samples = len(set(false_positive_samples))
     fn_samples = len(set(missed_samples))
 
-    cost_block = _summarize_costs(costs)
+    # 成本只在「与 P/R 同一批样本」上取平均：早前的分母是输出目录里所有报告
+    # （含不在标注内的、含被判失败的），和 P/R 的分母不是同一个集合。
+    cost_scope = {
+        sid for sid in labels if not (predictions.get(sid) or {}).get("failed")
+    }
+    cost_block = _summarize_costs(costs, cost_scope)
 
     return {
         "sample_count": total_samples,
@@ -191,6 +228,9 @@ def evaluate_run(
         "false_positive_samples": fp_samples,
         "missed_samples": fn_samples,
         "false_positive_rate": round(_div(fp_samples, total_samples), 4),
+        "false_positive_rate_on_normal": round(_div(fp_on_normal, normal_samples), 4),
+        "normal_samples": normal_samples,
+        "rejected_findings": rejected_total,
         "miss_rate": round(_div(fn_samples, total_samples), 4),
         "abstain_samples": abstained_samples,
         "abstain_rate": round(_div(abstained_samples, total_samples), 4),
@@ -199,18 +239,27 @@ def evaluate_run(
     }
 
 
-def _summarize_costs(costs: Optional[Dict[str, Dict[str, float]]]) -> Dict[str, float]:
+def _summarize_costs(
+    costs: Optional[Dict[str, Dict[str, float]]],
+    sample_ids: Optional[Set[str]] = None,
+) -> Dict[str, float]:
+    """按样本集合汇总成本。
+
+    `sample_ids` 给出时只统计这批样本（与 P/R 使用同一分母）；缺省时才退回全部报告。
+    """
     if not costs:
         return {}
-    n = len(costs)
+    scope = {k: v for k, v in costs.items() if sample_ids is None or k in sample_ids}
+    n = len(scope)
     if not n:
         return {}
     return {
-        "avg_duration_ms": round(sum(c["duration_ms"] for c in costs.values()) / n, 1),
-        "avg_model_calls": round(sum(c["model_calls"] for c in costs.values()) / n, 2),
-        "avg_tool_calls": round(sum(c["tool_calls"] for c in costs.values()) / n, 2),
-        "total_model_calls": int(sum(c["model_calls"] for c in costs.values())),
-        "total_tool_calls": int(sum(c["tool_calls"] for c in costs.values())),
+        "avg_duration_ms": round(sum(c["duration_ms"] for c in scope.values()) / n, 1),
+        "avg_model_calls": round(sum(c["model_calls"] for c in scope.values()) / n, 2),
+        "avg_tool_calls": round(sum(c["tool_calls"] for c in scope.values()) / n, 2),
+        "total_model_calls": int(sum(c["model_calls"] for c in scope.values())),
+        "total_tool_calls": int(sum(c["tool_calls"] for c in scope.values())),
+        "cost_sample_count": n,
     }
 
 

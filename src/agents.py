@@ -140,6 +140,7 @@ class PerceptionAgent:
         prompt = self._build_prompt(scenario)
         images: List[Path] = [image_path]
         tool_calls: List[Dict[str, Any]] = []
+        probed = False
 
         failure = ""
         try:
@@ -147,6 +148,33 @@ class PerceptionAgent:
         except Exception as err:  # noqa: BLE001
             result = {"scene_description": f"感知失败：{err}", "findings": [], "tool_requests": []}
             failure = f"感知调用失败：{err}"
+
+        # 真实模型实测：43 个样本里一次工具申请都没出现过，「自主工具调用」只活在
+        # 模拟分支里。根因不是模型不会调，而是提示词允许它「一次性答完就走」。
+        # 这里补一次显式工具决策：结论可疑（置信度低 / 证据太短）时，把工具清单
+        # 重新摆到模型面前，让它自己决定「补工具」还是「就这样定稿」。
+        if (
+            self.registry is not None
+            and not failure
+            and not _normalize_requests(result.get("tool_requests"))
+            and _needs_tool_probe(result.get("findings") or [])
+        ):
+            probed = True
+            probe_prompt = prompt + (
+                "\n\n【工具决策】你可以直接定稿，也可以先申请工具补强证据。"
+                "如果某条结论的依据只是推测、细节看不清、或没查过安全规则，"
+                "请先申请对应工具并写清 reason；如果证据已经足够，返回空的 tool_requests。"
+            )
+            try:
+                probe = self.llm.analyze_images(probe_prompt, images, task="perception")
+            except Exception:  # noqa: BLE001
+                probe = None
+            if isinstance(probe, dict):
+                result = {
+                    "scene_description": probe.get("scene_description") or result.get("scene_description", ""),
+                    "findings": probe.get("findings") or result.get("findings") or [],
+                    "tool_requests": probe.get("tool_requests") or [],
+                }
 
         rounds = 0
         max_rounds = self.registry.max_rounds if self.registry else 0
@@ -183,7 +211,8 @@ class PerceptionAgent:
             input_summary=f"图片 {image_path.name}；场景 {scenario}",
             output_summary=("感知步骤失败，本帧结果不可用" if failure else
                             f"场景描述完成，提出候选风险 {len(findings)} 个"
-                            + (f"，自主工具调用 {len(tool_calls)} 次" if tool_calls else "，未申请工具")),
+                            + (f"，自主工具调用 {len(tool_calls)} 次" if tool_calls else "，未申请工具")
+                            + ("（含一次工具决策探测）" if probed else "")),
             tool_calls=tool_calls,
             conflicts=conflicts,
             duration_ms=int((time.time() - started) * 1000),
@@ -349,7 +378,9 @@ class EvidenceReviewAgent:
         self.min_confidence = float(strategy.get("review", {}).get("min_confidence", 0.45))
         self.min_evidence_len = int(strategy.get("review", {}).get("min_evidence_len", 8))
 
-    def run(self, findings: List[RiskFinding]) -> Tuple[List[RiskFinding], AgentTrace]:
+    def run(
+        self, findings: List[RiskFinding], image_path: Optional[Path] = None
+    ) -> Tuple[List[RiskFinding], AgentTrace]:
         started = time.time()
         conflicts: List[str] = []
         disagreements = 0
@@ -372,7 +403,7 @@ class EvidenceReviewAgent:
             )
             return reviewed, trace
 
-        verdicts = self._ask_llm(findings)
+        verdicts = self._ask_llm(findings, image_path)
 
         reviewed: List[RiskFinding] = []
         for idx, finding in enumerate(findings):
@@ -461,7 +492,9 @@ class EvidenceReviewAgent:
             return {"verdict": "uncertain", "reason": "证据描述过短，不足以支撑结论"}
         return {"verdict": "confirmed", "reason": "通过阈值复核"}
 
-    def _ask_llm(self, findings: List[RiskFinding]) -> Optional[Dict[int, Dict[str, Any]]]:
+    def _ask_llm(
+        self, findings: List[RiskFinding], image_path: Optional[Path] = None
+    ) -> Optional[Dict[int, Dict[str, Any]]]:
         if not findings:
             return {}
         if not self.strategy.get("agents", {}).get("review", {}).get("use_llm", True):
@@ -480,6 +513,22 @@ class EvidenceReviewAgent:
         user = _prompt(self.strategy, "review", DEFAULT_REVIEW_PROMPT) + "\n\n待复核结论（JSON）：\n" + json.dumps(
             {"findings": payload}, ensure_ascii=False, indent=2
         )
+        # 复核原本只看文字：模型重读一遍别人写的证据，形式上「质疑」，实际上没有
+        # 任何新信息。这里让它看原图——「图上到底能不能看到这条证据」是复核的实质。
+        # 模拟模式仍走文本分支（模拟看图没有意义，且会污染 mock 的确定性）。
+        if image_path is not None and not getattr(self.llm, "is_simulated", False):
+            vision_prompt = (
+                REVIEW_SYSTEM
+                + "\n\n请对照图像判断下列每条结论的证据是否真的可见；"
+                "看不到、被遮挡或只能靠推测的，判 uncertain 或 rejected。\n" + user
+            )
+            try:
+                data = self.llm.analyze_images(vision_prompt, [image_path], task="review")
+                if isinstance(data, dict) and data.get("results"):
+                    return _index_results(data.get("results"))
+            except Exception:  # noqa: BLE001
+                pass  # 看图复核失败时退回文本复核，不让整条链路断掉
+
         try:
             data = self.llm.complete_json(REVIEW_SYSTEM, user)
         except Exception:  # noqa: BLE001
@@ -573,6 +622,25 @@ def _safe_float(value: Any, default: float) -> float:
 def _join(a: str, b: str) -> str:
     parts = [p for p in [str(a).strip(), str(b).strip()] if p]
     return "；".join(parts)
+
+
+def _needs_tool_probe(findings: List[Dict[str, Any]]) -> bool:
+    """结论里是否出现「证据不足」的信号：置信度偏低或证据描述太短。
+
+    用途：模型一次答完、没有申请工具时，判断要不要追加一次显式工具决策。
+    阈值与 README / docs/本次修订说明.md 保持一致（0.55 / 12 字）。
+    """
+    for item in findings:
+        if not isinstance(item, dict) or not item.get("risk_type"):
+            continue
+        try:
+            confidence = float(item.get("confidence") or 0)
+        except (TypeError, ValueError):
+            confidence = 0.0
+        evidence = str(item.get("evidence") or "").strip()
+        if confidence < 0.55 or len(evidence) < 12:
+            return True
+    return False
 
 
 def _risk_level_definition() -> Dict[str, str]:

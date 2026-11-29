@@ -36,6 +36,8 @@ TOOL_MANIFEST = """可用工具（需要时通过 tool_requests 主动申请调�
    检索历史人工纠错案例。适用场景：想知道同类风险过去是怎么被纠正的。
 
 如果当前信息已经足够，就不要申请工具，直接把 tool_requests 置为空数组。
+每次申请都要带上 reason 字段，用一句话说明「为什么需要这个工具、想确认什么」；
+没有 reason 的申请会被视为无效。
 最多允许 {max_rounds} 轮工具调用。"""
 
 
@@ -138,6 +140,8 @@ class ToolRegistry:
                 "args": result.args,
                 "ok": result.ok,
                 "summary": result.summary,
+                # 申请里的 reason 原样留档：答辩最常问「为什么选这个工具」
+                "reason": str(req.get("reason") or "").strip(),
             })
         return "\n".join(observations), new_images, calls
 

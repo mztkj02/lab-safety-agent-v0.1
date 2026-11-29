@@ -100,7 +100,8 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         ablation: Dict[str, bool] = {}
         for key, flag in (("use_rules", "no_rules"), ("use_memory", "no_memory"),
-                          ("use_review_agent", "no_review")):
+                          ("use_review_agent", "no_review"),
+                          ("use_agent_tools", "no_agent_tools")):
             if request.form.get(flag, "false").lower() == "true":
                 ablation[key] = False
 
@@ -179,7 +180,11 @@ def create_app(project_root: Path | None = None) -> Flask:
         if not version:
             return jsonify({"ok": False, "error": "缺少 version"}), 400
         try:
-            target = promote_strategy(project_root, version)
+            # 课程要求「经组员确认后更新系统」：确认人要写进 change_log。
+            # 界面上没填就算未确认，不允许静默晋升。
+            target = promote_strategy(
+                project_root, version, approved_by=(data.get("reviewer") or "").strip()
+            )
         except FileNotFoundError as err:
             return jsonify({"ok": False, "error": str(err)}), 404
         return jsonify({"ok": True, "current": str(target), "version": version})
@@ -233,6 +238,14 @@ def create_app(project_root: Path | None = None) -> Flask:
 
 
 def _find_report_json(sessions_dir: Path, sample_id: str):
+    """按 sample_id 找报告。
+
+    sample_id 直接来自请求，早前被拼进 `glob(f"*{sample_id}*/*_report.json")`：
+    传一个 `*` 就能命中任意报告。这里只保留安全字符。
+    """
+    sample_id = "".join(ch for ch in str(sample_id) if ch.isalnum() or ch in "-_.")
+    if not sample_id:
+        return None
     candidates = [
         sessions_dir / sample_id / f"{sample_id}_report.json",
         sessions_dir / f"{sample_id}_report.json",
@@ -240,5 +253,5 @@ def _find_report_json(sessions_dir: Path, sample_id: str):
     for path in candidates:
         if path.exists():
             return path
-    matches = list(sessions_dir.glob(f"*{sample_id}*/*_report.json"))
+    matches = sorted(sessions_dir.glob(f"*{sample_id}*/*_report.json"))
     return matches[0] if matches else None

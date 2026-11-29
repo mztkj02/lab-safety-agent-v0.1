@@ -81,13 +81,13 @@ class SafetyAnalysisPipeline:
 
         if self.analysis_mode == "baseline":
             analyzer = BaselineAnalyzer(self.llm, self.strategy)
-            for idx, image_path in enumerate(image_paths):
+            for idx, (image_path, _ts) in enumerate(image_paths):
                 findings, trace = analyzer.run(image_path, scenario)
                 traces.append(trace)
                 frame_results.append((idx, image_path.name, findings))
         else:
             registry = self._build_registry(output_dir) if self.flags["use_agent_tools"] else None
-            for idx, image_path in enumerate(image_paths):
+            for idx, (image_path, _ts) in enumerate(image_paths):
                 findings, frame_traces = self._analyze_frame(
                     image_path, scenario, registry, frame_index=idx
                 )
@@ -95,7 +95,7 @@ class SafetyAnalysisPipeline:
                 frame_results.append((idx, image_path.name, findings))
 
         total_frames = len(image_paths)
-        merged = self._temporal_fuse(frame_results, total_frames)
+        merged = self._temporal_fuse(frame_results, image_paths)
         conflicts = self._collect_conflicts(merged)
 
         # 收集失败轨迹：一帧彻底没跑成，就不能把「无风险」当成结论
@@ -122,7 +122,7 @@ class SafetyAnalysisPipeline:
             generated_at=time.strftime("%Y-%m-%d %H:%M:%S"),
             duration_ms=int((time.time() - started) * 1000),
             model_calls=int(getattr(self.llm, "calls", 0)) - calls_before,
-            tool_calls=len(self.tool_logger.calls) - tools_before,
+            tool_calls=self._agent_tool_count(tools_before),
             conflicts=conflicts,
             analysis_errors=analysis_errors,
         )
@@ -157,7 +157,7 @@ class SafetyAnalysisPipeline:
         traces.append(trace)
 
         review_agent = EvidenceReviewAgent(self.llm, self.strategy, enabled=self.flags["use_review_agent"])
-        reviewed, trace = review_agent.run(analyzed)
+        reviewed, trace = review_agent.run(analyzed, image_path=image_path)
         traces.append(trace)
 
         for item in reviewed:
@@ -177,23 +177,36 @@ class SafetyAnalysisPipeline:
             },
         )
 
+    def _agent_tool_count(self, since: int = 0) -> int:
+        """只数 Agent 真正调用的工具（agent_tool.*）。
+
+        早前把 `llm.analyze_image` 也写进同一份日志再用总条数当“工具调用”，
+        于是每个样本恒为 1 次，看起来像“用了工具”，实际一次都没用。
+        """
+        return sum(
+            1 for call in self.tool_logger.calls[since:]
+            if str(call.get("tool", "")).startswith("agent_tool.")
+        )
+
     # ------------------------------------------------------------ 输入解析
-    def _resolve_inputs(self, input_path: Path, output_dir: Path) -> List[Path]:
+    def _resolve_inputs(self, input_path: Path, output_dir: Path) -> List[Tuple[Path, float]]:
+        """返回 (帧文件, 该帧在原始视频中的秒数)；图片的秒数固定为 0。"""
         suffix = input_path.suffix.lower()
         if suffix in IMAGE_SUFFIXES:
-            return [input_path]
+            return [(input_path, 0.0)]
         if suffix in VIDEO_SUFFIXES:
             frames_dir = output_dir / "frames"
             extractor = VideoFrameExtractor(max_frames=self.max_video_frames)
-            frames = extractor.extract(input_path, frames_dir)
+            frames = extractor.extract_with_times(input_path, frames_dir)
             if not frames:
                 if not extractor.available():
                     raise RuntimeError("视频抽帧失败：未安装 opencv-python，请先 `pip install opencv-python`。")
                 raise RuntimeError("视频抽帧失败：无法读取该视频文件。")
+            stamps = "、".join(f"{ts:.1f}s" for _, ts in frames)
             self.tool_logger.record(
                 "video.extract_frames",
                 {"video": str(input_path), "max_frames": self.max_video_frames},
-                f"按时间轴均匀抽取 {len(frames)} 帧",
+                f"按时间轴均匀抽取 {len(frames)} 帧（时间点：{stamps}）",
             )
             return frames
         raise ValueError(
@@ -204,15 +217,30 @@ class SafetyAnalysisPipeline:
     # ------------------------------------------------------------ 时间融合
     @staticmethod
     def _temporal_fuse(
-        frame_results: List[Tuple[int, str, List[RiskFinding]]], total_frames: int
+        frame_results: List[Tuple[int, str, List[RiskFinding]]],
+        frames: List[Tuple[Path, float]],
     ) -> List[RiskFinding]:
-        """跨帧融合：跟踪同一风险在时间轴上的持续情况，合并重复预警。
+        """跨帧融合：按「去重后的不同画面」统计风险在时间轴上的持续情况。
 
-        课题要求“视频分析应结合多个时间点的信息”，这里体现为：
-        - 记录该风险出现在哪些帧、持续帧数与出现比例；
-        - 只在极少数帧一闪而过 -> 判定更可能是瞬时误检，降置信度并降级；
-        - 在多数帧中持续出现   -> 证据更强，升置信度。
+        这里修掉两个会让指标虚高的问题：
+
+        1. **重复帧**：视频里同一张图被重复拼接时，早前用
+           `出现帧数 / 总帧数` 会把「同一个画面」读成「风险持续存在」，
+           还叠加置信度加成（实测出现过置信度 1.0 的误报）。现在按文件内容
+           去重后再算占比，并在报告里写明去重了几帧。
+        2. **没有时间戳**：早前只能写「第 2~4 帧」，而课程要求输出「时间段」。
+           现在每帧都带秒数，报告直接给「3.0~9.0 秒」。
         """
+        total_frames = len(frames) or len(frame_results)
+        times = [ts for _, ts in frames]
+        # 画面去重分两层：先比内容摘要（字节完全相同），再比 16×16 灰度图的平均差。
+        # 只比 md5 不够——同一张图被重复编码/拼接后字节不同（实测 240 s 长视频抽 4 帧
+        # 得到 2 个不同 md5），会被误当成「风险持续存在」而加成置信度。
+        digests = [_file_digest(path) for path, _ in frames]
+        signatures = [_frame_signature(path) for path, _ in frames]
+        cluster_ids, cluster_count = _cluster_frames(digests, signatures)
+        unique_total = cluster_count or total_frames
+
         buckets: Dict[str, List[Tuple[int, str, RiskFinding]]] = {}
         for frame_index, frame_name, findings in frame_results:
             for finding in findings:
@@ -223,18 +251,38 @@ class SafetyAnalysisPipeline:
             best = max(items, key=lambda x: x[2].confidence)[2]
             item = RiskFinding.from_dict(best.to_dict())
 
-            frames_seen = len({idx for idx, _, _ in items})
-            item.frames_seen = frames_seen
-            item.frames_total = total_frames
-            item.persistence = round(frames_seen / total_frames, 3) if total_frames else 0.0
-
             frame_ids = sorted({idx for idx, _, _ in items})
-            if total_frames > 1:
-                span = f"第 {frame_ids[0] + 1}~{frame_ids[-1] + 1} 帧" if len(frame_ids) > 1 \
-                    else f"仅第 {frame_ids[0] + 1} 帧"
-                item.temporal_note = f"{span}（持续 {frames_seen}/{total_frames} 帧，占 {item.persistence:.0%}）"
+            unique_seen = len({
+                cluster_ids[i] for i in frame_ids if i < len(cluster_ids)
+            }) or len(frame_ids)
 
-                if item.persistence <= 1 / total_frames and total_frames >= 3:
+            item.frames_seen = len(frame_ids)
+            item.frames_total = total_frames
+            item.persistence = round(unique_seen / unique_total, 3) if unique_total else 0.0
+
+            if total_frames > 1:
+                t_first = times[frame_ids[0]] if frame_ids[0] < len(times) else 0.0
+                t_last = times[frame_ids[-1]] if frame_ids[-1] < len(times) else t_first
+                span = (f"第 {frame_ids[0] + 1}~{frame_ids[-1] + 1} 帧"
+                        if len(frame_ids) > 1 else f"仅第 {frame_ids[0] + 1} 帧")
+                item.temporal_note = (
+                    f"{span}（{t_first:.1f}~{t_last:.1f} 秒）；"
+                    f"去重后出现在 {unique_seen}/{unique_total} 个不同画面中"
+                )
+                item.time_range = (f"{t_first:.1f}~{t_last:.1f} 秒" if len(frame_ids) > 1
+                                   else f"{t_first:.1f} 秒（单帧）")
+
+                if unique_total < total_frames:
+                    item.temporal_note += (
+                        f"；该视频只有 {unique_total} 个不同画面（其余 {total_frames - unique_total} 帧"
+                        f"重复或几乎相同），跨帧持续按去重口径计算"
+                    )
+                if unique_total == 1:
+                    item.uncertainty = _join(
+                        item.uncertainty,
+                        "视频各帧为同一画面，无法提供时间维度证据，本结论只代表单张画面",
+                    )
+                elif unique_seen <= 1 and unique_total >= 3:
                     item.confidence = round(item.confidence * TRANSIENT_PENALTY, 3)
                     item.uncertainty = _join(item.uncertainty, "该风险仅在单帧出现，可能是瞬时误检，已降低置信度")
                     if item.status == "confirmed":
@@ -362,7 +410,11 @@ class SafetyAnalysisPipeline:
             lines.append(f"- **{trace.agent}**{ms}：{trace.output_summary}")
             for call in trace.tool_calls:
                 if call.get("tool") and "enabled" not in call:
-                    lines.append(f"  - 工具调用：{call['tool']} → {'成功' if call.get('ok') else '失败'}")
+                    reason = str(call.get("reason") or "").strip()
+                    lines.append(
+                        f"  - 工具调用：{call['tool']} → {'成功' if call.get('ok') else '失败'}"
+                        + (f"（申请理由：{reason}）" if reason else "")
+                    )
             for conflict in trace.conflicts:
                 lines.append(f"  - {conflict}")
 
@@ -382,10 +434,73 @@ class SafetyAnalysisPipeline:
         return "\n".join(lines)
 
 
+
+def _frame_signature(path: Path, size: int = 16):
+    """把帧压成 size×size 灰度像素列表；没有 Pillow 时返回 None。"""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as img:
+            gray = img.convert("L").resize((size, size))
+            # 用字节序列而不是 getdata()：后者在 Pillow 14 会被移除
+            return list(gray.tobytes())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _scene_diff(a, b) -> float:
+    """两张缩略灰度图的平均绝对差（0~255）。"""
+    if not a or not b or len(a) != len(b):
+        return 255.0
+    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+
+
+def _cluster_frames(digests, signatures, threshold: float = 2.5):
+    """把「重复或几乎相同」的帧归到同一个画面簇，返回（每帧簇号, 簇数）。
+
+    阈值 2.5（16×16 灰度平均绝对差）是经验值：同一画面重复编码/轻微压缩噪声
+    一般在 1 以内会被合并；真正的场景切换远大于该值。
+    """
+    ids = []
+    reps = []  # [(digest, signature)]
+    for idx, digest in enumerate(digests):
+        sig = signatures[idx] if idx < len(signatures) else None
+        assigned = None
+        for cluster, (rep_digest, rep_sig) in enumerate(reps):
+            if digest and rep_digest and digest == rep_digest:
+                assigned = cluster
+                break
+            if sig is not None and rep_sig is not None and _scene_diff(sig, rep_sig) <= threshold:
+                assigned = cluster
+                break
+        if assigned is None:
+            reps.append((digest, sig))
+            assigned = len(reps) - 1
+        ids.append(assigned)
+    return ids, len(reps)
+
+
 def _fmt_counter(counter: Dict[str, int]) -> str:
     if not counter:
         return "无"
     return "，".join(f"{k} {v}" for k, v in sorted(counter.items()))
+
+
+def _file_digest(path: Path) -> str:
+    """帧文件的内容摘要：用来识别「重复画面」。
+
+    读不到文件时返回空串，调用方会退回按帧序号统计（与旧行为一致）。
+    """
+    try:
+        import hashlib
+
+        hasher = hashlib.md5()
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(65536), b""):
+                hasher.update(chunk)
+        return hasher.hexdigest()
+    except OSError:
+        return ""
 
 
 def _join(a: str, b: str) -> str:

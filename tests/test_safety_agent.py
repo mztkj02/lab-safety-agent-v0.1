@@ -77,30 +77,83 @@ def _finding(risk_type: str, confidence: float, status: str = "confirmed") -> Ri
     )
 
 
-def test_temporal_fuse_merges_duplicate_frames():
+def _frames(tmp_path, names, stamp_step=3.0):
+    """造一批假帧文件：同一文件内容即「同一画面」。返回 [(Path, 秒数)]。"""
+    frames = []
+    for idx, name in enumerate(names):
+        path = tmp_path / name
+        path.write_bytes(name.encode("utf-8"))
+        frames.append((path, round(idx * stamp_step, 3)))
+    return frames
+
+
+def test_temporal_fuse_merges_duplicate_frames(tmp_path):
+    frames = _frames(tmp_path, ["f1.jpg", "f2.jpg", "f3.jpg", "f4.jpg"])
     frame_results = [
         (0, "f1.jpg", [_finding("spill_or_obstruction", 0.6)]),
         (1, "f2.jpg", [_finding("spill_or_obstruction", 0.8)]),
         (2, "f3.jpg", [_finding("spill_or_obstruction", 0.7)]),
         (3, "f4.jpg", []),
     ]
-    merged = SafetyAnalysisPipeline._temporal_fuse(frame_results, 4)
+    merged = SafetyAnalysisPipeline._temporal_fuse(frame_results, frames)
     assert len(merged) == 1, "同类风险应合并为一条"
     item = merged[0]
     assert item.frames_seen == 3 and item.frames_total == 4
     assert item.persistence == 0.75
     assert "3/4" in item.temporal_note
     assert item.confidence >= 0.8, "持续出现应获得置信度加成"
+    assert item.time_range and "秒" in item.time_range
 
 
-def test_temporal_fuse_downgrades_transient_hit():
+def test_temporal_fuse_ignores_repeated_frames(tmp_path):
+    """同一张图被重复拼进视频时，不能当成「风险持续存在」。"""
+    frames = _frames(tmp_path, ["same.jpg", "same.jpg", "same.jpg", "same.jpg"])
+    frame_results = [(idx, "same.jpg", [_finding("spill_or_obstruction", 0.8)]) for idx in range(4)]
+    merged = SafetyAnalysisPipeline._temporal_fuse(frame_results, frames)
+    item = merged[0]
+    assert item.frames_seen == 4
+    assert item.persistence == 1.0, "去重后只剩 1 个不同画面"
+    assert item.confidence == 0.8, "重复画面不应获得持续加成"
+    assert "同一画面" in item.uncertainty or "重复" in item.temporal_note
+
+
+def test_temporal_fuse_merges_near_duplicate_frames(tmp_path):
+    """近似重复帧（同一画面重复编码，字节不同）不能当成「持续证据」。
+
+    只比 md5 时这条会失败：仓库自带的长视频抽 4 帧能拿到 2 个不同 md5，
+    结果是初始置信度 0.96 的误报被持续加成到 1.00。
+    """
+    from PIL import Image
+
+    for idx in range(4):
+        img = Image.new("RGB", (96, 96), (210, 60, 60))
+        pixels = img.load()
+        for pos in range(0, 96, 5):
+            pixels[pos, (pos * 7 + idx) % 96] = (211 + idx, 60, 60)
+        img.save(tmp_path / f"near_{idx}.jpg", quality=85)
+
+    frames = [(tmp_path / f"near_{idx}.jpg", idx * 3.0) for idx in range(4)]
+    frame_results = [
+        (idx, f"near_{idx}.jpg", [_finding("spill_or_obstruction", 0.96)])
+        for idx in range(4)
+    ]
+    merged = SafetyAnalysisPipeline._temporal_fuse(frame_results, frames)
+    item = merged[0]
+    assert item.frames_seen == 4
+    assert item.persistence == 1.0, "4 帧是同一画面，去重后只有 1 个不同画面"
+    assert item.confidence == 0.96, "近似重复画面不应获得持续加成"
+    assert "同一画面" in item.uncertainty or "不同画面" in item.temporal_note
+
+
+def test_temporal_fuse_downgrades_transient_hit(tmp_path):
+    frames = _frames(tmp_path, ["f1.jpg", "f2.jpg", "f3.jpg", "f4.jpg"])
     frame_results = [
         (0, "f1.jpg", []),
         (1, "f2.jpg", [_finding("ppe_missing", 0.8)]),
         (2, "f3.jpg", []),
         (3, "f4.jpg", []),
     ]
-    merged = SafetyAnalysisPipeline._temporal_fuse(frame_results, 4)
+    merged = SafetyAnalysisPipeline._temporal_fuse(frame_results, frames)
     item = merged[0]
     assert item.frames_seen == 1
     assert item.status == "uncertain", "仅单帧出现的风险应被降级"
@@ -108,8 +161,11 @@ def test_temporal_fuse_downgrades_transient_hit():
     assert item.needs_human_review is True
 
 
-def test_temporal_fuse_single_image():
-    merged = SafetyAnalysisPipeline._temporal_fuse([(0, "a.jpg", [_finding("food_or_drink", 0.5)])], 1)
+def test_temporal_fuse_single_image(tmp_path):
+    frames = _frames(tmp_path, ["a.jpg"])
+    merged = SafetyAnalysisPipeline._temporal_fuse(
+        [(0, "a.jpg", [_finding("food_or_drink", 0.5)])], frames
+    )
     assert merged[0].temporal_note == "单帧图像输入"
     assert merged[0].persistence == 1.0
 

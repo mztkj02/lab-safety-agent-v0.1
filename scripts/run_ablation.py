@@ -41,6 +41,31 @@ ABLATIONS = {
 }
 
 
+
+def _reports_strategy_version(directory: Path) -> str:
+    """从 run_manifest.json 或任一份报告里读策略版本。"""
+    manifest = directory / "run_manifest.json"
+    if manifest.exists():
+        try:
+            return json.loads(manifest.read_text(encoding="utf-8")).get("strategy_version") or ""
+        except (json.JSONDecodeError, OSError):
+            pass
+    for path in sorted(directory.glob("*_report.json")):
+        try:
+            return json.loads(path.read_text(encoding="utf-8")).get("strategy_version") or ""
+        except (json.JSONDecodeError, OSError):
+            return ""
+    return ""
+
+
+def _current_strategy_version(strategy_path: Path | None) -> str:
+    path = strategy_path or (PROJECT_ROOT / "configs" / "strategy_current.json")
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("version") or ""
+    except (json.JSONDecodeError, OSError):
+        return ""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="消融实验：关闭关键功能做对比")
     parser.add_argument("--labels", default="data/web_labels_test.csv", help="测试集标注 CSV")
@@ -90,14 +115,18 @@ def main() -> None:
         runs.append((label, run_dir, key))
 
     # 参照组：完整系统的既有结果，直接纳入对比，避免重跑一遍浪费调用成本。
-    # 只有在策略版本一致时才可比 —— multi 组是在 v0.2 下跑的。
+    # 只有在策略版本一致时才可比。早前这里把 "v0.2" 写死在代码里：
+    # 换成 v0.3 之后，表头仍然标成 v0.2，数字看着对了其实版本标错。
     ref_dir = PROJECT_ROOT / args.reference if args.reference else None
     if ref_dir and ref_dir.exists() and any(ref_dir.glob("*_report.json")):
-        same_strategy = not args.strategy or "v0.2" in args.strategy
-        if same_strategy:
-            runs.insert(0, ("完整系统（参照，策略 v0.2）", ref_dir, "reference"))
+        ref_version = _reports_strategy_version(ref_dir)
+        cur_version = _current_strategy_version(strategy_path)
+        if not ref_version or not cur_version or ref_version == cur_version:
+            label = f"完整系统（参照，策略 {ref_version or '未知'}）"
+            runs.insert(0, (label, ref_dir, "reference"))
         else:
-            print(f"提示：参照组 {args.reference} 是 v0.2 的结果，与本次策略不同，不纳入对比。")
+            print(f"提示：参照组 {args.reference} 是 {ref_version} 的结果，"
+                  f"本次策略是 {cur_version}，不纳入对比。")
 
     labels = load_labels(PROJECT_ROOT / args.labels)
     results = []
@@ -106,9 +135,12 @@ def main() -> None:
         results.append((label, directory, evaluate_run(labels, preds, load_costs(directory))))
 
     md = render_markdown(results)
-    md_path = out_root / "ablation_comparison.md"
+    # 输出名与文档引用统一为 comparison.*：早前这里写 ablation_comparison.*，
+    # 而 docs 里引用的是 comparison.*，于是同一个目录常年并存两套数字，
+    # 评审打开哪一份都可能对不上报告。
+    md_path = out_root / "comparison.md"
     md_path.write_text(md, encoding="utf-8")
-    json_path = out_root / "ablation_comparison.json"
+    json_path = out_root / "comparison.json"
     json_path.write_text(
         json.dumps({name: m for name, _, m in results}, ensure_ascii=False, indent=2),
         encoding="utf-8",

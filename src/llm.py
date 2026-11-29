@@ -214,8 +214,14 @@ class BaseLLM:
 class MockLLM(BaseLLM):
     """确定性模拟，用于无 API 环境跑通全流程。
 
-    为了能在课堂上演示“Agent 自主调用工具”，第一轮会先申请工具、
-    拿到观察结果后再给出结论 —— 与真实模型的行为路径一致。
+    为了在课堂上演示「Agent 自主调用工具」的**界面效果**，当提示词里确实带有
+    工具清单时，第一轮会先申请工具、拿到观察结果后再给结论。
+
+    注意两点，别把模拟当证据：
+    1. 这里的工具申请是写死的，不代表真实模型一定会调（实测真实运行时
+       模型一次都没申请过工具，所以后来单独加了“工具规划”步骤）。
+    2. 提示词里没有工具清单（例如 `--no-agent-tools` 消融）时不再模拟申请，
+       否则关掉工具的那一组会一个风险都报不出来，消融对比就失去意义。
     """
 
     mode = "mock"
@@ -248,8 +254,10 @@ class MockLLM(BaseLLM):
                 break  # 文件名只对应一个演示场景，避免模拟数据过度触发
 
         # 第一轮：先申请工具，模拟“Agent 根据分析需要选择工具”
-        # 仅对场景感知任务生效；基础对照系统(baseline)不做工具调用
-        if task == "perception" and findings and "【工具调用结果】" not in prompt:
+        # 仅对场景感知任务生效；基础对照系统(baseline)与 --no-agent-tools
+        # 消融组都不会带工具清单，此时直接给结论（否则对照组一个风险都报不出）。
+        has_tool_manifest = "可用工具" in prompt
+        if task == "perception" and findings and has_tool_manifest and "【工具调用结果】" not in prompt:
             requests = [
                 {"tool": "search_rules", "args": {"query": findings[0]["risk_type"]}},
                 {"tool": "search_cases", "args": {"risk_type": findings[0]["risk_type"]}},
