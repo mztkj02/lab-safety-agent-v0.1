@@ -43,8 +43,21 @@ def _names_of(item: Dict[str, Any]) -> List[str]:
 
 
 def _named_match(item: Dict[str, Any], keywords: Iterable[str]) -> bool:
+    """具体物质对的匹配：短关键词（如「水」）只认完全相等，避免误伤。
+
+    早前对「水」做子串匹配，会把「双氧水」当成水——金属钠 + 双氧水本来是
+    氧化剂/遇水反应的类别对，却被贴成「金属钠遇水」的具体物质对，机理说错了。
+    两个字符以上的关键词才做子串匹配（允许「稀盐酸」命中「盐酸」）。
+    """
     names = [n.lower() for n in _names_of(item)]
-    return any(k.lower() in name or name in k.lower() for k in keywords for name in names)
+    for keyword in keywords:
+        key = keyword.lower()
+        for name in names:
+            if name == key:
+                return True
+            if len(key) >= 2 and (key in name or name in key):
+                return True
+    return False
 
 
 def _pair_key(a: Dict[str, Any], b: Dict[str, Any]) -> Tuple[str, str]:

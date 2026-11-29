@@ -165,3 +165,23 @@ def test_pipeline_reports_inventory_hits_and_compatibility(tmp_path, monkeypatch
     assert "试剂相容性检查" in md and "丙酮" in md
     data = json.loads((tmp_path / "out" / "台面丙酮_高锰酸钾_report.json").read_text(encoding="utf-8"))
     assert data["incompatibility"] and data["inventory_hits"]
+
+def test_short_keyword_does_not_match_longer_name(inventory):
+    """「水」不能匹配到「双氧水」，否则机理会被说成「金属钠遇水」。"""
+    rules = load_rules()
+    inventory.upsert("金属钠", hazard_class="water_reactive", aliases=["sodium metal"])
+    inventory.upsert("双氧水", hazard_class="oxidizer")
+    warnings = check_incompatibility(inventory.items(), rules)
+    hits = [w for w in warnings if set(w["items"]) == {"金属钠", "双氧水"}]
+    assert hits, "类别对（氧化剂 + 遇水反应）仍必须报警"
+    kinds = {w["kind"] for w in hits}
+    assert "named" not in kinds, f"不应命中「金属钠 + 水」的具体物质对：{hits}"
+
+
+def test_named_pair_matches_longer_registered_name(inventory):
+    """「稀盐酸」是盐酸溶液，应命中氰化物 + 酸。"""
+    rules = load_rules()
+    inventory.upsert("氰化钾", hazard_class="toxic")
+    inventory.upsert("稀盐酸", hazard_class="acid")
+    warnings = check_incompatibility(inventory.items(), rules)
+    assert any(w["kind"] == "named" and "氰化钾" in w["items"] for w in warnings)

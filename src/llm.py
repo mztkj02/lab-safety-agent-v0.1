@@ -258,14 +258,20 @@ class MockLLM(BaseLLM):
         # 消融组都不会带工具清单，此时直接给结论（否则对照组一个风险都报不出）。
         has_tool_manifest = "可用工具" in prompt
         if task == "perception" and findings and has_tool_manifest and "【工具调用结果】" not in prompt:
+            # 模拟模式也要写清申请理由：报告会原样展示「为什么调这个工具」，
+            # 空着会变成「未说明」，演示时看着像没想清楚。
+            rt = findings[0]["risk_type"]
             requests = [
-                {"tool": "search_rules", "args": {"query": findings[0]["risk_type"]}},
-                {"tool": "search_cases", "args": {"risk_type": findings[0]["risk_type"]}},
+                {"tool": "search_rules", "args": {"query": rt},
+                 "reason": "确认该风险类型在规则库中的等级依据"},
+                {"tool": "search_cases", "args": {"risk_type": rt},
+                 "reason": "查历史上同类风险是否被人工纠正过"},
             ]
             if len(image_paths) == 1:
                 requests.append({
                     "tool": "crop_region",
                     "args": {"left": 0.25, "top": 0.10, "right": 0.85, "bottom": 0.95, "tag": "key_region"},
+                    "reason": "放大关键区域，确认证据细节是否支持定级",
                 })
             return {
                 "scene_description": f"模拟模式：已读取 {primary.name}，需要补充信息后再定级。",
