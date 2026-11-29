@@ -34,7 +34,9 @@ def _load(directory: Path) -> Dict[str, Dict[str, Any]]:
     return out
 
 
-def merge(runs: List[Dict[str, Dict[str, Any]]], k: int, out_dir: Path) -> int:
+def merge(runs, k: int, out_dir: Path) -> int:
+    """runs 可以是报告目录列表，也可以是已经 _load 过的字典列表。"""
+    runs = [_load(Path(r)) if isinstance(r, (str, Path)) else r for r in runs]
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -51,6 +51,7 @@ from self_evolution import (  # noqa: E402
     record_gate_decision,
 )
 from tools import CaseMemory  # noqa: E402
+from ensemble_reports import merge as merge_ensemble  # noqa: E402
 
 CURRENT_STRATEGY = PROJECT_ROOT / "configs" / "strategy_current.json"
 
@@ -227,6 +228,36 @@ def _git_commit() -> str:
         return out.stdout.strip() if out.returncode == 0 else ""
     except Exception:  # noqa: BLE001
         return ""
+
+
+def run_group_ensemble(
+    name: str,
+    samples: List[Dict[str, str]],
+    out_dir: Path,
+    mock: bool,
+    analysis_mode: str,
+    repeats: int,
+    k: int,
+    **kwargs,
+) -> None:
+    """同一组样本重复跑 `repeats` 次，按风险类型投票（>=k 次才保留）写到 out_dir。
+
+    误报在重复跑之间不稳定（同一张正常图这次报、下次不报），真阳性相对稳定，
+    一致投票主要削掉误报：3 次一致投票把测试集误报从 20.9% 压到 7.0%（F1 0.489）。
+    代价是调用与耗时 ×repeats。
+    """
+    if repeats <= 1:
+        run_group(name, samples, out_dir, mock, analysis_mode, **kwargs)
+        return
+    staging = out_dir.parent / f"_{out_dir.name}_runs"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True, exist_ok=True)
+    for index in range(repeats):
+        print(f"\n=== {name}：第 {index + 1}/{repeats} 次运行（投票用）===")
+        run_group(name, samples, staging / f"r{index + 1}", mock, analysis_mode, **kwargs)
+    merged = merge_ensemble([staging / f"r{i + 1}" for i in range(repeats)], k, out_dir)
+    print(f"{name}：{repeats} 次运行合并（{k} 票通过），写出 {merged} 个样本 -> {out_dir}")
 
 
 def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
@@ -410,6 +441,10 @@ def main() -> None:
                         help="每个样本之间的间隔秒数（默认 1.0；免费模型并发低，调大可减少 429）")
     parser.add_argument("--resume", action="store_true",
                         help="断点续跑：不清空输出目录，跳过已有报告的样本")
+    parser.add_argument("--ensemble", type=int, default=1,
+                        help="同一组重复跑几次再投票（默认 1）。3 次一致投票可把误报压到约 7%%")
+    parser.add_argument("--ensemble-k", type=int, default=0,
+                        help="投票门槛：某风险类型至少几次出现才保留（默认等于 --ensemble）")
     parser.add_argument("--limit", type=int, default=0,
                         help="只跑前 N 个样本（0 表示全部），用于先小样本试跑验证链路")
     args = parser.parse_args()
@@ -443,8 +478,11 @@ def main() -> None:
         run_group(names["base"], test_samples, out_root / "base", args.mock, "baseline", **kw)
         run_dirs.append((names["base"], out_root / "base"))
 
+    ensemble_k = args.ensemble_k or args.ensemble
+
     if "multi" in groups:
-        run_group(names["multi"], test_samples, out_root / "multi", args.mock, "multi_agent", **kw)
+        run_group_ensemble(names["multi"], test_samples, out_root / "multi", args.mock,
+                           "multi_agent", args.ensemble, ensemble_k, **kw)
         run_dirs.append((names["multi"], out_root / "multi"))
 
     if "evolved" in groups or args.auto_evolve:
@@ -462,7 +500,8 @@ def main() -> None:
                 gate_fpr_margin=args.gate_fpr_margin,
                 reviewer=args.reviewer or "auto_dev_loop", **kw,
             )
-            run_group(names["evolved"], test_samples, out_root / "evolved", args.mock, "multi_agent", **kw)
+            run_group_ensemble(names["evolved"], test_samples, out_root / "evolved", args.mock,
+                               "multi_agent", args.ensemble, ensemble_k, **kw)
             run_dirs.append((names["evolved"], out_root / "evolved"))
 
     # ---------------- 评测 ----------------

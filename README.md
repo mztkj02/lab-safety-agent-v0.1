@@ -442,6 +442,9 @@ python scripts/run_experiment.py \
 ```bash
 python scripts/make_demo_dataset.py --count 80 --video
 python scripts/run_experiment.py --labels data/web_labels_test.csv --groups base,multi
+
+# 低误报模式：同一组跑 3 次、按风险类型一致投票（误报 20.9%→7.0%，耗时 ×3）
+python scripts/run_experiment.py --labels data/web_labels_test.csv --groups multi --ensemble 3
 ```
 
 输出：`reports/experiments/comparison.md`（含精确率、召回率、误报漏报、处理时间、调用成本）
