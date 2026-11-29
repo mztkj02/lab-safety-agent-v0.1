@@ -118,6 +118,28 @@ def main() -> int:
           f"共 {cases.get('total_cases')} 条，其中有实质信息 {cases.get('informative_cases')} 条，"
           f"空转 {cases.get('empty_spin_cases')} 条")
 
+    section("3b. 试剂登记表与相容性规则")
+    try:
+        from lab_memory import LabInventory
+        from reagent_rules import check_incompatibility, load_rules
+
+        inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+        items = inventory.items()
+        check("登记表可读", bool(items) or True,
+              f"{len(items)} 条（空表也能跑，只是没有试剂命中与相容性提醒）", warn_only=True)
+        compat_rules = load_rules()
+        check("相容性规则可读",
+              bool(compat_rules.get("class_pairs")) and bool(compat_rules.get("named_pairs")),
+              f"类别对 {len(compat_rules.get('class_pairs', []))} 条 / "
+              f"具体物质对 {len(compat_rules.get('named_pairs', []))} 条")
+        warnings = check_incompatibility(items, compat_rules)
+        high = sum(1 for w in warnings if w.get("severity") == "high")
+        check("当前登记表相容性", True,
+              f"{len(warnings)} 条提醒（高风险 {high} 条，含同柜混存 "
+              f"{sum(1 for w in warnings if w.get('same_storage'))} 条）", warn_only=True)
+    except Exception as err:  # noqa: BLE001
+        check("试剂登记表/相容性规则", False, f"读取失败：{err}")
+
     section("4. 实验产物")
     comparison = read_json(PROJECT_ROOT / "reports" / "experiments" / "comparison.json") or {}
     check("三组对比结果", bool(comparison), f"{len(comparison)} 组" if comparison else "缺 reports/experiments/comparison.json",
