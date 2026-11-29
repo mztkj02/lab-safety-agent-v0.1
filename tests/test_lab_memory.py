@@ -185,3 +185,62 @@ def test_named_pair_matches_longer_registered_name(inventory):
     inventory.upsert("稀盐酸", hazard_class="acid")
     warnings = check_incompatibility(inventory.items(), rules)
     assert any(w["kind"] == "named" and "氰化钾" in w["items"] for w in warnings)
+
+def test_utensil_words_do_not_count_as_reagent(inventory):
+    """「酒精灯」是器具，不能据此说画面里有乙醇。"""
+    inventory.upsert("乙醇", hazard_class="flammable", aliases=["酒精", "ethanol"])
+    assert inventory.find("实验台上有酒精灯和试管") == []
+    assert [h["name"] for h in inventory.find("取 5 mL 酒精倒入烧杯")] == ["乙醇"]
+    assert [h["name"] for h in inventory.find("酒精棉球放在托盘上")] == []
+
+def test_knowledge_base_build_and_query(tmp_path):
+    """知识库：构建后可查标注/登记/规则，且换 Agent 只需读库。"""
+    import json
+    import shutil
+
+    root = Path(__file__).resolve().parents[1]
+    proj = tmp_path / "proj"
+    (proj / "data").mkdir(parents=True)
+    for name in ("web_labels_dev.csv", "web_labels_test.csv"):
+        shutil.copy(root / "data" / name, proj / "data" / name)
+    (proj / "memory").mkdir()
+    shutil.copy(root / "memory" / "lab_inventory.json", proj / "memory" / "lab_inventory.json")
+    (proj / "configs").mkdir()
+    shutil.copy(root / "configs" / "reagent_compatibility.json",
+                proj / "configs" / "reagent_compatibility.json")
+    (proj / "rules").mkdir()
+    shutil.copy(root / "rules" / "lab_safety_rules.json", proj / "rules" / "lab_safety_rules.json")
+
+    from knowledge_base import KnowledgeBase, build
+
+    info = build(proj)
+    assert (proj / "knowledge" / "lab_kb.sqlite").exists()
+    assert (proj / "knowledge" / "lab_kb.json").exists()
+    assert info["meta"]["counts"]["labels"] == 84
+    assert info["meta"]["schema_version"] == "1.0"
+
+    kb = KnowledgeBase(proj)
+    assert kb.stats()["rules"] >= 7
+    assert "实验室知识库" in kb.describe()
+    assert kb.class_stats()["normal"]["support"] == 48
+    payload = json.loads((proj / "knowledge" / "lab_kb.json").read_text(encoding="utf-8"))
+    for key in ("meta", "labels", "inventory", "compat_class_pairs", "risk_rules",
+                "vision_model", "class_stats"):
+        assert key in payload
+
+
+def test_vision_prior_is_honest_about_being_weak():
+    """训练产物必须自带「打不过多数类基线」的结论，防止被当成可用检测器。"""
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    model_path = root / "knowledge" / "vision_model.json"
+    if not model_path.exists():
+        pytest.skip("还没有训练产物")
+    data = json.loads(model_path.read_text(encoding="utf-8"))
+    assert "test_accuracy" in data and "majority_baseline_accuracy" in data
+    assert isinstance(data["usable_as_standalone_detector"], bool)
+    assert data["honest_note"], "必须写明这不是深度模型"
+    # 诚实性约束：如果它打不过基线，就不能标记为可单独使用
+    if data["test_accuracy"] <= data["majority_baseline_accuracy"]:
+        assert data["usable_as_standalone_detector"] is False

@@ -130,6 +130,28 @@ def cmd_versions(args) -> None:
         print(f"  {v}{mark}")
 
 
+def cmd_kb(args) -> None:
+    """知识库：构建 / 查看。换 Agent 时直接读它，不用重新训练。"""
+    from knowledge_base import KnowledgeBase, build
+
+    if args.build:
+        info = build(PROJECT_ROOT)
+        print("知识库已重建：knowledge/lab_kb.sqlite + knowledge/lab_kb.json")
+        print(f"  标注 {info['meta']['counts']['labels']} 条｜登记试剂 "
+              f"{info['meta']['counts']['inventory']} 条｜规则 {info['meta']['counts']['rules']} 条")
+        return
+    kb = KnowledgeBase(PROJECT_ROOT)
+    kb.ensure_built()
+    print(kb.describe())
+    vision = kb.data.get("vision_model") or {}
+    if vision:
+        print(f"- 轻量视觉先验：测试集准确率 {vision.get('test_accuracy')}｜"
+              f"macro F1 {vision.get('test_macro_f1')}｜多数类基线 {vision.get('majority_baseline_accuracy')}"
+              f"｜可单独判定：{vision.get('usable_as_standalone_detector')}")
+    print(f"- 文件：knowledge/lab_kb.sqlite、knowledge/lab_kb.json（schema "
+          f"{kb.data.get('meta', {}).get('schema_version')}）")
+
+
 def cmd_annotate(args) -> None:
     """人工登记一条试剂/物品：登记后长期有效，之后的分析都会带上它。"""
     inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
@@ -293,6 +315,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", required=True, help="例如 v0.1")
     p.add_argument("--approved-by", default="", help="操作人姓名")
     p.set_defaults(func=cmd_rollback)
+
+    p = sub.add_parser("kb", help="知识库：构建/查看（Agent 无关，换模型不用重训）")
+    p.add_argument("--build", action="store_true", help="从标注/登记表/规则/视觉先验重建知识库")
+    p.set_defaults(func=cmd_kb)
 
     p = sub.add_parser("annotate", help="人工登记一条试剂/物品（长期记忆）")
     p.add_argument("--name", required=True, help="名称，如 丙酮")

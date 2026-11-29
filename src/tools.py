@@ -41,6 +41,10 @@ class ToolLogger:
 class SafetyRuleRetriever:
     """安全规则检索。针对中文做了字符级相似度补强。"""
 
+    def all_rules(self) -> List[Dict[str, Any]]:
+        """整表读取，供「模型没给检索词」时退化成规则概览。"""
+        return list(self.rules)
+
     def __init__(self, rules_path: Path):
         self.rules_path = rules_path
         self.rules: List[Dict[str, Any]] = json.loads(rules_path.read_text(encoding="utf-8"))

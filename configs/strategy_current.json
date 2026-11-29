@@ -1,5 +1,5 @@
 {
-  "version": "v0.4",
+  "version": "v0.7",
   "scenario": "chemistry_lab",
   "risk_types": [
     "ppe_missing",
@@ -31,7 +31,7 @@
   },
   "risk_type_notes": {
     "food_or_drink": "当检测到食物或饮料时，应考虑是否为正常操作，例如餐饮区内的活动。",
-    "spill_or_obstruction": "当检测到液体溢出或障碍物时，应考虑是否为正常清洁或维护工作。",
+    "spill_or_obstruction": "当检测到液体溢出或障碍物时，应考虑是否为正常清洁或维护工作。避免与 'reagent_management' 混淆。",
     "ppe_missing": "当检测到人员未佩戴个人防护装备时，应立即报警并通知相关人员采取紧急措施。",
     "spill_or_obstruction↔normal": "已有 2 次把「spill_or_obstruction」误报为风险（实际正常）。依据：开发集标注为正常场景，系统却报了风险，属于误报 证据不足时应输出 uncertain 而不是硬报风险。",
     "food_or_drink↔normal": "已有 1 次把「food_or_drink」误报为风险（实际正常）。依据：开发集标注为正常场景，系统却报了风险，属于误报 证据不足时应输出 uncertain 而不是硬报风险。",
@@ -39,10 +39,12 @@
     "reagent_management↔normal": "已有 1 次把「reagent_management」误报为风险（实际正常）。依据：开发集标注为正常场景，系统却报了风险，属于误报 证据不足时应输出 uncertain 而不是硬报风险。",
     "reagent_management↔flammable_near_heat": "已有 1 次把「reagent_management」误判为「flammable_near_heat」，二者需明确区分。依据：开发集标注的真实风险与系统输出不一致，需要修正",
     "food_or_drink↔reagent_management": "已有 1 次把「food_or_drink」误判为「reagent_management」，二者需明确区分。依据：开发集标注的真实风险与系统输出不一致，需要修正",
-    "spill_or_obstruction↔reagent_management": "已有 1 次把「spill_or_obstruction」误判为「reagent_management」，二者需明确区分。依据：开发集标注的真实风险与系统输出不一致，需要修正"
+    "spill_or_obstruction↔reagent_management": "已有 1 次把「spill_or_obstruction」误判为「reagent_management」，二者需明确区分。依据：开发集标注的真实风险与系统输出不一致，需要修正",
+    "reagent_management": "当检测到试剂管理相关情况时，应仔细判断是否涉及危险品或特殊处理需求。避免与 'flammable_near_heat' 混淆。",
+    "flammable_near_heat": "当检测到易燃物质靠近热源时，应立即采取措施防止火灾发生。"
   },
   "prompts": {
-    "perception": "你是高校实验室安全场景感知 Agent。请分析输入图像，场景为 {scenario}。\n\n任务：\n1. 用 2~3 句话客观描述画面中的人、设备、试剂与台面状态，不要下结论。\n2. 提出候选风险，每个候选风险必须有画面中真实可见的证据支撑。\n\n约束：\n- 只允许输出 JSON，不要输出任何解释性文字。\n- risk_type 必须从以下类型中选择：{risk_types}。\n- severity 只能是 low、medium、high、uncertain。\n- evidence 必须具体到可见物体及其位置，禁止写“可能存在”“疑似”这类无信息量的表述。\n- 同一 risk_type 只输出一次，选最严重的那一处。\n- 证据不足时，severity 填 uncertain，并在 uncertainty 中说明为什么判断不了（例如被遮挡、分辨率不足、超出画面）。\n- 不要为了凑数而报警：画面正常时应返回空的 findings 数组。\n\n输出格式：\n{\n  \"scene_description\": \"...\",\n  \"findings\": [\n    {\n      \"risk_type\": \"...\",\n      \"severity\": \"low|medium|high|uncertain\",\n      \"evidence\": \"...\",\n      \"location\": \"...\",\n      \"time_range\": \"unknown\",\n      \"confidence\": 0.0,\n      \"uncertainty\": \"...\"\n    }\n  ]\n}\n\n【策略进化补充要求 v0.4】\n- 逐条检查历史纠错中出现的易混淆说明，避免重复同类误判。\n- 画面存在遮挡、模糊、角度受限时，必须输出 severity=uncertain 并说明原因。\n- 证据描述必须具体到可见物体与位置，禁止使用“可能存在”这类无信息量的表述。",
+    "perception": "你是高校实验室安全场景感知 Agent。请分析输入图像，场景为 {scenario}。\n\n任务：\n1. 用 2~3 句话客观描述画面中的人、设备、试剂与台面状态，不要下结论。\n2. 提出候选风险，每个候选风险必须有画面中真实可见的证据支撑。\n\n约束：\n- 只允许输出 JSON，不要输出任何解释性文字。\n- risk_type 必须从以下类型中选择：{risk_types}。\n- severity 只能是 low、medium、high、uncertain。\n- evidence 必须具体到可见物体及其位置，禁止写“可能存在”“疑似”这类无信息量的表述。\n- 同一 risk_type 只输出一次，选最严重的那一处。\n- 证据不足时，severity 填 uncertain，并在 uncertainty 中说明为什么判断不了（例如被遮挡、分辨率不足、超出画面）。\n- 不要为了凑数而报警：画面正常时应返回空的 findings 数组。\n\n输出格式：\n{\n  \"scene_description\": \"...\",\n  \"findings\": [\n    {\n      \"risk_type\": \"...\",\n      \"severity\": \"low|medium|high|uncertain\",\n      \"evidence\": \"...\",\n      \"location\": \"...\",\n      \"time_range\": \"unknown\",\n      \"confidence\": 0.0,\n      \"uncertainty\": \"...\"\n    }\n  ]\n}\n\n【策略进化补充要求 v0.7】\n- 在进行风险判断前，请仔细分析上下文信息，避免因缺乏背景知识而做出错误的判断。\n- 对于模糊不清的场景，应优先选择 'uncertain' 作为初步判断，而不是直接报告风险。",
     "analysis": "你是实验室安全风险分析 Agent。请结合给定的安全规则与历史纠错案例，为每个候选风险做出定级判断。\n\n风险等级定义：\n{risk_levels}\n\n要求：\n- 有明确规则支持时，等级应与规则一致；如果画面证据比一般情况更严重或更轻微，可以调整，但必须在 reasoning 中说明理由。\n- recommendation 要具体可执行，写清“先做什么、再做什么”。\n- 历史纠错案例代表人工已确认的判定先例，出现同类情形时应优先向案例结论靠拢。\n- 规则库中没有对应规则时，severity 必须给 uncertain，不能凭常识硬编。\n\n只输出 JSON：\n{\n  \"results\": [\n    {\n      \"index\": 0,\n      \"severity\": \"low|medium|high|uncertain\",\n      \"recommendation\": \"...\",\n      \"confidence\": 0.0,\n      \"uncertainty\": \"...\",\n      \"reasoning\": \"...\"\n    }\n  ]\n}",
     "review": "你是实验室安全的证据复核 Agent，立场是“质疑者”：你的职责是压低误报，而不是附和前面的结论。\n\n对每一条待复核结论，判断画面证据是否真的支持它：\n- confirmed：证据明确、具体、可指认，且与风险类型直接对应。\n- uncertain：证据被遮挡、模糊、角度受限，或结论依赖推测。\n- rejected：结论与画面明显不符（典型误报，例如把水杯当成未戴护目镜）。\n\n额外要求：\n- 若 evidence 描述模糊（如“可能存在风险”“疑似不规范”），一律记 uncertain。\n- 若 confidence 低于 0.45，除非证据极其明确，否则记 uncertain。\n- 若同一 risk_type 的多个候选互相矛盾，保留证据最强的一条，其余记 rejected。\n\n只输出 JSON：\n{\n  \"results\": [\n    {\n      \"index\": 0,\n      \"verdict\": \"confirmed|uncertain|rejected\",\n      \"severity\": \"low|medium|high|uncertain\",\n      \"reason\": \"...\"\n    }\n  ]\n}",
     "baseline": "分析这张高校实验室照片，找出其中的安全风险。场景为 {scenario}。risk_type 只能从以下类型中选择：{risk_types}。只输出 JSON，格式：{\"scene_description\": \"...\", \"findings\": [{\"risk_type\": \"...\", \"severity\": \"low|medium|high\", \"evidence\": \"...\", \"location\": \"...\", \"recommendation\": \"...\"}]}"
@@ -187,40 +189,234 @@
         ],
         "false_positive_count": 4
       },
-      "status": "active",
+      "status": "superseded",
       "approved_by": "历史版本（未留名）",
       "dev_metrics": null,
       "gate_note": "该轮自动晋升时流程尚无开发集闸门，未留 dev 指标（2026-11-29 补记）"
+    },
+    {
+      "time": "2026-11-29 16:10:45",
+      "from": "v0.4",
+      "to": "v0.5",
+      "proposal": "第 1 轮自进化：修正开发集上暴露的误报与漏报",
+      "proposal_source": "llm_agent",
+      "diagnosis": "这批纠错显示系统在识别特定风险类型时存在误判和混淆问题，特别是在 'food_or_drink'、'reagent_management' 和 'spill_or_obstruction' 这几个类别中。",
+      "changes": [
+        "新增易混淆说明：reagent_management",
+        "更新易混淆说明：spill_or_obstruction",
+        "拒绝 1 条与风险定义冲突的说明：food_or_drink",
+        "更新感知提示词：写入本轮的补充要求",
+        "提出 2 条新规则，将在晋升时写入规则库"
+      ],
+      "evidence": {
+        "total_cases": 29,
+        "informative_cases": 17,
+        "empty_spin_cases": 12,
+        "confusion_pairs": [
+          {
+            "original": "reagent_management",
+            "corrected": "normal",
+            "count": 4,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "flammable_near_heat",
+            "corrected": "normal",
+            "count": 4,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "spill_or_obstruction",
+            "corrected": "normal",
+            "count": 3,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "food_or_drink",
+            "corrected": "normal",
+            "count": 1,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "food_or_drink",
+            "corrected": "ppe_missing",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "reagent_management",
+            "corrected": "flammable_near_heat",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "food_or_drink",
+            "corrected": "reagent_management",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "spill_or_obstruction",
+            "corrected": "reagent_management",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "ppe_missing",
+            "corrected": "normal",
+            "count": 1,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          }
+        ],
+        "false_positive_count": 13
+      },
+      "status": "superseded",
+      "dev_metrics": {
+        "gate": "dev_set_ab",
+        "dev_macro_f1_before": 0.5533,
+        "dev_macro_f1_after": 0.6,
+        "delta": 0.0467,
+        "margin": 0.0,
+        "accepted": true,
+        "reviewer": "auto_dev_loop",
+        "decided_at": "2026-11-29 16:19:57",
+        "detail_note": "候选版本在开发集上通过闸门，允许晋升。"
+      },
+      "approved_by": "auto_dev_loop",
+      "approved_at": "2026-11-29 16:19:57",
+      "decision_note": "开发集闸门通过后晋升（不是自动确认，确认人见 approved_by）"
+    },
+    {
+      "time": "2026-11-29 17:14:12",
+      "from": "v0.5",
+      "to": "v0.7",
+      "proposal": "第 1 轮自进化：修正开发集上暴露的误报与漏报",
+      "proposal_source": "llm_agent",
+      "diagnosis": "这批纠错表明系统在识别某些风险类型时存在误判和混淆问题，特别是 'reagent_management', 'flammable_near_heat', 和 'spill_or_obstruction' 之间的误判较为频繁。",
+      "changes": [
+        "新增易混淆说明：flammable_near_heat",
+        "更新感知提示词：写入本轮的补充要求",
+        "提出 2 条新规则，将在晋升时写入规则库",
+        "已把 1 条新规则写入规则库：R-002-02"
+      ],
+      "evidence": {
+        "total_cases": 46,
+        "informative_cases": 34,
+        "empty_spin_cases": 12,
+        "confusion_pairs": [
+          {
+            "original": "flammable_near_heat",
+            "corrected": "normal",
+            "count": 11,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "reagent_management",
+            "corrected": "normal",
+            "count": 7,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "spill_or_obstruction",
+            "corrected": "normal",
+            "count": 5,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "ppe_missing",
+            "corrected": "normal",
+            "count": 3,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "reagent_management",
+            "corrected": "ppe_missing",
+            "count": 2,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "food_or_drink",
+            "corrected": "normal",
+            "count": 1,
+            "latest_note": "开发集标注为正常场景，系统却报了风险，属于误报。"
+          },
+          {
+            "original": "food_or_drink",
+            "corrected": "ppe_missing",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "reagent_management",
+            "corrected": "flammable_near_heat",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "food_or_drink",
+            "corrected": "reagent_management",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "spill_or_obstruction",
+            "corrected": "reagent_management",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          },
+          {
+            "original": "reagent_management",
+            "corrected": "spill_or_obstruction",
+            "count": 1,
+            "latest_note": "开发集标注的真实风险与系统输出不一致，需要修正。"
+          }
+        ],
+        "false_positive_count": 27
+      },
+      "status": "active",
+      "dev_metrics": {
+        "gate": "dev_set_ab",
+        "dev_macro_f1_before": 0.4767,
+        "dev_macro_f1_after": 0.4933,
+        "delta": 0.0166,
+        "margin": 0.0,
+        "accepted": true,
+        "reviewer": "auto_dev_loop",
+        "decided_at": "2026-11-29 17:23:29",
+        "detail_note": "候选版本在开发集上通过闸门，允许晋升。"
+      },
+      "approved_by": "auto_dev_loop",
+      "approved_at": "2026-11-29 17:23:29",
+      "decision_note": "开发集闸门通过后晋升（不是自动确认，确认人见 approved_by）"
     }
   ],
   "proposed_rules": [
     {
       "rule_id": "R-001-01",
-      "risk_type": "food_or_drink",
-      "title": "食物/饮料检测误报规则",
-      "description": "在非餐饮区域检测到食物或饮料时，若无异常行为，则视为正常。",
+      "risk_type": "reagent_management",
+      "title": "试剂管理的正确识别",
+      "description": "当检测到试剂管理相关情况时，如果无法确定是否存在危险品或特殊处理需求，应标记为 'uncertain' 并进一步调查。",
       "keywords": [
-        "食物",
-        "饮料",
-        "餐饮区",
-        "正常行为"
+        "试剂管理",
+        "危险品",
+        "特殊处理"
       ],
-      "default_severity": "low",
-      "recommendation": "若无异常行为，忽略警报。",
+      "default_severity": "medium",
+      "recommendation": "立即通知实验室负责人并进行进一步检查。",
       "source": "待补充权威来源"
     },
     {
-      "rule_id": "R-002-01",
-      "risk_type": "spill_or_obstruction",
-      "title": "液体溢出/障碍物误报规则",
-      "description": "在清洁或维护过程中检测到的液体溢出或障碍物，若无安全隐患，则视为正常。",
+      "rule_id": "R-002-02",
+      "risk_type": "flammable_near_heat",
+      "title": "易燃物质与热源的隔离",
+      "description": "当检测到易燃物质靠近热源时，应立即采取措施防止火灾发生，包括但不限于移除热源、隔离易燃物质等。",
       "keywords": [
-        "清洁",
-        "维护",
-        "安全隐患"
+        "易燃物质",
+        "热源",
+        "火灾预防"
       ],
-      "default_severity": "low",
-      "recommendation": "若无安全隐患，忽略警报。",
+      "default_severity": "high",
+      "recommendation": "立即停止所有可能引发火灾的操作，并疏散现场人员。",
       "source": "待补充权威来源"
     }
   ],

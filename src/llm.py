@@ -257,6 +257,15 @@ class MockLLM(BaseLLM):
         # 仅对场景感知任务生效；基础对照系统(baseline)与 --no-agent-tools
         # 消融组都不会带工具清单，此时直接给结论（否则对照组一个风险都报不出）。
         has_tool_manifest = "可用工具" in prompt
+        if task == "tool_plan" and has_tool_manifest:
+            # 模拟模式也要演示「先规划工具」这一阶段，否则 mock 下工具调用会凭空消失
+            actions = [
+                {"tool": "search_rules", "args": {"query": findings[0]["risk_type"] if findings else "spill_or_obstruction"},
+                 "reason": "确认该风险类型在规则库中的等级依据"},
+                {"tool": "search_cases", "args": {"risk_type": findings[0]["risk_type"] if findings else "spill_or_obstruction"},
+                 "reason": "查历史上同类风险是否被人工纠正过"},
+            ]
+            return {"tool_requests": actions}
         if task == "perception" and findings and has_tool_manifest and "【工具调用结果】" not in prompt:
             # 模拟模式也要写清申请理由：报告会原样展示「为什么调这个工具」，
             # 空着会变成「未说明」，演示时看着像没想清楚。

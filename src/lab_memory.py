@@ -181,17 +181,35 @@ class LabInventory:
     def items(self) -> List[Dict[str, Any]]:
         return list(self.load().get("items") or [])
 
+    #: 别名后面跟这些字时，说明是器具/耗材而不是试剂本身。
+    #: 典型例子：「酒精灯」是加热器具，不能据此判定画面里有乙醇。
+    _UTENSIL_SUFFIX = ("灯", "棉", "棉球", "炉", "喷灯", "温度计")
+
     def find(self, text: str) -> List[Dict[str, Any]]:
-        """在一段文本里找登记过的试剂（名称或别名出现即算命中）。"""
+        """在一段文本里找登记过的试剂（名称或别名出现即算命中）。
+
+        会排除「酒精灯 / 酒精棉 / 酒精炉」这类器具词：它们含试剂别名，
+        但指的是器材，命中会导致「场景里出现乙醇」这种不实结论。
+        """
         text = (text or "").lower()
         if not text:
             return []
         hits = []
         for item in self.items():
             names = [item.get("name", ""), *(item.get("aliases") or [])]
-            if any(n and n.lower() in text for n in names):
+            if any(n and self._match_name(text, n.lower()) for n in names):
                 hits.append(item)
         return hits
+
+    @classmethod
+    def _match_name(cls, text: str, name: str) -> bool:
+        start = text.find(name)
+        while start != -1:
+            tail = text[start + len(name): start + len(name) + 3]
+            if not tail.startswith(cls._UTENSIL_SUFFIX):
+                return True
+            start = text.find(name, start + len(name))
+        return False
 
     def by_storage(self) -> Dict[str, List[Dict[str, Any]]]:
         grouped: Dict[str, List[Dict[str, Any]]] = {}

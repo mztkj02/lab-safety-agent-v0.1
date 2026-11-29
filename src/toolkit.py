@@ -34,6 +34,9 @@ TOOL_MANIFEST = """可用工具（需要时通过 tool_requests 主动申请调�
    检索实验室安全规则库。适用场景：不确定某行为是否违规、需要找判定依据。
 4. search_cases(risk_type)
    检索历史人工纠错案例。适用场景：想知道同类风险过去是怎么被纠正的。
+5. search_kb()
+   查知识库：返回这张图在轻量视觉先验下的类别概率，以及历史标注里最相似的 3 个样本。
+   适用场景：拿不准画面像哪类风险、或想看看类似的图当时是怎么标的。
 
 如果当前信息已经足够，就不要申请工具，直接把 tool_requests 置为空数组。
 每次申请都要带上 reason 字段，用一句话说明「为什么需要这个工具、想确认什么」；
@@ -77,6 +80,7 @@ class ToolRegistry:
             "detect_objects": True,
             "search_rules": True,
             "search_cases": True,
+            "search_kb": True,
             **(enabled or {}),
         }
 
@@ -87,7 +91,18 @@ class ToolRegistry:
         lines = [TOOL_MANIFEST.replace("{max_rounds}", str(self.max_rounds))]
         disabled = [name for name, on in self.enabled.items() if not on]
         if disabled:
-            lines.append(f"\n注意：以下工具本次不可用：{'、'.join(disabled)}。")
+            lines.append(f"\n注意：以下工具不可用：{'、'.join(disabled)}。")
+        # 依赖缺失的工具（Pillow / ultralytics）也提前说明：模型实测会挑
+        # detect_objects，然后拿到一句「未安装」，白花一次调用。
+        missing = []
+        if not self.cropper.available():
+            missing.append("crop_region（缺 Pillow）")
+        try:
+            import ultralytics  # noqa: F401
+        except Exception:  # noqa: BLE001
+            missing.append("detect_objects（缺 ultralytics）")
+        if missing:
+            lines.append(f"\n注意：本机缺少依赖、暂时用不了的：{'；'.join(missing)}。请优先用 search_rules / search_cases。")
         return "\n".join(lines)
 
     def execute(self, request: Dict[str, Any], current_image: Path) -> ToolResult:
@@ -106,6 +121,7 @@ class ToolRegistry:
             "detect_objects": self._detect_objects,
             "search_rules": self._search_rules,
             "search_cases": self._search_cases,
+            "search_kb": self._search_kb,
         }.get(name)
 
         if handler is None:
@@ -236,10 +252,23 @@ class ToolRegistry:
     def _search_rules(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
         query = str(args.get("query") or "")
         if not query:
+            # 模型规划工具时经常只写工具名、不写参数。直接报错等于白花一次调用，
+            # 这里退化成「返回规则库概览」，让它自己从清单里挑依据。
+            overview = self.rules.all_rules() if hasattr(self.rules, "all_rules") else []
+            if not overview:
+                return ToolResult(
+                    tool="search_rules", args=args, ok=False,
+                    observation="缺少 query 参数，且规则库无法整表读取。",
+                    summary="缺少 query",
+                )
+            text = "；".join(
+                f"{r.get('rule_id')} {r.get('title')}（默认 {r.get('default_severity')}）"
+                for r in overview[:6]
+            )
             return ToolResult(
-                tool="search_rules", args=args, ok=False,
-                observation="缺少 query 参数，请给出要查询的风险类型或行为的描述。",
-                summary="缺少 query",
+                tool="search_rules", args=args, ok=True,
+                observation=f"未给 query，返回规则库概览：{text}",
+                summary=f"概览 {min(len(overview), 6)} 条规则",
             )
         hits = self.rules.retrieve(query, top_k=3)
         if not hits:
@@ -258,13 +287,67 @@ class ToolRegistry:
             raw={"rule_ids": [r.get("rule_id") for r in hits]},
         )
 
+    def _search_kb(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
+        """知识库检索：视觉先验 + 历史相似标注。任何 Agent 都能调，不依赖具体模型。"""
+        try:
+            from knowledge_base import KnowledgeBase
+
+            kb = KnowledgeBase(self.project_root)
+            kb.ensure_built()
+            result = kb.nearest(current_image, k=3)
+        except Exception as err:  # noqa: BLE001
+            return ToolResult(
+                tool="search_kb", args=args, ok=False,
+                observation=f"知识库查询失败：{err}",
+                summary="知识库不可用",
+            )
+        if not result:
+            return ToolResult(
+                tool="search_kb", args=args, ok=True,
+                observation="知识库里还没有视觉先验模型，先跑 scripts/train_vision_kb.py 生成。",
+                summary="缺少视觉先验",
+            )
+        data = result[0]
+        metrics = (kb.data.get("vision_model") or {}) if hasattr(kb, "data") else {}
+        acc = metrics.get("test_accuracy")
+        base = metrics.get("majority_baseline_accuracy")
+        caveat = ""
+        if isinstance(acc, (int, float)) and isinstance(base, (int, float)):
+            caveat = f"（测试集准确率 {acc:.2f}，全猜多数类能到 {base:.2f}，先验不能单独判定）"
+        prior = "；".join(f"{p['risk_type']} {p['prob']:.2f}" for p in data["prior"][:3])
+        neighbours = "；".join(
+            f"{n['sample_id']}（标注 {n['risk_type']}，距离 {n['distance']}）" for n in data["neighbours"]
+        )
+        return ToolResult(
+            tool="search_kb", args=args, ok=True,
+            observation=(
+                f"视觉先验（轻量模型，仅供参考）：{prior}。"
+                f"历史最相似标注：{neighbours or '无'}。"
+                f"注意：先验来自 84 张标注图的特征+逻辑回归{caveat}，"
+                "不能替代你看到的画面证据；历史相似样本的标注才是更可靠的参考。"
+            ),
+            summary=f"先验 {data['prior'][0]['risk_type']}（{data['prior'][0]['prob']:.2f}）+ {len(data['neighbours'])} 个相似样本",
+            raw=data,
+        )
+
     def _search_cases(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
         risk_type = str(args.get("risk_type") or "")
         if not risk_type:
+            recent = self.memory.load()[-5:]
+            if not recent:
+                return ToolResult(
+                    tool="search_cases", args=args, ok=False,
+                    observation="缺少 risk_type 参数，案例库当前也是空的。",
+                    summary="缺少 risk_type",
+                )
+            text = "；".join(
+                f"{c.get('original_risk_type')}→{c.get('correct_risk_type') or '未改'}"
+                for c in recent
+            )
             return ToolResult(
-                tool="search_cases", args=args, ok=False,
-                observation="缺少 risk_type 参数。",
-                summary="缺少 risk_type",
+                tool="search_cases", args=args, ok=True,
+                observation=f"未给 risk_type，返回最近 {len(recent)} 条纠错案例：{text}",
+                summary=f"最近 {len(recent)} 条案例",
             )
         cases = self.memory.retrieve(risk_type, limit=3)
         if not cases:

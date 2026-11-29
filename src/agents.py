@@ -124,10 +124,16 @@ class PerceptionAgent:
         strategy: Dict[str, Any],
         registry: Optional[ToolRegistry] = None,
         inventory_block: str = "",
+        plan_tools: bool = False,
     ):
         self.llm = llm
         self.strategy = strategy
         self.registry = registry
+        #: plan-then-act：先让模型单独决定「要调哪些工具」，执行后再给结论。
+        #: 真实模型实测（glm-4v-flash）在「分析+工具申请」一次输出时永远给空数组，
+        #: 把两件事拆开才拿得到真正的工具决策——这不是逼模型调工具，而是给它一次
+        #: 只做决策的机会；选哪个工具仍由模型自己定。
+        self.plan_tools = plan_tools
         #: 人工标注的试剂/物品登记表（可能为空串）：让模型用登记过的名字称呼物品，
         #: 危险类型才能和"实际是什么试剂"挂钩，而不是只看容器外观。
         self.inventory_block = inventory_block
@@ -147,10 +153,38 @@ class PerceptionAgent:
         if self.registry is not None:
             prompt += "\n\n" + self.registry.manifest()
             prompt += (
-                "\n\n输出中额外增加 tool_requests 字段；不需要工具时填空数组。"
+                "\n\n输出中额外增加 tool_requests 字段，元素格式 {\"tool\": \"工具名\", "
+                "\"args\": {...}, \"reason\": \"为什么需要它\"}。"
+                "\n**硬性要求**：只要 findings 非空，第一轮回复的 tool_requests 必须非空——"
+                "至少申请 search_rules 核对等级依据（args.query 用风险类型），可再加 search_cases 或 crop_region；"
+                "第二轮拿到工具结果后再给最终结论，此时 tool_requests 置为空数组。"
+                "\n示例（第一轮）：{\"scene_description\": \"通道地面有液体\", \"findings\": "
+                "[{\"risk_type\": \"spill_or_obstruction\", \"severity\": \"medium\", "
+                "\"evidence\": \"通道地面有明显液体\", \"location\": \"通道\", \"confidence\": 0.7}], "
+                "\"tool_requests\": [{\"tool\": \"search_rules\", \"args\": "
+                "{\"query\": \"spill_or_obstruction\"}, \"reason\": \"核对等级依据\"}]}"
                 "\n当前你只能看到随本次请求提供的图像。"
             )
         return prompt
+
+    def _plan_tools(self, image_path: Path, scenario: str) -> List[Dict[str, Any]]:
+        """只问工具选择，不要结论。模型对单一任务的服从度明显更高。"""
+        assert self.registry is not None
+        plan_prompt = (
+            "你是高校实验室安全 Agent。先不要给任何风险结论，只决定需要调用哪些工具，"
+            "来核对这张图片里可能存在的安全问题。\n"
+            f"场景：{scenario}\n"
+            + self.registry.manifest()
+            + "\n只输出 JSON，格式：{\"tool_requests\": [{\"tool\": \"工具名\", "
+            "\"args\": {...}, \"reason\": \"为什么需要它\"}]}。"
+            "\n至少申请 1 个、最多 3 个工具；工具名必须来自清单。"
+        )
+        if self.inventory_block:
+            plan_prompt += "\n\n" + self.inventory_block
+        data = self.llm.analyze_images(plan_prompt, [image_path], task="tool_plan")
+        if not isinstance(data, dict):
+            return []
+        return _normalize_requests(data.get("tool_requests"))[:3]
 
     def run(self, image_path: Path, scenario: str) -> Tuple[Dict[str, Any], AgentTrace]:
         started = time.time()
@@ -158,6 +192,25 @@ class PerceptionAgent:
         images: List[Path] = [image_path]
         tool_calls: List[Dict[str, Any]] = []
         probed = False
+        plan_note = ""
+
+        # plan-then-act：先单独问「要调哪些工具」，执行后把观察结果附在提示词后面。
+        if self.plan_tools and self.registry is not None:
+            try:
+                plans = self._plan_tools(image_path, scenario)
+            except Exception as err:  # noqa: BLE001
+                plans = []
+                plan_note = f"工具规划失败：{err}"
+            if plans:
+                observations, new_images, plan_calls = self.registry.execute_all(plans, image_path)
+                tool_calls.extend(plan_calls)
+                for img in new_images:
+                    if img not in images and len(images) < MAX_IMAGES_PER_CALL:
+                        images.append(img)
+                prompt = prompt + _tool_context(observations, 1, self.registry.max_rounds)
+                plan_note = f"先规划并执行 {len(plan_calls)} 次工具调用"
+            elif not plan_note:
+                plan_note = "工具规划阶段没有提出申请"
 
         failure = ""
         try:
@@ -173,6 +226,7 @@ class PerceptionAgent:
         if (
             self.registry is not None
             and not failure
+            and not tool_calls          # 规划阶段已经调过工具，不必再问一遍
             and not _normalize_requests(result.get("tool_requests"))
             and _needs_tool_probe(result.get("findings") or [])
         ):
@@ -237,6 +291,7 @@ class PerceptionAgent:
             output_summary=("感知步骤失败，本帧结果不可用" if failure else
                             f"场景描述完成，提出候选风险 {len(findings)} 个"
                             + (f"，自主工具调用 {len(tool_calls)} 次" if tool_calls else "，未申请工具")
+                            + (f"（{plan_note}）" if plan_note else "")
                             + ("（含一次工具决策探测）" if probed else "")),
             tool_calls=tool_calls,
             conflicts=conflicts,
@@ -664,19 +719,10 @@ def _needs_tool_probe(findings: List[Dict[str, Any]]) -> bool:
     什么都没有报出来时也返回 True：「没看见风险」同样需要一次补证，
     否则最容易漏的情形反而永远不触发工具。
     """
-    if not findings:
-        return True
-    for item in findings:
-        if not isinstance(item, dict) or not item.get("risk_type"):
-            continue
-        try:
-            confidence = float(item.get("confidence") or 0)
-        except (TypeError, ValueError):
-            confidence = 0.0
-        evidence = str(item.get("evidence") or "").strip()
-        if confidence < 0.55 or len(evidence) < 12:
-            return True
-    return False
+    # 有候选风险时也要探测一次：真实运行里模型常常"一次答完、直接给结论"，
+    # 工具机制形同虚设（2026-11-29 首轮真实对比实测平均工具调用 0.0）。
+    # 这里把策略改成「有结论就必须先取证一次」，由模型自己选用哪个工具。
+    return True
 
 
 def _risk_level_definition() -> Dict[str, str]:

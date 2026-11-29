@@ -174,7 +174,10 @@ class SafetyAnalysisPipeline:
         traces: List[AgentTrace] = []
 
         perception_agent = PerceptionAgent(
-            self.llm, self.strategy, registry=registry, inventory_block=self.inventory_block
+            self.llm, self.strategy, registry=registry,
+            inventory_block=self.inventory_block,
+            # 只有多 Agent 形态才做工具规划；baseline 保持「单模型直出」不变
+            plan_tools=self.analysis_mode != "baseline",
         )
         perception, trace = perception_agent.run(image_path, scenario)
         traces.append(trace)
