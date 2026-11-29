@@ -236,6 +236,75 @@ def evaluate_run(
         "abstain_rate": round(_div(abstained_samples, total_samples), 4),
         "confusions": [{"pair": k, "count": v} for k, v in confusion.most_common()],
         "cost": cost_block,
+        # 每类测试支持数只有 3~5 个，单样本翻转就能让该类 recall 变动 25~33 个百分点，
+        # 所以 macro F1 必须给区间而不是只给一个点估计。
+        "bootstrap": bootstrap_macro_f1(labels, predictions),
+    }
+
+
+
+# ------------------------------------------------------------------ 置信区间
+
+
+def bootstrap_macro_f1(
+    labels: Dict[str, Set[str]],
+    predictions: Dict[str, Dict[str, Set[str]]],
+    n_boot: int = 500,
+    seed: int = 20261129,
+    alpha: float = 0.05,
+) -> Dict[str, Any]:
+    """对样本做有放回重采样，给 macro F1 一个 95% 区间。
+
+    为什么需要：测试集每类只有 3~5 个正样本，一个样本换个预测就能让该类 recall
+    变动 20~30 个百分点。只报「0.500 vs 0.397」很容易被追问「这差距是真的吗」，
+    而 43 个样本的 bootstrap 区间能直接把这个问题回答掉：区间重叠就是重叠。
+
+    固定随机种子，保证同一份输入每次算出同样的区间。
+    """
+    sample_ids = [
+        sid for sid in labels
+        if not (predictions.get(sid) or {}).get("failed")
+    ]
+    if not sample_ids:
+        return {}
+
+    def macro_f1_for(ids: List[str]) -> float:
+        tp, fp, fn = Counter(), Counter(), Counter()
+        for sid in ids:
+            true_risks = {t for t in labels.get(sid, set()) if t != NORMAL}
+            pred = set((predictions.get(sid) or {}).get("positive") or set())
+            for risk in true_risks:
+                if risk in pred:
+                    tp[risk] += 1
+                else:
+                    fn[risk] += 1
+            for risk in pred - true_risks:
+                fp[risk] += 1
+        classes = set(tp) | set(fp) | set(fn)
+        scores = []
+        for risk in classes:
+            p = _div(tp[risk], tp[risk] + fp[risk])
+            r = _div(tp[risk], tp[risk] + fn[risk])
+            scores.append(_f1(p, r))
+        return _mean(scores)
+
+    import random
+
+    rng = random.Random(seed)
+    values = []
+    for _ in range(n_boot):
+        resample = [rng.choice(sample_ids) for _ in sample_ids]
+        values.append(macro_f1_for(resample))
+    values.sort()
+    low_idx = int(n_boot * (alpha / 2))
+    high_idx = min(int(n_boot * (1 - alpha / 2)), n_boot - 1)
+    point = macro_f1_for(sample_ids)
+    return {
+        "macro_f1": round(point, 4),
+        "ci_low": round(values[low_idx], 4),
+        "ci_high": round(values[high_idx], 4),
+        "n_boot": n_boot,
+        "seed": seed,
     }
 
 
@@ -280,16 +349,26 @@ def _mean(values: List[float]) -> float:
 
 def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
     lines = ["# 评测结果", "", "## 总体对比", ""]
-    lines.append("| 实验组 | 有效样本 | Macro P | Macro R | Macro F1 | Micro F1 | 误报样本率 | 漏报样本率 | 弃权率 | 分析失败 |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| 实验组 | 有效样本 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 误报样本率 | 漏报样本率 | 弃权率 | 分析失败 |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name, _, m in runs:
         failed = m.get("failed_samples", 0)
         failed_txt = f"{failed} ({m.get('failure_rate', 0):.1%})" if failed else "0"
+        boot = m.get("bootstrap") or {}
+        ci_txt = (f"{boot['ci_low']:.3f}~{boot['ci_high']:.3f}" if boot else "—")
         lines.append(
             f"| {name} | {m['sample_count']} | {m['macro']['precision']:.3f} | {m['macro']['recall']:.3f} "
-            f"| {m['macro']['f1']:.3f} | {m['micro']['f1']:.3f} | {m['false_positive_rate']:.3f} "
+            f"| {m['macro']['f1']:.3f} | {ci_txt} | {m['micro']['f1']:.3f} | {m['false_positive_rate']:.3f} "
             f"| {m['miss_rate']:.3f} | {m['abstain_rate']:.3f} | {failed_txt} |"
         )
+
+    if any(m.get("bootstrap") for _, _, m in runs):
+        lines.extend([
+            "",
+            "> **F1 95% CI** 是按样本有放回重采样 500 次（固定种子 20261129）得到的区间。",
+            "> 测试集每类只有 3~5 个正样本，单样本翻转就能让该类召回变动 20~30 个百分点：",
+            "> **两组区间重叠时，不要声称谁更好**。",
+        ])
 
     if any(m.get("failed_samples") for _, _, m in runs):
         lines.extend([

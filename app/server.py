@@ -68,6 +68,50 @@ def create_app(project_root: Path | None = None) -> Flask:
     def static_files(filename: str):
         return send_from_directory(ui_dir, filename)
 
+    # ------------------------------------------------------------ 风险推演
+
+    @app.post("/api/twin")
+    def api_twin():
+        """对某次分析结果做示意性风险推演（2D 运动学沙盘）。
+
+        只用于把识别结论讲清楚：不是物理仿真，不能作为预测正确的证据，
+        边界写在 twin.json 的 schematic / physics 字段里。
+        """
+        data = request.get_json(silent=True) or {}
+        sample_id = data.get("sample_id")
+        report_path = _find_report_json(sessions_dir, sample_id) if sample_id else None
+        if report_path is None:
+            return jsonify({"ok": False, "error": "找不到该样本的报告"}), 404
+
+        out_dir = project_root / "reports" / "twin" / str(sample_id)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            import twin
+
+            scene = twin.load_scene_from_report(report_path)
+            results = twin.simulate_all(scene)
+            cf = twin.counterfactual(scene)
+            frames = twin.build_frames(scene, results["不干预"])
+            outcome = [twin.build_frames(scene, res)[-1] for res in results.values()]
+            twin.render_animation(frames, out_dir / "twin.gif", fps=10, outcome_frames=outcome)
+        except Exception as err:  # noqa: BLE001
+            return jsonify({"ok": False, "error": f"推演失败：{err}"}), 500
+
+        return jsonify({
+            "ok": True,
+            "sample_id": sample_id,
+            "rows": cf.get("rows"),
+            "summary": cf.get("summary"),
+            "schematic": True,
+            "gif": f"/twin/{sample_id}/twin.gif",
+            "contact_sheet": f"/twin/{sample_id}/contact_sheet.png",
+            "meta": "2D 示意性推演：非 Blender、非物理仿真、不参与风险判定",
+        })
+
+    @app.get("/twin/<sample_id>/<path:filename>")
+    def twin_files(sample_id: str, filename: str):
+        return send_from_directory(project_root / "reports" / "twin" / sample_id, filename)
+
     # ------------------------------------------------------------ 状态
 
     @app.get("/api/status")

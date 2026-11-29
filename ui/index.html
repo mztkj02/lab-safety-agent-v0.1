@@ -269,7 +269,9 @@
       <div class="row" style="margin:0 0 12px;">
         <button class="ghost" id="dlMd">下载 Markdown 报告</button>
         <button class="ghost" id="dlJson">下载 JSON 结果</button>
+        <button class="ghost" id="twinBtn">生成风险推演（示意）</button>
       </div>
+      <div id="twinBox"></div>
       <pre id="reportText">暂无报告。</pre>
     </div>
   </section>
@@ -369,6 +371,49 @@ function bindEvents() {
   $('fbBtn').addEventListener('click', submitFeedback);
   $('dlMd').addEventListener('click', () => download('md'));
   $('dlJson').addEventListener('click', () => download('json'));
+  $('twinBtn').addEventListener('click', runTwin);
+}
+
+/* ---------------- 风险推演（示意性） ----------------
+ * 2D 俯视运动学沙盘：只用来向观众解释「哪里危险、为什么危险」。
+ * 不是 Blender/Seedance，不是物理仿真，也不能作为预测正确的证据——
+ * 这句话必须显示在结果旁边，不能只写在文档里。
+ */
+async function runTwin() {
+  if (!state.report) { alert('请先运行一次分析'); return; }
+  const box = $('twinBox');
+  box.innerHTML = '<p class="hint">推演中…（约 1~2 秒）</p>';
+  try {
+    const res = await fetch('/api/twin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sample_id: state.report.sample_id })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '推演失败');
+    const rows = (data.rows || []).map(r => `
+      <tr>
+        <td>${esc(r.name)}</td>
+        <td>${r.triggered ? '触发' : '未触发'}</td>
+        <td>${r.triggered_at_s != null ? r.triggered_at_s + ' s' : '—'}</td>
+        <td>${r.delay_s != null ? '+' + r.delay_s + ' s' : '—'}</td>
+        <td>${r.min_distance_m} m</td>
+        <td>${esc(r.verdict || '')}</td>
+      </tr>`).join('');
+    box.innerHTML = `
+      <p class="hint">${esc(data.meta)}</p>
+      <img src="${data.contact_sheet}" alt="推演四情景对照"
+           style="max-width:100%;border-radius:10px;margin:8px 0;" />
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;">
+        <thead><tr>
+          <th style="text-align:left;padding:4px;">情景</th><th>是否触发</th>
+          <th>触发时刻</th><th>推迟</th><th>最小距离</th><th style="text-align:left;">结论</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="hint"><a href="${data.gif}" target="_blank" rel="noopener">打开推演动画（GIF）</a></p>`;
+  } catch (err) {
+    box.innerHTML = `<p class="hint">推演失败：${esc(err.message)}</p>`;
+  }
 }
 
 function setFile(file) {

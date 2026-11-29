@@ -374,6 +374,9 @@ python src/main.py evaluate --labels data/web_labels_test.csv \
 
 详见 [`docs/风险推演说明.md`](docs/风险推演说明.md)。
 
+Web 界面也能直接看：分析完一张图后，在「报告导出」页点 **生成风险推演（示意）**，
+会在页面里渲染四情景对照图与结论表，并给出动画链接（`POST /api/twin`）。
+
 ## 九、目录结构
 
 ```text
