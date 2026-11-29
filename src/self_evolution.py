@@ -369,15 +369,21 @@ def propose_strategy_version(
     # 2) 提示词补丁：替换上一轮的进化块，避免提示词无限膨胀
     patch = (proposal.get("prompt_patch") or "").strip()
     header = f"【策略进化补充要求 {new_version}】"
-    perception_prompt = strategy["prompts"]["perception"]
+    prompts = strategy.setdefault("prompts", {})
+    if "perception" not in prompts:
+        # 极旧版本可能没有 prompts 字段，回滚到这类版本时不能直接 KeyError
+        from agents import DEFAULT_PERCEPTION_PROMPT
+
+        prompts["perception"] = DEFAULT_PERCEPTION_PROMPT
+    perception_prompt = prompts["perception"]
     marker = "【策略进化补充要求"
     if marker in perception_prompt:
         perception_prompt = perception_prompt[: perception_prompt.index(marker)].rstrip()
     if patch:
-        strategy["prompts"]["perception"] = perception_prompt.rstrip() + f"\n\n{header}\n{patch}"
+        prompts["perception"] = f"{perception_prompt}\n\n{header}\n{patch}"
         changes.append("更新感知提示词：写入本轮的补充要求")
     else:
-        strategy["prompts"]["perception"] = perception_prompt
+        prompts["perception"] = perception_prompt
 
     # 3) 新增规则：先存进草案，晋升时才真正写进规则库
     proposed_rules = proposal.get("proposed_rules") or []
@@ -419,18 +425,41 @@ def promote_strategy(
     version: str,
     approved_by: str = "",
     note: str = "",
+    force: bool = False,
 ) -> Path:
     """把某个已确认的草案晋升为当前生效策略，并把新规则写入规则库。
 
     `approved_by` 记录「谁确认的」——课程要求是「经组员确认后更新系统」，
     没有这个名字就等于没确认过。`auto_dev_loop` 只允许出现在自动化的开发集循环里，
     评审看到它就知道这一版没有人工介入。
+
+    两道强制检查（早前只在 `--auto-evolve` 脚本路径里做，CLI 与 Web 都能绕过去）：
+    1. 必须有人名，否则 ValueError；
+    2. 开发集闸门判定为 `accepted: false` 的草案不许晋升，除非显式 `force=True`，
+       并在 change_log 里留下「人工豁免」记录。
     """
     source = project_root / "versions" / f"strategy_{version}.json"
     if not source.exists():
         raise FileNotFoundError(f"找不到策略版本: {version}")
     data = json.loads(source.read_text(encoding="utf-8"))
     data["version"] = version
+
+    reviewer = (approved_by or "").strip()
+    if not reviewer:
+        raise ValueError("晋升必须指定确认人（approved_by），课程要求「经组员确认后更新」")
+    if reviewer != "auto_dev_loop" and reviewer != "unspecified":
+        approved_by = reviewer
+
+    entry = next(
+        (e for e in data.get("change_log", []) if e.get("to") == version),
+        None,
+    )
+    gate = (entry or {}).get("dev_metrics") or {}
+    if gate.get("accepted") is False and not force:
+        raise ValueError(
+            f"{version} 在开发集闸门上被拒绝（F1 {gate.get('dev_macro_f1_before')} → "
+            f"{gate.get('dev_macro_f1_after')}），不允许晋升；确需人工豁免请加 force=True"
+        )
 
     # 规则库快照：回退时要连带把规则库还原。
     # 早前只回滚 configs/strategy_current.json，规则库里新增的条目会永久留着，
@@ -453,6 +482,10 @@ def promote_strategy(
             entry["approved_at"] = now
             if note:
                 entry["decision_note"] = note
+            if force and gate.get("accepted") is False:
+                entry.setdefault("gate_override", []).append(
+                    f"人工豁免闸门：{reviewer} 于 {now} 晋升（开发集 F1 未提升）"
+                )
             if applied_rules:
                 entry.setdefault("changes", []).append(
                     f"已把 {len(applied_rules)} 条新规则写入规则库：{'、'.join(applied_rules)}"

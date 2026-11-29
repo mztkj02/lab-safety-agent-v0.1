@@ -91,8 +91,13 @@ def create_app(project_root: Path | None = None) -> Flask:
             scene = twin.load_scene_from_report(report_path)
             results = twin.simulate_all(scene)
             cf = twin.counterfactual(scene)
-            frames = twin.build_frames(scene, results["不干预"])
-            outcome = [twin.build_frames(scene, res)[-1] for res in results.values()]
+            base = results.get("不干预") or next(iter(results.values()), None)
+            if base is None:
+                return jsonify({"ok": False, "error": "推演没有生成任何情景"}), 500
+            frames = twin.build_frames(scene, base)
+            outcome = [twin.build_frames(scene, res)[-1] for res in results.values() if res]
+            if not frames or not outcome:
+                return jsonify({"ok": False, "error": "推演帧为空"}), 500
             twin.render_animation(frames, out_dir / "twin.gif", fps=10, outcome_frames=outcome)
         except Exception as err:  # noqa: BLE001
             return jsonify({"ok": False, "error": f"推演失败：{err}"}), 500
@@ -151,11 +156,18 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         stamp = time.strftime("%Y%m%d_%H%M%S")
         safe_name = Path(upload.filename).name
-        saved = uploads_dir / f"{stamp}_{safe_name}"
+        # 时间戳放目录名，文件名保持原样：pipeline 用文件名 stem 作 sample_id，
+        # 加了前缀就会和标注 CSV 对不上（评测全漏报的根因）。
+        upload_dir = uploads_dir / stamp
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        saved = upload_dir / safe_name
         upload.save(saved)
 
-        sample_id = f"{stamp}_{Path(safe_name).stem}"
-        out_dir = sessions_dir / sample_id
+        # 目录名带时间戳（避免同图多次上传互相覆盖），但 report 里的 sample_id
+        # 必须是原始文件名 stem —— 否则和标注 CSV 对不上，/api/compare 会把
+        # 每个样本都算成"没有预测"，界面上显示 100% 漏报。
+        sample_id = Path(safe_name).stem
+        out_dir = sessions_dir / f"{stamp}_{sample_id}"
 
         try:
             pipeline = SafetyAnalysisPipeline(
@@ -232,9 +244,14 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "error": "晋升必须填写确认人姓名（reviewer / approved_by）",
             }), 400
         try:
-            target = promote_strategy(project_root, version, approved_by=reviewer)
+            target = promote_strategy(
+                project_root, version, approved_by=reviewer,
+                force=bool(data.get("force")),
+            )
         except FileNotFoundError as err:
             return jsonify({"ok": False, "error": str(err)}), 404
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
         return jsonify({"ok": True, "current": str(target), "version": version})
 
     @app.get("/api/versions")

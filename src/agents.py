@@ -90,9 +90,15 @@ def _normalize_requests(raw: Any) -> List[Dict[str, Any]]:
     out = []
     for item in raw:
         if isinstance(item, dict) and (item.get("tool") or item.get("name")):
-            out.append({"tool": item.get("tool") or item.get("name"), "args": item.get("args") or {}})
+            # reason 必须一起带过来：报告里要写「为什么调这个工具」，
+            # 早前只保留 tool/args，导致报告里理由永远是「未说明」。
+            out.append({
+                "tool": item.get("tool") or item.get("name"),
+                "args": item.get("args") or {},
+                "reason": str(item.get("reason") or "").strip(),
+            })
         elif isinstance(item, str) and item.strip():
-            out.append({"tool": item.strip(), "args": {}})
+            out.append({"tool": item.strip(), "args": {}, "reason": ""})
     return out
 
 
@@ -112,10 +118,19 @@ class PerceptionAgent:
 
     name = "场景感知 Agent"
 
-    def __init__(self, llm: BaseLLM, strategy: Dict[str, Any], registry: Optional[ToolRegistry] = None):
+    def __init__(
+        self,
+        llm: BaseLLM,
+        strategy: Dict[str, Any],
+        registry: Optional[ToolRegistry] = None,
+        inventory_block: str = "",
+    ):
         self.llm = llm
         self.strategy = strategy
         self.registry = registry
+        #: 人工标注的试剂/物品登记表（可能为空串）：让模型用登记过的名字称呼物品，
+        #: 危险类型才能和"实际是什么试剂"挂钩，而不是只看容器外观。
+        self.inventory_block = inventory_block
 
     def _build_prompt(self, scenario: str) -> str:
         prompt = _format_prompt(
@@ -123,6 +138,8 @@ class PerceptionAgent:
             scenario=scenario,
             risk_types=json.dumps(self.strategy.get("risk_types", []), ensure_ascii=False),
         )
+        if self.inventory_block:
+            prompt += "\n\n" + self.inventory_block
         notes = self.strategy.get("risk_type_notes") or {}
         if notes:
             lines = [f"- {k}：{v}" for k, v in notes.items()]
@@ -197,8 +214,16 @@ class PerceptionAgent:
                 failure = f"感知工具循环调用失败：{err}"
                 break
 
-        findings = result.get("findings") or []
+        raw_findings = result.get("findings") or []
+        findings = [f for f in raw_findings if isinstance(f, dict)]
         conflicts = []
+        dropped = len(raw_findings) - len(findings) if isinstance(raw_findings, list) else 0
+        if dropped:
+            # 模型有时把 findings 写成字符串数组，直接 item.setdefault 会 AttributeError
+            # 让整帧失败。这里丢弃畸形条目并显式记账，不让它静默消失。
+            conflicts.append(f"模型返回了 {dropped} 条格式非法的风险条目，已丢弃（应为对象）")
+        if isinstance(result, dict):
+            result["findings"] = findings
         if not findings:
             conflicts.append("未提出任何候选风险（可能画面正常，也可能模型未识别到）")
         if failure:
@@ -310,12 +335,18 @@ class RiskAnalysisAgent:
             uncertainty = got.get("uncertainty") or item.get("uncertainty", "")
             confidence = _safe_float(got.get("confidence"), _safe_float(item.get("confidence"), 0.0))
 
-            if self.use_rules and not ctx["rules"]:
+            no_rule = self.use_rules and not ctx["rules"]
+            if no_rule:
                 uncertainty = (uncertainty + "；规则库中缺少对应规则，等级依据不足").strip("；")
-                conflicts.append(f"{item.get('risk_type')} 未检索到明确规则，已标记为不确定。")
+                conflicts.append(f"{item.get('risk_type')} 未检索到明确规则，等级已降为 uncertain。")
             if self.use_memory and ctx["cases"]:
                 confidence = min(confidence + 0.05, 1.0)
 
+            if no_rule:
+                # 「不许凭空编等级」：没有规则支撑时，等级一律降为 uncertain，
+                # 置信度也压到 0.5 以下，避免下游把它当成确定结论。
+                severity = "uncertain"
+                confidence = min(confidence, 0.5)
             findings.append(RiskFinding(
                 risk_type=item.get("risk_type", "unknown"),
                 severity=severity,
@@ -325,7 +356,7 @@ class RiskAnalysisAgent:
                 confidence=round(confidence, 3),
                 recommendation=recommendation,
                 uncertainty=uncertainty,
-                status="analyzed",
+                status="uncertain" if no_rule else "analyzed",
                 source_image=item.get("source_image", ""),
                 rule_ids=[rid for rid in ctx["rule_ids"] if rid],
                 case_ids=ctx["case_ids"],
@@ -629,7 +660,12 @@ def _needs_tool_probe(findings: List[Dict[str, Any]]) -> bool:
 
     用途：模型一次答完、没有申请工具时，判断要不要追加一次显式工具决策。
     阈值与 README / docs/本次修订说明.md 保持一致（0.55 / 12 字）。
+
+    什么都没有报出来时也返回 True：「没看见风险」同样需要一次补证，
+    否则最容易漏的情形反而永远不触发工具。
     """
+    if not findings:
+        return True
     for item in findings:
         if not isinstance(item, dict) or not item.get("risk_type"):
             continue

@@ -115,3 +115,46 @@ def test_note_that_weakens_a_real_risk_type_is_rejected():
     assert not _note_conflicts_with_ontology(
         "ppe_missing", "证据不足时必须输出 uncertain", ["ppe_missing"]
     )
+
+def test_promote_requires_approved_by(tmp_path):
+    """没人名就等于没确认，必须直接拒绝（CLI 与 Web 都不能绕过）。"""
+    root = _make_project(tmp_path)
+    with pytest.raises(ValueError):
+        promote_strategy(root, "v0.2")
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.1", "拒绝时不能悄悄改当前策略"
+
+
+def test_promote_refuses_gate_rejected_version(tmp_path):
+    """闸门拒掉的草案不许晋升；显式 force 才允许，并留下豁免记录。"""
+    root = _make_project(tmp_path)
+    path = root / "versions" / "strategy_v0.2.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["change_log"][0]["dev_metrics"] = {
+        "dev_macro_f1_before": 0.6, "dev_macro_f1_after": 0.5,
+        "delta": -0.1, "margin": 0.0, "accepted": False,
+    }
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    with pytest.raises(ValueError):
+        promote_strategy(root, "v0.2", approved_by="张三")
+
+    promote_strategy(root, "v0.2", approved_by="张三", force=True)
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    entry = [e for e in current["change_log"] if e["to"] == "v0.2"][0]
+    assert entry["status"] == "active"
+    assert entry.get("gate_override"), "人工豁免必须留痕"
+
+
+def test_rollback_without_snapshot_keeps_rules(tmp_path):
+    """没有 rules_<ver>.json 时，回退只回配置，规则库保持原样并在 note 里说明。"""
+    root = _make_project(tmp_path)
+    promote_strategy(root, "v0.2", approved_by="张三")
+    (root / "versions" / "rules_v0.1.json").unlink(missing_ok=True)
+    before = json.loads((root / "rules" / "lab_safety_rules.json").read_text(encoding="utf-8"))
+
+    rollback_strategy(root, "v0.1", approved_by="李四")
+    after = json.loads((root / "rules" / "lab_safety_rules.json").read_text(encoding="utf-8"))
+    assert before == after, "没有快照就不能乱改规则库"
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.1"

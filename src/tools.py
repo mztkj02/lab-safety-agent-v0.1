@@ -104,6 +104,9 @@ class CaseMemory:
     def __init__(self, memory_path: Path):
         self.memory_path = memory_path
         if not memory_path.exists():
+            # 目录可能整体不存在（新项目副本 / 只拷贝了 data 与 models 的测试环境），
+            # 直接写文件会 FileNotFoundError，导致整条分析链路 500。
+            memory_path.parent.mkdir(parents=True, exist_ok=True)
             memory_path.write_text("[]", encoding="utf-8")
 
     def load(self) -> List[Dict[str, Any]]:

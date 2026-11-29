@@ -341,3 +341,119 @@ def test_ablation_flag_recorded(project_root: Path, tmp_path: Path):
                                       force_mock=True, ablation={"use_rules": False})
     report = pipeline.analyze(sample, "chemistry_lab", tmp_path / "out")
     assert report.config["ablation"]["use_rules"] is False
+
+class _StubRegistry:
+    """只提供 PerceptionAgent 需要的接口，避免为测试搭一整套工具环境。"""
+
+    max_rounds = 2
+
+    def manifest(self):
+        return (
+            "可用工具：\n"
+            "- search_rules（检索安全规则）\n"
+            "- crop_region（局部放大）"
+        )
+
+    def execute_all(self, requests, image_path):
+        return (
+            "[search_rules] 命中 1 条规则",
+            [],
+            [{"tool": "search_rules", "ok": True, "summary": "命中 1 条规则",
+              "reason": "确认等级依据"}],
+        )
+
+
+class _ProbeLLM:
+    """第一次答完不申请工具，第二次（被追问工具决策时）才申请。"""
+
+    mode = "test"
+    model = "stub"
+    calls = 0
+
+    def __init__(self):
+        self.prompts = []
+
+    def analyze_images(self, prompt, images, task="perception"):
+        _ProbeLLM.calls += 1
+        self.prompts.append(prompt)
+        if len(self.prompts) == 1:
+            return {
+                "scene_description": "台面上有一个敞口容器",
+                "findings": [{"risk_type": "ppe_missing", "severity": "high",
+                              "confidence": 0.4, "evidence": "看不太清", "location": "实验台"}],
+                "tool_requests": [],
+            }
+        if len(self.prompts) == 2:
+            return {
+                "scene_description": "台面上有一个敞口容器",
+                "findings": [{"risk_type": "ppe_missing", "severity": "high",
+                              "confidence": 0.55, "evidence": "未佩戴护目镜，眼部为普通眼镜", "location": "实验台"}],
+                "tool_requests": [{"tool": "search_rules", "reason": "确认等级依据", "args": {}}],
+            }
+        return {
+            "scene_description": "台面上有一个敞口容器",
+            "findings": [{"risk_type": "ppe_missing", "severity": "high",
+                          "confidence": 0.6, "evidence": "未佩戴护目镜", "location": "实验台"}],
+            "tool_requests": [],
+        }
+
+
+def test_tool_decision_probe_fires_on_low_confidence(tmp_path):
+    """结论可疑（置信度 0.4、证据很短）且没申请工具时，必须追加一次工具决策。"""
+    from agents import PerceptionAgent
+
+    llm = _ProbeLLM()
+    agent = PerceptionAgent(llm, {"risk_types": ["ppe_missing"]}, registry=_StubRegistry())
+    image = tmp_path / "x.jpg"
+    image.write_bytes(b"fake")
+
+    result, trace = agent.run(image, "chemistry_lab")
+
+    assert len(llm.prompts) >= 2, "应当追加一次工具决策调用"
+    assert any("工具决策" in p for p in llm.prompts)
+    assert "工具决策探测" in trace.output_summary
+    assert trace.tool_calls and trace.tool_calls[0]["reason"] == "确认等级依据"
+    assert result["findings"][0]["evidence"].startswith("未佩戴")
+
+
+class _EmptyLLM(_ProbeLLM):
+    def analyze_images(self, prompt, images, task="perception"):
+        self.prompts.append(prompt)
+        if len(self.prompts) == 1:
+            return {"scene_description": "空台面", "findings": [], "tool_requests": []}
+        if len(self.prompts) == 2:
+            return {"scene_description": "空台面", "findings": [],
+                    "tool_requests": [{"tool": "search_rules", "reason": "确认是否漏检", "args": {}}]}
+        return {"scene_description": "空台面", "findings": [], "tool_requests": []}
+
+
+def test_tool_decision_probe_fires_on_empty_findings(tmp_path):
+    """「什么都没看出来」是最容易漏报的情形，也要探测一次。"""
+    from agents import PerceptionAgent
+
+    llm = _EmptyLLM()
+    agent = PerceptionAgent(llm, {"risk_types": ["ppe_missing"]}, registry=_StubRegistry())
+    image = tmp_path / "y.jpg"
+    image.write_bytes(b"fake")
+    _result, trace = agent.run(image, "chemistry_lab")
+    assert len(llm.prompts) >= 2
+    assert any("工具决策" in p for p in llm.prompts)
+
+
+def test_malformed_findings_do_not_crash(tmp_path):
+    """模型返回字符串数组时不能整帧崩掉，要丢弃并记账。"""
+    from agents import PerceptionAgent
+
+    class BadLLM:
+        mode = "test"
+        model = "stub"
+
+        def analyze_images(self, prompt, images, task="perception"):
+            return {"scene_description": "x", "findings": ["未戴护目镜"], "tool_requests": []}
+
+    agent = PerceptionAgent(BadLLM(), {"risk_types": ["ppe_missing"]})
+    image = tmp_path / "z.jpg"
+    image.write_bytes(b"fake")
+    result, trace = agent.run(image, "chemistry_lab")
+    assert result["findings"] == []
+    assert any("格式非法" in c for c in trace.conflicts)

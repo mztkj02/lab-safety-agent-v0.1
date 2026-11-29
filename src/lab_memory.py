@@ -1,0 +1,232 @@
+"""实验室试剂/物品登记表：人工标注一次，之后一直记得。
+
+为什么需要：视觉模型对"这个瓶子里装的是什么"几乎无从判断，而**危险类型取决于
+试剂本身**——同一个敞口烧杯，装乙醇是易燃、装盐酸是腐蚀+试剂管理。老师的要求是
+「认不出来就人工标注，标完之后要一直记得，哪怕收进柜子」。
+
+设计上的三个取舍：
+
+1. **不按位置记忆，按名字/别名记忆**。位置会变（收进柜子、搬到通风橱），
+   名字不会。检索时用名称与别名做包含匹配，位置只作为辅助线索。
+2. **不改模型，只改上下文**。登记表会渲染成一小段文字注入感知提示词，
+   让模型用登记过的名字称呼物品；同时用于规则化的相容性检查（见 reagent_rules）。
+3. **不自动删除**。没有"过期"概念，只有人工 `remove`；删除前要求确认，
+   避免"因为没看见就忘了"——这正是老师担心的事。
+
+存储文件：`memory/lab_inventory.json`（默认），结构见 `EMPTY_STORE`。
+"""
+
+import json
+import time
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional
+
+#: 危害类别，与 configs/reagent_compatibility.json 的 hazard_classes 对应
+HAZARD_CLASSES = (
+    "flammable", "oxidizer", "acid", "base", "toxic",
+    "corrosive", "water_reactive", "organic", "inert",
+)
+
+HAZARD_LABELS = {
+    "flammable": "易燃",
+    "oxidizer": "氧化剂",
+    "acid": "酸",
+    "base": "碱",
+    "toxic": "有毒",
+    "corrosive": "腐蚀性",
+    "water_reactive": "遇水反应",
+    "organic": "有机物",
+    "inert": "低风险",
+}
+
+#: 与风险类型（risk_types）的默认映射：登记表里填了危害类别，识别时可以直接挂钩
+HAZARD_TO_RISK = {
+    "flammable": "flammable_near_heat",
+    "oxidizer": "flammable_near_heat",
+    "organic": "flammable_near_heat",
+    "acid": "reagent_management",
+    "base": "reagent_management",
+    "corrosive": "reagent_management",
+    "toxic": "reagent_management",
+    "water_reactive": "reagent_management",
+}
+
+EMPTY_STORE: Dict[str, Any] = {
+    "version": 1,
+    "updated_at": "",
+    "note": (
+        "人工标注的实验室试剂/物品登记表。system 会把它注入识别提示词，并用于"
+        "试剂相容性检查。只增不自动删：位置会变，名字不会。"
+    ),
+    "items": [],
+}
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PATH = PROJECT_ROOT / "memory" / "lab_inventory.json"
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+class LabInventory:
+    """登记表的读写与检索。线程内使用足够，不做并发控制。"""
+
+    def __init__(self, path: Optional[Path] = None):
+        self.path = Path(path or DEFAULT_PATH)
+        if not self.path.exists():
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.save(dict(EMPTY_STORE, updated_at=_now()))
+
+    # ---------------------------------------------------------------- 读写
+    def load(self) -> Dict[str, Any]:
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            data = dict(EMPTY_STORE, updated_at=_now())
+        if not isinstance(data, dict):
+            data = dict(EMPTY_STORE, updated_at=_now())
+        data.setdefault("items", [])
+        return data
+
+    def save(self, data: Dict[str, Any]) -> None:
+        data["version"] = 1
+        data["updated_at"] = _now()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # ---------------------------------------------------------------- 增改
+    def upsert(
+        self,
+        name: str,
+        *,
+        aliases: Optional[Iterable[str]] = None,
+        hazard_class: str = "inert",
+        state: str = "unknown",
+        container: str = "",
+        storage: str = "",
+        hazard: str = "",
+        risk_types: Optional[Iterable[str]] = None,
+        annotated_by: str = "",
+        notes: str = "",
+    ) -> Dict[str, Any]:
+        """按名字新增或更新一条登记。
+
+        同名（或别名互相包含）就更新，不新增重复条目——否则登记表会被同一个试剂
+        的多条记录淹没，相容性检查也会重复报警。
+        """
+        name = (name or "").strip()
+        if not name:
+            raise ValueError("试剂名称不能为空")
+        if hazard_class not in HAZARD_CLASSES:
+            raise ValueError(f"未知危害类别 {hazard_class}，可选：{'、'.join(HAZARD_CLASSES)}")
+
+        data = self.load()
+        alias_list = [a.strip() for a in (aliases or []) if a and a.strip()]
+        item = None
+        for candidate in data["items"]:
+            names = {candidate.get("name", ""), *(candidate.get("aliases") or [])}
+            if name in names or any(a in names for a in alias_list):
+                item = candidate
+                break
+
+        if risk_types:
+            risk_list = sorted({str(r).strip() for r in risk_types if str(r).strip()})
+        elif HAZARD_TO_RISK.get(hazard_class):
+            risk_list = [HAZARD_TO_RISK[hazard_class]]
+        else:
+            risk_list = []
+
+        merged_aliases = set(alias_list)
+        if item:
+            merged_aliases |= set(item.get("aliases") or [])
+            merged_aliases.add(item.get("name", ""))
+        merged_aliases.discard(name)
+
+        payload = {
+            "name": name,
+            "aliases": sorted(a for a in merged_aliases if a),
+            "hazard_class": hazard_class,
+            "state": state,
+            "container": container or (item or {}).get("container", ""),
+            "storage": storage or (item or {}).get("storage", ""),
+            "hazard": hazard or (item or {}).get("hazard", ""),
+            "risk_types": risk_list,
+            "annotated_by": annotated_by or (item or {}).get("annotated_by", ""),
+            "annotated_at": _now(),
+            "notes": notes or (item or {}).get("notes", ""),
+            "times_updated": int((item or {}).get("times_updated", 0)) + 1,
+        }
+        if item is None:
+            payload["item_id"] = f"item_{len(data['items']) + 1:03d}"
+            data["items"].append(payload)
+        else:
+            item.update(payload)
+        self.save(data)
+        return payload
+
+    def remove(self, name: str) -> bool:
+        data = self.load()
+        before = len(data["items"])
+        data["items"] = [
+            it for it in data["items"]
+            if name not in {it.get("name", ""), *(it.get("aliases") or [])}
+        ]
+        if len(data["items"]) == before:
+            return False
+        self.save(data)
+        return True
+
+    # ---------------------------------------------------------------- 检索
+    def items(self) -> List[Dict[str, Any]]:
+        return list(self.load().get("items") or [])
+
+    def find(self, text: str) -> List[Dict[str, Any]]:
+        """在一段文本里找登记过的试剂（名称或别名出现即算命中）。"""
+        text = (text or "").lower()
+        if not text:
+            return []
+        hits = []
+        for item in self.items():
+            names = [item.get("name", ""), *(item.get("aliases") or [])]
+            if any(n and n.lower() in text for n in names):
+                hits.append(item)
+        return hits
+
+    def by_storage(self) -> Dict[str, List[Dict[str, Any]]]:
+        grouped: Dict[str, List[Dict[str, Any]]] = {}
+        for item in self.items():
+            key = (item.get("storage") or "").strip()
+            if key:
+                grouped.setdefault(key, []).append(item)
+        return grouped
+
+    # ---------------------------------------------------------------- 提示词
+    def prompt_block(self, limit: int = 12) -> str:
+        """渲染成提示词里的一小段。没有登记时返回空串（不占 token）。"""
+        items = self.items()
+        if not items:
+            return ""
+        lines = []
+        for item in items[:limit]:
+            bits = [item["name"]]
+            if item.get("state") and item["state"] != "unknown":
+                bits.append({"liquid": "液体", "solid": "固体", "gas": "气体"}.get(
+                    item["state"], item["state"]))
+            bits.append(HAZARD_LABELS.get(item.get("hazard_class", ""), "未分类"))
+            if item.get("storage"):
+                bits.append(f"存于{item['storage']}")
+            if item.get("hazard"):
+                bits.append(item["hazard"])
+            lines.append("- " + "｜".join(bits))
+        more = f"\n（另有 {len(items) - limit} 条未列出）" if len(items) > limit else ""
+        return (
+            "【本实验室试剂/物品登记表（人工标注，长期有效）】\n"
+            + "\n".join(lines)
+            + more
+            + "\n如画面中出现上述物品，请用登记表里的名称称呼它，并按它的危害类别判断风险类型；"
+            "登记表里没有的物品，不要臆测名称，按外观描述即可。"
+        )
+
+    def as_context(self) -> Dict[str, Any]:
+        return {"items": self.items(), "count": len(self.items()), "path": str(self.path)}

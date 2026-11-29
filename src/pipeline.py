@@ -16,6 +16,9 @@ from llm import get_llm
 from models import AgentTrace, AnalysisReport, RiskFinding
 from toolkit import ToolRegistry
 from tools import CaseMemory, SafetyRuleRetriever, ToolLogger, VideoFrameExtractor
+from lab_memory import LabInventory
+from reagent_rules import check_incompatibility, load_rules as load_compat_rules
+from reagent_rules import render_markdown as render_compat_markdown
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
 VIDEO_SUFFIXES = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
@@ -60,6 +63,11 @@ class SafetyAnalysisPipeline:
         )
         self.rules = SafetyRuleRetriever(project_root / "rules" / "lab_safety_rules.json")
         self.memory = CaseMemory(project_root / "memory" / "cases.json")
+        # 人工登记的试剂/物品清单：注入提示词（让模型用登记名），并用于相容性检查。
+        # 这是「人工标注一次、以后一直记得」的载体，位置会变，按名字检索。
+        self.inventory = LabInventory(project_root / "memory" / "lab_inventory.json")
+        self.inventory_block = self.inventory.prompt_block()
+        self.compat_rules = load_compat_rules()
 
     # ------------------------------------------------------------ 主入口
     def analyze(self, input_path: Path, scenario: str, output_dir: Path) -> AnalysisReport:
@@ -98,6 +106,29 @@ class SafetyAnalysisPipeline:
         merged = self._temporal_fuse(frame_results, image_paths)
         conflicts = self._collect_conflicts(merged)
 
+        # 登记表命中：把「画面里出现了哪些登记过的试剂」找出来。
+        # 只靠文件名与结论文本匹配，不做图像反解——这是有意为之的保守做法：
+        # 匹配不到就当没看见，不会凭空编一个试剂名字。
+        scene_text = " ".join(
+            [input_path.name] + [f"{f.evidence} {f.location}" for f in merged]
+        )
+        inventory_hits = self.inventory.find(scene_text)
+        scene_warnings = check_incompatibility(inventory_hits, self.compat_rules)
+        # 登记表级别的「同柜混存」：与本次画面无关，但每次报告都提醒一次。
+        # 只在两条都登记了同一个 storage 时才出现，避免刷屏。
+        cabinet_warnings = [
+            w for w in check_incompatibility(self.inventory.items(), self.compat_rules)
+            if w.get("same_storage")
+        ]
+        known = {tuple(w["items"]) for w in scene_warnings}
+        cabinet_warnings = [w for w in cabinet_warnings if tuple(w["items"]) not in known]
+        # 报告里要能区分「本次画面里同时出现」与「登记表里同柜混存」，
+        # 否则读者会以为柜子里的东西都在照片里。
+        for w in scene_warnings:
+            w["scope"] = "scene"
+        for w in cabinet_warnings:
+            w["scope"] = "cabinet"
+
         # 收集失败轨迹：一帧彻底没跑成，就不能把「无风险」当成结论
         analysis_errors = [
             f"{t.agent}：{t.error}" for t in traces if getattr(t, "error", "")
@@ -125,6 +156,8 @@ class SafetyAnalysisPipeline:
             tool_calls=self._agent_tool_count(tools_before),
             conflicts=conflicts,
             analysis_errors=analysis_errors,
+            inventory_hits=inventory_hits,
+            incompatibility=scene_warnings + cabinet_warnings,
         )
         self._save_report(report, output_dir)
         self.tool_logger.record(
@@ -140,7 +173,9 @@ class SafetyAnalysisPipeline:
     ) -> Tuple[List[RiskFinding], List[AgentTrace]]:
         traces: List[AgentTrace] = []
 
-        perception_agent = PerceptionAgent(self.llm, self.strategy, registry=registry)
+        perception_agent = PerceptionAgent(
+            self.llm, self.strategy, registry=registry, inventory_block=self.inventory_block
+        )
         perception, trace = perception_agent.run(image_path, scenario)
         traces.append(trace)
         self.tool_logger.record(
@@ -389,6 +424,16 @@ class SafetyAnalysisPipeline:
             if item.disagreement:
                 lines.append(f"- **Agent 分歧**：{item.disagreement}（复核判定：{item.review_verdict}）")
 
+        if report.inventory_hits:
+            lines.extend(["", "## 试剂/物品登记表命中", ""])
+            for item in report.inventory_hits:
+                lines.append(
+                    f"- {item.get('name')}（{item.get('state', 'unknown')}）"
+                    f"｜危害类别：{item.get('hazard_class')}"
+                    + (f"｜存放：{item['storage']}" if item.get("storage") else "")
+                    + (f"｜备注：{item['hazard']}" if item.get("hazard") else "")
+                )
+
         if rejected:
             lines.extend(["", "## 复核驳回的误报"])
             for item in rejected:
@@ -404,6 +449,15 @@ class SafetyAnalysisPipeline:
                     f"| {c['disagreement']} | {c['resolution']} |"
                 )
 
+        scene_warnings = [w for w in report.incompatibility if w.get("scope") != "cabinet"]
+        cabinet_warnings = [w for w in report.incompatibility if w.get("scope") == "cabinet"]
+        if scene_warnings:
+            lines.append(render_compat_markdown(scene_warnings))
+        if cabinet_warnings:
+            lines.extend(["", "## 试剂柜混存提醒（登记表级，与本次画面无关）", ""])
+            lines.append(render_compat_markdown(cabinet_warnings).replace(
+                "## 试剂相容性检查（基于人工登记表）", "").strip())
+
         lines.extend(["", "## Agent 执行过程"])
         for trace in report.traces:
             ms = f"（{trace.duration_ms} ms）" if trace.duration_ms else ""
@@ -413,7 +467,7 @@ class SafetyAnalysisPipeline:
                     reason = str(call.get("reason") or "").strip()
                     lines.append(
                         f"  - 工具调用：{call['tool']} → {'成功' if call.get('ok') else '失败'}"
-                        + (f"（申请理由：{reason}）" if reason else "")
+                        + (f"（申请理由：{reason}）" if reason else "（申请理由：未说明）")
                     )
             for conflict in trace.conflicts:
                 lines.append(f"  - {conflict}")

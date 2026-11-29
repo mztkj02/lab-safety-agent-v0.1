@@ -1,0 +1,167 @@
+"""试剂登记表与相容性检查的测试。
+
+这两块直接对应老师提的两条要求：
+1. 「液体/物品认不出来就人工标注，标完要一直记得」→ 登记表持久化、按名字/别名检索；
+2. 「不同试剂放在一起会怎样要警告」→ 相容性规则命中、同柜混存升级、不误报。
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from lab_memory import HAZARD_CLASSES, LabInventory  # noqa: E402
+from reagent_rules import (  # noqa: E402
+    check_incompatibility,
+    load_rules,
+    render_console,
+    render_markdown,
+    summarize,
+)
+
+
+@pytest.fixture()
+def inventory(tmp_path):
+    return LabInventory(tmp_path / "memory" / "lab_inventory.json")
+
+
+def test_annotation_persists_across_instances(inventory, tmp_path):
+    inventory.upsert("丙酮", hazard_class="flammable", state="liquid",
+                     storage="试剂柜A-1", aliases=["acetone"], annotated_by="张三")
+    again = LabInventory(tmp_path / "memory" / "lab_inventory.json")
+    items = again.items()
+    assert len(items) == 1
+    assert items[0]["name"] == "丙酮"
+    assert items[0]["annotated_by"] == "张三"
+    assert "acetone" in items[0]["aliases"]
+
+
+def test_same_name_updates_instead_of_duplicating(inventory):
+    inventory.upsert("乙醇", hazard_class="flammable", storage="A-1")
+    inventory.upsert("乙醇", hazard_class="flammable", storage="B-2", notes="搬到B柜")
+    items = inventory.items()
+    assert len(items) == 1, "同名登记应更新而不是新增"
+    assert items[0]["storage"] == "B-2"
+    assert items[0]["times_updated"] == 2
+
+
+def test_alias_is_matched_and_merged(inventory):
+    inventory.upsert("甘油", hazard_class="organic", aliases=["丙三醇"])
+    inventory.upsert("丙三醇", hazard_class="organic")
+    items = inventory.items()
+    assert len(items) == 1
+    assert "甘油" in items[0]["aliases"] or items[0]["name"] in {"丙三醇", "甘油"}
+
+
+def test_find_matches_name_in_sentence(inventory):
+    inventory.upsert("丙酮", hazard_class="flammable", aliases=["acetone"])
+    inventory.upsert("盐酸", hazard_class="acid")
+    hits = inventory.find("台面上有一瓶丙酮，旁边是敞口烧杯")
+    assert [h["name"] for h in hits] == ["丙酮"]
+    assert inventory.find("什么都没写") == []
+
+
+def test_unknown_hazard_class_rejected(inventory):
+    with pytest.raises(ValueError):
+        inventory.upsert("未知试剂", hazard_class="radioactive")
+    assert "radioactive" not in HAZARD_CLASSES
+
+
+def test_remove_is_explicit_only(inventory):
+    inventory.upsert("乙醇", hazard_class="flammable")
+    assert inventory.remove("乙醇") is True
+    assert inventory.remove("乙醇") is False
+    assert inventory.items() == []
+
+
+def test_prompt_block_lists_items_and_boundary(inventory):
+    inventory.upsert("乙醇", hazard_class="flammable", state="liquid", storage="A-1")
+    block = inventory.prompt_block()
+    assert "登记表" in block and "乙醇" in block
+    assert "不要臆测" in block, "必须写明：登记表外的东西不要瞎猜名字"
+
+
+def test_named_pair_cyanide_acid(inventory):
+    rules = load_rules()
+    inventory.upsert("氰化钾", hazard_class="toxic", storage="D-1")
+    inventory.upsert("盐酸", hazard_class="acid", storage="B-1")
+    warnings = check_incompatibility(inventory.items(), rules)
+    assert any("氰化钾" in w["items"] and "盐酸" in w["items"] for w in warnings)
+    hit = next(w for w in warnings if "氰化钾" in w["items"])
+    assert hit["severity"] == "high"
+    assert "HCN" in hit["consequence"] or "氰化氢" in hit["consequence"]
+
+
+def test_class_pair_and_same_storage_escalation(inventory):
+    rules = load_rules()
+    inventory.upsert("乙醇", hazard_class="flammable", storage="A-1")
+    inventory.upsert("丙酮", hazard_class="flammable", storage="A-1")
+    warnings = check_incompatibility(inventory.items(), rules)
+    pair = next(w for w in warnings if set(w["items"]) == {"乙醇", "丙酮"})
+    assert pair["same_storage"] is True
+    assert pair["severity"] == "medium", "同柜混存应把 low 提示升级为 medium"
+
+
+def test_inert_items_do_not_warn(inventory):
+    rules = load_rules()
+    inventory.upsert("蒸馏水", hazard_class="inert")
+    inventory.upsert("氯化钠", hazard_class="inert")
+    assert check_incompatibility(inventory.items(), rules) == []
+
+
+def test_summarize_and_render(inventory):
+    rules = load_rules()
+    inventory.upsert("高锰酸钾", hazard_class="oxidizer")
+    inventory.upsert("甘油", hazard_class="organic")
+    warnings = check_incompatibility(inventory.items(), rules)
+    counts = summarize(warnings)
+    assert counts["high"] >= 1
+    md = render_markdown(warnings)
+    assert "相容性检查" in md and "高锰酸钾" in md and "不能替代" in md
+    assert "高锰酸钾" in render_console(warnings)
+
+
+def test_rules_file_is_valid_json_and_documented():
+    root = Path(__file__).resolve().parents[1]
+    data = json.loads((root / "configs" / "reagent_compatibility.json").read_text(encoding="utf-8"))
+    assert data["class_pairs"], "类别对不能为空"
+    assert data["named_pairs"], "具体物质对不能为空"
+    assert "不能替代" in data["disclaimer"], "必须写明边界"
+
+def test_pipeline_reports_inventory_hits_and_compatibility(tmp_path, monkeypatch):
+    """端到端：文件名/证据里出现登记过的试剂时，报告要带命中与相容性警告。"""
+    import shutil
+
+    monkeypatch.setenv("SAFETY_TOOL_LOG", str(tmp_path / "tool_calls.jsonl"))
+    root = Path(__file__).resolve().parents[1]
+    sample = root / "data" / "synth" / "synth_spill_or_obstruction_01.jpg"
+    if not sample.exists():
+        pytest.skip("缺少样本")
+    target = tmp_path / "台面丙酮_高锰酸钾.jpg"
+    shutil.copy(sample, target)
+
+    from pipeline import SafetyAnalysisPipeline
+
+    pipeline = SafetyAnalysisPipeline(
+        project_root=root,
+        strategy_path=root / "configs" / "strategy_current.json",
+        force_mock=True,
+    )
+    report = pipeline.analyze(target, scenario="chemistry_lab", output_dir=tmp_path / "out")
+
+    names = {item["name"] for item in report.inventory_hits}
+    assert {"丙酮", "高锰酸钾"} <= names, f"登记表命中不全：{names}"
+    pairs = [set(w["items"]) for w in report.incompatibility]
+    assert {"丙酮", "高锰酸钾"} in pairs
+    hit = next(w for w in report.incompatibility if set(w["items"]) == {"丙酮", "高锰酸钾"})
+    assert hit["severity"] == "high" and hit["scope"] == "scene"
+
+    md = (tmp_path / "out" / "台面丙酮_高锰酸钾_report.md").read_text(encoding="utf-8")
+    assert "试剂相容性检查" in md and "丙酮" in md
+    data = json.loads((tmp_path / "out" / "台面丙酮_高锰酸钾_report.json").read_text(encoding="utf-8"))
+    assert data["incompatibility"] and data["inventory_hits"]

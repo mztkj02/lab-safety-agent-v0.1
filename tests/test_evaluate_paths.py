@@ -50,15 +50,17 @@ def test_load_predictions_reads_nested_session_dirs(tmp_path):
     )
 
     preds = load_predictions(tmp_path)
-    assert "20261129_101010_demo" in preds
-    assert preds["20261129_101010_demo"]["positive"] == {"ppe_missing"}
+    # 历史 Web 报告名带 YYYYMMDD_HHMMSS_ 前缀，必须剥掉才能和标注 CSV 对上；
+    # 否则界面上点"评测"会得到 100% 漏报（这是审计里最严重的一条）。
+    assert "demo" in preds
+    assert preds["demo"]["positive"] == {"ppe_missing"}
     # 前缀在读取时就归一，避免评测与成本两套 id
     assert "123" in preds
     assert preds["123"]["rejected"] == {"food_or_drink"}
     assert preds["123"]["abstain"] == {"spill_or_obstruction"}
 
     costs = load_costs(tmp_path)
-    assert set(costs) == {"20261129_101010_demo", "123"}
+    assert set(costs) == {"demo", "123"}
 
 
 def test_cost_average_uses_the_same_samples_as_pr(tmp_path):
@@ -88,3 +90,23 @@ def test_false_positive_rate_on_normal_uses_normal_denominator(tmp_path):
     assert metrics["false_positive_rate_on_normal"] == 0.5
     # 旧口径的分母是全部 3 个样本
     assert metrics["false_positive_rate"] == round(1 / 3, 4)
+
+def test_failed_samples_are_excluded_from_metrics(tmp_path):
+    """分析失败的样本不能算成「没发现风险」，否则漏报率被系统性低估。"""
+    import json
+
+    def write(name, findings, errors):
+        (tmp_path / f"{name}_report.json").write_text(json.dumps({
+            "sample_id": name, "findings": findings,
+            "analysis_errors": errors, "model_calls": 1, "tool_calls": 0,
+        }, ensure_ascii=False), encoding="utf-8")
+
+    write("ok1", [{"risk_type": "ppe_missing", "status": "confirmed"}], [])
+    write("bad1", [], ["感知调用失败：timeout"])
+    labels = {"ok1": {"ppe_missing"}, "bad1": {"ppe_missing"}}
+    metrics = evaluate_run(labels, load_predictions(tmp_path), load_costs(tmp_path))
+
+    assert metrics["failed_samples"] == 1
+    assert metrics["sample_count"] == 1, "失败样本不参与 P/R 分母"
+    assert metrics["totals"]["tp"] == 1
+    assert metrics["totals"]["fn"] == 0

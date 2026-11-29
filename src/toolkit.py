@@ -135,13 +135,17 @@ class ToolRegistry:
             result = self.execute(req, current_image)
             observations.append(f"[{result.tool}] {result.observation}")
             new_images.extend(result.new_images)
+            reason = str(req.get("reason") or "").strip()
             calls.append({
                 "tool": result.tool,
                 "args": result.args,
                 "ok": result.ok,
                 "summary": result.summary,
-                # 申请里的 reason 原样留档：答辩最常问「为什么选这个工具」
-                "reason": str(req.get("reason") or "").strip(),
+                # 申请里的 reason 原样留档：答辩最常问「为什么选这个工具」。
+                # 目前不强制丢弃缺理由的申请（会让演示与模拟模式直接失效），
+                # 但把缺失显式标出来，报告里能看到「未说明」。
+                "reason": reason,
+                "reason_missing": not reason,
             })
         return "\n".join(observations), new_images, calls
 

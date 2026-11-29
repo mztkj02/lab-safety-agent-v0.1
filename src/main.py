@@ -23,6 +23,10 @@ from evaluate import (  # noqa: E402
 )
 from llm import describe_backend, get_llm  # noqa: E402
 from pipeline import SafetyAnalysisPipeline  # noqa: E402
+from lab_memory import LabInventory
+from reagent_rules import check_incompatibility, load_rules as load_compat_rules
+from reagent_rules import render_markdown as render_compat_markdown
+from reagent_rules import render_console as render_compat_console
 from self_evolution import (  # noqa: E402
     analyze_cases,
     list_versions,
@@ -93,7 +97,8 @@ def cmd_feedback(args) -> None:
     print(f"提案来源：{latest.get('proposal_source')}")
     for change in latest.get("changes", []):
         print(f"  - {change}")
-    print(f"确认无误后执行：python src/main.py promote --version {draft.get('version')}")
+    print(f"确认无误后执行：python src/main.py promote --version {draft.get('version')} "
+          f"--approved-by <你的姓名>")
 
 
 def cmd_promote(args) -> None:
@@ -101,6 +106,7 @@ def cmd_promote(args) -> None:
         PROJECT_ROOT, args.version,
         approved_by=getattr(args, "approved_by", "") or "",
         note="CLI 人工确认后晋升",
+        force=bool(getattr(args, "force", False)),
     )
     print(f"已晋升为当前生效策略：{target}")
 
@@ -122,6 +128,69 @@ def cmd_versions(args) -> None:
     for v in versions:
         mark = " <- current" if v == current else ""
         print(f"  {v}{mark}")
+
+
+def cmd_annotate(args) -> None:
+    """人工登记一条试剂/物品：登记后长期有效，之后的分析都会带上它。"""
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    aliases = [a for a in (args.aliases or "").replace("，", ",").split(",") if a.strip()]
+    item = inventory.upsert(
+        args.name,
+        aliases=aliases,
+        hazard_class=args.hazard,
+        state=args.state,
+        container=args.container or "",
+        storage=args.storage or "",
+        hazard=args.note or "",
+        risk_types=[r for r in (args.risk_type or "").split(",") if r.strip()] or None,
+        annotated_by=args.by or "",
+        notes=args.note or "",
+    )
+    print(f"已登记：{item['name']}（{item['hazard_class']}，{item['state']}）")
+    if item.get("storage"):
+        print(f"  存放位置：{item['storage']}")
+    if item.get("aliases"):
+        print(f"  别名：{'、'.join(item['aliases'])}")
+    rules = load_compat_rules()
+    warnings = check_incompatibility(inventory.items(), rules)
+    mine = [w for w in warnings if item["name"] in w["items"]]
+    if mine:
+        print("\n这次登记触发了新的相容性提醒：")
+        for w in mine:
+            print(f"  [{w['severity']}] {' + '.join(w['items'])}：{w['consequence']}")
+    print(f"\n登记表共 {len(inventory.items())} 条，文件：memory/lab_inventory.json")
+
+
+def cmd_inventory(args) -> None:
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    items = inventory.items()
+    if not items:
+        print("登记表还是空的。用 python src/main.py annotate --name 乙醇 --hazard flammable 添加。")
+        return
+    print(f"实验室试剂/物品登记表（{len(items)} 条）")
+    for item in items:
+        loc = f"｜{item['storage']}" if item.get("storage") else ""
+        print(f"  - {item['name']}	{item['state']}	{item['hazard_class']}{loc}")
+    warnings = check_incompatibility(items, load_compat_rules())
+    if warnings:
+        print(f"\n相容性提醒 {len(warnings)} 条：")
+        for w in warnings:
+            cabinet = "（同柜）" if w.get("same_storage") else ""
+            print(f"  [{w['severity']}]{cabinet} {' + '.join(w['items'])}：{w['consequence']}")
+
+
+def cmd_compat(args) -> None:
+    """只做相容性检查，不跑识别——给安全委员查柜子用。"""
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    warnings = check_incompatibility(inventory.items(), load_compat_rules())
+    if not warnings:
+        print("登记表里没有发现已知的不相容组合（不代表绝对安全）。")
+        return
+    print(render_compat_console(warnings))
+    if args.out_md:
+        Path(args.out_md).write_text(render_compat_markdown(warnings), encoding="utf-8")
+        print(f"\n已写入 {args.out_md}")
+
 
 
 def cmd_evaluate(args) -> None:
@@ -209,13 +278,38 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("promote", help="把草案晋升为当前生效策略")
     p.add_argument("--version", required=True, help="例如 v0.2")
-    p.add_argument("--approved-by", default="", help="确认人姓名（写入 change_log，课程要求“经组员确认”）")
+    p.add_argument("--approved-by", required=True,
+                   help="确认人姓名（写入 change_log，课程要求“经组员确认”，必填）")
+    p.add_argument("--force", action="store_true",
+                   help="闸门拒绝的草案仍要晋升（会记入 change_log 的 gate_override）")
     p.set_defaults(func=cmd_promote)
 
     p = sub.add_parser("rollback", help="回退策略版本")
     p.add_argument("--version", required=True, help="例如 v0.1")
     p.add_argument("--approved-by", default="", help="操作人姓名")
     p.set_defaults(func=cmd_rollback)
+
+    p = sub.add_parser("annotate", help="人工登记一条试剂/物品（长期记忆）")
+    p.add_argument("--name", required=True, help="名称，如 丙酮")
+    p.add_argument("--hazard", default="inert",
+                   choices=["flammable", "oxidizer", "acid", "base", "toxic",
+                            "corrosive", "water_reactive", "organic", "inert"],
+                   help="危害类别（用于相容性检查）")
+    p.add_argument("--state", default="liquid", choices=["liquid", "solid", "gas", "unknown"])
+    p.add_argument("--storage", default="", help="存放位置，如 试剂柜A-1")
+    p.add_argument("--container", default="", help="容器，如 棕色玻璃瓶")
+    p.add_argument("--aliases", default="", help="别名，逗号分隔，如 酒精,ethanol")
+    p.add_argument("--risk-type", default="", help="关联的风险类型，逗号分隔（默认按危害类别推断）")
+    p.add_argument("--note", default="", help="备注，如 易燃闪点13℃")
+    p.add_argument("--by", default="", help="登记人姓名")
+    p.set_defaults(func=cmd_annotate)
+
+    p = sub.add_parser("inventory", help="查看试剂/物品登记表与相容性提醒")
+    p.set_defaults(func=cmd_inventory)
+
+    p = sub.add_parser("compat", help="只查试剂相容性（不跑识别）")
+    p.add_argument("--out-md", default="", help="把结果写成 Markdown")
+    p.set_defaults(func=cmd_compat)
 
     p = sub.add_parser("versions", help="列出所有策略版本")
     p.set_defaults(func=cmd_versions)

@@ -102,6 +102,10 @@ class AnalysisReport:
     model_calls: int = 0
     tool_calls: int = 0
     conflicts: List[Dict[str, Any]] = field(default_factory=list)
+    #: 人工登记的试剂/物品，本次画面里命中哪些（长期记忆，见 src/lab_memory.py）
+    inventory_hits: List[Dict[str, Any]] = field(default_factory=list)
+    #: 试剂两两相容性警告（见 src/reagent_rules.py），与视觉识别无关，是规则推理
+    incompatibility: List[Dict[str, Any]] = field(default_factory=list)
     #: 分析失败记录。任何一帧的模型调用彻底失败都会记在这里——
     #: 失败绝不能被当成「未发现风险」静默吞掉，否则漏报率会被系统性低估。
     analysis_errors: List[str] = field(default_factory=list)
@@ -150,6 +154,8 @@ class AnalysisReport:
             "summary": self.summary(),
             "findings": [f.to_dict() for f in self.findings],
             "conflicts": self.conflicts,
+            "inventory_hits": self.inventory_hits,
+            "incompatibility": self.incompatibility,
             "analysis_errors": self.analysis_errors,
             "traces": [t.to_dict() for t in self.traces],
             "disclaimer": self.disclaimer,

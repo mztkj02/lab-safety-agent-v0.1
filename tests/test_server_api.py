@@ -29,11 +29,14 @@ def _make_project(tmp_path: Path) -> Path:
     (root / "ui" / "index.html").write_text("<html>ok</html>", encoding="utf-8")
     (root / "data").mkdir()
     (root / "data" / "web_labels_test.csv").write_text(
-        "sample_id,risk_types,source\ns1,normal,web\n", encoding="utf-8"
+        "sample_id,file_path,split,risk_type,severity,evidence,location,notes\n"
+        "s1,data/synth/synth_ppe_missing_02.jpg,test,normal,normal,,,,\n",
+        encoding="utf-8",
     )
     (root / "configs").mkdir()
     shutil.copy(ROOT / "configs" / "strategy_current.json", root / "configs")
     (root / "versions").mkdir()
+    (root / "memory").mkdir()
     (root / "versions" / "rules_v0.1.json").write_text(
         json.dumps({"version": "v0.1", "rules": []}), encoding="utf-8"
     )
@@ -132,3 +135,33 @@ def test_twin_endpoint_builds_animation(tmp_path):
 
     missing = client.post("/api/twin", json={"sample_id": "nope"})
     assert missing.status_code == 404
+
+def test_compare_counts_uploaded_prediction(tmp_path):
+    """上传 → 落盘 → 评测：预测必须能和标注对上，否则界面显示 100% 漏报。"""
+    root = _make_project(tmp_path)
+    sample = ROOT / "data" / "synth" / "synth_ppe_missing_02.jpg"
+    if not sample.exists():
+        pytest.skip("缺少样本")
+    (root / "data" / "web_labels_test.csv").write_text(
+        "sample_id,file_path,split,risk_type,severity,evidence,location,notes\n"
+        "synth_ppe_missing_02,data/synth/synth_ppe_missing_02.jpg,test,ppe_missing,high,,,\n",
+        encoding="utf-8",
+    )
+
+    client = create_app(root).test_client()
+    with sample.open("rb") as handle:
+        upload = client.post(
+            "/api/analyze",
+            data={"file": (handle, sample.name), "mock": "true", "scenario": "chemistry_lab"},
+            content_type="multipart/form-data",
+        )
+    assert upload.status_code == 200
+    payload = upload.get_json()
+    assert payload["sample_id"] == "synth_ppe_missing_02", "报告 id 不应带时间戳前缀"
+
+    compare = client.get("/api/compare").get_json()
+    assert compare["ok"] is True
+    assert compare["metrics"]["sample_count"] >= 1
+    # 预测对上了真值：这条样本应记为 TP，而不是"没有预测"
+    assert compare["metrics"]["totals"]["tp"] >= 1
+    assert compare["metrics"]["miss_rate"] == 0.0

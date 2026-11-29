@@ -15,6 +15,7 @@
 import argparse
 import csv
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -29,6 +30,10 @@ ABSTAIN_STATUSES = {"uncertain"}
 # ------------------------------------------------------------------ 数据读取
 
 
+#: Web 端历史报告的时间戳前缀，如 20261129_150000_
+_TIMESTAMP_PREFIX = re.compile(r"^\d{8}_\d{6}_")
+
+
 def normalize_sample_id(raw: str) -> str:
     """把标注里的 sample_id 与报告里的 sample_id 归一到同一形式。
 
@@ -39,10 +44,16 @@ def normalize_sample_id(raw: str) -> str:
     指标整体失真（实测有 18/43 张受影响）。
 
     这里统一去掉 `web_` 前缀。只动 ID，不动划分，也不重跑模型。
+
+    另外 Web 端早前把 `sample_id` 存成 `20261129_150000_<文件名>`（时间戳前缀），
+    而标注只有文件名——这批历史报告同样对不上，所以顺带剥掉 `YYYYMMDD_HHMMSS_`。
+    新报告已改为直接用文件名 stem，这里只是兼容旧数据。
     """
     sid = (raw or "").strip()
     if sid.startswith("web_"):
-        return sid[len("web_"):]
+        sid = sid[len("web_"):]
+    if _TIMESTAMP_PREFIX.match(sid):
+        sid = _TIMESTAMP_PREFIX.sub("", sid, count=1)
     return sid
 
 
