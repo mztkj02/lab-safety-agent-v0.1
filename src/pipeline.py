@@ -193,14 +193,17 @@ class SafetyAnalysisPipeline:
             perception.get("scene_description", "")[:200],
         )
 
+        verified = getattr(perception_agent, "last_verified", "")
         risk_agent = RiskAnalysisAgent(
             self.llm, self.rules, self.memory, self.strategy,
             use_rules=self.flags["use_rules"], use_memory=self.flags["use_memory"],
         )
+        risk_agent.set_verified(verified)
         analyzed, trace = risk_agent.run(perception)
         traces.append(trace)
 
         review_agent = EvidenceReviewAgent(self.llm, self.strategy, enabled=self.flags["use_review_agent"])
+        review_agent.set_verified(verified)
         reviewed, trace = review_agent.run(analyzed, image_path=image_path)
         traces.append(trace)
 

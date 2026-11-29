@@ -252,13 +252,13 @@ def test_perception_hints_turn_manual_corrections_into_guidance(tmp_path):
     from tools import CaseMemory
 
     memory = CaseMemory(tmp_path / "cases.json")
-    memory.add_case({"original_risk_type": "reagent_management",
+    memory.add_case({"source": "manual", "original_risk_type": "reagent_management",
                      "correct_risk_type": "normal", "note": "台面正常摆放"})
-    memory.add_case({"original_risk_type": "reagent_management",
+    memory.add_case({"source": "manual", "original_risk_type": "reagent_management",
                      "correct_risk_type": "normal", "note": "贴标试剂瓶不算异常"})
-    memory.add_case({"original_risk_type": "ppe_missing",
+    memory.add_case({"source": "manual", "original_risk_type": "ppe_missing",
                      "correct_risk_type": "ppe_missing", "note": "确无护目镜"})
-    memory.add_case({"original_risk_type": "spill_or_obstruction",
+    memory.add_case({"source": "manual", "original_risk_type": "spill_or_obstruction",
                      "correct_risk_type": "food_or_drink", "note": "其实是饮料"})
 
     hints = memory.perception_hints()

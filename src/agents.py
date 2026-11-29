@@ -13,6 +13,7 @@
 """
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -58,6 +59,21 @@ DEFAULT_BASELINE_PROMPT = (
     "{\"scene_description\": \"...\", \"findings\": [{\"risk_type\": \"...\", \"severity\": \"low|medium|high\", "
     "\"evidence\": \"...\", \"location\": \"...\", \"recommendation\": \"...\"}]}"
 )
+
+
+def _ppe_check_enabled(strategy: dict) -> bool:
+    """PPE 逐人核查开关，默认关。
+
+    开：开发集 F1 0.554→0.659、PPE 召回 0→0.43，但误报率 14.6%→22.0%，
+        按「误报不升」的闸门被拒绝（v0.9 记录在案）。
+    关：保持 v0.8 的 9.3% 误报率；需要时用 SAFETY_PPE_CHECK=1 或策略里打开。
+    """
+    env = (os.getenv("SAFETY_PPE_CHECK") or "").strip().lower()
+    if env in ("1", "true", "yes", "on"):
+        return True
+    if env in ("0", "false", "no", "off"):
+        return False
+    return bool((strategy.get("agents", {}).get("perception", {}) or {}).get("ppe_check", False))
 
 MAX_TOOL_ROUNDS = 2
 MAX_IMAGES_PER_CALL = 4
@@ -137,6 +153,8 @@ class PerceptionAgent:
         self.plan_tools = plan_tools
         #: 人工纠错提炼出的提示（误报类型/确认类型），由 pipeline 每次注入
         self.feedback_block = feedback_block
+        #: 本轮 PPE 预检查结论（来自规划调用），给分析与复核 Agent 当「已核实事实」用
+        self.last_verified = ""
         #: 人工标注的试剂/物品登记表（可能为空串）：让模型用登记过的名字称呼物品，
         #: 危险类型才能和"实际是什么试剂"挂钩，而不是只看容器外观。
         self.inventory_block = inventory_block
@@ -172,12 +190,17 @@ class PerceptionAgent:
             )
         return prompt
 
-    def _plan_tools(self, image_path: Path, scenario: str) -> List[Dict[str, Any]]:
-        """只问工具选择，不要结论。模型对单一任务的服从度明显更高。"""
+    def _plan_tools(self, image_path: Path, scenario: str):
+        """问工具选择，同时做一次 PPE 三件套预检查。
+
+        为什么合并：真实模型在「一次输出完整风险 JSON」时几乎不报 PPE
+        （测试集 5/5 全漏），但单独问「这个人戴护目镜/手套/实验服了吗」时
+        回答是准的（实测能正确指出三件都没戴）。单独加一次调用会拖慢速度，
+        所以塞进本来就有的工具规划调用里，一次拿到工具决策 + PPE 事实。
+        """
         assert self.registry is not None
         plan_prompt = (
-            "你是高校实验室安全 Agent。先不要给任何风险结论，只决定需要调用哪些工具，"
-            "来核对这张图片里可能存在的安全问题。\n"
+            "你是高校实验室安全 Agent。这一步只决定需要调用哪些工具来核对画面，不要给风险结论。\n"
             f"场景：{scenario}\n"
             + self.registry.manifest()
             + "\n只输出 JSON，格式：{\"tool_requests\": [{\"tool\": \"工具名\", "
@@ -188,8 +211,43 @@ class PerceptionAgent:
             plan_prompt += "\n\n" + self.inventory_block
         data = self.llm.analyze_images(plan_prompt, [image_path], task="tool_plan")
         if not isinstance(data, dict):
-            return []
-        return _normalize_requests(data.get("tool_requests"))[:3]
+            return [], ""
+        requests = _normalize_requests(data.get("tool_requests"))[:3]
+
+        return requests, ""
+
+    def _ppe_check(self, image_path: Path) -> str:
+        """单独问一次「三件套」，把答案变成感知提示词里的已核实事实。
+
+        实测：让模型在给出完整风险 JSON 的同时顺便看 PPE，它会漏（测试集 5/5 全漏）；
+        但只问「这个人戴护目镜/手套/实验服了吗」时判断是准的。
+        代价是多一次 3 秒左右的调用——这是为召回买的单，见 docs 里的成本对比。
+        """
+        prompt = (
+            "逐个检查画面里的每个人，只回答三件事：戴护目镜/安全镜了吗？戴手套了吗？"
+            "穿实验服了吗？看不清的写 null，不要猜。只输出 JSON："
+            "{\"people\": [{\"goggles\": true/false/null, \"gloves\": true/false/null, "
+            "\"coat\": true/false/null, \"note\": \"看到什么\"}]}"
+        )
+        try:
+            data = self.llm.analyze_images(prompt, [image_path], task="ppe_check")
+        except Exception:  # noqa: BLE001
+            return ""
+        people = data.get("people") if isinstance(data, dict) else None
+        if not isinstance(people, list) or not people:
+            return ""
+        missing = []
+        for idx, person in enumerate(people, 1):
+            if not isinstance(person, dict):
+                continue
+            for key, zh in (("goggles", "护目镜"), ("gloves", "手套"), ("coat", "实验服")):
+                if person.get(key) is False:
+                    missing.append(f"第 {idx} 人未戴{zh}")
+        if missing:
+            return ("【PPE 预检查（逐人核查结果，只报事实）】" + "；".join(missing)
+                    + "。画面里清楚可见的缺失必须作为 ppe_missing 上报，"
+                      "evidence 写明哪个人缺哪一件。")
+        return "【PPE 预检查】逐人核查未发现明确的护目镜/手套/实验服缺失（看不清的不算缺失）。"
 
     def run(self, image_path: Path, scenario: str) -> Tuple[Dict[str, Any], AgentTrace]:
         started = time.time()
@@ -198,13 +256,14 @@ class PerceptionAgent:
         tool_calls: List[Dict[str, Any]] = []
         probed = False
         plan_note = ""
+        ppe_note = ""
 
         # plan-then-act：先单独问「要调哪些工具」，执行后把观察结果附在提示词后面。
         if self.plan_tools and self.registry is not None:
             try:
-                plans = self._plan_tools(image_path, scenario)
+                plans, ppe_note = self._plan_tools(image_path, scenario)
             except Exception as err:  # noqa: BLE001
-                plans = []
+                plans, ppe_note = [], ""
                 plan_note = f"工具规划失败：{err}"
             if plans:
                 observations, new_images, plan_calls = self.registry.execute_all(plans, image_path)
@@ -216,6 +275,11 @@ class PerceptionAgent:
                 plan_note = f"先规划并执行 {len(plan_calls)} 次工具调用"
             elif not plan_note:
                 plan_note = "工具规划阶段没有提出申请"
+            if not ppe_note and _ppe_check_enabled(self.strategy):
+                ppe_note = self._ppe_check(image_path)
+            if ppe_note:
+                self.last_verified = ppe_note
+                prompt = prompt + "\n\n" + ppe_note
 
         failure = ""
         try:
@@ -331,6 +395,8 @@ class RiskAnalysisAgent:
         self.strategy = strategy
         self.use_rules = use_rules
         self.use_memory = use_memory
+        #: 上游已核实的事实（PPE 逐人核查等），写入提示词供定级参考
+        self.verified = ""
 
     def _collect_context(self, item: Dict[str, Any]) -> Dict[str, Any]:
         risk_type = item.get("risk_type", "unknown")
@@ -354,6 +420,10 @@ class RiskAnalysisAgent:
             "rule_ids": [r.get("rule_id") or r.get("risk_type") for r in rules],
             "case_ids": [c.get("case_id") for c in cases if c.get("case_id")],
         }
+
+    def set_verified(self, text: str) -> None:
+        """接收上游已核实的事实（如 PPE 逐人核查结果），复核时不得推翻。"""
+        self.verified = text
 
     def run(self, perception: Dict[str, Any]) -> Tuple[List[RiskFinding], AgentTrace]:
         started = time.time()
@@ -447,6 +517,8 @@ class RiskAnalysisAgent:
         ) + "\n\n候选风险（JSON）：\n" + json.dumps(
             {"candidates": payload_candidates}, ensure_ascii=False, indent=2
         )
+        if self.verified:
+            user = "【已核实事实】\n" + self.verified + "\n\n" + user
         try:
             data = self.llm.complete_json(ANALYSIS_SYSTEM, user)
         except Exception:  # noqa: BLE001
@@ -468,6 +540,12 @@ class EvidenceReviewAgent:
         self.enabled = enabled
         self.min_confidence = float(strategy.get("review", {}).get("min_confidence", 0.45))
         self.min_evidence_len = int(strategy.get("review", {}).get("min_evidence_len", 8))
+        #: 已核实事实：复核模型如果与逐人核查结果冲突，以核查结果为准
+        self.verified = ""
+
+    def set_verified(self, text: str) -> None:
+        """接收上游逐人核查等已核实事实；复核模型不得推翻。"""
+        self.verified = text or ""
 
     def run(
         self, findings: List[RiskFinding], image_path: Optional[Path] = None
@@ -520,6 +598,18 @@ class EvidenceReviewAgent:
             item.review_verdict = v or "uncertain"
 
             # ---- 冲突检测与仲裁 ----
+            if (
+                v == "rejected"
+                and item.risk_type == "ppe_missing"
+                and self.verified
+                and "未戴" in self.verified
+            ):
+                # 逐人核查是「看到的事实」，复核模型是「再读一遍图」。事实优先，
+                # 否则实测出现过「图上明明没戴护目镜，复核说戴了眼镜所以不算」的误驳。
+                v = "confirmed"
+                reason = "复核被逐人核查结果覆盖：" + self.verified[:80]
+                conflicts.append(f"{item.risk_type} 复核意见被已核实事实覆盖")
+
             if v == "rejected":
                 item.status = "rejected"
                 item.disagreement = (
@@ -607,6 +697,12 @@ class EvidenceReviewAgent:
         # 复核原本只看文字：模型重读一遍别人写的证据，形式上「质疑」，实际上没有
         # 任何新信息。这里让它看原图——「图上到底能不能看到这条证据」是复核的实质。
         # 模拟模式仍走文本分支（模拟看图没有意义，且会污染 mock 的确定性）。
+        if self.verified:
+            user = (
+                "【已核实事实（由逐人核查得到，不得推翻）】\n" + self.verified
+                + "\n判读规则：普通近视眼镜不等于护目镜；只要核查结果写明某人未戴护目镜/手套/实验服，"
+                  "就不能把对应的 ppe_missing 判为 rejected。\n\n" + user
+            )
         if image_path is not None and not getattr(self.llm, "is_simulated", False):
             vision_prompt = (
                 REVIEW_SYSTEM

@@ -97,6 +97,10 @@ def record_feedback(
         "correct_severity": correct_severity,
         "note": note,
         "reviewer": reviewer,
+        # 标记来源：只有人工提交的案例才会被用作「感知提示」，
+        # 系统自动生成的错例只用于统计与策略提案，避免教模型少报。
+        "source": "manual",
+        "annotated_by": reviewer or "界面纠错",
         "original_findings": report.get("findings", []),
     }
 

@@ -143,7 +143,13 @@ class CaseMemory:
         用户要的是「手动纠错一次，下次别再犯」，所以把误报类型与确认类型
         直接写进感知提示词。
         """
-        cases = self.load()
+        # 只用「人工」纠错，不用系统从错例自动生成的案例：
+        # 自动案例会把「模型报过、但开发集不是这个类型」统统记成误报，
+        # 一旦注入感知提示词，等于教模型少报。实测这样会把易燃物召服从 0.86 压到 0.33。
+        cases = [
+            c for c in self.load()
+            if str(c.get("source") or "") == "manual" or c.get("annotated_by")
+        ]
         if not cases:
             return ""
         false_alarm: Dict[str, int] = {}
