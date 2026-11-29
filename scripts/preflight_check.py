@@ -132,11 +132,12 @@ def main() -> int:
               bool(compat_rules.get("class_pairs")) and bool(compat_rules.get("named_pairs")),
               f"类别对 {len(compat_rules.get('class_pairs', []))} 条 / "
               f"具体物质对 {len(compat_rules.get('named_pairs', []))} 条")
-        warnings = check_incompatibility(items, compat_rules)
-        high = sum(1 for w in warnings if w.get("severity") == "high")
+        # 变量名不能叫 warnings：脚本底部的汇总也用它，会把这里的 dict 打进「注意事项」。
+        compat_warnings = check_incompatibility(items, compat_rules)
+        high = sum(1 for w in compat_warnings if w.get("severity") == "high")
         check("当前登记表相容性", True,
-              f"{len(warnings)} 条提醒（高风险 {high} 条，含同柜混存 "
-              f"{sum(1 for w in warnings if w.get('same_storage'))} 条）", warn_only=True)
+              f"{len(compat_warnings)} 条提醒（高风险 {high} 条，含同柜混存 "
+              f"{sum(1 for w in compat_warnings if w.get('same_storage'))} 条）", warn_only=True)
     except Exception as err:  # noqa: BLE001
         check("试剂登记表/相容性规则", False, f"读取失败：{err}")
 

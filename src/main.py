@@ -230,6 +230,11 @@ def cmd_status(args) -> None:
     cases = analyze_cases(PROJECT_ROOT)
     print(f"  纠错案例：{cases['total_cases']} 条（误报 {cases['false_positive_count']} 条）")
     print(f"  策略版本：{', '.join(list_versions(PROJECT_ROOT)) or '无'}")
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    items = inventory.items()
+    warnings = check_incompatibility(items, load_compat_rules())
+    high = sum(1 for w in warnings if w.get("severity") == "high")
+    print(f"  试剂登记：{len(items)} 条｜相容性提醒 {len(warnings)} 条（高风险 {high} 条）")
 
 
 def cmd_serve(args) -> None:
