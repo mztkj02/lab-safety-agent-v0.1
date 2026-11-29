@@ -97,3 +97,18 @@ def test_inventory_and_compat_rules_parse():
     rules = load_rules()
     assert rules["class_pairs"] and rules["named_pairs"]
     check_incompatibility(inventory.items(), rules)  # 不抛异常即可
+
+def test_markdown_local_links_resolve():
+    """文档里指向仓库内文件的相对链接必须真实存在（截图改名/文档移动最容易断）。"""
+    candidates = [PROJECT_ROOT / "README.md", *sorted((PROJECT_ROOT / "docs").glob("*.md"))]
+    broken = []
+    for md in candidates:
+        text = md.read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)]+)\)", text):
+            target = target.split("#")[0].strip()
+            if not target or "://" in target or target.startswith("mailto:"):
+                continue
+            resolved = (md.parent / target).resolve()
+            if not resolved.exists():
+                broken.append(f"{md.relative_to(PROJECT_ROOT)} -> {target}")
+    assert not broken, f"文档里有失效链接：{broken}"
