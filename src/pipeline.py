@@ -207,6 +207,14 @@ class SafetyAnalysisPipeline:
         reviewed, trace = review_agent.run(analyzed, image_path=image_path)
         traces.append(trace)
 
+        import os
+
+        # 证据复审默认关闭：两次 dev A/B 都没证明它净收益（F1 0.554→0.505 / 0.423，
+        # 误报率反而 0.146→0.171），只在显式开启时启用。
+        if (os.getenv("SAFETY_RECHECK") or "").strip().lower() in ("1", "true", "on", "yes"):
+            from agents import evidence_recheck
+
+            reviewed = evidence_recheck(self.llm, reviewed, image_path)
         for item in reviewed:
             item.source_image = image_path.name
         return reviewed, traces

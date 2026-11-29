@@ -64,6 +64,15 @@ def read_samples(labels_path: Path) -> List[Dict[str, str]]:
     return rows
 
 
+
+def _rel_to_project(path: Path) -> str:
+    """策略路径统一成相对项目根的字符串；相对路径/绝对路径都能处理。"""
+    resolved = (PROJECT_ROOT / path).resolve() if not path.is_absolute() else path.resolve()
+    try:
+        return str(resolved.relative_to(PROJECT_ROOT.resolve()))
+    except ValueError:
+        return str(resolved)
+
 def run_group(
     name: str,
     samples: List[Dict[str, str]],
@@ -242,7 +251,7 @@ def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
         "mode": "mock" if mock else "api",
         "backend": {k: v for k, v in backend.items() if k != "api_key"},
         "strategy_version": strategy.get("version"),
-        "strategy_path": str((strategy_path or CURRENT_STRATEGY).relative_to(PROJECT_ROOT)),
+        "strategy_path": _rel_to_project(strategy_path or CURRENT_STRATEGY),
         "sample_count": len(samples),
         "report_count": len(report_files),
         "sample_ids": [normalize_sample_id(r.get("sample_id") or Path(r["file_path"]).stem)

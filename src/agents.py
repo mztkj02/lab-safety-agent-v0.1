@@ -375,6 +375,69 @@ class PerceptionAgent:
 # ------------------------------------------------------------------ 风险分析
 
 
+
+#: 证据里出现这些词，说明结论是推出来的，不是看到的
+SPECULATION_WORDS = ("可能", "似乎", "或许", "应该是", "怀疑", "疑似", "大概", "也许是",
+                     "推测", "恐怕", "难以确定", "不确定")
+
+
+def evidence_recheck(llm, findings: List[RiskFinding], image_path: Path) -> List[RiskFinding]:
+    """对「证据含推测词」的确认项再问模型一次：画面上能不能直接看到？
+
+    为什么单独做这一步：误报集中在「可能是乙醇」「没有明显标签」这类推断句上，
+    而提示词里禁掉推测词会连真阳性一起压掉（实测 F1 从 0.486 掉到 0.314）。
+    改成对**已经要报的条目**做一次严格复审：只问「看得到吗」，答否就降级为不确定，
+    不改变正常条目的判断。
+    """
+    suspects = [
+        f for f in findings
+        if f.status == "confirmed" and any(w in (f.evidence or "") for w in SPECULATION_WORDS)
+    ]
+    if not suspects or image_path is None:
+        return findings
+    # 逐类问「判定门槛」问题：泛泛问「看得到吗」会把真阳性也否掉（实测 dev F1 0.554→0.505），
+    # 换成每类一个必须正面回答的是/否问题，模型更容易给出可用判断。
+    questions = {
+        "reagent_management": ("画面里是否存在以下任一种可见情况：容器确实没有标签/标签脱落、"
+                               "容器敞口未封、试剂与食品饮料混放、试剂堆在地面或通道？"
+                               "只是「颜色鲜艳」「看起来像试剂」不算。"),
+        "flammable_near_heat": ("画面里是否**同时**能看到明火或正在加热的设备，"
+                                "以及紧挨着它（同一台面、半米内）的易燃容器或液体？"
+                                "只知道液体在加热设备附近、不知道是什么液体，不算。"),
+        "spill_or_obstruction": ("地面上那一处是**有边界的液体滩**，还是反光/阴影/地面纹理？"
+                                 "只能看到反光或说不清，就不算。"),
+        "ppe_missing": ("画面里是否有清楚可见的人，且确实没戴护目镜、手套或实验服？"
+                        "看不清、只露出手或背对镜头，不算。"),
+        "food_or_drink": ("画面里的实验台或实验区内，是否有清楚可见的食物或饮料？"),
+    }
+    payload = [{
+        "index": i,
+        "risk_type": f.risk_type,
+        "evidence": f.evidence,
+        "check": questions.get(f.risk_type, "画面上是否直接看得到这条证据？"),
+    } for i, f in enumerate(suspects)]
+    prompt = (
+        "请只做一件事：对照图像，逐条回答每条的 check 问题，判断该风险是否成立。\n"
+        "注意：推断、常识补全、『可能是某物质』都不算证据；反光/阴影不算液体。\n"
+        + json.dumps({"findings": payload}, ensure_ascii=False, indent=2)
+        + "\n只输出 JSON：{\"results\": [{\"index\": 0, \"visible\": true/false, "
+          "\"reason\": \"看到/看不到什么\"}]}"
+    )
+    try:
+        data = llm.analyze_images(prompt, [image_path], task="evidence_recheck")
+        verdicts = _index_results(data.get("results")) if isinstance(data, dict) else {}
+    except Exception:  # noqa: BLE001
+        return findings
+    for idx, finding in enumerate(suspects):
+        verdict = verdicts.get(idx) or {}
+        if str(verdict.get("visible", "")).lower() in ("false", "no", "0"):
+            reason = str(verdict.get("reason") or "复审认为画面上看不到直接证据")
+            finding.status = "uncertain"
+            finding.severity = "uncertain"
+            finding.review_verdict = "recheck_rejected"
+            finding.uncertainty = _join(finding.uncertainty, f"证据复审降级：{reason}")
+    return findings
+
 class RiskAnalysisAgent:
     """风险分析 Agent：把候选风险 + 规则 + 历史案例 合成定级与处置建议。"""
 

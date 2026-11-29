@@ -352,7 +352,15 @@ class OpenAICompatibleVisionLLM(BaseLLM):
             raise ValueError("缺少 SAFETY_LLM_API_KEY 环境变量")
 
     # ---------- 底层请求 ----------
-    def _post(self, messages: list, response_format: bool = True, temperature: float = 0.1) -> Dict[str, Any]:
+    def _post(self, messages: list, response_format: bool = True,
+              temperature: Optional[float] = None) -> Dict[str, Any]:
+        # 温度默认 0：同图重跑应给同样结论。实测 0.1 时测试集误报样本数在 4~9 之间漂移，
+        # 评测数字跟着抖 ±10 个百分点，没法判断改进有没有效。
+        if temperature is None:
+            try:
+                temperature = float(os.getenv("SAFETY_LLM_TEMPERATURE", "0"))
+            except ValueError:
+                temperature = 0.0
         payload: Dict[str, Any] = {
             "model": self.model,
             "messages": messages,
