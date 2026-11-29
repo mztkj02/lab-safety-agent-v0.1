@@ -223,12 +223,16 @@ def create_app(project_root: Path | None = None) -> Flask:
         version = data.get("version")
         if not version:
             return jsonify({"ok": False, "error": "缺少 version"}), 400
+        # 课程要求「经组员确认后更新系统」：确认人要写进 change_log。
+        # 没填确认人 = 没确认，直接拒绝，避免界面之外的调用悄悄晋升。
+        reviewer = (data.get("reviewer") or "").strip()
+        if not reviewer:
+            return jsonify({
+                "ok": False,
+                "error": "晋升必须填写确认人姓名（reviewer / approved_by）",
+            }), 400
         try:
-            # 课程要求「经组员确认后更新系统」：确认人要写进 change_log。
-            # 界面上没填就算未确认，不允许静默晋升。
-            target = promote_strategy(
-                project_root, version, approved_by=(data.get("reviewer") or "").strip()
-            )
+            target = promote_strategy(project_root, version, approved_by=reviewer)
         except FileNotFoundError as err:
             return jsonify({"ok": False, "error": str(err)}), 404
         return jsonify({"ok": True, "current": str(target), "version": version})
@@ -253,6 +257,23 @@ def create_app(project_root: Path | None = None) -> Flask:
             return send_file(md, mimetype="text/markdown; charset=utf-8", as_attachment=True,
                              download_name=f"{sample_id}_report.md")
         return jsonify(json.loads(path.read_text(encoding="utf-8")))
+
+    @app.get("/api/latest")
+    def api_latest():
+        """返回最近一次分析结果，便于刷新页面后继续看（也方便演示时恢复现场）。"""
+        newest, newest_mtime = None, -1.0
+        for path in sessions_dir.rglob("*_report.json"):
+            try:
+                mtime = path.stat().st_mtime
+            except OSError:
+                continue
+            if mtime > newest_mtime:
+                newest, newest_mtime = path, mtime
+        if newest is None:
+            return jsonify({"ok": False, "error": "还没有任何分析结果"}), 404
+        data = json.loads(newest.read_text(encoding="utf-8"))
+        data["ok"] = True
+        return jsonify(data)
 
     @app.get("/api/compare")
     def api_compare():

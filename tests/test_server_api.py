@@ -1,0 +1,134 @@
+"""Web 接口的回归测试：报告恢复、推演入口、晋升必须留确认人。
+
+这些接口以前没有任何测试：`/api/promote` 不带确认人也能晋升（与"人工确认"的说法
+矛盾），`/api/report` 的 md 分支和 `/api/latest` 都没人验证过。
+"""
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_DIR = ROOT / "app"
+SRC = ROOT / "src"
+for path in (str(APP_DIR), str(SRC)):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+flask = pytest.importorskip("flask")
+
+from server import create_app  # noqa: E402
+
+
+def _make_project(tmp_path: Path) -> Path:
+    root = tmp_path / "proj"
+    (root / "ui").mkdir(parents=True)
+    (root / "ui" / "index.html").write_text("<html>ok</html>", encoding="utf-8")
+    (root / "data").mkdir()
+    (root / "data" / "web_labels_test.csv").write_text(
+        "sample_id,risk_types,source\ns1,normal,web\n", encoding="utf-8"
+    )
+    (root / "configs").mkdir()
+    shutil.copy(ROOT / "configs" / "strategy_current.json", root / "configs")
+    (root / "versions").mkdir()
+    (root / "versions" / "rules_v0.1.json").write_text(
+        json.dumps({"version": "v0.1", "rules": []}), encoding="utf-8"
+    )
+    # 规则库是晋升时真正被写入的东西，缺了它会 404（真实仓库里它是 rules/lab_safety_rules.json）
+    (root / "rules").mkdir()
+    shutil.copy(ROOT / "rules" / "lab_safety_rules.json", root / "rules")
+    return root
+
+
+def _write_report(root: Path, sample_id: str, findings):
+    session = root / "reports" / "sessions" / sample_id
+    session.mkdir(parents=True)
+    payload = {
+        "sample_id": sample_id,
+        "scenario": "chemistry_lab",
+        "mode": "mock",
+        "analysis_mode": "multi_agent",
+        "strategy_version": "v0.1",
+        "frame_count": 1,
+        "duration_ms": 12,
+        "model_calls": 3,
+        "tool_calls": 0,
+        "findings": findings,
+        "traces": [],
+        "conflicts": [],
+        "analysis_errors": [],
+    }
+    (session / f"{sample_id}_report.json").write_text(
+        json.dumps(payload, ensure_ascii=False), encoding="utf-8"
+    )
+    return session
+
+
+def test_latest_returns_newest_report(tmp_path):
+    root = _make_project(tmp_path)
+    _write_report(root, "s_old", [])
+    _write_report(root, "s_new", [{"risk_type": "ppe_missing", "evidence": "未戴护目镜"}])
+
+    client = create_app(root).test_client()
+    res = client.get("/api/latest")
+    assert res.status_code == 200
+    assert res.get_json()["sample_id"] == "s_new"
+
+
+def test_latest_404_when_no_report(tmp_path):
+    client = create_app(_make_project(tmp_path)).test_client()
+    assert client.get("/api/latest").status_code == 404
+
+
+def test_promote_requires_reviewer(tmp_path):
+    root = _make_project(tmp_path)
+    # 造一个可晋升的版本文件：promote 需要一个存在的 strategy_vX.json
+    strategy = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    strategy["version"] = "v0.2"
+    (root / "versions" / "strategy_v0.2.json").write_text(
+        json.dumps(strategy, ensure_ascii=False), encoding="utf-8"
+    )
+
+    client = create_app(root).test_client()
+    no_reviewer = client.post("/api/promote", json={"version": "v0.2"})
+    assert no_reviewer.status_code == 400
+    assert "确认人" in no_reviewer.get_json()["error"]
+
+    ok = client.post("/api/promote", json={"version": "v0.2", "reviewer": "测试组员"})
+    assert ok.status_code == 200
+    assert ok.get_json()["version"] == "v0.2"
+
+
+def test_report_md_404_when_only_json_exists(tmp_path):
+    root = _make_project(tmp_path)
+    _write_report(root, "s1", [])
+    client = create_app(root).test_client()
+
+    assert client.get("/api/report/s1").status_code == 200
+    assert client.get("/api/report/s1?format=md").status_code == 404
+
+
+def test_twin_endpoint_builds_animation(tmp_path):
+    root = _make_project(tmp_path)
+    _write_report(root, "s2", [{
+        "risk_type": "spill_or_obstruction",
+        "location": "地面/通道",
+        "confidence": 0.8,
+        "evidence": "地面有液体残留，通道被纸箱占用",
+        "status": "confirmed",
+    }])
+    client = create_app(root).test_client()
+
+    res = client.post("/api/twin", json={"sample_id": "s2"})
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["ok"] is True
+    assert data["schematic"] is True
+    assert "非物理仿真" in data["meta"]
+    assert (root / "reports" / "twin" / "s2" / "twin.gif").exists()
+
+    missing = client.post("/api/twin", json={"sample_id": "nope"})
+    assert missing.status_code == 404

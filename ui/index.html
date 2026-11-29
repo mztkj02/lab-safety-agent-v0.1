@@ -312,7 +312,14 @@ async function boot() {
     state.live = true;
     renderEnv(data.backend, true);
     setPill('versionPill', '策略版本 ' + (data.strategy || '—'));
-    setPill('casePill', '纠错案例 ' + (data.cases?.total_cases ?? 0));
+    // 只显示「有实质信息」的案例数：早期把 original == correct 的空转也写进了案例库，
+    // 界面上写 20 条会让评委以为积累了很多经验，实际只有 8 条可用。
+    const cases = data.cases || {};
+    const informative = cases.informative_cases ?? cases.total_cases ?? 0;
+    const total = cases.total_cases ?? informative;
+    setPill('casePill', total > informative
+      ? `纠错案例 ${informative}（另有 ${total - informative} 条空转已排除）`
+      : `纠错案例 ${informative}`);
     state.versions = data.versions || [];
     renderVersions();
   } catch (e) {
@@ -320,6 +327,18 @@ async function boot() {
     renderEnv({ mode: 'offline', base_url: '—', model: '—' }, false);
   }
   bindEvents();
+
+  // 带 ?latest=1 打开时自动恢复最近一次分析结果：刷新页面不用重跑，
+  // 演示现场断网/重开浏览器也能接着讲。
+  if (state.live && new URLSearchParams(location.search).has('latest')) {
+    try {
+      const res = await fetch('/api/latest');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.sample_id) { state.report = data; renderReport(data); }
+      }
+    } catch (e) { /* 没有历史结果就算了 */ }
+  }
 }
 
 function renderEnv(backend, live) {
@@ -596,7 +615,7 @@ async function submitFeedback() {
         <h3>已生成策略草案 <span class="badge low">${esc(data.version)}</span></h3>
         <dl>
           <dt>纠错案例</dt><dd>已写入 ${esc(data.memory_path)}</dd>
-          <dt>案例总数</dt><dd>${data.cases?.total_cases ?? '—'} 条（误报 ${data.cases?.false_positive_count ?? 0} 条）</dd>
+          <dt>案例总数</dt><dd>${data.cases?.total_cases ?? '—'} 条（误报 ${data.cases?.false_positive_count ?? 0} 条；有实质信息 ${data.cases?.informative_cases ?? '—'} 条）</dd>
           <dt>草案文件</dt><dd>${esc(data.draft)}</dd>
         </dl>
         <p style="margin:8px 0 0;font-size:13px;"><b>本次进化内容：</b></p>
