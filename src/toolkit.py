@@ -217,9 +217,17 @@ class ToolRegistry:
                 summary="ultralytics 未安装",
             )
 
-        weights = os.getenv("SAFETY_YOLO_WEIGHTS", "yolov8n.pt")
+        # 权重优先用本地文件：ultralytics 找不到会去 GitHub 下载，本机直连被墙，
+        # 每次工具调用白等 35 秒（3 次重试）——本地没有就快速失败。
+        weights = os.getenv("SAFETY_YOLO_WEIGHTS") or str(_default_yolo_weights())
+        if not Path(weights).exists():
+            return ToolResult(
+                tool="detect_objects", args=args, ok=False,
+                observation="目标检测权重不在本地，跳过（避免联网下载卡住）。",
+                summary="缺少本地 YOLO 权重",
+            )
         try:
-            model = YOLO(weights)
+            model = _load_yolo(weights)
             results = model.predict(str(current_image), verbose=False)
         except Exception as err:  # noqa: BLE001
             return ToolResult(
@@ -376,6 +384,25 @@ class ToolRegistry:
             result.summary,
         )
         return result
+
+
+def _default_yolo_weights() -> Path:
+    """本机已有的 YOLO 权重（沙箱里下载的那份），没有就返回一个本地路径以免联网。"""
+    candidate = Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")
+    return candidate
+
+
+def _load_yolo(weights: str):
+    """按权重路径缓存模型，避免每张图重新加载。"""
+    from ultralytics import YOLO  # type: ignore
+
+    cache = _load_yolo.cache
+    if weights not in cache:
+        cache[weights] = YOLO(weights)
+    return cache[weights]
+
+
+_load_yolo.cache = {}
 
 
 def _clamp(value: Any, low: float = 0.0, high: float = 1.0) -> float:

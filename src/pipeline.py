@@ -235,6 +235,28 @@ class SafetyAnalysisPipeline:
             from agents import evidence_recheck
 
             reviewed = evidence_recheck(self.llm, reviewed, image_path)
+        # 护目镜头部复核：整图里护目镜太小，模型 5/5 全漏；裁头放大单独问能到 5/5。
+        # 缺 ultralytics 时返回 unavailable 并跳过，不影响其它结论。
+        from ppe_zoom import enabled as ppe_zoom_enabled
+        from ppe_zoom import scan_image
+
+        if ppe_zoom_enabled(self.strategy):
+            import tempfile
+
+            crop_dir = Path(tempfile.gettempdir()) / "safety_ppe_zoom"
+            crop_dir.mkdir(parents=True, exist_ok=True)
+            zoom = scan_image(self.llm, image_path, work_dir=crop_dir)
+            if zoom.get("status") == "ok" and zoom.get("any_without_goggles"):
+                already = any(f.risk_type == "ppe_missing" for f in reviewed)
+                if not already:
+                    reviewed.append(RiskFinding(
+                        risk_type="ppe_missing", severity="medium", confidence=0.85,
+                        evidence=f"头部裁剪放大后判定：{zoom['people']} 人中有人未佩戴护目镜",
+                        location="人物头部", status="confirmed",
+                        source_image=image_path.name,
+                    ))
+                self.ppe_zoom_hits = getattr(self, "ppe_zoom_hits", 0) + 1
+
         for item in reviewed:
             item.source_image = image_path.name
         return reviewed, traces
