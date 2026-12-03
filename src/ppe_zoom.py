@@ -41,7 +41,8 @@ def enabled(strategy: Optional[dict] = None) -> bool:
 
 
 def _default_weights() -> Path:
-    configured = os.getenv("SAFETY_YOLO_WEIGHTS")
+    # 专用变量优先：微调后的检测器只用于头部裁剪，避免它的噪声影响 detect_objects 工具
+    configured = os.getenv("SAFETY_PPE_ZOOM_WEIGHTS") or os.getenv("SAFETY_YOLO_WEIGHTS")
     if configured:
         return Path(configured)
     return DEFAULT_WEIGHTS
