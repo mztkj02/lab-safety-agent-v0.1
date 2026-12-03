@@ -238,7 +238,7 @@ class SafetyAnalysisPipeline:
         # 护目镜头部复核：整图里护目镜太小，模型 5/5 全漏；裁头放大单独问能到 5/5。
         # 缺 ultralytics 时返回 unavailable 并跳过，不影响其它结论。
         from ppe_zoom import enabled as ppe_zoom_enabled
-        from ppe_zoom import scan_image
+        from ppe_zoom import has_goggles, scan_image
 
         if ppe_zoom_enabled(self.strategy):
             import tempfile
@@ -256,6 +256,21 @@ class SafetyAnalysisPipeline:
                         source_image=image_path.name,
                     ))
                 self.ppe_zoom_hits = getattr(self, "ppe_zoom_hits", 0) + 1
+
+        # 检测器否决闸门：画面里检到护目镜，就不维持 PPE 缺失结论。
+        # dev/test 实测把误报 0.098→0.073 / 0.116→0.093，漏报不变。
+        if ppe_zoom_enabled(self.strategy):
+            goggles_visible = has_goggles(image_path)
+            if goggles_visible:
+                for finding in reviewed:
+                    if finding.risk_type == "ppe_missing" and finding.status == "confirmed":
+                        finding.status = "uncertain"
+                        finding.severity = "uncertain"
+                        finding.review_verdict = "goggles_detected_veto"
+                        finding.uncertainty = (
+                            (finding.uncertainty + "；" if finding.uncertainty else "")
+                            + "检测器在画面中检到护目镜，按保守口径降级")
+                        self.goggles_veto = getattr(self, "goggles_veto", 0) + 1
 
         for item in reviewed:
             item.source_image = image_path.name

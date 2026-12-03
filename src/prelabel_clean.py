@@ -51,12 +51,20 @@ def clean(
         by_class.setdefault(box[5], []).append(box)
 
     for cls, items in by_class.items():
+        # person 是头部复核的入口，召回优先：放宽面积上限、允许更多框、去重更松
+        cls_min_area = 0.01 if cls == "person" else min_area
+        cls_max_area = 0.9 if cls == "person" else max_area
+        cls_max = 6 if cls == "person" else per_class_max
+        cls_iou = 0.6 if cls == "person" else iou_threshold
+
+        items = [b for b in items
+                 if cls_min_area <= (((b[2] - b[0]) * (b[3] - b[1])) / image_area) <= cls_max_area]
         items.sort(key=lambda b: b[4], reverse=True)
         chosen: List[Box] = []
         for candidate in items:
-            if len(chosen) >= per_class_max:
+            if len(chosen) >= cls_max:
                 break
-            if any(iou(candidate, other) > iou_threshold for other in chosen):
+            if any(iou(candidate, other) > cls_iou for other in chosen):
                 continue
             chosen.append(candidate)
         kept.extend(chosen)

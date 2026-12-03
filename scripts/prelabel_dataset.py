@@ -71,6 +71,14 @@ def main() -> None:
     detector = YOLO(args.weights)
     detector.set_classes([p for prompts in PROMPTS.values() for p in prompts])
 
+    person_detector = None
+    coco_path = Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")
+    if coco_path.exists():
+        person_detector = YOLO(str(coco_path))
+        print("人物框由 COCO 检测器补充")
+    else:
+        print("没找到 COCO 权重，人物框只用开放词表模型")
+
     images = collect_images(args.limit)
     print(f"待标注 {len(images)} 张")
     stats = {c: 0 for c in CLASSES}
@@ -90,6 +98,13 @@ def main() -> None:
                 continue
             x1, y1, x2, y2 = [float(v) for v in box.xyxy[0]]
             raw.append((x1, y1, x2, y2, float(box.conf), canon))
+
+        # 人物交给 COCO 检测器补：开放词表模型在合成图上会漏人，
+        # 而人是头部复核的入口，漏了后面全白搭。
+        if person_detector is not None:
+            for box in person_detector(image, conf=0.25, verbose=False, classes=[0])[0].boxes:
+                x1, y1, x2, y2 = [float(v) for v in box.xyxy[0]]
+                raw.append((x1, y1, x2, y2, float(box.conf) + 0.2, "person"))
 
         lines = []
         for x1, y1, x2, y2, _score, canon in clean(raw, width, height):

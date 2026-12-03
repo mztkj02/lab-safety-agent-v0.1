@@ -44,7 +44,9 @@ def zip_dir(out: Path, directory: Path, prefix: str) -> None:
 
 def main() -> None:
     main_zip = OUT_DIR / f"lab-safety-agent-v0.1_{STAMP}.zip"
-    zip_tree(main_zip, skip_roots={"data/external"})
+    zip_tree(main_zip, skip_roots={"data/external", "data/detect/images",
+                                   "data/detect/train", "data/detect/val",
+                                   "models/lab_detector/run", "weights/clip"})
 
     external = ROOT / "data" / "external"
     external_zip = OUT_DIR / f"lab-safety-agent-external-images_{STAMP}.zip"

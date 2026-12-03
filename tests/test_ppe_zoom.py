@@ -38,12 +38,29 @@ def test_scan_flags_missing_goggles(tmp_path, monkeypatch):
 
     class FakeLLM:
         def analyze_images(self, prompt, paths, task=None):
-            return {"goggles": False, "reason": "头部清晰可见，未佩戴护目镜"}
+            return {"face_visible": True, "protected": False,
+                    "reason": "脸部清晰可见，未佩戴护目镜"}
 
     result = ppe_zoom.scan_image(FakeLLM(), image_path, work_dir=tmp_path)
     assert result["status"] == "ok"
     assert result["people"] == 1
     assert result["any_without_goggles"] is True
+
+
+def test_scan_ok_when_face_hidden_even_without_goggles(tmp_path, monkeypatch):
+    """看不清脸就不算没戴——这是压误报的关键。"""
+    from PIL import Image
+
+    image_path = tmp_path / "person3.jpg"
+    Image.new("RGB", (600, 400), "white").save(image_path)
+    monkeypatch.setattr(ppe_zoom, "_person_boxes", lambda image, weights: [(50, 40, 250, 360)])
+
+    class FakeLLM:
+        def analyze_images(self, prompt, paths, task=None):
+            return {"face_visible": False, "protected": False, "reason": "背影，看不到脸"}
+
+    result = ppe_zoom.scan_image(FakeLLM(), image_path, work_dir=tmp_path)
+    assert result["any_without_goggles"] is False
 
 
 def test_scan_ok_when_goggles_present(tmp_path, monkeypatch):
@@ -55,7 +72,7 @@ def test_scan_ok_when_goggles_present(tmp_path, monkeypatch):
 
     class FakeLLM:
         def analyze_images(self, prompt, paths, task=None):
-            return {"goggles": True, "reason": "佩戴了护目镜"}
+            return {"face_visible": True, "protected": True, "reason": "佩戴了护目镜"}
 
     result = ppe_zoom.scan_image(FakeLLM(), image_path, work_dir=tmp_path)
     assert result["status"] == "ok"

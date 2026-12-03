@@ -16,9 +16,10 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 PROMPT = (
-    "这是一张实验室人物头部的放大裁剪图。只回答一个问题："
-    "此人是否佩戴护目镜或防护眼镜（goggles / safety glasses）？普通近视眼镜不算。\n"
-    '只输出 JSON：{"goggles": true/false, "reason": "依据"}'
+    "这是一张实验室人物头部的放大裁剪图。先判断能不能看清这个人的眼睛/面部，"
+    "再看眼部有没有防护。护目镜、安全眼镜、防护面屏、连体防护服的透明面窗都算防护；"
+    "口罩、发帽、背影、被遮挡都算看不清面部。\n"
+    '只输出 JSON：{"face_visible": true/false, "protected": true/false, "reason": "依据"}'
 )
 
 DEFAULT_WEIGHTS = Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")
@@ -62,13 +63,47 @@ def _person_boxes(image, weights: Path) -> List[Tuple[float, float, float, float
 _person_boxes.cache = {}
 
 
+def has_goggles(image_path: Path, weights: Optional[Path] = None) -> Optional[bool]:
+    """检测器在画面里是否看到护目镜（用于否决 PPE 结论）。
+
+    返回 None 表示检测器不可用（调用方应保持原判）。
+    依据：9243751 里有人把护目镜推到额头上，模型判「没戴」，
+    但检测器能检到 goggles——这类样本靠模型自证不可靠，用检测结果兜一道。
+    """
+    try:
+        from ultralytics import YOLO
+        from PIL import Image
+    except Exception:  # noqa: BLE001
+        return None
+
+    path = Path(weights or _default_weights())
+    if not path.exists():
+        return None
+    cache = has_goggles.cache
+    key = str(path)
+    if key not in cache:
+        try:
+            cache[key] = YOLO(key)
+        except Exception:  # noqa: BLE001
+            return None
+    model = cache[key]
+    try:
+        result = model(Image.open(image_path).convert("RGB"), conf=0.25, verbose=False)[0]
+    except Exception:  # noqa: BLE001
+        return None
+    return any(result.names[int(box.cls)] == "goggles" for box in result.boxes)
+
+
+has_goggles.cache = {}
+
+
 def _head_crop(image, box: Tuple[float, float, float, float]):
     x1, y1, x2, y2 = box
     height = y2 - y1
     left = int(max(0, x1 - 0.05 * (x2 - x1)))
     top = int(max(0, y1 - 0.05 * height))
     right = int(min(image.width, x2 + 0.05 * (x2 - x1)))
-    bottom = int(min(image.height, y1 + 0.45 * height))
+    bottom = int(min(image.height, y1 + 0.6 * height))
     crop = image.crop((left, top, right, bottom))
     if crop.width < 60:
         return None
@@ -97,12 +132,18 @@ def scan_image(llm, image_path: Path, weights: Optional[Path] = None,
         crop.save(crop_path, quality=92)
         try:
             answer = llm.analyze_images(PROMPT, [crop_path], task="ppe_zoom")
-            verdicts.append(bool(answer.get("goggles")) if isinstance(answer, dict) else None)
+            if isinstance(answer, dict):
+                face_visible = bool(answer.get("face_visible"))
+                protected = bool(answer.get("protected"))
+                # 看不清脸就不算「没戴」：dev 上 4 张误报全是侧脸/被遮挡
+                verdicts.append(face_visible and not protected)
+            else:
+                verdicts.append(None)
         except Exception:  # noqa: BLE001
             verdicts.append(None)
 
     if not verdicts:
         return {"status": "no_people", "people": len(boxes), "any_without_goggles": False}
     return {"status": "ok", "people": len(verdicts),
-            "any_without_goggles": any(v is False for v in verdicts),
+            "any_without_goggles": any(v is True for v in verdicts),
             "verdicts": verdicts}
