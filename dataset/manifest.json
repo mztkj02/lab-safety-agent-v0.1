@@ -1,0 +1,60 @@
+{
+ "schema_version": "1.0",
+ "built_at": "2026-12-04 18:11:59",
+ "task": "risk_assessment",
+ "files": {
+  "experience.json": {
+   "records": 1,
+   "bytes": 87200,
+   "sha256": "481b720716c9832f",
+   "desc": "结构化经验包，推理时可直接注入，无需微调"
+  },
+  "experience_prompt.md": {
+   "records": 1,
+   "bytes": 14607,
+   "sha256": "78baf2a21ee9a77f",
+   "desc": "经验包的纯文本版，任何 Agent 都能直接粘进 system prompt"
+  },
+  "sft_dev.jsonl": {
+   "records": 41,
+   "bytes": 486194,
+   "sha256": "a3e73138f77b9ebc",
+   "desc": "dev 41 张的 chat messages 训练样本（system 内含经验包）"
+  },
+  "eval_test.jsonl": {
+   "records": 43,
+   "bytes": 39391,
+   "sha256": "95c42517f1622f31",
+   "desc": "test 43 张留出题，无答案；gold 在 gold 字段"
+  },
+  "corrections.jsonl": {
+   "records": 55,
+   "bytes": 21551,
+   "sha256": "5eb7a79dd77457b6",
+   "desc": "55 条人工纠错的机读版，可做偏好/纠错微调"
+  }
+ },
+ "splits": {
+  "dev": 41,
+  "test": 43,
+  "disjoint": true
+ },
+ "counts": {
+  "dev_labels": 41,
+  "correction_cases": 55,
+  "rules": 8,
+  "inventory": 5,
+  "lessons": 16,
+  "hard_negatives": 23,
+  "positive_anchors": 5
+ },
+ "sources": {
+  "web_labels_dev.csv": "f82be5491648bc9a",
+  "web_labels_test.csv": "4a7a2ab0ba7f8333",
+  "cases.json": "645bedc0142db023",
+  "lab_safety_rules.json": "0527839dfa6e15b1",
+  "lab_inventory.json": "c14fbdc8d66c9f3a",
+  "reagent_compatibility.json": "44adc002f326dbc2"
+ },
+ "no_leakage_check": "passed"
+}

@@ -41,6 +41,10 @@ class ToolLogger:
 class SafetyRuleRetriever:
     """安全规则检索。针对中文做了字符级相似度补强。"""
 
+    def all_rules(self) -> List[Dict[str, Any]]:
+        """整表读取，供「模型没给检索词」时退化成规则概览。"""
+        return list(self.rules)
+
     def __init__(self, rules_path: Path):
         self.rules_path = rules_path
         self.rules: List[Dict[str, Any]] = json.loads(rules_path.read_text(encoding="utf-8"))
@@ -104,6 +108,9 @@ class CaseMemory:
     def __init__(self, memory_path: Path):
         self.memory_path = memory_path
         if not memory_path.exists():
+            # 目录可能整体不存在（新项目副本 / 只拷贝了 data 与 models 的测试环境），
+            # 直接写文件会 FileNotFoundError，导致整条分析链路 500。
+            memory_path.parent.mkdir(parents=True, exist_ok=True)
             memory_path.write_text("[]", encoding="utf-8")
 
     def load(self) -> List[Dict[str, Any]]:
@@ -127,6 +134,45 @@ class CaseMemory:
             if c.get("correct_risk_type") == risk_type or c.get("original_risk_type") == risk_type
         ]
         return matched[-limit:]
+
+    def perception_hints(self, limit: int = 6) -> str:
+        """把人工纠错提炼成感知 Agent 能直接用的提示。
+
+        为什么单独做这件事：早前纠错只进「风险分析 Agent」的定级环节，
+        感知 Agent 照样先把同一个误报抛出来，分析环节只能降级、不能阻止它出现。
+        用户要的是「手动纠错一次，下次别再犯」，所以把误报类型与确认类型
+        直接写进感知提示词。
+        """
+        # 只用「人工」纠错，不用系统从错例自动生成的案例：
+        # 自动案例会把「模型报过、但开发集不是这个类型」统统记成误报，
+        # 一旦注入感知提示词，等于教模型少报。实测这样会把易燃物召服从 0.86 压到 0.33。
+        cases = [
+            c for c in self.load()
+            if str(c.get("source") or "") == "manual" or c.get("annotated_by")
+        ]
+        if not cases:
+            return ""
+        false_alarm: Dict[str, int] = {}
+        confirmed: Dict[str, int] = {}
+        for case in cases[-200:]:
+            original = str(case.get("original_risk_type") or "").strip()
+            corrected = str(case.get("correct_risk_type") or "").strip().lower()
+            if not original:
+                continue
+            if corrected in ("", "normal", "none", "无", "无风险", "误报"):
+                false_alarm[original] = false_alarm.get(original, 0) + 1
+            elif corrected and corrected != original:
+                confirmed[corrected] = confirmed.get(corrected, 0) + 1
+        lines = []
+        if false_alarm:
+            top = sorted(false_alarm.items(), key=lambda kv: -kv[1])[:limit]
+            lines.append("- 人工已判为误报的类型（没有新的、画面里清楚可见的证据时，不要再报）："
+                         + "；".join(f"{rt}（{n} 次）" for rt, n in top))
+        if confirmed:
+            top = sorted(confirmed.items(), key=lambda kv: -kv[1])[:limit]
+            lines.append("- 人工确认过的类型（同类情形要敢于报，并写清具体证据）："
+                         + "；".join(f"{rt}（{n} 次）" for rt, n in top))
+        return "\n".join(lines)
 
     def stats(self) -> Dict[str, Any]:
         """给自进化模块用：统计哪些风险类型最常被纠错。"""
@@ -162,6 +208,16 @@ class VideoFrameExtractor:
             return False
 
     def extract(self, video_path: Path, output_dir: Path) -> List[Path]:
+        """兼容旧调用：只要文件路径。"""
+        return [path for path, _ in self.extract_with_times(video_path, output_dir)]
+
+    def extract_with_times(self, video_path: Path, output_dir: Path) -> List[Tuple[Path, float]]:
+        """抽帧并带上每一帧在视频里的时间戳（秒）。
+
+        早前只返回路径、不记时间：报告里只能说「第 2~4 帧」，
+        而课程要求输出的是「时间段」；跨帧融合也只能按帧数算占比，
+        同一张图被重复拼进视频时会被误读成「风险持续存在」。
+        """
         output_dir.mkdir(parents=True, exist_ok=True)
         try:
             import cv2  # type: ignore
@@ -174,6 +230,7 @@ class VideoFrameExtractor:
 
         try:
             frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
             if frame_count <= 0:
                 positions = list(range(self.max_frames))
             else:
@@ -182,7 +239,7 @@ class VideoFrameExtractor:
                     for i in range(self.max_frames)
                 ]
 
-            saved: List[Path] = []
+            saved: List[Tuple[Path, float]] = []
             for pos in positions:
                 cap.set(cv2.CAP_PROP_POS_FRAMES, pos)
                 ok, frame = cap.read()
@@ -190,7 +247,10 @@ class VideoFrameExtractor:
                     continue
                 out = output_dir / f"{video_path.stem}_frame_{len(saved) + 1:02d}.jpg"
                 if cv2.imwrite(str(out), frame):
-                    saved.append(out)
+                    # fps 缺失（部分容器读不到）时退回按帧序号等分，
+                    # 至少保证时间轴单调，不假装精确。
+                    timestamp = pos / fps if fps > 0 else float(pos)
+                    saved.append((out, round(timestamp, 3)))
             return saved
         finally:
             cap.release()

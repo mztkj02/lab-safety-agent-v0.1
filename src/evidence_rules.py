@@ -1,0 +1,90 @@
+"""确定性证据规则：把「描述的是规范操作/推断」的结论降级为不确定。
+
+规则来自开发集里反复出现的误报描述（不是逐张调测试集）：
+
+- R1 规范加热：证据写的是「加热设备 + 反应容器」，却没有提到周围的易燃物、敞口溶剂、
+  洒漏——这类描述是正常加热操作（酒精灯加热烧杯、电热套加热烧瓶），不应判易燃风险。
+- R2 台面水渍/反光：证据只提到水渍/反光/阴影/光斑，且用「可能/疑似」推断，
+  又没有液流、大面积、倾倒、破碎这类硬证据——多是台面水渍或瓷砖反光，不是地面洒漏。
+- R3 试剂靠推断：证据用了「不明液体/似乎/无法确定」等推断词，属于猜测而非看到的违规。
+
+降级不是删除：条目仍在报告里，状态改为 uncertain 并注明命中了哪条规则，
+人工复核时能看到系统「原本想报、后来自己压下去」的理由。
+"""
+
+from typing import Dict, List, Tuple
+
+HEAT = ("加热", "酒精灯", "电热套", "加热板", "电炉", "回流", "蒸馏")
+VESSEL = ("烧杯", "烧瓶", "锥形瓶", "试管", "反应瓶", "圆底瓶")
+NEAR = ("周围", "旁边", "附近", "易燃物", "纸张", "溶剂瓶", "试剂瓶", "敞口", "洒", "泄漏")
+SPILL_WEAK = ("水渍", "反光", "阴影", "光斑")
+SPILL_MAYBE = ("可能", "疑似", "也许", "似乎")
+SPILL_STRONG = ("液流", "大面积", "倾倒", "破碎", "液体滩")
+INFER = ("不明液体", "似乎", "无法确定")
+# R4：只凭「推测液体是什么」定易燃风险，且没描述任何看得见的燃料容器/点火条件
+GUESS_SUBSTANCE = ("可能是易燃", "可能为易燃", "推测是易燃", "可能是乙醇", "可能是丙酮",
+                   "可能为乙醇", "可能为丙酮")
+VISIBLE_FUEL_CUE = ("周围", "旁边有", "附近有", "敞口", "泄漏", "洒", "溶剂瓶", "试剂瓶", "酒精灯")
+# R5：试剂结论没有任何「看得见的违规」关键词，只有推断措辞
+REAGENT_CONCRETE = ("无标签", "没有标签", "标签脱落", "标签缺失", "未封", "敞口", "混放",
+                    "地面", "通道", "堆放", "遮挡", "超量", "倒置", "倾斜", "散落")
+REAGENT_GUESS = ("可能", "似乎", "表明", "推测", "疑")
+
+RULE_DESCRIPTIONS = {
+    "R1": "证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+    "R2": "证据是台面水渍/反光等弱迹象（无液流、倾倒、破碎等硬证据）",
+    "R3": "试剂问题靠推断得出（不明液体/似乎/无法确定）",
+    "R4": "易燃风险只凭「推测液体是乙醇/丙酮」得出，没有可见的燃料容器或泄漏",
+    "R5": "试剂结论没有指出任何看得见的违规（无标签/敞口/混放/堆放等），只有推断",
+}
+
+
+def _hit(text: str, words) -> bool:
+    return any(word in text for word in words)
+
+
+def match_rule(risk_type: str, evidence: str) -> str:
+    """返回命中的规则编号；没命中返回空串。"""
+    evidence = evidence or ""
+    if risk_type == "flammable_near_heat":
+        if _hit(evidence, HEAT) and _hit(evidence, VESSEL) and not _hit(evidence, NEAR):
+            return "R1"
+    if risk_type == "spill_or_obstruction":
+        if _hit(evidence, SPILL_WEAK) and _hit(evidence, SPILL_MAYBE) \
+                and not _hit(evidence, SPILL_STRONG):
+            return "R2"
+    if risk_type == "flammable_near_heat":
+        if _hit(evidence, GUESS_SUBSTANCE) and not _hit(evidence, VISIBLE_FUEL_CUE):
+            return "R4"
+    if risk_type == "reagent_management":
+        if _hit(evidence, INFER):
+            return "R3"
+    if risk_type == "reagent_management":
+        if _hit(evidence, REAGENT_GUESS) and not _hit(evidence, REAGENT_CONCRETE):
+            return "R5"
+    return ""
+
+
+DEFAULT_RULES = ("R1", "R2", "R4", "R5")
+
+
+def apply_rules(findings: List, enabled=DEFAULT_RULES) -> Tuple[List, Dict[str, int]]:
+    """把命中规则的结论降级为 uncertain，返回 (findings, 各规则命中次数)。
+
+    `enabled` 可按编号启用：R3（试剂推断词）会误伤真阳性（dev 上 1 TP 被降），
+    默认不开；R1 在 dev 上只命中误报，R2 用来压「反光当洒漏」。
+    """
+    enabled = tuple(enabled)
+    counts: Dict[str, int] = {}
+    for finding in findings:
+        rule = match_rule(getattr(finding, "risk_type", ""),
+                          getattr(finding, "evidence", "") or "")
+        if not rule or rule not in enabled:
+            continue
+        counts[rule] = counts.get(rule, 0) + 1
+        finding.status = "uncertain"
+        finding.severity = "uncertain"
+        finding.review_verdict = "rule_downgraded"
+        note = f"证据规则降级（{rule}）：{RULE_DESCRIPTIONS[rule]}"
+        finding.uncertainty = (finding.uncertainty + "；" + note).strip("；")
+    return findings, counts

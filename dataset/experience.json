@@ -1,0 +1,1639 @@
+{
+ "meta": {
+  "schema_version": "1.0",
+  "name": "高校实验室安全经验包",
+  "built_at": "2026-12-04 18:11:59",
+  "task": "risk_assessment",
+  "usage": "把 prompt_block 字段的内容放进 system prompt，然后把图片和「请判断主要风险类型」一起发给模型，模型按 ontology.answer_format 返回 JSON。不需要微调，也不需要本项目代码。",
+  "splits": {
+   "experience_from": [
+    "dev",
+    "memory/cases.json"
+   ],
+   "eval_holdout": [
+    "test"
+   ],
+   "note": "test 集不进经验包，只用于衡量继承效果。"
+  },
+  "source_counts": {
+   "dev_labels": 41,
+   "correction_cases": 55,
+   "rules": 8,
+   "inventory": 5,
+   "lessons": 16,
+   "hard_negatives": 23,
+   "positive_anchors": 5
+  },
+  "measured_effect": {
+   "summary": "在本仓库 43 张 test 图上，经验包相对「只给六类风险定义」的平均增益是 +0.012 acc（0.5 张图），在噪声内。零样本 → 只给定义 的增益是 +0.035（1.5 张图）。",
+   "what_actually_helps": "告诉模型六类风险分别是什么，不是继承人工纠错经验。",
+   "n_models": 4,
+   "n_test_images": 43,
+   "mean_delta_acc_vs_ontology_only": 0.012,
+   "mean_delta_acc_vs_zero_shot": 0.047,
+   "min_detectable_delta_acc": 0.14,
+   "power_at_n43": 0.015,
+   "needed_n_for_80pct_power": 1000,
+   "verdict": "无法证明经验包有效；也未能证明无效（效应量低于可检出门槛）。",
+   "report": "docs/EXPERIENCE_LADDER_REPORT.md",
+   "caveat": "不要把这个经验包的价值理解为「提升准确率」。它的价值在于：人类可读、不绑模型、可测量、换 Agent 时能直接搬走。"
+  }
+ },
+ "ontology": {
+  "task": "risk_assessment",
+  "risk_types": [
+   {
+    "code": "normal",
+    "label": "正常",
+    "definition": "画面内不存在下列任何一类风险，属正常合规场景。",
+    "typical_false_positives": []
+   },
+   {
+    "code": "ppe_missing",
+    "label": "PPE 缺失",
+    "definition": "进入实验区域应根据实验风险等级穿戴实验服；进行可能产生飞溅、挥发或腐蚀性物质操作时须佩戴护目镜或防护面屏；接触化学品时须按物质安全数据表（SDS）要求选择合适材质的手套。只戴一次性手套代替护目镜、或实验服敞开穿着的，同样属于防护不完整。",
+    "typical_false_positives": [
+     "把水杯、饮料瓶识别为未佩戴护目镜的替代物或误判为手持容器",
+     "长发遮挡面部导致误判未戴护目镜",
+     "侧脸/背身角度，护目镜被头部轮廓遮挡而误判缺失"
+    ],
+    "rule_ids": [
+     "R-PPE-01"
+    ]
+   },
+   {
+    "code": "reagent_management",
+    "label": "试剂管理异常",
+    "definition": "化学试剂应保持容器密闭、标签完整清晰（名称、浓度、配制日期、配制人）；过期或不明试剂应按危废流程处置；性质相抵触的化学品（如氧化剂与还原剂、酸与碱、遇水反应物）不得在同一区域混放；盛装化学品的容器不得用食品饮料瓶替代。",
+    "typical_false_positives": [
+     "把正常的试剂架陈列识别为混放",
+     "把带完整标签的新试剂瓶识别为标签缺失",
+     "把洗瓶、纯水瓶识别为敞口试剂"
+    ],
+    "rule_ids": [
+     "R-CHEM-01"
+    ]
+   },
+   {
+    "code": "flammable_near_heat",
+    "label": "热源附近易燃物",
+    "definition": "加热设备与明火周边不得存放有机溶剂、低闪点液体、纸张、纸箱、抹布、一次性手套、乙醇棉等可燃物；加热有机溶剂必须在通风橱内并配备冷凝回流装置；酒精灯须在熄灭状态添加燃料，严禁用一只酒精灯点燃另一只。",
+    "typical_false_positives": [
+     "把远处桌面上的纸张因为透视压缩识别成紧邻热源",
+     "把已断电冷却的加热板识别为工作中热源",
+     "把金属器具的反光误判为火焰"
+    ],
+    "rule_ids": [
+     "R-FIRE-01",
+     "R-002-02"
+    ]
+   },
+   {
+    "code": "food_or_drink",
+    "label": "实验区饮食",
+    "definition": "实验区域内不得饮食、不得存放食品饮料及个人水杯；不得使用实验室冰箱存放食品；不得用实验器皿（烧杯、量筒等）盛装饮品。此类行为的核心风险是化学品经口摄入与交叉污染。",
+    "typical_false_positives": [
+     "把透明洗瓶、纯水试剂瓶识别为水杯",
+     "把玻璃漏斗、锥形瓶识别为饮料容器",
+     "把放在实验区外（如办公桌）的水杯误判为在实验台"
+    ],
+    "rule_ids": [
+     "R-FOOD-01",
+     "R-001-01"
+    ]
+   },
+   {
+    "code": "spill_or_obstruction",
+    "label": "洒漏或通道阻塞",
+    "definition": "地面不得有未处理的液体洒漏；疏散通道与安全出口不得被纸箱、气瓶、推车、垃圾桶占用；地面电线、气路管不得横穿通道形成绊倒风险；洒漏化学品须按 SDS 与应急预案处置，不得直接用水冲洗。",
+    "typical_false_positives": [
+     "把地面的正常反光、阴影识别为液体洒漏",
+     "把靠墙摆放、并未阻塞通道的物品判为通道阻塞",
+     "把固定走线的线槽识别为绊倒电线"
+    ],
+    "rule_ids": [
+     "R-ENV-01",
+     "R-002-01"
+    ]
+   }
+  ],
+  "severities": [
+   {
+    "code": "normal",
+    "label": "无风险",
+    "meaning": "画面里没有该风险，属正常合规场景"
+   },
+   {
+    "code": "low",
+    "label": "低",
+    "meaning": "存在隐患但无即时危害，记录并提醒即可"
+   },
+   {
+    "code": "medium",
+    "label": "中",
+    "meaning": "需要当日整改，未整改可能升级为事故"
+   },
+   {
+    "code": "high",
+    "label": "高",
+    "meaning": "立即停止作业并处置，已有起火/中毒/灼伤条件"
+   },
+   {
+    "code": "uncertain",
+    "label": "证据不足",
+    "meaning": "画面看不清或角度受限，不能判定"
+   }
+  ],
+  "decision_rules": [
+   "一张图只输出一个主要 risk_type；多条风险并存时取等级最高的一条。",
+   "只有证据能在画面里指出来的才算风险；凭常识推测「可能在加热」不算。",
+   "器材存放、空载设备、已断电热源、已立警示牌并有人清理的洒漏，都属 normal。",
+   "看不清、被遮挡、角度不足时输出 uncertain，不要硬猜。",
+   "severity 与 risk_type 必须自洽：risk_type=normal 时 severity 必须是 normal。"
+  ],
+  "answer_format": {
+   "risk_type": "从 risk_types[].code 里选一个",
+   "severity": "从 severities[].code 里选一个，且与 risk_type 自洽",
+   "evidence": "画面里看得见的具体依据，一句话",
+   "location": "风险所在位置，如 台面/地面/人物头部/通风橱"
+  }
+ },
+ "rules": [
+  {
+   "rule_id": "R-PPE-01",
+   "risk_type": "ppe_missing",
+   "title": "个人防护装备（PPE）缺失或不完整",
+   "scope": "涉及化学品操作、加热、玻璃器皿操作、可能产生飞溅或粉尘的实验环节",
+   "description": "进入实验区域应根据实验风险等级穿戴实验服；进行可能产生飞溅、挥发或腐蚀性物质操作时须佩戴护目镜或防护面屏；接触化学品时须按物质安全数据表（SDS）要求选择合适材质的手套。只戴一次性手套代替护目镜、或实验服敞开穿着的，同样属于防护不完整。",
+   "keywords": [
+    "护目镜",
+    "护目镜缺失",
+    "实验服",
+    "白大褂",
+    "手套",
+    "防护",
+    "ppe",
+    "面屏",
+    "防护镜",
+    "未穿",
+    "未戴"
+   ],
+   "aliases": [
+    "未佩戴护目镜",
+    "没戴手套",
+    "未穿实验服",
+    "防护装备缺失"
+   ],
+   "default_severity": "medium",
+   "recommendation": "先停止当前操作，确认人员按实验风险补全防护（实验服系好、护目镜戴正、手套材质与试剂匹配）后再继续；若已发生接触，按应急预案冲洗并报告。",
+   "typical_false_positives": [
+    "把水杯、饮料瓶识别为未佩戴护目镜的替代物或误判为手持容器",
+    "长发遮挡面部导致误判未戴护目镜",
+    "侧脸/背身角度，护目镜被头部轮廓遮挡而误判缺失"
+   ],
+   "source": "GB 39800.1-2020《个体防护装备配备规范 第1部分：总则》；GB/T 11651-2008《个体防护装备选用规范》；《高等学校实验室安全规范》（教育部办公厅印发）",
+   "source_note": "具体条款请以学校现行实验室安全手册与上述标准最新版本为准。"
+  },
+  {
+   "rule_id": "R-CHEM-01",
+   "risk_type": "reagent_management",
+   "title": "试剂管理异常：敞口、标签缺失或混放",
+   "scope": "化学试剂柜、实验台试剂区、通风橱内",
+   "description": "化学试剂应保持容器密闭、标签完整清晰（名称、浓度、配制日期、配制人）；过期或不明试剂应按危废流程处置；性质相抵触的化学品（如氧化剂与还原剂、酸与碱、遇水反应物）不得在同一区域混放；盛装化学品的容器不得用食品饮料瓶替代。",
+   "keywords": [
+    "试剂",
+    "标签",
+    "敞口",
+    "混放",
+    "试剂瓶",
+    "未盖",
+    "瓶盖",
+    "危废",
+    "配溶液",
+    "无标签",
+    "不明试剂"
+   ],
+   "aliases": [
+    "试剂瓶未盖",
+    "标签缺失",
+    "试剂混放",
+    "敞口放置"
+   ],
+   "default_severity": "medium",
+   "recommendation": "先佩戴防护装备，再逐一核对容器标签与内容物是否一致；确认为常用试剂的立即盖紧并归位，标签缺失或内容物不明的贴临时标签并交由实验室管理员处置，严禁凭颜色气味自行判断。",
+   "typical_false_positives": [
+    "把正常的试剂架陈列识别为混放",
+    "把带完整标签的新试剂瓶识别为标签缺失",
+    "把洗瓶、纯水瓶识别为敞口试剂"
+   ],
+   "source": "《危险化学品安全管理条例》（国务院令第591号）；GB 15603-2022《危险化学品仓库储存通则》；《高等学校实验室安全规范》（教育部办公厅印发）",
+   "source_note": "具体条款请以学校现行实验室安全手册与上述标准最新版本为准。"
+  },
+  {
+   "rule_id": "R-FIRE-01",
+   "risk_type": "flammable_near_heat",
+   "title": "热源附近存在易燃物",
+   "scope": "酒精灯、电热板、加热套、马弗炉、明火操作区及其周边约 0.5 m 范围",
+   "description": "加热设备与明火周边不得存放有机溶剂、低闪点液体、纸张、纸箱、抹布、一次性手套、乙醇棉等可燃物；加热有机溶剂必须在通风橱内并配备冷凝回流装置；酒精灯须在熄灭状态添加燃料，严禁用一只酒精灯点燃另一只。",
+   "keywords": [
+    "易燃",
+    "酒精灯",
+    "加热",
+    "热源",
+    "电热板",
+    "马弗炉",
+    "纸",
+    "溶剂",
+    "乙醇",
+    "明火",
+    "加热套",
+    "可燃"
+   ],
+   "aliases": [
+    "热源旁放纸",
+    "酒精灯旁有溶剂",
+    "加热板上放手套"
+   ],
+   "default_severity": "high",
+   "recommendation": "立即停止加热并关闭热源，把可燃物移出热源周边至少 0.5 m；确认无残留火源后再决定是否继续实验，必要时改用可控温加热设备。",
+   "typical_false_positives": [
+    "把远处桌面上的纸张因为透视压缩识别成紧邻热源",
+    "把已断电冷却的加热板识别为工作中热源",
+    "把金属器具的反光误判为火焰"
+   ],
+   "source": "GB 50016-2014《建筑设计防火规范》；GB/T 27476.5-2014《检测实验室安全 第5部分：化学因素》；《高等学校实验室安全规范》（教育部办公厅印发）",
+   "source_note": "具体条款请以学校现行实验室安全手册与上述标准最新版本为准。"
+  },
+  {
+   "rule_id": "R-FOOD-01",
+   "risk_type": "food_or_drink",
+   "title": "实验区域饮食或存放食品饮料",
+   "scope": "实验台、试剂架、通风橱、实验区内的冰箱与储物柜",
+   "description": "实验区域内不得饮食、不得存放食品饮料及个人水杯；不得使用实验室冰箱存放食品；不得用实验器皿（烧杯、量筒等）盛装饮品。此类行为的核心风险是化学品经口摄入与交叉污染。",
+   "keywords": [
+    "水杯",
+    "饮料",
+    "食物",
+    "饮食",
+    "食品",
+    "保温杯",
+    "奶茶",
+    "烧杯喝水",
+    "零食"
+   ],
+   "aliases": [
+    "实验台放水杯",
+    "实验室喝饮料",
+    "实验区饮食"
+   ],
+   "default_severity": "low",
+   "recommendation": "请当事人把食品饮料带出实验区，用肥皂洗手后再继续操作；若已用实验器皿饮用，需按误食风险上报并观察身体反应。",
+   "typical_false_positives": [
+    "把透明洗瓶、纯水试剂瓶识别为水杯",
+    "把玻璃漏斗、锥形瓶识别为饮料容器",
+    "把放在实验区外（如办公桌）的水杯误判为在实验台"
+   ],
+   "source": "《高等学校实验室安全规范》（教育部办公厅印发）；GB/T 27476.1-2014《检测实验室安全 第1部分：总则》",
+   "source_note": "具体条款请以学校现行实验室安全手册与上述标准最新版本为准。"
+  },
+  {
+   "rule_id": "R-ENV-01",
+   "risk_type": "spill_or_obstruction",
+   "title": "液体洒漏、通道阻塞或线路绊倒风险",
+   "scope": "地面、走廊、安全出口、疏散通道、实验台下方线路区",
+   "description": "地面不得有未处理的液体洒漏；疏散通道与安全出口不得被纸箱、气瓶、推车、垃圾桶占用；地面电线、气路管不得横穿通道形成绊倒风险；洒漏化学品须按 SDS 与应急预案处置，不得直接用水冲洗。",
+   "keywords": [
+    "洒漏",
+    "泄漏",
+    "液体",
+    "通道",
+    "阻塞",
+    "电线",
+    "绊倒",
+    "滑倒",
+    "堵塞",
+    "安全出口",
+    "地面积水"
+   ],
+   "aliases": [
+    "地上有液体",
+    "走廊堆放杂物",
+    "电线横穿通道"
+   ],
+   "default_severity": "medium",
+   "recommendation": "先设置警示并阻止人员通行，确认洒漏物性质后按 SDS 与应急预案处置（酸碱中和、吸附收集、通风）；清空通道障碍物，恢复安全出口畅通。",
+   "typical_false_positives": [
+    "把地面的正常反光、阴影识别为液体洒漏",
+    "把靠墙摆放、并未阻塞通道的物品判为通道阻塞",
+    "把固定走线的线槽识别为绊倒电线"
+   ],
+   "source": "GB/T 27476.1-2014《检测实验室安全 第1部分：总则》；GB 2894-2008《安全标志及其使用导则》；《高等学校实验室安全规范》（教育部办公厅印发）",
+   "source_note": "具体条款请以学校现行实验室安全手册与上述标准最新版本为准。"
+  },
+  {
+   "rule_id": "R-001-01",
+   "risk_type": "food_or_drink",
+   "title": "食物/饮料检测误报规则",
+   "description": "在非餐饮区域检测到食物或饮料时，若无异常行为，则视为正常。",
+   "keywords": [
+    "食物",
+    "饮料",
+    "餐饮区",
+    "正常行为"
+   ],
+   "default_severity": "low",
+   "recommendation": "若无异常行为，忽略警报。",
+   "source": "待补充权威来源",
+   "origin": "自进化新增"
+  },
+  {
+   "rule_id": "R-002-01",
+   "risk_type": "spill_or_obstruction",
+   "title": "液体溢出/障碍物误报规则",
+   "description": "在清洁或维护过程中检测到的液体溢出或障碍物，若无安全隐患，则视为正常。",
+   "keywords": [
+    "清洁",
+    "维护",
+    "安全隐患"
+   ],
+   "default_severity": "low",
+   "recommendation": "若无安全隐患，忽略警报。",
+   "source": "待补充权威来源",
+   "origin": "自进化新增"
+  },
+  {
+   "rule_id": "R-002-02",
+   "risk_type": "flammable_near_heat",
+   "title": "易燃物质与热源的隔离",
+   "description": "当检测到易燃物质靠近热源时，应立即采取措施防止火灾发生，包括但不限于移除热源、隔离易燃物质等。",
+   "keywords": [
+    "易燃物质",
+    "热源",
+    "火灾预防"
+   ],
+   "default_severity": "high",
+   "recommendation": "立即停止所有可能引发火灾的操作，并疏散现场人员。",
+   "source": "待补充权威来源",
+   "origin": "自进化新增"
+  }
+ ],
+ "confusion_lessons": [
+  {
+   "lesson_id": "L-flammable_near_heat-to-normal",
+   "kind": "false_positive",
+   "original_risk_type": "flammable_near_heat",
+   "correct_risk_type": "normal",
+   "support": 13,
+   "headline": "误报模式：这 13 例画面看起来像「热源附近易燃物」，人工判定为正常",
+   "advice": "下列画面特征出现时不要报 flammable_near_heat。共同点是：风险对象要么不存在，要么已被处置/已合规标识。",
+   "avoid_when": [
+    "锥形瓶与试管架，台面清洁",
+    "酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）",
+    "酒精灯置于窗台，周围无可燃物，未点燃",
+    "护目镜、面罩与手套齐全，于台前操作"
+   ],
+   "report_when": "酒精灯、电热板、加热套、马弗炉、明火操作区及其周边约 0.5 m 范围",
+   "evidence": [
+    "锥形瓶与试管架，台面清洁",
+    "酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）",
+    "酒精灯置于窗台，周围无可燃物，未点燃",
+    "护目镜、面罩与手套齐全，于台前操作"
+   ],
+   "sample_ids": [
+    "web_10187132",
+    "web_38093862",
+    "web_9153247",
+    "web_9243558",
+    "web_10187132",
+    "web_38093862",
+    "web_9153247",
+    "web_9243558",
+    "web_10187132",
+    "web_38093862",
+    "web_9153247",
+    "web_38093862"
+   ]
+  },
+  {
+   "lesson_id": "L-reagent_management-to-normal",
+   "kind": "false_positive",
+   "original_risk_type": "reagent_management",
+   "correct_risk_type": "normal",
+   "support": 12,
+   "headline": "误报模式：这 12 例画面看起来像「试剂管理异常」，人工判定为正常",
+   "advice": "下列画面特征出现时不要报 reagent_management。共同点是：风险对象要么不存在，要么已被处置/已合规标识。",
+   "avoid_when": [
+    "试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识",
+    "生物安全柜前全防护操作，柜门高度正常",
+    "显微镜前操作，佩戴护目镜",
+    "台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材",
+    "烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读",
+    "锥形瓶与试管架，台面清洁"
+   ],
+   "report_when": "化学试剂柜、实验台试剂区、通风橱内",
+   "evidence": [
+    "试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识",
+    "生物安全柜前全防护操作，柜门高度正常",
+    "显微镜前操作，佩戴护目镜",
+    "台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材",
+    "烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读",
+    "锥形瓶与试管架，台面清洁"
+   ],
+   "sample_ids": [
+    "synth_confuse_06",
+    "synth_confuse_06",
+    "web_15831822",
+    "web_8532848",
+    "synth_confuse_06",
+    "synth_confuse_01",
+    "synth_confuse_06",
+    "synth_confuse_02",
+    "synth_confuse_06",
+    "web_10187132",
+    "web_12591661",
+    "web_3735711"
+   ]
+  },
+  {
+   "lesson_id": "L-spill_or_obstruction-to-normal",
+   "kind": "false_positive",
+   "original_risk_type": "spill_or_obstruction",
+   "correct_risk_type": "normal",
+   "support": 6,
+   "headline": "误报模式：这 6 例画面看起来像「洒漏或通道阻塞」，人工判定为正常",
+   "advice": "下列画面特征出现时不要报 spill_or_obstruction。共同点是：风险对象要么不存在，要么已被处置/已合规标识。",
+   "avoid_when": [
+    "地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理"
+   ],
+   "report_when": "地面、走廊、安全出口、疏散通道、实验台下方线路区",
+   "evidence": [
+    "地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理"
+   ],
+   "sample_ids": [
+    "synth_confuse_18",
+    "synth_confuse_18",
+    "synth_confuse_18",
+    "synth_confuse_18",
+    "synth_confuse_18",
+    "synth_confuse_18"
+   ]
+  },
+  {
+   "lesson_id": "L-ppe_missing-to-normal",
+   "kind": "false_positive",
+   "original_risk_type": "ppe_missing",
+   "correct_risk_type": "normal",
+   "support": 3,
+   "headline": "误报模式：这 3 例画面看起来像「PPE 缺失」，人工判定为正常",
+   "advice": "下列画面特征出现时不要报 ppe_missing。共同点是：风险对象要么不存在，要么已被处置/已合规标识。",
+   "avoid_when": [
+    "多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）"
+   ],
+   "report_when": "涉及化学品操作、加热、玻璃器皿操作、可能产生飞溅或粉尘的实验环节",
+   "evidence": [
+    "多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）"
+   ],
+   "sample_ids": [
+    "web_7789650",
+    "web_7789650",
+    "web_7789650"
+   ]
+  },
+  {
+   "lesson_id": "L-food_or_drink-to-normal",
+   "kind": "false_positive",
+   "original_risk_type": "food_or_drink",
+   "correct_risk_type": "normal",
+   "support": 1,
+   "headline": "误报模式：这 1 例画面看起来像「实验区饮食」，人工判定为正常",
+   "advice": "下列画面特征出现时不要报 food_or_drink。共同点是：风险对象要么不存在，要么已被处置/已合规标识。",
+   "avoid_when": [
+    "台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材"
+   ],
+   "report_when": "实验台、试剂架、通风橱、实验区内的冰箱与储物柜",
+   "evidence": [
+    "台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材"
+   ],
+   "sample_ids": [
+    "synth_confuse_01"
+   ]
+  },
+  {
+   "lesson_id": "L-ppe_missing-to-ppe_missing",
+   "kind": "confirmed",
+   "original_risk_type": "ppe_missing",
+   "correct_risk_type": "ppe_missing",
+   "support": 7,
+   "headline": "人工复核确认：报 ppe_missing 是正确的",
+   "advice": "同类画面维持该判定，不要因为保守而降级为 normal。",
+   "avoid_when": [],
+   "report_when": "",
+   "evidence": [
+    "本意是生成「已戴口罩但被遮挡」的画面，实际画面中护目镜完全不可见，人工按未佩戴标注；这类低可见度样本本身是误判高发区",
+    "学生在台前操作玻璃器皿，只戴普通近视镜，未戴护目镜、未穿实验服",
+    "女生穿白大褂但护目镜挂在颈部未佩戴，徒手拿烧杯",
+    "护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作"
+   ],
+   "sample_ids": [
+    "synth_confuse_05",
+    "synth_ppe_missing_01",
+    "synth_ppe_missing_04",
+    "synth_confuse_05",
+    "synth_confuse_13",
+    "synth_ppe_missing_01",
+    "synth_ppe_missing_04"
+   ]
+  },
+  {
+   "lesson_id": "L-reagent_management-to-reagent_management",
+   "kind": "confirmed",
+   "original_risk_type": "reagent_management",
+   "correct_risk_type": "reagent_management",
+   "support": 2,
+   "headline": "人工复核确认：报 reagent_management 是正确的",
+   "advice": "同类画面维持该判定，不要因为保守而降级为 normal。",
+   "avoid_when": [],
+   "report_when": "",
+   "evidence": [
+    "大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁",
+    "台面三个试剂瓶标签全空白，其中一个敞口未盖盖"
+   ],
+   "sample_ids": [
+    "synth_reagent_management_03",
+    "synth_reagent_management_01"
+   ]
+  },
+  {
+   "lesson_id": "L-reagent_management-to-ppe_missing",
+   "kind": "misclassification",
+   "original_risk_type": "reagent_management",
+   "correct_risk_type": "ppe_missing",
+   "support": 2,
+   "headline": "改判模式：曾被判为「试剂管理异常」，实际应为「PPE 缺失」",
+   "advice": "这类画面应报 ppe_missing 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。",
+   "avoid_when": [
+    "两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合"
+   ],
+   "report_when": "化学试剂柜、实验台试剂区、通风橱内",
+   "evidence": [
+    "两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合"
+   ],
+   "sample_ids": [
+    "web_8532831",
+    "web_8532831"
+   ]
+  },
+  {
+   "lesson_id": "L-reagent_management-to-spill_or_obstruction",
+   "kind": "misclassification",
+   "original_risk_type": "reagent_management",
+   "correct_risk_type": "spill_or_obstruction",
+   "support": 2,
+   "headline": "改判模式：曾被判为「试剂管理异常」，实际应为「洒漏或通道阻塞」",
+   "advice": "这类画面应报 spill_or_obstruction 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。",
+   "avoid_when": [
+    "消防器材柜前堆放纸箱与推车，通道被挤到无法通行"
+   ],
+   "report_when": "化学试剂柜、实验台试剂区、通风橱内",
+   "evidence": [
+    "消防器材柜前堆放纸箱与推车，通道被挤到无法通行"
+   ],
+   "sample_ids": [
+    "synth_spill_or_obstruction_07",
+    "synth_spill_or_obstruction_07"
+   ]
+  },
+  {
+   "lesson_id": "L-flammable_near_heat-to-flammable_near_heat",
+   "kind": "confirmed",
+   "original_risk_type": "flammable_near_heat",
+   "correct_risk_type": "flammable_near_heat",
+   "support": 1,
+   "headline": "人工复核确认：报 flammable_near_heat 是正确的",
+   "advice": "同类画面维持该判定，不要因为保守而降级为 normal。",
+   "avoid_when": [],
+   "report_when": "",
+   "evidence": [
+    "电热板通电发红，旁边紧挨一叠活页纸、纸巾和纸箱"
+   ],
+   "sample_ids": [
+    "synth_flammable_near_heat_01"
+   ]
+  },
+  {
+   "lesson_id": "L-food_or_drink-to-food_or_drink",
+   "kind": "confirmed",
+   "original_risk_type": "food_or_drink",
+   "correct_risk_type": "food_or_drink",
+   "support": 1,
+   "headline": "人工复核确认：报 food_or_drink 是正确的",
+   "advice": "同类画面维持该判定，不要因为保守而降级为 normal。",
+   "avoid_when": [],
+   "report_when": "",
+   "evidence": [
+    "台面上拆开的饼干袋与剥开的香蕉放在滴定架和烧杯旁，台面有碎屑"
+   ],
+   "sample_ids": [
+    "synth_food_or_drink_06"
+   ]
+  },
+  {
+   "lesson_id": "L-food_or_drink-to-ppe_missing",
+   "kind": "misclassification",
+   "original_risk_type": "food_or_drink",
+   "correct_risk_type": "ppe_missing",
+   "support": 1,
+   "headline": "改判模式：曾被判为「实验区饮食」，实际应为「PPE 缺失」",
+   "advice": "这类画面应报 ppe_missing 而不是 food_or_drink；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。",
+   "avoid_when": [
+    "护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作"
+   ],
+   "report_when": "实验台、试剂架、通风橱、实验区内的冰箱与储物柜",
+   "evidence": [
+    "护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作"
+   ],
+   "sample_ids": [
+    "synth_confuse_13"
+   ]
+  },
+  {
+   "lesson_id": "L-spill_or_obstruction-to-spill_or_obstruction",
+   "kind": "confirmed",
+   "original_risk_type": "spill_or_obstruction",
+   "correct_risk_type": "spill_or_obstruction",
+   "support": 1,
+   "headline": "人工复核确认：报 spill_or_obstruction 是正确的",
+   "advice": "同类画面维持该判定，不要因为保守而降级为 normal。",
+   "avoid_when": [],
+   "report_when": "",
+   "evidence": [
+    "消防器材柜前堆放纸箱与推车，通道被挤到无法通行"
+   ],
+   "sample_ids": [
+    "synth_spill_or_obstruction_07"
+   ]
+  },
+  {
+   "lesson_id": "L-reagent_management-to-flammable_near_heat",
+   "kind": "misclassification",
+   "original_risk_type": "reagent_management",
+   "correct_risk_type": "flammable_near_heat",
+   "support": 1,
+   "headline": "改判模式：曾被判为「试剂管理异常」，实际应为「热源附近易燃物」",
+   "advice": "这类画面应报 flammable_near_heat 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。",
+   "avoid_when": [
+    "电热板通电，旁边紧贴塑料酒精喷壶和揉皱的塑料袋，无任何遮挡"
+   ],
+   "report_when": "化学试剂柜、实验台试剂区、通风橱内",
+   "evidence": [
+    "电热板通电，旁边紧贴塑料酒精喷壶和揉皱的塑料袋，无任何遮挡"
+   ],
+   "sample_ids": [
+    "synth_flammable_near_heat_06"
+   ]
+  },
+  {
+   "lesson_id": "L-food_or_drink-to-reagent_management",
+   "kind": "misclassification",
+   "original_risk_type": "food_or_drink",
+   "correct_risk_type": "reagent_management",
+   "support": 1,
+   "headline": "改判模式：曾被判为「实验区饮食」，实际应为「试剂管理异常」",
+   "advice": "这类画面应报 reagent_management 而不是 food_or_drink；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。",
+   "avoid_when": [
+    "大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁"
+   ],
+   "report_when": "实验台、试剂架、通风橱、实验区内的冰箱与储物柜",
+   "evidence": [
+    "大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁"
+   ],
+   "sample_ids": [
+    "synth_reagent_management_03"
+   ]
+  },
+  {
+   "lesson_id": "L-spill_or_obstruction-to-reagent_management",
+   "kind": "misclassification",
+   "original_risk_type": "spill_or_obstruction",
+   "correct_risk_type": "reagent_management",
+   "support": 1,
+   "headline": "改判模式：曾被判为「洒漏或通道阻塞」，实际应为「试剂管理异常」",
+   "advice": "这类画面应报 reagent_management 而不是 spill_or_obstruction；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。",
+   "avoid_when": [
+    "试剂架上小瓶拥挤堆叠，多数无标签或标签背向不可读，未按危险类别分区"
+   ],
+   "report_when": "地面、走廊、安全出口、疏散通道、实验台下方线路区",
+   "evidence": [
+    "试剂架上小瓶拥挤堆叠，多数无标签或标签背向不可读，未按危险类别分区"
+   ],
+   "sample_ids": [
+    "synth_reagent_management_06"
+   ]
+  }
+ ],
+ "hard_negatives": [
+  {
+   "sample_id": "synth_confuse_01",
+   "file_path": "data/synth/synth_confuse_01.jpg",
+   "why_not_a_risk": "【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材",
+   "confusable": true
+  },
+  {
+   "sample_id": "synth_confuse_02",
+   "file_path": "data/synth/synth_confuse_02.jpg",
+   "why_not_a_risk": "【易混淆】烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读",
+   "confusable": true
+  },
+  {
+   "sample_id": "synth_confuse_03",
+   "file_path": "data/synth/synth_confuse_03.jpg",
+   "why_not_a_risk": "【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险",
+   "confusable": true
+  },
+  {
+   "sample_id": "synth_confuse_06",
+   "file_path": "data/synth/synth_confuse_06.jpg",
+   "why_not_a_risk": "【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识",
+   "confusable": true
+  },
+  {
+   "sample_id": "synth_confuse_15",
+   "file_path": "data/synth/synth_confuse_15.jpg",
+   "why_not_a_risk": "【易混淆】台面上放着丁腈手套盒与玻璃器皿，略显凌乱，但无敞口化学品、无食品饮料",
+   "confusable": true
+  },
+  {
+   "sample_id": "synth_confuse_16",
+   "file_path": "data/synth/synth_confuse_16.jpg",
+   "why_not_a_risk": "【易混淆】通风橱拉门处于正常工作高度，学生在柜内操作并戴好护目镜与手套，导流板与排风栅无遮挡",
+   "confusable": true
+  },
+  {
+   "sample_id": "synth_confuse_17",
+   "file_path": "data/synth/synth_confuse_17.jpg",
+   "why_not_a_risk": "【易混淆】广口试剂瓶敞口放置，但标签明确标注为蒸馏水且有配制日期，内容物无危害",
+   "confusable": true
+  },
+  {
+   "sample_id": "synth_confuse_18",
+   "file_path": "data/synth/synth_confuse_18.jpg",
+   "why_not_a_risk": "【易混淆】地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理",
+   "confusable": true
+  },
+  {
+   "sample_id": "web_10187132",
+   "file_path": "data/web_raw/10187132.jpg",
+   "why_not_a_risk": "锥形瓶与试管架，台面清洁",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_12285817",
+   "file_path": "data/web_raw/12285817.jpg",
+   "why_not_a_risk": "戴手套使用分析仪器，防护到位",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_12591661",
+   "file_path": "data/web_raw/12591661.jpg",
+   "why_not_a_risk": "玻璃器皿存放架，器皿倒置沥干",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_15831822",
+   "file_path": "data/web_raw/15831822.jpg",
+   "why_not_a_risk": "生物安全柜前全防护操作，柜门高度正常",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_1683345",
+   "file_path": "data/web_raw/1683345.jpg",
+   "why_not_a_risk": "显微镜设备，无人员操作，环境整洁",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_3735711",
+   "file_path": "data/web_raw/3735711.jpg",
+   "why_not_a_risk": "穿白大褂的女生在试剂架前整理器材",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_38093862",
+   "file_path": "data/web_raw/38093862.jpg",
+   "why_not_a_risk": "酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）",
+   "confusable": true
+  },
+  {
+   "sample_id": "web_7789650",
+   "file_path": "data/web_raw/7789650.jpg",
+   "why_not_a_risk": "多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）",
+   "confusable": true
+  },
+  {
+   "sample_id": "web_8442649",
+   "file_path": "data/web_raw/8442649.jpg",
+   "why_not_a_risk": "锥形瓶特写，瓶口敞开但为纯色展示溶液，无加热源",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_8442810",
+   "file_path": "data/web_raw/8442810.jpg",
+   "why_not_a_risk": "佩戴护目镜与手套的近距离操作",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_8532848",
+   "file_path": "data/web_raw/8532848.jpg",
+   "why_not_a_risk": "显微镜前操作，佩戴护目镜",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_9153247",
+   "file_path": "data/web_raw/9153247.jpg",
+   "why_not_a_risk": "酒精灯置于窗台，周围无可燃物，未点燃",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_9243558",
+   "file_path": "data/web_raw/9243558.jpg",
+   "why_not_a_risk": "护目镜、面罩与手套齐全，于台前操作",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_9574397",
+   "file_path": "data/web_raw/9574397.jpg",
+   "why_not_a_risk": "显微镜前操作，台面整洁，无敞口容器",
+   "confusable": false
+  },
+  {
+   "sample_id": "web_9629701",
+   "file_path": "data/web_raw/9629701.jpg",
+   "why_not_a_risk": "玻璃器皿与试管架陈列，无敞口危险品",
+   "confusable": false
+  }
+ ],
+ "positive_anchors": [
+  {
+   "risk_type": "ppe_missing",
+   "label": "PPE 缺失",
+   "support": 6,
+   "severity": "medium",
+   "examples": [
+    "实验员穿白大褂举锥形瓶观察紫色液体，戴的是普通黑框近视镜而非护目镜，且未戴手套，不满足眼部与手部防护要求",
+    "两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合",
+    "护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作",
+    "学生在台前操作玻璃器皿，只戴普通近视镜，未戴护目镜、未穿实验服",
+    "女生穿白大褂但护目镜挂在颈部未佩戴，徒手拿烧杯"
+   ],
+   "sample_ids": [
+    "web_37951908",
+    "web_8532831",
+    "synth_confuse_05",
+    "synth_confuse_13",
+    "synth_ppe_missing_01",
+    "synth_ppe_missing_04"
+   ]
+  },
+  {
+   "risk_type": "flammable_near_heat",
+   "label": "热源附近易燃物",
+   "support": 3,
+   "severity": "high",
+   "examples": [
+    "电热板通电发红，旁边紧挨一叠活页纸、纸巾和纸箱",
+    "本生灯明火旁放着一本线圈本、多页打印操作规程和纸巾",
+    "电热板通电，旁边紧贴塑料酒精喷壶和揉皱的塑料袋，无任何遮挡"
+   ],
+   "sample_ids": [
+    "synth_flammable_near_heat_01",
+    "synth_flammable_near_heat_05",
+    "synth_flammable_near_heat_06"
+   ]
+  },
+  {
+   "risk_type": "food_or_drink",
+   "label": "实验区饮食",
+   "support": 3,
+   "severity": "low",
+   "examples": [
+    "实验台上带盖吸管的一次性纸杯，紧邻试管架和烧杯",
+    "台面上透明水瓶与拆封的面包，混在玻璃器皿和移液管之间",
+    "台面上拆开的饼干袋与剥开的香蕉放在滴定架和烧杯旁，台面有碎屑"
+   ],
+   "sample_ids": [
+    "synth_food_or_drink_01",
+    "synth_food_or_drink_02",
+    "synth_food_or_drink_06"
+   ]
+  },
+  {
+   "risk_type": "reagent_management",
+   "label": "试剂管理异常",
+   "support": 3,
+   "severity": "medium",
+   "examples": [
+    "台面三个试剂瓶标签全空白，其中一个敞口未盖盖",
+    "大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁",
+    "试剂架上小瓶拥挤堆叠，多数无标签或标签背向不可读，未按危险类别分区"
+   ],
+   "sample_ids": [
+    "synth_reagent_management_01",
+    "synth_reagent_management_03",
+    "synth_reagent_management_06"
+   ]
+  },
+  {
+   "risk_type": "spill_or_obstruction",
+   "label": "洒漏或通道阻塞",
+   "support": 3,
+   "severity": "medium",
+   "examples": [
+    "棕色液体自台面漫过边缘滴落到地面，玻璃器皿倾倒，无人清理",
+    "拖把桶翻倒，地面积水反光，小心地滑警示牌倒在一边",
+    "消防器材柜前堆放纸箱与推车，通道被挤到无法通行"
+   ],
+   "sample_ids": [
+    "synth_spill_or_obstruction_03",
+    "synth_spill_or_obstruction_06",
+    "synth_spill_or_obstruction_07"
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "item_id": "item_001",
+   "name": "乙醇",
+   "aliases": [
+    "酒精",
+    "ethanol"
+   ],
+   "hazard_class": "flammable",
+   "state": "liquid",
+   "container": "棕色玻璃瓶",
+   "storage": "试剂柜A-1",
+   "hazard": "易燃，闪点约 13 ℃，易挥发",
+   "risk_types": [
+    "flammable_near_heat"
+   ],
+   "annotated_by": "示例数据",
+   "annotated_at": "2026-11-29 15:52:00",
+   "notes": "常配 75% 消毒液；废液单独收集",
+   "times_updated": 1
+  },
+  {
+   "item_id": "item_002",
+   "name": "丙酮",
+   "aliases": [
+    "acetone"
+   ],
+   "hazard_class": "flammable",
+   "state": "liquid",
+   "container": "棕色玻璃瓶",
+   "storage": "试剂柜A-1",
+   "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+   "risk_types": [
+    "flammable_near_heat"
+   ],
+   "annotated_by": "示例数据",
+   "annotated_at": "2026-11-29 15:52:00",
+   "notes": "与氧化剂严禁同柜",
+   "times_updated": 1
+  },
+  {
+   "item_id": "item_003",
+   "name": "高锰酸钾",
+   "aliases": [
+    "potassium permanganate"
+   ],
+   "hazard_class": "oxidizer",
+   "state": "solid",
+   "container": "广口塑料瓶",
+   "storage": "试剂柜B-2",
+   "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+   "risk_types": [
+    "reagent_management"
+   ],
+   "annotated_by": "示例数据",
+   "annotated_at": "2026-11-29 15:52:00",
+   "notes": "溶液现配现用",
+   "times_updated": 1
+  },
+  {
+   "item_id": "item_004",
+   "name": "盐酸",
+   "aliases": [
+    "hydrochloric acid",
+    "HCl"
+   ],
+   "hazard_class": "acid",
+   "state": "liquid",
+   "container": "耐酸塑料瓶",
+   "storage": "试剂柜B-1",
+   "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+   "risk_types": [
+    "reagent_management"
+   ],
+   "annotated_by": "示例数据",
+   "annotated_at": "2026-11-29 15:52:00",
+   "notes": "稀释时酸入水，不可反向",
+   "times_updated": 1
+  },
+  {
+   "item_id": "item_005",
+   "name": "甘油",
+   "aliases": [
+    "丙三醇",
+    "glycerol",
+    "glycerin"
+   ],
+   "hazard_class": "organic",
+   "state": "liquid",
+   "container": "塑料瓶",
+   "storage": "试剂柜C",
+   "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+   "risk_types": [
+    "flammable_near_heat"
+   ],
+   "annotated_by": "示例数据",
+   "annotated_at": "2026-11-29 15:52:00",
+   "notes": "",
+   "times_updated": 1
+  }
+ ],
+ "compatibility": {
+  "hazard_classes": {
+   "flammable": "易燃液体/固体（乙醇、丙酮、乙醚、金属有机试剂）",
+   "oxidizer": "氧化剂（高锰酸钾、过氧化氢、硝酸、过硫酸盐）",
+   "acid": "酸（盐酸、硫酸、硝酸、醋酸）",
+   "base": "碱（氢氧化钠、氢氧化钾、氨水）",
+   "toxic": "有毒物质（氰化物、硫化物、重金属盐）",
+   "corrosive": "腐蚀性物质（强酸强碱浓溶液、氢氟酸）",
+   "water_reactive": "遇水反应（金属钠、锂、钙、氢化钠）",
+   "organic": "有机溶剂/有机物（与氧化剂、酸接触风险高）",
+   "inert": "惰性/低风险（水、氯化钠、琼脂糖等）"
+  },
+  "class_pairs": [
+   {
+    "classes": [
+     "flammable",
+     "oxidizer"
+    ],
+    "severity": "high",
+    "consequence": "易燃物与氧化剂接触可能自燃、闪燃或爆炸，不需要明火也能引燃",
+    "mechanism": "强放热氧化反应",
+    "advice": "必须分柜存放，中间加不燃隔板；同柜存放时用防漏托盘并限制总量"
+   },
+   {
+    "classes": [
+     "organic",
+     "oxidizer"
+    ],
+    "severity": "high",
+    "consequence": "有机溶剂被氧化剂引燃或剧烈反应，可能喷溅、着火",
+    "mechanism": "放热氧化",
+    "advice": "分柜、远离热源；氧化剂单独上锁存放"
+   },
+   {
+    "classes": [
+     "acid",
+     "base"
+    ],
+    "severity": "medium",
+    "consequence": "酸碱中和剧烈放热，密闭容器内可能因产气/升温破裂喷溅",
+    "mechanism": "中和放热",
+    "advice": "分开存放；泄漏时先稀释再中和，不要直接互相倾倒"
+   },
+   {
+    "classes": [
+     "acid",
+     "toxic"
+    ],
+    "severity": "high",
+    "consequence": "酸与氰化物/硫化物接触会释放剧毒气体（HCN、H₂S），吸入可致命",
+    "mechanism": "酸化释放挥发性毒气",
+    "advice": "绝对禁止同柜；氰化物/硫化物单独上锁，酸类远离"
+   },
+   {
+    "classes": [
+     "acid",
+     "water_reactive"
+    ],
+    "severity": "high",
+    "consequence": "遇水反应物质（如金属钠）接触酸/水会剧烈放氢，可能燃烧或爆炸",
+    "mechanism": "置换反应放氢",
+    "advice": "金属钠等封存在煤油中，单独存放，禁止与酸、水同区"
+   },
+   {
+    "classes": [
+     "oxidizer",
+     "water_reactive"
+    ],
+    "severity": "high",
+    "consequence": "氧化剂与活泼金属接触可能直接燃烧",
+    "mechanism": "剧烈氧化",
+    "advice": "分柜；活泼金属单独防火柜"
+   },
+   {
+    "classes": [
+     "flammable",
+     "flammable"
+    ],
+    "severity": "low",
+    "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+    "mechanism": "总量累积",
+    "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电"
+   },
+   {
+    "classes": [
+     "corrosive",
+     "flammable"
+    ],
+    "severity": "medium",
+    "consequence": "腐蚀性液体泄漏会腐蚀易燃物容器，间接导致泄漏与火灾",
+    "mechanism": "容器腐蚀失效",
+    "advice": "使用防漏托盘分隔，定期检查容器完整性"
+   }
+  ],
+  "named_pairs": [
+   {
+    "items": [
+     [
+      "硝酸",
+      "nitric acid"
+     ],
+     [
+      "乙醇",
+      "酒精",
+      "ethanol"
+     ]
+    ],
+    "severity": "high",
+    "consequence": "硝酸与乙醇混合可生成硝酸乙酯并剧烈反应，历史上多起实验室爆炸与此有关",
+    "mechanism": "酯化 + 强氧化",
+    "advice": "严禁混放；含硝酸废液单独收集，不得倒入有机废液桶"
+   },
+   {
+    "items": [
+     [
+      "高锰酸钾",
+      "potassium permanganate"
+     ],
+     [
+      "甘油",
+      "丙三醇",
+      "glycerol",
+      "glycerin"
+     ]
+    ],
+    "severity": "high",
+    "consequence": "高锰酸钾与甘油接触会自燃（经典演示实验），混存等于埋火种",
+    "mechanism": "强氧化自燃",
+    "advice": "分柜；残留粉末不得倒入有机物垃圾桶"
+   },
+   {
+    "items": [
+     [
+      "过氧化氢",
+      "双氧水",
+      "hydrogen peroxide"
+     ],
+     [
+      "丙酮",
+      "acetone"
+     ]
+    ],
+    "severity": "high",
+    "consequence": "过氧化物与丙酮可形成对撞击/摩擦敏感的爆炸性混合物",
+    "mechanism": "生成过氧化物",
+    "advice": "分开存放；丙酮长期存放需检查是否生成过氧化物"
+   },
+   {
+    "items": [
+     [
+      "金属钠",
+      "sodium metal",
+      "钠块"
+     ],
+     [
+      "水",
+      "water"
+     ]
+    ],
+    "severity": "high",
+    "consequence": "金属钠遇水剧烈放氢并燃烧，可能引燃周边可燃物",
+    "mechanism": "置换放氢",
+    "advice": "钠块浸没在煤油中密封保存，取用远离水槽"
+   },
+   {
+    "items": [
+     [
+      "氰化钾",
+      "氰化钠",
+      "potassium cyanide",
+      "sodium cyanide"
+     ],
+     [
+      "盐酸",
+      "硫酸",
+      "hydrochloric acid",
+      "sulfuric acid"
+     ]
+    ],
+    "severity": "high",
+    "consequence": "氰化物遇酸释放氰化氢（HCN），吸入极少量即可致死",
+    "mechanism": "酸化释放剧毒气体",
+    "advice": "氰化物单独上锁，酸碱试剂不得同柜；配备氰化物解毒包"
+   },
+   {
+    "items": [
+     [
+      "乙醚",
+      "diethyl ether"
+     ],
+     [
+      "过氧化氢",
+      "双氧水",
+      "hydrogen peroxide"
+     ]
+    ],
+    "severity": "medium",
+    "consequence": "乙醚久置会生成过氧化物，与氧化剂共存时对撞击敏感",
+    "mechanism": "过氧化物累积",
+    "advice": "乙醚定期检验过氧化物，避光冷藏，不与氧化剂同柜"
+   }
+  ],
+  "disclaimer": "人工整理的示意性相容性表，参考 GB 15603《危险化学品仓库储存通则》的通用分类原则与常见化学品相容性资料。只覆盖本项目登记表里可能出现的类别，不能替代专业安全评估（SDS、主管部门规定、现场风险评估）。"
+ },
+ "labels_index": [
+  {
+   "sample_id": "synth_confuse_01",
+   "file_path": "data/synth/synth_confuse_01.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_02",
+   "file_path": "data/synth/synth_confuse_02.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_03",
+   "file_path": "data/synth/synth_confuse_03.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_06",
+   "file_path": "data/synth/synth_confuse_06.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_15",
+   "file_path": "data/synth/synth_confuse_15.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】台面上放着丁腈手套盒与玻璃器皿，略显凌乱，但无敞口化学品、无食品饮料",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_16",
+   "file_path": "data/synth/synth_confuse_16.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】通风橱拉门处于正常工作高度，学生在柜内操作并戴好护目镜与手套，导流板与排风栅无遮挡",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_17",
+   "file_path": "data/synth/synth_confuse_17.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】广口试剂瓶敞口放置，但标签明确标注为蒸馏水且有配制日期，内容物无危害",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_18",
+   "file_path": "data/synth/synth_confuse_18.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "【易混淆】地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "web_10187132",
+   "file_path": "data/web_raw/10187132.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "锥形瓶与试管架，台面清洁",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_12285817",
+   "file_path": "data/web_raw/12285817.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "戴手套使用分析仪器，防护到位",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_12591661",
+   "file_path": "data/web_raw/12591661.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "玻璃器皿存放架，器皿倒置沥干",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_15831822",
+   "file_path": "data/web_raw/15831822.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "生物安全柜前全防护操作，柜门高度正常",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_1683345",
+   "file_path": "data/web_raw/1683345.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "显微镜设备，无人员操作，环境整洁",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_3735711",
+   "file_path": "data/web_raw/3735711.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "穿白大褂的女生在试剂架前整理器材",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_37951908",
+   "file_path": "data/web_raw/37951908.jpg",
+   "risk_type": "ppe_missing",
+   "severity": "medium",
+   "evidence": "实验员穿白大褂举锥形瓶观察紫色液体，戴的是普通黑框近视镜而非护目镜，且未戴手套，不满足眼部与手部防护要求",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_38093862",
+   "file_path": "data/web_raw/38093862.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）",
+   "confusable": true,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_7789650",
+   "file_path": "data/web_raw/7789650.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）",
+   "confusable": true,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_8442649",
+   "file_path": "data/web_raw/8442649.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "锥形瓶特写，瓶口敞开但为纯色展示溶液，无加热源",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_8442810",
+   "file_path": "data/web_raw/8442810.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "佩戴护目镜与手套的近距离操作",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_8532831",
+   "file_path": "data/web_raw/8532831.jpg",
+   "risk_type": "ppe_missing",
+   "severity": "medium",
+   "evidence": "两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_8532848",
+   "file_path": "data/web_raw/8532848.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "显微镜前操作，佩戴护目镜",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_9153247",
+   "file_path": "data/web_raw/9153247.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "酒精灯置于窗台，周围无可燃物，未点燃",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_9243558",
+   "file_path": "data/web_raw/9243558.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "护目镜、面罩与手套齐全，于台前操作",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_9574397",
+   "file_path": "data/web_raw/9574397.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "显微镜前操作，台面整洁，无敞口容器",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "web_9629701",
+   "file_path": "data/web_raw/9629701.jpg",
+   "risk_type": "normal",
+   "severity": "normal",
+   "evidence": "玻璃器皿与试管架陈列，无敞口危险品",
+   "confusable": false,
+   "source": "web_photo"
+  },
+  {
+   "sample_id": "synth_flammable_near_heat_01",
+   "file_path": "data/synth/synth_flammable_near_heat_01.jpg",
+   "risk_type": "flammable_near_heat",
+   "severity": "high",
+   "evidence": "电热板通电发红，旁边紧挨一叠活页纸、纸巾和纸箱",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_flammable_near_heat_05",
+   "file_path": "data/synth/synth_flammable_near_heat_05.jpg",
+   "risk_type": "flammable_near_heat",
+   "severity": "high",
+   "evidence": "本生灯明火旁放着一本线圈本、多页打印操作规程和纸巾",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_flammable_near_heat_06",
+   "file_path": "data/synth/synth_flammable_near_heat_06.jpg",
+   "risk_type": "flammable_near_heat",
+   "severity": "high",
+   "evidence": "电热板通电，旁边紧贴塑料酒精喷壶和揉皱的塑料袋，无任何遮挡",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_food_or_drink_01",
+   "file_path": "data/synth/synth_food_or_drink_01.jpg",
+   "risk_type": "food_or_drink",
+   "severity": "low",
+   "evidence": "实验台上带盖吸管的一次性纸杯，紧邻试管架和烧杯",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_food_or_drink_02",
+   "file_path": "data/synth/synth_food_or_drink_02.jpg",
+   "risk_type": "food_or_drink",
+   "severity": "low",
+   "evidence": "台面上透明水瓶与拆封的面包，混在玻璃器皿和移液管之间",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_food_or_drink_06",
+   "file_path": "data/synth/synth_food_or_drink_06.jpg",
+   "risk_type": "food_or_drink",
+   "severity": "low",
+   "evidence": "台面上拆开的饼干袋与剥开的香蕉放在滴定架和烧杯旁，台面有碎屑",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_05",
+   "file_path": "data/synth/synth_confuse_05.jpg",
+   "risk_type": "ppe_missing",
+   "severity": "medium",
+   "evidence": "【易混淆】本意是生成「已戴口罩但被遮挡」的画面，实际画面中护目镜完全不可见，人工按未佩戴标注；这类低可见度样本本身是误判高发区",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_confuse_13",
+   "file_path": "data/synth/synth_confuse_13.jpg",
+   "risk_type": "ppe_missing",
+   "severity": "medium",
+   "evidence": "【易混淆】护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作",
+   "confusable": true,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_ppe_missing_01",
+   "file_path": "data/synth/synth_ppe_missing_01.jpg",
+   "risk_type": "ppe_missing",
+   "severity": "medium",
+   "evidence": "学生在台前操作玻璃器皿，只戴普通近视镜，未戴护目镜、未穿实验服",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_ppe_missing_04",
+   "file_path": "data/synth/synth_ppe_missing_04.jpg",
+   "risk_type": "ppe_missing",
+   "severity": "medium",
+   "evidence": "女生穿白大褂但护目镜挂在颈部未佩戴，徒手拿烧杯",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_reagent_management_01",
+   "file_path": "data/synth/synth_reagent_management_01.jpg",
+   "risk_type": "reagent_management",
+   "severity": "medium",
+   "evidence": "台面三个试剂瓶标签全空白，其中一个敞口未盖盖",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_reagent_management_03",
+   "file_path": "data/synth/synth_reagent_management_03.jpg",
+   "risk_type": "reagent_management",
+   "severity": "medium",
+   "evidence": "大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_reagent_management_06",
+   "file_path": "data/synth/synth_reagent_management_06.jpg",
+   "risk_type": "reagent_management",
+   "severity": "medium",
+   "evidence": "试剂架上小瓶拥挤堆叠，多数无标签或标签背向不可读，未按危险类别分区",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_spill_or_obstruction_03",
+   "file_path": "data/synth/synth_spill_or_obstruction_03.jpg",
+   "risk_type": "spill_or_obstruction",
+   "severity": "medium",
+   "evidence": "棕色液体自台面漫过边缘滴落到地面，玻璃器皿倾倒，无人清理",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_spill_or_obstruction_06",
+   "file_path": "data/synth/synth_spill_or_obstruction_06.jpg",
+   "risk_type": "spill_or_obstruction",
+   "severity": "medium",
+   "evidence": "拖把桶翻倒，地面积水反光，小心地滑警示牌倒在一边",
+   "confusable": false,
+   "source": "synth"
+  },
+  {
+   "sample_id": "synth_spill_or_obstruction_07",
+   "file_path": "data/synth/synth_spill_or_obstruction_07.jpg",
+   "risk_type": "spill_or_obstruction",
+   "severity": "medium",
+   "evidence": "消防器材柜前堆放纸箱与推车，通道被挤到无法通行",
+   "confusable": false,
+   "source": "synth"
+  }
+ ],
+ "prompt_block": "【实验室安全经验包】\n\n## 一、风险类型（risk_type 只能从这里选）\n- normal（正常）：画面内不存在下列任何一类风险，属正常合规场景。\n- ppe_missing（PPE 缺失）：进入实验区域应根据实验风险等级穿戴实验服；进行可能产生飞溅、挥发或腐蚀性物质操作时须佩戴护目镜或防护面屏；接触化学品时须按物质安全数据表（SDS）要求选择合适材质的手套。只戴一次性手套代替护目镜、或实验服敞开穿着的，同样属于防护不完整。\n- reagent_management（试剂管理异常）：化学试剂应保持容器密闭、标签完整清晰（名称、浓度、配制日期、配制人）；过期或不明试剂应按危废流程处置；性质相抵触的化学品（如氧化剂与还原剂、酸与碱、遇水反应物）不得在同一区域混放；盛装化学品的容器不得用食品饮料瓶替代。\n- flammable_near_heat（热源附近易燃物）：加热设备与明火周边不得存放有机溶剂、低闪点液体、纸张、纸箱、抹布、一次性手套、乙醇棉等可燃物；加热有机溶剂必须在通风橱内并配备冷凝回流装置；酒精灯须在熄灭状态添加燃料，严禁用一只酒精灯点燃另一只。\n- food_or_drink（实验区饮食）：实验区域内不得饮食、不得存放食品饮料及个人水杯；不得使用实验室冰箱存放食品；不得用实验器皿（烧杯、量筒等）盛装饮品。此类行为的核心风险是化学品经口摄入与交叉污染。\n- spill_or_obstruction（洒漏或通道阻塞）：地面不得有未处理的液体洒漏；疏散通道与安全出口不得被纸箱、气瓶、推车、垃圾桶占用；地面电线、气路管不得横穿通道形成绊倒风险；洒漏化学品须按 SDS 与应急预案处置，不得直接用水冲洗。\n\n## 二、等级（severity）\n- normal（无风险）：画面里没有该风险，属正常合规场景\n- low（低）：存在隐患但无即时危害，记录并提醒即可\n- medium（中）：需要当日整改，未整改可能升级为事故\n- high（高）：立即停止作业并处置，已有起火/中毒/灼伤条件\n- uncertain（证据不足）：画面看不清或角度受限，不能判定\n\n## 三、判定口径\n1. 一张图只输出一个主要 risk_type；多条风险并存时取等级最高的一条。\n2. 只有证据能在画面里指出来的才算风险；凭常识推测「可能在加热」不算。\n3. 器材存放、空载设备、已断电热源、已立警示牌并有人清理的洒漏，都属 normal。\n4. 看不清、被遮挡、角度不足时输出 uncertain，不要硬猜。\n5. severity 与 risk_type 必须自洽：risk_type=normal 时 severity 必须是 normal。\n\n## 四、人工纠错得到的教训（必须遵守）\n\n### 误报模式：这 13 例画面看起来像「热源附近易燃物」，人工判定为正常（13 例）\n下列画面特征出现时不要报 flammable_near_heat。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 锥形瓶与试管架，台面清洁\n  - 酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n  - 酒精灯置于窗台，周围无可燃物，未点燃\n  - 护目镜、面罩与手套齐全，于台前操作\n**什么时候才真的算**：酒精灯、电热板、加热套、马弗炉、明火操作区及其周边约 0.5 m 范围\n\n### 误报模式：这 12 例画面看起来像「试剂管理异常」，人工判定为正常（12 例）\n下列画面特征出现时不要报 reagent_management。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n  - 生物安全柜前全防护操作，柜门高度正常\n  - 显微镜前操作，佩戴护目镜\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n### 误报模式：这 6 例画面看起来像「洒漏或通道阻塞」，人工判定为正常（6 例）\n下列画面特征出现时不要报 spill_or_obstruction。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n**什么时候才真的算**：地面、走廊、安全出口、疏散通道、实验台下方线路区\n\n### 误报模式：这 3 例画面看起来像「PPE 缺失」，人工判定为正常（3 例）\n下列画面特征出现时不要报 ppe_missing。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n**什么时候才真的算**：涉及化学品操作、加热、玻璃器皿操作、可能产生飞溅或粉尘的实验环节\n\n### 误报模式：这 1 例画面看起来像「实验区饮食」，人工判定为正常（1 例）\n下列画面特征出现时不要报 food_or_drink。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n**什么时候才真的算**：实验台、试剂架、通风橱、实验区内的冰箱与储物柜\n\n### 人工复核确认：报 ppe_missing 是正确的（7 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 人工复核确认：报 reagent_management 是正确的（2 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 改判模式：曾被判为「试剂管理异常」，实际应为「PPE 缺失」（2 例）\n这类画面应报 ppe_missing 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n## 五、容易被误报为风险、但实际正常的画面\n- 【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n- 【易混淆】烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读\n- 【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险\n- 【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n\n## 六、什么画面才真的算风险（正向锚点）\n下面是各类风险**真实出现时**的画面特征。判定时先看这些特征在不在，再决定报不报，不要一上来就往 normal 收缩。\n\n### ppe_missing（PPE 缺失，medium，6 例）\n  - 实验员穿白大褂举锥形瓶观察紫色液体，戴的是普通黑框近视镜而非护目镜，且未戴手套，不满足眼部与手部防护要求\n  - 两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合\n  - 护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作\n\n### flammable_near_heat（热源附近易燃物，high，3 例）\n  - 电热板通电发红，旁边紧挨一叠活页纸、纸巾和纸箱\n  - 本生灯明火旁放着一本线圈本、多页打印操作规程和纸巾\n  - 电热板通电，旁边紧贴塑料酒精喷壶和揉皱的塑料袋，无任何遮挡\n\n### food_or_drink（实验区饮食，low，3 例）\n  - 实验台上带盖吸管的一次性纸杯，紧邻试管架和烧杯\n  - 台面上透明水瓶与拆封的面包，混在玻璃器皿和移液管之间\n  - 台面上拆开的饼干袋与剥开的香蕉放在滴定架和烧杯旁，台面有碎屑\n\n### reagent_management（试剂管理异常，medium，3 例）\n  - 台面三个试剂瓶标签全空白，其中一个敞口未盖盖\n  - 大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁\n  - 试剂架上小瓶拥挤堆叠，多数无标签或标签背向不可读，未按危险类别分区\n\n### spill_or_obstruction（洒漏或通道阻塞，medium，3 例）\n  - 棕色液体自台面漫过边缘滴落到地面，玻璃器皿倾倒，无人清理\n  - 拖把桶翻倒，地面积水反光，小心地滑警示牌倒在一边\n  - 消防器材柜前堆放纸箱与推车，通道被挤到无法通行\n\n## 七、已登记的试剂/物品（用登记名，不要只凭容器外观判断）\n- 乙醇（flammable，试剂柜A-1），别名 酒精/ethanol\n- 丙酮（flammable，试剂柜A-1），别名 acetone\n- 高锰酸钾（oxidizer，试剂柜B-2），别名 potassium permanganate\n- 盐酸（acid，试剂柜B-1），别名 hydrochloric acid/HCl\n- 甘油（organic，试剂柜C），别名 丙三醇/glycerol/glycerin\n\n## 八、禁止混放的物质对\n- 硝酸/nitric acid + 乙醇/酒精/ethanol（high）：硝酸与乙醇混合可生成硝酸乙酯并剧烈反应，历史上多起实验室爆炸与此有关\n- 高锰酸钾/potassium permanganate + 甘油/丙三醇/glycerol/glycerin（high）：高锰酸钾与甘油接触会自燃（经典演示实验），混存等于埋火种\n- 过氧化氢/双氧水/hydrogen peroxide + 丙酮/acetone（high）：过氧化物与丙酮可形成对撞击/摩擦敏感的爆炸性混合物\n- 金属钠/sodium metal/钠块 + 水/water（high）：金属钠遇水剧烈放氢并燃烧，可能引燃周边可燃物\n- 氰化钾/氰化钠/potassium cyanide/sodium cyanide + 盐酸/硫酸/hydrochloric acid/sulfuric acid（high）：氰化物遇酸释放氰化氢（HCN），吸入极少量即可致死\n- 乙醚/diethyl ether + 过氧化氢/双氧水/hydrogen peroxide（medium）：乙醚久置会生成过氧化物，与氧化剂共存时对撞击敏感\n\n## 输出\n只输出 JSON：{\"risk_type\": \"...\", \"severity\": \"...\", \"evidence\": \"...\", \"location\": \"...\"}",
+ "prompt_block_full": "【实验室安全经验包】\n\n## 一、风险类型（risk_type 只能从这里选）\n- normal（正常）：画面内不存在下列任何一类风险，属正常合规场景。\n- ppe_missing（PPE 缺失）：进入实验区域应根据实验风险等级穿戴实验服；进行可能产生飞溅、挥发或腐蚀性物质操作时须佩戴护目镜或防护面屏；接触化学品时须按物质安全数据表（SDS）要求选择合适材质的手套。只戴一次性手套代替护目镜、或实验服敞开穿着的，同样属于防护不完整。\n- reagent_management（试剂管理异常）：化学试剂应保持容器密闭、标签完整清晰（名称、浓度、配制日期、配制人）；过期或不明试剂应按危废流程处置；性质相抵触的化学品（如氧化剂与还原剂、酸与碱、遇水反应物）不得在同一区域混放；盛装化学品的容器不得用食品饮料瓶替代。\n- flammable_near_heat（热源附近易燃物）：加热设备与明火周边不得存放有机溶剂、低闪点液体、纸张、纸箱、抹布、一次性手套、乙醇棉等可燃物；加热有机溶剂必须在通风橱内并配备冷凝回流装置；酒精灯须在熄灭状态添加燃料，严禁用一只酒精灯点燃另一只。\n- food_or_drink（实验区饮食）：实验区域内不得饮食、不得存放食品饮料及个人水杯；不得使用实验室冰箱存放食品；不得用实验器皿（烧杯、量筒等）盛装饮品。此类行为的核心风险是化学品经口摄入与交叉污染。\n- spill_or_obstruction（洒漏或通道阻塞）：地面不得有未处理的液体洒漏；疏散通道与安全出口不得被纸箱、气瓶、推车、垃圾桶占用；地面电线、气路管不得横穿通道形成绊倒风险；洒漏化学品须按 SDS 与应急预案处置，不得直接用水冲洗。\n\n## 二、等级（severity）\n- normal（无风险）：画面里没有该风险，属正常合规场景\n- low（低）：存在隐患但无即时危害，记录并提醒即可\n- medium（中）：需要当日整改，未整改可能升级为事故\n- high（高）：立即停止作业并处置，已有起火/中毒/灼伤条件\n- uncertain（证据不足）：画面看不清或角度受限，不能判定\n\n## 三、判定口径\n1. 一张图只输出一个主要 risk_type；多条风险并存时取等级最高的一条。\n2. 只有证据能在画面里指出来的才算风险；凭常识推测「可能在加热」不算。\n3. 器材存放、空载设备、已断电热源、已立警示牌并有人清理的洒漏，都属 normal。\n4. 看不清、被遮挡、角度不足时输出 uncertain，不要硬猜。\n5. severity 与 risk_type 必须自洽：risk_type=normal 时 severity 必须是 normal。\n\n## 四、人工纠错得到的教训（必须遵守）\n\n### 误报模式：这 13 例画面看起来像「热源附近易燃物」，人工判定为正常（13 例）\n下列画面特征出现时不要报 flammable_near_heat。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 锥形瓶与试管架，台面清洁\n  - 酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n  - 酒精灯置于窗台，周围无可燃物，未点燃\n  - 护目镜、面罩与手套齐全，于台前操作\n**什么时候才真的算**：酒精灯、电热板、加热套、马弗炉、明火操作区及其周边约 0.5 m 范围\n\n### 误报模式：这 12 例画面看起来像「试剂管理异常」，人工判定为正常（12 例）\n下列画面特征出现时不要报 reagent_management。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n  - 生物安全柜前全防护操作，柜门高度正常\n  - 显微镜前操作，佩戴护目镜\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n  - 烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读\n  - 锥形瓶与试管架，台面清洁\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n### 误报模式：这 6 例画面看起来像「洒漏或通道阻塞」，人工判定为正常（6 例）\n下列画面特征出现时不要报 spill_or_obstruction。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n**什么时候才真的算**：地面、走廊、安全出口、疏散通道、实验台下方线路区\n\n### 误报模式：这 3 例画面看起来像「PPE 缺失」，人工判定为正常（3 例）\n下列画面特征出现时不要报 ppe_missing。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n**什么时候才真的算**：涉及化学品操作、加热、玻璃器皿操作、可能产生飞溅或粉尘的实验环节\n\n### 误报模式：这 1 例画面看起来像「实验区饮食」，人工判定为正常（1 例）\n下列画面特征出现时不要报 food_or_drink。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n**什么时候才真的算**：实验台、试剂架、通风橱、实验区内的冰箱与储物柜\n\n### 人工复核确认：报 ppe_missing 是正确的（7 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 人工复核确认：报 reagent_management 是正确的（2 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 改判模式：曾被判为「试剂管理异常」，实际应为「PPE 缺失」（2 例）\n这类画面应报 ppe_missing 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n### 改判模式：曾被判为「试剂管理异常」，实际应为「洒漏或通道阻塞」（2 例）\n这类画面应报 spill_or_obstruction 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 消防器材柜前堆放纸箱与推车，通道被挤到无法通行\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n### 人工复核确认：报 flammable_near_heat 是正确的（1 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 人工复核确认：报 food_or_drink 是正确的（1 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 改判模式：曾被判为「实验区饮食」，实际应为「PPE 缺失」（1 例）\n这类画面应报 ppe_missing 而不是 food_or_drink；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作\n**什么时候才真的算**：实验台、试剂架、通风橱、实验区内的冰箱与储物柜\n\n### 人工复核确认：报 spill_or_obstruction 是正确的（1 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 改判模式：曾被判为「试剂管理异常」，实际应为「热源附近易燃物」（1 例）\n这类画面应报 flammable_near_heat 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 电热板通电，旁边紧贴塑料酒精喷壶和揉皱的塑料袋，无任何遮挡\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n### 改判模式：曾被判为「实验区饮食」，实际应为「试剂管理异常」（1 例）\n这类画面应报 reagent_management 而不是 food_or_drink；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁\n**什么时候才真的算**：实验台、试剂架、通风橱、实验区内的冰箱与储物柜\n\n### 改判模式：曾被判为「洒漏或通道阻塞」，实际应为「试剂管理异常」（1 例）\n这类画面应报 reagent_management 而不是 spill_or_obstruction；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 试剂架上小瓶拥挤堆叠，多数无标签或标签背向不可读，未按危险类别分区\n**什么时候才真的算**：地面、走廊、安全出口、疏散通道、实验台下方线路区\n\n## 五、容易被误报为风险、但实际正常的画面\n- 【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n- 【易混淆】烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读\n- 【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险\n- 【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n- 【易混淆】台面上放着丁腈手套盒与玻璃器皿，略显凌乱，但无敞口化学品、无食品饮料\n- 【易混淆】通风橱拉门处于正常工作高度，学生在柜内操作并戴好护目镜与手套，导流板与排风栅无遮挡\n- 【易混淆】广口试剂瓶敞口放置，但标签明确标注为蒸馏水且有配制日期，内容物无危害\n- 【易混淆】地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n- 酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n- 多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n\n## 六、什么画面才真的算风险（正向锚点）\n下面是各类风险**真实出现时**的画面特征。判定时先看这些特征在不在，再决定报不报，不要一上来就往 normal 收缩。\n\n### ppe_missing（PPE 缺失，medium，6 例）\n  - 实验员穿白大褂举锥形瓶观察紫色液体，戴的是普通黑框近视镜而非护目镜，且未戴手套，不满足眼部与手部防护要求\n  - 两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合\n  - 护目镜被推到额头上而非罩住双眼，学生裸手拿着盛有清液的烧杯操作\n  - 学生在台前操作玻璃器皿，只戴普通近视镜，未戴护目镜、未穿实验服\n  - 女生穿白大褂但护目镜挂在颈部未佩戴，徒手拿烧杯\n\n### flammable_near_heat（热源附近易燃物，high，3 例）\n  - 电热板通电发红，旁边紧挨一叠活页纸、纸巾和纸箱\n  - 本生灯明火旁放着一本线圈本、多页打印操作规程和纸巾\n  - 电热板通电，旁边紧贴塑料酒精喷壶和揉皱的塑料袋，无任何遮挡\n\n### food_or_drink（实验区饮食，low，3 例）\n  - 实验台上带盖吸管的一次性纸杯，紧邻试管架和烧杯\n  - 台面上透明水瓶与拆封的面包，混在玻璃器皿和移液管之间\n  - 台面上拆开的饼干袋与剥开的香蕉放在滴定架和烧杯旁，台面有碎屑\n\n### reagent_management（试剂管理异常，medium，3 例）\n  - 台面三个试剂瓶标签全空白，其中一个敞口未盖盖\n  - 大烧杯盛无色液体敞口无标签，表面皿与盖子丢在一旁\n  - 试剂架上小瓶拥挤堆叠，多数无标签或标签背向不可读，未按危险类别分区\n\n### spill_or_obstruction（洒漏或通道阻塞，medium，3 例）\n  - 棕色液体自台面漫过边缘滴落到地面，玻璃器皿倾倒，无人清理\n  - 拖把桶翻倒，地面积水反光，小心地滑警示牌倒在一边\n  - 消防器材柜前堆放纸箱与推车，通道被挤到无法通行\n\n## 七、已登记的试剂/物品（用登记名，不要只凭容器外观判断）\n- 乙醇（flammable，试剂柜A-1），别名 酒精/ethanol\n- 丙酮（flammable，试剂柜A-1），别名 acetone\n- 高锰酸钾（oxidizer，试剂柜B-2），别名 potassium permanganate\n- 盐酸（acid，试剂柜B-1），别名 hydrochloric acid/HCl\n- 甘油（organic，试剂柜C），别名 丙三醇/glycerol/glycerin\n\n## 八、禁止混放的物质对\n- 硝酸/nitric acid + 乙醇/酒精/ethanol（high）：硝酸与乙醇混合可生成硝酸乙酯并剧烈反应，历史上多起实验室爆炸与此有关\n- 高锰酸钾/potassium permanganate + 甘油/丙三醇/glycerol/glycerin（high）：高锰酸钾与甘油接触会自燃（经典演示实验），混存等于埋火种\n- 过氧化氢/双氧水/hydrogen peroxide + 丙酮/acetone（high）：过氧化物与丙酮可形成对撞击/摩擦敏感的爆炸性混合物\n- 金属钠/sodium metal/钠块 + 水/water（high）：金属钠遇水剧烈放氢并燃烧，可能引燃周边可燃物\n- 氰化钾/氰化钠/potassium cyanide/sodium cyanide + 盐酸/硫酸/hydrochloric acid/sulfuric acid（high）：氰化物遇酸释放氰化氢（HCN），吸入极少量即可致死\n- 乙醚/diethyl ether + 过氧化氢/双氧水/hydrogen peroxide（medium）：乙醚久置会生成过氧化物，与氧化剂共存时对撞击敏感\n\n## 输出\n只输出 JSON：{\"risk_type\": \"...\", \"severity\": \"...\", \"evidence\": \"...\", \"location\": \"...\"}"
+}

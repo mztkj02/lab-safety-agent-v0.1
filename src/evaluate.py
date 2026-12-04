@@ -15,6 +15,7 @@
 import argparse
 import csv
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -29,6 +30,10 @@ ABSTAIN_STATUSES = {"uncertain"}
 # ------------------------------------------------------------------ 数据读取
 
 
+#: Web 端历史报告的时间戳前缀，如 20261129_150000_
+_TIMESTAMP_PREFIX = re.compile(r"^\d{8}_\d{6}_")
+
+
 def normalize_sample_id(raw: str) -> str:
     """把标注里的 sample_id 与报告里的 sample_id 归一到同一形式。
 
@@ -39,10 +44,16 @@ def normalize_sample_id(raw: str) -> str:
     指标整体失真（实测有 18/43 张受影响）。
 
     这里统一去掉 `web_` 前缀。只动 ID，不动划分，也不重跑模型。
+
+    另外 Web 端早前把 `sample_id` 存成 `20261129_150000_<文件名>`（时间戳前缀），
+    而标注只有文件名——这批历史报告同样对不上，所以顺带剥掉 `YYYYMMDD_HHMMSS_`。
+    新报告已改为直接用文件名 stem，这里只是兼容旧数据。
     """
     sid = (raw or "").strip()
     if sid.startswith("web_"):
-        return sid[len("web_"):]
+        sid = sid[len("web_"):]
+    if _TIMESTAMP_PREFIX.match(sid):
+        sid = _TIMESTAMP_PREFIX.sub("", sid, count=1)
     return sid
 
 
@@ -58,15 +69,28 @@ def load_labels(labels_path: Path) -> Dict[str, Set[str]]:
     return dict(labels)
 
 
+def _iter_report_files(reports_dir: Path):
+    """报告可能平铺，也可能一层层按会话建子目录（Web 端 reports/sessions/<id>/）。
+
+    早期只用 `glob("*_report.json")`，导致 Web 端评测一个报告都读不到、
+    「全部样本都被判成没预测」，指标恒等于全漏报。这里改成递归，
+    同一个 sample_id 出现多份时以路径排序最后一份为准（且会被显式记录）。
+    """
+    reports_dir = Path(reports_dir)
+    if not reports_dir.exists():
+        return []
+    return sorted(reports_dir.rglob("*_report.json"))
+
+
 def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
     """从报告目录读取预测。返回 sample_id -> {positive, abstain, failed}。"""
     predictions: Dict[str, Dict[str, Set[str]]] = {}
-    for path in sorted(reports_dir.glob("*_report.json")):
+    for path in _iter_report_files(reports_dir):
         data = json.loads(path.read_text(encoding="utf-8"))
         sample_id = normalize_sample_id(
             data.get("sample_id") or path.stem.replace("_report", "")
         )
-        positive, abstain = set(), set()
+        positive, abstain, rejected = set(), set(), set()
         for finding in data.get("findings", []):
             status = finding.get("status", "")
             risk_type = finding.get("risk_type")
@@ -76,9 +100,14 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
                 positive.add(risk_type)
             elif status in ABSTAIN_STATUSES:
                 abstain.add(risk_type)
+            elif status == "rejected":
+                # 复核驳回的条目早前被彻底忽略：既不算误报也不计数，
+                # 于是「复核到底压掉了多少结论」在指标里完全看不见。
+                rejected.add(risk_type)
         predictions[sample_id] = {
             "positive": positive,
             "abstain": abstain,
+            "rejected": rejected,
             # 分析彻底失败的样本：模型没跑成，它的「无风险」不是结论，不能算进 P/R。
             # 早期版本没这个字段，失败样本被当成正常样本，漏报率被严重低估。
             "failed": bool(data.get("analysis_errors")),
@@ -89,9 +118,11 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
 def load_costs(reports_dir: Path) -> Dict[str, Dict[str, float]]:
     """读取每个样本的处理耗时与调用成本，用于成本对比。"""
     costs: Dict[str, Dict[str, float]] = {}
-    for path in sorted(reports_dir.glob("*_report.json")):
+    for path in _iter_report_files(reports_dir):
         data = json.loads(path.read_text(encoding="utf-8"))
-        sample_id = data.get("sample_id") or path.stem.replace("_report", "")
+        sample_id = normalize_sample_id(
+            data.get("sample_id") or path.stem.replace("_report", "")
+        )
         costs[sample_id] = {
             "duration_ms": float(data.get("duration_ms") or 0),
             "model_calls": float(data.get("model_calls") or 0),
@@ -115,6 +146,9 @@ def evaluate_run(
     false_positive_samples: List[str] = []
     failed_samples: List[str] = []
     evaluated = 0
+    rejected_total = 0
+    normal_samples = 0
+    fp_on_normal = 0
 
     for sample_id, true_set in labels.items():
         true_risks = {t for t in true_set if t != NORMAL}
@@ -129,10 +163,19 @@ def evaluate_run(
 
         pred_set = set(pred_all["positive"]) if pred_all else set()
         abstain_set = set(pred_all["abstain"]) if pred_all else set()
+        rejected_total += len(pred_all["rejected"]) if pred_all else 0
 
         evaluated += 1
         if not pred_set and abstain_set:
             abstained_samples += 1
+
+        if not true_risks:
+            # 只有「真值全是 normal」的样本才能回答「正常图被误报的比例」；
+            # 早前的 false_positive_rate 分母是全部样本（含风险图），
+            # 和常规 FPR 不是一个东西，容易被当成算错。
+            normal_samples += 1
+            if pred_set:
+                fp_on_normal += 1
 
         for risk_type in true_risks:
             if risk_type in pred_set:
@@ -176,7 +219,12 @@ def evaluate_run(
     fp_samples = len(set(false_positive_samples))
     fn_samples = len(set(missed_samples))
 
-    cost_block = _summarize_costs(costs)
+    # 成本只在「与 P/R 同一批样本」上取平均：早前的分母是输出目录里所有报告
+    # （含不在标注内的、含被判失败的），和 P/R 的分母不是同一个集合。
+    cost_scope = {
+        sid for sid in labels if not (predictions.get(sid) or {}).get("failed")
+    }
+    cost_block = _summarize_costs(costs, cost_scope)
 
     return {
         "sample_count": total_samples,
@@ -191,26 +239,107 @@ def evaluate_run(
         "false_positive_samples": fp_samples,
         "missed_samples": fn_samples,
         "false_positive_rate": round(_div(fp_samples, total_samples), 4),
+        "false_positive_rate_on_normal": round(_div(fp_on_normal, normal_samples), 4),
+        "normal_samples": normal_samples,
+        "rejected_findings": rejected_total,
         "miss_rate": round(_div(fn_samples, total_samples), 4),
         "abstain_samples": abstained_samples,
         "abstain_rate": round(_div(abstained_samples, total_samples), 4),
         "confusions": [{"pair": k, "count": v} for k, v in confusion.most_common()],
         "cost": cost_block,
+        # 每类测试支持数只有 3~5 个，单样本翻转就能让该类 recall 变动 25~33 个百分点，
+        # 所以 macro F1 必须给区间而不是只给一个点估计。
+        "bootstrap": bootstrap_macro_f1(labels, predictions),
     }
 
 
-def _summarize_costs(costs: Optional[Dict[str, Dict[str, float]]]) -> Dict[str, float]:
+
+# ------------------------------------------------------------------ 置信区间
+
+
+def bootstrap_macro_f1(
+    labels: Dict[str, Set[str]],
+    predictions: Dict[str, Dict[str, Set[str]]],
+    n_boot: int = 500,
+    seed: int = 20261129,
+    alpha: float = 0.05,
+) -> Dict[str, Any]:
+    """对样本做有放回重采样，给 macro F1 一个 95% 区间。
+
+    为什么需要：测试集每类只有 3~5 个正样本，一个样本换个预测就能让该类 recall
+    变动 20~30 个百分点。只报「0.500 vs 0.397」很容易被追问「这差距是真的吗」，
+    而 43 个样本的 bootstrap 区间能直接把这个问题回答掉：区间重叠就是重叠。
+
+    固定随机种子，保证同一份输入每次算出同样的区间。
+    """
+    sample_ids = [
+        sid for sid in labels
+        if not (predictions.get(sid) or {}).get("failed")
+    ]
+    if not sample_ids:
+        return {}
+
+    def macro_f1_for(ids: List[str]) -> float:
+        tp, fp, fn = Counter(), Counter(), Counter()
+        for sid in ids:
+            true_risks = {t for t in labels.get(sid, set()) if t != NORMAL}
+            pred = set((predictions.get(sid) or {}).get("positive") or set())
+            for risk in true_risks:
+                if risk in pred:
+                    tp[risk] += 1
+                else:
+                    fn[risk] += 1
+            for risk in pred - true_risks:
+                fp[risk] += 1
+        classes = set(tp) | set(fp) | set(fn)
+        scores = []
+        for risk in classes:
+            p = _div(tp[risk], tp[risk] + fp[risk])
+            r = _div(tp[risk], tp[risk] + fn[risk])
+            scores.append(_f1(p, r))
+        return _mean(scores)
+
+    import random
+
+    rng = random.Random(seed)
+    values = []
+    for _ in range(n_boot):
+        resample = [rng.choice(sample_ids) for _ in sample_ids]
+        values.append(macro_f1_for(resample))
+    values.sort()
+    low_idx = int(n_boot * (alpha / 2))
+    high_idx = min(int(n_boot * (1 - alpha / 2)), n_boot - 1)
+    point = macro_f1_for(sample_ids)
+    return {
+        "macro_f1": round(point, 4),
+        "ci_low": round(values[low_idx], 4),
+        "ci_high": round(values[high_idx], 4),
+        "n_boot": n_boot,
+        "seed": seed,
+    }
+
+
+def _summarize_costs(
+    costs: Optional[Dict[str, Dict[str, float]]],
+    sample_ids: Optional[Set[str]] = None,
+) -> Dict[str, float]:
+    """按样本集合汇总成本。
+
+    `sample_ids` 给出时只统计这批样本（与 P/R 使用同一分母）；缺省时才退回全部报告。
+    """
     if not costs:
         return {}
-    n = len(costs)
+    scope = {k: v for k, v in costs.items() if sample_ids is None or k in sample_ids}
+    n = len(scope)
     if not n:
         return {}
     return {
-        "avg_duration_ms": round(sum(c["duration_ms"] for c in costs.values()) / n, 1),
-        "avg_model_calls": round(sum(c["model_calls"] for c in costs.values()) / n, 2),
-        "avg_tool_calls": round(sum(c["tool_calls"] for c in costs.values()) / n, 2),
-        "total_model_calls": int(sum(c["model_calls"] for c in costs.values())),
-        "total_tool_calls": int(sum(c["tool_calls"] for c in costs.values())),
+        "avg_duration_ms": round(sum(c["duration_ms"] for c in scope.values()) / n, 1),
+        "avg_model_calls": round(sum(c["model_calls"] for c in scope.values()) / n, 2),
+        "avg_tool_calls": round(sum(c["tool_calls"] for c in scope.values()) / n, 2),
+        "total_model_calls": int(sum(c["model_calls"] for c in scope.values())),
+        "total_tool_calls": int(sum(c["tool_calls"] for c in scope.values())),
+        "cost_sample_count": n,
     }
 
 
@@ -231,16 +360,26 @@ def _mean(values: List[float]) -> float:
 
 def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
     lines = ["# 评测结果", "", "## 总体对比", ""]
-    lines.append("| 实验组 | 有效样本 | Macro P | Macro R | Macro F1 | Micro F1 | 误报样本率 | 漏报样本率 | 弃权率 | 分析失败 |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| 实验组 | 有效样本 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 误报样本率 | 漏报样本率 | 弃权率 | 分析失败 |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name, _, m in runs:
         failed = m.get("failed_samples", 0)
         failed_txt = f"{failed} ({m.get('failure_rate', 0):.1%})" if failed else "0"
+        boot = m.get("bootstrap") or {}
+        ci_txt = (f"{boot['ci_low']:.3f}~{boot['ci_high']:.3f}" if boot else "—")
         lines.append(
             f"| {name} | {m['sample_count']} | {m['macro']['precision']:.3f} | {m['macro']['recall']:.3f} "
-            f"| {m['macro']['f1']:.3f} | {m['micro']['f1']:.3f} | {m['false_positive_rate']:.3f} "
+            f"| {m['macro']['f1']:.3f} | {ci_txt} | {m['micro']['f1']:.3f} | {m['false_positive_rate']:.3f} "
             f"| {m['miss_rate']:.3f} | {m['abstain_rate']:.3f} | {failed_txt} |"
         )
+
+    if any(m.get("bootstrap") for _, _, m in runs):
+        lines.extend([
+            "",
+            "> **F1 95% CI** 是按样本有放回重采样 500 次（固定种子 20261129）得到的区间。",
+            "> 测试集每类只有 3~5 个正样本，单样本翻转就能让该类召回变动 20~30 个百分点：",
+            "> **两组区间重叠时，不要声称谁更好**。",
+        ])
 
     if any(m.get("failed_samples") for _, _, m in runs):
         lines.extend([

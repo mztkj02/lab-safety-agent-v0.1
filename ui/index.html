@@ -182,6 +182,7 @@
         <label class="switch"><input type="checkbox" id="noRules" /> 关闭规则检索 <small>预期：漏报上升</small></label>
         <label class="switch"><input type="checkbox" id="noMemory" /> 关闭案例记忆 <small>预期：同类错误重复出现</small></label>
         <label class="switch"><input type="checkbox" id="noReview" /> 关闭证据复核 Agent <small>预期：误报显著上升</small></label>
+        <label class="switch"><input type="checkbox" id="noAgentTools" /> 关闭 Agent 自主工具调用 <small>预期：证据薄弱处判断变差</small></label>
       </div>
 
       <button class="primary" id="runBtn">运行分析</button>
@@ -208,6 +209,7 @@
     <div class="tabs">
       <button class="tab active" data-panel="result">识别结果</button>
       <button class="tab" data-panel="trace">Agent 过程</button>
+      <button class="tab" data-panel="inventory">试剂登记表</button>
       <button class="tab" data-panel="feedback">人工纠错与自进化</button>
       <button class="tab" data-panel="versions">策略版本</button>
       <button class="tab" data-panel="report">报告导出</button>
@@ -221,6 +223,62 @@
     <div class="panel" id="panel-trace">
       <p class="hint">这里展示每个 Agent 的输入摘要、输出摘要、工具调用与冲突/降级记录 —— 报告中“Agent 协作机制”章节可直接引用。</p>
       <div id="traces"><p class="empty">暂无执行记录。</p></div>
+    </div>
+
+    <div class="panel" id="panel-inventory">
+      <p class="hint">识别不出的试剂在这里人工登记一次，之后一直记得：按名称/别名匹配，不按位置；
+        登记表会注入识别提示词，并用于下面的相容性检查。只增不自动删。</p>
+      <div class="row">
+        <div style="flex:1; min-width:150px;">
+          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">名称（必填）</label>
+          <input id="invName" placeholder="如 丙酮" />
+        </div>
+        <div style="flex:1; min-width:130px;">
+          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">危害类别</label>
+          <select id="invHazard">
+            <option value="flammable">易燃</option>
+            <option value="oxidizer">氧化剂</option>
+            <option value="acid">酸</option>
+            <option value="base">碱</option>
+            <option value="toxic">有毒</option>
+            <option value="corrosive">腐蚀性</option>
+            <option value="water_reactive">遇水反应</option>
+            <option value="organic">有机物</option>
+            <option value="inert">低风险</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:110px;">
+          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">形态</label>
+          <select id="invState">
+            <option value="liquid">液体</option>
+            <option value="solid">固体</option>
+            <option value="gas">气体</option>
+            <option value="unknown">不确定</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:1; min-width:150px;">
+          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">存放位置</label>
+          <input id="invStorage" placeholder="如 试剂柜A-1" />
+        </div>
+        <div style="flex:1; min-width:150px;">
+          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">别名（逗号分隔）</label>
+          <input id="invAliases" placeholder="如 alcohol, ethanol" />
+        </div>
+        <div style="flex:1; min-width:130px;">
+          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">登记人</label>
+          <input id="invBy" placeholder="如 张三" />
+        </div>
+      </div>
+      <div class="field">
+        <label>危害备注（会写进提示词，如「闪点 -20℃，久置生成过氧化物」）</label>
+        <input id="invNote" />
+      </div>
+      <button class="secondary" id="invAdd">登记 / 更新</button>
+      <div id="invMsg"></div>
+      <div id="invWarnings" style="margin-top:12px;"></div>
+      <div id="invList" style="margin-top:12px;"></div>
     </div>
 
     <div class="panel" id="panel-feedback">
@@ -268,7 +326,9 @@
       <div class="row" style="margin:0 0 12px;">
         <button class="ghost" id="dlMd">下载 Markdown 报告</button>
         <button class="ghost" id="dlJson">下载 JSON 结果</button>
+        <button class="ghost" id="twinBtn">生成风险推演（示意）</button>
       </div>
+      <div id="twinBox"></div>
       <pre id="reportText">暂无报告。</pre>
     </div>
   </section>
@@ -297,6 +357,11 @@ const STATUS_LABELS = {
   simulated: '模拟结果', analyzed: '已分析', candidate: '候选'
 };
 const SEV_LABELS = { high: '高风险', medium: '中风险', low: '低风险', uncertain: '不确定' };
+// 试剂登记表的危害类别（与 src/lab_memory.py 的 HAZARD_LABELS 对应）
+const HAZARD_LABELS = {
+  flammable: '易燃', oxidizer: '氧化剂', acid: '酸', base: '碱', toxic: '有毒',
+  corrosive: '腐蚀性', water_reactive: '遇水反应', organic: '有机物', inert: '低风险'
+};
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -308,8 +373,16 @@ async function boot() {
     const data = await res.json();
     state.live = true;
     renderEnv(data.backend, true);
+    state.currentVersion = data.strategy || '';
     setPill('versionPill', '策略版本 ' + (data.strategy || '—'));
-    setPill('casePill', '纠错案例 ' + (data.cases?.total_cases ?? 0));
+    // 只显示「有实质信息」的案例数：早期把 original == correct 的空转也写进了案例库，
+    // 界面上写 20 条会让评委以为积累了很多经验，实际只有 8 条可用。
+    const cases = data.cases || {};
+    const informative = cases.informative_cases ?? cases.total_cases ?? 0;
+    const total = cases.total_cases ?? informative;
+    setPill('casePill', total > informative
+      ? `纠错案例 ${informative}（另有 ${total - informative} 条空转已排除）`
+      : `纠错案例 ${informative}`);
     state.versions = data.versions || [];
     renderVersions();
   } catch (e) {
@@ -317,6 +390,18 @@ async function boot() {
     renderEnv({ mode: 'offline', base_url: '—', model: '—' }, false);
   }
   bindEvents();
+
+  // 带 ?latest=1 打开时自动恢复最近一次分析结果：刷新页面不用重跑，
+  // 演示现场断网/重开浏览器也能接着讲。
+  if (state.live && new URLSearchParams(location.search).has('latest')) {
+    try {
+      const res = await fetch('/api/latest');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.sample_id) { state.report = data; renderReport(data); }
+      }
+    } catch (e) { /* 没有历史结果就算了 */ }
+  }
 }
 
 function renderEnv(backend, live) {
@@ -345,6 +430,82 @@ function renderEnv(backend, live) {
 
 const setPill = (id, text) => { $(id).textContent = text; };
 
+/* ---------------- 试剂登记表 ---------------- */
+async function loadInventory() {
+  try {
+    const res = await fetch('/api/inventory');
+    if (!res.ok) throw new Error('bad inventory');
+    renderInventory(await res.json());
+  } catch (e) {
+    $('invList').innerHTML = '<p class="empty">登记表读取失败（后端未连接？）。</p>';
+  }
+}
+
+function renderInventory(data) {
+  const items = data.items || [];
+  const warnings = data.warnings || [];
+  const rows = items.map(it => `
+    <tr>
+      <td style="padding:5px 6px;">${esc(it.name)}</td>
+      <td style="padding:5px 6px;">${esc(HAZARD_LABELS[it.hazard_class] || it.hazard_class)}</td>
+      <td style="padding:5px 6px;">${esc(it.storage || '—')}</td>
+      <td style="padding:5px 6px;">${esc((it.aliases || []).join('、') || '—')}</td>
+      <td style="padding:5px 6px;">${esc(it.annotated_by || '—')}</td>
+      <td style="padding:5px 6px;"><button class="ghost" data-inv-del="${esc(it.name)}">删除</button></td>
+    </tr>`).join('');
+  $('invList').innerHTML = items.length ? `
+    <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+      <tr style="color:var(--muted);text-align:left;">
+        <th style="padding:4px 6px;">名称</th><th style="padding:4px 6px;">危害类别</th>
+        <th style="padding:4px 6px;">存放</th><th style="padding:4px 6px;">别名</th>
+        <th style="padding:4px 6px;">登记人</th><th style="padding:4px 6px;"></th></tr>
+      ${rows}
+    </table>` : '<p class="empty">登记表还是空的：填上面的名称与类别，点「登记 / 更新」。</p>';
+  document.querySelectorAll('[data-inv-del]').forEach(btn =>
+    btn.addEventListener('click', () => removeInventory(btn.dataset.invDel)));
+
+  $('invWarnings').innerHTML = warnings.length ? `
+    <div class="banner warn"><b>相容性提醒 ${warnings.length} 条</b>（规则推理，不是模型判断）</div>
+    ${warnings.map(w => `<div class="risk" style="border-color:#fecaca;background:#fef2f2;padding:10px 12px;">
+      <b>${esc(w.items.join(' + '))}</b>
+      <span class="badge">${w.severity === 'high' ? '高风险' : w.severity === 'medium' ? '中风险' : '提示'}${w.same_storage ? '·同柜' : ''}</span>
+      <p style="margin:6px 0 0;font-size:12.5px;">${esc(w.consequence)}</p>
+      <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">处置：${esc(w.advice || '—')}</p>
+    </div>`).join('')}` : '';
+}
+
+async function submitInventory() {
+  const name = $('invName').value.trim();
+  if (!name) { $('invMsg').textContent = '先填名称'; return; }
+  const payload = {
+    name,
+    hazard_class: $('invHazard').value,
+    state: $('invState').value,
+    storage: $('invStorage').value.trim(),
+    aliases: $('invAliases').value.trim(),
+    by: $('invBy').value.trim(),
+    notes: $('invNote').value.trim(),
+    hazard: $('invNote').value.trim(),
+  };
+  const res = await fetch('/api/inventory', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) { $('invMsg').textContent = '登记失败：' + (data.error || res.status); return; }
+  $('invMsg').textContent = `已登记 ${data.item.name}（${HAZARD_LABELS[data.item.hazard_class] || data.item.hazard_class}）`;
+  $('invName').value = ''; $('invNote').value = '';
+  renderInventory(data);
+}
+
+async function removeInventory(name) {
+  if (!confirm(`从登记表删除「${name}」？删除后系统不会再记得它。`)) return;
+  const res = await fetch('/api/inventory/' + encodeURIComponent(name), { method: 'DELETE' });
+  const data = await res.json();
+  if (!res.ok || !data.ok) { $('invMsg').textContent = '删除失败：' + (data.error || res.status); return; }
+  $('invMsg').textContent = `已删除 ${name}`;
+  renderInventory(data);
+}
+
 /* ---------------- 事件绑定 ---------------- */
 function bindEvents() {
   document.querySelectorAll('.tab').forEach(tab => {
@@ -353,6 +514,7 @@ function bindEvents() {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       tab.classList.add('active');
       $('panel-' + tab.dataset.panel).classList.add('active');
+      if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
     });
   });
 
@@ -365,9 +527,53 @@ function bindEvents() {
   dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
 
   $('runBtn').addEventListener('click', runAnalysis);
+  $('invAdd').addEventListener('click', submitInventory);
   $('fbBtn').addEventListener('click', submitFeedback);
   $('dlMd').addEventListener('click', () => download('md'));
   $('dlJson').addEventListener('click', () => download('json'));
+  $('twinBtn').addEventListener('click', runTwin);
+}
+
+/* ---------------- 风险推演（示意性） ----------------
+ * 2D 俯视运动学沙盘：只用来向观众解释「哪里危险、为什么危险」。
+ * 不是 Blender/Seedance，不是物理仿真，也不能作为预测正确的证据——
+ * 这句话必须显示在结果旁边，不能只写在文档里。
+ */
+async function runTwin() {
+  if (!state.report) { alert('请先运行一次分析'); return; }
+  const box = $('twinBox');
+  box.innerHTML = '<p class="hint">推演中…（约 1~2 秒）</p>';
+  try {
+    const res = await fetch('/api/twin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sample_id: state.report.sample_id })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '推演失败');
+    const rows = (data.rows || []).map(r => `
+      <tr>
+        <td>${esc(r.name)}</td>
+        <td>${r.triggered ? '触发' : '未触发'}</td>
+        <td>${r.triggered_at_s != null ? r.triggered_at_s + ' s' : '—'}</td>
+        <td>${r.delay_s != null ? '+' + r.delay_s + ' s' : '—'}</td>
+        <td>${r.min_distance_m} m</td>
+        <td>${esc(r.verdict || '')}</td>
+      </tr>`).join('');
+    box.innerHTML = `
+      <p class="hint">${esc(data.meta)}</p>
+      <img src="${data.contact_sheet}" alt="推演四情景对照"
+           style="max-width:100%;border-radius:10px;margin:8px 0;" />
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;">
+        <thead><tr>
+          <th style="text-align:left;padding:4px;">情景</th><th>是否触发</th>
+          <th>触发时刻</th><th>推迟</th><th>最小距离</th><th style="text-align:left;">结论</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p class="hint"><a href="${data.gif}" target="_blank" rel="noopener">打开推演动画（GIF）</a></p>`;
+  } catch (err) {
+    box.innerHTML = `<p class="hint">推演失败：${esc(err.message)}</p>`;
+  }
 }
 
 function setFile(file) {
@@ -397,6 +603,7 @@ async function runAnalysis() {
   fd.append('no_rules', $('noRules').checked);
   fd.append('no_memory', $('noMemory').checked);
   fd.append('no_review', $('noReview').checked);
+  fd.append('no_agent_tools', $('noAgentTools').checked);
 
   try {
     const res = await fetch('/api/analyze', { method: 'POST', body: fd });
@@ -454,6 +661,34 @@ function renderReport(data) {
         `<dt>${esc(RISK_LABELS[c.risk_type] || c.risk_type)}</dt><dd>${esc(c.disagreement)}</dd>`).join('')}</dl>
     </div>`;
   }
+  // 试剂登记表命中 + 相容性提醒：与视觉识别无关的规则推理，单独一块展示，
+  // 免得读者以为"这些是画面里看到的"。同柜混存属于登记表级，标注清楚。
+  const hits = data.inventory_hits || [];
+  const compat = data.incompatibility || [];
+  if (hits.length || compat.length) {
+    const hitChips = hits.map(h =>
+      `<span class="badge">${esc(h.name)}·${esc(HAZARD_LABELS[h.hazard_class] || h.hazard_class)}</span>`).join(' ');
+    const rows = compat.map(w => `
+      <tr>
+        <td style="padding:4px 6px;white-space:nowrap;">${esc(w.items.join(' + '))}</td>
+        <td style="padding:4px 6px;white-space:nowrap;">${w.severity === 'high' ? '高风险' : w.severity === 'medium' ? '中风险' : '提示'}${w.same_storage ? '（同柜）' : ''}</td>
+        <td style="padding:4px 6px;">${esc(w.consequence)}</td>
+        <td style="padding:4px 6px;">${esc(w.advice || '')}</td>
+      </tr>`).join('');
+    html += `<div class="risk" style="border-color:#fecaca;background:#fef2f2;">
+      <h3>试剂登记表与相容性提醒</h3>
+      ${hitChips ? `<p style="margin:4px 0;">登记表命中：${hitChips}</p>` : ''}
+      ${compat.length ? `<table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <tr style="color:var(--muted);text-align:left;">
+          <th style="padding:4px 6px;">组合</th><th style="padding:4px 6px;">级别</th>
+          <th style="padding:4px 6px;">可能的后果</th><th style="padding:4px 6px;">建议</th></tr>
+        ${rows}</table>` : '<p class="empty">登记表里没有发现已知的不相容组合（不代表绝对安全）。</p>'}
+      <p style="margin:8px 0 0;font-size:12px;color:var(--muted);">
+        基于人工登记的试剂属性与通用相容性表，属于规则提示，不能替代 SDS 与现场评估；
+        标「同柜」的是登记表级提醒，与本次画面无关。</p>
+    </div>`;
+  }
+
   $('risks').innerHTML = html;
 
   $('traces').innerHTML = (data.traces || []).length
@@ -549,8 +784,13 @@ async function submitFeedback() {
         <h3>已生成策略草案 <span class="badge low">${esc(data.version)}</span></h3>
         <dl>
           <dt>纠错案例</dt><dd>已写入 ${esc(data.memory_path)}</dd>
-          <dt>案例总数</dt><dd>${data.cases?.total_cases ?? '—'} 条（误报 ${data.cases?.false_positive_count ?? 0} 条）</dd>
+          <dt>案例总数</dt><dd>${data.cases?.total_cases ?? '—'} 条（误报 ${data.cases?.false_positive_count ?? 0} 条；有实质信息 ${data.cases?.informative_cases ?? '—'} 条）</dd>
           <dt>草案文件</dt><dd>${esc(data.draft)}</dd>
+          <dt>数据集同步</dt><dd>${
+            data.dataset
+              ? `已同步：纠错 ${data.dataset.corrections} 条、教训 ${data.dataset.lessons} 条（换模型也能继承这条经验）`
+              : `未同步${data.dataset_error ? '：' + esc(data.dataset_error) : ''}`
+          }</dd>
         </dl>
         <p style="margin:8px 0 0;font-size:13px;"><b>本次进化内容：</b></p>
         <ol class="changes">${(data.changes || []).map(c => `<li>${esc(c)}</li>`).join('')}</ol>
@@ -595,29 +835,50 @@ function renderVersions() {
 
 async function promote(version) {
   if (!state.live) return;
+  // 课程要求「经组员确认后更新系统」：确认人要留名，空着就是没确认。
+  const reviewer = (prompt(`把 ${version} 设为当前生效策略。\n请输入确认人姓名（会写进 change_log）：`, '') || '').trim();
+  if (!reviewer) { alert('未填写确认人，已取消晋升。'); return; }
   try {
     const res = await fetch('/api/promote', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ version })
+      body: JSON.stringify({ version, reviewer })
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '切换失败');
     await refreshVersions();
-    alert(`已切换到策略 ${version}，下次分析将使用该版本。`);
+    alert(`已切换到策略 ${version}（确认人：${reviewer}），下次分析将使用该版本。`);
   } catch (err) { alert(err.message); }
 }
 
 /* ---------------- 报告下载 ---------------- */
-function download(kind) {
+async function download(kind) {
   if (!state.report) { alert('请先运行一次分析'); return; }
+  const sampleId = state.report.sample_id;
+
+  // Markdown 优先下载“服务端生成的那一份”：它含 Agent 执行过程、工具调用理由与
+  // 跨帧时间维度；前端 buildMarkdown 只是简化版，两者内容曾经不一致。
+  if (kind === 'md' && state.live && sampleId) {
+    try {
+      const res = await fetch(`/api/report/${encodeURIComponent(sampleId)}?format=md`);
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `${sampleId}_report.md`; a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
+    } catch (err) { /* 退回本地拼装 */ }
+  }
+
   let content, name, type;
   if (kind === 'md') {
     content = buildMarkdown(state.report);
-    name = `${state.report.sample_id}_report.md`;
+    name = `${sampleId}_report.md`;
     type = 'text/markdown;charset=utf-8';
   } else {
     content = JSON.stringify(state.report, null, 2);
-    name = `${state.report.sample_id}_report.json`;
+    name = `${sampleId}_report.json`;
     type = 'application/json;charset=utf-8';
   }
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -637,7 +898,7 @@ function runOfflineDemo() {
     frame_count: 4,
     duration_ms: 1180,
     model_calls: 9,
-    tool_calls: 7,
+    tool_calls: 2,
     generated_at: new Date().toLocaleString('zh-CN'),
     disclaimer: '离线演示数据，非真实识别结果。',
     summary: { total: 2, high_risk: 0, needs_human_review: 1, conflict_count: 1 },
@@ -664,7 +925,7 @@ function runOfflineDemo() {
       resolution: '按保守原则降级为不确定，并列入人工优先复核', needs_human_review: true
     }],
     traces: [
-      { agent: '场景感知 Agent', input_summary: '示例视频；场景 chemistry_lab', output_summary: '场景描述完成，提出候选风险 2 个，自主工具调用 3 次',
+      { agent: '场景感知 Agent', input_summary: '示例视频；场景 chemistry_lab', output_summary: '场景描述完成，提出候选风险 2 个，自主工具调用 2 次',
         tool_calls: [{ tool: 'search_rules', ok: true, summary: '命中 2 条规则' }, { tool: 'crop_region', ok: true, summary: '裁剪 key_region 区域并放大' }],
         conflicts: [], duration_ms: 520 },
       { agent: '风险分析 Agent', input_summary: '候选风险 2 个；规则检索=开；案例记忆=开', output_summary: '完成定级 2 个',

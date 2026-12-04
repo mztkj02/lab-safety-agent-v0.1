@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-29",
+  "disclaimer": "人工整理的示意性相容性表，参考 GB 15603《危险化学品仓库储存通则》的通用分类原则与常见化学品相容性资料。只覆盖本项目登记表里可能出现的类别，不能替代专业安全评估（SDS、主管部门规定、现场风险评估）。",
+  "hazard_classes": {
+    "flammable": "易燃液体/固体（乙醇、丙酮、乙醚、金属有机试剂）",
+    "oxidizer": "氧化剂（高锰酸钾、过氧化氢、硝酸、过硫酸盐）",
+    "acid": "酸（盐酸、硫酸、硝酸、醋酸）",
+    "base": "碱（氢氧化钠、氢氧化钾、氨水）",
+    "toxic": "有毒物质（氰化物、硫化物、重金属盐）",
+    "corrosive": "腐蚀性物质（强酸强碱浓溶液、氢氟酸）",
+    "water_reactive": "遇水反应（金属钠、锂、钙、氢化钠）",
+    "organic": "有机溶剂/有机物（与氧化剂、酸接触风险高）",
+    "inert": "惰性/低风险（水、氯化钠、琼脂糖等）"
+  },
+  "class_pairs": [
+    {
+      "classes": ["flammable", "oxidizer"],
+      "severity": "high",
+      "consequence": "易燃物与氧化剂接触可能自燃、闪燃或爆炸，不需要明火也能引燃",
+      "mechanism": "强放热氧化反应",
+      "advice": "必须分柜存放，中间加不燃隔板；同柜存放时用防漏托盘并限制总量"
+    },
+    {
+      "classes": ["organic", "oxidizer"],
+      "severity": "high",
+      "consequence": "有机溶剂被氧化剂引燃或剧烈反应，可能喷溅、着火",
+      "mechanism": "放热氧化",
+      "advice": "分柜、远离热源；氧化剂单独上锁存放"
+    },
+    {
+      "classes": ["acid", "base"],
+      "severity": "medium",
+      "consequence": "酸碱中和剧烈放热，密闭容器内可能因产气/升温破裂喷溅",
+      "mechanism": "中和放热",
+      "advice": "分开存放；泄漏时先稀释再中和，不要直接互相倾倒"
+    },
+    {
+      "classes": ["acid", "toxic"],
+      "severity": "high",
+      "consequence": "酸与氰化物/硫化物接触会释放剧毒气体（HCN、H₂S），吸入可致命",
+      "mechanism": "酸化释放挥发性毒气",
+      "advice": "绝对禁止同柜；氰化物/硫化物单独上锁，酸类远离"
+    },
+    {
+      "classes": ["acid", "water_reactive"],
+      "severity": "high",
+      "consequence": "遇水反应物质（如金属钠）接触酸/水会剧烈放氢，可能燃烧或爆炸",
+      "mechanism": "置换反应放氢",
+      "advice": "金属钠等封存在煤油中，单独存放，禁止与酸、水同区"
+    },
+    {
+      "classes": ["oxidizer", "water_reactive"],
+      "severity": "high",
+      "consequence": "氧化剂与活泼金属接触可能直接燃烧",
+      "mechanism": "剧烈氧化",
+      "advice": "分柜；活泼金属单独防火柜"
+    },
+    {
+      "classes": ["flammable", "flammable"],
+      "severity": "low",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电"
+    },
+    {
+      "classes": ["corrosive", "flammable"],
+      "severity": "medium",
+      "consequence": "腐蚀性液体泄漏会腐蚀易燃物容器，间接导致泄漏与火灾",
+      "mechanism": "容器腐蚀失效",
+      "advice": "使用防漏托盘分隔，定期检查容器完整性"
+    }
+  ],
+  "named_pairs": [
+    {
+      "items": [["硝酸", "nitric acid"], ["乙醇", "酒精", "ethanol"]],
+      "severity": "high",
+      "consequence": "硝酸与乙醇混合可生成硝酸乙酯并剧烈反应，历史上多起实验室爆炸与此有关",
+      "mechanism": "酯化 + 强氧化",
+      "advice": "严禁混放；含硝酸废液单独收集，不得倒入有机废液桶"
+    },
+    {
+      "items": [["高锰酸钾", "potassium permanganate"], ["甘油", "丙三醇", "glycerol", "glycerin"]],
+      "severity": "high",
+      "consequence": "高锰酸钾与甘油接触会自燃（经典演示实验），混存等于埋火种",
+      "mechanism": "强氧化自燃",
+      "advice": "分柜；残留粉末不得倒入有机物垃圾桶"
+    },
+    {
+      "items": [["过氧化氢", "双氧水", "hydrogen peroxide"], ["丙酮", "acetone"]],
+      "severity": "high",
+      "consequence": "过氧化物与丙酮可形成对撞击/摩擦敏感的爆炸性混合物",
+      "mechanism": "生成过氧化物",
+      "advice": "分开存放；丙酮长期存放需检查是否生成过氧化物"
+    },
+    {
+      "items": [["金属钠", "sodium metal", "钠块"], ["水", "water"]],
+      "severity": "high",
+      "consequence": "金属钠遇水剧烈放氢并燃烧，可能引燃周边可燃物",
+      "mechanism": "置换放氢",
+      "advice": "钠块浸没在煤油中密封保存，取用远离水槽"
+    },
+    {
+      "items": [["氰化钾", "氰化钠", "potassium cyanide", "sodium cyanide"], ["盐酸", "硫酸", "hydrochloric acid", "sulfuric acid"]],
+      "severity": "high",
+      "consequence": "氰化物遇酸释放氰化氢（HCN），吸入极少量即可致死",
+      "mechanism": "酸化释放剧毒气体",
+      "advice": "氰化物单独上锁，酸碱试剂不得同柜；配备氰化物解毒包"
+    },
+    {
+      "items": [["乙醚", "diethyl ether"], ["过氧化氢", "双氧水", "hydrogen peroxide"]],
+      "severity": "medium",
+      "consequence": "乙醚久置会生成过氧化物，与氧化剂共存时对撞击敏感",
+      "mechanism": "过氧化物累积",
+      "advice": "乙醚定期检验过氧化物，避光冷藏，不与氧化剂同柜"
+    }
+  ],
+  "storage_note": "如果两条登记信息填了同一个 storage（如同一试剂柜/层），会被额外标注「同柜混存」，严重度按较高者处理。"
+}

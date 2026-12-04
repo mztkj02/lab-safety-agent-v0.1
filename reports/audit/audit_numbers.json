@@ -1,0 +1,2304 @@
+{
+  "audit_meta": {
+    "auditor": "audit-eval (independent, read-only)",
+    "audited_report": "reports\\experience_eval\\eval_20261204_144822.json",
+    "audited_at": "2026-12-04 14:48:22",
+    "script": "reports/audit/audit_script.py",
+    "bootstrap_reps": 10000,
+    "bootstrap_seed": 20261204,
+    "failure_policy": "失败样本记作判错（分母恒 43），除标注 as_reported 处"
+  },
+  "test_set": {
+    "n": 43,
+    "class_counts": {
+      "normal": 25,
+      "ppe_missing": 5,
+      "flammable_near_heat": 3,
+      "food_or_drink": 3,
+      "reagent_management": 3,
+      "spill_or_obstruction": 4
+    },
+    "n_normal": 25,
+    "n_risk": 18
+  },
+  "check1_leakage": {
+    "id_sets": {
+      "n_test": 43,
+      "n_dev": 41,
+      "n_dev_test_overlap": 0,
+      "n_ids_in_experience": 41,
+      "ids_from_lessons": 25,
+      "ids_from_hard_negatives": 23,
+      "ids_from_labels_index": 41,
+      "test_ids_found_in_experience": [],
+      "verdict": "pass"
+    },
+    "evidence_overlap": {
+      "n_test_evidence_scanned": 43,
+      "n_full_or_near_full_hits": 0,
+      "hits": [],
+      "max_lcs_ratio": 0.5,
+      "top5_lcs": [
+        {
+          "sample_id": "web_6627687",
+          "evidence_len": 10,
+          "lcs_len_in_experience": 5,
+          "lcs_ratio": 0.5,
+          "lcs_text": "操作，佩戴",
+          "evidence_identical_to_some_dev_row": false
+        },
+        {
+          "sample_id": "web_9243372",
+          "evidence_len": 14,
+          "lcs_len_in_experience": 6,
+          "lcs_ratio": 0.429,
+          "lcs_text": "护目镜与手套",
+          "evidence_identical_to_some_dev_row": false
+        },
+        {
+          "sample_id": "web_10419527",
+          "evidence_len": 13,
+          "lcs_len_in_experience": 5,
+          "lcs_ratio": 0.385,
+          "lcs_text": "放在台面，",
+          "evidence_identical_to_some_dev_row": false
+        },
+        {
+          "sample_id": "web_9243559",
+          "evidence_len": 15,
+          "lcs_len_in_experience": 5,
+          "lcs_ratio": 0.333,
+          "lcs_text": "玻璃器皿与",
+          "evidence_identical_to_some_dev_row": false
+        },
+        {
+          "sample_id": "web_9243751",
+          "evidence_len": 15,
+          "lcs_len_in_experience": 5,
+          "lcs_ratio": 0.333,
+          "lcs_text": "观察显微镜",
+          "evidence_identical_to_some_dev_row": false
+        }
+      ],
+      "n_test_evidence_text_identical_to_dev": 0,
+      "verdict": "pass"
+    },
+    "ngram_overlap": {
+      "gram_size": 10,
+      "max_ratio_in_prompt_block": 0.0,
+      "max_ratio_in_prompt_block_full": 0.0,
+      "n_samples_with_any_hit_full": 0,
+      "top5": [
+        {
+          "sample_id": "synth_confuse_04",
+          "n_grams": 21,
+          "hit_in_prompt_block": 0,
+          "hit_in_prompt_block_full": 0,
+          "ratio_full": 0.0
+        },
+        {
+          "sample_id": "synth_confuse_07",
+          "n_grams": 30,
+          "hit_in_prompt_block": 0,
+          "hit_in_prompt_block_full": 0,
+          "ratio_full": 0.0
+        },
+        {
+          "sample_id": "synth_confuse_08",
+          "n_grams": 22,
+          "hit_in_prompt_block": 0,
+          "hit_in_prompt_block_full": 0,
+          "ratio_full": 0.0
+        },
+        {
+          "sample_id": "synth_confuse_09",
+          "n_grams": 31,
+          "hit_in_prompt_block": 0,
+          "hit_in_prompt_block_full": 0,
+          "ratio_full": 0.0
+        },
+        {
+          "sample_id": "synth_confuse_10",
+          "n_grams": 27,
+          "hit_in_prompt_block": 0,
+          "hit_in_prompt_block_full": 0,
+          "ratio_full": 0.0
+        }
+      ]
+    },
+    "sft_dev": {
+      "n_records": 41,
+      "splits": {
+        "dev": 41
+      },
+      "test_ids_in_sft": [],
+      "test_image_paths_in_sft": [],
+      "test_evidence_in_sft_any_role": [],
+      "test_evidence_in_sft_system": [],
+      "system_prompt_chars": 153708,
+      "system_contains_prompt_block": true,
+      "verdict": "pass"
+    },
+    "corrections": {
+      "n_cases": 55,
+      "n_unique_sample_ids": 25,
+      "case_ids_in_test": [],
+      "case_ids_in_dev": 25,
+      "verdict": "pass"
+    },
+    "image_bytes": {
+      "n_dev_images_hashed": 41,
+      "n_test_images_missing_on_disk": 0,
+      "missing_ids": [],
+      "exact_duplicate_dev_test": [],
+      "verdict": "pass"
+    },
+    "overall_verdict": "pass"
+  },
+  "check2_metrics": {
+    "labels": [
+      "normal",
+      "ppe_missing",
+      "flammable_near_heat",
+      "food_or_drink",
+      "reagent_management",
+      "spill_or_obstruction"
+    ],
+    "per_model": {
+      "DeepSeek-V4.1-Flash": {
+        "zero_shot": {
+          "reported": {
+            "total": 43,
+            "correct": 37,
+            "accuracy": 0.8605,
+            "macro_f1": 0.8757,
+            "fpr": 0.2,
+            "miss_rate": 0.0556
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 37,
+            "accuracy": 0.8605,
+            "macro_f1_present_classes": 0.8757,
+            "macro_f1_all_six": 0.8757,
+            "fpr": 0.2,
+            "miss_rate": 0.0556
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "5/25",
+          "miss_frac": "1/18"
+        },
+        "with_exp": {
+          "reported": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1": 0.9285,
+            "fpr": 0.16,
+            "miss_rate": 0.0
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1_present_classes": 0.9285,
+            "macro_f1_all_six": 0.9285,
+            "fpr": 0.16,
+            "miss_rate": 0.0
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "4/25",
+          "miss_frac": "0/18"
+        }
+      },
+      "GLM-5.3-Flash": {
+        "zero_shot": {
+          "reported": {
+            "total": 43,
+            "correct": 36,
+            "accuracy": 0.8372,
+            "macro_f1": 0.8536,
+            "fpr": 0.24,
+            "miss_rate": 0.0556
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 36,
+            "accuracy": 0.8372,
+            "macro_f1_present_classes": 0.8536,
+            "macro_f1_all_six": 0.8536,
+            "fpr": 0.24,
+            "miss_rate": 0.0556
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "6/25",
+          "miss_frac": "1/18"
+        },
+        "with_exp": {
+          "reported": {
+            "total": 43,
+            "correct": 38,
+            "accuracy": 0.8837,
+            "macro_f1": 0.9153,
+            "fpr": 0.2,
+            "miss_rate": 0.0
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 38,
+            "accuracy": 0.8837,
+            "macro_f1_present_classes": 0.9153,
+            "macro_f1_all_six": 0.9153,
+            "fpr": 0.2,
+            "miss_rate": 0.0
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "5/25",
+          "miss_frac": "0/18"
+        }
+      },
+      "Qwen3.8-27B": {
+        "zero_shot": {
+          "reported": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1": 0.9221,
+            "fpr": 0.12,
+            "miss_rate": 0.0556
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1_present_classes": 0.9221,
+            "macro_f1_all_six": 0.9221,
+            "fpr": 0.12,
+            "miss_rate": 0.0556
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "3/25",
+          "miss_frac": "1/18"
+        },
+        "with_exp": {
+          "reported": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1": 0.9285,
+            "fpr": 0.16,
+            "miss_rate": 0.0
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1_present_classes": 0.9285,
+            "macro_f1_all_six": 0.9285,
+            "fpr": 0.16,
+            "miss_rate": 0.0
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "4/25",
+          "miss_frac": "0/18"
+        }
+      },
+      "Qwen3.8-Flash-Next": {
+        "zero_shot": {
+          "reported": {
+            "total": 42,
+            "correct": 35,
+            "accuracy": 0.8333,
+            "macro_f1": 0.8536,
+            "fpr": 0.24,
+            "miss_rate": 0.0588
+          },
+          "recomputed": {
+            "total": 42,
+            "correct": 35,
+            "accuracy": 0.8333,
+            "macro_f1_present_classes": 0.8536,
+            "macro_f1_all_six": 0.8536,
+            "fpr": 0.24,
+            "miss_rate": 0.0588
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "6/25",
+          "miss_frac": "1/17"
+        },
+        "with_exp": {
+          "reported": {
+            "total": 43,
+            "correct": 38,
+            "accuracy": 0.8837,
+            "macro_f1": 0.8966,
+            "fpr": 0.2,
+            "miss_rate": 0.0
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 38,
+            "accuracy": 0.8837,
+            "macro_f1_present_classes": 0.8966,
+            "macro_f1_all_six": 0.8966,
+            "fpr": 0.2,
+            "miss_rate": 0.0
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "5/25",
+          "miss_frac": "0/18"
+        }
+      },
+      "MiniMax-M3.1-Flash": {
+        "zero_shot": {
+          "reported": {
+            "total": 43,
+            "correct": 36,
+            "accuracy": 0.8372,
+            "macro_f1": 0.8583,
+            "fpr": 0.24,
+            "miss_rate": 0.0556
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 36,
+            "accuracy": 0.8372,
+            "macro_f1_present_classes": 0.8583,
+            "macro_f1_all_six": 0.8583,
+            "fpr": 0.24,
+            "miss_rate": 0.0556
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "6/25",
+          "miss_frac": "1/18"
+        },
+        "with_exp": {
+          "reported": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1": 0.8863,
+            "fpr": 0.08,
+            "miss_rate": 0.1111
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 39,
+            "accuracy": 0.907,
+            "macro_f1_present_classes": 0.8863,
+            "macro_f1_all_six": 0.8863,
+            "fpr": 0.08,
+            "miss_rate": 0.1111
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "2/25",
+          "miss_frac": "2/18"
+        }
+      },
+      "MiMo-V2.6-Pro": {
+        "zero_shot": {
+          "reported": {
+            "total": 43,
+            "correct": 36,
+            "accuracy": 0.8372,
+            "macro_f1": 0.858,
+            "fpr": 0.28,
+            "miss_rate": 0.0
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 36,
+            "accuracy": 0.8372,
+            "macro_f1_present_classes": 0.858,
+            "macro_f1_all_six": 0.858,
+            "fpr": 0.28,
+            "miss_rate": 0.0
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "7/25",
+          "miss_frac": "0/18"
+        },
+        "with_exp": {
+          "reported": {
+            "total": 43,
+            "correct": 38,
+            "accuracy": 0.8837,
+            "macro_f1": 0.8989,
+            "fpr": 0.16,
+            "miss_rate": 0.0556
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 38,
+            "accuracy": 0.8837,
+            "macro_f1_present_classes": 0.8989,
+            "macro_f1_all_six": 0.8989,
+            "fpr": 0.16,
+            "miss_rate": 0.0556
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "4/25",
+          "miss_frac": "1/18"
+        }
+      },
+      "Kimi-K3.1-Pro": {
+        "zero_shot": {
+          "reported": {
+            "total": 43,
+            "correct": 37,
+            "accuracy": 0.8605,
+            "macro_f1": 0.8817,
+            "fpr": 0.24,
+            "miss_rate": 0.0
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 37,
+            "accuracy": 0.8605,
+            "macro_f1_present_classes": 0.8817,
+            "macro_f1_all_six": 0.8817,
+            "fpr": 0.24,
+            "miss_rate": 0.0
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "6/25",
+          "miss_frac": "0/18"
+        },
+        "with_exp": {
+          "reported": {
+            "total": 43,
+            "correct": 37,
+            "accuracy": 0.8605,
+            "macro_f1": 0.8963,
+            "fpr": 0.24,
+            "miss_rate": 0.0
+          },
+          "recomputed": {
+            "total": 43,
+            "correct": 37,
+            "accuracy": 0.8605,
+            "macro_f1_present_classes": 0.8963,
+            "macro_f1_all_six": 0.8963,
+            "fpr": 0.24,
+            "miss_rate": 0.0
+          },
+          "diff": {
+            "accuracy": 0.0,
+            "macro_f1": 0.0,
+            "fpr": 0.0,
+            "miss_rate": 0.0,
+            "total": 0,
+            "correct": 0
+          },
+          "macro_f1_definition_gap": 0.0,
+          "n_classes_present": 6,
+          "fpr_frac": "6/25",
+          "miss_frac": "0/18"
+        }
+      }
+    },
+    "max_abs_diff_reported_vs_recomputed": 0.0,
+    "all_metrics_reproduce": true,
+    "macro_f1_definition": {
+      "note": "脚本只对 support>0 的类求平均；本 test 集 6 类全部有样本（normal 25 / ppe 5 / spill 4 / flammable 3 / food 3 / reagent 3），因此两种定义在本数据集上数值完全相同，gap 恒为 0。",
+      "gap_all_six_minus_present": 0.0,
+      "gap_is_always_zero": true,
+      "docstring_claim_is_misleading": true
+    },
+    "table": [
+      {
+        "model": "DeepSeek-V4.1-Flash",
+        "mode": "zero_shot",
+        "acc_reported": 0.8605,
+        "acc_recomputed": 0.8605,
+        "f1_reported": 0.8757,
+        "f1_recomputed_present": 0.8757,
+        "f1_recomputed_all6": 0.8757,
+        "fpr_reported": 0.2,
+        "fpr_recomputed": 0.2,
+        "miss_reported": 0.0556,
+        "miss_recomputed": 0.0556
+      },
+      {
+        "model": "DeepSeek-V4.1-Flash",
+        "mode": "with_exp",
+        "acc_reported": 0.907,
+        "acc_recomputed": 0.907,
+        "f1_reported": 0.9285,
+        "f1_recomputed_present": 0.9285,
+        "f1_recomputed_all6": 0.9285,
+        "fpr_reported": 0.16,
+        "fpr_recomputed": 0.16,
+        "miss_reported": 0.0,
+        "miss_recomputed": 0.0
+      },
+      {
+        "model": "GLM-5.3-Flash",
+        "mode": "zero_shot",
+        "acc_reported": 0.8372,
+        "acc_recomputed": 0.8372,
+        "f1_reported": 0.8536,
+        "f1_recomputed_present": 0.8536,
+        "f1_recomputed_all6": 0.8536,
+        "fpr_reported": 0.24,
+        "fpr_recomputed": 0.24,
+        "miss_reported": 0.0556,
+        "miss_recomputed": 0.0556
+      },
+      {
+        "model": "GLM-5.3-Flash",
+        "mode": "with_exp",
+        "acc_reported": 0.8837,
+        "acc_recomputed": 0.8837,
+        "f1_reported": 0.9153,
+        "f1_recomputed_present": 0.9153,
+        "f1_recomputed_all6": 0.9153,
+        "fpr_reported": 0.2,
+        "fpr_recomputed": 0.2,
+        "miss_reported": 0.0,
+        "miss_recomputed": 0.0
+      },
+      {
+        "model": "Qwen3.8-27B",
+        "mode": "zero_shot",
+        "acc_reported": 0.907,
+        "acc_recomputed": 0.907,
+        "f1_reported": 0.9221,
+        "f1_recomputed_present": 0.9221,
+        "f1_recomputed_all6": 0.9221,
+        "fpr_reported": 0.12,
+        "fpr_recomputed": 0.12,
+        "miss_reported": 0.0556,
+        "miss_recomputed": 0.0556
+      },
+      {
+        "model": "Qwen3.8-27B",
+        "mode": "with_exp",
+        "acc_reported": 0.907,
+        "acc_recomputed": 0.907,
+        "f1_reported": 0.9285,
+        "f1_recomputed_present": 0.9285,
+        "f1_recomputed_all6": 0.9285,
+        "fpr_reported": 0.16,
+        "fpr_recomputed": 0.16,
+        "miss_reported": 0.0,
+        "miss_recomputed": 0.0
+      },
+      {
+        "model": "Qwen3.8-Flash-Next",
+        "mode": "zero_shot",
+        "acc_reported": 0.8333,
+        "acc_recomputed": 0.8333,
+        "f1_reported": 0.8536,
+        "f1_recomputed_present": 0.8536,
+        "f1_recomputed_all6": 0.8536,
+        "fpr_reported": 0.24,
+        "fpr_recomputed": 0.24,
+        "miss_reported": 0.0588,
+        "miss_recomputed": 0.0588
+      },
+      {
+        "model": "Qwen3.8-Flash-Next",
+        "mode": "with_exp",
+        "acc_reported": 0.8837,
+        "acc_recomputed": 0.8837,
+        "f1_reported": 0.8966,
+        "f1_recomputed_present": 0.8966,
+        "f1_recomputed_all6": 0.8966,
+        "fpr_reported": 0.2,
+        "fpr_recomputed": 0.2,
+        "miss_reported": 0.0,
+        "miss_recomputed": 0.0
+      },
+      {
+        "model": "MiniMax-M3.1-Flash",
+        "mode": "zero_shot",
+        "acc_reported": 0.8372,
+        "acc_recomputed": 0.8372,
+        "f1_reported": 0.8583,
+        "f1_recomputed_present": 0.8583,
+        "f1_recomputed_all6": 0.8583,
+        "fpr_reported": 0.24,
+        "fpr_recomputed": 0.24,
+        "miss_reported": 0.0556,
+        "miss_recomputed": 0.0556
+      },
+      {
+        "model": "MiniMax-M3.1-Flash",
+        "mode": "with_exp",
+        "acc_reported": 0.907,
+        "acc_recomputed": 0.907,
+        "f1_reported": 0.8863,
+        "f1_recomputed_present": 0.8863,
+        "f1_recomputed_all6": 0.8863,
+        "fpr_reported": 0.08,
+        "fpr_recomputed": 0.08,
+        "miss_reported": 0.1111,
+        "miss_recomputed": 0.1111
+      },
+      {
+        "model": "MiMo-V2.6-Pro",
+        "mode": "zero_shot",
+        "acc_reported": 0.8372,
+        "acc_recomputed": 0.8372,
+        "f1_reported": 0.858,
+        "f1_recomputed_present": 0.858,
+        "f1_recomputed_all6": 0.858,
+        "fpr_reported": 0.28,
+        "fpr_recomputed": 0.28,
+        "miss_reported": 0.0,
+        "miss_recomputed": 0.0
+      },
+      {
+        "model": "MiMo-V2.6-Pro",
+        "mode": "with_exp",
+        "acc_reported": 0.8837,
+        "acc_recomputed": 0.8837,
+        "f1_reported": 0.8989,
+        "f1_recomputed_present": 0.8989,
+        "f1_recomputed_all6": 0.8989,
+        "fpr_reported": 0.16,
+        "fpr_recomputed": 0.16,
+        "miss_reported": 0.0556,
+        "miss_recomputed": 0.0556
+      },
+      {
+        "model": "Kimi-K3.1-Pro",
+        "mode": "zero_shot",
+        "acc_reported": 0.8605,
+        "acc_recomputed": 0.8605,
+        "f1_reported": 0.8817,
+        "f1_recomputed_present": 0.8817,
+        "f1_recomputed_all6": 0.8817,
+        "fpr_reported": 0.24,
+        "fpr_recomputed": 0.24,
+        "miss_reported": 0.0,
+        "miss_recomputed": 0.0
+      },
+      {
+        "model": "Kimi-K3.1-Pro",
+        "mode": "with_exp",
+        "acc_reported": 0.8605,
+        "acc_recomputed": 0.8605,
+        "f1_reported": 0.8963,
+        "f1_recomputed_present": 0.8963,
+        "f1_recomputed_all6": 0.8963,
+        "fpr_reported": 0.24,
+        "fpr_recomputed": 0.24,
+        "miss_reported": 0.0,
+        "miss_recomputed": 0.0
+      }
+    ]
+  },
+  "check3_significance": {
+    "n_samples": 43,
+    "per_model": {
+      "DeepSeek-V4.1-Flash": {
+        "acc_zero_frac": "37/43",
+        "acc_exp_frac": "39/43",
+        "delta_acc_images": 2,
+        "mcnemar_acc": {
+          "b_zero_only_correct": 1,
+          "c_exp_only_correct": 3,
+          "n_discordant": 4,
+          "p_exact_two_sided": 0.625
+        },
+        "bootstrap_delta_acc": {
+          "observed_delta": 0.046512,
+          "boot_mean": 0.046574,
+          "ci95_low": -0.046512,
+          "ci95_high": 0.139535,
+          "ci95_width": 0.186047,
+          "p_delta_gt_0": 0.7778,
+          "p_delta_lt_0": 0.094,
+          "p_delta_eq_0": 0.1282,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "fpr_zero_frac": "5/25",
+        "fpr_exp_frac": "4/25",
+        "delta_fpr_images": -1,
+        "mcnemar_fpr": {
+          "b_zero_only_correct": 2,
+          "c_exp_only_correct": 1,
+          "n_discordant": 3,
+          "p_exact_two_sided": 1.0
+        },
+        "bootstrap_delta_fpr": {
+          "observed_delta": -0.04,
+          "boot_mean": -0.03922,
+          "ci95_low": -0.16,
+          "ci95_high": 0.08,
+          "ci95_width": 0.24,
+          "p_delta_gt_0": 0.1868,
+          "p_delta_lt_0": 0.6033,
+          "p_delta_eq_0": 0.2099,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "significant_at_0.05_acc": false,
+        "significant_at_0.05_fpr": false
+      },
+      "GLM-5.3-Flash": {
+        "acc_zero_frac": "36/43",
+        "acc_exp_frac": "38/43",
+        "delta_acc_images": 2,
+        "mcnemar_acc": {
+          "b_zero_only_correct": 1,
+          "c_exp_only_correct": 3,
+          "n_discordant": 4,
+          "p_exact_two_sided": 0.625
+        },
+        "bootstrap_delta_acc": {
+          "observed_delta": 0.046512,
+          "boot_mean": 0.046458,
+          "ci95_low": -0.046512,
+          "ci95_high": 0.139535,
+          "ci95_width": 0.186047,
+          "p_delta_gt_0": 0.7737,
+          "p_delta_lt_0": 0.0937,
+          "p_delta_eq_0": 0.1326,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "fpr_zero_frac": "6/25",
+        "fpr_exp_frac": "5/25",
+        "delta_fpr_images": -1,
+        "mcnemar_fpr": {
+          "b_zero_only_correct": 2,
+          "c_exp_only_correct": 1,
+          "n_discordant": 3,
+          "p_exact_two_sided": 1.0
+        },
+        "bootstrap_delta_fpr": {
+          "observed_delta": -0.04,
+          "boot_mean": -0.03956,
+          "ci95_low": -0.16,
+          "ci95_high": 0.08,
+          "ci95_width": 0.24,
+          "p_delta_gt_0": 0.182,
+          "p_delta_lt_0": 0.6086,
+          "p_delta_eq_0": 0.2094,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "significant_at_0.05_acc": false,
+        "significant_at_0.05_fpr": false
+      },
+      "Qwen3.8-27B": {
+        "acc_zero_frac": "39/43",
+        "acc_exp_frac": "39/43",
+        "delta_acc_images": 0,
+        "mcnemar_acc": {
+          "b_zero_only_correct": 2,
+          "c_exp_only_correct": 2,
+          "n_discordant": 4,
+          "p_exact_two_sided": 1.0
+        },
+        "bootstrap_delta_acc": {
+          "observed_delta": 0.0,
+          "boot_mean": 9.8e-05,
+          "ci95_low": -0.093023,
+          "ci95_high": 0.093023,
+          "ci95_width": 0.186047,
+          "p_delta_gt_0": 0.3933,
+          "p_delta_lt_0": 0.401,
+          "p_delta_eq_0": 0.2057,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "fpr_zero_frac": "3/25",
+        "fpr_exp_frac": "4/25",
+        "delta_fpr_images": 1,
+        "mcnemar_fpr": {
+          "b_zero_only_correct": 1,
+          "c_exp_only_correct": 2,
+          "n_discordant": 3,
+          "p_exact_two_sided": 1.0
+        },
+        "bootstrap_delta_fpr": {
+          "observed_delta": 0.04,
+          "boot_mean": 0.040216,
+          "ci95_low": -0.08,
+          "ci95_high": 0.16,
+          "ci95_width": 0.24,
+          "p_delta_gt_0": 0.6138,
+          "p_delta_lt_0": 0.1802,
+          "p_delta_eq_0": 0.206,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "significant_at_0.05_acc": false,
+        "significant_at_0.05_fpr": false
+      },
+      "Qwen3.8-Flash-Next": {
+        "acc_zero_frac": "35/43",
+        "acc_exp_frac": "38/43",
+        "delta_acc_images": 3,
+        "mcnemar_acc": {
+          "b_zero_only_correct": 0,
+          "c_exp_only_correct": 3,
+          "n_discordant": 3,
+          "p_exact_two_sided": 0.25
+        },
+        "bootstrap_delta_acc": {
+          "observed_delta": 0.069767,
+          "boot_mean": 0.069967,
+          "ci95_low": 0.0,
+          "ci95_high": 0.162791,
+          "ci95_width": 0.162791,
+          "p_delta_gt_0": 0.9552,
+          "p_delta_lt_0": 0.0,
+          "p_delta_eq_0": 0.0448,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "fpr_zero_frac": "6/25",
+        "fpr_exp_frac": "5/25",
+        "delta_fpr_images": -1,
+        "mcnemar_fpr": {
+          "b_zero_only_correct": 1,
+          "c_exp_only_correct": 0,
+          "n_discordant": 1,
+          "p_exact_two_sided": 1.0
+        },
+        "bootstrap_delta_fpr": {
+          "observed_delta": -0.04,
+          "boot_mean": -0.039564,
+          "ci95_low": -0.12,
+          "ci95_high": 0.0,
+          "ci95_width": 0.12,
+          "p_delta_gt_0": 0.0,
+          "p_delta_lt_0": 0.6353,
+          "p_delta_eq_0": 0.3647,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "significant_at_0.05_acc": false,
+        "significant_at_0.05_fpr": false
+      },
+      "MiniMax-M3.1-Flash": {
+        "acc_zero_frac": "36/43",
+        "acc_exp_frac": "39/43",
+        "delta_acc_images": 3,
+        "mcnemar_acc": {
+          "b_zero_only_correct": 3,
+          "c_exp_only_correct": 6,
+          "n_discordant": 9,
+          "p_exact_two_sided": 0.507812
+        },
+        "bootstrap_delta_acc": {
+          "observed_delta": 0.069767,
+          "boot_mean": 0.070495,
+          "ci95_low": -0.069767,
+          "ci95_high": 0.209302,
+          "ci95_width": 0.27907,
+          "p_delta_gt_0": 0.8051,
+          "p_delta_lt_0": 0.1158,
+          "p_delta_eq_0": 0.0791,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "fpr_zero_frac": "6/25",
+        "fpr_exp_frac": "2/25",
+        "delta_fpr_images": -4,
+        "mcnemar_fpr": {
+          "b_zero_only_correct": 5,
+          "c_exp_only_correct": 1,
+          "n_discordant": 6,
+          "p_exact_two_sided": 0.21875
+        },
+        "bootstrap_delta_fpr": {
+          "observed_delta": -0.16,
+          "boot_mean": -0.159072,
+          "ci95_low": -0.36,
+          "ci95_high": 0.0,
+          "ci95_width": 0.36,
+          "p_delta_gt_0": 0.0216,
+          "p_delta_lt_0": 0.9413,
+          "p_delta_eq_0": 0.0371,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "significant_at_0.05_acc": false,
+        "significant_at_0.05_fpr": false
+      },
+      "MiMo-V2.6-Pro": {
+        "acc_zero_frac": "36/43",
+        "acc_exp_frac": "38/43",
+        "delta_acc_images": 2,
+        "mcnemar_acc": {
+          "b_zero_only_correct": 2,
+          "c_exp_only_correct": 4,
+          "n_discordant": 6,
+          "p_exact_two_sided": 0.6875
+        },
+        "bootstrap_delta_acc": {
+          "observed_delta": 0.046512,
+          "boot_mean": 0.04734,
+          "ci95_low": -0.069767,
+          "ci95_high": 0.162791,
+          "ci95_width": 0.232558,
+          "p_delta_gt_0": 0.7356,
+          "p_delta_lt_0": 0.1434,
+          "p_delta_eq_0": 0.121,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "fpr_zero_frac": "7/25",
+        "fpr_exp_frac": "4/25",
+        "delta_fpr_images": -3,
+        "mcnemar_fpr": {
+          "b_zero_only_correct": 4,
+          "c_exp_only_correct": 1,
+          "n_discordant": 5,
+          "p_exact_two_sided": 0.375
+        },
+        "bootstrap_delta_fpr": {
+          "observed_delta": -0.12,
+          "boot_mean": -0.1192,
+          "ci95_low": -0.28,
+          "ci95_high": 0.04,
+          "ci95_width": 0.32,
+          "p_delta_gt_0": 0.0465,
+          "p_delta_lt_0": 0.8781,
+          "p_delta_eq_0": 0.0754,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "significant_at_0.05_acc": false,
+        "significant_at_0.05_fpr": false
+      },
+      "Kimi-K3.1-Pro": {
+        "acc_zero_frac": "37/43",
+        "acc_exp_frac": "37/43",
+        "delta_acc_images": 0,
+        "mcnemar_acc": {
+          "b_zero_only_correct": 1,
+          "c_exp_only_correct": 1,
+          "n_discordant": 2,
+          "p_exact_two_sided": 1.0
+        },
+        "bootstrap_delta_acc": {
+          "observed_delta": 0.0,
+          "boot_mean": -0.000151,
+          "ci95_low": -0.069767,
+          "ci95_high": 0.069767,
+          "ci95_width": 0.139535,
+          "p_delta_gt_0": 0.343,
+          "p_delta_lt_0": 0.3506,
+          "p_delta_eq_0": 0.3064,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "fpr_zero_frac": "6/25",
+        "fpr_exp_frac": "6/25",
+        "delta_fpr_images": 0,
+        "mcnemar_fpr": {
+          "b_zero_only_correct": 1,
+          "c_exp_only_correct": 1,
+          "n_discordant": 2,
+          "p_exact_two_sided": 1.0
+        },
+        "bootstrap_delta_fpr": {
+          "observed_delta": 0.0,
+          "boot_mean": 0.000276,
+          "ci95_low": -0.12,
+          "ci95_high": 0.12,
+          "ci95_width": 0.24,
+          "p_delta_gt_0": 0.3493,
+          "p_delta_lt_0": 0.3458,
+          "p_delta_eq_0": 0.3049,
+          "n_boot": 10000,
+          "seed": 20261204,
+          "excludes_zero": false
+        },
+        "significant_at_0.05_acc": false,
+        "significant_at_0.05_fpr": false
+      }
+    },
+    "resolution": {
+      "n_total": 43,
+      "one_image_acc_effect": 0.0233,
+      "one_image_fpr_effect": 0.04,
+      "min_detectable_acc": {
+        "min_discordant_all_one_way": 6,
+        "min_delta_fraction": 0.1395,
+        "min_delta_pct_points": 13.95
+      },
+      "min_detectable_fpr": {
+        "min_discordant_all_one_way": 6,
+        "min_delta_fraction": 0.24,
+        "min_delta_pct_points": 24.0
+      },
+      "verdict_fpr_threshold": 0.02,
+      "verdict_threshold_in_images": 0.5,
+      "verdict_threshold_is_sub_image": true,
+      "binomial_se_fpr_at_p02": 0.08,
+      "observed_delta_acc_pct": 0.0465,
+      "mcnemar_p_by_discordant_count": {
+        "1": 1.0,
+        "2": 0.5,
+        "3": 0.25,
+        "4": 0.125,
+        "5": 0.0625,
+        "6": 0.03125,
+        "7": 0.01562,
+        "8": 0.00781,
+        "9": 0.00391,
+        "10": 0.00195
+      },
+      "power_analysis": {
+        "assumptions": "不一致率 9.3%（观测值）、不一致对中 75% 偏向经验包（观测 3:1）、alpha=0.05 双侧 McNemar 精确检验",
+        "power_by_n": {
+          "43": 0.034,
+          "100": 0.218,
+          "200": 0.493,
+          "300": 0.711,
+          "400": 0.852
+        },
+        "n_for_80pct_power": 400,
+        "note": "在 n=43 下，即便真实效应就是观测到的 3:1 偏向，检出功效也只有约 3%。要把它稳定检出，样本量需要约 400 张（约当前 9 倍）。这是「测不出来」而非「没有效应」——两者必须区分。"
+      }
+    }
+  },
+  "check4_failures": {
+    "total_failures": 1,
+    "by_model_mode": [
+      {
+        "model": "Qwen3.8-Flash-Next",
+        "mode": "zero_shot",
+        "n_errors": 1,
+        "errors": [
+          {
+            "id": "eval_test_zs_029",
+            "error": "返回缺少 risk_type：{}"
+          }
+        ],
+        "rows_total": 43,
+        "scored_total": 42,
+        "denominator_dropped": 1
+      }
+    ],
+    "impact": {
+      "Qwen3.8-Flash-Next/zero_shot": {
+        "failed_ids": [
+          "eval_test_zs_029"
+        ],
+        "failed_gold": [
+          "flammable_near_heat"
+        ],
+        "reported_acc": 0.8333,
+        "acc_if_failure_counted_wrong": 0.814,
+        "acc_inflation_from_dropping": 0.0193,
+        "reported_macro_f1": 0.8536,
+        "macro_f1_if_wrong": 0.8203,
+        "reported_miss_rate": 0.0588,
+        "miss_rate_if_wrong": 0.0556,
+        "direction": "dropping the failure INFLATES this condition's score"
+      },
+      "counterfactual_qwen_delta": {
+        "reported_delta_acc": 0.0504,
+        "delta_acc_failure_as_wrong": 0.069767,
+        "note": "分母 43 后 Δacc 变大，说明报告的处理方向是保守的（低估受益），不是虚高。"
+      }
+    },
+    "latency": {
+      "DeepSeek-V4.1-Flash/zero_shot": {
+        "mean": 1.33,
+        "median": 1.17,
+        "min": 0.8,
+        "max": 4.55,
+        "avg_seconds_field": 1.33
+      },
+      "DeepSeek-V4.1-Flash/with_exp": {
+        "mean": 2.3,
+        "median": 1.27,
+        "min": 0.89,
+        "max": 42.12,
+        "avg_seconds_field": 2.3
+      },
+      "GLM-5.3-Flash/zero_shot": {
+        "mean": 1.12,
+        "median": 1.09,
+        "min": 0.65,
+        "max": 1.67,
+        "avg_seconds_field": 1.12
+      },
+      "GLM-5.3-Flash/with_exp": {
+        "mean": 1.47,
+        "median": 1.37,
+        "min": 0.57,
+        "max": 3.23,
+        "avg_seconds_field": 1.47
+      },
+      "Qwen3.8-27B/zero_shot": {
+        "mean": 1.91,
+        "median": 1.91,
+        "min": 1.27,
+        "max": 3.09,
+        "avg_seconds_field": 1.91
+      },
+      "Qwen3.8-27B/with_exp": {
+        "mean": 2.44,
+        "median": 2.45,
+        "min": 1.56,
+        "max": 3.2,
+        "avg_seconds_field": 2.44
+      },
+      "Qwen3.8-Flash-Next/zero_shot": {
+        "mean": 2.79,
+        "median": 2.71,
+        "min": 1.57,
+        "max": 5.07,
+        "avg_seconds_field": 2.8
+      },
+      "Qwen3.8-Flash-Next/with_exp": {
+        "mean": 3.22,
+        "median": 2.9,
+        "min": 1.75,
+        "max": 8.69,
+        "avg_seconds_field": 3.22
+      },
+      "MiniMax-M3.1-Flash/zero_shot": {
+        "mean": 1.71,
+        "median": 1.65,
+        "min": 0.99,
+        "max": 2.5,
+        "avg_seconds_field": 1.71
+      },
+      "MiniMax-M3.1-Flash/with_exp": {
+        "mean": 1.62,
+        "median": 1.6,
+        "min": 0.8,
+        "max": 2.6,
+        "avg_seconds_field": 1.62
+      },
+      "MiMo-V2.6-Pro/zero_shot": {
+        "mean": 2.73,
+        "median": 2.29,
+        "min": 1.41,
+        "max": 11.27,
+        "avg_seconds_field": 2.73
+      },
+      "MiMo-V2.6-Pro/with_exp": {
+        "mean": 3.47,
+        "median": 2.94,
+        "min": 1.65,
+        "max": 10.39,
+        "avg_seconds_field": 3.47
+      },
+      "Kimi-K3.1-Pro/zero_shot": {
+        "mean": 57.09,
+        "median": 50.35,
+        "min": 15.2,
+        "max": 147.37,
+        "avg_seconds_field": 57.09
+      },
+      "Kimi-K3.1-Pro/with_exp": {
+        "mean": 49.74,
+        "median": 37.36,
+        "min": 10.09,
+        "max": 147.98,
+        "avg_seconds_field": 49.74
+      }
+    },
+    "latency_summary": {
+      "kimi_median_s": [
+        50.35,
+        37.36
+      ],
+      "other_models_median_s": [
+        1.09,
+        1.17,
+        1.27,
+        1.37,
+        1.6,
+        1.65,
+        1.91,
+        2.29,
+        2.45,
+        2.71,
+        2.9,
+        2.94
+      ],
+      "kimi_vs_others_ratio": 12.7
+    },
+    "reasoning_config": {
+      "source": "src/experience_eval.py:63-71 MODEL_TUNING",
+      "kimi_reasoning_effort": "none",
+      "kimi_max_tokens": 2048,
+      "env_reasoning_effort": "none",
+      "config_is_sent": true,
+      "gateway_honored": "unverifiable",
+      "why_unverifiable": "eval JSON 的 rows 只记录 seconds/error/pred，没有记录 usage (completion_tokens / reasoning_tokens)；llm.py 的 _post() 也没有保存 usage。因此无法从数据上证明 Kimi 是否仍在生成思维链，只能由延迟分布推断。",
+      "latency_signature": "Kimi 单次调用中位数 37~50s、最小 10s；其余 6 个模型中位数 1.1~2.9s。同一张图、同一 JSON 输出，10s 的下限与「无思维链」不相容。"
+    }
+  },
+  "check5_verdicts": {
+    "per_model": {
+      "DeepSeek-V4.1-Flash": {
+        "delta_acc": 0.0465,
+        "delta_macro_f1": 0.0528,
+        "delta_fpr": -0.04,
+        "delta_miss_rate": -0.0556,
+        "delta_acc_images": 2,
+        "delta_fpr_images": -1,
+        "reproduced_verdict": "✅ 小幅受益",
+        "acc_ci95": [
+          -0.046512,
+          0.139535
+        ],
+        "acc_mcnemar_p": 0.625,
+        "fpr_ci95": [
+          -0.16,
+          0.08
+        ],
+        "fpr_mcnemar_p": 1.0,
+        "verdict_supported_by_stats": false,
+        "verdict_mentions_miss_rate": false,
+        "flag": "Δacc=+0.046 = 2 张图，bootstrap 95% CI 跨 0，McNemar p>0.05。「小幅受益」是描述性的，不是统计结论。"
+      },
+      "GLM-5.3-Flash": {
+        "delta_acc": 0.0465,
+        "delta_macro_f1": 0.0617,
+        "delta_fpr": -0.04,
+        "delta_miss_rate": -0.0556,
+        "delta_acc_images": 2,
+        "delta_fpr_images": -1,
+        "reproduced_verdict": "✅ 小幅受益",
+        "acc_ci95": [
+          -0.046512,
+          0.139535
+        ],
+        "acc_mcnemar_p": 0.625,
+        "fpr_ci95": [
+          -0.16,
+          0.08
+        ],
+        "fpr_mcnemar_p": 1.0,
+        "verdict_supported_by_stats": false,
+        "verdict_mentions_miss_rate": false,
+        "flag": "Δacc=+0.046 = 2 张图，CI 跨 0。「小幅受益」同样只是描述。"
+      },
+      "Qwen3.8-27B": {
+        "delta_acc": 0.0,
+        "delta_macro_f1": 0.0064,
+        "delta_fpr": 0.04,
+        "delta_miss_rate": -0.0556,
+        "delta_acc_images": 0,
+        "delta_fpr_images": 1,
+        "reproduced_verdict": "⚠ 误报变多，经验包有害",
+        "acc_ci95": [
+          -0.093023,
+          0.093023
+        ],
+        "acc_mcnemar_p": 1.0,
+        "fpr_ci95": [
+          -0.08,
+          0.16
+        ],
+        "fpr_mcnemar_p": 1.0,
+        "verdict_supported_by_stats": false,
+        "verdict_mentions_miss_rate": false,
+        "flag": "Δfpr=+0.040 恰好等于 25 张 normal 里的 1 张；同时 Δmiss_rate=-0.056 等于 18 张风险里少漏 1 张。净效果是 1 张误报换 1 张漏报，acc 不变。用「1 张图」触发一票否决判「有害」不成立。"
+      },
+      "Qwen3.8-Flash-Next": {
+        "delta_acc": 0.0504,
+        "delta_macro_f1": 0.043,
+        "delta_fpr": -0.04,
+        "delta_miss_rate": -0.0588,
+        "delta_acc_images": 3,
+        "delta_fpr_images": -1,
+        "reproduced_verdict": "✅ 明显受益",
+        "acc_ci95": [
+          0.0,
+          0.162791
+        ],
+        "acc_mcnemar_p": 0.25,
+        "fpr_ci95": [
+          -0.12,
+          0.0
+        ],
+        "fpr_mcnemar_p": 1.0,
+        "verdict_supported_by_stats": false,
+        "verdict_mentions_miss_rate": false,
+        "flag": "Δacc=+0.050 是在分母 42（丢掉 1 条失败）下算出来的；若失败记判错则 Δacc=+0.070。判决方向没错，但报告没有交代分母不一致，跨模型 acc 不可直接比较。"
+      },
+      "MiniMax-M3.1-Flash": {
+        "delta_acc": 0.0698,
+        "delta_macro_f1": 0.028,
+        "delta_fpr": -0.16,
+        "delta_miss_rate": 0.0555,
+        "delta_acc_images": 3,
+        "delta_fpr_images": -4,
+        "reproduced_verdict": "✅ 小幅受益",
+        "acc_ci95": [
+          -0.069767,
+          0.209302
+        ],
+        "acc_mcnemar_p": 0.507812,
+        "fpr_ci95": [
+          -0.36,
+          0.0
+        ],
+        "fpr_mcnemar_p": 0.21875,
+        "verdict_supported_by_stats": false,
+        "verdict_mentions_miss_rate": false,
+        "flag": "Δacc=+0.070 来自 3 张；但 Δmiss_rate=+0.056 意味着 18 张真风险里多漏 1 张。报告表里只写「小幅受益」，正文没有任何一句提到漏报增加，trade-off 被隐藏。"
+      },
+      "MiMo-V2.6-Pro": {
+        "delta_acc": 0.0465,
+        "delta_macro_f1": 0.0409,
+        "delta_fpr": -0.12,
+        "delta_miss_rate": 0.0556,
+        "delta_acc_images": 2,
+        "delta_fpr_images": -3,
+        "reproduced_verdict": "✅ 小幅受益",
+        "acc_ci95": [
+          -0.069767,
+          0.162791
+        ],
+        "acc_mcnemar_p": 0.6875,
+        "fpr_ci95": [
+          -0.28,
+          0.04
+        ],
+        "fpr_mcnemar_p": 0.375,
+        "verdict_supported_by_stats": false,
+        "verdict_mentions_miss_rate": false,
+        "flag": "Δacc=+0.046 = 2 张，Δfpr=-0.120（少 3 张误报），但 Δmiss_rate=+0.056（多漏 1 张）。报告未提漏报。"
+      },
+      "Kimi-K3.1-Pro": {
+        "delta_acc": 0.0,
+        "delta_macro_f1": 0.0146,
+        "delta_fpr": 0.0,
+        "delta_miss_rate": 0.0,
+        "delta_acc_images": 0,
+        "delta_fpr_images": 0,
+        "reproduced_verdict": "— 基本无变化",
+        "acc_ci95": [
+          -0.069767,
+          0.069767
+        ],
+        "acc_mcnemar_p": 1.0,
+        "fpr_ci95": [
+          -0.12,
+          0.12
+        ],
+        "fpr_mcnemar_p": 1.0,
+        "verdict_supported_by_stats": false,
+        "verdict_mentions_miss_rate": false,
+        "flag": "只有 2 条预测发生变化（1 换 1），Δacc=0。判「基本无变化」合理，但 57s 的耗时异常未在报告中解释。"
+      }
+    },
+    "verdict_function": {
+      "source": "src/experience_eval.py:434-445",
+      "rules": [
+        "if d_fpr > 0.02: 判有害（一票否决）",
+        "if d_acc >= 0.05 and d_f1 >= 0.03: 明显受益",
+        "if d_acc >= 0.02 or d_f1 >= 0.02: 小幅受益",
+        "if d_acc <= -0.05: 变差",
+        "else: 基本无变化"
+      ],
+      "problems": [
+        "阈值 0.02 小于单张图的分辨率：normal 25 张，1 张 = 0.04 > 0.02，所以「1 张误报」就能触发一票否决。",
+        "不对称：fpr 恶化 0.02 即判有害，acc 改善却要 0.05 才算「明显」。同样的 1 张图，在分子端是死刑，在分母端不算数。",
+        "完全忽略 miss_rate：漏报增加不会被判罚，而这恰是实验室安全里代价更高的一侧。",
+        "阈值是绝对百分点，不随样本量调整；n=43 时最小可检出 Δacc 约 0.14，任何 ≤0.07 的 Δacc 都不可能显著。",
+        "「有害 / 受益」是因果措辞，但实验只有一个 seed、temperature=0 的单次运行，没有重复测量，无法排除采样噪声。"
+      ],
+      "d_fpr_threshold_in_images": 0.5,
+      "min_significant_delta_fpr_images": 6,
+      "min_significant_delta_acc_images": 6
+    }
+  },
+  "robustness": {
+    "directionality_per_model": {
+      "DeepSeek-V4.1-Flash": {
+        "gain_normal_gold": 2,
+        "gain_risk_gold": 1,
+        "loss_normal_gold": 1,
+        "loss_risk_gold": 0,
+        "net_normal_gold": 1,
+        "net_risk_gold": 1,
+        "normal_pred_zero": 21,
+        "normal_pred_exp": 21,
+        "delta_normal_pred_rate": 0.0
+      },
+      "GLM-5.3-Flash": {
+        "gain_normal_gold": 2,
+        "gain_risk_gold": 1,
+        "loss_normal_gold": 1,
+        "loss_risk_gold": 0,
+        "net_normal_gold": 1,
+        "net_risk_gold": 1,
+        "normal_pred_zero": 20,
+        "normal_pred_exp": 20,
+        "delta_normal_pred_rate": 0.0
+      },
+      "Qwen3.8-27B": {
+        "gain_normal_gold": 1,
+        "gain_risk_gold": 1,
+        "loss_normal_gold": 2,
+        "loss_risk_gold": 0,
+        "net_normal_gold": -1,
+        "net_risk_gold": 1,
+        "normal_pred_zero": 23,
+        "normal_pred_exp": 21,
+        "delta_normal_pred_rate": -0.0465
+      },
+      "Qwen3.8-Flash-Next": {
+        "gain_normal_gold": 1,
+        "gain_risk_gold": 2,
+        "loss_normal_gold": 0,
+        "loss_risk_gold": 0,
+        "net_normal_gold": 1,
+        "net_risk_gold": 2,
+        "normal_pred_zero": 20,
+        "normal_pred_exp": 20,
+        "delta_normal_pred_rate": 0.0
+      },
+      "MiniMax-M3.1-Flash": {
+        "gain_normal_gold": 5,
+        "gain_risk_gold": 1,
+        "loss_normal_gold": 1,
+        "loss_risk_gold": 2,
+        "net_normal_gold": 4,
+        "net_risk_gold": -1,
+        "normal_pred_zero": 20,
+        "normal_pred_exp": 25,
+        "delta_normal_pred_rate": 0.1163
+      },
+      "MiMo-V2.6-Pro": {
+        "gain_normal_gold": 4,
+        "gain_risk_gold": 0,
+        "loss_normal_gold": 1,
+        "loss_risk_gold": 1,
+        "net_normal_gold": 3,
+        "net_risk_gold": -1,
+        "normal_pred_zero": 18,
+        "normal_pred_exp": 22,
+        "delta_normal_pred_rate": 0.093
+      },
+      "Kimi-K3.1-Pro": {
+        "gain_normal_gold": 1,
+        "gain_risk_gold": 0,
+        "loss_normal_gold": 1,
+        "loss_risk_gold": 0,
+        "net_normal_gold": 0,
+        "net_risk_gold": 0,
+        "normal_pred_zero": 19,
+        "normal_pred_exp": 19,
+        "delta_normal_pred_rate": 0.0
+      }
+    },
+    "gain_concentration": {
+      "gains_by_sample": {
+        "eval_test_zs_006": 5,
+        "eval_test_zs_023": 5,
+        "eval_test_zs_007": 3,
+        "eval_test_zs_008": 2,
+        "eval_test_zs_020": 2,
+        "eval_test_zs_003": 2,
+        "eval_test_zs_009": 1,
+        "eval_test_zs_029": 1,
+        "eval_test_zs_025": 1
+      },
+      "losses_by_sample": {
+        "eval_test_zs_011": 3,
+        "eval_test_zs_026": 2,
+        "eval_test_zs_002": 2,
+        "eval_test_zs_030": 1,
+        "eval_test_zs_039": 1,
+        "eval_test_zs_043": 1
+      },
+      "total_gains": 22,
+      "total_losses": 10,
+      "top3_gain_samples": [
+        "eval_test_zs_006",
+        "eval_test_zs_023",
+        "eval_test_zs_007"
+      ],
+      "top3_gain_share": 0.591
+    },
+    "jackknife_drop_top3_gainers": {
+      "dropped": [
+        "eval_test_zs_006",
+        "eval_test_zs_023",
+        "eval_test_zs_007"
+      ],
+      "per_model": {
+        "DeepSeek-V4.1-Flash": {
+          "full_delta_correct": 2,
+          "delta_correct_without_top3": 0,
+          "n_remaining": 40,
+          "survives_removal": false
+        },
+        "GLM-5.3-Flash": {
+          "full_delta_correct": 2,
+          "delta_correct_without_top3": 0,
+          "n_remaining": 40,
+          "survives_removal": false
+        },
+        "Qwen3.8-27B": {
+          "full_delta_correct": 0,
+          "delta_correct_without_top3": -1,
+          "n_remaining": 40,
+          "survives_removal": false
+        },
+        "Qwen3.8-Flash-Next": {
+          "full_delta_correct": 3,
+          "delta_correct_without_top3": 1,
+          "n_remaining": 40,
+          "survives_removal": true
+        },
+        "MiniMax-M3.1-Flash": {
+          "full_delta_correct": 3,
+          "delta_correct_without_top3": 0,
+          "n_remaining": 40,
+          "survives_removal": false
+        },
+        "MiMo-V2.6-Pro": {
+          "full_delta_correct": 2,
+          "delta_correct_without_top3": 0,
+          "n_remaining": 40,
+          "survives_removal": false
+        },
+        "Kimi-K3.1-Pro": {
+          "full_delta_correct": 0,
+          "delta_correct_without_top3": -1,
+          "n_remaining": 40,
+          "survives_removal": false
+        }
+      },
+      "n_models_delta_goes_to_zero_or_negative": 6
+    },
+    "majority_class_drift": {
+      "pearson_r_delta_normal_rate_vs_delta_acc": 0.684,
+      "note": "正相关意味着「越往 normal 推，acc 涨得越多」，即受益部分是多数类漂移。",
+      "baseline_always_normal_acc": 0.5814
+    },
+    "single_image_dependency": {
+      "sample": "eval_test_zs_023",
+      "fixed_by_models": [
+        "DeepSeek-V4.1-Flash",
+        "GLM-5.3-Flash",
+        "Qwen3.8-27B",
+        "Qwen3.8-Flash-Next",
+        "MiniMax-M3.1-Flash"
+      ],
+      "n_models_fixed": 5,
+      "note": "6 个模型的 zero_shot 唯一漏报就是 zs_023；经验包把它修好，于是 Δmiss_rate 全部来自这一张图。",
+      "missed_per_model": {
+        "DeepSeek-V4.1-Flash": {
+          "missed_zero": [
+            "eval_test_zs_023"
+          ],
+          "missed_exp": []
+        },
+        "GLM-5.3-Flash": {
+          "missed_zero": [
+            "eval_test_zs_023"
+          ],
+          "missed_exp": []
+        },
+        "Qwen3.8-27B": {
+          "missed_zero": [
+            "eval_test_zs_023"
+          ],
+          "missed_exp": []
+        },
+        "Qwen3.8-Flash-Next": {
+          "missed_zero": [
+            "eval_test_zs_023"
+          ],
+          "missed_exp": []
+        },
+        "MiniMax-M3.1-Flash": {
+          "missed_zero": [
+            "eval_test_zs_023"
+          ],
+          "missed_exp": [
+            "eval_test_zs_030",
+            "eval_test_zs_039"
+          ]
+        },
+        "MiMo-V2.6-Pro": {
+          "missed_zero": [],
+          "missed_exp": [
+            "eval_test_zs_043"
+          ]
+        },
+        "Kimi-K3.1-Pro": {
+          "missed_zero": [],
+          "missed_exp": []
+        }
+      }
+    },
+    "irreducible_error": {
+      "unanimously_wrong_zero_shot": [
+        "eval_test_zs_005"
+      ],
+      "unanimously_wrong_with_exp": [
+        "eval_test_zs_005",
+        "eval_test_zs_011"
+      ],
+      "unanimously_wrong_both": [
+        "eval_test_zs_005"
+      ],
+      "unanimously_wrong_only_after_experience": [
+        "eval_test_zs_011"
+      ],
+      "floor_fraction": 0.0233,
+      "max_observed_delta_acc": 0.07,
+      "note": "两种条件下都被 7/7 判错的只有 1 张（['eval_test_zs_005']），构成不可约误差地板 2.3%，属标注口径或画面可判性存疑。另有 1 张（['eval_test_zs_011']）是 zero_shot 下并非全错、加了经验包之后才变成 7/7 全错的——这是经验包造成伤害的直接证据，不能算进「不可约误差」，必须单独报告。",
+      "labels": {
+        "eval_test_zs_005": "normal"
+      },
+      "labels_only_after_experience": {
+        "eval_test_zs_011": "normal"
+      }
+    },
+    "confusable_subset": {
+      "n_confusable_test": 8,
+      "all_confusable_gold_normal": false,
+      "per_model": {
+        "DeepSeek-V4.1-Flash": {
+          "gains_confusable": 2,
+          "gains_other": 1,
+          "losses_confusable": 0,
+          "losses_other": 1,
+          "net_confusable": 2
+        },
+        "GLM-5.3-Flash": {
+          "gains_confusable": 1,
+          "gains_other": 2,
+          "losses_confusable": 1,
+          "losses_other": 0,
+          "net_confusable": 0
+        },
+        "Qwen3.8-27B": {
+          "gains_confusable": 0,
+          "gains_other": 2,
+          "losses_confusable": 0,
+          "losses_other": 2,
+          "net_confusable": 0
+        },
+        "Qwen3.8-Flash-Next": {
+          "gains_confusable": 1,
+          "gains_other": 2,
+          "losses_confusable": 0,
+          "losses_other": 0,
+          "net_confusable": 1
+        },
+        "MiniMax-M3.1-Flash": {
+          "gains_confusable": 4,
+          "gains_other": 2,
+          "losses_confusable": 0,
+          "losses_other": 3,
+          "net_confusable": 4
+        },
+        "MiMo-V2.6-Pro": {
+          "gains_confusable": 3,
+          "gains_other": 1,
+          "losses_confusable": 0,
+          "losses_other": 2,
+          "net_confusable": 3
+        },
+        "Kimi-K3.1-Pro": {
+          "gains_confusable": 1,
+          "gains_other": 0,
+          "losses_confusable": 1,
+          "losses_other": 0,
+          "net_confusable": 0
+        }
+      }
+    },
+    "pack_structure": {
+      "n_lessons": 16,
+      "kinds": {
+        "false_positive": 5,
+        "confirmed": 5,
+        "misclassification": 6
+      },
+      "support_by_kind": {
+        "false_positive": 35,
+        "confirmed": 12,
+        "misclassification": 8
+      },
+      "suppress_support": 35,
+      "confirm_support": 12,
+      "suppress_to_confirm_ratio": 2.92,
+      "lessons_with_duplicate_sample_ids": [
+        {
+          "lesson_id": "L-flammable_near_heat-to-normal",
+          "support": 13,
+          "unique_sample_ids": 4
+        },
+        {
+          "lesson_id": "L-reagent_management-to-normal",
+          "support": 12,
+          "unique_sample_ids": 8
+        },
+        {
+          "lesson_id": "L-spill_or_obstruction-to-normal",
+          "support": 6,
+          "unique_sample_ids": 1
+        },
+        {
+          "lesson_id": "L-ppe_missing-to-normal",
+          "support": 3,
+          "unique_sample_ids": 1
+        },
+        {
+          "lesson_id": "L-ppe_missing-to-ppe_missing",
+          "support": 7,
+          "unique_sample_ids": 4
+        },
+        {
+          "lesson_id": "L-reagent_management-to-ppe_missing",
+          "support": 2,
+          "unique_sample_ids": 1
+        },
+        {
+          "lesson_id": "L-reagent_management-to-spill_or_obstruction",
+          "support": 2,
+          "unique_sample_ids": 1
+        }
+      ],
+      "total_support": 55,
+      "total_unique_ids": 30,
+      "confirmed_lessons_missing_positive_example": [
+        "L-ppe_missing-to-ppe_missing",
+        "L-reagent_management-to-reagent_management",
+        "L-flammable_near_heat-to-flammable_near_heat",
+        "L-food_or_drink-to-food_or_drink",
+        "L-spill_or_obstruction-to-spill_or_obstruction"
+      ],
+      "note": "35/55 条支持证据是「看起来像风险、其实是正常」（单向压制），12/55 是「确认该报」（且这 12 条没有一条给出具体的风险画面特征）。经验包在结构上是偏的：它只教模型「别报」，几乎不教「该报什么」。"
+    }
+  },
+  "image_near_dup": {
+    "method": "8x8 average-hash, 64-bit Hamming distance",
+    "n_test_hashed": 43,
+    "min_distance": 8,
+    "median_distance": 17,
+    "n_pairs_distance_le_5": 0,
+    "n_pairs_distance_le_10": 4,
+    "closest_10": [
+      {
+        "test_image": "data/synth/synth_confuse_04.jpg",
+        "test_class": "normal",
+        "nearest_dev_image": "data/web_raw/9153247.jpg",
+        "nearest_dev_class": "normal",
+        "hamming_64bit": 8
+      },
+      {
+        "test_image": "data/web_raw/8533087.jpg",
+        "test_class": "normal",
+        "nearest_dev_image": "data/synth/synth_confuse_16.jpg",
+        "nearest_dev_class": "normal",
+        "hamming_64bit": 9
+      },
+      {
+        "test_image": "data/web_raw/8851081.jpg",
+        "test_class": "normal",
+        "nearest_dev_image": "data/web_raw/9153247.jpg",
+        "nearest_dev_class": "normal",
+        "hamming_64bit": 10
+      },
+      {
+        "test_image": "data/synth/synth_food_or_drink_04.jpg",
+        "test_class": "food_or_drink",
+        "nearest_dev_image": "data/web_raw/9153247.jpg",
+        "nearest_dev_class": "normal",
+        "hamming_64bit": 10
+      },
+      {
+        "test_image": "data/synth/synth_food_or_drink_03.jpg",
+        "test_class": "food_or_drink",
+        "nearest_dev_image": "data/web_raw/38093862.jpg",
+        "nearest_dev_class": "normal",
+        "hamming_64bit": 11
+      },
+      {
+        "test_image": "data/synth/synth_spill_or_obstruction_04.jpg",
+        "test_class": "spill_or_obstruction",
+        "nearest_dev_image": "data/synth/synth_reagent_management_01.jpg",
+        "nearest_dev_class": "reagent_management",
+        "hamming_64bit": 11
+      },
+      {
+        "test_image": "data/synth/synth_confuse_08.jpg",
+        "test_class": "normal",
+        "nearest_dev_image": "data/web_raw/7789650.jpg",
+        "nearest_dev_class": "normal",
+        "hamming_64bit": 12
+      },
+      {
+        "test_image": "data/synth/synth_confuse_14.jpg",
+        "test_class": "normal",
+        "nearest_dev_image": "data/synth/synth_confuse_15.jpg",
+        "nearest_dev_class": "normal",
+        "hamming_64bit": 12
+      },
+      {
+        "test_image": "data/synth/synth_confuse_12.jpg",
+        "test_class": "normal",
+        "nearest_dev_image": "data/synth/synth_flammable_near_heat_06.jpg",
+        "nearest_dev_class": "flammable_near_heat",
+        "hamming_64bit": 13
+      },
+      {
+        "test_image": "data/synth/synth_ppe_missing_03.jpg",
+        "test_class": "ppe_missing",
+        "nearest_dev_image": "data/synth/synth_food_or_drink_02.jpg",
+        "nearest_dev_class": "food_or_drink",
+        "hamming_64bit": 13
+      }
+    ],
+    "verdict": "pass",
+    "note": "阈值 5/64 为常用近重复判据；本数据集最小距离 8，判为无近重复。"
+  },
+  "label_stability": {
+    "v2_exists": true,
+    "n_test_rows_v1": 43,
+    "n_test_rows_v2": 43,
+    "n_label_changes": 4,
+    "changes": [
+      {
+        "file_path": "data/web_raw/14829613.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "超净工作台内戴手套操作，防护服齐全",
+        "v2_evidence": "超净工作台内戴手套操作，防护服齐全",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      },
+      {
+        "file_path": "data/web_raw/4031319.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+        "v2_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      },
+      {
+        "file_path": "data/web_raw/7230876.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+        "v2_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      },
+      {
+        "file_path": "data/web_raw/8531365.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "实验员在白大褂状态下于台前记录数据",
+        "v2_evidence": "实验员在白大褂状态下于台前记录数据",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      }
+    ],
+    "eval_gold_matches_v1": "43/43",
+    "eval_gold_matches_v2": "39/43",
+    "evaluation_uses": "v1",
+    "n_dev_label_changes": 5,
+    "v2_severity_inconsistency": [
+      {
+        "file_path": "data/web_raw/14829613.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "超净工作台内戴手套操作，防护服齐全",
+        "v2_evidence": "超净工作台内戴手套操作，防护服齐全",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      },
+      {
+        "file_path": "data/web_raw/4031319.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+        "v2_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      },
+      {
+        "file_path": "data/web_raw/7230876.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+        "v2_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      },
+      {
+        "file_path": "data/web_raw/8531365.jpg",
+        "v1_risk_type": "normal",
+        "v2_risk_type": "ppe_missing",
+        "v1_severity": "normal",
+        "v2_severity": "normal",
+        "v1_evidence": "实验员在白大褂状态下于台前记录数据",
+        "v2_evidence": "实验员在白大褂状态下于台前记录数据",
+        "severity_consistent_in_v2": false,
+        "evidence_supports_v2": null
+      }
+    ],
+    "sensitivity_v2": {
+      "DeepSeek-V4.1-Flash": {
+        "zero_shot": {
+          "accuracy_v2": 0.8372,
+          "macro_f1_v2": 0.8593,
+          "fpr_v2": 0.1429,
+          "fpr_frac_v2": "3/21",
+          "miss_rate_v2": 0.1364
+        },
+        "with_exp": {
+          "accuracy_v2": 0.907,
+          "macro_f1_v2": 0.9362,
+          "fpr_v2": 0.0952,
+          "fpr_frac_v2": "2/21",
+          "miss_rate_v2": 0.0909
+        },
+        "delta": {
+          "d_acc": 0.0698,
+          "d_f1": 0.0769,
+          "d_fpr": -0.0477,
+          "d_miss": -0.0455,
+          "verdict_v2": "✅ 明显受益"
+        }
+      },
+      "GLM-5.3-Flash": {
+        "zero_shot": {
+          "accuracy_v2": 0.814,
+          "macro_f1_v2": 0.841,
+          "fpr_v2": 0.1905,
+          "fpr_frac_v2": "4/21",
+          "miss_rate_v2": 0.1364
+        },
+        "with_exp": {
+          "accuracy_v2": 0.8837,
+          "macro_f1_v2": 0.9241,
+          "fpr_v2": 0.1429,
+          "fpr_frac_v2": "3/21",
+          "miss_rate_v2": 0.0909
+        },
+        "delta": {
+          "d_acc": 0.0697,
+          "d_f1": 0.0831,
+          "d_fpr": -0.0476,
+          "d_miss": -0.0455,
+          "verdict_v2": "✅ 明显受益"
+        }
+      },
+      "Qwen3.8-27B": {
+        "zero_shot": {
+          "accuracy_v2": 0.8605,
+          "macro_f1_v2": 0.9032,
+          "fpr_v2": 0.0952,
+          "fpr_frac_v2": "2/21",
+          "miss_rate_v2": 0.1818
+        },
+        "with_exp": {
+          "accuracy_v2": 0.8605,
+          "macro_f1_v2": 0.9087,
+          "fpr_v2": 0.1429,
+          "fpr_frac_v2": "3/21",
+          "miss_rate_v2": 0.1364
+        },
+        "delta": {
+          "d_acc": 0.0,
+          "d_f1": 0.0055,
+          "d_fpr": 0.0477,
+          "d_miss": -0.0454,
+          "verdict_v2": "⚠ 误报变多，经验包有害"
+        }
+      },
+      "Qwen3.8-Flash-Next": {
+        "zero_shot": {
+          "accuracy_v2": 0.7442,
+          "macro_f1_v2": 0.7715,
+          "fpr_v2": 0.2381,
+          "fpr_frac_v2": "5/21",
+          "miss_rate_v2": 0.1818
+        },
+        "with_exp": {
+          "accuracy_v2": 0.8372,
+          "macro_f1_v2": 0.8727,
+          "fpr_v2": 0.1905,
+          "fpr_frac_v2": "4/21",
+          "miss_rate_v2": 0.1364
+        },
+        "delta": {
+          "d_acc": 0.093,
+          "d_f1": 0.1012,
+          "d_fpr": -0.0476,
+          "d_miss": -0.0454,
+          "verdict_v2": "✅ 明显受益"
+        }
+      },
+      "MiniMax-M3.1-Flash": {
+        "zero_shot": {
+          "accuracy_v2": 0.7442,
+          "macro_f1_v2": 0.794,
+          "fpr_v2": 0.2857,
+          "fpr_frac_v2": "6/21",
+          "miss_rate_v2": 0.2273
+        },
+        "with_exp": {
+          "accuracy_v2": 0.8605,
+          "macro_f1_v2": 0.8597,
+          "fpr_v2": 0.0476,
+          "fpr_frac_v2": "1/21",
+          "miss_rate_v2": 0.2273
+        },
+        "delta": {
+          "d_acc": 0.1163,
+          "d_f1": 0.0657,
+          "d_fpr": -0.2381,
+          "d_miss": 0.0,
+          "verdict_v2": "✅ 明显受益"
+        }
+      },
+      "MiMo-V2.6-Pro": {
+        "zero_shot": {
+          "accuracy_v2": 0.7907,
+          "macro_f1_v2": 0.8328,
+          "fpr_v2": 0.2857,
+          "fpr_frac_v2": "6/21",
+          "miss_rate_v2": 0.1364
+        },
+        "with_exp": {
+          "accuracy_v2": 0.8372,
+          "macro_f1_v2": 0.8756,
+          "fpr_v2": 0.1429,
+          "fpr_frac_v2": "3/21",
+          "miss_rate_v2": 0.1818
+        },
+        "delta": {
+          "d_acc": 0.0465,
+          "d_f1": 0.0428,
+          "d_fpr": -0.1428,
+          "d_miss": 0.0454,
+          "verdict_v2": "✅ 小幅受益"
+        }
+      },
+      "Kimi-K3.1-Pro": {
+        "zero_shot": {
+          "accuracy_v2": 0.8605,
+          "macro_f1_v2": 0.8884,
+          "fpr_v2": 0.1905,
+          "fpr_frac_v2": "4/21",
+          "miss_rate_v2": 0.0909
+        },
+        "with_exp": {
+          "accuracy_v2": 0.8605,
+          "macro_f1_v2": 0.9046,
+          "fpr_v2": 0.1905,
+          "fpr_frac_v2": "4/21",
+          "miss_rate_v2": 0.0909
+        },
+        "delta": {
+          "d_acc": 0.0,
+          "d_f1": 0.0162,
+          "d_fpr": 0.0,
+          "d_miss": 0.0,
+          "verdict_v2": "— 基本无变化"
+        }
+      }
+    },
+    "reported_fp_samples_under_v2": [
+      {
+        "id": "eval_test_zs_005",
+        "image": "data/synth/synth_confuse_10.jpg",
+        "gold_v1": "normal",
+        "gold_v2": "normal",
+        "label_disputed": false
+      },
+      {
+        "id": "eval_test_zs_011",
+        "image": "data/web_raw/14829613.jpg",
+        "gold_v1": "normal",
+        "gold_v2": "ppe_missing",
+        "label_disputed": true
+      },
+      {
+        "id": "eval_test_zs_026",
+        "image": "data/web_raw/9243751.jpg",
+        "gold_v1": "normal",
+        "gold_v2": "normal",
+        "label_disputed": false
+      },
+      {
+        "id": "eval_test_zs_020",
+        "image": "data/web_raw/8531365.jpg",
+        "gold_v1": "normal",
+        "gold_v2": "ppe_missing",
+        "label_disputed": true
+      },
+      {
+        "id": "eval_test_zs_002",
+        "image": "data/synth/synth_confuse_07.jpg",
+        "gold_v1": "normal",
+        "gold_v2": "normal",
+        "label_disputed": false
+      },
+      {
+        "id": "eval_test_zs_008",
+        "image": "data/synth/synth_confuse_14.jpg",
+        "gold_v1": "normal",
+        "gold_v2": "normal",
+        "label_disputed": false
+      }
+    ],
+    "verdict": "problem"
+  }
+}

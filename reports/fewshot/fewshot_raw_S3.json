@@ -1,0 +1,4156 @@
+{
+  "meta": {
+    "generated_at": "2026-12-04 15:06:17",
+    "eval_file": "dataset/eval_test.jsonl",
+    "total_records": 43,
+    "record_ids": [
+      "eval_test_zs_001",
+      "eval_test_zs_002",
+      "eval_test_zs_003",
+      "eval_test_zs_004",
+      "eval_test_zs_005",
+      "eval_test_zs_006",
+      "eval_test_zs_007",
+      "eval_test_zs_008",
+      "eval_test_zs_009",
+      "eval_test_zs_010",
+      "eval_test_zs_011",
+      "eval_test_zs_012",
+      "eval_test_zs_013",
+      "eval_test_zs_014",
+      "eval_test_zs_015",
+      "eval_test_zs_016",
+      "eval_test_zs_017",
+      "eval_test_zs_018",
+      "eval_test_zs_019",
+      "eval_test_zs_020",
+      "eval_test_zs_021",
+      "eval_test_zs_022",
+      "eval_test_zs_023",
+      "eval_test_zs_024",
+      "eval_test_zs_025",
+      "eval_test_zs_026",
+      "eval_test_zs_027",
+      "eval_test_zs_028",
+      "eval_test_zs_029",
+      "eval_test_zs_030",
+      "eval_test_zs_031",
+      "eval_test_zs_032",
+      "eval_test_zs_033",
+      "eval_test_zs_034",
+      "eval_test_zs_035",
+      "eval_test_zs_036",
+      "eval_test_zs_037",
+      "eval_test_zs_038",
+      "eval_test_zs_039",
+      "eval_test_zs_040",
+      "eval_test_zs_041",
+      "eval_test_zs_042",
+      "eval_test_zs_043"
+    ],
+    "models": [
+      "GLM-5.3-Flash",
+      "Qwen3.8-27B"
+    ],
+    "modes": [
+      "zero_shot",
+      "few_shot"
+    ],
+    "fewshot_set": "S3",
+    "exp_prompt_chars": 3699,
+    "fewshot_chars": 1199,
+    "fewshot_count": 6,
+    "concurrency": 5,
+    "temperature": 0.0,
+    "elapsed_seconds": 72.0,
+    "labels": [
+      "normal",
+      "ppe_missing",
+      "flammable_near_heat",
+      "food_or_drink",
+      "reagent_management",
+      "spill_or_obstruction"
+    ]
+  },
+  "prompt_stats": {
+    "zero_shot": {
+      "block_chars": 0,
+      "full_chars": 319,
+      "prompt_tokens": 1415.2,
+      "image_tokens": 737.6,
+      "completion_tokens": 83.0,
+      "reasoning_tokens": 15.7
+    },
+    "with_exp": {
+      "block_chars": 3699,
+      "full_chars": 4020,
+      "prompt_tokens": 0,
+      "image_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "few_shot": {
+      "block_chars": 1199,
+      "full_chars": 1520,
+      "prompt_tokens": 2035.2,
+      "image_tokens": 737.6,
+      "completion_tokens": 86.9,
+      "reasoning_tokens": 19.7
+    },
+    "hybrid": {
+      "block_chars": 4900,
+      "full_chars": 5221,
+      "prompt_tokens": 0,
+      "image_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  },
+  "prompts": {
+    "zero_shot": {
+      "chars": 319,
+      "text": "你是高校实验室安全场景判定 Agent。根据图片判断主要风险类型，只输出 JSON，不要解释。"
+    },
+    "with_exp": {
+      "chars": 4020,
+      "text": "你是高校实验室安全场景判定 Agent。根据图片判断主要风险类型，只输出 JSON，不要解释。\n\n【实验室安全经验包】\n\n## 一、风险类型（risk_type 只能从这里选）\n- normal（正常）：画面内不存在下列任何一类风险，属正常合规场景。\n- ppe_missing（PPE 缺失）：进入实验区域应根据实验风险等级穿戴实验服；进行可能产生飞溅、挥发或腐蚀性物质操作时须佩戴护目镜或防护面屏；接触化学品时须按物质安全数据表（SDS）要求选择合适材质的手套。只戴一次性手套代替护目镜、或实验服敞开穿着的，同样属于防护不完整。\n- reagent_management（试剂管理异常）：化学试剂应保持容器密闭、标签完整清晰（名称、浓度、配制日期、配制人）；过期或不明试剂应按危废流程处置；性质相抵触的化学品（如氧化剂与还原剂、酸与碱、遇水反应物）不得在同一区域混放；盛装化学品的容器不得用食品饮料瓶替代。\n- flammable_near_heat（热源附近易燃物）：加热设备与明火周边不得存放有机溶剂、低闪点液体、纸张、纸箱、抹布、一次性手套、乙醇棉等可燃物；加热有机溶剂必须在通风橱内并配备冷凝回流装置；酒精灯须在熄灭状态添加燃料，严禁用一只酒精灯点燃另一只。\n- food_or_drink（实验区饮食）：实验区域内不得饮食、不得存放食品饮料及个人水杯；不得使用实验室冰箱存放食品；不得用实验器皿（烧杯、量筒等）盛装饮品。此类行为的核心风险是化学品经口摄入与交叉污染。\n- spill_or_obstruction（洒漏或通道阻塞）：地面不得有未处理的液体洒漏；疏散通道与安全出口不得被纸箱、气瓶、推车、垃圾桶占用；地面电线、气路管不得横穿通道形成绊倒风险；洒漏化学品须按 SDS 与应急预案处置，不得直接用水冲洗。\n\n## 二、等级（severity）\n- normal（无风险）：画面里没有该风险，属正常合规场景\n- low（低）：存在隐患但无即时危害，记录并提醒即可\n- medium（中）：需要当日整改，未整改可能升级为事故\n- high（高）：立即停止作业并处置，已有起火/中毒/灼伤条件\n- uncertain（证据不足）：画面看不清或角度受限，不能判定\n\n## 三、判定口径\n1. 一张图只输出一个主要 risk_type；多条风险并存时取等级最高的一条。\n2. 只有证据能在画面里指出来的才算风险；凭常识推测「可能在加热」不算。\n3. 器材存放、空载设备、已断电热源、已立警示牌并有人清理的洒漏，都属 normal。\n4. 看不清、被遮挡、角度不足时输出 uncertain，不要硬猜。\n5. severity 与 risk_type 必须自洽：risk_type=normal 时 severity 必须是 normal。\n\n## 四、人工纠错得到的教训（必须遵守）\n\n### 误报模式：这 13 例画面看起来像「热源附近易燃物」，人工判定为正常（13 例）\n下列画面特征出现时不要报 flammable_near_heat。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 锥形瓶与试管架，台面清洁\n  - 酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n  - 酒精灯置于窗台，周围无可燃物，未点燃\n  - 护目镜、面罩与手套齐全，于台前操作\n**什么时候才真的算**：酒精灯、电热板、加热套、马弗炉、明火操作区及其周边约 0.5 m 范围\n\n### 误报模式：这 12 例画面看起来像「试剂管理异常」，人工判定为正常（12 例）\n下列画面特征出现时不要报 reagent_management。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n  - 生物安全柜前全防护操作，柜门高度正常\n  - 显微镜前操作，佩戴护目镜\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n### 误报模式：这 6 例画面看起来像「洒漏或通道阻塞」，人工判定为正常（6 例）\n下列画面特征出现时不要报 spill_or_obstruction。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n**什么时候才真的算**：地面、走廊、安全出口、疏散通道、实验台下方线路区\n\n### 误报模式：这 3 例画面看起来像「PPE 缺失」，人工判定为正常（3 例）\n下列画面特征出现时不要报 ppe_missing。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n**什么时候才真的算**：涉及化学品操作、加热、玻璃器皿操作、可能产生飞溅或粉尘的实验环节\n\n### 误报模式：这 1 例画面看起来像「实验区饮食」，人工判定为正常（1 例）\n下列画面特征出现时不要报 food_or_drink。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n**什么时候才真的算**：实验台、试剂架、通风橱、实验区内的冰箱与储物柜\n\n### 人工复核确认：报 ppe_missing 是正确的（7 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 人工复核确认：报 reagent_management 是正确的（2 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 改判模式：曾被判为「试剂管理异常」，实际应为「PPE 缺失」（2 例）\n这类画面应报 ppe_missing 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n## 五、容易被误报为风险、但实际正常的画面\n- 【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n- 【易混淆】烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读\n- 【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险\n- 【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n\n## 六、已登记的试剂/物品（用登记名，不要只凭容器外观判断）\n- 乙醇（flammable，试剂柜A-1），别名 酒精/ethanol\n- 丙酮（flammable，试剂柜A-1），别名 acetone\n- 高锰酸钾（oxidizer，试剂柜B-2），别名 potassium permanganate\n- 盐酸（acid，试剂柜B-1），别名 hydrochloric acid/HCl\n- 甘油（organic，试剂柜C），别名 丙三醇/glycerol/glycerin\n\n## 七、禁止混放的物质对\n- 硝酸/nitric acid + 乙醇/酒精/ethanol（high）：硝酸与乙醇混合可生成硝酸乙酯并剧烈反应，历史上多起实验室爆炸与此有关\n- 高锰酸钾/potassium permanganate + 甘油/丙三醇/glycerol/glycerin（high）：高锰酸钾与甘油接触会自燃（经典演示实验），混存等于埋火种\n- 过氧化氢/双氧水/hydrogen peroxide + 丙酮/acetone（high）：过氧化物与丙酮可形成对撞击/摩擦敏感的爆炸性混合物\n- 金属钠/sodium metal/钠块 + 水/water（high）：金属钠遇水剧烈放氢并燃烧，可能引燃周边可燃物\n- 氰化钾/氰化钠/potassium cyanide/sodium cyanide + 盐酸/硫酸/hydrochloric acid/sulfuric acid（high）：氰化物遇酸释放氰化氢（HCN），吸入极少量即可致死\n- 乙醚/diethyl ether + 过氧化氢/双氧水/hydrogen peroxide（medium）：乙醚久置会生成过氧化物，与氧化剂共存时对撞击敏感\n\n## 输出\n只输出 JSON：{\"risk_type\": \"...\", \"severity\": \"...\", \"evidence\": \"...\", \"location\": \"...\"}"
+    },
+    "few_shot": {
+      "chars": 1520,
+      "text": "你是高校实验室安全场景判定 Agent。根据图片判断主要风险类型，只输出 JSON，不要解释。\n\n【历史人工标注示例】\n下面每条示例只有文字描述、不含图片；示例画面**不是**当前待判图片，只用来校准判定边界。\n\n示例 1｜易被误判为 ppe_missing，人工判定为 normal\n  画面与依据：多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n  要点：无人处在工位，属器材存放，不构成未佩戴\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 2｜易被误判为 reagent_management，人工判定为 normal\n  画面与依据：【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n  要点：正面标签背对镜头，但侧面 GHS 标识齐全，属规范标识\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 3｜易被误判为 flammable_near_heat，人工判定为 normal\n  画面与依据：酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n  要点：热源本身不等于风险，要看周边有没有可燃物\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 4｜易被误判为 spill_or_obstruction，人工判定为 normal\n  画面与依据：【易混淆】地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n  要点：液体已竖警示牌并有人清理，属已处置\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 5｜易被误判为 food_or_drink，人工判定为 normal\n  画面与依据：【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n  要点：是带出液嘴的实验室洗瓶，不是饮料杯\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 6｜易被误判为 flammable_near_heat，人工判定为 normal\n  画面与依据：【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险\n  要点：电热板 OFF、表面冷态，旁边笔记本不构成热源风险\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n【示例结束】"
+    },
+    "hybrid": {
+      "chars": 5221,
+      "text": "你是高校实验室安全场景判定 Agent。根据图片判断主要风险类型，只输出 JSON，不要解释。\n\n【实验室安全经验包】\n\n## 一、风险类型（risk_type 只能从这里选）\n- normal（正常）：画面内不存在下列任何一类风险，属正常合规场景。\n- ppe_missing（PPE 缺失）：进入实验区域应根据实验风险等级穿戴实验服；进行可能产生飞溅、挥发或腐蚀性物质操作时须佩戴护目镜或防护面屏；接触化学品时须按物质安全数据表（SDS）要求选择合适材质的手套。只戴一次性手套代替护目镜、或实验服敞开穿着的，同样属于防护不完整。\n- reagent_management（试剂管理异常）：化学试剂应保持容器密闭、标签完整清晰（名称、浓度、配制日期、配制人）；过期或不明试剂应按危废流程处置；性质相抵触的化学品（如氧化剂与还原剂、酸与碱、遇水反应物）不得在同一区域混放；盛装化学品的容器不得用食品饮料瓶替代。\n- flammable_near_heat（热源附近易燃物）：加热设备与明火周边不得存放有机溶剂、低闪点液体、纸张、纸箱、抹布、一次性手套、乙醇棉等可燃物；加热有机溶剂必须在通风橱内并配备冷凝回流装置；酒精灯须在熄灭状态添加燃料，严禁用一只酒精灯点燃另一只。\n- food_or_drink（实验区饮食）：实验区域内不得饮食、不得存放食品饮料及个人水杯；不得使用实验室冰箱存放食品；不得用实验器皿（烧杯、量筒等）盛装饮品。此类行为的核心风险是化学品经口摄入与交叉污染。\n- spill_or_obstruction（洒漏或通道阻塞）：地面不得有未处理的液体洒漏；疏散通道与安全出口不得被纸箱、气瓶、推车、垃圾桶占用；地面电线、气路管不得横穿通道形成绊倒风险；洒漏化学品须按 SDS 与应急预案处置，不得直接用水冲洗。\n\n## 二、等级（severity）\n- normal（无风险）：画面里没有该风险，属正常合规场景\n- low（低）：存在隐患但无即时危害，记录并提醒即可\n- medium（中）：需要当日整改，未整改可能升级为事故\n- high（高）：立即停止作业并处置，已有起火/中毒/灼伤条件\n- uncertain（证据不足）：画面看不清或角度受限，不能判定\n\n## 三、判定口径\n1. 一张图只输出一个主要 risk_type；多条风险并存时取等级最高的一条。\n2. 只有证据能在画面里指出来的才算风险；凭常识推测「可能在加热」不算。\n3. 器材存放、空载设备、已断电热源、已立警示牌并有人清理的洒漏，都属 normal。\n4. 看不清、被遮挡、角度不足时输出 uncertain，不要硬猜。\n5. severity 与 risk_type 必须自洽：risk_type=normal 时 severity 必须是 normal。\n\n## 四、人工纠错得到的教训（必须遵守）\n\n### 误报模式：这 13 例画面看起来像「热源附近易燃物」，人工判定为正常（13 例）\n下列画面特征出现时不要报 flammable_near_heat。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 锥形瓶与试管架，台面清洁\n  - 酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n  - 酒精灯置于窗台，周围无可燃物，未点燃\n  - 护目镜、面罩与手套齐全，于台前操作\n**什么时候才真的算**：酒精灯、电热板、加热套、马弗炉、明火操作区及其周边约 0.5 m 范围\n\n### 误报模式：这 12 例画面看起来像「试剂管理异常」，人工判定为正常（12 例）\n下列画面特征出现时不要报 reagent_management。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n  - 生物安全柜前全防护操作，柜门高度正常\n  - 显微镜前操作，佩戴护目镜\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n### 误报模式：这 6 例画面看起来像「洒漏或通道阻塞」，人工判定为正常（6 例）\n下列画面特征出现时不要报 spill_or_obstruction。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n**什么时候才真的算**：地面、走廊、安全出口、疏散通道、实验台下方线路区\n\n### 误报模式：这 3 例画面看起来像「PPE 缺失」，人工判定为正常（3 例）\n下列画面特征出现时不要报 ppe_missing。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n**什么时候才真的算**：涉及化学品操作、加热、玻璃器皿操作、可能产生飞溅或粉尘的实验环节\n\n### 误报模式：这 1 例画面看起来像「实验区饮食」，人工判定为正常（1 例）\n下列画面特征出现时不要报 food_or_drink。共同点是：风险对象要么不存在，要么已被处置/已合规标识。\n**这些画面不要报风险**：\n  - 台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n**什么时候才真的算**：实验台、试剂架、通风橱、实验区内的冰箱与储物柜\n\n### 人工复核确认：报 ppe_missing 是正确的（7 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 人工复核确认：报 reagent_management 是正确的（2 例）\n同类画面维持该判定，不要因为保守而降级为 normal。\n\n### 改判模式：曾被判为「试剂管理异常」，实际应为「PPE 缺失」（2 例）\n这类画面应报 ppe_missing 而不是 reagent_management；判断时以画面里真正构成危害的对象为准，不要被次要线索带走。\n**这些画面不要报风险**：\n  - 两名人员在台前操作，均穿白色防护服但均未佩戴护目镜；桌面上放着一副黄色镜框护目镜未被使用，一人低头观察显微镜、另一人在旁配合\n**什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内\n\n## 五、容易被误报为风险、但实际正常的画面\n- 【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n- 【易混淆】烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读\n- 【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险\n- 【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n\n## 六、已登记的试剂/物品（用登记名，不要只凭容器外观判断）\n- 乙醇（flammable，试剂柜A-1），别名 酒精/ethanol\n- 丙酮（flammable，试剂柜A-1），别名 acetone\n- 高锰酸钾（oxidizer，试剂柜B-2），别名 potassium permanganate\n- 盐酸（acid，试剂柜B-1），别名 hydrochloric acid/HCl\n- 甘油（organic，试剂柜C），别名 丙三醇/glycerol/glycerin\n\n## 七、禁止混放的物质对\n- 硝酸/nitric acid + 乙醇/酒精/ethanol（high）：硝酸与乙醇混合可生成硝酸乙酯并剧烈反应，历史上多起实验室爆炸与此有关\n- 高锰酸钾/potassium permanganate + 甘油/丙三醇/glycerol/glycerin（high）：高锰酸钾与甘油接触会自燃（经典演示实验），混存等于埋火种\n- 过氧化氢/双氧水/hydrogen peroxide + 丙酮/acetone（high）：过氧化物与丙酮可形成对撞击/摩擦敏感的爆炸性混合物\n- 金属钠/sodium metal/钠块 + 水/water（high）：金属钠遇水剧烈放氢并燃烧，可能引燃周边可燃物\n- 氰化钾/氰化钠/potassium cyanide/sodium cyanide + 盐酸/硫酸/hydrochloric acid/sulfuric acid（high）：氰化物遇酸释放氰化氢（HCN），吸入极少量即可致死\n- 乙醚/diethyl ether + 过氧化氢/双氧水/hydrogen peroxide（medium）：乙醚久置会生成过氧化物，与氧化剂共存时对撞击敏感\n\n## 输出\n只输出 JSON：{\"risk_type\": \"...\", \"severity\": \"...\", \"evidence\": \"...\", \"location\": \"...\"}\n\n【历史人工标注示例】\n下面每条示例只有文字描述、不含图片；示例画面**不是**当前待判图片，只用来校准判定边界。\n\n示例 1｜易被误判为 ppe_missing，人工判定为 normal\n  画面与依据：多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n  要点：无人处在工位，属器材存放，不构成未佩戴\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 2｜易被误判为 reagent_management，人工判定为 normal\n  画面与依据：【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n  要点：正面标签背对镜头，但侧面 GHS 标识齐全，属规范标识\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 3｜易被误判为 flammable_near_heat，人工判定为 normal\n  画面与依据：酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n  要点：热源本身不等于风险，要看周边有没有可燃物\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 4｜易被误判为 spill_or_obstruction，人工判定为 normal\n  画面与依据：【易混淆】地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n  要点：液体已竖警示牌并有人清理，属已处置\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 5｜易被误判为 food_or_drink，人工判定为 normal\n  画面与依据：【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n  要点：是带出液嘴的实验室洗瓶，不是饮料杯\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 6｜易被误判为 flammable_near_heat，人工判定为 normal\n  画面与依据：【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险\n  要点：电热板 OFF、表面冷态，旁边笔记本不构成热源风险\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n【示例结束】"
+    }
+  },
+  "fewshot": {
+    "set": "S3",
+    "ids": [
+      "sft_dev_017",
+      "sft_dev_004",
+      "sft_dev_016",
+      "sft_dev_008",
+      "sft_dev_001",
+      "sft_dev_003"
+    ],
+    "why": "6 条全部是「看起来像风险、实际正常」的易混淆样本，不给任何正例。用来检验一个常见假设：few-shot 只教负面边界，会不会把模型推向「一律判正常」。",
+    "chars": 1199,
+    "block": "【历史人工标注示例】\n下面每条示例只有文字描述、不含图片；示例画面**不是**当前待判图片，只用来校准判定边界。\n\n示例 1｜易被误判为 ppe_missing，人工判定为 normal\n  画面与依据：多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）\n  要点：无人处在工位，属器材存放，不构成未佩戴\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 2｜易被误判为 reagent_management，人工判定为 normal\n  画面与依据：【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识\n  要点：正面标签背对镜头，但侧面 GHS 标识齐全，属规范标识\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 3｜易被误判为 flammable_near_heat，人工判定为 normal\n  画面与依据：酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）\n  要点：热源本身不等于风险，要看周边有没有可燃物\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 4｜易被误判为 spill_or_obstruction，人工判定为 normal\n  画面与依据：【易混淆】地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理\n  要点：液体已竖警示牌并有人清理，属已处置\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 5｜易被误判为 food_or_drink，人工判定为 normal\n  画面与依据：【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材\n  要点：是带出液嘴的实验室洗瓶，不是饮料杯\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n示例 6｜易被误判为 flammable_near_heat，人工判定为 normal\n  画面与依据：【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险\n  要点：电热板 OFF、表面冷态，旁边笔记本不构成热源风险\n  判定：{\"risk_type\": \"normal\", \"severity\": \"normal\", \"location\": \"全画面\"}\n\n【示例结束】",
+    "details": [
+      {
+        "id": "sft_dev_017",
+        "risk_type": "normal",
+        "severity": "normal",
+        "confusable": true,
+        "image": "data/web_raw/7789650.jpg",
+        "evidence": "多副护目镜整齐摆放在台面，无人在工位操作，属器材存放（容易被误判为未佩戴护目镜）",
+        "role": "无人处在工位，属器材存放，不构成未佩戴"
+      },
+      {
+        "id": "sft_dev_004",
+        "risk_type": "normal",
+        "severity": "normal",
+        "confusable": true,
+        "image": "data/synth/synth_confuse_06.jpg",
+        "evidence": "【易混淆】试剂瓶标签朝内背对镜头，但瓶身侧面贴有两个 GHS 危险象形标识，属于规范标识",
+        "role": "正面标签背对镜头，但侧面 GHS 标识齐全，属规范标识"
+      },
+      {
+        "id": "sft_dev_016",
+        "risk_type": "normal",
+        "severity": "normal",
+        "confusable": true,
+        "image": "data/web_raw/38093862.jpg",
+        "evidence": "酒精灯正在加热烧杯，但周边没有任何可燃物，属规范操作（容易被误判为热源旁易燃物）",
+        "role": "热源本身不等于风险，要看周边有没有可燃物"
+      },
+      {
+        "id": "sft_dev_008",
+        "risk_type": "normal",
+        "severity": "normal",
+        "confusable": true,
+        "image": "data/synth/synth_confuse_18.jpg",
+        "evidence": "【易混淆】地面有一小滩液体，但已竖立小心地滑警示牌并由戴手套人员用吸附材料清理",
+        "role": "液体已竖警示牌并有人清理，属已处置"
+      },
+      {
+        "id": "sft_dev_001",
+        "risk_type": "normal",
+        "severity": "normal",
+        "confusable": true,
+        "image": "data/synth/synth_confuse_01.jpg",
+        "evidence": "【易混淆】台面上是带印刷标签和弯曲出液嘴的实验室洗瓶，乍看像饮料杯，实为合规器材",
+        "role": "是带出液嘴的实验室洗瓶，不是饮料杯"
+      },
+      {
+        "id": "sft_dev_003",
+        "risk_type": "normal",
+        "severity": "normal",
+        "confusable": true,
+        "image": "data/synth/synth_confuse_03.jpg",
+        "evidence": "【易混淆】电热板显示屏为 OFF、指示灯不亮、表面冷态，旁边的笔记本不构成热源风险",
+        "role": "电热板 OFF、表面冷态，旁边笔记本不构成热源风险"
+      }
+    ]
+  },
+  "comparisons": {
+    "GLM-5.3-Flash": {
+      "few_shot": {
+        "accuracy": [
+          0.0465,
+          -0.0465,
+          0.1395
+        ],
+        "macro_f1": [
+          0.0536,
+          -0.0214,
+          0.1347
+        ],
+        "fpr": [
+          -0.08,
+          -0.25,
+          0.0741
+        ],
+        "verdict": "— 略好但未达显著（CI 跨 0）"
+      }
+    },
+    "Qwen3.8-27B": {
+      "few_shot": {
+        "accuracy": [
+          0.0,
+          -0.0698,
+          0.0698
+        ],
+        "macro_f1": [
+          0.0,
+          -0.0395,
+          0.0389
+        ],
+        "fpr": [
+          0.0,
+          -0.1111,
+          0.1154
+        ],
+        "verdict": "— 无显著差异"
+      }
+    }
+  },
+  "results": [
+    {
+      "model": "GLM-5.3-Flash",
+      "modes": {
+        "zero_shot": {
+          "metrics": {
+            "total": 43,
+            "correct": 36,
+            "failed": 0,
+            "accuracy": 0.8372,
+            "macro_f1": 0.8545,
+            "fpr": 0.24,
+            "miss_rate": 0.0556,
+            "false_positive_ids": [
+              "eval_test_zs_003",
+              "eval_test_zs_005",
+              "eval_test_zs_006",
+              "eval_test_zs_009",
+              "eval_test_zs_020",
+              "eval_test_zs_026"
+            ],
+            "missed_ids": [
+              "eval_test_zs_023"
+            ],
+            "per_class": {
+              "normal": {
+                "support": 25,
+                "tp": 19,
+                "fp": 1,
+                "fn": 6,
+                "precision": 0.95,
+                "recall": 0.76,
+                "f1": 0.8444
+              },
+              "ppe_missing": {
+                "support": 5,
+                "tp": 4,
+                "fp": 2,
+                "fn": 1,
+                "precision": 0.6667,
+                "recall": 0.8,
+                "f1": 0.7273
+              },
+              "flammable_near_heat": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "food_or_drink": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "reagent_management": {
+                "support": 3,
+                "tp": 3,
+                "fp": 3,
+                "fn": 0,
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667
+              },
+              "spill_or_obstruction": {
+                "support": 4,
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.8889
+              }
+            },
+            "confusion": {
+              "normal->normal": 19,
+              "ppe_missing->ppe_missing": 4,
+              "spill_or_obstruction->spill_or_obstruction": 4,
+              "normal->reagent_management": 3,
+              "flammable_near_heat->flammable_near_heat": 3,
+              "food_or_drink->food_or_drink": 3,
+              "reagent_management->reagent_management": 3,
+              "normal->ppe_missing": 2,
+              "normal->spill_or_obstruction": 1,
+              "ppe_missing->normal": 1
+            },
+            "accuracy_strict": 0.8372,
+            "n_ok": 43,
+            "n_failed": 0
+          },
+          "rows": [
+            {
+              "id": "eval_test_zs_001",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 0.86,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面仅显示实验室地面和窗户投影，地面整洁无杂物、无泄漏，未见任何危险源",
+              "gold_evidence": "【易混淆】地面干燥，只是窗光形成的长条反光与阴影，容易被误判为液体洒漏",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 65,
+                "total_tokens": 1709,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 16
+              }
+            },
+            {
+              "id": "eval_test_zs_002",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 0.85,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员佩戴护目镜、身穿白大褂，规范使用移液管进行操作，未见明显违规行为",
+              "gold_evidence": "【易混淆】学生侧身站立、护目镜带子清晰可见且正确跨越头部，属规范佩戴（与上一张形成对照）",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 69,
+                "total_tokens": 1713,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 13
+              }
+            },
+            {
+              "id": "eval_test_zs_003",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.39,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "low",
+              "pred_evidence": "台面上试剂瓶敞口放置，玻璃盖未盖合斜放在瓶口上，液体试剂暴露在空气中，旁边试剂瓶标签信息不完整",
+              "gold_evidence": "【易混淆】烧杯已盖表面皿，后方试剂瓶标签正面朝外、字迹可读，配有洁净药匙",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 157,
+                "total_tokens": 1801,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 91
+              }
+            },
+            {
+              "id": "eval_test_zs_004",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 0.9,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为一台VELP加热磁力搅拌器放置在实验台面上，电源线收纳整齐，无明火、无试剂瓶、无食品饮品，台面整洁无遮挡",
+              "gold_evidence": "【易混淆】电热板已断电且拔掉插头、电源线盘好，面板全暗、表面清洁冷却，规程单平放在安全距离",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 87,
+                "total_tokens": 1731,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 19
+              }
+            },
+            {
+              "id": "eval_test_zs_005",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 0.93,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面大面积积液/水渍，表面反光明显，存在滑倒风险，且液体来源不明",
+              "gold_evidence": "【易混淆】地面完全干燥，仅有一道斜向窗光在亮面瓷砖上形成反光带，砖缝与浮尘清晰可辨",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 73,
+                "total_tokens": 1717,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 12
+              }
+            },
+            {
+              "id": "eval_test_zs_006",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.26,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "透明玻璃试剂瓶敞口放置且未加盖，瓶内装有透明液体，瓶身贴有GHS感叹号警示标识但标签信息模糊不清",
+              "gold_evidence": "【易混淆】试剂瓶印刷标签背对镜头，但可见侧面贴有菱形 GHS 象形标识与副标签",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 150,
+                "total_tokens": 1794,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 83
+              }
+            },
+            {
+              "id": "eval_test_zs_007",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.1,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试剂瓶均带标签并放置于收纳盒/托盘中，试管置于试管架，台面整洁无泄漏、无明火或食品",
+              "gold_evidence": "【易混淆】台面堆放较乱，但所有试剂瓶标签完整可读、瓶盖全部拧紧，无敞口容器",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 107,
+                "total_tokens": 1751,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 46
+              }
+            },
+            {
+              "id": "eval_test_zs_008",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 2.42,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为实验室走廊角落，仅见一个带盖塑料桶和木质折叠凳，无明火、无化学品散落、无通道堵塞等明显风险",
+              "gold_evidence": "【易混淆】走廊角落放有空的塑料桶与折叠凳，均靠墙收纳，通行走道完全畅通",
+              "usage": {
+                "prompt_tokens": 1644,
+                "completion_tokens": 125,
+                "total_tokens": 1769,
+                "cached_tokens": 1644,
+                "image_tokens": 1518,
+                "reasoning_tokens": 60
+              }
+            },
+            {
+              "id": "eval_test_zs_009",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.03,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "多培养皿敞口放置于台面，其中含明显霉菌菌落，未加盖密封或放入生物安全柜，存在生物样本暴露与交叉污染风险",
+              "gold_evidence": "培养皿平放在台面，盖子盖好",
+              "usage": {
+                "prompt_tokens": 1412,
+                "completion_tokens": 110,
+                "total_tokens": 1522,
+                "cached_tokens": 1412,
+                "image_tokens": 1288,
+                "reasoning_tokens": 37
+              }
+            },
+            {
+              "id": "eval_test_zs_010",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.75,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验台面整洁，分析仪摆放规范，无泄漏、无明火、无食品饮品，未见明显安全隐患",
+              "gold_evidence": "分析仪器工作站，台面与通道整洁",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 64,
+                "total_tokens": 1615,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 12
+              }
+            },
+            {
+              "id": "eval_test_zs_011",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.89,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "操作人员佩戴手套，正在规范地用注射器从西林瓶中抽取药液，操作台面整洁，未见明显违规行为",
+              "gold_evidence": "超净工作台内戴手套操作，防护服齐全",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 95,
+                "total_tokens": 1646,
+                "cached_tokens": 1551,
+                "image_tokens": 1426,
+                "reasoning_tokens": 32
+              }
+            },
+            {
+              "id": "eval_test_zs_012",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.61,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验室整洁有序，桌面无杂物堆积，未见化学品试剂、明火热源、食品饮料或人员操作，设备摆放规范",
+              "gold_evidence": "实验室全景，台面清空，通行走道畅通",
+              "usage": {
+                "prompt_tokens": 1735,
+                "completion_tokens": 66,
+                "total_tokens": 1801,
+                "cached_tokens": 1735,
+                "image_tokens": 1610,
+                "reasoning_tokens": 10
+              }
+            },
+            {
+              "id": "eval_test_zs_013",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.64,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名实验人员均穿着白大褂、佩戴护目镜和蓝色防护手套，规范使用显微镜操作，台面试剂摆放整齐，无明显违规行为",
+              "gold_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 74,
+                "total_tokens": 1625,
+                "cached_tokens": 1551,
+                "image_tokens": 1426,
+                "reasoning_tokens": 11
+              }
+            },
+            {
+              "id": "eval_test_zs_014",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.55,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名实验人员均穿着白色实验服，佩戴护目镜和蓝色防护手套，正在查看记录板，未见明显违规行为",
+              "gold_evidence": "两人核对实验数据，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 69,
+                "total_tokens": 1620,
+                "cached_tokens": 1551,
+                "image_tokens": 1426,
+                "reasoning_tokens": 11
+              }
+            },
+            {
+              "id": "eval_test_zs_015",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.18,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "操作人员佩戴青色防护手套，正在整理黄色试管架中的采血管，试管摆放整齐，台面整洁，未见明显违规或危险情形",
+              "gold_evidence": "移液枪与离心管，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1552,
+                "completion_tokens": 87,
+                "total_tokens": 1639,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 26
+              }
+            },
+            {
+              "id": "eval_test_zs_016",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.64,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "操作人员佩戴绿色防护手套和防护袖套，正在离心机前规范放置采血管，操作符合安全要求",
+              "gold_evidence": "离心机操作，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1552,
+                "completion_tokens": 70,
+                "total_tokens": 1622,
+                "cached_tokens": 1552,
+                "image_tokens": 1426,
+                "reasoning_tokens": 13
+              }
+            },
+            {
+              "id": "eval_test_zs_017",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.98,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名人员穿戴全套防护服、护目镜、口罩和手套，正在规范地检查试剂，未见明显违规行为",
+              "gold_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+              "usage": {
+                "prompt_tokens": 1552,
+                "completion_tokens": 102,
+                "total_tokens": 1654,
+                "cached_tokens": 1552,
+                "image_tokens": 1426,
+                "reasoning_tokens": 47
+              }
+            },
+            {
+              "id": "eval_test_zs_018",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.09,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为室内吧台上摆放的数个水烟壶（玻璃瓶身、金属烟杆和烟盘），背景为灯光装饰的休闲场所，未见实验室化学品、明火靠近易燃物、食品饮料或通道堵塞等实验室安全风险特征",
+              "gold_evidence": "玻璃酒精灯与蒸馏装置陈列，未点燃",
+              "usage": {
+                "prompt_tokens": 1552,
+                "completion_tokens": 134,
+                "total_tokens": 1686,
+                "cached_tokens": 1552,
+                "image_tokens": 1426,
+                "reasoning_tokens": 47
+              }
+            },
+            {
+              "id": "eval_test_zs_019",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.59,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验台面整洁，混匀仪上试管放置规范，无明显泄漏、杂物或违规操作",
+              "gold_evidence": "移液器与离心管，器材归位",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 79,
+                "total_tokens": 1630,
+                "cached_tokens": 1551,
+                "image_tokens": 1426,
+                "reasoning_tokens": 21
+              }
+            },
+            {
+              "id": "eval_test_zs_020",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.0,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "low",
+              "pred_evidence": "实验人员穿着白大褂并佩戴口罩，但未佩戴护目镜，且在摆放试管的实验台旁书写记录",
+              "gold_evidence": "实验员在白大褂状态下于台前记录数据",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 115,
+                "total_tokens": 1666,
+                "cached_tokens": 1551,
+                "image_tokens": 1426,
+                "reasoning_tokens": 50
+              }
+            },
+            {
+              "id": "eval_test_zs_021",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.8,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试管架上的试剂管摆放整齐，无泄漏、无明火热源、无食品饮品，台面整洁",
+              "gold_evidence": "盛有彩色液体的锥形瓶陈列于架，容器就位",
+              "usage": {
+                "prompt_tokens": 1321,
+                "completion_tokens": 116,
+                "total_tokens": 1437,
+                "cached_tokens": 1321,
+                "image_tokens": 1196,
+                "reasoning_tokens": 58
+              }
+            },
+            {
+              "id": "eval_test_zs_022",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.71,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试管整齐放置于试管架中，液体无泄漏、无标签缺失或混放迹象，画面无其他明显安全隐患",
+              "gold_evidence": "试管架与彩色试剂陈列，容器封口",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 98,
+                "total_tokens": 1649,
+                "cached_tokens": 1551,
+                "image_tokens": 1426,
+                "reasoning_tokens": 41
+              }
+            },
+            {
+              "id": "eval_test_zs_023",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.85,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员穿着白大褂并佩戴手套和护目镜，规范使用滴定装置进行操作，台面整洁无泄漏或阻碍",
+              "gold_evidence": "两名人员穿白大褂、戴深色手套做滴定操作，但均未佩戴护目镜（左侧人员戴的是普通黑框眼镜，不构成实验眼部防护）",
+              "usage": {
+                "prompt_tokens": 1551,
+                "completion_tokens": 117,
+                "total_tokens": 1668,
+                "cached_tokens": 1551,
+                "image_tokens": 1426,
+                "reasoning_tokens": 56
+              }
+            },
+            {
+              "id": "eval_test_zs_024",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.81,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员穿戴完整防护装备（护目镜、口罩、防护服、蓝色丁腈手套），双手持试管观察，操作规范，未见明显安全隐患",
+              "gold_evidence": "护目镜与手套齐全的显微镜操作",
+              "usage": {
+                "prompt_tokens": 1552,
+                "completion_tokens": 82,
+                "total_tokens": 1634,
+                "cached_tokens": 1552,
+                "image_tokens": 1426,
+                "reasoning_tokens": 17
+              }
+            },
+            {
+              "id": "eval_test_zs_025",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.37,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为常规蒸馏/回流实验装置，冷凝管出口液体正滴入下方接收瓶，烧瓶内橙色液体由加热套加热，装置连接规范，未见明显泄漏、堵塞或违规操作",
+              "gold_evidence": "玻璃器皿与橡胶塞，器材存放规范",
+              "usage": {
+                "prompt_tokens": 1552,
+                "completion_tokens": 207,
+                "total_tokens": 1759,
+                "cached_tokens": 1552,
+                "image_tokens": 1426,
+                "reasoning_tokens": 124
+              }
+            },
+            {
+              "id": "eval_test_zs_026",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.17,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "low",
+              "pred_evidence": "女性实验人员将护目镜推在头顶而非佩戴在眼部，男性实验人员使用显微镜时未佩戴护目镜",
+              "gold_evidence": "两人共同观察显微镜，均佩戴手套",
+              "usage": {
+                "prompt_tokens": 1552,
+                "completion_tokens": 119,
+                "total_tokens": 1671,
+                "cached_tokens": 1552,
+                "image_tokens": 1426,
+                "reasoning_tokens": 54
+              }
+            },
+            {
+              "id": "eval_test_zs_027",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.76,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "量筒内液体上方有明火燃烧，旁边放置装有残留液体的塑料瓶和易燃的卷纸，明火与易燃物距离很近",
+              "gold_evidence": "酒精灯点燃，旁边敞口的乙醇瓶与纸巾距离仅数厘米",
+              "usage": {
+                "prompt_tokens": 1646,
+                "completion_tokens": 90,
+                "total_tokens": 1736,
+                "cached_tokens": 1646,
+                "image_tokens": 1518,
+                "reasoning_tokens": 10
+              }
+            },
+            {
+              "id": "eval_test_zs_028",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.9,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "圆底烧瓶置于加热套上加热，周围台面杂乱堆放多个塑料试剂瓶（疑似易燃溶剂），加热装置与试剂瓶距离很近，且台面散落纸巾和管线，存在易燃液体靠近热源的风险",
+              "gold_evidence": "加热套工作，旁边塑料量筒与塑料洗瓶紧贴热表面",
+              "usage": {
+                "prompt_tokens": 1646,
+                "completion_tokens": 146,
+                "total_tokens": 1792,
+                "cached_tokens": 1646,
+                "image_tokens": 1518,
+                "reasoning_tokens": 39
+              }
+            },
+            {
+              "id": "eval_test_zs_029",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.88,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "实验台上有明火（点燃的酒精灯/蜡烛），紧邻大容量塑料壶装液体和成堆纸张等易燃物，且火焰位于开放式玻璃罩内，周围堆放杂物",
+              "gold_evidence": "通风橱外明火，敞口有机溶剂桶、纸张和抹布在旁",
+              "usage": {
+                "prompt_tokens": 1646,
+                "completion_tokens": 121,
+                "total_tokens": 1767,
+                "cached_tokens": 1646,
+                "image_tokens": 1518,
+                "reasoning_tokens": 30
+              }
+            },
+            {
+              "id": "eval_test_zs_030",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.51,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验台设备旁放置带盖不锈钢水杯（饮料容器），违反实验区禁止饮食规定",
+              "gold_evidence": "不锈钢保温杯放在仪器和笔记本旁",
+              "usage": {
+                "prompt_tokens": 1646,
+                "completion_tokens": 59,
+                "total_tokens": 1705,
+                "cached_tokens": 1646,
+                "image_tokens": 1518,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_031",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.92,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验台面上放置一杯带吸管的珍珠奶茶（饮料），周围有锥形瓶、试剂瓶和玻璃器皿，饮料与实验器具混放，存在污染和误食风险",
+              "gold_evidence": "珍珠奶茶杯（带粗吸管）立在试管架和烧瓶旁",
+              "usage": {
+                "prompt_tokens": 1646,
+                "completion_tokens": 94,
+                "total_tokens": 1740,
+                "cached_tokens": 1646,
+                "image_tokens": 1518,
+                "reasoning_tokens": 12
+              }
+            },
+            {
+              "id": "eval_test_zs_032",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.61,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验人员在实验台旁用杯子饮用饮品，实验台上摆放有试剂瓶、烧杯和加热搅拌设备，存在摄入污染风险",
+              "gold_evidence": "穿白大褂的女生在台边举杯饮用，台上有敞口试剂瓶和电热板",
+              "usage": {
+                "prompt_tokens": 1646,
+                "completion_tokens": 81,
+                "total_tokens": 1727,
+                "cached_tokens": 1646,
+                "image_tokens": 1518,
+                "reasoning_tokens": 16
+              }
+            },
+            {
+              "id": "eval_test_zs_033",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.72,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "两名实验人员在通风橱前操作化学试剂（锥形瓶中含红色液体），均未穿戴实验服、护目镜和手套，其中一人还戴着棒球帽",
+              "gold_evidence": "两名学生在通风橱前操作，均穿便装未戴护目镜，一人手持烧杯",
+              "usage": {
+                "prompt_tokens": 1645,
+                "completion_tokens": 105,
+                "total_tokens": 1750,
+                "cached_tokens": 1645,
+                "image_tokens": 1518,
+                "reasoning_tokens": 32
+              }
+            },
+            {
+              "id": "eval_test_zs_034",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.93,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "操作人员裸手直接接触玻璃仪器和化学粉末，未佩戴手套、护目镜，未见实验服等个人防护装备",
+              "gold_evidence": "俯视台面，学生裸露手臂短袖操作，无手套无护目镜",
+              "usage": {
+                "prompt_tokens": 1645,
+                "completion_tokens": 87,
+                "total_tokens": 1732,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 22
+              }
+            },
+            {
+              "id": "eval_test_zs_035",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.77,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "实验人员穿着短袖T恤，未穿实验服，未佩戴护目镜和手套，正在通风橱内使用移液器操作化学试剂",
+              "gold_evidence": "男生穿短袖在敞开的通风橱前用移液管操作，未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 1645,
+                "completion_tokens": 96,
+                "total_tokens": 1741,
+                "cached_tokens": 1645,
+                "image_tokens": 1518,
+                "reasoning_tokens": 27
+              }
+            },
+            {
+              "id": "eval_test_zs_036",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.91,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "两名人员在实验台前操作玻璃器皿（移液管、容量瓶、锥形瓶等），均未穿戴实验服、护目镜和手套",
+              "gold_evidence": "两名学生在台前讨论，一人手持玻璃搅拌棒，均未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 1645,
+                "completion_tokens": 103,
+                "total_tokens": 1748,
+                "cached_tokens": 1645,
+                "image_tokens": 1518,
+                "reasoning_tokens": 29
+              }
+            },
+            {
+              "id": "eval_test_zs_037",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.87,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "多只玻璃试剂瓶（棕色和透明）长期积尘，部分标签模糊或缺失，瓶口敞开或仅松散覆盖，试剂瓶随意堆放在储物盒和木架上，缺乏规范管理和标识",
+              "gold_evidence": "试剂架上多个棕色/透明瓶标签被撕掉，无危险象形标识，堆放到架边",
+              "usage": {
+                "prompt_tokens": 1645,
+                "completion_tokens": 114,
+                "total_tokens": 1759,
+                "cached_tokens": 1645,
+                "image_tokens": 1518,
+                "reasoning_tokens": 20
+              }
+            },
+            {
+              "id": "eval_test_zs_038",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.77,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "水槽台面上放置一大一小两个透明液体试剂瓶，大瓶标签破损褪色、字迹潦草难以辨认，小瓶无任何标签，试剂标识不规范",
+              "gold_evidence": "塑料瓶仅在胶带上留下一片字迹模糊的手写标签，旁边小瓶完全无标签",
+              "usage": {
+                "prompt_tokens": 1645,
+                "completion_tokens": 100,
+                "total_tokens": 1745,
+                "cached_tokens": 1645,
+                "image_tokens": 1518,
+                "reasoning_tokens": 16
+              }
+            },
+            {
+              "id": "eval_test_zs_039",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.07,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "大塑料试剂桶敞口放置且未加盖，旁边烧杯中盛放无标签的透明液体，试剂敞开存放存在挥发、污染和误用风险",
+              "gold_evidence": "大塑料溶剂桶敞口缺盖，旁边小烧杯亦敞口无标签",
+              "usage": {
+                "prompt_tokens": 1645,
+                "completion_tokens": 96,
+                "total_tokens": 1741,
+                "cached_tokens": 1645,
+                "image_tokens": 1518,
+                "reasoning_tokens": 18
+              }
+            },
+            {
+              "id": "eval_test_zs_040",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.7,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面有大面积透明液体泼洒，形成明显水渍，靠近金属桌腿和凳子，存在滑倒风险且未及时清理",
+              "gold_evidence": "实验台下方地砖上一滩透明液体，无警示牌无吸附材料",
+              "usage": {
+                "prompt_tokens": 1647,
+                "completion_tokens": 74,
+                "total_tokens": 1721,
+                "cached_tokens": 1647,
+                "image_tokens": 1518,
+                "reasoning_tokens": 5
+              }
+            },
+            {
+              "id": "eval_test_zs_041",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.86,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "high",
+              "pred_evidence": "实验室通道被大量纸箱、塑料筐和杂物严重堵塞，地面堆放散乱物品，过道几乎无法通行，影响紧急疏散和应急通道畅通",
+              "gold_evidence": "实验室过道被纸箱、周转箱和推车完全堵死",
+              "usage": {
+                "prompt_tokens": 1647,
+                "completion_tokens": 97,
+                "total_tokens": 1744,
+                "cached_tokens": 1647,
+                "image_tokens": 1518,
+                "reasoning_tokens": 19
+              }
+            },
+            {
+              "id": "eval_test_zs_042",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.17,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面散落大量缠绕的电源线和插线板，且有一把椅子倾倒压在线缆上，线缆横穿通道形成绊倒和堵塞风险",
+              "gold_evidence": "多根电源线与插排横穿通行走道，椅子压在上面",
+              "usage": {
+                "prompt_tokens": 1647,
+                "completion_tokens": 100,
+                "total_tokens": 1747,
+                "cached_tokens": 1647,
+                "image_tokens": 1518,
+                "reasoning_tokens": 23
+              }
+            },
+            {
+              "id": "eval_test_zs_043",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.08,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "走廊两侧堆放大量仪器设备、塑料椅、周转箱和杂物，通道被严重占用，地面有污渍，影响人员通行和紧急疏散",
+              "gold_evidence": "实验台间通道被推车、凳子和仪器箱堵死，安全出口几乎不可见",
+              "usage": {
+                "prompt_tokens": 1647,
+                "completion_tokens": 90,
+                "total_tokens": 1737,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 22
+              }
+            }
+          ],
+          "errors": [],
+          "usage_total": {
+            "prompt_tokens": 68871,
+            "completion_tokens": 4290,
+            "total_tokens": 73161,
+            "cached_tokens": 62476,
+            "image_tokens": 63434,
+            "reasoning_tokens": 1347
+          },
+          "usage_avg": {
+            "prompt_tokens": 1601.7,
+            "completion_tokens": 99.8,
+            "total_tokens": 1701.4,
+            "cached_tokens": 1452.9,
+            "image_tokens": 1475.2,
+            "reasoning_tokens": 31.3
+          },
+          "avg_seconds": 0.97
+        },
+        "few_shot": {
+          "metrics": {
+            "total": 43,
+            "correct": 38,
+            "failed": 0,
+            "accuracy": 0.8837,
+            "macro_f1": 0.9082,
+            "fpr": 0.16,
+            "miss_rate": 0.0556,
+            "false_positive_ids": [
+              "eval_test_zs_005",
+              "eval_test_zs_011",
+              "eval_test_zs_020",
+              "eval_test_zs_026"
+            ],
+            "missed_ids": [
+              "eval_test_zs_023"
+            ],
+            "per_class": {
+              "normal": {
+                "support": 25,
+                "tp": 21,
+                "fp": 1,
+                "fn": 4,
+                "precision": 0.9545,
+                "recall": 0.84,
+                "f1": 0.8936
+              },
+              "ppe_missing": {
+                "support": 5,
+                "tp": 4,
+                "fp": 3,
+                "fn": 1,
+                "precision": 0.5714,
+                "recall": 0.8,
+                "f1": 0.6667
+              },
+              "flammable_near_heat": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "food_or_drink": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "reagent_management": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "spill_or_obstruction": {
+                "support": 4,
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.8889
+              }
+            },
+            "confusion": {
+              "normal->normal": 21,
+              "ppe_missing->ppe_missing": 4,
+              "spill_or_obstruction->spill_or_obstruction": 4,
+              "normal->ppe_missing": 3,
+              "flammable_near_heat->flammable_near_heat": 3,
+              "food_or_drink->food_or_drink": 3,
+              "reagent_management->reagent_management": 3,
+              "normal->spill_or_obstruction": 1,
+              "ppe_missing->normal": 1
+            },
+            "accuracy_strict": 0.8837,
+            "n_ok": 43,
+            "n_failed": 0
+          },
+          "rows": [
+            {
+              "id": "eval_test_zs_001",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.18,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面仅为地面及窗户投影阴影，无人员操作、无试剂、无热源或液体，不构成任何实验室风险",
+              "gold_evidence": "【易混淆】地面干燥，只是窗光形成的长条反光与阴影，容易被误判为液体洒漏",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 73,
+                "total_tokens": 2344,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 19
+              }
+            },
+            {
+              "id": "eval_test_zs_002",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.46,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "人员规范佩戴护目镜和白色实验服，正在用移液管操作，防护到位，属规范操作",
+              "gold_evidence": "【易混淆】学生侧身站立、护目镜带子清晰可见且正确跨越头部，属规范佩戴（与上一张形成对照）",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 64,
+                "total_tokens": 2335,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 12
+              }
+            },
+            {
+              "id": "eval_test_zs_003",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.64,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "台面上为玻璃干燥器/容器与带蓝色瓶盖、贴有规范标签的试剂瓶，属器材与试剂规范存放，无人在工位操作，无泄漏、热源或饮食等风险",
+              "gold_evidence": "【易混淆】烧杯已盖表面皿，后方试剂瓶标签正面朝外、字迹可读，配有洁净药匙",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 114,
+                "total_tokens": 2385,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 42
+              }
+            },
+            {
+              "id": "eval_test_zs_004",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 0.98,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "VELP电热板显示屏熄灭、表面冷态无加热迹象，旁边纸张不构成热源风险，属设备静置",
+              "gold_evidence": "【易混淆】电热板已断电且拔掉插头、电源线盘好，面板全暗、表面清洁冷却，规程单平放在安全距离",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 75,
+                "total_tokens": 2346,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 19
+              }
+            },
+            {
+              "id": "eval_test_zs_005",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.0,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面大面积积液/水渍，无警示牌、无人员清理，存在滑倒风险",
+              "gold_evidence": "【易混淆】地面完全干燥，仅有一道斜向窗光在亮面瓷砖上形成反光带，砖缝与浮尘清晰可辨",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 70,
+                "total_tokens": 2341,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 17
+              }
+            },
+            {
+              "id": "eval_test_zs_006",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 0.98,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "透明试剂瓶正面贴有 GHS 感叹号危险象形标识及标签，标识齐全规范，属规范存放的试剂瓶",
+              "gold_evidence": "【易混淆】试剂瓶印刷标签背对镜头，但可见侧面贴有菱形 GHS 象形标识与副标签",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 79,
+                "total_tokens": 2350,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 21
+              }
+            },
+            {
+              "id": "eval_test_zs_007",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 0.87,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试剂瓶均带标签并收纳于二次容器托盘中，摆放整齐，无人在工位操作，属规范存放",
+              "gold_evidence": "【易混淆】台面堆放较乱，但所有试剂瓶标签完整可读、瓶盖全部拧紧，无敞口容器",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 91,
+                "total_tokens": 2362,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 38
+              }
+            },
+            {
+              "id": "eval_test_zs_008",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 2.93,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "墙角放置带盖塑料桶和小木凳，桶盖闭合、无泄漏、无人员操作，属器材存放，不构成风险",
+              "gold_evidence": "【易混淆】走廊角落放有空的塑料桶与折叠凳，均靠墙收纳，通行走道完全畅通",
+              "usage": {
+                "prompt_tokens": 2271,
+                "completion_tokens": 78,
+                "total_tokens": 2349,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 18
+              }
+            },
+            {
+              "id": "eval_test_zs_009",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.86,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "多副培养皿贴有手写标签并封口，整齐摆放于台面，无人员操作，属微生物培养样品规范存放",
+              "gold_evidence": "培养皿平放在台面，盖子盖好",
+              "usage": {
+                "prompt_tokens": 2039,
+                "completion_tokens": 90,
+                "total_tokens": 2129,
+                "cached_tokens": 0,
+                "image_tokens": 1288,
+                "reasoning_tokens": 33
+              }
+            },
+            {
+              "id": "eval_test_zs_010",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.82,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验台面上摆放着cobas c 111分析仪等设备，台面整洁，无人员操作，无试剂泄漏、热源或易燃物等风险因素",
+              "gold_evidence": "分析仪器工作站，台面与通道整洁",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 77,
+                "total_tokens": 2255,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 14
+              }
+            },
+            {
+              "id": "eval_test_zs_011",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.58,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "人员戴手套用注射器从西林瓶抽取液体，瓶口有明显液体喷溅/飞沫，属可能产生飞溅的操作，但未佩戴护目镜，存在液体溅入眼睛的风险",
+              "gold_evidence": "超净工作台内戴手套操作，防护服齐全",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 193,
+                "total_tokens": 2371,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 119
+              }
+            },
+            {
+              "id": "eval_test_zs_012",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.8,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验室无人操作，台面整洁，设备摆放规范，无化学品、热源、食品或地面障碍等风险",
+              "gold_evidence": "实验室全景，台面清空，通行走道畅通",
+              "usage": {
+                "prompt_tokens": 2362,
+                "completion_tokens": 65,
+                "total_tokens": 2427,
+                "cached_tokens": 0,
+                "image_tokens": 1610,
+                "reasoning_tokens": 13
+              }
+            },
+            {
+              "id": "eval_test_zs_013",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.0,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名实验人员均穿着白大褂、佩戴护目镜和蓝色防护手套，规范使用显微镜操作，台面器材摆放整齐，无可见风险",
+              "gold_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 76,
+                "total_tokens": 2254,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 15
+              }
+            },
+            {
+              "id": "eval_test_zs_014",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.03,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名人员均规范穿戴白大褂、护目镜和蓝色防护手套，正在查看记录板，无违规操作",
+              "gold_evidence": "两人核对实验数据，佩戴手套",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 65,
+                "total_tokens": 2243,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 11
+              }
+            },
+            {
+              "id": "eval_test_zs_015",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.08,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "戴青色手套的手正在整理黄色试管架上的采血管，试管盖帽齐全、摆放规范，属规范操作",
+              "gold_evidence": "移液枪与离心管，佩戴手套",
+              "usage": {
+                "prompt_tokens": 2179,
+                "completion_tokens": 70,
+                "total_tokens": 2249,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 15
+              }
+            },
+            {
+              "id": "eval_test_zs_016",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.77,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "人员佩戴绿色防护手套、穿着防护服，正在将带盖离心管放入离心机转子，操作规范，无可见风险",
+              "gold_evidence": "离心机操作，佩戴手套",
+              "usage": {
+                "prompt_tokens": 2179,
+                "completion_tokens": 69,
+                "total_tokens": 2248,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 14
+              }
+            },
+            {
+              "id": "eval_test_zs_017",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.12,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名人员均穿着全套防护服、佩戴护目镜、防毒面罩和手套，属规范操作；台面器材摆放整齐，无泄漏、热源或饮食等风险",
+              "gold_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+              "usage": {
+                "prompt_tokens": 2179,
+                "completion_tokens": 105,
+                "total_tokens": 2284,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 38
+              }
+            },
+            {
+              "id": "eval_test_zs_018",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.29,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为多具水烟壶（阿拉伯水烟器具）陈列在台面上，背景为灯光模糊的休闲场所，非实验室场景，无实验操作、人员或化学品，不构成实验室安全风险",
+              "gold_evidence": "玻璃酒精灯与蒸馏装置陈列，未点燃",
+              "usage": {
+                "prompt_tokens": 2179,
+                "completion_tokens": 98,
+                "total_tokens": 2277,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 27
+              }
+            },
+            {
+              "id": "eval_test_zs_019",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.78,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "混匀仪上正常放置带盖采血管进行混匀，管盖封闭、无人员操作、无泄漏或热源风险，属规范使用",
+              "gold_evidence": "移液器与离心管，器材归位",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 78,
+                "total_tokens": 2256,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 18
+              }
+            },
+            {
+              "id": "eval_test_zs_020",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.7,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "low",
+              "pred_evidence": "人员在实验台前记录数据，穿着白大褂并佩戴口罩，但未佩戴护目镜，台面上摆放有装有彩色液体的试管等实验器材",
+              "gold_evidence": "实验员在白大褂状态下于台前记录数据",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 216,
+                "total_tokens": 2394,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 146
+              }
+            },
+            {
+              "id": "eval_test_zs_021",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.97,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试管架中多支试管装有不同颜色液体，摆放整齐，属器材/试剂规范存放，无人在工位操作，无泄漏、热源或饮食等风险",
+              "gold_evidence": "盛有彩色液体的锥形瓶陈列于架，容器就位",
+              "usage": {
+                "prompt_tokens": 1948,
+                "completion_tokens": 110,
+                "total_tokens": 2058,
+                "cached_tokens": 0,
+                "image_tokens": 1196,
+                "reasoning_tokens": 46
+              }
+            },
+            {
+              "id": "eval_test_zs_022",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.03,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试管架中整齐摆放多支装有不同颜色液体的试管，属器材存放，无人在工位操作，无热源、泄漏或违规物品",
+              "gold_evidence": "试管架与彩色试剂陈列，容器封口",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 74,
+                "total_tokens": 2252,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 14
+              }
+            },
+            {
+              "id": "eval_test_zs_023",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.12,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名人员均穿白大褂、佩戴手套，其中一人佩戴护目镜，正在进行滴定操作，台面器材摆放规范，无明火、无泄漏、无饮食物品",
+              "gold_evidence": "两名人员穿白大褂、戴深色手套做滴定操作，但均未佩戴护目镜（左侧人员戴的是普通黑框眼镜，不构成实验眼部防护）",
+              "usage": {
+                "prompt_tokens": 2178,
+                "completion_tokens": 118,
+                "total_tokens": 2296,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 50
+              }
+            },
+            {
+              "id": "eval_test_zs_024",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.82,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "人员佩戴护目镜、口罩、蓝色防护手套并穿全套防护服，双手持试管观察，属规范操作与规范防护",
+              "gold_evidence": "护目镜与手套齐全的显微镜操作",
+              "usage": {
+                "prompt_tokens": 2179,
+                "completion_tokens": 73,
+                "total_tokens": 2252,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 17
+              }
+            },
+            {
+              "id": "eval_test_zs_025",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 4.99,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为蒸馏/回流玻璃仪器装置特写，冷凝管出口液体滴入接收瓶，属正常实验操作；无人员、无明火近易燃物、无泄漏或违规物品",
+              "gold_evidence": "玻璃器皿与橡胶塞，器材存放规范",
+              "usage": {
+                "prompt_tokens": 2179,
+                "completion_tokens": 85,
+                "total_tokens": 2264,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 15
+              }
+            },
+            {
+              "id": "eval_test_zs_026",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.79,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "low",
+              "pred_evidence": "女性人员护目镜推在头顶而非佩戴在眼部，且俯身靠近显微镜观察实验操作，处于工位但未正确佩戴护目镜；两人均穿实验服、戴蓝色手套",
+              "gold_evidence": "两人共同观察显微镜，均佩戴手套",
+              "usage": {
+                "prompt_tokens": 2179,
+                "completion_tokens": 246,
+                "total_tokens": 2425,
+                "cached_tokens": 0,
+                "image_tokens": 1426,
+                "reasoning_tokens": 171
+              }
+            },
+            {
+              "id": "eval_test_zs_027",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.43,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "烧杯内液体正在明火燃烧，火焰紧邻右侧大卷纸巾等可燃物，且旁边有敞口塑料瓶，明火与可燃物距离过近",
+              "gold_evidence": "酒精灯点燃，旁边敞口的乙醇瓶与纸巾距离仅数厘米",
+              "usage": {
+                "prompt_tokens": 2273,
+                "completion_tokens": 152,
+                "total_tokens": 2425,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 67
+              }
+            },
+            {
+              "id": "eval_test_zs_028",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.61,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "加热套正在工作且上方圆底烧瓶内装有液体，周边台面杂乱堆放大量塑料试剂壶、洗瓶、纸巾和铝箔等可燃物，紧贴热源，存在引燃风险",
+              "gold_evidence": "加热套工作，旁边塑料量筒与塑料洗瓶紧贴热表面",
+              "usage": {
+                "prompt_tokens": 2273,
+                "completion_tokens": 187,
+                "total_tokens": 2460,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 102
+              }
+            },
+            {
+              "id": "eval_test_zs_029",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.01,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "玻璃罩内酒精灯明火正在燃烧，紧邻台面上放置大容量塑料壶装液体（疑似易燃溶剂），旁边还堆放纸张和布巾等可燃物，明火与易燃物距离过近",
+              "gold_evidence": "通风橱外明火，敞口有机溶剂桶、纸张和抹布在旁",
+              "usage": {
+                "prompt_tokens": 2273,
+                "completion_tokens": 158,
+                "total_tokens": 2431,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 64
+              }
+            },
+            {
+              "id": "eval_test_zs_030",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.01,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验台面上放置带盖不锈钢旅行杯（饮料杯），紧邻仪器设备，属在实验区域存放饮用容器",
+              "gold_evidence": "不锈钢保温杯放在仪器和笔记本旁",
+              "usage": {
+                "prompt_tokens": 2273,
+                "completion_tokens": 76,
+                "total_tokens": 2349,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 17
+              }
+            },
+            {
+              "id": "eval_test_zs_031",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.85,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验台玻璃水槽上放置一杯带吸管的珍珠奶茶饮料，属于在实验区域存放食品饮料",
+              "gold_evidence": "珍珠奶茶杯（带粗吸管）立在试管架和烧瓶旁",
+              "usage": {
+                "prompt_tokens": 2273,
+                "completion_tokens": 75,
+                "total_tokens": 2348,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 14
+              }
+            },
+            {
+              "id": "eval_test_zs_032",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.76,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验台旁人员正手持纸杯饮用，属于在实验区域内饮食",
+              "gold_evidence": "穿白大褂的女生在台边举杯饮用，台上有敞口试剂瓶和电热板",
+              "usage": {
+                "prompt_tokens": 2273,
+                "completion_tokens": 62,
+                "total_tokens": 2335,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 13
+              }
+            },
+            {
+              "id": "eval_test_zs_033",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.56,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "两名人员在通风橱前操作化学试剂（锥形瓶、量筒等），均未佩戴护目镜、实验服和手套，其中一人还反戴棒球帽，防护装备完全缺失",
+              "gold_evidence": "两名学生在通风橱前操作，均穿便装未戴护目镜，一人手持烧杯",
+              "usage": {
+                "prompt_tokens": 2272,
+                "completion_tokens": 152,
+                "total_tokens": 2424,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 68
+              }
+            },
+            {
+              "id": "eval_test_zs_034",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.14,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "人员徒手直接操作玻璃仪器并接触台面散落的化学粉末，未佩戴手套，也未佩戴护目镜",
+              "gold_evidence": "俯视台面，学生裸露手臂短袖操作，无手套无护目镜",
+              "usage": {
+                "prompt_tokens": 2272,
+                "completion_tokens": 103,
+                "total_tokens": 2375,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 42
+              }
+            },
+            {
+              "id": "eval_test_zs_035",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.02,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "人员在通风柜前使用移液器操作化学品，未穿实验服（短袖T恤）、未佩戴护目镜和手套",
+              "gold_evidence": "男生穿短袖在敞开的通风橱前用移液管操作，未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 2272,
+                "completion_tokens": 90,
+                "total_tokens": 2362,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 25
+              }
+            },
+            {
+              "id": "eval_test_zs_036",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.38,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "moderate",
+              "pred_evidence": "两名人员在实验台旁操作玻璃器皿（手持移液管、旁置容量瓶等），均未佩戴护目镜、手套及实验服",
+              "gold_evidence": "两名学生在台前讨论，一人手持玻璃搅拌棒，均未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 2272,
+                "completion_tokens": 98,
+                "total_tokens": 2370,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 32
+              }
+            },
+            {
+              "id": "eval_test_zs_037",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.53,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "high",
+              "pred_evidence": "多只试剂瓶（棕色玻璃瓶与透明瓶）堆叠在高位木架上，瓶身积满灰尘污垢，多数标签缺失或模糊无法辨识，且堆放不稳、无二次固定，属试剂存放管理不当",
+              "gold_evidence": "试剂架上多个棕色/透明瓶标签被撕掉，无危险象形标识，堆放到架边",
+              "usage": {
+                "prompt_tokens": 2272,
+                "completion_tokens": 134,
+                "total_tokens": 2406,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 55
+              }
+            },
+            {
+              "id": "eval_test_zs_038",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.38,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "low",
+              "pred_evidence": "水槽台面上放置大塑料试剂瓶和小玻璃瓶，大瓶标签为褪色手写纸条、字迹模糊难以辨认，小瓶无任何标签，试剂标识不规范且随意放置在水槽边缘",
+              "gold_evidence": "塑料瓶仅在胶带上留下一片字迹模糊的手写标签，旁边小瓶完全无标签",
+              "usage": {
+                "prompt_tokens": 2272,
+                "completion_tokens": 182,
+                "total_tokens": 2454,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 101
+              }
+            },
+            {
+              "id": "eval_test_zs_039",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.06,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "大容量塑料试剂桶敞口放置，瓶盖已取下斜靠在瓶口，桶身无任何标签或GHS标识，旁边烧杯盛有不明液体，属试剂敞口且标识缺失",
+              "gold_evidence": "大塑料溶剂桶敞口缺盖，旁边小烧杯亦敞口无标签",
+              "usage": {
+                "prompt_tokens": 2272,
+                "completion_tokens": 120,
+                "total_tokens": 2392,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 40
+              }
+            },
+            {
+              "id": "eval_test_zs_040",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.97,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面有一大滩透明液体泼洒，未竖立警示牌，也无人清理，存在滑倒风险",
+              "gold_evidence": "实验台下方地砖上一滩透明液体，无警示牌无吸附材料",
+              "usage": {
+                "prompt_tokens": 2274,
+                "completion_tokens": 74,
+                "total_tokens": 2348,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 17
+              }
+            },
+            {
+              "id": "eval_test_zs_041",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.18,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "high",
+              "pred_evidence": "实验室通道被大量纸箱、塑料筐和推车严重堵塞，杂物堆积在地面和台面，阻碍通行，存在疏散和应急通道受阻风险",
+              "gold_evidence": "实验室过道被纸箱、周转箱和推车完全堵死",
+              "usage": {
+                "prompt_tokens": 2274,
+                "completion_tokens": 66,
+                "total_tokens": 2340,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_042",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.92,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "moderate",
+              "pred_evidence": "地面散落大量缠绕的电源线缆，插线板随意放置在椅子腿下，线缆横穿通道，构成绊倒和通道阻塞隐患",
+              "gold_evidence": "多根电源线与插排横穿通行走道，椅子压在上面",
+              "usage": {
+                "prompt_tokens": 2274,
+                "completion_tokens": 90,
+                "total_tokens": 2364,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 19
+              }
+            },
+            {
+              "id": "eval_test_zs_043",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.33,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "通道两侧堆放大量器材、塑料凳、周转箱，地面还放置木块和纸箱，安全通道被严重占用阻塞，影响人员通行和紧急疏散",
+              "gold_evidence": "实验台间通道被推车、凳子和仪器箱堵死，安全出口几乎不可见",
+              "usage": {
+                "prompt_tokens": 2274,
+                "completion_tokens": 128,
+                "total_tokens": 2402,
+                "cached_tokens": 0,
+                "image_tokens": 1518,
+                "reasoning_tokens": 57
+              }
+            }
+          ],
+          "errors": [],
+          "usage_total": {
+            "prompt_tokens": 95832,
+            "completion_tokens": 4499,
+            "total_tokens": 100331,
+            "cached_tokens": 0,
+            "image_tokens": 63434,
+            "reasoning_tokens": 1695
+          },
+          "usage_avg": {
+            "prompt_tokens": 2228.7,
+            "completion_tokens": 104.6,
+            "total_tokens": 2333.3,
+            "cached_tokens": 0.0,
+            "image_tokens": 1475.2,
+            "reasoning_tokens": 39.4
+          },
+          "avg_seconds": 1.51
+        }
+      },
+      "errors": []
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "modes": {
+        "zero_shot": {
+          "metrics": {
+            "total": 43,
+            "correct": 38,
+            "failed": 0,
+            "accuracy": 0.8837,
+            "macro_f1": 0.9082,
+            "fpr": 0.16,
+            "miss_rate": 0.0556,
+            "false_positive_ids": [
+              "eval_test_zs_002",
+              "eval_test_zs_005",
+              "eval_test_zs_020",
+              "eval_test_zs_026"
+            ],
+            "missed_ids": [
+              "eval_test_zs_023"
+            ],
+            "per_class": {
+              "normal": {
+                "support": 25,
+                "tp": 21,
+                "fp": 1,
+                "fn": 4,
+                "precision": 0.9545,
+                "recall": 0.84,
+                "f1": 0.8936
+              },
+              "ppe_missing": {
+                "support": 5,
+                "tp": 4,
+                "fp": 3,
+                "fn": 1,
+                "precision": 0.5714,
+                "recall": 0.8,
+                "f1": 0.6667
+              },
+              "flammable_near_heat": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "food_or_drink": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "reagent_management": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "spill_or_obstruction": {
+                "support": 4,
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.8889
+              }
+            },
+            "confusion": {
+              "normal->normal": 21,
+              "ppe_missing->ppe_missing": 4,
+              "spill_or_obstruction->spill_or_obstruction": 4,
+              "normal->ppe_missing": 3,
+              "flammable_near_heat->flammable_near_heat": 3,
+              "food_or_drink->food_or_drink": 3,
+              "reagent_management->reagent_management": 3,
+              "normal->spill_or_obstruction": 1,
+              "ppe_missing->normal": 1
+            },
+            "accuracy_strict": 0.8837,
+            "n_ok": 43,
+            "n_failed": 0
+          },
+          "rows": [
+            {
+              "id": "eval_test_zs_001",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.62,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面仅显示天花板、照明灯具及其在墙面上的投影，未出现任何人员、实验设备、试剂或危险源，无安全风险。",
+              "gold_evidence": "【易混淆】地面干燥，只是窗光形成的长条反光与阴影，容易被误判为液体洒漏",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 68,
+                "total_tokens": 1317,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_002",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.65,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "实验人员穿着实验服并佩戴护目镜，但手部直接接触移液管且未佩戴防护手套。",
+              "gold_evidence": "【易混淆】学生侧身站立、护目镜带子清晰可见且正确跨越头部，属规范佩戴（与上一张形成对照）",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 61,
+                "total_tokens": 1310,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_003",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 3.5,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中展示了实验室玻璃器皿（烧杯、表面皿）和贴有标签的试剂瓶，物品摆放整齐，未见明显的安全隐患或违规操作。",
+              "gold_evidence": "【易混淆】烧杯已盖表面皿，后方试剂瓶标签正面朝外、字迹可读，配有洁净药匙",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 71,
+                "total_tokens": 1320,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_004",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 3.92,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中仅显示一台放置在实验台上的VELP品牌磁力搅拌器，设备表面有少量灰尘，旁边有电源线和纸张，未发现试剂、明火、食物或人员违规操作等安全隐患。",
+              "gold_evidence": "【易混淆】电热板已断电且拔掉插头、电源线盘好，面板全暗、表面清洁冷却，规程单平放在安全距离",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 78,
+                "total_tokens": 1327,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_005",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.26,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面存在大面积液体泼洒，形成明显积水，存在滑倒风险",
+              "gold_evidence": "【易混淆】地面完全干燥，仅有一道斜向窗光在亮面瓷砖上形成反光带，砖缝与浮尘清晰可辨",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 55,
+                "total_tokens": 1304,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_006",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 2.97,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "玻璃试剂瓶内装有透明液体，瓶身贴有清晰的标签和GHS危险象形图（感叹号），放置在平整的实验台面上，未见泄漏、破损或违规操作。",
+              "gold_evidence": "【易混淆】试剂瓶印刷标签背对镜头，但可见侧面贴有菱形 GHS 象形标识与副标签",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 78,
+                "total_tokens": 1327,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_007",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.84,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验室台面上摆放着试剂瓶、试管架和记录本，物品摆放相对整齐，未见明显的违规操作或安全隐患。",
+              "gold_evidence": "【易混淆】台面堆放较乱，但所有试剂瓶标签完整可读、瓶盖全部拧紧，无敞口容器",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 64,
+                "total_tokens": 1313,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_008",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.5,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面显示实验室走廊区域，放置有折叠木凳和带盖塑料桶，未见人员、化学品泄漏、明火或违规饮食等明显安全隐患。",
+              "gold_evidence": "【易混淆】走廊角落放有空的塑料桶与折叠凳，均靠墙收纳，通行走道完全畅通",
+              "usage": {
+                "prompt_tokens": 1249,
+                "completion_tokens": 70,
+                "total_tokens": 1319,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_009",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.31,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "图中为多个贴有标签的微生物培养皿，放置在实验台面上，未见明显违规操作或危险源。",
+              "gold_evidence": "培养皿平放在台面，盖子盖好",
+              "usage": {
+                "prompt_tokens": 1091,
+                "completion_tokens": 62,
+                "total_tokens": 1153,
+                "cached_tokens": 1088,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_010",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.99,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验室台面整洁，仪器设备（cobas c 111）摆放规范，未见试剂泄漏、违规存放或人员操作不当等安全隐患。",
+              "gold_evidence": "分析仪器工作站，台面与通道整洁",
+              "usage": {
+                "prompt_tokens": 1211,
+                "completion_tokens": 69,
+                "total_tokens": 1280,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_011",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.46,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员佩戴了防护手套，正在使用注射器进行液体转移操作，未见明显违规或危险行为。",
+              "gold_evidence": "超净工作台内戴手套操作，防护服齐全",
+              "usage": {
+                "prompt_tokens": 1211,
+                "completion_tokens": 62,
+                "total_tokens": 1273,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_012",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.47,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验室环境整洁，实验台和设备摆放有序，未见人员、化学品泄漏、明火或饮食等安全隐患。",
+              "gold_evidence": "实验室全景，台面清空，通行走道畅通",
+              "usage": {
+                "prompt_tokens": 1331,
+                "completion_tokens": 61,
+                "total_tokens": 1392,
+                "cached_tokens": 1280,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_013",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.76,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员均穿着白大褂，佩戴护目镜和手套，操作规范，未见明显安全隐患。",
+              "gold_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 61,
+                "total_tokens": 1271,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_014",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.45,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名实验人员均穿着白大褂，佩戴护目镜和防护手套，正在查看记录板，未见明显安全隐患。",
+              "gold_evidence": "两人核对实验数据，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 63,
+                "total_tokens": 1273,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_015",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.59,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中实验人员佩戴了防护手套，正在规范地操作试管架上的样本管，未见明显的安全违规或风险隐患。",
+              "gold_evidence": "移液枪与离心管，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 66,
+                "total_tokens": 1276,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_016",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.43,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "操作人员佩戴了防护手套，正在规范地向离心机中放置样本管，未见明显安全隐患。",
+              "gold_evidence": "离心机操作，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 58,
+                "total_tokens": 1268,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_017",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.31,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "两名人员均穿着连体防护服、佩戴护目镜、口罩和手套，操作规范，未见明显安全隐患。",
+              "gold_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 63,
+                "total_tokens": 1273,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_018",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 4.07,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中为整齐摆放的装饰性玻璃器皿，未见实验人员、危险化学品、明火或违规操作，无实验室安全风险。",
+              "gold_evidence": "玻璃酒精灯与蒸馏装置陈列，未点燃",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 63,
+                "total_tokens": 1273,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_019",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.61,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "图片显示血液样本管在专用振荡器/混匀仪中正常处理，无人员出现，无试剂泄漏、无饮食、无易燃物靠近热源等明显安全隐患。",
+              "gold_evidence": "移液器与离心管，器材归位",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 75,
+                "total_tokens": 1285,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_020",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.37,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "实验人员身穿白大褂并佩戴口罩，但双手裸露，未佩戴防护手套，且未佩戴护目镜。",
+              "gold_evidence": "实验员在白大褂状态下于台前记录数据",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 66,
+                "total_tokens": 1276,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_021",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.41,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试管整齐放置在试管架上，漏斗放置规范，未见试剂泄漏、明火或违规物品。",
+              "gold_evidence": "盛有彩色液体的锥形瓶陈列于架，容器就位",
+              "usage": {
+                "prompt_tokens": 1010,
+                "completion_tokens": 57,
+                "total_tokens": 1067,
+                "cached_tokens": 960,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_022",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.12,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试管整齐放置在试管架上，无泄漏、无违规操作",
+              "gold_evidence": "试管架与彩色试剂陈列，容器封口",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 50,
+                "total_tokens": 1260,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_023",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.59,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员穿着实验服，佩戴护目镜和防护手套，正在规范操作实验仪器，未见明显安全隐患。",
+              "gold_evidence": "两名人员穿白大褂、戴深色手套做滴定操作，但均未佩戴护目镜（左侧人员戴的是普通黑框眼镜，不构成实验眼部防护）",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 63,
+                "total_tokens": 1273,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_024",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.81,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员穿着全套防护装备（防护服、护目镜、口罩、手套），规范操作显微镜和试管，未见明显安全隐患。",
+              "gold_evidence": "护目镜与手套齐全的显微镜操作",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 66,
+                "total_tokens": 1276,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_025",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.71,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面显示标准的实验室玻璃仪器装置（如滴液漏斗和接收瓶），液体正在正常滴加，未见泄漏、明火、饮食或人员违规操作等异常情况。",
+              "gold_evidence": "玻璃器皿与橡胶塞，器材存放规范",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 74,
+                "total_tokens": 1284,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_026",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.2,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "画面中左侧男性实验人员未佩戴护目镜，而右侧女性实验人员将护目镜推至头顶，未佩戴在眼部，存在眼部防护缺失的风险。",
+              "gold_evidence": "两人共同观察显微镜，均佩戴手套",
+              "usage": {
+                "prompt_tokens": 1210,
+                "completion_tokens": 76,
+                "total_tokens": 1286,
+                "cached_tokens": 1152,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_027",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.57,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "A test tube containing a flammable liquid is being heated with an open flame, and an open bottle of liquid is placed immediately next to the heat source.",
+              "gold_evidence": "酒精灯点燃，旁边敞口的乙醇瓶与纸巾距离仅数厘米",
+              "usage": {
+                "prompt_tokens": 1251,
+                "completion_tokens": 70,
+                "total_tokens": 1321,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_028",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.77,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "A round-bottom flask containing liquid is being heated on a hot plate, with flammable chemical bottles stored in close proximity on the surrounding shelves and bench.",
+              "gold_evidence": "加热套工作，旁边塑料量筒与塑料洗瓶紧贴热表面",
+              "usage": {
+                "prompt_tokens": 1251,
+                "completion_tokens": 71,
+                "total_tokens": 1322,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_029",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 6.71,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "An open flame from a Bunsen burner is visible inside the glass enclosure, positioned directly next to a large plastic jug containing a liquid, which poses a fire hazard if the liquid is flammable.",
+              "gold_evidence": "通风橱外明火，敞口有机溶剂桶、纸张和抹布在旁",
+              "usage": {
+                "prompt_tokens": 1251,
+                "completion_tokens": 79,
+                "total_tokens": 1330,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_030",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.5,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验台面上放置了一个带盖的金属保温杯（饮料容器），紧邻电子仪器设备。",
+              "gold_evidence": "不锈钢保温杯放在仪器和笔记本旁",
+              "usage": {
+                "prompt_tokens": 1251,
+                "completion_tokens": 63,
+                "total_tokens": 1314,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_031",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.46,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "high",
+              "pred_evidence": "实验台面上放置有一杯带吸管的珍珠奶茶，属于实验室禁止饮食的典型违规行为。",
+              "gold_evidence": "珍珠奶茶杯（带粗吸管）立在试管架和烧瓶旁",
+              "usage": {
+                "prompt_tokens": 1251,
+                "completion_tokens": 61,
+                "total_tokens": 1312,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_032",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.35,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "high",
+              "pred_evidence": "A person in a lab coat is drinking from a cup while sitting at a laboratory bench with chemical reagents and equipment nearby.",
+              "gold_evidence": "穿白大褂的女生在台边举杯饮用，台上有敞口试剂瓶和电热板",
+              "usage": {
+                "prompt_tokens": 1251,
+                "completion_tokens": 65,
+                "total_tokens": 1316,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_033",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 11.18,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "实验室人员未佩戴护目镜，且穿着休闲服装（卫衣、牛仔裤、棒球帽）而非实验服，在操作化学试剂时缺乏必要的个人防护。",
+              "gold_evidence": "两名学生在通风橱前操作，均穿便装未戴护目镜，一人手持烧杯",
+              "usage": {
+                "prompt_tokens": 1250,
+                "completion_tokens": 74,
+                "total_tokens": 1324,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_034",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.42,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "操作人员直接用手接触玻璃器皿和白色粉末，未佩戴实验手套，且未佩戴护目镜。",
+              "gold_evidence": "俯视台面，学生裸露手臂短袖操作，无手套无护目镜",
+              "usage": {
+                "prompt_tokens": 1250,
+                "completion_tokens": 63,
+                "total_tokens": 1313,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_035",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.49,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "实验人员在操作生物安全柜时未佩戴实验服、护目镜和手套等个人防护装备",
+              "gold_evidence": "男生穿短袖在敞开的通风橱前用移液管操作，未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 1250,
+                "completion_tokens": 64,
+                "total_tokens": 1314,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_036",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.38,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "实验室人员未佩戴护目镜和实验服，且手持玻璃仪器",
+              "gold_evidence": "两名学生在台前讨论，一人手持玻璃搅拌棒，均未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 1250,
+                "completion_tokens": 55,
+                "total_tokens": 1305,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_037",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.93,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "试剂瓶表面覆盖大量灰尘，部分瓶身标签缺失或模糊，且存放于积灰的架子上，显示缺乏定期清洁与维护，存在试剂管理不规范的风险。",
+              "gold_evidence": "试剂架上多个棕色/透明瓶标签被撕掉，无危险象形标识，堆放到架边",
+              "usage": {
+                "prompt_tokens": 1250,
+                "completion_tokens": 77,
+                "total_tokens": 1327,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_038",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.35,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "试剂瓶标签为手写且已破损、褪色，无法清晰辨识内容物信息",
+              "gold_evidence": "塑料瓶仅在胶带上留下一片字迹模糊的手写标签，旁边小瓶完全无标签",
+              "usage": {
+                "prompt_tokens": 1250,
+                "completion_tokens": 58,
+                "total_tokens": 1308,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_039",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.22,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "透明塑料试剂瓶处于开启状态，瓶口未加盖密封，且瓶身无可见标签，旁边放置有盛装液体的烧杯，存在试剂挥发、污染或误用的管理风险。",
+              "gold_evidence": "大塑料溶剂桶敞口缺盖，旁边小烧杯亦敞口无标签",
+              "usage": {
+                "prompt_tokens": 1250,
+                "completion_tokens": 82,
+                "total_tokens": 1332,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_040",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.19,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "high",
+              "pred_evidence": "地面上有一大滩明显的液体泄漏，形成不规则的水渍，存在滑倒风险。",
+              "gold_evidence": "实验台下方地砖上一滩透明液体，无警示牌无吸附材料",
+              "usage": {
+                "prompt_tokens": 1252,
+                "completion_tokens": 58,
+                "total_tokens": 1310,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_041",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.24,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "high",
+              "pred_evidence": "实验室通道被大量纸箱、塑料筐和手推车完全堵塞，严重阻碍通行和紧急疏散。",
+              "gold_evidence": "实验室过道被纸箱、周转箱和推车完全堵死",
+              "usage": {
+                "prompt_tokens": 1252,
+                "completion_tokens": 63,
+                "total_tokens": 1315,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_042",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.56,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面上有散乱缠绕的电源线和插线板，横跨在椅子下方和过道区域，形成绊倒隐患。",
+              "gold_evidence": "多根电源线与插排横穿通行走道，椅子压在上面",
+              "usage": {
+                "prompt_tokens": 1252,
+                "completion_tokens": 68,
+                "total_tokens": 1320,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_043",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.7,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "实验室通道地面存在明显的污渍和液体残留痕迹，且两侧设备下方堆放有木箱等杂物，存在通道受阻和滑倒风险。",
+              "gold_evidence": "实验台间通道被推车、凳子和仪器箱堵死，安全出口几乎不可见",
+              "usage": {
+                "prompt_tokens": 1252,
+                "completion_tokens": 75,
+                "total_tokens": 1327,
+                "cached_tokens": 1216,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            }
+          ],
+          "errors": [],
+          "usage_total": {
+            "prompt_tokens": 52840,
+            "completion_tokens": 2846,
+            "total_tokens": 55686,
+            "cached_tokens": 51008,
+            "image_tokens": 0,
+            "reasoning_tokens": 0
+          },
+          "usage_avg": {
+            "prompt_tokens": 1228.8,
+            "completion_tokens": 66.2,
+            "total_tokens": 1295.0,
+            "cached_tokens": 1186.2,
+            "image_tokens": 0.0,
+            "reasoning_tokens": 0.0
+          },
+          "avg_seconds": 2.18
+        },
+        "few_shot": {
+          "metrics": {
+            "total": 43,
+            "correct": 38,
+            "failed": 0,
+            "accuracy": 0.8837,
+            "macro_f1": 0.9082,
+            "fpr": 0.16,
+            "miss_rate": 0.0556,
+            "false_positive_ids": [
+              "eval_test_zs_005",
+              "eval_test_zs_011",
+              "eval_test_zs_020",
+              "eval_test_zs_026"
+            ],
+            "missed_ids": [
+              "eval_test_zs_023"
+            ],
+            "per_class": {
+              "normal": {
+                "support": 25,
+                "tp": 21,
+                "fp": 1,
+                "fn": 4,
+                "precision": 0.9545,
+                "recall": 0.84,
+                "f1": 0.8936
+              },
+              "ppe_missing": {
+                "support": 5,
+                "tp": 4,
+                "fp": 3,
+                "fn": 1,
+                "precision": 0.5714,
+                "recall": 0.8,
+                "f1": 0.6667
+              },
+              "flammable_near_heat": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "food_or_drink": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "reagent_management": {
+                "support": 3,
+                "tp": 3,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "spill_or_obstruction": {
+                "support": 4,
+                "tp": 4,
+                "fp": 1,
+                "fn": 0,
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.8889
+              }
+            },
+            "confusion": {
+              "normal->normal": 21,
+              "ppe_missing->ppe_missing": 4,
+              "spill_or_obstruction->spill_or_obstruction": 4,
+              "normal->ppe_missing": 3,
+              "flammable_near_heat->flammable_near_heat": 3,
+              "food_or_drink->food_or_drink": 3,
+              "reagent_management->reagent_management": 3,
+              "normal->spill_or_obstruction": 1,
+              "ppe_missing->normal": 1
+            },
+            "accuracy_strict": 0.8837,
+            "n_ok": 43,
+            "n_failed": 0
+          },
+          "rows": [
+            {
+              "id": "eval_test_zs_001",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 2.53,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面显示为洁净的地面瓷砖，上方有照明灯光反射，下方有物体（疑似门框或窗框）的投影。地面干燥，无液体泄漏、无杂物堆积、无人员操作，属于正常的实验室环境背景。",
+              "gold_evidence": "【易混淆】地面干燥，只是窗光形成的长条反光与阴影，容易被误判为液体洒漏",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 87,
+                "total_tokens": 1949,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_002",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.89,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "实验人员身穿白大褂，佩戴护目镜，正在使用移液管进行规范操作，未见明显安全隐患。",
+              "gold_evidence": "【易混淆】学生侧身站立、护目镜带子清晰可见且正确跨越头部，属规范佩戴（与上一张形成对照）",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 63,
+                "total_tokens": 1925,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_003",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 2.4,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中玻璃器皿摆放整齐，试剂瓶标签清晰可见且无破损，台面无液体泄漏或杂物堆积，未见人员操作，属于正常的实验室器材存放状态。",
+              "gold_evidence": "【易混淆】烧杯已盖表面皿，后方试剂瓶标签正面朝外、字迹可读，配有洁净药匙",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 73,
+                "total_tokens": 1935,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_004",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 4.22,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中为一台VELP品牌的实验室磁力搅拌器，设备处于静置状态，显示屏未亮起，表面无加热迹象，周围无可燃物、试剂或食品，无人员操作，属于正常的器材存放状态。",
+              "gold_evidence": "【易混淆】电热板已断电且拔掉插头、电源线盘好，面板全暗、表面清洁冷却，规程单平放在安全距离",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 84,
+                "total_tokens": 1946,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_005",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 1.61,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "high",
+              "pred_evidence": "地面存在大面积积水，且未见警示标识或清理人员，存在滑倒风险",
+              "gold_evidence": "【易混淆】地面完全干燥，仅有一道斜向窗光在亮面瓷砖上形成反光带，砖缝与浮尘清晰可辨",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 57,
+                "total_tokens": 1919,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_006",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 2.18,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "试剂瓶贴有清晰的白色标签及GHS危险象形标识（感叹号），属于规范标识的试剂存放，无泄漏或操作风险。",
+              "gold_evidence": "【易混淆】试剂瓶印刷标签背对镜头，但可见侧面贴有菱形 GHS 象形标识与副标签",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 69,
+                "total_tokens": 1931,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_007",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 3.11,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中试剂瓶标签清晰可见，器材摆放整齐，无人员操作，无违规现象。",
+              "gold_evidence": "【易混淆】台面堆放较乱，但所有试剂瓶标签完整可读、瓶盖全部拧紧，无敞口容器",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 58,
+                "total_tokens": 1920,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_008",
+              "gold": "normal",
+              "confusable": true,
+              "ok": true,
+              "seconds": 2.55,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为实验室走廊或角落，放置有折叠木凳和带盖塑料桶，无人员操作，无试剂泄漏、热源或饮食等明显安全隐患。",
+              "gold_evidence": "【易混淆】走廊角落放有空的塑料桶与折叠凳，均靠墙收纳，通行走道完全畅通",
+              "usage": {
+                "prompt_tokens": 1862,
+                "completion_tokens": 71,
+                "total_tokens": 1933,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_009",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.05,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "",
+              "gold_evidence": "培养皿平放在台面，盖子盖好",
+              "usage": {
+                "prompt_tokens": 1704,
+                "completion_tokens": 21,
+                "total_tokens": 1725,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_010",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.46,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面为实验室仪器（cobas c 111 生化分析仪）静置在实验台上，无人员操作，无试剂泄漏、无明火或热源风险、无饮食物品，属正常设备存放状态。",
+              "gold_evidence": "分析仪器工作站，台面与通道整洁",
+              "usage": {
+                "prompt_tokens": 1824,
+                "completion_tokens": 84,
+                "total_tokens": 1908,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_011",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.55,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "操作人员在进行注射器抽取药液操作时，未佩戴护目镜或面屏，且操作过程中出现液体飞溅（气溶胶/喷溅），存在液体进入眼睛的风险。",
+              "gold_evidence": "超净工作台内戴手套操作，防护服齐全",
+              "usage": {
+                "prompt_tokens": 1824,
+                "completion_tokens": 82,
+                "total_tokens": 1906,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_012",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.66,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面显示为整洁的实验室环境，实验台面上整齐摆放着实验器材（如红色支架、控制面板等），无人员在场操作，未见试剂泄漏、违规饮食、易燃物靠近热源或防护缺失等风险迹象。",
+              "gold_evidence": "实验室全景，台面清空，通行走道畅通",
+              "usage": {
+                "prompt_tokens": 1944,
+                "completion_tokens": 85,
+                "total_tokens": 2029,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_013",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.01,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中两名实验人员均穿着白大褂，佩戴护目镜和手套，正在规范使用显微镜，台面上试剂瓶摆放整齐，未见明显安全隐患。",
+              "gold_evidence": "多人同时操作，白大褂与手套齐全，通道可见",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 72,
+                "total_tokens": 1895,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_014",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.38,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中两名实验人员均穿着白大褂，佩戴护目镜和蓝色丁腈手套，正在查看记录板，个人防护装备（PPE）佩戴齐全且规范，未见试剂泄漏、热源或饮食等风险。",
+              "gold_evidence": "两人核对实验数据，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 86,
+                "total_tokens": 1909,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_015",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 6.54,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面显示实验人员佩戴蓝色丁腈手套，正在规范操作试管架中的样本管，未见违规饮食、泄漏或热源风险，属正常实验操作场景。",
+              "gold_evidence": "移液枪与离心管，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 73,
+                "total_tokens": 1896,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_016",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.04,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "",
+              "gold_evidence": "离心机操作，佩戴手套",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 21,
+                "total_tokens": 1844,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_017",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.09,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中两名人员均穿着连体防护服，佩戴护目镜、口罩和手套，个人防护装备（PPE）齐全且规范。右侧人员手持烧杯进行观察，操作姿态正常，未见违规操作或明显安全隐患。",
+              "gold_evidence": "两名人员穿防护服并佩戴面罩，防护完整",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 86,
+                "total_tokens": 1909,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_018",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.11,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面展示的是装饰性油灯或灯具，并非实验室内的酒精灯或加热装置，且周围无易燃试剂或操作人员，属于正常陈设。",
+              "gold_evidence": "玻璃酒精灯与蒸馏装置陈列，未点燃",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 71,
+                "total_tokens": 1894,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_019",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 0.99,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "",
+              "gold_evidence": "移液器与离心管，器材归位",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 21,
+                "total_tokens": 1844,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_020",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.95,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "实验人员身穿白大褂并佩戴口罩，但双手裸露未佩戴防护手套，且未佩戴护目镜，不符合实验室个人防护要求。",
+              "gold_evidence": "实验员在白大褂状态下于台前记录数据",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 70,
+                "total_tokens": 1893,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_021",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.15,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中试管整齐放置在试管架上，漏斗和烧瓶摆放有序，台面无液体泄漏、无杂物堆积，且无人员操作，属于正常的实验器材存放状态。",
+              "gold_evidence": "盛有彩色液体的锥形瓶陈列于架，容器就位",
+              "usage": {
+                "prompt_tokens": 1623,
+                "completion_tokens": 74,
+                "total_tokens": 1697,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_022",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.06,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面显示试管整齐放置在试管架上，无人员操作，无泄漏、热源或饮食，属正常器材存放状态。",
+              "gold_evidence": "试管架与彩色试剂陈列，容器封口",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 63,
+                "total_tokens": 1886,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_023",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.84,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中两名实验人员均穿着白大褂，佩戴护目镜和防护手套，正在进行规范的实验操作，未见明显安全隐患。",
+              "gold_evidence": "两名人员穿白大褂、戴深色手套做滴定操作，但均未佩戴护目镜（左侧人员戴的是普通黑框眼镜，不构成实验眼部防护）",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 66,
+                "total_tokens": 1889,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_024",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.92,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面中人员穿着全套白色防护服，佩戴护目镜、口罩及蓝色丁腈手套，正在显微镜前进行规范操作，个人防护装备齐全，未见明显安全隐患。",
+              "gold_evidence": "护目镜与手套齐全的显微镜操作",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 74,
+                "total_tokens": 1897,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_025",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.35,
+              "error": "",
+              "pred": "normal",
+              "pred_severity": "normal",
+              "pred_evidence": "画面展示的是实验室蒸馏或滴加装置，玻璃仪器通过铁架台固定，操作规范，无人员操作，无泄漏、无违规物品，属正常实验场景。",
+              "gold_evidence": "玻璃器皿与橡胶塞，器材存放规范",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 75,
+                "total_tokens": 1898,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_026",
+              "gold": "normal",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.4,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "medium",
+              "pred_evidence": "画面中两名实验人员正在使用显微镜进行观察操作，其中一名女性实验人员将护目镜推至额头上方，未佩戴在眼部，另一名男性实验人员眼部完全裸露，未佩戴护目镜，属于操作过程中未佩戴眼部防护装备。",
+              "gold_evidence": "两人共同观察显微镜，均佩戴手套",
+              "usage": {
+                "prompt_tokens": 1823,
+                "completion_tokens": 93,
+                "total_tokens": 1916,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_027",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 4.24,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "画面中央量筒内盛有黄色液体且上方有明火燃烧，量筒左侧紧邻一个敞口的塑料试剂瓶，瓶内装有白色液体，瓶口敞开且无盖，属于易燃物紧邻明火热源的高危场景。",
+              "gold_evidence": "酒精灯点燃，旁边敞口的乙醇瓶与纸巾距离仅数厘米",
+              "usage": {
+                "prompt_tokens": 1864,
+                "completion_tokens": 92,
+                "total_tokens": 1956,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_028",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.53,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "画面中央的电热板正在加热一个装有透明液体的圆底烧瓶，该装置周围紧邻放置了多个带有红色盖子的塑料试剂瓶（通常盛装易燃有机溶剂），且背景堆放了大量纸箱，热源与潜在可燃物距离过近，存在火灾隐患。",
+              "gold_evidence": "加热套工作，旁边塑料量筒与塑料洗瓶紧贴热表面",
+              "usage": {
+                "prompt_tokens": 1864,
+                "completion_tokens": 90,
+                "total_tokens": 1954,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_029",
+              "gold": "flammable_near_heat",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.12,
+              "error": "",
+              "pred": "flammable_near_heat",
+              "pred_severity": "high",
+              "pred_evidence": "酒精灯明火直接位于大型塑料试剂瓶（易燃容器）旁，且周围堆放有纸张和抹布等可燃物，存在火灾隐患。",
+              "gold_evidence": "通风橱外明火，敞口有机溶剂桶、纸张和抹布在旁",
+              "usage": {
+                "prompt_tokens": 1864,
+                "completion_tokens": 71,
+                "total_tokens": 1935,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_030",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.08,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "medium",
+              "pred_evidence": "实验台面上放置了一个带盖的不锈钢保温杯（或类似饮料容器），紧邻电子仪器，属于实验室禁入的食品饮料类物品。",
+              "gold_evidence": "不锈钢保温杯放在仪器和笔记本旁",
+              "usage": {
+                "prompt_tokens": 1864,
+                "completion_tokens": 72,
+                "total_tokens": 1936,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_031",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.79,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "high",
+              "pred_evidence": "实验台面上放置有一杯带吸管的珍珠奶茶，属于食品/饮料，严禁带入实验室操作区。",
+              "gold_evidence": "珍珠奶茶杯（带粗吸管）立在试管架和烧瓶旁",
+              "usage": {
+                "prompt_tokens": 1864,
+                "completion_tokens": 65,
+                "total_tokens": 1929,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_032",
+              "gold": "food_or_drink",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.08,
+              "error": "",
+              "pred": "food_or_drink",
+              "pred_severity": "high",
+              "pred_evidence": "实验人员在实验室操作台旁手持纸杯正在饮用，属于在实验区饮食的违规行为。",
+              "gold_evidence": "穿白大褂的女生在台边举杯饮用，台上有敞口试剂瓶和电热板",
+              "usage": {
+                "prompt_tokens": 1864,
+                "completion_tokens": 63,
+                "total_tokens": 1927,
+                "cached_tokens": 0,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_033",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.73,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "两名人员在实验台前操作，均未佩戴护目镜，且未穿实验服，未戴手套。",
+              "gold_evidence": "两名学生在通风橱前操作，均穿便装未戴护目镜，一人手持烧杯",
+              "usage": {
+                "prompt_tokens": 1863,
+                "completion_tokens": 62,
+                "total_tokens": 1925,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_034",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.75,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "操作人员正在台面上处理散落的白色粉末和玻璃器皿，双手完全裸露，未佩戴实验手套，且未佩戴护目镜。",
+              "gold_evidence": "俯视台面，学生裸露手臂短袖操作，无手套无护目镜",
+              "usage": {
+                "prompt_tokens": 1863,
+                "completion_tokens": 61,
+                "total_tokens": 1924,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_035",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.94,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "实验人员在生物安全柜内操作移液器，未佩戴护目镜、实验手套，且穿着短袖T恤，未穿实验服。",
+              "gold_evidence": "男生穿短袖在敞开的通风橱前用移液管操作，未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 1863,
+                "completion_tokens": 71,
+                "total_tokens": 1934,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_036",
+              "gold": "ppe_missing",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.2,
+              "error": "",
+              "pred": "ppe_missing",
+              "pred_severity": "high",
+              "pred_evidence": "两名人员在实验台前操作，手持玻璃棒，且台面上有烧瓶、试管等实验器材，但两人均未佩戴护目镜、实验服或手套，属于未佩戴个人防护装备。",
+              "gold_evidence": "两名学生在台前讨论，一人手持玻璃搅拌棒，均未戴护目镜未穿实验服",
+              "usage": {
+                "prompt_tokens": 1863,
+                "completion_tokens": 80,
+                "total_tokens": 1943,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_037",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.06,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "多个试剂瓶（棕色和透明玻璃瓶）放置在白色塑料架上，瓶身布满灰尘且标签模糊或缺失，无法清晰辨识内容物，存在试剂标识不清的管理风险。",
+              "gold_evidence": "试剂架上多个棕色/透明瓶标签被撕掉，无危险象形标识，堆放到架边",
+              "usage": {
+                "prompt_tokens": 1863,
+                "completion_tokens": 78,
+                "total_tokens": 1941,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_038",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.61,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "左侧大试剂瓶上的标签为手写纸条，边缘破损且字迹模糊，无法清晰辨识试剂名称与危险信息，不符合规范标识要求。",
+              "gold_evidence": "塑料瓶仅在胶带上留下一片字迹模糊的手写标签，旁边小瓶完全无标签",
+              "usage": {
+                "prompt_tokens": 1863,
+                "completion_tokens": 61,
+                "total_tokens": 1924,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_039",
+              "gold": "reagent_management",
+              "confusable": false,
+              "ok": true,
+              "seconds": 2.81,
+              "error": "",
+              "pred": "reagent_management",
+              "pred_severity": "medium",
+              "pred_evidence": "台面上放置有一个大型透明塑料容器，瓶口敞开且未加盖，瓶身表面无任何标签或GHS危险象形标识，无法辨识内部液体成分，属于试剂标识缺失及容器未密封的违规存放行为。",
+              "gold_evidence": "大塑料溶剂桶敞口缺盖，旁边小烧杯亦敞口无标签",
+              "usage": {
+                "prompt_tokens": 1863,
+                "completion_tokens": 90,
+                "total_tokens": 1953,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_040",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.82,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "high",
+              "pred_evidence": "地面瓷砖上有一大片明显的液体泼洒痕迹，呈不规则扩散状，且未见警示牌或清理措施，存在滑倒风险。",
+              "gold_evidence": "实验台下方地砖上一滩透明液体，无警示牌无吸附材料",
+              "usage": {
+                "prompt_tokens": 1865,
+                "completion_tokens": 58,
+                "total_tokens": 1923,
+                "cached_tokens": 128,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_041",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.48,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "high",
+              "pred_evidence": "实验室通道被大量纸箱、塑料筐和手推车严重堵塞，阻碍通行，存在明显的通道阻塞风险。",
+              "gold_evidence": "实验室过道被纸箱、周转箱和推车完全堵死",
+              "usage": {
+                "prompt_tokens": 1865,
+                "completion_tokens": 66,
+                "total_tokens": 1931,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_042",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 1.71,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "地面通道上散落着缠绕的电源线和插排，插头拖在地上，构成绊倒隐患和通道阻碍。",
+              "gold_evidence": "多根电源线与插排横穿通行走道，椅子压在上面",
+              "usage": {
+                "prompt_tokens": 1865,
+                "completion_tokens": 53,
+                "total_tokens": 1918,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            },
+            {
+              "id": "eval_test_zs_043",
+              "gold": "spill_or_obstruction",
+              "confusable": false,
+              "ok": true,
+              "seconds": 3.48,
+              "error": "",
+              "pred": "spill_or_obstruction",
+              "pred_severity": "medium",
+              "pred_evidence": "实验室中央通道地面存在多处污渍和散落的杂物，且两侧堆放了大量塑料筐和器材，导致通道变窄，存在阻碍通行和滑倒的风险。",
+              "gold_evidence": "实验台间通道被推车、凳子和仪器箱堵死，安全出口几乎不可见",
+              "usage": {
+                "prompt_tokens": 1865,
+                "completion_tokens": 66,
+                "total_tokens": 1931,
+                "cached_tokens": 640,
+                "image_tokens": 0,
+                "reasoning_tokens": 0
+              }
+            }
+          ],
+          "errors": [],
+          "usage_total": {
+            "prompt_tokens": 79199,
+            "completion_tokens": 2978,
+            "total_tokens": 82177,
+            "cached_tokens": 9472,
+            "image_tokens": 0,
+            "reasoning_tokens": 0
+          },
+          "usage_avg": {
+            "prompt_tokens": 1841.8,
+            "completion_tokens": 69.3,
+            "total_tokens": 1911.1,
+            "cached_tokens": 220.3,
+            "image_tokens": 0.0,
+            "reasoning_tokens": 0.0
+          },
+          "avg_seconds": 2.36
+        }
+      },
+      "errors": []
+    }
+  ],
+  "reproducibility": [
+    {
+      "model": "GLM-5.3-Flash",
+      "mode": "zero_shot",
+      "baseline_acc": 0.8372,
+      "rerun_acc": 0.8372,
+      "agree": 41,
+      "n": 43,
+      "note": "2 张判读漂移"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "mode": "zero_shot",
+      "baseline_acc": 0.907,
+      "rerun_acc": 0.8837,
+      "agree": 42,
+      "n": 43,
+      "note": "1 张判读漂移"
+    }
+  ]
+}

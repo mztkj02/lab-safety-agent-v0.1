@@ -21,8 +21,12 @@ from evaluate import (  # noqa: E402
     render_console,
     render_markdown,
 )
-from llm import describe_backend  # noqa: E402
+from llm import describe_backend, get_llm  # noqa: E402
 from pipeline import SafetyAnalysisPipeline  # noqa: E402
+from lab_memory import LabInventory
+from reagent_rules import check_incompatibility, load_rules as load_compat_rules
+from reagent_rules import render_markdown as render_compat_markdown
+from reagent_rules import render_console as render_compat_console
 from self_evolution import (  # noqa: E402
     analyze_cases,
     list_versions,
@@ -80,6 +84,16 @@ def cmd_feedback(args) -> None:
         reviewer=args.reviewer or "",
     )
     print(f"纠错案例已写入：{memory_path}")
+
+    # 纠错同时进跨模型数据集，换 Agent 也能继承这条经验
+    try:
+        import experience_dataset as _ds  # noqa: PLC0415
+
+        ds_info = _ds.record_correction(PROJECT_ROOT)
+        print(f"数据集已同步：纠错 {ds_info['corrections']} 条，教训 {ds_info['lessons']} 条")
+    except Exception as err:  # noqa: BLE001 - 数据集同步失败不该阻塞纠错主流程
+        print(f"数据集同步失败（纠错案例已保存，可稍后跑 dataset --sync 补上）：{err}")
+
     analysis = analyze_cases(PROJECT_ROOT)
     print(f"案例聚合：共 {analysis['total_cases']} 条，误报 {analysis['false_positive_count']} 条，"
           f"重复误判模式 {len(analysis['confusion_pairs'])} 组")
@@ -93,17 +107,28 @@ def cmd_feedback(args) -> None:
     print(f"提案来源：{latest.get('proposal_source')}")
     for change in latest.get("changes", []):
         print(f"  - {change}")
-    print(f"确认无误后执行：python src/main.py promote --version {draft.get('version')}")
+    print(f"确认无误后执行：python src/main.py promote --version {draft.get('version')} "
+          f"--approved-by <你的姓名>")
 
 
 def cmd_promote(args) -> None:
-    target = promote_strategy(PROJECT_ROOT, args.version)
+    target = promote_strategy(
+        PROJECT_ROOT, args.version,
+        approved_by=getattr(args, "approved_by", "") or "",
+        note="CLI 人工确认后晋升",
+        force=bool(getattr(args, "force", False)),
+    )
     print(f"已晋升为当前生效策略：{target}")
 
 
 def cmd_rollback(args) -> None:
-    target = promote_strategy(PROJECT_ROOT, args.version)
-    print(f"已回滚到 {args.version}：{target}")
+    from self_evolution import rollback_strategy
+
+    target = rollback_strategy(
+        PROJECT_ROOT, args.version,
+        approved_by=getattr(args, "approved_by", "") or "rollback",
+    )
+    print(f"已回滚到 {args.version}（配置 + 规则库一起回退）：{target}")
 
 
 def cmd_versions(args) -> None:
@@ -113,6 +138,132 @@ def cmd_versions(args) -> None:
     for v in versions:
         mark = " <- current" if v == current else ""
         print(f"  {v}{mark}")
+
+
+def cmd_kb(args) -> None:
+    """知识库：构建 / 查看。换 Agent 时直接读它，不用重新训练。"""
+    from knowledge_base import KnowledgeBase, build
+
+    if args.build:
+        info = build(PROJECT_ROOT)
+        print("知识库已重建：knowledge/lab_kb.sqlite + knowledge/lab_kb.json")
+        print(f"  标注 {info['meta']['counts']['labels']} 条｜登记试剂 "
+              f"{info['meta']['counts']['inventory']} 条｜规则 {info['meta']['counts']['rules']} 条")
+        return
+    kb = KnowledgeBase(PROJECT_ROOT)
+    kb.ensure_built()
+    print(kb.describe())
+    vision = kb.data.get("vision_model") or {}
+    if vision:
+        print(f"- 轻量视觉先验：测试集准确率 {vision.get('test_accuracy')}｜"
+              f"macro F1 {vision.get('test_macro_f1')}｜多数类基线 {vision.get('majority_baseline_accuracy')}"
+              f"｜可单独判定：{vision.get('usable_as_standalone_detector')}")
+    print(f"- 文件：knowledge/lab_kb.sqlite、knowledge/lab_kb.json（schema "
+          f"{kb.data.get('meta', {}).get('schema_version')}）")
+
+
+def cmd_annotate(args) -> None:
+    """人工登记一条试剂/物品：登记后长期有效，之后的分析都会带上它。"""
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    aliases = [a for a in (args.aliases or "").replace("，", ",").split(",") if a.strip()]
+    item = inventory.upsert(
+        args.name,
+        aliases=aliases,
+        hazard_class=args.hazard,
+        state=args.state,
+        container=args.container or "",
+        storage=args.storage or "",
+        hazard=args.note or "",
+        risk_types=[r for r in (args.risk_type or "").split(",") if r.strip()] or None,
+        annotated_by=args.by or "",
+        notes=args.note or "",
+    )
+    print(f"已登记：{item['name']}（{item['hazard_class']}，{item['state']}）")
+    if item.get("storage"):
+        print(f"  存放位置：{item['storage']}")
+    if item.get("aliases"):
+        print(f"  别名：{'、'.join(item['aliases'])}")
+    rules = load_compat_rules()
+    warnings = check_incompatibility(inventory.items(), rules)
+    mine = [w for w in warnings if item["name"] in w["items"]]
+    if mine:
+        print("\n这次登记触发了新的相容性提醒：")
+        for w in mine:
+            print(f"  [{w['severity']}] {' + '.join(w['items'])}：{w['consequence']}")
+    print(f"\n登记表共 {len(inventory.items())} 条，文件：memory/lab_inventory.json")
+
+
+def cmd_inventory(args) -> None:
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    items = inventory.items()
+    if not items:
+        print("登记表还是空的。用 python src/main.py annotate --name 乙醇 --hazard flammable 添加。")
+        return
+    print(f"实验室试剂/物品登记表（{len(items)} 条）")
+    for item in items:
+        loc = f"｜{item['storage']}" if item.get("storage") else ""
+        print(f"  - {item['name']}	{item['state']}	{item['hazard_class']}{loc}")
+    warnings = check_incompatibility(items, load_compat_rules())
+    if warnings:
+        print(f"\n相容性提醒 {len(warnings)} 条：")
+        for w in warnings:
+            cabinet = "（同柜）" if w.get("same_storage") else ""
+            print(f"  [{w['severity']}]{cabinet} {' + '.join(w['items'])}：{w['consequence']}")
+
+
+def cmd_compat(args) -> None:
+    """只做相容性检查，不跑识别——给安全委员查柜子用。"""
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    warnings = check_incompatibility(inventory.items(), load_compat_rules())
+    if not warnings:
+        print("登记表里没有发现已知的不相容组合（不代表绝对安全）。")
+        return
+    print(render_compat_console(warnings))
+    if args.out_md:
+        Path(args.out_md).write_text(render_compat_markdown(warnings), encoding="utf-8")
+        print(f"\n已写入 {args.out_md}")
+
+
+
+def cmd_dataset(args) -> None:
+    """跨模型经验数据集：构建 / 查看 / 增量同步 / 评测。
+
+    存在的理由：策略版本是绑在提示词上的，换一个 Agent 就读不懂；
+    数据集是模型无关的，任何模型拿到 experience_prompt.md 都能继承历史纠错。
+    """
+    import experience_dataset as ds
+
+    if args.build:
+        info = ds.build(PROJECT_ROOT)
+        print(ds.summary(PROJECT_ROOT))
+        return
+    if args.sync:
+        info = ds.record_correction(PROJECT_ROOT)
+        print(f"已把最新纠错同步进数据集：纠错 {info['corrections']} 条，"
+              f"教训 {info['lessons']} 条")
+        return
+    if args.eval:
+        import experience_eval as ev
+
+        argv = ["--models", args.models or "all"]
+        if args.limit:
+            argv += ["--limit", str(args.limit)]
+        if args.modes:
+            argv += ["--modes", args.modes]
+        argv += ["--concurrency", str(args.concurrency)]
+        raise SystemExit(ev.main(argv))
+    if args.external:
+        # 用外部图片测「经验包是否让不同模型更趋一致」。
+        # 与 --eval 的区别：外部图没有可靠金标准，所以不测准确率，只测跨模型一致性（Fleiss' κ）。
+        # 这不是退而求其次——「换 Agent 也能继承经验」的可观测推论本来就是「判断趋于一致」。
+        import external_agreement as ea
+
+        argv = ["--models", args.models or "all"]
+        if args.limit:
+            argv += ["--limit", str(args.limit)]
+        argv += ["--concurrency", str(args.concurrency)]
+        raise SystemExit(ea.main(argv))
+    print(ds.summary(PROJECT_ROOT))
 
 
 def cmd_evaluate(args) -> None:
@@ -152,6 +303,11 @@ def cmd_status(args) -> None:
     cases = analyze_cases(PROJECT_ROOT)
     print(f"  纠错案例：{cases['total_cases']} 条（误报 {cases['false_positive_count']} 条）")
     print(f"  策略版本：{', '.join(list_versions(PROJECT_ROOT)) or '无'}")
+    inventory = LabInventory(PROJECT_ROOT / "memory" / "lab_inventory.json")
+    items = inventory.items()
+    warnings = check_incompatibility(items, load_compat_rules())
+    high = sum(1 for w in warnings if w.get("severity") == "high")
+    print(f"  试剂登记：{len(items)} 条｜相容性提醒 {len(warnings)} 条（高风险 {high} 条）")
 
 
 def cmd_serve(args) -> None:
@@ -200,14 +356,57 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("promote", help="把草案晋升为当前生效策略")
     p.add_argument("--version", required=True, help="例如 v0.2")
+    p.add_argument("--approved-by", required=True,
+                   help="确认人姓名（写入 change_log，课程要求“经组员确认”，必填）")
+    p.add_argument("--force", action="store_true",
+                   help="闸门拒绝的草案仍要晋升（会记入 change_log 的 gate_override）")
     p.set_defaults(func=cmd_promote)
 
     p = sub.add_parser("rollback", help="回退策略版本")
     p.add_argument("--version", required=True, help="例如 v0.1")
+    p.add_argument("--approved-by", default="", help="操作人姓名")
     p.set_defaults(func=cmd_rollback)
+
+    p = sub.add_parser("kb", help="知识库：构建/查看（Agent 无关，换模型不用重训）")
+    p.add_argument("--build", action="store_true", help="从标注/登记表/规则/视觉先验重建知识库")
+    p.set_defaults(func=cmd_kb)
+
+    p = sub.add_parser("annotate", help="人工登记一条试剂/物品（长期记忆）")
+    p.add_argument("--name", required=True, help="名称，如 丙酮")
+    p.add_argument("--hazard", default="inert",
+                   choices=["flammable", "oxidizer", "acid", "base", "toxic",
+                            "corrosive", "water_reactive", "organic", "inert"],
+                   help="危害类别（用于相容性检查）")
+    p.add_argument("--state", default="liquid", choices=["liquid", "solid", "gas", "unknown"])
+    p.add_argument("--storage", default="", help="存放位置，如 试剂柜A-1")
+    p.add_argument("--container", default="", help="容器，如 棕色玻璃瓶")
+    p.add_argument("--aliases", default="", help="别名，逗号分隔，如 酒精,ethanol")
+    p.add_argument("--risk-type", default="", help="关联的风险类型，逗号分隔（默认按危害类别推断）")
+    p.add_argument("--note", default="", help="备注，如 易燃闪点13℃")
+    p.add_argument("--by", default="", help="登记人姓名")
+    p.set_defaults(func=cmd_annotate)
+
+    p = sub.add_parser("inventory", help="查看试剂/物品登记表与相容性提醒")
+    p.set_defaults(func=cmd_inventory)
+
+    p = sub.add_parser("compat", help="只查试剂相容性（不跑识别）")
+    p.add_argument("--out-md", default="", help="把结果写成 Markdown")
+    p.set_defaults(func=cmd_compat)
 
     p = sub.add_parser("versions", help="列出所有策略版本")
     p.set_defaults(func=cmd_versions)
+
+    p = sub.add_parser("dataset", help="跨模型经验数据集：构建/同步/评测（换 Agent 不用重训）")
+    p.add_argument("--build", action="store_true", help="从标注/纠错/规则/登记表重建数据集")
+    p.add_argument("--sync", action="store_true", help="只把最新人工纠错同步进数据集")
+    p.add_argument("--eval", action="store_true", help="跑跨模型经验继承评测（零样本 vs 带经验包）")
+    p.add_argument("--external", action="store_true",
+                   help="用外部图片测跨模型一致性（无金标准，只测 κ）")
+    p.add_argument("--models", default="", help="评测用的模型，逗号分隔；留空=all")
+    p.add_argument("--limit", type=int, default=0, help="评测只跑 N 条（按类别分层抽样）")
+    p.add_argument("--modes", default="", help="评测条件：zero_shot,with_exp")
+    p.add_argument("--concurrency", type=int, default=4)
+    p.set_defaults(func=cmd_dataset)
 
     p = sub.add_parser("evaluate", help="评测识别结果")
     p.add_argument("--labels", required=True)

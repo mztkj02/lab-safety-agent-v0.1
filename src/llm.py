@@ -19,6 +19,7 @@ import random
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -26,6 +27,15 @@ from typing import Any, Dict, List, Optional
 #: 值得重试的 HTTP 状态码。429=限流，5xx=服务端临时故障，408/409/425=瞬时冲突。
 #: 其余 4xx 属于请求本身有问题（模型名写错、参数非法），重试只会浪费额度。
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+
+
+def _positive_int(raw: Any, default: int = 0) -> int:
+    """把环境变量里的数字解析成正整数；非法/缺失时返回 default。"""
+    try:
+        value = int(str(raw).strip())
+    except (TypeError, ValueError):
+        return default
+    return value if value > 0 else default
 
 
 def _backoff_seconds(attempt: int, base: float = 2.0, cap: float = 60.0) -> float:
@@ -50,6 +60,53 @@ def _retry_after_seconds(err: "urllib.error.HTTPError") -> float:
 
 
 JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
+
+#: 校内网关（agi.tongji.edu.cn 解析到 10.67.x.x 内网地址）如果走系统代理，
+#: 请求会从公网出口发出，网关直接返回 403 {"message":"当前网络环境不支持"}。
+#: 这不是 Key 错误。这里对私网地址自动绕过代理。
+_PRIVATE_NETS = (
+    ("10.", "10.0.0.0/8"),
+    ("192.168.", "192.168.0.0/16"),
+    ("127.", "127.0.0.0/8"),
+)
+
+
+def _is_intranet_host(host: str) -> bool:
+    """判断主机是否属于内网/本机，需要绕过系统代理直连。"""
+    if not host:
+        return False
+    host = host.lower().strip("[]")
+    if host in ("localhost",):
+        return True
+    for prefix, _ in _PRIVATE_NETS:
+        if host.startswith(prefix):
+            return True
+    # 172.16.0.0/12
+    if host.startswith("172."):
+        try:
+            second = int(host.split(".")[1])
+            if 16 <= second <= 31:
+                return True
+        except (IndexError, ValueError):
+            pass
+    # 显式配置的直连域名，逗号分隔，例如 SAFETY_LLM_DIRECT_HOSTS=agi.tongji.edu.cn
+    extra = os.getenv("SAFETY_LLM_DIRECT_HOSTS", "")
+    for item in extra.replace(";", ",").split(","):
+        item = item.strip().lower()
+        if item and (host == item or host.endswith("." + item)):
+            return True
+    return False
+
+
+def _no_proxy_opener(url: str):
+    """内网地址返回一个不走代理的 opener，其余返回 None（沿用系统默认）。"""
+    try:
+        host = urllib.parse.urlparse(url).hostname or ""
+    except Exception:  # noqa: BLE001 - 解析失败就按默认走
+        return None
+    if not _is_intranet_host(host):
+        return None
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 #: 项目根目录下的 .env（已在 .gitignore 中排除，不会进版本库）
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -214,8 +271,14 @@ class BaseLLM:
 class MockLLM(BaseLLM):
     """确定性模拟，用于无 API 环境跑通全流程。
 
-    为了能在课堂上演示“Agent 自主调用工具”，第一轮会先申请工具、
-    拿到观察结果后再给出结论 —— 与真实模型的行为路径一致。
+    为了在课堂上演示「Agent 自主调用工具」的**界面效果**，当提示词里确实带有
+    工具清单时，第一轮会先申请工具、拿到观察结果后再给结论。
+
+    注意两点，别把模拟当证据：
+    1. 这里的工具申请是写死的，不代表真实模型一定会调（实测真实运行时
+       模型一次都没申请过工具，所以后来单独加了“工具规划”步骤）。
+    2. 提示词里没有工具清单（例如 `--no-agent-tools` 消融）时不再模拟申请，
+       否则关掉工具的那一组会一个风险都报不出来，消融对比就失去意义。
     """
 
     mode = "mock"
@@ -248,16 +311,33 @@ class MockLLM(BaseLLM):
                 break  # 文件名只对应一个演示场景，避免模拟数据过度触发
 
         # 第一轮：先申请工具，模拟“Agent 根据分析需要选择工具”
-        # 仅对场景感知任务生效；基础对照系统(baseline)不做工具调用
-        if task == "perception" and findings and "【工具调用结果】" not in prompt:
+        # 仅对场景感知任务生效；基础对照系统(baseline)与 --no-agent-tools
+        # 消融组都不会带工具清单，此时直接给结论（否则对照组一个风险都报不出）。
+        has_tool_manifest = "可用工具" in prompt
+        if task == "tool_plan" and has_tool_manifest:
+            # 模拟模式也要演示「先规划工具」这一阶段，否则 mock 下工具调用会凭空消失
+            actions = [
+                {"tool": "search_rules", "args": {"query": findings[0]["risk_type"] if findings else "spill_or_obstruction"},
+                 "reason": "确认该风险类型在规则库中的等级依据"},
+                {"tool": "search_cases", "args": {"risk_type": findings[0]["risk_type"] if findings else "spill_or_obstruction"},
+                 "reason": "查历史上同类风险是否被人工纠正过"},
+            ]
+            return {"tool_requests": actions}
+        if task == "perception" and findings and has_tool_manifest and "【工具调用结果】" not in prompt:
+            # 模拟模式也要写清申请理由：报告会原样展示「为什么调这个工具」，
+            # 空着会变成「未说明」，演示时看着像没想清楚。
+            rt = findings[0]["risk_type"]
             requests = [
-                {"tool": "search_rules", "args": {"query": findings[0]["risk_type"]}},
-                {"tool": "search_cases", "args": {"risk_type": findings[0]["risk_type"]}},
+                {"tool": "search_rules", "args": {"query": rt},
+                 "reason": "确认该风险类型在规则库中的等级依据"},
+                {"tool": "search_cases", "args": {"risk_type": rt},
+                 "reason": "查历史上同类风险是否被人工纠正过"},
             ]
             if len(image_paths) == 1:
                 requests.append({
                     "tool": "crop_region",
                     "args": {"left": 0.25, "top": 0.10, "right": 0.85, "bottom": 0.95, "tag": "key_region"},
+                    "reason": "放大关键区域，确认证据细节是否支持定级",
                 })
             return {
                 "scene_description": f"模拟模式：已读取 {primary.name}，需要补充信息后再定级。",
@@ -325,11 +405,25 @@ class OpenAICompatibleVisionLLM(BaseLLM):
         if env_rl and str(env_rl).strip().isdigit():
             rate_limit_retries = int(str(env_rl).strip())
         self.rate_limit_retries = max(0, rate_limit_retries)
+        #: 正文 token 上限（.env 里的 SAFETY_LLM_MAX_TOKENS）。推理模型的
+        #: reasoning token 也计入 completion，给少了会把 JSON 正文截断成空串。
+        self.max_tokens = _positive_int(os.getenv("SAFETY_LLM_MAX_TOKENS"), 0)
+        #: none 表示关掉思维链。DeepSeek-V4.1-Flash / Qwen3.8-27B 等默认会思考，
+        #: 实测单次视觉调用多烧 168~523 个 reasoning token，且慢 2~4 秒。
+        self.reasoning_effort = (os.getenv("SAFETY_LLM_REASONING_EFFORT") or "").strip()
         if not self.api_key:
             raise ValueError("缺少 SAFETY_LLM_API_KEY 环境变量")
 
     # ---------- 底层请求 ----------
-    def _post(self, messages: list, response_format: bool = True, temperature: float = 0.1) -> Dict[str, Any]:
+    def _post(self, messages: list, response_format: bool = True,
+              temperature: Optional[float] = None) -> Dict[str, Any]:
+        # 温度默认 0：同图重跑应给同样结论。实测 0.1 时测试集误报样本数在 4~9 之间漂移，
+        # 评测数字跟着抖 ±10 个百分点，没法判断改进有没有效。
+        if temperature is None:
+            try:
+                temperature = float(os.getenv("SAFETY_LLM_TEMPERATURE", "0"))
+            except ValueError:
+                temperature = 0.0
         payload: Dict[str, Any] = {
             "model": self.model,
             "messages": messages,
@@ -337,6 +431,15 @@ class OpenAICompatibleVisionLLM(BaseLLM):
         }
         if response_format:
             payload["response_format"] = {"type": "json_object"}
+        # 推理模型的坑：默认会先花几百个 reasoning token 再吐正文，
+        # 若 max_tokens 给小了，正文会被挤成空串（content=null），
+        # 表现成「模型什么都没说」。这里把 .env 的两个参数真正发出去：
+        #   SAFETY_LLM_REASONING_EFFORT=none  → 关掉思维链（实测 399→0 token）
+        #   SAFETY_LLM_MAX_TOKENS=2048        → 给正文留够空间
+        if self.max_tokens:
+            payload["max_tokens"] = self.max_tokens
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
 
         body = json.dumps(payload).encode("utf-8")
         last_err: Optional[Exception] = None
@@ -356,15 +459,31 @@ class OpenAICompatibleVisionLLM(BaseLLM):
                 method="POST",
             )
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
+                _opener = _no_proxy_opener(f"{self.base_url}/chat/completions")
+                if _opener is not None:
+                    with _opener.open(req, timeout=self.timeout) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                else:
+                    with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
                 self._count_call()  # 只统计真正成功的调用，成本数字才可信
                 return data
             except urllib.error.HTTPError as err:
                 detail = err.read().decode("utf-8", "ignore")[:500]
                 last_err = RuntimeError(f"HTTP {err.code}: {detail}")
-                # 鉴权失败重试没有意义，立刻报错，避免浪费时间
+                # 鉴权失败重试没有意义，立刻报错，避免浪费时间。
+                # 403 有两种常见成因，区分开写清楚，否则会误导人去反复改 Key：
+                #   1) Key 错/过期（401 或 403 且响应体提到 api key / 鉴权）
+                #   2) 内网网关被系统代理转发到公网出口（响应体是"当前网络环境不支持"）
                 if err.code in (401, 403):
+                    if "网络环境" in detail or "network environment" in detail.lower():
+                        raise RuntimeError(
+                            f"API 拒绝访问（{err.code}）：{detail}\n"
+                            "  这是校内网关只允许内网直连导致的，不是 Key 错误。\n"
+                            "  本机开着系统代理时，请求会从公网出口发出。\n"
+                            "  处理：关闭系统代理，或设置环境变量 "
+                            "SAFETY_LLM_DIRECT_HOSTS=agi.tongji.edu.cn 后重试。"
+                        ) from err
                     raise RuntimeError(
                         f"API 鉴权失败（{err.code}），请检查 .env 里的 SAFETY_LLM_API_KEY。"
                     ) from err

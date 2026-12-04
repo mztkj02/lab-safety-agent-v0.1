@@ -1,70 +1,64 @@
-> 本表为 2026-10-25 标注与评测修正后重算的结果（修正了 3 处错标、修了 sample_id 归一化）。模型输出未变，仅评测口径变。
-
 # 评测结果
 
 ## 总体对比
 
-| 实验组 | 有效样本 | Macro P | Macro R | Macro F1 | Micro F1 | 误报样本率 | 漏报样本率 | 弃权率 | 分析失败 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 基础系统 | 43 | 0.192 | 0.813 | 0.307 | 0.298 | 0.791 | 0.093 | 0.000 | 0 |
-| 多 Agent | 43 | 0.470 | 0.550 | 0.500 | 0.545 | 0.140 | 0.209 | 0.046 | 0 |
-| 两轮自进化 | 43 | 0.365 | 0.557 | 0.397 | 0.400 | 0.419 | 0.209 | 0.046 | 0 |
+| 实验组 | 有效样本 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 误报样本率 | 漏报样本率 | 弃权率 | 分析失败 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 基础系统 | 43 | 0.170 | 0.773 | 0.277 | 0.167~0.403 | 0.277 | 0.767 | 0.116 | 0.000 | 0 |
+| 多Agent | 43 | 0.507 | 0.433 | 0.458 | 0.213~0.620 | 0.452 | 0.140 | 0.256 | 0.186 | 0 |
+| 两轮自进化 | 43 | 0.483 | 0.500 | 0.486 | 0.303~0.582 | 0.533 | 0.093 | 0.233 | 0.209 | 0 |
+
+> **F1 95% CI** 是按样本有放回重采样 500 次（固定种子 20261129）得到的区间。
+> 测试集每类只有 3~5 个正样本，单样本翻转就能让该类召回变动 20~30 个百分点：
+> **两组区间重叠时，不要声称谁更好**。
 
 ## 处理成本对比
 
 | 实验组 | 平均耗时 (ms) | 平均模型调用 | 平均工具调用 | 模型调用总数 |
 | --- | --- | --- | --- | --- |
-| 基础系统 | 4865.0 | 1.0 | 0.0 | 43 |
-| 多 Agent | 6971.7 | 1.98 | 1.0 | 85 |
-| 两轮自进化 | 11652.3 | 2.63 | 1.0 | 113 |
+| 基础系统 | 4831.0 | 1.0 | 0.0 | 43 |
+| 多Agent | 13122.1 | 3.3 | 2.02 | 142 |
+| 两轮自进化 | 12540.6 | 3.21 | 2.42 | 138 |
 
 ## 基础系统 — 分类别指标
 
 | 风险类型 | Precision | Recall | F1 | 支持数 | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| flammable_near_heat | 0.188 | 1.000 | 0.316 | 3 | 3 | 13 | 0 |
-| food_or_drink | 0.250 | 1.000 | 0.400 | 3 | 3 | 9 | 0 |
-| ppe_missing | 0.154 | 0.400 | 0.222 | 5 | 2 | 11 | 3 |
-| reagent_management | 0.100 | 0.667 | 0.174 | 3 | 2 | 18 | 1 |
-| spill_or_obstruction | 0.267 | 1.000 | 0.421 | 4 | 4 | 11 | 0 |
+| flammable_near_heat | 0.176 | 1.000 | 0.300 | 3 | 3 | 14 | 0 |
+| food_or_drink | 0.231 | 1.000 | 0.375 | 3 | 3 | 10 | 0 |
+| ppe_missing | 0.083 | 0.200 | 0.118 | 5 | 1 | 11 | 4 |
+| reagent_management | 0.111 | 0.667 | 0.191 | 3 | 2 | 16 | 1 |
+| spill_or_obstruction | 0.250 | 1.000 | 0.400 | 4 | 4 | 12 | 0 |
 
 主要混淆对：
 
-- `ppe_missing -> reagent_management` × 2
-- `ppe_missing -> flammable_near_heat` × 1
-- `ppe_missing -> spill_or_obstruction` × 1
+- `ppe_missing -> spill_or_obstruction` × 2
+- `ppe_missing -> flammable_near_heat` × 2
+- `ppe_missing -> reagent_management` × 1
 - `ppe_missing -> food_or_drink` × 1
 - `reagent_management -> food_or_drink` × 1
 
-## 多 Agent — 分类别指标
+## 多Agent — 分类别指标
 
 | 风险类型 | Precision | Recall | F1 | 支持数 | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| flammable_near_heat | 0.600 | 1.000 | 0.750 | 3 | 3 | 2 | 0 |
-| food_or_drink | 0.667 | 0.667 | 0.667 | 3 | 2 | 1 | 1 |
+| flammable_near_heat | 0.667 | 0.667 | 0.667 | 3 | 2 | 1 | 1 |
+| food_or_drink | 1.000 | 0.667 | 0.800 | 3 | 2 | 0 | 1 |
 | ppe_missing | 0.000 | 0.000 | 0.000 | 5 | 0 | 0 | 5 |
-| reagent_management | 0.333 | 0.333 | 0.333 | 3 | 1 | 2 | 2 |
-| spill_or_obstruction | 0.750 | 0.750 | 0.750 | 4 | 3 | 1 | 1 |
+| reagent_management | 0.200 | 0.333 | 0.250 | 3 | 1 | 4 | 2 |
+| spill_or_obstruction | 0.667 | 0.500 | 0.571 | 4 | 2 | 1 | 2 |
 
 主要混淆对：
 
-- `ppe_missing -> flammable_near_heat` × 1
 - `ppe_missing -> reagent_management` × 1
-- `reagent_management -> food_or_drink` × 1
+- `spill_or_obstruction -> reagent_management` × 1
 
 ## 两轮自进化 — 分类别指标
 
 | 风险类型 | Precision | Recall | F1 | 支持数 | TP | FP | FN |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| flammable_near_heat | 0.333 | 1.000 | 0.500 | 3 | 3 | 6 | 0 |
-| food_or_drink | 0.600 | 1.000 | 0.750 | 3 | 3 | 2 | 0 |
-| ppe_missing | 0.500 | 0.200 | 0.286 | 5 | 1 | 1 | 4 |
-| reagent_management | 0.143 | 0.333 | 0.200 | 3 | 1 | 6 | 2 |
-| spill_or_obstruction | 0.250 | 0.250 | 0.250 | 4 | 1 | 3 | 3 |
-
-主要混淆对：
-
-- `ppe_missing -> flammable_near_heat` × 1
-- `ppe_missing -> reagent_management` × 1
-- `ppe_missing -> food_or_drink` × 1
-- `reagent_management -> food_or_drink` × 1
+| flammable_near_heat | 0.750 | 1.000 | 0.857 | 3 | 3 | 1 | 0 |
+| food_or_drink | 1.000 | 1.000 | 1.000 | 3 | 3 | 0 | 0 |
+| ppe_missing | 0.000 | 0.000 | 0.000 | 5 | 0 | 0 | 5 |
+| reagent_management | 0.000 | 0.000 | 0.000 | 3 | 0 | 2 | 3 |
+| spill_or_obstruction | 0.667 | 0.500 | 0.571 | 4 | 2 | 1 | 2 |

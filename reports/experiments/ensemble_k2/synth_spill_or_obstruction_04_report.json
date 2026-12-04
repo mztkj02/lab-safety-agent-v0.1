@@ -1,0 +1,154 @@
+{
+ "sample_id": "synth_spill_or_obstruction_04",
+ "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synth\\synth_spill_or_obstruction_04.jpg",
+ "scenario": "chemistry_lab",
+ "mode": "api",
+ "analysis_mode": "multi_agent",
+ "strategy_version": "v0.8",
+ "generated_at": "2026-11-29 20:30:42",
+ "duration_ms": 22806,
+ "frame_count": 1,
+ "model_calls": 4,
+ "tool_calls": 2,
+ "config": {
+  "ablation": {
+   "use_rules": true,
+   "use_memory": true,
+   "use_review_agent": true,
+   "use_agent_tools": true
+  },
+  "max_video_frames": 4,
+  "model": "glm-4v-flash",
+  "analysis_mode": "multi_agent"
+ },
+ "summary": {
+  "total": 1,
+  "effective": 1,
+  "by_status": {
+   "confirmed": 1
+  },
+  "by_severity": {
+   "medium": 1
+  },
+  "high_risk": 0,
+  "needs_human_review": 0,
+  "conflict_count": 0,
+  "analysis_failed": false,
+  "analysis_error_count": 0
+ },
+ "findings": [
+  {
+   "risk_type": "spill_or_obstruction",
+   "severity": "medium",
+   "evidence": "地板上有散落的电线，可能会绊倒人或造成其他事故",
+   "location": "房间中央",
+   "time_range": "unknown",
+   "confidence": 0.85,
+   "recommendation": "清理地板上的电线，将其放置到安全位置，避免绊倒风险。",
+   "uncertainty": "复核说明：图片中可以看到地板上有多根电线散落，这符合'电线散落在地面上'这一证据，并且有较高的置信度(0.85)，因此可以确认这一风险。｜投票 3/3 次一致",
+   "status": "confirmed",
+   "source_image": "synth_spill_or_obstruction_04.jpg",
+   "rule_ids": [
+    "R-002-01",
+    "R-ENV-01"
+   ],
+   "case_ids": [
+    "case_1795944757707",
+    "case_1795944757711"
+   ],
+   "analysis_severity": "medium",
+   "review_verdict": "confirmed",
+   "disagreement": "",
+   "needs_human_review": false,
+   "frames_seen": 1,
+   "frames_total": 1,
+   "persistence": 1.0,
+   "temporal_note": "单帧图像输入"
+  }
+ ],
+ "conflicts": [],
+ "inventory_hits": [],
+ "incompatibility": [
+  {
+   "items": [
+    "乙醇",
+    "丙酮"
+   ],
+   "storage": [
+    "试剂柜A-1"
+   ],
+   "same_storage": true,
+   "severity": "medium",
+   "kind": "class",
+   "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+   "mechanism": "总量累积",
+   "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+   "source": "configs/reagent_compatibility.json",
+   "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+   "scope": "cabinet"
+  }
+ ],
+ "analysis_errors": [],
+ "traces": [
+  {
+   "agent": "场景感知 Agent",
+   "input_summary": "图片 synth_spill_or_obstruction_04.jpg；场景 chemistry_lab",
+   "output_summary": "场景描述完成，提出候选风险 1 个，自主工具调用 2 次（先规划并执行 2 次工具调用）",
+   "tool_calls": [
+    {
+     "tool": "search_rules",
+     "args": {},
+     "ok": true,
+     "summary": "概览 6 条规则",
+     "reason": "确定电线在地面上铺设是否违反实验室安全规定",
+     "reason_missing": false
+    },
+    {
+     "tool": "search_cases",
+     "args": {},
+     "ok": true,
+     "summary": "最近 5 条案例",
+     "reason": "了解类似情况下如何处理电线铺设问题",
+     "reason_missing": false
+    }
+   ],
+   "conflicts": [],
+   "duration_ms": 13274,
+   "error": ""
+  },
+  {
+   "agent": "风险分析 Agent",
+   "input_summary": "候选风险 1 个；规则检索=开；案例记忆=开",
+   "output_summary": "完成定级 1 个",
+   "tool_calls": [
+    {
+     "tool": "rules.retrieve",
+     "enabled": true,
+     "calls": 1
+    },
+    {
+     "tool": "memory.retrieve",
+     "enabled": true,
+     "calls": 1
+    }
+   ],
+   "conflicts": [],
+   "duration_ms": 4594,
+   "error": ""
+  },
+  {
+   "agent": "证据复核 Agent",
+   "input_summary": "待复核风险 1 个",
+   "output_summary": "确认 1 个，不确定 0 个，驳回误报 0 个，无意见分歧",
+   "tool_calls": [],
+   "conflicts": [],
+   "duration_ms": 4928,
+   "error": ""
+  }
+ ],
+ "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。",
+ "ensemble": {
+  "runs": 3,
+  "k": 2
+ }
+}

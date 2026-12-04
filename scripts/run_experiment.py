@@ -33,11 +33,25 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from evaluate import evaluate_run, load_costs, load_labels, load_predictions, render_markdown  # noqa: E402
+from evaluate import (  # noqa: E402
+    _iter_report_files,
+    evaluate_run,
+    load_costs,
+    load_labels,
+    load_predictions,
+    normalize_sample_id,
+    render_markdown,
+)
 from llm import describe_backend, get_llm  # noqa: E402
 from pipeline import SafetyAnalysisPipeline  # noqa: E402
-from self_evolution import list_versions, propose_strategy_version, promote_strategy  # noqa: E402
+from self_evolution import (  # noqa: E402
+    list_versions,
+    promote_strategy,
+    propose_strategy_version,
+    record_gate_decision,
+)
 from tools import CaseMemory  # noqa: E402
+from ensemble_reports import merge as merge_ensemble  # noqa: E402
 
 CURRENT_STRATEGY = PROJECT_ROOT / "configs" / "strategy_current.json"
 
@@ -51,6 +65,15 @@ def read_samples(labels_path: Path) -> List[Dict[str, str]]:
     return rows
 
 
+
+def _rel_to_project(path: Path) -> str:
+    """策略路径统一成相对项目根的字符串；相对路径/绝对路径都能处理。"""
+    resolved = (PROJECT_ROOT / path).resolve() if not path.is_absolute() else path.resolve()
+    try:
+        return str(resolved.relative_to(PROJECT_ROOT.resolve()))
+    except ValueError:
+        return str(resolved)
+
 def run_group(
     name: str,
     samples: List[Dict[str, str]],
@@ -61,6 +84,7 @@ def run_group(
     resume: bool = False,
     ablation: Optional[Dict[str, bool]] = None,
     strategy_path: Optional[Path] = None,
+    workers: int = 1,
 ) -> Dict[str, int]:
     """跑一组样本。
 
@@ -74,19 +98,80 @@ def run_group(
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    pipeline = SafetyAnalysisPipeline(
-        PROJECT_ROOT, strategy_path or CURRENT_STRATEGY, force_mock=mock,
-        analysis_mode=analysis_mode, ablation=ablation,
-    )
-    print(f"\n--- 运行实验组：{name}（{len(samples)} 个样本，模式 {analysis_mode}）---")
+    def make_pipeline() -> SafetyAnalysisPipeline:
+        # 并发时每个线程一个实例：Pipeline 内部有计数器与工具日志句柄，共享会串账。
+        return SafetyAnalysisPipeline(
+            PROJECT_ROOT, strategy_path or CURRENT_STRATEGY, force_mock=mock,
+            analysis_mode=analysis_mode, ablation=ablation,
+        )
+
+    pipeline = make_pipeline()
+    workers = max(1, int(workers))
+    print(f"\n--- 运行实验组：{name}（{len(samples)} 个样本，模式 {analysis_mode}"
+          + (f"，并发 {workers}" if workers > 1 else "") + "）---")
 
     done = skipped = 0
     failures: List[str] = []
     started = time.time()
 
+    if workers > 1:
+        # 并发只对「一批样本」有意义：真实模型单次 3~5 秒，串行 43 个约 10 分钟；
+        # 4 路并发能压到 3 分钟以内。写目录互不重叠，报告各自落盘。
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+
+        lock = threading.Lock()
+        local = threading.local()
+        counter = {"done": 0}
+
+        def run_one(idx_row):
+            idx, row = idx_row
+            sample_id = row.get("sample_id") or Path(row["file_path"]).stem
+            report_stem = normalize_sample_id(sample_id)
+            report_path = out_dir / f"{report_stem}_report.json"
+            if resume and report_path.exists():
+                with lock:
+                    counter["done"] += 1
+                return ("skipped", sample_id)
+            input_path = PROJECT_ROOT / row["file_path"]
+            if not input_path.exists():
+                return ("missing", row["file_path"])
+            pipe = getattr(local, "pipeline", None)
+            if pipe is None:
+                pipe = local.pipeline = make_pipeline()
+            try:
+                pipe.analyze(input_path, row.get("scene") or "chemistry_lab", out_dir)
+            except Exception as err:  # noqa: BLE001
+                return ("failed", f"{input_path.name}：{err}")
+            with lock:
+                counter["done"] += 1
+                elapsed = time.time() - started
+                d = counter["done"]
+                eta = (elapsed / d) * (len(samples) - idx) if d else 0
+                print(f"  [{idx}/{len(samples)}] {input_path.name}"
+                      f"  (已用 {elapsed/60:.1f} min，预计还需 {eta/60:.1f} min)")
+            return ("ok", sample_id)
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(run_one, list(enumerate(samples, 1))))
+
+        for status, info in results:
+            if status == "skipped":
+                skipped += 1
+            elif status in ("failed", "missing"):
+                failures.append(info)
+        done = counter["done"] - skipped
+        print(f"  完成 {done} 个（其中续跑跳过 {skipped} 个），失败 {len(failures)} 个")
+        write_run_manifest(out_dir, name, samples, mock, strategy_path)
+        return {"done": done, "skipped": skipped, "failed": len(failures)}
+
     for idx, row in enumerate(samples, 1):
         sample_id = row.get("sample_id") or Path(row["file_path"]).stem
-        report_path = out_dir / f"{sample_id}_report.json"
+        # 报告名用的是输入文件名的 stem，而标注里的 sample_id 可能带 `web_` 前缀。
+        # 早前直接用 sample_id 拼路径：41 个开发集样本里有 17 个永远读不到自己的报告，
+        # 于是「自动纠错」少了 41% 的素材，--resume 对 83% 的样本也失效（白烧额度）。
+        report_stem = normalize_sample_id(sample_id)
+        report_path = out_dir / f"{report_stem}_report.json"
 
         if resume and report_path.exists():
             done += 1
@@ -119,23 +204,120 @@ def run_group(
             time.sleep(sleep)
 
     print(f"  完成 {done} 个（其中续跑跳过 {skipped} 个），失败 {len(failures)} 个")
+    write_run_manifest(out_dir, name, samples, mock, strategy_path)
     return {"done": done, "skipped": skipped, "failed": len(failures)}
 
 
 
+def _dev_metrics(samples: List[Dict[str, str]], reports_dir: Path,
+                 dev_labels_path: Path) -> Dict:
+    """在开发集报告上算一次指标（闸门与报告共用同一套口径）。"""
+    labels = load_labels(dev_labels_path)
+    return evaluate_run(labels, load_predictions(reports_dir), load_costs(reports_dir))
+
+
+
+def _git_commit() -> str:
+    try:
+        import subprocess
+
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=5,
+        )
+        return out.stdout.strip() if out.returncode == 0 else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def run_group_ensemble(
+    name: str,
+    samples: List[Dict[str, str]],
+    out_dir: Path,
+    mock: bool,
+    analysis_mode: str,
+    repeats: int,
+    k: int,
+    **kwargs,
+) -> None:
+    """同一组样本重复跑 `repeats` 次，按风险类型投票（>=k 次才保留）写到 out_dir。
+
+    误报在重复跑之间不稳定（同一张正常图这次报、下次不报），真阳性相对稳定，
+    一致投票主要削掉误报：3 次一致投票把测试集误报从 20.9% 压到 7.0%（F1 0.489）。
+    代价是调用与耗时 ×repeats。
+    """
+    if repeats <= 1:
+        run_group(name, samples, out_dir, mock, analysis_mode, **kwargs)
+        return
+    staging = out_dir.parent / f"_{out_dir.name}_runs"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True, exist_ok=True)
+    for index in range(repeats):
+        print(f"\n=== {name}：第 {index + 1}/{repeats} 次运行（投票用）===")
+        run_group(name, samples, staging / f"r{index + 1}", mock, analysis_mode, **kwargs)
+    merged = merge_ensemble([staging / f"r{i + 1}" for i in range(repeats)], k, out_dir)
+    print(f"{name}：{repeats} 次运行合并（{k} 票通过），写出 {merged} 个样本 -> {out_dir}")
+
+
+def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
+                       mock: bool, strategy_path: Optional[Path] = None) -> Path:
+    """给每次运行留一份可追溯的清单。
+
+    报告目录一旦丢失，数字就再也无法复算——这是本项目最容易被追问的一点。
+    manifest 记下：什么时候跑的、什么模型、哪个策略、哪些样本、代码是哪一版。
+    """
+    from llm import describe_backend
+
+    try:
+        backend = describe_backend()
+    except Exception:  # noqa: BLE001
+        backend = {}
+    strategy = json.loads((strategy_path or CURRENT_STRATEGY).read_text(encoding="utf-8"))
+    report_files = sorted(p.name for p in out_dir.glob("*_report.json"))
+    payload = {
+        "group": name,
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "git_commit": _git_commit(),
+        "mode": "mock" if mock else "api",
+        "backend": {k: v for k, v in backend.items() if k != "api_key"},
+        "strategy_version": strategy.get("version"),
+        "strategy_path": _rel_to_project(strategy_path or CURRENT_STRATEGY),
+        "sample_count": len(samples),
+        "report_count": len(report_files),
+        "sample_ids": [normalize_sample_id(r.get("sample_id") or Path(r["file_path"]).stem)
+                       for r in samples],
+        "reports": report_files,
+    }
+    out = out_dir / "run_manifest.json"
+    out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    return out
+
+
 def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir: Path,
-                sleep: float = 0.0, resume: bool = False) -> None:
-    """在开发集上完成若干轮“纠错 -> 提案 -> 晋升”。"""
+                sleep: float = 0.0, resume: bool = False,
+                dev_labels_path: Optional[Path] = None,
+                gate: bool = True, gate_margin: float = 0.0, gate_fpr_margin: float = 0.02,
+                reviewer: str = "") -> None:
+    """在开发集上完成若干轮「纠错 -> 提案 -> 开发集验证 -> 晋升/拒绝」。
+
+    与早前的区别：**提案不再自动晋升**。候选策略要先在开发集上跑一遍，
+    macro F1 提升（>= gate_margin）才允许写入当前策略；否则记为
+    `rejected_by_dev_gate` 并保留原版本——这正是 v0.4 把 F1 从 0.500 拉低到
+    0.397 却照样生效的那个漏洞。
+    """
     memory = CaseMemory(PROJECT_ROOT / "memory" / "cases.json")
     for round_no in range(1, rounds + 1):
-        round_dir = work_dir / f"dev_round{round_no}"
-        run_group(f"开发集第 {round_no} 轮（进化前）", samples, round_dir, mock, "multi_agent",
-                  sleep=sleep, resume=resume)
+        pre_dir = work_dir / f"dev_round{round_no}_pre"
+        run_group(f"开发集第 {round_no} 轮（进化前）", samples, pre_dir, mock, "multi_agent",
+                  sleep=sleep, resume=resume, strategy_path=CURRENT_STRATEGY)
+        before = (_dev_metrics(samples, pre_dir, dev_labels_path)
+                  if dev_labels_path else {})
 
-        new_cases = _collect_cases_from_predictions(samples, round_dir)
+        new_cases = _collect_cases_from_predictions(samples, pre_dir)
         for case in new_cases:
             memory.add_case(case)
-        print(f"  第 {round_no} 轮：从开发集自动生成 {len(new_cases)} 条纠错案例（模拟人工纠错）")
+        print(f"  第 {round_no} 轮：从开发集自动生成 {len(new_cases)} 条纠错案例")
 
         draft = propose_strategy_version(
             PROJECT_ROOT, CURRENT_STRATEGY,
@@ -143,19 +325,61 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
             llm=get_llm(force_mock=mock),
         )
         data = json.loads(draft.read_text(encoding="utf-8"))
-        promote_strategy(PROJECT_ROOT, data["version"])
+        version = data["version"]
         latest = (data.get("change_log") or [{}])[-1]
-        print(f"  已晋升策略 {data['version']}（提案来源：{latest.get('proposal_source')}）")
+        print(f"  候选策略 {version}（提案来源：{latest.get('proposal_source')}）")
         for change in latest.get("changes", []):
             print(f"    - {change}")
 
+        accepted, after = True, before
+        if gate and dev_labels_path:
+            post_dir = work_dir / f"dev_round{round_no}_post"
+            run_group(f"开发集第 {round_no} 轮（候选策略 {version}）", samples, post_dir,
+                      mock, "multi_agent", sleep=sleep, strategy_path=draft)
+            after = _dev_metrics(samples, post_dir, dev_labels_path)
+            before_f1 = before.get("macro", {}).get("f1", 0.0)
+            after_f1 = after.get("macro", {}).get("f1", 0.0)
+            before_fpr = before.get("false_positive_rate", 0.0)
+            after_fpr = after.get("false_positive_rate", 0.0)
+            # 两道门：F1 不能降，误报率也不能升。只看 F1 时进化会拿误报换召回
+            # （v0.4 就是这么把 F1 从 0.500 拉到 0.397 的）。
+            f1_ok = after_f1 >= before_f1 + gate_margin
+            fpr_ok = after_fpr <= before_fpr + gate_fpr_margin
+            accepted = f1_ok and fpr_ok
+            print(f"  开发集闸门：F1 {before_f1:.3f} -> {after_f1:.3f}"
+                  f"（门槛 +{gate_margin:.2f}）｜误报率 {before_fpr:.3f} -> {after_fpr:.3f}"
+                  f"（上限 +{gate_fpr_margin:.2f}）=> {'通过' if accepted else '拒绝'}")
+            record_gate_decision(PROJECT_ROOT, draft, before, after, accepted,
+                                 reviewer=reviewer or "auto_dev_loop", margin=gate_margin,
+                                 fpr_margin=gate_fpr_margin)
+
+        if accepted:
+            promote_strategy(
+                PROJECT_ROOT, version,
+                approved_by=reviewer or "auto_dev_loop",
+                note="开发集闸门通过后晋升（不是自动确认，确认人见 approved_by）",
+            )
+            print(f"  已晋升策略 {version}")
+        else:
+            print(f"  候选策略 {version} 被拒绝，当前策略保持不变（版本文件保留可追溯）")
+
 
 def _collect_cases_from_predictions(samples: List[Dict[str, str]], reports_dir: Path) -> List[Dict]:
-    cases = []
+    """把开发集上的误判转成「人工纠错」案例。
+
+    只有能指认「系统错在哪」的样本才算案例：
+    - 真值 normal 但系统报了风险 -> original=误报的类型, corrected=normal；
+    - 真值是某风险、系统报了别的类型 -> original=报错的类型, corrected=真值；
+    - 真值是某风险、系统什么都没报（漏报）-> 无法从报告里指认一条具体错判，
+      早前会写成 original=correct=真值（本轮 20 条案例里有 12 条是这种空转），
+      对策略进化毫无信息量，现在直接跳过并计数。
+    """
+    cases: List[Dict] = []
+    skipped_empty = 0
     for row in samples:
         sample_id = row["sample_id"]
         truth = row.get("risk_type") or "normal"
-        report_path = reports_dir / f"{sample_id}_report.json"
+        report_path = reports_dir / f"{normalize_sample_id(sample_id)}_report.json"
         if not report_path.exists():
             continue
         report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -169,11 +393,16 @@ def _collect_cases_from_predictions(samples: List[Dict[str, str]], reports_dir: 
                 cases.append(_case(sample_id, report, wrong, "normal",
                                    "开发集标注为正常场景，系统却报了风险，属于误报。"))
         elif truth not in predicted:
-            others = sorted(predicted)
+            wrong_ones = sorted(predicted - {truth})
+            if not wrong_ones:
+                skipped_empty += 1
+                continue
             cases.append(_case(
-                sample_id, report, others[0] if others else truth, truth,
+                sample_id, report, wrong_ones[0], truth,
                 "开发集标注的真实风险与系统输出不一致，需要修正。",
             ))
+    if skipped_empty:
+        print(f"  提示：{skipped_empty} 个样本属于「漏报但无具体错判」，未生成空转案例。")
     return cases
 
 
@@ -196,12 +425,26 @@ def main() -> None:
     parser.add_argument("--groups", default="base,multi", help="要跑的组：base,multi,evolved")
     parser.add_argument("--auto-evolve", action="store_true", help="自动完成两轮自进化后再评 evolved 组")
     parser.add_argument("--rounds", type=int, default=2, help="自进化轮数")
+    parser.add_argument("--no-gate", action="store_true",
+                        help="关闭开发集闸门（不推荐：关掉就等于候选版本一律晋升，v0.4 的退步就是这么来的）")
+    parser.add_argument("--gate-fpr-margin", type=float, default=0.02,
+                        help="闸门允许的误报率上升上限（默认 0.02；想更严可设 0.0）")
+    parser.add_argument("--gate-margin", type=float, default=0.0,
+                        help="开发集闸门要求的最小提升（macro F1 绝对值），默认 0 表示不许变差")
+    parser.add_argument("--reviewer", default="",
+                        help="确认人（写入 change_log 的 approved_by；留空记为 auto_dev_loop）")
     parser.add_argument("--out", default="reports/experiments", help="输出根目录")
     parser.add_argument("--mock", action="store_true", help="强制模拟模式")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="并发样本数（真实模型建议 3~4；免费模型可能 429，失败会记在报告里）")
     parser.add_argument("--sleep", type=float, default=1.0,
                         help="每个样本之间的间隔秒数（默认 1.0；免费模型并发低，调大可减少 429）")
     parser.add_argument("--resume", action="store_true",
                         help="断点续跑：不清空输出目录，跳过已有报告的样本")
+    parser.add_argument("--ensemble", type=int, default=1,
+                        help="同一组重复跑几次再投票（默认 1）。3 次一致投票可把误报压到约 7%%")
+    parser.add_argument("--ensemble-k", type=int, default=0,
+                        help="投票门槛：某风险类型至少几次出现才保留（默认等于 --ensemble）")
     parser.add_argument("--limit", type=int, default=0,
                         help="只跑前 N 个样本（0 表示全部），用于先小样本试跑验证链路")
     args = parser.parse_args()
@@ -229,14 +472,17 @@ def main() -> None:
 
     names = {"base": "基础识别系统（单模型直出）", "multi": "多 Agent + 工具调用", "evolved": "两轮自进化后"}
     run_dirs: List[tuple] = []
-    kw = {"sleep": args.sleep, "resume": args.resume}
+    kw = {"sleep": args.sleep, "resume": args.resume, "workers": args.workers}
 
     if "base" in groups:
         run_group(names["base"], test_samples, out_root / "base", args.mock, "baseline", **kw)
         run_dirs.append((names["base"], out_root / "base"))
 
+    ensemble_k = args.ensemble_k or args.ensemble
+
     if "multi" in groups:
-        run_group(names["multi"], test_samples, out_root / "multi", args.mock, "multi_agent", **kw)
+        run_group_ensemble(names["multi"], test_samples, out_root / "multi", args.mock,
+                           "multi_agent", args.ensemble, ensemble_k, **kw)
         run_dirs.append((names["multi"], out_root / "multi"))
 
     if "evolved" in groups or args.auto_evolve:
@@ -247,8 +493,15 @@ def main() -> None:
             if args.limit > 0:
                 dev_samples = dev_samples[: args.limit]
             print("\n=== 开始两轮自进化（仅使用开发集）===")
-            auto_evolve(dev_samples, args.rounds, args.mock, out_root / "_dev", **kw)
-            run_group(names["evolved"], test_samples, out_root / "evolved", args.mock, "multi_agent", **kw)
+            auto_evolve(
+                dev_samples, args.rounds, args.mock, out_root / "_dev",
+                dev_labels_path=PROJECT_ROOT / args.dev_labels,
+                gate=not args.no_gate, gate_margin=args.gate_margin,
+                gate_fpr_margin=args.gate_fpr_margin,
+                reviewer=args.reviewer or "auto_dev_loop", **kw,
+            )
+            run_group_ensemble(names["evolved"], test_samples, out_root / "evolved", args.mock,
+                               "multi_agent", args.ensemble, ensemble_k, **kw)
             run_dirs.append((names["evolved"], out_root / "evolved"))
 
     # ---------------- 评测 ----------------

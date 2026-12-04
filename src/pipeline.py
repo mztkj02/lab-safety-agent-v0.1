@@ -16,6 +16,9 @@ from llm import get_llm
 from models import AgentTrace, AnalysisReport, RiskFinding
 from toolkit import ToolRegistry
 from tools import CaseMemory, SafetyRuleRetriever, ToolLogger, VideoFrameExtractor
+from lab_memory import LabInventory
+from reagent_rules import check_incompatibility, load_rules as load_compat_rules
+from reagent_rules import render_markdown as render_compat_markdown
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
 VIDEO_SUFFIXES = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
@@ -60,6 +63,11 @@ class SafetyAnalysisPipeline:
         )
         self.rules = SafetyRuleRetriever(project_root / "rules" / "lab_safety_rules.json")
         self.memory = CaseMemory(project_root / "memory" / "cases.json")
+        # 人工登记的试剂/物品清单：注入提示词（让模型用登记名），并用于相容性检查。
+        # 这是「人工标注一次、以后一直记得」的载体，位置会变，按名字检索。
+        self.inventory = LabInventory(project_root / "memory" / "lab_inventory.json")
+        self.inventory_block = self.inventory.prompt_block()
+        self.compat_rules = load_compat_rules()
 
     # ------------------------------------------------------------ 主入口
     def analyze(self, input_path: Path, scenario: str, output_dir: Path) -> AnalysisReport:
@@ -81,13 +89,13 @@ class SafetyAnalysisPipeline:
 
         if self.analysis_mode == "baseline":
             analyzer = BaselineAnalyzer(self.llm, self.strategy)
-            for idx, image_path in enumerate(image_paths):
+            for idx, (image_path, _ts) in enumerate(image_paths):
                 findings, trace = analyzer.run(image_path, scenario)
                 traces.append(trace)
                 frame_results.append((idx, image_path.name, findings))
         else:
             registry = self._build_registry(output_dir) if self.flags["use_agent_tools"] else None
-            for idx, image_path in enumerate(image_paths):
+            for idx, (image_path, _ts) in enumerate(image_paths):
                 findings, frame_traces = self._analyze_frame(
                     image_path, scenario, registry, frame_index=idx
                 )
@@ -95,8 +103,31 @@ class SafetyAnalysisPipeline:
                 frame_results.append((idx, image_path.name, findings))
 
         total_frames = len(image_paths)
-        merged = self._temporal_fuse(frame_results, total_frames)
+        merged = self._temporal_fuse(frame_results, image_paths)
         conflicts = self._collect_conflicts(merged)
+
+        # 登记表命中：把「画面里出现了哪些登记过的试剂」找出来。
+        # 只靠文件名与结论文本匹配，不做图像反解——这是有意为之的保守做法：
+        # 匹配不到就当没看见，不会凭空编一个试剂名字。
+        scene_text = " ".join(
+            [input_path.name] + [f"{f.evidence} {f.location}" for f in merged]
+        )
+        inventory_hits = self.inventory.find(scene_text)
+        scene_warnings = check_incompatibility(inventory_hits, self.compat_rules)
+        # 登记表级别的「同柜混存」：与本次画面无关，但每次报告都提醒一次。
+        # 只在两条都登记了同一个 storage 时才出现，避免刷屏。
+        cabinet_warnings = [
+            w for w in check_incompatibility(self.inventory.items(), self.compat_rules)
+            if w.get("same_storage")
+        ]
+        known = {tuple(w["items"]) for w in scene_warnings}
+        cabinet_warnings = [w for w in cabinet_warnings if tuple(w["items"]) not in known]
+        # 报告里要能区分「本次画面里同时出现」与「登记表里同柜混存」，
+        # 否则读者会以为柜子里的东西都在照片里。
+        for w in scene_warnings:
+            w["scope"] = "scene"
+        for w in cabinet_warnings:
+            w["scope"] = "cabinet"
 
         # 收集失败轨迹：一帧彻底没跑成，就不能把「无风险」当成结论
         analysis_errors = [
@@ -122,9 +153,11 @@ class SafetyAnalysisPipeline:
             generated_at=time.strftime("%Y-%m-%d %H:%M:%S"),
             duration_ms=int((time.time() - started) * 1000),
             model_calls=int(getattr(self.llm, "calls", 0)) - calls_before,
-            tool_calls=len(self.tool_logger.calls) - tools_before,
+            tool_calls=self._agent_tool_count(tools_before),
             conflicts=conflicts,
             analysis_errors=analysis_errors,
+            inventory_hits=inventory_hits,
+            incompatibility=scene_warnings + cabinet_warnings,
         )
         self._save_report(report, output_dir)
         self.tool_logger.record(
@@ -140,7 +173,18 @@ class SafetyAnalysisPipeline:
     ) -> Tuple[List[RiskFinding], List[AgentTrace]]:
         traces: List[AgentTrace] = []
 
-        perception_agent = PerceptionAgent(self.llm, self.strategy, registry=registry)
+        feedback_block = ""
+        try:
+            feedback_block = self.memory.perception_hints() if self.memory else ""
+        except Exception:  # noqa: BLE001
+            feedback_block = ""
+        perception_agent = PerceptionAgent(
+            self.llm, self.strategy, registry=registry,
+            inventory_block=self.inventory_block,
+            feedback_block=feedback_block,
+            # 只有多 Agent 形态才做工具规划；baseline 保持「单模型直出」不变
+            plan_tools=self.analysis_mode != "baseline",
+        )
         perception, trace = perception_agent.run(image_path, scenario)
         traces.append(trace)
         self.tool_logger.record(
@@ -149,16 +193,84 @@ class SafetyAnalysisPipeline:
             perception.get("scene_description", "")[:200],
         )
 
+        verified = getattr(perception_agent, "last_verified", "")
         risk_agent = RiskAnalysisAgent(
             self.llm, self.rules, self.memory, self.strategy,
             use_rules=self.flags["use_rules"], use_memory=self.flags["use_memory"],
         )
+        risk_agent.set_verified(verified)
         analyzed, trace = risk_agent.run(perception)
         traces.append(trace)
 
         review_agent = EvidenceReviewAgent(self.llm, self.strategy, enabled=self.flags["use_review_agent"])
-        reviewed, trace = review_agent.run(analyzed)
+        review_agent.set_verified(verified)
+        reviewed, trace = review_agent.run(analyzed, image_path=image_path)
         traces.append(trace)
+
+        from evidence_rules import apply_rules
+
+        # 确定性证据规则默认开启：把「规范操作/推断」类结论降级为 uncertain。
+        # dev 4 份重复跑上误报 0.073→0.024，test 4 份上 0.070→0.047，F1 仅 -0.03。
+        enabled_rules = ("R1", "R2")
+        try:
+            configured = (self.strategy.get("agents", {}).get("review", {})
+                          .get("evidence_rules"))
+            if isinstance(configured, list):
+                enabled_rules = tuple(str(r) for r in configured)
+            elif configured is False:
+                enabled_rules = ()
+        except Exception:  # noqa: BLE001
+            pass
+        reviewed, rule_counts = apply_rules(reviewed, enabled_rules)
+        if rule_counts:
+            self.rule_counts = getattr(self, "rule_counts", {})
+            for rule, n in rule_counts.items():
+                self.rule_counts[rule] = self.rule_counts.get(rule, 0) + n
+
+        import os
+
+        # 证据复审默认关闭：两次 dev A/B 都没证明它净收益（F1 0.554→0.505 / 0.423，
+        # 误报率反而 0.146→0.171），只在显式开启时启用。
+        if (os.getenv("SAFETY_RECHECK") or "").strip().lower() in ("1", "true", "on", "yes"):
+            from agents import evidence_recheck
+
+            reviewed = evidence_recheck(self.llm, reviewed, image_path)
+        # 护目镜头部复核：整图里护目镜太小，模型 5/5 全漏；裁头放大单独问能到 5/5。
+        # 缺 ultralytics 时返回 unavailable 并跳过，不影响其它结论。
+        from ppe_zoom import enabled as ppe_zoom_enabled
+        from ppe_zoom import has_goggles, scan_image
+
+        if ppe_zoom_enabled(self.strategy):
+            import tempfile
+
+            crop_dir = Path(tempfile.gettempdir()) / "safety_ppe_zoom"
+            crop_dir.mkdir(parents=True, exist_ok=True)
+            zoom = scan_image(self.llm, image_path, work_dir=crop_dir)
+            if zoom.get("status") == "ok" and zoom.get("any_without_goggles"):
+                already = any(f.risk_type == "ppe_missing" for f in reviewed)
+                if not already:
+                    reviewed.append(RiskFinding(
+                        risk_type="ppe_missing", severity="medium", confidence=0.85,
+                        evidence=f"头部裁剪放大后判定：{zoom['people']} 人中有人未佩戴护目镜",
+                        location="人物头部", status="confirmed",
+                        source_image=image_path.name,
+                    ))
+                self.ppe_zoom_hits = getattr(self, "ppe_zoom_hits", 0) + 1
+
+        # 检测器否决闸门：画面里检到护目镜，就不维持 PPE 缺失结论。
+        # dev/test 实测把误报 0.098→0.073 / 0.116→0.093，漏报不变。
+        if ppe_zoom_enabled(self.strategy):
+            goggles_visible = has_goggles(image_path)
+            if goggles_visible:
+                for finding in reviewed:
+                    if finding.risk_type == "ppe_missing" and finding.status == "confirmed":
+                        finding.status = "uncertain"
+                        finding.severity = "uncertain"
+                        finding.review_verdict = "goggles_detected_veto"
+                        finding.uncertainty = (
+                            (finding.uncertainty + "；" if finding.uncertainty else "")
+                            + "检测器在画面中检到护目镜，按保守口径降级")
+                        self.goggles_veto = getattr(self, "goggles_veto", 0) + 1
 
         for item in reviewed:
             item.source_image = image_path.name
@@ -177,23 +289,36 @@ class SafetyAnalysisPipeline:
             },
         )
 
+    def _agent_tool_count(self, since: int = 0) -> int:
+        """只数 Agent 真正调用的工具（agent_tool.*）。
+
+        早前把 `llm.analyze_image` 也写进同一份日志再用总条数当“工具调用”，
+        于是每个样本恒为 1 次，看起来像“用了工具”，实际一次都没用。
+        """
+        return sum(
+            1 for call in self.tool_logger.calls[since:]
+            if str(call.get("tool", "")).startswith("agent_tool.")
+        )
+
     # ------------------------------------------------------------ 输入解析
-    def _resolve_inputs(self, input_path: Path, output_dir: Path) -> List[Path]:
+    def _resolve_inputs(self, input_path: Path, output_dir: Path) -> List[Tuple[Path, float]]:
+        """返回 (帧文件, 该帧在原始视频中的秒数)；图片的秒数固定为 0。"""
         suffix = input_path.suffix.lower()
         if suffix in IMAGE_SUFFIXES:
-            return [input_path]
+            return [(input_path, 0.0)]
         if suffix in VIDEO_SUFFIXES:
             frames_dir = output_dir / "frames"
             extractor = VideoFrameExtractor(max_frames=self.max_video_frames)
-            frames = extractor.extract(input_path, frames_dir)
+            frames = extractor.extract_with_times(input_path, frames_dir)
             if not frames:
                 if not extractor.available():
                     raise RuntimeError("视频抽帧失败：未安装 opencv-python，请先 `pip install opencv-python`。")
                 raise RuntimeError("视频抽帧失败：无法读取该视频文件。")
+            stamps = "、".join(f"{ts:.1f}s" for _, ts in frames)
             self.tool_logger.record(
                 "video.extract_frames",
                 {"video": str(input_path), "max_frames": self.max_video_frames},
-                f"按时间轴均匀抽取 {len(frames)} 帧",
+                f"按时间轴均匀抽取 {len(frames)} 帧（时间点：{stamps}）",
             )
             return frames
         raise ValueError(
@@ -204,15 +329,30 @@ class SafetyAnalysisPipeline:
     # ------------------------------------------------------------ 时间融合
     @staticmethod
     def _temporal_fuse(
-        frame_results: List[Tuple[int, str, List[RiskFinding]]], total_frames: int
+        frame_results: List[Tuple[int, str, List[RiskFinding]]],
+        frames: List[Tuple[Path, float]],
     ) -> List[RiskFinding]:
-        """跨帧融合：跟踪同一风险在时间轴上的持续情况，合并重复预警。
+        """跨帧融合：按「去重后的不同画面」统计风险在时间轴上的持续情况。
 
-        课题要求“视频分析应结合多个时间点的信息”，这里体现为：
-        - 记录该风险出现在哪些帧、持续帧数与出现比例；
-        - 只在极少数帧一闪而过 -> 判定更可能是瞬时误检，降置信度并降级；
-        - 在多数帧中持续出现   -> 证据更强，升置信度。
+        这里修掉两个会让指标虚高的问题：
+
+        1. **重复帧**：视频里同一张图被重复拼接时，早前用
+           `出现帧数 / 总帧数` 会把「同一个画面」读成「风险持续存在」，
+           还叠加置信度加成（实测出现过置信度 1.0 的误报）。现在按文件内容
+           去重后再算占比，并在报告里写明去重了几帧。
+        2. **没有时间戳**：早前只能写「第 2~4 帧」，而课程要求输出「时间段」。
+           现在每帧都带秒数，报告直接给「3.0~9.0 秒」。
         """
+        total_frames = len(frames) or len(frame_results)
+        times = [ts for _, ts in frames]
+        # 画面去重分两层：先比内容摘要（字节完全相同），再比 16×16 灰度图的平均差。
+        # 只比 md5 不够——同一张图被重复编码/拼接后字节不同（实测 240 s 长视频抽 4 帧
+        # 得到 2 个不同 md5），会被误当成「风险持续存在」而加成置信度。
+        digests = [_file_digest(path) for path, _ in frames]
+        signatures = [_frame_signature(path) for path, _ in frames]
+        cluster_ids, cluster_count = _cluster_frames(digests, signatures)
+        unique_total = cluster_count or total_frames
+
         buckets: Dict[str, List[Tuple[int, str, RiskFinding]]] = {}
         for frame_index, frame_name, findings in frame_results:
             for finding in findings:
@@ -223,18 +363,38 @@ class SafetyAnalysisPipeline:
             best = max(items, key=lambda x: x[2].confidence)[2]
             item = RiskFinding.from_dict(best.to_dict())
 
-            frames_seen = len({idx for idx, _, _ in items})
-            item.frames_seen = frames_seen
-            item.frames_total = total_frames
-            item.persistence = round(frames_seen / total_frames, 3) if total_frames else 0.0
-
             frame_ids = sorted({idx for idx, _, _ in items})
-            if total_frames > 1:
-                span = f"第 {frame_ids[0] + 1}~{frame_ids[-1] + 1} 帧" if len(frame_ids) > 1 \
-                    else f"仅第 {frame_ids[0] + 1} 帧"
-                item.temporal_note = f"{span}（持续 {frames_seen}/{total_frames} 帧，占 {item.persistence:.0%}）"
+            unique_seen = len({
+                cluster_ids[i] for i in frame_ids if i < len(cluster_ids)
+            }) or len(frame_ids)
 
-                if item.persistence <= 1 / total_frames and total_frames >= 3:
+            item.frames_seen = len(frame_ids)
+            item.frames_total = total_frames
+            item.persistence = round(unique_seen / unique_total, 3) if unique_total else 0.0
+
+            if total_frames > 1:
+                t_first = times[frame_ids[0]] if frame_ids[0] < len(times) else 0.0
+                t_last = times[frame_ids[-1]] if frame_ids[-1] < len(times) else t_first
+                span = (f"第 {frame_ids[0] + 1}~{frame_ids[-1] + 1} 帧"
+                        if len(frame_ids) > 1 else f"仅第 {frame_ids[0] + 1} 帧")
+                item.temporal_note = (
+                    f"{span}（{t_first:.1f}~{t_last:.1f} 秒）；"
+                    f"去重后出现在 {unique_seen}/{unique_total} 个不同画面中"
+                )
+                item.time_range = (f"{t_first:.1f}~{t_last:.1f} 秒" if len(frame_ids) > 1
+                                   else f"{t_first:.1f} 秒（单帧）")
+
+                if unique_total < total_frames:
+                    item.temporal_note += (
+                        f"；该视频只有 {unique_total} 个不同画面（其余 {total_frames - unique_total} 帧"
+                        f"重复或几乎相同），跨帧持续按去重口径计算"
+                    )
+                if unique_total == 1:
+                    item.uncertainty = _join(
+                        item.uncertainty,
+                        "视频各帧为同一画面，无法提供时间维度证据，本结论只代表单张画面",
+                    )
+                elif unique_seen <= 1 and unique_total >= 3:
                     item.confidence = round(item.confidence * TRANSIENT_PENALTY, 3)
                     item.uncertainty = _join(item.uncertainty, "该风险仅在单帧出现，可能是瞬时误检，已降低置信度")
                     if item.status == "confirmed":
@@ -341,6 +501,16 @@ class SafetyAnalysisPipeline:
             if item.disagreement:
                 lines.append(f"- **Agent 分歧**：{item.disagreement}（复核判定：{item.review_verdict}）")
 
+        if report.inventory_hits:
+            lines.extend(["", "## 试剂/物品登记表命中", ""])
+            for item in report.inventory_hits:
+                lines.append(
+                    f"- {item.get('name')}（{item.get('state', 'unknown')}）"
+                    f"｜危害类别：{item.get('hazard_class')}"
+                    + (f"｜存放：{item['storage']}" if item.get("storage") else "")
+                    + (f"｜备注：{item['hazard']}" if item.get("hazard") else "")
+                )
+
         if rejected:
             lines.extend(["", "## 复核驳回的误报"])
             for item in rejected:
@@ -356,13 +526,26 @@ class SafetyAnalysisPipeline:
                     f"| {c['disagreement']} | {c['resolution']} |"
                 )
 
+        scene_warnings = [w for w in report.incompatibility if w.get("scope") != "cabinet"]
+        cabinet_warnings = [w for w in report.incompatibility if w.get("scope") == "cabinet"]
+        if scene_warnings:
+            lines.append(render_compat_markdown(scene_warnings))
+        if cabinet_warnings:
+            lines.extend(["", "## 试剂柜混存提醒（登记表级，与本次画面无关）", ""])
+            lines.append(render_compat_markdown(cabinet_warnings).replace(
+                "## 试剂相容性检查（基于人工登记表）", "").strip())
+
         lines.extend(["", "## Agent 执行过程"])
         for trace in report.traces:
             ms = f"（{trace.duration_ms} ms）" if trace.duration_ms else ""
             lines.append(f"- **{trace.agent}**{ms}：{trace.output_summary}")
             for call in trace.tool_calls:
                 if call.get("tool") and "enabled" not in call:
-                    lines.append(f"  - 工具调用：{call['tool']} → {'成功' if call.get('ok') else '失败'}")
+                    reason = str(call.get("reason") or "").strip()
+                    lines.append(
+                        f"  - 工具调用：{call['tool']} → {'成功' if call.get('ok') else '失败'}"
+                        + (f"（申请理由：{reason}）" if reason else "（申请理由：未说明）")
+                    )
             for conflict in trace.conflicts:
                 lines.append(f"  - {conflict}")
 
@@ -382,10 +565,73 @@ class SafetyAnalysisPipeline:
         return "\n".join(lines)
 
 
+
+def _frame_signature(path: Path, size: int = 16):
+    """把帧压成 size×size 灰度像素列表；没有 Pillow 时返回 None。"""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as img:
+            gray = img.convert("L").resize((size, size))
+            # 用字节序列而不是 getdata()：后者在 Pillow 14 会被移除
+            return list(gray.tobytes())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _scene_diff(a, b) -> float:
+    """两张缩略灰度图的平均绝对差（0~255）。"""
+    if not a or not b or len(a) != len(b):
+        return 255.0
+    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+
+
+def _cluster_frames(digests, signatures, threshold: float = 2.5):
+    """把「重复或几乎相同」的帧归到同一个画面簇，返回（每帧簇号, 簇数）。
+
+    阈值 2.5（16×16 灰度平均绝对差）是经验值：同一画面重复编码/轻微压缩噪声
+    一般在 1 以内会被合并；真正的场景切换远大于该值。
+    """
+    ids = []
+    reps = []  # [(digest, signature)]
+    for idx, digest in enumerate(digests):
+        sig = signatures[idx] if idx < len(signatures) else None
+        assigned = None
+        for cluster, (rep_digest, rep_sig) in enumerate(reps):
+            if digest and rep_digest and digest == rep_digest:
+                assigned = cluster
+                break
+            if sig is not None and rep_sig is not None and _scene_diff(sig, rep_sig) <= threshold:
+                assigned = cluster
+                break
+        if assigned is None:
+            reps.append((digest, sig))
+            assigned = len(reps) - 1
+        ids.append(assigned)
+    return ids, len(reps)
+
+
 def _fmt_counter(counter: Dict[str, int]) -> str:
     if not counter:
         return "无"
     return "，".join(f"{k} {v}" for k, v in sorted(counter.items()))
+
+
+def _file_digest(path: Path) -> str:
+    """帧文件的内容摘要：用来识别「重复画面」。
+
+    读不到文件时返回空串，调用方会退回按帧序号统计（与旧行为一致）。
+    """
+    try:
+        import hashlib
+
+        hasher = hashlib.md5()
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(65536), b""):
+                hasher.update(chunk)
+        return hasher.hexdigest()
+    except OSError:
+        return ""
 
 
 def _join(a: str, b: str) -> str:
