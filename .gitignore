@@ -82,3 +82,11 @@ reports/experiments/
 
 # 标注修正时生成的备份（fix_labels.py 产生，可随时从 CSV 重新导出）
 data/*.csv.bak
+
+# ---- 大文件不进仓库（走网盘/Release 单独分发）----
+# 617MB 历史包被代理 413 拒绝，这些目录已从历史剔除
+weights/
+data/external/
+data/detect/
+models/lab_detector/run/
+reports/twin/
