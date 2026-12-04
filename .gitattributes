@@ -1,0 +1,8 @@
+# 统一换行：Windows 上 core.autocrlf=true 会把 .jsonl/.json 转成 CRLF 入库，
+# 导致 dataset/manifest.json 的 bytes 校验多出「行数」个字节（41 行 → +41）。
+# 数据类文件一律 LF，跨平台可复现。
+*.jsonl text eol=lf
+dataset/*.json text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.md text eol=lf

@@ -62,6 +62,10 @@ EVOLUTION_PROMPT = """下面是最近的人工纠错聚合结果：
 - 只针对确实存在重复误判的问题提方案；没有新问题的字段留空（空对象 / 空字符串 / 空数组）。
 - proposed_rules 最多 2 条，且必须能通过数据判断，不要写抽象原则。
 - 不要编造国家标准编号，来源不确定就写“待补充权威来源”。
+- `confusion_pairs` 里 `kind="miss"` 表示**漏报**（真值有风险、系统什么都没报），
+  `kind="confusion"` 表示误报或类型混淆；`miss_count` 是漏报条数。
+  漏报多时，prompt_patch 要给「什么证据一出现就必须报」的正向判据，
+  不能只写“少报/不确定”这类会加剧漏报的要求。
 """
 
 
@@ -128,12 +132,16 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
     confusions: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
     severity_fixes: List[Dict[str, Any]] = []
     false_positives = 0
+    misses = 0
     informative = 0
     empty_spin = 0
 
     for case in cases:
         orig = case.get("original_risk_type") or "unknown"
         corrected = case.get("correct_risk_type")
+        kind = case.get("kind") or ""
+        if kind == "miss" or (orig == "normal" and corrected and corrected != "normal"):
+            misses += 1
         has_correction = bool(corrected and corrected != orig) or bool(
             case.get("correct_severity")
             and case.get("original_severity")
@@ -160,6 +168,7 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
             "original": orig,
             "corrected": corrected,
             "count": len(items),
+            "kind": "miss" if orig == "normal" else "confusion",
             "latest_note": items[-1].get("note", ""),
         })
     rows.sort(key=lambda r: r["count"], reverse=True)
@@ -170,6 +179,7 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
         "empty_spin_cases": empty_spin,
         "confusion_pairs": rows,
         "false_positive_count": false_positives,
+        "miss_count": misses,
         "severity_fix_count": len(severity_fixes),
     }
 
@@ -234,7 +244,12 @@ class EvolutionAgent:
             orig, corrected, count = row["original"], row["corrected"], row["count"]
             key = f"{orig}↔{corrected}"
             basis = _clean_sentence(row.get("latest_note", ""))
-            if corrected == "normal":
+            if row.get("kind") == "miss":
+                notes[key] = (
+                    f"已有 {count} 次漏报「{corrected}」。依据：{basis} "
+                    f"画面里出现该类证据时必须明确报出，不能因为「看起来正常」就不报。"
+                )
+            elif corrected == "normal":
                 notes[key] = (
                     f"已有 {count} 次把「{orig}」误报为风险（实际正常）。依据：{basis} "
                     f"证据不足时应输出 uncertain 而不是硬报风险。"
@@ -246,7 +261,8 @@ class EvolutionAgent:
 
         diagnosis = (
             f"累计 {analysis.get('total_cases', 0)} 条纠错，其中误报 "
-            f"{analysis.get('false_positive_count', 0)} 条、等级纠正 {analysis.get('severity_fix_count', 0)} 条，"
+            f"{analysis.get('false_positive_count', 0)} 条、漏报 {analysis.get('miss_count', 0)} 条、"
+            f"等级纠正 {analysis.get('severity_fix_count', 0)} 条，"
             f"识别出 {len(analysis.get('confusion_pairs', []))} 组重复误判模式。"
         )
         patch = (
@@ -451,6 +467,13 @@ def promote_strategy(
     reviewer = (approved_by or "").strip()
     if not reviewer:
         raise ValueError("晋升必须指定确认人（approved_by），课程要求「经组员确认后更新」")
+    # `unspecified` 曾经能绕过上面这条：只要显式传这个字符串，晋升就通过了，
+    # change_log 里留下一个没有名字的 approved_by。现在只有人工豁免路径允许它。
+    if reviewer == "unspecified" and not force:
+        raise ValueError(
+            "approved_by 不能是 unspecified：请写真实确认人姓名；"
+            "确实要豁免，请同时传 force=True（会在 change_log 留痕）"
+        )
     if reviewer != "auto_dev_loop" and reviewer != "unspecified":
         approved_by = reviewer
 
@@ -549,6 +572,8 @@ def record_gate_decision(
     reviewer: str = "",
     margin: float = 0.0,
     fpr_margin: float = 0.02,
+    miss_margin: float = 0.02,
+    abs_target: float = 0.0,
 ) -> Dict[str, Any]:
     """把「开发集闸门」的判定结果写回草案，供报告与答辩引用。
 
@@ -556,21 +581,33 @@ def record_gate_decision(
     早前提案生成后直接晋升，结果 v0.4 把 macro F1 从 0.500 拉到 0.397，
     系统自己都不知道变差了。这里要求：候选版本必须先在开发集上跑一遍，
     F1 不升反降就不许晋升。
+
+    四个判据与 `run_experiment.auto_evolve` 保持一致：F1 不降、误报率不升、
+    **漏报率不升**、以及（给了 `abs_target` 时）误报与漏报都要低于它。
+    漏报这一条是后补的：只看 F1 时模型可以拿漏报换误报，F1 涨了、风险其实更大。
     """
     data = json.loads(version_path.read_text(encoding="utf-8"))
     change = after.get("macro", {}).get("f1", 0.0)
     base = before.get("macro", {}).get("f1", 0.0)
     fpr_before = before.get("false_positive_rate", 0.0)
     fpr_after = after.get("false_positive_rate", 0.0)
+    miss_before = before.get("miss_rate", 0.0)
+    miss_after = after.get("miss_rate", 0.0)
     reason = ""
     if not accepted:
         if change < base + margin and fpr_after > fpr_before + fpr_margin:
             reason = "候选版本在开发集上 macro F1 未提升、误报率还上升了，已拒绝晋升并保留当前版本。"
         elif change < base + margin:
             reason = "候选版本在开发集上 macro F1 未提升，已拒绝晋升并保留当前版本。"
-        else:
+        elif fpr_after > fpr_before + fpr_margin:
             reason = (f"候选版本 macro F1 有提升，但误报率上升 {fpr_after - fpr_before:.3f}"
                       f"（上限 +{fpr_margin:.2f}），已拒绝晋升并保留当前版本。")
+        elif miss_after > miss_before + miss_margin:
+            reason = (f"候选版本 macro F1 有提升，但漏报率上升 {miss_after - miss_before:.3f}"
+                      f"（上限 +{miss_margin:.2f}），已拒绝晋升并保留当前版本。")
+        else:
+            reason = (f"候选版本未达到绝对目标（误报 {fpr_after:.3f}、漏报 {miss_after:.3f}，"
+                      f"要求都 <{abs_target:.2f}），已拒绝晋升并保留当前版本。")
     decision = {
         "gate": "dev_set_ab",
         "dev_macro_f1_before": round(base, 4),
@@ -578,7 +615,11 @@ def record_gate_decision(
         "delta": round(change - base, 4),
         "dev_fpr_before": round(fpr_before, 4),
         "dev_fpr_after": round(fpr_after, 4),
+        "dev_miss_before": round(miss_before, 4),
+        "dev_miss_after": round(miss_after, 4),
         "fpr_margin": fpr_margin,
+        "miss_margin": miss_margin,
+        "abs_target": abs_target,
         "margin": margin,
         "accepted": bool(accepted),
         "reviewer": reviewer or "auto_dev_loop",

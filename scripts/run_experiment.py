@@ -295,22 +295,31 @@ def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
 
 
 def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir: Path,
-                sleep: float = 0.0, resume: bool = False,
+                sleep: float = 0.0, resume: bool = False, workers: int = 1,
                 dev_labels_path: Optional[Path] = None,
                 gate: bool = True, gate_margin: float = 0.0, gate_fpr_margin: float = 0.02,
-                reviewer: str = "") -> None:
+                reviewer: str = "", gate_miss_margin: float = 0.02,
+                gate_abs_target: float = 0.0) -> None:
     """在开发集上完成若干轮「纠错 -> 提案 -> 开发集验证 -> 晋升/拒绝」。
 
     与早前的区别：**提案不再自动晋升**。候选策略要先在开发集上跑一遍，
     macro F1 提升（>= gate_margin）才允许写入当前策略；否则记为
     `rejected_by_dev_gate` 并保留原版本——这正是 v0.4 把 F1 从 0.500 拉低到
     0.397 却照样生效的那个漏洞。
+
+    闸门有四道，缺一不可：
+    1. macro F1 不降（`gate_margin`）；
+    2. 误报样本率不升（`gate_fpr_margin`）；
+    3. 漏报率不升（`gate_miss_margin`）——只看 F1 时，模型可以拿漏报换误报，
+       F1 看着涨、实际更危险；
+    4. 可选的绝对目标（`gate_abs_target` > 0 时要求误报率与漏报率都低于它），
+       让「课题达标（都 <10%）」这件事真正写进代码，而不是只写在文档里。
     """
     memory = CaseMemory(PROJECT_ROOT / "memory" / "cases.json")
     for round_no in range(1, rounds + 1):
         pre_dir = work_dir / f"dev_round{round_no}_pre"
         run_group(f"开发集第 {round_no} 轮（进化前）", samples, pre_dir, mock, "multi_agent",
-                  sleep=sleep, resume=resume, strategy_path=CURRENT_STRATEGY)
+                  sleep=sleep, resume=resume, strategy_path=CURRENT_STRATEGY, workers=workers)
         before = (_dev_metrics(samples, pre_dir, dev_labels_path)
                   if dev_labels_path else {})
 
@@ -335,23 +344,34 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
         if gate and dev_labels_path:
             post_dir = work_dir / f"dev_round{round_no}_post"
             run_group(f"开发集第 {round_no} 轮（候选策略 {version}）", samples, post_dir,
-                      mock, "multi_agent", sleep=sleep, strategy_path=draft)
+                      mock, "multi_agent", sleep=sleep, resume=resume,
+                      strategy_path=draft, workers=workers)
             after = _dev_metrics(samples, post_dir, dev_labels_path)
             before_f1 = before.get("macro", {}).get("f1", 0.0)
             after_f1 = after.get("macro", {}).get("f1", 0.0)
             before_fpr = before.get("false_positive_rate", 0.0)
             after_fpr = after.get("false_positive_rate", 0.0)
-            # 两道门：F1 不能降，误报率也不能升。只看 F1 时进化会拿误报换召回
-            # （v0.4 就是这么把 F1 从 0.500 拉到 0.397 的）。
+            before_miss = before.get("miss_rate", 0.0)
+            after_miss = after.get("miss_rate", 0.0)
+            # 四道门：F1 不能降、误报不能升、漏报不能升，达标时还要看绝对水平。
+            # 只看 F1 时进化会拿漏报换误报，指标好看但更危险（v0.4 就是这么退步的）。
             f1_ok = after_f1 >= before_f1 + gate_margin
             fpr_ok = after_fpr <= before_fpr + gate_fpr_margin
-            accepted = f1_ok and fpr_ok
+            miss_ok = after_miss <= before_miss + gate_miss_margin
+            abs_ok = True
+            if gate_abs_target > 0:
+                abs_ok = after_fpr < gate_abs_target and after_miss < gate_abs_target
+            accepted = f1_ok and fpr_ok and miss_ok and abs_ok
             print(f"  开发集闸门：F1 {before_f1:.3f} -> {after_f1:.3f}"
                   f"（门槛 +{gate_margin:.2f}）｜误报率 {before_fpr:.3f} -> {after_fpr:.3f}"
-                  f"（上限 +{gate_fpr_margin:.2f}）=> {'通过' if accepted else '拒绝'}")
+                  f"（上限 +{gate_fpr_margin:.2f}）｜漏报率 {before_miss:.3f} -> {after_miss:.3f}"
+                  f"（上限 +{gate_miss_margin:.2f}）"
+                  + (f"｜绝对目标 <{gate_abs_target:.2f}" if gate_abs_target > 0 else "")
+                  + f" => {'通过' if accepted else '拒绝'}")
             record_gate_decision(PROJECT_ROOT, draft, before, after, accepted,
                                  reviewer=reviewer or "auto_dev_loop", margin=gate_margin,
-                                 fpr_margin=gate_fpr_margin)
+                                 fpr_margin=gate_fpr_margin, miss_margin=gate_miss_margin,
+                                 abs_target=gate_abs_target)
 
         if accepted:
             promote_strategy(
@@ -367,15 +387,17 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
 def _collect_cases_from_predictions(samples: List[Dict[str, str]], reports_dir: Path) -> List[Dict]:
     """把开发集上的误判转成「人工纠错」案例。
 
-    只有能指认「系统错在哪」的样本才算案例：
-    - 真值 normal 但系统报了风险 -> original=误报的类型, corrected=normal；
-    - 真值是某风险、系统报了别的类型 -> original=报错的类型, corrected=真值；
-    - 真值是某风险、系统什么都没报（漏报）-> 无法从报告里指认一条具体错判，
-      早前会写成 original=correct=真值（本轮 20 条案例里有 12 条是这种空转），
-      对策略进化毫无信息量，现在直接跳过并计数。
+    三类都能成案例，各自的 `kind` 不同：
+    - 误报（`false_positive`）：真值 normal，系统报了风险；
+    - 误判类型（`misclass`）：真值是 A，系统报了 B；
+    - 漏报（`miss`）：真值是 A，系统什么都没报。
+
+    早前漏报一律跳过（"无法指认具体错判"），结果是**自进化只会修误报、永远学不会
+    「该报没报」**：实测误报从 11.6% 压到 9.3%，漏报一直卡在 4.7% 没动过。
+    漏报虽然指认不出"报错的那一条"，但"该报的 type + 当时的画面"本身就是有效信息，
+    所以现在照常入库，只是 `original_risk_type` 记为 normal、`kind` 标成 miss。
     """
     cases: List[Dict] = []
-    skipped_empty = 0
     for row in samples:
         sample_id = row["sample_id"]
         truth = row.get("risk_type") or "normal"
@@ -391,28 +413,35 @@ def _collect_cases_from_predictions(samples: List[Dict[str, str]], reports_dir: 
         if truth == "normal":
             for wrong in predicted:
                 cases.append(_case(sample_id, report, wrong, "normal",
-                                   "开发集标注为正常场景，系统却报了风险，属于误报。"))
+                                   "开发集标注为正常场景，系统却报了风险，属于误报。",
+                                   kind="false_positive"))
         elif truth not in predicted:
             wrong_ones = sorted(predicted - {truth})
-            if not wrong_ones:
-                skipped_empty += 1
-                continue
-            cases.append(_case(
-                sample_id, report, wrong_ones[0], truth,
-                "开发集标注的真实风险与系统输出不一致，需要修正。",
-            ))
-    if skipped_empty:
-        print(f"  提示：{skipped_empty} 个样本属于「漏报但无具体错判」，未生成空转案例。")
+            if wrong_ones:
+                cases.append(_case(
+                    sample_id, report, wrong_ones[0], truth,
+                    "开发集标注的真实风险与系统输出不一致，需要修正。",
+                    kind="misclass",
+                ))
+            else:
+                cases.append(_case(
+                    sample_id, report, "normal", truth,
+                    f"开发集标注为「{truth}」，系统没有报出任何风险，属于漏报，"
+                    f"需要补上这类证据的判据。",
+                    kind="miss",
+                ))
     return cases
 
 
-def _case(sample_id: str, report: Dict, original: str, corrected: str, note: str) -> Dict:
+def _case(sample_id: str, report: Dict, original: str, corrected: str, note: str,
+          kind: str = "false_positive") -> Dict:
     return {
         "report_sample_id": sample_id,
         "input_path": report.get("input_path"),
         "strategy_version": report.get("strategy_version"),
         "original_risk_type": original,
         "correct_risk_type": corrected,
+        "kind": kind,
         "note": note,
         "reviewer": "auto_dev_loop",
     }
@@ -431,6 +460,11 @@ def main() -> None:
                         help="闸门允许的误报率上升上限（默认 0.02；想更严可设 0.0）")
     parser.add_argument("--gate-margin", type=float, default=0.0,
                         help="开发集闸门要求的最小提升（macro F1 绝对值），默认 0 表示不许变差")
+    parser.add_argument("--gate-miss-margin", type=float, default=0.02,
+                        help="闸门允许的漏报率上升上限（默认 0.02；只看 F1 会拿漏报换误报）")
+    parser.add_argument("--gate-abs-target", type=float, default=0.0,
+                        help="绝对目标（如 0.10）：给了就要求候选版本误报率与漏报率都低于它，"
+                             "把「课题达标」写进闸门而不是只写在文档里；0 表示不启用")
     parser.add_argument("--reviewer", default="",
                         help="确认人（写入 change_log 的 approved_by；留空记为 auto_dev_loop）")
     parser.add_argument("--out", default="reports/experiments", help="输出根目录")
@@ -498,6 +532,8 @@ def main() -> None:
                 dev_labels_path=PROJECT_ROOT / args.dev_labels,
                 gate=not args.no_gate, gate_margin=args.gate_margin,
                 gate_fpr_margin=args.gate_fpr_margin,
+                gate_miss_margin=args.gate_miss_margin,
+                gate_abs_target=args.gate_abs_target,
                 reviewer=args.reviewer or "auto_dev_loop", **kw,
             )
             run_group_ensemble(names["evolved"], test_samples, out_root / "evolved", args.mock,
