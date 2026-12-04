@@ -68,6 +68,7 @@ EXCLUDE_SUFFIXES = (
 EXCLUDE_NAMES = {
     ".env",
     "tool_calls.jsonl",              # 每次运行都会追加，不是成果
+    "push_result.json",              # github_push.py 自己写的上传回执
     ".DS_Store",
     "Thumbs.db",
 }
