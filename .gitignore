@@ -82,3 +82,29 @@ reports/experiments/
 
 # 标注修正时生成的备份（fix_labels.py 产生，可随时从 CSV 重新导出）
 data/*.csv.bak
+
+# ---- 上传/同步过程的中间产物（scripts/github_*.py 产生）----
+# 这些是「怎么把代码传上去」的脚手架，不是项目成果。
+sync_plan.json
+sync_plan*.json
+sync_plan.log
+push.log
+followup.log
+verify.log
+push_result.json
+
+# ---- 外部评测图（第三方 Wikimedia 图片，体积大且可重下）----
+# 用 scripts/fetch_eval_images.py 重新拉取，候选清单在
+# knowledge/lab_kb.json 的 external_images 里，manifest 已入库。
+data/external/
+
+# ---- 模型权重（5.2 MB 二进制，可由 scripts/train_vision_kb.py 重训）----
+models/*.pt
+models/*.pth
+
+# ---- 大体积媒体 ----
+*.mp4
+*.gif
+
+# ---- 运行日志 ----
+reports/_*.log

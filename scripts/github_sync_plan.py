@@ -101,6 +101,9 @@ def is_excluded(rel: str) -> Tuple[bool, str]:
     for s in EXCLUDE_SUFFIXES:
         if rel.endswith(s):
             return True, f"后缀 {s}"
+    # 根目录和 reports/ 下的 .log 都是运行日志，不是成果
+    if rel.endswith(".log"):
+        return True, "运行日志"
     return False, ""
 
 

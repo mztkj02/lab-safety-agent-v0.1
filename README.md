@@ -5,7 +5,55 @@
 聚焦场景：**高校化学 / 材料实验室**。系统输入实验室图片或短视频，输出风险类别、位置/时间段、
 风险等级、可见证据、处理建议与不确定性说明，并通过人工纠错持续改进策略。
 
-> ## 本次改进（2026-12-04）
+> ## 本次改进（2026-12-04）· 训练成果改造成模型无关数据集
+>
+> 老师提的是「训练结果做成所有 Agent 都能读的库，换更强的 Agent 不用重训」。
+> 这一轮把自进化积累的纠错经验从「只对 DeepSeek 有效的提示词补丁」改造成
+> **一份任何模型都能直接读的数据集**，并且**如实测了它到底值多少**。
+>
+> **产物**（`dataset/`，共 6 个文件，可直接拷走）：
+>
+> | 文件 | 内容 | 用途 |
+> | --- | --- | --- |
+> | `experience.json` | 结构化经验包：六类风险定义、16 条纠错教训、23 条硬负样本、5 组正向锚点、试剂登记与相容性 | 程序读取后自行拼提示词 |
+> | `experience_prompt.md` | 同一份经验包的纯文本版（4515 字符，八节） | 任何 Agent 直接粘进 system prompt |
+> | `sft_dev.jsonl` | 41 条 chat messages 训练样本（system 内含经验包） | 微调 |
+> | `corrections.jsonl` | 55 条人工纠错记录（原始判定 → 正确判定 + 原因） | 偏好/纠错微调 |
+> | `eval_test.jsonl` | 43 条留出测试题（gold 在字段里，与 dev 无重叠） | 换模型后自测 |
+> | `manifest.json` | schema 版本、各文件 sha256、来源文件哈希、泄漏检查结果 | 可追溯 |
+>
+> **实测结论（必须原样讲，不要美化）**：在 43 张 test 图上跑 4 个不同厂商的模型，
+>
+> | 条件 | 平均准确率 | 相对上一档增益 |
+> | --- | --- | --- |
+> | 零样本（只给一句话任务） | 0.855 | — |
+> | 仅任务说明（告诉模型六类风险是什么） | 0.890 | **+0.035（1.5 张图）** |
+> | 完整经验包（上面全部内容） | 0.901 | **+0.012（0.5 张图）** |
+>
+> 也就是说：**真正有用的是「把六类风险定义讲清楚」，而不是「继承人工纠错经验」。**
+> 经验包相对任务说明的增量在噪声内——7 个模型的 bootstrap 95% CI 全部跨 0，
+> 相邻档位的 McNemar 检验 p 全部 > 0.05，n=43 下最小可检出效应是 0.14（6 张图），
+> 检出功效仅 0.015。要 80% 功效需约 1000 张图，不现实。
+>
+> 那这份数据集还有什么价值？**可读、不绑模型、可测量、换 Agent 时能直接搬走**——
+> 不是「提升 2 个百分点」。详见 [`docs/EXPERIENCE_LADDER_REPORT.md`](docs/EXPERIENCE_LADDER_REPORT.md)
+> 与 [`docs/DATASET_CARD.md`](docs/DATASET_CARD.md)，交接说明见
+> [`docs/交接文档_数据集改造.md`](docs/交接文档_数据集改造.md)。
+>
+> **复现**：
+> ```bash
+> python src/experience_dataset.py                    # 重建数据集（不调模型，秒级）
+> python src/experience_eval.py --models all          # 跨模型评测（要 API）
+> python src/experience_ablation.py --models GLM-5.3-Flash,Qwen3.8-27B   # 经验阶梯消融
+> python scripts/power_analysis.py                    # 这个样本量能测出多大的效应
+> ```
+>
+> **一处需要说明的改动**：`src/llm.py` 之前有个 bug——`max_tokens` 和 `reasoning_effort`
+> 配置了却从来没发出去（被 `_post()` 丢掉了）。不同厂商对这个的要求不一样，
+> 比如 Kimi-K3.1-Pro 不发 `reasoning_effort: none` 就会默认走思维链，单张图 50 秒。
+> 已修复并加了各模型参数表。
+
+> ## 本次改进（2026-12-04）· 护目镜头部复核
 >
 > **护目镜头部复核（PPE Zoom）**：整图里护目镜只有几十像素，模型 5/5 全漏；
 > 改成「YOLO 检人 → 裁头部放大 2 倍 → 单独问是否戴护目镜」后 5/5 判对。
@@ -515,21 +563,27 @@ Web 界面也能直接看：分析完一张图后，在「报告导出」页点 
 │   ├── llm.py              模型客户端（真实 API + 模拟模式）
 │   ├── self_evolution.py   案例记录 / 聚合 / 策略进化 Agent / 版本管理
 │   ├── evaluate.py         多标签评测与多组对比
+│   ├── experience_dataset.py  把纠错经验导出成模型无关数据集（经验包/SFT/纠错/留出题）
+│   ├── experience_eval.py     跨模型评测：零样本 vs 经验包，含 McNemar 与 bootstrap CI
+│   ├── experience_ablation.py 经验阶梯消融：8 种切法，定位增益来自哪一节
+│   ├── external_agreement.py  无金标准时测跨模型一致性（Fleiss' κ）
 │   ├── twin.py             风险推演（2D 俯视运动学沙盘，示意性、非物理仿真）
 │   ├── lab_memory.py       试剂/物品登记表（人工标注，长期记忆）
 │   ├── reagent_rules.py    试剂相容性检查（类别对 + 具体物质对）
 │   └── models.py           数据结构
 ├── app/server.py           Web 服务（上传→分析→纠错→版本→报告）
-├── ui/index.html           可操作界面（连后端；无后端时自动离线演示）
+├── ui/index.html           可操作界面（连后端时自动离线演示）
+├── dataset/                模型无关数据集（经验包 / SFT 样本 / 纠错记录 / 留出测试题）
+├── knowledge/              Agent 无关知识库快照（lab_kb.json / .sqlite）
 ├── configs/                策略版本（strategy_current.json 为当前生效）
 ├── versions/               历史策略版本
 ├── rules/                  安全规则库（每条带权威来源）
 ├── memory/cases.json       人工纠错案例库
 ├── data/                   数据集与标注（详见 docs/数据说明.md）
-├── reports/                分析报告 + tool_calls.jsonl 工具调用日志
-├── scripts/                数据集生成 / 对比实验 / 重置
+├── reports/                分析报告 + 实验记录（experiments/ 下为各组对比结果）
+├── scripts/                数据集生成 / 对比实验 / 统计功效分析 / 重置
 ├── tests/                  单元测试（python -m pytest tests -q）
-└── docs/                   方案、执行清单、数据说明、报告大纲、分工、失败案例
+└── docs/                   方案、执行清单、数据说明、经验阶梯实验报告、交接文档
 ```
 
 ## 十一、测试与重置
