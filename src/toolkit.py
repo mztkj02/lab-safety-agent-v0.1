@@ -8,9 +8,11 @@
 
 可用工具：
     crop_region    局部裁剪放大，用于细看可疑区域
-    detect_objects 目标检测（需要 ultralytics，可选）
+    detect_objects 目标检测（ONNX YOLOv8n，装 onnxruntime 即可；无则退回 ultralytics）
+    read_text      文字识别（中文+英文，标牌/警示语/标签）
     search_rules   安全规则检索
     search_cases   历史纠错案例检索
+    search_kb      知识库先验与相似样本
 """
 
 import json
@@ -34,7 +36,11 @@ TOOL_MANIFEST = """可用工具（需要时通过 tool_requests 主动申请调�
    检索实验室安全规则库。适用场景：不确定某行为是否违规、需要找判定依据。
 4. search_cases(risk_type)
    检索历史人工纠错案例。适用场景：想知道同类风险过去是怎么被纠正的。
-5. search_kb()
+5. read_text()
+   识别图像中的文字（中文+英文），返回文字内容与位置。
+   适用场景：画面里有标牌、警示语、标签、设备型号、操作说明，需要知道具体写了什么。
+   例：实验室门口的「高压危险」「易燃易爆」「必须戴护目镜」等标识。
+6. search_kb()
    查知识库：返回这张图在轻量视觉先验下的类别概率，以及历史标注里最相似的 3 个样本。
    适用场景：拿不准画面像哪类风险、或想看看类似的图当时是怎么标的。
 
@@ -78,6 +84,7 @@ class ToolRegistry:
         self.enabled = {
             "crop_region": True,
             "detect_objects": True,
+            "read_text": True,
             "search_rules": True,
             "search_cases": True,
             "search_kb": True,
@@ -92,17 +99,26 @@ class ToolRegistry:
         disabled = [name for name, on in self.enabled.items() if not on]
         if disabled:
             lines.append(f"\n注意：以下工具不可用：{'、'.join(disabled)}。")
-        # 依赖缺失的工具（Pillow / ultralytics）也提前说明：模型实测会挑
+        # 依赖缺失的工具（Pillow / 视觉后端）也提前说明：模型实测会挑
         # detect_objects，然后拿到一句「未安装」，白花一次调用。
         missing = []
         if not self.cropper.available():
             missing.append("crop_region（缺 Pillow）")
+        # detect_objects / read_text 只要有 vision 子模块 + onnx 权重就可用，
+        # 不需要 ultralytics；都没有时才提示。
+        vision_ok = False
         try:
-            import ultralytics  # noqa: F401
+            onnx_path = Path(self.project_root) / "vision" / "models" / "yolov8n.onnx"
+            vision_ok = self._vision_ready() and onnx_path.exists()
         except Exception:  # noqa: BLE001
-            missing.append("detect_objects（缺 ultralytics）")
+            vision_ok = False
+        if not vision_ok:
+            try:
+                import ultralytics  # noqa: F401
+            except Exception:  # noqa: BLE001
+                missing.append("detect_objects / read_text（缺 vision 子模块与 ultralytics）")
         if missing:
-            lines.append(f"\n注意：本机缺少依赖、暂时用不了的：{'；'.join(missing)}。请优先用 search_rules / search_cases。")
+            lines.append(f"\n注意：本机缺少依赖、暂时用不了的：{'；'.join(missing)}。请优先用 search_rules / search_cases / search_kb。")
         return "\n".join(lines)
 
     def execute(self, request: Dict[str, Any], current_image: Path) -> ToolResult:
@@ -119,6 +135,7 @@ class ToolRegistry:
         handler = {
             "crop_region": self._crop_region,
             "detect_objects": self._detect_objects,
+            "read_text": self._read_text,
             "search_rules": self._search_rules,
             "search_cases": self._search_cases,
             "search_kb": self._search_kb,
@@ -207,14 +224,92 @@ class ToolRegistry:
             raw={"box": box, "path": str(out)},
         )
 
+    # ------------------------------------------------------------ 视觉后端
+    #
+    # vision/ 子模块只需要 onnxruntime，不需要 torch / ultralytics，
+    # 安装门槛低得多。装了就用 ONNX，没装再退回 ultralytics。
+
+    def _vision_ready(self) -> bool:
+        """Try to import the bundled vision helpers once; cache the verdict."""
+        cached = getattr(self, "_vision_state", None)
+        if cached is not None:
+            return cached
+        import sys as _sys
+
+        vision_dir = Path(self.project_root) / "vision"
+        if not vision_dir.is_dir():
+            self._vision_state = False
+            return False
+        if str(vision_dir) not in _sys.path:
+            _sys.path.insert(0, str(vision_dir))
+        try:
+            import yolo_onnx  # type: ignore  # noqa: F401
+            import ocr_cn  # type: ignore  # noqa: F401
+        except Exception:  # noqa: BLE001
+            self._vision_state = False
+            return False
+        self._vision_state = True
+        return True
+
+    def _load_rgb(self, path: Path):
+        import numpy as np
+        from PIL import Image, ImageOps
+
+        with Image.open(path) as im:
+            im = ImageOps.exif_transpose(im)
+            return np.array(im.convert("RGB"))
+
     def _detect_objects(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
+        # 路线一：本地 ONNX YOLO（无需 torch）
+        if self._vision_ready():
+            try:
+                import yolo_onnx  # type: ignore
+
+                onnx_path = os.getenv(
+                    "SAFETY_YOLO_ONNX",
+                    str(Path(self.project_root) / "vision" / "models" / "yolov8n.onnx"),
+                )
+                if Path(onnx_path).exists():
+                    if getattr(self, "_yolo_onnx", None) is None:
+                        self._yolo_onnx = yolo_onnx.YoloOnnx(onnx_path)
+                    rgb = self._load_rgb(current_image)
+                    dets = self._yolo_onnx.detect(rgb, conf=float(args.get("conf", 0.25)))
+                    detections = [
+                        {
+                            "label": d["name"],
+                            "label_cn": d["name_cn"],
+                            "confidence": d["score"],
+                            "bbox_xyxy": d["bbox_xyxy"],
+                        }
+                        for d in dets
+                    ]
+                    if not detections:
+                        text = "目标检测未发现任何已标注类别的物体（COCO 80 类）。"
+                    else:
+                        text = "目标检测结果（ONNX YOLOv8n）：" + json.dumps(
+                            detections[:15], ensure_ascii=False
+                        )
+                    return ToolResult(
+                        tool="detect_objects", args=args, ok=True,
+                        observation=text,
+                        summary=f"检出 {len(detections)} 个目标",
+                        raw={"detections": detections, "weights": onnx_path,
+                             "backend": "onnxruntime"},
+                    )
+            except Exception:  # noqa: BLE001
+                pass  # 静默落到 ultralytics 路线
+
+        # 路线二：ultralytics（需要 torch）
         try:
             from ultralytics import YOLO  # type: ignore
         except Exception:
             return ToolResult(
                 tool="detect_objects", args=args, ok=False,
-                observation="目标检测工具当前不可用（未安装 ultralytics），请改用视觉理解或局部裁剪。",
-                summary="ultralytics 未安装",
+                observation=(
+                    "目标检测工具当前不可用：既没有 vision/models/yolov8n.onnx，"
+                    "也没有安装 ultralytics。请改用视觉理解或局部裁剪。"
+                ),
+                summary="检测后端不可用",
             )
 
         # 权重优先用本地文件：ultralytics 找不到会去 GitHub 下载，本机直连被墙，
@@ -255,6 +350,76 @@ class ToolRegistry:
             observation=text,
             summary=f"检出 {len(detections)} 个目标",
             raw={"detections": detections, "weights": weights},
+        )
+
+    def _read_text(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
+        """中文 OCR：读标牌、警示语、标签、设备型号。
+
+        实验室场景里很多关键信号写在牌子上（高压危险 / 易燃易爆 / 必须戴护目镜），
+        通用视觉模型读不出中文，必须交给专门的 OCR。
+        """
+        if not self._vision_ready():
+            return ToolResult(
+                tool="read_text", args=args, ok=False,
+                observation=(
+                    "文字识别工具当前不可用（缺少 vision/ocr_cn.py 或未安装 "
+                    "rapidocr-onnxruntime）。请改用视觉理解或局部裁剪。"
+                ),
+                summary="OCR 不可用",
+            )
+        try:
+            import ocr_cn  # type: ignore
+        except Exception as err:  # noqa: BLE001
+            return ToolResult(
+                tool="read_text", args=args, ok=False,
+                observation=f"文字识别工具加载失败：{err}",
+                summary="OCR 加载失败",
+            )
+
+        if getattr(self, "_ocr_engine", None) is None:
+            self._ocr_engine = ocr_cn.CnOcr(min_score=float(args.get("min_score", 0.5)))
+        if not self._ocr_engine.available:
+            return ToolResult(
+                tool="read_text", args=args, ok=False,
+                observation=f"文字识别引擎未就绪：{self._ocr_engine.load_error}",
+                summary="OCR 引擎未就绪",
+            )
+
+        try:
+            rgb = self._load_rgb(current_image)
+            blocks = self._ocr_engine.read(rgb)
+        except Exception as err:  # noqa: BLE001
+            return ToolResult(
+                tool="read_text", args=args, ok=False,
+                observation=f"文字识别执行失败：{err}",
+                summary=f"OCR 失败：{err}",
+            )
+
+        blocks = [b for b in blocks if b.get("text")]
+        if not blocks:
+            return ToolResult(
+                tool="read_text", args=args, ok=True,
+                observation="画面中未识别出文字。",
+                summary="未检出文字",
+                raw={"blocks": []},
+            )
+
+        has_cjk = any(ocr_cn.has_cjk(b["text"]) for b in blocks)
+        lines = [
+            f"识别到 {len(blocks)} 处文字"
+            f"（{'含中文' if has_cjk else '仅拉丁字母'}）："
+        ]
+        for b in blocks[:20]:
+            box = b.get("box") or [0, 0, 0, 0]
+            lines.append(
+                f"- 「{b['text']}」置信度 {b.get('score', 0):.2f} "
+                f"位置 ({box[0]},{box[1]},{box[2]},{box[3]})"
+            )
+        return ToolResult(
+            tool="read_text", args=args, ok=True,
+            observation="\n".join(lines),
+            summary=f"识别 {len(blocks)} 处文字",
+            raw={"blocks": blocks, "has_cjk": has_cjk},
         )
 
     def _search_rules(self, args: Dict[str, Any], current_image: Path) -> ToolResult:

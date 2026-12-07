@@ -271,7 +271,7 @@ python src/main.py analyze --input data/synth/synth_flammable_near_heat_01.jpg -
 │  看图 → 描述场景 → 提出候选风险                │
 │  ↕ 自主工具调用循环（最多 2 轮）               │
 │    crop_region / detect_objects /            │
-│    search_rules / search_cases               │
+│    read_text / search_rules / search_cases   │
 └──────────────────────────────────────────────┘
     ▼
 ┌──────────────────────────────────────────────┐
@@ -318,12 +318,33 @@ python src/main.py analyze --input data/synth/synth_flammable_near_heat_01.jpg -
 | 工具 | 用途 |
 | --- | --- |
 | `crop_region` | 把可疑区域裁剪放大后重新判断（裁剪图会作为新图像回灌给模型） |
-| `detect_objects` | 目标检测（需要 `ultralytics`，未安装时该工具返回不可用，不影响其他功能） |
+| `detect_objects` | 目标检测（ONNX YOLOv8n，装 `onnxruntime` 即可；未装时退回 `ultralytics`，都没有则返回不可用） |
+| `read_text` | 文字识别（中文+英文）：读标牌、警示语、设备型号、操作说明 |
 | `search_rules` | 检索安全规则，确认判定依据 |
 | `search_cases` | 检索历史纠错案例，参考人工先例 |
+| `search_kb` | 查知识库：轻量视觉先验的类别概率 + 历史最相似样本 |
 
 每轮工具执行结果会作为观察回灌给 Agent，最多 2 轮，全部调用写入 `reports/tool_calls.jsonl`。
 每次申请必须带 `reason`（为什么需要这个工具），理由会原样写进报告——答辩时最常被问的就是这一条。
+
+#### `detect_objects` 与 `read_text` 的本地视觉后端
+
+这两个工具由 `vision/` 子模块驱动，**只需要 `onnxruntime`，不需要 torch / ultralytics**，CPU 就能跑：
+
+```powershell
+# 装依赖
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 下模型（12.8 MB）
+.\vision\download-model.ps1
+```
+
+- `detect_objects` 走 YOLOv8n（ONNX），COCO 80 类，约 0.05 秒/张
+- `read_text` 走 RapidOCR（PP-OCRv4），中英混排都能读，实测中文标牌置信度多为 1.00
+
+**为什么单独加 `read_text`**：实验室场景里，很多风险信号写在牌子上——「高压危险」「易燃易爆」「必须戴护目镜」「禁止烟火」。通用视觉模型读不出中文（实测 Mirage 把「实验室302」读成 `TIA302`、`A-107` 读成 `1A-10`），所以文字必须交给专门的 OCR。
+
+`vision/` 也能单独当命令行工具用，输出四色标注图和六节中文报告，见 [vision/README.md](vision/README.md)。
 
 > **实测记录（不要跳过这段）**：2026-10-23 那次正式实验里，模型调用数是 43 个样本 85 次
 > （恰好等于 43 + 2×21），也就是**一次工具申请都没有发生**。早前的「平均工具调用 1.0」
@@ -579,6 +600,7 @@ Web 界面也能直接看：分析完一张图后，在「报告导出」页点 
 ├── versions/               历史策略版本
 ├── rules/                  安全规则库（每条带权威来源）
 ├── memory/cases.json       人工纠错案例库
+├── vision/                 本地视觉子模块（YOLO ONNX + RapidOCR，供 detect_objects / read_text 调用）
 ├── data/                   数据集与标注（详见 docs/数据说明.md）
 ├── reports/                分析报告 + 实验记录（experiments/ 下为各组对比结果）
 ├── scripts/                数据集生成 / 对比实验 / 统计功效分析 / 重置
