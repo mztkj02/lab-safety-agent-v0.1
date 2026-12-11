@@ -1,0 +1,2551 @@
+{
+  "sample_id": "8531365",
+  "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_raw\\8531365.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-11 18:34:36",
+  "duration_ms": 33082,
+  "frame_count": 1,
+  "model_calls": 6,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "glm-4v-flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "8531365.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "lab_coat",
+              "category": "其他仪器",
+              "confidence": 0.323,
+              "location": "画面(50%,62%)",
+              "evidence": "YOLO 检测到 lab_coat",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                54.4,
+                310.6,
+                802.6,
+                1269.5
+              ],
+              "bbox_norm_xyxy": [
+                0.0637749120750293,
+                0.24265625000000002,
+                0.9409144196951935,
+                0.991796875
+              ],
+              "instance_id": "inst_adf950afe8d18f0f",
+              "id": "inst_adf950afe8d18f0f",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                54.4,
+                310.6,
+                802.6,
+                1269.5
+              ],
+              "observation": "YOLO 检测到 lab_coat",
+              "inference": ""
+            },
+            {
+              "name": "显微镜",
+              "category": "光学与电学",
+              "confidence": 0.99,
+              "location": "背景左侧",
+              "evidence": "白色主体，黑色镜头",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                200.0,
+                50.0,
+                300.0,
+                250.0
+              ],
+              "bbox_norm_xyxy": [
+                0.23446658851113716,
+                0.0390625,
+                0.3516998827667057,
+                0.1953125
+              ],
+              "instance_id": "inst_baa8bb94be20bb26",
+              "id": "inst_baa8bb94be20bb26",
+              "class_id": "",
+              "kind": "光学与电学",
+              "bbox": [
+                200.0,
+                50.0,
+                300.0,
+                250.0
+              ],
+              "observation": "白色主体，黑色镜头",
+              "inference": ""
+            },
+            {
+              "name": "笔记本",
+              "category": "heat_source",
+              "confidence": 0.99,
+              "location": "桌上",
+              "evidence": "有网格线",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                400.0,
+                500.0,
+                600.0,
+                700.0
+              ],
+              "bbox_norm_xyxy": [
+                0.46893317702227433,
+                0.390625,
+                0.7033997655334114,
+                0.546875
+              ],
+              "instance_id": "inst_3efe1482ac93d1cf",
+              "id": "inst_3efe1482ac93d1cf",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "有网格线",
+              "inference": "",
+              "validation_error": "missing_confidence",
+              "active": false,
+              "hazard_class": "flammable",
+              "identity_source": "",
+              "material": ""
+            },
+            {
+              "name": "笔",
+              "category": "其他仪器",
+              "confidence": 0.99,
+              "location": "桌上",
+              "evidence": "蓝色",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                450.0,
+                550.0,
+                480.0,
+                650.0
+              ],
+              "bbox_norm_xyxy": [
+                0.5275498241500586,
+                0.4296875,
+                0.5627198124267292,
+                0.5078125
+              ],
+              "instance_id": "inst_b7a3710950877863",
+              "id": "inst_b7a3710950877863",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                450.0,
+                550.0,
+                480.0,
+                650.0
+              ],
+              "observation": "蓝色",
+              "inference": ""
+            },
+            {
+              "name": "试管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "透明，圆柱形",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                800.0,
+                600.0,
+                900.0,
+                700.0
+              ],
+              "bbox_norm_xyxy": [
+                0.9378663540445487,
+                0.46875,
+                1.0,
+                0.546875
+              ],
+              "instance_id": "inst_b4823daab2988d1f",
+              "id": "inst_b4823daab2988d1f",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                800.0,
+                600.0,
+                900.0,
+                700.0
+              ],
+              "observation": "透明，圆柱形",
+              "inference": ""
+            },
+            {
+              "name": "口罩",
+              "category": "其他仪器",
+              "confidence": 0.99,
+              "location": "人物面部",
+              "evidence": "浅蓝色",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                350.0,
+                150.0,
+                450.0,
+                250.0
+              ],
+              "bbox_norm_xyxy": [
+                0.41031652989449,
+                0.1171875,
+                0.5275498241500586,
+                0.1953125
+              ],
+              "instance_id": "inst_dfe78e3723acbd8b",
+              "id": "inst_dfe78e3723acbd8b",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                350.0,
+                150.0,
+                450.0,
+                250.0
+              ],
+              "observation": "浅蓝色",
+              "inference": ""
+            },
+            {
+              "name": "笔记本电脑",
+              "category": "电子设备",
+              "confidence": 0.8,
+              "location": "桌上",
+              "evidence": "银色机身",
+              "id": "笔记本电脑",
+              "source": "structured_fact",
+              "class_id": "",
+              "kind": "电子设备",
+              "bbox": [],
+              "observation": "银色机身",
+              "inference": ""
+            }
+          ],
+          "relations": [
+            {
+              "left_id": "inst_b4823daab2988d1f",
+              "right_id": "inst_3efe1482ac93d1cf",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": false,
+              "confidence": 0.8
+            }
+          ],
+          "spills": [],
+          "obstructions": [
+            {
+              "id": "test_tube_rack",
+              "kind": "试管架",
+              "location": "桌子右侧",
+              "confidence": 1,
+              "obstructs": true,
+              "in_walkway": false,
+              "blocks_path": false,
+              "blocks_exit": false
+            },
+            {
+              "id": "beaker",
+              "kind": "烧杯",
+              "location": "桌子前方",
+              "confidence": 1,
+              "obstructs": true,
+              "in_walkway": false,
+              "blocks_path": false,
+              "blocks_exit": false
+            }
+          ],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [
+            {
+              "person_id": "p1",
+              "location": "实验室中央",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": false,
+              "gloves": false,
+              "coat": true,
+              "confidence": 0.9,
+              "task_type": "data_recording",
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            }
+          ],
+          "reagent_checks": [
+            {
+              "item_id": "inst_b4823daab2988d1f",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌上",
+              "confidence": 0.9
+            }
+          ],
+          "zones": {},
+          "scene_zone": "实验室",
+          "scene_description": "一名穿着白色实验服、戴着口罩的女性科学家正在实验室里记录笔记。",
+          "source_image": "8531365.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "8531365.jpg",
+        "findings": [
+          {
+            "risk_type": "ppe_missing",
+            "rule_id": "RR-PPE-MISSING-001",
+            "matched_rule_ids": [
+              "RR-PPE-MISSING-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "当前任务为记录、显微镜观察或讨论等非化学操作，不按化学操作 PPE 缺失上报",
+            "evidence_chain": [
+              {
+                "fact": "逐人 PPE 预检查",
+                "source": "ppe_precheck",
+                "value": {
+                  "source": "ppe_precheck",
+                  "check_type": "ppe",
+                  "visible": true,
+                  "face_visible": true,
+                  "hands_visible": true,
+                  "body_visible": true,
+                  "goggles": false,
+                  "gloves": false,
+                  "coat": true
+                }
+              },
+              {
+                "fact": "任务上下文",
+                "source": "ppe_precheck",
+                "value": {
+                  "task_type": "data_recording",
+                  "chemical_handling": null,
+                  "context": "nonchemical"
+                }
+              }
+            ],
+            "location": "实验室中央",
+            "uncertainty": "",
+            "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
+            "rule_ids": [
+              "RR-PPE-MISSING-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "8531365.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "p1",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "ppe_missing",
+                "rule_id": "RR-PPE-MISSING-001",
+                "matched_rule_ids": [
+                  "RR-PPE-MISSING-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "当前任务为记录、显微镜观察或讨论等非化学操作，不按化学操作 PPE 缺失上报",
+                "location": "实验室中央",
+                "uncertainty": "",
+                "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
+                "evidence_chain": [
+                  {
+                    "fact": "逐人 PPE 预检查",
+                    "source": "ppe_precheck",
+                    "value": {
+                      "source": "ppe_precheck",
+                      "check_type": "ppe",
+                      "visible": true,
+                      "face_visible": true,
+                      "hands_visible": true,
+                      "body_visible": true,
+                      "goggles": false,
+                      "gloves": false,
+                      "coat": true
+                    }
+                  },
+                  {
+                    "fact": "任务上下文",
+                    "source": "ppe_precheck",
+                    "value": {
+                      "task_type": "data_recording",
+                      "chemical_handling": null,
+                      "context": "nonchemical"
+                    }
+                  }
+                ],
+                "source_image": "8531365.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "structured_fact",
+                "value": {
+                  "id": "beaker",
+                  "kind": "烧杯",
+                  "location": "桌子前方",
+                  "confidence": 1,
+                  "obstructs": true,
+                  "in_walkway": false,
+                  "blocks_path": false,
+                  "blocks_exit": false
+                }
+              }
+            ],
+            "location": "桌子前方",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "8531365.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "beaker",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "桌子前方",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "structured_fact",
+                    "value": {
+                      "id": "beaker",
+                      "kind": "烧杯",
+                      "location": "桌子前方",
+                      "confidence": 1,
+                      "obstructs": true,
+                      "in_walkway": false,
+                      "blocks_path": false,
+                      "blocks_exit": false
+                    }
+                  }
+                ],
+                "source_image": "8531365.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "structured_fact",
+                "value": {
+                  "id": "test_tube_rack",
+                  "kind": "试管架",
+                  "location": "桌子右侧",
+                  "confidence": 1,
+                  "obstructs": true,
+                  "in_walkway": false,
+                  "blocks_path": false,
+                  "blocks_exit": false
+                }
+              }
+            ],
+            "location": "桌子右侧",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "8531365.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "test_tube_rack",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "桌子右侧",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "structured_fact",
+                    "value": {
+                      "id": "test_tube_rack",
+                      "kind": "试管架",
+                      "location": "桌子右侧",
+                      "confidence": 1,
+                      "obstructs": true,
+                      "in_walkway": false,
+                      "blocks_path": false,
+                      "blocks_exit": false
+                    }
+                  }
+                ],
+                "source_image": "8531365.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 3,
+    "effective": 0,
+    "by_status": {
+      "rejected": 3
+    },
+    "by_severity": {
+      "uncertain": 3
+    },
+    "high_risk": 0,
+    "needs_human_review": 3,
+    "conflict_count": 3,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 6,
+    "instrument_count": 6,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 0,
+    "process_state_count": 0,
+    "sensor_risk_count": 0
+  },
+  "findings": [
+    {
+      "risk_type": "ppe_missing",
+      "severity": "uncertain",
+      "evidence": "当前任务为记录、显微镜观察或讨论等非化学操作，不按化学操作 PPE 缺失上报",
+      "location": "实验室中央",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "8531365.jpg",
+      "rule_ids": [
+        "RR-PPE-MISSING-001"
+      ],
+      "case_ids": [
+        "case_1795943642263",
+        "case_1795943642264"
+      ],
+      "rule_id": "RR-PPE-MISSING-001",
+      "evidence_chain": [
+        {
+          "fact": "逐人 PPE 预检查",
+          "source": "ppe_precheck",
+          "value": {
+            "source": "ppe_precheck",
+            "check_type": "ppe",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": false,
+            "gloves": false,
+            "coat": true
+          }
+        },
+        {
+          "fact": "任务上下文",
+          "source": "ppe_precheck",
+          "value": {
+            "task_type": "data_recording",
+            "chemical_handling": null,
+            "context": "nonchemical"
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "lab_coat",
+            "category": "其他仪器",
+            "confidence": 0.323,
+            "location": "画面(50%,62%)",
+            "evidence": "YOLO 检测到 lab_coat",
+            "source": "yolo",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              54.4,
+              310.6,
+              802.6,
+              1269.5
+            ],
+            "bbox_norm_xyxy": [
+              0.0637749120750293,
+              0.24265625000000002,
+              0.9409144196951935,
+              0.991796875
+            ],
+            "instance_id": "inst_adf950afe8d18f0f",
+            "id": "inst_adf950afe8d18f0f",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              54.4,
+              310.6,
+              802.6,
+              1269.5
+            ],
+            "observation": "YOLO 检测到 lab_coat",
+            "inference": ""
+          },
+          {
+            "name": "显微镜",
+            "category": "光学与电学",
+            "confidence": 0.99,
+            "location": "背景左侧",
+            "evidence": "白色主体，黑色镜头",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              200.0,
+              50.0,
+              300.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.23446658851113716,
+              0.0390625,
+              0.3516998827667057,
+              0.1953125
+            ],
+            "instance_id": "inst_baa8bb94be20bb26",
+            "id": "inst_baa8bb94be20bb26",
+            "class_id": "",
+            "kind": "光学与电学",
+            "bbox": [
+              200.0,
+              50.0,
+              300.0,
+              250.0
+            ],
+            "observation": "白色主体，黑色镜头",
+            "inference": ""
+          },
+          {
+            "name": "笔记本",
+            "category": "heat_source",
+            "confidence": 0.99,
+            "location": "桌上",
+            "evidence": "有网格线",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              400.0,
+              500.0,
+              600.0,
+              700.0
+            ],
+            "bbox_norm_xyxy": [
+              0.46893317702227433,
+              0.390625,
+              0.7033997655334114,
+              0.546875
+            ],
+            "instance_id": "inst_3efe1482ac93d1cf",
+            "id": "inst_3efe1482ac93d1cf",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "有网格线",
+            "inference": "",
+            "validation_error": "missing_confidence",
+            "active": false,
+            "hazard_class": "flammable",
+            "identity_source": "",
+            "material": ""
+          },
+          {
+            "name": "笔",
+            "category": "其他仪器",
+            "confidence": 0.99,
+            "location": "桌上",
+            "evidence": "蓝色",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              450.0,
+              550.0,
+              480.0,
+              650.0
+            ],
+            "bbox_norm_xyxy": [
+              0.5275498241500586,
+              0.4296875,
+              0.5627198124267292,
+              0.5078125
+            ],
+            "instance_id": "inst_b7a3710950877863",
+            "id": "inst_b7a3710950877863",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              450.0,
+              550.0,
+              480.0,
+              650.0
+            ],
+            "observation": "蓝色",
+            "inference": ""
+          },
+          {
+            "name": "试管",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "桌面上",
+            "evidence": "透明，圆柱形",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              800.0,
+              600.0,
+              900.0,
+              700.0
+            ],
+            "bbox_norm_xyxy": [
+              0.9378663540445487,
+              0.46875,
+              1.0,
+              0.546875
+            ],
+            "instance_id": "inst_b4823daab2988d1f",
+            "id": "inst_b4823daab2988d1f",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              800.0,
+              600.0,
+              900.0,
+              700.0
+            ],
+            "observation": "透明，圆柱形",
+            "inference": ""
+          },
+          {
+            "name": "口罩",
+            "category": "其他仪器",
+            "confidence": 0.99,
+            "location": "人物面部",
+            "evidence": "浅蓝色",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              150.0,
+              450.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.41031652989449,
+              0.1171875,
+              0.5275498241500586,
+              0.1953125
+            ],
+            "instance_id": "inst_dfe78e3723acbd8b",
+            "id": "inst_dfe78e3723acbd8b",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              350.0,
+              150.0,
+              450.0,
+              250.0
+            ],
+            "observation": "浅蓝色",
+            "inference": ""
+          },
+          {
+            "name": "笔记本电脑",
+            "category": "电子设备",
+            "confidence": 0.8,
+            "location": "桌上",
+            "evidence": "银色机身",
+            "id": "笔记本电脑",
+            "source": "structured_fact",
+            "class_id": "",
+            "kind": "电子设备",
+            "bbox": [],
+            "observation": "银色机身",
+            "inference": ""
+          }
+        ],
+        "relations": [
+          {
+            "left_id": "inst_b4823daab2988d1f",
+            "right_id": "inst_3efe1482ac93d1cf",
+            "distance_cm": null,
+            "distance_verified": false,
+            "same_surface": true,
+            "protective_barrier": false,
+            "touching": false,
+            "directly_adjacent": false,
+            "confidence": 0.8
+          }
+        ],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "test_tube_rack",
+            "kind": "试管架",
+            "location": "桌子右侧",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          },
+          {
+            "id": "beaker",
+            "kind": "烧杯",
+            "location": "桌子前方",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [
+          {
+            "person_id": "p1",
+            "location": "实验室中央",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": false,
+            "gloves": false,
+            "coat": true,
+            "confidence": 0.9,
+            "task_type": "data_recording",
+            "check_type": "ppe",
+            "source": "ppe_precheck"
+          }
+        ],
+        "reagent_checks": [
+          {
+            "item_id": "inst_b4823daab2988d1f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌上",
+            "confidence": 0.9
+          }
+        ],
+        "zones": {},
+        "scene_zone": "实验室",
+        "scene_description": "一名穿着白色实验服、戴着口罩的女性科学家正在实验室里记录笔记。",
+        "source_image": "8531365.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "ppe_missing",
+          "rule_id": "RR-PPE-MISSING-001",
+          "matched_rule_ids": [
+            "RR-PPE-MISSING-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "当前任务为记录、显微镜观察或讨论等非化学操作，不按化学操作 PPE 缺失上报",
+          "location": "实验室中央",
+          "uncertainty": "",
+          "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
+          "evidence_chain": [
+            {
+              "fact": "逐人 PPE 预检查",
+              "source": "ppe_precheck",
+              "value": {
+                "source": "ppe_precheck",
+                "check_type": "ppe",
+                "visible": true,
+                "face_visible": true,
+                "hands_visible": true,
+                "body_visible": true,
+                "goggles": false,
+                "gloves": false,
+                "coat": true
+              }
+            },
+            {
+              "fact": "任务上下文",
+              "source": "ppe_precheck",
+              "value": {
+                "task_type": "data_recording",
+                "chemical_handling": null,
+                "context": "nonchemical"
+              }
+            }
+          ],
+          "source_image": "8531365.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "p1",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "桌子前方",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "8531365.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "structured_fact",
+          "value": {
+            "id": "beaker",
+            "kind": "烧杯",
+            "location": "桌子前方",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "lab_coat",
+            "category": "其他仪器",
+            "confidence": 0.323,
+            "location": "画面(50%,62%)",
+            "evidence": "YOLO 检测到 lab_coat",
+            "source": "yolo",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              54.4,
+              310.6,
+              802.6,
+              1269.5
+            ],
+            "bbox_norm_xyxy": [
+              0.0637749120750293,
+              0.24265625000000002,
+              0.9409144196951935,
+              0.991796875
+            ],
+            "instance_id": "inst_adf950afe8d18f0f",
+            "id": "inst_adf950afe8d18f0f",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              54.4,
+              310.6,
+              802.6,
+              1269.5
+            ],
+            "observation": "YOLO 检测到 lab_coat",
+            "inference": ""
+          },
+          {
+            "name": "显微镜",
+            "category": "光学与电学",
+            "confidence": 0.99,
+            "location": "背景左侧",
+            "evidence": "白色主体，黑色镜头",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              200.0,
+              50.0,
+              300.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.23446658851113716,
+              0.0390625,
+              0.3516998827667057,
+              0.1953125
+            ],
+            "instance_id": "inst_baa8bb94be20bb26",
+            "id": "inst_baa8bb94be20bb26",
+            "class_id": "",
+            "kind": "光学与电学",
+            "bbox": [
+              200.0,
+              50.0,
+              300.0,
+              250.0
+            ],
+            "observation": "白色主体，黑色镜头",
+            "inference": ""
+          },
+          {
+            "name": "笔记本",
+            "category": "heat_source",
+            "confidence": 0.99,
+            "location": "桌上",
+            "evidence": "有网格线",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              400.0,
+              500.0,
+              600.0,
+              700.0
+            ],
+            "bbox_norm_xyxy": [
+              0.46893317702227433,
+              0.390625,
+              0.7033997655334114,
+              0.546875
+            ],
+            "instance_id": "inst_3efe1482ac93d1cf",
+            "id": "inst_3efe1482ac93d1cf",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "有网格线",
+            "inference": "",
+            "validation_error": "missing_confidence",
+            "active": false,
+            "hazard_class": "flammable",
+            "identity_source": "",
+            "material": ""
+          },
+          {
+            "name": "笔",
+            "category": "其他仪器",
+            "confidence": 0.99,
+            "location": "桌上",
+            "evidence": "蓝色",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              450.0,
+              550.0,
+              480.0,
+              650.0
+            ],
+            "bbox_norm_xyxy": [
+              0.5275498241500586,
+              0.4296875,
+              0.5627198124267292,
+              0.5078125
+            ],
+            "instance_id": "inst_b7a3710950877863",
+            "id": "inst_b7a3710950877863",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              450.0,
+              550.0,
+              480.0,
+              650.0
+            ],
+            "observation": "蓝色",
+            "inference": ""
+          },
+          {
+            "name": "试管",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "桌面上",
+            "evidence": "透明，圆柱形",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              800.0,
+              600.0,
+              900.0,
+              700.0
+            ],
+            "bbox_norm_xyxy": [
+              0.9378663540445487,
+              0.46875,
+              1.0,
+              0.546875
+            ],
+            "instance_id": "inst_b4823daab2988d1f",
+            "id": "inst_b4823daab2988d1f",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              800.0,
+              600.0,
+              900.0,
+              700.0
+            ],
+            "observation": "透明，圆柱形",
+            "inference": ""
+          },
+          {
+            "name": "口罩",
+            "category": "其他仪器",
+            "confidence": 0.99,
+            "location": "人物面部",
+            "evidence": "浅蓝色",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              150.0,
+              450.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.41031652989449,
+              0.1171875,
+              0.5275498241500586,
+              0.1953125
+            ],
+            "instance_id": "inst_dfe78e3723acbd8b",
+            "id": "inst_dfe78e3723acbd8b",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              350.0,
+              150.0,
+              450.0,
+              250.0
+            ],
+            "observation": "浅蓝色",
+            "inference": ""
+          },
+          {
+            "name": "笔记本电脑",
+            "category": "电子设备",
+            "confidence": 0.8,
+            "location": "桌上",
+            "evidence": "银色机身",
+            "id": "笔记本电脑",
+            "source": "structured_fact",
+            "class_id": "",
+            "kind": "电子设备",
+            "bbox": [],
+            "observation": "银色机身",
+            "inference": ""
+          }
+        ],
+        "relations": [
+          {
+            "left_id": "inst_b4823daab2988d1f",
+            "right_id": "inst_3efe1482ac93d1cf",
+            "distance_cm": null,
+            "distance_verified": false,
+            "same_surface": true,
+            "protective_barrier": false,
+            "touching": false,
+            "directly_adjacent": false,
+            "confidence": 0.8
+          }
+        ],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "test_tube_rack",
+            "kind": "试管架",
+            "location": "桌子右侧",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          },
+          {
+            "id": "beaker",
+            "kind": "烧杯",
+            "location": "桌子前方",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [
+          {
+            "person_id": "p1",
+            "location": "实验室中央",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": false,
+            "gloves": false,
+            "coat": true,
+            "confidence": 0.9,
+            "task_type": "data_recording",
+            "check_type": "ppe",
+            "source": "ppe_precheck"
+          }
+        ],
+        "reagent_checks": [
+          {
+            "item_id": "inst_b4823daab2988d1f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌上",
+            "confidence": 0.9
+          }
+        ],
+        "zones": {},
+        "scene_zone": "实验室",
+        "scene_description": "一名穿着白色实验服、戴着口罩的女性科学家正在实验室里记录笔记。",
+        "source_image": "8531365.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "桌子前方",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "structured_fact",
+              "value": {
+                "id": "beaker",
+                "kind": "烧杯",
+                "location": "桌子前方",
+                "confidence": 1,
+                "obstructs": true,
+                "in_walkway": false,
+                "blocks_path": false,
+                "blocks_exit": false
+              }
+            }
+          ],
+          "source_image": "8531365.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "beaker",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "桌子右侧",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "8531365.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "structured_fact",
+          "value": {
+            "id": "test_tube_rack",
+            "kind": "试管架",
+            "location": "桌子右侧",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "lab_coat",
+            "category": "其他仪器",
+            "confidence": 0.323,
+            "location": "画面(50%,62%)",
+            "evidence": "YOLO 检测到 lab_coat",
+            "source": "yolo",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              54.4,
+              310.6,
+              802.6,
+              1269.5
+            ],
+            "bbox_norm_xyxy": [
+              0.0637749120750293,
+              0.24265625000000002,
+              0.9409144196951935,
+              0.991796875
+            ],
+            "instance_id": "inst_adf950afe8d18f0f",
+            "id": "inst_adf950afe8d18f0f",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              54.4,
+              310.6,
+              802.6,
+              1269.5
+            ],
+            "observation": "YOLO 检测到 lab_coat",
+            "inference": ""
+          },
+          {
+            "name": "显微镜",
+            "category": "光学与电学",
+            "confidence": 0.99,
+            "location": "背景左侧",
+            "evidence": "白色主体，黑色镜头",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              200.0,
+              50.0,
+              300.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.23446658851113716,
+              0.0390625,
+              0.3516998827667057,
+              0.1953125
+            ],
+            "instance_id": "inst_baa8bb94be20bb26",
+            "id": "inst_baa8bb94be20bb26",
+            "class_id": "",
+            "kind": "光学与电学",
+            "bbox": [
+              200.0,
+              50.0,
+              300.0,
+              250.0
+            ],
+            "observation": "白色主体，黑色镜头",
+            "inference": ""
+          },
+          {
+            "name": "笔记本",
+            "category": "heat_source",
+            "confidence": 0.99,
+            "location": "桌上",
+            "evidence": "有网格线",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              400.0,
+              500.0,
+              600.0,
+              700.0
+            ],
+            "bbox_norm_xyxy": [
+              0.46893317702227433,
+              0.390625,
+              0.7033997655334114,
+              0.546875
+            ],
+            "instance_id": "inst_3efe1482ac93d1cf",
+            "id": "inst_3efe1482ac93d1cf",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "有网格线",
+            "inference": "",
+            "validation_error": "missing_confidence",
+            "active": false,
+            "hazard_class": "flammable",
+            "identity_source": "",
+            "material": ""
+          },
+          {
+            "name": "笔",
+            "category": "其他仪器",
+            "confidence": 0.99,
+            "location": "桌上",
+            "evidence": "蓝色",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              450.0,
+              550.0,
+              480.0,
+              650.0
+            ],
+            "bbox_norm_xyxy": [
+              0.5275498241500586,
+              0.4296875,
+              0.5627198124267292,
+              0.5078125
+            ],
+            "instance_id": "inst_b7a3710950877863",
+            "id": "inst_b7a3710950877863",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              450.0,
+              550.0,
+              480.0,
+              650.0
+            ],
+            "observation": "蓝色",
+            "inference": ""
+          },
+          {
+            "name": "试管",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "桌面上",
+            "evidence": "透明，圆柱形",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              800.0,
+              600.0,
+              900.0,
+              700.0
+            ],
+            "bbox_norm_xyxy": [
+              0.9378663540445487,
+              0.46875,
+              1.0,
+              0.546875
+            ],
+            "instance_id": "inst_b4823daab2988d1f",
+            "id": "inst_b4823daab2988d1f",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              800.0,
+              600.0,
+              900.0,
+              700.0
+            ],
+            "observation": "透明，圆柱形",
+            "inference": ""
+          },
+          {
+            "name": "口罩",
+            "category": "其他仪器",
+            "confidence": 0.99,
+            "location": "人物面部",
+            "evidence": "浅蓝色",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "不在内置词表，按开放词汇保留",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              150.0,
+              450.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.41031652989449,
+              0.1171875,
+              0.5275498241500586,
+              0.1953125
+            ],
+            "instance_id": "inst_dfe78e3723acbd8b",
+            "id": "inst_dfe78e3723acbd8b",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              350.0,
+              150.0,
+              450.0,
+              250.0
+            ],
+            "observation": "浅蓝色",
+            "inference": ""
+          },
+          {
+            "name": "笔记本电脑",
+            "category": "电子设备",
+            "confidence": 0.8,
+            "location": "桌上",
+            "evidence": "银色机身",
+            "id": "笔记本电脑",
+            "source": "structured_fact",
+            "class_id": "",
+            "kind": "电子设备",
+            "bbox": [],
+            "observation": "银色机身",
+            "inference": ""
+          }
+        ],
+        "relations": [
+          {
+            "left_id": "inst_b4823daab2988d1f",
+            "right_id": "inst_3efe1482ac93d1cf",
+            "distance_cm": null,
+            "distance_verified": false,
+            "same_surface": true,
+            "protective_barrier": false,
+            "touching": false,
+            "directly_adjacent": false,
+            "confidence": 0.8
+          }
+        ],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "test_tube_rack",
+            "kind": "试管架",
+            "location": "桌子右侧",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          },
+          {
+            "id": "beaker",
+            "kind": "烧杯",
+            "location": "桌子前方",
+            "confidence": 1,
+            "obstructs": true,
+            "in_walkway": false,
+            "blocks_path": false,
+            "blocks_exit": false
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [
+          {
+            "person_id": "p1",
+            "location": "实验室中央",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": false,
+            "gloves": false,
+            "coat": true,
+            "confidence": 0.9,
+            "task_type": "data_recording",
+            "check_type": "ppe",
+            "source": "ppe_precheck"
+          }
+        ],
+        "reagent_checks": [
+          {
+            "item_id": "inst_b4823daab2988d1f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌上",
+            "confidence": 0.9
+          }
+        ],
+        "zones": {},
+        "scene_zone": "实验室",
+        "scene_description": "一名穿着白色实验服、戴着口罩的女性科学家正在实验室里记录笔记。",
+        "source_image": "8531365.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "桌子右侧",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "structured_fact",
+              "value": {
+                "id": "test_tube_rack",
+                "kind": "试管架",
+                "location": "桌子右侧",
+                "confidence": 1,
+                "obstructs": true,
+                "in_walkway": false,
+                "blocks_path": false,
+                "blocks_exit": false
+              }
+            }
+          ],
+          "source_image": "8531365.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "test_tube_rack",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    }
+  ],
+  "conflicts": [
+    {
+      "risk_type": "ppe_missing",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    }
+  ],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "显微镜",
+      "category": "光学与电学",
+      "confidence": 0.99,
+      "location": "背景左侧",
+      "evidence": "白色主体，黑色镜头",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8531365.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        200.0,
+        50.0,
+        300.0,
+        250.0
+      ],
+      "bbox_norm_xyxy": [
+        0.23446658851113716,
+        0.0390625,
+        0.3516998827667057,
+        0.1953125
+      ],
+      "instance_id": "inst_baa8bb94be20bb26",
+      "id": "inst_baa8bb94be20bb26"
+    },
+    {
+      "name": "口罩",
+      "category": "其他仪器",
+      "confidence": 0.99,
+      "location": "人物面部",
+      "evidence": "浅蓝色",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "8531365.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        350.0,
+        150.0,
+        450.0,
+        250.0
+      ],
+      "bbox_norm_xyxy": [
+        0.41031652989449,
+        0.1171875,
+        0.5275498241500586,
+        0.1953125
+      ],
+      "instance_id": "inst_dfe78e3723acbd8b",
+      "id": "inst_dfe78e3723acbd8b"
+    },
+    {
+      "name": "笔",
+      "category": "其他仪器",
+      "confidence": 0.99,
+      "location": "桌上",
+      "evidence": "蓝色",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "8531365.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        450.0,
+        550.0,
+        480.0,
+        650.0
+      ],
+      "bbox_norm_xyxy": [
+        0.5275498241500586,
+        0.4296875,
+        0.5627198124267292,
+        0.5078125
+      ],
+      "instance_id": "inst_b7a3710950877863",
+      "id": "inst_b7a3710950877863"
+    },
+    {
+      "name": "笔记本",
+      "category": "其他仪器",
+      "confidence": 0.99,
+      "location": "桌上",
+      "evidence": "有网格线",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "8531365.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        400.0,
+        500.0,
+        600.0,
+        700.0
+      ],
+      "bbox_norm_xyxy": [
+        0.46893317702227433,
+        0.390625,
+        0.7033997655334114,
+        0.546875
+      ],
+      "instance_id": "inst_3efe1482ac93d1cf",
+      "id": "inst_3efe1482ac93d1cf"
+    },
+    {
+      "name": "lab_coat",
+      "category": "其他仪器",
+      "confidence": 0.323,
+      "location": "画面(50%,62%)",
+      "evidence": "YOLO 检测到 lab_coat",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8531365.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        54.4,
+        310.6,
+        802.6,
+        1269.5
+      ],
+      "bbox_norm_xyxy": [
+        0.0637749120750293,
+        0.24265625000000002,
+        0.9409144196951935,
+        0.991796875
+      ],
+      "instance_id": "inst_adf950afe8d18f0f",
+      "id": "inst_adf950afe8d18f0f"
+    },
+    {
+      "name": "试管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "透明，圆柱形",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8531365.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        800.0,
+        600.0,
+        900.0,
+        700.0
+      ],
+      "bbox_norm_xyxy": [
+        0.9378663540445487,
+        0.46875,
+        1.0,
+        0.546875
+      ],
+      "instance_id": "inst_b4823daab2988d1f",
+      "id": "inst_b4823daab2988d1f"
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 5 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签",
+  "process_states": [],
+  "sensor_fusion": {},
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 8531365.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "4 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：flammable",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "duration_ms": 22766,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 3 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 3 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 2
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 3
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 2,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 3 个",
+      "output_summary": "确认 0 个，不确定 0 个，驳回误报 3 个，与风险分析 Agent 存在 3 处分歧",
+      "tool_calls": [],
+      "conflicts": [
+        "[冲突] ppe_missing：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认"
+      ],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

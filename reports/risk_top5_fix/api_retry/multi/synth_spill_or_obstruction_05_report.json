@@ -1,0 +1,463 @@
+{
+  "sample_id": "synth_spill_or_obstruction_05",
+  "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synth\\synth_spill_or_obstruction_05.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-11 18:17:30",
+  "duration_ms": 33247,
+  "frame_count": 1,
+  "model_calls": 3,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "glm-4v-flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "synth_spill_or_obstruction_05.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "其他仪器",
+              "category": "其他仪器",
+              "confidence": 0.8,
+              "location": "左侧桌面上",
+              "evidence": "白色机器，带红色盖子",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                50.0,
+                300.0,
+                150.0,
+                500.0
+              ],
+              "bbox_norm_xyxy": [
+                0.05512679162072767,
+                0.234375,
+                0.16538037486218302,
+                0.390625
+              ],
+              "instance_id": "inst_eebf19069e3a79e8",
+              "id": "inst_eebf19069e3a79e8",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "白色机器，带红色盖子",
+              "inference": ""
+            },
+            {
+              "name": "其他仪器",
+              "category": "其他仪器",
+              "confidence": 0.7,
+              "location": "左侧桌面上",
+              "evidence": "蓝色机器，带透明窗口",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                200.0,
+                250.0,
+                350.0,
+                450.0
+              ],
+              "bbox_norm_xyxy": [
+                0.2205071664829107,
+                0.1953125,
+                0.38588754134509373,
+                0.3515625
+              ],
+              "instance_id": "inst_a0d7d78ca48b9644",
+              "id": "inst_a0d7d78ca48b9644",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "蓝色机器，带透明窗口",
+              "inference": ""
+            },
+            {
+              "name": "其他仪器",
+              "category": "其他仪器",
+              "confidence": 0.6,
+              "location": "右侧桌面上",
+              "evidence": "黑色箱子堆叠",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                400.0,
+                200.0,
+                550.0,
+                350.0
+              ],
+              "bbox_norm_xyxy": [
+                0.4410143329658214,
+                0.15625,
+                0.6063947078280044,
+                0.2734375
+              ],
+              "instance_id": "inst_286d180691a4a8f3",
+              "id": "inst_286d180691a4a8f3",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "黑色箱子堆叠",
+              "inference": ""
+            }
+          ],
+          "relations": [],
+          "spills": [],
+          "obstructions": [],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [],
+          "reagent_checks": [],
+          "zones": {},
+          "scene_zone": "wet_lab",
+          "scene_description": "这是一个化学品实验室的场景，两侧摆放着各种实验设备和材料。",
+          "source_image": "synth_spill_or_obstruction_05.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "synth_spill_or_obstruction_05.jpg",
+        "findings": []
+      }
+    ]
+  },
+  "summary": {
+    "total": 0,
+    "effective": 0,
+    "by_status": {},
+    "by_severity": {},
+    "high_risk": 0,
+    "needs_human_review": 0,
+    "conflict_count": 0,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 3,
+    "instrument_count": 3,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 0,
+    "process_state_count": 2,
+    "sensor_risk_count": 0
+  },
+  "findings": [],
+  "conflicts": [],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "其他仪器",
+      "category": "其他仪器",
+      "confidence": 0.8,
+      "location": "左侧桌面上",
+      "evidence": "白色机器，带红色盖子",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "synth_spill_or_obstruction_05.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        50.0,
+        300.0,
+        150.0,
+        500.0
+      ],
+      "bbox_norm_xyxy": [
+        0.05512679162072767,
+        0.234375,
+        0.16538037486218302,
+        0.390625
+      ],
+      "instance_id": "inst_eebf19069e3a79e8",
+      "id": "inst_eebf19069e3a79e8"
+    },
+    {
+      "name": "其他仪器",
+      "category": "其他仪器",
+      "confidence": 0.7,
+      "location": "左侧桌面上",
+      "evidence": "蓝色机器，带透明窗口",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "synth_spill_or_obstruction_05.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        200.0,
+        250.0,
+        350.0,
+        450.0
+      ],
+      "bbox_norm_xyxy": [
+        0.2205071664829107,
+        0.1953125,
+        0.38588754134509373,
+        0.3515625
+      ],
+      "instance_id": "inst_a0d7d78ca48b9644",
+      "id": "inst_a0d7d78ca48b9644"
+    },
+    {
+      "name": "其他仪器",
+      "category": "其他仪器",
+      "confidence": 0.6,
+      "location": "右侧桌面上",
+      "evidence": "黑色箱子堆叠",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "synth_spill_or_obstruction_05.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        400.0,
+        200.0,
+        550.0,
+        350.0
+      ],
+      "bbox_norm_xyxy": [
+        0.4410143329658214,
+        0.15625,
+        0.6063947078280044,
+        0.2734375
+      ],
+      "instance_id": "inst_286d180691a4a8f3",
+      "id": "inst_286d180691a4a8f3"
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 3 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签",
+  "process_states": [
+    {
+      "phase": "Homo",
+      "confidence": 0.785,
+      "bbox_xyxy": [
+        452.5,
+        437.4,
+        905.2,
+        1143.7
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "synth_spill_or_obstruction_05.jpg"
+      ],
+      "frames_seen": 1
+    },
+    {
+      "phase": "Residue",
+      "confidence": 0.713,
+      "bbox_xyxy": [
+        450.7,
+        443.9,
+        905.8,
+        1278.3
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "synth_spill_or_obstruction_05.jpg"
+      ],
+      "frames_seen": 2
+    }
+  ],
+  "sensor_fusion": {},
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 synth_spill_or_obstruction_05.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "duration_ms": 13276,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 0 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 0 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 0
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 0
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 0 个",
+      "output_summary": "确认 0 个，不确定 0 个，驳回误报 0 个，无意见分歧",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

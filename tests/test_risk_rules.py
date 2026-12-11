@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from risk_rules import MAX_HEAT_DISTANCE_CM, RISK_TYPES, RULE_CARDS, evaluate_risk
+from risk_rules import MAX_HEAT_DISTANCE_CM, RISK_TYPES, RULE_CARDS, evaluate_risk, normalize_item_rows
 
 
 def item(item_id, kind, name, **kwargs):
@@ -47,7 +47,7 @@ def heat_fuel_facts(**fuel_kwargs):
 def reagent_label_facts(**check_kwargs):
     check = {
         "item_id": "bottle", "check_type": "label", "source": "label_precheck",
-        "confidence": 0.95, "label_status": "missing", "label_check_complete": True,
+        "confidence": 0.95, "label_status": "missing", "label_check_complete": True, "label_region_visible": True,
         "ghs_visible": False, "label_text": "",
     }
     check.update(check_kwargs)
@@ -233,9 +233,9 @@ def test_ppe_free_text_source_is_uncertain_not_confirmed():
 
 def test_structured_vlm_ppe_precheck_is_accepted():
     facts = {"ppe_checks": [{
-        "visible": True, "face_visible": True, "goggles": False,
-        "gloves": True, "coat": True, "check_type": "ppe", "source": "vlm",
-        "confidence": 0.95,
+        "visible": True, "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True, "check_type": "ppe", "source": "vlm",
+        "task_type": "chemical_handling", "chemical_handling": True, "confidence": 0.95,
     }]}
     assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
 
@@ -328,7 +328,7 @@ def test_reagent_precheck_links_generic_named_bottle():
         "items": [item("bottle", "container", "棕色瓶子", source="vlm", category="容器")],
         "reagent_checks": [{
             "item_id": "bottle", "check_type": "label", "source": "label_precheck",
-            "label_status": "missing", "label_check_complete": True,
+            "label_status": "missing", "label_check_complete": True, "label_region_visible": True,
             "ghs_visible": False, "label_text": "", "confidence": 0.9,
         }],
     }
@@ -341,7 +341,7 @@ def test_dedicated_precheck_marks_material_identified_bottle_as_reagent():
                        category="其他仪器")],
         "reagent_checks": [{
             "item_id": "大容量塑料瓶", "check_type": "label", "source": "label_precheck",
-            "label_status": "missing", "label_check_complete": True,
+            "label_status": "missing", "label_check_complete": True, "label_region_visible": True,
             "ghs_visible": False, "label_text": "", "confidence": 0.99,
         }],
     }
@@ -353,7 +353,7 @@ def test_reagent_precheck_does_not_mark_glassware_as_reagent():
         "items": [item("beaker", "container", "烧杯", source="vlm", category="玻璃器皿")],
         "reagent_checks": [{
             "item_id": "beaker", "check_type": "label", "source": "label_precheck",
-            "label_status": "missing", "label_check_complete": True,
+            "label_status": "missing", "label_check_complete": True, "label_region_visible": True,
             "ghs_visible": False, "label_text": "", "confidence": 0.9,
         }],
     }
@@ -401,6 +401,12 @@ def test_reagent_on_floor_blocking_path_is_high():
     assert finding["status"] == "confirmed"
     assert finding["rule_id"] == "RR-REAGENT-PLACEMENT-001"
     assert finding["severity"] == "high"
+
+
+def test_reagent_on_floor_without_path_impact_is_uncertain():
+    facts = {"items": [item("bucket", "reagent_container", "塑料桶", source="reagent_precheck",
+                            on_floor=True, in_aisle=False, blocks_path=False)]}
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
 
 
 @pytest.mark.parametrize("observation", [
@@ -453,8 +459,8 @@ def test_isolated_maintenance_with_warning_is_rejected():
 
 
 def test_obstruction_blocking_exit_is_high():
-    facts = {"obstructions": [{
-        "id": "o1", "kind": "obstruction", "confidence": 0.95,
+    facts = {"items": [item("box", "other", "纸箱")], "obstructions": [{
+        "id": "box", "kind": "纸箱", "confidence": 0.95,
         "obstructs": True, "blocks_exit": True,
     }]}
     finding = only(evaluate_risk(facts), "spill_or_obstruction")
@@ -463,10 +469,26 @@ def test_obstruction_blocking_exit_is_high():
 
 
 def test_obstruction_without_path_impact_is_uncertain():
-    facts = {"obstructions": [{
-        "id": "o1", "kind": "obstruction", "confidence": 0.95, "obstructs": True,
+    facts = {"items": [item("box", "other", "纸箱")], "obstructions": [{
+        "id": "box", "kind": "纸箱", "confidence": 0.95, "obstructs": True,
     }]}
     assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_uncorroborated_box_obstruction_is_uncertain():
+    facts = {"obstructions": [{
+        "id": "box1", "kind": "纸箱", "confidence": 0.99,
+        "obstructs": True, "in_walkway": True, "blocks_path": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_bottle_is_not_a_path_obstruction_candidate():
+    facts = {"items": [item("bottle", "container", "玻璃瓶")], "obstructions": [{
+        "id": "bottle", "kind": "玻璃瓶", "confidence": 0.99,
+        "obstructs": True, "in_walkway": True, "blocks_path": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
 
 
 def test_trusted_chemical_equality_propagates_verified_identity():
@@ -558,15 +580,15 @@ def test_untrusted_combustible_material_claim_remains_uncertain():
 
 
 def test_chinese_obstruction_kind_is_confirmed():
-    facts = {"obstructions": [{
-        "id": "o1", "kind": "障碍物", "confidence": 0.9,
+    facts = {"items": [item("box", "other", "纸箱")], "obstructions": [{
+        "id": "纸箱", "kind": "障碍物", "confidence": 0.9,
         "obstructs": True, "in_walkway": True, "blocks_path": True,
     }]}
     assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "confirmed"
 
 
 def test_obstruction_field_overrides_object_kind():
-    facts = {"obstructions": [{
+    facts = {"items": [item("cable", "other", "电缆")], "obstructions": [{
         "id": "cable", "kind": "电缆", "confidence": 0.99,
         "obstructs": True, "in_walkway": True, "blocks_path": True,
     }]}
@@ -609,7 +631,7 @@ def test_reagent_precheck_links_object_name_stored_only_in_id():
         "items": [item("棕色瓶子", "container", "", source="vlm", category="其他仪器")],
         "reagent_checks": [{
             "item_id": "棕色瓶子", "check_type": "label", "source": "label_precheck",
-            "label_status": "present", "label_check_complete": True,
+            "label_status": "present", "label_check_complete": True, "label_region_visible": True,
             "ghs_visible": False, "label_text": "标签内容无法辨认", "confidence": 0.99,
         }],
     }
@@ -624,7 +646,7 @@ def test_reagent_missing_label_links_transparent_bottle_id():
         "items": [item("透明瓶子", "container", "", source="vlm", category="其他仪器")],
         "reagent_checks": [{
             "item_id": "透明瓶子", "check_type": "label", "source": "label_precheck",
-            "label_status": "missing", "label_check_complete": True,
+            "label_status": "missing", "label_check_complete": True, "label_region_visible": True,
             "ghs_visible": False, "label_text": "", "confidence": 0.99,
         }],
     }
@@ -673,8 +695,8 @@ def test_lit_candle_id_is_heat_and_touching_paper_is_confirmed():
 
 
 def test_boolean_confidence_is_normalized_to_minimum_clear_confidence():
-    facts = {"obstructions": [{
-        "id": "o1", "kind": "obstruction", "confidence": True,
+    facts = {"items": [item("box", "other", "纸箱")], "obstructions": [{
+        "id": "box", "kind": "纸箱", "confidence": True,
         "obstructs": True, "in_walkway": True, "blocks_path": True,
     }]}
     finding = only(evaluate_risk(facts), "spill_or_obstruction")
@@ -710,3 +732,119 @@ def test_generic_followup_heat_id_links_to_single_specific_heat():
 def test_invalid_facts_type_is_rejected():
     with pytest.raises(TypeError):
         evaluate_risk([])
+
+
+def test_reagent_label_conflict_is_uncertain_not_last_wins():
+    facts = reagent_label_facts(label_status="present", label_text="Ethanol")
+    facts["reagent_checks"].append({
+        **facts["reagent_checks"][0], "label_status": "missing", "label_text": "",
+        "confidence": 1.0,
+    })
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "uncertain"
+    assert "冲突" in finding["uncertainty"]
+
+
+def test_spatial_ghs_blocks_missing_label_confirmation():
+    facts = reagent_label_facts()
+    facts["items"][0]["bbox_xyxy"] = [10, 10, 100, 100]
+    facts["items"].append(item(
+        "ghs", "other", "警告标志", confidence=0.99, location="瓶子中部",
+        evidence="红色菱形 GHS 象形标志", bbox_xyxy=[40, 40, 60, 60],
+    ))
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_container_observation_ghs_blocks_missing_label_confirmation():
+    facts = reagent_label_facts()
+    facts["items"][0]["evidence"] = "透明玻璃瓶，瓶底有红色菱形 GHS 象形标志"
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_flammable_risk_merges_label_only_reagent_candidate_to_uncertain():
+    facts = heat_fuel_facts()
+    facts["reagent_checks"] = [{
+        "item_id": "fuel", "check_type": "label", "source": "label_precheck",
+        "label_status": "missing", "label_check_complete": True,
+        "label_region_visible": True, "ghs_visible": False, "label_text": "",
+        "confidence": 0.99,
+    }]
+    findings = evaluate_risk(facts)
+    assert only(findings, "flammable_near_heat")["status"] == "confirmed"
+    assert only(findings, "reagent_management")["status"] == "uncertain"
+
+
+def test_label_region_invisible_keeps_missing_label_uncertain():
+    facts = reagent_label_facts(label_region_visible=False)
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "uncertain"
+    assert "标签区域" in finding["uncertainty"]
+
+
+def test_rechecked_missing_detached_alias_can_confirm():
+    facts = reagent_label_facts(label_status="missing/detached", label_region_visible=False)
+    facts["reagent_rechecked"] = True
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
+
+
+@pytest.mark.parametrize("task_type,expected", [
+    ("data_recording", "rejected"),
+    ("microscope_observation", "rejected"),
+    ("discussion", "rejected"),
+    ("chemical_handling", "uncertain"),
+    ("unknown", "uncertain"),
+])
+def test_ppe_task_context_gates_confirmation(task_type, expected):
+    facts = {"ppe_checks": [{
+        "person_id": "p1", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": False, "coat": True,
+        "task_type": task_type, "chemical_handling": False, "confidence": 0.95,
+    }]}
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == expected
+
+
+def test_food_container_alias_normalizes_kind():
+    rows = normalize_item_rows([item("cup", "其他仪器", "饮料杯", category="其他仪器")])
+    assert rows[0]["kind"] == "drink"
+    assert rows[0]["is_drink"] is True
+    facts = {"scene_zone": "wet_lab", "items": rows}
+    assert only(evaluate_risk(facts), "food_or_drink")["status"] == "confirmed"
+
+
+def test_flammable_liquid_hazard_prefix_and_readable_label_are_normalized():
+    facts = heat_fuel_facts(
+        name="乙醇", hazard_class="易燃液体", identity_source="structured_fact",
+        label_text="Ethanol 99.5%",
+    )
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+
+
+def test_structured_paper_evidence_is_combustible_near_heat():
+    facts = heat_fuel_facts()
+    facts["items"][1] = item(
+        "fuel", "other", "文件", evidence="叠放的纸张", material="paper",
+        hazard_class="combustible", identity_source="structured_fact",
+    )
+    facts["relations"] = [relation(None, distance_verified=True, touching=True)]
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+
+
+def test_illegible_label_without_visible_label_evidence_stays_uncertain():
+    facts = reagent_label_facts(label_status="illegible")
+    facts["items"][0]["evidence"] = "透明圆柱形容器，内有液体"
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_material_evidence_marks_small_glass_cup_for_open_reagent_rule():
+    facts = {
+        "items": [item("cup", "container", "小玻璃杯", source="structured_fact",
+                       evidence="透明玻璃材质，圆柱杯身")],
+        "reagent_checks": [{
+            "item_id": "cup", "check_type": "label", "source": "label_precheck",
+            "label_status": "unknown", "label_check_complete": False,
+            "label_region_visible": False, "ghs_visible": False,
+            "open": False, "sealed": False, "confidence": 0.99,
+        }],
+    }
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"

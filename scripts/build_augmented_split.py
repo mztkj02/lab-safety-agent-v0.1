@@ -814,6 +814,7 @@ def write_reports(inputs: dict[str, Any], selected: list[dict[str, Any]], unused
 
 - `data.yaml`：90 类顺序不变，path 指向新数据集。
 - `selected_augmentations.csv`：{len(selected)} 条选择明细（类别、变换、来源、输出路径、SHA256、dHash）。
+- `reports/augmentation_ab/selected_augmentations.csv`：同内容提交副本，SHA256 与数据集内文件一致。
 - `image_manifest.csv`：{manifest['total_images']} 张图片及标签的完整 SHA256 清单。
 - `SHA256SUMS.txt`：数据、清单、图片和标签的校验和。
 - `manifest.json`：数量、配额、来源哈希、存储策略和安全边界。

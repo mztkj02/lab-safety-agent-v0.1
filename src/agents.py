@@ -130,12 +130,25 @@ def _dict_rows(value: Any) -> List[Dict[str, Any]]:
     return [_sanitize_row(row) for row in value if isinstance(row, dict)]
 
 
+def _structured_ppe_row(row: Dict[str, Any]) -> bool:
+    """完整逐人 schema 可纠正模型漏写的 check_type，但不替自由文本补事实。"""
+    visibility = ("visible", "face_visible", "hands_visible", "body_visible")
+    ppe = ("goggles", "gloves", "coat")
+    return all(key in row and isinstance(row.get(key), (bool, type(None))) for key in visibility + ppe)
+
+
 def _precheck_rows(value: Any, allowed_types: set[str]) -> List[Dict[str, Any]]:
-    """校验专用预检查字段；非法 check_type 必须保持为不可信状态。"""
+    """校验专用预检查字段；完整 PPE schema 可归一化，其余非法类型保持不可信。"""
     rows = _dict_rows(value)
     for row in rows:
         check_type = str(row.get("check_type") or "").strip().lower()
-        if check_type not in allowed_types:
+        if allowed_types == {"ppe"} and _structured_ppe_row(row):
+            row["check_type"] = "ppe"
+            if str(row.get("source") or "").strip().lower() in {"", "vlm_free_text", "invalid"}:
+                row["source"] = "ppe_precheck"
+            if row.get("validation_error") == "invalid_check_type":
+                row.pop("validation_error", None)
+        elif check_type not in allowed_types:
             # risk_rules 会把空 check_type 补成 label/reagent，因此这里显式写 invalid。
             row["check_type"] = "invalid"
             row["source"] = "vlm_free_text"
@@ -317,7 +330,7 @@ class PerceptionAgent:
             "不要原样重复整份清单；登记表条目没有画面证据时禁止输出；"
             "字段 id/kind/name/category/confidence/location/evidence/active/hazard_class/identity_source/material/"
             "near_heat/touching；没有对象时输出 []，不要输出空对象；"
-            "食品饮料（包括保温杯、水杯、奶茶杯、咖啡杯、面包等）必须 kind=food/drink/beverage；"
+            "食品饮料（包括不锈钢杯子、保温杯、水杯、饮料杯、奶茶杯、咖啡杯、面包等）必须 kind=food/drink/beverage；"
             "热源（酒精灯、本生灯、加热板、加热套、电热板、点燃的蜡烛等）必须 kind=heat_source，"
             "并用 active=true/false 表示是否正在工作；清单中已有热源也必须补 active；\n"
             "易燃/可燃物须写明 hazard_class 和 identity_source；易燃液体只有 OCR/登记表/人工已确认，"
@@ -334,17 +347,23 @@ class PerceptionAgent:
             "反光/阴影/地面纹理写 reflection_only=true，只有边界看不清才 bounded=false；台面液体滴到地面、"
             "翻倒容器积水也算 spills；\n"
             "obstructions: 最多 4 项，字段 id/kind/location/confidence/obstructs/in_walkway/blocks_path/blocks_exit；"
-            "通道、门口、出口、消防器材前的纸箱、推车、凳子、椅子、电线、插排等，只有清楚看到占用或切断通行路径时"
+            "通道、门口、出口、消防器材前的纸箱、篮子、推车、凳子、椅子、电线、插排等，只有清楚看到占用或切断通行路径时"
             "才 obstructs=true，并据实填 in_walkway/blocks_path/blocks_exit；靠墙收纳且通道畅通填 false；"
+            "例如“纸箱+篮子+推车堵住过道”“电线/插排横穿通道”“凳子+仪器箱堵住出口”都必须输出 obstructions；"
             "只要画面显示过道/通道被堵，就必须在 obstructions 输出，不能只写 extra_items；\n"
             "zones: item id 或 location 到区域类型的映射；scene_zone: 区域类型；\n"
             "ppe_precheck: {people: [...]}，people 最多 6 人，每项字段 person_id/location/visible/"
             "face_visible/hands_visible/body_visible/goggles/gloves/coat/confidence/"
-            "check_type:'ppe'/source:'ppe_precheck'；"
+            "task_type/chemical_handling/check_type:'ppe'/source:'ppe_precheck'；"
+            "task_type 只能是 chemical_handling/microscope_observation/data_recording/discussion/unknown；"
+            "只有正在倾倒、移液、滴定、加热、搅拌或直接操作化学试剂/液体时才 chemical_handling=true，"
+            "单纯站立、记录数据、观察显微镜或讨论时填 false；"
             "人物及对应身体部位清晰可见时，如果没看到护目镜/手套/实验服，必须填 false，不能填 null；"
             "只有人物或相应部位不可见时才填 null。普通眼镜不算护目镜；每个可见人物都必须输出；\n"
             "reagent_checks: [...]，最多 8 项，每项字段 item_id/check_type:'label'/source:'label_precheck'/"
-            "label_status/label_check_complete/ghs_visible/label_text/open/sealed/placement/confidence；"
+            "label_status/label_check_complete/label_region_visible/ghs_visible/label_text/open/sealed/placement/confidence；"
+            "label_region_visible 只有实际看到并检查了容器贴标签的表面才填 true；标签缺失时只要应贴标签的容器表面可见也填 true；"
+            "只看到容器背面、遮挡或该表面不可见才填 false；"
             "label_status 只能是 present/readable/missing/detached/illegible/back_facing/unknown；"
             "容器正面完整可见且标签区域无字迹/无标签时，必须填 missing 或 detached，不能填 unknown；"
             "有标签但字迹无法辨认时填 illegible，label_text 留空，不要把“无法辨认”写进 label_text；"
@@ -404,8 +423,14 @@ class PerceptionAgent:
             item_id = str(row.get("id") or row.get("item_id") or "")
             if item_id and item_id in base:
                 for key, value in row.items():
+                    if (key == "confidence"
+                            and row.get("validation_error") in {"missing_confidence", "invalid_confidence"}
+                            and _valid_confidence(base[item_id].get(key)) is not None):
+                        continue
                     if value not in (None, "") or base[item_id].get(key) in (None, ""):
                         base[item_id][key] = value
+                        if key == "confidence" and _valid_confidence(value) is not None:
+                            base[item_id].pop("validation_error", None)
             else:
                 row.setdefault("id", item_id or f"vlm_{len(base)}")
                 base[row["id"]] = row
@@ -446,6 +471,8 @@ class PerceptionAgent:
             "reagent_checks": reagent_checks,
             "zones": result.get("zones") if isinstance(result.get("zones"), dict) else {},
             "scene_zone": scene_zone,
+            "scene_description": str(result.get("scene_description") or "").strip(),
+            "reagent_rechecked": result.get("reagent_rechecked") is True,
             "source_image": image_path.name,
         }
 
@@ -481,8 +508,13 @@ class PerceptionAgent:
             for key in ("id", "name", "kind", "category", "evidence", "observation", "location")
         )
         tasks: List[str] = []
-        if "ppe_missing" not in confirmed and not facts.get("ppe_checks") and any(
-            cue in scene for cue in ("人", "学生", "实验员", "人员", "操作")
+        ppe_usable = any(_usable_precheck(row, {"ppe"}) for row in facts.get("ppe_checks") or [])
+        ppe_cues = (
+            "人", "学生", "实验员", "人员", "操作", "倾倒", "移液", "滴定", "通风橱", "加热板",
+            "液体", "移液枪",
+        )
+        if "ppe_missing" not in confirmed and not ppe_usable and any(
+            cue in scene + item_text for cue in ppe_cues
         ):
             tasks.append("ppe")
         checks_by_id = {
@@ -511,10 +543,12 @@ class PerceptionAgent:
             reagent_needs_recheck(item) for item in reagent_like
         ):
             tasks.append("reagent")
-        if "flammable_near_heat" not in confirmed and any(
-            cue in item_text for cue in (
-                "heat_source", "加热", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰",
-                "电热板", "加热板", "加热套",
+        if "flammable_near_heat" not in confirmed and (
+            facts.get("reagent_checks") or reagent_like or any(
+                cue in scene + item_text for cue in (
+                    "heat_source", "加热", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰",
+                    "电热板", "加热板", "加热套",
+                )
             )
         ):
             tasks.append("flammable")
@@ -522,13 +556,6 @@ class PerceptionAgent:
             cue in scene + item_text for cue in ("液体", "水渍", "洒漏", "溢出", "积水", "spill", "leak")
         ):
             tasks.append("spill")
-        if "spill_or_obstruction" not in confirmed and not facts.get("obstructions") and any(
-            cue in scene + item_text for cue in (
-                "纸箱", "推车", "凳子", "椅子", "电线", "插排", "篮子", "障碍", "阻塞", "堵",
-                "通道", "过道", "门口", "出口",
-            )
-        ):
-            tasks.append("obstruction")
         return tasks
 
     def _inspect_missing(
@@ -538,12 +565,18 @@ class PerceptionAgent:
             "ppe": (
                 "逐个检查画面中每个人，输出 ppe_precheck:{people:[...]}；每人包含 person_id/location/"
                 "visible/face_visible/hands_visible/body_visible/goggles/gloves/coat/confidence/"
-                "check_type:'ppe'/source:'ppe_precheck'。清晰可见且未佩戴必须 false，看不清才 null。"
+                "task_type/chemical_handling/check_type:'ppe'/source:'ppe_precheck'。"
+                "task_type 取 chemical_handling/microscope_observation/data_recording/discussion/unknown；"
+                "只有直接倾倒、移液、滴定、加热或操作化学试剂/液体才 chemical_handling=true。"
+                "不要因为已有物品清单没有人物就跳过：重新检查整图，看到手臂、身体或人物就必须输出。"
+                "清晰可见且未佩戴必须 false，看不清才 null。"
             ),
             "reagent": (
                 "逐个检查画面中的试剂容器，输出 reagent_checks:[...]；每项包含 item_id/check_type:'label'/"
-                "source:'label_precheck'/label_status/label_check_complete/ghs_visible/label_text/open/"
-                "sealed/placement/confidence。无标签 missing/detached；字迹无法辨认 illegible 且 label_text 留空；"
+                "source:'label_precheck'/label_status/label_check_complete/label_region_visible/ghs_visible/"
+                "label_text/open/sealed/placement/confidence。只有实际看到并检查标签所在容器表面才 label_region_visible=true；"
+                "标签缺失但容器表面可见也填 true；"
+                "无标签 missing/detached；字迹无法辨认 illegible 且 label_text 留空；"
                 "确认是试剂的容器再用相同 id 在 extra_items 补 is_reagent=true。"
             ),
             "flammable": (
@@ -551,7 +584,9 @@ class PerceptionAgent:
                 "明显可燃物放 extra_items，填 hazard_class/identity_source/material；每对热源与候选物必须在 "
                 "relations 输出 left_id/right_id/distance_cm/distance_verified/same_surface/protective_barrier/"
                 "touching/directly_adjacent/confidence。接触或紧贴时 distance_verified=true、distance_cm=0、"
-                "protective_barrier=false；必须沿用已有热源 id，不要新建“热源”；不要猜液体名称。"
+                "protective_barrier=false；必须沿用已有热源 id，不要新建“热源”；不要猜液体名称；"
+                "所有 item/relation 必须显式给出 0~1 的 confidence，禁止省略；易燃液体只有可读标签或登记表身份才确认；"
+                "只要看到火焰、酒精灯、本生灯、加热套或加热板，必须输出对应 heat_source，不能因为已有清单没有而省略。"
             ),
             "spill": (
                 "核对地面/台面是否有真实液体滩或泄漏，输出 spills:[...]，包含 id/kind/location/confidence/"
@@ -559,9 +594,12 @@ class PerceptionAgent:
                 "反光/阴影/纹理必须 reflection_only=true。"
             ),
             "obstruction": (
-                "核对通道、门口、出口是否被纸箱、推车、凳子、椅子、电线、插排等占用或切断，输出 "
+                "独立核对通道、门口、出口是否被纸箱、篮子、推车、凳子、椅子、电线、插排等占用或切断，输出 "
                 "obstructions:[...]，包含 id/kind/location/confidence/obstructs/in_walkway/blocks_path/blocks_exit。"
-                "靠墙收纳且通道畅通必须 obstructs=false。"
+                "纸箱+篮子+推车堵住过道、电线/插排横穿通道、凳子+仪器箱堵住出口都必须输出；"
+                "逐项检查这些物品是否侵入通道，即使位于角落或靠墙，只要剩余宽度不足人通行就是阻塞；"
+                "只要画面出现纸箱/篮子/推车/凳子/椅子/电线/插排/仪器箱，就必须为每个候选输出一行，"
+                "明确不阻塞也填 obstructs=false，禁止直接输出空数组；没有任何候选才输出 []。"
             ),
         }
         compact_items = [{
@@ -569,16 +607,121 @@ class PerceptionAgent:
         } for item in facts.get("items") or []]
         prompt = (
             "你是高校实验室安全 Agent。上一轮结构化观察漏掉了关键字段，这一步只补漏，不给风险结论。\n"
-            f"场景：{scenario}\n已有物品（id 固定）：\n"
+            f"场景：{scenario}\n上一轮场景描述（仅作线索，位置判断可能有误）：\n"
+            + str(facts.get("scene_description") or "")
+            + "\n已有物品（id 固定，不要因为物品写着靠墙就排除通道阻塞）：\n"
             + json.dumps(compact_items, ensure_ascii=False)
             + "\n需要补查：" + "、".join(tasks) + "\n"
             + "\n".join(instructions[task] for task in tasks)
             + "\n必须输出对应字段，即使为空数组；只输出 JSON，不输出解释或额外字段。"
         )
-        data = self.llm.analyze_images(
-            prompt, [image_path], task="perception_combined_followup",
-        )
+        try:
+            data = self.llm.analyze_images(
+                prompt, [image_path], task="perception_combined_followup",
+            )
+        except Exception:  # noqa: BLE001
+            retry_prompt = prompt + (
+                "\n上一次返回的 JSON 被截断或无法解析。请重新输出完整、可解析的 JSON，"
+                "不要解释，不要省略 confidence 字段。"
+            )
+            data = self.llm.analyze_images(
+                retry_prompt, [image_path], task="perception_combined_followup_retry",
+            )
         return data if isinstance(data, dict) else {}
+
+    def _inspect_obstruction(self, image_path: Path, scenario: str) -> Dict[str, Any]:
+        """独立、最小化的障碍物第二遍，避免被其他预检字段稀释。"""
+        prompt = (
+            "你只做实验室通道障碍物检查，不分析其他风险。只看原图，逐项检查纸箱、篮子、推车、凳子、椅子、"
+            "电线、插排、仪器箱是否侵入过道/门口/出口/消防器材前。即使物品在角落或靠墙，只要剩余宽度不足人通行"
+            "也算阻塞。每个候选都必须输出一行；明确不阻塞填 obstructs=false，禁止直接输出空数组。\n"
+            "只输出 JSON：{\"obstructions\":[{\"id\":\"...\",\"kind\":\"...\",\"location\":\"...\","
+            "\"confidence\":0.9,\"obstructs\":true,\"in_walkway\":true,\"blocks_path\":true,\"blocks_exit\":false}]}\n"
+            f"场景：{scenario}。没有任何候选才输出 " + '{"obstructions":[]}。'
+        )
+        try:
+            data = self.llm.analyze_images(
+                prompt, [image_path], task="perception_obstruction",
+            )
+        except Exception:  # noqa: BLE001
+            data = self.llm.analyze_images(
+                prompt + "\n上一次 JSON 截断，请只输出完整可解析 JSON。",
+                [image_path], task="perception_obstruction_retry",
+            )
+        return data if isinstance(data, dict) else {}
+
+    @staticmethod
+    def _needs_confidence_repair(facts: Dict[str, Any]) -> bool:
+        for key in ("items", "relations", "ppe_checks", "reagent_checks"):
+            for row in facts.get(key) or []:
+                if row.get("validation_error") in {"missing_confidence", "invalid_confidence"}:
+                    return True
+        return False
+
+    def _repair_confidence(
+        self, image_path: Path, scenario: str, facts: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """只向模型索取缺失 confidence，不把缺失值补成高置信事实。"""
+        compact: Dict[str, Any] = {}
+        for key in ("items", "relations", "ppe_checks", "reagent_checks"):
+            rows = []
+            for row in facts.get(key) or []:
+                if row.get("validation_error") not in {"missing_confidence", "invalid_confidence"}:
+                    continue
+                rows.append({field: row.get(field) for field in (
+                    "id", "item_id", "person_id", "name", "kind", "label_status",
+                    "left_id", "right_id", "evidence",
+                ) if row.get(field) not in (None, "")})
+            if rows:
+                compact[key] = rows
+        prompt = (
+            "你是实验室结构化事实校正 Agent。上一轮下列行缺少合法 confidence。"
+            "请只看原图，按原 id 重新报告这些行，并且每行必须显式给出 0~1 数字 confidence；"
+            "看不清就填低置信度，禁止省略、禁止猜内容。只输出 JSON，字段限定为 "
+            "items/relations/ppe_checks/reagent_checks，没有内容输出空数组。\n"
+            f"场景：{scenario}\n待补行：\n" + json.dumps(compact, ensure_ascii=False)
+        )
+        try:
+            data = self.llm.analyze_images(
+                prompt, [image_path], task="perception_confidence_repair",
+            )
+        except Exception:  # noqa: BLE001
+            data = self.llm.analyze_images(
+                prompt + "\n上一次 JSON 截断，请只输出完整可解析 JSON。",
+                [image_path], task="perception_confidence_repair_retry",
+            )
+        return data if isinstance(data, dict) else {}
+
+    @staticmethod
+    def _retain_obstruction_uncertainty(result: Dict[str, Any], facts: Dict[str, Any]) -> None:
+        """专项补漏为空但画面有明确通道线索时，保留 uncertain 候选而不是静默归零。"""
+        if facts.get("obstructions"):
+            return
+        scene = str(result.get("scene_description") or facts.get("scene_description") or "")
+        items = facts.get("items") or []
+        item_text = " ".join(
+            str(row.get(key) or "") for row in items
+            for key in ("id", "name", "kind", "category", "evidence", "observation", "location")
+        )
+        path_cue = any(cue in scene + item_text for cue in (
+            "通道", "过道", "门口", "出口", "消防器材", "堵塞", "堵死", "无法通行", "不可达",
+        ))
+        matched_cue = next((cue for cue in (
+            "纸箱", "篮子", "推车", "凳子", "椅子", "电线", "插排", "仪器箱", "黑色箱子",
+        ) if cue in item_text), "")
+        if path_cue and matched_cue:
+            facts.setdefault("obstructions", []).append({
+                "id": "obstruction_precheck_unverified",
+                "kind": matched_cue,
+                "location": "通道",
+                "confidence": 0.0,
+                "obstructs": None,
+                "in_walkway": None,
+                "blocks_path": None,
+                "blocks_exit": None,
+                "evidence": "专项预检未返回结构化障碍物，但画面存在通道与阻塞物线索",
+                "validation_error": "missing_obstruction_precheck",
+            })
 
     @staticmethod
     def _merge_precheck_results(first: Dict[str, Any], followup: Dict[str, Any]) -> Dict[str, Any]:
@@ -590,10 +733,15 @@ class PerceptionAgent:
         ):
             if followup.get(key):
                 merged[key] = list(first.get(key) or []) + list(followup[key])
-        for key, child in (("ppe_precheck", "people"), ("reagent_precheck", "containers")):
-            if isinstance(followup.get(key), dict) and followup[key].get(child):
+        for key, children in (
+            ("ppe_precheck", ("people", "persons")),
+            ("reagent_precheck", ("containers", "checks", "items")),
+        ):
+            if isinstance(followup.get(key), dict):
                 base = dict(first.get(key) or {}) if isinstance(first.get(key), dict) else {}
-                base[child] = list(base.get(child) or []) + list(followup[key][child])
+                for child in children:
+                    if followup[key].get(child):
+                        base[child] = list(base.get(child) or []) + list(followup[key][child])
                 merged[key] = base
         return merged
 
@@ -610,24 +758,76 @@ class PerceptionAgent:
             result = self._inspect_once(image_path, scenario)
             facts = self._facts_from_result(result, image_path, scenario)
             rule_findings = evaluate_risk(facts)
+            confidence_repaired = False
+
+            # 障碍物不依赖词面触发：实验室场景始终独立再查一遍，避免被其他高风险候选短路。
+            if "lab" in scenario.lower() or "实验" in scenario:
+                precheck_rounds += 1
+                try:
+                    obstruction = self._inspect_obstruction(image_path, scenario)
+                    if obstruction:
+                        result = self._merge_precheck_results(result, obstruction)
+                        facts = self._facts_from_result(result, image_path, scenario)
+                        conflicts.append("障碍物专项预检查：独立必执行第二遍")
+                    else:
+                        conflicts.append("障碍物专项预检查：未返回结构化字段")
+                except Exception as err:  # noqa: BLE001
+                    conflicts.append(f"障碍物专项预检查失败，保留首次事实：{err}")
+                self._retain_obstruction_uncertainty(result, facts)
+                rule_findings = evaluate_risk(facts)
+
+            if self._needs_confidence_repair(facts) and not confidence_repaired:
+                confidence_repaired = True
+                precheck_rounds += 1
+                try:
+                    repair = self._repair_confidence(image_path, scenario, facts)
+                    if repair:
+                        result = self._merge_precheck_results(result, repair)
+                        facts = self._facts_from_result(result, image_path, scenario)
+                        rule_findings = evaluate_risk(facts)
+                        conflicts.append("缺失 confidence 定点重试")
+                except Exception as err:  # noqa: BLE001
+                    conflicts.append(f"缺失 confidence 定点重试失败，保留 uncertain：{err}")
+
             threshold = _high_confidence_threshold(self.strategy)
             high_confidence = any(
                 row.get("status") == "confirmed" and float(row.get("confidence") or 0.0) >= threshold
                 for row in rule_findings
             )
-            if not high_confidence and not _normalize_requests(result.get("tool_requests")):
-                missing_tasks = self._missing_precheck_tasks(result, facts, rule_findings)
+            missing_tasks = self._missing_precheck_tasks(result, facts, rule_findings)
+            scene_text = str(result.get("scene_description") or "")
+            critical_flammable = "flammable" in missing_tasks and any(
+                cue in scene_text for cue in (
+                    "热源", "加热", "酒精灯", "本生灯", "蜡烛", "明火", "火焰", "加热板", "加热套",
+                )
+            )
+            if ((not high_confidence and not _normalize_requests(result.get("tool_requests")))
+                    or (high_confidence and critical_flammable)):
                 if missing_tasks:
                     precheck_rounds += 1
                     try:
                         followup = self._inspect_missing(image_path, scenario, facts, missing_tasks)
                         if followup:
                             result = self._merge_precheck_results(result, followup)
+                            if "reagent" in missing_tasks:
+                                result["reagent_rechecked"] = True
                             facts = self._facts_from_result(result, image_path, scenario)
                             rule_findings = evaluate_risk(facts)
                             conflicts.append("结构化预检查补漏：" + "、".join(missing_tasks))
                     except Exception as err:  # noqa: BLE001
                         conflicts.append(f"结构化预检查补漏失败，保留首次事实：{err}")
+                    if self._needs_confidence_repair(facts) and not confidence_repaired:
+                        confidence_repaired = True
+                        precheck_rounds += 1
+                        try:
+                            repair = self._repair_confidence(image_path, scenario, facts)
+                            if repair:
+                                result = self._merge_precheck_results(result, repair)
+                                facts = self._facts_from_result(result, image_path, scenario)
+                                rule_findings = evaluate_risk(facts)
+                                conflicts.append("补漏后缺失 confidence 定点重试")
+                        except Exception as err:  # noqa: BLE001
+                            conflicts.append(f"补漏后 confidence 重试失败，保留 uncertain：{err}")
             requests = [] if high_confidence else self._filter_tool_requests(
                 _normalize_requests(result.get("tool_requests"))
             )
@@ -656,6 +856,7 @@ class PerceptionAgent:
                     )
                     if retry:
                         result = retry
+                        result["reagent_rechecked"] = True
                         facts = self._facts_from_result(result, image_path, scenario)
                         rule_findings = evaluate_risk(facts)
                         failure = ""

@@ -187,6 +187,8 @@ class _CountingLLM:
                 "spills": [], "obstructions": [], "ppe_precheck": {"people": []},
                 "reagent_checks": [], "tool_requests": [],
             }
+        if task in {"perception_combined_followup", "perception_obstruction"}:
+            return {"obstructions": []}
         raise AssertionError(f"unexpected task: {task}")
 
     def complete_json(self, system, user):
@@ -201,7 +203,8 @@ class _EmptyPhaseDetector:
         return []
 
 
-def test_parallel_preprocessing_keeps_two_vlm_calls(project_root: Path, tmp_path: Path):
+def test_parallel_preprocessing_keeps_mandatory_obstruction_second_pass(project_root: Path, tmp_path: Path):
+    # 准确性优先：实验室场景必须额外做一次独立障碍物预检，不能再按两次调用写死成本。
     pipeline = SafetyAnalysisPipeline(
         project_root, project_root / "configs" / "strategy_current.json", force_mock=True,
         ablation={"use_agent_tools": False},
@@ -218,8 +221,10 @@ def test_parallel_preprocessing_keeps_two_vlm_calls(project_root: Path, tmp_path
 
     report = pipeline.analyze(image, "chemistry_lab", tmp_path / "out")
 
-    assert report.model_calls == 2
-    assert llm.tasks == ["lab_inventory", "perception_combined"]
+    assert report.model_calls == 3
+    assert llm.tasks == [
+        "lab_inventory", "perception_combined", "perception_obstruction",
+    ]
     assert report.tool_calls == 0
     assert report.lab_items[0]["name"] == "烧杯"
     assert report.config["risk_facts"][0]["facts"]["items"]

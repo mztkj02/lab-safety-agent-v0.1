@@ -86,16 +86,26 @@ REAGENT_KINDS = {
 FOOD_KINDS = {"food", "drink", "beverage", "food_or_drink", "food/drink/beverage", "食品", "食物", "饮料", "饮品"}
 FOOD_NAMES = {
     "咖啡", "茶水", "饮料", "矿泉水", "可乐", "食物", "面包", "苹果", "香蕉",
-    "保温杯", "不锈钢保温杯", "水杯", "奶茶", "珍珠奶茶", "纸杯", "咖啡杯", "茶杯",
+    "保温杯", "不锈钢保温杯", "不锈钢杯子", "保温水杯", "随行杯", "水杯", "饮料杯",
+    "奶茶", "珍珠奶茶", "奶茶杯", "珍珠奶茶杯", "纸杯", "咖啡杯", "茶杯",
     "水瓶", "饭盒", "便当", "三明治", "牛奶", "果汁", "汽水",
     "coffee", "tea", "drink", "beverage", "water", "food", "bread", "apple", "banana",
-    "milk tea", "bubble tea",
+    "milk tea", "bubble tea", "water cup", "drink cup", "coffee cup",
+}
+FOOD_KIND_ALIASES = {
+    "食品": "food", "食物": "food", "便当": "food", "饭盒": "food",
+    "饮料": "drink", "饮品": "drink", "奶茶": "drink", "咖啡": "drink",
+    "矿泉水": "drink", "可乐": "drink", "牛奶": "drink", "果汁": "drink", "汽水": "drink",
 }
 COMBUSTIBLE_HAZARDS = {"flammable", "combustible"}
 COMBUSTIBLE_KINDS = {"plastic", "paper", "cardboard", "cloth", "wood", "combustible"}
 COMBUSTIBLE_MATERIALS = {"plastic", "paper", "cardboard", "cloth", "wood", "塑料", "纸", "纸板", "织物", "木"}
 SPILL_KINDS = {"spill", "liquid", "liquid_spill", "洒漏", "溢出", "液体泄漏", "液体滩", "积水"}
 OBSTRUCTION_KINDS = {"obstruction", "obstacle", "障碍物", "阻塞物", "挡道物"}
+OBSTRUCTION_OBJECT_CUES = (
+    "纸箱", "箱子", "篮子", "塑料筐", "推车", "凳子", "椅子", "电线", "电源线",
+    "插排", "仪器箱", "电缆",
+)
 LAB_ZONES = {
     "wet_lab", "chemistry_lab", "materials_lab", "lab_bench", "experiment_area",
     "laboratory", "实验区", "实验室", "实验台",
@@ -105,6 +115,10 @@ NON_LAB_ZONES = {
     "餐饮区", "休息区", "办公室", "室外",
 }
 ACUTE_HAZARDS = {"acid", "corrosive", "toxic", "water_reactive", "oxidizer"}
+CHEMICAL_TASK_TYPES = {"chemical_handling", "chemical_operation", "lab_operation"}
+NON_CHEMICAL_TASK_TYPES = {
+    "microscope_observation", "data_recording", "discussion", "observation", "recording",
+}
 SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2, "uncertain": 3}
 
 RULE_CARDS: Dict[str, Dict[str, Any]] = {
@@ -134,8 +148,8 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
     "RR-PPE-MISSING-001": {
         "risk_type": "ppe_missing",
         "title": "清晰可见人员缺少必需 PPE",
-        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7。",
-        "exclusions": ["人员或相应身体部位不可见；字段为 null；普通眼镜不能替代护目镜；自由文本 VLM 结论。"],
+        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，处于化学操作任务，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7。",
+        "exclusions": ["人员或相应身体部位不可见；字段为 null；普通眼镜不能替代护目镜；自由文本 VLM 结论；明确为记录、显微镜观察或讨论等非化学操作任务。"],
         "severity": "medium",
         "required_facts": ["ppe_precheck", "visible", "body_part_visible", "ppe_boolean", "confidence>=0.7"],
         "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
@@ -143,14 +157,14 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
     "RR-REAGENT-LABEL-001": {
         "risk_type": "reagent_management",
         "title": "试剂容器标签缺失、脱落或无法辨认",
-        "trigger": "逐容器专用预检查明确 missing/detached/illegible，label_check_complete=true，confidence>=0.7；缺失/脱落时还要求 ghs_visible=false。",
+        "trigger": "逐容器专用预检查明确 missing/detached/illegible，label_check_complete=true，confidence>=0.7；缺失/脱落时要求 ghs_visible=false，且标签区域可见或已完成二次复核；illegible 还要求可见标签/字迹证据。",
         "exclusions": [
             "标签背向但 GHS 标识可见；标签可读；仅 OCR 为空；仅登记表命中。",
-            "标签检查不完整、只看到容器背面、证据矛盾或来自通用 VLM 自由文本。",
+            "标签检查不完整、标签区域不可见且未复核、证据矛盾或来自通用 VLM 自由文本。",
         ],
         "severity": "medium",
         "required_facts": ["reagent_precheck", "label_status", "label_check_complete",
-                           "ghs_visible", "confidence>=0.7"],
+                           "label_region_visible", "ghs_visible", "confidence>=0.7"],
         "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
     },
     "RR-REAGENT-OPEN-001": {
@@ -174,8 +188,8 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
     "RR-REAGENT-PLACEMENT-001": {
         "risk_type": "reagent_management",
         "title": "试剂堆放于地面或通道",
-        "trigger": "试剂明确位于地面、通道或行走区域。",
-        "exclusions": ["明确位于合规试剂柜/台面；位置未知。"],
+        "trigger": "试剂明确位于通道/行走区域，或位于地面且阻塞路径/出口。",
+        "exclusions": ["明确位于合规试剂柜/台面；仅靠墙放置于地面且未侵入通道；位置未知。"],
         "severity": "medium",
         "required_facts": ["reagent", "placement", "confidence"],
         "recommendation": "将试剂移入合规容器和存放区，保持通道畅通。",
@@ -257,16 +271,21 @@ def _source(row: Mapping[str, Any]) -> str:
     source = _norm(row.get("source") or row.get("evidence_source") or row.get("identity_source"))
     return {
         "库存": "inventory", "登记表": "inventory", "人工": "manual",
-        "视觉检测": "vlm", "视觉模型": "vlm", "ocr标签": "ocr_label",
+        "视觉检测": "vlm", "视觉模型": "vlm", "目视检测": "structured_fact", "ocr标签": "ocr_label",
     }.get(source, source)
 
 
 def _hazard_class(value: Any) -> str:
     hazard = _norm(value)
-    return {
-        "易燃": "flammable", "可燃": "combustible", "腐蚀": "corrosive",
-        "酸性": "acid", "氧化剂": "oxidizer", "有毒": "toxic",
-    }.get(hazard, hazard)
+    direct = {
+        "易燃": "flammable", "易燃液体": "flammable", "易燃物": "flammable",
+        "flammable liquid": "flammable", "flammable material": "flammable",
+        "可燃": "combustible", "可燃液体": "combustible", "可燃物": "combustible",
+        "combustible liquid": "combustible", "combustible material": "combustible",
+        "腐蚀": "corrosive", "腐蚀性": "corrosive", "酸性": "acid",
+        "氧化剂": "oxidizer", "有毒": "toxic", "毒性": "toxic",
+    }
+    return direct.get(hazard, hazard)
 
 
 def _item_id(row: Mapping[str, Any], index: int = 0) -> str:
@@ -293,6 +312,20 @@ def _readable_label_text(value: Any) -> str:
     return text
 
 
+def _food_kind(row: Mapping[str, Any]) -> str:
+    kind = _norm(row.get("kind"))
+    if kind in FOOD_KIND_ALIASES:
+        return FOOD_KIND_ALIASES[kind]
+    if kind in FOOD_KINDS:
+        return "food" if kind in {"food", "食品", "食物"} else "drink"
+    name = _norm(row.get("name") or row.get("id"))
+    if name not in FOOD_NAMES:
+        return ""
+    if any(cue in name for cue in ("杯", "咖啡", "茶", "饮料", "饮品", "奶茶", "牛奶", "果汁", "汽水", "水")):
+        return "drink"
+    return "food"
+
+
 def normalize_item_rows(rows: Sequence[Any]) -> List[Dict[str, Any]]:
     """把 YOLO/VLM/OCR 的物品表达统一成稳定 schema，观测与推断分开。"""
     if not isinstance(rows, (list, tuple)):
@@ -307,6 +340,9 @@ def normalize_item_rows(rows: Sequence[Any]) -> List[Dict[str, Any]]:
             raise TypeError("items 的元素必须是对象")
         evidence = str(row.get("evidence") or row.get("observation") or "").strip()
         bbox = row.get("bbox") or row.get("bbox_xyxy") or []
+        food_kind = _food_kind(row)
+        if food_kind:
+            row["is_drink" if food_kind == "drink" else "is_food"] = True
         normalized.append({
             **row,
             "id": str(row.get("id") or row.get("item_id") or row.get("name") or f"item_{idx}"),
@@ -314,7 +350,7 @@ def normalize_item_rows(rows: Sequence[Any]) -> List[Dict[str, Any]]:
             "class_id": row.get("class_id", row.get("cls_id", "")),
             "name": str(row.get("name") or "").strip(),
             "category": str(row.get("category") or row.get("kind") or "").strip(),
-            "kind": str(row.get("kind") or row.get("category") or "").strip(),
+            "kind": food_kind or str(row.get("kind") or row.get("category") or "").strip(),
             "confidence": _confidence(row, 0.0),
             "bbox": list(bbox) if isinstance(bbox, (list, tuple)) else [],
             "location": str(row.get("location") or "").strip(),
@@ -336,12 +372,17 @@ def _alias_hit(text: Any, alias: Any) -> bool:
 
 def _is_heat(row: Mapping[str, Any]) -> bool:
     name_id = _norm(f"{row.get('name') or ''} {row.get('id') or ''}")
+    observation = _norm(f"{row.get('evidence') or ''} {row.get('observation') or ''}")
     return (
         _norm(row.get("kind")) in HEAT_KINDS
         or _norm(row.get("category")) in {"加热与温控", "热源", "heating", "heat_source"}
         or _norm(row.get("name")) in HEAT_NAMES
         or _norm(row.get("id")) in HEAT_NAMES
         or any(cue in name_id for cue in ("点燃的蜡烛", "燃烧的蜡烛", "明火", "正在燃烧", "燃烧器"))
+        or any(cue in observation for cue in ("燃烧的火焰", "明火", "正在燃烧"))
+        or ("火焰" in observation and not any(cue in name_id for cue in (
+            "纸", "文件", "抹布", "毛巾", "塑料", "量筒", "洗瓶", "离心管",
+        )))
     )
 
 
@@ -374,8 +415,8 @@ def _is_combustible(row: Mapping[str, Any]) -> bool:
         or _norm(row.get("kind")) in COMBUSTIBLE_KINDS
         or _norm(row.get("material")) in COMBUSTIBLE_MATERIALS
         or any(cue in name_id for cue in (
-            "纸巾", "卫生纸", "纸箱", "纸张", "抹布", "塑料瓶", "塑料量筒", "塑料洗瓶",
-            "塑料离心管", "塑料管",
+            "纸巾", "卫生纸", "纸箱", "纸张", "文件", "纸板", "纸盒", "抹布", "毛巾",
+            "塑料瓶", "塑料量筒", "塑料洗瓶", "塑料离心管", "塑料管",
         ))
     )
 
@@ -449,24 +490,79 @@ def _link_ocr(items: List[Dict[str, Any]], ocr_rows: List[Dict[str, Any]]) -> Li
     return linked
 
 
+def _row_bbox(row: Mapping[str, Any]) -> List[float]:
+    raw = row.get("bbox") or row.get("bbox_xyxy") or row.get("xyxy")
+    if not isinstance(raw, (list, tuple)) or len(raw) != 4:
+        return []
+    try:
+        box = [float(value) for value in raw]
+    except (TypeError, ValueError):
+        return []
+    return box if all(math.isfinite(value) for value in box) and box[2] > box[0] and box[3] > box[1] else []
+
+
+def _is_ghs_marker(row: Mapping[str, Any]) -> bool:
+    text = _norm(" ".join(str(row.get(key) or "") for key in ("name", "id", "evidence", "observation")))
+    return any(cue in text for cue in ("ghs", "菱形", "象形", "警告标志", "危险标识", "警示标志"))
+
+
+def _link_spatial_ghs(items: List[Dict[str, Any]]) -> None:
+    """把画面中位于容器上的 GHS 标记关联回容器，避免 missing 标签误报。"""
+    markers = [row for row in items if _is_ghs_marker(row)]
+    for item in items:
+        if not _looks_like_reagent_container(item):
+            continue
+        own_text = _norm(" ".join(str(item.get(key) or "") for key in ("name", "evidence", "observation")))
+        if any(cue in own_text for cue in ("ghs", "菱形", "象形", "警告标志", "危险标识", "警示标志", "感叹号")):
+            item["ghs_visible"] = True
+            item["ghs_link_source"] = "container_observation"
+            continue
+        box = _row_bbox(item)
+        for marker in markers:
+            if marker is item:
+                continue
+            marker_box = _row_bbox(marker)
+            if box and marker_box:
+                mx = (marker_box[0] + marker_box[2]) / 2.0
+                my = (marker_box[1] + marker_box[3]) / 2.0
+                linked = box[0] <= mx <= box[2] and box[1] <= my <= box[3]
+            else:
+                location = _norm(marker.get("location"))
+                linked = any(cue in location for cue in ("瓶", "容器", "桶")) and any(
+                    cue in _norm(f"{item.get('name') or ''} {item.get('id') or ''}")
+                    for cue in ("瓶", "容器", "桶")
+                )
+            if linked:
+                item["ghs_visible"] = True
+                item["ghs_link_source"] = "spatial_structured_fact"
+                break
+
+
 def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     linked = [dict(item) for item in items]
     by_id = {_item_id(item, idx): item for idx, item in enumerate(linked)}
+    _link_spatial_ghs(linked)
     state_keys = (
         "open", "sealed", "container_state", "placement", "on_floor", "in_aisle",
         "blocks_path", "blocks_exit", "near_people",
     )
     label_keys = (
-        "label_status", "label_check_complete", "all_sides_checked", "label_text",
-        "ghs_visible", "ocr_complete",
+        "label_status", "label_check_complete", "label_region_visible", "all_sides_checked",
+        "label_text", "ghs_visible", "ocr_complete",
     )
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
     for row in rows:
         target_id = row.get("item_id") or row.get("container_id") or row.get("id")
-        if target_id is None or str(target_id) not in by_id:
+        if target_id is not None:
+            grouped.setdefault(str(target_id), []).append(row)
+    for target_id, checks in grouped.items():
+        if target_id not in by_id:
             continue
-        target = by_id[str(target_id)]
+        target = by_id[target_id]
+        material_text = _norm(f"{target.get('material') or ''} {target.get('evidence') or ''} {target.get('observation') or ''}")
         material_container = (
-            _norm(target.get("material")) in {"塑料", "玻璃", "plastic", "glass"}
+            (_norm(target.get("material")) in {"塑料", "玻璃", "plastic", "glass"}
+             or "玻璃" in material_text or "塑料" in material_text)
             and any(cue in _norm(f"{target.get('name') or ''} {target.get('id') or ''}")
                     for cue in ("瓶", "桶", "杯"))
             and not any(cue in _norm(f"{target.get('name') or ''} {target.get('id') or ''}")
@@ -475,19 +571,45 @@ def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]
         )
         if _looks_like_reagent_container(target) or material_container:
             target["is_reagent"] = True
-        for key in (*state_keys, *label_keys):
-            if key in row:
-                target[key] = row[key]
-        source = _source(row) or "reagent_precheck"
-        target["reagent_check_source"] = source
-        target["reagent_check_type"] = _norm(row.get("check_type")) or "reagent"
-        target["reagent_check_confidence"] = _confidence(row, 1.0)
-        if any(key in row for key in label_keys):
+        for row in checks:
+            for key in state_keys:
+                if key in row:
+                    target[key] = row[key]
+        label_checks = [row for row in checks if any(key in row for key in label_keys)]
+        if label_checks:
+            spatial_ghs = target.get("ghs_visible") is True
+            label_row = max(label_checks, key=lambda row: (
+                row.get("label_check_complete") is True,
+                row.get("label_region_visible") is True,
+                _confidence(row, 0.0),
+            ))
+            for key in label_keys:
+                if key in label_row:
+                    target[key] = label_row[key]
+            statuses = {_norm(row.get("label_status")) for row in label_checks}
+            positive = bool(statuses & {"present", "readable", "clear"}) or any(
+                _readable_label_text(row.get("label_text")) for row in label_checks
+            )
+            negative = bool(statuses & {"missing", "detached", "illegible", "unreadable"})
+            source = _source(label_row) or "reagent_precheck"
             target["label_check_source"] = source
-            target["label_check_type"] = _norm(row.get("check_type")) or "label"
-            target["label_check_confidence"] = _confidence(row, 1.0)
-        if row.get("location") and not target.get("location"):
-            target["location"] = row["location"]
+            target["label_check_type"] = _norm(label_row.get("check_type")) or "label"
+            target["label_check_confidence"] = _confidence(label_row, 1.0)
+            if positive and negative:
+                target["label_status"] = "conflict"
+                target["label_check_complete"] = False
+                target["label_check_conflict"] = True
+                target["label_check_confidence"] = min(
+                    _confidence(row, 1.0) for row in label_checks
+                )
+            if spatial_ghs:
+                target["ghs_visible"] = True
+        source = _source(checks[-1]) or "reagent_precheck"
+        target["reagent_check_source"] = source
+        target["reagent_check_type"] = _norm(checks[-1].get("check_type")) or "reagent"
+        target["reagent_check_confidence"] = _confidence(checks[-1], 1.0)
+        if checks[-1].get("location") and not target.get("location"):
+            target["location"] = checks[-1]["location"]
     return linked
 
 
@@ -522,7 +644,7 @@ def _direct_identity(item: Mapping[str, Any], inventory: List[Dict[str, Any]]) -
         return {
             "verified": True,
             "name": str(matched.get("name") or item.get("name") or ""),
-            "hazard_class": _norm(matched.get("hazard_class") or item.get("hazard_class")),
+            "hazard_class": _hazard_class(matched.get("hazard_class") or item.get("hazard_class")),
             "source": "inventory",
             "confidence": min(_confidence(item, 0.0), _confidence(matched, 1.0)),
             "uncertainty": "",
@@ -1127,6 +1249,38 @@ def _ppe_state(person: Mapping[str, Any], key: str) -> Optional[bool]:
     return value if isinstance(value, bool) else None
 
 
+def _ppe_task_context(person: Mapping[str, Any], facts: Mapping[str, Any]) -> str:
+    if person.get("chemical_handling") is True:
+        return "chemical"
+    task_type = _norm(person.get("task_type") or person.get("activity"))
+    if task_type in NON_CHEMICAL_TASK_TYPES:
+        return "nonchemical"
+    text = _norm(" ".join(str(person.get(key) or "") for key in ("location", "evidence", "observation", "activity")))
+    scene = _norm(facts.get("scene_description"))
+    items = _norm(" ".join(
+        str(row.get(key) or "") for row in facts.get("items") or []
+        for key in ("name", "evidence", "observation", "location")
+    ))
+    action_cues = (
+        "倾倒", "移液枪进行操作", "手持移液", "移液操作", "滴定", "加热", "搅拌",
+        "化学反应", "溶剂操作", "试剂操作",
+    )
+    if any(cue in text for cue in ("记录", "笔记", "显微镜", "讨论", "观察")) and not any(
+        cue in text for cue in action_cues
+    ):
+        return "nonchemical"
+    if any(cue in text for cue in ("通风橱", *action_cues)):
+        return "chemical"
+    if any(cue in scene for cue in ("通风橱", *action_cues)):
+        return "chemical"
+    if any(cue in items for cue in action_cues):
+        return "chemical"
+    if task_type in CHEMICAL_TASK_TYPES:
+        # 模型偶尔把单纯站立误标成 chemical_handling；没有明确布尔值或操作证据时保持 uncertain。
+        return "unknown"
+    return "unknown"
+
+
 def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     labels = {"goggles": "护目镜", "gloves": "手套", "coat": "实验服"}
@@ -1138,11 +1292,15 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         source = _source(person)
         check_type = _norm(person.get("check_type"))
         trusted = _precheck_trusted(source, check_type, TRUSTED_PPE_SOURCES)
+        task_context = _ppe_task_context(person, facts)
         chain = [_fact("逐人 PPE 预检查", person, {
             "source": source, "check_type": check_type,
             "visible": person.get("visible"), "face_visible": person.get("face_visible"),
             "hands_visible": person.get("hands_visible"), "body_visible": person.get("body_visible"),
             **states,
+        }), _fact("任务上下文", person, {
+            "task_type": person.get("task_type"), "chemical_handling": person.get("chemical_handling"),
+            "context": task_context,
         })]
         location = _location(person, f"第 {idx} 人")
         if not missing and not unknown:
@@ -1155,6 +1313,14 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             status, severity = "uncertain", "uncertain"
             evidence = "PPE 预检查置信度不足，不能确认缺失"
             uncertainty = f"置信度 {confidence:.2f} 低于阈值"
+        elif task_context == "nonchemical":
+            status, severity = "rejected", "uncertain"
+            evidence = "当前任务为记录、显微镜观察或讨论等非化学操作，不按化学操作 PPE 缺失上报"
+            uncertainty = ""
+        elif task_context == "unknown":
+            status, severity = "uncertain", "uncertain"
+            evidence = "PPE 有缺失线索，但任务上下文未知，不能确认必需 PPE"
+            uncertainty = "需要明确 chemical_handling 或非化学任务类型"
         elif missing:
             status = "confirmed"
             severity = "high" if person.get("chemical_handling") is True and any(
@@ -1184,7 +1350,7 @@ def _reagent_rule(
     out: List[Dict[str, Any]] = []
     foods = [(idx, item) for idx, item in enumerate(items) if _is_food(item)]
     for idx, item in enumerate(items):
-        if not _is_reagent(item):
+        if not _is_reagent(item) or _is_heat(item):
             continue
         item_id = _item_id(item, idx)
         identity = identities[item_id]
@@ -1206,16 +1372,24 @@ def _reagent_rule(
             })
 
         label_keys = (
-            "label_status", "label_check_complete", "all_sides_checked", "label_text",
-            "ghs_visible", "ocr_complete",
+            "label_status", "label_check_complete", "label_region_visible",
+            "all_sides_checked", "label_text", "ghs_visible", "ocr_complete",
         )
         if any(key in item for key in label_keys):
             label_status = _norm(item.get("label_status"))
+            label_status = {
+                "missing/detached": "missing", "detached/missing": "missing",
+                "present/readable": "present", "readable/present": "present",
+            }.get(label_status, label_status)
             raw_label_text = str(item.get("label_text") or "").strip()
             label_text = _readable_label_text(raw_label_text)
+            label_surface_text = _norm(" ".join(str(item.get(key) or "") for key in (
+                "name", "evidence", "observation",
+            )) + " " + raw_label_text)
             if label_status in {"present", "readable", "clear"} and raw_label_text and not label_text:
                 label_status = "illegible"
             checked = item.get("label_check_complete") is True or item.get("all_sides_checked") is True
+            label_region_visible = item.get("label_region_visible") is True
             ghs_visible = item.get("ghs_visible")
             label_confidence = _confidence({"confidence": item.get("label_check_confidence")}, confidence)
             label_source = str(item.get("label_check_source") or _source(item))
@@ -1225,6 +1399,7 @@ def _reagent_rule(
             chain = [_fact("容器", item, {"name": item.get("name"), "location": item.get("location")}),
                      _fact("逐容器标签预检查", label_row, {
                          "label_status": label_status, "label_check_complete": checked,
+                          "label_region_visible": label_region_visible,
                          "label_text": label_text, "ghs_visible": ghs_visible,
                          "ocr_complete": item.get("ocr_complete"), "confidence": label_confidence,
                      })]
@@ -1235,6 +1410,9 @@ def _reagent_rule(
 
             if label_status in {"present", "readable", "clear"} or (not label_status and label_text):
                 pass
+            elif label_status == "conflict" or item.get("label_check_conflict") is True:
+                add_label("uncertain", "uncertain", "同一容器的标签预检查结果互相冲突，不能确认标签问题",
+                          "present/readable 与 missing/detached/illegible 冲突，需二次复核")
             elif not label_trusted:
                 add_label("uncertain", "uncertain", "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
                           "需要逐容器 label_precheck，不接受自由文本结论")
@@ -1245,9 +1423,14 @@ def _reagent_rule(
                 if label_text or ghs_visible is True:
                     add_label("uncertain", "uncertain", "标签缺失声明与可见标签/GHS 事实冲突",
                               "不能确认无标签")
-                elif checked and ghs_visible is False:
+                elif not label_region_visible and facts.get("reagent_rechecked") is not True:
+                    add_label("uncertain", "uncertain", "标签区域不可见或未确认，不能据容器整体外观认定无标签",
+                              "需要标签区域可见或二次裁剪复核")
+                elif checked and ghs_visible is False and (
+                    label_region_visible or facts.get("reagent_rechecked") is True
+                ):
                     add_label("confirmed", "medium",
-                              "逐容器预检查确认试剂容器标签缺失/脱落，且检查完整、无 GHS 反证")
+                              "逐容器预检查确认试剂容器标签缺失/脱落，检查完整、无 GHS 反证，且已完成标签区域可见性复核")
                 else:
                     add_label("uncertain", "uncertain",
                               "有标签缺失线索，但标签检查或 GHS 可见性事实不完整",
@@ -1256,9 +1439,15 @@ def _reagent_rule(
                 if label_text:
                     add_label("uncertain", "uncertain", "标签状态为无法辨认，但同时存在可读标签文本",
                               "标签事实冲突")
+                elif not any(cue in label_surface_text for cue in ("标签", "标贴", "字样", "字迹", "印刷")):
+                    add_label("uncertain", "uncertain", "没有可见标签或字迹证据，不能据容器外观认定标签无法辨认",
+                              "需要标签/字迹的可见证据或二次裁剪复核")
+                elif not label_region_visible:
+                    add_label("uncertain", "uncertain", "标签区域不可见或未确认，不能认定字迹无法辨认",
+                              "需要标签区域可见或二次裁剪复核")
                 elif checked:
                     add_label("confirmed", "medium",
-                              "逐容器预检查确认试剂容器标签无法辨认，且检查完整")
+                              "逐容器预检查确认试剂容器标签无法辨认，且标签区域可见、检查完整")
                 else:
                     add_label("uncertain", "uncertain", "标签可能无法辨认，但检查不完整",
                               "缺少完整标签检查")
@@ -1296,6 +1485,10 @@ def _reagent_rule(
         placement = _norm(item.get("placement"))
         if item.get("on_floor") is True or item.get("in_aisle") is True or placement in {"floor", "aisle", "walkway"}:
             severity = "high" if item.get("blocks_path") is True or item.get("blocks_exit") is True else "medium"
+            path_location = (
+                item.get("in_aisle") is True or item.get("blocks_path") is True
+                or item.get("blocks_exit") is True or placement in {"aisle", "walkway"}
+            )
             state_row = {"source": state_source, "check_type": state_type}
             chain = [_fact("试剂位置预检查", state_row, {
                 "placement": placement, "on_floor": item.get("on_floor"),
@@ -1309,6 +1502,10 @@ def _reagent_rule(
             elif not _enough(state_confidence):
                 add("RR-REAGENT-PLACEMENT-001", "uncertain", "uncertain",
                     "试剂位置预检查置信度不足", chain, "置信度不足", state_confidence)
+            elif not path_location:
+                add("RR-REAGENT-PLACEMENT-001", "uncertain", "uncertain",
+                    "试剂仅放置于地面，未确认侵入通道或出口", chain,
+                    "地面放置不等于通道阻塞，需要 in_aisle/blocks_path/blocks_exit 证据", state_confidence)
             else:
                 add("RR-REAGENT-PLACEMENT-001", "confirmed", severity,
                     "逐容器预检查确认试剂放置于地面或通道", chain, conf=state_confidence)
@@ -1364,6 +1561,10 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
         if _norm(row.get("kind")) in (SPILL_KINDS - {"liquid"}) | OBSTRUCTION_KINDS
         or any(key in row for key in ("liquid_visible", "bounded", "reflection_only"))
     )
+    context_text = _norm(str(facts.get("scene_description") or "") + " " + " ".join(
+        str(row.get(key) or "") for row in items
+        for key in ("id", "name", "kind", "evidence", "observation", "location")
+    ))
     seen: set[str] = set()
     for row in observations:
         explicit_id = row.get("id") or row.get("item_id")
@@ -1394,12 +1595,22 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
             if row.get("obstructs") is False:
                 emit("rejected", "uncertain", "该物品明确不构成通道阻塞")
                 continue
+            object_text = _norm(" ".join(str(row.get(key) or "") for key in ("id", "kind", "evidence")))
+            object_cues = {cue for cue in OBSTRUCTION_OBJECT_CUES if cue in object_text}
+            if "仪器箱" in object_cues:
+                object_cues.add("箱子")
+            if not object_cues:
+                emit("rejected", "uncertain", "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选")
+                continue
             path_impact = any(row.get(key) is True for key in ("in_walkway", "blocks_path", "blocks_exit"))
+            corroborated = any(cue in context_text for cue in object_cues)
             if not _enough(confidence):
                 emit("uncertain", "uncertain", "障碍物观测置信度不足", "置信度不足")
-            elif row.get("obstructs") is True and path_impact:
+            elif row.get("obstructs") is True and path_impact and corroborated:
                 severity = "high" if row.get("blocks_exit") is True or row.get("blocks_path") is True else "medium"
-                emit("confirmed", severity, "物品明确阻塞通道、行走路径或出口")
+                emit("confirmed", severity, "物品明确阻塞通道、行走路径或出口，且与场景/物品清单交叉印证")
+            elif row.get("obstructs") is True and path_impact:
+                emit("uncertain", "uncertain", "障碍物声明缺少场景或物品清单交叉印证", "缺少独立对象事实")
             else:
                 emit("uncertain", "uncertain", "障碍物是否阻塞通道或缺少路径影响事实", "缺少可靠路径影响事实")
             continue
@@ -1459,10 +1670,22 @@ def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     relations = _relations(facts)
 
     findings: List[Dict[str, Any]] = []
-    findings.extend(_flammable_rule(facts, items, identities, relations))
+    flammable_findings = _flammable_rule(facts, items, identities, relations)
+    reagent_findings = _reagent_rule(facts, items, identities, relations)
+    if any(row.get("status") in {"confirmed", "uncertain"} for row in flammable_findings):
+        for row in reagent_findings:
+            if row.get("rule_id") == "RR-REAGENT-LABEL-001" and row.get("status") == "confirmed":
+                row["status"] = "uncertain"
+                row["severity"] = "uncertain"
+                row["confidence"] = min(float(row.get("confidence") or 0.0), 0.49)
+                row["uncertainty"] = _join([
+                    row.get("uncertainty", ""),
+                    "与易燃近热风险合并复核，标签问题不单独升级为 reagent positive",
+                ])
+    findings.extend(flammable_findings)
     findings.extend(_food_rule(facts, items))
     findings.extend(_ppe_rule(facts))
-    findings.extend(_reagent_rule(facts, items, identities, relations))
+    findings.extend(reagent_findings)
     findings.extend(_spill_rule(facts, items))
     order = {risk_type: idx for idx, risk_type in enumerate(RISK_TYPES)}
     findings.sort(key=lambda item: (

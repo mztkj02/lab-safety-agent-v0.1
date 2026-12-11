@@ -1,0 +1,565 @@
+{
+  "metrics": {
+    "sample_count": 22,
+    "analyzed_samples": 22,
+    "predicted_samples": 22,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "missing_samples": 0,
+    "missing_sample_ids": [],
+    "missing_rate": 0.0,
+    "failed_risk_samples": 0,
+    "failed_normal_samples": 0,
+    "failure_rate": 0.0,
+    "risk_samples": 14,
+    "normal_samples": 8,
+    "analyzed_normal_samples": 8,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "food_or_drink",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "support": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "support": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      }
+    ],
+    "macro": {
+      "precision": 0.4667,
+      "recall": 0.4667,
+      "f1": 0.4667
+    },
+    "micro": {
+      "precision": 0.75,
+      "recall": 0.4286,
+      "f1": 0.5455
+    },
+    "totals": {
+      "tp": 6,
+      "fp": 2,
+      "fn": 8
+    },
+    "false_positive_samples": 2,
+    "missed_samples": 8,
+    "false_positive_rate": 0.25,
+    "false_positive_rate_on_normal": 0.25,
+    "false_positive_rate_on_analyzed_normal": 0.25,
+    "rejected_findings": 1,
+    "sample_miss_rate": 0.5714,
+    "miss_rate": 0.5714,
+    "risk_conditional_recall": 0.4286,
+    "risk_conditional_miss_rate": 0.5714,
+    "invalid_prediction_count": 0,
+    "invalid_prediction_samples": 0,
+    "invalid_prediction_types": [],
+    "invalid_prediction_rate": 0.0,
+    "abstain_samples": 4,
+    "abstain_rate": 0.1818,
+    "confusions": [],
+    "cost": {
+      "avg_duration_ms": 31414.2,
+      "avg_model_calls": 3.36,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 74,
+      "total_tool_calls": 0,
+      "cost_sample_count": 22
+    },
+    "evaluation_level": "sample",
+    "event_level_available": false,
+    "event_level": null,
+    "bootstrap": {
+      "macro_f1": 0.4667,
+      "ci_low": 0.2,
+      "ci_high": 0.56,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "synth_spill_or_obstruction_02",
+      "expected": [
+        "spill_or_obstruction"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 3,
+      "duration_ms": 31495,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_spill_or_obstruction_02_report.json"
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_04",
+      "expected": [
+        "spill_or_obstruction"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 3,
+      "duration_ms": 29107,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_spill_or_obstruction_04_report.json"
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_05",
+      "expected": [
+        "spill_or_obstruction"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 3,
+      "duration_ms": 34891,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_spill_or_obstruction_05_report.json"
+    },
+    {
+      "sample_id": "synth_confuse_14",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 32407,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_confuse_14_report.json"
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_02",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 4,
+      "duration_ms": 41894,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_flammable_near_heat_02_report.json"
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_03",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 3,
+      "duration_ms": 28509,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_flammable_near_heat_03_report.json"
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_04",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 5,
+      "duration_ms": 69263,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent、flammable、spill",
+        "补漏后 confidence 重试失败，保留 uncertain：无法从模型返回中解析 JSON：\n{\n    \"items\": [\n        {\n            \"name\": \"biosafety_cabinet\",\n            \"category\": \"其他仪器\",\n            \"confidence\": 0.532,\n            \"location\": \"画面(50%,50%)\",\n            \"evidence\": \"YO"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_flammable_near_heat_04_report.json"
+    },
+    {
+      "sample_id": "synth_confuse_09",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 18644,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_confuse_09_report.json"
+    },
+    {
+      "sample_id": "7518749",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 30319,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/7518749_report.json"
+    },
+    {
+      "sample_id": "synth_food_or_drink_03",
+      "expected": [
+        "food_or_drink"
+      ],
+      "positive": [
+        "food_or_drink"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 15671,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_food_or_drink_03_report.json"
+    },
+    {
+      "sample_id": "synth_food_or_drink_04",
+      "expected": [
+        "food_or_drink"
+      ],
+      "positive": [
+        "food_or_drink"
+      ],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 26322,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_food_or_drink_04_report.json"
+    },
+    {
+      "sample_id": "synth_confuse_11",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 5,
+      "duration_ms": 29700,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_confuse_11_report.json"
+    },
+    {
+      "sample_id": "4031319",
+      "expected": [
+        "normal"
+      ],
+      "positive": [
+        "reagent_management"
+      ],
+      "abstain": [
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "FP",
+      "model_calls": 4,
+      "duration_ms": 25909,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/4031319_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_05",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 35068,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "首次结构化感知失败，已用紧凑预检查恢复"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_ppe_missing_05_report.json"
+    },
+    {
+      "sample_id": "synth_reagent_management_02",
+      "expected": [
+        "reagent_management"
+      ],
+      "positive": [
+        "reagent_management"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 27261,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_reagent_management_02_report.json"
+    },
+    {
+      "sample_id": "synth_reagent_management_04",
+      "expected": [
+        "reagent_management"
+      ],
+      "positive": [
+        "reagent_management"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 27975,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_reagent_management_04_report.json"
+    },
+    {
+      "sample_id": "synth_reagent_management_05",
+      "expected": [
+        "reagent_management"
+      ],
+      "positive": [],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 4,
+      "duration_ms": 31332,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent、spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_reagent_management_05_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_02",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 51875,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "首次结构化感知失败，已用紧凑预检查恢复"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_ppe_missing_02_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_03",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 4,
+      "duration_ms": 36776,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_ppe_missing_03_report.json"
+    },
+    {
+      "sample_id": "synth_confuse_07",
+      "expected": [
+        "normal"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "FP",
+      "model_calls": 3,
+      "duration_ms": 24282,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/synth_confuse_07_report.json"
+    },
+    {
+      "sample_id": "8531365",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [
+        "ppe_missing"
+      ],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 19441,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/8531365_report.json"
+    },
+    {
+      "sample_id": "9243751",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 22972,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_top5_fix/api_run/multi/9243751_report.json"
+    }
+  ]
+}

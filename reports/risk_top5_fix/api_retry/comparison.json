@@ -1,0 +1,115 @@
+{
+  "多 Agent + 工具调用": {
+    "sample_count": 14,
+    "analyzed_samples": 14,
+    "predicted_samples": 14,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "missing_samples": 0,
+    "missing_sample_ids": [],
+    "missing_rate": 0.0,
+    "failed_risk_samples": 0,
+    "failed_normal_samples": 0,
+    "failure_rate": 0.0,
+    "risk_samples": 11,
+    "normal_samples": 3,
+    "analyzed_normal_samples": 3,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.2,
+        "recall": 0.3333,
+        "f1": 0.25,
+        "support": 3,
+        "tp": 1,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      }
+    ],
+    "macro": {
+      "precision": 0.3,
+      "recall": 0.2083,
+      "f1": 0.2292
+    },
+    "micro": {
+      "precision": 0.3333,
+      "recall": 0.1818,
+      "f1": 0.2353
+    },
+    "totals": {
+      "tp": 2,
+      "fp": 4,
+      "fn": 9
+    },
+    "false_positive_samples": 4,
+    "missed_samples": 9,
+    "false_positive_rate": 0.3333,
+    "false_positive_rate_on_normal": 0.3333,
+    "false_positive_rate_on_analyzed_normal": 0.3333,
+    "rejected_findings": 3,
+    "sample_miss_rate": 0.8182,
+    "miss_rate": 0.8182,
+    "risk_conditional_recall": 0.1818,
+    "risk_conditional_miss_rate": 0.8182,
+    "invalid_prediction_count": 0,
+    "invalid_prediction_samples": 0,
+    "invalid_prediction_types": [],
+    "invalid_prediction_rate": 0.0,
+    "abstain_samples": 2,
+    "abstain_rate": 0.1429,
+    "confusions": [
+      {
+        "pair": "flammable_near_heat -> reagent_management",
+        "count": 3
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 33165.9,
+      "avg_model_calls": 3.57,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 50,
+      "total_tool_calls": 0,
+      "cost_sample_count": 14
+    },
+    "evaluation_level": "sample",
+    "event_level_available": false,
+    "event_level": null,
+    "bootstrap": {
+      "macro_f1": 0.2292,
+      "ci_low": 0.0,
+      "ci_high": 0.375,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  }
+}

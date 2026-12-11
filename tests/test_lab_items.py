@@ -443,3 +443,45 @@ def test_mock_pipeline_has_lab_item_fields(tmp_path, project_root):
 def test_mock_llm_lab_inventory_is_empty():
     llm = MockLLM()
     assert llm.analyze_images("x", [Path("a.jpg")], task="lab_inventory")["items"] == []
+
+
+def test_vlm_inventory_json_failure_retries_once(tmp_path):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (32, 32), "white").save(image)
+
+    class RetryLLM:
+        is_simulated = False
+
+        def __init__(self):
+            self.calls = 0
+
+        def analyze_images(self, prompt, image_paths, task="perception"):
+            self.calls += 1
+            if task == "lab_inventory":
+                raise ValueError("无法从模型返回中解析 JSON：输出截断")
+            assert task == "lab_inventory_retry"
+            return {"items": [{
+                "name": "烧杯", "category": "玻璃与塑料器皿", "confidence": 0.9,
+                "evidence": "透明烧杯",
+            }]}
+
+    llm = RetryLLM()
+    recognizer = LabItemRecognizer(llm, _taxonomy(tmp_path), None, use_ocr=False)
+    items, note = recognizer.recognize(image)
+    assert llm.calls == 2
+    assert [item.name for item in items] == ["烧杯"]
+    assert "视觉模型返回 1 项物品" in note
+
+
+def test_inventory_name_match_does_not_confirm_flame_as_ethanol(tmp_path):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (32, 32), "white").save(image)
+    llm = _FakeLLM([{
+        "name": "乙醇", "category": "试剂", "confidence": 0.99,
+        "evidence": "金属支架上的燃烧火焰", "label_text": "",
+    }])
+    recognizer = LabItemRecognizer(llm, _taxonomy(tmp_path), _inventory(tmp_path), use_ocr=False)
+    items, _ = recognizer.recognize(image)
+    assert len(items) == 1
+    assert items[0].name == "未确认试剂"
+    assert items[0].source == "vlm_unconfirmed"

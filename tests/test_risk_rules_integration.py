@@ -67,7 +67,12 @@ class CombinedLLM:
     def analyze_images(self, prompt, images, task="perception"):
         self.calls += 1
         self.prompts.append(prompt)
-        assert task in {"perception_combined", "perception_combined_followup"}
+        assert task in {
+            "perception_combined", "perception_combined_followup",
+            "perception_obstruction", "perception_obstruction_retry",
+            "perception_combined_followup_retry", "perception_confidence_repair",
+            "perception_confidence_repair_retry",
+        }
         return self.results.pop(0) if self.results else combined_result()
 
     def complete_json(self, system, user):
@@ -92,8 +97,8 @@ class RegistryStub:
         ]
 
 
-def test_combined_precheck_high_confidence_skips_tools(tmp_path):
-    llm = CombinedLLM([combined_result()])
+def test_combined_precheck_high_confidence_skips_tools_but_runs_obstruction(tmp_path):
+    llm = CombinedLLM([combined_result(), {"obstructions": []}])
     registry = RegistryStub()
     agent = PerceptionAgent(
         llm, strategy(), registry=registry, lab_items=base_items(),
@@ -104,9 +109,10 @@ def test_combined_precheck_high_confidence_skips_tools(tmp_path):
 
     result, trace = agent.run(image, "chemistry_lab")
 
-    assert llm.calls == 1
+    assert llm.calls == 2
     assert registry.requests == []
     assert trace.tool_calls == []
+    assert any("障碍物专项预检查" in note for note in trace.conflicts)
     assert result["facts"]["items"]
     assert result["rule_findings"][0]["status"] == "confirmed"
     assert result["findings"][0]["rule_id"] == "RR-FLAMMABLE-HEAT-001"
@@ -130,7 +136,7 @@ def test_low_confidence_uses_only_crop_and_one_followup(tmp_path):
         {"tool": "search_rules", "args": {}, "reason": "重复检索"},
         {"tool": "detect_objects", "args": {}, "reason": "重复检测"},
     ]
-    llm = CombinedLLM([first, combined_result(verified=True)])
+    llm = CombinedLLM([first, {"obstructions": []}, combined_result(verified=True)])
     registry = RegistryStub(new_images=[tmp_path / "crop.jpg"])
     agent = PerceptionAgent(
         llm, strategy(), registry=registry, lab_items=base_items(),
@@ -141,7 +147,7 @@ def test_low_confidence_uses_only_crop_and_one_followup(tmp_path):
 
     result, trace = agent.run(image, "chemistry_lab")
 
-    assert llm.calls == 2
+    assert llm.calls == 3
     assert [req["tool"] for req in registry.requests] == ["crop_region"]
     assert len(trace.tool_calls) == 1
     assert result["findings"][0]["status"] == "confirmed"
@@ -157,17 +163,18 @@ def test_missing_people_precheck_triggers_focused_followup(tmp_path):
             "person_id": "p1", "location": "实验台前", "visible": True,
             "face_visible": True, "hands_visible": True, "body_visible": True,
             "goggles": False, "gloves": True, "coat": True,
+            "task_type": "chemical_handling", "chemical_handling": True,
             "confidence": 0.95, "check_type": "ppe", "source": "ppe_precheck",
         }]},
     }
-    llm = CombinedLLM([first, second])
+    llm = CombinedLLM([first, {"obstructions": []}, second])
     agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
     image = tmp_path / "a.jpg"
     image.write_bytes(b"fake")
 
     output, trace = agent.run(image, "chemistry_lab")
 
-    assert llm.calls == 2
+    assert llm.calls == 3
     assert output["rule_findings"][0]["risk_type"] == "ppe_missing"
     assert output["rule_findings"][0]["status"] == "confirmed"
     assert any("预检查补漏" in note for note in trace.conflicts)
@@ -528,8 +535,7 @@ def test_missing_vlm_confidence_cannot_confirm_ppe(tmp_path):
 def test_invalid_vlm_check_type_cannot_confirm_ppe(tmp_path, check_type):
     result = {"ppe_precheck": {"people": [{
         "person_id": "p1", "location": "实验台前", "visible": True,
-        "face_visible": True, "hands_visible": True, "body_visible": True,
-        "goggles": False, "gloves": True, "coat": True,
+        "face_visible": True, "goggles": False, "gloves": True, "coat": True,
         "confidence": 0.99, "check_type": check_type, "source": "ppe_precheck",
     }]}}
     agent = PerceptionAgent(CombinedLLM([]), strategy())
@@ -659,10 +665,12 @@ def test_synonym_case_and_confidence_format_do_not_change_rule_result():
 def test_combined_prompt_requires_food_heat_and_path_impact_facts(tmp_path):
     agent = PerceptionAgent(CombinedLLM([]), strategy(), registry=RegistryStub(), lab_items=base_items())
     prompt = agent._combined_prompt("chemistry_lab")
-    assert "保温杯、水杯、奶茶杯、咖啡杯" in prompt
+    assert "不锈钢杯子、保温杯、水杯、饮料杯、奶茶杯、咖啡杯" in prompt
     assert "kind=heat_source" in prompt
     assert "touching=true" in prompt
     assert "只有清楚看到占用或切断通行路径时" in prompt
+    assert "label_region_visible" in prompt
+    assert "task_type/chemical_handling" in prompt
     assert "不要输出 id/name 为空的占位对象" in prompt
 
 
@@ -684,7 +692,7 @@ def test_facts_from_result_updates_existing_food_and_drops_empty_placeholders(tm
     assert facts["items"][0]["category"] == "饮料"
 
 
-def test_combined_precheck_confirms_food_and_obstruction_in_one_call(tmp_path):
+def test_combined_precheck_confirms_food_and_obstruction_with_mandatory_second_pass(tmp_path):
     result = {
         "scene_description": "实验台有保温杯，通道有纸箱",
         "extra_items": [
@@ -692,19 +700,19 @@ def test_combined_precheck_confirms_food_and_obstruction_in_one_call(tmp_path):
              "category": "饮料", "confidence": 0.95, "location": "实验台"},
         ],
         "obstructions": [{
-            "id": "box", "kind": "障碍物", "confidence": 0.9,
+            "id": "纸箱", "kind": "障碍物", "confidence": 0.9,
             "obstructs": True, "in_walkway": True, "blocks_path": True,
         }],
         "tool_requests": [],
     }
-    llm = CombinedLLM([result])
+    llm = CombinedLLM([result, {"obstructions": []}])
     agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
     image = tmp_path / "a.jpg"
     image.write_bytes(b"fake")
 
     output, trace = agent.run(image, "chemistry_lab")
 
-    assert llm.calls == 1
+    assert llm.calls == 2
     assert trace.tool_calls == []
     assert {row["risk_type"] for row in output["rule_findings"]} == {
         "food_or_drink", "spill_or_obstruction",
@@ -762,7 +770,7 @@ def test_facts_from_result_drops_inventory_echo_and_accepts_alias_fields(tmp_pat
     assert facts["obstructions"][0]["id"] == "o1"
 
 
-def test_pipeline_preserves_facts_and_rule_audit_with_one_call(tmp_path, project_root):
+def test_pipeline_preserves_facts_and_rule_audit_with_obstruction_second_pass(tmp_path, project_root):
     image = tmp_path / "ppe.jpg"
     image.write_bytes(b"fake")
     pipeline = SafetyAnalysisPipeline(
@@ -776,12 +784,12 @@ def test_pipeline_preserves_facts_and_rule_audit_with_one_call(tmp_path, project
         "goggles": False, "gloves": True, "coat": True,
         "confidence": 0.95, "check_type": "ppe", "source": "ppe_precheck",
     }]}
-    pipeline.llm = CombinedLLM([result])
+    pipeline.llm = CombinedLLM([result, {"obstructions": []}, {"items": [], "relations": []}])
     pipeline.lab_item_recognizer = None
 
     report = pipeline.analyze(image, "chemistry_lab", tmp_path / "out")
 
-    assert report.model_calls == 1
+    assert report.model_calls == 3
     assert report.findings[0].status == "confirmed"
     assert report.findings[0].rule_id == "RR-PPE-MISSING-001"
     assert report.findings[0].evidence_chain
@@ -811,3 +819,93 @@ def test_rule_derived_detection_requires_nonempty_rule_status():
 
     baseline.rule_status = "confirmed"
     assert _is_rule_derived(baseline)
+
+
+def only_status(facts, risk_type):
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == risk_type]
+    assert len(rows) == 1
+    return rows[0]["status"]
+
+
+def test_complete_ppe_schema_normalizes_missing_check_type(tmp_path):
+    result = {"ppe_precheck": {"people": [{
+        "person_id": "p1", "location": "通风橱前", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "task_type": "chemical_handling", "chemical_handling": True,
+        "confidence": 0.95, "source": "vlm_free_text",
+    }]}}
+    agent = PerceptionAgent(CombinedLLM([]), strategy())
+    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
+    assert facts["ppe_checks"][0]["check_type"] == "ppe"
+    assert facts["ppe_checks"][0]["source"] == "ppe_precheck"
+    assert only_status(facts, "ppe_missing") == "confirmed"
+
+
+def test_mandatory_obstruction_second_pass_recovers_blocked_path(tmp_path):
+    first = {
+        "scene_description": "实验台间通道被纸箱和推车堵死",
+        "items": [{"id": "box", "kind": "other", "name": "纸箱", "confidence": 0.95}],
+        "obstructions": [], "tool_requests": [],
+    }
+    second = {"obstructions": [{
+        "id": "纸箱", "kind": "障碍物", "confidence": 0.95,
+        "obstructs": True, "in_walkway": True, "blocks_path": True,
+    }]}
+    llm = CombinedLLM([first, second])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+    output, trace = agent.run(image, "chemistry_lab")
+    assert llm.calls == 2
+    assert "只做实验室通道障碍物检查" in llm.prompts[1]
+    assert only_status(output["facts"], "spill_or_obstruction") == "confirmed"
+    assert any("独立必执行第二遍" in note for note in trace.conflicts)
+
+
+def test_empty_obstruction_second_pass_retains_uncertain_candidate(tmp_path):
+    first = {
+        "scene_description": "通道被纸箱堵死", "items": [{
+            "id": "box", "kind": "other", "name": "纸箱", "confidence": 0.95,
+        }], "obstructions": [], "tool_requests": [],
+    }
+    llm = CombinedLLM([first, {"obstructions": []}])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+    output, _ = agent.run(image, "chemistry_lab")
+    assert only_status(output["facts"], "spill_or_obstruction") == "uncertain"
+
+
+def test_non_lab_scene_keeps_single_combined_call(tmp_path):
+    llm = CombinedLLM([combined_result()])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=base_items())
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+    _, trace = agent.run(image, "office")
+    assert llm.calls == 1
+    assert not any("障碍物专项预检查" in note for note in trace.conflicts)
+
+
+def test_missing_confidence_gets_one_targeted_retry(tmp_path):
+    first = combined_result()
+    first["extra_items"] = [{
+        "id": "heat", "kind": "heat_source", "name": "酒精灯", "active": True,
+        "location": "台面左侧", "evidence": "点燃的酒精灯",
+    }, {
+        "id": "fuel", "kind": "reagent_container", "name": "乙醇", "hazard_class": "flammable",
+        "identity_source": "ocr_label", "confidence": 0.95,
+        "location": "台面右侧", "evidence": "带可读标签的乙醇瓶",
+    }]
+    repair = {"items": [{
+        "id": "heat", "kind": "heat_source", "name": "酒精灯", "active": True,
+        "confidence": 0.95, "location": "台面左侧", "evidence": "点燃的酒精灯",
+    }]}
+    llm = CombinedLLM([first, {"obstructions": []}, repair])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+    output, trace = agent.run(image, "chemistry_lab")
+    assert llm.calls == 3
+    assert only_status(output["facts"], "flammable_near_heat") == "confirmed"
+    assert any("confidence 定点重试" in note for note in trace.conflicts)

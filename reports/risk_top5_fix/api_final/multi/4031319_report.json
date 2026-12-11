@@ -1,0 +1,1281 @@
+{
+  "sample_id": "4031319",
+  "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_raw\\4031319.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-11 18:33:30",
+  "duration_ms": 37105,
+  "frame_count": 1,
+  "model_calls": 4,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "glm-4v-flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "4031319.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "vessel",
+              "category": "其他仪器",
+              "confidence": 0.704,
+              "location": "画面(57%,80%)",
+              "evidence": "YOLO 检测到 vessel",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                446.2,
+                945.7,
+                529.8,
+                1095.7
+              ],
+              "bbox_norm_xyxy": [
+                0.523094958968347,
+                0.7388281250000001,
+                0.6211019929660023,
+                0.8560156250000001
+              ],
+              "instance_id": "inst_ff136a9f098f6016",
+              "id": "inst_ff136a9f098f6016",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                446.2,
+                945.7,
+                529.8,
+                1095.7
+              ],
+              "observation": "YOLO 检测到 vessel",
+              "inference": ""
+            },
+            {
+              "name": "显微镜",
+              "category": "光学与电学",
+              "confidence": 0.99,
+              "location": "中央偏右",
+              "evidence": "黑色主体，白色底座，位于桌面上",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "bbox_norm_xyxy": [],
+              "instance_id": "inst_2ddba523c1c81d9e",
+              "id": "inst_2ddba523c1c81d9e",
+              "class_id": "",
+              "kind": "光学与电学",
+              "bbox": [],
+              "observation": "黑色主体，白色底座，位于桌面上",
+              "inference": ""
+            },
+            {
+              "name": "未确认试剂",
+              "category": "试剂",
+              "confidence": 0.9,
+              "location": "显微镜右侧",
+              "evidence": "透明瓶子内装有透明液体",
+              "source": "vlm_unconfirmed",
+              "label_text": "未确认",
+              "inventory_id": "",
+              "uncertainty": "标签不清晰；试剂名称未经 OCR 标签或登记表确认",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                200.0,
+                350.0,
+                250.0,
+                450.0
+              ],
+              "bbox_norm_xyxy": [
+                0.23446658851113716,
+                0.2734375,
+                0.29308323563892147,
+                0.3515625
+              ],
+              "instance_id": "inst_b05a8bb54cebbe6e",
+              "id": "inst_b05a8bb54cebbe6e",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [
+                200.0,
+                350.0,
+                250.0,
+                450.0
+              ],
+              "observation": "透明瓶子内装有透明液体",
+              "inference": ""
+            },
+            {
+              "name": "未确认试剂",
+              "category": "试剂",
+              "confidence": 0.8,
+              "location": "显微镜左侧",
+              "evidence": "透明瓶子内装有蓝色液体",
+              "source": "vlm_unconfirmed",
+              "label_text": "未确认",
+              "inventory_id": "",
+              "uncertainty": "标签不清晰；试剂名称未经 OCR 标签或登记表确认",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                50.0,
+                300.0,
+                150.0,
+                400.0
+              ],
+              "bbox_norm_xyxy": [
+                0.05861664712778429,
+                0.234375,
+                0.17584994138335286,
+                0.3125
+              ],
+              "instance_id": "inst_85be2d9c3b0945a3",
+              "id": "inst_85be2d9c3b0945a3",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [
+                50.0,
+                300.0,
+                150.0,
+                400.0
+              ],
+              "observation": "透明瓶子内装有蓝色液体",
+              "inference": ""
+            },
+            {
+              "name": "vessel",
+              "category": "其他仪器",
+              "confidence": 0.704,
+              "location": "画面(57%,80%)",
+              "evidence": "YOLO 检测到 vessel",
+              "source": "yolo",
+              "id": "vessel",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "YOLO 检测到 vessel",
+              "inference": ""
+            },
+            {
+              "name": "显微镜",
+              "category": "光学与电学",
+              "confidence": 0.99,
+              "location": "中央偏右",
+              "evidence": "黑色主体，白色底座，位于桌面上",
+              "source": "vlm",
+              "id": "显微镜",
+              "class_id": "",
+              "kind": "光学与电学",
+              "bbox": [],
+              "observation": "黑色主体，白色底座，位于桌面上",
+              "inference": ""
+            },
+            {
+              "name": "未确认试剂",
+              "category": "试剂",
+              "confidence": 0.8,
+              "location": "显微镜左侧",
+              "evidence": "透明瓶子内装有蓝色液体",
+              "source": "vlm_unconfirmed",
+              "id": "未确认试剂",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [],
+              "observation": "透明瓶子内装有蓝色液体",
+              "inference": ""
+            }
+          ],
+          "relations": [],
+          "spills": [],
+          "obstructions": [],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [
+            {
+              "person_id": "person_1",
+              "location": "画面(30%,50%)",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": true,
+              "gloves": true,
+              "coat": true,
+              "confidence": 0.8,
+              "task_type": "microscope_observation",
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            },
+            {
+              "person_id": "person_2",
+              "location": "画面(60%,50%)",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": true,
+              "gloves": true,
+              "coat": true,
+              "confidence": 0.8,
+              "task_type": "microscope_observation",
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            }
+          ],
+          "reagent_checks": [
+            {
+              "item_id": "inst_ff136a9f098f6016",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 0.8
+            },
+            {
+              "item_id": "inst_2ddba523c1c81d9e",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 0.8
+            },
+            {
+              "item_id": "inst_b05a8bb54cebbe6e",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 0.8
+            },
+            {
+              "item_id": "inst_85be2d9c3b0945a3",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 0.8
+            },
+            {
+              "item_id": "inst_b05a8bb54cebbe6e",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on_table",
+              "confidence": 1.0
+            },
+            {
+              "item_id": "inst_85be2d9c3b0945a3",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "illegible",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on_table",
+              "confidence": 1.0
+            }
+          ],
+          "zones": {},
+          "scene_zone": "wet_lab",
+          "scene_description": "两名科学家穿着白大褂和蓝色手套，戴着护目镜，正在实验室工作。",
+          "source_image": "4031319.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "4031319.jpg",
+        "findings": [
+          {
+            "risk_type": "reagent_management",
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "matched_rule_ids": [
+              "RR-REAGENT-LABEL-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.49,
+            "status": "uncertain",
+            "evidence": "同一容器的标签预检查结果互相冲突，不能确认标签问题",
+            "evidence_chain": [
+              {
+                "fact": "容器",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "name": "未确认试剂",
+                  "location": "显微镜左侧"
+                }
+              },
+              {
+                "fact": "逐容器标签预检查",
+                "source": "label_precheck",
+                "value": {
+                  "label_status": "conflict",
+                  "label_check_complete": false,
+                  "label_region_visible": true,
+                  "label_text": "",
+                  "ghs_visible": false,
+                  "ocr_complete": null,
+                  "confidence": 0.8
+                }
+              }
+            ],
+            "location": "显微镜左侧",
+            "uncertainty": "present/readable 与 missing/detached/illegible 冲突，需二次复核",
+            "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+            "rule_ids": [
+              "RR-REAGENT-LABEL-001"
+            ],
+            "needs_human_review": true,
+            "source_image": "4031319.jpg",
+            "bbox_xyxy": [
+              50.0,
+              300.0,
+              150.0,
+              400.0
+            ],
+            "instance_id": "inst_85be2d9c3b0945a3",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "reagent_management",
+                "rule_id": "RR-REAGENT-LABEL-001",
+                "matched_rule_ids": [
+                  "RR-REAGENT-LABEL-001"
+                ],
+                "status": "uncertain",
+                "severity": "uncertain",
+                "confidence": 0.49,
+                "evidence": "同一容器的标签预检查结果互相冲突，不能确认标签问题",
+                "location": "显微镜左侧",
+                "uncertainty": "present/readable 与 missing/detached/illegible 冲突，需二次复核",
+                "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+                "evidence_chain": [
+                  {
+                    "fact": "容器",
+                    "source": "vlm_unconfirmed",
+                    "value": {
+                      "name": "未确认试剂",
+                      "location": "显微镜左侧"
+                    }
+                  },
+                  {
+                    "fact": "逐容器标签预检查",
+                    "source": "label_precheck",
+                    "value": {
+                      "label_status": "conflict",
+                      "label_check_complete": false,
+                      "label_region_visible": true,
+                      "label_text": "",
+                      "ghs_visible": false,
+                      "ocr_complete": null,
+                      "confidence": 0.8
+                    }
+                  }
+                ],
+                "source_image": "4031319.jpg"
+              },
+              "review_opinion": {
+                "verdict": "uncertain",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核降级：确定性规则状态不允许升级"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "effective": 1,
+    "by_status": {
+      "uncertain": 1
+    },
+    "by_severity": {
+      "uncertain": 1
+    },
+    "high_risk": 0,
+    "needs_human_review": 0,
+    "conflict_count": 0,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 4,
+    "instrument_count": 2,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 2,
+    "process_state_count": 1,
+    "sensor_risk_count": 0
+  },
+  "findings": [
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "evidence": "同一容器的标签预检查结果互相冲突，不能确认标签问题",
+      "location": "显微镜左侧",
+      "time_range": "unknown",
+      "confidence": 0.49,
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "uncertainty": "present/readable 与 missing/detached/illegible 冲突，需二次复核；复核认为证据不足：确定性规则状态不允许升级",
+      "status": "uncertain",
+      "source_image": "4031319.jpg",
+      "rule_ids": [
+        "RR-REAGENT-LABEL-001"
+      ],
+      "case_ids": [
+        "case_1795944757710",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-REAGENT-LABEL-001",
+      "evidence_chain": [
+        {
+          "fact": "容器",
+          "source": "vlm_unconfirmed",
+          "value": {
+            "name": "未确认试剂",
+            "location": "显微镜左侧"
+          }
+        },
+        {
+          "fact": "逐容器标签预检查",
+          "source": "label_precheck",
+          "value": {
+            "label_status": "conflict",
+            "label_check_complete": false,
+            "label_region_visible": true,
+            "label_text": "",
+            "ghs_visible": false,
+            "ocr_complete": null,
+            "confidence": 0.8
+          }
+        }
+      ],
+      "rule_status": "uncertain",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "vessel",
+            "category": "其他仪器",
+            "confidence": 0.704,
+            "location": "画面(57%,80%)",
+            "evidence": "YOLO 检测到 vessel",
+            "source": "yolo",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              446.2,
+              945.7,
+              529.8,
+              1095.7
+            ],
+            "bbox_norm_xyxy": [
+              0.523094958968347,
+              0.7388281250000001,
+              0.6211019929660023,
+              0.8560156250000001
+            ],
+            "instance_id": "inst_ff136a9f098f6016",
+            "id": "inst_ff136a9f098f6016",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              446.2,
+              945.7,
+              529.8,
+              1095.7
+            ],
+            "observation": "YOLO 检测到 vessel",
+            "inference": ""
+          },
+          {
+            "name": "显微镜",
+            "category": "光学与电学",
+            "confidence": 0.99,
+            "location": "中央偏右",
+            "evidence": "黑色主体，白色底座，位于桌面上",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [],
+            "bbox_norm_xyxy": [],
+            "instance_id": "inst_2ddba523c1c81d9e",
+            "id": "inst_2ddba523c1c81d9e",
+            "class_id": "",
+            "kind": "光学与电学",
+            "bbox": [],
+            "observation": "黑色主体，白色底座，位于桌面上",
+            "inference": ""
+          },
+          {
+            "name": "未确认试剂",
+            "category": "试剂",
+            "confidence": 0.9,
+            "location": "显微镜右侧",
+            "evidence": "透明瓶子内装有透明液体",
+            "source": "vlm_unconfirmed",
+            "label_text": "未确认",
+            "inventory_id": "",
+            "uncertainty": "标签不清晰；试剂名称未经 OCR 标签或登记表确认",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              200.0,
+              350.0,
+              250.0,
+              450.0
+            ],
+            "bbox_norm_xyxy": [
+              0.23446658851113716,
+              0.2734375,
+              0.29308323563892147,
+              0.3515625
+            ],
+            "instance_id": "inst_b05a8bb54cebbe6e",
+            "id": "inst_b05a8bb54cebbe6e",
+            "class_id": "",
+            "kind": "试剂",
+            "bbox": [
+              200.0,
+              350.0,
+              250.0,
+              450.0
+            ],
+            "observation": "透明瓶子内装有透明液体",
+            "inference": ""
+          },
+          {
+            "name": "未确认试剂",
+            "category": "试剂",
+            "confidence": 0.8,
+            "location": "显微镜左侧",
+            "evidence": "透明瓶子内装有蓝色液体",
+            "source": "vlm_unconfirmed",
+            "label_text": "未确认",
+            "inventory_id": "",
+            "uncertainty": "标签不清晰；试剂名称未经 OCR 标签或登记表确认",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              50.0,
+              300.0,
+              150.0,
+              400.0
+            ],
+            "bbox_norm_xyxy": [
+              0.05861664712778429,
+              0.234375,
+              0.17584994138335286,
+              0.3125
+            ],
+            "instance_id": "inst_85be2d9c3b0945a3",
+            "id": "inst_85be2d9c3b0945a3",
+            "class_id": "",
+            "kind": "试剂",
+            "bbox": [
+              50.0,
+              300.0,
+              150.0,
+              400.0
+            ],
+            "observation": "透明瓶子内装有蓝色液体",
+            "inference": ""
+          },
+          {
+            "name": "vessel",
+            "category": "其他仪器",
+            "confidence": 0.704,
+            "location": "画面(57%,80%)",
+            "evidence": "YOLO 检测到 vessel",
+            "source": "yolo",
+            "id": "vessel",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [],
+            "observation": "YOLO 检测到 vessel",
+            "inference": ""
+          },
+          {
+            "name": "显微镜",
+            "category": "光学与电学",
+            "confidence": 0.99,
+            "location": "中央偏右",
+            "evidence": "黑色主体，白色底座，位于桌面上",
+            "source": "vlm",
+            "id": "显微镜",
+            "class_id": "",
+            "kind": "光学与电学",
+            "bbox": [],
+            "observation": "黑色主体，白色底座，位于桌面上",
+            "inference": ""
+          },
+          {
+            "name": "未确认试剂",
+            "category": "试剂",
+            "confidence": 0.8,
+            "location": "显微镜左侧",
+            "evidence": "透明瓶子内装有蓝色液体",
+            "source": "vlm_unconfirmed",
+            "id": "未确认试剂",
+            "class_id": "",
+            "kind": "试剂",
+            "bbox": [],
+            "observation": "透明瓶子内装有蓝色液体",
+            "inference": ""
+          }
+        ],
+        "relations": [],
+        "spills": [],
+        "obstructions": [],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [
+          {
+            "person_id": "person_1",
+            "location": "画面(30%,50%)",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": true,
+            "gloves": true,
+            "coat": true,
+            "confidence": 0.8,
+            "task_type": "microscope_observation",
+            "check_type": "ppe",
+            "source": "ppe_precheck"
+          },
+          {
+            "person_id": "person_2",
+            "location": "画面(60%,50%)",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": true,
+            "gloves": true,
+            "coat": true,
+            "confidence": 0.8,
+            "task_type": "microscope_observation",
+            "check_type": "ppe",
+            "source": "ppe_precheck"
+          }
+        ],
+        "reagent_checks": [
+          {
+            "item_id": "inst_ff136a9f098f6016",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌面",
+            "confidence": 0.8
+          },
+          {
+            "item_id": "inst_2ddba523c1c81d9e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌面",
+            "confidence": 0.8
+          },
+          {
+            "item_id": "inst_b05a8bb54cebbe6e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌面",
+            "confidence": 0.8
+          },
+          {
+            "item_id": "inst_85be2d9c3b0945a3",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌面",
+            "confidence": 0.8
+          },
+          {
+            "item_id": "inst_b05a8bb54cebbe6e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on_table",
+            "confidence": 1.0
+          },
+          {
+            "item_id": "inst_85be2d9c3b0945a3",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "illegible",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on_table",
+            "confidence": 1.0
+          }
+        ],
+        "zones": {},
+        "scene_zone": "wet_lab",
+        "scene_description": "两名科学家穿着白大褂和蓝色手套，戴着护目镜，正在实验室工作。",
+        "source_image": "4031319.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "reagent_management",
+          "rule_id": "RR-REAGENT-LABEL-001",
+          "matched_rule_ids": [
+            "RR-REAGENT-LABEL-001"
+          ],
+          "status": "uncertain",
+          "severity": "uncertain",
+          "confidence": 0.49,
+          "evidence": "同一容器的标签预检查结果互相冲突，不能确认标签问题",
+          "location": "显微镜左侧",
+          "uncertainty": "present/readable 与 missing/detached/illegible 冲突，需二次复核",
+          "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+          "evidence_chain": [
+            {
+              "fact": "容器",
+              "source": "vlm_unconfirmed",
+              "value": {
+                "name": "未确认试剂",
+                "location": "显微镜左侧"
+              }
+            },
+            {
+              "fact": "逐容器标签预检查",
+              "source": "label_precheck",
+              "value": {
+                "label_status": "conflict",
+                "label_check_complete": false,
+                "label_region_visible": true,
+                "label_text": "",
+                "ghs_visible": false,
+                "ocr_complete": null,
+                "confidence": 0.8
+              }
+            }
+          ],
+          "source_image": "4031319.jpg"
+        },
+        "review_opinion": {
+          "verdict": "uncertain",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核降级：确定性规则状态不允许升级"
+      },
+      "bbox": [
+        50.0,
+        300.0,
+        150.0,
+        400.0
+      ],
+      "track_id": "",
+      "instance_id": "inst_85be2d9c3b0945a3",
+      "analysis_severity": "uncertain",
+      "review_verdict": "uncertain",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    }
+  ],
+  "conflicts": [],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "显微镜",
+      "category": "光学与电学",
+      "confidence": 0.99,
+      "location": "中央偏右",
+      "evidence": "黑色主体，白色底座，位于桌面上",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "4031319.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [],
+      "bbox_norm_xyxy": [],
+      "instance_id": "inst_2ddba523c1c81d9e",
+      "id": "inst_2ddba523c1c81d9e"
+    },
+    {
+      "name": "vessel",
+      "category": "其他仪器",
+      "confidence": 0.704,
+      "location": "画面(57%,80%)",
+      "evidence": "YOLO 检测到 vessel",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "4031319.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        446.2,
+        945.7,
+        529.8,
+        1095.7
+      ],
+      "bbox_norm_xyxy": [
+        0.523094958968347,
+        0.7388281250000001,
+        0.6211019929660023,
+        0.8560156250000001
+      ],
+      "instance_id": "inst_ff136a9f098f6016",
+      "id": "inst_ff136a9f098f6016"
+    },
+    {
+      "name": "未确认试剂",
+      "category": "试剂",
+      "confidence": 0.9,
+      "location": "显微镜右侧",
+      "evidence": "透明瓶子内装有透明液体",
+      "source": "vlm_unconfirmed",
+      "label_text": "未确认",
+      "inventory_id": "",
+      "uncertainty": "标签不清晰；试剂名称未经 OCR 标签或登记表确认",
+      "source_images": [
+        "4031319.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        200.0,
+        350.0,
+        250.0,
+        450.0
+      ],
+      "bbox_norm_xyxy": [
+        0.23446658851113716,
+        0.2734375,
+        0.29308323563892147,
+        0.3515625
+      ],
+      "instance_id": "inst_b05a8bb54cebbe6e",
+      "id": "inst_b05a8bb54cebbe6e"
+    },
+    {
+      "name": "未确认试剂",
+      "category": "试剂",
+      "confidence": 0.8,
+      "location": "显微镜左侧",
+      "evidence": "透明瓶子内装有蓝色液体",
+      "source": "vlm_unconfirmed",
+      "label_text": "未确认",
+      "inventory_id": "",
+      "uncertainty": "标签不清晰；试剂名称未经 OCR 标签或登记表确认",
+      "source_images": [
+        "4031319.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        50.0,
+        300.0,
+        150.0,
+        400.0
+      ],
+      "bbox_norm_xyxy": [
+        0.05861664712778429,
+        0.234375,
+        0.17584994138335286,
+        0.3125
+      ],
+      "instance_id": "inst_85be2d9c3b0945a3",
+      "id": "inst_85be2d9c3b0945a3"
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签",
+  "process_states": [
+    {
+      "phase": "Homo",
+      "confidence": 0.486,
+      "bbox_xyxy": [
+        3.8,
+        0.2,
+        850.3,
+        1129.0
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "4031319.jpg"
+      ],
+      "frames_seen": 1
+    }
+  ],
+  "sensor_fusion": {},
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 4031319.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "3 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent、flammable、spill"
+      ],
+      "duration_ms": 32537,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 1 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 1 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 1
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 1,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 1 个",
+      "output_summary": "确认 0 个，不确定 1 个，驳回误报 0 个，无意见分歧",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

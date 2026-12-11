@@ -52,6 +52,15 @@ def _norm(text: Any) -> str:
     return re.sub(r"\s+", " ", str(text or "").strip()).lower()
 
 
+def _reagent_observation_visible(row: Dict[str, Any]) -> bool:
+    """登记表命中还必须有容器/可读标签证据，不能把火焰等对象确认为试剂。"""
+    text = _norm(" ".join(str(row.get(key) or "") for key in ("evidence", "observation", "location")))
+    non_container = any(cue in text for cue in ("火焰", "燃烧", "明火", "热源", "酒精灯", "本生灯"))
+    container = any(cue in text for cue in ("瓶", "容器", "桶", "烧瓶", "试剂", "溶剂"))
+    label_text = str(row.get("label_text") or "").strip()
+    return not non_container and (container or bool(label_text))
+
+
 def _alias_hit(text: str, alias: str) -> bool:
     """中文用子串；英文/化学式用边界，避免 NaCl 命中无关长词。"""
     alias = _norm(alias)
@@ -527,10 +536,24 @@ class LabItemRecognizer:
 
     # ------------------------------------------------------------ VLM
     def _vlm_items(self, image_path: Path) -> Tuple[List[LabItem], str]:
+        prompt = self._build_prompt()
         try:
-            data = self.llm.analyze_images(self._build_prompt(), [image_path], task="lab_inventory")
+            data = self.llm.analyze_images(prompt, [image_path], task="lab_inventory")
+            if not isinstance(data, dict):
+                raise TypeError("返回不是 JSON 对象")
         except Exception as exc:  # noqa: BLE001
-            return [], f"视觉模型物品识别失败：{exc}"
+            retry_prompt = prompt + (
+                "\n上一次返回的 JSON 被截断或无法解析。请只重新输出完整、可解析的 JSON，"
+                "items 最多 20 项，不要解释，不要省略 confidence。"
+            )
+            try:
+                data = self.llm.analyze_images(
+                    retry_prompt, [image_path], task="lab_inventory_retry",
+                )
+                if not isinstance(data, dict):
+                    raise TypeError("重试返回不是 JSON 对象")
+            except Exception as retry_exc:  # noqa: BLE001
+                return [], f"视觉模型物品识别失败：{exc}；JSON 定点重试失败：{retry_exc}"
         raw = data.get("items") or data.get("lab_items") or []
         if not isinstance(raw, list):
             return [], "视觉模型返回的 items 不是列表"
@@ -555,9 +578,9 @@ class LabItemRecognizer:
             reagent = self._canonical_reagent(name)
             if reagent or category in ("试剂", "实验试剂", "reagent"):
                 inv = self._inventory_match(reagent["name"], reagent.get("aliases", [])) if reagent else None
-                # 严格门控：VLM 自报试剂名不算确认，必须人工登记表命中；
+                # 严格门控：VLM 自报名 + 登记表命中仍不够，还必须有容器或可读标签证据；
                 # 本地 OCR 标签会在 recognize() 里另行合并确认。
-                if reagent and inv:
+                if reagent and inv and _reagent_observation_visible(row):
                     name = reagent["name"]
                     category = "试剂"
                     source = "inventory"
@@ -667,7 +690,10 @@ def _merge_dict_rows(old: Dict[str, Any], new: Dict[str, Any]) -> None:
     elif old_source not in trusted_sources:
         old["source"] = _combine_sources(old_source, new_source)
     old["evidence"] = _join_text(old.get("evidence"), new.get("evidence"))
-    if old.get("name") == "未确认试剂" and new.get("name") not in (None, "", "未确认试剂") and new.get("category") == "试剂":
+    if (old.get("name") == "未确认试剂"
+            and new.get("name") not in (None, "", "未确认试剂")
+            and new.get("category") == "试剂"
+            and _reagent_observation_visible(new)):
         old["name"] = new["name"]
         old["uncertainty"] = ""
     for key in ("location", "label_text", "inventory_id", "uncertainty"):
