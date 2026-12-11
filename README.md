@@ -626,3 +626,11 @@ python scripts/reset_demo_state.py --yes    # 确认：清掉占位数据产生�
 - 系统用于教学与辅助分析，**结果必须人工复核**。
 - **“未识别到风险”不等于“场景安全”**。
 - 模拟模式的输出不构成任何真实识别结论。
+
+> ## main 分支合并内容：本地 ONNX 视觉子模块
+>
+> 从 main 合入 `vision/` 子模块，提供不依赖 torch 的本地检测与中文 OCR：
+> - `detect_objects`：优先实验室 YOLO，其次 ONNX YOLOv8n，最后 ultralytics 回退
+> - `read_text`：RapidOCR 中文/英文标牌、标签、设备型号识别
+> - 工具注册表已合并 `read_text`，并保留本项目的对象缓存、规则缓存和裁剪标签净化
+> - 使用方式见 `vision/README.md`

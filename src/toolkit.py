@@ -38,7 +38,10 @@ TOOL_MANIFEST = """可用工具（需要时通过 tool_requests 主动申请调�
    检索实验室安全规则库。适用场景：不确定某行为是否违规、需要找判定依据。
 4. search_cases(risk_type)
    检索历史人工纠错案例。适用场景：想知道同类风险过去是怎么被纠正的。
-5. search_kb()
+5. read_text()
+   识别图像中的中文/英文标牌、警示语、标签和设备型号，返回文字与位置。
+   适用场景：需要确认画面里写了什么，例如「高压危险」「必须戴护目镜」。
+6. search_kb()
    查知识库：返回这张图在轻量视觉先验下的类别概率，以及历史标注里最相似的 3 个样本。
    适用场景：拿不准画面像哪类风险、或想看看类似的图当时是怎么标的。
 
@@ -85,6 +88,7 @@ class ToolRegistry:
         self.enabled = {
             "crop_region": True,
             "detect_objects": True,
+            "read_text": True,
             "search_rules": True,
             "search_cases": True,
             "search_kb": True,
@@ -131,6 +135,7 @@ class ToolRegistry:
         handler = {
             "crop_region": self._crop_region,
             "detect_objects": self._detect_objects,
+            "read_text": self._read_text,
             "search_rules": self._search_rules,
             "search_cases": self._search_cases,
             "search_kb": self._search_kb,
@@ -219,6 +224,71 @@ class ToolRegistry:
             raw={"box": box, "path": str(out)},
         )
 
+    # ------------------------------------------------------------ 视觉后端
+
+    def _vision_ready(self) -> bool:
+        cached = getattr(self, "_vision_state", None)
+        if cached is not None:
+            return cached
+        import sys as _sys
+        vision_dir = Path(self.project_root) / "vision"
+        if not vision_dir.is_dir():
+            self._vision_state = False
+            return False
+        if str(vision_dir) not in _sys.path:
+            _sys.path.insert(0, str(vision_dir))
+        try:
+            import yolo_onnx  # type: ignore  # noqa: F401
+            import ocr_cn  # type: ignore  # noqa: F401
+        except Exception:  # noqa: BLE001
+            self._vision_state = False
+            return False
+        self._vision_state = True
+        return True
+
+    def _load_rgb(self, path: Path):
+        import numpy as np
+        from PIL import Image, ImageOps
+        with Image.open(path) as im:
+            im = ImageOps.exif_transpose(im)
+            return np.array(im.convert("RGB"))
+
+    def _read_text(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
+        if not self._vision_ready():
+            return ToolResult(
+                tool="read_text", args=args, ok=False,
+                observation="文字识别工具当前不可用（缺少 vision/ocr_cn.py 或 rapidocr-onnxruntime）。",
+                summary="OCR 不可用",
+            )
+        try:
+            import ocr_cn  # type: ignore
+        except Exception as err:  # noqa: BLE001
+            return ToolResult(tool="read_text", args=args, ok=False,
+                              observation=f"文字识别工具加载失败：{err}", summary="OCR 加载失败")
+        if getattr(self, "_ocr_engine", None) is None:
+            self._ocr_engine = ocr_cn.CnOcr(min_score=float(args.get("min_score", 0.5)))
+        if not self._ocr_engine.available:
+            return ToolResult(tool="read_text", args=args, ok=False,
+                              observation=f"OCR 引擎未就绪：{self._ocr_engine.load_error}",
+                              summary="OCR 引擎未就绪")
+        try:
+            blocks = self._ocr_engine.read(self._load_rgb(current_image))
+        except Exception as err:  # noqa: BLE001
+            return ToolResult(tool="read_text", args=args, ok=False,
+                              observation=f"文字识别执行失败：{err}", summary="OCR 失败")
+        blocks = [b for b in blocks if b.get("text")]
+        if not blocks:
+            return ToolResult(tool="read_text", args=args, ok=True,
+                              observation="画面中未识别出文字。", summary="未检出文字",
+                              raw={"blocks": []})
+        lines = [f"识别到 {len(blocks)} 处文字："]
+        for b in blocks[:20]:
+            box = b.get("box") or [0, 0, 0, 0]
+            lines.append(f"- 「{b['text']}」置信度 {b.get('score', 0):.2f} 位置 ({box[0]},{box[1]},{box[2]},{box[3]})")
+        return ToolResult(tool="read_text", args=args, ok=True,
+                          observation="\n".join(lines), summary=f"识别 {len(blocks)} 处文字",
+                          raw={"blocks": blocks})
+
     def _detect_objects(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
         cache_key = str(Path(current_image).resolve())
         if cache_key in self._object_cache:
@@ -230,6 +300,33 @@ class ToolRegistry:
                 summary=f"复用物品结果 {len(detections)} 个目标",
                 raw={"detections": detections, "cached": True, "model": "pipeline_items"},
             )
+        # main 分支合入的 ONNX 后端：无需 torch，优先作为通用 COCO 回退。
+        if self._vision_ready():
+            try:
+                import yolo_onnx  # type: ignore
+                onnx_path = os.getenv(
+                    "SAFETY_YOLO_ONNX",
+                    str(Path(self.project_root) / "vision" / "models" / "yolov8n.onnx"),
+                )
+                if Path(onnx_path).exists():
+                    if getattr(self, "_yolo_onnx", None) is None:
+                        self._yolo_onnx = yolo_onnx.YoloOnnx(onnx_path)
+                    dets = self._yolo_onnx.detect(self._load_rgb(current_image), conf=float(args.get("conf", 0.25)))
+                    detections = [
+                        {"label": d["name"], "label_cn": d["name_cn"],
+                         "confidence": d["score"], "bbox_xyxy": d["bbox_xyxy"]}
+                        for d in dets
+                    ]
+                    text = ("ONNX YOLOv8n 检测结果：" + json.dumps(detections[:15], ensure_ascii=False)
+                            if detections else "ONNX YOLOv8n 未发现已标注类别物体。")
+                    return ToolResult(
+                        tool="detect_objects", args=args, ok=True, observation=text,
+                        summary=f"ONNX 检出 {len(detections)} 个目标",
+                        raw={"detections": detections, "weights": onnx_path, "backend": "onnxruntime"},
+                    )
+            except Exception:  # noqa: BLE001
+                pass
+
         # 优先使用并入本项目的实验室 YOLO；权重不存在时回退到原 COCO YOLO。
         try:
             from lab_yolo import LabYoloDetector, default_weights as default_lab_yolo_weights
