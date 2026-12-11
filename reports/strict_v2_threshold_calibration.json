@@ -1,0 +1,2541 @@
+{
+  "status": "candidate_not_applied",
+  "decision": {
+    "accepted": true,
+    "updated": false,
+    "reason": "val 微平均 F1 提升 0.006582，且 Precision/Recall 未超限；未传 --apply，仅报告不写文件"
+  },
+  "dataset": {
+    "data": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_strict_v2\\data.yaml",
+    "val": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_strict_v2\\images\\val",
+    "labels": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_strict_v2\\labels\\val",
+    "image_count": 2161,
+    "ground_truth_count": 4674,
+    "classes_with_gt": 76,
+    "classes_without_gt": [
+      "analytical_balance",
+      "autoclave",
+      "bunsen_burner",
+      "chromatography_column",
+      "crucible_tongs",
+      "desiccator",
+      "dropper_bottle",
+      "magnetic_stirrer",
+      "measuring_cup",
+      "muffle_furnace",
+      "oven",
+      "shaker",
+      "vacuum_oven",
+      "water_bath"
+    ],
+    "test_used": false
+  },
+  "config": {
+    "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v4_strict_v2\\weights\\best.pt",
+    "device": "0",
+    "imgsz": 640,
+    "batch": 32,
+    "min_conf": 0.05,
+    "nms_iou": 0.7,
+    "match_iou": 0.5,
+    "threshold_grid": [
+      0.05,
+      0.95,
+      0.01
+    ],
+    "min_gt_for_calibration": 10,
+    "min_f1_gain": 0.01,
+    "max_precision_drop": 0.02,
+    "max_recall_drop": 0.01,
+    "min_aggregate_f1_gain": 0.002,
+    "timestamp": "2026-12-11T20:37:53+08:00"
+  },
+  "baseline": {
+    "precision": 0.802142,
+    "recall": 0.817073,
+    "f1": 0.809539,
+    "map50": 0.542219,
+    "macro_f1": 0.501857,
+    "tp": 3819,
+    "fp": 942,
+    "fn": 855
+  },
+  "candidate": {
+    "precision": 0.815598,
+    "recall": 0.816645,
+    "f1": 0.816121,
+    "map50": 0.542219,
+    "macro_f1": 0.509451,
+    "tp": 3817,
+    "fp": 863,
+    "fn": 857
+  },
+  "delta": {
+    "precision": 0.013456,
+    "recall": -0.000428,
+    "f1": 0.006582
+  },
+  "candidate_thresholds": {
+    "alcohol_lamp": 0.45,
+    "beaker": 0.34,
+    "buchner_funnel": 0.42,
+    "burette_stand": 0.34,
+    "colorimetric_tube": 0.26,
+    "conical_flask": 0.39,
+    "crucible": 0.39,
+    "filter_flask": 0.36,
+    "glass_rod": 0.31,
+    "narrow_mouth_bottle": 0.47,
+    "pipette": 0.24,
+    "round_bottom_flask_2_neck": 0.23,
+    "round_bottom_flask_3_neck": 0.26,
+    "rubber_suction_bulb": 0.57,
+    "test_tube": 0.3,
+    "test_tube_brush": 0.32,
+    "test_tube_holder": 0.43,
+    "three_neck_flask": 0.3,
+    "volumetric_pipette": 0.41,
+    "wash_bottle": 0.36
+  },
+  "final_thresholds": {
+    "default": 0.25,
+    "classes": {}
+  },
+  "per_class": [
+    {
+      "class": "alcohol_lamp",
+      "gt_count": 33,
+      "pred_count": 44,
+      "ap50": 0.955454,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 31,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.885714,
+        "recall": 0.939394,
+        "f1": 0.911765,
+        "ap50": 0.955454
+      },
+      "recommended": {
+        "threshold": 0.45,
+        "tp": 31,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.96875,
+        "recall": 0.939394,
+        "f1": 0.953846
+      },
+      "eligible": true,
+      "reason": "F1 0.9118->0.9538，Precision 0.8857->0.9688，Recall 0.9394->0.9394"
+    },
+    {
+      "class": "analytical_balance",
+      "gt_count": 0,
+      "pred_count": 2,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "autoclave",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "beaker",
+      "gt_count": 271,
+      "pred_count": 443,
+      "ap50": 0.877373,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 237,
+        "fp": 68,
+        "fn": 34,
+        "precision": 0.777049,
+        "recall": 0.874539,
+        "f1": 0.822917,
+        "ap50": 0.877373
+      },
+      "recommended": {
+        "threshold": 0.34,
+        "tp": 235,
+        "fp": 54,
+        "fn": 36,
+        "precision": 0.813149,
+        "recall": 0.867159,
+        "f1": 0.839286
+      },
+      "eligible": true,
+      "reason": "F1 0.8229->0.8393，Precision 0.7770->0.8131，Recall 0.8745->0.8672"
+    },
+    {
+      "class": "biosafety_cabinet",
+      "gt_count": 4,
+      "pred_count": 13,
+      "ap50": 0.051485,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 3,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.051485
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 3,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 4 < 10，样本不足"
+    },
+    {
+      "class": "buchner_funnel",
+      "gt_count": 49,
+      "pred_count": 57,
+      "ap50": 0.998431,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 49,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.924528,
+        "recall": 1.0,
+        "f1": 0.960784,
+        "ap50": 0.998431
+      },
+      "recommended": {
+        "threshold": 0.42,
+        "tp": 49,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.960784,
+        "recall": 1.0,
+        "f1": 0.98
+      },
+      "eligible": true,
+      "reason": "F1 0.9608->0.9800，Precision 0.9245->0.9608，Recall 1.0000->1.0000"
+    },
+    {
+      "class": "bunsen_burner",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "burette",
+      "gt_count": 3,
+      "pred_count": 4,
+      "ap50": 0.75,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857143,
+        "ap50": 0.75
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857143
+      },
+      "eligible": false,
+      "reason": "val GT 数 3 < 10，样本不足"
+    },
+    {
+      "class": "burette_stand",
+      "gt_count": 22,
+      "pred_count": 25,
+      "ap50": 0.823076,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 16,
+        "fp": 4,
+        "fn": 6,
+        "precision": 0.8,
+        "recall": 0.727273,
+        "f1": 0.761905,
+        "ap50": 0.823076
+      },
+      "recommended": {
+        "threshold": 0.34,
+        "tp": 16,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.888889,
+        "recall": 0.727273,
+        "f1": 0.8
+      },
+      "eligible": true,
+      "reason": "F1 0.7619->0.8000，Precision 0.8000->0.8889，Recall 0.7273->0.7273"
+    },
+    {
+      "class": "calorimeter",
+      "gt_count": 5,
+      "pred_count": 1,
+      "ap50": 0.207921,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.207921
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 5 < 10，样本不足"
+    },
+    {
+      "class": "centrifuge",
+      "gt_count": 2,
+      "pred_count": 3,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "centrifuge_tube",
+      "gt_count": 5,
+      "pred_count": 4,
+      "ap50": 0.10396,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.10396
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 5 < 10，样本不足"
+    },
+    {
+      "class": "chromatography_column",
+      "gt_count": 0,
+      "pred_count": 2,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "clean_bench",
+      "gt_count": 3,
+      "pred_count": 15,
+      "ap50": 0.537354,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.333333,
+        "recall": 0.666667,
+        "f1": 0.444444,
+        "ap50": 0.537354
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.333333,
+        "recall": 0.666667,
+        "f1": 0.444444
+      },
+      "eligible": false,
+      "reason": "val GT 数 3 < 10，样本不足"
+    },
+    {
+      "class": "colorimetric_tube",
+      "gt_count": 44,
+      "pred_count": 107,
+      "ap50": 0.882289,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 32,
+        "fp": 11,
+        "fn": 12,
+        "precision": 0.744186,
+        "recall": 0.727273,
+        "f1": 0.735632,
+        "ap50": 0.882289
+      },
+      "recommended": {
+        "threshold": 0.26,
+        "tp": 32,
+        "fp": 9,
+        "fn": 12,
+        "precision": 0.780488,
+        "recall": 0.727273,
+        "f1": 0.752941
+      },
+      "eligible": true,
+      "reason": "F1 0.7356->0.7529，Precision 0.7442->0.7805，Recall 0.7273->0.7273"
+    },
+    {
+      "class": "conical_flask",
+      "gt_count": 223,
+      "pred_count": 321,
+      "ap50": 0.855263,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 192,
+        "fp": 34,
+        "fn": 31,
+        "precision": 0.849558,
+        "recall": 0.860987,
+        "f1": 0.855234,
+        "ap50": 0.855263
+      },
+      "recommended": {
+        "threshold": 0.39,
+        "tp": 190,
+        "fp": 22,
+        "fn": 33,
+        "precision": 0.896226,
+        "recall": 0.852018,
+        "f1": 0.873563
+      },
+      "eligible": true,
+      "reason": "F1 0.8552->0.8736，Precision 0.8496->0.8962，Recall 0.8610->0.8520"
+    },
+    {
+      "class": "crucible",
+      "gt_count": 46,
+      "pred_count": 48,
+      "ap50": 0.970297,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 45,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.978261,
+        "recall": 0.978261,
+        "f1": 0.978261,
+        "ap50": 0.970297
+      },
+      "recommended": {
+        "threshold": 0.39,
+        "tp": 45,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.978261,
+        "f1": 0.989011
+      },
+      "eligible": true,
+      "reason": "F1 0.9783->0.9890，Precision 0.9783->1.0000，Recall 0.9783->0.9783"
+    },
+    {
+      "class": "crucible_tongs",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "crystallizing_dish",
+      "gt_count": 1,
+      "pred_count": 2,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "culture_dish",
+      "gt_count": 5,
+      "pred_count": 8,
+      "ap50": 0.50495,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.666667,
+        "ap50": 0.50495
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.666667
+      },
+      "eligible": false,
+      "reason": "val GT 数 5 < 10，样本不足"
+    },
+    {
+      "class": "desiccator",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "dropper",
+      "gt_count": 102,
+      "pred_count": 205,
+      "ap50": 0.931207,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 94,
+        "fp": 27,
+        "fn": 8,
+        "precision": 0.77686,
+        "recall": 0.921569,
+        "f1": 0.843049,
+        "ap50": 0.931207
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 94,
+        "fp": 27,
+        "fn": 8,
+        "precision": 0.77686,
+        "recall": 0.921569,
+        "f1": 0.843049
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "dropper_bottle",
+      "gt_count": 0,
+      "pred_count": 47,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "evaporating_dish",
+      "gt_count": 34,
+      "pred_count": 54,
+      "ap50": 0.989264,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 34,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.871795,
+        "recall": 1.0,
+        "f1": 0.931507,
+        "ap50": 0.989264
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 34,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.871795,
+        "recall": 1.0,
+        "f1": 0.931507
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "eyewash",
+      "gt_count": 5,
+      "pred_count": 25,
+      "ap50": 0.261926,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 9,
+        "fn": 4,
+        "precision": 0.1,
+        "recall": 0.2,
+        "f1": 0.133333,
+        "ap50": 0.261926
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 9,
+        "fn": 4,
+        "precision": 0.1,
+        "recall": 0.2,
+        "f1": 0.133333
+      },
+      "eligible": false,
+      "reason": "val GT 数 5 < 10，样本不足"
+    },
+    {
+      "class": "face_shield",
+      "gt_count": 3,
+      "pred_count": 1,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 3 < 10，样本不足"
+    },
+    {
+      "class": "filter_flask",
+      "gt_count": 32,
+      "pred_count": 67,
+      "ap50": 0.797145,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 27,
+        "fp": 17,
+        "fn": 5,
+        "precision": 0.613636,
+        "recall": 0.84375,
+        "f1": 0.710526,
+        "ap50": 0.797145
+      },
+      "recommended": {
+        "threshold": 0.36,
+        "tp": 27,
+        "fp": 12,
+        "fn": 5,
+        "precision": 0.692308,
+        "recall": 0.84375,
+        "f1": 0.760563
+      },
+      "eligible": true,
+      "reason": "F1 0.7105->0.7606，Precision 0.6136->0.6923，Recall 0.8438->0.8438"
+    },
+    {
+      "class": "fire_blanket",
+      "gt_count": 1,
+      "pred_count": 6,
+      "ap50": 0.5,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.333333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "ap50": 0.5
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.333333,
+        "recall": 1.0,
+        "f1": 0.5
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "fire_extinguisher",
+      "gt_count": 2,
+      "pred_count": 4,
+      "ap50": 0.5,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.333333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "ap50": 0.5
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.333333,
+        "recall": 0.5,
+        "f1": 0.4
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "first_aid_kit",
+      "gt_count": 7,
+      "pred_count": 17,
+      "ap50": 0.566117,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.75,
+        "recall": 0.428571,
+        "f1": 0.545455,
+        "ap50": 0.566117
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.75,
+        "recall": 0.428571,
+        "f1": 0.545455
+      },
+      "eligible": false,
+      "reason": "val GT 数 7 < 10，样本不足"
+    },
+    {
+      "class": "fume_hood",
+      "gt_count": 6,
+      "pred_count": 13,
+      "ap50": 0.168317,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 4,
+        "fn": 5,
+        "precision": 0.2,
+        "recall": 0.166667,
+        "f1": 0.181818,
+        "ap50": 0.168317
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 4,
+        "fn": 5,
+        "precision": 0.2,
+        "recall": 0.166667,
+        "f1": 0.181818
+      },
+      "eligible": false,
+      "reason": "val GT 数 6 < 10，样本不足"
+    },
+    {
+      "class": "funnel",
+      "gt_count": 62,
+      "pred_count": 85,
+      "ap50": 0.951384,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 58,
+        "fp": 10,
+        "fn": 4,
+        "precision": 0.852941,
+        "recall": 0.935484,
+        "f1": 0.892308,
+        "ap50": 0.951384
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 58,
+        "fp": 10,
+        "fn": 4,
+        "precision": 0.852941,
+        "recall": 0.935484,
+        "f1": 0.892308
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "glass_rod",
+      "gt_count": 74,
+      "pred_count": 101,
+      "ap50": 0.876961,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 63,
+        "fp": 7,
+        "fn": 11,
+        "precision": 0.9,
+        "recall": 0.851351,
+        "f1": 0.875,
+        "ap50": 0.876961
+      },
+      "recommended": {
+        "threshold": 0.31,
+        "tp": 63,
+        "fp": 3,
+        "fn": 11,
+        "precision": 0.954545,
+        "recall": 0.851351,
+        "f1": 0.9
+      },
+      "eligible": true,
+      "reason": "F1 0.8750->0.9000，Precision 0.9000->0.9545，Recall 0.8514->0.8514"
+    },
+    {
+      "class": "gloves",
+      "gt_count": 2,
+      "pred_count": 7,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "goggles",
+      "gt_count": 5,
+      "pred_count": 8,
+      "ap50": 0.273927,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.5,
+        "recall": 0.2,
+        "f1": 0.285714,
+        "ap50": 0.273927
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.5,
+        "recall": 0.2,
+        "f1": 0.285714
+      },
+      "eligible": false,
+      "reason": "val GT 数 5 < 10，样本不足"
+    },
+    {
+      "class": "heating_mantle",
+      "gt_count": 2,
+      "pred_count": 7,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "hot_plate",
+      "gt_count": 3,
+      "pred_count": 8,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 3 < 10，样本不足"
+    },
+    {
+      "class": "inoculating_loop",
+      "gt_count": 1,
+      "pred_count": 8,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "lab_coat",
+      "gt_count": 4,
+      "pred_count": 12,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 4 < 10，样本不足"
+    },
+    {
+      "class": "lab_jack",
+      "gt_count": 2,
+      "pred_count": 5,
+      "ap50": 0.50495,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.50495
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "magnetic_stirrer",
+      "gt_count": 0,
+      "pred_count": 6,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "measuring_cup",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "measuring_cylinder",
+      "gt_count": 143,
+      "pred_count": 191,
+      "ap50": 0.913267,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 128,
+        "fp": 14,
+        "fn": 15,
+        "precision": 0.901408,
+        "recall": 0.895105,
+        "f1": 0.898246,
+        "ap50": 0.913267
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 128,
+        "fp": 14,
+        "fn": 15,
+        "precision": 0.901408,
+        "recall": 0.895105,
+        "f1": 0.898246
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "mechanical_balance",
+      "gt_count": 3,
+      "pred_count": 5,
+      "ap50": 0.336634,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.5,
+        "recall": 0.333333,
+        "f1": 0.4,
+        "ap50": 0.336634
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.5,
+        "recall": 0.333333,
+        "f1": 0.4
+      },
+      "eligible": false,
+      "reason": "val GT 数 3 < 10，样本不足"
+    },
+    {
+      "class": "microscope",
+      "gt_count": 2,
+      "pred_count": 1,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "mortar_pestle",
+      "gt_count": 84,
+      "pred_count": 95,
+      "ap50": 0.999317,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 84,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.965517,
+        "recall": 1.0,
+        "f1": 0.982456,
+        "ap50": 0.999317
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 84,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.965517,
+        "recall": 1.0,
+        "f1": 0.982456
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "muffle_furnace",
+      "gt_count": 0,
+      "pred_count": 5,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "narrow_mouth_bottle",
+      "gt_count": 42,
+      "pred_count": 59,
+      "ap50": 0.349986,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 15,
+        "fp": 19,
+        "fn": 27,
+        "precision": 0.441176,
+        "recall": 0.357143,
+        "f1": 0.394737,
+        "ap50": 0.349986
+      },
+      "recommended": {
+        "threshold": 0.47,
+        "tp": 15,
+        "fp": 8,
+        "fn": 27,
+        "precision": 0.652174,
+        "recall": 0.357143,
+        "f1": 0.461538
+      },
+      "eligible": true,
+      "reason": "F1 0.3947->0.4615，Precision 0.4412->0.6522，Recall 0.3571->0.3571"
+    },
+    {
+      "class": "nessler_reagent_bottle",
+      "gt_count": 7,
+      "pred_count": 9,
+      "ap50": 1.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 1.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 7 < 10，样本不足"
+    },
+    {
+      "class": "oven",
+      "gt_count": 0,
+      "pred_count": 3,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "pear_shaped_separatory_funnel",
+      "gt_count": 16,
+      "pred_count": 23,
+      "ap50": 0.808341,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 14,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.777778,
+        "recall": 0.875,
+        "f1": 0.823529,
+        "ap50": 0.808341
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 14,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.777778,
+        "recall": 0.875,
+        "f1": 0.823529
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "ph_meter",
+      "gt_count": 4,
+      "pred_count": 7,
+      "ap50": 0.328147,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.333333,
+        "recall": 0.25,
+        "f1": 0.285714,
+        "ap50": 0.328147
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.333333,
+        "recall": 0.25,
+        "f1": 0.285714
+      },
+      "eligible": false,
+      "reason": "val GT 数 4 < 10，样本不足"
+    },
+    {
+      "class": "pipette",
+      "gt_count": 41,
+      "pred_count": 75,
+      "ap50": 0.576951,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 22,
+        "fp": 7,
+        "fn": 19,
+        "precision": 0.758621,
+        "recall": 0.536585,
+        "f1": 0.628571,
+        "ap50": 0.576951
+      },
+      "recommended": {
+        "threshold": 0.24,
+        "tp": 23,
+        "fp": 7,
+        "fn": 18,
+        "precision": 0.766667,
+        "recall": 0.560976,
+        "f1": 0.647887
+      },
+      "eligible": true,
+      "reason": "F1 0.6286->0.6479，Precision 0.7586->0.7667，Recall 0.5366->0.5610"
+    },
+    {
+      "class": "powder_funnel",
+      "gt_count": 5,
+      "pred_count": 15,
+      "ap50": 0.155587,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.155587
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 5 < 10，样本不足"
+    },
+    {
+      "class": "precision_balance",
+      "gt_count": 3,
+      "pred_count": 2,
+      "ap50": 0.336634,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.336634
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 3 < 10，样本不足"
+    },
+    {
+      "class": "reagent_bottle",
+      "gt_count": 19,
+      "pred_count": 24,
+      "ap50": 0.956931,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 18,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9,
+        "recall": 0.947368,
+        "f1": 0.923077,
+        "ap50": 0.956931
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 18,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9,
+        "recall": 0.947368,
+        "f1": 0.923077
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "respirator",
+      "gt_count": 5,
+      "pred_count": 10,
+      "ap50": 0.458746,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.666667,
+        "recall": 0.4,
+        "f1": 0.5,
+        "ap50": 0.458746
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.666667,
+        "recall": 0.4,
+        "f1": 0.5
+      },
+      "eligible": false,
+      "reason": "val GT 数 5 < 10，样本不足"
+    },
+    {
+      "class": "retort_stand",
+      "gt_count": 1,
+      "pred_count": 0,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "rotary_evaporator",
+      "gt_count": 2,
+      "pred_count": 14,
+      "ap50": 1.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 1.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "round_bottom_flask",
+      "gt_count": 133,
+      "pred_count": 213,
+      "ap50": 0.845278,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 117,
+        "fp": 41,
+        "fn": 16,
+        "precision": 0.740506,
+        "recall": 0.879699,
+        "f1": 0.804124,
+        "ap50": 0.845278
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 117,
+        "fp": 41,
+        "fn": 16,
+        "precision": 0.740506,
+        "recall": 0.879699,
+        "f1": 0.804124
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "round_bottom_flask_2_neck",
+      "gt_count": 25,
+      "pred_count": 22,
+      "ap50": 0.697313,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 16,
+        "fp": 1,
+        "fn": 9,
+        "precision": 0.941176,
+        "recall": 0.64,
+        "f1": 0.761905,
+        "ap50": 0.697313
+      },
+      "recommended": {
+        "threshold": 0.23,
+        "tp": 17,
+        "fp": 1,
+        "fn": 8,
+        "precision": 0.944444,
+        "recall": 0.68,
+        "f1": 0.790698
+      },
+      "eligible": true,
+      "reason": "F1 0.7619->0.7907，Precision 0.9412->0.9444，Recall 0.6400->0.6800"
+    },
+    {
+      "class": "round_bottom_flask_3_neck",
+      "gt_count": 84,
+      "pred_count": 136,
+      "ap50": 0.928647,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 80,
+        "fp": 26,
+        "fn": 4,
+        "precision": 0.754717,
+        "recall": 0.952381,
+        "f1": 0.842105,
+        "ap50": 0.928647
+      },
+      "recommended": {
+        "threshold": 0.26,
+        "tp": 80,
+        "fp": 23,
+        "fn": 4,
+        "precision": 0.776699,
+        "recall": 0.952381,
+        "f1": 0.855615
+      },
+      "eligible": true,
+      "reason": "F1 0.8421->0.8556，Precision 0.7547->0.7767，Recall 0.9524->0.9524"
+    },
+    {
+      "class": "rubber_suction_bulb",
+      "gt_count": 44,
+      "pred_count": 44,
+      "ap50": 0.930693,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 41,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.97619,
+        "recall": 0.931818,
+        "f1": 0.953488,
+        "ap50": 0.930693
+      },
+      "recommended": {
+        "threshold": 0.57,
+        "tp": 41,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.931818,
+        "f1": 0.964706
+      },
+      "eligible": true,
+      "reason": "F1 0.9535->0.9647，Precision 0.9762->1.0000，Recall 0.9318->0.9318"
+    },
+    {
+      "class": "safety_shower",
+      "gt_count": 1,
+      "pred_count": 0,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "sand_core_funnel",
+      "gt_count": 2,
+      "pred_count": 11,
+      "ap50": 1.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.571429,
+        "ap50": 1.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 2,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.571429
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "screw_top_glass_bottle",
+      "gt_count": 115,
+      "pred_count": 207,
+      "ap50": 0.796915,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 89,
+        "fp": 35,
+        "fn": 26,
+        "precision": 0.717742,
+        "recall": 0.773913,
+        "f1": 0.74477,
+        "ap50": 0.796915
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 89,
+        "fp": 35,
+        "fn": 26,
+        "precision": 0.717742,
+        "recall": 0.773913,
+        "f1": 0.74477
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "separatory_funnel",
+      "gt_count": 94,
+      "pred_count": 103,
+      "ap50": 0.97813,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 92,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.958333,
+        "recall": 0.978723,
+        "f1": 0.968421,
+        "ap50": 0.97813
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 92,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.958333,
+        "recall": 0.978723,
+        "f1": 0.968421
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "shaker",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "sharps_container",
+      "gt_count": 2,
+      "pred_count": 7,
+      "ap50": 0.50495,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "ap50": 0.50495
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "spatula",
+      "gt_count": 43,
+      "pred_count": 69,
+      "ap50": 0.896057,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 39,
+        "fp": 6,
+        "fn": 4,
+        "precision": 0.866667,
+        "recall": 0.906977,
+        "f1": 0.886364,
+        "ap50": 0.896057
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 39,
+        "fp": 6,
+        "fn": 4,
+        "precision": 0.866667,
+        "recall": 0.906977,
+        "f1": 0.886364
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "spectrophotometer",
+      "gt_count": 1,
+      "pred_count": 0,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "test_tube",
+      "gt_count": 177,
+      "pred_count": 250,
+      "ap50": 0.866043,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 156,
+        "fp": 36,
+        "fn": 21,
+        "precision": 0.8125,
+        "recall": 0.881356,
+        "f1": 0.845528,
+        "ap50": 0.866043
+      },
+      "recommended": {
+        "threshold": 0.3,
+        "tp": 156,
+        "fp": 31,
+        "fn": 21,
+        "precision": 0.834225,
+        "recall": 0.881356,
+        "f1": 0.857143
+      },
+      "eligible": true,
+      "reason": "F1 0.8455->0.8571，Precision 0.8125->0.8342，Recall 0.8814->0.8814"
+    },
+    {
+      "class": "test_tube_brush",
+      "gt_count": 54,
+      "pred_count": 82,
+      "ap50": 0.982324,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 50,
+        "fp": 7,
+        "fn": 4,
+        "precision": 0.877193,
+        "recall": 0.925926,
+        "f1": 0.900901,
+        "ap50": 0.982324
+      },
+      "recommended": {
+        "threshold": 0.32,
+        "tp": 50,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.961538,
+        "recall": 0.925926,
+        "f1": 0.943396
+      },
+      "eligible": true,
+      "reason": "F1 0.9009->0.9434，Precision 0.8772->0.9615，Recall 0.9259->0.9259"
+    },
+    {
+      "class": "test_tube_holder",
+      "gt_count": 16,
+      "pred_count": 21,
+      "ap50": 0.853843,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 13,
+        "fp": 3,
+        "fn": 3,
+        "precision": 0.8125,
+        "recall": 0.8125,
+        "f1": 0.8125,
+        "ap50": 0.853843
+      },
+      "recommended": {
+        "threshold": 0.43,
+        "tp": 13,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.928571,
+        "recall": 0.8125,
+        "f1": 0.866667
+      },
+      "eligible": true,
+      "reason": "F1 0.8125->0.8667，Precision 0.8125->0.9286，Recall 0.8125->0.8125"
+    },
+    {
+      "class": "thermometer",
+      "gt_count": 1,
+      "pred_count": 2,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "three_neck_flask",
+      "gt_count": 24,
+      "pred_count": 28,
+      "ap50": 0.846707,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 21,
+        "fp": 5,
+        "fn": 3,
+        "precision": 0.807692,
+        "recall": 0.875,
+        "f1": 0.84,
+        "ap50": 0.846707
+      },
+      "recommended": {
+        "threshold": 0.3,
+        "tp": 21,
+        "fp": 4,
+        "fn": 3,
+        "precision": 0.84,
+        "recall": 0.875,
+        "f1": 0.857143
+      },
+      "eligible": true,
+      "reason": "F1 0.8400->0.8571，Precision 0.8077->0.8400，Recall 0.8750->0.8750"
+    },
+    {
+      "class": "timer",
+      "gt_count": 1,
+      "pred_count": 3,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "two_neck_flask",
+      "gt_count": 1,
+      "pred_count": 3,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "ultrasonic_cleaner",
+      "gt_count": 2,
+      "pred_count": 8,
+      "ap50": 0.834983,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "ap50": 0.834983
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "uv_lamp",
+      "gt_count": 1,
+      "pred_count": 0,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "vacuum_oven",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "vacuum_pump",
+      "gt_count": 2,
+      "pred_count": 0,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 2 < 10，样本不足"
+    },
+    {
+      "class": "vessel",
+      "gt_count": 1972,
+      "pred_count": 2902,
+      "ap50": 0.803243,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 1551,
+        "fp": 380,
+        "fn": 421,
+        "precision": 0.803211,
+        "recall": 0.786511,
+        "f1": 0.794773,
+        "ap50": 0.803243
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 1551,
+        "fp": 380,
+        "fn": 421,
+        "precision": 0.803211,
+        "recall": 0.786511,
+        "f1": 0.794773
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "volumetric_flask",
+      "gt_count": 259,
+      "pred_count": 446,
+      "ap50": 0.773432,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 206,
+        "fp": 73,
+        "fn": 53,
+        "precision": 0.738351,
+        "recall": 0.795367,
+        "f1": 0.765799,
+        "ap50": 0.773432
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 206,
+        "fp": 73,
+        "fn": 53,
+        "precision": 0.738351,
+        "recall": 0.795367,
+        "f1": 0.765799
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    },
+    {
+      "class": "volumetric_pipette",
+      "gt_count": 23,
+      "pred_count": 30,
+      "ap50": 0.754833,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 16,
+        "fp": 2,
+        "fn": 7,
+        "precision": 0.888889,
+        "recall": 0.695652,
+        "f1": 0.780488,
+        "ap50": 0.754833
+      },
+      "recommended": {
+        "threshold": 0.41,
+        "tp": 16,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.695652,
+        "f1": 0.820513
+      },
+      "eligible": true,
+      "reason": "F1 0.7805->0.8205，Precision 0.8889->1.0000，Recall 0.6957->0.6957"
+    },
+    {
+      "class": "vortex_mixer",
+      "gt_count": 1,
+      "pred_count": 8,
+      "ap50": 0.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "ap50": 0.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 1 < 10，样本不足"
+    },
+    {
+      "class": "wash_bottle",
+      "gt_count": 49,
+      "pred_count": 66,
+      "ap50": 0.989892,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 48,
+        "fp": 10,
+        "fn": 1,
+        "precision": 0.827586,
+        "recall": 0.979592,
+        "f1": 0.897196,
+        "ap50": 0.989892
+      },
+      "recommended": {
+        "threshold": 0.36,
+        "tp": 48,
+        "fp": 6,
+        "fn": 1,
+        "precision": 0.888889,
+        "recall": 0.979592,
+        "f1": 0.932039
+      },
+      "eligible": true,
+      "reason": "F1 0.8972->0.9320，Precision 0.8276->0.8889，Recall 0.9796->0.9796"
+    },
+    {
+      "class": "water_bath",
+      "gt_count": 0,
+      "pred_count": 0,
+      "ap50": null,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "ap50": null
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "eligible": false,
+      "reason": "val GT 数 0 < 10，样本不足"
+    },
+    {
+      "class": "weighing_bottle",
+      "gt_count": 7,
+      "pred_count": 8,
+      "ap50": 1.0,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 1.0
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "eligible": false,
+      "reason": "val GT 数 7 < 10，样本不足"
+    },
+    {
+      "class": "wide_mouth_bottle",
+      "gt_count": 100,
+      "pred_count": 138,
+      "ap50": 0.865782,
+      "baseline": {
+        "threshold": 0.25,
+        "tp": 85,
+        "fp": 17,
+        "fn": 15,
+        "precision": 0.833333,
+        "recall": 0.85,
+        "f1": 0.841584,
+        "ap50": 0.865782
+      },
+      "recommended": {
+        "threshold": 0.25,
+        "tp": 85,
+        "fp": 17,
+        "fn": 15,
+        "precision": 0.833333,
+        "recall": 0.85,
+        "f1": 0.841584
+      },
+      "eligible": false,
+      "reason": "没有阈值同时满足 F1 增益与 Precision/Recall 约束"
+    }
+  ],
+  "notes": [
+    "AP@50 使用 conf>=min_conf 的全部预测计算，不随置信度阈值改变。",
+    "指标为 YOLO val 预测在 IoU=0.5 下的微平均 Precision/Recall/F1；未建模人工硬覆盖和 generic vessel 抑制。",
+    "test 拆分既不推理也不读取；脚本显式拒绝 val 与 train/test 同路径。"
+  ]
+}
