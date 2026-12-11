@@ -43,13 +43,16 @@
 
 - YOLO + OCR + 化学相 + VLM 结构化事实融合
 - 确定性风险规则引擎：触发条件、排除条件、证据链、严重度
-- 调度 Agent 仲裁；审核 Agent 独立复核；无法裁定保持 uncertain
+- 默认架构：VLM 结构化感知 + 确定性规则 + 规则型调度仲裁 + 确定性复核；无法裁定保持 uncertain
+- bbox/IoU/OCR 一对一几何融合，保留同类多实例
+- ByteTrack 区域规则、传感器融合、SQLite 事件库、人工复核历史、框选纠错
+- 流式快慢双路径实测 9.9–15.1 FPS、p95 26–41 ms；VLM/OCR/化学相按候选事件触发
 - 人工纠错记录、approved 硬覆盖、增量导出与轻量微调闸门
 - YOLO 运行时支持重复框抑制、逐类阈值和低置信度复核队列
 - YOLO、OCR、物品 VLM、化学相四阶段并行
 - GUI 模型设置：OpenAI 兼容 base_url、model、API Key、image_format，可测试连接
 - GUI 按钮、移动端布局、键盘操作、错误提示与可访问性修复
-- 不打包、不自动下载 Qwen/Ollama；风险分析复用用户配置模型
+- 不自动下载 Qwen/Ollama；本地 Ollama 由用户自行配置，Qwen2.5-VL 3B 仅作候选复核
 
 ## 运行
 
@@ -73,6 +76,6 @@ Windows 可直接双击 `start_gui.bat`；启动前会运行 `scripts/check_env.
 ## 测试
 
 - 定向校准：8/8 目标风险确认，0 失败；平均约 36.6 秒、2 次 VLM 调用
-- 全量回归：346 passed
+- 全量回归：563 passed
 - GUI/设置专项：8 passed
 - 浏览器可访问性：0 violations
