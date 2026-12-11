@@ -328,6 +328,13 @@ def select_candidates(evaluated: list[dict[str, Any]]) -> tuple[list[dict[str, A
 
 def link_or_copy(source: Path, target: Path, require_hardlink: bool) -> str:
     target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        if os.path.samefile(source, target):
+            return "hardlink"
+        if require_hardlink:
+            raise ValueError(f"existing target is not the required hardlink: {target}")
+        shutil.copy2(source, target)
+        return "copy"
     try:
         os.link(source, target)
         return "hardlink"
@@ -495,12 +502,12 @@ def build_manifest(inputs: dict[str, Any], selected: list[dict[str, Any]], all_r
             "quarantined_accept": 25,
             "accepted_after_quarantine": 331,
             "rejected": 164,
-            "eligible_accepted": len(selected) + len(unused) + len(excluded),
+            "eligible_accepted": len(selected) + len(unused),
             "unused_accept": len(unused),
             "excluded_accept": len(excluded),
             "filter_chain": [
                 {"stage": "accepted_after_quarantine", "count": 331},
-                {"stage": "source_hash_in_strict_train", "count": len(selected) + len(unused) + len(excluded)},
+                {"stage": "source_hash_in_strict_train", "count": len(selected) + len(unused)},
                 {"stage": "selected_after_preserved_quotas", "count": len(selected)},
             ],
             "base_quotas": QUOTAS,
@@ -629,6 +636,9 @@ def verify_output(inputs: dict[str, Any], source_before: dict[str, tuple[int, in
     strict_train_sha = {row["sha256"] for row in inputs["clean_rows"] if row["split"] == "train"}
     check("selected_sources_in_strict_train", all(row["source_image_sha256"] in strict_train_sha for row in selected))
     check("selected_quotas", Counter(row["class"] for row in selected) == Counter(manifest["selection"]["quotas"]))
+    filter_chain = manifest["selection"]["filter_chain"]
+    check("filter_chain_counts", [row["count"] for row in filter_chain] == [331, len(selected) + manifest["selection"]["unused_accept"], len(selected)], filter_chain)
+    check("eligible_accept_count", manifest["selection"]["eligible_accepted"] == len(selected) + manifest["selection"]["unused_accept"])
     aug_rows = [row for row in rows if row["origin"] == "augmentation"]
     check("selected_matches_augmentation_rows", {row["candidate_id"] for row in selected} == {row["candidate_id"] for row in aug_rows})
     check("selected_output_paths_match", {row["output_image"] for row in selected} == {row["image"] for row in aug_rows})
@@ -730,7 +740,7 @@ def write_reports(inputs: dict[str, Any], selected: list[dict[str, Any]], unused
             "class": class_name,
             "quota": quota,
             "accepted": sum(row["class"] == class_name for row in inputs["accept_rows"]),
-            "eligible_accepted": sum(row["class"] == class_name for row in selected) + sum(row["class"] == class_name for row in unused) + sum(row["class"] == class_name for row in excluded),
+            "eligible_accepted": sum(row["class"] == class_name for row in selected) + sum(row["class"] == class_name for row in unused),
             "selected": support["selected_images"],
             "unused_accept": sum(row["class"] == class_name for row in unused),
             "excluded_accept": sum(row["class"] == class_name for row in excluded),
@@ -778,9 +788,9 @@ def write_reports(inputs: dict[str, Any], selected: list[dict[str, Any]], unused
 
 - 数据集：`{OUTPUT}`
 - 构建脚本：`scripts/build_augmented_split.py`
-- 基础划分：`{CLEAN}`（strict）
+- 基础划分：`{CLEAN}`（strict_v2）
 - 选中：**{len(selected)}/331 accept-after-quarantine**；原 accept 356，quarantine 25，reject 164（reject 与 quarantine 候选图像/标签均未打开、未复制、未修改）。
-- 过滤链：331 accept-after-quarantine → {len(selected) + len(unused) + len(excluded)} source hash 命中 strict train → {len(selected)} 按原配额选中；strict 缺失来源 {len(excluded)}，配额未用满 {len(unused)}。
+- 过滤链：331 accept-after-quarantine → {len(selected) + len(unused)} source hash 命中 strict train → {len(selected)} 按原配额选中；strict 缺失来源 {len(excluded)}，配额未用满 {len(unused)}。
 - train：{manifest['counts']['train']}（strict {manifest['clean_counts']['train']} + {len(selected)}）；val：{manifest['counts']['val']}；test：{manifest['counts']['test']}。
 - 配额策略：保留原七类配额，某类 eligible 不足时只减少该类，不重分配名额；因此本批最多 {len(selected)} 张。
 
@@ -818,9 +828,11 @@ strict 图片使用硬链接以节省空间并保证 val/test 字节一致；**�
     (REPORT_ROOT / "REPORT.md").write_text(report, encoding="utf-8")
 
 
-def build(inputs: dict[str, Any]) -> dict[str, Any]:
-    if OUTPUT.exists():
-        raise FileExistsError(f"output already exists: {OUTPUT}; use --verify-only to inspect it")
+def build(inputs: dict[str, Any], resume: bool = False) -> dict[str, Any]:
+    if OUTPUT.exists() and not resume:
+        raise FileExistsError(f"output already exists: {OUTPUT}; use --verify-only or --resume")
+    if resume and (OUTPUT / "manifest.json").exists():
+        raise FileExistsError(f"completed output already exists: {OUTPUT}; use --verify-only")
     source_before = snapshot_tree(CLEAN)
     val_test_rows = [row for row in inputs["clean_rows"] if row["split"] in ("val", "test")]
     val_test_sha = {row["sha256"] for row in val_test_rows}
@@ -845,10 +857,10 @@ def build(inputs: dict[str, Any]) -> dict[str, Any]:
 
     config = dict(inputs["clean_config"])
     config["path"] = str(OUTPUT)
-    OUTPUT.mkdir(parents=True)
+    OUTPUT.mkdir(parents=True, exist_ok=resume)
     for split in SPLITS:
-        (OUTPUT / "images" / split).mkdir(parents=True)
-        (OUTPUT / "labels" / split).mkdir(parents=True)
+        (OUTPUT / "images" / split).mkdir(parents=True, exist_ok=True)
+        (OUTPUT / "labels" / split).mkdir(parents=True, exist_ok=True)
     (OUTPUT / "data.yaml").write_text(yaml.safe_dump(config, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
     with ThreadPoolExecutor(max_workers=12) as executor:
@@ -935,6 +947,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, required=False, help="approved strict baseline dataset; required for build and verify")
     parser.add_argument("--verify-only", action="store_true", help="verify the existing output without rebuilding")
+    parser.add_argument("--resume", action="store_true", help="resume an incomplete output from the same approved base")
     parser.add_argument("--self-test", action="store_true", help="run small assert-based self-checks")
     args = parser.parse_args()
     if args.self_test:
@@ -949,7 +962,7 @@ def main() -> int:
         write_json(REPORT_ROOT / "validation.json", validation)
         print(json.dumps({key: value for key, value in validation.items() if key not in ("checks", "failures")}, ensure_ascii=False, indent=2))
         return 0 if validation["status"] == "passed" else 2
-    result = build(inputs)
+    result = build(inputs, resume=args.resume)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

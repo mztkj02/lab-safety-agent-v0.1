@@ -1,0 +1,183 @@
+{
+  "status": "passed",
+  "dataset": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_aug236",
+  "counts": {
+    "train": 8448,
+    "val": 2161,
+    "test": 933
+  },
+  "total_images": 11542,
+  "selected": {
+    "limit": 312,
+    "selected": 236,
+    "original_accepted": 356,
+    "quarantined_accept": 25,
+    "accepted_after_quarantine": 331,
+    "rejected": 164,
+    "eligible_accepted": 246,
+    "unused_accept": 10,
+    "excluded_accept": 85,
+    "filter_chain": [
+      {
+        "stage": "accepted_after_quarantine",
+        "count": 331
+      },
+      {
+        "stage": "source_hash_in_strict_train",
+        "count": 246
+      },
+      {
+        "stage": "selected_after_preserved_quotas",
+        "count": 236
+      }
+    ],
+    "base_quotas": {
+      "sand_core_funnel": 72,
+      "narrow_mouth_bottle": 48,
+      "spatula": 60,
+      "pear_shaped_separatory_funnel": 48,
+      "centrifuge_tube": 30,
+      "culture_dish": 36,
+      "dropper": 18
+    },
+    "quotas": {
+      "sand_core_funnel": 46,
+      "narrow_mouth_bottle": 15,
+      "spatula": 60,
+      "pear_shaped_separatory_funnel": 48,
+      "centrifuge_tube": 22,
+      "culture_dish": 27,
+      "dropper": 18
+    },
+    "quota_policy": "preserve original per-class quotas; cap at eligible accept count; never reallocate to reach 312",
+    "by_class": {
+      "sand_core_funnel": 46,
+      "narrow_mouth_bottle": 15,
+      "spatula": 60,
+      "pear_shaped_separatory_funnel": 48,
+      "centrifuge_tube": 22,
+      "culture_dish": 27,
+      "dropper": 18
+    },
+    "by_transform": {
+      "rotation": 45,
+      "brightness": 37,
+      "contrast": 43,
+      "blur": 5,
+      "scale": 31,
+      "occlusion": 36,
+      "perspective": 39
+    },
+    "unique_source_images": 177,
+    "algorithm": "Per-class quota; round-robin primary transforms; within each transform prefer the least-used clean source hash, then stable candidate ID."
+  },
+  "class_support": {
+    "sand_core_funnel": {
+      "clean_train_images": 30,
+      "clean_train_instances": 31,
+      "selected_images": 46,
+      "selected_target_instances": 46,
+      "augmented_train_images": 76,
+      "augmented_train_instances": 77
+    },
+    "narrow_mouth_bottle": {
+      "clean_train_images": 51,
+      "clean_train_instances": 64,
+      "selected_images": 15,
+      "selected_target_instances": 21,
+      "augmented_train_images": 66,
+      "augmented_train_instances": 85
+    },
+    "spatula": {
+      "clean_train_images": 67,
+      "clean_train_instances": 140,
+      "selected_images": 60,
+      "selected_target_instances": 139,
+      "augmented_train_images": 127,
+      "augmented_train_instances": 279
+    },
+    "pear_shaped_separatory_funnel": {
+      "clean_train_images": 139,
+      "clean_train_instances": 140,
+      "selected_images": 48,
+      "selected_target_instances": 48,
+      "augmented_train_images": 187,
+      "augmented_train_instances": 188
+    },
+    "centrifuge_tube": {
+      "clean_train_images": 13,
+      "clean_train_instances": 39,
+      "selected_images": 22,
+      "selected_target_instances": 63,
+      "augmented_train_images": 35,
+      "augmented_train_instances": 102
+    },
+    "culture_dish": {
+      "clean_train_images": 45,
+      "clean_train_instances": 48,
+      "selected_images": 27,
+      "selected_target_instances": 28,
+      "augmented_train_images": 72,
+      "augmented_train_instances": 76
+    },
+    "dropper": {
+      "clean_train_images": 158,
+      "clean_train_instances": 312,
+      "selected_images": 18,
+      "selected_target_instances": 40,
+      "augmented_train_images": 176,
+      "augmented_train_instances": 352
+    }
+  },
+  "validation": {
+    "status": "passed",
+    "checks_passed": 37,
+    "checks_total": 37,
+    "counts": {
+      "train": 8448,
+      "val": 2161,
+      "test": 933
+    },
+    "hardlinks_checked": 11306,
+    "copied_images_hashed": 236,
+    "labels_hashed": 11542,
+    "test_image_content_reads": 0,
+    "training_started": false
+  },
+  "leakage": {
+    "status": "passed",
+    "exact_sha256_aug_vs_val_test": [],
+    "exact_dhash_hamming0_aug_vs_val_test": [],
+    "source_group_overlap_aug_vs_val_test": [],
+    "dhash_min_distance_histogram": {
+      "5": 1,
+      "6": 6,
+      "7": 2,
+      "8": 1,
+      "9": 3,
+      "10": 3,
+      "11": 12,
+      "12": 11,
+      "13": 20,
+      "14": 40,
+      "15": 36,
+      "16": 33,
+      "17": 38,
+      "18": 16,
+      "19": 8,
+      "20": 6
+    },
+    "val_file_set_equals_clean": true,
+    "test_file_set_equals_clean": true,
+    "val_image_count": 2161,
+    "test_image_count": 933,
+    "test_image_content_reads": 0,
+    "notes": [
+      "Strict val/test image hashes and dHashes are reused from the independently verified strict manifest; output images are hardlinks and checked with os.path.samefile.",
+      "Hamming 0 is the hard leakage gate. Distances 1-3 are reported as sensitivity warnings, not automatic rejections."
+    ]
+  },
+  "sha256sums_sha256": "78d6db71c72853f5e37378bd8ef906f907336c7448eb58b2d69fd489e90a25b3",
+  "training_started": false,
+  "test_status": "not_read_not_evaluated"
+}

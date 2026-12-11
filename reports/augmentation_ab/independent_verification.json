@@ -1,0 +1,261 @@
+{
+  "status": "passed",
+  "checks_passed": 36,
+  "checks_total": 36,
+  "checks": [
+    {
+      "name": "data_yaml_path",
+      "passed": true,
+      "detail": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_aug236"
+    },
+    {
+      "name": "data_yaml_names",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "data_yaml_splits",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "manifest_data_yaml_hash",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "manifest_image_manifest_hash",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "manifest_selected_hash",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_count",
+      "passed": true,
+      "detail": 236
+    },
+    {
+      "name": "selected_ids_unique",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_accept_only",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_no_reject",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_no_quarantine",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_sources_in_strict_train",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_quotas",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "filter_chain_counts",
+      "passed": true,
+      "detail": [
+        {
+          "stage": "accepted_after_quarantine",
+          "count": 331
+        },
+        {
+          "stage": "source_hash_in_strict_train",
+          "count": 246
+        },
+        {
+          "stage": "selected_after_preserved_quotas",
+          "count": 236
+        }
+      ]
+    },
+    {
+      "name": "eligible_accept_count",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_matches_augmentation_rows",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_output_paths_match",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "selected_output_labels_match",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "output_counts",
+      "passed": true,
+      "detail": {
+        "actual": {
+          "train": 8448,
+          "val": 2161,
+          "test": 933
+        },
+        "expected": {
+          "train": 8448,
+          "val": 2161,
+          "test": 933
+        }
+      }
+    },
+    {
+      "name": "manifest_counts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "image_file_set",
+      "passed": true,
+      "detail": {
+        "extra": [],
+        "missing": []
+      }
+    },
+    {
+      "name": "label_file_set",
+      "passed": true,
+      "detail": {
+        "extra": [],
+        "missing": []
+      }
+    },
+    {
+      "name": "val_equals_clean",
+      "passed": true,
+      "detail": 2161
+    },
+    {
+      "name": "val_no_augmentation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "test_equals_clean",
+      "passed": true,
+      "detail": 933
+    },
+    {
+      "name": "test_no_augmentation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "train_equals_clean_plus_aug",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "leakage_gate",
+      "passed": true,
+      "detail": {
+        "status": "passed",
+        "exact_sha256_aug_vs_val_test": [],
+        "exact_dhash_hamming0_aug_vs_val_test": [],
+        "source_group_overlap_aug_vs_val_test": [],
+        "dhash_min_distance_histogram": {
+          "5": 1,
+          "6": 6,
+          "7": 2,
+          "8": 1,
+          "9": 3,
+          "10": 3,
+          "11": 12,
+          "12": 11,
+          "13": 20,
+          "14": 40,
+          "15": 36,
+          "16": 33,
+          "17": 38,
+          "18": 16,
+          "19": 8,
+          "20": 6
+        },
+        "dhash_hamming_le_3_examples": [],
+        "val_file_set_equals_clean": true,
+        "test_file_set_equals_clean": true,
+        "val_image_count": 2161,
+        "test_image_count": 933,
+        "test_image_content_reads": 0,
+        "notes": [
+          "Strict val/test image hashes and dHashes are reused from the independently verified strict manifest; output images are hardlinks and checked with os.path.samefile.",
+          "Hamming 0 is the hard leakage gate. Distances 1-3 are reported as sensitivity warnings, not automatic rejections."
+        ]
+      }
+    },
+    {
+      "name": "val_test_hardlink_required",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_hash:clean_data_yaml_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_hash:clean_manifest_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_hash:clean_image_manifest_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_hash:candidate_manifest_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_hash:review_csv_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_hash:quarantine_csv_sha256",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "source_hash:accepted_after_quarantine_csv_sha256",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "failures": [],
+  "counts": {
+    "train": 8448,
+    "val": 2161,
+    "test": 933
+  },
+  "hardlinks_checked": 11306,
+  "copied_images_hashed": 236,
+  "labels_hashed": 11542,
+  "test_image_content_reads": 0,
+  "training_started": false
+}
