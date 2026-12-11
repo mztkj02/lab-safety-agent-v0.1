@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from importlib import import_module
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
+from zone_registry import ZoneRegistry, get_default_registry
+
 
 SEVERITIES = {"low", "medium", "high", "uncertain"}
 MIN_FUSION_QUALITY = 0.7
@@ -59,76 +61,19 @@ def _norm(value: Any) -> str:
     return str(value or "").strip().casefold()
 
 
-_ZONE_ALIASES = {
-    "fume hood": "fume hood",
-    "fume cupboard": "fume hood",
-    "hood": "fume hood",
-    "通风橱": "fume hood",
-    "通风柜": "fume hood",
-    "通风厨": "fume hood",
-    "bench": "bench",
-    "实验台": "bench",
-    "台面": "bench",
-    "storage": "storage",
-    "试剂柜": "storage",
-    "药品柜": "storage",
-    "储物柜": "storage",
-}
-_ASCII_ZONE_ALIAS_PATTERN = re.compile(
-    r"(?<![a-z0-9])(" + "|".join(
-        re.escape(key) for key in sorted(
-            (key for key in _ZONE_ALIASES if key.isascii()), key=len, reverse=True,
-        )
-    ) + r")(?![a-z0-9])"
-)
-_ZONE_NEGATIVE_QUALIFIERS = ("other", "different", "outside", "非", "其他", "不同")
-
-
-def _split_alnum(value: str) -> str:
-    return re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", value)
-
-
-def _normalize_zone(value: Any) -> str:
-    text = _norm(value)
-    if not text or text == "unknown":
-        return "unknown"
-    text = re.sub(r"[_\-]+", " ", text)
-    text = _split_alnum(text)
-    text = _ASCII_ZONE_ALIAS_PATTERN.sub(
-        lambda match: _ZONE_ALIASES[match.group(0)], text,
-    )
-    for alias, canonical in _ZONE_ALIASES.items():
-        if not alias.isascii():
-            text = text.replace(alias, canonical)
-    return re.sub(r"\s+", " ", _split_alnum(text)).strip()
-
-
-def _zone_identifier(zone: str) -> str:
-    tokens = re.findall(r"[a-z0-9]+", zone)
-    if not tokens:
-        return ""
-    last = tokens[-1]
-    return last if any(char.isdigit() for char in last) or len(last) == 1 else ""
+def _normalize_zone(value: Any, registry: Optional[ZoneRegistry] = None) -> str:
+    selected = registry if registry is not None else get_default_registry()
+    zone_id, confidence = selected.normalize_location(value)
+    if confidence:
+        return zone_id
+    return re.sub(r"[\s_\-]+", " ", _norm(value)).strip()
 
 
 def _zones_match(left: Any, right: Any) -> bool:
-    """别名归一化后按区域包含关系匹配，但不同编号或“其他区域”绝不互证。"""
-    left_key = _normalize_zone(left)
-    right_key = _normalize_zone(right)
-    if "unknown" in (left_key, right_key):
-        return False
-    if left_key == right_key:
-        return True
-    if any(flag in left_key or flag in right_key for flag in _ZONE_NEGATIVE_QUALIFIERS):
-        return False
-    left_id = _zone_identifier(left_key)
-    right_id = _zone_identifier(right_key)
-    if left_id and right_id and left_id != right_id:
-        return False
-    return (
-        f" {right_key} " in f" {left_key} "
-        or f" {left_key} " in f" {right_key} "
-    )
+    """Only the same registered zone ID can corroborate another event."""
+    left_key = _norm(left)
+    right_key = _norm(right)
+    return left_key not in {"", "unknown"} and left_key == right_key
 
 
 def _parse_timestamp(value: Union[str, datetime, int, float]) -> datetime:
@@ -220,9 +165,10 @@ class SensorEvent:
             raise ValueError(f"传感器事件缺少字段或字段类型错误: {exc}") from exc
 
 
-def _sensor_row(event: Union[SensorEvent, Mapping[str, Any]], index: int) -> Dict[str, Any]:
+def _sensor_row(event: Union[SensorEvent, Mapping[str, Any]], index: int, registry: ZoneRegistry) -> Dict[str, Any]:
     raw = event.to_dict() if isinstance(event, SensorEvent) else event
     sensor = event if isinstance(event, SensorEvent) else SensorEvent.from_dict(event)
+    zone, zone_confidence = registry.normalize_location(sensor.zone)
     lifecycle = _norm(
         raw.get("lifecycle") or raw.get("status") or raw.get("state") or "active"
     )
@@ -230,7 +176,10 @@ def _sensor_row(event: Union[SensorEvent, Mapping[str, Any]], index: int) -> Dic
         "event_id": f"sensor_{index + 1}:{sensor.sensor_id}",
         "kind": "sensor",
         **sensor.to_dict(),
-        "zone_normalized": _normalize_zone(sensor.zone),
+        "zone_raw": sensor.zone,
+        "zone": zone,
+        "zone_normalized": zone,
+        "zone_confidence": zone_confidence,
         "lifecycle": _LIFECYCLE_ALIASES.get(lifecycle, lifecycle or "active"),
         "alarm_id": str(raw.get("alarm_id") or raw.get("event_id") or ""),
         "sample_id": str(raw.get("sample_id") or ""),
@@ -238,7 +187,7 @@ def _sensor_row(event: Union[SensorEvent, Mapping[str, Any]], index: int) -> Dic
     }
 
 
-def _visual_row(event: Any, index: int) -> Dict[str, Any]:
+def _visual_row(event: Any, index: int, registry: ZoneRegistry) -> Dict[str, Any]:
     if isinstance(event, Mapping):
         raw = dict(event)
     elif callable(getattr(event, "to_dict", None)):
@@ -280,8 +229,8 @@ def _visual_row(event: Any, index: int) -> Dict[str, Any]:
             f"视觉事件 {index + 1} 观测时间回退到文件 mtime，时间关联质量不足，不能确认融合风险"
         )
 
-    zone_raw = _norm(raw.get("zone") or raw.get("location") or raw.get("area") or "unknown")
-    zone = zone_raw
+    zone_raw = str(raw.get("zone") or raw.get("location") or raw.get("area") or "unknown")
+    zone, zone_confidence = registry.normalize_location(zone_raw)
     zone_issue = "" if zone != "unknown" else f"视觉事件 {index + 1} 区域未知，未参与区域关联"
     try:
         quality = _quality(raw.get("quality", raw.get("confidence", 0.0)))
@@ -304,8 +253,10 @@ def _visual_row(event: Any, index: int) -> Dict[str, Any]:
         "timestamp": timestamp,
         "timestamp_quality": timestamp_quality,
         "timestamp_quality_score": timestamp_quality_score,
+        "zone_raw": zone_raw,
         "zone": zone,
-        "zone_normalized": _normalize_zone(zone),
+        "zone_normalized": zone,
+        "zone_confidence": zone_confidence,
         "severity": severity,
         "source": source,
         "quality": quality,
@@ -396,26 +347,34 @@ def _temperature_c(value: Any, unit: Any) -> Optional[float]:
     return None
 
 
-def _scene_profile(zone: str, scene_model: Optional[Mapping[str, Mapping[str, Any]]]) -> Dict[str, Any]:
+def _scene_profile(
+    zone: str,
+    scene_model: Optional[Mapping[str, Mapping[str, Any]]],
+    registry: Optional[ZoneRegistry] = None,
+) -> Dict[str, Any]:
+    registry = registry if registry is not None else get_default_registry()
     profiles = {
-        _normalize_zone(key): {**DEFAULT_ZONE_PROFILE, **value}
+        key: {**DEFAULT_ZONE_PROFILE, **value}
         for key, value in DEFAULT_SCENE_MODEL.items()
     }
+    for registered in registry.zones:
+        base = profiles.get(registered.zone_type, DEFAULT_ZONE_PROFILE)
+        profiles[registered.zone_id] = {**base, **registered.sensor_profile}
     if scene_model is not None:
         if not isinstance(scene_model, Mapping):
             raise TypeError("scene_model 必须是区域配置对象")
         for zone_key, profile in scene_model.items():
             if not isinstance(profile, Mapping):
                 raise TypeError(f"scene_model[{zone_key!r}] 必须是对象")
-            key = _normalize_zone(zone_key)
+            key = _normalize_zone(zone_key, registry)
             base = profiles.get(key, DEFAULT_ZONE_PROFILE)
             profiles[key] = {**base, **profile}
-    zone_key = _normalize_zone(zone)
+    zone_key = _normalize_zone(zone, registry)
     selected = profiles.get(zone_key)
     if selected is None:
-        candidates = [key for key in profiles if _zones_match(zone_key, key)]
-        if candidates:
-            selected = profiles[max(candidates, key=len)]
+        registered = registry.get(zone_key)
+        if registered is not None:
+            selected = profiles.get(registered.zone_type)
     profile = dict(selected or DEFAULT_ZONE_PROFILE)
     try:
         profile["temperature_limit_c"] = float(profile["temperature_limit_c"])
@@ -648,27 +607,29 @@ def fuse_events(
     time_window_seconds: float = 30.0,
     scene_model: Optional[Mapping[str, Mapping[str, Any]]] = None,
     alarm_cooldown_seconds: float = DEFAULT_ALARM_COOLDOWN_SECONDS,
+    zone_registry: Optional[ZoneRegistry] = None,
 ) -> Dict[str, Any]:
-    """按区域别名/包含关系、绝对时间差不超过窗口关联视觉与传感器事件。
+    """按统一 zone_id、绝对时间差不超过窗口关联视觉与传感器事件。
 
     视觉事件接受 dict 或 ``RiskFinding``；``RiskFinding.location`` 作为区域，
     调用方须补充 ``timestamp``（现有核心类型没有该字段）。报警按 lifecycle
     去重，并在 resolved 后应用 cooldown。返回观测事实与推断风险分离的 JSON 可序列化字典。
     """
+    registry = zone_registry if zone_registry is not None else get_default_registry()
     window = float(time_window_seconds)
     if not math.isfinite(window) or window < 0:
         raise ValueError("time_window_seconds 必须是非负有限数")
     cooldown = float(alarm_cooldown_seconds)
     if not math.isfinite(cooldown) or cooldown < 0:
         raise ValueError("alarm_cooldown_seconds 必须是非负有限数")
-    visuals = [_visual_row(event, index) for index, event in enumerate(visual_events)]
-    sensors = [_sensor_row(event, index) for index, event in enumerate(sensor_events)]
+    visuals = [_visual_row(event, index, registry) for index, event in enumerate(visual_events)]
+    sensors = [_sensor_row(event, index, registry) for index, event in enumerate(sensor_events)]
     risk_sensors = _select_alarm_sensors(sensors, cooldown)
     risks: List[Dict[str, Any]] = []
     missing: List[str] = [issue for row in visuals for issue in row.get("_issues", [])]
 
     for sensor in risk_sensors:
-        profile = _scene_profile(sensor["zone"], scene_model)
+        profile = _scene_profile(sensor["zone"], scene_model, registry)
         kind = _sensor_kind(sensor["type"])
         if kind in _GAS_TYPES:
             risk = _gas_risk(sensor, visuals, window)
@@ -692,7 +653,7 @@ def fuse_events(
             missing.append(f"视觉事件 {visual['event_id']} 未关联到同区同时窗传感器，未参与融合")
 
     for zone in dict.fromkeys(visual["zone"] for visual in visuals if visual["zone"] != "unknown"):
-        if _scene_profile(zone, scene_model)["gas_monitoring_expected"]:
+        if _scene_profile(zone, scene_model, registry)["gas_monitoring_expected"]:
             has_gas = any(
                 _zones_match(sensor["zone"], zone) and _sensor_kind(sensor["type"]) in _GAS_TYPES
                 for sensor in sensors

@@ -16,6 +16,8 @@ from numbers import Integral
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
+from zone_registry import ZoneRegistry, get_default_registry
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "tracking.json"
@@ -558,6 +560,7 @@ class TrackingEngine:
         *,
         tracker: Any = None,
         config_path: Optional[Union[str, Path]] = None,
+        zone_registry: Optional[ZoneRegistry] = None,
     ):
         if isinstance(config, (str, Path)):
             payload = load_tracking_config(config)
@@ -568,6 +571,7 @@ class TrackingEngine:
         else:
             payload = load_tracking_config(config_path)
         self.config = payload
+        self._zone_registry = zone_registry if zone_registry is not None else get_default_registry()
         self.enabled = _as_bool(payload.get("enabled", True))
         self.classes = self._string_set(payload.get("classes", ["person", "smoke", "flame"]), "classes")
         self.min_confidence = _finite_number(payload.get("min_confidence", 0.25), "min_confidence", 0.0, 1.0)
@@ -626,14 +630,21 @@ class TrackingEngine:
         for raw_zone in raw_zones:
             if not isinstance(raw_zone, Mapping):
                 raise ValueError("each zone must be an object")
-            name = str(raw_zone.get("name") or "").strip()
+            raw_name = str(raw_zone.get("name") or "").strip()
+            zone_id, zone_confidence = self._zone_registry.normalize_location(raw_name)
+            registered = self._zone_registry.get(zone_id) if zone_confidence else None
+            name = zone_id if zone_confidence else raw_name
             polygon_raw = raw_zone.get("polygon")
+            coordinates = str(raw_zone.get("coordinates", "pixel")).strip().casefold()
+            reference_raw = raw_zone.get("reference_size")
+            if polygon_raw is None and registered is not None:
+                polygon_raw = [list(point) for point in registered.polygon]
+                coordinates = str(raw_zone.get("coordinates", registered.coordinates)).strip().casefold()
+                reference_raw = raw_zone.get("reference_size", registered.reference_size)
             if not name or name in self._zones:
                 raise ValueError("zone names must be non-empty and unique")
             if not isinstance(polygon_raw, list) or len(polygon_raw) < 3:
                 raise ValueError(f"zone {name} needs a polygon with at least three points")
-            coordinates = str(raw_zone.get("coordinates", "pixel")).strip().casefold()
-            reference_raw = raw_zone.get("reference_size")
             if reference_raw is not None and coordinates not in {"pixel", "absolute", "reference"}:
                 raise ValueError(f"zone {name} reference_size cannot be combined with {coordinates} coordinates")
             if reference_raw is not None:
