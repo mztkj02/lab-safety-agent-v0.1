@@ -58,5 +58,5 @@
 - 旧划分发现 train/val/test  exact/near duplicate，旧 91.61% 不再作为完全独立结果。
 - 新划分：`unified_v4_clean_strict_v2`，train 8,212 / val 2,161 / test 933；机械审计与 16 页语义复核通过。
 - 增强集：`unified_v4_clean_aug236`，train 8,448；val/test 与 strict_v2 完全一致。
-- 当前基线：YOLO26m，60 轮，batch 8；第 45 轮 val mAP@50 0.5780、mAP@50:95 0.4758，最佳为第 44 轮 mAP@50 0.5872、mAP@50:95 0.4827。
+- 当前基线：YOLO26m，60 轮，batch 8；第 47 轮 val mAP@50 0.5864、mAP@50:95 0.4741，最佳为第 44 轮 mAP@50 0.5872、mAP@50:95 0.4827。
 - 训练脚本增加 `--skip-test --no-export`，val 闸门通过前不读 test、不覆盖项目模型。
