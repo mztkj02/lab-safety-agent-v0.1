@@ -52,3 +52,11 @@
 - 项目实拍图：22/35 有检测；平均 GPU 164.6 ms，CPU 255.6 ms
 - 最弱类：sand_core_funnel 0.25、narrow_mouth_bottle 0.613、spatula 0.685、pear_shaped_separatory_funnel 0.686
 - 结论：mAP@50 已到 91.6%，但尚未达到 95%；需继续补长尾数据或轻量微调
+
+## 严格数据重训（2026-12-11 晚间）
+
+- 旧划分发现 train/val/test  exact/near duplicate，旧 91.61% 不再作为完全独立结果。
+- 新划分：`unified_v4_clean_strict_v2`，train 8,212 / val 2,161 / test 933；机械审计与 16 页语义复核通过。
+- 增强集：`unified_v4_clean_aug236`，train 8,448；val/test 与 strict_v2 完全一致。
+- 当前基线：YOLO26m，60 轮，batch 8；第 42 轮 val mAP@50 0.5722、mAP@50:95 0.4629。
+- 训练脚本增加 `--skip-test --no-export`，val 闸门通过前不读 test、不覆盖项目模型。
