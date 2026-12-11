@@ -72,10 +72,12 @@ TRUSTED_PPE_SOURCES = {"ppe_precheck", "manual", "structured_fact", "local_detec
 TRUSTED_LABEL_SOURCES = {"label_precheck", "reagent_precheck", "ocr_label", "manual", "structured_fact"}
 TRUSTED_REAGENT_STATE_SOURCES = TRUSTED_LABEL_SOURCES | {"local_detector"}
 HEAT_KINDS = {"heat_source", "heating", "heater", "burner", "hot_plate"}
+GENERIC_HEAT_IDS = {"热源", "heat_source", "heating_source", "hot_source"}
 HEAT_NAMES = {
     "本生灯", "酒精灯", "加热板", "电热板", "磁力搅拌加热板", "加热套",
-    "电热套", "马弗炉", "烘箱", "真空干燥箱", "bunsen burner", "alcohol lamp",
-    "hot plate", "heating mantle", "muffle furnace", "oven",
+    "电热套", "马弗炉", "烘箱", "真空干燥箱", "蜡烛", "点燃的蜡烛", "燃烧的蜡烛",
+    "明火", "火焰", "燃烧器", "电热炉", "加热炉", "bunsen burner", "alcohol lamp",
+    "hot plate", "heating mantle", "muffle furnace", "oven", "candle", "burner",
 }
 REAGENT_KINDS = {
     "reagent", "reagent_container", "chemical", "chemical_container",
@@ -237,7 +239,11 @@ def _number(value: Any) -> Optional[float]:
 
 
 def _confidence(row: Mapping[str, Any], default: float) -> float:
-    value = _number(row.get("confidence"))
+    value = row.get("confidence")
+    if isinstance(value, bool):
+        # 模型偶尔把 confidence 写成 true/false；true 按清晰可见的最低档 0.8 处理。
+        return 0.8 if value else 0.0
+    value = _number(value)
     if value is None:
         return default
     return max(0.0, min(1.0, value))
@@ -269,6 +275,22 @@ def _item_id(row: Mapping[str, Any], index: int = 0) -> str:
 
 def _location(row: Mapping[str, Any], default: str = "unknown") -> str:
     return str(row.get("location") or default).strip() or default
+
+
+def _readable_label_text(value: Any) -> str:
+    """把模型常用的“无法辨认”等状态占位文本视作空标签。"""
+    text = str(value or "").strip()
+    normalized = _norm(text)
+    placeholders = {
+        "", "无", "none", "null", "unknown", "未知", "无法辨认", "不清楚", "不清晰",
+        "模糊", "看不清", "无法读取", "标签内容无法辨认", "标签模糊无法辨认",
+        "标签内容不清晰", "标签不清晰", "字迹模糊", "字迹无法辨认",
+    }
+    if normalized in placeholders or any(
+        cue in normalized for cue in ("无法辨认", "看不清", "不清晰", "模糊", "无法读取", "未知")
+    ):
+        return ""
+    return text
 
 
 def normalize_item_rows(rows: Sequence[Any]) -> List[Dict[str, Any]]:
@@ -313,21 +335,24 @@ def _alias_hit(text: Any, alias: Any) -> bool:
 
 
 def _is_heat(row: Mapping[str, Any]) -> bool:
+    name_id = _norm(f"{row.get('name') or ''} {row.get('id') or ''}")
     return (
         _norm(row.get("kind")) in HEAT_KINDS
         or _norm(row.get("category")) in {"加热与温控", "热源", "heating", "heat_source"}
         or _norm(row.get("name")) in HEAT_NAMES
         or _norm(row.get("id")) in HEAT_NAMES
+        or any(cue in name_id for cue in ("点燃的蜡烛", "燃烧的蜡烛", "明火", "正在燃烧", "燃烧器"))
     )
 
 
 def _heat_active(row: Mapping[str, Any]) -> Optional[bool]:
     if isinstance(row.get("active"), bool):
         return row["active"]
-    text = _norm(" ".join(str(row.get(key) or "") for key in ("evidence", "observation")))
+    text = _norm(" ".join(str(row.get(key) or "") for key in ("name", "id", "evidence", "observation")))
     if any(cue in text for cue in ("未点燃", "没有点燃", "未工作", "断电", "冷却", "面板全暗", "熄灭")):
         return False
-    if any(cue in text for cue in ("点燃的火焰", "明火", "正在加热", "加热中", "发红", "工作中")):
+    if any(cue in text for cue in ("点燃的火焰", "明火", "正在加热", "加热中", "发红", "工作中",
+                                   "点燃的蜡烛", "燃烧的蜡烛", "正在燃烧")):
         return True
     return None
 
@@ -341,22 +366,29 @@ def _is_reagent(row: Mapping[str, Any]) -> bool:
 
 
 def _is_combustible(row: Mapping[str, Any]) -> bool:
+    name_id = _norm(f"{row.get('name') or ''} {row.get('id') or ''}")
     return (
         _norm(row.get("hazard_class")) in COMBUSTIBLE_HAZARDS
         or _hazard_class(row.get("hazard_class")) in COMBUSTIBLE_HAZARDS
         or row.get("combustible") is True
         or _norm(row.get("kind")) in COMBUSTIBLE_KINDS
         or _norm(row.get("material")) in COMBUSTIBLE_MATERIALS
+        or any(cue in name_id for cue in (
+            "纸巾", "卫生纸", "纸箱", "纸张", "抹布", "塑料瓶", "塑料量筒", "塑料洗瓶",
+            "塑料离心管", "塑料管",
+        ))
     )
 
 
 def _looks_like_reagent_container(row: Mapping[str, Any]) -> bool:
     if _is_reagent(row) or _is_food(row):
         return bool(_is_reagent(row))
-    text = " ".join(str(row.get(key) or "") for key in ("name", "category", "kind")).lower()
-    cues = ("试剂", "溶剂", "药瓶", "棕色瓶", "透明瓶", "塑料瓶", "玻璃瓶",
+    text = " ".join(str(row.get(key) or "") for key in ("name", "category", "kind", "id", "evidence", "observation")).lower()
+    cues = ("试剂", "溶剂", "药瓶", "棕色瓶", "透明瓶", "玻璃瓶",
             "小瓶", "溶剂桶", "试剂桶", "化学容器", "未确认试剂")
-    return any(cue in text for cue in cues)
+    return any(cue in text for cue in cues) or (
+        "塑料" in text and "瓶" in text and any(cue in text for cue in ("大", "容量", "溶剂", "试剂", "桶"))
+    )
 
 
 def _is_food(row: Mapping[str, Any]) -> bool:
@@ -412,7 +444,7 @@ def _link_ocr(items: List[Dict[str, Any]], ocr_rows: List[Dict[str, Any]]) -> Li
                 target["confidence"] = min(_confidence(target, 0.0), _confidence(row, 1.0))
             else:
                 target["confidence"] = _confidence(row, 1.0)
-        if target.get("label_text") and not target.get("label_status"):
+        if _readable_label_text(target.get("label_text")) and not target.get("label_status"):
             target["label_status"] = "present"
     return linked
 
@@ -433,7 +465,15 @@ def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]
         if target_id is None or str(target_id) not in by_id:
             continue
         target = by_id[str(target_id)]
-        if _looks_like_reagent_container(target):
+        material_container = (
+            _norm(target.get("material")) in {"塑料", "玻璃", "plastic", "glass"}
+            and any(cue in _norm(f"{target.get('name') or ''} {target.get('id') or ''}")
+                    for cue in ("瓶", "桶", "杯"))
+            and not any(cue in _norm(f"{target.get('name') or ''} {target.get('id') or ''}")
+                        for cue in ("烧杯", "试管", "容量瓶", "锥形瓶", "圆底烧瓶", "培养皿"))
+            and not _is_food(target)
+        )
+        if _looks_like_reagent_container(target) or material_container:
             target["is_reagent"] = True
         for key in (*state_keys, *label_keys):
             if key in row:
@@ -489,7 +529,15 @@ def _direct_identity(item: Mapping[str, Any], inventory: List[Dict[str, Any]]) -
         }
     name = str(item.get("name") or "").strip()
     hazard = _hazard_class(item.get("hazard_class")) or ("combustible" if _is_combustible(item) else "")
-    if trusted and ((name and name != "未确认试剂") or hazard):
+    flammable_corroborated = (
+        hazard != "flammable" or _source(item) in {"ocr", "ocr_label", "inventory", "registry", "manual",
+                                                     "manual_registry", "chemical_equality", "chemical_eq",
+                                                     "chem_eq", "rule_engine", "chemical_rules"}
+        or matched is not None or item.get("hazard_verified") is True
+        or item.get("identity_verified") is True
+        or bool(_readable_label_text(item.get("label_text")))
+    )
+    if trusted and flammable_corroborated and ((name and name != "未确认试剂") or hazard):
         return {
             "verified": True,
             "name": name,
@@ -504,7 +552,8 @@ def _direct_identity(item: Mapping[str, Any], inventory: List[Dict[str, Any]]) -
         "hazard_class": hazard,
         "source": _source(item),
         "confidence": _confidence(item, 0.0),
-        "uncertainty": "未确认试剂身份或危害类别（须 OCR、登记表或人工事实）",
+        "uncertainty": ("易燃液体身份缺少可读标签、登记表或人工核实" if hazard == "flammable"
+                        else "未确认试剂身份或危害类别（须 OCR、登记表或人工事实）"),
     }
 
 
@@ -583,13 +632,22 @@ def _relations(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _relation_score(row: Mapping[str, Any]) -> Tuple[int, float]:
+    complete = sum(row.get(key) is not None for key in (
+        "distance_cm", "distance_verified", "same_surface", "protective_barrier",
+        "touching", "directly_adjacent", "confidence",
+    ))
+    return complete, _confidence(row, 0.0)
+
+
 def _find_relation(rows: List[Dict[str, Any]], left: str, right: str) -> Optional[Dict[str, Any]]:
+    matches = []
     for row in rows:
         a = str(row.get("left_id") or row.get("a") or "")
         b = str(row.get("right_id") or row.get("b") or "")
         if (a == left and b == right) or (a == right and b == left):
-            return row
-    return None
+            matches.append(row)
+    return max(matches, key=_relation_score) if matches else None
 
 
 def _distance_verified(row: Mapping[str, Any]) -> bool:
@@ -843,6 +901,12 @@ def _flammable_rule(
     out: List[Dict[str, Any]] = []
     rule_id = "RR-FLAMMABLE-HEAT-001"
     heats = [(idx, item) for idx, item in enumerate(items) if _is_heat(item)]
+    specific_heats = [
+        (idx, item) for idx, item in heats
+        if _norm(item.get("id")) not in GENERIC_HEAT_IDS
+        and _norm(item.get("name")) not in GENERIC_HEAT_IDS
+    ]
+    heats = specific_heats or heats
     fuels = [
         (idx, item) for idx, item in enumerate(items)
         if not _is_heat(item) and (
@@ -857,6 +921,15 @@ def _flammable_rule(
             if heat_id == fuel_id:
                 continue
             relation = _find_relation(relations, heat_id, fuel_id)
+            if relation is None and len(heats) == 1:
+                generic_matches = []
+                for row in relations:
+                    a = str(row.get("left_id") or row.get("a") or "")
+                    b = str(row.get("right_id") or row.get("b") or "")
+                    other = b if a == fuel_id else a if b == fuel_id else ""
+                    if other in GENERIC_HEAT_IDS:
+                        generic_matches.append(row)
+                relation = max(generic_matches, key=_relation_score) if generic_matches else None
             if relation is None:
                 if fuel.get("near_heat") is not True:
                     continue
@@ -867,16 +940,24 @@ def _flammable_rule(
                     )
                 }
             location = _location(fuel, _location(heat))
+            distance = _number(relation.get("distance_cm"))
+            touching = any(relation.get(key) is True for key in ("touching", "directly_adjacent"))
+            effective_distance = 0 if touching and distance is None else distance
+            distance_verified = _distance_verified(relation) or touching
+            protective_barrier = relation.get("protective_barrier")
+            if touching and protective_barrier is None:
+                protective_barrier = False
             chain = [
                 _fact("热源", heat, {"name": heat.get("name"), "active": active}),
                 _fact("候选易燃物", fuel, {"name": fuel.get("name"), "kind": fuel.get("kind")}),
                 _fact("距离与空间关系", relation, {
-                    "distance_cm": relation.get("distance_cm"),
-                    "distance_verified": _distance_verified(relation),
+                    "distance_cm": effective_distance,
+                    "distance_verified": distance_verified,
                     "same_surface": relation.get("same_surface"),
-                    "protective_barrier": relation.get("protective_barrier"),
+                    "protective_barrier": protective_barrier,
                     "touching": relation.get("touching"),
                     "directly_adjacent": relation.get("directly_adjacent"),
+                    "contact_inferred_distance": touching and distance is None,
                 }),
             ]
             identity = identities[fuel_id]
@@ -911,13 +992,12 @@ def _flammable_rule(
             if relation.get("protective_barrier") is True:
                 emit("rejected", "uncertain", "两者之间存在有效防火隔挡")
                 continue
-            distance = _number(relation.get("distance_cm"))
-            touching = any(relation.get(key) is True for key in ("touching", "directly_adjacent"))
-            distance_ok = _distance_verified(relation) and (
-                (distance is not None and distance >= 0) or (distance is None and touching)
+            distance_ok = distance_verified and (
+                (effective_distance is not None and effective_distance >= 0)
+                or (effective_distance is None and touching)
             )
-            if distance_ok and distance is not None and distance > MAX_HEAT_DISTANCE_CM:
-                emit("rejected", "uncertain", f"可靠距离 {distance:g} cm 超过 {MAX_HEAT_DISTANCE_CM:g} cm 阈值")
+            if distance_ok and effective_distance is not None and effective_distance > MAX_HEAT_DISTANCE_CM:
+                emit("rejected", "uncertain", f"可靠距离 {effective_distance:g} cm 超过 {MAX_HEAT_DISTANCE_CM:g} cm 阈值")
                 continue
             if identity["verified"] and identity["hazard_class"] and identity["hazard_class"] not in COMBUSTIBLE_HAZARDS:
                 emit("rejected", "uncertain", f"已确认危害类别为 {identity['hazard_class']}，不是易燃/可燃物")
@@ -930,7 +1010,7 @@ def _flammable_rule(
                 missing.append("缺少可靠的非负距离")
             if relation.get("same_surface") is not True:
                 missing.append("是否同一台面未知")
-            if relation.get("protective_barrier") is not False:
+            if protective_barrier is not False:
                 missing.append("是否存在有效防火隔挡未知")
             if not identity["verified"] or identity["hazard_class"] not in COMBUSTIBLE_HAZARDS:
                 missing.append(identity["uncertainty"] or "未确认该物品为易燃/可燃物")
@@ -939,7 +1019,9 @@ def _flammable_rule(
             if missing:
                 emit("uncertain", "uncertain", "具备热源与候选物品的关系线索，但关键事实不足", _join(missing))
                 continue
-            distance_text = f"{distance:g} cm" if distance is not None else "直接接触/紧贴"
+            distance_text = ("直接接触/紧贴" if touching and distance is None
+                             else f"{effective_distance:g} cm" if effective_distance is not None
+                             else "直接接触/紧贴")
             emit(
                 "confirmed", "high",
                 f"工作中的{heat.get('name') or '热源'}与已确认易燃/可燃物{identity['name'] or fuel.get('name')}"
@@ -1101,7 +1183,10 @@ def _reagent_rule(
         )
         if any(key in item for key in label_keys):
             label_status = _norm(item.get("label_status"))
-            label_text = str(item.get("label_text") or "").strip()
+            raw_label_text = str(item.get("label_text") or "").strip()
+            label_text = _readable_label_text(raw_label_text)
+            if label_status in {"present", "readable", "clear"} and raw_label_text and not label_text:
+                label_status = "illegible"
             checked = item.get("label_check_complete") is True or item.get("all_sides_checked") is True
             ghs_visible = item.get("ghs_visible")
             label_confidence = _confidence({"confidence": item.get("label_check_confidence")}, confidence)

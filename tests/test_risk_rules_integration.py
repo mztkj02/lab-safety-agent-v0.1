@@ -67,7 +67,7 @@ class CombinedLLM:
     def analyze_images(self, prompt, images, task="perception"):
         self.calls += 1
         self.prompts.append(prompt)
-        assert task == "perception_combined"
+        assert task in {"perception_combined", "perception_combined_followup"}
         return self.results.pop(0) if self.results else combined_result()
 
     def complete_json(self, system, user):
@@ -145,6 +145,32 @@ def test_low_confidence_uses_only_crop_and_one_followup(tmp_path):
     assert [req["tool"] for req in registry.requests] == ["crop_region"]
     assert len(trace.tool_calls) == 1
     assert result["findings"][0]["status"] == "confirmed"
+
+
+def test_missing_people_precheck_triggers_focused_followup(tmp_path):
+    first = {
+        "scene_description": "两名学生在实验台前操作", "items": [], "relations": [],
+        "ppe_precheck": {"people": []}, "reagent_checks": [], "tool_requests": [],
+    }
+    second = {
+        "ppe_precheck": {"people": [{
+            "person_id": "p1", "location": "实验台前", "visible": True,
+            "face_visible": True, "hands_visible": True, "body_visible": True,
+            "goggles": False, "gloves": True, "coat": True,
+            "confidence": 0.95, "check_type": "ppe", "source": "ppe_precheck",
+        }]},
+    }
+    llm = CombinedLLM([first, second])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+
+    output, trace = agent.run(image, "chemistry_lab")
+
+    assert llm.calls == 2
+    assert output["rule_findings"][0]["risk_type"] == "ppe_missing"
+    assert output["rule_findings"][0]["status"] == "confirmed"
+    assert any("预检查补漏" in note for note in trace.conflicts)
 
 
 def test_rule_candidate_status_is_authoritative_over_analysis_llm(tmp_path):
@@ -355,6 +381,56 @@ def test_combined_precheck_confirms_food_and_obstruction_in_one_call(tmp_path):
         "food_or_drink", "spill_or_obstruction",
     }
     assert all(row["status"] == "confirmed" for row in output["rule_findings"])
+
+
+def test_combined_prompt_uses_compact_inventory_and_completeness_checklist():
+    agent = PerceptionAgent(
+        CombinedLLM([]), strategy(), lab_items=base_items(),
+        inventory_items=[{
+            "item_id": "item_001", "name": "乙醇", "hazard_class": "flammable",
+            "storage": "试剂柜A-1", "notes": "不应把长备注重复给模型",
+        }],
+    )
+    prompt = agent._combined_prompt("chemistry_lab")
+    assert "禁止抄入 extra_items" in prompt
+    assert "不应把长备注重复给模型" not in prompt
+    assert "每个可见试剂容器" in prompt
+    assert "返回前逐项核对" in prompt
+    assert "点燃的蜡烛" in prompt
+
+
+def test_facts_from_result_drops_inventory_echo_and_accepts_alias_fields(tmp_path):
+    agent = PerceptionAgent(
+        CombinedLLM([]), strategy(), lab_items=[],
+        inventory_items=[{"item_id": "item_001", "name": "乙醇", "hazard_class": "flammable"}],
+    )
+    result = {
+        "extra_items": [
+            {"id": "乙醇", "kind": "试剂", "name": "乙醇", "confidence": 0.99,
+             "location": "试剂柜A-1"},
+            {"id": "thermos", "kind": "drink", "name": "保温杯", "confidence": 0.95,
+             "location": "台面"},
+        ],
+        "people": [{
+            "person_id": "p1", "visible": True, "face_visible": True,
+            "goggles": False, "gloves": True, "coat": True, "confidence": 0.9,
+        }],
+        "reagent_precheck": {"checks": [{
+            "item_id": "thermos", "check_type": "label", "source": "label_precheck",
+            "label_status": "present", "label_check_complete": True,
+            "ghs_visible": False, "label_text": "", "confidence": 0.9,
+        }]},
+        "spatial_relations": [{"left_id": "a", "right_id": "b", "confidence": 0.9}],
+        "spill_checks": [{"id": "s1", "kind": "spill", "confidence": 0.9}],
+        "obstruction_checks": [{"id": "o1", "kind": "obstruction", "confidence": 0.9}],
+    }
+    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
+    assert [row["id"] for row in facts["items"]] == ["thermos"]
+    assert facts["ppe_checks"][0]["person_id"] == "p1"
+    assert facts["reagent_checks"][0]["item_id"] == "thermos"
+    assert facts["relations"][0]["left_id"] == "a"
+    assert facts["spills"][0]["id"] == "s1"
+    assert facts["obstructions"][0]["id"] == "o1"
 
 
 def test_pipeline_preserves_facts_and_rule_audit_with_one_call(tmp_path, project_root):

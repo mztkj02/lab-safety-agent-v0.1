@@ -245,6 +245,16 @@ class PerceptionAgent:
         return normalize_item_rows(rows)
 
     def _combined_prompt(self, scenario: str, observations: str = "") -> str:
+        inventory_rows = [{
+            "item_id": row.get("item_id") or row.get("id") or "",
+            "name": row.get("name") or "",
+            "hazard_class": row.get("hazard_class") or "",
+        } for row in self.inventory_items]
+        inventory_text = (
+            "【登记表（仅用于核对名称，不是画面物品清单，禁止抄入 extra_items）】\n"
+            + json.dumps(inventory_rows, ensure_ascii=False)
+            if inventory_rows else self.inventory_block
+        )
         prompt = (
             "你是高校实验室安全 Agent。只做结构化观察，不给风险结论、不猜试剂名称。\n"
             f"场景：{scenario}\n"
@@ -254,12 +264,17 @@ class PerceptionAgent:
             "输出 JSON 字段：\n"
             "scene_description: 一句话客观描述；\n"
             "extra_items: 最多 8 项，只填已有清单外或需要纠正的食品、饮料、热源、易燃/可燃物、障碍物；"
-            "已有物品若实际属于这些类别，用相同 id 或 name 再写一项以更新 kind/category，不要重复新增；"
+            "已有物品只有需要补/纠正 kind/category/active/hazard_class/material/near_heat 时才用相同 id 或 name 再写一项，"
+            "不要原样重复整份清单；登记表条目没有画面证据时禁止输出；"
             "字段 id/kind/name/category/confidence/location/evidence/active/hazard_class/identity_source/material/"
             "near_heat/touching；没有对象时输出 []，不要输出空对象；"
             "食品饮料（包括保温杯、水杯、奶茶杯、咖啡杯、面包等）必须 kind=food/drink/beverage；"
-            "热源（酒精灯、本生灯、加热板、加热套等）必须 kind=heat_source，并用 active=true/false 表示是否正在工作；"
-            "易燃/可燃物须写明 hazard_class 和 identity_source；只有 OCR/登记表/人工已确认时才写 hazard_class=flammable，"
+            "热源（酒精灯、本生灯、加热板、加热套、电热板、点燃的蜡烛等）必须 kind=heat_source，"
+            "并用 active=true/false 表示是否正在工作；清单中已有热源也必须补 active；\n"
+            "易燃/可燃物须写明 hazard_class 和 identity_source；易燃液体只有 OCR/登记表/人工已确认，"
+            "或标签文字清晰可读并抄入 label_text 时才写 hazard_class=flammable；"
+            "纸巾、纸箱、抹布、塑料量筒、塑料洗瓶等明显可燃物靠近热源时，写 kind=combustible、"
+            "material=plastic/paper/cloth、hazard_class=combustible、identity_source=structured_fact；"
             "身份不明写 unknown，不猜试剂名称；\n"
             "relations: left_id/right_id/distance_cm/distance_verified/same_surface/protective_barrier/touching/"
             "directly_adjacent/confidence；距离没有可靠标尺时必须 distance_cm=null、distance_verified=false；"
@@ -271,26 +286,32 @@ class PerceptionAgent:
             "翻倒容器积水也算 spills；\n"
             "obstructions: 最多 4 项，字段 id/kind/location/confidence/obstructs/in_walkway/blocks_path/blocks_exit；"
             "通道、门口、出口、消防器材前的纸箱、推车、凳子、椅子、电线、插排等，只有清楚看到占用或切断通行路径时"
-            "才 obstructs=true，并据实填 in_walkway/blocks_path/blocks_exit；靠墙收纳且通道畅通填 false；\n"
+            "才 obstructs=true，并据实填 in_walkway/blocks_path/blocks_exit；靠墙收纳且通道畅通填 false；"
+            "只要画面显示过道/通道被堵，就必须在 obstructions 输出，不能只写 extra_items；\n"
             "zones: item id 或 location 到区域类型的映射；scene_zone: 区域类型；\n"
             "ppe_precheck: {people: [...]}，people 最多 6 人，每项字段 person_id/location/visible/"
             "face_visible/hands_visible/body_visible/goggles/gloves/coat/confidence/"
             "check_type:'ppe'/source:'ppe_precheck'；"
             "人物及对应身体部位清晰可见时，如果没看到护目镜/手套/实验服，必须填 false，不能填 null；"
-            "只有人物或相应部位不可见时才填 null。普通眼镜不算护目镜；\n"
+            "只有人物或相应部位不可见时才填 null。普通眼镜不算护目镜；每个可见人物都必须输出；\n"
             "reagent_checks: [...]，最多 8 项，每项字段 item_id/check_type:'label'/source:'label_precheck'/"
             "label_status/label_check_complete/ghs_visible/label_text/open/sealed/placement/confidence；"
             "label_status 只能是 present/readable/missing/detached/illegible/back_facing/unknown；"
             "容器正面完整可见且标签区域无字迹/无标签时，必须填 missing 或 detached，不能填 unknown；"
-            "只有检查不完整时才填 unknown。标签背向但 GHS 可见时写 back_facing+ghs_visible=true，不能写 missing；\n"
+            "有标签但字迹无法辨认时填 illegible，label_text 留空，不要把“无法辨认”写进 label_text；"
+            "只有检查不完整时才填 unknown。标签背向但 GHS 可见时写 back_facing+ghs_visible=true，不能写 missing；"
+            "每个可见试剂容器（棕色瓶/透明瓶/塑料瓶/溶剂桶等）都必须输出一项；\n"
             "所有 precheck 的 confidence 必须是 0~1 数字；清晰可见给 0.8 及以上，看不清才低于 0.8；\n"
             "tool_requests: 只有局部细节看不清时才申请 crop_region；search_rules/search_cases/detect_objects "
             "已由系统复用，不要重复申请。\n"
             "所有数组没有内容时输出 []，不要输出 id/name 为空的占位对象。\n"
-            "只输出 JSON。"
+            "只输出上面列出的字段，禁止输出 source_images/frames_seen/bbox/class_id/inference/uncertainty 等额外字段；"
+            "evidence 尽量控制在 40 字内。\n"
+            "返回前逐项核对：人物→ppe_precheck；试剂容器→reagent_checks；热源+可燃物→relations；"
+            "液体→spills；通道阻塞→obstructions。只输出 JSON。"
         )
-        if self.inventory_block:
-            prompt += "\n\n" + self.inventory_block
+        if inventory_text:
+            prompt += "\n\n" + inventory_text
         if self.process_states_block:
             prompt += "\n\n" + self.process_states_block
         if self.registry is not None:
@@ -311,34 +332,63 @@ class PerceptionAgent:
 
     def _facts_from_result(self, result: Dict[str, Any], image_path: Path, scenario: str) -> Dict[str, Any]:
         base = {row["id"]: row for row in self._base_item_rows()}
-        raw_items = _dict_rows(result.get("items")) + _dict_rows(result.get("extra_items"))
-        # 模型偶尔返回 id/name 皆为空的占位对象；它们不是事实，保留只会在规则层制造噪声。
+        raw_items = (
+            _dict_rows(result.get("items")) + _dict_rows(result.get("extra_items"))
+            + _dict_rows(result.get("observed_items"))
+        )
+        # 模型偶尔把登记表抄成 extra_items，或返回 id/name 皆为空的占位对象。
+        # 新物品必须有可见证据，或给出非登记表的明确名称；已有物品允许只补关键字段。
+        inventory_names = {
+            str(row.get("name") or "").strip() for row in self.inventory_items if row.get("name")
+        }
+        inventory_ids = {
+            str(row.get("item_id") or row.get("id") or "").strip()
+            for row in self.inventory_items if row.get("item_id") or row.get("id")
+        }
         raw_items = [row for row in raw_items
-                     if str(row.get("name") or "").strip() or str(row.get("evidence") or "").strip()]
+                     if str(row.get("evidence") or row.get("observation") or "").strip()
+                     or str(row.get("id") or row.get("item_id") or "") in base
+                     or (str(row.get("name") or "").strip()
+                         and str(row.get("name") or "").strip() not in inventory_names
+                         and str(row.get("id") or row.get("item_id") or "").strip() not in inventory_ids)]
         for row in normalize_item_rows(raw_items):
             item_id = str(row.get("id") or row.get("item_id") or "")
             if item_id and item_id in base:
-                base[item_id].update(row)
+                for key, value in row.items():
+                    if value not in (None, "") or base[item_id].get(key) in (None, ""):
+                        base[item_id][key] = value
             else:
                 row.setdefault("id", item_id or f"vlm_{len(base)}")
                 base[row["id"]] = row
         ppe_precheck = result.get("ppe_precheck")
+        ppe_checks: List[Dict[str, Any]] = []
         if isinstance(ppe_precheck, dict):
-            ppe_checks = _dict_rows(ppe_precheck.get("people"))
+            ppe_checks.extend(_dict_rows(ppe_precheck.get("people") or ppe_precheck.get("persons")))
         else:
-            ppe_checks = _dict_rows(ppe_precheck) or _dict_rows(result.get("ppe_checks"))
+            ppe_checks.extend(_dict_rows(ppe_precheck))
+        ppe_checks.extend(_dict_rows(result.get("ppe_checks")))
+        ppe_checks.extend(_dict_rows(result.get("people")))
         reagent_precheck = result.get("reagent_precheck")
+        reagent_checks: List[Dict[str, Any]] = []
         if isinstance(reagent_precheck, dict):
-            reagent_checks = _dict_rows(reagent_precheck.get("containers"))
+            reagent_checks.extend(_dict_rows(
+                reagent_precheck.get("containers") or reagent_precheck.get("checks")
+                or reagent_precheck.get("items")
+            ))
         else:
-            reagent_checks = _dict_rows(reagent_precheck)
-        reagent_checks = reagent_checks or _dict_rows(result.get("reagent_checks"))
+            reagent_checks.extend(_dict_rows(reagent_precheck))
+        reagent_checks.extend(_dict_rows(result.get("reagent_checks")))
+        reagent_checks.extend(_dict_rows(result.get("reagent_prechecks")))
+        reagent_checks.extend(_dict_rows(result.get("containers")))
         scene_zone = result.get("scene_zone") or ("wet_lab" if "lab" in scenario.lower() else "unknown")
         return {
             "items": list(base.values()),
-            "relations": _dict_rows(result.get("relations")),
-            "spills": _dict_rows(result.get("spills")),
-            "obstructions": _dict_rows(result.get("obstructions")),
+            "relations": _dict_rows(result.get("relations")) + _dict_rows(result.get("spatial_relations")),
+            "spills": _dict_rows(result.get("spills")) + _dict_rows(result.get("spill_checks")),
+            "obstructions": (
+                _dict_rows(result.get("obstructions")) + _dict_rows(result.get("obstruction_checks"))
+                + _dict_rows(result.get("path_obstructions"))
+            ),
             "inventory": self.inventory_items,
             "chemical_equalities": _dict_rows(result.get("chemical_equalities")),
             "ppe_checks": ppe_checks,
@@ -364,6 +414,133 @@ class PerceptionAgent:
         # 规则、案例和 YOLO 已由下游/预处理复用，只保留真正需要新像素的局部裁剪。
         return [req for req in requests if req.get("tool") == "crop_region"][:1]
 
+    def _missing_precheck_tasks(
+        self, result: Dict[str, Any], facts: Dict[str, Any], findings: List[Dict[str, Any]],
+    ) -> List[str]:
+        """只补关键字段缺失的类别；自由文本仅用于触发复核，不参与确认。"""
+        confirmed = {row.get("risk_type") for row in findings if row.get("status") == "confirmed"}
+        scene = str(result.get("scene_description") or "")
+        item_text = " ".join(
+            str(item.get(key) or "") for item in facts.get("items") or []
+            for key in ("id", "name", "kind", "category", "evidence", "observation", "location")
+        )
+        tasks: List[str] = []
+        if "ppe_missing" not in confirmed and not facts.get("ppe_checks") and any(
+            cue in scene for cue in ("人", "学生", "实验员", "人员", "操作")
+        ):
+            tasks.append("ppe")
+        checks_by_id = {
+            str(row.get("item_id") or row.get("container_id") or row.get("id") or ""): row
+            for row in facts.get("reagent_checks") or []
+        }
+        reagent_like = [
+            item for item in facts.get("items") or []
+            if any(cue in " ".join(str(item.get(key) or "") for key in
+                                   ("id", "name", "kind", "category", "evidence", "observation"))
+                   for cue in ("试剂", "溶剂", "棕色瓶", "透明瓶", "玻璃瓶", "小瓶", "塑料瓶",
+                               "玻璃杯", "溶剂桶", "试剂桶"))
+        ]
+
+        def reagent_needs_recheck(item: Dict[str, Any]) -> bool:
+            item_id = str(item.get("id") or item.get("item_id") or "")
+            check = checks_by_id.get(item_id)
+            if check is None:
+                return True
+            evidence = str(item.get("evidence") or item.get("observation") or "")
+            state_missing = "open" not in check and "sealed" not in check
+            return (any(cue in evidence for cue in ("无盖", "敞口", "未封", "缺盖"))
+                    and (check.get("sealed") is True or check.get("open") is False or state_missing))
+
+        if "reagent_management" not in confirmed and any(
+            reagent_needs_recheck(item) for item in reagent_like
+        ):
+            tasks.append("reagent")
+        if "flammable_near_heat" not in confirmed and any(
+            cue in item_text for cue in (
+                "heat_source", "加热", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰",
+                "电热板", "加热板", "加热套",
+            )
+        ):
+            tasks.append("flammable")
+        if "spill_or_obstruction" not in confirmed and not facts.get("spills") and any(
+            cue in scene + item_text for cue in ("液体", "水渍", "洒漏", "溢出", "积水", "spill", "leak")
+        ):
+            tasks.append("spill")
+        if "spill_or_obstruction" not in confirmed and not facts.get("obstructions") and any(
+            cue in scene + item_text for cue in (
+                "纸箱", "推车", "凳子", "椅子", "电线", "插排", "篮子", "障碍", "阻塞", "堵",
+                "通道", "过道", "门口", "出口",
+            )
+        ):
+            tasks.append("obstruction")
+        return tasks
+
+    def _inspect_missing(
+        self, image_path: Path, scenario: str, facts: Dict[str, Any], tasks: List[str],
+    ) -> Dict[str, Any]:
+        instructions = {
+            "ppe": (
+                "逐个检查画面中每个人，输出 ppe_precheck:{people:[...]}；每人包含 person_id/location/"
+                "visible/face_visible/hands_visible/body_visible/goggles/gloves/coat/confidence/"
+                "check_type:'ppe'/source:'ppe_precheck'。清晰可见且未佩戴必须 false，看不清才 null。"
+            ),
+            "reagent": (
+                "逐个检查画面中的试剂容器，输出 reagent_checks:[...]；每项包含 item_id/check_type:'label'/"
+                "source:'label_precheck'/label_status/label_check_complete/ghs_visible/label_text/open/"
+                "sealed/placement/confidence。无标签 missing/detached；字迹无法辨认 illegible 且 label_text 留空；"
+                "确认是试剂的容器再用相同 id 在 extra_items 补 is_reagent=true。"
+            ),
+            "flammable": (
+                "核对热源与候选易燃/可燃物：热源放 extra_items，kind=heat_source 并填 active；"
+                "明显可燃物放 extra_items，填 hazard_class/identity_source/material；每对热源与候选物必须在 "
+                "relations 输出 left_id/right_id/distance_cm/distance_verified/same_surface/protective_barrier/"
+                "touching/directly_adjacent/confidence。接触或紧贴时 distance_verified=true、distance_cm=0、"
+                "protective_barrier=false；必须沿用已有热源 id，不要新建“热源”；不要猜液体名称。"
+            ),
+            "spill": (
+                "核对地面/台面是否有真实液体滩或泄漏，输出 spills:[...]，包含 id/kind/location/confidence/"
+                "liquid_visible/bounded/reflection_only/contained/leaking/in_walkway/maintenance/isolated/warning_sign。"
+                "反光/阴影/纹理必须 reflection_only=true。"
+            ),
+            "obstruction": (
+                "核对通道、门口、出口是否被纸箱、推车、凳子、椅子、电线、插排等占用或切断，输出 "
+                "obstructions:[...]，包含 id/kind/location/confidence/obstructs/in_walkway/blocks_path/blocks_exit。"
+                "靠墙收纳且通道畅通必须 obstructs=false。"
+            ),
+        }
+        compact_items = [{
+            key: item.get(key) for key in ("id", "name", "kind", "category", "location", "evidence")
+        } for item in facts.get("items") or []]
+        prompt = (
+            "你是高校实验室安全 Agent。上一轮结构化观察漏掉了关键字段，这一步只补漏，不给风险结论。\n"
+            f"场景：{scenario}\n已有物品（id 固定）：\n"
+            + json.dumps(compact_items, ensure_ascii=False)
+            + "\n需要补查：" + "、".join(tasks) + "\n"
+            + "\n".join(instructions[task] for task in tasks)
+            + "\n必须输出对应字段，即使为空数组；只输出 JSON，不输出解释或额外字段。"
+        )
+        data = self.llm.analyze_images(
+            prompt, [image_path], task="perception_combined_followup",
+        )
+        return data if isinstance(data, dict) else {}
+
+    @staticmethod
+    def _merge_precheck_results(first: Dict[str, Any], followup: Dict[str, Any]) -> Dict[str, Any]:
+        merged = dict(first)
+        for key in (
+            "items", "extra_items", "observed_items", "relations", "spatial_relations",
+            "spills", "spill_checks", "obstructions", "obstruction_checks", "path_obstructions",
+            "ppe_checks", "reagent_checks", "reagent_prechecks",
+        ):
+            if followup.get(key):
+                merged[key] = list(first.get(key) or []) + list(followup[key])
+        for key, child in (("ppe_precheck", "people"), ("reagent_precheck", "containers")):
+            if isinstance(followup.get(key), dict) and followup[key].get(child):
+                base = dict(first.get(key) or {}) if isinstance(first.get(key), dict) else {}
+                base[child] = list(base.get(child) or []) + list(followup[key][child])
+                merged[key] = base
+        return merged
+
     def _run_combined(self, image_path: Path, scenario: str) -> Tuple[Dict[str, Any], AgentTrace]:
         started = time.time()
         tool_calls: List[Dict[str, Any]] = []
@@ -371,6 +548,8 @@ class PerceptionAgent:
         failure = ""
         result: Dict[str, Any] = {}
         facts: Dict[str, Any] = {}
+        rule_findings: List[Dict[str, Any]] = []
+        precheck_rounds = 1
         try:
             result = self._inspect_once(image_path, scenario)
             facts = self._facts_from_result(result, image_path, scenario)
@@ -380,6 +559,19 @@ class PerceptionAgent:
                 row.get("status") == "confirmed" and float(row.get("confidence") or 0.0) >= threshold
                 for row in rule_findings
             )
+            if not high_confidence and not _normalize_requests(result.get("tool_requests")):
+                missing_tasks = self._missing_precheck_tasks(result, facts, rule_findings)
+                if missing_tasks:
+                    precheck_rounds += 1
+                    try:
+                        followup = self._inspect_missing(image_path, scenario, facts, missing_tasks)
+                        if followup:
+                            result = self._merge_precheck_results(result, followup)
+                            facts = self._facts_from_result(result, image_path, scenario)
+                            rule_findings = evaluate_risk(facts)
+                            conflicts.append("结构化预检查补漏：" + "、".join(missing_tasks))
+                    except Exception as err:  # noqa: BLE001
+                        conflicts.append(f"结构化预检查补漏失败，保留首次事实：{err}")
             requests = [] if high_confidence else self._filter_tool_requests(
                 _normalize_requests(result.get("tool_requests"))
             )
@@ -399,8 +591,24 @@ class PerceptionAgent:
                 conflicts.append("工具注册表不可用，跳过局部裁剪。")
         except Exception as err:  # noqa: BLE001
             failure = f"结构化感知调用失败：{err}"
-            conflicts.append(failure)
-            rule_findings = []
+            if not result:
+                precheck_rounds += 1
+                try:
+                    retry = self._inspect_missing(
+                        image_path, scenario, {"items": []},
+                        ["ppe", "reagent", "flammable", "spill", "obstruction"],
+                    )
+                    if retry:
+                        result = retry
+                        facts = self._facts_from_result(result, image_path, scenario)
+                        rule_findings = evaluate_risk(facts)
+                        failure = ""
+                        conflicts.append("首次结构化感知失败，已用紧凑预检查恢复")
+                except Exception as retry_err:  # noqa: BLE001
+                    conflicts.append(f"紧凑预检查恢复失败：{retry_err}")
+            if failure:
+                conflicts.append(failure)
+                rule_findings = []
 
         self.last_facts = facts
         self.last_rule_findings = rule_findings
@@ -421,7 +629,7 @@ class PerceptionAgent:
             agent=self.name,
             input_summary=f"图片 {image_path.name}；场景 {scenario}；合并预检查",
             output_summary=("感知步骤失败，本帧结果不可用" if failure else
-                            f"一次 VLM 获取结构化事实，规则候选 {len(rule_findings)} 个，"
+                            f"{precheck_rounds} 次 VLM 获取结构化事实，规则候选 {len(rule_findings)} 个，"
                             f"工具调用 {len(tool_calls)} 次"),
             tool_calls=tool_calls,
             conflicts=conflicts,

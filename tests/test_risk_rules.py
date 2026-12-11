@@ -335,6 +335,19 @@ def test_reagent_precheck_links_generic_named_bottle():
     assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
 
 
+def test_dedicated_precheck_marks_material_identified_bottle_as_reagent():
+    facts = {
+        "items": [item("大容量塑料瓶", "container", "", source="structured_fact",
+                       category="其他仪器")],
+        "reagent_checks": [{
+            "item_id": "大容量塑料瓶", "check_type": "label", "source": "label_precheck",
+            "label_status": "missing", "label_check_complete": True,
+            "ghs_visible": False, "label_text": "", "confidence": 0.99,
+        }],
+    }
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
+
+
 def test_reagent_precheck_does_not_mark_glassware_as_reagent():
     facts = {
         "items": [item("beaker", "container", "烧杯", source="vlm", category="玻璃器皿")],
@@ -589,6 +602,109 @@ def test_engine_is_deterministic_and_does_not_mutate_facts():
     second = evaluate_risk(facts)
     assert first == second
     assert facts == before
+
+
+def test_reagent_precheck_links_object_name_stored_only_in_id():
+    facts = {
+        "items": [item("棕色瓶子", "container", "", source="vlm", category="其他仪器")],
+        "reagent_checks": [{
+            "item_id": "棕色瓶子", "check_type": "label", "source": "label_precheck",
+            "label_status": "present", "label_check_complete": True,
+            "ghs_visible": False, "label_text": "标签内容无法辨认", "confidence": 0.99,
+        }],
+    }
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "confirmed"
+    assert finding["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert "无法辨认" in finding["evidence"]
+
+
+def test_reagent_missing_label_links_transparent_bottle_id():
+    facts = {
+        "items": [item("透明瓶子", "container", "", source="vlm", category="其他仪器")],
+        "reagent_checks": [{
+            "item_id": "透明瓶子", "check_type": "label", "source": "label_precheck",
+            "label_status": "missing", "label_check_complete": True,
+            "ghs_visible": False, "label_text": "", "confidence": 0.99,
+        }],
+    }
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
+
+
+def test_direct_contact_supplies_zero_distance_and_no_barrier():
+    facts = heat_fuel_facts()
+    facts["relations"] = [relation(
+        None, distance_verified=False, touching=True,
+    )]
+    facts["relations"][0].pop("protective_barrier")
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "confirmed"
+    relation_fact = next(row for row in finding["evidence_chain"] if row["fact"] == "距离与空间关系")
+    assert relation_fact["value"]["distance_cm"] == 0
+    assert relation_fact["value"]["protective_barrier"] is False
+    assert relation_fact["value"]["contact_inferred_distance"] is True
+
+
+def test_structured_flammable_claim_without_readable_label_is_uncertain():
+    facts = heat_fuel_facts(
+        name="圆底烧瓶", hazard_class="flammable", identity_source="structured_fact",
+        label_text="",
+    )
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "uncertain"
+    assert "可读标签" in finding["uncertainty"]
+
+
+def test_lit_candle_id_is_heat_and_touching_paper_is_confirmed():
+    facts = {
+        "items": [
+            item("点燃的蜡烛", "其他仪器", "", source="structured_fact", location="台面"),
+            item("纸巾", "其他仪器", "纸巾", source="structured_fact", location="台面"),
+        ],
+        "relations": [{
+            "left_id": "点燃的蜡烛", "right_id": "纸巾", "distance_cm": 0,
+            "distance_verified": True, "same_surface": True, "protective_barrier": False,
+            "touching": True, "confidence": 0.95,
+        }],
+    }
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+
+
+def test_boolean_confidence_is_normalized_to_minimum_clear_confidence():
+    facts = {"obstructions": [{
+        "id": "o1", "kind": "obstruction", "confidence": True,
+        "obstructs": True, "in_walkway": True, "blocks_path": True,
+    }]}
+    finding = only(evaluate_risk(facts), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert finding["confidence"] == 0.8
+
+
+def test_duplicate_relation_prefers_more_complete_fact():
+    facts = heat_fuel_facts()
+    facts["relations"] = [
+        relation(30, protective_barrier=None),
+        relation(30, protective_barrier=False, touching=False, directly_adjacent=False),
+    ]
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+
+
+def test_generic_followup_heat_id_links_to_single_specific_heat():
+    facts = {
+        "items": [
+            item("点燃的蜡烛", "其他仪器", "点燃的蜡烛", source="structured_fact"),
+            item("热源", "heat_source", "热源", active=True, source="structured_fact"),
+            item("纸巾", "其他仪器", "纸巾", source="structured_fact"),
+        ],
+        "relations": [{
+            "left_id": "热源", "right_id": "纸巾", "distance_cm": 0,
+            "distance_verified": True, "same_surface": True, "protective_barrier": False,
+            "touching": True, "confidence": 0.99,
+        }],
+    }
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
 
 
 def test_invalid_facts_type_is_rejected():
