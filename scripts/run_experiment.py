@@ -21,10 +21,16 @@
 
 import argparse
 import csv
+import hashlib
+import importlib.metadata
 import json
+import os
+import platform
 import shutil
+import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Set
 
@@ -55,6 +61,10 @@ from tools import CaseMemory  # noqa: E402
 from ensemble_reports import merge as merge_ensemble  # noqa: E402
 
 CURRENT_STRATEGY = PROJECT_ROOT / "configs" / "strategy_current.json"
+KEY_PACKAGES = (
+    "flask", "opencv-python", "pillow", "onnxruntime", "rapidocr-onnxruntime",
+    "pytest", "numpy", "torch", "ultralytics",
+)
 
 
 def read_samples(labels_path: Path) -> List[Dict[str, str]]:
@@ -75,6 +85,178 @@ def _rel_to_project(path: Path) -> str:
     except ValueError:
         return str(resolved)
 
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _project_path(path: Path) -> Path:
+    path = Path(path)
+    return path if path.is_absolute() else PROJECT_ROOT / path
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _file_record(path: Path) -> Dict:
+    """Hash one provenance file; missing/unreadable files must not stop a run."""
+    path = _project_path(path)
+    record = {"status": "ok", "size_bytes": None, "sha256": None}
+    try:
+        record["size_bytes"] = path.stat().st_size
+        record["sha256"] = _sha256_file(path)
+    except FileNotFoundError:
+        record["status"] = "missing"
+    except IsADirectoryError:
+        record["status"] = "not_a_file"
+    except OSError as exc:
+        record["status"] = "error"
+        record["error"] = f"{type(exc).__name__}: {exc}"
+    return record
+
+
+def _file_records(paths) -> Dict[str, Dict]:
+    records = {}
+    for path in paths:
+        path = _project_path(path)
+        records[_rel_to_project(path)] = _file_record(path)
+    return dict(sorted(records.items()))
+
+
+def _weight_paths() -> List[Path]:
+    paths = [
+        Path(os.getenv("SAFETY_LAB_YOLO_WEIGHTS") or PROJECT_ROOT / "models" / "lab_items_yolo.pt"),
+        Path(os.getenv("SAFETY_CHEM_PHASE_WEIGHTS") or PROJECT_ROOT / "models" / "heinsight_chemical.pt"),
+        Path(os.getenv("SAFETY_YOLO_ONNX") or PROJECT_ROOT / "vision" / "models" / "yolov8n.onnx"),
+    ]
+    for env_name in ("SAFETY_YOLO_WEIGHTS", "SAFETY_PPE_ZOOM_WEIGHTS"):
+        value = os.getenv(env_name)
+        if value:
+            paths.append(Path(value))
+    default_yolo = Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")
+    if default_yolo.is_file():
+        paths.append(default_yolo)
+    return paths
+
+
+def _data_paths(samples: List[Dict[str, str]], labels_path: Optional[Path]) -> List[Path]:
+    paths = [labels_path] if labels_path else []
+    for row in samples:
+        if row.get("file_path"):
+            paths.append(Path(row["file_path"]))
+    return paths
+
+
+def _config_paths(strategy_path: Path) -> List[Path]:
+    paths = [strategy_path]
+    paths.extend(sorted((PROJECT_ROOT / "configs").glob("policy*.json")))
+    paths.extend([
+        PROJECT_ROOT / "configs" / "llm_config.json",
+        PROJECT_ROOT / "configs" / "reagent_compatibility.json",
+        PROJECT_ROOT / "configs" / "model_zoo.json",
+        PROJECT_ROOT / "rules" / "lab_safety_rules.json",
+        PROJECT_ROOT / "models" / "lab_items_yolo.thresholds.json",
+    ])
+    return paths
+
+
+def _package_versions() -> Dict[str, Optional[str]]:
+    versions = {}
+    for name in KEY_PACKAGES:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    return versions
+
+
+def _run_git(args: List[str], timeout: int = 3) -> subprocess.CompletedProcess:
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    return subprocess.run(
+        ["git", *args], cwd=PROJECT_ROOT, capture_output=True,
+        timeout=timeout, env=env, check=False,
+    )
+
+
+def _git_provenance(no_git: bool = False) -> Dict:
+    result = {
+        "status": "disabled" if no_git else "unavailable",
+        "commit": "",
+        "dirty": None,
+        "diff_sha256": None,
+        "diff_bytes": None,
+        "status_output": [],
+        "reason": "disabled by --no-git" if no_git else None,
+    }
+    if no_git:
+        return result
+
+    try:
+        inside = _run_git(["rev-parse", "--is-inside-work-tree"], timeout=2)
+    except (OSError, subprocess.SubprocessError) as exc:
+        result["reason"] = f"{type(exc).__name__}: {exc}"
+        return result
+    if inside.returncode != 0 or inside.stdout.strip() != b"true":
+        result["reason"] = "not a git working tree"
+        return result
+
+    result["status"] = "ok"
+    try:
+        commit = _run_git(["rev-parse", "HEAD"])
+        if commit.returncode == 0:
+            result["commit"] = commit.stdout.decode("utf-8", errors="replace").strip()
+        else:
+            result["status"] = "partial"
+            result["reason"] = "HEAD is unavailable"
+    except (OSError, subprocess.SubprocessError) as exc:
+        result["status"] = "partial"
+        result["reason"] = f"{type(exc).__name__}: {exc}"
+
+    diff_bytes = None
+    try:
+        diff = _run_git([
+            "diff", "--binary", "--full-index", "--no-ext-diff", "--no-textconv", "--no-color", "HEAD",
+        ])
+        if diff.returncode == 0:
+            diff_bytes = diff.stdout
+            result["diff_sha256"] = hashlib.sha256(diff_bytes).hexdigest()
+            result["diff_bytes"] = len(diff_bytes)
+        else:
+            result["status"] = "partial"
+            result["reason"] = "git diff failed"
+    except (OSError, subprocess.SubprocessError) as exc:
+        result["status"] = "partial"
+        result["reason"] = f"{type(exc).__name__}: {exc}"
+
+    status_bytes = None
+    try:
+        status = _run_git(["status", "--porcelain=v1", "--untracked-files=normal"])
+        if status.returncode == 0:
+            status_bytes = status.stdout
+            result["status_output"] = status_bytes.decode("utf-8", errors="replace").splitlines()
+        else:
+            result["status"] = "partial"
+            result["reason"] = "git status failed"
+    except (OSError, subprocess.SubprocessError) as exc:
+        result["status"] = "partial"
+        result["reason"] = f"{type(exc).__name__}: {exc}"
+
+    dirty_flags = []
+    if diff_bytes is not None:
+        dirty_flags.append(bool(diff_bytes))
+    if status_bytes is not None:
+        dirty_flags.append(bool(status_bytes))
+    result["dirty"] = any(dirty_flags) if dirty_flags else None
+    return result
+
+
 def run_group(
     name: str,
     samples: List[Dict[str, str]],
@@ -86,6 +268,8 @@ def run_group(
     ablation: Optional[Dict[str, bool]] = None,
     strategy_path: Optional[Path] = None,
     workers: int = 1,
+    labels_path: Optional[Path] = None,
+    no_git: bool = False,
 ) -> Dict[str, int]:
     """跑一组样本。
 
@@ -95,6 +279,7 @@ def run_group(
     `ablation` 用于关掉某个关键功能做对比（课程要求的消融实验）。
     `strategy_path` 用于指定策略版本 —— 消融必须和参照组用同一份策略才可比。
     """
+    started_at = _utc_now()
     if out_dir.exists() and not resume:
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -163,7 +348,10 @@ def run_group(
                 failures.append(info)
         done = counter["done"] - skipped
         print(f"  完成 {done} 个（其中续跑跳过 {skipped} 个），失败 {len(failures)} 个")
-        write_run_manifest(out_dir, name, samples, mock, strategy_path)
+        write_run_manifest(
+            out_dir, name, samples, mock, strategy_path,
+            started_at=started_at, labels_path=labels_path, no_git=no_git,
+        )
         return {"done": done, "skipped": skipped, "failed": len(failures)}
 
     for idx, row in enumerate(samples, 1):
@@ -205,7 +393,10 @@ def run_group(
             time.sleep(sleep)
 
     print(f"  完成 {done} 个（其中续跑跳过 {skipped} 个），失败 {len(failures)} 个")
-    write_run_manifest(out_dir, name, samples, mock, strategy_path)
+    write_run_manifest(
+        out_dir, name, samples, mock, strategy_path,
+        started_at=started_at, labels_path=labels_path, no_git=no_git,
+    )
     return {"done": done, "skipped": skipped, "failed": len(failures)}
 
 
@@ -216,19 +407,6 @@ def _dev_metrics(samples: List[Dict[str, str]], reports_dir: Path,
     labels = load_labels(dev_labels_path)
     return evaluate_run(labels, load_predictions(reports_dir), load_costs(reports_dir))
 
-
-
-def _git_commit() -> str:
-    try:
-        import subprocess
-
-        out = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=5,
-        )
-        return out.stdout.strip() if out.returncode == 0 else ""
-    except Exception:  # noqa: BLE001
-        return ""
 
 
 def run_group_ensemble(
@@ -250,6 +428,7 @@ def run_group_ensemble(
     if repeats <= 1:
         run_group(name, samples, out_dir, mock, analysis_mode, **kwargs)
         return
+    started_at = _utc_now()
     staging = out_dir.parent / f"_{out_dir.name}_runs"
     if staging.exists():
         shutil.rmtree(staging)
@@ -258,11 +437,19 @@ def run_group_ensemble(
         print(f"\n=== {name}：第 {index + 1}/{repeats} 次运行（投票用）===")
         run_group(name, samples, staging / f"r{index + 1}", mock, analysis_mode, **kwargs)
     merged = merge_ensemble([staging / f"r{i + 1}" for i in range(repeats)], k, out_dir)
+    write_run_manifest(
+        out_dir, name, samples, mock, kwargs.get("strategy_path"),
+        started_at=started_at, labels_path=kwargs.get("labels_path"),
+        no_git=kwargs.get("no_git", False),
+    )
     print(f"{name}：{repeats} 次运行合并（{k} 票通过），写出 {merged} 个样本 -> {out_dir}")
 
 
 def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
-                       mock: bool, strategy_path: Optional[Path] = None) -> Path:
+                       mock: bool, strategy_path: Optional[Path] = None,
+                       started_at: Optional[str] = None,
+                       labels_path: Optional[Path] = None,
+                       no_git: bool = False) -> Path:
     """给每次运行留一份可追溯的清单。
 
     报告目录一旦丢失，数字就再也无法复算——这是本项目最容易被追问的一点。
@@ -270,26 +457,52 @@ def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
     """
     from llm import describe_backend
 
+    started_at = started_at or _utc_now()
     try:
         backend = describe_backend()
     except Exception:  # noqa: BLE001
         backend = {}
-    strategy = json.loads((strategy_path or CURRENT_STRATEGY).read_text(encoding="utf-8"))
+    strategy_file = _project_path(strategy_path or CURRENT_STRATEGY)
+    try:
+        strategy = json.loads(strategy_file.read_text(encoding="utf-8"))
+        if not isinstance(strategy, dict):
+            strategy = {}
+    except (OSError, ValueError):
+        strategy = {}
+
+    config_files = _file_records(_config_paths(strategy_file))
+    strategy_key = _rel_to_project(strategy_file)
+    data_files = _file_records(_data_paths(samples, labels_path))
+    weights = _file_records(_weight_paths())
+    git = _git_provenance(no_git=no_git)
+    package_versions = _package_versions()
+    ended_at = _utc_now()
     report_files = sorted(p.name for p in out_dir.glob("*_report.json"))
     payload = {
         "group": name,
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "git_commit": _git_commit(),
+        "started_at": started_at,
+        "ended_at": ended_at,
+        "git_commit": git["commit"],
+        "git_diff_sha256": git["diff_sha256"],
+        "git": git,
         "mode": "mock" if mock else "api",
         "backend": {k: v for k, v in backend.items() if k != "api_key"},
         "strategy_version": strategy.get("version"),
-        "strategy_path": _rel_to_project(strategy_path or CURRENT_STRATEGY),
+        "strategy_path": strategy_key,
+        "strategy_sha256": config_files.get(strategy_key, {}).get("sha256"),
+        "config_files": config_files,
+        "data_files": data_files,
+        "weights": weights,
+        "python_version": platform.python_version(),
+        "package_versions": package_versions,
         "sample_count": len(samples),
         "report_count": len(report_files),
         "sample_ids": [normalize_sample_id(r.get("sample_id") or Path(r["file_path"]).stem)
                        for r in samples],
         "reports": report_files,
     }
+    out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "run_manifest.json"
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return out
@@ -300,7 +513,7 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
                 dev_labels_path: Optional[Path] = None,
                 gate: bool = True, gate_margin: float = 0.02, gate_fpr_margin: float = 0.02,
                 reviewer: str = "", gate_miss_margin: float = 0.02,
-                gate_abs_target: float = 0.0) -> None:
+                gate_abs_target: float = 0.0, no_git: bool = False) -> None:
     """在开发集上完成若干轮「纠错 -> 提案 -> 开发集验证 -> 晋升/拒绝」。
 
     与早前的区别：**提案不再自动晋升**。候选策略要先在开发集上跑一遍，
@@ -323,7 +536,8 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
     for round_no in range(1, rounds + 1):
         pre_dir = work_dir / f"dev_round{round_no}_pre"
         run_group(f"开发集第 {round_no} 轮（进化前）", samples, pre_dir, mock, "multi_agent",
-                  sleep=sleep, resume=resume, strategy_path=CURRENT_STRATEGY, workers=workers)
+                  sleep=sleep, resume=resume, strategy_path=CURRENT_STRATEGY, workers=workers,
+                  labels_path=dev_labels_path, no_git=no_git)
         before = (_dev_metrics(samples, pre_dir, dev_labels_path)
                   if dev_labels_path else {})
 
@@ -349,7 +563,8 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
             post_dir = work_dir / f"dev_round{round_no}_post"
             run_group(f"开发集第 {round_no} 轮（候选策略 {version}）", samples, post_dir,
                       mock, "multi_agent", sleep=sleep, resume=resume,
-                      strategy_path=draft, workers=workers)
+                      strategy_path=draft, workers=workers,
+                      labels_path=dev_labels_path, no_git=no_git)
             after = _dev_metrics(samples, post_dir, dev_labels_path)
             # 失败样本留档：闸门拒绝时只有 F1 差额说不清错在哪，失败样本能直接指向具体图片。
             # 读取口径与 _collect_cases_from_predictions 一致（共用 _iter_report_predictions）。
@@ -532,6 +747,8 @@ def main() -> None:
                         help="每个样本之间的间隔秒数（默认 1.0；免费模型并发低，调大可减少 429）")
     parser.add_argument("--resume", action="store_true",
                         help="断点续跑：不清空输出目录，跳过已有报告的样本")
+    parser.add_argument("--no-git", action="store_true",
+                        help="跳过 Git 溯源（非 Git 目录会自动降级；Git 命令均有超时）")
     parser.add_argument("--ensemble", type=int, default=1,
                         help="同一组重复跑几次再投票（默认 1）。3 次一致投票可把误报压到约 7%%")
     parser.add_argument("--ensemble-k", type=int, default=0,
@@ -549,7 +766,8 @@ def main() -> None:
     if mode_label == "模拟模式":
         print("提示：模拟模式下所有结论都会标记为 simulated，指标只能证明评测管线可用，不能作为实验结论。")
 
-    test_samples = read_samples(PROJECT_ROOT / args.labels)
+    labels_path = PROJECT_ROOT / args.labels
+    test_samples = read_samples(labels_path)
     if not test_samples:
         print(f"错误：{args.labels} 中没有样本，请先执行 python scripts/make_demo_dataset.py")
         sys.exit(1)
@@ -564,16 +782,17 @@ def main() -> None:
     names = {"base": "基础识别系统（单模型直出）", "multi": "多 Agent + 工具调用", "evolved": "两轮自进化后"}
     run_dirs: List[tuple] = []
     kw = {"sleep": args.sleep, "resume": args.resume, "workers": args.workers}
+    group_kw = {**kw, "labels_path": labels_path, "no_git": args.no_git}
 
     if "base" in groups:
-        run_group(names["base"], test_samples, out_root / "base", args.mock, "baseline", **kw)
+        run_group(names["base"], test_samples, out_root / "base", args.mock, "baseline", **group_kw)
         run_dirs.append((names["base"], out_root / "base"))
 
     ensemble_k = args.ensemble_k or args.ensemble
 
     if "multi" in groups:
         run_group_ensemble(names["multi"], test_samples, out_root / "multi", args.mock,
-                           "multi_agent", args.ensemble, ensemble_k, **kw)
+                           "multi_agent", args.ensemble, ensemble_k, **group_kw)
         run_dirs.append((names["multi"], out_root / "multi"))
 
     if "evolved" in groups or args.auto_evolve:
@@ -591,14 +810,14 @@ def main() -> None:
                 gate_fpr_margin=args.gate_fpr_margin,
                 gate_miss_margin=args.gate_miss_margin,
                 gate_abs_target=args.gate_abs_target,
-                reviewer=args.reviewer or "auto_dev_loop", **kw,
+                reviewer=args.reviewer or "auto_dev_loop", no_git=args.no_git, **kw,
             )
             run_group_ensemble(names["evolved"], test_samples, out_root / "evolved", args.mock,
-                               "multi_agent", args.ensemble, ensemble_k, **kw)
+                               "multi_agent", args.ensemble, ensemble_k, **group_kw)
             run_dirs.append((names["evolved"], out_root / "evolved"))
 
     # ---------------- 评测 ----------------
-    labels = load_labels(PROJECT_ROOT / args.labels)
+    labels = load_labels(labels_path)
     runs = []
     for name, directory in run_dirs:
         preds = load_predictions(directory)
