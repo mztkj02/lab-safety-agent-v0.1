@@ -5,24 +5,23 @@
 ## 本版模型
 
 - 本地检测：YOLO26m，90 类实验室物品/设施
-- 训练数据：17,216 张整合图（CALD、CTG2.0、HeinSight、ChemEq25 v3、长尾补充）
-- 训练轮数：60 轮收尾，保留最佳 checkpoint
+- 训练数据：strict_v2 干净划分 8,212 train / 2,161 val / 933 test（原 17,216 张整合图去重、近重复聚类后）
+- 训练轮数：60 轮，保留最佳 checkpoint；增强 A/B `aug236` 进行中
 - 化学相：HeinSight chemical phase，识别 Homo / Hetero / Residue / Empty / Solid
 - OCR：RapidOCR；试剂名称只信标签或人工登记表
 
 ## YOLO 独立测试
 
-| 指标 | 结果 |
+| 指标 | 严格基线结果 |
 | --- | ---: |
-| mAP@50 | 0.9161 |
-| mAP@50:95 | 0.7369 |
-| Precision | 0.8909 |
-| Recall | 0.8847 |
-| 项目实拍图有检测 | 22/35 |
-| 平均 GPU 推理 | 164.6 ms |
-| 平均 CPU 推理 | 255.6 ms |
+| 运行时 mAP@50 | 0.6846 |
+| Precision | 0.8391 |
+| Recall | 0.8075 |
+| F1 | 0.8230 |
+| 测试图片 | 933 |
+| 平均 GPU 推理 | 27.2 ms |
 
-最弱类：sand_core_funnel、narrow_mouth_bottle、spatula、pear_shaped_separatory_funnel。
+旧划分的 mAP@50 0.9161 因 train/val/test 重复与近重复已废止，不再作为独立结果。当前严格基线仍低于 90%/95% 目标。
 
 ## 端到端风险评测（43 张独立 test）
 
@@ -76,6 +75,6 @@ Windows 可直接双击 `start_gui.bat`；启动前会运行 `scripts/check_env.
 ## 测试
 
 - 定向校准：8/8 目标风险确认，0 失败；平均约 36.6 秒、2 次 VLM 调用
-- 全量回归：563 passed
+- 全量回归：638 passed
 - GUI/设置专项：8 passed
 - 浏览器可访问性：0 violations
