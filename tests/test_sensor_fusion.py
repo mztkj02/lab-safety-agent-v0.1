@@ -55,6 +55,7 @@ def test_sensor_event_normalizes_time_and_round_trips():
     data = event.to_dict()
     assert set(data) == {
         "sensor_id", "type", "value", "unit", "timestamp", "zone", "severity", "source", "quality",
+        "lifecycle", "alarm_id", "sample_id",
     }
     assert data["timestamp"] == "2026-12-11T06:00:00+00:00"
     assert SensorEvent.from_dict(data) == event
@@ -148,6 +149,75 @@ def test_time_or_zone_mismatch_does_not_use_visual_evidence(seconds, zone):
     assert any("未关联到同区同时窗传感器" in item for item in result["missing_evidence"])
 
 
+@pytest.mark.parametrize("sensor_zone,visual_zone", [
+    ("fume hood 1", "通风橱1"),
+    ("通风橱1", "fume_hood_1"),
+    ("bench 2", "实验台2"),
+])
+def test_zone_aliases_and_instance_names_fuse(sensor_zone, visual_zone):
+    result = fuse_events(
+        [visual(seconds=5, zone=visual_zone)],
+        [gas_event(seconds=0, zone=sensor_zone)],
+    )
+    risk = only_risk(result, "gas_exposure")
+    assert risk["status"] == "confirmed"
+    assert len(risk["evidence_ids"]) == 2
+
+
+@pytest.mark.parametrize("sensor_zone,visual_zone", [
+    ("fume hood 1", "fume hood 2"),
+    ("通风橱1", "通风橱2"),
+    ("bench", "other_bench"),
+])
+def test_zone_aliases_do_not_match_different_instances(sensor_zone, visual_zone):
+    result = fuse_events(
+        [visual(seconds=5, zone=visual_zone)],
+        [gas_event(seconds=0, zone=sensor_zone)],
+    )
+    risk = only_risk(result, "gas_exposure")
+    assert risk["status"] == "uncertain"
+    assert risk["evidence_ids"] == ["sensor_1:gas-1"]
+
+
+def test_alarm_lifecycle_deduplicates_until_resolved_and_respects_cooldown():
+    events = []
+    for seconds, lifecycle in [
+        (0, "active"), (5, "active"), (10, "acknowledged"),
+        (20, "resolved"), (25, "active"), (90, "active"),
+    ]:
+        row = gas_event(seconds=seconds).to_dict()
+        row.update({"lifecycle": lifecycle, "alarm_id": "alarm-1"})
+        events.append(row)
+
+    result = fuse_events([], events, alarm_cooldown_seconds=60.0)
+
+    risks = [row for row in result["inferred_risks"] if row["risk_type"] == "gas_exposure"]
+    assert len(risks) == 2
+    assert risks[0]["evidence_ids"] == ["sensor_1:gas-1"]
+    assert risks[1]["evidence_ids"] == ["sensor_6:gas-1"]
+    assert len(result["observed_facts"]) == 6
+
+
+def test_resolved_normal_reading_resets_alarm_state():
+    active = SensorEvent.from_dict(gas_event(seconds=0).to_dict())
+    resolved_row = gas_event(seconds=20).to_dict()
+    resolved_row.update({"lifecycle": "resolved", "value": "normal", "severity": "medium"})
+    resolved = SensorEvent.from_dict(resolved_row)
+    new_alarm = SensorEvent.from_dict(gas_event(seconds=90).to_dict())
+
+    result = fuse_events([], [active, resolved, new_alarm], alarm_cooldown_seconds=60.0)
+
+    risks = [row for row in result["inferred_risks"] if row["risk_type"] == "gas_exposure"]
+    assert len(risks) == 2
+
+
+def test_resolved_alarm_does_not_generate_risk():
+    row = gas_event().to_dict()
+    row["lifecycle"] = "resolved"
+    result = fuse_events([], [row])
+    assert result["inferred_risks"] == []
+
+
 def test_unknown_high_sensor_alarm_also_resists_visual_downgrade():
     sensor = SensorEvent(
         sensor_id="pressure-1", type="pressure", value="alarm", unit="status",
@@ -196,11 +266,15 @@ def test_mqtt_decode_message_returns_unified_sensor_event():
     payload = json.dumps({
         "sensor_id": "gas-1", "type": "gas_detector", "value": "alarm", "unit": "status",
         "timestamp": at(0), "zone": "fume_hood", "severity": "high", "quality": 0.95,
+        "lifecycle": "acknowledged", "alarm_id": "alarm-7", "sample_id": "sample-a",
     }).encode("utf-8")
     event = MQTTAdapter.decode_message("lab/fume_hood/gas-1", payload)
     assert event.sensor_id == "gas-1"
     assert event.source == "mqtt:lab/fume_hood/gas-1"
     assert event.severity == "high"
+    assert event.lifecycle == "acknowledged"
+    assert event.alarm_id == "alarm-7"
+    assert event.sample_id == "sample-a"
 
 
 def test_mqtt_decode_rejects_incomplete_message():

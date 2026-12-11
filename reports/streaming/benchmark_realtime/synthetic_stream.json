@@ -1,0 +1,537 @@
+{
+  "status": "ok",
+  "source_error": "",
+  "elapsed_seconds": 11.948419,
+  "pacing": "realtime",
+  "analysis_fps": 15.064754,
+  "target_1fps_met": true,
+  "frames_processed": 180,
+  "latency_ms": {
+    "p50": 2.642,
+    "p95": 3.861,
+    "max": 7.13
+  },
+  "slow_latency_ms": {
+    "p50": 40.317,
+    "p95": 40.471,
+    "max": 40.503
+  },
+  "queue": {
+    "capacity": 2,
+    "current": 0,
+    "max": 1,
+    "average": 0.4972,
+    "produced": 180,
+    "dropped": 0,
+    "drop_rate": 0.0,
+    "policy": "latest_wins",
+    "producer_blocks_on_full": false
+  },
+  "event_count": 7,
+  "event_sink_queue_depth": 0,
+  "events_by_type": {
+    "smoke_detected": 1,
+    "gas_exposure": 1,
+    "flame_detected": 1,
+    "overheating": 1,
+    "spill_or_obstruction": 2,
+    "visual_inferred_risk": 1
+  },
+  "events": [
+    {
+      "event_id": "evt_000001",
+      "type": "detector_smoke",
+      "risk_type": "smoke_detected",
+      "value": "smoke",
+      "timestamp": "2026-12-11T08:44:46.299371+00:00",
+      "timestamp_quality": "provided",
+      "timestamp_quality_score": 1.0,
+      "zone": "unknown",
+      "severity": "uncertain",
+      "source": "detector",
+      "quality": 0.97,
+      "status": "candidate",
+      "evidence": "detector observed smoke; not a confirmed fire/smoke assessment",
+      "confidence": 0.97,
+      "bbox": [
+        82.0,
+        232.0,
+        159.0,
+        308.0
+      ],
+      "first_seen_at": "2026-12-11T08:44:46.299371+00:00",
+      "last_seen_at": "2026-12-11T08:44:48.232704+00:00",
+      "count": 30
+    },
+    {
+      "rule_id": "HF-GAS-001",
+      "risk_type": "gas_exposure",
+      "severity": "high",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "zone": "bench",
+      "evidence_ids": [
+        "sensor_1:synth-gas"
+      ],
+      "missing_evidence": [
+        "同区域同时间窗内缺少视觉异常佐证"
+      ],
+      "recommended_check": "立即停止作业、撤离人员并通风；按气体种类核对 SDS/应急程序，使用现场仪器复测。",
+      "time_delta_seconds": null,
+      "event_id": "evt_000002",
+      "type": "gas_exposure",
+      "timestamp": "2026-12-11T08:44:46.299371+00:00",
+      "timestamp_quality": "provided",
+      "timestamp_quality_score": 1.0,
+      "source": "sensor_fusion",
+      "quality": 0.49,
+      "evidence": "同区域同时间窗内缺少视觉异常佐证",
+      "first_seen_at": "2026-12-11T08:44:46.299371+00:00",
+      "last_seen_at": "2026-12-11T08:44:48.232704+00:00",
+      "count": 30
+    },
+    {
+      "event_id": "evt_000003",
+      "type": "detector_flame",
+      "risk_type": "flame_detected",
+      "value": "flame",
+      "timestamp": "2026-12-11T08:44:50.299371+00:00",
+      "timestamp_quality": "provided",
+      "timestamp_quality_score": 1.0,
+      "zone": "unknown",
+      "severity": "uncertain",
+      "source": "detector",
+      "quality": 0.97,
+      "status": "candidate",
+      "evidence": "detector observed flame; not a confirmed fire/smoke assessment",
+      "confidence": 0.97,
+      "bbox": [
+        490.0,
+        240.0,
+        550.0,
+        300.0
+      ],
+      "first_seen_at": "2026-12-11T08:44:50.299371+00:00",
+      "last_seen_at": "2026-12-11T08:44:52.232704+00:00",
+      "count": 30
+    },
+    {
+      "rule_id": "HF-TEMP-001",
+      "risk_type": "overheating",
+      "severity": "high",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "zone": "bench",
+      "evidence_ids": [
+        "sensor_1:synth-temp"
+      ],
+      "missing_evidence": [
+        "同区域同时间窗内缺少工作热源佐证"
+      ],
+      "recommended_check": "停止加热并切断热源电源，确认温度恢复；检查通风、载荷和温度传感器校准。",
+      "observed_temperature_c": 85.0,
+      "temperature_limit_c": 70.0,
+      "time_delta_seconds": null,
+      "time_series": {
+        "readings": 1,
+        "direction": "unknown",
+        "delta_c": null,
+        "rate_c_per_minute": null
+      },
+      "event_id": "evt_000004",
+      "type": "overheating",
+      "timestamp": "2026-12-11T08:44:50.299371+00:00",
+      "timestamp_quality": "provided",
+      "timestamp_quality_score": 1.0,
+      "source": "sensor_fusion",
+      "quality": 0.49,
+      "evidence": "同区域同时间窗内缺少工作热源佐证",
+      "first_seen_at": "2026-12-11T08:44:50.299371+00:00",
+      "last_seen_at": "2026-12-11T08:44:52.232704+00:00",
+      "count": 30
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "medium",
+      "evidence": "path_obstruction: track=2, zone=main_aisle, duration=2.000s",
+      "location": "main_aisle",
+      "time_range": "2026-12-11T08:44:48.366038+00:00 (+2.000s)",
+      "confidence": 0.9700000286102295,
+      "recommendation": "",
+      "uncertainty": "",
+      "status": "candidate",
+      "source_image": "",
+      "rule_ids": [],
+      "case_ids": [],
+      "rule_id": "TRACK-PATH-OBSTRUCTION",
+      "evidence_chain": [],
+      "rule_status": "triggered",
+      "rule_facts": {
+        "event_type": "path_obstruction",
+        "class": "obstacle",
+        "track_id": 2,
+        "bbox": [
+          284.0,
+          314.0,
+          356.0,
+          406.0
+        ],
+        "zone": "main_aisle",
+        "entered_at": "2026-12-11T08:44:48.366038+00:00",
+        "duration": 2.0
+      },
+      "arbitration": {},
+      "bbox": [
+        284.0,
+        314.0,
+        356.0,
+        406.0
+      ],
+      "track_id": 2,
+      "instance_id": "obstacle-2",
+      "analysis_severity": "",
+      "review_verdict": "",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 0,
+      "frames_total": 0,
+      "persistence": 0.0,
+      "temporal_note": "持续 2.000 秒",
+      "fusion": {},
+      "event_type": "path_obstruction",
+      "class": "obstacle",
+      "zone": "main_aisle",
+      "duration": 2.0,
+      "entered_at": "2026-12-11T08:44:48.366038+00:00",
+      "created_at": "2026-12-11T08:44:48.366038+00:00",
+      "event_id": "evt_000005",
+      "type": "path_obstruction",
+      "value": "path_obstruction",
+      "timestamp": "2026-12-11T08:44:50.366038+00:00",
+      "timestamp_quality": "provided",
+      "timestamp_quality_score": 1.0,
+      "source": "tracking",
+      "quality": 0.9700000286102295,
+      "first_seen_at": "2026-12-11T08:44:50.366038+00:00",
+      "last_seen_at": "2026-12-11T08:44:50.366038+00:00",
+      "count": 1
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "high",
+      "evidence": "restricted_area_entry: track=0, zone=restricted_area, duration=0.000s",
+      "location": "restricted_area",
+      "time_range": "2026-12-11T08:44:53.032704+00:00 (+0.000s)",
+      "confidence": 0.9700000286102295,
+      "recommendation": "",
+      "uncertainty": "",
+      "status": "candidate",
+      "source_image": "",
+      "rule_ids": [],
+      "case_ids": [],
+      "rule_id": "TRACK-RESTRICTED-AREA-ENTRY",
+      "evidence_chain": [],
+      "rule_status": "triggered",
+      "rule_facts": {
+        "event_type": "restricted_area_entry",
+        "class": "person",
+        "track_id": 0,
+        "bbox": [
+          401.0,
+          70.0,
+          440.0,
+          172.0
+        ],
+        "zone": "restricted_area",
+        "entered_at": "2026-12-11T08:44:53.032704+00:00",
+        "duration": 0.0
+      },
+      "arbitration": {},
+      "bbox": [
+        401.0,
+        70.0,
+        440.0,
+        172.0
+      ],
+      "track_id": 0,
+      "instance_id": "person-0",
+      "analysis_severity": "",
+      "review_verdict": "",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 0,
+      "frames_total": 0,
+      "persistence": 0.0,
+      "temporal_note": "持续 0.000 秒",
+      "fusion": {},
+      "event_type": "restricted_area_entry",
+      "class": "person",
+      "zone": "restricted_area",
+      "duration": 0.0,
+      "entered_at": "2026-12-11T08:44:53.032704+00:00",
+      "created_at": "2026-12-11T08:44:53.032704+00:00",
+      "event_id": "evt_000006",
+      "type": "restricted_area_entry",
+      "value": "restricted_area_entry",
+      "timestamp": "2026-12-11T08:44:53.032704+00:00",
+      "timestamp_quality": "provided",
+      "timestamp_quality_score": 1.0,
+      "source": "tracking",
+      "quality": 0.9700000286102295,
+      "first_seen_at": "2026-12-11T08:44:53.032704+00:00",
+      "last_seen_at": "2026-12-11T08:44:53.032704+00:00",
+      "count": 1
+    },
+    {
+      "rule_id": "HF-VISUAL-ONLY-001",
+      "risk_type": "visual_inferred_risk",
+      "severity": "high",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "zone": "restricted_area",
+      "evidence_ids": [
+        "track:131:restricted_area_entry:0:restricted_area"
+      ],
+      "missing_evidence": [
+        "未提供传感器事件，无法验证视觉不可见风险"
+      ],
+      "recommended_check": "人工复核视觉异常，并补充气体、温度等传感器数据。",
+      "visual_type": "restricted_area_entry",
+      "event_id": "evt_000007",
+      "type": "visual_inferred_risk",
+      "timestamp": "2026-12-11T08:44:53.032704+00:00",
+      "timestamp_quality": "provided",
+      "timestamp_quality_score": 1.0,
+      "source": "sensor_fusion",
+      "quality": 0.49,
+      "evidence": "未提供传感器事件，无法验证视觉不可见风险",
+      "first_seen_at": "2026-12-11T08:44:53.032704+00:00",
+      "last_seen_at": "2026-12-11T08:44:53.032704+00:00",
+      "count": 1
+    }
+  ],
+  "slow_results": [
+    {
+      "task": "vlm",
+      "frame_index": 0,
+      "timestamp": 0.0,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 0
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 0,
+      "timestamp": 0.0,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 0
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 0,
+      "timestamp": 0.0,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 0
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 30,
+      "timestamp": 2.0,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 30
+      }
+    },
+    {
+      "task": "vlm",
+      "frame_index": 30,
+      "timestamp": 2.0,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 30
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 30,
+      "timestamp": 2.0,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 30
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 90,
+      "timestamp": 6.0,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 90
+      }
+    },
+    {
+      "task": "vlm",
+      "frame_index": 90,
+      "timestamp": 6.0,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 90
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 90,
+      "timestamp": 6.0,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 90
+      }
+    },
+    {
+      "task": "vlm",
+      "frame_index": 131,
+      "timestamp": 8.733333333333333,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 131
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 131,
+      "timestamp": 8.733333333333333,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 131
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 131,
+      "timestamp": 8.733333333333333,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 131
+      }
+    }
+  ],
+  "counters": {
+    "frames_processed": 180,
+    "detector_calls": 180,
+    "tracker_calls": 180,
+    "sensor_calls": 180,
+    "fusion_calls": 180,
+    "slow_scheduled": 12,
+    "slow_scheduled_vlm": 4,
+    "slow_scheduled_ocr": 4,
+    "slow_scheduled_chemical_phase": 4,
+    "detector_status_ok": 180,
+    "tracking_status_ok": 180,
+    "fusion_status_ok": 180,
+    "slow_completed": 12,
+    "slow_completed_vlm": 4,
+    "slow_completed_ocr": 4,
+    "frames_with_tracks": 179,
+    "slow_completed_chemical_phase": 4,
+    "events_emitted": 7,
+    "slow_cooldown_skipped": 174
+  },
+  "degradations": {},
+  "workers": {
+    "reader_thread": "stream-reader",
+    "fast_thread": "stream-fast",
+    "slow_threads": 2,
+    "slow_pending": 0
+  },
+  "case": "synthetic_stream",
+  "video": "reports\\streaming\\benchmark_realtime\\generated\\synthetic_stream.mp4",
+  "detector": "synthetic color segmentation (not real accuracy)",
+  "synthetic_sensors": true,
+  "slow_tasks": "simulated sleeps",
+  "benchmark_wall_seconds": 11.948695,
+  "resources": {
+    "cpu_memory": {
+      "available": true,
+      "average": 511245487.279,
+      "peak": 511651840.0,
+      "samples": 111
+    },
+    "process_cpu_percent": {
+      "available": true,
+      "average": 9.541,
+      "peak": 516.1,
+      "samples": 111
+    },
+    "gpu_memory": {
+      "available": false,
+      "reason": "CUDA unavailable in this process"
+    },
+    "gpu_reserved": {
+      "available": false
+    },
+    "error": ""
+  },
+  "config": {
+    "schema_version": 1,
+    "queue": {
+      "max_frames": 2,
+      "policy": "latest_wins"
+    },
+    "keyframes": {
+      "interval_seconds": 5.0,
+      "scene_diff_threshold": 2.5
+    },
+    "slow_path": {
+      "max_workers": 2,
+      "max_pending": 4,
+      "cooldown_seconds": 2.0,
+      "tasks": [
+        "vlm",
+        "ocr",
+        "chemical_phase"
+      ]
+    },
+    "events": {
+      "dedup_window_seconds": 30.0,
+      "detector_event_classes": [
+        "smoke",
+        "flame"
+      ]
+    },
+    "sensor_fusion": {
+      "time_window_seconds": 30.0,
+      "alarm_cooldown_seconds": 60.0
+    },
+    "runtime": {
+      "duration_seconds": 0.0,
+      "source_fps": 30
+    }
+  },
+  "validation": {
+    "source_ok": true,
+    "frames_nonzero": true,
+    "detector_ok": true,
+    "tracking_ok": true,
+    "target_1fps": true,
+    "slow_path_ok": true,
+    "synthetic_ground_truth_events": true
+  },
+  "benchmark_passed": true
+}

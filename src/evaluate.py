@@ -5,6 +5,7 @@
 - per-class 与 macro / micro 的 Precision / Recall / F1
 - 混淆对统计（把 A 误判成 B 的次数）
 - “证据不足时是否正确输出不确定”的弃权率统计
+- 白名单外类型、分析失败、样本级/条件风险漏报率
 - 多组结果横向对比（基础版 / 多 Agent 版 / 自进化版 / 消融实验）
 
 用法：
@@ -20,7 +21,23 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+try:  # 既支持 python src/evaluate.py，也支持 import src.evaluate
+    from .risk_registry import (
+        RISK_TYPE_WHITELIST,
+        SENSOR_FUSION_RISK_TYPES,
+        VISUAL_RISK_TYPES,
+    )
+except ImportError:  # pragma: no cover - 取决于调用方的导入路径
+    from risk_registry import (
+        RISK_TYPE_WHITELIST,
+        SENSOR_FUSION_RISK_TYPES,
+        VISUAL_RISK_TYPES,
+    )
+
 NORMAL = "normal"
+INVALID_PREDICTION = "invalid_prediction"
+#: 兼容旧调用方；统一定义已迁移到 risk_registry。
+RISK_TYPES = VISUAL_RISK_TYPES
 #: 计入“系统给出了风险结论”的状态
 POSITIVE_STATUSES = {"confirmed", "simulated", "analyzed"}
 #: 计入“系统主动弃权”的状态
@@ -82,19 +99,22 @@ def _iter_report_files(reports_dir: Path):
     return sorted(reports_dir.rglob("*_report.json"))
 
 
-def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
-    """从报告目录读取预测。返回 sample_id -> {positive, abstain, failed}。"""
-    predictions: Dict[str, Dict[str, Set[str]]] = {}
+def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
+    """从报告目录读取预测。返回 sample_id -> {positive, abstain, rejected, invalid, failed}。"""
+    predictions: Dict[str, Dict[str, Any]] = {}
     for path in _iter_report_files(reports_dir):
         data = json.loads(path.read_text(encoding="utf-8"))
         sample_id = normalize_sample_id(
             data.get("sample_id") or path.stem.replace("_report", "")
         )
-        positive, abstain, rejected = set(), set(), set()
+        positive, abstain, rejected, invalid = set(), set(), set(), set()
         for finding in data.get("findings", []):
             status = finding.get("status", "")
-            risk_type = finding.get("risk_type")
+            risk_type = (finding.get("risk_type") or "").strip()
             if not risk_type:
+                continue
+            if risk_type not in RISK_TYPE_WHITELIST:
+                invalid.add(risk_type)
                 continue
             if status in POSITIVE_STATUSES:
                 positive.add(risk_type)
@@ -108,8 +128,9 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Set[str]]]:
             "positive": positive,
             "abstain": abstain,
             "rejected": rejected,
-            # 分析彻底失败的样本：模型没跑成，它的「无风险」不是结论，不能算进 P/R。
-            # 早期版本没这个字段，失败样本被当成正常样本，漏报率被严重低估。
+            "invalid": invalid,
+            # 分析彻底失败的样本：模型没跑成，它的「无风险」不是结论。
+            # 评测仍纳入样本分母；风险样本按漏报计，另报 failure_rate。
             "failed": bool(data.get("analysis_errors")),
         }
     return predictions
@@ -134,63 +155,150 @@ def load_costs(reports_dir: Path) -> Dict[str, Dict[str, float]]:
 # ------------------------------------------------------------------ 指标计算
 
 
+def _clean_types(values: Any) -> Set[str]:
+    return {str(value).strip() for value in (values or ()) if str(value or "").strip()}
+
+
+def _prediction_sets(pred_all: Optional[Dict[str, Any]]) -> Tuple[Set[str], Set[str], Set[str], Set[str]]:
+    """返回合法的 positive/abstain/rejected，以及独立的无效预测集合。"""
+    pred = pred_all or {}
+    positive = _clean_types(pred.get("positive"))
+    abstain = _clean_types(pred.get("abstain"))
+    rejected = _clean_types(pred.get("rejected"))
+    invalid = _clean_types(pred.get("invalid"))
+    invalid |= (positive | abstain | rejected) - RISK_TYPE_WHITELIST
+    return (
+        positive & RISK_TYPE_WHITELIST,
+        abstain & RISK_TYPE_WHITELIST,
+        rejected & RISK_TYPE_WHITELIST,
+        invalid,
+    )
+
+
+def _true_risks(true_set: Set[str]) -> Set[str]:
+    risks = set(true_set) - {NORMAL}
+    unknown = risks - RISK_TYPE_WHITELIST
+    if unknown:
+        raise ValueError(f"标注包含白名单外的风险类型，不能静默创建评测类别：{sorted(unknown)}")
+    return risks
+
+
+def _class_counts(
+    labels: Dict[str, Set[str]],
+    predictions: Dict[str, Dict[str, Any]],
+    sample_ids: List[str],
+) -> Tuple[Counter, Counter, Counter]:
+    """按同一套失败/白名单规则计数，供 bootstrap 复用。"""
+    tp, fp, fn = Counter(), Counter(), Counter()
+    for sample_id in sample_ids:
+        true_risks = _true_risks(labels[sample_id])
+        pred_all = predictions.get(sample_id)
+        if pred_all is None or pred_all.get("failed"):
+            positive = set()
+        else:
+            positive, _, _, _ = _prediction_sets(pred_all)
+        for risk_type in true_risks:
+            if risk_type in positive:
+                tp[risk_type] += 1
+            else:
+                fn[risk_type] += 1
+        for risk_type in positive - true_risks:
+            fp[risk_type] += 1
+    return tp, fp, fn
+
+
+def _macro_f1_from_counts(tp: Counter, fp: Counter, fn: Counter, classes: List[str]) -> float:
+    scores = []
+    for risk_type in classes:
+        p = _div(tp[risk_type], tp[risk_type] + fp[risk_type])
+        r = _div(tp[risk_type], tp[risk_type] + fn[risk_type])
+        scores.append(_f1(p, r))
+    return _mean(scores)
+
+
 def evaluate_run(
     labels: Dict[str, Set[str]],
-    predictions: Dict[str, Dict[str, Set[str]]],
+    predictions: Dict[str, Dict[str, Any]],
     costs: Optional[Dict[str, Dict[str, float]]] = None,
 ) -> Dict[str, Any]:
     tp, fp, fn = Counter(), Counter(), Counter()
     confusion: Counter = Counter()
     abstained_samples = 0
-    missed_samples: List[str] = []
-    false_positive_samples: List[str] = []
+    missed_samples: Set[str] = set()
+    false_positive_samples: Set[str] = set()
     failed_samples: List[str] = []
-    evaluated = 0
+    missing_samples: List[str] = []
+    invalid_samples: Set[str] = set()
+    invalid_types: Set[str] = set()
+    invalid_prediction_count = 0
     rejected_total = 0
     normal_samples = 0
+    analyzed_normal_samples = 0
+    risk_samples = 0
+    failed_risk_samples = 0
+    failed_normal_samples = 0
     fp_on_normal = 0
 
+    total_samples = len(labels)
     for sample_id, true_set in labels.items():
-        true_risks = {t for t in true_set if t != NORMAL}
+        true_risks = _true_risks(true_set)
         pred_all = predictions.get(sample_id)
+        positive, abstain, rejected, invalid = _prediction_sets(pred_all)
+        missing = pred_all is None
+        failed = missing or bool(pred_all and pred_all.get("failed"))
+        if missing:
+            missing_samples.append(sample_id)
 
-        # 分析失败的样本单独统计，不进入 P/R/误报/漏报：
-        # 模型根本没跑成，把它的空输出算成「漏报」会污染指标，
-        # 算成「正常」更糟。诚实的做法是单列失败率。
-        if pred_all is not None and pred_all.get("failed"):
+        if true_risks:
+            risk_samples += 1
+        else:
+            normal_samples += 1
+
+        if failed:
             failed_samples.append(sample_id)
+            if true_risks:
+                failed_risk_samples += 1
+                # 失败或缺失不是正常结论：风险样本仍按漏报进入 FN 和样本漏报率。
+                for risk_type in true_risks:
+                    fn[risk_type] += 1
+                missed_samples.add(sample_id)
+            else:
+                failed_normal_samples += 1
             continue
 
-        pred_set = set(pred_all["positive"]) if pred_all else set()
-        abstain_set = set(pred_all["abstain"]) if pred_all else set()
-        rejected_total += len(pred_all["rejected"]) if pred_all else 0
-
-        evaluated += 1
-        if not pred_set and abstain_set:
+        if not true_risks:
+            analyzed_normal_samples += 1
+        rejected_total += len(rejected)
+        invalid_prediction_count += len(invalid)
+        if invalid:
+            invalid_samples.add(sample_id)
+            invalid_types |= invalid
+        if not positive and abstain:
             abstained_samples += 1
 
-        if not true_risks:
-            # 只有「真值全是 normal」的样本才能回答「正常图被误报的比例」；
-            # 早前的 false_positive_rate 分母是全部样本（含风险图），
-            # 和常规 FPR 不是一个东西，容易被当成算错。
-            normal_samples += 1
-            if pred_set:
+        has_false_positive = bool((positive - true_risks) or invalid)
+        if has_false_positive:
+            false_positive_samples.add(sample_id)
+            if not true_risks:
                 fp_on_normal += 1
 
         for risk_type in true_risks:
-            if risk_type in pred_set:
+            if risk_type in positive:
                 tp[risk_type] += 1
             else:
                 fn[risk_type] += 1
-                missed_samples.append(sample_id)
-                for wrong in pred_set - true_risks:
-                    confusion[f"{risk_type} -> {wrong}"] += 1
+                missed_samples.add(sample_id)
+                wrong = positive - true_risks
+                if invalid:
+                    wrong = wrong | {INVALID_PREDICTION}
+                for wrong_type in wrong:
+                    confusion[f"{risk_type} -> {wrong_type}"] += 1
 
-        for risk_type in pred_set - true_risks:
+        for risk_type in positive - true_risks:
             fp[risk_type] += 1
-            false_positive_samples.append(sample_id)
 
-    classes = sorted(set(tp) | set(fp) | set(fn))
+    # per-class/Macro 只覆盖有金标准支持的类别；合法但无标签的预测仍计 Micro FP。
+    classes = sorted((set(tp) | set(fn)) & RISK_TYPE_WHITELIST)
     per_class = []
     for risk_type in classes:
         p = _div(tp[risk_type], tp[risk_type] + fp[risk_type])
@@ -206,47 +314,73 @@ def evaluate_run(
             "fn": fn[risk_type],
         })
 
-    macro_p = _mean([c["precision"] for c in per_class])
-    macro_r = _mean([c["recall"] for c in per_class])
-    macro_f1 = _mean([c["f1"] for c in per_class])
+    macro_p = _mean([
+        _div(tp[risk_type], tp[risk_type] + fp[risk_type]) for risk_type in classes
+    ])
+    macro_r = _mean([
+        _div(tp[risk_type], tp[risk_type] + fn[risk_type]) for risk_type in classes
+    ])
+    macro_f1 = _macro_f1_from_counts(tp, fp, fn, classes)
 
     total_tp = sum(tp.values())
     total_fp = sum(fp.values())
     total_fn = sum(fn.values())
     micro_p = _div(total_tp, total_tp + total_fp)
     micro_r = _div(total_tp, total_tp + total_fn)
-    total_samples = evaluated
-    fp_samples = len(set(false_positive_samples))
-    fn_samples = len(set(missed_samples))
+    analyzed_samples = total_samples - len(failed_samples)
+    sample_miss_rate = _div(len(missed_samples), risk_samples)
+    conditional_recall = _div(total_tp, total_tp + total_fn)
+    conditional_miss_rate = _div(total_fn, total_tp + total_fn)
+    normal_fp_rate = _div(fp_on_normal, normal_samples)
 
-    # 成本只在「与 P/R 同一批样本」上取平均：早前的分母是输出目录里所有报告
-    # （含不在标注内的、含被判失败的），和 P/R 的分母不是同一个集合。
+    # 成本仍只汇总成功分析的样本；失败成本单列在原始报告中，不混入成功样本均值。
     cost_scope = {
-        sid for sid in labels if not (predictions.get(sid) or {}).get("failed")
+        sid for sid in labels
+        if predictions.get(sid) is not None and not predictions[sid].get("failed")
     }
     cost_block = _summarize_costs(costs, cost_scope)
 
     return {
         "sample_count": total_samples,
+        "analyzed_samples": analyzed_samples,
         "predicted_samples": len(predictions),
         "failed_samples": len(failed_samples),
         "failed_sample_ids": sorted(failed_samples),
-        "failure_rate": round(_div(len(failed_samples), total_samples + len(failed_samples)), 4),
+        "missing_samples": len(missing_samples),
+        "missing_sample_ids": sorted(missing_samples),
+        "missing_rate": round(_div(len(missing_samples), total_samples), 4),
+        "failed_risk_samples": failed_risk_samples,
+        "failed_normal_samples": failed_normal_samples,
+        "failure_rate": round(_div(len(failed_samples), total_samples), 4),
+        "risk_samples": risk_samples,
+        "normal_samples": normal_samples,
+        "analyzed_normal_samples": analyzed_normal_samples,
         "per_class": per_class,
         "macro": {"precision": round(macro_p, 4), "recall": round(macro_r, 4), "f1": round(macro_f1, 4)},
         "micro": {"precision": round(micro_p, 4), "recall": round(micro_r, 4), "f1": round(_f1(micro_p, micro_r), 4)},
         "totals": {"tp": total_tp, "fp": total_fp, "fn": total_fn},
-        "false_positive_samples": fp_samples,
-        "missed_samples": fn_samples,
-        "false_positive_rate": round(_div(fp_samples, total_samples), 4),
-        "false_positive_rate_on_normal": round(_div(fp_on_normal, normal_samples), 4),
-        "normal_samples": normal_samples,
+        "false_positive_samples": len(false_positive_samples),
+        "missed_samples": len(missed_samples),
+        "false_positive_rate": round(normal_fp_rate, 4),
+        "false_positive_rate_on_normal": round(normal_fp_rate, 4),
+        "false_positive_rate_on_analyzed_normal": round(_div(fp_on_normal, analyzed_normal_samples), 4),
         "rejected_findings": rejected_total,
-        "miss_rate": round(_div(fn_samples, total_samples), 4),
+        "sample_miss_rate": round(sample_miss_rate, 4),
+        # 兼容旧字段名，但分母已改为风险样本数，不再包含正常图。
+        "miss_rate": round(sample_miss_rate, 4),
+        "risk_conditional_recall": round(conditional_recall, 4),
+        "risk_conditional_miss_rate": round(conditional_miss_rate, 4),
+        "invalid_prediction_count": invalid_prediction_count,
+        "invalid_prediction_samples": len(invalid_samples),
+        "invalid_prediction_types": sorted(invalid_types),
+        "invalid_prediction_rate": round(_div(len(invalid_samples), total_samples), 4),
         "abstain_samples": abstained_samples,
-        "abstain_rate": round(_div(abstained_samples, total_samples), 4),
+        "abstain_rate": round(_div(abstained_samples, analyzed_samples), 4),
         "confusions": [{"pair": k, "count": v} for k, v in confusion.most_common()],
         "cost": cost_block,
+        "evaluation_level": "sample",
+        "event_level_available": False,
+        "event_level": None,
         # 每类测试支持数只有 3~5 个，单样本翻转就能让该类 recall 变动 25~33 个百分点，
         # 所以 macro F1 必须给区间而不是只给一个点估计。
         "bootstrap": bootstrap_macro_f1(labels, predictions),
@@ -259,45 +393,31 @@ def evaluate_run(
 
 def bootstrap_macro_f1(
     labels: Dict[str, Set[str]],
-    predictions: Dict[str, Dict[str, Set[str]]],
+    predictions: Dict[str, Dict[str, Any]],
     n_boot: int = 500,
     seed: int = 20261129,
     alpha: float = 0.05,
 ) -> Dict[str, Any]:
     """对样本做有放回重采样，给 macro F1 一个 95% 区间。
 
-    为什么需要：测试集每类只有 3~5 个正样本，一个样本换个预测就能让该类 recall
-    变动 20~30 个百分点。只报「0.500 vs 0.397」很容易被追问「这差距是真的吗」，
-    而 43 个样本的 bootstrap 区间能直接把这个问题回答掉：区间重叠就是重叠。
-
-    固定随机种子，保证同一份输入每次算出同样的区间。
+    失败样本与点估计使用同一口径：风险失败计入 FN；无效类型不进入类别集合。
+    类别集合固定为有金标准支持的白名单类别，避免合法但无标签的预测制造 per-class 指标，
+    也避免某个类别在某次重采样中消失后改变 Macro 分母。固定随机种子，保证结果可复现。
     """
-    sample_ids = [
-        sid for sid in labels
-        if not (predictions.get(sid) or {}).get("failed")
-    ]
+    sample_ids = list(labels)
     if not sample_ids:
         return {}
 
+    class_set: Set[str] = set()
+    for sample_id in sample_ids:
+        class_set |= _true_risks(labels[sample_id])
+    classes = sorted(class_set & RISK_TYPE_WHITELIST)
+    if not classes:
+        return {}
+
     def macro_f1_for(ids: List[str]) -> float:
-        tp, fp, fn = Counter(), Counter(), Counter()
-        for sid in ids:
-            true_risks = {t for t in labels.get(sid, set()) if t != NORMAL}
-            pred = set((predictions.get(sid) or {}).get("positive") or set())
-            for risk in true_risks:
-                if risk in pred:
-                    tp[risk] += 1
-                else:
-                    fn[risk] += 1
-            for risk in pred - true_risks:
-                fp[risk] += 1
-        classes = set(tp) | set(fp) | set(fn)
-        scores = []
-        for risk in classes:
-            p = _div(tp[risk], tp[risk] + fp[risk])
-            r = _div(tp[risk], tp[risk] + fn[risk])
-            scores.append(_f1(p, r))
-        return _mean(scores)
+        tp, fp, fn = _class_counts(labels, predictions, ids)
+        return _macro_f1_from_counts(tp, fp, fn, classes)
 
     import random
 
@@ -325,7 +445,7 @@ def _summarize_costs(
 ) -> Dict[str, float]:
     """按样本集合汇总成本。
 
-    `sample_ids` 给出时只统计这批样本（与 P/R 使用同一分母）；缺省时才退回全部报告。
+    `sample_ids` 给出时只统计这批样本；评测传入的是成功分析样本，失败成本不混入均值。
     """
     if not costs:
         return {}
@@ -360,35 +480,41 @@ def _mean(values: List[float]) -> float:
 
 def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
     lines = ["# 评测结果", "", "## 总体对比", ""]
-    lines.append("| 实验组 | 有效样本 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 误报样本率 | 漏报样本率 | 弃权率 | 分析失败 |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| 实验组 | 样本数 | 分析失败 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 样本漏报率 | 条件漏报率 | 正常误报率 | 无效预测 | 弃权率 |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name, _, m in runs:
         failed = m.get("failed_samples", 0)
         failed_txt = f"{failed} ({m.get('failure_rate', 0):.1%})" if failed else "0"
         boot = m.get("bootstrap") or {}
         ci_txt = (f"{boot['ci_low']:.3f}~{boot['ci_high']:.3f}" if boot else "—")
         lines.append(
-            f"| {name} | {m['sample_count']} | {m['macro']['precision']:.3f} | {m['macro']['recall']:.3f} "
-            f"| {m['macro']['f1']:.3f} | {ci_txt} | {m['micro']['f1']:.3f} | {m['false_positive_rate']:.3f} "
-            f"| {m['miss_rate']:.3f} | {m['abstain_rate']:.3f} | {failed_txt} |"
+            f"| {name} | {m['sample_count']} | {failed_txt} | {m['macro']['precision']:.3f} | {m['macro']['recall']:.3f} "
+            f"| {m['macro']['f1']:.3f} | {ci_txt} | {m['micro']['f1']:.3f} | {m['sample_miss_rate']:.3f} "
+            f"| {m['risk_conditional_miss_rate']:.3f} | {m['false_positive_rate_on_normal']:.3f} "
+            f"| {m['invalid_prediction_samples']} | {m['abstain_rate']:.3f} |"
         )
 
     if any(m.get("bootstrap") for _, _, m in runs):
         lines.extend([
             "",
-            "> **F1 95% CI** 是按样本有放回重采样 500 次（固定种子 20261129）得到的区间。",
-            "> 测试集每类只有 3~5 个正样本，单样本翻转就能让该类召回变动 20~30 个百分点：",
-            "> **两组区间重叠时，不要声称谁更好**。",
+            "> **F1 95% CI** 是按样本有放回重采样（固定种子 20261129）得到的区间。",
+            "> 重采样包含失败样本，风险失败按 FN 计；无效预测不进入 Macro/Micro 类别。",
+            "> 测试集每类只有 3~5 个正样本：**两组区间重叠时，不要声称谁更好**。",
         ])
 
     if any(m.get("failed_samples") for _, _, m in runs):
         lines.extend([
             "",
-            "> **关于「分析失败」**：这些样本的模型调用彻底失败（如接口拒绝图片格式），",
-            "> 系统没有给出任何结论。它们**不计入**精确率/召回率/误报/漏报 ——",
-            "> 把失败当成「没发现风险」会把漏报率算低，当成「正常」更是错的。",
+            "> **关于「分析失败」**：失败样本仍计入样本分母；风险失败按漏报（FN）计，",
+            "> 正常失败单列为失败，不冒充正确正常样本。`failure_rate` 与漏报率同时报告。",
             "> 每组的失败样本编号见 `comparison.json` 的 `failed_sample_ids`。",
         ])
+
+    lines.extend([
+        "",
+        "> **评测层级**：当前报告与标注没有 track ID，以上均为 sample-level（样本级）指标；",
+        "> 不计算、也不声称 event-level（事件级）指标。",
+    ])
 
     if any(m.get("cost") for _, _, m in runs):
         lines.extend(["", "## 处理成本对比", ""])
@@ -423,13 +549,18 @@ def render_console(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
     out = []
     for name, _, m in runs:
         out.append(f"=== {name} ===")
-        out.append(f"samples={m['sample_count']} predicted={m['predicted_samples']}")
+        out.append(f"samples={m['sample_count']} analyzed={m['analyzed_samples']} predicted={m['predicted_samples']} level={m['evaluation_level']}")
+        out.append(
+            f"failed={m['failed_samples']} ({m['failure_rate']:.1%}) invalid={m['invalid_prediction_samples']}"
+        )
         out.append(
             f"macro  P={m['macro']['precision']:.3f} R={m['macro']['recall']:.3f} F1={m['macro']['f1']:.3f}"
             f" | micro F1={m['micro']['f1']:.3f}"
         )
         out.append(
-            f"误报样本率={m['false_positive_rate']:.3f} 漏报样本率={m['miss_rate']:.3f} 弃权率={m['abstain_rate']:.3f}"
+            f"样本漏报率={m['sample_miss_rate']:.3f} 条件漏报率={m['risk_conditional_miss_rate']:.3f} "
+            f"条件召回率={m['risk_conditional_recall']:.3f} 正常误报率={m['false_positive_rate_on_normal']:.3f} "
+            f"弃权率={m['abstain_rate']:.3f}"
         )
         c = m.get("cost") or {}
         if c:

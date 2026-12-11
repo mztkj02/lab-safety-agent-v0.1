@@ -238,7 +238,7 @@ def rule_row(status, confidence, rule_id="RR-PPE-MISSING-001"):
     return {
         "risk_type": "ppe_missing", "rule_id": rule_id, "matched_rule_ids": [rule_id],
         "severity": "medium" if status == "confirmed" else "uncertain",
-        "confidence": confidence, "status": status, "evidence": "结构化证据",
+        "confidence": confidence, "status": status, "evidence": "结构化预检查确认人员未佩戴护目镜",
         "location": "人物头部", "uncertainty": "", "recommendation": "补齐 PPE",
         "evidence_chain": [
             {"fact": "visible", "source": "ppe_precheck", "value": True},
@@ -246,6 +246,335 @@ def rule_row(status, confidence, rule_id="RR-PPE-MISSING-001"):
             {"fact": "confidence", "source": "ppe_precheck", "value": confidence},
         ],
     }
+
+
+def analyzed_rule_finding(tmp_path, status="confirmed", confidence=0.95, row=None, facts=None):
+    cfg = strategy()
+    agent = RiskAnalysisAgent(
+        CombinedLLM([]),
+        SafetyRuleRetriever(Path(__file__).resolve().parents[1] / "rules" / "lab_safety_rules.json"),
+        CaseMemory(tmp_path / "cases.json"),
+        cfg,
+    )
+    findings, _ = agent.run({
+        "facts": facts or {},
+        "rule_findings": [row or rule_row(status, confidence)],
+    })
+    return findings[0]
+
+
+def test_rule_candidate_copies_explicit_detection_fields(tmp_path):
+    row = rule_row("confirmed", 0.95)
+    row.update({
+        "bbox_xyxy": [10, 20, 30, 40],
+        "instance_id": "person-7",
+        "track_id": 0,
+    })
+    finding = analyzed_rule_finding(tmp_path, row=row)
+    assert finding.bbox == [10.0, 20.0, 30.0, 40.0]
+    assert finding.instance_id == "person-7"
+    assert finding.track_id == 0
+
+
+@pytest.mark.parametrize("card_key", ["card", "rule_card"])
+def test_rule_candidate_reads_detection_fields_from_card(tmp_path, card_key):
+    row = rule_row("confirmed", 0.95)
+    row[card_key] = {
+        "bbox_xyxy": [2, 3, 4, 5], "instance_id": "card-1", "track_id": "card-track",
+    }
+    finding = analyzed_rule_finding(tmp_path, row=row)
+    assert finding.bbox == [2.0, 3.0, 4.0, 5.0]
+    assert finding.instance_id == "card-1"
+    assert finding.track_id == "card-track"
+
+
+def test_rule_candidate_reads_detection_fields_from_evidence_chain(tmp_path):
+    row = rule_row("confirmed", 0.95)
+    row["evidence_chain"] = [{
+        "fact": "检测关联", "source": "structured_fact",
+        "value": {"bbox_xyxy": [1, 2, 3, 4], "instance_id": "person-3", "track_id": "track-3"},
+    }]
+    finding = analyzed_rule_finding(tmp_path, row=row)
+    assert finding.bbox == [1.0, 2.0, 3.0, 4.0]
+    assert finding.instance_id == "person-3"
+    assert finding.track_id == "track-3"
+
+
+def test_rule_candidate_uses_facts_only_for_explicit_instance_match(tmp_path):
+    row = rule_row("confirmed", 0.95)
+    row["instance_id"] = "person-3"
+    facts = {"ppe_checks": [
+        {"person_id": "person-3", "bbox_xyxy": [5, 6, 7, 8], "track_id": 3},
+        {"person_id": "person-9", "bbox_xyxy": [50, 60, 70, 80], "track_id": 9},
+    ]}
+    finding = analyzed_rule_finding(tmp_path, row=row, facts=facts)
+    assert finding.bbox == [5.0, 6.0, 7.0, 8.0]
+    assert finding.instance_id == "person-3"
+    assert finding.track_id == 3
+
+
+def test_rule_candidate_without_detection_leaves_fields_empty(tmp_path):
+    finding = analyzed_rule_finding(tmp_path)
+    assert finding.bbox == []
+    assert finding.instance_id == ""
+    assert finding.track_id == ""
+
+
+def test_rule_candidate_with_conflicting_detection_sources_stays_empty(tmp_path):
+    row = rule_row("confirmed", 0.95)
+    row["evidence_chain"] = [
+        {"fact": "检测 A", "value": {"bbox_xyxy": [1, 2, 3, 4], "instance_id": "a"}},
+        {"fact": "检测 B", "value": {"bbox_xyxy": [5, 6, 7, 8], "instance_id": "b"}},
+    ]
+    finding = analyzed_rule_finding(tmp_path, row=row)
+    assert finding.bbox == []
+    assert finding.instance_id == ""
+    assert finding.track_id == ""
+
+
+def test_baseline_and_sensor_findings_keep_their_own_detection_fields(tmp_path):
+    from agents import _is_rule_derived
+
+    baseline = RiskFinding(
+        risk_type="ppe_missing", status="confirmed", bbox=[1, 2, 3, 4],
+        instance_id="baseline-1", track_id=1,
+    )
+    sensor = RiskFinding(
+        risk_type="sensor_high_alarm", status="uncertain", fusion={"rule_id": "HF-GAS-001"},
+    )
+    reviewed, _ = EvidenceReviewAgent(CombinedLLM([]), strategy(), enabled=False).run([baseline, sensor])
+
+    assert (reviewed[0].bbox, reviewed[0].instance_id, reviewed[0].track_id) == (
+        [1, 2, 3, 4], "baseline-1", 1,
+    )
+    assert (reviewed[1].bbox, reviewed[1].instance_id, reviewed[1].track_id) == ([], "", "")
+    assert not _is_rule_derived(reviewed[0])
+    assert not _is_rule_derived(reviewed[1])
+
+
+def test_default_strategy_enables_deterministic_review_and_scheduler(project_root):
+    cfg = json.loads((project_root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert cfg["default_architecture"] == {
+        "perception": "vlm_structured_facts",
+        "analysis": "deterministic_rules",
+        "review": "deterministic_evidence_review",
+        "arbitration": "deterministic_scheduler",
+        "note": "默认不是三个独立 LLM Agent；只有感知默认调用模型，分析与审核默认确定性执行。",
+    }
+    assert cfg["agents"]["analysis"]["use_llm"] is False
+    assert cfg["agents"]["review"]["use_llm"] is False
+    assert cfg["ablation"]["use_review_agent"] is True
+    assert cfg["arbitration"]["mode"] == "deterministic_rules"
+    assert cfg["arbitration"]["audit_fields"] == ["input", "review_opinion", "selected_source", "reason"]
+    assert cfg["evaluation_status"] == {
+        "state": "pending_api_evaluation",
+        "approved": False,
+        "note": "最终 API 评测完成并人工批准前，不得宣称当前策略已批准。",
+    }
+
+
+def test_default_review_runs_without_llm_and_records_arbitration(tmp_path):
+    class NoModelCalls(CombinedLLM):
+        def complete_json(self, system, user):
+            raise AssertionError("默认确定性复核不应调用文本模型")
+
+        def analyze_images(self, prompt, images, task="perception"):
+            raise AssertionError("默认确定性复核不应调用视觉模型")
+
+    llm = NoModelCalls([])
+    finding = analyzed_rule_finding(tmp_path)
+    reviewed, _ = EvidenceReviewAgent(llm, strategy()).run([finding])
+
+    assert llm.calls == 0
+    assert reviewed[0].status == "confirmed"
+    assert reviewed[0].review_verdict == "confirmed"
+    audit = reviewed[0].arbitration
+    assert audit["input"]["rule_id"] == "RR-PPE-MISSING-001"
+    assert audit["input"]["evidence_chain"] == finding.evidence_chain
+    assert audit["review_opinion"] == {
+        "verdict": "confirmed", "reason": "通过阈值复核", "source": "deterministic",
+    }
+    assert audit["selected_source"] == "rules"
+    assert audit["reason"] == "复核未改变规则结论，调度保留确定性规则状态与等级"
+
+
+def test_simulated_review_marks_arbitration_source_as_simulated(tmp_path):
+    class SimulatedLLM(CombinedLLM):
+        is_simulated = True
+
+    finding = analyzed_rule_finding(tmp_path)
+    reviewed, _ = EvidenceReviewAgent(SimulatedLLM([]), strategy()).run([finding])
+
+    assert reviewed[0].status == "simulated"
+    audit = reviewed[0].arbitration
+    assert audit["review_opinion"]["source"] == "simulated"
+    assert audit["selected_source"] == "simulated"
+    assert "模拟模式不执行真实调度" in audit["reason"]
+
+
+def test_deterministic_review_downgrades_and_scheduler_records_review_source(tmp_path):
+    finding = analyzed_rule_finding(tmp_path, status="confirmed", confidence=0.4)
+    reviewed, _ = EvidenceReviewAgent(CombinedLLM([]), strategy()).run([finding])
+
+    assert reviewed[0].status == "uncertain"
+    assert reviewed[0].severity == "uncertain"
+    audit = reviewed[0].arbitration
+    assert audit["review_opinion"]["verdict"] == "uncertain"
+    assert audit["review_opinion"]["source"] == "deterministic"
+    assert audit["selected_source"] == "review"
+    assert "调度采纳复核降级" in audit["reason"]
+
+
+def test_optional_llm_review_really_runs_and_scheduler_blocks_upgrade(tmp_path):
+    class ReviewLLM(CombinedLLM):
+        def complete_json(self, system, user):
+            self.calls += 1
+            return {"results": [{"index": 0, "verdict": "confirmed", "severity": "high",
+                                 "reason": "我认为可以"}]}
+
+    cfg = strategy()
+    cfg["agents"]["review"]["use_llm"] = True
+    cfg["agents"]["review"]["skip_high_confidence"] = False
+    finding = analyzed_rule_finding(tmp_path, status="uncertain", confidence=0.4)
+    llm = ReviewLLM([])
+
+    reviewed, _ = EvidenceReviewAgent(llm, cfg).run([finding])
+
+    assert llm.calls == 1
+    assert reviewed[0].status == "uncertain"
+    assert reviewed[0].review_verdict == "upgrade_blocked"
+    audit = reviewed[0].arbitration
+    assert audit["review_opinion"]["source"] == "llm"
+    assert audit["selected_source"] == "rules"
+    assert "禁止把 uncertain/rejected 升级" in audit["reason"]
+
+
+def test_optional_vision_review_really_runs_and_can_reject(tmp_path):
+    class VisionReviewLLM(CombinedLLM):
+        def __init__(self):
+            super().__init__([])
+            self.tasks = []
+
+        def analyze_images(self, prompt, images, task="perception"):
+            self.calls += 1
+            self.tasks.append(task)
+            return {"results": [{"index": 0, "verdict": "rejected", "severity": "uncertain",
+                                 "reason": "原图中没有可见缺失"}]}
+
+        def complete_json(self, system, user):
+            raise AssertionError("视觉复核成功时不应退回文本复核")
+
+    cfg = strategy()
+    cfg["agents"]["review"]["use_llm"] = True
+    cfg["agents"]["review"]["skip_high_confidence"] = False
+    finding = analyzed_rule_finding(tmp_path)
+    llm = VisionReviewLLM()
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+
+    reviewed, _ = EvidenceReviewAgent(llm, cfg).run([finding], image_path=image)
+
+    assert llm.calls == 1
+    assert llm.tasks == ["review"]
+    assert reviewed[0].status == "rejected"
+    audit = reviewed[0].arbitration
+    assert audit["review_opinion"] == {
+        "verdict": "rejected", "reason": "原图中没有可见缺失", "source": "llm",
+    }
+    assert audit["selected_source"] == "review"
+    assert "调度采纳复核驳回" in audit["reason"]
+
+
+@pytest.mark.parametrize("confidence", [True, False, "0.99", None, -0.1, 1.1, float("nan"), float("inf")])
+def test_invalid_vlm_confidence_cannot_confirm_ppe(tmp_path, confidence):
+    result = {"ppe_precheck": {"people": [{
+        "person_id": "p1", "location": "实验台前", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "confidence": confidence, "check_type": "ppe", "source": "ppe_precheck",
+    }]}}
+    agent = PerceptionAgent(CombinedLLM([]), strategy())
+
+    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
+    findings = evaluate_risk(facts)
+
+    assert facts["ppe_checks"][0]["confidence"] == 0.0
+    assert facts["ppe_checks"][0]["validation_error"] == "invalid_confidence"
+    assert agent._summarize_prechecks(facts) == ""
+    assert findings[0]["status"] == "uncertain"
+    assert findings[0]["confidence"] <= 0.49
+
+
+def test_missing_vlm_confidence_cannot_confirm_ppe(tmp_path):
+    result = {"ppe_precheck": {"people": [{
+        "person_id": "p1", "location": "实验台前", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "check_type": "ppe", "source": "ppe_precheck",
+    }]}}
+    agent = PerceptionAgent(CombinedLLM([]), strategy())
+
+    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
+    findings = evaluate_risk(facts)
+
+    assert facts["ppe_checks"][0]["confidence"] == 0.0
+    assert facts["ppe_checks"][0]["validation_error"] == "missing_confidence"
+    assert agent._summarize_prechecks(facts) == ""
+    assert findings[0]["status"] == "uncertain"
+    assert findings[0]["confidence"] <= 0.49
+
+
+@pytest.mark.parametrize("check_type", ["confirmed", "label", "", None])
+def test_invalid_vlm_check_type_cannot_confirm_ppe(tmp_path, check_type):
+    result = {"ppe_precheck": {"people": [{
+        "person_id": "p1", "location": "实验台前", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "confidence": 0.99, "check_type": check_type, "source": "ppe_precheck",
+    }]}}
+    agent = PerceptionAgent(CombinedLLM([]), strategy())
+
+    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
+    findings = evaluate_risk(facts)
+
+    assert facts["ppe_checks"][0]["check_type"] == "invalid"
+    assert facts["ppe_checks"][0]["source"] == "vlm_free_text"
+    assert agent._summarize_prechecks(facts) == ""
+    assert findings[0]["status"] == "uncertain"
+    assert "不是逐人专用预检查" in findings[0]["evidence"]
+
+
+def test_invalid_vlm_label_check_type_cannot_confirm_reagent_issue(tmp_path):
+    agent = PerceptionAgent(CombinedLLM([]), strategy(), lab_items=[{
+        "id": "bottle", "kind": "reagent_container", "name": "试剂瓶", "confidence": 0.95,
+    }])
+    result = {"reagent_checks": [{
+        "item_id": "bottle", "check_type": "vision", "source": "label_precheck",
+        "label_status": "missing", "label_check_complete": True,
+        "ghs_visible": False, "label_text": "", "confidence": 0.99,
+    }]}
+
+    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
+    findings = evaluate_risk(facts)
+
+    assert facts["reagent_checks"][0]["check_type"] == "invalid"
+    assert findings[0]["status"] == "uncertain"
+    assert "通用 VLM" in findings[0]["evidence"]
+
+
+def test_boolean_vlm_item_confidence_cannot_confirm_food(tmp_path):
+    result = {"extra_items": [{
+        "id": "cup", "kind": "drink", "name": "水杯", "confidence": True,
+        "location": "实验台", "evidence": "台面上可见透明水杯",
+    }]}
+    agent = PerceptionAgent(CombinedLLM([]), strategy())
+
+    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
+    findings = evaluate_risk(facts)
+
+    assert facts["items"][0]["confidence"] == 0.0
+    assert findings[0]["status"] == "uncertain"
+    assert findings[0]["confidence"] <= 0.49
 
 
 def test_arbitration_uses_rules_chain_and_review_opinion():
@@ -456,7 +785,29 @@ def test_pipeline_preserves_facts_and_rule_audit_with_one_call(tmp_path, project
     assert report.findings[0].status == "confirmed"
     assert report.findings[0].rule_id == "RR-PPE-MISSING-001"
     assert report.findings[0].evidence_chain
+    audit = report.findings[0].arbitration
+    assert audit["input"]["rule_id"] == "RR-PPE-MISSING-001"
+    assert audit["review_opinion"]["source"] == "deterministic"
+    assert audit["selected_source"] == "rules"
+    assert audit["reason"]
     assert report.config["risk_facts"][0]["facts"]["ppe_checks"]
     assert report.config["rule_findings"][0]["findings"][0]["evidence_chain"]
     saved = json.loads((tmp_path / "out" / "ppe_report.json").read_text(encoding="utf-8"))
     assert saved["config"]["deterministic_risk_rules"] is True
+    saved_audit = saved["config"]["rule_findings"][0]["findings"][0]["arbitration"]
+    assert saved_audit["input"]["rule_id"] == "RR-PPE-MISSING-001"
+    assert saved_audit["review_opinion"]["source"] == "deterministic"
+    assert saved_audit["selected_source"] == "rules"
+    assert saved_audit["reason"]
+
+
+def test_rule_derived_detection_requires_nonempty_rule_status():
+    from agents import _is_rule_derived
+
+    baseline = RiskFinding(risk_type="ppe_missing", status="confirmed")
+    sensor = RiskFinding(risk_type="gas_exposure", status="uncertain", rule_status="")
+    assert not _is_rule_derived(baseline)
+    assert not _is_rule_derived(sensor)
+
+    baseline.rule_status = "confirmed"
+    assert _is_rule_derived(baseline)

@@ -1,18 +1,19 @@
-"""多 Agent 协作层。
+"""实验室安全分析角色层。
 
-包含四个角色：
-    PerceptionAgent      场景感知：看图、提候选风险，并按需自主申请工具
-    RiskAnalysisAgent    风险分析：结合规则与历史案例定级
-    EvidenceReviewAgent  证据复核：以“质疑者”立场压制误报，并与分析结论做冲突仲裁
-    BaselineAnalyzer     基础对照系统：单模型直出，无 Agent、无工具、无规则，用于实验对比
+默认链路不是三个独立 LLM Agent，而是：
+    PerceptionAgent      VLM 结构化感知（唯一默认模型调用）
+    RiskAnalysisAgent    确定性规则候选与处置建议（可选 LLM 仅补建议）
+    EvidenceReviewAgent  确定性证据复核（可选 LLM 只能下调或驳回）
+    调度仲裁              规则型最终裁决，并记录输入、审核意见、来源和理由
+    BaselineAnalyzer     基础对照系统：单模型直出，用于实验对比
 
-设计原则：
-1. 每个 Agent 都要真正做出判断，而不是只做阈值过滤。
-2. 每个 Agent 都有确定性回退：模型调用失败不会让整条链路崩掉。
-3. 模拟(mock)模式下，最终结论一律标记为 simulated，绝不冒充真实识别结果。
+所有角色都有确定性回退：模型调用失败不会让整条链路崩掉。
+模拟(mock)模式下，最终结论一律标记为 simulated，绝不冒充真实识别结果。
 """
 
+import copy
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -20,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from llm import BaseLLM
 from models import AgentTrace, RiskFinding
+from risk_registry import visual_risk_types
 from risk_rules import arbitrate_findings, evaluate_risk, normalize_item_rows
 from toolkit import ToolRegistry
 from tools import CaseMemory, SafetyRuleRetriever
@@ -101,10 +103,57 @@ def _high_confidence_threshold(strategy: dict) -> float:
         return 0.85
 
 
+def _valid_confidence(value: Any) -> Optional[float]:
+    """VLM 自报置信度只接受有限、非布尔、0~1 的数值。"""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    return number if math.isfinite(number) and 0.0 <= number <= 1.0 else None
+
+
+def _sanitize_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    row = dict(row)
+    if "confidence" not in row:
+        # 缺失置信度不能在规则层吃默认 1.0；VLM 结构化事实必须显式报出置信度。
+        row["confidence"] = 0.0
+        row["validation_error"] = "missing_confidence"
+    elif _valid_confidence(row.get("confidence")) is None:
+        # 不能在规则层把 true / "0.99" / NaN 等 coerc 成高置信事实。
+        row["confidence"] = 0.0
+        row["validation_error"] = "invalid_confidence"
+    return row
+
+
 def _dict_rows(value: Any) -> List[Dict[str, Any]]:
     if not isinstance(value, list):
         return []
-    return [dict(row) for row in value if isinstance(row, dict)]
+    return [_sanitize_row(row) for row in value if isinstance(row, dict)]
+
+
+def _precheck_rows(value: Any, allowed_types: set[str]) -> List[Dict[str, Any]]:
+    """校验专用预检查字段；非法 check_type 必须保持为不可信状态。"""
+    rows = _dict_rows(value)
+    for row in rows:
+        check_type = str(row.get("check_type") or "").strip().lower()
+        if check_type not in allowed_types:
+            # risk_rules 会把空 check_type 补成 label/reagent，因此这里显式写 invalid。
+            row["check_type"] = "invalid"
+            row["source"] = "vlm_free_text"
+            row["validation_error"] = "invalid_check_type"
+        else:
+            row["check_type"] = check_type
+    return rows
+
+
+def _usable_precheck(row: Dict[str, Any], allowed_types: set[str]) -> bool:
+    confidence = _valid_confidence(row.get("confidence"))
+    return (
+        confidence is not None
+        and confidence >= 0.7
+        and str(row.get("check_type") or "").strip().lower() in allowed_types
+        and row.get("source") != "vlm_free_text"
+        and not row.get("validation_error")
+    )
 
 
 def _clip(text: Any, limit: int = 160) -> str:
@@ -205,7 +254,7 @@ class PerceptionAgent:
         prompt = _format_prompt(
             _prompt(self.strategy, "perception", DEFAULT_PERCEPTION_PROMPT),
             scenario=scenario,
-            risk_types=json.dumps(self.strategy.get("risk_types", []), ensure_ascii=False),
+            risk_types=json.dumps(visual_risk_types(self.strategy), ensure_ascii=False),
         )
         if self.inventory_block:
             prompt += "\n\n" + self.inventory_block
@@ -368,6 +417,7 @@ class PerceptionAgent:
             ppe_checks.extend(_dict_rows(ppe_precheck))
         ppe_checks.extend(_dict_rows(result.get("ppe_checks")))
         ppe_checks.extend(_dict_rows(result.get("people")))
+        ppe_checks = _precheck_rows(ppe_checks, {"ppe"})
         reagent_precheck = result.get("reagent_precheck")
         reagent_checks: List[Dict[str, Any]] = []
         if isinstance(reagent_precheck, dict):
@@ -380,6 +430,7 @@ class PerceptionAgent:
         reagent_checks.extend(_dict_rows(result.get("reagent_checks")))
         reagent_checks.extend(_dict_rows(result.get("reagent_prechecks")))
         reagent_checks.extend(_dict_rows(result.get("containers")))
+        reagent_checks = _precheck_rows(reagent_checks, {"label", "reagent"})
         scene_zone = result.get("scene_zone") or ("wet_lab" if "lab" in scenario.lower() else "unknown")
         return {
             "items": list(base.values()),
@@ -400,13 +451,18 @@ class PerceptionAgent:
 
     def _summarize_prechecks(self, facts: Dict[str, Any]) -> str:
         notes: List[str] = []
-        for idx, person in enumerate(facts.get("ppe_checks") or [], 1):
+        valid_people = [
+            person for person in facts.get("ppe_checks") or []
+            if _usable_precheck(person, {"ppe"})
+        ]
+        for idx, person in enumerate(valid_people, 1):
             missing = [zh for key, zh in (("goggles", "护目镜"), ("gloves", "手套"), ("coat", "实验服"))
                        if person.get(key) is False]
             if missing:
                 notes.append(f"第 {idx} 人未戴" + "、".join(missing))
         for check in facts.get("reagent_checks") or []:
-            if check.get("label_status") in {"missing", "detached", "illegible"}:
+            if (_usable_precheck(check, {"label", "reagent"})
+                    and check.get("label_status") in {"missing", "detached", "illegible"}):
                 notes.append(f"容器 {check.get('item_id') or ''} 标签{check.get('label_status')}")
         return "；".join(notes)
 
@@ -791,13 +847,16 @@ class PerceptionAgent:
                 break
 
         raw_findings = result.get("findings") or []
-        findings = [f for f in raw_findings if isinstance(f, dict)]
+        allowed_types = set(visual_risk_types(self.strategy))
+        findings = [
+            f for f in raw_findings
+            if isinstance(f, dict) and f.get("risk_type") in allowed_types
+        ]
         conflicts = []
         dropped = len(raw_findings) - len(findings) if isinstance(raw_findings, list) else 0
         if dropped:
-            # 模型有时把 findings 写成字符串数组，直接 item.setdefault 会 AttributeError
-            # 让整帧失败。这里丢弃畸形条目并显式记账，不让它静默消失。
-            conflicts.append(f"模型返回了 {dropped} 条格式非法的风险条目，已丢弃（应为对象）")
+            # 畸形条目与未注册风险类型都必须显式记账，不能绕过统一白名单。
+            conflicts.append(f"模型返回了 {dropped} 条格式非法或风险类型未注册的条目，已丢弃")
         if isinstance(result, dict):
             result["findings"] = findings
         if not findings:
@@ -832,6 +891,34 @@ class PerceptionAgent:
 #: 证据里出现这些词，说明结论是推出来的，不是看到的
 SPECULATION_WORDS = ("可能", "似乎", "或许", "应该是", "怀疑", "疑似", "大概", "也许是",
                      "推测", "恐怕", "难以确定", "不确定")
+
+
+def _rule_arbitration_input(item: Dict[str, Any]) -> Dict[str, Any]:
+    """保存调度所需的规则候选快照，避免复核后丢失原始输入。"""
+    return copy.deepcopy({
+        "source": "deterministic_rules",
+        "risk_type": item.get("risk_type", "unknown"),
+        "rule_id": item.get("rule_id", ""),
+        "matched_rule_ids": item.get("matched_rule_ids", []),
+        "status": item.get("status", "uncertain"),
+        "severity": item.get("severity", "uncertain"),
+        "confidence": item.get("confidence", 0.0),
+        "evidence": item.get("evidence", ""),
+        "location": item.get("location", "unknown"),
+        "uncertainty": item.get("uncertainty", ""),
+        "recommendation": item.get("recommendation", ""),
+        "evidence_chain": item.get("evidence_chain", []),
+        "source_image": item.get("source_image", ""),
+    })
+
+
+def _ensure_arbitration_audit(finding: RiskFinding, fallback: Dict[str, Any]) -> None:
+    audit = copy.deepcopy(getattr(finding, "arbitration", {}) or {})
+    audit.setdefault("input", _rule_arbitration_input(fallback))
+    audit.setdefault("review_opinion", {})
+    audit.setdefault("selected_source", "rules")
+    audit.setdefault("reason", "确定性规则候选已生成，等待复核")
+    finding.arbitration = audit
 
 
 def evidence_recheck(llm, findings: List[RiskFinding], image_path: Path) -> List[RiskFinding]:
@@ -892,7 +979,7 @@ def evidence_recheck(llm, findings: List[RiskFinding], image_path: Path) -> List
     return findings
 
 class RiskAnalysisAgent:
-    """风险分析 Agent：把候选风险 + 规则 + 历史案例 合成定级与处置建议。"""
+    """确定性规则分析角色；可选 LLM 仅补充处置建议，不改变规则状态与等级。"""
 
     name = "风险分析 Agent"
 
@@ -1065,6 +1152,7 @@ class RiskAnalysisAgent:
         for idx, item in enumerate(candidates):
             ctx = contexts[idx]
             got = llm_results.get(idx, {}) if llm_results else {}
+            detection = _rule_detection_association(item, perception.get("facts") or {})
             finding = RiskFinding(
                 risk_type=item.get("risk_type", "unknown"),
                 severity=item.get("severity", "uncertain"),
@@ -1080,12 +1168,19 @@ class RiskAnalysisAgent:
                 source_image=item.get("source_image", ""),
                 rule_ids=[rid for rid in item.get("matched_rule_ids", []) if rid],
                 case_ids=ctx["case_ids"],
+                bbox=detection["bbox"],
+                track_id=detection["track_id"],
+                instance_id=detection["instance_id"],
             )
             finding.rule_id = item.get("rule_id", "")
             finding.evidence_chain = item.get("evidence_chain", [])
             finding.rule_status = item.get("status", "uncertain")
             finding.rule_facts = perception.get("facts", {})
-            finding.arbitration = item.get("arbitration", {})
+            finding.arbitration = copy.deepcopy(item.get("arbitration", {}) or {})
+            _ensure_arbitration_audit(finding, item)
+            # pipeline 的 rule_findings 审计引用同一候选 dict；复核结论同步回去，确保落盘可追溯。
+            finding._arbitration_sink = item
+            item["arbitration"] = copy.deepcopy(finding.arbitration)
             findings.append(finding)
 
         trace = AgentTrace(
@@ -1147,14 +1242,63 @@ class RiskAnalysisAgent:
 
 def _clone_finding(finding: RiskFinding) -> RiskFinding:
     item = RiskFinding.from_dict(finding.to_dict())
-    for attr in ("rule_id", "evidence_chain", "rule_status", "rule_facts", "arbitration"):
+    for attr in ("rule_id", "evidence_chain", "rule_status", "rule_facts", "arbitration", "_arbitration_sink"):
         if hasattr(finding, attr):
             setattr(item, attr, getattr(finding, attr))
     return item
 
 
+def _finalize_rule_arbitration(
+    before: RiskFinding,
+    after: RiskFinding,
+    verdict: str,
+    review_reason: str,
+    opinion_source: str,
+) -> None:
+    """规则型调度：复核后做最终裁决，并保留完整审计字段。"""
+    if not _is_rule_derived(before):
+        return
+    audit = copy.deepcopy(getattr(after, "arbitration", {}) or {})
+    if "input" not in audit:
+        fallback = before.to_dict()
+        fallback.update({
+            "rule_id": getattr(before, "rule_id", ""),
+            "matched_rule_ids": before.rule_ids,
+            "evidence_chain": getattr(before, "evidence_chain", []),
+        })
+        audit["input"] = _rule_arbitration_input(fallback)
+    changed = (after.status, after.severity) != (before.status, before.severity)
+    audit["review_opinion"] = {
+        "verdict": verdict or "uncertain",
+        "reason": review_reason,
+        "source": opinion_source,
+    }
+    if after.status == "simulated":
+        audit["selected_source"] = "simulated"
+    elif verdict == "skipped":
+        audit["selected_source"] = "rules"
+    else:
+        audit["selected_source"] = "review" if changed else "rules"
+    if after.status == "simulated":
+        audit["reason"] = "模拟模式不执行真实调度，保留规则候选并标记 simulated"
+    elif verdict == "rejected":
+        audit["reason"] = "调度采纳复核驳回：" + (review_reason or "证据不足")
+    elif after.review_verdict == "upgrade_blocked":
+        audit["reason"] = "复核建议升级，但调度禁止把 uncertain/rejected 升级为 confirmed"
+    elif verdict == "uncertain":
+        audit["reason"] = "调度采纳复核降级：" + (review_reason or "证据不足")
+    elif verdict == "skipped":
+        audit["reason"] = "复核消融关闭，调度保留确定性规则结论"
+    else:
+        audit["reason"] = "复核未改变规则结论，调度保留确定性规则状态与等级"
+    after.arbitration = audit
+    sink = getattr(after, "_arbitration_sink", None)
+    if isinstance(sink, dict):
+        sink["arbitration"] = copy.deepcopy(audit)
+
+
 def _is_rule_derived(finding: RiskFinding) -> bool:
-    return hasattr(finding, "rule_status") or any(
+    return bool(getattr(finding, "rule_status", "")) or any(
         str(rule_id).startswith("RR-") for rule_id in (finding.rule_ids or [])
     )
 
@@ -1164,7 +1308,7 @@ def _severity_rank(severity: str) -> int:
 
 
 class EvidenceReviewAgent:
-    """证据复核 Agent：充当“反方”压制误报，并显式记录与风险分析 Agent 的意见冲突。"""
+    """确定性证据复核角色；可选 LLM 只能下调或驳回，随后由规则型调度仲裁。"""
 
     name = "证据复核 Agent"
 
@@ -1200,6 +1344,7 @@ class EvidenceReviewAgent:
                     item.status = "confirmed"
                 item.analysis_severity = item.severity
                 item.review_verdict = "skipped"
+                _finalize_rule_arbitration(f, item, "skipped", "复核 Agent 已关闭", "disabled")
                 reviewed.append(item)
             conflicts.append("消融实验：证据复核 Agent 已关闭，所有分析结论直接放行（预期误报上升）。")
             trace = AgentTrace(
@@ -1228,12 +1373,16 @@ class EvidenceReviewAgent:
         for idx, finding in enumerate(findings):
             item = _clone_finding(finding)
             verdict = verdicts.get(idx) if verdicts else None
+            opinion_source = "llm" if verdict is not None else "deterministic"
 
             if self.llm.is_simulated:
                 item.status = "simulated"
                 item.analysis_severity = item.severity
                 item.review_verdict = "uncertain"
                 item.uncertainty = _join(item.uncertainty, "模拟模式：结果不可作为真实识别结论")
+                _finalize_rule_arbitration(
+                    finding, item, "uncertain", "模拟模式：结果不可作为真实识别结论", "simulated",
+                )
                 reviewed.append(item)
                 continue
 
@@ -1311,6 +1460,7 @@ class EvidenceReviewAgent:
                 "reason": reason,
                 "confidence": item.confidence,
             })
+            _finalize_rule_arbitration(finding, item, v or "uncertain", reason, opinion_source)
             reviewed.append(item)
 
         confirmed = sum(1 for f in reviewed if f.status == "confirmed")
@@ -1410,7 +1560,7 @@ class BaselineAnalyzer:
         prompt = _format_prompt(
             _prompt(self.strategy, "baseline", DEFAULT_BASELINE_PROMPT),
             scenario=scenario,
-            risk_types=json.dumps(self.strategy.get("risk_types", []), ensure_ascii=False),
+            risk_types=json.dumps(visual_risk_types(self.strategy), ensure_ascii=False),
         )
         try:
             raw = self.llm.analyze_images(prompt, [image_path], task="baseline")
@@ -1421,7 +1571,12 @@ class BaselineAnalyzer:
             note = ""
 
         findings: List[RiskFinding] = []
+        allowed_types = set(visual_risk_types(self.strategy))
+        dropped = 0
         for item in raw.get("findings", []) or []:
+            if not isinstance(item, dict) or item.get("risk_type") not in allowed_types:
+                dropped += 1
+                continue
             findings.append(RiskFinding(
                 risk_type=item.get("risk_type", "unknown"),
                 severity=item.get("severity", "uncertain"),
@@ -1435,12 +1590,15 @@ class BaselineAnalyzer:
                 source_image=image_path.name,
             ))
 
+        conflicts = [note] if note else []
+        if dropped:
+            conflicts.append(f"基础系统返回了 {dropped} 条格式非法或风险类型未注册的条目，已丢弃")
         trace = AgentTrace(
             agent=self.name,
             input_summary=f"图片 {image_path.name}；场景 {scenario}",
             output_summary=("基础系统调用失败，本帧结果不可用" if note else
                             f"单次调用直接输出风险 {len(findings)} 个（无规则、无复核、无工具）"),
-            conflicts=[note] if note else [],
+            conflicts=conflicts,
             duration_ms=int((time.time() - started) * 1000),
             error=note,
         )
@@ -1448,6 +1606,116 @@ class BaselineAnalyzer:
 
 
 # ---------------- 内部小工具 ----------------
+
+
+def _detection_bbox(value: Any) -> List[float]:
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        return []
+    try:
+        box = [float(item) for item in value]
+    except (TypeError, ValueError):
+        return []
+    if not all(math.isfinite(item) for item in box) or box[2] <= box[0] or box[3] <= box[1]:
+        return []
+    return box
+
+
+def _detection_row_fields(row: Dict[str, Any]) -> Dict[str, Any]:
+    instance_id = row.get("instance_id")
+    if instance_id is None or instance_id == "":
+        instance_id = row.get("item_id")
+    if instance_id is None or instance_id == "":
+        instance_id = row.get("person_id")
+    if instance_id is None or instance_id == "":
+        instance_id = row.get("id")
+    track_id = row.get("track_id")
+    if track_id is None:
+        track_id = row.get("tracker_id")
+    return {
+        "bbox": _detection_bbox(row.get("bbox") or row.get("bbox_xyxy") or row.get("xyxy")),
+        "instance_id": "" if instance_id is None else str(instance_id).strip(),
+        "track_id": "" if track_id is None else track_id,
+    }
+
+
+def _detection_fields_compatible(left: Dict[str, Any], right: Dict[str, Any]) -> bool:
+    if left["bbox"] and right["bbox"] and left["bbox"] != right["bbox"]:
+        return False
+    for key in ("instance_id", "track_id"):
+        if left[key] != "" and right[key] != "" and str(left[key]) != str(right[key]):
+            return False
+    return True
+
+
+def _has_detection_fields(fields: Dict[str, Any]) -> bool:
+    return any(value not in ("", []) for value in fields.values())
+
+
+def _rule_detection_association(item: Dict[str, Any], facts: Dict[str, Any]) -> Dict[str, Any]:
+    """只透传明确关联的检测字段；冲突或无法定位时保持空值。"""
+    empty = {"bbox": [], "instance_id": "", "track_id": ""}
+    direct = _detection_row_fields(item)
+    sources: List[Dict[str, Any]] = []
+    for key in ("card", "rule_card", "detection", "source_detection", "matched_detection",
+                "primary_detection", "object"):
+        value = item.get(key)
+        if isinstance(value, dict):
+            sources.append(value)
+    chain = item.get("evidence_chain")
+    if isinstance(chain, list):
+        for entry in chain:
+            if not isinstance(entry, dict):
+                continue
+            sources.append(entry)
+            if isinstance(entry.get("value"), dict):
+                sources.append(entry["value"])
+    if isinstance(facts, dict):
+        sources.append(facts)
+        explicit_ids = {
+            str(item.get(key)).strip() for key in ("instance_id", "item_id", "person_id", "id")
+            if item.get(key) is not None and str(item.get(key)).strip()
+        }
+        if direct["instance_id"]:
+            explicit_ids.add(direct["instance_id"])
+        if explicit_ids:
+            for key in ("items", "ppe_checks", "reagent_checks", "spills", "obstructions"):
+                rows = facts.get(key)
+                if not isinstance(rows, list):
+                    continue
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    row_ids = {
+                        str(row.get(field)).strip() for field in ("instance_id", "item_id", "person_id", "id")
+                        if row.get(field) is not None and str(row.get(field)).strip()
+                    }
+                    if explicit_ids & row_ids:
+                        sources.append(row)
+
+    if _has_detection_fields(direct):
+        result = direct
+        for source in sources:
+            fields = _detection_row_fields(source)
+            if _has_detection_fields(fields) and _detection_fields_compatible(result, fields):
+                for key in empty:
+                    if result[key] in ("", []) and fields[key] not in ("", []):
+                        result[key] = fields[key]
+        return result
+
+    result = dict(empty)
+    for source in sources:
+        fields = _detection_row_fields(source)
+        if not _has_detection_fields(fields):
+            continue
+        if not _has_detection_fields(result):
+            result = fields
+        elif _detection_fields_compatible(result, fields):
+            for key in empty:
+                if result[key] in ("", []) and fields[key] not in ("", []):
+                    result[key] = fields[key]
+        else:
+            return dict(empty)
+    return result
 
 
 def _index_results(results: Any) -> Dict[int, Dict[str, Any]]:
@@ -1466,10 +1734,15 @@ def _index_results(results: Any) -> Dict[int, Dict[str, Any]]:
 
 
 def _safe_float(value: Any, default: float) -> float:
+    if isinstance(value, bool):
+        return default
     try:
-        return float(value)
+        number = float(value)
     except (TypeError, ValueError):
         return default
+    if not math.isfinite(number):
+        return default
+    return max(0.0, min(1.0, number))
 
 
 def _join(a: str, b: str) -> str:

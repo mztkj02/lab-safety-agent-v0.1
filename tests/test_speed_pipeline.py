@@ -4,7 +4,7 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-from lab_items import LabItem, LabItemRecognizer
+from lab_items import LabItem, LabItemRecognizer, merge_frame_items
 from pipeline import SafetyAnalysisPipeline
 from toolkit import ToolRegistry
 from tools import ToolLogger
@@ -75,6 +75,58 @@ def test_frame_preprocessing_runs_four_stages_concurrently(tmp_path):
     assert beaker.evidence == "YOLO；VLM"
     ethanol = next(item for item in items if item.name == "乙醇")
     assert ethanol.source == "ocr_label" and ethanol.label_text == "乙醇"
+
+
+def test_parallel_frame_fusion_keeps_two_bottles_with_ocr(tmp_path):
+    class _TwoBottleRecognizer:
+        llm = SimpleNamespace(is_simulated=False)
+
+        def _yolo_items(self, image_path: Path):
+            return [
+                LabItem(
+                    "未确认试剂", "试剂", 0.8, source="yolo",
+                    bbox_xyxy=[10, 10, 40, 60], bbox_norm_xyxy=[0.1, 0.1, 0.4, 0.6],
+                ),
+                LabItem(
+                    "未确认试剂", "试剂", 0.8, source="yolo",
+                    bbox_xyxy=[60, 10, 90, 60], bbox_norm_xyxy=[0.6, 0.1, 0.9, 0.6],
+                ),
+            ], "yolo"
+
+        def _vlm_items(self, image_path: Path):
+            return [], "vlm"
+
+        def _ocr_reagents(self, image_path: Path):
+            return [
+                LabItem(
+                    "乙醇", "试剂", 0.96, source="ocr_label", label_text="Ethanol left",
+                    bbox_xyxy=[15, 20, 35, 30], bbox_norm_xyxy=[0.15, 0.2, 0.35, 0.3],
+                ),
+                LabItem(
+                    "乙醇", "试剂", 0.94, source="ocr_label", label_text="Ethanol right",
+                    bbox_xyxy=[65, 20, 85, 30], bbox_norm_xyxy=[0.65, 0.2, 0.85, 0.3],
+                ),
+            ], "ocr"
+
+    pipeline = _bare_pipeline(
+        SimpleNamespace(is_simulated=False), _TwoBottleRecognizer(), _EmptyPhaseDetector(),
+    )
+    items, note, states = pipeline._recognize_frame_items(tmp_path / "frame.jpg")
+
+    assert note == "yolo；vlm；ocr"
+    assert states == []
+    assert len(items) == 2
+    assert {item.name for item in items} == {"乙醇"}
+    assert {tuple(item.bbox_xyxy) for item in items} == {
+        (10.0, 10.0, 40.0, 60.0), (60.0, 10.0, 90.0, 60.0),
+    }
+    assert {item.label_text for item in items} == {"Ethanol left", "Ethanol right"}
+    assert all(item.source == "ocr_label" for item in items)
+    assert len({item.instance_id for item in items}) == 2
+
+    report_rows = merge_frame_items([("frame.jpg", items)])
+    assert len(report_rows) == 2
+    assert len({row["id"] for row in report_rows}) == 2
 
 
 def test_mock_mode_keeps_single_fast_path(tmp_path):

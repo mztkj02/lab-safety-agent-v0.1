@@ -7,8 +7,11 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import re
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -28,9 +31,13 @@ class LabItem:
     source_images: List[str] = field(default_factory=list)
     frames_seen: int = 1
     bbox_xyxy: List[float] = field(default_factory=list)
+    bbox_norm_xyxy: List[float] = field(default_factory=list)
+    instance_id: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        data["id"] = self.instance_id
+        return data
 
 
 def _clamp_conf(value: Any, default: float = 0.0) -> float:
@@ -54,6 +61,314 @@ def _alias_hit(text: str, alias: str) -> bool:
     if re.search(r"[\u4e00-\u9fff]", alias):
         return alias in text
     return re.search(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])", text) is not None
+
+
+def _valid_bbox(values: Any) -> List[float]:
+    if not isinstance(values, (list, tuple)) or len(values) != 4:
+        return []
+    try:
+        box = [float(value) for value in values]
+    except (TypeError, ValueError):
+        return []
+    if not all(math.isfinite(value) for value in box):
+        return []
+    if box[2] <= box[0] or box[3] <= box[1]:
+        return []
+    return box
+
+
+def _normalize_bbox(values: Any, width: int = 1, height: int = 1) -> Tuple[List[float], List[float]]:
+    """保留原始框，同时返回 0~1 归一化框；支持像素和归一化两种输入。"""
+    box = _valid_bbox(values)
+    if not box:
+        return [], []
+    if all(0.0 <= value <= 1.0 for value in box):
+        norm = [max(0.0, min(1.0, value)) for value in box]
+    elif width > 1 and height > 1:
+        norm = [
+            max(0.0, min(1.0, box[0] / width)),
+            max(0.0, min(1.0, box[1] / height)),
+            max(0.0, min(1.0, box[2] / width)),
+            max(0.0, min(1.0, box[3] / height)),
+        ]
+    else:
+        return box, []
+    return box, norm
+
+
+def _polygon_bbox(points: Any) -> List[float]:
+    if not isinstance(points, (list, tuple)) or not points:
+        return []
+    try:
+        xs = [float(point[0]) for point in points]
+        ys = [float(point[1]) for point in points]
+    except (TypeError, ValueError, IndexError):
+        return []
+    return _valid_bbox([min(xs), min(ys), max(xs), max(ys)])
+
+
+def _image_size(image_path: Path) -> Tuple[int, int]:
+    try:
+        from PIL import Image  # type: ignore
+
+        with Image.open(image_path) as image:
+            return int(image.width), int(image.height)
+    except Exception:  # noqa: BLE001
+        return 1, 1
+
+
+def _bbox_area(box: List[float]) -> float:
+    return max(0.0, box[2] - box[0]) * max(0.0, box[3] - box[1])
+
+
+def _intersection_area(a: List[float], b: List[float]) -> float:
+    width = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    height = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    return width * height
+
+
+def _bbox_iou(a: List[float], b: List[float]) -> float:
+    union = _bbox_area(a) + _bbox_area(b) - _intersection_area(a, b)
+    return _intersection_area(a, b) / union if union > 0 else 0.0
+
+
+def _bbox_center(box: List[float]) -> Tuple[float, float]:
+    return (box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0
+
+
+def _center_distance(a: List[float], b: List[float]) -> float:
+    ax, ay = _bbox_center(a)
+    bx, by = _bbox_center(b)
+    extent = max(1.0, *(abs(value) for value in (*a, *b)))
+    return math.hypot(ax - bx, ay - by) / extent
+
+
+def _center_inside(inner: List[float], outer: List[float]) -> bool:
+    x, y = _bbox_center(inner)
+    return outer[0] <= x <= outer[2] and outer[1] <= y <= outer[3]
+
+
+def _item_bbox(item: Any) -> List[float]:
+    if isinstance(item, dict):
+        return _valid_bbox(item.get("bbox_norm_xyxy")) or _valid_bbox(item.get("bbox_xyxy") or item.get("bbox"))
+    return _valid_bbox(item.bbox_norm_xyxy) or _valid_bbox(item.bbox_xyxy)
+
+
+def _item_name(item: Any) -> str:
+    return str(item.get("name") or "") if isinstance(item, dict) else str(item.name or "")
+
+
+def _item_category(item: Any) -> str:
+    return str(item.get("category") or "") if isinstance(item, dict) else str(item.category or "")
+
+
+def _compatible_items(a: Any, b: Any) -> bool:
+    if _item_category(a) != _item_category(b):
+        return False
+    if _item_category(a) == "试剂":
+        return True
+    return _item_name(a) == _item_name(b)
+
+
+def _fallback_key(item: Any) -> Tuple[str, ...]:
+    category = _item_category(item)
+    return (category,) if category == "试剂" else (_item_name(item), category)
+
+
+def _geometry_score(a: List[float], b: List[float]) -> Optional[Tuple[float, float, float, float]]:
+    """返回可按大小排序的几何匹配分；低相关返回 None。"""
+    iou = _bbox_iou(a, b)
+    distance = _center_distance(a, b)
+    intersection = _intersection_area(a, b)
+    coverage = max(
+        intersection / _bbox_area(a) if _bbox_area(a) else 0.0,
+        intersection / _bbox_area(b) if _bbox_area(b) else 0.0,
+    )
+    inside = float(_center_inside(a, b) or _center_inside(b, a))
+    if iou >= 0.45 or (inside and distance <= 0.15) or (coverage >= 0.8 and distance <= 0.2):
+        return iou, inside, -distance, coverage
+    return None
+
+
+def _ocr_match_score(label: List[float], container: List[float]) -> Optional[Tuple[float, float, float, float]]:
+    """OCR 标签通常远小于容器，优先包含关系，再比较覆盖率和距离。"""
+    intersection = _intersection_area(label, container)
+    coverage = intersection / _bbox_area(label) if _bbox_area(label) else 0.0
+    iou = _bbox_iou(label, container)
+    distance = _center_distance(label, container)
+    inside = float(_center_inside(label, container))
+    if inside or coverage >= 0.5 or iou >= 0.15:
+        return inside, coverage, -distance, iou
+    return None
+
+
+def _combine_sources(*sources: str) -> str:
+    parts: List[str] = []
+    for source in sources:
+        for part in str(source or "").split("+"):
+            if part and part not in parts:
+                parts.append(part)
+    return "+".join(parts)
+
+
+def _join_text(old: Any, new: Any) -> str:
+    old_text = str(old or "").strip()
+    new_text = str(new or "").strip()
+    if not old_text:
+        return new_text
+    if not new_text or new_text in old_text:
+        return old_text
+    return (old_text + "；" + new_text).strip("；")
+
+
+def _make_instance_id(name: str, category: str, bbox: List[float], occurrence: int = 0) -> str:
+    geometry = ",".join(f"{value:.3f}" for value in bbox) if bbox else f"none:{occurrence}"
+    raw = f"{category}\0{name}\0{geometry}".encode("utf-8")
+    return "inst_" + hashlib.sha1(raw).hexdigest()[:16]
+
+
+def _assign_instance_ids(items: List[LabItem]) -> None:
+    occurrences: Counter = Counter()
+    for item in items:
+        key = (item.name, item.category)
+        occurrence = occurrences[key]
+        occurrences[key] += 1
+        if not item.instance_id:
+            item.instance_id = _make_instance_id(item.name, item.category, _item_bbox(item), occurrence)
+
+
+def _merge_observation(
+    old: LabItem, new: LabItem, confirm_reagent: bool = False, confirmed_source: str = "ocr_label",
+) -> None:
+    old.confidence = max(old.confidence, new.confidence)
+    old.source = _combine_sources(old.source, new.source)
+    old.evidence = _join_text(old.evidence, new.evidence)
+    if confirm_reagent:
+        old.name = new.name
+        old.category = "试剂"
+        old.source = confirmed_source
+        old.label_text = new.label_text or old.label_text
+        old.inventory_id = new.inventory_id or old.inventory_id
+        old.uncertainty = ""
+    else:
+        old.label_text = _join_text(old.label_text, new.label_text)
+        old.inventory_id = _join_text(old.inventory_id, new.inventory_id)
+        old.uncertainty = _join_text(old.uncertainty, new.uncertainty)
+        if old.name == "未确认试剂" and new.name != "未确认试剂" and new.source == "inventory":
+            old.name = new.name
+            old.source = "inventory"
+            old.uncertainty = ""
+    if not old.location and new.location:
+        old.location = new.location
+    if not _item_bbox(old) and _item_bbox(new):
+        old.bbox_xyxy = list(new.bbox_xyxy)
+        old.bbox_norm_xyxy = list(new.bbox_norm_xyxy)
+
+
+def _dedupe_items(items: List[LabItem]) -> List[LabItem]:
+    """只删除几何上几乎重合的重复框；遮挡或相邻实例必须保留。"""
+    kept: List[LabItem] = []
+    for item in sorted(items, key=lambda row: row.confidence, reverse=True):
+        duplicate = None
+        item_box = _item_bbox(item)
+        for old in kept:
+            old_box = _item_bbox(old)
+            if item_box and old_box and _compatible_items(old, item) and _bbox_iou(old_box, item_box) >= 0.6:
+                duplicate = old
+                break
+        if duplicate is None:
+            kept.append(item)
+        else:
+            _merge_observation(duplicate, item)
+    return kept
+
+
+def fuse_lab_items(
+    yolo_items: Iterable[LabItem],
+    vlm_items: Iterable[LabItem],
+    ocr_items: Iterable[LabItem],
+) -> List[LabItem]:
+    """按几何关系融合 YOLO/VLM/OCR，保留每个物理实例。"""
+    yolo_items = _dedupe_items(list(yolo_items))
+    vlm_items = _dedupe_items(list(vlm_items))
+    ocr_items = _dedupe_items(list(ocr_items))
+    _assign_instance_ids(yolo_items)
+    merged = list(yolo_items)
+    merged_key_counts = Counter(_fallback_key(item) for item in merged)
+    vlm_no_bbox_counts = Counter(_fallback_key(item) for item in vlm_items if not _item_bbox(item))
+    matched_vlm = set()
+
+    for item in vlm_items:
+        candidates = []
+        item_box = _item_bbox(item)
+        for index, old in enumerate(merged):
+            if index in matched_vlm or not _compatible_items(old, item):
+                continue
+            old_box = _item_bbox(old)
+            if item_box and old_box:
+                score = _geometry_score(item_box, old_box)
+                if score is not None:
+                    candidates.append((score, index))
+        if candidates:
+            _, index = max(candidates, key=lambda pair: pair[0])
+            _merge_observation(
+                merged[index], item,
+                confirm_reagent=item.source == "inventory" and item.name != "未确认试剂",
+                confirmed_source="inventory",
+            )
+            matched_vlm.add(index)
+            continue
+
+        key = _fallback_key(item)
+        if not item_box and vlm_no_bbox_counts[key] == 1 and merged_key_counts[key] == 1:
+            index = next(
+                idx for idx, old in enumerate(merged)
+                if idx not in matched_vlm and _fallback_key(old) == key
+            )
+            _merge_observation(
+                merged[index], item,
+                confirm_reagent=item.source == "inventory" and item.name != "未确认试剂",
+                confirmed_source="inventory",
+            )
+            matched_vlm.add(index)
+            continue
+
+        merged.append(item)
+        merged_key_counts[key] += 1
+
+    # 标签框通常小于容器框，用“包含/覆盖率/中心距离”而不是单纯 IoU。
+    # 全局贪心一对一匹配，避免两个相邻标签抢同一个容器。
+    ocr_pairs = []
+    for ocr_index, ocr in enumerate(ocr_items):
+        label_box = _item_bbox(ocr)
+        if not label_box:
+            continue
+        for item_index, old in enumerate(merged):
+            if old.category != "试剂":
+                continue
+            container_box = _item_bbox(old)
+            if not container_box:
+                continue
+            score = _ocr_match_score(label_box, container_box)
+            if score is not None:
+                ocr_pairs.append((score, ocr_index, item_index))
+    ocr_pairs.sort(key=lambda row: (row[0], -row[1], -row[2]), reverse=True)
+    used_ocr = set()
+    used_containers = set()
+    for _score, ocr_index, item_index in ocr_pairs:
+        if ocr_index in used_ocr or item_index in used_containers:
+            continue
+        _merge_observation(merged[item_index], ocr_items[ocr_index], confirm_reagent=True)
+        used_ocr.add(ocr_index)
+        used_containers.add(item_index)
+    for index, item in enumerate(ocr_items):
+        if index in used_ocr:
+            continue
+        item.uncertainty = _join_text(item.uncertainty, "OCR 标签区域未关联到试剂容器，保留为独立标签")
+        merged.append(item)
+
+    _assign_instance_ids(merged)
+    return merged
 
 
 class LabItemRecognizer:
@@ -114,11 +429,13 @@ class LabItemRecognizer:
             "2. 试剂只能凭清晰标签或人工登记表确认；标签不清、遮挡或只看到部分字符时，"
             "输出 name=未确认试剂、category=试剂、uncertainty 说明原因。\n"
             "3. 禁止根据容器颜色、形状或位置猜测试剂名称。\n"
-            "4. 每项包含 name、category、confidence(0~1)、location、evidence、label_text、uncertainty。\n"
-            "5. 最多输出 40 项；看不清的不要硬报。\n\n"
+            "4. 每项包含 name、category、confidence(0~1)、location、evidence、label_text、uncertainty、"
+            "bbox_xyxy=[x1,y1,x2,y2]（图像像素坐标；无法定位时省略）。\n"
+            "5. 同一画面中的多个同类物体必须逐项输出，禁止按名称合并；最多输出 40 项；看不清的不要硬报。\n\n"
             "参考词表：\n" + self._taxonomy_prompt() + "\n\n"
             "输出格式：{\"items\": [{\"name\": \"...\", \"category\": \"...\", \"confidence\": 0.0, "
-            "\"location\": \"...\", \"evidence\": \"...\", \"label_text\": \"...\", \"uncertainty\": \"...\"}]}"
+            "\"location\": \"...\", \"evidence\": \"...\", \"label_text\": \"...\", \"uncertainty\": \"...\", "
+            "\"bbox_xyxy\": [0, 0, 100, 100]}]}"
         )
 
     # ------------------------------------------------------------ inventory
@@ -172,18 +489,22 @@ class LabItemRecognizer:
                 blocks.append((box, text, score))
 
         items: List[LabItem] = []
-        for reagent in self.reagents:
-            best = None
-            for box, text, score in blocks:
-                if any(_alias_hit(text, alias) for alias in reagent.get("aliases", [])):
-                    if best is None or score > best[2]:
-                        best = (box, text, score)
-            if best is None:
+        for box, text, score in blocks:
+            matches = [
+                reagent for reagent in self.reagents
+                if any(_alias_hit(text, alias) for alias in [reagent.get("name"), *(reagent.get("aliases") or [])])
+            ]
+            if not matches:
                 continue
-            box, text, score = best
+            reagent = max(matches, key=lambda row: max(
+                (len(str(alias)) for alias in [row.get("name"), *(row.get("aliases") or [])] if alias),
+                default=0,
+            ))
+            label_box = _polygon_bbox(box)
+            raw_box, norm_box = _normalize_bbox(label_box, width, height)
             try:
-                cx = sum(float(p[0]) for p in box) / len(box) / max(1, width)
-                cy = sum(float(p[1]) for p in box) / len(box) / max(1, height)
+                cx = sum(float(point[0]) for point in box) / len(box) / max(1, width)
+                cy = sum(float(point[1]) for point in box) / len(box) / max(1, height)
                 location = f"标签区域({cx:.0%},{cy:.0%})"
             except Exception:  # noqa: BLE001
                 location = "标签区域"
@@ -198,8 +519,11 @@ class LabItemRecognizer:
                 label_text=text,
                 inventory_id=str(inv.get("item_id") or "") if inv else "",
                 uncertainty="",
+                bbox_xyxy=raw_box,
+                bbox_norm_xyxy=norm_box,
             ))
-        return items, f"OCR 完成，读取 {len(blocks)} 个文本块，确认 {len(items)} 种试剂"
+        items = _dedupe_items(items)
+        return items, f"OCR 完成，读取 {len(blocks)} 个文本块，确认 {len(items)} 个试剂标签"
 
     # ------------------------------------------------------------ VLM
     def _vlm_items(self, image_path: Path) -> Tuple[List[LabItem], str]:
@@ -211,6 +535,7 @@ class LabItemRecognizer:
         if not isinstance(raw, list):
             return [], "视觉模型返回的 items 不是列表"
 
+        width, height = _image_size(image_path)
         items: List[LabItem] = []
         for idx, row in enumerate(raw[:40]):
             if not isinstance(row, dict):
@@ -224,6 +549,8 @@ class LabItemRecognizer:
             evidence = str(row.get("evidence") or "").strip()
             location = str(row.get("location") or "").strip()
             confidence = _clamp_conf(row.get("confidence"), 0.5)
+            bbox = row.get("bbox_xyxy") or row.get("bbox") or row.get("xyxy") or []
+            raw_box, norm_box = _normalize_bbox(bbox, width, height)
 
             reagent = self._canonical_reagent(name)
             if reagent or category in ("试剂", "实验试剂", "reagent"):
@@ -247,6 +574,7 @@ class LabItemRecognizer:
                     name=name, category=category, confidence=confidence,
                     location=location, evidence=evidence, source=source,
                     label_text=label_text, inventory_id=inventory_id, uncertainty=uncertainty,
+                    bbox_xyxy=raw_box, bbox_norm_xyxy=norm_box,
                 ))
                 continue
 
@@ -261,6 +589,7 @@ class LabItemRecognizer:
                 name=name, category=category or "其他仪器", confidence=confidence,
                 location=location, evidence=evidence, source="vlm",
                 label_text=label_text, uncertainty=uncertainty,
+                bbox_xyxy=raw_box, bbox_norm_xyxy=norm_box,
             ))
         return items, f"视觉模型返回 {len(items)} 项物品"
 
@@ -272,12 +601,7 @@ class LabItemRecognizer:
             detections = self.yolo_detector.detect(image_path)
         except Exception as exc:  # noqa: BLE001
             return [], f"本地实验室 YOLO 执行失败：{exc}"
-        try:
-            from PIL import Image  # type: ignore
-            with Image.open(image_path) as im:
-                width, height = im.size
-        except Exception:  # noqa: BLE001
-            width, height = 1, 1
+        width, height = _image_size(image_path)
 
         reagent_container_labels = {
             "reagent_bottle", "reagent container", "bottle", "试剂瓶", "未确认试剂容器",
@@ -287,11 +611,12 @@ class LabItemRecognizer:
             label = str(det.get("label") or "").strip()
             if not label:
                 continue
-            bbox = det.get("bbox_xyxy") or []
+            bbox = det.get("bbox_xyxy") or det.get("bbox") or []
+            raw_box, norm_box = _normalize_bbox(bbox, width, height)
             location = ""
-            if len(bbox) == 4 and width > 1 and height > 1:
-                cx = (float(bbox[0]) + float(bbox[2])) / 2 / width
-                cy = (float(bbox[1]) + float(bbox[3])) / 2 / height
+            if norm_box:
+                cx = (norm_box[0] + norm_box[2]) / 2
+                cy = (norm_box[1] + norm_box[3]) / 2
                 location = f"画面({cx:.0%},{cy:.0%})"
             confidence = _clamp_conf(det.get("confidence"), 0.5)
             if _norm(label) in reagent_container_labels:
@@ -299,7 +624,8 @@ class LabItemRecognizer:
                     name="未确认试剂", category="试剂", confidence=confidence,
                     location=location, evidence=f"YOLO 检测到试剂容器（{label}）",
                     source="yolo", uncertainty="容器已定位，试剂名称必须由 OCR 标签或登记表确认",
-                    bbox_xyxy=[float(v) for v in bbox],
+                    bbox_xyxy=raw_box,
+                    bbox_norm_xyxy=norm_box,
                 ))
                 continue
             instrument = self._canonical_instrument(label)
@@ -311,7 +637,8 @@ class LabItemRecognizer:
             items.append(LabItem(
                 name=name, category=category, confidence=confidence,
                 location=location, evidence=f"YOLO 检测到 {label}",
-                source="yolo", bbox_xyxy=[float(v) for v in bbox],
+                source="yolo", bbox_xyxy=raw_box,
+                bbox_norm_xyxy=norm_box,
             ))
         return items, f"本地 YOLO 检测到 {len(items)} 个目标"
 
@@ -325,64 +652,130 @@ class LabItemRecognizer:
         ocr_items, ocr_note = self._ocr_reagents(image_path)
         vlm_items, vlm_note = self._vlm_items(image_path)
 
-        # 合并顺序：YOLO 定位 -> VLM 开放词汇补充 -> OCR 确认试剂名称。
-        merged: Dict[Tuple[str, str], LabItem] = {}
-        for item in yolo_items:
-            merged[(item.name, item.category)] = item
-        for item in vlm_items:
-            key = (item.name, item.category)
-            if key in merged:
-                old = merged[key]
-                old.confidence = max(old.confidence, item.confidence)
-                old.source = "yolo+vlm" if old.source == "yolo" else old.source
-                old.location = item.location or old.location
-                old.evidence = (old.evidence + "；" + item.evidence).strip("；")
-                old.uncertainty = item.uncertainty or old.uncertainty
-            else:
-                merged[key] = item
-        for item in ocr_items:
-            key = (item.name, item.category)
-            if key in merged:
-                old = merged[key]
-                old.confidence = max(old.confidence, item.confidence)
-                old.source = "ocr_label"
-                old.label_text = item.label_text or old.label_text
-                old.inventory_id = item.inventory_id or old.inventory_id
-                old.evidence = item.evidence or old.evidence
-                old.location = item.location or old.location
-                old.uncertainty = ""
-            else:
-                merged[key] = item
-        items = list(merged.values())
+        items = fuse_lab_items(yolo_items, vlm_items, ocr_items)
         note = "；".join(x for x in (yolo_note, vlm_note, ocr_note) if x)
         return items, note
 
 
+def _merge_dict_rows(old: Dict[str, Any], new: Dict[str, Any]) -> None:
+    old["confidence"] = max(float(old.get("confidence") or 0), float(new.get("confidence") or 0))
+    old_source = str(old.get("source") or "")
+    new_source = str(new.get("source") or "")
+    trusted_sources = {"ocr", "ocr_label", "inventory", "registry", "manual", "manual_registry"}
+    if new_source in trusted_sources:
+        old["source"] = new_source
+    elif old_source not in trusted_sources:
+        old["source"] = _combine_sources(old_source, new_source)
+    old["evidence"] = _join_text(old.get("evidence"), new.get("evidence"))
+    if old.get("name") == "未确认试剂" and new.get("name") not in (None, "", "未确认试剂") and new.get("category") == "试剂":
+        old["name"] = new["name"]
+        old["uncertainty"] = ""
+    for key in ("location", "label_text", "inventory_id", "uncertainty"):
+        old[key] = _join_text(old.get(key), new.get(key))
+    if not _item_bbox(old) and _item_bbox(new):
+        for key in ("bbox_xyxy", "bbox_norm_xyxy", "bbox"):
+            if new.get(key):
+                old[key] = list(new[key])
+    if not old.get("instance_id") and new.get("instance_id"):
+        old["instance_id"] = new["instance_id"]
+    if not old.get("id") and new.get("id"):
+        old["id"] = new["id"]
+    if old.get("instance_id"):
+        old["id"] = old["instance_id"]
+    images = list(old.get("source_images") or [])
+    for image in new.get("source_images") or []:
+        if image not in images:
+            images.append(image)
+    if images:
+        old["source_images"] = images
+        old["frames_seen"] = len(images)
+
+
+def _dedupe_frame_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    kept: List[Dict[str, Any]] = []
+    for row in sorted(rows, key=lambda item: float(item.get("confidence") or 0), reverse=True):
+        duplicate = None
+        row_box = _item_bbox(row)
+        for old in kept:
+            old_box = _item_bbox(old)
+            if row_box and old_box and _compatible_items(old, row) and _bbox_iou(old_box, row_box) >= 0.6:
+                duplicate = old
+                break
+        if duplicate is None:
+            kept.append(row)
+        else:
+            _merge_dict_rows(duplicate, row)
+    return kept
+
+
+def _ensure_row_instance_id(row: Dict[str, Any], occurrences: Counter) -> None:
+    if row.get("instance_id"):
+        return
+    key = (str(row.get("name") or ""), str(row.get("category") or ""))
+    occurrence = occurrences[key]
+    occurrences[key] += 1
+    row["instance_id"] = _make_instance_id(key[0], key[1], _item_bbox(row), occurrence)
+    row["id"] = row["instance_id"]
+
+
 def merge_frame_items(frame_results: Iterable[Tuple[str, List[LabItem]]]) -> List[Dict[str, Any]]:
-    """合并多帧识别结果，供报告与库存匹配使用。"""
-    merged: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    """按实例 ID 与几何关系合并多帧结果；无几何时仅做唯一名称回退。"""
+    merged: List[Dict[str, Any]] = []
+    occurrences: Counter = Counter()
     for frame_name, items in frame_results:
-        for item in items:
-            key = (item.name, item.category)
-            if key not in merged:
-                merged[key] = item.to_dict()
-                merged[key]["source_images"] = [frame_name]
-                merged[key]["frames_seen"] = 1
+        rows = [item.to_dict() if hasattr(item, "to_dict") else dict(item) for item in items]
+        for row in rows:
+            row["source_images"] = []
+            row["frames_seen"] = 0
+        rows = _dedupe_frame_rows(rows)
+        frame_key_counts = Counter(_fallback_key(row) for row in rows)
+        merged_key_counts = Counter(_fallback_key(row) for row in merged)
+        pairs = []
+        for row_index, row in enumerate(rows):
+            instance_id = str(row.get("instance_id") or "")
+            for old_index, old in enumerate(merged):
+                if instance_id and old.get("instance_id") == instance_id:
+                    pairs.append(((4, 0.0, 0.0, 0.0, 0.0), row_index, old_index))
+                    continue
+                if not _compatible_items(old, row):
+                    continue
+                row_box, old_box = _item_bbox(row), _item_bbox(old)
+                if row_box and old_box:
+                    score = _geometry_score(row_box, old_box)
+                    if score is not None:
+                        pairs.append(((3, *score), row_index, old_index))
+                else:
+                    key = _fallback_key(row)
+                    if frame_key_counts[key] == 1 and merged_key_counts[key] == 1:
+                        pairs.append(((2, 0.0, 0.0, 0.0, 0.0), row_index, old_index))
+        pairs.sort(key=lambda row: (row[0], -row[1], -row[2]), reverse=True)
+        used_rows = set()
+        used_old = set()
+        for _score, row_index, old_index in pairs:
+            if row_index in used_rows or old_index in used_old:
                 continue
-            row = merged[key]
-            row["confidence"] = max(float(row.get("confidence") or 0), item.confidence)
-            row["frames_seen"] = int(row.get("frames_seen") or 0) + 1
-            if frame_name not in row["source_images"]:
-                row["source_images"].append(frame_name)
-            if item.location and item.location not in row.get("location", ""):
-                row["location"] = (row.get("location", "") + "；" + item.location).strip("；")
-            if item.label_text and item.label_text not in row.get("label_text", ""):
-                row["label_text"] = (row.get("label_text", "") + "；" + item.label_text).strip("；")
-            if item.inventory_id and item.inventory_id not in row.get("inventory_id", ""):
-                row["inventory_id"] = (row.get("inventory_id", "") + "；" + item.inventory_id).strip("；")
-            if item.uncertainty and item.uncertainty not in row.get("uncertainty", ""):
-                row["uncertainty"] = (row.get("uncertainty", "") + "；" + item.uncertainty).strip("；")
-    return sorted(merged.values(), key=lambda x: (x.get("category", ""), -float(x.get("confidence") or 0), x.get("name", "")))
+            row = rows[row_index]
+            old = merged[old_index]
+            _merge_dict_rows(old, row)
+            if frame_name not in old["source_images"]:
+                old["source_images"].append(frame_name)
+            old["frames_seen"] = len(old["source_images"])
+            used_rows.add(row_index)
+            used_old.add(old_index)
+        for index, row in enumerate(rows):
+            if index in used_rows:
+                continue
+            row["source_images"] = [frame_name]
+            row["frames_seen"] = 1
+            _ensure_row_instance_id(row, occurrences)
+            merged.append(row)
+    return sorted(
+        merged,
+        key=lambda row: (
+            row.get("category", ""), -float(row.get("confidence") or 0),
+            row.get("name", ""), row.get("instance_id", ""),
+        ),
+    )
 
 
 def render_prompt_block(items: List[LabItem]) -> str:

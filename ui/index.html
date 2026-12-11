@@ -58,7 +58,7 @@
     color: var(--muted); background: #f8fafc; cursor: pointer; transition: .15s;
   }
   .dropzone:hover, .dropzone.drag { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
-  .dropzone:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  .dropzone:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .table-wrap:focus-visible {
     outline: 3px solid #93c5fd; outline-offset: 2px;
   }
   .dropzone strong { display: block; color: var(--text); margin-bottom: 6px; font-size: 14px; }
@@ -67,7 +67,7 @@
   #preview img, #preview video { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
   .field { margin-top: 12px; }
   .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-  select, input[type=text], textarea {
+  select, input[type=text], input[type=number], input[type=datetime-local], textarea {
     width: 100%; max-width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
     font: inherit; background: #fff; color: var(--text);
   }
@@ -79,6 +79,9 @@
   .switch { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
   .switch input { width: 15px; height: 15px; accent-color: var(--blue); }
   .switch small { color: var(--muted); }
+  .sensor-fields { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #f8fafc; }
+  .sensor-fields summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: #334155; }
+  .sensor-fields textarea { min-height: 76px; font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
   button {
     border: 0; border-radius: 9px; padding: 9px 14px; cursor: pointer;
     font-weight: 600; font-size: 13.5px; font-family: inherit; transition: .15s;
@@ -116,6 +119,25 @@
   .uncertain { background: var(--purple-soft); color: var(--purple); }
   .simulated { background: var(--gray-soft); color: #475569; border: 1px dashed #cbd5e1; }
   .rejected { background: var(--gray-soft); color: #64748b; text-decoration: line-through; }
+  .pending, .resolved { background: var(--blue-soft); color: #1e40af; }
+  .event-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .event-table th, .event-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .event-table th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .event-table td { overflow-wrap: anywhere; }
+  .event-table button { min-height: 36px; padding: 6px 10px; }
+  .event-detail { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .event-detail h3 { margin: 0 0 10px; font-size: 15px; }
+  .bbox-editor {
+    position: relative; width: 100%; max-width: 760px; margin: 12px auto 0; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 11px; background: #0f172a; line-height: 0;
+  }
+  #bboxImage { width: 100%; height: auto; display: block; touch-action: none; user-select: none; cursor: crosshair; }
+  #bboxSelection {
+    display: none; position: absolute; border: 2px solid #60a5fa; background: rgba(37, 99, 235, .18);
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, .55); pointer-events: none;
+  }
+  .bbox-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .bbox-grid label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
   .risk { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 11px; background: #fff; }
   .risk h3 { margin: 0 0 9px; font-size: 14.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .risk dl { margin: 0; display: grid; grid-template-columns: 78px 1fr; gap: 4px 10px; font-size: 13px; }
@@ -150,6 +172,20 @@
     main { grid-template-columns: 1fr; padding: 14px; }
     header, footer { padding-left: 14px; padding-right: 14px; }
   }
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    .card { padding: 14px; }
+    .tabs { gap: 5px; }
+    .tab { flex: 1 1 calc(50% - 5px); min-height: 44px; padding: 8px; }
+    .bbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .event-table { min-width: 680px; }
+    .kv, .risk dl { grid-template-columns: 88px 1fr; }
+    button { min-height: 44px; }
+    select, input[type=text], input[type=number], input[type=datetime-local], textarea { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -160,6 +196,7 @@
     <span class="pill" id="modePill">检查运行环境…</span>
     <span class="pill" id="versionPill">策略版本 —</span>
     <span class="pill" id="casePill">纠错案例 0</span>
+    <span class="pill" id="eventPill">事件 0</span>
   </div>
 </header>
 
@@ -183,6 +220,20 @@
           <option value="machine_shop">金工实习车间</option>
         </select>
       </div>
+
+      <details class="sensor-fields">
+        <summary>传感器事件与观测时间（可选）</summary>
+        <div class="field">
+          <label for="observedAt">观测时间</label>
+          <input id="observedAt" type="datetime-local" step="1" />
+          <p class="hint" style="margin:6px 0 0;">留空时依次使用图片元数据、文件 mtime；填写后按该时间融合传感器事件。</p>
+        </div>
+        <div class="field">
+          <label for="sensorEvents">传感器事件 JSON</label>
+          <textarea id="sensorEvents" placeholder='[{"sensor_id":"gas-1","type":"gas_detector","value":"alarm","unit":"status","timestamp":"2026-12-11T15:00:00+08:00","zone":"fume_hood","severity":"high","source":"manual","quality":0.95}]'></textarea>
+          <p class="hint" style="margin:6px 0 0;">留空读取 reports/sensor_events.json；显式传入的数组优先，不会写入服务器文件。</p>
+        </div>
+      </details>
 
       <div class="field">
         <label>消融实验开关（用于对比评测）</label>
@@ -217,6 +268,8 @@
       <button class="tab active" role="tab" aria-selected="true" aria-controls="panel-result" id="tab-result" data-panel="result">识别结果</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1">Agent 过程</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="panel-inventory" id="tab-inventory" data-panel="inventory" tabindex="-1">试剂登记表</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-panel="events" tabindex="-1">事件与人工复核</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-bbox" id="tab-bbox" data-panel="bbox" tabindex="-1">YOLO 框选纠错</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="panel-feedback" id="tab-feedback" data-panel="feedback" tabindex="-1">人工纠错与自进化</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="panel-versions" id="tab-versions" data-panel="versions" tabindex="-1">策略版本</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-panel="settings" tabindex="-1">模型设置</button>
@@ -287,6 +340,104 @@
       <div id="invMsg"></div>
       <div id="invWarnings" style="margin-top:12px;"></div>
       <div id="invList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabindex="0">
+      <p class="hint">每次分析的发现会进入 SQLite 事件库。确认、驳回和处置都会留下复核人与记录；旧报告首次打开时自动补录。</p>
+      <div class="row" style="margin-top:0;">
+        <div style="flex:1;min-width:140px;">
+          <label for="eventStatus" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">事件状态</label>
+          <select id="eventStatus">
+            <option value="">全部状态</option>
+            <option value="pending">待复核</option>
+            <option value="candidate">候选</option>
+            <option value="analyzed">已分析</option>
+            <option value="confirmed">已确认</option>
+            <option value="uncertain">证据不足</option>
+            <option value="rejected">已驳回</option>
+            <option value="simulated">模拟结果</option>
+            <option value="resolved">已处置</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:160px;">
+          <label for="eventSearch" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">样本 ID</label>
+          <input id="eventSearch" type="text" placeholder="输入样本 ID 筛选" />
+        </div>
+        <label class="switch" style="align-self:flex-end;min-height:44px;"><input type="checkbox" id="eventQueueOnly" /> 只看待复核队列</label>
+        <button class="ghost" id="refreshEvents">刷新事件</button>
+      </div>
+      <p class="hint" id="eventSummary" aria-live="polite" style="margin-top:12px;">正在读取事件库…</p>
+      <div id="eventList"></div>
+
+      <section class="event-detail" id="eventDetail" style="display:none;" aria-label="事件详情与复核">
+        <h3>事件详情</h3>
+        <div id="eventDetailBody"></div>
+        <form id="eventReviewForm" style="margin-top:14px;">
+          <div class="row" style="margin-top:0;">
+            <div style="flex:1;min-width:160px;">
+              <label for="eventReviewer" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">复核人（必填）</label>
+              <input id="eventReviewer" type="text" maxlength="50" required />
+            </div>
+            <div style="flex:1;min-width:160px;">
+              <label for="eventAction" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">复核动作</label>
+              <select id="eventAction">
+                <option value="confirm">确认事件成立</option>
+                <option value="reject">驳回误报</option>
+                <option value="resolve">记录现场处置</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="eventNote">复核说明</label>
+            <textarea id="eventNote" maxlength="500" placeholder="记录判断依据，便于追溯"></textarea>
+          </div>
+          <div class="field" id="eventResolutionField" style="display:none;">
+            <label for="eventResolution">处置记录（必填）</label>
+            <input id="eventResolution" type="text" maxlength="500" placeholder="如：已移离热源并通知实验负责人" />
+          </div>
+          <button class="secondary" id="submitEventReview" type="submit">保存复核结果</button>
+          <div id="eventReviewMsg" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="panel" id="panel-bbox" role="tabpanel" aria-labelledby="tab-bbox" tabindex="0">
+      <p class="hint">在当前报告的源图片上拖动框选；视频先选一个已抽取帧。坐标会换算成原图像素，再写入现有 YOLO 纠错记录，确认后才会生效。</p>
+      <div id="bboxReportInfo" class="banner info">请先运行一次分析，再打开此页。</div>
+      <div class="field" id="bboxFrameField" style="display:none;">
+        <label for="bboxFrame">视频抽帧</label>
+        <select id="bboxFrame"></select>
+      </div>
+      <div class="bbox-editor" id="bboxEditor">
+        <img id="bboxImage" alt="用于框选纠错的源画面" draggable="false" />
+        <div id="bboxSelection" aria-hidden="true"></div>
+      </div>
+      <p class="hint" id="bboxHint" aria-live="polite">在图片上按住并拖动，画出需要纠正的区域。</p>
+      <div class="bbox-grid">
+        <div><label for="bboxX1">X1</label><input id="bboxX1" type="number" min="0" step="1" /></div>
+        <div><label for="bboxY1">Y1</label><input id="bboxY1" type="number" min="0" step="1" /></div>
+        <div><label for="bboxX2">X2</label><input id="bboxX2" type="number" min="0" step="1" /></div>
+        <div><label for="bboxY2">Y2</label><input id="bboxY2" type="number" min="0" step="1" /></div>
+      </div>
+      <div class="row"><button class="ghost" id="clearBbox" type="button">清除框选</button></div>
+      <form id="bboxForm" style="margin-top:16px;">
+        <div class="row" style="margin-top:0;">
+          <div style="flex:1;min-width:160px;">
+            <label for="bboxOriginal" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">原标签</label>
+            <input id="bboxOriginal" type="text" required placeholder="如 goggles / 护目镜" />
+          </div>
+          <div style="flex:1;min-width:160px;">
+            <label for="bboxCorrected" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">正确标签</label>
+            <input id="bboxCorrected" type="text" required placeholder="如 face / 人脸" />
+          </div>
+          <div style="flex:1;min-width:160px;">
+            <label for="bboxReviewer" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">提交人（必填）</label>
+            <input id="bboxReviewer" type="text" maxlength="50" required />
+          </div>
+        </div>
+        <button class="primary" id="submitBbox" type="submit" style="max-width:320px;">记录 YOLO 纠错（待确认）</button>
+      </form>
+      <div id="bboxResult" aria-live="polite"></div>
     </div>
 
     <div class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" tabindex="0">
@@ -369,7 +520,11 @@
 </footer>
 
 <script>
-const state = { file: null, report: null, live: false, versions: [] };
+const state = {
+  file: null, report: null, live: false, versions: [],
+  events: [], selectedEvent: null, bbox: null, bboxNatural: null,
+  bboxFrame: '', bboxDrawing: false, bboxStart: null, bboxCorrection: null, bboxLoadToken: 0,
+};
 
 const $ = (id) => document.getElementById(id);
 const RISK_LABELS = {
@@ -382,10 +537,32 @@ const RISK_LABELS = {
   unknown: '未知类型'
 };
 const STATUS_LABELS = {
-  confirmed: '复核确认', uncertain: '证据不足', rejected: '复核驳回',
-  simulated: '模拟结果', analyzed: '已分析', candidate: '候选'
+  pending: '待复核', confirmed: '复核确认', uncertain: '证据不足', rejected: '复核驳回',
+  simulated: '模拟结果', analyzed: '已分析', candidate: '候选', resolved: '已处置'
 };
 const SEV_LABELS = { high: '高风险', medium: '中风险', low: '低风险', uncertain: '不确定' };
+const SENSOR_KIND_LABELS = {
+  gas: '气体', temperature: '温度', temp: '温度', humidity: '湿度', pressure: '压力',
+  smoke: '烟雾', flame: '火焰', motion: '移动', door: '门磁', unknown: '未知传感器'
+};
+const SENSOR_ZONE_LABELS = {
+  fume_hood: '通风橱', bench: '实验台', storage: '试剂柜', unknown: '未知区域'
+};
+const SENSOR_TIME_QUALITY_LABELS = {
+  explicit: '显式时间', provided: '提供时间', metadata: '元数据时间',
+  fallback_mtime: '文件时间回退', missing: '时间缺失'
+};
+const SENSOR_LIFECYCLE_LABELS = {
+  active: '报警中', acknowledged: '已确认', resolved: '已解除'
+};
+const TRACKING_STATUS_LABELS = { ok: '跟踪正常', unavailable: '跟踪不可用' };
+const TRACKING_EVENT_LABELS = {
+  restricted_area_entry: '进入受限区域', zone_dwell: '区域滞留', path_obstruction: '通道阻塞',
+  exit_blocked: '出口阻塞', persistent_ppe_missing: '持续 PPE 缺失'
+};
+const TRACKING_RULE_STATUS_LABELS = { candidate: '候选', triggered: '已触发' };
+const REVIEW_ACTION_LABELS = { confirm: '确认', reject: '驳回', resolve: '处置' };
+const ARBITRATION_SOURCE_LABELS = { rules: '规则', review: '复核', local: '本地规则', cloud: '云端模型' };
 // 试剂登记表的危害类别（与 src/lab_memory.py 的 HAZARD_LABELS 对应）
 const HAZARD_LABELS = {
   flammable: '易燃', oxidizer: '氧化剂', acid: '酸', base: '碱', toxic: '有毒',
@@ -439,6 +616,7 @@ async function boot() {
       }
     } catch (e) { /* 没有历史结果就算了 */ }
   }
+  if (state.live) loadEvents();
 }
 
 function renderEnv(backend, live) {
@@ -609,6 +787,405 @@ function selectTab(tab) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab.dataset.panel));
   if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
   if (tab.dataset.panel === 'settings' && state.live) loadSettings();
+  if (tab.dataset.panel === 'events' && state.live) loadEvents();
+  if (tab.dataset.panel === 'bbox' && state.live) loadBboxSource();
+}
+
+/* ---------------- 事件与人工复核 ---------------- */
+function statusBadge(status) {
+  const cls = ['confirmed', 'uncertain', 'rejected', 'simulated', 'pending', 'resolved'].includes(status)
+    ? status : 'uncertain';
+  return `<span class="badge ${cls}">${esc(STATUS_LABELS[status] || status || '未知')}</span>`;
+}
+
+function formatBbox(bbox) {
+  return Array.isArray(bbox) && bbox.length === 4
+    ? bbox.map(v => Number(v).toFixed(1)).join(', ') : '—';
+}
+
+const sensorKindLabel = value => SENSOR_KIND_LABELS[value] || value || '未知传感器';
+const sensorZoneLabel = value => SENSOR_ZONE_LABELS[value] || value || '未知区域';
+const trackingEventLabel = value => TRACKING_EVENT_LABELS[value] || value || '未知跟踪事件';
+
+async function loadEvents() {
+  if (!state.live) return;
+  $('eventSummary').textContent = '正在读取事件库…';
+  const params = new URLSearchParams();
+  if ($('eventStatus').value) params.set('status', $('eventStatus').value);
+  if ($('eventSearch').value.trim()) params.set('q', $('eventSearch').value.trim());
+  const endpoint = $('eventQueueOnly').checked ? '/api/events/review-queue' : '/api/events';
+  try {
+    const data = await api(endpoint + (params.toString() ? '?' + params.toString() : ''));
+    state.events = data.events || [];
+    $('eventSummary').textContent = `共 ${data.count ?? state.events.length} 条事件，待复核队列 ${data.queue_count ?? '—'} 条。`;
+    setPill('eventPill', `事件 ${data.count ?? state.events.length}`);
+    renderEvents();
+  } catch (err) {
+    $('eventSummary').textContent = '';
+    $('eventList').innerHTML = `<div class="banner err" role="alert">事件读取失败：${esc(err.message)}</div>`;
+  }
+}
+
+function renderEvents() {
+  if (!state.events.length) {
+    $('eventList').innerHTML = '<p class="empty">没有符合条件的事件。运行一次分析后，这里会出现可复核记录。</p>';
+    return;
+  }
+  const rows = state.events.map(event => `<tr>
+    <td>${esc(event.created_at || '—')}</td>
+    <td>${esc(event.sample_id)}<br><span style="color:var(--muted);font-size:11.5px;">${esc(event.report_id || '—')}</span></td>
+    <td>${esc(RISK_LABELS[event.risk_type] || event.risk_type)}</td>
+    <td><span class="badge ${['high', 'medium', 'low'].includes(event.severity) ? event.severity : 'uncertain'}">${esc(SEV_LABELS[event.severity] || event.severity)}</span></td>
+    <td>${statusBadge(event.status)}<br><span style="color:var(--muted);font-size:11.5px;">原结论：${esc(STATUS_LABELS[event.finding?.status] || event.finding?.status || '未记录')}</span></td>
+    <td>${esc(event.reviewer || '未复核')}</td>
+    <td><button class="ghost" type="button" data-event-open="${esc(event.event_id)}">详情</button></td>
+  </tr>`).join('');
+  $('eventList').innerHTML = `<div class="table-wrap" role="region" aria-label="安全事件列表" tabindex="0">
+    <table class="event-table">
+      <thead><tr><th>时间</th><th>样本 / 报告</th><th>风险类型</th><th>等级</th><th>复核状态</th><th>复核人</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  document.querySelectorAll('[data-event-open]').forEach(button =>
+    button.addEventListener('click', () => openEvent(button.dataset.eventOpen)));
+}
+
+async function openEvent(eventId) {
+  try {
+    const data = await api('/api/events/' + encodeURIComponent(eventId));
+    state.selectedEvent = data.event;
+    $('eventDetail').style.display = 'block';
+    $('eventNote').value = '';
+    $('eventResolution').value = '';
+    $('eventReviewMsg').innerHTML = '';
+    renderEventDetail();
+    $('eventDetail').scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  } catch (err) {
+    $('eventReviewMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+  }
+}
+
+function renderEventDetail() {
+  const event = state.selectedEvent;
+  if (!event) return;
+  const finding = event.finding || {};
+  const reviews = event.reviews || [];
+  const arbitration = finding.arbitration || {};
+  const fusion = finding.fusion || {};
+  const history = reviews.length ? reviews.map(review => `<div class="trace">
+    <div class="dot"></div><div>
+      <b>${esc(REVIEW_ACTION_LABELS[review.action] || review.action)} · ${esc(review.reviewer)}</b>
+      <span>${esc(review.reviewed_at)}｜${esc(STATUS_LABELS[review.status] || review.status)}</span><br/>
+      <span>说明：${esc(review.review_note || '—')}</span>
+      ${review.resolution ? `<br/><span>处置：${esc(review.resolution)}</span>` : ''}
+    </div></div>`).join('') : '<p class="empty">还没有人工复核记录。</p>';
+  $('eventDetailBody').innerHTML = `<dl class="kv">
+    <dt>事件 ID</dt><dd>${esc(event.event_id)}</dd>
+    <dt>报告 ID</dt><dd>${esc(event.report_id || '—')}</dd>
+    <dt>样本</dt><dd>${esc(event.sample_id)}</dd>
+    <dt>风险 / 等级</dt><dd>${esc(RISK_LABELS[event.risk_type] || event.risk_type)} · ${esc(SEV_LABELS[event.severity] || event.severity)}</dd>
+    <dt>报告原始结论</dt><dd>${esc(STATUS_LABELS[finding.status] || finding.status || '未记录')} · ${esc(SEV_LABELS[finding.severity] || finding.severity || '未记录')}</dd>
+    <dt>事件复核状态</dt><dd>${statusBadge(event.status)}</dd>
+    <dt>证据</dt><dd>${esc(finding.evidence || event.evidence || '—')}</dd>
+    <dt>处理建议</dt><dd>${esc(finding.recommendation || '—')}</dd>
+    <dt>不确定性</dt><dd>${esc(finding.uncertainty || '无')}</dd>
+    <dt>规则 ID</dt><dd>${esc(finding.rule_id || (finding.rule_ids || []).join('、') || '—')}</dd>
+    <dt>调度仲裁</dt><dd>${esc(arbitration.reason || '—')}${arbitration.selected_source ? '（来源：' + esc(ARBITRATION_SOURCE_LABELS[arbitration.selected_source] || arbitration.selected_source) + '）' : ''}</dd>
+    <dt>融合规则</dt><dd>${esc(fusion.rule_id || '—')}${(fusion.evidence_ids || []).length ? '；证据：' + esc((fusion.evidence_ids || []).join('、')) : ''}</dd>
+    <dt>bbox</dt><dd>${esc(formatBbox(event.bbox || finding.bbox || finding.bbox_xyxy))}</dd>
+    <dt>跟踪 / 实例</dt><dd>${esc(event.track_id || finding.track_id || '—')} / ${esc(finding.instance_id || '—')}</dd>
+    <dt>最近复核人</dt><dd>${esc(event.reviewer || '—')}${event.reviewed_at ? '（' + esc(event.reviewed_at) + '）' : ''}</dd>
+    <dt>复核说明</dt><dd>${esc(event.review_note || '—')}</dd>
+    <dt>处置记录</dt><dd>${esc(event.resolution || '—')}</dd>
+  </dl>
+  <h3 style="margin-top:16px;">复核历史</h3>
+  <div>${history}</div>
+  <div class="row">
+    <button class="ghost" type="button" id="openEventReport">打开对应识别结果</button>
+    <button class="secondary" type="button" id="openEventBbox">框选纠正 YOLO 标签</button>
+  </div>`;
+  $('openEventReport').addEventListener('click', openEventReport);
+  $('openEventBbox').addEventListener('click', openEventBbox);
+}
+
+async function loadEventReport() {
+  const event = state.selectedEvent;
+  if (!event) return null;
+  const params = new URLSearchParams();
+  if (event.report_id) params.set('report_id', event.report_id);
+  return api('/api/report/' + encodeURIComponent(event.sample_id) + '?' + params.toString());
+}
+
+async function openEventReport() {
+  try {
+    state.report = await loadEventReport();
+    renderReport(state.report);
+    selectTab($('tab-result'));
+  } catch (err) { alert(err.message); }
+}
+
+async function openEventBbox() {
+  try {
+    state.report = await loadEventReport();
+    renderReport(state.report);
+    selectTab($('tab-bbox'));
+  } catch (err) { alert(err.message); }
+}
+
+async function submitEventReview(e) {
+  e.preventDefault();
+  const event = state.selectedEvent;
+  if (!event) return;
+  const reviewer = $('eventReviewer').value.trim();
+  const action = $('eventAction').value;
+  const resolution = $('eventResolution').value.trim();
+  if (!reviewer) { $('eventReviewMsg').innerHTML = '<div class="banner err" role="alert">请填写复核人。</div>'; return; }
+  if (action === 'resolve' && !resolution) { $('eventReviewMsg').innerHTML = '<div class="banner err" role="alert">请填写现场处置记录。</div>'; return; }
+  const button = $('submitEventReview');
+  button.disabled = true;
+  try {
+    const data = await api('/api/events/' + encodeURIComponent(event.event_id) + '/' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reviewer, review_note: $('eventNote').value.trim(), resolution }),
+    });
+    state.selectedEvent = data.event;
+    renderEventDetail();
+    $('eventReviewMsg').innerHTML = '<div class="banner info" role="status">复核结果已保存。</div>';
+    await loadEvents();
+  } catch (err) {
+    $('eventReviewMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+  } finally { button.disabled = false; }
+}
+
+/* ---------------- YOLO 画面框选纠错 ---------------- */
+function bboxReportParams() {
+  const params = new URLSearchParams();
+  if (state.report?.report_id) params.set('report_id', state.report.report_id);
+  return params;
+}
+
+async function loadBboxSource() {
+  const token = ++state.bboxLoadToken;
+  state.bboxCorrection = null;
+  $('bboxResult').innerHTML = '';
+  clearBbox();
+  if (!state.live || !state.report) {
+    $('bboxReportInfo').className = 'banner warn';
+    $('bboxReportInfo').textContent = '请先连接后端并运行一次分析，再打开此页。';
+    $('bboxEditor').style.display = 'none';
+    $('bboxImage').removeAttribute('src');
+    return;
+  }
+  $('bboxReportInfo').className = 'banner info';
+  $('bboxReportInfo').textContent = `当前样本：${state.report.sample_id}｜报告：${state.report.report_id || '旧报告'}`;
+  try {
+    const data = await api('/api/report/' + encodeURIComponent(state.report.sample_id) + '/frames?' + bboxReportParams().toString());
+    if (token !== state.bboxLoadToken) return;
+    const frames = data.frames || [];
+    $('bboxFrameField').style.display = frames.length ? 'block' : 'none';
+    $('bboxFrame').innerHTML = frames.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
+    state.bboxFrame = frames.includes(state.bboxFrame) ? state.bboxFrame : (frames[0] || '');
+    $('bboxFrame').value = state.bboxFrame;
+    loadBboxImage();
+  } catch (err) {
+    if (token !== state.bboxLoadToken) return;
+    $('bboxReportInfo').className = 'banner err';
+    $('bboxReportInfo').textContent = '源画面读取失败：' + err.message;
+    $('bboxEditor').style.display = 'none';
+  }
+}
+
+function loadBboxImage() {
+  if (!state.report) return;
+  const token = ++state.bboxLoadToken;
+  const params = bboxReportParams();
+  if (state.bboxFrame) params.set('frame', state.bboxFrame);
+  const image = $('bboxImage');
+  state.bboxNatural = null;
+  clearBbox();
+  $('bboxEditor').style.display = 'none';
+  $('bboxHint').textContent = '正在读取源画面…';
+  image.onload = () => {
+    if (token !== state.bboxLoadToken) return;
+    state.bboxNatural = { width: image.naturalWidth, height: image.naturalHeight };
+    $('bboxEditor').style.display = 'block';
+    $('bboxHint').textContent = `原图 ${image.naturalWidth}×${image.naturalHeight} 像素。在图片上按住并拖动，画出需要纠正的区域。`;
+  };
+  image.onerror = () => {
+    if (token !== state.bboxLoadToken) return;
+    $('bboxHint').textContent = '源画面无法显示；请确认报告对应的原始文件仍存在。';
+  };
+  image.src = '/api/report/' + encodeURIComponent(state.report.sample_id) + '/media?' + params.toString();
+}
+
+function bboxPoint(event) {
+  const image = $('bboxImage');
+  const rect = image.getBoundingClientRect();
+  const natural = state.bboxNatural;
+  if (!natural || !rect.width || !rect.height) return null;
+  const clamp = (value, max) => Math.max(0, Math.min(value, max));
+  return {
+    x: clamp((event.clientX - rect.left) * natural.width / rect.width, natural.width),
+    y: clamp((event.clientY - rect.top) * natural.height / rect.height, natural.height),
+  };
+}
+
+function setBbox(box) {
+  const natural = state.bboxNatural;
+  if (!natural || !Array.isArray(box) || box.length !== 4) { clearBbox(); return; }
+  let [x1, y1, x2, y2] = box.map(Number);
+  if (![x1, y1, x2, y2].every(Number.isFinite)) { clearBbox(); return; }
+  x1 = Math.max(0, Math.min(x1, natural.width));
+  x2 = Math.max(0, Math.min(x2, natural.width));
+  y1 = Math.max(0, Math.min(y1, natural.height));
+  y2 = Math.max(0, Math.min(y2, natural.height));
+  if (x2 <= x1 || y2 <= y1) {
+    state.bbox = null;
+    $('bboxSelection').style.display = 'none';
+    return;
+  }
+  state.bbox = [x1, y1, x2, y2].map(v => Math.round(v * 100) / 100);
+  const selection = $('bboxSelection');
+  selection.style.display = 'block';
+  selection.style.left = (x1 / natural.width * 100) + '%';
+  selection.style.top = (y1 / natural.height * 100) + '%';
+  selection.style.width = ((x2 - x1) / natural.width * 100) + '%';
+  selection.style.height = ((y2 - y1) / natural.height * 100) + '%';
+  ['bboxX1', 'bboxY1', 'bboxX2', 'bboxY2'].forEach((id, index) => { $(id).value = state.bbox[index]; });
+  $('bboxHint').textContent = `已框选像素坐标：[${state.bbox.join(', ')}]。可继续拖动，或用下方数值微调。`;
+}
+
+function clearBbox() {
+  state.bbox = null;
+  state.bboxDrawing = false;
+  state.bboxStart = null;
+  $('bboxSelection').style.display = 'none';
+  ['bboxX1', 'bboxY1', 'bboxX2', 'bboxY2'].forEach(id => { $(id).value = ''; });
+}
+
+function updateBboxFromInputs() {
+  const values = ['bboxX1', 'bboxY1', 'bboxX2', 'bboxY2'].map(id => $(id).value);
+  if (values.some(value => value === '')) { clearBbox(); return; }
+  const box = values.map(Number);
+  const natural = state.bboxNatural;
+  if (!natural || !box.every(Number.isFinite)) {
+    $('bboxHint').textContent = '请输入有效数字。';
+    return;
+  }
+  if (box[2] <= box[0] || box[3] <= box[1]) {
+    $('bboxHint').textContent = '框选需满足 X2 > X1 且 Y2 > Y1。';
+    return;
+  }
+  if (box[0] < 0 || box[1] < 0 || box[2] > natural.width || box[3] > natural.height) {
+    $('bboxHint').textContent = `框选不能超出原图范围（${natural.width}×${natural.height}）。`;
+    return;
+  }
+  setBbox(box);
+}
+
+function bindBboxDrawing() {
+  const editor = $('bboxEditor');
+  editor.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const point = bboxPoint(event);
+    if (!point) return;
+    event.preventDefault();
+    state.bboxDrawing = true;
+    state.bboxStart = point;
+    state.bbox = null;
+    $('bboxSelection').style.display = 'none';
+    ['bboxX1', 'bboxY1', 'bboxX2', 'bboxY2'].forEach(id => { $(id).value = ''; });
+    editor.setPointerCapture(event.pointerId);
+  });
+  editor.addEventListener('pointermove', event => {
+    if (!state.bboxDrawing || !state.bboxStart) return;
+    event.preventDefault();
+    const point = bboxPoint(event);
+    if (!point) return;
+    setBbox([
+      Math.min(state.bboxStart.x, point.x), Math.min(state.bboxStart.y, point.y),
+      Math.max(state.bboxStart.x, point.x), Math.max(state.bboxStart.y, point.y),
+    ]);
+  });
+  const finish = event => {
+    if (!state.bboxDrawing) return;
+    state.bboxDrawing = false;
+    state.bboxStart = null;
+    if (editor.hasPointerCapture(event.pointerId)) editor.releasePointerCapture(event.pointerId);
+    if (!state.bbox || state.bbox[2] - state.bbox[0] < 2 || state.bbox[3] - state.bbox[1] < 2) {
+      clearBbox();
+      $('bboxHint').textContent = '框选太小，请重新拖动出一个有效区域。';
+    }
+  };
+  editor.addEventListener('pointerup', finish);
+  editor.addEventListener('pointercancel', finish);
+}
+
+async function submitBboxCorrection(event) {
+  event.preventDefault();
+  if (!state.live || !state.report) { $('bboxResult').innerHTML = '<div class="banner err">请先连接后端并运行分析。</div>'; return; }
+  if (!state.bbox) { $('bboxResult').innerHTML = '<div class="banner err">请先在画面上框选一个区域。</div>'; return; }
+  const original = $('bboxOriginal').value.trim();
+  const corrected = $('bboxCorrected').value.trim();
+  const reviewer = $('bboxReviewer').value.trim();
+  if (!original || !corrected || !reviewer) { $('bboxResult').innerHTML = '<div class="banner err">请填写原标签、正确标签和提交人。</div>'; return; }
+  const button = $('submitBbox');
+  button.disabled = true;
+  button.textContent = '记录中…';
+  try {
+    const data = await api('/api/yolo/corrections', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sample_id: state.report.sample_id, report_id: state.report.report_id || '',
+        frame: state.bboxFrame, bbox: state.bbox, original_label: original,
+        corrected_label: corrected, reviewer,
+      }),
+    });
+    state.bboxCorrection = data.correction;
+    renderBboxCorrection();
+  } catch (err) {
+    $('bboxResult').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+  } finally {
+    button.disabled = false;
+    button.textContent = '记录 YOLO 纠错（待确认）';
+  }
+}
+
+function renderBboxCorrection() {
+  const record = state.bboxCorrection;
+  if (!record) return;
+  const approved = record.status === 'approved';
+  $('bboxResult').innerHTML = `<div class="risk" style="border-color:#bfdbfe;background:var(--blue-soft);">
+    <h3>YOLO 纠错 ${esc(record.correction_id)} <span class="badge ${approved ? 'low' : 'pending'}">${approved ? '已确认生效' : '待人工确认'}</span></h3>
+    <dl>
+      <dt>标签</dt><dd>${esc(record.original_label)} → ${esc(record.corrected_label)}</dd>
+      <dt>bbox</dt><dd>${esc(formatBbox(record.bbox))}</dd>
+      <dt>提交人</dt><dd>${esc(record.reviewer || '—')}</dd>
+    </dl>
+    ${approved ? '<p class="hint">该纠错已批准，下次 YOLO 识别会应用这条硬覆盖。</p>'
+      : '<div class="row"><button class="secondary" id="approveBbox" type="button">确认并应用这条纠错</button></div>'}
+  </div>`;
+  const approve = $('approveBbox');
+  if (approve) approve.addEventListener('click', approveBboxCorrection);
+}
+
+async function approveBboxCorrection() {
+  const record = state.bboxCorrection;
+  const reviewer = $('bboxReviewer').value.trim();
+  if (!record || !reviewer) { $('bboxResult').innerHTML = '<div class="banner err">请先填写提交人/复核人。</div>'; return; }
+  const button = $('approveBbox');
+  button.disabled = true;
+  try {
+    const data = await api('/api/yolo/corrections/' + encodeURIComponent(record.correction_id) + '/approve', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reviewer }),
+    });
+    state.bboxCorrection = data.correction;
+    renderBboxCorrection();
+  } catch (err) {
+    $('bboxResult').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+  } finally { if (button) button.disabled = false; }
 }
 
 /* ---------------- 事件绑定 ---------------- */
@@ -638,6 +1215,20 @@ function bindEvents() {
 
   $('runBtn').addEventListener('click', runAnalysis);
   $('invAdd').addEventListener('click', submitInventory);
+  $('refreshEvents').addEventListener('click', loadEvents);
+  $('eventStatus').addEventListener('change', loadEvents);
+  $('eventQueueOnly').addEventListener('change', loadEvents);
+  $('eventSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadEvents(); } });
+  $('eventReviewForm').addEventListener('submit', submitEventReview);
+  $('eventAction').addEventListener('change', () => {
+    $('eventResolutionField').style.display = $('eventAction').value === 'resolve' ? 'block' : 'none';
+    $('eventResolution').required = $('eventAction').value === 'resolve';
+  });
+  $('bboxFrame').addEventListener('change', () => { state.bboxFrame = $('bboxFrame').value; loadBboxImage(); });
+  $('bboxForm').addEventListener('submit', submitBboxCorrection);
+  $('clearBbox').addEventListener('click', clearBbox);
+  ['bboxX1', 'bboxY1', 'bboxX2', 'bboxY2'].forEach(id => $(id).addEventListener('change', updateBboxFromInputs));
+  bindBboxDrawing();
   $('fbBtn').addEventListener('click', submitFeedback);
   $('dlMd').addEventListener('click', () => download('md'));
   $('dlJson').addEventListener('click', () => download('json'));
@@ -666,7 +1257,7 @@ async function runTwin() {
   try {
     const res = await fetch('/api/twin', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sample_id: state.report.sample_id })
+      body: JSON.stringify({ sample_id: state.report.sample_id, report_id: state.report.report_id || '' })
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '推演失败');
@@ -712,9 +1303,38 @@ function setFile(file) {
 }
 
 /* ---------------- 运行分析 ---------------- */
+function normalizeObservedAt(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new Error('观测时间格式无效');
+  return date.toISOString();
+}
+
 async function runAnalysis() {
   if (!state.live) { runOfflineDemo(); return; }
   if (!state.file) { alert('请先选择一张图片或一段视频'); return; }
+  let observedAt = '';
+  try {
+    observedAt = normalizeObservedAt($('observedAt').value);
+  } catch (err) {
+    selectTab($('tab-result'));
+    $('resultBanner').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+    return;
+  }
+  const sensorRaw = $('sensorEvents').value.trim();
+  if (sensorRaw) {
+    try {
+      const parsed = JSON.parse(sensorRaw);
+      const rows = Array.isArray(parsed) ? parsed : parsed?.sensor_events ?? parsed?.events;
+      if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' || Array.isArray(row))) {
+        throw new Error('必须是 JSON 对象数组');
+      }
+    } catch (err) {
+      selectTab($('tab-result'));
+      $('resultBanner').innerHTML = `<div class="banner err" role="alert">传感器事件 JSON 无效：${esc(err.message)}</div>`;
+      return;
+    }
+  }
 
   const btn = $('runBtn');
   btn.disabled = true;
@@ -723,6 +1343,8 @@ async function runAnalysis() {
   const fd = new FormData();
   fd.append('file', state.file);
   fd.append('scenario', $('scenario').value);
+  if (observedAt) fd.append('observed_at', observedAt);
+  if (sensorRaw) fd.append('sensor_events', sensorRaw);
   fd.append('no_rules', $('noRules').checked);
   fd.append('no_memory', $('noMemory').checked);
   fd.append('no_review', $('noReview').checked);
@@ -734,6 +1356,7 @@ async function runAnalysis() {
     renderReport(data);
     selectTab($('tab-result'));
     refreshVersions();
+    loadEvents();
   } catch (err) {
     selectTab($('tab-result'));
     $('resultBanner').innerHTML = `<div class="banner err" role="alert">分析失败：${esc(err.message)}</div>`;
@@ -814,6 +1437,8 @@ function renderReport(data) {
     </div>`;
   }
 
+  html += renderSensorFusion(data.sensor_fusion);
+  html += renderTracking(data.tracking);
   $('risks').innerHTML = html;
 
   $('traces').innerHTML = (data.traces || []).length
@@ -833,6 +1458,55 @@ function renderReport(data) {
   ).join('') || '<option value="">无风险条目可纠正</option>';
 
   $('reportText').textContent = buildMarkdown(data);
+}
+
+function renderSensorFusion(fusion) {
+  if (!fusion || typeof fusion !== 'object' || !Object.keys(fusion).length) return '';
+  const facts = fusion.observed_facts || [];
+  const risks = fusion.inferred_risks || [];
+  const rows = facts.map(fact => `<tr>
+    <td>${esc(fact.kind === 'visual' ? '视觉' : sensorKindLabel(fact.type))}</td>
+    <td>${esc(typeof fact.value === 'object' ? JSON.stringify(fact.value) : fact.value ?? '—')} ${esc(fact.unit || '')}</td>
+    <td>${esc(sensorZoneLabel(fact.zone))}</td>
+    <td>${esc(fact.timestamp || '—')}<br><span style="color:var(--muted);font-size:11.5px;">${esc(SENSOR_TIME_QUALITY_LABELS[fact.timestamp_quality] || fact.timestamp_quality || '时间质量未知')}</span></td>
+    <td>${esc(SEV_LABELS[fact.severity] || fact.severity || '不确定')}</td>
+    <td>${esc(fact.lifecycle ? (SENSOR_LIFECYCLE_LABELS[fact.lifecycle] || fact.lifecycle) : (STATUS_LABELS[fact.status] || fact.status || '—'))}</td>
+  </tr>`).join('');
+  return `<div class="risk" style="border-color:#bfdbfe;background:var(--blue-soft);">
+    <h3>传感器融合 <span class="badge low">观测 ${facts.length} · 推断 ${risks.length}</span></h3>
+    ${rows ? `<div class="table-wrap" role="region" aria-label="传感器观测事实" tabindex="0">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead><tr><th>类型</th><th>值</th><th>区域</th><th>时间</th><th>等级</th><th>状态</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>` : '<p class="empty">没有可显示的传感器观测事实。</p>'}
+    ${(fusion.missing_evidence || []).length ? `<p style="margin:8px 0 0;"><b>缺失证据：</b>${esc((fusion.missing_evidence || []).join('；'))}</p>` : ''}
+    ${(fusion.recommended_check || []).length ? `<p style="margin:8px 0 0;"><b>建议检查：</b>${esc((fusion.recommended_check || []).join('；'))}</p>` : ''}
+  </div>`;
+}
+
+function renderTracking(tracking) {
+  if (!tracking || typeof tracking !== 'object' || !Object.keys(tracking).length) return '';
+  const events = tracking.events || [];
+  const tracks = tracking.tracks || [];
+  const eventRows = events.map(event => `<tr>
+    <td>${esc(trackingEventLabel(event.event_type))}</td>
+    <td>${esc(event.class_name || event.class || '—')}</td>
+    <td>${esc(event.track_id ?? '—')}</td>
+    <td>${esc(sensorZoneLabel(event.zone))}</td>
+    <td>${esc(event.entered_at || '—')}</td>
+    <td>${esc(Number(event.duration || 0).toFixed(1))} s</td>
+    <td>${esc(Number(event.confidence || 0).toFixed(2))}</td>
+  </tr>`).join('');
+  return `<div class="risk" style="border-color:#ddd6fe;background:var(--purple-soft);">
+    <h3>视频跟踪 <span class="badge uncertain">${esc(TRACKING_STATUS_LABELS[tracking.status] || tracking.status || '状态未知')}</span></h3>
+    ${tracking.reason ? `<p class="hint">${esc(tracking.reason)}</p>` : ''}
+    ${eventRows ? `<div class="table-wrap" role="region" aria-label="视频跟踪事件" tabindex="0">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <thead><tr><th>事件</th><th>类别</th><th>跟踪 ID</th><th>区域</th><th>进入时间</th><th>持续</th><th>置信度</th></tr></thead>
+        <tbody>${eventRows}</tbody>
+      </table></div>` : '<p class="empty">没有跟踪规则事件。</p>'}
+    <p style="margin:8px 0 0;color:var(--muted);font-size:12px;">当前跟踪目标 ${tracks.length} 个。</p>
+  </div>`;
 }
 
 function renderRisk(f, i) {
@@ -860,7 +1534,7 @@ function renderRisk(f, i) {
 
 function buildMarkdown(data) {
   const lines = [`# 安全分析报告：${data.sample_id}`, '',
-    `- 场景：${data.scenario}`, `- 模式：${data.mode}`, `- 系统形态：${data.analysis_mode}`,
+    `- 报告 ID：${data.report_id || '旧报告'}`, `- 场景：${data.scenario}`, `- 模式：${data.mode}`, `- 系统形态：${data.analysis_mode}`,
     `- 策略版本：${data.strategy_version}`, `- 生成时间：${data.generated_at}`,
     `- 模型调用：${data.model_calls} 次｜工具调用：${data.tool_calls} 次`, '', '## 风险明细'];
   (data.findings || []).forEach((f, i) => {
@@ -896,6 +1570,7 @@ async function submitFeedback() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         sample_id: state.report.sample_id,
+        report_id: state.report.report_id || '',
         original_risk_type: $('fbOriginal').value,
         correct_risk_type: $('fbCorrect').value,
         correct_severity: $('fbSeverity').value,
@@ -979,17 +1654,21 @@ async function promote(version) {
 async function download(kind) {
   if (!state.report) { alert('请先运行一次分析'); return; }
   const sampleId = state.report.sample_id;
+  const reportId = state.report.report_id || '';
+  const params = new URLSearchParams();
+  if (reportId) params.set('report_id', reportId);
 
   // Markdown 优先下载“服务端生成的那一份”：它含 Agent 执行过程、工具调用理由与
   // 跨帧时间维度；前端 buildMarkdown 只是简化版，两者内容曾经不一致。
   if (kind === 'md' && state.live && sampleId) {
     try {
-      const res = await fetch(`/api/report/${encodeURIComponent(sampleId)}?format=md`);
+      params.set('format', 'md');
+      const res = await fetch(`/api/report/${encodeURIComponent(sampleId)}?${params.toString()}`);
       if (res.ok) {
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = `${sampleId}_report.md`; a.click();
+        a.href = url; a.download = `${reportId ? reportId + '_' : ''}${sampleId}_report.md`; a.click();
         URL.revokeObjectURL(url);
         return;
       }
@@ -999,11 +1678,11 @@ async function download(kind) {
   let content, name, type;
   if (kind === 'md') {
     content = buildMarkdown(state.report);
-    name = `${sampleId}_report.md`;
+    name = `${reportId ? reportId + '_' : ''}${sampleId}_report.md`;
     type = 'text/markdown;charset=utf-8';
   } else {
     content = JSON.stringify(state.report, null, 2);
-    name = `${sampleId}_report.json`;
+    name = `${reportId ? reportId + '_' : ''}${sampleId}_report.json`;
     type = 'application/json;charset=utf-8';
   }
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -1016,6 +1695,7 @@ async function download(kind) {
 function runOfflineDemo() {
   const demo = {
     sample_id: 'offline_demo',
+    report_id: 'offline_demo_' + Date.now(),
     scenario: $('scenario').value,
     mode: 'mock',
     analysis_mode: 'multi_agent',

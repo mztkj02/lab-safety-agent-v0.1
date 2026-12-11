@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "queue": {
+    "max_frames": 2,
+    "policy": "latest_wins"
+  },
+  "keyframes": {
+    "interval_seconds": 5.0,
+    "scene_diff_threshold": 2.5
+  },
+  "slow_path": {
+    "max_workers": 2,
+    "max_pending": 2,
+    "cooldown_seconds": 10.0,
+    "tasks": ["vlm", "ocr", "chemical_phase"]
+  },
+  "events": {
+    "dedup_window_seconds": 30.0,
+    "detector_event_classes": ["smoke", "flame"]
+  },
+  "sensor_fusion": {
+    "time_window_seconds": 30.0,
+    "alarm_cooldown_seconds": 60.0
+  },
+  "runtime": {
+    "duration_seconds": 0.0,
+    "source_fps": 30
+  }
+}

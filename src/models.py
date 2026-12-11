@@ -12,7 +12,7 @@
 """
 
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 SEVERITIES = ("low", "medium", "high", "uncertain")
 STATUSES = ("candidate", "analyzed", "confirmed", "uncertain", "rejected", "simulated")
@@ -38,6 +38,18 @@ class RiskFinding:
     rule_ids: List[str] = field(default_factory=list)
     case_ids: List[str] = field(default_factory=list)
 
+    # ---- 规则/调度审计：这些字段必须随报告落盘，不能只作为动态属性存在 ----
+    rule_id: str = ""
+    evidence_chain: List[Dict[str, Any]] = field(default_factory=list)
+    rule_status: str = ""
+    rule_facts: Dict[str, Any] = field(default_factory=dict)
+    arbitration: Dict[str, Any] = field(default_factory=dict)
+
+    # ---- 检测/跟踪关联：供事件库回写 bbox 与 track_id ----
+    bbox: List[float] = field(default_factory=list)
+    track_id: Union[int, str] = ""
+    instance_id: str = ""
+
     # ---- Agent 意见冲突（课题要求“处理意见不一致的情况”） ----
     #: 风险分析 Agent 给出的原始等级（复核前的判定），用于展示分歧
     analysis_severity: str = ""
@@ -57,14 +69,22 @@ class RiskFinding:
     persistence: float = 0.0
     #: 形如 “第 2~4 帧（持续 3/4 帧）”
     temporal_note: str = ""
+    #: 传感器融合规则返回的原始推断；空字典表示该结论不来自传感器融合
+    fusion: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "RiskFinding":
+        values = dict(data)
+        # 规则卡/检测结果使用 bbox_xyxy；统一成事件库与报告使用的 bbox。
+        if "bbox" not in values and "bbox_xyxy" in values:
+            values["bbox"] = values["bbox_xyxy"]
+        if "track_id" not in values and "tracker_id" in values:
+            values["track_id"] = values["tracker_id"]
         known = {f for f in cls.__dataclass_fields__}  # type: ignore[attr-defined]
-        return cls(**{k: v for k, v in data.items() if k in known})
+        return cls(**{k: v for k, v in values.items() if k in known})
 
 
 @dataclass
@@ -109,6 +129,8 @@ class AnalysisReport:
     lab_items_note: str = ""
     #: 容器内化学相/过程状态（HeinSight 可选模块），不是试剂名称
     process_states: List[Dict[str, Any]] = field(default_factory=list)
+    #: 传感器融合结果：observed_facts / inferred_risks / missing_evidence / recommended_check
+    sensor_fusion: Dict[str, Any] = field(default_factory=dict)
     #: 试剂两两相容性警告（见 src/reagent_rules.py），与视觉识别无关，是规则推理
     incompatibility: List[Dict[str, Any]] = field(default_factory=list)
     #: 分析失败记录。任何一帧的模型调用彻底失败都会记在这里——
@@ -145,6 +167,7 @@ class AnalysisReport:
             "reagent_count": sum(1 for x in self.lab_items if x.get("category") == "试剂" and x.get("name") != "未确认试剂"),
             "unidentified_reagent_count": sum(1 for x in self.lab_items if x.get("name") == "未确认试剂"),
             "process_state_count": len(self.process_states),
+            "sensor_risk_count": len(self.sensor_fusion.get("inferred_risks", [])),
         }
 
     def to_dict(self) -> Dict[str, Any]:
@@ -168,6 +191,7 @@ class AnalysisReport:
             "lab_items": self.lab_items,
             "lab_items_note": self.lab_items_note,
             "process_states": self.process_states,
+            "sensor_fusion": self.sensor_fusion,
             "incompatibility": self.incompatibility,
             "analysis_errors": self.analysis_errors,
             "traces": [t.to_dict() for t in self.traces],

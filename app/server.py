@@ -6,6 +6,7 @@
 """
 
 import json
+import math
 import os
 import re
 import sys
@@ -24,7 +25,9 @@ SRC_DIR = PROJECT_ROOT_DEFAULT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from continuous_learning import CorrectionStore  # noqa: E402
 from evaluate import evaluate_run, load_costs, load_labels, load_predictions  # noqa: E402
+from events import EventStore, report_id_for_path  # noqa: E402
 from lab_memory import HAZARD_CLASSES, LabInventory  # noqa: E402
 from llm import (  # noqa: E402
     describe_backend,
@@ -34,6 +37,7 @@ from llm import (  # noqa: E402
 )
 from reagent_rules import check_incompatibility, load_rules as load_compat_rules  # noqa: E402
 from pipeline import IMAGE_SUFFIXES, VIDEO_SUFFIXES, SafetyAnalysisPipeline  # noqa: E402
+from runtime import PoolCapacityError, PoolClosedError, PipelinePool, PoolTimeoutError  # noqa: E402
 from self_evolution import (  # noqa: E402
     analyze_cases,
     list_versions,
@@ -94,6 +98,16 @@ def create_app(project_root: Path | None = None) -> Flask:
     uploads_dir = project_root / "reports" / "uploads"
     sessions_dir.mkdir(parents=True, exist_ok=True)
     uploads_dir.mkdir(parents=True, exist_ok=True)
+    event_store = EventStore(project_root / "reports" / "events.sqlite3")
+    event_store.sync_reports(sessions_dir)
+    app.config["EVENT_DB"] = str(event_store.path)
+    app.config["PIPELINE_POOL"] = PipelinePool(
+        max_size=int(os.getenv("SAFETY_PIPELINE_MAX_SIZE", "4")),
+        global_limit=int(os.getenv("SAFETY_PIPELINE_GLOBAL_LIMIT", "2")),
+        project_limit=int(os.getenv("SAFETY_PIPELINE_PROJECT_LIMIT", "1")),
+        acquire_timeout=float(os.getenv("SAFETY_PIPELINE_ACQUIRE_TIMEOUT", "5")),
+        factory=lambda *args, **kwargs: SafetyAnalysisPipeline(*args, **kwargs),
+    )
 
     current_strategy = project_root / "configs" / "strategy_current.json"
     llm_config_path = project_root / "configs" / "llm_config.json"
@@ -136,11 +150,12 @@ def create_app(project_root: Path | None = None) -> Flask:
             sample_id = safe_sample_id(data.get("sample_id"))
         except ValueError as err:
             return jsonify({"ok": False, "error": str(err)}), 400
-        report_path = _find_report_json(sessions_dir, sample_id)
+        report_path = _find_report_json(sessions_dir, sample_id, data.get("report_id"))
         if report_path is None:
             return jsonify({"ok": False, "error": "找不到该样本的报告"}), 404
 
-        out_dir = project_root / "reports" / "twin" / str(sample_id)
+        report_key = safe_sample_id(data.get("report_id") or sample_id)
+        out_dir = project_root / "reports" / "twin" / report_key
         out_dir.mkdir(parents=True, exist_ok=True)
         try:
             import twin
@@ -165,8 +180,8 @@ def create_app(project_root: Path | None = None) -> Flask:
             "rows": cf.get("rows"),
             "summary": cf.get("summary"),
             "schematic": True,
-            "gif": f"/twin/{sample_id}/twin.gif",
-            "contact_sheet": f"/twin/{sample_id}/contact_sheet.png",
+            "gif": f"/twin/{report_key}/twin.gif",
+            "contact_sheet": f"/twin/{report_key}/contact_sheet.png",
             "meta": "2D 示意性推演：非 Blender、非物理仿真、不参与风险判定",
         })
 
@@ -282,6 +297,24 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         scenario = request.form.get("scenario", "chemistry_lab")
         force_mock = request.form.get("mock", "false").lower() == "true"
+        observed_at = request.form.get("observed_at", "").strip() or None
+        if observed_at and (len(observed_at) > 100 or any(ord(ch) < 32 for ch in observed_at)):
+            return jsonify({"ok": False, "error": "observed_at 格式不合法"}), 400
+        raw_sensor_events = request.form.get("sensor_events", "").strip()
+        sensor_events = None
+        if raw_sensor_events:
+            try:
+                sensor_events = json.loads(raw_sensor_events)
+            except json.JSONDecodeError:
+                return jsonify({"ok": False, "error": "sensor_events 必须是有效 JSON"}), 400
+            if isinstance(sensor_events, dict):
+                sensor_events = sensor_events.get("sensor_events", sensor_events.get("events"))
+            if sensor_events is None:
+                sensor_events = []
+            if not isinstance(sensor_events, list) or any(not isinstance(row, dict) for row in sensor_events):
+                return jsonify({"ok": False, "error": "sensor_events 必须是 JSON 对象数组"}), 400
+            if len(sensor_events) > 1000:
+                return jsonify({"ok": False, "error": "sensor_events 单次最多 1000 条"}), 400
 
         ablation: Dict[str, bool] = {}
         for key, flag in (("use_rules", "no_rules"), ("use_memory", "no_memory"),
@@ -306,17 +339,253 @@ def create_app(project_root: Path | None = None) -> Flask:
         out_dir = sessions_dir / f"{stamp}_{sample_id}"
 
         try:
-            pipeline = SafetyAnalysisPipeline(
-                project_root, current_strategy, force_mock=force_mock, ablation=ablation or None
+            report = app.config["PIPELINE_POOL"].analyze(
+                saved,
+                project_root=project_root,
+                strategy_path=current_strategy,
+                scenario=scenario,
+                output_dir=out_dir,
+                force_mock=force_mock,
+                ablation=ablation or None,
+                sensor_events=sensor_events,
+                timestamp=observed_at,
             )
-            report = pipeline.analyze(saved, scenario, out_dir)
+        except (PoolTimeoutError, PoolCapacityError, PoolClosedError) as err:
+            return jsonify({"ok": False, "error": str(err)}), 503
+        except ValueError as err:
+            return jsonify({"ok": False, "error": f"分析参数无效：{err}"}), 400
         except Exception as err:  # noqa: BLE001
             return jsonify({"ok": False, "error": f"分析失败：{err}"}), 500
 
         payload = report.to_dict()
+        payload["report_id"] = out_dir.name
+        report_path = out_dir / f"{sample_id}_report.json"
+        tmp_report = report_path.with_suffix(".json.tmp")
+        tmp_report.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        tmp_report.replace(report_path)
+        md_path = report_path.with_suffix(".md")
+        if md_path.exists():
+            md_lines = md_path.read_text(encoding="utf-8").splitlines()
+            if md_lines and not any(line.startswith("- 报告 ID：") for line in md_lines[:5]):
+                md_lines.insert(1, f"- 报告 ID：{payload['report_id']}")
+                md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+        try:
+            event_store.import_report(payload, report_id=payload["report_id"])
+        except Exception as err:  # noqa: BLE001 - 事件库故障不应隐藏已生成的分析报告
+            payload["event_error"] = f"事件入库失败：{err}"
         payload["ok"] = True
         payload["report_dir"] = str(out_dir)
+        payload["event_count"] = len(payload.get("findings") or [])
         return jsonify(payload)
+
+    # ------------------------------------------------------------ 事件与人工复核
+
+    @app.get("/api/events")
+    def api_events():
+        status = request.args.get("status", "")
+        if status and status not in {"pending", "candidate", "analyzed", "confirmed",
+                                     "uncertain", "rejected", "simulated", "resolved"}:
+            return jsonify({"ok": False, "error": "非法事件状态"}), 400
+        try:
+            limit = int(request.args.get("limit", "200"))
+        except ValueError:
+            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        events = event_store.list_events(
+            status=status,
+            sample_id=request.args.get("sample_id", ""),
+            severity=request.args.get("severity", ""),
+            query=request.args.get("q", ""),
+            review_queue=request.args.get("review_queue", "false").lower() == "true",
+            limit=limit,
+        )
+        queue_count = len(event_store.list_events(review_queue=True, limit=1000))
+        return jsonify({"ok": True, "events": events, "count": len(events), "queue_count": queue_count})
+
+    @app.get("/api/events/review-queue")
+    def api_event_review_queue():
+        try:
+            limit = int(request.args.get("limit", "200"))
+        except ValueError:
+            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        events = event_store.list_events(review_queue=True, limit=limit)
+        return jsonify({"ok": True, "events": events, "count": len(events)})
+
+    @app.get("/api/events/<event_id>")
+    def api_event_detail(event_id: str):
+        event = event_store.get_event(event_id)
+        if event is None:
+            return jsonify({"ok": False, "error": "找不到事件"}), 404
+        return jsonify({"ok": True, "event": event})
+
+    @app.post("/api/events/<event_id>/review")
+    @app.post("/api/events/<event_id>/<action>")
+    def api_event_review(event_id: str, action: str = ""):
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
+        action = action or str(data.get("action") or "confirm")
+        try:
+            event = event_store.review_event(
+                event_id,
+                action,
+                data.get("reviewer") or data.get("approved_by") or "",
+                data.get("review_note") or data.get("note") or "",
+                data.get("resolution") or "",
+            )
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        if event is None:
+            return jsonify({"ok": False, "error": "找不到事件"}), 404
+        return jsonify({"ok": True, "event": event})
+
+    # ------------------------------------------------------------ YOLO 框选纠错
+
+    def _correction_store() -> CorrectionStore:
+        return CorrectionStore(project_root / "memory" / "yolo_corrections.json")
+
+    @app.get("/api/yolo/corrections")
+    def api_yolo_corrections():
+        status = request.args.get("status", "")
+        if status and status not in {"pending", "approved", "rejected"}:
+            return jsonify({"ok": False, "error": "非法纠错状态"}), 400
+        try:
+            records = _correction_store().records(status or None)
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 500
+        return jsonify({"ok": True, "corrections": [row.to_dict() for row in records]})
+
+    @app.post("/api/yolo/corrections")
+    def api_yolo_correction_create():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
+        try:
+            sample_id = safe_sample_id(data.get("sample_id"))
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        report_path = _find_report_json(sessions_dir, sample_id, data.get("report_id"))
+        if report_path is None:
+            return jsonify({"ok": False, "error": "找不到该样本的报告"}), 404
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return jsonify({"ok": False, "error": "报告损坏"}), 500
+
+        frame = str(data.get("frame") or "").strip()
+        if frame:
+            try:
+                frame = safe_sample_id(frame)
+            except ValueError as err:
+                return jsonify({"ok": False, "error": str(err)}), 400
+            frames_dir = (report_path.parent / "frames").resolve()
+            source = (frames_dir / frame).resolve()
+            if source.parent != frames_dir or source.suffix.lower() not in IMAGE_SUFFIXES:
+                return jsonify({"ok": False, "error": "非法视频帧"}), 400
+        else:
+            source = Path(str(report.get("input_path") or "")).expanduser()
+            if not source.is_absolute():
+                source = project_root / source
+        if source.suffix.lower() not in IMAGE_SUFFIXES or not source.is_file():
+            return jsonify({"ok": False, "error": "当前报告没有可框选的图片；视频请先选择抽帧"}), 400
+
+        bbox = data.get("bbox")
+        if not isinstance(bbox, list) or len(bbox) != 4:
+            return jsonify({"ok": False, "error": "bbox 必须是四个数字"}), 400
+        try:
+            from PIL import Image
+
+            with Image.open(source) as image:
+                width, height = image.size
+            x1, y1, x2, y2 = (float(v) for v in bbox)
+        except (ImportError, OSError, TypeError, ValueError):
+            return jsonify({"ok": False, "error": "bbox 必须是四个有效数字，且图片可读取"}), 400
+        if not all(math.isfinite(v) for v in (x1, y1, x2, y2)):
+            return jsonify({"ok": False, "error": "bbox 必须是有限数字"}), 400
+        if not (0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height):
+            return jsonify({"ok": False, "error": f"bbox 超出图片范围（{width}×{height}）"}), 400
+
+        original = str(data.get("original_label") or data.get("original_risk_type") or "").strip()
+        corrected = str(data.get("corrected_label") or data.get("correct_risk_type") or "").strip()
+        reviewer = str(data.get("reviewer") or "").strip()
+        if not original or not corrected:
+            return jsonify({"ok": False, "error": "请填写原标签和正确标签"}), 400
+        if len(reviewer) > 50:
+            return jsonify({"ok": False, "error": "提交人不能超过 50 个字符"}), 400
+        aliases = data.get("aliases") or []
+        if isinstance(aliases, str):
+            aliases = [item.strip() for item in aliases.replace("，", ",").split(",") if item.strip()]
+        if not isinstance(aliases, list):
+            return jsonify({"ok": False, "error": "aliases 必须是字符串或列表"}), 400
+        try:
+            record = _correction_store().record(
+                source,
+                original,
+                corrected,
+                [x1, y1, x2, y2],
+                reviewer=reviewer,
+                aliases=aliases,
+            )
+        except (ValueError, OSError) as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        return jsonify({"ok": True, "correction": record.to_dict()})
+
+    @app.post("/api/yolo/corrections/<correction_id>/<action>")
+    def api_yolo_correction_review(correction_id: str, action: str):
+        if action not in {"approve", "reject"}:
+            return jsonify({"ok": False, "error": "纠错操作必须是 approve / reject"}), 400
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
+        reviewer = str(data.get("reviewer") or "").strip()
+        if not reviewer:
+            return jsonify({"ok": False, "error": "人工确认必须填写复核人"}), 400
+        try:
+            store = _correction_store()
+            record = store.approve(correction_id, reviewer) if action == "approve" else store.reject(
+                correction_id, reviewer
+            )
+        except KeyError as err:
+            return jsonify({"ok": False, "error": str(err)}), 404
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        return jsonify({"ok": True, "correction": record.to_dict()})
+
+    @app.get("/api/report/<sample_id>/frames")
+    def api_report_frames(sample_id: str):
+        report_path = _find_report_json(sessions_dir, sample_id, request.args.get("report_id"))
+        if report_path is None:
+            return jsonify({"ok": False, "error": "找不到报告"}), 404
+        frames_dir = report_path.parent / "frames"
+        frames = sorted(
+            path.name for path in frames_dir.iterdir()
+            if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
+        ) if frames_dir.is_dir() else []
+        return jsonify({"ok": True, "frames": frames})
+
+    @app.get("/api/report/<sample_id>/media")
+    def api_report_media(sample_id: str):
+        report_path = _find_report_json(sessions_dir, sample_id, request.args.get("report_id"))
+        if report_path is None:
+            return jsonify({"ok": False, "error": "找不到报告"}), 404
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return jsonify({"ok": False, "error": "报告损坏"}), 500
+        frame = request.args.get("frame", "")
+        if frame:
+            try:
+                frame = safe_sample_id(frame)
+            except ValueError as err:
+                return jsonify({"ok": False, "error": str(err)}), 400
+            return send_from_directory(report_path.parent / "frames", frame)
+        source = Path(str(report.get("input_path") or "")).expanduser()
+        if not source.is_absolute():
+            source = project_root / source
+        if source.suffix.lower() not in IMAGE_SUFFIXES or not source.is_file():
+            return jsonify({"ok": False, "error": "该报告没有图片源文件；视频请选择抽帧"}), 404
+        return send_file(source)
 
     # ------------------------------------------------------------ 反馈与进化
 
@@ -327,7 +596,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         if not sample_id:
             return jsonify({"ok": False, "error": "缺少 sample_id"}), 400
 
-        report_json = _find_report_json(sessions_dir, sample_id)
+        report_json = _find_report_json(sessions_dir, sample_id, data.get("report_id"))
         if report_json is None:
             return jsonify({"ok": False, "error": f"找不到样本 {sample_id} 的报告"}), 404
 
@@ -472,16 +741,21 @@ def create_app(project_root: Path | None = None) -> Flask:
     @app.get("/api/report/<sample_id>")
     def api_report(sample_id: str):
         fmt = request.args.get("format", "json")
-        path = _find_report_json(sessions_dir, sample_id)
+        path = _find_report_json(sessions_dir, sample_id, request.args.get("report_id"))
         if path is None:
             return jsonify({"ok": False, "error": "找不到报告"}), 404
         if fmt == "md":
             md = path.with_suffix(".md")
             if not md.exists():
                 return jsonify({"ok": False, "error": "Markdown 报告不存在"}), 404
+            data = json.loads(path.read_text(encoding="utf-8"))
+            report_id = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
             return send_file(md, mimetype="text/markdown; charset=utf-8", as_attachment=True,
-                             download_name=f"{sample_id}_report.md")
-        return jsonify(json.loads(path.read_text(encoding="utf-8")))
+                             download_name=f"{report_id}_{sample_id}_report.md")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["ok"] = True
+        data["report_id"] = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
+        return jsonify(data)
 
     @app.get("/api/latest")
     def api_latest():
@@ -498,6 +772,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "还没有任何分析结果"}), 404
         data = json.loads(newest.read_text(encoding="utf-8"))
         data["ok"] = True
+        data["report_id"] = data.get("report_id") or report_id_for_path(newest, sessions_dir, data)
         return jsonify(data)
 
     @app.get("/api/compare")
@@ -533,24 +808,52 @@ def create_app(project_root: Path | None = None) -> Flask:
     return app
 
 
-def _find_report_json(sessions_dir: Path, sample_id: str):
-    """按 sample_id 找报告。
-
-    sample_id 直接来自请求，早前被拼进 `glob(f"*{sample_id}*/*_report.json")`：
-    传一个 `*` 就能命中任意报告。这里只保留安全字符。
-    """
-    sample_id = "".join(ch for ch in str(sample_id) if ch.isalnum() or ch in "-_.")
-    if not sample_id:
+def _find_report_json(sessions_dir: Path, sample_id: str, report_id: str = ""):
+    """按 sample_id 找报告；传 report_id 时精确寻址，否则选最新一份。"""
+    sample_id = str(sample_id or "").strip()
+    if not re.fullmatch(r"[\w.-]+", sample_id, flags=re.UNICODE) or sample_id in {".", ".."}:
         return None
+    report_id = str(report_id or "").strip()
+    if report_id and (not re.fullmatch(r"[\w.-]+", report_id, flags=re.UNICODE)
+                      or report_id in {".", ".."}):
+        return None
+
+    if report_id:
+        direct = sessions_dir / report_id
+        candidates = []
+        if direct.is_dir():
+            candidates.append(direct / f"{sample_id}_report.json")
+            candidates.extend(sorted(direct.glob("*_report.json")))
+        for path in candidates:
+            if not path.is_file():
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if data.get("sample_id") == sample_id and (
+                not data.get("report_id") or data.get("report_id") == report_id
+            ):
+                return path
+        # 旧报告没有 report_id 字段，使用稳定散列 ID 精确回查。
+        for path in sessions_dir.rglob("*_report.json"):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if data.get("sample_id") != sample_id:
+                continue
+            if report_id_for_path(path, sessions_dir, data) == report_id:
+                return path
+        return None
+
     candidates = [
         sessions_dir / sample_id / f"{sample_id}_report.json",
         sessions_dir / f"{sample_id}_report.json",
     ]
-    for path in candidates:
-        if path.exists():
-            return path
-    matches = sorted(
+    candidates.extend(
         path for path in sessions_dir.glob(f"*_{sample_id}/*_report.json")
         if path.parent.name.endswith("_" + sample_id)
     )
-    return matches[0] if matches else None
+    matches = [path for path in candidates if path.is_file()]
+    return max(matches, key=lambda path: path.stat().st_mtime) if matches else None

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from importlib import import_module
@@ -18,8 +19,10 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
 SEVERITIES = {"low", "medium", "high", "uncertain"}
 MIN_FUSION_QUALITY = 0.7
+MIN_FUSION_TIME_QUALITY = 0.7
 MAX_UNCERTAIN_CONFIDENCE = 0.49
 RAPID_RISE_C_PER_MIN = 5.0
+DEFAULT_ALARM_COOLDOWN_SECONDS = 60.0
 
 DEFAULT_SCENE_MODEL = {
     "fume_hood": {"temperature_limit_c": 60.0, "gas_monitoring_expected": True},
@@ -44,10 +47,88 @@ _GAS_VISUAL_CUES = ("gas", "leak", "spill", "smoke", "fume", "vapor", "雾气", 
 _HEAT_VISUAL_CUES = ("heat", "hot", "overheat", "fire", "smoke", "热源", "加热", "过热", "火灾", "冒烟")
 _ACTIVE_HEAT_CUES = ("正在加热", "加热中", "正在燃烧", "燃烧中", "明火", "发红", "工作中", "active")
 _ALARM_VALUES = {"alarm", "alarm_on", "high", "triggered", "true", "1", "报警", "报警中", "超限", "危险"}
+_LIFECYCLE_ALIASES = {
+    "active": "active", "ack": "acknowledged", "acknowledged": "acknowledged",
+    "resolved": "resolved", "clear": "resolved", "normal": "resolved",
+    "活跃": "active", "报警中": "active", "已确认": "acknowledged", "确认": "acknowledged",
+    "已解除": "resolved", "解除": "resolved", "恢复正常": "resolved",
+}
 
 
 def _norm(value: Any) -> str:
     return str(value or "").strip().casefold()
+
+
+_ZONE_ALIASES = {
+    "fume hood": "fume hood",
+    "fume cupboard": "fume hood",
+    "hood": "fume hood",
+    "通风橱": "fume hood",
+    "通风柜": "fume hood",
+    "通风厨": "fume hood",
+    "bench": "bench",
+    "实验台": "bench",
+    "台面": "bench",
+    "storage": "storage",
+    "试剂柜": "storage",
+    "药品柜": "storage",
+    "储物柜": "storage",
+}
+_ASCII_ZONE_ALIAS_PATTERN = re.compile(
+    r"(?<![a-z0-9])(" + "|".join(
+        re.escape(key) for key in sorted(
+            (key for key in _ZONE_ALIASES if key.isascii()), key=len, reverse=True,
+        )
+    ) + r")(?![a-z0-9])"
+)
+_ZONE_NEGATIVE_QUALIFIERS = ("other", "different", "outside", "非", "其他", "不同")
+
+
+def _split_alnum(value: str) -> str:
+    return re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", value)
+
+
+def _normalize_zone(value: Any) -> str:
+    text = _norm(value)
+    if not text or text == "unknown":
+        return "unknown"
+    text = re.sub(r"[_\-]+", " ", text)
+    text = _split_alnum(text)
+    text = _ASCII_ZONE_ALIAS_PATTERN.sub(
+        lambda match: _ZONE_ALIASES[match.group(0)], text,
+    )
+    for alias, canonical in _ZONE_ALIASES.items():
+        if not alias.isascii():
+            text = text.replace(alias, canonical)
+    return re.sub(r"\s+", " ", _split_alnum(text)).strip()
+
+
+def _zone_identifier(zone: str) -> str:
+    tokens = re.findall(r"[a-z0-9]+", zone)
+    if not tokens:
+        return ""
+    last = tokens[-1]
+    return last if any(char.isdigit() for char in last) or len(last) == 1 else ""
+
+
+def _zones_match(left: Any, right: Any) -> bool:
+    """别名归一化后按区域包含关系匹配，但不同编号或“其他区域”绝不互证。"""
+    left_key = _normalize_zone(left)
+    right_key = _normalize_zone(right)
+    if "unknown" in (left_key, right_key):
+        return False
+    if left_key == right_key:
+        return True
+    if any(flag in left_key or flag in right_key for flag in _ZONE_NEGATIVE_QUALIFIERS):
+        return False
+    left_id = _zone_identifier(left_key)
+    right_id = _zone_identifier(right_key)
+    if left_id and right_id and left_id != right_id:
+        return False
+    return (
+        f" {right_key} " in f" {left_key} "
+        or f" {left_key} " in f" {right_key} "
+    )
 
 
 def _parse_timestamp(value: Union[str, datetime, int, float]) -> datetime:
@@ -98,6 +179,9 @@ class SensorEvent:
     severity: str = "uncertain"
     source: str = "sensor"
     quality: float = 1.0
+    lifecycle: str = "active"
+    alarm_id: str = ""
+    sample_id: str = ""
 
     def __post_init__(self) -> None:
         for name in ("sensor_id", "type", "zone"):
@@ -113,6 +197,10 @@ class SensorEvent:
         source = str(self.source or "sensor").strip()
         object.__setattr__(self, "source", source)
         object.__setattr__(self, "quality", _quality(self.quality))
+        lifecycle = _norm(self.lifecycle) or "active"
+        object.__setattr__(self, "lifecycle", _LIFECYCLE_ALIASES.get(lifecycle, lifecycle))
+        object.__setattr__(self, "alarm_id", str(self.alarm_id or "").strip())
+        object.__setattr__(self, "sample_id", str(self.sample_id or "").strip())
         object.__setattr__(self, "timestamp", _parse_timestamp(self.timestamp).isoformat())
 
     def to_dict(self) -> Dict[str, Any]:
@@ -122,7 +210,10 @@ class SensorEvent:
     def from_dict(cls, row: Mapping[str, Any]) -> "SensorEvent":
         if not isinstance(row, Mapping):
             raise TypeError("传感器事件必须是对象")
-        fields = ("sensor_id", "type", "value", "unit", "timestamp", "zone", "severity", "source", "quality")
+        fields = (
+            "sensor_id", "type", "value", "unit", "timestamp", "zone", "severity", "source", "quality",
+            "lifecycle", "alarm_id", "sample_id",
+        )
         try:
             return cls(**{key: row[key] for key in fields if key in row})
         except TypeError as exc:
@@ -130,11 +221,19 @@ class SensorEvent:
 
 
 def _sensor_row(event: Union[SensorEvent, Mapping[str, Any]], index: int) -> Dict[str, Any]:
+    raw = event.to_dict() if isinstance(event, SensorEvent) else event
     sensor = event if isinstance(event, SensorEvent) else SensorEvent.from_dict(event)
+    lifecycle = _norm(
+        raw.get("lifecycle") or raw.get("status") or raw.get("state") or "active"
+    )
     return {
         "event_id": f"sensor_{index + 1}:{sensor.sensor_id}",
         "kind": "sensor",
         **sensor.to_dict(),
+        "zone_normalized": _normalize_zone(sensor.zone),
+        "lifecycle": _LIFECYCLE_ALIASES.get(lifecycle, lifecycle or "active"),
+        "alarm_id": str(raw.get("alarm_id") or raw.get("event_id") or ""),
+        "sample_id": str(raw.get("sample_id") or ""),
         "_dt": _parse_timestamp(sensor.timestamp),
     }
 
@@ -163,7 +262,26 @@ def _visual_row(event: Any, index: int) -> Dict[str, Any]:
         timestamp = str(timestamp_raw or "")
         timestamp_issue = f"视觉事件 {index + 1} 时间缺失或无效，未参与时间关联: {exc}"
 
-    zone = _norm(raw.get("zone") or raw.get("location") or raw.get("area") or "unknown")
+    timestamp_quality = _norm(raw.get("timestamp_quality") or ("provided" if timestamp_raw else "missing"))
+    quality_defaults = {
+        "explicit": 1.0, "metadata": 0.9, "exif": 0.9, "provided": 1.0,
+        "fallback_mtime": 0.2, "missing": 0.0,
+    }
+    try:
+        timestamp_quality_score = _quality(
+            raw.get("timestamp_quality_score", quality_defaults.get(timestamp_quality, 0.0))
+        )
+        timestamp_quality_issue = ""
+    except (TypeError, ValueError) as exc:
+        timestamp_quality_score = 0.0
+        timestamp_quality_issue = f"视觉事件 {index + 1} 时间质量无效，按 0 处理: {exc}"
+    if parsed is not None and timestamp_quality == "fallback_mtime":
+        timestamp_issue = (
+            f"视觉事件 {index + 1} 观测时间回退到文件 mtime，时间关联质量不足，不能确认融合风险"
+        )
+
+    zone_raw = _norm(raw.get("zone") or raw.get("location") or raw.get("area") or "unknown")
+    zone = zone_raw
     zone_issue = "" if zone != "unknown" else f"视觉事件 {index + 1} 区域未知，未参与区域关联"
     try:
         quality = _quality(raw.get("quality", raw.get("confidence", 0.0)))
@@ -184,7 +302,10 @@ def _visual_row(event: Any, index: int) -> Dict[str, Any]:
         "value": raw.get("value", raw.get("risk_type") or raw.get("evidence") or ""),
         "unit": "",
         "timestamp": timestamp,
+        "timestamp_quality": timestamp_quality,
+        "timestamp_quality_score": timestamp_quality_score,
         "zone": zone,
+        "zone_normalized": _normalize_zone(zone),
         "severity": severity,
         "source": source,
         "quality": quality,
@@ -192,7 +313,11 @@ def _visual_row(event: Any, index: int) -> Dict[str, Any]:
         "evidence": str(raw.get("evidence") or raw.get("observation") or ""),
         "_dt": parsed,
         "_raw": raw,
-        "_issues": [issue for issue in (timestamp_issue, zone_issue, quality_issue) if issue],
+        "_issues": [
+            issue for issue in (
+                timestamp_issue, zone_issue, quality_issue, timestamp_quality_issue,
+            ) if issue
+        ],
     }
 
 
@@ -225,7 +350,7 @@ def _visual_support(
     for visual in visuals:
         if sensor["_dt"] is None or visual["_dt"] is None:
             continue
-        if sensor["zone"] == "unknown" or sensor["zone"] != visual["zone"]:
+        if not _zones_match(sensor["zone"], visual["zone"]):
             continue
         if abs((sensor["_dt"] - visual["_dt"]).total_seconds()) > window:
             continue
@@ -238,6 +363,7 @@ def _visual_support(
             continue
         strong = (
             visual["quality"] >= MIN_FUSION_QUALITY
+            and visual.get("timestamp_quality_score", 1.0) >= MIN_FUSION_TIME_QUALITY
             and visual.get("status") not in {"uncertain", "rejected"}
             and visual["severity"] != "uncertain"
         )
@@ -271,16 +397,26 @@ def _temperature_c(value: Any, unit: Any) -> Optional[float]:
 
 
 def _scene_profile(zone: str, scene_model: Optional[Mapping[str, Mapping[str, Any]]]) -> Dict[str, Any]:
-    profiles = {key: {**DEFAULT_ZONE_PROFILE, **value} for key, value in DEFAULT_SCENE_MODEL.items()}
+    profiles = {
+        _normalize_zone(key): {**DEFAULT_ZONE_PROFILE, **value}
+        for key, value in DEFAULT_SCENE_MODEL.items()
+    }
     if scene_model is not None:
         if not isinstance(scene_model, Mapping):
             raise TypeError("scene_model 必须是区域配置对象")
         for zone_key, profile in scene_model.items():
             if not isinstance(profile, Mapping):
                 raise TypeError(f"scene_model[{zone_key!r}] 必须是对象")
-            base = profiles.get(_norm(zone_key), DEFAULT_ZONE_PROFILE)
-            profiles[_norm(zone_key)] = {**base, **profile}
-    profile = dict(profiles.get(zone, DEFAULT_ZONE_PROFILE))
+            key = _normalize_zone(zone_key)
+            base = profiles.get(key, DEFAULT_ZONE_PROFILE)
+            profiles[key] = {**base, **profile}
+    zone_key = _normalize_zone(zone)
+    selected = profiles.get(zone_key)
+    if selected is None:
+        candidates = [key for key in profiles if _zones_match(zone_key, key)]
+        if candidates:
+            selected = profiles[max(candidates, key=len)]
+    profile = dict(selected or DEFAULT_ZONE_PROFILE)
     try:
         profile["temperature_limit_c"] = float(profile["temperature_limit_c"])
     except (TypeError, ValueError) as exc:
@@ -296,7 +432,7 @@ def _temperature_trend(sensor: Mapping[str, Any], sensors: Sequence[Mapping[str,
     for other in sensors:
         if other is sensor or _sensor_kind(other["type"]) != "temperature":
             continue
-        if other["sensor_id"] != sensor["sensor_id"] or other["zone"] != sensor["zone"]:
+        if other["sensor_id"] != sensor["sensor_id"] or not _zones_match(other["zone"], sensor["zone"]):
             continue
         if other["_dt"] is None or sensor["_dt"] is None:
             continue
@@ -471,28 +607,67 @@ def _visual_only_risk(visual: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     )
 
 
+def _select_alarm_sensors(
+    sensors: Sequence[Mapping[str, Any]], cooldown_seconds: float,
+) -> List[Mapping[str, Any]]:
+    """同一传感器/区域/类型的报警只生成一次，解除后冷却期内不重报。"""
+    selected: List[Mapping[str, Any]] = []
+    states: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+    for sensor in sorted(sensors, key=lambda row: row["_dt"]):
+        key = (
+            sensor["sensor_id"], sensor["zone_normalized"], _sensor_kind(sensor["type"]),
+        )
+        state = states.setdefault(key, {"status": "resolved", "resolved_at": None})
+        lifecycle = sensor.get("lifecycle", "active")
+        if lifecycle == "resolved":
+            state["status"] = "resolved"
+            state["resolved_at"] = sensor["_dt"]
+            continue
+        if not _is_alarm(sensor):
+            # 普通温度读数仍要全部保留，否则会破坏温升趋势计算。
+            selected.append(sensor)
+            continue
+        if state["status"] == "active":
+            continue
+        resolved_at = state.get("resolved_at")
+        if (
+            resolved_at is not None
+            and (sensor["_dt"] - resolved_at).total_seconds() < cooldown_seconds
+        ):
+            continue
+        selected.append(sensor)
+        state["status"] = "active"
+        state["resolved_at"] = None
+    return selected
+
+
 def fuse_events(
     visual_events: Sequence[Any],
     sensor_events: Sequence[Union[SensorEvent, Mapping[str, Any]]],
     *,
     time_window_seconds: float = 30.0,
     scene_model: Optional[Mapping[str, Mapping[str, Any]]] = None,
+    alarm_cooldown_seconds: float = DEFAULT_ALARM_COOLDOWN_SECONDS,
 ) -> Dict[str, Any]:
-    """按同区域、绝对时间差不超过窗口关联视觉与传感器事件。
+    """按区域别名/包含关系、绝对时间差不超过窗口关联视觉与传感器事件。
 
     视觉事件接受 dict 或 ``RiskFinding``；``RiskFinding.location`` 作为区域，
-    调用方须补充 ``timestamp``（现有核心类型没有该字段）。返回观测事实与
-    推断风险分离的 JSON 可序列化字典。
+    调用方须补充 ``timestamp``（现有核心类型没有该字段）。报警按 lifecycle
+    去重，并在 resolved 后应用 cooldown。返回观测事实与推断风险分离的 JSON 可序列化字典。
     """
     window = float(time_window_seconds)
     if not math.isfinite(window) or window < 0:
         raise ValueError("time_window_seconds 必须是非负有限数")
+    cooldown = float(alarm_cooldown_seconds)
+    if not math.isfinite(cooldown) or cooldown < 0:
+        raise ValueError("alarm_cooldown_seconds 必须是非负有限数")
     visuals = [_visual_row(event, index) for index, event in enumerate(visual_events)]
     sensors = [_sensor_row(event, index) for index, event in enumerate(sensor_events)]
+    risk_sensors = _select_alarm_sensors(sensors, cooldown)
     risks: List[Dict[str, Any]] = []
     missing: List[str] = [issue for row in visuals for issue in row.get("_issues", [])]
 
-    for sensor in sensors:
+    for sensor in risk_sensors:
         profile = _scene_profile(sensor["zone"], scene_model)
         kind = _sensor_kind(sensor["type"])
         if kind in _GAS_TYPES:
@@ -508,7 +683,7 @@ def fuse_events(
     if not sensors:
         missing.append("未提供传感器事件，视觉推断无法覆盖视觉不可见风险")
         risks.extend(risk for visual in visuals if (risk := _visual_only_risk(visual)))
-    elif not visuals and any(_is_alarm(sensor) for sensor in sensors):
+    elif not visuals and any(_is_alarm(sensor) for sensor in risk_sensors):
         missing.append("未提供视觉事件，传感器报警缺少现场视觉佐证")
 
     associated_visuals = {event_id for risk in risks for event_id in risk["evidence_ids"]}
@@ -518,7 +693,10 @@ def fuse_events(
 
     for zone in dict.fromkeys(visual["zone"] for visual in visuals if visual["zone"] != "unknown"):
         if _scene_profile(zone, scene_model)["gas_monitoring_expected"]:
-            has_gas = any(sensor["zone"] == zone and _sensor_kind(sensor["type"]) in _GAS_TYPES for sensor in sensors)
+            has_gas = any(
+                _zones_match(sensor["zone"], zone) and _sensor_kind(sensor["type"]) in _GAS_TYPES
+                for sensor in sensors
+            )
             if not has_gas:
                 missing.append(f"区域 {zone} 配置为应有气体监测，但未提供气体传感器事件")
 

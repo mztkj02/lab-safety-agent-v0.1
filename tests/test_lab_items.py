@@ -35,6 +35,7 @@ def _taxonomy(tmp_path):
         ],
         "reagents": [
             {"name": "乙醇", "aliases": ["乙醇", "酒精", "ethanol"], "hazard_class": "flammable"},
+            {"name": "丙酮", "aliases": ["丙酮", "acetone"], "hazard_class": "flammable"},
         ],
         "safety_rules": ["不得猜测试剂名称"],
     }
@@ -50,6 +51,20 @@ def _inventory(tmp_path):
         "hazard_class": "flammable",
     }]}, ensure_ascii=False), encoding="utf-8")
     return p
+
+
+def _install_fake_ocr(monkeypatch, rows):
+    class _FakeRapidOCR:
+        def __call__(self, _path):
+            return rows, 0.01
+
+    fake_module = types.ModuleType("rapidocr_onnxruntime")
+    fake_module.RapidOCR = _FakeRapidOCR
+    monkeypatch.setitem(sys.modules, "rapidocr_onnxruntime", fake_module)
+
+
+def _label_box(x1, y1, x2, y2):
+    return [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]
 
 
 def test_taxonomy_has_broad_instrument_coverage(project_root):
@@ -145,6 +160,252 @@ def test_yolo_detections_merge_into_lab_items(tmp_path):
     assert by_name["烧杯"].bbox_xyxy == [10.0, 10.0, 40.0, 40.0]
     assert by_name["未确认试剂"].source == "yolo"
     assert "YOLO" in note
+
+
+def test_yolo_vlm_geometry_merge_preserves_same_name_instances(tmp_path):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [
+                {"label": "beaker", "confidence": 0.8, "bbox_xyxy": [5, 5, 35, 45]},
+                {"label": "beaker", "confidence": 0.8, "bbox_xyxy": [60, 5, 90, 45]},
+            ]
+
+    llm = _FakeLLM([
+        {"name": "烧杯", "category": "玻璃与塑料器皿", "confidence": 0.9, "bbox_xyxy": [6, 6, 34, 44]},
+        {"name": "烧杯", "category": "玻璃与塑料器皿", "confidence": 0.9, "bbox_xyxy": [61, 6, 89, 44]},
+    ])
+    recognizer = LabItemRecognizer(
+        llm, _taxonomy(tmp_path), None, use_ocr=False, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    assert len(items) == 2
+    assert {tuple(item.bbox_xyxy) for item in items} == {(5.0, 5.0, 35.0, 45.0), (60.0, 5.0, 90.0, 45.0)}
+    assert all(item.source == "yolo+vlm" for item in items)
+    assert len({item.instance_id for item in items}) == 2
+
+
+def test_ocr_labels_link_to_multiple_containers_without_collapse(tmp_path, monkeypatch):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [
+                {"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [10, 10, 40, 60]},
+                {"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [60, 10, 90, 60]},
+            ]
+
+    _install_fake_ocr(monkeypatch, [
+        (_label_box(15, 20, 35, 30), "Ethanol 99.5%", 0.96),
+        (_label_box(65, 20, 85, 30), "Ethanol 95%", 0.94),
+    ])
+    recognizer = LabItemRecognizer(
+        _FakeLLM([]), _taxonomy(tmp_path), None, use_ocr=True, yolo_detector=_FakeYolo()
+    )
+    items, note = recognizer.recognize(image)
+    assert len(items) == 2
+    assert {item.name for item in items} == {"乙醇"}
+    assert {tuple(item.bbox_xyxy) for item in items} == {(10.0, 10.0, 40.0, 60.0), (60.0, 10.0, 90.0, 60.0)}
+    assert {item.label_text for item in items} == {"Ethanol 99.5%", "Ethanol 95%"}
+    assert all(item.source == "ocr_label" for item in items)
+    assert all(item.to_dict()["id"] == item.instance_id for item in items)
+    assert len({item.instance_id for item in items}) == 2
+    assert "2 个试剂标签" in note
+
+
+def test_occluded_containers_keep_distinct_geometry_and_labels(tmp_path, monkeypatch):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [
+                {"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [10, 10, 55, 60]},
+                {"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [40, 10, 85, 60]},
+            ]
+
+    _install_fake_ocr(monkeypatch, [
+        (_label_box(15, 20, 30, 30), "Ethanol", 0.96),
+        (_label_box(65, 20, 80, 30), "Acetone", 0.94),
+    ])
+    recognizer = LabItemRecognizer(
+        _FakeLLM([]), _taxonomy(tmp_path), None, use_ocr=True, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    by_name = {item.name: item for item in items}
+    assert len(items) == 2
+    assert by_name["乙醇"].bbox_xyxy == [10.0, 10.0, 55.0, 60.0]
+    assert by_name["丙酮"].bbox_xyxy == [40.0, 10.0, 85.0, 60.0]
+
+
+def test_ocr_label_uses_nearest_containing_container(tmp_path, monkeypatch):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [
+                {"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [10, 10, 50, 50]},
+                {"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [35, 10, 75, 50]},
+            ]
+
+    _install_fake_ocr(monkeypatch, [(_label_box(40, 20, 46, 26), "Ethanol", 0.96)])
+    recognizer = LabItemRecognizer(
+        _FakeLLM([]), _taxonomy(tmp_path), None, use_ocr=True, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    by_name = {item.name: item for item in items}
+    assert len(items) == 2
+    assert by_name["乙醇"].bbox_xyxy == [35.0, 10.0, 75.0, 50.0]
+    assert by_name["未确认试剂"].bbox_xyxy == [10.0, 10.0, 50.0, 50.0]
+
+
+def test_unlinked_ocr_label_remains_independent(tmp_path, monkeypatch):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [{"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [10, 10, 40, 40]}]
+
+    _install_fake_ocr(monkeypatch, [(_label_box(70, 70, 90, 90), "Ethanol", 0.96)])
+    recognizer = LabItemRecognizer(
+        _FakeLLM([]), _taxonomy(tmp_path), None, use_ocr=True, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    assert len(items) == 2
+    unknown = next(item for item in items if item.name == "未确认试剂")
+    independent = next(item for item in items if item.source == "ocr_label")
+    assert unknown.bbox_xyxy == [10.0, 10.0, 40.0, 40.0]
+    assert independent.name == "乙醇"
+    assert independent.bbox_xyxy == [70.0, 70.0, 90.0, 90.0]
+    assert "未关联" in independent.uncertainty
+
+
+def test_missing_bbox_preserves_instances_and_stable_ids(tmp_path):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [
+                {"label": "beaker", "confidence": 0.8},
+                {"label": "beaker", "confidence": 0.7},
+            ]
+
+    recognizer = LabItemRecognizer(
+        _FakeLLM([]), _taxonomy(tmp_path), None, use_ocr=False, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    assert len(items) == 2
+    assert len({item.instance_id for item in items}) == 2
+    merged = merge_frame_items([("f1.jpg", items), ("f2.jpg", items)])
+    assert len(merged) == 2
+    assert all(row["frames_seen"] == 2 for row in merged)
+
+
+def test_missing_bbox_inventory_confirmation_uses_unique_reagent_fallback(tmp_path):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [{"label": "reagent_bottle", "confidence": 0.8}]
+
+    llm = _FakeLLM([{"name": "乙醇", "category": "试剂", "confidence": 0.9, "label_text": "Ethanol"}])
+    recognizer = LabItemRecognizer(
+        llm, _taxonomy(tmp_path), _inventory(tmp_path), use_ocr=False, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    assert len(items) == 1
+    assert items[0].name == "乙醇"
+    assert items[0].source == "inventory"
+    assert items[0].inventory_id == "item_001"
+
+
+def test_duplicate_boxes_are_deduplicated(tmp_path):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [
+                {"label": "beaker", "confidence": 0.8, "bbox_xyxy": [10, 10, 40, 40]},
+                {"label": "beaker", "confidence": 0.9, "bbox_xyxy": [10, 10, 40, 40]},
+                {"label": "reagent_bottle", "confidence": 0.7, "bbox_xyxy": [50, 50, 80, 80]},
+                {"label": "reagent_bottle", "confidence": 0.95, "bbox_xyxy": [50, 50, 80, 80]},
+            ]
+
+    recognizer = LabItemRecognizer(
+        _FakeLLM([]), _taxonomy(tmp_path), None, use_ocr=False, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    by_name = {item.name: item for item in items}
+    assert len(items) == 2
+    assert by_name["烧杯"].confidence == 0.9
+    assert by_name["未确认试剂"].confidence == 0.95
+
+
+def test_instance_ids_are_stable_and_cross_frame_geometry_keeps_identity(tmp_path, monkeypatch):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [{"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [10, 10, 40, 40]}]
+
+    _install_fake_ocr(monkeypatch, [(_label_box(15, 15, 35, 25), "Ethanol", 0.96)])
+    recognizer = LabItemRecognizer(
+        _FakeLLM([]), _taxonomy(tmp_path), None, use_ocr=True, yolo_detector=_FakeYolo()
+    )
+    first, _ = recognizer.recognize(image)
+    second, _ = recognizer.recognize(image)
+    assert [item.instance_id for item in first] == [item.instance_id for item in second]
+
+    moved = LabItem(
+        name="乙醇", category="试剂", confidence=0.9, instance_id="inst_new_geometry",
+        bbox_xyxy=[11, 11, 41, 41], bbox_norm_xyxy=[0.11, 0.11, 0.41, 0.41],
+    )
+    merged = merge_frame_items([("f1.jpg", first), ("f2.jpg", [moved])])
+    assert len(merged) == 1
+    assert merged[0]["instance_id"] == first[0].instance_id
+    assert merged[0]["source"] == "ocr_label"
+    assert merged[0]["frames_seen"] == 2
+
+
+def test_vlm_reagent_name_is_not_confirmed_by_geometry_alone(tmp_path):
+    image = tmp_path / "lab.jpg"
+    Image.new("RGB", (100, 100), "white").save(image)
+
+    class _FakeYolo:
+        available = True
+        def detect(self, _path):
+            return [{"label": "reagent_bottle", "confidence": 0.8, "bbox_xyxy": [10, 10, 40, 40]}]
+
+    llm = _FakeLLM([{
+        "name": "硫酸", "category": "试剂", "confidence": 0.95,
+        "label_text": "硫酸", "bbox_xyxy": [10, 10, 40, 40],
+    }])
+    recognizer = LabItemRecognizer(
+        llm, _taxonomy(tmp_path), None, use_ocr=False, yolo_detector=_FakeYolo()
+    )
+    items, _ = recognizer.recognize(image)
+    assert len(items) == 1
+    assert items[0].name == "未确认试剂"
+    assert "vlm_unconfirmed" in items[0].source
+    assert items[0].bbox_xyxy == [10.0, 10.0, 40.0, 40.0]
 
 
 def test_process_states_merge_and_prompt():

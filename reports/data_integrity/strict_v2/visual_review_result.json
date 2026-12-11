@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "pages_inspected": 16,
+  "sampling": "6 largest cross-split groups, 5 visual-temporal cross-split groups, 5 trusted-dHash cross-split groups; up to 8 members sampled across each full group",
+  "verdict": "All inspected groups were visually coherent same-object or same-scene groups. No false merge was found in the strict_v2 sample.",
+  "known_v1_false_merges_rechecked": {
+    "G000240": "split into multiple CLIP visual groups; different objects are no longer one strict_v2 group",
+    "G000210": "cross-source dHash collision is not trusted; same-source-only dHash rule prevents the false merge"
+  },
+  "limitations": "This is a deterministic sample, not a full human review of every group. CLIP temporal grouping remains a heuristic and should be re-audited if the source manifest or thresholds change."
+}

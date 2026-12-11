@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "can_retrain": true,
+  "all_classes_have_train_support": false,
+  "zero_train_classes": [
+    "vacuum_pump"
+  ],
+  "source": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean",
+  "output": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_strict_v2",
+  "counts": {
+    "before": {
+      "train": 11061,
+      "val": 2618,
+      "test": 933
+    },
+    "clean": {
+      "train": 8212,
+      "val": 2161,
+      "test": 933
+    },
+    "removed": 3306
+  },
+  "instance_counts": {
+    "before": {
+      "train": 23910,
+      "val": 5934,
+      "test": 2073
+    },
+    "clean": {
+      "train": 15982,
+      "val": 4674,
+      "test": 2073
+    }
+  },
+  "removed_reasons": {
+    "near_dhash": 144,
+    "temporal_adjacent": 2950,
+    "transitive_duplicate_group": 212
+  },
+  "source_exact_cross_split_canonical": {},
+  "source_near_cross_split_canonical": {
+    "train/val": {
+      "pairs": 524,
+      "groups": 412
+    },
+    "train/test": {
+      "pairs": 198,
+      "groups": 164
+    },
+    "val/test": {
+      "pairs": 55,
+      "groups": 51
+    }
+  },
+  "source_trusted_near_cross_split_canonical": {
+    "train/val": {
+      "pairs": 504,
+      "groups": 393
+    },
+    "train/test": {
+      "pairs": 189,
+      "groups": 156
+    },
+    "val/test": {
+      "pairs": 51,
+      "groups": 47
+    }
+  },
+  "source_temporal_cross_split_groups": 443,
+  "source_temporal_cross_split_members": 3694,
+  "clean_leakage": {
+    "exact_cross_split_pairs": 0,
+    "near_cross_split_pairs": 0,
+    "untrusted_cross_source_dhash_pairs": 29,
+    "temporal_cross_split_groups": 0,
+    "duplicate_groups": 0,
+    "exact_duplicate_sha256": 0,
+    "within_split_near_groups": 499,
+    "synthetic_images": 0
+  },
+  "source_unchanged_size_mtime": true,
+  "storage": {
+    "hardlink": 11306
+  },
+  "risks": [
+    "dHash only catches perceptual near-duplicates within the configured Hamming threshold; heavy crops, edits, or different views of one scene can evade it.",
+    "Source/original grouping is inferred from unified filenames because per-image provenance metadata is absent; renamed files rely on SHA256/dHash instead.",
+    "Temporal/visual grouping uses filename timestamps plus CLIP similarity; it can still over-merge or split difficult scenes and should be visually audited.",
+    "When dhash_same_source_only is enabled, cross-source dHash collisions are reported as untrusted and are not treated as leakage by themselves.",
+    "Exact-duplicate groups with conflicting labels keep one representative annotation set; complementary boxes in discarded labels are not merged.",
+    "Output images are hardlinks to the read-only source when possible; do not edit output images in place. Labels are independent copies.",
+    "1 class(es) have zero clean train support and cannot be learned until real train-source data is added.",
+    "No model training or metric evaluation was performed; this report establishes dataset integrity only."
+  ]
+}

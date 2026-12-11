@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "classes": ["person", "smoke", "flame", "obstacle", "cart", "crate", "barrel", "cabinet"],
+  "min_confidence": 0.35,
+  "state_ttl_seconds": 2.0,
+  "tracker": {
+    "algorithm": "bytetrack",
+    "lost_track_buffer": 30,
+    "frame_rate": 30.0,
+    "track_activation_threshold": 0.5,
+    "minimum_consecutive_frames": 1,
+    "minimum_iou_threshold": 0.1,
+    "high_conf_det_threshold": 0.6
+  },
+  "rules": {
+    "restricted_area_entry": {
+      "enabled": true,
+      "classes": ["person"],
+      "min_confidence": 0.5,
+      "min_duration_seconds": 0.0,
+      "cooldown_seconds": 30.0,
+      "dedup_window_seconds": 30.0
+    },
+    "zone_dwell": {
+      "enabled": true,
+      "classes": ["person"],
+      "min_confidence": 0.5,
+      "min_duration_seconds": 5.0,
+      "cooldown_seconds": 60.0,
+      "dedup_window_seconds": 60.0
+    },
+    "path_obstruction": {
+      "enabled": true,
+      "classes": ["obstacle", "cart", "crate", "barrel", "cabinet"],
+      "min_confidence": 0.5,
+      "min_duration_seconds": 2.0,
+      "min_area_ratio": 0.05,
+      "cooldown_seconds": 30.0,
+      "dedup_window_seconds": 30.0
+    },
+    "exit_blocked": {
+      "enabled": true,
+      "classes": ["obstacle", "cart", "crate", "barrel", "cabinet"],
+      "min_confidence": 0.5,
+      "min_duration_seconds": 1.0,
+      "min_area_ratio": 0.05,
+      "cooldown_seconds": 30.0,
+      "dedup_window_seconds": 30.0
+    },
+    "persistent_ppe_missing": {
+      "enabled": true,
+      "classes": ["person"],
+      "min_confidence": 0.5,
+      "min_duration_seconds": 3.0,
+      "cooldown_seconds": 60.0,
+      "dedup_window_seconds": 60.0
+    }
+  },
+  "zones": [
+    {
+      "name": "restricted_area",
+      "coordinates": "normalized",
+      "polygon": [[0.65625, 0.083333], [0.96875, 0.083333], [0.96875, 0.458333], [0.65625, 0.458333]],
+      "rules": ["restricted_area_entry", "zone_dwell"]
+    },
+    {
+      "name": "main_aisle",
+      "coordinates": "normalized",
+      "polygon": [[0.0625, 0.625], [0.9375, 0.625], [0.9375, 0.875], [0.0625, 0.875]],
+      "rules": ["path_obstruction"]
+    },
+    {
+      "name": "emergency_exit",
+      "coordinates": "normalized",
+      "polygon": [[0.0625, 0.083333], [0.28125, 0.083333], [0.28125, 0.458333], [0.0625, 0.458333]],
+      "rules": ["exit_blocked"]
+    },
+    {
+      "name": "ppe_zone",
+      "coordinates": "normalized",
+      "polygon": [[0.28125, 0.083333], [0.65625, 0.083333], [0.65625, 0.458333], [0.28125, 0.458333]],
+      "rules": ["persistent_ppe_missing"]
+    }
+  ]
+}

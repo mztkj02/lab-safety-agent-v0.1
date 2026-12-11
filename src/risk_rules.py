@@ -654,6 +654,32 @@ def _distance_verified(row: Mapping[str, Any]) -> bool:
     return row.get("distance_verified") is True or _source(row) in TRUSTED_DISTANCE_SOURCES
 
 
+def _detection_fields(row: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    """透传真实检测关联；上游没有坐标/跟踪信息时保持空值，不从文字猜框。"""
+    row = row or {}
+    raw_box = row.get("bbox") or row.get("bbox_xyxy") or row.get("xyxy")
+    box: List[float] = []
+    if isinstance(raw_box, (list, tuple)) and len(raw_box) == 4:
+        try:
+            candidate = [float(value) for value in raw_box]
+        except (TypeError, ValueError):
+            candidate = []
+        if len(candidate) == 4 and all(math.isfinite(value) for value in candidate):
+            if candidate[2] > candidate[0] and candidate[3] > candidate[1]:
+                box = candidate
+    def first_identifier(*values: Any) -> Any:
+        return next((value for value in values if value is not None and str(value).strip()), "")
+
+    instance_id = first_identifier(row.get("instance_id"), row.get("item_id"),
+                                   row.get("person_id"), row.get("id"))
+    track_id = first_identifier(row.get("track_id"), row.get("tracker_id"))
+    return {
+        "bbox_xyxy": box,
+        "instance_id": str(instance_id).strip(),
+        "track_id": track_id,
+    }
+
+
 def _make_finding(
     facts: Mapping[str, Any],
     rule_id: str,
@@ -665,6 +691,7 @@ def _make_finding(
     location: str,
     uncertainty: str = "",
     matched: Sequence[str] = (),
+    detection: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     card = RULE_CARDS[rule_id]
     if status != "confirmed":
@@ -686,6 +713,7 @@ def _make_finding(
         "rule_ids": matched_ids,
         "needs_human_review": status == "uncertain",
         "source_image": str(facts.get("source_image") or ""),
+        **_detection_fields(detection),
     }
 
 
@@ -973,7 +1001,7 @@ def _flammable_rule(
             def emit(status: str, severity: str, evidence: str, uncertainty: str = "") -> None:
                 out.append(_make_finding(
                     facts, rule_id, status, severity, confidence, evidence, chain,
-                    location, uncertainty,
+                    location, uncertainty, detection=fuel,
                 ))
 
             if active is False:
@@ -1050,7 +1078,7 @@ def _food_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[Di
         def emit(status: str, severity: str, evidence: str, uncertainty: str = "") -> None:
             out.append(_make_finding(
                 facts, "RR-FOOD-LAB-001", status, severity, confidence,
-                evidence, chain, location, uncertainty,
+                evidence, chain, location, uncertainty, detection=item,
             ))
 
         if item.get("non_consumable") is True:
@@ -1142,7 +1170,7 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             uncertainty = "未知项：" + "、".join(labels[key] for key in unknown)
         out.append(_make_finding(
             facts, "RR-PPE-MISSING-001", status, severity, confidence,
-            evidence, chain, location, uncertainty,
+            evidence, chain, location, uncertainty, detection=person,
         ))
     return out
 
@@ -1321,7 +1349,7 @@ def _reagent_rule(
         matched = [candidate["rule_id"] for candidate in candidates]
         out.append(_make_finding(
             facts, primary["rule_id"], status, severity, conf, evidence, chain,
-            _location(item), uncertainty, matched,
+            _location(item), uncertainty, matched, detection=item,
         ))
     return out
 
@@ -1359,7 +1387,7 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
         def emit(status: str, severity: str, evidence: str, uncertainty: str = "") -> None:
             out.append(_make_finding(
                 facts, rule_id, status, severity, confidence, evidence, chain,
-                location, uncertainty,
+                location, uncertainty, detection=row,
             ))
 
         if rule_id == "RR-SPILL-OBSTRUCTION-001":

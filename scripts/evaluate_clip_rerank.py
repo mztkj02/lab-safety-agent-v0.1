@@ -43,7 +43,7 @@ DEFAULT_CLIP = Path(r"D:\XHHinfo\relate-sandbox\weights\clip\ViT-B-32.pt")
 DEFAULT_OUT = PROJECT / "reports" / "clip_rerank"
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 IOU_THRESHOLDS = np.linspace(0.50, 0.95, 10)
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 PROMPT_TEMPLATES = (
     "a photo of a {name}",
     "a close-up photo of a {name}",
@@ -392,8 +392,9 @@ def inference_signature(args: argparse.Namespace, data: dict[str, Any], split: s
         "cache_version": CACHE_VERSION, "split": split, "data_yaml": data["yaml_file"],
         "data_yaml_sha256": sha256_file(Path(data["yaml_file"])),
         "images_sha256": hashlib.sha256("\n".join(relpaths).encode("utf-8")).hexdigest(),
-        "yolo_sha256": yolo_hash, "clip_sha256": clip_hash, "imgsz": args.imgsz,
-        "yolo_conf": args.yolo_conf, "iou": args.iou, "fixed_iou": args.fixed_iou, "max_det": args.max_det,
+        "yolo_sha256": yolo_hash, "clip_sha256": clip_hash, "imgsz": args.imgsz, "rect": True,
+        "batch": args.batch, "yolo_conf": args.yolo_conf, "iou": args.iou, "fixed_iou": args.fixed_iou,
+        "max_det": args.max_det,
         "crop_contexts": [0.10, 0.20], "clip_modes": CLIP_MODES,
         "prompt_templates": PROMPT_TEMPLATES,
         "ultralytics": ultralytics.__version__, "torch": torch.__version__,
@@ -444,7 +445,7 @@ def collect_records(args: argparse.Namespace, data: dict[str, Any], split: str, 
             batch_start = time.perf_counter()
             results = yolo.predict([str(path) for path in batch], imgsz=args.imgsz,
                                    conf=args.yolo_conf, iou=args.iou, max_det=args.max_det,
-                                   device=args.device, verbose=False)
+                                   device=args.device, rect=True, verbose=False)
             if device.type == "cuda":
                 torch.cuda.synchronize(device)
             per_image_ms = (time.perf_counter() - batch_start) * 1000.0 / len(batch)
@@ -690,7 +691,7 @@ def write_split_report(path: Path, split: str, result: dict[str, Any], names: li
     lines = [f"# CLIP ViT-B/32 复核 YOLO26m — {split}", "",
              f"- 数据：`{args.data}`；类别：{len(names)}；图像：{variants['yolo']['images']}；实例：{variants['yolo']['instances']}。",
              f"- YOLO：`{args.yolo}`；CLIP：`{args.clip}`。两者均从本地加载，无权重下载。",
-             f"- AP 使用 YOLO conf≥{args.yolo_conf}、NMS IoU={args.iou} 的原始框；固定工作点为 conf≥{args.eval_conf}、同类 NMS IoU={args.fixed_iou}。",
+             f"- AP 使用 YOLO conf≥{args.yolo_conf}、rect=True、NMS IoU={args.iou} 的原始框；固定工作点为 conf≥{args.eval_conf}、同类 NMS IoU={args.fixed_iou}。",
              f"- CLIP 使用 {len(PROMPT_TEMPLATES)} 个提示模板均值文本特征；bbox 外扩 10%/20%；原图与 2×2 网格作为对照。", "",
              "## 主结果", "",
              "| 方案 | mAP@50 | mAP@50:95 | Max-F1 P | Max-F1 R | fixed P | fixed R |",
@@ -757,7 +758,28 @@ def write_summary(path: Path, val: dict[str, Any], test: dict[str, Any] | None,
         delta = selected["delta"]
         lines.append(f"选中 `{selected['name']}`：ΔmAP@50={delta['map50']:+.4f}，"
                      f"ΔRecall={delta['recall']:+.4f}，ΔPrecision={delta['precision']:+.4f}。")
-    lines += ["", "## test", ""]
+    lines += ["", "## 切块对照结论", "",
+              f"- CLIP-only mAP@50：bbox+10% {fmt(val['variants']['bbox10_only']['map50'])}，"
+              f"bbox+20% {fmt(val['variants']['bbox20_only']['map50'])}，原图 {fmt(val['variants']['full_only']['map50'])}，"
+              f"2×2 {fmt(val['variants']['grid2x2_only']['map50'])}。框引导裁剪明显优于原图；20% 的 CLIP-only AP 最高，"
+              "但 10% 的最佳融合候选 mAP 更高。",
+              f"- 2×2 未改善小目标总体表现：CLIP 标签正确率 {fmt(val['diagnostics']['grid2x2']['clip_label_accuracy'])}，"
+              f"低于 bbox+10% 的 {fmt(val['diagnostics']['bbox10']['clip_label_accuracy'])}；仅 spatula 的 CLIP-only AP "
+              f"从 {fmt(val['variants']['bbox10_only']['per_class']['spatula']['ap50'])} 升到 "
+              f"{fmt(val['variants']['grid2x2_only']['per_class']['spatula']['ap50'])}，仍远低于 YOLO 的 "
+              f"{fmt(val['variants']['yolo']['per_class']['spatula']['ap50'])}。",
+              "", "## 重点类别 AP50（每视图最佳融合候选，仅诊断）", "",
+              "| 类别 | YOLO | bbox+10% best | bbox+20% best | 原图 best | 2×2 best |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for name in FOCUS_CLASSES:
+        if name not in names:
+            continue
+        values = [fmt(val["variants"]["yolo"]["per_class"][name]["ap50"])]
+        for mode in CLIP_MODES:
+            values.append(fmt(val["variants"][f"{mode}_best"]["per_class"][name]["ap50"]))
+        lines.append(f"| {name} | " + " | ".join(values) + " |")
+    lines += ["", "narrow_mouth_bottle 与 spatula 在 bbox 融合候选上有小幅 AP 提升，但沙芯漏斗和 dropper 均回退；"
+              "没有单类证据支持全局接入。完整每类 Precision/Recall/AP 见 val_per_class.csv。", "", "## test", ""]
     if test is None:
         lines.append(f"未运行 test：{skipped_reason or 'val 未通过稳定门控'}。")
     else:
@@ -848,7 +870,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--iou", type=float, default=0.7, help="YOLO base NMS IoU")
     parser.add_argument("--fixed-iou", type=float, default=0.5, help="Operating-point NMS IoU")
     parser.add_argument("--max-det", type=int, default=300)
-    parser.add_argument("--batch", type=int, default=16)
+    parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--clip-batch", type=int, default=64)
     parser.add_argument("--max-images", type=int, default=0, help="Debug only: cap images per split")
     parser.add_argument("--val-only", action="store_true", help="Debug only: never read test")

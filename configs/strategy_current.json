@@ -1,11 +1,23 @@
 {
   "version": "v0.9-rules-fast",
   "scenario": "chemistry_lab",
+  "default_architecture": {
+    "perception": "vlm_structured_facts",
+    "analysis": "deterministic_rules",
+    "review": "deterministic_evidence_review",
+    "arbitration": "deterministic_scheduler",
+    "note": "默认不是三个独立 LLM Agent；只有感知默认调用模型，分析与审核默认确定性执行。"
+  },
+  "evaluation_status": {
+    "state": "pending_api_evaluation",
+    "approved": false,
+    "note": "最终 API 评测完成并人工批准前，不得宣称当前策略已批准。"
+  },
   "runtime": {
     "llm_backend": "user_configured_openai_compatible",
     "local_model_auto_download": false,
     "project_detectors": "existing_yolo_ocr_chemical_phase",
-    "note": "不打包、不自动下载 Qwen/Ollama；调度与审核默认复用用户在 GUI 配置的模型。"
+    "note": "不打包、不自动下载 Qwen/Ollama；默认仅 VLM 结构化感知调用模型，可选 LLM 建议/审核由 agents.*.use_llm 控制。"
   },
   "risk_types": [
     "ppe_missing",
@@ -40,10 +52,12 @@
     }
   },
   "arbitration": {
+    "mode": "deterministic_rules",
     "final_authority": "scheduler",
-    "review_role": "independent_opinion",
+    "review_role": "review_opinion",
     "tie_break": "uncertain",
-    "audit_field": "arbitration"
+    "audit_field": "arbitration",
+    "audit_fields": ["input", "review_opinion", "selected_source", "reason"]
   },
   "review": {
     "min_confidence": 0.45,
@@ -517,6 +531,11 @@
       "proposal": "确定性风险规则接入与单图调用提速",
       "changes": [
         "规则引擎结果作为权威候选，LLM 仅补充处置建议",
+        "默认架构明确为 VLM 结构化感知 + 确定性规则 + 规则型调度仲裁 + 确定性复核",
+        "analysis.use_llm=false 与 review.use_llm=false 只关闭可选模型调用，不关闭规则分析或复核",
+        "调度 arbitration 记录输入、审核意见、选中来源和理由",
+        "校验 VLM 自报 confidence/check_type，非法值不能升级为独立证据",
+        "统一风险类型注册表，视觉五类、传感器类型与跟踪事件映射使用同一白名单",
         "合并工具规划、逐人 PPE 与逐容器试剂预检查",
         "高置信度规则样本跳过工具，工具轮数限制为 1",
         "复核只能下调或驳回，调度保留 arbitration 审计",
@@ -525,7 +544,7 @@
       "status": "active",
       "dev_metrics": null,
       "approved_by": "pending_api_evaluation",
-      "decision_note": "先完成集成与全量 pytest，API 风险评测由主 agent 统一运行。"
+      "decision_note": "先完成集成与全量 pytest，API 风险评测由主 agent 统一运行；最终评测完成并人工批准前，不得宣称当前策略已批准。"
     }
   ],
   "proposed_rules": [

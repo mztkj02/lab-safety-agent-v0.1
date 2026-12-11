@@ -88,11 +88,11 @@ def test_false_positive_rate_on_normal_uses_normal_denominator(tmp_path):
 
     assert metrics["normal_samples"] == 2
     assert metrics["false_positive_rate_on_normal"] == 0.5
-    # 旧口径的分母是全部 3 个样本
-    assert metrics["false_positive_rate"] == round(1 / 3, 4)
+    # 新口径的误报率分母也是正常样本，不再把风险图混进分母
+    assert metrics["false_positive_rate"] == 0.5
 
-def test_failed_samples_are_excluded_from_metrics(tmp_path):
-    """分析失败的样本不能算成「没发现风险」，否则漏报率被系统性低估。"""
+def test_failed_samples_count_as_misses(tmp_path):
+    """分析失败不排除：风险失败计 FN，并同时报告 failure_rate。"""
     import json
 
     def write(name, findings, errors):
@@ -107,6 +107,9 @@ def test_failed_samples_are_excluded_from_metrics(tmp_path):
     metrics = evaluate_run(labels, load_predictions(tmp_path), load_costs(tmp_path))
 
     assert metrics["failed_samples"] == 1
-    assert metrics["sample_count"] == 1, "失败样本不参与 P/R 分母"
+    assert metrics["sample_count"] == 2, "失败样本仍占样本分母"
     assert metrics["totals"]["tp"] == 1
-    assert metrics["totals"]["fn"] == 0
+    assert metrics["totals"]["fn"] == 1, "风险失败必须计漏报"
+    assert metrics["miss_rate"] == 0.5
+    assert metrics["risk_conditional_miss_rate"] == 0.5
+    assert metrics["failure_rate"] == 0.5

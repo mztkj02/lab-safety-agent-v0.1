@@ -20,7 +20,9 @@ from llm import load_llm_settings, public_llm_settings, validate_llm_settings  #
 
 @pytest.fixture()
 def gui_project(tmp_path, monkeypatch):
-    for key in ("SAFETY_LLM_API_KEY", "SAFETY_LLM_BASE_URL", "SAFETY_LLM_MODEL", "SAFETY_LLM_IMAGE_FORMAT"):
+    for key in ("SAFETY_LLM_API_KEY", "SAFETY_LLM_BASE_URL", "SAFETY_LLM_MODEL", "SAFETY_LLM_IMAGE_FORMAT",
+                "SAFETY_PIPELINE_MAX_SIZE", "SAFETY_PIPELINE_GLOBAL_LIMIT",
+                "SAFETY_PIPELINE_PROJECT_LIMIT", "SAFETY_PIPELINE_ACQUIRE_TIMEOUT"):
         monkeypatch.delenv(key, raising=False)
     root = tmp_path / "gui"
     (root / "ui").mkdir(parents=True)
@@ -37,12 +39,35 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert '@media (max-width: 1000px)' in html
     assert '.table-wrap' in html
     for element_id in ("fileInput", "runBtn", "tab-settings", "setProvider", "setBaseUrl",
-                       "setModel", "setApiKey", "setImageFormat", "saveSettings", "testSettings"):
+                       "setModel", "setApiKey", "setImageFormat", "saveSettings", "testSettings",
+                       "tab-events", "eventStatus", "eventSearch", "eventQueueOnly", "refreshEvents",
+                       "eventList", "eventDetail", "eventReviewForm", "eventReviewer", "eventAction",
+                       "eventNote", "eventResolution", "submitEventReview", "tab-bbox", "bboxFrame",
+                       "bboxEditor", "bboxImage", "bboxSelection", "bboxX1", "bboxY1", "bboxX2", "bboxY2",
+                       "bboxOriginal", "bboxCorrected", "bboxReviewer", "submitBbox", "approveBbox",
+                       "observedAt", "sensorEvents"):
         assert f'id="{element_id}"' in html
     # 所有动态控件必须有对应事件/API，避免出现“看得见但点不动”的按钮。
     for handler in ("submitInventory", "removeInventory", "runAnalysis", "submitFeedback",
-                    "runTwin", "saveSettings", "download('md')", "download('json')"):
+                    "runTwin", "saveSettings", "download('md')", "download('json')",
+                    "loadEvents", "openEvent", "submitEventReview", "loadBboxSource",
+                    "bindBboxDrawing", "submitBboxCorrection", "approveBboxCorrection"):
         assert handler in html
+    assert "/api/events" in html
+    assert "/api/events/review-queue" in html
+    assert "/api/yolo/corrections" in html
+    assert "report_id" in html
+    assert "报告原始结论" in html and "事件复核状态" in html and "复核历史" in html
+    assert "SENSOR_KIND_LABELS" in html and "TRACKING_EVENT_LABELS" in html
+    assert "renderSensorFusion" in html and "renderTracking" in html
+    assert "pointerdown" in html and "pointermove" in html and "pointerup" in html
+    assert "touch-action: none" in html
+    assert "function normalizeObservedAt" in html
+    assert "new Date(value)" in html and "date.toISOString()" in html
+    assert "fd.append('observed_at', observedAt)" in html
+    assert "fd.append('sensor_events'" in html
+    assert "@media (max-width: 640px)" in html
+    assert "prefers-reduced-motion" in html
 
 
 def test_settings_roundtrip_masks_key(gui_project):

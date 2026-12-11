@@ -4,10 +4,12 @@ import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from agents import (
+    DEFAULT_BASELINE_PROMPT,
     BaselineAnalyzer,
     EvidenceReviewAgent,
     PerceptionAgent,
@@ -18,7 +20,7 @@ from models import AgentTrace, AnalysisReport, RiskFinding
 from toolkit import ToolRegistry
 from tools import CaseMemory, SafetyRuleRetriever, ToolLogger, VideoFrameExtractor
 from lab_memory import LabInventory
-from lab_items import LabItem, LabItemRecognizer, merge_frame_items, render_prompt_block
+from lab_items import LabItem, LabItemRecognizer, fuse_lab_items, merge_frame_items, render_prompt_block
 from lab_yolo import LabYoloDetector, default_weights as default_lab_yolo_weights
 from chemical_phase import (
     ChemicalPhaseDetector,
@@ -29,6 +31,7 @@ from chemical_phase import (
 from reagent_rules import check_incompatibility, load_rules as load_compat_rules
 from reagent_rules import render_markdown as render_compat_markdown
 from risk_rules import arbitrate_findings, evaluate_risk, normalize_item_rows
+from sensor_fusion import _parse_timestamp, fuse_events
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
 VIDEO_SUFFIXES = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
@@ -37,6 +40,8 @@ VIDEO_SUFFIXES = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
 TRANSIENT_PENALTY = 0.7
 #: 风险在多数帧中持续出现时的置信度加成
 PERSISTENT_BONUS = 0.05
+#: 全局传感器事件文件只保留当前样本观测时间窗内的事件
+SENSOR_EVENT_WINDOW_SECONDS = 30.0
 
 
 class SafetyAnalysisPipeline:
@@ -48,6 +53,7 @@ class SafetyAnalysisPipeline:
         ablation: Dict[str, bool] | None = None,
         max_video_frames: int = 4,
         analysis_mode: str = "multi_agent",
+        sensor_events: Optional[Sequence[Any]] = None,
     ):
         self.project_root = project_root
         self.strategy_path = strategy_path
@@ -55,6 +61,7 @@ class SafetyAnalysisPipeline:
         self.llm = get_llm(force_mock=force_mock)
         self.max_video_frames = max_video_frames
         self.analysis_mode = analysis_mode
+        self.sensor_events = list(sensor_events) if sensor_events is not None else None
 
         flags = dict(self.strategy.get("ablation", {}))
         flags.update(ablation or {})
@@ -91,7 +98,11 @@ class SafetyAnalysisPipeline:
         self.chem_phase_detector = ChemicalPhaseDetector(default_chem_phase_weights(project_root))
 
     # ------------------------------------------------------------ 主入口
-    def analyze(self, input_path: Path, scenario: str, output_dir: Path) -> AnalysisReport:
+    def analyze(
+        self, input_path: Path, scenario: str, output_dir: Path,
+        sensor_events: Optional[Sequence[Any]] = None,
+        timestamp: Optional[Union[str, datetime, int, float]] = None,
+    ) -> AnalysisReport:
         started = time.time()
         input_path = Path(input_path)
         if not input_path.exists():
@@ -104,8 +115,14 @@ class SafetyAnalysisPipeline:
         output_dir.mkdir(parents=True, exist_ok=True)
         sample_id = input_path.stem
         traces: List[AgentTrace] = []
-
         image_paths = self._resolve_inputs(input_path, output_dir)
+        sensor_rows, sensor_source, sensor_context = self._resolve_sensor_events(
+            sensor_events, sample_id, image_paths, input_path, timestamp,
+        )
+        # 先只融合传感器，得到可注入 Prompt 的独立报警上下文；视觉结果到达后再做最终融合。
+        sensor_fusion = fuse_events([], sensor_rows) if sensor_rows is not None else {}
+        sensor_prompt = _render_sensor_fusion_prompt(sensor_fusion)
+
         frame_results: List[Tuple[int, str, List[RiskFinding]]] = []
         frame_lab_items: List[Tuple[str, List[LabItem]]] = []
         frame_process_states: List[Tuple[str, List[Dict[str, Any]]]] = []
@@ -117,7 +134,14 @@ class SafetyAnalysisPipeline:
         self._frame_rule_findings = frame_rule_findings
 
         if self.analysis_mode == "baseline":
-            analyzer = BaselineAnalyzer(self.llm, self.strategy)
+            baseline_strategy = self.strategy
+            if sensor_prompt:
+                prompts = dict(self.strategy.get("prompts") or {})
+                prompts["baseline"] = (
+                    prompts.get("baseline") or DEFAULT_BASELINE_PROMPT
+                ) + "\n\n" + sensor_prompt
+                baseline_strategy = {**self.strategy, "prompts": prompts}
+            analyzer = BaselineAnalyzer(self.llm, baseline_strategy)
             for idx, (image_path, _ts) in enumerate(image_paths):
                 findings, trace = analyzer.run(image_path, scenario)
                 traces.append(trace)
@@ -136,12 +160,24 @@ class SafetyAnalysisPipeline:
                     image_path, scenario, registry, frame_index=idx,
                     lab_items=lab_items, lab_items_note=lab_note,
                     process_states=process_states,
+                    sensor_fusion_prompt=sensor_prompt,
                 )
                 traces.extend(frame_traces)
                 frame_results.append((idx, image_path.name, findings))
 
         total_frames = len(image_paths)
         merged = self._temporal_fuse(frame_results, image_paths)
+        if sensor_rows is not None:
+            visual_events = self._fusion_visual_events(
+                merged, image_paths, sensor_context,
+            )
+            sensor_fusion = fuse_events(visual_events, sensor_rows)
+            # 融合结论在 VLM 复核与跨帧降级之后写入，视觉“未见异常”不能覆盖传感器高危报警。
+            merged.extend(
+                _fusion_risk_to_finding(row, sensor_fusion.get("observed_facts", []))
+                for row in sensor_fusion.get("inferred_risks", [])
+            )
+            merged.sort(key=lambda f: (f.severity != "high", f.severity != "medium", -f.confidence))
         merged_lab_items = merge_frame_items(frame_lab_items)
         merged_process_states = merge_frame_states(frame_process_states)
         lab_items_note = "；".join(dict.fromkeys(lab_item_notes))
@@ -207,8 +243,14 @@ class SafetyAnalysisPipeline:
             lab_items=merged_lab_items,
             lab_items_note=lab_items_note,
             process_states=merged_process_states,
+            sensor_fusion=sensor_fusion,
             incompatibility=scene_warnings + cabinet_warnings,
         )
+        if sensor_context:
+            report.config.update({
+                "sensor_events_source": sensor_source,
+                **sensor_context,
+            })
         self._save_report(report, output_dir)
         self.tool_logger.record(
             "report.save",
@@ -244,41 +286,16 @@ class SafetyAnalysisPipeline:
             vlm_items, vlm_note = vlm_future.result()
             process_states = phase_future.result()
 
-        # 合并顺序与 LabItemRecognizer.recognize 完全一致，并行只改变耗时，不改变输出。
-        merged: Dict[Tuple[str, str], LabItem] = {}
-        for item in yolo_items:
-            merged[(item.name, item.category)] = item
-        for item in vlm_items:
-            key = (item.name, item.category)
-            if key in merged:
-                old = merged[key]
-                old.confidence = max(old.confidence, item.confidence)
-                old.source = "yolo+vlm" if old.source == "yolo" else old.source
-                old.location = item.location or old.location
-                old.evidence = (old.evidence + "；" + item.evidence).strip("；")
-                old.uncertainty = item.uncertainty or old.uncertainty
-            else:
-                merged[key] = item
-        for item in ocr_items:
-            key = (item.name, item.category)
-            if key in merged:
-                old = merged[key]
-                old.confidence = max(old.confidence, item.confidence)
-                old.source = "ocr_label"
-                old.label_text = item.label_text or old.label_text
-                old.inventory_id = item.inventory_id or old.inventory_id
-                old.evidence = item.evidence or old.evidence
-                old.location = item.location or old.location
-                old.uncertainty = ""
-            else:
-                merged[key] = item
+        # 与串行 recognize() 共用几何融合，避免并行路径按名称折叠多实例。
+        items = fuse_lab_items(yolo_items, vlm_items, ocr_items)
         note = "；".join(x for x in (yolo_note, vlm_note, ocr_note) if x)
-        return list(merged.values()), note, process_states
+        return items, note, process_states
 
     def _analyze_frame(
         self, image_path: Path, scenario: str, registry: ToolRegistry | None, frame_index: int,
         lab_items: Optional[List[LabItem]] = None, lab_items_note: str = "",
         process_states: Optional[List[Dict[str, Any]]] = None,
+        sensor_fusion_prompt: str = "",
     ) -> Tuple[List[RiskFinding], List[AgentTrace]]:
         traces: List[AgentTrace] = []
 
@@ -292,7 +309,9 @@ class SafetyAnalysisPipeline:
             inventory_block=self.inventory_block,
             feedback_block=feedback_block,
             lab_items_block=render_prompt_block(lab_items or []),
-            process_states_block=render_process_block(process_states or []),
+            process_states_block=_join(
+                render_process_block(process_states or []), sensor_fusion_prompt,
+            ),
             # 只有多 Agent 形态才做工具规划；baseline 保持「单模型直出」不变
             plan_tools=self.analysis_mode != "baseline",
             lab_items=normalize_item_rows([x.to_dict() for x in (lab_items or [])]),
@@ -318,6 +337,7 @@ class SafetyAnalysisPipeline:
             self._frame_rule_findings.append({"frame": image_path.name, "findings": rule_findings})
 
         verified = getattr(perception_agent, "last_verified", "")
+        verified = _join(verified, sensor_fusion_prompt)
         risk_agent = RiskAnalysisAgent(
             self.llm, self.rules, self.memory, self.strategy,
             use_rules=self.flags["use_rules"], use_memory=self.flags["use_memory"],
@@ -457,6 +477,158 @@ class SafetyAnalysisPipeline:
             1 for call in self.tool_logger.calls[since:]
             if str(call.get("tool", "")).startswith("agent_tool.")
         )
+
+    # ------------------------------------------------------------ 传感器事件
+    def _resolve_sensor_events(
+        self, sensor_events: Optional[Sequence[Any]], sample_id: str,
+        frames: List[Tuple[Path, float]], input_path: Path,
+        timestamp: Optional[Union[str, datetime, int, float]],
+    ) -> Tuple[Optional[List[Any]], str, Dict[str, Any]]:
+        """显式事件优先；文件事件按 sample_id 与观测时间窗过滤，无相关事件时跳过融合。"""
+        from_file = False
+        file_sample_id = ""
+        if sensor_events is not None:
+            rows = list(sensor_events)
+            source = "explicit"
+        elif self.sensor_events is not None:
+            rows = list(self.sensor_events)
+            source = "explicit"
+        else:
+            path = self.project_root / "reports" / "sensor_events.json"
+            if not path.exists():
+                return None, "", {}
+            from_file = True
+            source = str(path)
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8-sig"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ValueError(f"传感器事件文件读取失败：{path}（{exc}）") from exc
+            if isinstance(payload, dict):
+                file_sample_id = str(payload.get("sample_id") or "")
+                payload = payload.get("sensor_events", payload.get("events"))
+            if not isinstance(payload, list):
+                raise ValueError(f"传感器事件文件必须是数组或包含 sensor_events 数组：{path}")
+            rows = payload
+
+        if not rows:
+            # 显式空列表与“文件无相关事件”一致：不启用融合，避免重复 visual_inferred_risk。
+            return None, source, {
+                "sensor_sample_id": sample_id,
+                "sensor_events_used": 0,
+            }
+
+        observed_at, time_quality, time_score, time_source = self._observation_time(
+            input_path, timestamp,
+        )
+        context = {
+            "sensor_sample_id": sample_id,
+            "sensor_observed_at": observed_at.isoformat(),
+            "sensor_timestamp_quality": time_quality,
+            "sensor_timestamp_quality_score": time_score,
+            "sensor_timestamp_source": time_source,
+            "sensor_time_window_seconds": SENSOR_EVENT_WINDOW_SECONDS,
+        }
+        if not from_file:
+            context["sensor_events_used"] = len(rows)
+            return rows, source, context
+
+        frame_times = [observed_at + timedelta(seconds=float(ts)) for _, ts in frames]
+        window_start = min(frame_times) - timedelta(seconds=SENSOR_EVENT_WINDOW_SECONDS)
+        window_end = max(frame_times) + timedelta(seconds=SENSOR_EVENT_WINDOW_SECONDS)
+        filtered: List[Any] = []
+        for row in rows:
+            row_sample = str(row.get("sample_id") or "") if isinstance(row, dict) else ""
+            if file_sample_id and file_sample_id != sample_id:
+                continue
+            if row_sample and row_sample != sample_id:
+                continue
+            raw_time = ""
+            if isinstance(row, dict):
+                raw_time = row.get("timestamp") or row.get("observed_at") or row.get("time") or ""
+            try:
+                event_time = _parse_timestamp(raw_time)
+            except (TypeError, ValueError):
+                # 保留非法事件让融合器的 schema 校验显式失败，不静默吞掉报警数据。
+                filtered.append(row)
+                continue
+            if window_start <= event_time <= window_end:
+                filtered.append(row)
+        context.update({
+            "sensor_events_file_total": len(rows),
+            "sensor_events_used": len(filtered),
+        })
+        if not filtered:
+            return None, source, context
+        return filtered, source, context
+
+    @staticmethod
+    def _observation_time(
+        input_path: Path, timestamp: Optional[Union[str, datetime, int, float]],
+    ) -> Tuple[datetime, str, float, str]:
+        if timestamp is not None:
+            try:
+                return _parse_timestamp(timestamp), "explicit", 1.0, "analyze.timestamp"
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"显式观测时间无效：{exc}") from exc
+
+        candidates = [
+            input_path.with_suffix(input_path.suffix + ".metadata.json"),
+            input_path.with_suffix(".metadata.json"),
+            input_path.parent / f"{input_path.stem}_metadata.json",
+        ]
+        for path in candidates:
+            if not path.exists():
+                continue
+            try:
+                metadata = json.loads(path.read_text(encoding="utf-8-sig"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(metadata, dict):
+                continue
+            for key in ("timestamp", "observed_at", "capture_time", "created_at"):
+                if metadata.get(key) is None:
+                    continue
+                try:
+                    return _parse_timestamp(metadata[key]), "metadata", 0.9, str(path)
+                except (TypeError, ValueError):
+                    continue
+        return (
+            datetime.fromtimestamp(input_path.stat().st_mtime, tz=timezone.utc),
+            "fallback_mtime", 0.2, "input.mtime",
+        )
+
+    @staticmethod
+    def _fusion_visual_events(
+        findings: List[RiskFinding], frames: List[Tuple[Path, float]], context: Dict[str, Any],
+    ) -> List[Dict[str, Any]]:
+        observed_at = _parse_timestamp(context["sensor_observed_at"])
+        frame_times = {
+            path.name: observed_at + timedelta(seconds=float(timestamp))
+            for path, timestamp in frames
+        }
+        events: List[Dict[str, Any]] = []
+        for index, finding in enumerate(findings):
+            status = finding.status
+            quality = finding.confidence
+            if status == "simulated":
+                # 模拟视觉不能确认真实传感器报警；仍保留为线索，但强制走 uncertain。
+                status = "uncertain"
+                quality = 0.0
+            events.append({
+                "event_id": f"visual:{finding.source_image or index}:{finding.risk_type}:{index}",
+                "type": finding.risk_type,
+                "value": finding.evidence,
+                "timestamp": frame_times.get(finding.source_image, observed_at).isoformat(),
+                "timestamp_quality": context["sensor_timestamp_quality"],
+                "timestamp_quality_score": context["sensor_timestamp_quality_score"],
+                "zone": finding.location,
+                "severity": finding.severity,
+                "source": "vlm" if finding.source_image else "visual",
+                "quality": quality,
+                "status": status,
+                "evidence": finding.evidence,
+            })
+        return events
 
     # ------------------------------------------------------------ 输入解析
     def _resolve_inputs(self, input_path: Path, output_dir: Path) -> List[Tuple[Path, float]]:
@@ -666,6 +838,36 @@ class SafetyAnalysisPipeline:
                 lines.append(f"- 调度仲裁：{arbitration.get('reason', '')}（来源 {arbitration.get('selected_source', '')}）")
             if item.disagreement:
                 lines.append(f"- **Agent 分歧**：{item.disagreement}（复核判定：{item.review_verdict}）")
+            if item.fusion:
+                lines.append(
+                    f"- 融合规则：{item.fusion.get('rule_id', '')}；"
+                    f"证据 ID：{'、'.join(item.fusion.get('evidence_ids', [])) or '无'}"
+                )
+
+        if report.sensor_fusion:
+            fusion = report.sensor_fusion
+            facts = fusion.get("observed_facts", [])
+            risks = fusion.get("inferred_risks", [])
+            lines.extend([
+                "", "## 传感器融合", "",
+                f"- 观测事实：{len(facts)} 条；推断风险：{len(risks)} 条（已并入风险明细）",
+            ])
+            for fact in facts:
+                lines.append(
+                    f"  - {fact.get('kind', '')} / {fact.get('type', '')}："
+                    f"{fact.get('value', '')} {fact.get('unit', '')}；"
+                    f"区域 {fact.get('zone', '')}；时间 {fact.get('timestamp', '')}；"
+                    f"时间质量 {fact.get('timestamp_quality', '')}；"
+                    f"等级 {fact.get('severity', '')}；质量 {fact.get('quality', '')}"
+                )
+            missing = fusion.get("missing_evidence", [])
+            if missing:
+                lines.extend(["", "### 缺失证据", ""])
+                lines.extend(f"- {item}" for item in missing)
+            checks = fusion.get("recommended_check", [])
+            if checks:
+                lines.extend(["", "### 建议现场检查 / 处置", ""])
+                lines.extend(f"- {item}" for item in checks)
 
         if report.lab_items or report.lab_items_note:
             lines.extend(["", "## 实验室物品识别", ""])
@@ -780,6 +982,62 @@ class SafetyAnalysisPipeline:
         ])
         return "\n".join(lines)
 
+
+
+def _render_sensor_fusion_prompt(result: Dict[str, Any]) -> str:
+    if not result:
+        return ""
+    payload = {
+        "observed_facts": result.get("observed_facts", []),
+        "inferred_risks": result.get("inferred_risks", []),
+        "missing_evidence": result.get("missing_evidence", []),
+        "recommended_check": result.get("recommended_check", []),
+    }
+    return (
+        "【传感器融合预警（独立证据）】\n"
+        "以下内容由传感器事件确定性规则产生。高危报警的 severity=high 不得因视觉正常或缺失被降级；"
+        "status=uncertain 表示需现场复核。不要把传感器报警写成画面中可见的事实。\n"
+        + json.dumps(payload, ensure_ascii=False)
+    )
+
+
+def _fusion_risk_to_finding(
+    row: Dict[str, Any], observed_facts: List[Dict[str, Any]],
+) -> RiskFinding:
+    facts = {str(fact.get("event_id", "")): fact for fact in observed_facts}
+    evidence_parts: List[str] = []
+    sensor_times: List[str] = []
+    for event_id in row.get("evidence_ids", []):
+        fact = facts.get(str(event_id), {})
+        if not fact:
+            continue
+        evidence_parts.append(
+            f"{fact.get('kind', '')}:{fact.get('type', '')}="
+            f"{fact.get('value', '')} {fact.get('unit', '')}".strip()
+            + f"（区域 {fact.get('zone', '')}，时间 {fact.get('timestamp', '')}）"
+        )
+        if fact.get("kind") == "sensor" and fact.get("timestamp"):
+            sensor_times.append(str(fact["timestamp"]))
+    rule_id = str(row.get("rule_id", ""))
+    finding = RiskFinding(
+        risk_type=str(row.get("risk_type", "sensor_fusion_risk")),
+        severity=str(row.get("severity", "uncertain")),
+        evidence="；".join(evidence_parts) or "传感器融合规则触发",
+        location=str(row.get("zone") or "unknown"),
+        time_range=sensor_times[0] if sensor_times else "unknown",
+        confidence=float(row.get("confidence", 0.0)),
+        recommendation=str(row.get("recommended_check", "")),
+        uncertainty="；".join(str(x) for x in row.get("missing_evidence", [])),
+        status=str(row.get("status", "uncertain")),
+        rule_ids=[rule_id] if rule_id else [],
+        needs_human_review=row.get("severity") == "high",
+        temporal_note="传感器事件融合；未经过视觉复核降级",
+        fusion=dict(row),
+    )
+    finding.rule_id = rule_id
+    finding.analysis_severity = finding.severity
+    finding.review_verdict = "sensor_fusion"
+    return finding
 
 
 def _rule_finding_to_risk(row: Dict[str, Any], image_name: str, facts: Dict[str, Any]) -> RiskFinding:

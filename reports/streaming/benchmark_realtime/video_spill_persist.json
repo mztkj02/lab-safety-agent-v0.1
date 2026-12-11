@@ -1,0 +1,285 @@
+{
+  "status": "degraded",
+  "source_error": "",
+  "elapsed_seconds": 11.936885,
+  "pacing": "realtime",
+  "analysis_fps": 10.052874,
+  "target_1fps_met": true,
+  "frames_processed": 120,
+  "latency_ms": {
+    "p50": 22.066,
+    "p95": 24.185,
+    "max": 26.871
+  },
+  "slow_latency_ms": {
+    "p50": 40.357,
+    "p95": 40.582,
+    "max": 40.855
+  },
+  "queue": {
+    "capacity": 2,
+    "current": 0,
+    "max": 1,
+    "average": 0.4959,
+    "produced": 120,
+    "dropped": 0,
+    "drop_rate": 0.0,
+    "policy": "latest_wins",
+    "producer_blocks_on_full": false
+  },
+  "event_count": 0,
+  "event_sink_queue_depth": 0,
+  "events_by_type": {},
+  "events": [],
+  "slow_results": [
+    {
+      "task": "vlm",
+      "frame_index": 0,
+      "timestamp": 0.0,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 0
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 0,
+      "timestamp": 0.0,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 0
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 0,
+      "timestamp": 0.0,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 0
+      }
+    },
+    {
+      "task": "vlm",
+      "frame_index": 25,
+      "timestamp": 2.5,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 25
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 25,
+      "timestamp": 2.5,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 25
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 25,
+      "timestamp": 2.5,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 25
+      }
+    },
+    {
+      "task": "vlm",
+      "frame_index": 55,
+      "timestamp": 5.5,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 55
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 55,
+      "timestamp": 5.5,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 55
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 55,
+      "timestamp": 5.5,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 55
+      }
+    },
+    {
+      "task": "vlm",
+      "frame_index": 85,
+      "timestamp": 8.5,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 85
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 85,
+      "timestamp": 8.5,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 85
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 85,
+      "timestamp": 8.5,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 85
+      }
+    },
+    {
+      "task": "vlm",
+      "frame_index": 115,
+      "timestamp": 11.5,
+      "result": {
+        "status": "simulated",
+        "task": "vlm",
+        "frame_index": 115
+      }
+    },
+    {
+      "task": "ocr",
+      "frame_index": 115,
+      "timestamp": 11.5,
+      "result": {
+        "status": "simulated",
+        "task": "ocr",
+        "frame_index": 115
+      }
+    },
+    {
+      "task": "chemical_phase",
+      "frame_index": 115,
+      "timestamp": 11.5,
+      "result": {
+        "status": "simulated",
+        "task": "chemical_phase",
+        "frame_index": 115
+      }
+    }
+  ],
+  "counters": {
+    "frames_processed": 120,
+    "detector_calls": 120,
+    "tracker_calls": 120,
+    "slow_scheduled": 15,
+    "slow_scheduled_vlm": 5,
+    "slow_scheduled_ocr": 5,
+    "slow_scheduled_chemical_phase": 5,
+    "detector_status_ok": 120,
+    "tracking_status_ok": 120,
+    "fusion_status_unavailable": 120,
+    "slow_completed": 15,
+    "slow_completed_vlm": 5,
+    "slow_completed_ocr": 5,
+    "slow_completed_chemical_phase": 5,
+    "slow_cooldown_skipped": 129
+  },
+  "degradations": {
+    "sensors": "no sensor provider injected; sensor fusion is unavailable"
+  },
+  "workers": {
+    "reader_thread": "stream-reader",
+    "fast_thread": "stream-fast",
+    "slow_threads": 2,
+    "slow_pending": 0
+  },
+  "case": "video_spill_persist",
+  "video": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_video\\video_spill_persist.mp4",
+  "detector": "real ultralytics YOLO (yolov8n.pt)",
+  "synthetic_sensors": false,
+  "slow_tasks": "simulated sleeps",
+  "benchmark_wall_seconds": 11.937163,
+  "resources": {
+    "cpu_memory": {
+      "available": true,
+      "average": 541369734.982,
+      "peak": 544608256.0,
+      "samples": 110
+    },
+    "process_cpu_percent": {
+      "available": true,
+      "average": 728.613,
+      "peak": 1412.9,
+      "samples": 110
+    },
+    "gpu_memory": {
+      "available": false,
+      "reason": "CUDA unavailable in this process"
+    },
+    "gpu_reserved": {
+      "available": false
+    },
+    "error": ""
+  },
+  "config": {
+    "schema_version": 1,
+    "queue": {
+      "max_frames": 2,
+      "policy": "latest_wins"
+    },
+    "keyframes": {
+      "interval_seconds": 5.0,
+      "scene_diff_threshold": 2.5
+    },
+    "slow_path": {
+      "max_workers": 2,
+      "max_pending": 4,
+      "cooldown_seconds": 2.0,
+      "tasks": [
+        "vlm",
+        "ocr",
+        "chemical_phase"
+      ]
+    },
+    "events": {
+      "dedup_window_seconds": 30.0,
+      "detector_event_classes": [
+        "smoke",
+        "flame"
+      ]
+    },
+    "sensor_fusion": {
+      "time_window_seconds": 30.0,
+      "alarm_cooldown_seconds": 60.0
+    },
+    "runtime": {
+      "duration_seconds": 0.0,
+      "source_fps": 30
+    }
+  },
+  "validation": {
+    "source_ok": true,
+    "frames_nonzero": true,
+    "detector_ok": true,
+    "tracking_ok": true,
+    "target_1fps": true,
+    "slow_path_ok": true
+  },
+  "benchmark_passed": true
+}
