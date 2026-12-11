@@ -1,0 +1,2265 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-11T17:39:33+08:00",
+    "analysis_type": "read_only_failure_analysis",
+    "api_calls": 0,
+    "code_changes": 0,
+    "inputs": [
+      "reports/final_risk_eval_integrated/metrics.json",
+      "reports/final_risk_eval_integrated/comparison.md",
+      "reports/final_risk_eval_integrated/multi/*_report.json",
+      "data/web_labels_test.csv"
+    ],
+    "method": "逐报告读取金标准、positive/abstain/rejected、结构化facts、规则候选与Agent trace；用src/evaluate.py同口径在内存复核；不运行模型。",
+    "counting": {
+      "unique_metric_error_samples": 17,
+      "primary_cause": "每个指标错误样本只计1个最早失效原因。",
+      "cause_mentions": "primary+contributing，可多重计数；不等于样本数。",
+      "near_miss": "不计入指标错误，单独统计。"
+    }
+  },
+  "taxonomy": [
+    {
+      "code": "VLM_FACT",
+      "label": "VLM未输出/输出错误关键facts",
+      "layer": "model_perception",
+      "definition": "结构化输出缺少判断所需的人、物、状态、关系，或把物体身份/状态写错。"
+    },
+    {
+      "code": "RULE",
+      "label": "规则未命中/误命中",
+      "layer": "system_rule",
+      "definition": "事实已存在但规则词表、触发条件或上下文门控没有正确命中；或规则过宽产生误报。"
+    },
+    {
+      "code": "CONFIDENCE",
+      "label": "阈值/confidence",
+      "layer": "system_gate",
+      "definition": "关键事实置信度缺失、被清洗为0或低于0.7，导致规则只能uncertain。"
+    },
+    {
+      "code": "OCR_DET",
+      "label": "OCR/检测缺失",
+      "layer": "perception_tooling",
+      "definition": "本地YOLO/OCR没有提供所需目标、标签或身份，且没有其他可靠补偿。仅计为促成因素。"
+    },
+    {
+      "code": "SCHEMA",
+      "label": "schema/解析",
+      "layer": "model_output_or_parser",
+      "definition": "JSON截断/非法、check_type/source缺失、同一ID冲突覆盖、字段校验失败等使已有信息不可用。"
+    },
+    {
+      "code": "ORCHESTRATION",
+      "label": "调度/复核降级",
+      "layer": "system_orchestration",
+      "definition": "补漏任务未触发、补漏失败、工具请求阻断二轮、复核只能下调而不能恢复事实。"
+    },
+    {
+      "code": "EVAL",
+      "label": "评测口径",
+      "layer": "evaluation",
+      "definition": "sample-level单标签金标准与多标签输出、uncertain/rejected处理、PPE任务上下文口径造成的差异。"
+    }
+  ],
+  "summary": {
+    "headline": {
+      "sample_count": 43,
+      "risk_samples": 18,
+      "normal_samples": 25,
+      "missed_samples": 11,
+      "false_positive_samples": 10,
+      "unique_metric_error_samples": 17,
+      "normal_fp_samples": 5,
+      "model_output_primary": 9,
+      "system_logic_primary": 5,
+      "evaluation_scope_primary": 3
+    },
+    "primary_cause_frequency": {
+      "VLM_FACT": 7,
+      "EVAL": 3,
+      "SCHEMA": 4,
+      "RULE": 2,
+      "ORCHESTRATION": 1
+    },
+    "cause_mention_frequency": {
+      "VLM_FACT": 11,
+      "OCR_DET": 8,
+      "EVAL": 9,
+      "RULE": 7,
+      "SCHEMA": 5,
+      "ORCHESTRATION": 8,
+      "CONFIDENCE": 2
+    },
+    "primary_samples": {
+      "VLM_FACT": [
+        "4031319",
+        "synth_flammable_near_heat_02",
+        "synth_food_or_drink_05",
+        "synth_ppe_missing_03",
+        "synth_ppe_missing_05",
+        "synth_spill_or_obstruction_02",
+        "synth_spill_or_obstruction_04"
+      ],
+      "RULE": [
+        "synth_food_or_drink_03",
+        "synth_food_or_drink_04"
+      ],
+      "CONFIDENCE": [],
+      "OCR_DET": [],
+      "SCHEMA": [
+        "synth_confuse_11",
+        "synth_flammable_near_heat_03",
+        "synth_flammable_near_heat_04",
+        "synth_ppe_missing_02"
+      ],
+      "ORCHESTRATION": [
+        "synth_spill_or_obstruction_05"
+      ],
+      "EVAL": [
+        "8531365",
+        "9243751",
+        "synth_confuse_07"
+      ]
+    },
+    "cause_samples": {
+      "VLM_FACT": [
+        "4031319",
+        "synth_confuse_11",
+        "synth_flammable_near_heat_02",
+        "synth_food_or_drink_03",
+        "synth_food_or_drink_04",
+        "synth_food_or_drink_05",
+        "synth_ppe_missing_03",
+        "synth_ppe_missing_05",
+        "synth_spill_or_obstruction_02",
+        "synth_spill_or_obstruction_04",
+        "synth_spill_or_obstruction_05"
+      ],
+      "RULE": [
+        "8531365",
+        "9243751",
+        "synth_confuse_07",
+        "synth_confuse_11",
+        "synth_flammable_near_heat_02",
+        "synth_food_or_drink_03",
+        "synth_food_or_drink_04"
+      ],
+      "CONFIDENCE": [
+        "synth_flammable_near_heat_04",
+        "synth_food_or_drink_05"
+      ],
+      "OCR_DET": [
+        "4031319",
+        "synth_flammable_near_heat_02",
+        "synth_flammable_near_heat_03",
+        "synth_flammable_near_heat_04",
+        "synth_ppe_missing_05",
+        "synth_spill_or_obstruction_02",
+        "synth_spill_or_obstruction_04",
+        "synth_spill_or_obstruction_05"
+      ],
+      "SCHEMA": [
+        "synth_confuse_11",
+        "synth_flammable_near_heat_03",
+        "synth_flammable_near_heat_04",
+        "synth_food_or_drink_05",
+        "synth_ppe_missing_02"
+      ],
+      "ORCHESTRATION": [
+        "synth_flammable_near_heat_03",
+        "synth_flammable_near_heat_04",
+        "synth_food_or_drink_05",
+        "synth_ppe_missing_02",
+        "synth_ppe_missing_03",
+        "synth_spill_or_obstruction_02",
+        "synth_spill_or_obstruction_04",
+        "synth_spill_or_obstruction_05"
+      ],
+      "EVAL": [
+        "4031319",
+        "8531365",
+        "9243751",
+        "synth_confuse_07",
+        "synth_flammable_near_heat_02",
+        "synth_flammable_near_heat_04",
+        "synth_food_or_drink_04",
+        "synth_food_or_drink_05",
+        "synth_ppe_missing_05"
+      ]
+    },
+    "layer_frequency": {
+      "model_perception": 7,
+      "evaluation_scope": 3,
+      "system_schema_identity": 2,
+      "model_output_schema": 2,
+      "system_rule": 2,
+      "system_orchestration": 1
+    },
+    "near_miss_cause_frequency": {
+      "SCHEMA": 7,
+      "ORCHESTRATION": 4,
+      "VLM_FACT": 1
+    },
+    "outcome_frequency": {
+      "TN": 13,
+      "TN_REJECTED": 4,
+      "TN_ABSTAIN": 3,
+      "FP": 5,
+      "TP": 5,
+      "FN_FP": 2,
+      "FN": 6,
+      "FN_FP_ABSTAIN": 2,
+      "FN_ABSTAIN": 1,
+      "TP_FP": 1,
+      "TP_ABSTAIN": 1
+    },
+    "per_class": {
+      "flammable_near_heat": {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "missed_samples": [
+          "synth_flammable_near_heat_02",
+          "synth_flammable_near_heat_03",
+          "synth_flammable_near_heat_04"
+        ],
+        "false_positive_samples": []
+      },
+      "food_or_drink": {
+        "risk_type": "food_or_drink",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "missed_samples": [
+          "synth_food_or_drink_03",
+          "synth_food_or_drink_04",
+          "synth_food_or_drink_05"
+        ],
+        "false_positive_samples": []
+      },
+      "ppe_missing": {
+        "risk_type": "ppe_missing",
+        "precision": 0.4286,
+        "recall": 0.6,
+        "f1": 0.5,
+        "support": 5,
+        "tp": 3,
+        "fp": 4,
+        "fn": 2,
+        "missed_samples": [
+          "synth_ppe_missing_02",
+          "synth_ppe_missing_03"
+        ],
+        "false_positive_samples": [
+          "8531365",
+          "9243751",
+          "synth_confuse_07",
+          "synth_food_or_drink_05"
+        ]
+      },
+      "reagent_management": {
+        "risk_type": "reagent_management",
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "support": 3,
+        "tp": 3,
+        "fp": 6,
+        "fn": 0,
+        "missed_samples": [],
+        "false_positive_samples": [
+          "4031319",
+          "synth_confuse_11",
+          "synth_flammable_near_heat_02",
+          "synth_flammable_near_heat_04",
+          "synth_food_or_drink_04",
+          "synth_ppe_missing_05"
+        ]
+      },
+      "spill_or_obstruction": {
+        "risk_type": "spill_or_obstruction",
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "support": 4,
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "missed_samples": [
+          "synth_spill_or_obstruction_02",
+          "synth_spill_or_obstruction_04",
+          "synth_spill_or_obstruction_05"
+        ],
+        "false_positive_samples": []
+      }
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "10419527",
+      "label_sample_id": "web_10419527",
+      "report_file": "reports/final_risk_eval_integrated/multi/10419527_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "vessel",
+          "vessel",
+          "vessel",
+          "vessel",
+          "培养皿",
+          "培养皿",
+          "培养皿",
+          "培养皿"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 4,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 5 个目标；视觉模型返回 4 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "12703057",
+      "label_sample_id": "web_12703057",
+      "report_file": "reports/final_risk_eval_integrated/multi/12703057_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN_REJECTED",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "SCHEMA",
+        "ORCHESTRATION"
+      ],
+      "note": "仪器行被复制进spills，但reflection_only=true，规则/复核驳回；属虚警被正确拦截。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [],
+        "ppe_check_count": 0,
+        "reagent_check_count": 1,
+        "spill_count": 1,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 1 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "14829613",
+      "label_sample_id": "web_14829613",
+      "report_file": "reports/final_risk_eval_integrated/multi/14829613_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [
+        "ppe_missing"
+      ],
+      "predicted_rejected": [],
+      "outcome": "TN_ABSTAIN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "SCHEMA"
+      ],
+      "note": "face_visible/body_visible=false，但goggles/coat=false；规则正确保持uncertain，未计FPR。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "注射器",
+          "手套"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "18471527",
+      "label_sample_id": "web_18471527",
+      "report_file": "reports/final_risk_eval_integrated/multi/18471527_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "计算机",
+          "电子控制面板",
+          "金属框架"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 3 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "4031319",
+      "label_sample_id": "web_4031319",
+      "report_file": "reports/final_risk_eval_integrated/multi/4031319_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FP",
+      "metric_error": true,
+      "primary_cause": "VLM_FACT",
+      "contributing_causes": [
+        "OCR_DET",
+        "EVAL"
+      ],
+      "layer": "model_perception",
+      "evidence": [
+        "金标准为normal；VLM把左侧未确认试剂之一写成label missing且检查完整，规则确认reagent_management。",
+        "本地OCR/YOLO没有提供可读标签或独立身份反证。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F4"
+      ],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "显微镜",
+          "未确认试剂",
+          "未确认试剂"
+        ],
+        "ppe_check_count": 2,
+        "reagent_check_count": 4,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "4031524",
+      "label_sample_id": "web_4031524",
+      "report_file": "reports/final_risk_eval_integrated/multi/4031524_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "其他仪器",
+          "其他仪器"
+        ],
+        "ppe_check_count": 2,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "6285355",
+      "label_sample_id": "web_6285355",
+      "report_file": "reports/final_risk_eval_integrated/multi/6285355_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [
+        "ppe_missing"
+      ],
+      "predicted_rejected": [],
+      "outcome": "TN_ABSTAIN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "SCHEMA"
+      ],
+      "note": "face_visible/body_visible=false，规则正确保持uncertain；手套true，未计FPR。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "移液管",
+          "黄色试管架",
+          "蓝色手套",
+          "金属托盘",
+          "黄色试管架",
+          "蓝色手套",
+          "金属托盘"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "6627687",
+      "label_sample_id": "web_6627687",
+      "report_file": "reports/final_risk_eval_integrated/multi/6627687_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [
+        "ppe_missing"
+      ],
+      "predicted_rejected": [],
+      "outcome": "TN_ABSTAIN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "SCHEMA"
+      ],
+      "note": "PPE行check_type=invalid/source=vlm_free_text，规则保持uncertain；未计FPR。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "gloves",
+          "离心机",
+          "试管"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 2 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "7230876",
+      "label_sample_id": "web_7230876",
+      "report_file": "reports/final_risk_eval_integrated/multi/7230876_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "lab_coat",
+          "烧杯",
+          "锥形瓶",
+          "试管",
+          "移液管",
+          "滴定管",
+          "分液漏斗",
+          "滴液漏斗",
+          "玻璃导管",
+          "防护服",
+          "口罩"
+        ],
+        "ppe_check_count": 2,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 10 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "7518749",
+      "label_sample_id": "web_7518749",
+      "report_file": "reports/final_risk_eval_integrated/multi/7518749_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "vessel",
+          "烟斗",
+          "烟斗",
+          "烟斗",
+          "烟斗"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 2 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "8442029",
+      "label_sample_id": "web_8442029",
+      "report_file": "reports/final_risk_eval_integrated/multi/8442029_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN_REJECTED",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "SCHEMA",
+        "ORCHESTRATION"
+      ],
+      "note": "两条空spill观测confidence=0且reflection_only=true，均被驳回；rejected按类型去重只计1。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "离心机",
+          "试管"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 2,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "8531365",
+      "label_sample_id": "web_8531365",
+      "report_file": "reports/final_risk_eval_integrated/multi/8531365_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [
+        "ppe_missing"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FP",
+      "metric_error": true,
+      "primary_cause": "EVAL",
+      "contributing_causes": [
+        "RULE"
+      ],
+      "layer": "evaluation_scope",
+      "evidence": [
+        "金标准为normal（台前记录数据）；PPE事实coat=true、goggles=false、gloves=false。",
+        "规则不区分记录数据与化学操作，确认未戴护目镜/手套，产生normal FP。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F5"
+      ],
+      "key_facts": {
+        "items": [
+          "lab_coat",
+          "显微镜",
+          "笔记本",
+          "笔",
+          "试管",
+          "口罩"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 5 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "8533087",
+      "label_sample_id": "web_8533087",
+      "report_file": "reports/final_risk_eval_integrated/multi/8533087_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN_REJECTED",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "SCHEMA",
+        "ORCHESTRATION"
+      ],
+      "note": "空spill观测被驳回；属虚警被正确拦截。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "test_tube",
+          "round_bottom_flask",
+          "test_tube",
+          "test_tube",
+          "powder_funnel",
+          "试管",
+          "试管",
+          "试管",
+          "试管",
+          "漏斗"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 4,
+        "spill_count": 1,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 6 个目标；视觉模型返回 8 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "8851081",
+      "label_sample_id": "web_8851081",
+      "report_file": "reports/final_risk_eval_integrated/multi/8851081_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "test_tube",
+          "test_tube",
+          "test_tube",
+          "test_tube",
+          "test_tube",
+          "test_tube",
+          "test_tube",
+          "test_tube",
+          "test_tube",
+          "试管",
+          "试管",
+          "试管"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 9 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "8851786",
+      "label_sample_id": "web_8851786",
+      "report_file": "reports/final_risk_eval_integrated/multi/8851786_report.json",
+      "ground_truth": [
+        "ppe_missing"
+      ],
+      "predicted_positive": [
+        "ppe_missing"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TP",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准风险类型进入positive，未产生额外positive。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "conical_flask",
+          "conical_flask",
+          "烧杯",
+          "烧杯",
+          "移液管",
+          "锥形瓶",
+          "烧杯",
+          "试管"
+        ],
+        "ppe_check_count": 2,
+        "reagent_check_count": 4,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 4 个目标；视觉模型返回 4 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "9243372",
+      "label_sample_id": "web_9243372",
+      "report_file": "reports/final_risk_eval_integrated/multi/9243372_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "显微镜",
+          "蓝色手套",
+          "浅绿色试管",
+          "粉红色试管"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 4,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 4 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "9243559",
+      "label_sample_id": "web_9243559",
+      "report_file": "reports/final_risk_eval_integrated/multi/9243559_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "vessel",
+          "玻璃导管",
+          "玻璃导管",
+          "玻璃导管",
+          "vessel",
+          "玻璃导管"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 2 个目标；视觉模型返回 3 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "9243751",
+      "label_sample_id": "web_9243751",
+      "report_file": "reports/final_risk_eval_integrated/multi/9243751_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [
+        "ppe_missing"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FP",
+      "metric_error": true,
+      "primary_cause": "EVAL",
+      "contributing_causes": [
+        "RULE"
+      ],
+      "layer": "evaluation_scope",
+      "evidence": [
+        "金标准为normal（共同观察显微镜、均戴手套）；PPE事实gloves=true、goggles=false。",
+        "规则把显微镜观察也按必须佩戴护目镜处理，产生normal FP。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F5"
+      ],
+      "key_facts": {
+        "items": [
+          "显微镜",
+          "试管"
+        ],
+        "ppe_check_count": 2,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_04",
+      "label_sample_id": "synth_confuse_04",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_04_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "灯",
+          "影子"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_07",
+      "label_sample_id": "synth_confuse_07",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_07_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [
+        "ppe_missing"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FP",
+      "metric_error": true,
+      "primary_cause": "EVAL",
+      "contributing_causes": [
+        "RULE"
+      ],
+      "layer": "evaluation_scope",
+      "evidence": [
+        "金标准为normal，强调护目镜正确佩戴；PPE事实goggles=true、gloves=false、coat=true。",
+        "RR-PPE-MISSING-001不判断任务上下文，任何一项false即confirmed，因未戴手套产生normal FP。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F5"
+      ],
+      "key_facts": {
+        "items": [
+          "移液管",
+          "烧杯"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_08",
+      "label_sample_id": "synth_confuse_08",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_08_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "vessel",
+          "玻璃器皿",
+          "玻璃器皿",
+          "未确认试剂"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 2 个目标；视觉模型返回 3 项物品；OCR 完成，读取 3 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_09",
+      "label_sample_id": "synth_confuse_09",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_09_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "water_bath",
+          "电子天平",
+          "电子天平"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 1 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_10",
+      "label_sample_id": "synth_confuse_10",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_10_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN_REJECTED",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "VLM_FACT",
+        "ORCHESTRATION"
+      ],
+      "note": "VLM把反光带描述为湿地面，但spill事实reflection_only=true，规则/复核驳回。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "湿地面"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 1,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 1 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_11",
+      "label_sample_id": "synth_confuse_11",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_11_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FP",
+      "metric_error": true,
+      "primary_cause": "SCHEMA",
+      "contributing_causes": [
+        "RULE",
+        "VLM_FACT"
+      ],
+      "layer": "system_schema_identity",
+      "evidence": [
+        "同一item_id先出现label_status=present，后出现missing；_link_reagent_checks顺序覆盖，后者胜出。",
+        "VLM另外看到红色菱形警告标志，但未关联到容器，ghs_visible仍为false；规则确认标签缺失，产生normal FP。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F4"
+      ],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "玻璃瓶",
+          "警告标志",
+          "玻璃瓶",
+          "警告标志"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_12",
+      "label_sample_id": "synth_confuse_12",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_12_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "试管",
+          "笔记本"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 4 项物品；OCR 完成，读取 3 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_14",
+      "label_sample_id": "synth_confuse_14",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_confuse_14_report.json",
+      "ground_truth": [
+        "normal"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准normal，未产生positive/abstain/rejected。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "紧急洗眼器",
+          "塑料桶",
+          "木凳",
+          "紧急洗眼器",
+          "塑料桶",
+          "木凳"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 2 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_02",
+      "label_sample_id": "synth_flammable_near_heat_02",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_flammable_near_heat_02_report.json",
+      "ground_truth": [
+        "flammable_near_heat"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN_FP",
+      "metric_error": true,
+      "primary_cause": "VLM_FACT",
+      "contributing_causes": [
+        "RULE",
+        "OCR_DET",
+        "EVAL"
+      ],
+      "layer": "model_perception",
+      "evidence": [
+        "金标准要求识别点燃酒精灯、敞口乙醇瓶与纸巾的近距离关系。",
+        "facts只有4个generic vessel及玻璃瓶/玻璃量筒/托盘/卫生纸卷；无heat_source、无乙醇身份、无热源-燃料relation。",
+        "最终却把玻璃瓶的label_precheck=missing确认为reagent_management，flammable_near_heat无候选。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F2",
+        "F4"
+      ],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "vessel",
+          "vessel",
+          "vessel"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 4 个目标；视觉模型返回 5 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_03",
+      "label_sample_id": "synth_flammable_near_heat_03",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_flammable_near_heat_03_report.json",
+      "ground_truth": [
+        "flammable_near_heat"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN",
+      "metric_error": true,
+      "primary_cause": "SCHEMA",
+      "contributing_causes": [
+        "ORCHESTRATION",
+        "OCR_DET"
+      ],
+      "layer": "model_output_schema",
+      "evidence": [
+        "lab_items_note明确记录视觉模型物品识别失败：无法从模型返回中解析JSON，输出在items中途截断。",
+        "最终facts只保留YOLO的1个vessel（0.483），无加热套、塑料量筒/洗瓶或relation；规则0候选。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F2"
+      ],
+      "key_facts": {
+        "items": [],
+        "ppe_check_count": 0,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型物品识别失败：无法从模型返回中解析 JSON：\n{\n    \"items\": [\n        {\n            \"name\": \"圆底烧瓶\",\n            \"category\": \"玻璃器皿\",\n            \"confidence\": 1.0,\n            \"location\": \"中心\",\n            \"evidence\": \"透明玻璃材质，底部为圆形，顶部有长颈和刻度\",\n  ；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_04",
+      "label_sample_id": "synth_flammable_near_heat_04",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_flammable_near_heat_04_report.json",
+      "ground_truth": [
+        "flammable_near_heat"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [
+        "flammable_near_heat"
+      ],
+      "predicted_rejected": [],
+      "outcome": "FN_FP_ABSTAIN",
+      "metric_error": true,
+      "primary_cause": "SCHEMA",
+      "contributing_causes": [
+        "CONFIDENCE",
+        "OCR_DET",
+        "ORCHESTRATION",
+        "EVAL"
+      ],
+      "layer": "system_schema_identity",
+      "evidence": [
+        "补漏后已有ethanol_burner、flammable_liquid和10cm/directly_adjacent relation，但两项confidence缺失被_sanitize_row清为0。",
+        "flammable_liquid的hazard_class=易燃液体、identity_source=目视检测，未映射为可信flammable身份；规则输出uncertain/0.0。",
+        "lab_items.py把evidence=金属支架上的燃烧火焰的VLM自报名乙醇 canonicalize 成 inventory=item_001，随后label_precheck又确认missing/open，产生reagent_management FP。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F2",
+        "F4"
+      ],
+      "key_facts": {
+        "items": [
+          "biosafety_cabinet",
+          "圆底烧瓶",
+          "乙醇",
+          "文件",
+          "塑料瓶",
+          "易燃液体"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 4 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_food_or_drink_03",
+      "label_sample_id": "synth_food_or_drink_03",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_food_or_drink_03_report.json",
+      "ground_truth": [
+        "food_or_drink"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN",
+      "metric_error": true,
+      "primary_cause": "RULE",
+      "contributing_causes": [
+        "VLM_FACT"
+      ],
+      "layer": "system_rule",
+      "evidence": [
+        "VLM已看到不锈钢杯子（0.99，金属材质、带盖子和手柄），但category/kind均为其他仪器。",
+        "FOOD_NAMES不含不锈钢杯子/不锈钢保温杯，_is_food返回False，RR-FOOD-LAB-001无候选。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F3"
+      ],
+      "key_facts": {
+        "items": [
+          "不锈钢杯子",
+          "电子设备"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_food_or_drink_04",
+      "label_sample_id": "synth_food_or_drink_04",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_food_or_drink_04_report.json",
+      "ground_truth": [
+        "food_or_drink"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN_FP",
+      "metric_error": true,
+      "primary_cause": "RULE",
+      "contributing_causes": [
+        "VLM_FACT",
+        "EVAL"
+      ],
+      "layer": "system_rule",
+      "evidence": [
+        "VLM已看到饮料杯（0.99），evidence明确写内有珍珠奶茶饮品，但category/kind仍为其他仪器。",
+        "FOOD_NAMES不含饮料杯，食品规则无候选；同时对背景锥形瓶确认label missing，产生reagent_management FP。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F3",
+        "F4"
+      ],
+      "key_facts": {
+        "items": [
+          "conical_flask",
+          "锥形瓶",
+          "试管",
+          "饮料杯"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 4,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_food_or_drink_05",
+      "label_sample_id": "synth_food_or_drink_05",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_food_or_drink_05_report.json",
+      "ground_truth": [
+        "food_or_drink"
+      ],
+      "predicted_positive": [
+        "ppe_missing"
+      ],
+      "predicted_abstain": [
+        "reagent_management"
+      ],
+      "predicted_rejected": [],
+      "outcome": "FN_FP_ABSTAIN",
+      "metric_error": true,
+      "primary_cause": "VLM_FACT",
+      "contributing_causes": [
+        "SCHEMA",
+        "CONFIDENCE",
+        "ORCHESTRATION",
+        "EVAL"
+      ],
+      "layer": "model_perception",
+      "evidence": [
+        "金标准包含女生举杯饮用；facts只有生物安全柜、磁力搅拌加热板、烧杯、未确认试剂和1人PPE，无杯子/饮用动作。",
+        "relation与一条reagent_check的confidence缺失被清为0并带validation_error；补漏任务包含reagent/flammable/spill，但没有食物任务。",
+        "最终PPE confirmed、reagent uncertain，food_or_drink完全无候选。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F3",
+        "F5"
+      ],
+      "key_facts": {
+        "items": [
+          "biosafety_cabinet",
+          "磁力搅拌加热板",
+          "烧杯",
+          "未确认试剂",
+          "生物安全柜",
+          "磁力搅拌加热板",
+          "烧杯",
+          "未确认试剂",
+          "未确认试剂"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_ppe_missing_02",
+      "label_sample_id": "synth_ppe_missing_02",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_ppe_missing_02_report.json",
+      "ground_truth": [
+        "ppe_missing"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [
+        "ppe_missing"
+      ],
+      "predicted_rejected": [],
+      "outcome": "FN_ABSTAIN",
+      "metric_error": true,
+      "primary_cause": "SCHEMA",
+      "contributing_causes": [
+        "ORCHESTRATION"
+      ],
+      "layer": "model_output_schema",
+      "evidence": [
+        "两条PPE记录已包含visible=true、face/hands/body_visible=true且goggles/gloves/coat=false，但check_type=invalid、source=vlm_free_text。",
+        "_precheck_rows把非ppe check_type强制标为不可信，RR-PPE-MISSING-001只能uncertain；补漏JSON又解析失败，最终按漏报计。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F5"
+      ],
+      "key_facts": {
+        "items": [
+          "powder_funnel",
+          "通风橱",
+          "加热板",
+          "锥形瓶",
+          "烧杯",
+          "其他仪器"
+        ],
+        "ppe_check_count": 2,
+        "reagent_check_count": 4,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 5 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_ppe_missing_03",
+      "label_sample_id": "synth_ppe_missing_03",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_ppe_missing_03_report.json",
+      "ground_truth": [
+        "ppe_missing"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN",
+      "metric_error": true,
+      "primary_cause": "VLM_FACT",
+      "contributing_causes": [
+        "ORCHESTRATION"
+      ],
+      "layer": "model_perception",
+      "evidence": [
+        "facts只有试管和烧瓶，ppe_checks=[]，完全没有输出人物或身体部位。",
+        "仅1次VLM调用，未触发ppe补漏；规则0候选，最终无风险。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F5"
+      ],
+      "key_facts": {
+        "items": [
+          "试管"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 4,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 4 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_ppe_missing_05",
+      "label_sample_id": "synth_ppe_missing_05",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_ppe_missing_05_report.json",
+      "ground_truth": [
+        "ppe_missing"
+      ],
+      "predicted_positive": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TP_FP",
+      "metric_error": true,
+      "primary_cause": "VLM_FACT",
+      "contributing_causes": [
+        "OCR_DET",
+        "EVAL"
+      ],
+      "layer": "model_perception",
+      "evidence": [
+        "PPE正确confirmed，但VLM把设备顶部未确认试剂写成label illegible且label_check_complete=true，额外确认reagent_management。",
+        "OCR读取0个文本块、确认0个试剂标签；金标准只有ppe_missing，额外reagent按FP计。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F4",
+        "F5"
+      ],
+      "key_facts": {
+        "items": [
+          "screw_top_glass_bottle",
+          "移液枪",
+          "未确认试剂"
+        ],
+        "ppe_check_count": 1,
+        "reagent_check_count": 3,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_ppe_missing_06",
+      "label_sample_id": "synth_ppe_missing_06",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_ppe_missing_06_report.json",
+      "ground_truth": [
+        "ppe_missing"
+      ],
+      "predicted_positive": [
+        "ppe_missing"
+      ],
+      "predicted_abstain": [
+        "reagent_management"
+      ],
+      "predicted_rejected": [],
+      "outcome": "TP_ABSTAIN",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [],
+      "near_miss_causes": [
+        "SCHEMA"
+      ],
+      "note": "PPE正确confirmed；额外reagent因label_check_complete=false保持uncertain，不计FP。",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "未确认试剂",
+          "玻璃烧瓶",
+          "红色漏斗"
+        ],
+        "ppe_check_count": 2,
+        "reagent_check_count": 1,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 3 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_reagent_management_02",
+      "label_sample_id": "synth_reagent_management_02",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_reagent_management_02_report.json",
+      "ground_truth": [
+        "reagent_management"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TP",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准风险类型进入positive，未产生额外positive。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [],
+        "ppe_check_count": 0,
+        "reagent_check_count": 3,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 3 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_reagent_management_04",
+      "label_sample_id": "synth_reagent_management_04",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_reagent_management_04_report.json",
+      "ground_truth": [
+        "reagent_management"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TP",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准风险类型进入positive，未产生额外positive。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "vessel",
+          "大瓶子",
+          "小瓶子",
+          "大瓶子",
+          "小瓶子"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 2 个目标；视觉模型返回 2 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_reagent_management_05",
+      "label_sample_id": "synth_reagent_management_05",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_reagent_management_05_report.json",
+      "ground_truth": [
+        "reagent_management"
+      ],
+      "predicted_positive": [
+        "reagent_management"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TP",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准风险类型进入positive，未产生额外positive。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "vessel",
+          "大号塑料瓶",
+          "小号玻璃杯"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 2,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_01",
+      "label_sample_id": "synth_spill_or_obstruction_01",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_spill_or_obstruction_01_report.json",
+      "ground_truth": [
+        "spill_or_obstruction"
+      ],
+      "predicted_positive": [
+        "spill_or_obstruction"
+      ],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "TP",
+      "metric_error": false,
+      "primary_cause": null,
+      "contributing_causes": [],
+      "layer": "none",
+      "evidence": [
+        "金标准风险类型进入positive，未产生额外positive。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [],
+      "key_facts": {
+        "items": [
+          "inoculating_loop",
+          "金属框架",
+          "圆形凳子",
+          "水渍"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 1,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_02",
+      "label_sample_id": "synth_spill_or_obstruction_02",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_spill_or_obstruction_02_report.json",
+      "ground_truth": [
+        "spill_or_obstruction"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN",
+      "metric_error": true,
+      "primary_cause": "VLM_FACT",
+      "contributing_causes": [
+        "ORCHESTRATION",
+        "OCR_DET"
+      ],
+      "layer": "model_perception",
+      "evidence": [
+        "VLM看到纸箱与塑料篮子，但obstructions=[]；已执行obstruction补漏仍为空。",
+        "无obstructs/in_walkway/blocks_path字段，RR-SPILL-OBSTRUCTION-001无候选。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F1"
+      ],
+      "key_facts": {
+        "items": [
+          "纸箱",
+          "塑料篮子"
+        ],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 2 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_04",
+      "label_sample_id": "synth_spill_or_obstruction_04",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_spill_or_obstruction_04_report.json",
+      "ground_truth": [
+        "spill_or_obstruction"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN",
+      "metric_error": true,
+      "primary_cause": "VLM_FACT",
+      "contributing_causes": [
+        "ORCHESTRATION",
+        "OCR_DET"
+      ],
+      "layer": "model_perception",
+      "evidence": [
+        "facts仅1条电源线（椅子下方），obstructions=[]；已执行obstruction补漏仍为空。",
+        "缺少obstructs与path impact，规则无候选。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F1"
+      ],
+      "key_facts": {
+        "items": [],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 1 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签"
+      }
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_05",
+      "label_sample_id": "synth_spill_or_obstruction_05",
+      "report_file": "reports/final_risk_eval_integrated/multi/synth_spill_or_obstruction_05_report.json",
+      "ground_truth": [
+        "spill_or_obstruction"
+      ],
+      "predicted_positive": [],
+      "predicted_abstain": [],
+      "predicted_rejected": [],
+      "outcome": "FN",
+      "metric_error": true,
+      "primary_cause": "ORCHESTRATION",
+      "contributing_causes": [
+        "VLM_FACT",
+        "OCR_DET"
+      ],
+      "layer": "system_orchestration",
+      "evidence": [
+        "VLM只输出3个其他仪器（含黑色箱子堆叠），没有通道/推车/凳子等有效词，也没有obstructions。",
+        "仅1次VLM调用：_missing_precheck_tasks依赖纸箱/推车/凳子/通道等lexical cue，generic名称使obstruction补漏未触发。"
+      ],
+      "near_miss_causes": [],
+      "note": "",
+      "fix_ids": [
+        "F1"
+      ],
+      "key_facts": {
+        "items": [],
+        "ppe_check_count": 0,
+        "reagent_check_count": 0,
+        "spill_count": 0,
+        "obstruction_count": 0,
+        "lab_items_note": "本地 YOLO 检测到 0 个目标；视觉模型返回 3 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签"
+      }
+    }
+  ],
+  "top_fixes": [
+    {
+      "rank": 1,
+      "id": "F1",
+      "title": "让障碍物预检成为独立、必执行的第二遍，而不是依赖词面触发",
+      "root_causes": [
+        "VLM_FACT",
+        "ORCHESTRATION",
+        "OCR_DET"
+      ],
+      "locations": [
+        {
+          "file": "src/agents.py",
+          "lines": "336-339",
+          "role": "合并提示词中的obstructions字段与示例"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "525-531",
+          "role": "_missing_precheck_tasks的障碍物lexical trigger"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "561-565",
+          "role": "obstruction补漏提示词"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "618-630",
+          "role": "补漏调度条件"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "1393-1404",
+          "role": "障碍物规则要求obstructs+path impact"
+        }
+      ],
+      "change": "对实验室场景始终执行一次obstruction专项预检；提示词加入“纸箱+篮子+推车+凳子+电线/插排+通道”组合示例，并要求每个候选输出obstructs/in_walkway/blocks_path/blocks_exit。generic物品名不能阻断补漏；补漏仍为空时保留uncertain候选而不是静默0候选。",
+      "validation_samples": [
+        "synth_spill_or_obstruction_02",
+        "synth_spill_or_obstruction_04",
+        "synth_spill_or_obstruction_05"
+      ],
+      "guard_samples": [
+        "synth_confuse_14",
+        "18471527",
+        "12703057"
+      ],
+      "expected_impact": "静态反事实：若3个FN翻转，spill recall 0.25→1.0，TP 7→10、FN 11→8，Macro F1约0.28→0.40。",
+      "confidence": "high"
+    },
+    {
+      "rank": 2,
+      "id": "F2",
+      "title": "修复flammable的结构化事实链：JSON/confidence重试、危害类别归一化、身份关联",
+      "root_causes": [
+        "SCHEMA",
+        "CONFIDENCE",
+        "OCR_DET",
+        "VLM_FACT"
+      ],
+      "locations": [
+        {
+          "file": "src/agents.py",
+          "lines": "114-124",
+          "role": "缺失/非法confidence被清为0"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "318-331",
+          "role": "热源、可燃物、relation字段提示词"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "549-555",
+          "role": "flammable补漏提示词"
+        },
+        {
+          "file": "src/lab_items.py",
+          "lines": "555-567",
+          "role": "VLM自报名被canonicalize为inventory身份"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "74-81",
+          "role": "热源词表"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "264-269",
+          "role": "hazard_class中英文映射"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "923-1057",
+          "role": "flammable规则"
+        }
+      ],
+      "change": "1) JSON截断时做一次定点重试/修复，禁止把截断输出当成功；2) 缺失confidence的heat/fuel/relation必须补字段，不能静默按0进入规则；3) 将易燃液体/可燃物等前缀映射为flammable/combustible，并允许structured_fact的明确可燃物身份；4) 禁止仅凭VLM自报名+登记表命中就把火焰等非容器对象认定为乙醇；5) 对generic heat id与具体fuel id做关系解析。",
+      "validation_samples": [
+        "synth_flammable_near_heat_03",
+        "synth_flammable_near_heat_04",
+        "synth_flammable_near_heat_02"
+      ],
+      "guard_samples": [
+        "synth_confuse_09",
+        "7518749",
+        "8851081"
+      ],
+      "expected_impact": "静态反事实：若03/04翻转，flammable recall 0→0.667，Macro F1约0.41；若同时消除04的reagent FP，Macro可到约0.44。",
+      "confidence": "medium-high"
+    },
+    {
+      "rank": 3,
+      "id": "F3",
+      "title": "补齐食品饮料别名与kind归一化，避免“看到了杯子但规则不认”",
+      "root_causes": [
+        "RULE",
+        "VLM_FACT"
+      ],
+      "locations": [
+        {
+          "file": "src/risk_rules.py",
+          "lines": "86-93",
+          "role": "FOOD_KINDS/FOOD_NAMES词表"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "394-404",
+          "role": "_is_food判定"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "1062-1097",
+          "role": "RR-FOOD-LAB-001"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "315-326",
+          "role": "食品饮料必须kind=food/drink/beverage的提示词"
+        }
+      ],
+      "change": "在FOOD_NAMES加入不锈钢杯子、保温杯、饮料杯、奶茶杯、咖啡杯等；对name/evidence含“饮品/奶茶/咖啡/饮用”且位于实验台的对象做保守canonicalization，或在合并提示词中要求同时输出is_food/is_drink/contains_food_or_drink。保留non_consumable与非实验区排除。",
+      "validation_samples": [
+        "synth_food_or_drink_03",
+        "synth_food_or_drink_04"
+      ],
+      "guard_samples": [
+        "8533087",
+        "8851081",
+        "7518749",
+        "synth_confuse_08"
+      ],
+      "expected_impact": "静态反事实：若2个FN翻转，food recall 0→0.667，TP 7→9、FN 11→9，Macro F1约0.28→0.41。",
+      "confidence": "high"
+    },
+    {
+      "rank": 4,
+      "id": "F4",
+      "title": "试剂标签预检做冲突合并与证据门控，压掉6个reagent FP",
+      "root_causes": [
+        "SCHEMA",
+        "RULE",
+        "VLM_FACT",
+        "OCR_DET"
+      ],
+      "locations": [
+        {
+          "file": "src/risk_rules.py",
+          "lines": "452-491",
+          "role": "_link_reagent_checks按item_id顺序覆盖"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "1208-1272",
+          "role": "标签状态确认/冲突逻辑"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "584-598",
+          "role": "首轮+补漏precheck直接拼接"
+        },
+        {
+          "file": "src/lab_items.py",
+          "lines": "555-567",
+          "role": "VLM自报名到inventory的身份升级"
+        }
+      ],
+      "change": "同一item_id的present/readable与missing/detached/illegible冲突时不得last-wins确认，应保留uncertain或由visible GHS/可读label反证驳回；把GHS象形标志与容器按空间关系关联；对仅由VLM声明、OCR为0且标签区域不可见的missing/illegible增加二次裁剪/复核门槛。修复火焰被登记为乙醇后又被判标签缺失的身份链。",
+      "validation_samples": [
+        "synth_confuse_11",
+        "4031319",
+        "synth_ppe_missing_05",
+        "synth_flammable_near_heat_02",
+        "synth_flammable_near_heat_04",
+        "synth_food_or_drink_04"
+      ],
+      "guard_samples": [
+        "synth_reagent_management_02",
+        "synth_reagent_management_04",
+        "synth_reagent_management_05",
+        "synth_confuse_08",
+        "synth_confuse_12"
+      ],
+      "expected_impact": "静态反事实：若6个FP全部消除，reagent precision 0.333→1.0、Macro F1约0.28→0.30、Micro F1约0.40→0.48；其中confuse_11的冲突覆盖是确定性可修，其余需模型/复核配合。",
+      "confidence": "medium"
+    },
+    {
+      "rank": 5,
+      "id": "F5",
+      "title": "PPE预检schema归一化+任务上下文门控，同时救回漏报并削减正常误报",
+      "root_causes": [
+        "SCHEMA",
+        "ORCHESTRATION",
+        "RULE",
+        "EVAL"
+      ],
+      "locations": [
+        {
+          "file": "src/agents.py",
+          "lines": "133-145",
+          "role": "_precheck_rows把缺check_type的行判为vlm_free_text"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "341-345",
+          "role": "ppe_precheck提示词"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "412-420",
+          "role": "PPE行提取"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "473-487",
+          "role": "人物/PPE补漏触发"
+        },
+        {
+          "file": "src/agents.py",
+          "lines": "538-542",
+          "role": "PPE补漏提示词"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "134-141",
+          "role": "PPE规则卡"
+        },
+        {
+          "file": "src/risk_rules.py",
+          "lines": "1130-1175",
+          "role": "PPE规则确认逻辑"
+        }
+      ],
+      "change": "当行已含visible、face/hands/body_visible和goggles/gloves/coat布尔值但缺check_type/source时，canonicalize为ppe_precheck，而不是直接判vlm_free_text；JSON失败要重试。规则确认前增加任务上下文（化学操作/液体/玻璃器皿需护目镜与手套；纯记录、显微镜观察按标注口径不硬报）。人物可见但ppe_checks为空时强制补查。",
+      "validation_samples": [
+        "synth_ppe_missing_02",
+        "synth_ppe_missing_03",
+        "synth_ppe_missing_05",
+        "synth_ppe_missing_06",
+        "8851786"
+      ],
+      "guard_samples": [
+        "synth_confuse_07",
+        "8531365",
+        "9243751",
+        "14829613",
+        "6285355",
+        "6627687"
+      ],
+      "expected_impact": "静态反事实：若ppe_missing_02翻转且3个正常PPE FP消除，PPE F1 0.50→0.80，Macro F1约0.28→0.34，正常FPR 20%→8%。",
+      "confidence": "medium-high"
+    }
+  ],
+  "evaluation_caveats": [
+    "当前为sample-level多标签评测，金标准每行只有一个risk_type；系统可输出多个positive，额外合理风险也计FP。",
+    "uncertain只计abstain，不计positive；rejected不计FP，只计入rejected_findings。",
+    "rejected_findings按“样本×risk_type”去重，不是原始finding行数；8442029两条spill rejected只计1。",
+    "正常FPR分母为25个normal样本，uncertain/rejected不算误报。",
+    "每类support仅3~5，单样本翻转会使该类recall变动25~33个百分点；Top5收益为静态反事实，未重新运行API。"
+  ]
+}
