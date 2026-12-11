@@ -23,6 +23,7 @@ from evaluate import (  # noqa: E402
 )
 from llm import describe_backend, get_llm  # noqa: E402
 from pipeline import SafetyAnalysisPipeline  # noqa: E402
+from continuous_learning import CorrectionStore  # noqa: E402
 from lab_memory import LabInventory
 from reagent_rules import check_incompatibility, load_rules as load_compat_rules
 from reagent_rules import render_markdown as render_compat_markdown
@@ -36,6 +37,7 @@ from self_evolution import (  # noqa: E402
 )
 
 CURRENT_STRATEGY = PROJECT_ROOT / "configs" / "strategy_current.json"
+CORRECTION_STORE = PROJECT_ROOT / "memory" / "yolo_corrections.json"
 
 
 # ------------------------------------------------------------------ 子命令
@@ -109,6 +111,66 @@ def cmd_feedback(args) -> None:
         print(f"  - {change}")
     print(f"确认无误后执行：python src/main.py promote --version {draft.get('version')} "
           f"--approved-by <你的姓名>")
+
+
+def cmd_correct(args) -> None:
+    """记录一条 YOLO 标签纠错，默认 pending，不立即影响识别。"""
+    store = CorrectionStore(Path(args.store))
+    aliases = [a.strip() for a in (args.aliases or "").replace("，", ",").split(",") if a.strip()]
+    record = store.record(
+        args.image,
+        args.original_label,
+        args.corrected_label,
+        args.bbox,
+        reviewer=args.reviewer or "",
+        aliases=aliases,
+    )
+    print(f"纠错已记录：{record.correction_id}（{record.status}）")
+    print(f"文件：{store.path}")
+    print(f"人工确认后执行：python src/main.py approve-correction --id {record.correction_id} "
+          f"--reviewer <确认人> --store {store.path}")
+
+
+def cmd_approve_correction(args) -> None:
+    store = CorrectionStore(Path(args.store))
+    record = store.approve(args.id, args.reviewer)
+    print(f"已确认纠错：{record.correction_id}（{record.original_label} -> {record.corrected_label}）")
+    print(f"确认人：{record.reviewer}｜文件：{store.path}")
+
+
+def cmd_list_corrections(args) -> None:
+    store = CorrectionStore(Path(args.store))
+    records = store.records(args.status)
+    if not records:
+        print("没有符合条件的 YOLO 纠错记录。")
+        return
+    print(f"YOLO 纠错记录共 {len(records)} 条：")
+    for record in records:
+        print(f"- {record.correction_id}｜{record.status}｜{record.original_label} -> "
+              f"{record.corrected_label}｜reviewer={record.reviewer or '-'}｜{record.image_path}")
+
+
+def cmd_review_queue(args) -> None:
+    path = Path(args.path)
+    if not path.exists():
+        print("复核队列为空或尚未生成。")
+        return
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if args.reason and row.get("reason") != args.reason:
+            continue
+        rows.append(row)
+    if not rows:
+        print("没有符合条件的待复核检测。")
+        return
+    print(f"待复核检测共 {len(rows)} 条：")
+    for row in rows[: args.limit]:
+        print(f"- {row.get('timestamp', '')}｜{row.get('label')} {row.get('confidence')}｜"
+              f"{row.get('reason')}｜{row.get('image_path')}")
 
 
 def cmd_promote(args) -> None:
@@ -353,6 +415,34 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reviewer", default=None, help="纠错人")
     p.add_argument("--mock", action="store_true", help="不调用模型，使用确定性规则提案")
     p.set_defaults(func=cmd_feedback)
+
+    p = sub.add_parser("correct", help="记录一条 YOLO 标签纠错（pending，不立即生效）")
+    p.add_argument("--image", required=True, help="纠错图片路径")
+    p.add_argument("--original-label", required=True, help="系统原标签")
+    p.add_argument("--corrected-label", required=True, help="人工修正标签")
+    p.add_argument("--bbox", required=True, nargs=4, type=float, metavar=("X1", "Y1", "X2", "Y2"),
+                   help="像素坐标 x1 y1 x2 y2")
+    p.add_argument("--aliases", default="", help="逗号分隔别名")
+    p.add_argument("--reviewer", default="", help="提交人")
+    p.add_argument("--store", type=Path, default=CORRECTION_STORE, help="纠错记录 JSON")
+    p.set_defaults(func=cmd_correct)
+
+    p = sub.add_parser("approve-correction", help="人工确认一条 YOLO 纠错")
+    p.add_argument("--id", required=True, help="correction_id")
+    p.add_argument("--reviewer", required=True, help="确认人姓名")
+    p.add_argument("--store", type=Path, default=CORRECTION_STORE, help="纠错记录 JSON")
+    p.set_defaults(func=cmd_approve_correction)
+
+    p = sub.add_parser("list-corrections", help="查看 YOLO 纠错记录")
+    p.add_argument("--status", choices=["pending", "approved", "rejected"], default=None)
+    p.add_argument("--store", type=Path, default=CORRECTION_STORE, help="纠错记录 JSON")
+    p.set_defaults(func=cmd_list_corrections)
+
+    p = sub.add_parser("review-queue", help="查看 YOLO 低置信度/冲突复核队列")
+    p.add_argument("--path", type=Path, default=PROJECT_ROOT / "reports" / "review_queue.jsonl")
+    p.add_argument("--reason", default="", help="按原因过滤，如 below_threshold")
+    p.add_argument("--limit", type=int, default=50)
+    p.set_defaults(func=cmd_review_queue)
 
     p = sub.add_parser("promote", help="把草案晋升为当前生效策略")
     p.add_argument("--version", required=True, help="例如 v0.2")

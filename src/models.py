@@ -104,6 +104,11 @@ class AnalysisReport:
     conflicts: List[Dict[str, Any]] = field(default_factory=list)
     #: 人工登记的试剂/物品，本次画面里命中哪些（长期记忆，见 src/lab_memory.py）
     inventory_hits: List[Dict[str, Any]] = field(default_factory=list)
+    #: 实验室物品识别结果（仪器/设施/试剂），见 src/lab_items.py
+    lab_items: List[Dict[str, Any]] = field(default_factory=list)
+    lab_items_note: str = ""
+    #: 容器内化学相/过程状态（HeinSight 可选模块），不是试剂名称
+    process_states: List[Dict[str, Any]] = field(default_factory=list)
     #: 试剂两两相容性警告（见 src/reagent_rules.py），与视觉识别无关，是规则推理
     incompatibility: List[Dict[str, Any]] = field(default_factory=list)
     #: 分析失败记录。任何一帧的模型调用彻底失败都会记在这里——
@@ -135,6 +140,11 @@ class AnalysisReport:
             "conflict_count": len(self.conflicts),
             "analysis_failed": self.failed,
             "analysis_error_count": len(self.analysis_errors),
+            "lab_item_count": len(self.lab_items),
+            "instrument_count": sum(1 for x in self.lab_items if x.get("category") != "试剂"),
+            "reagent_count": sum(1 for x in self.lab_items if x.get("category") == "试剂" and x.get("name") != "未确认试剂"),
+            "unidentified_reagent_count": sum(1 for x in self.lab_items if x.get("name") == "未确认试剂"),
+            "process_state_count": len(self.process_states),
         }
 
     def to_dict(self) -> Dict[str, Any]:
@@ -155,6 +165,9 @@ class AnalysisReport:
             "findings": [f.to_dict() for f in self.findings],
             "conflicts": self.conflicts,
             "inventory_hits": self.inventory_hits,
+            "lab_items": self.lab_items,
+            "lab_items_note": self.lab_items_note,
+            "process_states": self.process_states,
             "incompatibility": self.incompatibility,
             "analysis_errors": self.analysis_errors,
             "traces": [t.to_dict() for t in self.traces],

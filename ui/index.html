@@ -58,6 +58,9 @@
     color: var(--muted); background: #f8fafc; cursor: pointer; transition: .15s;
   }
   .dropzone:hover, .dropzone.drag { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .dropzone:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid #93c5fd; outline-offset: 2px;
+  }
   .dropzone strong { display: block; color: var(--text); margin-bottom: 6px; font-size: 14px; }
   .dropzone.drag strong { color: var(--blue); }
   #preview { margin-top: 12px; display: none; }
@@ -65,9 +68,13 @@
   .field { margin-top: 12px; }
   .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
   select, input[type=text], textarea {
-    width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
+    width: 100%; max-width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
     font: inherit; background: #fff; color: var(--text);
   }
+  .row > div, .card, .panel, .risk { min-width: 0; }
+  .kv dd, .risk dd { overflow-wrap: anywhere; }
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+  .table-wrap table { min-width: 520px; }
   textarea { min-height: 92px; resize: vertical; }
   .switch { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
   .switch input { width: 15px; height: 15px; accent-color: var(--blue); }
@@ -160,7 +167,7 @@
   <div>
     <section class="card">
       <h2>1. 输入</h2>
-      <div class="dropzone" id="dropzone">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择图片或视频">
         <strong>点击选择，或把图片 / 视频拖到这里</strong>
         <span id="dzHint">支持 jpg / png / webp / mp4 / mov / avi</span>
       </div>
@@ -168,7 +175,7 @@
       <div id="preview"></div>
 
       <div class="field">
-        <label>场景</label>
+        <label for="scenario">场景</label>
         <select id="scenario">
           <option value="chemistry_lab">高校化学 / 材料实验室（推荐）</option>
           <option value="materials_lab">材料制备与表征实验室</option>
@@ -196,36 +203,37 @@
 
     <section class="card">
       <h2>运行环境</h2>
-      <div class="kv" id="envKv">
+      <dl class="kv" id="envKv">
         <dt>模式</dt><dd>—</dd>
         <dt>接口地址</dt><dd>—</dd>
         <dt>模型</dt><dd>—</dd>
-      </div>
+      </dl>
       <p class="hint" id="envTip">若显示“模拟模式”，说明未配置 API Key，结果仅供演示流程。</p>
     </section>
   </div>
 
   <section class="card">
-    <div class="tabs">
-      <button class="tab active" data-panel="result">识别结果</button>
-      <button class="tab" data-panel="trace">Agent 过程</button>
-      <button class="tab" data-panel="inventory">试剂登记表</button>
-      <button class="tab" data-panel="feedback">人工纠错与自进化</button>
-      <button class="tab" data-panel="versions">策略版本</button>
-      <button class="tab" data-panel="report">报告导出</button>
+    <div class="tabs" role="tablist" aria-label="分析结果页面">
+      <button class="tab active" role="tab" aria-selected="true" aria-controls="panel-result" id="tab-result" data-panel="result">识别结果</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1">Agent 过程</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-inventory" id="tab-inventory" data-panel="inventory" tabindex="-1">试剂登记表</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-feedback" id="tab-feedback" data-panel="feedback" tabindex="-1">人工纠错与自进化</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-versions" id="tab-versions" data-panel="versions" tabindex="-1">策略版本</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-panel="settings" tabindex="-1">模型设置</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report" data-panel="report" tabindex="-1">报告导出</button>
     </div>
 
-    <div class="panel active" id="panel-result">
+    <div class="panel active" id="panel-result" role="tabpanel" aria-labelledby="tab-result" tabindex="0">
       <div id="resultBanner"></div>
       <div id="risks"><p class="empty">点击左侧「运行分析」开始。</p></div>
     </div>
 
-    <div class="panel" id="panel-trace">
+    <div class="panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" tabindex="0">
       <p class="hint">这里展示每个 Agent 的输入摘要、输出摘要、工具调用与冲突/降级记录 —— 报告中“Agent 协作机制”章节可直接引用。</p>
       <div id="traces"><p class="empty">暂无执行记录。</p></div>
     </div>
 
-    <div class="panel" id="panel-inventory">
+    <div class="panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory" tabindex="0">
       <p class="hint">识别不出的试剂在这里人工登记一次，之后一直记得：按名称/别名匹配，不按位置；
         登记表会注入识别提示词，并用于下面的相容性检查。只增不自动删。</p>
       <div class="row">
@@ -281,7 +289,7 @@
       <div id="invList" style="margin-top:12px;"></div>
     </div>
 
-    <div class="panel" id="panel-feedback">
+    <div class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" tabindex="0">
       <p class="hint">把系统判错的条目改对，系统会把它沉淀成案例记忆，并据此生成一份<b>有实质差异</b>的新策略草案。</p>
       <div class="field">
         <label>要纠正的风险类型</label>
@@ -317,12 +325,33 @@
       <div id="fbResult"></div>
     </div>
 
-    <div class="panel" id="panel-versions">
+    <div class="panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" tabindex="0">
       <p class="hint">策略版本可晋升、可回退。评测变差时回退到旧版本，是自进化闭环的一部分。</p>
       <div id="versions"></div>
     </div>
 
-    <div class="panel" id="panel-report">
+    <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0">
+      <p class="hint">支持 OpenAI 兼容接口。环境变量优先级高于此处保存的配置；API Key 仅保存在本机，不在页面回显明文。</p>
+      <div class="field" style="margin-top:0;">
+        <label for="setProvider">服务商预设</label>
+        <select id="setProvider">
+          <option value="openai">OpenAI</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="custom">自定义 OpenAI 兼容接口</option>
+        </select>
+      </div>
+      <div class="field"><label for="setBaseUrl">接口地址（base_url）</label><input id="setBaseUrl" type="text" placeholder="https://api.openai.com/v1" /></div>
+      <div class="field"><label for="setModel">模型名称</label><input id="setModel" type="text" placeholder="如 glm-4v-flash" /></div>
+      <div class="field"><label for="setApiKey">API Key</label><input id="setApiKey" type="password" autocomplete="new-password" placeholder="留空则保留已保存的 Key" /></div>
+      <div class="field">
+        <label for="setImageFormat">图片传参格式</label>
+        <select id="setImageFormat"><option value="data_uri">data_uri（OpenAI 标准）</option><option value="base64">base64（部分国内接口）</option></select>
+      </div>
+      <div class="row"><button class="secondary" id="saveSettings">保存设置</button><button class="ghost" id="testSettings">测试连接</button></div>
+      <div id="settingsMsg" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" tabindex="0">
       <div class="row" style="margin:0 0 12px;">
         <button class="ghost" id="dlMd">下载 Markdown 报告</button>
         <button class="ghost" id="dlJson">下载 JSON 结果</button>
@@ -365,6 +394,13 @@ const HAZARD_LABELS = {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+async function api(url, options = {}) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({ ok: false, error: `服务返回异常（HTTP ${res.status}）` }));
+  if (!res.ok || data.ok === false) throw new Error(data.error || `请求失败（HTTP ${res.status}）`);
+  return data;
+}
+
 /* ---------------- 启动 ---------------- */
 async function boot() {
   try {
@@ -385,6 +421,7 @@ async function boot() {
       : `纠错案例 ${informative}`);
     state.versions = data.versions || [];
     renderVersions();
+    loadSettings();
   } catch (e) {
     state.live = false;
     renderEnv({ mode: 'offline', base_url: '—', model: '—' }, false);
@@ -420,7 +457,7 @@ function renderEnv(backend, live) {
   } else {
     pill.className = 'pill mock';
     pill.textContent = '模拟模式（无 API Key）';
-    $('envTip').textContent = '未检测到 SAFETY_LLM_API_KEY，结果仅为流程演示，不可作为识别结论。';
+    $('envTip').textContent = '未配置 API Key，结果仅为流程演示。可在「模型设置」填写后使用真实分析。';
   }
   $('envKv').innerHTML =
     `<dt>模式</dt><dd>${esc(backend.mode === 'api' ? '真实模型 API' : '模拟模式')}</dd>` +
@@ -429,6 +466,57 @@ function renderEnv(backend, live) {
 }
 
 const setPill = (id, text) => { $(id).textContent = text; };
+
+/* ---------------- 模型设置 ---------------- */
+async function loadSettings() {
+  if (!state.live) return;
+  try {
+    const data = await api('/api/settings');
+    renderSettings(data.settings);
+  } catch (err) {
+    $('settingsMsg').innerHTML = `<div class="banner err" role="alert">设置读取失败：${esc(err.message)}</div>`;
+  }
+}
+
+function renderSettings(s) {
+  $('setProvider').value = s.provider || 'custom';
+  $('setBaseUrl').value = s.base_url || '';
+  $('setModel').value = s.model || '';
+  $('setApiKey').value = '';
+  $('setApiKey').placeholder = s.has_api_key ? '已配置 Key（留空保留）' : '请输入 API Key';
+  $('setImageFormat').value = s.image_format || 'data_uri';
+  $('settingsMsg').innerHTML = `<div class="banner info">当前 Key 来源：${s.key_source === 'env' ? '环境变量（优先，GUI 修改不会覆盖它）' : '本地配置文件'}。</div>`;
+}
+
+function readSettings() {
+  return {
+    provider: $('setProvider').value,
+    base_url: $('setBaseUrl').value.trim(),
+    model: $('setModel').value.trim(),
+    api_key: $('setApiKey').value.trim(),
+    image_format: $('setImageFormat').value,
+  };
+}
+
+async function saveSettings(testOnly = false) {
+  const button = $(testOnly ? 'testSettings' : 'saveSettings');
+  button.disabled = true;
+  try {
+    const data = await api(testOnly ? '/api/settings/test' : '/api/settings', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(readSettings()),
+    });
+    if (testOnly) {
+      $('settingsMsg').innerHTML = `<div class="banner info" role="status">${esc(data.message)}</div>`;
+    } else {
+      renderSettings(data.settings);
+      $('settingsMsg').innerHTML = '<div class="banner info" role="status">设置已保存。下次分析使用新配置；若 Key 来自环境变量，环境变量仍优先。</div>';
+      const res = await fetch('/api/status');
+      if (res.ok) { const status = await res.json(); renderEnv(status.backend, true); }
+    }
+  } catch (err) {
+    $('settingsMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+  } finally { button.disabled = false; }
+}
 
 /* ---------------- 试剂登记表 ---------------- */
 async function loadInventory() {
@@ -454,13 +542,14 @@ function renderInventory(data) {
       <td style="padding:5px 6px;"><button class="ghost" data-inv-del="${esc(it.name)}">删除</button></td>
     </tr>`).join('');
   $('invList').innerHTML = items.length ? `
+    <div class="table-wrap" role="region" aria-label="试剂登记表" tabindex="0">
     <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
       <tr style="color:var(--muted);text-align:left;">
         <th style="padding:4px 6px;">名称</th><th style="padding:4px 6px;">危害类别</th>
         <th style="padding:4px 6px;">存放</th><th style="padding:4px 6px;">别名</th>
         <th style="padding:4px 6px;">登记人</th><th style="padding:4px 6px;"></th></tr>
       ${rows}
-    </table>` : '<p class="empty">登记表还是空的：填上面的名称与类别，点「登记 / 更新」。</p>';
+    </table></div>` : '<p class="empty">登记表还是空的：填上面的名称与类别，点「登记 / 更新」。</p>';
   document.querySelectorAll('[data-inv-del]').forEach(btn =>
     btn.addEventListener('click', () => removeInventory(btn.dataset.invDel)));
 
@@ -487,40 +576,61 @@ async function submitInventory() {
     notes: $('invNote').value.trim(),
     hazard: $('invNote').value.trim(),
   };
-  const res = await fetch('/api/inventory', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-  });
-  const data = await res.json();
-  if (!res.ok || !data.ok) { $('invMsg').textContent = '登记失败：' + (data.error || res.status); return; }
-  $('invMsg').textContent = `已登记 ${data.item.name}（${HAZARD_LABELS[data.item.hazard_class] || data.item.hazard_class}）`;
-  $('invName').value = ''; $('invNote').value = '';
-  renderInventory(data);
+  try {
+    const data = await api('/api/inventory', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    $('invMsg').textContent = `已登记 ${data.item.name}（${HAZARD_LABELS[data.item.hazard_class] || data.item.hazard_class}）`;
+    $('invName').value = ''; $('invNote').value = '';
+    renderInventory(data);
+  } catch (err) {
+    $('invMsg').innerHTML = `<div class="banner err" role="alert">登记失败：${esc(err.message)}</div>`;
+  }
 }
 
 async function removeInventory(name) {
   if (!confirm(`从登记表删除「${name}」？删除后系统不会再记得它。`)) return;
-  const res = await fetch('/api/inventory/' + encodeURIComponent(name), { method: 'DELETE' });
-  const data = await res.json();
-  if (!res.ok || !data.ok) { $('invMsg').textContent = '删除失败：' + (data.error || res.status); return; }
-  $('invMsg').textContent = `已删除 ${name}`;
-  renderInventory(data);
+  try {
+    const data = await api('/api/inventory/' + encodeURIComponent(name), { method: 'DELETE' });
+    $('invMsg').textContent = `已删除 ${name}`;
+    renderInventory(data);
+  } catch (err) {
+    $('invMsg').innerHTML = `<div class="banner err" role="alert">删除失败：${esc(err.message)}</div>`;
+  }
+}
+
+function selectTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => {
+    const active = t === tab;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', String(active));
+    t.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab.dataset.panel));
+  if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
+  if (tab.dataset.panel === 'settings' && state.live) loadSettings();
 }
 
 /* ---------------- 事件绑定 ---------------- */
 function bindEvents() {
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      $('panel-' + tab.dataset.panel).classList.add('active');
-      if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
+  document.querySelectorAll('.tab').forEach((tab, index, tabs) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', e => {
+      const next = e.key === 'ArrowRight' ? (index + 1) % tabs.length
+        : e.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length : null;
+      if (next === null) return;
+      e.preventDefault();
+      selectTab(tabs[next]);
+      tabs[next].focus();
     });
   });
 
   const dz = $('dropzone');
   const input = $('fileInput');
   dz.addEventListener('click', () => input.click());
+  dz.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+  });
   input.addEventListener('change', () => setFile(input.files[0]));
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
@@ -532,6 +642,16 @@ function bindEvents() {
   $('dlMd').addEventListener('click', () => download('md'));
   $('dlJson').addEventListener('click', () => download('json'));
   $('twinBtn').addEventListener('click', runTwin);
+  $('saveSettings').addEventListener('click', () => saveSettings(false));
+  $('testSettings').addEventListener('click', () => saveSettings(true));
+  $('setProvider').addEventListener('change', () => {
+    const presets = {
+      openai: ['https://api.openai.com/v1', 'gpt-4o-mini'],
+      zhipu: ['https://open.bigmodel.cn/api/paas/v4', 'glm-4v-flash'],
+    };
+    const preset = presets[$('setProvider').value];
+    if (preset) { $('setBaseUrl').value = preset[0]; $('setModel').value = preset[1]; }
+  });
 }
 
 /* ---------------- 风险推演（示意性） ----------------
@@ -563,13 +683,14 @@ async function runTwin() {
       <p class="hint">${esc(data.meta)}</p>
       <img src="${data.contact_sheet}" alt="推演四情景对照"
            style="max-width:100%;border-radius:10px;margin:8px 0;" />
+      <div class="table-wrap" role="region" aria-label="风险推演情景对照" tabindex="0">
       <table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;">
         <thead><tr>
           <th style="text-align:left;padding:4px;">情景</th><th>是否触发</th>
           <th>触发时刻</th><th>推迟</th><th>最小距离</th><th style="text-align:left;">结论</th>
         </tr></thead>
         <tbody>${rows}</tbody>
-      </table>
+      </table></div>
       <p class="hint"><a href="${data.gif}" target="_blank" rel="noopener">打开推演动画（GIF）</a></p>`;
   } catch (err) {
     box.innerHTML = `<p class="hint">推演失败：${esc(err.message)}</p>`;
@@ -580,7 +701,9 @@ function setFile(file) {
   if (!file) return;
   state.file = file;
   $('dzHint').textContent = file.name + '  (' + (file.size / 1024).toFixed(0) + ' KB)';
+  if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
   const url = URL.createObjectURL(file);
+  state.previewUrl = url;
   const box = $('preview');
   box.style.display = 'block';
   box.innerHTML = file.type.startsWith('video')
@@ -606,14 +729,14 @@ async function runAnalysis() {
   fd.append('no_agent_tools', $('noAgentTools').checked);
 
   try {
-    const res = await fetch('/api/analyze', { method: 'POST', body: fd });
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || '分析失败');
+    const data = await api('/api/analyze', { method: 'POST', body: fd });
     state.report = data;
     renderReport(data);
+    selectTab($('tab-result'));
     refreshVersions();
   } catch (err) {
-    $('resultBanner').innerHTML = `<div class="banner err">分析失败：${esc(err.message)}</div>`;
+    selectTab($('tab-result'));
+    $('resultBanner').innerHTML = `<div class="banner err" role="alert">分析失败：${esc(err.message)}</div>`;
   } finally {
     btn.disabled = false;
     btn.textContent = '运行分析';
@@ -647,6 +770,7 @@ function renderReport(data) {
   if (conflicts.length) {
     html += `<div class="risk" style="border-color:#fde68a;background:#fffbeb;">
       <h3>Agent 意见冲突与仲裁</h3>
+      <div class="table-wrap" role="region" aria-label="Agent 意见冲突" tabindex="0">
       <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
         <tr style="color:var(--muted);text-align:left;">
           <th style="padding:4px 6px;">风险类型</th><th style="padding:4px 6px;">分析 Agent</th>
@@ -656,7 +780,7 @@ function renderReport(data) {
           <td style="padding:4px 6px;">${esc(SEV_LABELS[c.analysis_view] || c.analysis_view || '—')}</td>
           <td style="padding:4px 6px;">${esc(c.review_verdict)}</td>
           <td style="padding:4px 6px;">${esc(c.resolution)}</td></tr>`).join('')}
-      </table>
+      </table></div>
       <dl style="margin-top:8px;">${conflicts.map(c =>
         `<dt>${esc(RISK_LABELS[c.risk_type] || c.risk_type)}</dt><dd>${esc(c.disagreement)}</dd>`).join('')}</dl>
     </div>`;
@@ -678,11 +802,12 @@ function renderReport(data) {
     html += `<div class="risk" style="border-color:#fecaca;background:#fef2f2;">
       <h3>试剂登记表与相容性提醒</h3>
       ${hitChips ? `<p style="margin:4px 0;">登记表命中：${hitChips}</p>` : ''}
-      ${compat.length ? `<table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-        <tr style="color:var(--muted);text-align:left;">
-          <th style="padding:4px 6px;">组合</th><th style="padding:4px 6px;">级别</th>
-          <th style="padding:4px 6px;">可能的后果</th><th style="padding:4px 6px;">建议</th></tr>
-        ${rows}</table>` : '<p class="empty">登记表里没有发现已知的不相容组合（不代表绝对安全）。</p>'}
+      ${compat.length ? `<div class="table-wrap" role="region" aria-label="试剂相容性提醒" tabindex="0">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <tr style="color:var(--muted);text-align:left;">
+            <th style="padding:4px 6px;">组合</th><th style="padding:4px 6px;">级别</th>
+            <th style="padding:4px 6px;">可能的后果</th><th style="padding:4px 6px;">建议</th></tr>
+        ${rows}</table></div>` : '<p class="empty">登记表里没有发现已知的不相容组合（不代表绝对安全）。</p>'}
       <p style="margin:8px 0 0;font-size:12px;color:var(--muted);">
         基于人工登记的试剂属性与通用相容性表，属于规则提示，不能替代 SDS 与现场评估；
         标「同柜」的是登记表级提醒，与本次画面无关。</p>

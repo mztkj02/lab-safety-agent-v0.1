@@ -458,6 +458,8 @@ def promote_strategy(
     2. 开发集闸门判定为 `accepted: false` 的草案不许晋升，除非显式 `force=True`，
        并在 change_log 里留下「人工豁免」记录。
     """
+    if not re.fullmatch(r"v\d+\.\d+", str(version)):
+        raise ValueError("非法策略版本号")
     source = project_root / "versions" / f"strategy_{version}.json"
     if not source.exists():
         raise FileNotFoundError(f"找不到策略版本: {version}")
@@ -574,8 +576,13 @@ def record_gate_decision(
     fpr_margin: float = 0.02,
     miss_margin: float = 0.02,
     abs_target: float = 0.0,
+    failed_samples: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """把「开发集闸门」的判定结果写回草案，供报告与答辩引用。
+
+    `failed_samples` 记录本次闸门判错的样本明细，每项固定为
+    {"sample_id": str, "truth": str, "predicted": str}，
+    会同时写进返回的 decision 与 change_log 对应记录的 dev_metrics，方便复盘。
 
     自进化的价值不在「又生成了一版 JSON」，而在「改动有没有被证明有效」。
     早前提案生成后直接晋升，结果 v0.4 把 macro F1 从 0.500 拉到 0.397，
@@ -624,6 +631,8 @@ def record_gate_decision(
         "accepted": bool(accepted),
         "reviewer": reviewer or "auto_dev_loop",
         "decided_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        # 闸门判错的样本明细，每项 {"sample_id": str, "truth": str, "predicted": str}
+        "failed_samples": [dict(s) for s in (failed_samples or [])],
         "detail_note": (
             (reason or "候选版本在开发集上未通过闸门，已拒绝晋升并保留当前版本。")
             if not accepted else
@@ -632,6 +641,7 @@ def record_gate_decision(
     }
     for entry in data.get("change_log", []):
         if entry.get("to") == data.get("version"):
+            # dev_metrics 直接复用 decision（含 failed_samples），供复盘从 change_log 取用。
             entry["dev_metrics"] = decision
             entry["status"] = "promoted_pending_confirmation" if accepted else "rejected_by_dev_gate"
     version_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

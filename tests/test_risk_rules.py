@@ -1,0 +1,596 @@
+"""确定性风险规则引擎测试：只使用结构化事实，不调用模型或 GPU。"""
+
+from copy import deepcopy
+
+import pytest
+
+from risk_rules import MAX_HEAT_DISTANCE_CM, RISK_TYPES, RULE_CARDS, evaluate_risk
+
+
+def item(item_id, kind, name, **kwargs):
+    return {
+        "id": item_id,
+        "kind": kind,
+        "name": name,
+        "confidence": 0.95,
+        "location": "台面",
+        **kwargs,
+    }
+
+
+def relation(distance=30, **kwargs):
+    return {
+        "left_id": "heat",
+        "right_id": "fuel",
+        "distance_cm": distance,
+        "distance_verified": True,
+        "same_surface": True,
+        "protective_barrier": False,
+        "confidence": 0.95,
+        **kwargs,
+    }
+
+
+def heat_fuel_facts(**fuel_kwargs):
+    fuel = item("fuel", "reagent_container", "乙醇", hazard_class="flammable",
+                identity_source="ocr_label", location="台面右侧")
+    fuel.update(fuel_kwargs)
+    return {
+        "items": [
+            item("heat", "heat_source", "酒精灯", active=True, location="台面左侧"),
+            fuel,
+        ],
+        "relations": [relation()],
+    }
+
+
+def reagent_label_facts(**check_kwargs):
+    check = {
+        "item_id": "bottle", "check_type": "label", "source": "label_precheck",
+        "confidence": 0.95, "label_status": "missing", "label_check_complete": True,
+        "ghs_visible": False, "label_text": "",
+    }
+    check.update(check_kwargs)
+    return {
+        "items": [item("bottle", "reagent_container", "未确认试剂", source="yolo")],
+        "reagent_checks": [check],
+    }
+
+
+def only(findings, risk_type):
+    rows = [row for row in findings if row["risk_type"] == risk_type]
+    assert len(rows) == 1, rows
+    return rows[0]
+
+
+def test_rule_cards_cover_required_risk_types():
+    assert {card["risk_type"] for card in RULE_CARDS.values()} == set(RISK_TYPES)
+    for card in RULE_CARDS.values():
+        assert card["trigger"]
+        assert card["exclusions"]
+        assert card["severity"] in {"low", "medium", "high"}
+        assert card["required_facts"]
+
+
+def test_flammable_confirmed_from_linked_ocr_with_evidence_chain():
+    facts = heat_fuel_facts()
+    facts["items"][1].update({
+        "name": "未确认试剂", "hazard_class": "", "identity_source": "vlm_unconfirmed",
+    })
+    facts["ocr"] = [{
+        "item_id": "fuel", "name": "乙醇", "hazard_class": "flammable",
+        "label_text": "Ethanol 99.5%", "source": "ocr_label", "confidence": 0.96,
+    }]
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+    assert finding["rule_id"] == "RR-FLAMMABLE-HEAT-001"
+    assert finding["confidence"] >= 0.7
+    assert any(entry["fact"] == "距离与空间关系" and entry["value"]["distance_cm"] == 30
+               for entry in finding["evidence_chain"])
+    assert any(entry["fact"] == "化学身份" and entry["value"]["hazard_class"] == "flammable"
+               for entry in finding["evidence_chain"])
+
+
+@pytest.mark.parametrize("distance,expected", [
+    (MAX_HEAT_DISTANCE_CM, "confirmed"),
+    (MAX_HEAT_DISTANCE_CM + 0.01, "rejected"),
+])
+def test_flammable_distance_boundary(distance, expected):
+    facts = heat_fuel_facts()
+    facts["relations"] = [relation(distance)]
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == expected
+    if expected == "rejected":
+        assert finding["severity"] == "uncertain"
+        assert finding["confidence"] == 0.0
+
+
+def test_unknown_liquid_near_heat_is_uncertain_not_flammable():
+    facts = heat_fuel_facts()
+    facts["items"][1].update({
+        "name": "未确认试剂", "hazard_class": "", "identity_source": "vlm_unconfirmed",
+    })
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "uncertain"
+    assert finding["severity"] == "uncertain"
+    assert finding["confidence"] <= 0.49
+    assert "未确认" in finding["uncertainty"]
+
+
+def test_unverified_vlm_flammable_claim_is_uncertain():
+    facts = heat_fuel_facts(identity_source="vlm")
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "uncertain"
+
+
+@pytest.mark.parametrize("case", ["heat_off", "normal_heating", "other_surface", "barrier"])
+def test_flammable_explicit_exclusions(case):
+    facts = heat_fuel_facts()
+    if case == "heat_off":
+        facts["items"][0]["active"] = False
+    elif case == "normal_heating":
+        facts["items"][1].update({"being_heated": True, "reaction_vessel": True})
+    elif case == "other_surface":
+        facts["relations"][0]["same_surface"] = False
+    else:
+        facts["relations"][0]["protective_barrier"] = True
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "rejected"
+
+
+@pytest.mark.parametrize("distance,verified", [(None, True), (30, False), (-1, True)])
+def test_flammable_missing_or_invalid_distance_is_uncertain(distance, verified):
+    facts = heat_fuel_facts()
+    facts["relations"] = [relation(distance, distance_verified=verified)]
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "uncertain"
+
+
+def test_flammable_low_confidence_is_uncertain():
+    facts = heat_fuel_facts(confidence=0.69)
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "uncertain"
+    assert "置信度" in finding["uncertainty"]
+
+
+def test_unknown_liquid_without_heat_does_not_create_flammable_finding():
+    facts = {"items": [item("unknown", "liquid", "未知液体", identity_source="vlm_unconfirmed")]}
+    assert evaluate_risk(facts) == []
+
+
+def test_food_in_lab_is_confirmed_and_sealed_is_low():
+    facts = {
+        "scene_zone": "wet_lab",
+        "items": [item("coffee", "drink", "咖啡", open=True)],
+    }
+    finding = only(evaluate_risk(facts), "food_or_drink")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "medium"
+
+    facts["items"][0].update({"sealed": True, "open": False})
+    finding = only(evaluate_risk(facts), "food_or_drink")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "low"
+
+
+def test_food_in_break_area_is_rejected():
+    facts = {
+        "scene_zone": "break_area",
+        "items": [item("coffee", "drink", "咖啡")],
+    }
+    assert only(evaluate_risk(facts), "food_or_drink")["status"] == "rejected"
+
+
+def test_food_without_zone_is_uncertain():
+    facts = {"items": [item("coffee", "drink", "咖啡")]}
+    finding = only(evaluate_risk(facts), "food_or_drink")
+    assert finding["status"] == "uncertain"
+    assert "区域" in finding["uncertainty"]
+
+
+def test_non_consumable_experimental_sample_is_not_food_risk():
+    facts = {
+        "scene_zone": "wet_lab",
+        "items": [item("sample", "food", "培养物", non_consumable=True)],
+    }
+    assert only(evaluate_risk(facts), "food_or_drink")["status"] == "rejected"
+
+
+@pytest.mark.parametrize("chemical_handling,expected", [(False, "medium"), (True, "high")])
+def test_ppe_missing_confirmed_with_severity(chemical_handling, expected):
+    facts = {"ppe_checks": [{
+        "person_id": "p1", "location": "通风橱前", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "chemical_handling": chemical_handling, "confidence": 0.95,
+    }]}
+    finding = only(evaluate_risk(facts), "ppe_missing")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == expected
+    assert "护目镜" in finding["evidence"]
+
+
+def test_ppe_precheck_accepts_current_people_mapping():
+    facts = {"ppe_precheck": {"people": [{
+        "person_id": "p1", "location": "通风橱前", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "check_type": "ppe", "source": "ppe_precheck", "confidence": 0.95,
+    }]}}
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
+
+
+def test_ppe_free_text_source_is_uncertain_not_confirmed():
+    facts = {"ppe_checks": [{
+        "visible": True, "face_visible": True, "goggles": False,
+        "gloves": True, "coat": True, "source": "vlm_free_text", "confidence": 0.95,
+    }]}
+    finding = only(evaluate_risk(facts), "ppe_missing")
+    assert finding["status"] == "uncertain"
+    assert "自由文本" in finding["uncertainty"]
+
+
+def test_structured_vlm_ppe_precheck_is_accepted():
+    facts = {"ppe_checks": [{
+        "visible": True, "face_visible": True, "goggles": False,
+        "gloves": True, "coat": True, "check_type": "ppe", "source": "vlm",
+        "confidence": 0.95,
+    }]}
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
+
+
+@pytest.mark.parametrize("person", [
+    {"visible": True, "face_visible": False, "goggles": False, "gloves": True, "coat": True},
+    {"visible": True, "face_visible": True, "goggles": None, "gloves": True, "coat": True},
+    {"visible": False, "face_visible": True, "goggles": False, "gloves": True, "coat": True},
+])
+def test_ppe_unknown_or_occluded_is_uncertain(person):
+    finding = only(evaluate_risk({"ppe_checks": [person]}), "ppe_missing")
+    assert finding["status"] == "uncertain"
+
+
+def test_ordinary_glasses_do_not_confirm_missing_goggles():
+    facts = {"ppe_checks": [{
+        "visible": True, "face_visible": True, "goggles": None,
+        "ordinary_glasses": True, "gloves": True, "coat": True,
+    }]}
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "uncertain"
+
+
+def test_ppe_all_present_has_no_finding():
+    facts = {"ppe_checks": [{
+        "visible": True, "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": True, "gloves": True, "coat": True,
+    }]}
+    assert evaluate_risk(facts) == []
+
+
+def test_reagent_label_missing_confirmed_after_complete_dedicated_check():
+    finding = only(evaluate_risk(reagent_label_facts()), "reagent_management")
+    assert finding["status"] == "confirmed"
+    assert finding["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert finding["severity"] == "medium"
+    assert any(entry["fact"] == "逐容器标签预检查" and entry["source"] == "label_precheck"
+               for entry in finding["evidence_chain"])
+
+
+def test_label_back_facing_with_ghs_visible_is_rejected():
+    facts = reagent_label_facts(label_status="back_facing", ghs_visible=True)
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "rejected"
+    assert "GHS" in finding["evidence"]
+
+
+def test_label_missing_claim_conflicts_with_visible_ghs_is_uncertain():
+    facts = reagent_label_facts(ghs_visible=True)
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_reagent_label_incomplete_check_is_uncertain():
+    facts = reagent_label_facts(label_check_complete=False)
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_generic_vlm_label_claim_is_uncertain_not_confirmed():
+    facts = {"items": [item("bottle", "reagent_container", "未确认试剂", source="vlm",
+                            label_status="missing", label_check_complete=True,
+                            ghs_visible=False, label_text="")]}
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "uncertain"
+    assert "自由文本" in finding["uncertainty"]
+
+
+def test_free_text_label_evidence_without_precheck_creates_no_finding():
+    facts = {"items": [item("bottle", "reagent_container", "未确认试剂", source="vlm",
+                            evidence="试剂瓶没有标签")]}
+    assert evaluate_risk(facts) == []
+
+
+def test_reagent_label_precheck_low_confidence_is_uncertain():
+    facts = reagent_label_facts(confidence=0.69)
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_structured_vlm_label_precheck_is_accepted_but_free_text_is_not():
+    facts = reagent_label_facts(source="vlm", check_type="label")
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
+
+
+def test_reagent_precheck_containers_mapping_is_supported():
+    facts = reagent_label_facts()
+    facts["reagent_precheck"] = {"containers": facts.pop("reagent_checks")}
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
+
+
+def test_reagent_precheck_links_generic_named_bottle():
+    facts = {
+        "items": [item("bottle", "container", "棕色瓶子", source="vlm", category="容器")],
+        "reagent_checks": [{
+            "item_id": "bottle", "check_type": "label", "source": "label_precheck",
+            "label_status": "missing", "label_check_complete": True,
+            "ghs_visible": False, "label_text": "", "confidence": 0.9,
+        }],
+    }
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
+
+
+def test_reagent_precheck_does_not_mark_glassware_as_reagent():
+    facts = {
+        "items": [item("beaker", "container", "烧杯", source="vlm", category="玻璃器皿")],
+        "reagent_checks": [{
+            "item_id": "beaker", "check_type": "label", "source": "label_precheck",
+            "label_status": "missing", "label_check_complete": True,
+            "ghs_visible": False, "label_text": "", "confidence": 0.9,
+        }],
+    }
+    assert evaluate_risk(facts) == []
+
+
+def test_readable_label_is_not_reported_as_missing():
+    facts = {"items": [item("bottle", "reagent_container", "乙醇", source="ocr_label",
+                            label_status="present", label_check_complete=True,
+                            ghs_visible=True, label_text="Ethanol")]}
+    assert evaluate_risk(facts) == []
+
+
+def test_inventory_hit_alone_does_not_prove_missing_label():
+    facts = {
+        "items": [item("bottle", "reagent_container", "乙醇", source="yolo", inventory_id="inv1")],
+        "inventory": [{"item_id": "inv1", "name": "乙醇", "hazard_class": "flammable"}],
+    }
+    assert evaluate_risk(facts) == []
+
+
+def test_open_corrosive_reagent_near_people_is_high():
+    facts = {"items": [item("bottle", "reagent_container", "盐酸", source="ocr_label",
+                            hazard_class="acid", open=True, near_people=True)]}
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "confirmed"
+    assert finding["rule_id"] == "RR-REAGENT-OPEN-001"
+    assert finding["severity"] == "high"
+
+
+def test_reagent_and_food_same_storage_is_confirmed():
+    facts = {"items": [
+        item("bottle", "reagent_container", "乙醇", source="inventory", storage="柜A"),
+        item("food", "drink", "咖啡", storage="柜A"),
+    ]}
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "confirmed"
+    assert finding["rule_id"] == "RR-REAGENT-COSTORAGE-001"
+
+
+def test_reagent_on_floor_blocking_path_is_high():
+    facts = {"items": [item("bottle", "reagent_container", "乙醇", source="reagent_precheck",
+                            on_floor=True, in_aisle=True, blocks_path=True)]}
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "confirmed"
+    assert finding["rule_id"] == "RR-REAGENT-PLACEMENT-001"
+    assert finding["severity"] == "high"
+
+
+@pytest.mark.parametrize("observation", [
+    {"reflection_only": True},
+    {"appearance": "shadow"},
+    {"appearance": "floor_texture"},
+])
+def test_spill_reflection_shadow_and_texture_are_rejected(observation):
+    facts = {"spills": [{"id": "s1", "kind": "liquid", "confidence": 0.95,
+                         "liquid_visible": True, "bounded": True, **observation}]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
+
+
+@pytest.mark.parametrize("missing", ["bounded", "reflection_only"])
+def test_spill_missing_boundary_or_reflection_check_is_uncertain(missing):
+    row = {"id": "s1", "kind": "liquid", "confidence": 0.95,
+           "liquid_visible": True, "bounded": True, "reflection_only": False}
+    row.pop(missing)
+    assert only(evaluate_risk({"spills": [row]}), "spill_or_obstruction")["status"] == "uncertain"
+
+
+@pytest.mark.parametrize("in_walkway,expected", [(False, "medium"), (True, "high")])
+def test_spill_confirmed_with_severity(in_walkway, expected):
+    facts = {"spills": [{
+        "id": "s1", "kind": "liquid", "confidence": 0.95, "location": "地面",
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "in_walkway": in_walkway,
+    }]}
+    finding = only(evaluate_risk(facts), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == expected
+
+
+def test_contained_liquid_without_leak_is_rejected():
+    facts = {"spills": [{
+        "id": "s1", "kind": "liquid", "confidence": 0.95,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "contained": True, "leaking": False,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
+
+
+def test_isolated_maintenance_with_warning_is_rejected():
+    facts = {"spills": [{
+        "id": "s1", "kind": "liquid", "confidence": 0.95,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "maintenance": True, "isolated": True, "warning_sign": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
+
+
+def test_obstruction_blocking_exit_is_high():
+    facts = {"obstructions": [{
+        "id": "o1", "kind": "obstruction", "confidence": 0.95,
+        "obstructs": True, "blocks_exit": True,
+    }]}
+    finding = only(evaluate_risk(facts), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+
+
+def test_obstruction_without_path_impact_is_uncertain():
+    facts = {"obstructions": [{
+        "id": "o1", "kind": "obstruction", "confidence": 0.95, "obstructs": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_trusted_chemical_equality_propagates_verified_identity():
+    facts = heat_fuel_facts()
+    facts["items"][1].update({
+        "name": "未确认试剂", "hazard_class": "", "identity_source": "vlm_unconfirmed",
+    })
+    facts["items"].append(item("reference", "reagent_container", "乙醇", source="inventory",
+                               hazard_class="flammable", inventory_id="inv1"))
+    facts["inventory"] = [{"item_id": "inv1", "name": "乙醇", "hazard_class": "flammable"}]
+    facts["chemical_equalities"] = [{
+        "left_id": "fuel", "right_id": "reference", "equal": True,
+        "source": "manual", "confidence": 0.95,
+    }]
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+
+
+def test_untrusted_chemical_equality_does_not_confirm_identity():
+    facts = heat_fuel_facts()
+    facts["items"][1].update({
+        "name": "未确认试剂", "hazard_class": "", "identity_source": "vlm_unconfirmed",
+    })
+    facts["items"].append(item("reference", "reagent_container", "乙醇", source="inventory",
+                               hazard_class="flammable", inventory_id="inv1"))
+    facts["inventory"] = [{"item_id": "inv1", "name": "乙醇", "hazard_class": "flammable"}]
+    facts["chemical_equalities"] = [{
+        "left_id": "fuel", "right_id": "reference", "equal": True,
+        "source": "vlm", "confidence": 0.95,
+    }]
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "uncertain"
+
+
+def test_label_missing_with_unknown_ghs_visibility_is_uncertain():
+    facts = reagent_label_facts(ghs_visible=None)
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_contained_liquid_with_unknown_leak_status_is_uncertain():
+    facts = {"spills": [{
+        "id": "s1", "kind": "liquid", "confidence": 0.95,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "contained": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_open_heated_vessel_is_not_dismissed_as_normal_heating():
+    facts = heat_fuel_facts(being_heated=True, reaction_vessel=True, open=True)
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+
+
+@pytest.mark.parametrize("kind,category,name", [
+    ("饮料", "食品", "珍珠奶茶"),
+    ("其他仪器", "其他仪器", "不锈钢保温杯"),
+    ("drink", "other", "water cup"),
+    ("food/drink/beverage", "其他仪器", ""),
+])
+def test_food_chinese_and_container_names_are_structured_food_facts(kind, category, name):
+    facts = {
+        "scene_zone": "wet_lab",
+        "items": [item("food", kind, name, category=category)],
+    }
+    assert only(evaluate_risk(facts), "food_or_drink")["status"] == "confirmed"
+
+
+def test_combustible_plastic_touching_active_heat_is_confirmed():
+    facts = heat_fuel_facts()
+    facts["items"][1] = item(
+        "fuel", "plastic", "塑料量筒", material="plastic", hazard_class="combustible",
+        identity_source="structured_fact", location="热源旁",
+    )
+    facts["relations"] = [relation(
+        None, distance_verified=True, touching=True, directly_adjacent=True,
+    )]
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+    assert "直接接触/紧贴" in finding["evidence"]
+
+
+def test_untrusted_combustible_material_claim_remains_uncertain():
+    facts = heat_fuel_facts()
+    facts["items"][1] = item(
+        "fuel", "plastic", "塑料量筒", material="plastic", source="vlm",
+        location="热源旁",
+    )
+    facts["relations"] = [relation(None, distance_verified=True, touching=True)]
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "uncertain"
+
+
+def test_chinese_obstruction_kind_is_confirmed():
+    facts = {"obstructions": [{
+        "id": "o1", "kind": "障碍物", "confidence": 0.9,
+        "obstructs": True, "in_walkway": True, "blocks_path": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "confirmed"
+
+
+def test_obstruction_field_overrides_object_kind():
+    facts = {"obstructions": [{
+        "id": "cable", "kind": "电缆", "confidence": 0.99,
+        "obstructs": True, "in_walkway": True, "blocks_path": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "confirmed"
+
+
+def test_heat_active_is_extracted_only_from_direct_observation_cues():
+    facts = heat_fuel_facts()
+    facts["items"][0].pop("active")
+    facts["items"][0]["evidence"] = "点燃的火焰"
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+    facts["items"][0]["evidence"] = "酒精灯未点燃，面板全暗"
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "rejected"
+
+
+def test_chinese_liquid_leak_kind_is_confirmed():
+    facts = {"spills": [{
+        "id": "s1", "kind": "液体泄漏", "confidence": 0.9,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "confirmed"
+
+
+def test_chinese_hazard_and_inventory_source_aliases_are_normalized():
+    facts = heat_fuel_facts(hazard_class="易燃", identity_source="库存", source="库存")
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+
+
+def test_engine_is_deterministic_and_does_not_mutate_facts():
+    facts = heat_fuel_facts()
+    before = deepcopy(facts)
+    first = evaluate_risk(facts)
+    second = evaluate_risk(facts)
+    assert first == second
+    assert facts == before
+
+
+def test_invalid_facts_type_is_rejected():
+    with pytest.raises(TypeError):
+        evaluate_risk([])

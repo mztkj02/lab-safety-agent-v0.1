@@ -34,6 +34,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from evaluate import (  # noqa: E402
+    POSITIVE_STATUSES,
     _iter_report_files,
     evaluate_run,
     load_costs,
@@ -297,7 +298,7 @@ def write_run_manifest(out_dir: Path, name: str, samples: List[Dict[str, str]],
 def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir: Path,
                 sleep: float = 0.0, resume: bool = False, workers: int = 1,
                 dev_labels_path: Optional[Path] = None,
-                gate: bool = True, gate_margin: float = 0.0, gate_fpr_margin: float = 0.02,
+                gate: bool = True, gate_margin: float = 0.02, gate_fpr_margin: float = 0.02,
                 reviewer: str = "", gate_miss_margin: float = 0.02,
                 gate_abs_target: float = 0.0) -> None:
     """在开发集上完成若干轮「纠错 -> 提案 -> 开发集验证 -> 晋升/拒绝」。
@@ -306,6 +307,9 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
     macro F1 提升（>= gate_margin）才允许写入当前策略；否则记为
     `rejected_by_dev_gate` 并保留原版本——这正是 v0.4 把 F1 从 0.500 拉低到
     0.397 却照样生效的那个漏洞。
+
+    默认 `gate_margin=0.02`：同一配置连跑两次，macro F1 实测能差 0.03~0.11，
+    门槛设 0 等于把纯噪声当成「进化有效」，候选版本会靠运气晋升。
 
     闸门有四道，缺一不可：
     1. macro F1 不降（`gate_margin`）；
@@ -347,6 +351,9 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
                       mock, "multi_agent", sleep=sleep, resume=resume,
                       strategy_path=draft, workers=workers)
             after = _dev_metrics(samples, post_dir, dev_labels_path)
+            # 失败样本留档：闸门拒绝时只有 F1 差额说不清错在哪，失败样本能直接指向具体图片。
+            # 读取口径与 _collect_cases_from_predictions 一致（共用 _iter_report_predictions）。
+            failed_samples = _collect_failed_samples(samples, post_dir)
             before_f1 = before.get("macro", {}).get("f1", 0.0)
             after_f1 = after.get("macro", {}).get("f1", 0.0)
             before_fpr = before.get("false_positive_rate", 0.0)
@@ -367,11 +374,13 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
                   f"（上限 +{gate_fpr_margin:.2f}）｜漏报率 {before_miss:.3f} -> {after_miss:.3f}"
                   f"（上限 +{gate_miss_margin:.2f}）"
                   + (f"｜绝对目标 <{gate_abs_target:.2f}" if gate_abs_target > 0 else "")
+                  + f"｜失败样本 {len(failed_samples)} 条"
                   + f" => {'通过' if accepted else '拒绝'}")
             record_gate_decision(PROJECT_ROOT, draft, before, after, accepted,
                                  reviewer=reviewer or "auto_dev_loop", margin=gate_margin,
                                  fpr_margin=gate_fpr_margin, miss_margin=gate_miss_margin,
-                                 abs_target=gate_abs_target)
+                                 abs_target=gate_abs_target,
+                                 failed_samples=failed_samples)
 
         if accepted:
             promote_strategy(
@@ -382,6 +391,26 @@ def auto_evolve(samples: List[Dict[str, str]], rounds: int, mock: bool, work_dir
             print(f"  已晋升策略 {version}")
         else:
             print(f"  候选策略 {version} 被拒绝，当前策略保持不变（版本文件保留可追溯）")
+
+
+def _iter_report_predictions(samples: List[Dict[str, str]], reports_dir: Path):
+    """逐个样本读出「真值 + 报告里的风险类型集合」。
+
+    `_collect_cases_from_predictions` 与闸门的失败样本记录共用这一段：
+    报告文件的命名规则、findings 状态过滤口径只写一次，避免两处慢慢跑偏。
+    """
+    for row in samples:
+        sample_id = row["sample_id"]
+        truth = row.get("risk_type") or "normal"
+        report_path = reports_dir / f"{normalize_sample_id(sample_id)}_report.json"
+        if not report_path.exists():
+            continue
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        predicted: Set[str] = {
+            f["risk_type"] for f in report.get("findings", [])
+            if f.get("status") in POSITIVE_STATUSES
+        }
+        yield sample_id, truth, report, predicted
 
 
 def _collect_cases_from_predictions(samples: List[Dict[str, str]], reports_dir: Path) -> List[Dict]:
@@ -398,18 +427,7 @@ def _collect_cases_from_predictions(samples: List[Dict[str, str]], reports_dir: 
     所以现在照常入库，只是 `original_risk_type` 记为 normal、`kind` 标成 miss。
     """
     cases: List[Dict] = []
-    for row in samples:
-        sample_id = row["sample_id"]
-        truth = row.get("risk_type") or "normal"
-        report_path = reports_dir / f"{normalize_sample_id(sample_id)}_report.json"
-        if not report_path.exists():
-            continue
-        report = json.loads(report_path.read_text(encoding="utf-8"))
-        predicted: Set[str] = {
-            f["risk_type"] for f in report.get("findings", [])
-            if f.get("status") in ("confirmed", "simulated", "analyzed")
-        }
-
+    for sample_id, truth, report, predicted in _iter_report_predictions(samples, reports_dir):
         if truth == "normal":
             for wrong in predicted:
                 cases.append(_case(sample_id, report, wrong, "normal",
@@ -431,6 +449,44 @@ def _collect_cases_from_predictions(samples: List[Dict[str, str]], reports_dir: 
                     kind="miss",
                 ))
     return cases
+
+
+def _collect_failed_samples(samples: List[Dict[str, str]],
+                            reports_dir: Path) -> List[Dict[str, str]]:
+    """收集开发集上「预测与真值不一致」的样本，供闸门决策留档。
+
+    结构固定为 {sample_id, truth, predicted}：`truth` 是标注里的 risk_type，
+    `predicted` 是报告 findings 的风险类型排序后逗号连接（无 findings 记空串，
+    报告缺失记 `<missing_report>`）。
+
+    注意：真值 normal 且系统没报任何风险是**判对**，不算失败样本——直接拿
+    空串和 "normal" 比字符串会把开发集里 23 条正常样本全记成失败。
+
+    另注：当前开发集/测试集都假设**单标签样本**（一个 sample_id 只对应一行标注）。
+    若将来出现多标签（同 id 多行），此处需按 sample_id 聚合真值后再比对，否则
+    「预测恰好等于多标签全集」会被误记成失败。
+    """
+    failed: List[Dict[str, str]] = []
+    seen: Set[str] = set()
+    for sample_id, truth, _report, predicted in _iter_report_predictions(samples, reports_dir):
+        seen.add(sample_id)
+        truth_set = {truth} if truth != "normal" else set()
+        if predicted == truth_set:
+            continue
+        failed.append({
+            "sample_id": sample_id,
+            "truth": truth,
+            "predicted": ",".join(sorted(predicted)),
+        })
+    # 报告缺失的风险样本：闸门指标里它按「空预测」算漏报（会拒掉候选），
+    # 但上面的循环对缺报告样本直接跳过，若不补，拒绝时留档清单会对不上账。
+    for row in samples:
+        sample_id = row["sample_id"]
+        truth = row.get("risk_type") or "normal"
+        if sample_id in seen or truth == "normal":
+            continue
+        failed.append({"sample_id": sample_id, "truth": truth, "predicted": "<missing_report>"})
+    return failed
 
 
 def _case(sample_id: str, report: Dict, original: str, corrected: str, note: str,
@@ -458,8 +514,9 @@ def main() -> None:
                         help="关闭开发集闸门（不推荐：关掉就等于候选版本一律晋升，v0.4 的退步就是这么来的）")
     parser.add_argument("--gate-fpr-margin", type=float, default=0.02,
                         help="闸门允许的误报率上升上限（默认 0.02；想更严可设 0.0）")
-    parser.add_argument("--gate-margin", type=float, default=0.0,
-                        help="开发集闸门要求的最小提升（macro F1 绝对值），默认 0 表示不许变差")
+    parser.add_argument("--gate-margin", type=float, default=0.02,
+                        help="开发集闸门要求的最小提升（macro F1 绝对值）。防噪声，默认 0.02："
+                             "同配置两次运行 F1 实测能差 0.03~0.11，设 0 会把噪声当提升")
     parser.add_argument("--gate-miss-margin", type=float, default=0.02,
                         help="闸门允许的漏报率上升上限（默认 0.02；只看 F1 会拿漏报换误报）")
     parser.add_argument("--gate-abs-target", type=float, default=0.0,

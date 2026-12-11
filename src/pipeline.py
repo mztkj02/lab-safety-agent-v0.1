@@ -3,8 +3,9 @@
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from agents import (
     BaselineAnalyzer,
@@ -17,8 +18,17 @@ from models import AgentTrace, AnalysisReport, RiskFinding
 from toolkit import ToolRegistry
 from tools import CaseMemory, SafetyRuleRetriever, ToolLogger, VideoFrameExtractor
 from lab_memory import LabInventory
+from lab_items import LabItem, LabItemRecognizer, merge_frame_items, render_prompt_block
+from lab_yolo import LabYoloDetector, default_weights as default_lab_yolo_weights
+from chemical_phase import (
+    ChemicalPhaseDetector,
+    default_weights as default_chem_phase_weights,
+    merge_frame_states,
+    render_prompt_block as render_process_block,
+)
 from reagent_rules import check_incompatibility, load_rules as load_compat_rules
 from reagent_rules import render_markdown as render_compat_markdown
+from risk_rules import arbitrate_findings, evaluate_risk, normalize_item_rows
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
 VIDEO_SUFFIXES = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
@@ -53,6 +63,7 @@ class SafetyAnalysisPipeline:
             "use_memory": bool(flags.get("use_memory", True)),
             "use_review_agent": bool(flags.get("use_review_agent", True)),
             "use_agent_tools": bool(flags.get("use_agent_tools", True)),
+            "use_risk_rules": bool(flags.get("use_risk_rules", True)),
         }
 
         # 工具调用日志默认写 reports/tool_calls.jsonl；
@@ -67,7 +78,17 @@ class SafetyAnalysisPipeline:
         # 这是「人工标注一次、以后一直记得」的载体，位置会变，按名字检索。
         self.inventory = LabInventory(project_root / "memory" / "lab_inventory.json")
         self.inventory_block = self.inventory.prompt_block()
+        self.lab_item_recognizer: Optional[LabItemRecognizer] = None
+        taxonomy_path = project_root / "knowledge" / "lab_items_taxonomy.json"
+        if taxonomy_path.exists():
+            self.lab_item_recognizer = LabItemRecognizer(
+                self.llm,
+                taxonomy_path,
+                project_root / "memory" / "lab_inventory.json",
+                yolo_detector=LabYoloDetector(default_lab_yolo_weights(project_root)),
+            )
         self.compat_rules = load_compat_rules()
+        self.chem_phase_detector = ChemicalPhaseDetector(default_chem_phase_weights(project_root))
 
     # ------------------------------------------------------------ 主入口
     def analyze(self, input_path: Path, scenario: str, output_dir: Path) -> AnalysisReport:
@@ -86,6 +107,14 @@ class SafetyAnalysisPipeline:
 
         image_paths = self._resolve_inputs(input_path, output_dir)
         frame_results: List[Tuple[int, str, List[RiskFinding]]] = []
+        frame_lab_items: List[Tuple[str, List[LabItem]]] = []
+        frame_process_states: List[Tuple[str, List[Dict[str, Any]]]] = []
+        frame_risk_facts: List[Dict[str, Any]] = []
+        frame_rule_findings: List[Dict[str, Any]] = []
+        lab_item_notes: List[str] = []
+        self._inventory_items = self.inventory.items()
+        self._frame_risk_facts = frame_risk_facts
+        self._frame_rule_findings = frame_rule_findings
 
         if self.analysis_mode == "baseline":
             analyzer = BaselineAnalyzer(self.llm, self.strategy)
@@ -96,21 +125,34 @@ class SafetyAnalysisPipeline:
         else:
             registry = self._build_registry(output_dir) if self.flags["use_agent_tools"] else None
             for idx, (image_path, _ts) in enumerate(image_paths):
+                lab_items, lab_note, process_states = self._recognize_frame_items(image_path)
+                frame_lab_items.append((image_path.name, lab_items))
+                if registry is not None:
+                    registry.set_object_results(image_path, normalize_item_rows([x.to_dict() for x in lab_items]))
+                if lab_note:
+                    lab_item_notes.append(lab_note)
+                frame_process_states.append((image_path.name, process_states))
                 findings, frame_traces = self._analyze_frame(
-                    image_path, scenario, registry, frame_index=idx
+                    image_path, scenario, registry, frame_index=idx,
+                    lab_items=lab_items, lab_items_note=lab_note,
+                    process_states=process_states,
                 )
                 traces.extend(frame_traces)
                 frame_results.append((idx, image_path.name, findings))
 
         total_frames = len(image_paths)
         merged = self._temporal_fuse(frame_results, image_paths)
+        merged_lab_items = merge_frame_items(frame_lab_items)
+        merged_process_states = merge_frame_states(frame_process_states)
+        lab_items_note = "；".join(dict.fromkeys(lab_item_notes))
         conflicts = self._collect_conflicts(merged)
 
         # 登记表命中：把「画面里出现了哪些登记过的试剂」找出来。
-        # 只靠文件名与结论文本匹配，不做图像反解——这是有意为之的保守做法：
-        # 匹配不到就当没看见，不会凭空编一个试剂名字。
+        # 文本来源包括物品识别结果，但仍只做保守匹配，不凭空补试剂名。
         scene_text = " ".join(
-            [input_path.name] + [f"{f.evidence} {f.location}" for f in merged]
+            [input_path.name]
+            + [f"{f.evidence} {f.location}" for f in merged]
+            + [f"{x.get('name', '')} {x.get('label_text', '')} {x.get('evidence', '')}" for x in merged_lab_items]
         )
         inventory_hits = self.inventory.find(scene_text)
         scene_warnings = check_incompatibility(inventory_hits, self.compat_rules)
@@ -148,6 +190,11 @@ class SafetyAnalysisPipeline:
                 "max_video_frames": self.max_video_frames,
                 "model": getattr(self.llm, "model", "mock"),
                 "analysis_mode": self.analysis_mode,
+                "lab_item_recognition": self.analysis_mode != "baseline",
+                "chemical_phase_recognition": self.analysis_mode != "baseline" and self.chem_phase_detector.available,
+                "deterministic_risk_rules": self.flags["use_risk_rules"],
+                "risk_facts": frame_risk_facts,
+                "rule_findings": frame_rule_findings,
             },
             frame_count=total_frames,
             generated_at=time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -157,6 +204,9 @@ class SafetyAnalysisPipeline:
             conflicts=conflicts,
             analysis_errors=analysis_errors,
             inventory_hits=inventory_hits,
+            lab_items=merged_lab_items,
+            lab_items_note=lab_items_note,
+            process_states=merged_process_states,
             incompatibility=scene_warnings + cabinet_warnings,
         )
         self._save_report(report, output_dir)
@@ -168,8 +218,67 @@ class SafetyAnalysisPipeline:
         return report
 
     # ------------------------------------------------------------ 单帧处理
+    def _detect_process_states(self, image_path: Path) -> List[Dict[str, Any]]:
+        if self.chem_phase_detector.available and not self.llm.is_simulated:
+            return self.chem_phase_detector.detect(image_path)
+        return []
+
+    def _recognize_frame_items(
+        self, image_path: Path,
+    ) -> Tuple[List[LabItem], str, List[Dict[str, Any]]]:
+        """物品识别的三个分支与化学相检测互不依赖，并行后按原顺序合并。"""
+        recognizer = self.lab_item_recognizer
+        if recognizer is None:
+            return [], "实验室物品词表缺失，本轮跳过物品识别", self._detect_process_states(image_path)
+        if getattr(recognizer.llm, "is_simulated", False):
+            items, note = recognizer.recognize(image_path)
+            return items, note, self._detect_process_states(image_path)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            yolo_future = pool.submit(recognizer._yolo_items, image_path)
+            ocr_future = pool.submit(recognizer._ocr_reagents, image_path)
+            vlm_future = pool.submit(recognizer._vlm_items, image_path)
+            phase_future = pool.submit(self._detect_process_states, image_path)
+            yolo_items, yolo_note = yolo_future.result()
+            ocr_items, ocr_note = ocr_future.result()
+            vlm_items, vlm_note = vlm_future.result()
+            process_states = phase_future.result()
+
+        # 合并顺序与 LabItemRecognizer.recognize 完全一致，并行只改变耗时，不改变输出。
+        merged: Dict[Tuple[str, str], LabItem] = {}
+        for item in yolo_items:
+            merged[(item.name, item.category)] = item
+        for item in vlm_items:
+            key = (item.name, item.category)
+            if key in merged:
+                old = merged[key]
+                old.confidence = max(old.confidence, item.confidence)
+                old.source = "yolo+vlm" if old.source == "yolo" else old.source
+                old.location = item.location or old.location
+                old.evidence = (old.evidence + "；" + item.evidence).strip("；")
+                old.uncertainty = item.uncertainty or old.uncertainty
+            else:
+                merged[key] = item
+        for item in ocr_items:
+            key = (item.name, item.category)
+            if key in merged:
+                old = merged[key]
+                old.confidence = max(old.confidence, item.confidence)
+                old.source = "ocr_label"
+                old.label_text = item.label_text or old.label_text
+                old.inventory_id = item.inventory_id or old.inventory_id
+                old.evidence = item.evidence or old.evidence
+                old.location = item.location or old.location
+                old.uncertainty = ""
+            else:
+                merged[key] = item
+        note = "；".join(x for x in (yolo_note, vlm_note, ocr_note) if x)
+        return list(merged.values()), note, process_states
+
     def _analyze_frame(
-        self, image_path: Path, scenario: str, registry: ToolRegistry | None, frame_index: int
+        self, image_path: Path, scenario: str, registry: ToolRegistry | None, frame_index: int,
+        lab_items: Optional[List[LabItem]] = None, lab_items_note: str = "",
+        process_states: Optional[List[Dict[str, Any]]] = None,
     ) -> Tuple[List[RiskFinding], List[AgentTrace]]:
         traces: List[AgentTrace] = []
 
@@ -182,8 +291,12 @@ class SafetyAnalysisPipeline:
             self.llm, self.strategy, registry=registry,
             inventory_block=self.inventory_block,
             feedback_block=feedback_block,
+            lab_items_block=render_prompt_block(lab_items or []),
+            process_states_block=render_process_block(process_states or []),
             # 只有多 Agent 形态才做工具规划；baseline 保持「单模型直出」不变
             plan_tools=self.analysis_mode != "baseline",
+            lab_items=normalize_item_rows([x.to_dict() for x in (lab_items or [])]),
+            inventory_items=getattr(self, "_inventory_items", []),
         )
         perception, trace = perception_agent.run(image_path, scenario)
         traces.append(trace)
@@ -193,10 +306,22 @@ class SafetyAnalysisPipeline:
             perception.get("scene_description", "")[:200],
         )
 
+        facts = getattr(perception_agent, "last_facts", {}) or perception.get("facts", {})
+        rule_findings = getattr(perception_agent, "last_rule_findings", [])
+        if self.flags["use_risk_rules"] and not self.llm.is_simulated:
+            if facts and not rule_findings and "rule_findings" not in perception:
+                rule_findings = evaluate_risk(facts)
+            perception["facts"] = facts
+            perception["rule_findings"] = rule_findings
+            perception["findings"] = rule_findings
+            self._frame_risk_facts.append({"frame": image_path.name, "facts": facts})
+            self._frame_rule_findings.append({"frame": image_path.name, "findings": rule_findings})
+
         verified = getattr(perception_agent, "last_verified", "")
         risk_agent = RiskAnalysisAgent(
             self.llm, self.rules, self.memory, self.strategy,
             use_rules=self.flags["use_rules"], use_memory=self.flags["use_memory"],
+            use_risk_rules=self.flags["use_risk_rules"],
         )
         risk_agent.set_verified(verified)
         analyzed, trace = risk_agent.run(perception)
@@ -206,6 +331,24 @@ class SafetyAnalysisPipeline:
         review_agent.set_verified(verified)
         reviewed, trace = review_agent.run(analyzed, image_path=image_path)
         traces.append(trace)
+
+        arbitration = perception.get("arbitration")
+        if self.flags["use_risk_rules"] and isinstance(arbitration, dict):
+            final_rows = arbitrate_findings(
+                arbitration.get("local") or arbitration.get("local_findings") or [],
+                arbitration.get("cloud") or arbitration.get("cloud_findings") or [],
+                review=review_agent.last_opinions,
+                facts=facts,
+            )
+            reviewed = [_rule_finding_to_risk(row, image_path.name, facts) for row in final_rows]
+            traces.append(AgentTrace(
+                agent="调度 Agent",
+                input_summary="本地/云端规则候选 + 独立审核意见",
+                output_summary=f"完成最终仲裁 {len(final_rows)} 个",
+                conflicts=[f"仲裁：{row.get('arbitration', {}).get('reason', '')}" for row in final_rows],
+            ))
+            if self._frame_rule_findings:
+                self._frame_rule_findings[-1]["findings"] = final_rows
 
         from evidence_rules import apply_rules
 
@@ -247,13 +390,27 @@ class SafetyAnalysisPipeline:
             crop_dir.mkdir(parents=True, exist_ok=True)
             zoom = scan_image(self.llm, image_path, work_dir=crop_dir)
             if zoom.get("status") == "ok" and zoom.get("any_without_goggles"):
-                already = any(f.risk_type == "ppe_missing" for f in reviewed)
-                if not already:
+                if self.flags["use_risk_rules"] and facts:
+                    facts.setdefault("ppe_checks", []).append({
+                        "person_id": "ppe_zoom", "location": "人物头部", "visible": True,
+                        "face_visible": True, "goggles": False, "gloves": None, "coat": None,
+                        "confidence": 0.85, "check_type": "ppe", "source": "ppe_zoom",
+                    })
+                    zoom_findings = evaluate_risk(facts)
+                    ppe_rows = [row for row in zoom_findings if row["risk_type"] == "ppe_missing"]
+                    if ppe_rows:
+                        reviewed = [f for f in reviewed if f.risk_type != "ppe_missing"]
+                        reviewed.extend(_rule_finding_to_risk(row, image_path.name, facts) for row in ppe_rows)
+                        if self._frame_risk_facts:
+                            self._frame_risk_facts[-1]["facts"] = facts
+                        if self._frame_rule_findings:
+                            self._frame_rule_findings[-1]["findings"] = zoom_findings
+                elif not any(f.risk_type == "ppe_missing" for f in reviewed):
                     reviewed.append(RiskFinding(
                         risk_type="ppe_missing", severity="medium", confidence=0.85,
                         evidence=f"头部裁剪放大后判定：{zoom['people']} 人中有人未佩戴护目镜",
-                        location="人物头部", status="confirmed",
-                        source_image=image_path.name,
+                        location="人物头部", status="uncertain",
+                        source_image=image_path.name, rule_ids=["PPE-ZOOM"],
                     ))
                 self.ppe_zoom_hits = getattr(self, "ppe_zoom_hits", 0) + 1
 
@@ -283,6 +440,7 @@ class SafetyAnalysisPipeline:
             self.rules,
             self.memory,
             output_dir / "tools",
+            max_rounds=int((self.strategy.get("agents", {}).get("perception", {}) or {}).get("max_tool_rounds", 1)),
             enabled={
                 "search_rules": self.flags["use_rules"],
                 "search_cases": self.flags["use_memory"],
@@ -353,15 +511,19 @@ class SafetyAnalysisPipeline:
         cluster_ids, cluster_count = _cluster_frames(digests, signatures)
         unique_total = cluster_count or total_frames
 
-        buckets: Dict[str, List[Tuple[int, str, RiskFinding]]] = {}
+        buckets: Dict[Tuple[str, str, str], List[Tuple[int, str, RiskFinding]]] = {}
         for frame_index, frame_name, findings in frame_results:
             for finding in findings:
-                buckets.setdefault(finding.risk_type, []).append((frame_index, frame_name, finding))
+                key = (finding.risk_type, finding.location, getattr(finding, "rule_id", ""))
+                buckets.setdefault(key, []).append((frame_index, frame_name, finding))
 
         merged: List[RiskFinding] = []
-        for risk_type, items in buckets.items():
+        for (risk_type, _location, _rule_id), items in buckets.items():
             best = max(items, key=lambda x: x[2].confidence)[2]
             item = RiskFinding.from_dict(best.to_dict())
+            for attr in ("rule_id", "evidence_chain", "rule_status", "rule_facts", "arbitration"):
+                if hasattr(best, attr):
+                    setattr(item, attr, getattr(best, attr))
 
             frame_ids = sorted({idx for idx, _, _ in items})
             unique_seen = len({
@@ -497,9 +659,63 @@ class SafetyAnalysisPipeline:
                 f"- 建议：{item.recommendation}",
                 f"- 不确定性：{item.uncertainty or '无'}",
                 f"- 判定依据：规则 {item.rule_ids or '无'}；案例 {item.case_ids or '无'}",
+                f"- 规则 ID：{getattr(item, 'rule_id', '') or '无'}",
             ])
+            arbitration = getattr(item, "arbitration", {}) or {}
+            if arbitration:
+                lines.append(f"- 调度仲裁：{arbitration.get('reason', '')}（来源 {arbitration.get('selected_source', '')}）")
             if item.disagreement:
                 lines.append(f"- **Agent 分歧**：{item.disagreement}（复核判定：{item.review_verdict}）")
+
+        if report.lab_items or report.lab_items_note:
+            lines.extend(["", "## 实验室物品识别", ""])
+            if report.lab_items_note:
+                lines.append(f"> 识别说明：{report.lab_items_note}")
+                lines.append("")
+            instruments = [x for x in report.lab_items if x.get("category") != "试剂"]
+            reagents = [x for x in report.lab_items if x.get("category") == "试剂" and x.get("name") != "未确认试剂"]
+            unknown = [x for x in report.lab_items if x.get("name") == "未确认试剂"]
+            if instruments:
+                lines.append("### 仪器 / 设施")
+                lines.append("")
+                lines.append("| 物品 | 类别 | 置信度 | 位置 | 来源帧 | 证据 |")
+                lines.append("| --- | --- | --- | --- | --- | --- |")
+                for item in instruments:
+                    frames = "、".join(item.get("source_images") or [])
+                    lines.append(
+                        f"| {item.get('name')} | {item.get('category')} | {float(item.get('confidence') or 0):.2f} "
+                        f"| {item.get('location') or '未知'} | {frames} | {item.get('evidence') or '—'} |"
+                    )
+                lines.append("")
+            if reagents:
+                lines.append("### 试剂（仅标签 / 登记表确认）")
+                lines.append("")
+                for item in reagents:
+                    label = item.get("label_text") or "登记表命中"
+                    lines.append(
+                        f"- **{item.get('name')}**｜标签：{label}｜置信度 {float(item.get('confidence') or 0):.2f}"
+                        + (f"｜登记号 {item.get('inventory_id')}" if item.get("inventory_id") else "")
+                    )
+                lines.append("")
+            if unknown:
+                lines.append("### 未确认试剂容器")
+                lines.append("")
+                for item in unknown:
+                    lines.append(
+                        f"- {item.get('location') or '位置未知'}：{item.get('uncertainty') or '标签不清，禁止猜测名称'}"
+                    )
+                lines.append("")
+
+        if report.process_states:
+            lines.extend(["", "## 容器内化学相 / 过程状态", ""])
+            lines.append("> 这些类别描述容器内物质状态，不是试剂名称，也不能直接等同于溢漏。")
+            lines.append("")
+            for item in report.process_states:
+                frames = "、".join(item.get("source_images") or [])
+                lines.append(
+                    f"- **{item.get('phase')}**｜置信度 {float(item.get('confidence') or 0):.2f}"
+                    f"｜来源帧：{frames}"
+                )
 
         if report.inventory_hits:
             lines.extend(["", "## 试剂/物品登记表命中", ""])
@@ -563,6 +779,21 @@ class SafetyAnalysisPipeline:
             "",
         ])
         return "\n".join(lines)
+
+
+
+def _rule_finding_to_risk(row: Dict[str, Any], image_name: str, facts: Dict[str, Any]) -> RiskFinding:
+    finding = RiskFinding.from_dict({
+        **row,
+        "source_image": image_name,
+        "rule_ids": row.get("matched_rule_ids") or [row.get("rule_id", "")],
+    })
+    finding.rule_id = row.get("rule_id", "")
+    finding.evidence_chain = row.get("evidence_chain", [])
+    finding.rule_status = row.get("status", "uncertain")
+    finding.rule_facts = facts
+    finding.arbitration = row.get("arbitration", {})
+    return finding
 
 
 

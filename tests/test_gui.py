@@ -1,0 +1,146 @@
+"""GUI 静态结构与模型设置接口回归。"""
+
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+for path in (ROOT / "app", ROOT / "src"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+pytest.importorskip("flask")
+from server import create_app  # noqa: E402
+from llm import load_llm_settings, public_llm_settings, validate_llm_settings  # noqa: E402
+
+
+@pytest.fixture()
+def gui_project(tmp_path, monkeypatch):
+    for key in ("SAFETY_LLM_API_KEY", "SAFETY_LLM_BASE_URL", "SAFETY_LLM_MODEL", "SAFETY_LLM_IMAGE_FORMAT"):
+        monkeypatch.delenv(key, raising=False)
+    root = tmp_path / "gui"
+    (root / "ui").mkdir(parents=True)
+    shutil.copy(ROOT / "ui" / "index.html", root / "ui")
+    (root / "configs").mkdir()
+    shutil.copy(ROOT / "configs" / "strategy_current.json", root / "configs")
+    return root
+
+
+def test_gui_has_settings_controls_and_mobile_layout():
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    assert 'name="viewport"' in html
+    assert '<dl class="kv" id="envKv">' in html
+    assert '@media (max-width: 1000px)' in html
+    assert '.table-wrap' in html
+    for element_id in ("fileInput", "runBtn", "tab-settings", "setProvider", "setBaseUrl",
+                       "setModel", "setApiKey", "setImageFormat", "saveSettings", "testSettings"):
+        assert f'id="{element_id}"' in html
+    # 所有动态控件必须有对应事件/API，避免出现“看得见但点不动”的按钮。
+    for handler in ("submitInventory", "removeInventory", "runAnalysis", "submitFeedback",
+                    "runTwin", "saveSettings", "download('md')", "download('json')"):
+        assert handler in html
+
+
+def test_settings_roundtrip_masks_key(gui_project):
+    client = create_app(gui_project).test_client()
+    response = client.post("/api/settings", json={
+        "provider": "zhipu", "base_url": "https://open.bigmodel.cn/api/paas/v4",
+        "model": "glm-4v-flash", "api_key": "test-secret-value", "image_format": "base64",
+    })
+    assert response.status_code == 200
+    assert "test-secret-value" not in response.get_data(as_text=True)
+    settings = client.get("/api/settings").get_json()["settings"]
+    assert settings["has_api_key"] is True
+    assert settings["api_key"] == "********"
+    assert settings["model"] == "glm-4v-flash"
+    saved = json.loads((gui_project / "configs" / "llm_config.json").read_text(encoding="utf-8"))
+    assert saved["api_key"] == "test-secret-value"
+
+    # 空 Key / 掩码都表示保留，不会把已经保存的 Key 清空。
+    client.post("/api/settings", json={**saved, "api_key": ""})
+    assert load_llm_settings(gui_project)["api_key"] == "test-secret-value"
+    client.post("/api/settings", json={**saved, "api_key": "********"})
+    assert load_llm_settings(gui_project)["api_key"] == "test-secret-value"
+
+
+def test_settings_reject_invalid_configuration(gui_project):
+    client = create_app(gui_project).test_client()
+    assert client.post("/api/settings", json={"base_url": "file:///etc/passwd"}).status_code == 400
+    assert client.post("/api/settings", json={"model": ""}).status_code == 400
+    assert client.post("/api/settings", json={"image_format": "raw"}).status_code == 400
+    assert client.post("/api/settings", json=[]).status_code == 400
+
+
+def test_environment_precedes_saved_settings(gui_project, monkeypatch):
+    (gui_project / "configs" / "llm_config.json").write_text(json.dumps({
+        "base_url": "https://saved.example/v1", "model": "saved-model", "api_key": "saved-key",
+    }), encoding="utf-8")
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-key")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", "https://env.example/v1")
+    settings = load_llm_settings(gui_project)
+    assert settings["api_key"] == "env-key"
+    assert settings["base_url"] == "https://env.example/v1"
+    public = public_llm_settings(settings)
+    assert "env-key" not in json.dumps(public)
+    assert public["key_source"] == "env"
+
+
+def test_connection_test_uses_supplied_settings_without_leaking_key(gui_project, monkeypatch):
+    captured = {}
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b'{"choices": [{"message": {"content": "OK"}}]}'
+
+    def fake_urlopen(req, timeout=None):
+        captured["url"] = req.full_url
+        captured["timeout"] = timeout
+        return Response()
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    client = create_app(gui_project).test_client()
+    response = client.post("/api/settings/test", json={
+        "base_url": "https://example.invalid/v1", "model": "demo-model", "api_key": "secret-key",
+    })
+    assert response.status_code == 200
+    assert captured["url"] == "https://example.invalid/v1/chat/completions"
+    assert captured["timeout"] == 15
+    assert "secret-key" not in response.get_data(as_text=True)
+
+
+def test_connection_test_without_key_has_clear_error(gui_project):
+    response = create_app(gui_project).test_client().post("/api/settings/test", json={
+        "base_url": "https://example.invalid/v1", "model": "demo-model", "api_key": "",
+    })
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "连接失败：请先填写 API Key"
+
+
+def test_report_lookup_does_not_match_partial_sample_ids(gui_project):
+    client = create_app(gui_project).test_client()
+    sessions = gui_project / "reports" / "sessions"
+    for sample_id in ("abc", "abc_extra"):
+        folder = sessions / f"20260101_{sample_id}"
+        folder.mkdir(parents=True)
+        (folder / f"{sample_id}_report.json").write_text(
+            json.dumps({"sample_id": sample_id}), encoding="utf-8"
+        )
+    assert client.get("/api/report/abc").get_json()["sample_id"] == "abc"
+
+
+def test_gui_script_has_balanced_braces():
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    script = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
+    # 仅作快速结构检查；浏览器回归会真正执行这段脚本。
+    assert script.count("{") == script.count("}")
+    assert script.count("(") == script.count(")")

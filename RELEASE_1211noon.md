@@ -1,0 +1,76 @@
+# lab-safety-agent-v0.1 — 1211noon
+
+发布日期：2026-12-11
+
+## 本版模型
+
+- 本地检测：YOLO26m，90 类实验室物品/设施
+- 训练数据：17,216 张整合图（CALD、CTG2.0、HeinSight、ChemEq25 v3、长尾补充）
+- 训练轮数：60 轮收尾，保留最佳 checkpoint
+- 化学相：HeinSight chemical phase，识别 Homo / Hetero / Residue / Empty / Solid
+- OCR：RapidOCR；试剂名称只信标签或人工登记表
+
+## YOLO 独立测试
+
+| 指标 | 结果 |
+| --- | ---: |
+| mAP@50 | 0.9161 |
+| mAP@50:95 | 0.7369 |
+| Precision | 0.8909 |
+| Recall | 0.8847 |
+| 项目实拍图有检测 | 22/35 |
+| 平均 GPU 推理 | 164.6 ms |
+| 平均 CPU 推理 | 255.6 ms |
+
+最弱类：sand_core_funnel、narrow_mouth_bottle、spatula、pear_shaped_separatory_funnel。
+
+## 端到端风险评测（43 张独立 test）
+
+| 指标 | 结果 |
+| --- | ---: |
+| 漏报样本率 | 25.0% |
+| 误报样本率 | 17.5% |
+| Macro F1 | 0.348 |
+| Micro F1 | 0.414 |
+| 平均耗时 | 19.3 s |
+| 平均模型调用 | 2.0 |
+
+PPE 召回 67%、食品召回 67%、洒漏召回 50%；易燃和试剂管理仍未稳定，后续必须继续补数据。
+
+## 本版功能
+
+- YOLO + OCR + 化学相 + VLM 结构化事实融合
+- 确定性风险规则引擎：触发条件、排除条件、证据链、严重度
+- 调度 Agent 仲裁；审核 Agent 独立复核；无法裁定保持 uncertain
+- 人工纠错记录、approved 硬覆盖、增量导出与轻量微调闸门
+- YOLO 运行时支持重复框抑制、逐类阈值和低置信度复核队列
+- YOLO、OCR、物品 VLM、化学相四阶段并行
+- GUI 模型设置：OpenAI 兼容 base_url、model、API Key、image_format，可测试连接
+- GUI 按钮、移动端布局、键盘操作、错误提示与可访问性修复
+- 不打包、不自动下载 Qwen/Ollama；风险分析复用用户配置模型
+
+## 运行
+
+```bash
+python -m pip install -r requirements.txt
+cp configs/llm_config.example.json configs/llm_config.json
+# 编辑 configs/llm_config.json 填写 base_url/model/api_key
+python src/main.py serve --port 8000
+```
+
+Windows 可直接双击 `start_gui.bat`；启动前会运行 `scripts/check_env.py` 自检。
+
+模型权重通过 Git LFS 提供；clone 后执行 `git lfs pull`。
+
+## 安全
+
+- `configs/llm_config.json` 含明文 API Key，已加入 `.gitignore`，不要提交。
+- 环境变量 `SAFETY_LLM_*` 优先于 GUI 保存的配置。
+- 模拟模式只用于流程演示，不构成真实风险结论。
+
+## 测试
+
+- 定向校准：8/8 目标风险确认，0 失败；平均约 36.6 秒、2 次 VLM 调用
+- 全量回归：346 passed
+- GUI/设置专项：8 passed
+- 浏览器可访问性：0 violations

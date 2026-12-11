@@ -1,0 +1,113 @@
+{
+  "release2_multi": {
+    "sample_count": 37,
+    "predicted_samples": 43,
+    "failed_samples": 6,
+    "failed_sample_ids": [
+      "12703057",
+      "18471527",
+      "4031319",
+      "8442029",
+      "synth_flammable_near_heat_03",
+      "synth_ppe_missing_02"
+    ],
+    "failure_rate": 0.1395,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "risk_type": "food_or_drink",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.4286,
+        "recall": 0.75,
+        "f1": 0.5455,
+        "support": 4,
+        "tp": 3,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "support": 3,
+        "tp": 3,
+        "fp": 2,
+        "fn": 0
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 0.5,
+        "recall": 0.25,
+        "f1": 0.3333,
+        "support": 4,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      }
+    ],
+    "macro": {
+      "precision": 0.3057,
+      "recall": 0.4,
+      "f1": 0.3258
+    },
+    "micro": {
+      "precision": 0.5,
+      "recall": 0.4375,
+      "f1": 0.4667
+    },
+    "totals": {
+      "tp": 7,
+      "fp": 7,
+      "fn": 9
+    },
+    "false_positive_samples": 7,
+    "missed_samples": 9,
+    "false_positive_rate": 0.1892,
+    "false_positive_rate_on_normal": 0.2381,
+    "normal_samples": 21,
+    "rejected_findings": 0,
+    "miss_rate": 0.2432,
+    "abstain_samples": 4,
+    "abstain_rate": 0.1081,
+    "confusions": [
+      {
+        "pair": "food_or_drink -> ppe_missing",
+        "count": 1
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 20541.2,
+      "avg_model_calls": 2.0,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 74,
+      "total_tool_calls": 0,
+      "cost_sample_count": 37
+    },
+    "bootstrap": {
+      "macro_f1": 0.3258,
+      "ci_low": 0.1567,
+      "ci_high": 0.4764,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  }
+}

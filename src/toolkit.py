@@ -15,11 +15,13 @@
 
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from tools import CaseMemory, ImageCropper, SafetyRuleRetriever, ToolLogger
+from risk_rules import normalize_item_rows
 
 #: 给模型看的工具清单
 TOOL_MANIFEST = """可用工具（需要时通过 tool_requests 主动申请调用，一次可申请多个）：
@@ -29,6 +31,8 @@ TOOL_MANIFEST = """可用工具（需要时通过 tool_requests 主动申请调�
    例：{"tool": "crop_region", "args": {"left": 0.1, "top": 0.3, "right": 0.5, "bottom": 0.9, "tag": "hands"}}
 2. detect_objects()
    对当前图像做目标检测，返回检测到的物体类别、置信度与位置框。
+   优先使用本项目的实验室 YOLO（仪器、玻璃器皿、安全设施、试剂容器）；
+   权重缺失时回退到通用 COCO YOLO。试剂具体名称仍须由 OCR 标签或登记表确认。
    适用场景：需要确认画面里到底有没有某个具体物体。
 3. search_rules(query)
    检索实验室安全规则库。适用场景：不确定某行为是否违规、需要找判定依据。
@@ -63,7 +67,7 @@ class ToolRegistry:
         rules: SafetyRuleRetriever,
         memory: CaseMemory,
         work_dir: Path,
-        max_rounds: int = 2,
+        max_rounds: int = 1,
         enabled: Optional[Dict[str, bool]] = None,
     ):
         self.project_root = project_root
@@ -73,6 +77,9 @@ class ToolRegistry:
         self.work_dir = work_dir
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.max_rounds = max_rounds
+        self._object_cache: Dict[str, List[Dict[str, Any]]] = {}
+        self._rule_cache: Dict[str, List[Dict[str, Any]]] = {}
+        self._case_cache: Dict[str, List[Dict[str, Any]]] = {}
         self.cropper = ImageCropper(work_dir / "crops")
         #: 允许用配置关闭个别工具（用于消融实验）
         self.enabled = {
@@ -104,6 +111,11 @@ class ToolRegistry:
         if missing:
             lines.append(f"\n注意：本机缺少依赖、暂时用不了的：{'；'.join(missing)}。请优先用 search_rules / search_cases。")
         return "\n".join(lines)
+
+    def set_object_results(self, current_image: Path, items: List[Dict[str, Any]]) -> None:
+        """缓存本轮已完成的 YOLO/OCR/VLM 物品结果，避免工具重复跑检测。"""
+        key = str(Path(current_image).resolve())
+        self._object_cache[key] = normalize_item_rows(items)
 
     def execute(self, request: Dict[str, Any], current_image: Path) -> ToolResult:
         name = str(request.get("tool") or request.get("name") or "").strip()
@@ -188,7 +200,7 @@ class ToolRegistry:
                 summary="裁剪区域过小",
             )
 
-        tag = str(args.get("tag") or "region")[:24]
+        tag = re.sub(r"[^A-Za-z0-9_-]", "_", str(args.get("tag") or "region"))[:24]
         out = self.cropper.crop(current_image, box, tag=tag)
         if out is None:
             return ToolResult(
@@ -208,6 +220,39 @@ class ToolRegistry:
         )
 
     def _detect_objects(self, args: Dict[str, Any], current_image: Path) -> ToolResult:
+        cache_key = str(Path(current_image).resolve())
+        if cache_key in self._object_cache:
+            detections = self._object_cache[cache_key]
+            text = ("复用本轮物品结果：" + json.dumps(detections[:15], ensure_ascii=False)
+                    if detections else "复用本轮物品结果：未发现已标注类别物体。")
+            return ToolResult(
+                tool="detect_objects", args=args, ok=True, observation=text,
+                summary=f"复用物品结果 {len(detections)} 个目标",
+                raw={"detections": detections, "cached": True, "model": "pipeline_items"},
+            )
+        # 优先使用并入本项目的实验室 YOLO；权重不存在时回退到原 COCO YOLO。
+        try:
+            from lab_yolo import LabYoloDetector, default_weights as default_lab_yolo_weights
+            lab_weights = default_lab_yolo_weights(self.project_root)
+            if Path(lab_weights).exists():
+                detections = LabYoloDetector(lab_weights).detect(current_image)
+                if not detections:
+                    text = "实验室 YOLO 未发现任何已标注类别的物体。"
+                else:
+                    text = "实验室 YOLO 检测结果：" + json.dumps(detections[:15], ensure_ascii=False)
+                return ToolResult(
+                    tool="detect_objects", args=args, ok=True,
+                    observation=text,
+                    summary=f"实验室 YOLO 检出 {len(detections)} 个目标",
+                    raw={"detections": detections, "weights": str(lab_weights), "model": "lab_items_yolo"},
+                )
+        except Exception as err:  # noqa: BLE001
+            return ToolResult(
+                tool="detect_objects", args=args, ok=False,
+                observation=f"实验室 YOLO 执行失败：{err}",
+                summary=f"实验室 YOLO 失败：{err}",
+            )
+
         try:
             from ultralytics import YOLO  # type: ignore
         except Exception:
@@ -278,7 +323,12 @@ class ToolRegistry:
                 observation=f"未给 query，返回规则库概览：{text}",
                 summary=f"概览 {min(len(overview), 6)} 条规则",
             )
-        hits = self.rules.retrieve(query, top_k=3)
+        cache_key = " ".join(query.split()).casefold()
+        if cache_key in self._rule_cache:
+            hits = self._rule_cache[cache_key]
+        else:
+            hits = self.rules.retrieve(query, top_k=3)
+            self._rule_cache[cache_key] = hits
         if not hits:
             return ToolResult(
                 tool="search_rules", args=args, ok=True,
@@ -357,7 +407,11 @@ class ToolRegistry:
                 observation=f"未给 risk_type，返回最近 {len(recent)} 条纠错案例：{text}",
                 summary=f"最近 {len(recent)} 条案例",
             )
-        cases = self.memory.retrieve(risk_type, limit=3)
+        if risk_type in self._case_cache:
+            cases = self._case_cache[risk_type]
+        else:
+            cases = self.memory.retrieve(risk_type, limit=3)
+            self._case_cache[risk_type] = cases
         if not cases:
             return ToolResult(
                 tool="search_cases", args=args, ok=True,

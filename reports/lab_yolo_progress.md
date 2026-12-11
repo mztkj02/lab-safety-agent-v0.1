@@ -1,0 +1,54 @@
+# 实验室 YOLO 训练进度（2026-12-11）
+
+## 数据
+
+- 第一轮：12,498 张 / 37 类（CALD + CTG2.0 + HeinSight vessel）
+- 第二轮：16,964 张 / 48 类（加入 ChemEq25 v3）
+- 最终平衡集：17,216 张 / 90 类（加入 509 张合规长尾图，稀有类每类至少 50 个训练实例）
+
+## 第一轮训练
+
+- 模型：YOLO26n
+- 进度：56/100
+- 当前 mAP@50：约 0.796
+- 当前 Recall：约 0.783
+- 中期独立 test：mAP@50 0.841，mAP@50:95 0.723，Precision 0.782，Recall 0.779
+- 最弱类：pipette、sand_core_funnel、narrow_mouth_bottle、pear_shaped_separatory_funnel
+
+## 最终计划
+
+- 模型：YOLO26m
+- 数据：unified_v3_balanced（90 类）
+- 轮数：60，不够继续加
+- 目标：独立 test mAP/准确率 ≥95%，风险漏报率 ≤5%
+- 评估：每类 AP、项目实拍图、CPU/GPU 速度、端到端风险漏报率
+
+## 项目接入
+
+- `src/lab_yolo.py`：本地实验室 YOLO
+- `src/lab_items.py`：YOLO + VLM + OCR 融合
+- `src/chemical_phase.py`：HeinSight 化学相
+- `toolkit.detect_objects`：优先实验室 YOLO，回退 COCO
+- 报告新增：`lab_items`、`process_states`
+- 测试：223 passed
+- PPE 预检查已默认开启：基线风险漏报率 21.4% → 18.6%，PPE 召回率 0% → 60%
+- 未确认试剂容器新增逐瓶标签核对提示；全量回归 223 passed
+
+## 最终 YOLO26m 训练进度
+
+- 2026-12-11 07:50：32/60（当前运行按 80 轮配置，将在第 60 轮保存后手动收尾）
+- 按实测速度预计 10:42 完成，保留独立 test 与风险评测时间
+- 当前验证：mAP@50 0.657，Recall 0.663（第 31 轮，创新高）
+- 最佳验证：第 31 轮，mAP@50 0.657，Recall 0.663
+- 以上为验证集指标，最终结论只使用独立 test
+
+## 最终独立 test（2026-12-11 10:22）
+
+- 权重：YOLO26m 第 60 轮收尾时的最佳 checkpoint
+- mAP@50：0.9161
+- mAP@50:95：0.7369
+- Precision：0.8909
+- Recall：0.8847
+- 项目实拍图：22/35 有检测；平均 GPU 164.6 ms，CPU 255.6 ms
+- 最弱类：sand_core_funnel 0.25、narrow_mouth_bottle 0.613、spatula 0.685、pear_shaped_separatory_funnel 0.686
+- 结论：mAP@50 已到 91.6%，但尚未达到 95%；需继续补长尾数据或轻量微调

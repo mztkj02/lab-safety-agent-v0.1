@@ -1,6 +1,12 @@
 {
-  "version": "v0.8",
+  "version": "v0.9-rules-fast",
   "scenario": "chemistry_lab",
+  "runtime": {
+    "llm_backend": "user_configured_openai_compatible",
+    "local_model_auto_download": false,
+    "project_detectors": "existing_yolo_ocr_chemical_phase",
+    "note": "不打包、不自动下载 Qwen/Ollama；调度与审核默认复用用户在 GUI 配置的模型。"
+  },
   "risk_types": [
     "ppe_missing",
     "reagent_management",
@@ -12,19 +18,32 @@
     "use_rules": true,
     "use_memory": true,
     "use_review_agent": true,
-    "use_agent_tools": true
+    "use_agent_tools": true,
+    "use_risk_rules": true
   },
   "agents": {
     "perception": {
-      "use_llm": true
+      "use_llm": true,
+      "ppe_check": true,
+      "combined_precheck": true,
+      "max_tool_rounds": 1,
+      "high_confidence_threshold": 0.85,
+      "skip_tools_on_confirmed": true
     },
     "analysis": {
-      "use_llm": true
+      "use_llm": false
     },
     "review": {
-      "use_llm": true,
+      "use_llm": false,
+      "skip_high_confidence": true,
       "evidence_rules": []
     }
+  },
+  "arbitration": {
+    "final_authority": "scheduler",
+    "review_role": "independent_opinion",
+    "tie_break": "uncertain",
+    "audit_field": "arbitration"
   },
   "review": {
     "min_confidence": 0.45,
@@ -475,7 +494,7 @@
         ],
         "false_positive_count": 35
       },
-      "status": "active",
+      "status": "superseded",
       "dev_metrics": {
         "gate": "dev_set_ab",
         "dev_macro_f1_before": 0.4476,
@@ -490,6 +509,23 @@
       "approved_by": "auto_dev_loop",
       "approved_at": "2026-11-29 17:40:46",
       "decision_note": "开发集闸门通过后晋升（不是自动确认，确认人见 approved_by）"
+    },
+    {
+      "time": "2026-12-11 11:00",
+      "from": "v0.8",
+      "to": "v0.9-rules-fast",
+      "proposal": "确定性风险规则接入与单图调用提速",
+      "changes": [
+        "规则引擎结果作为权威候选，LLM 仅补充处置建议",
+        "合并工具规划、逐人 PPE 与逐容器试剂预检查",
+        "高置信度规则样本跳过工具，工具轮数限制为 1",
+        "复核只能下调或驳回，调度保留 arbitration 审计",
+        "统一物品 facts schema，复用 YOLO/OCR/规则结果"
+      ],
+      "status": "active",
+      "dev_metrics": null,
+      "approved_by": "pending_api_evaluation",
+      "decision_note": "先完成集成与全量 pytest，API 风险评测由主 agent 统一运行。"
     }
   ],
   "proposed_rules": [

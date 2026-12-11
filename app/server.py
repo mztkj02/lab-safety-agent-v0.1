@@ -6,8 +6,14 @@
 """
 
 import json
+import os
+import re
 import sys
-import time
+import ipaddress
+from datetime import datetime
+from urllib.parse import urlparse
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict
 
@@ -20,7 +26,12 @@ if str(SRC_DIR) not in sys.path:
 
 from evaluate import evaluate_run, load_costs, load_labels, load_predictions  # noqa: E402
 from lab_memory import HAZARD_CLASSES, LabInventory  # noqa: E402
-from llm import describe_backend  # noqa: E402
+from llm import (  # noqa: E402
+    describe_backend,
+    load_llm_settings,
+    public_llm_settings,
+    validate_llm_settings,
+)
 from reagent_rules import check_incompatibility, load_rules as load_compat_rules  # noqa: E402
 from pipeline import IMAGE_SUFFIXES, VIDEO_SUFFIXES, SafetyAnalysisPipeline  # noqa: E402
 from self_evolution import (  # noqa: E402
@@ -35,6 +46,32 @@ ALLOWED_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
 
 #: 评测标注文件的候选名，按优先级排列。数据集重命名后保留旧名兼容。
 LABEL_FILE_CANDIDATES = ("web_labels_test.csv", "labels_test.csv", "demo_labels_test.csv")
+
+
+def safe_sample_id(value: Any) -> str:
+    """只允许单个文件名校，阻断路径穿越和绝对路径。"""
+    text = str(value or "").strip()
+    if not re.fullmatch(r"[\w.-]+", text, flags=re.UNICODE) or text in {".", ".."}:
+        raise ValueError("非法样本 ID")
+    return text
+
+
+def validate_llm_base_url(value: str) -> str:
+    parsed = urlparse(value)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in {"http", "https"} or not host:
+        raise ValueError("接口地址必须是完整的 http(s) URL")
+    if os.getenv("SAFETY_ALLOW_PRIVATE_LLM") == "1":
+        return value
+    if host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".local"):
+        raise ValueError("默认禁止 localhost/链路本地接口；如确需本地模型请设置 SAFETY_ALLOW_PRIVATE_LLM=1")
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        ip = None
+    if ip is not None and (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved):
+        raise ValueError("默认禁止私网/链路本地接口；如确需本地模型请设置 SAFETY_ALLOW_PRIVATE_LLM=1")
+    return value
 
 
 def resolve_labels_path(project_root: Path) -> Path | None:
@@ -59,6 +96,21 @@ def create_app(project_root: Path | None = None) -> Flask:
     uploads_dir.mkdir(parents=True, exist_ok=True)
 
     current_strategy = project_root / "configs" / "strategy_current.json"
+    llm_config_path = project_root / "configs" / "llm_config.json"
+
+    allowed_hosts = {
+        h.strip().lower()
+        for h in os.getenv("SAFETY_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+        if h.strip()
+    }
+
+    @app.before_request
+    def guard_local_host():
+        host = (request.host or "").split(":")[0].lower()
+        origin = request.headers.get("Origin")
+        origin_host = urlparse(origin).hostname if origin else ""
+        if host not in allowed_hosts or (origin_host and origin_host.lower() not in allowed_hosts):
+            return jsonify({"ok": False, "error": "Host/Origin 不在允许列表"}), 403
 
     # ------------------------------------------------------------ 基础页面
 
@@ -80,8 +132,11 @@ def create_app(project_root: Path | None = None) -> Flask:
         边界写在 twin.json 的 schematic / physics 字段里。
         """
         data = request.get_json(silent=True) or {}
-        sample_id = data.get("sample_id")
-        report_path = _find_report_json(sessions_dir, sample_id) if sample_id else None
+        try:
+            sample_id = safe_sample_id(data.get("sample_id"))
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        report_path = _find_report_json(sessions_dir, sample_id)
         if report_path is None:
             return jsonify({"ok": False, "error": "找不到该样本的报告"}), 404
 
@@ -117,19 +172,98 @@ def create_app(project_root: Path | None = None) -> Flask:
 
     @app.get("/twin/<sample_id>/<path:filename>")
     def twin_files(sample_id: str, filename: str):
+        try:
+            sample_id = safe_sample_id(sample_id)
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
         return send_from_directory(project_root / "reports" / "twin" / sample_id, filename)
 
     # ------------------------------------------------------------ 状态
 
     @app.get("/api/status")
     def api_status():
-        backend = describe_backend()
+        backend = describe_backend(project_root)
         return jsonify({
             "backend": backend,
             "versions": list_versions(project_root),
             "cases": analyze_cases(project_root),
             "strategy": json.loads(current_strategy.read_text(encoding="utf-8")).get("version"),
         })
+
+    # ------------------------------------------------------------ 模型设置
+
+    def _llm_settings():
+        return load_llm_settings(project_root)
+
+    @app.get("/api/settings")
+    def api_settings_get():
+        settings = _llm_settings()
+        return jsonify({"ok": True, "settings": public_llm_settings(settings)})
+
+    @app.post("/api/settings")
+    def api_settings_save():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "设置必须是 JSON 对象"}), 400
+        try:
+            current = _llm_settings()
+            settings = validate_llm_settings(data, current["api_key"])
+            validate_llm_base_url(settings["base_url"])
+            if (settings["base_url"].rstrip("/") != current["base_url"].rstrip("/")
+                    and not str(data.get("api_key") or "").strip()):
+                raise ValueError("更换接口地址时必须重新输入 API Key")
+            if os.getenv("SAFETY_LLM_API_KEY") and not str(data.get("api_key") or "").strip():
+                settings["api_key"] = ""
+            llm_config_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = llm_config_path.with_suffix(llm_config_path.suffix + ".tmp")
+            tmp_path.write_text(
+                json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            if hasattr(os, "chmod"):
+                os.chmod(tmp_path, 0o600)
+            tmp_path.replace(llm_config_path)
+        except (ValueError, OSError) as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        # 环境变量仍优先；界面明确提示当前实际生效的来源。
+        return jsonify({"ok": True, "settings": public_llm_settings(_llm_settings())})
+
+    @app.post("/api/settings/test")
+    def api_settings_test():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "设置必须是 JSON 对象"}), 400
+        try:
+            current = _llm_settings()
+            settings = validate_llm_settings(data, current["api_key"])
+            validate_llm_base_url(settings["base_url"])
+            if not settings["api_key"]:
+                raise ValueError("请先填写 API Key")
+            if (settings["base_url"].rstrip("/") != current["base_url"].rstrip("/")
+                    and not str(data.get("api_key") or "").strip()):
+                raise ValueError("更换接口地址时必须重新输入 API Key")
+            payload = json.dumps({
+                "model": settings["model"],
+                "messages": [{"role": "user", "content": "Reply OK"}],
+                "max_tokens": 1,
+                "temperature": 0,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                settings["base_url"].rstrip("/") + "/chat/completions", data=payload,
+                headers={"Authorization": f"Bearer {settings['api_key']}",
+                         "Content-Type": "application/json"}, method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                result = json.loads(resp.read().decode("utf-8"))
+            if not result.get("choices"):
+                raise ValueError("接口已连通，但返回结构中没有 choices")
+        except urllib.error.HTTPError as err:
+            return jsonify({"ok": False, "error": f"连接失败（HTTP {err.code}），请检查地址、模型和 Key"}), 400
+        except (ValueError, OSError, urllib.error.URLError) as err:
+            message = str(err)
+            if settings.get("api_key"):
+                message = message.replace(settings["api_key"], "********")
+            return jsonify({"ok": False, "error": f"连接失败：{message}"}), 400
+        return jsonify({"ok": True, "message": f"连接成功：{settings['model']}"})
 
     # ------------------------------------------------------------ 分析
 
@@ -156,7 +290,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             if request.form.get(flag, "false").lower() == "true":
                 ablation[key] = False
 
-        stamp = time.strftime("%Y%m%d_%H%M%S")
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         safe_name = Path(upload.filename).name
         # 时间戳放目录名，文件名保持原样：pipeline 用文件名 stem 作 sample_id，
         # 加了前缀就会和标注 CSV 对不上（评测全漏报的根因）。
@@ -204,6 +338,8 @@ def create_app(project_root: Path | None = None) -> Flask:
         note = (data.get("note") or "").strip()
         if not note:
             return jsonify({"ok": False, "error": "请填写纠错说明，它将作为自进化的依据"}), 400
+        if len(note) > 500 or any(ord(ch) < 32 for ch in note):
+            return jsonify({"ok": False, "error": "纠错说明过长或包含非法控制字符"}), 400
 
         try:
             memory_path = record_feedback(
@@ -251,10 +387,12 @@ def create_app(project_root: Path | None = None) -> Flask:
         version = data.get("version")
         if not version:
             return jsonify({"ok": False, "error": "缺少 version"}), 400
+        if not re.fullmatch(r"v\d+\.\d+", str(version)):
+            return jsonify({"ok": False, "error": "非法策略版本号"}), 400
         # 课程要求「经组员确认后更新系统」：确认人要写进 change_log。
         # 没填确认人 = 没确认，直接拒绝，避免界面之外的调用悄悄晋升。
         reviewer = (data.get("reviewer") or "").strip()
-        if not reviewer:
+        if not reviewer or len(reviewer) > 50:
             return jsonify({
                 "ok": False,
                 "error": "晋升必须填写确认人姓名（reviewer / approved_by）",
@@ -262,7 +400,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         try:
             target = promote_strategy(
                 project_root, version, approved_by=reviewer,
-                force=bool(data.get("force")),
+                force=False,
             )
         except FileNotFoundError as err:
             return jsonify({"ok": False, "error": str(err)}), 404
@@ -386,6 +524,12 @@ def create_app(project_root: Path | None = None) -> Flask:
     def too_large(_):
         return jsonify({"ok": False, "error": "文件过大，请上传 64 MB 以内的文件"}), 413
 
+    @app.errorhandler(500)
+    def server_error(err):
+        if request.path.startswith("/api/"):
+            return jsonify({"ok": False, "error": "服务器处理失败，请查看服务端日志"}), 500
+        return err
+
     return app
 
 
@@ -405,5 +549,8 @@ def _find_report_json(sessions_dir: Path, sample_id: str):
     for path in candidates:
         if path.exists():
             return path
-    matches = sorted(sessions_dir.glob(f"*{sample_id}*/*_report.json"))
+    matches = sorted(
+        path for path in sessions_dir.glob(f"*_{sample_id}/*_report.json")
+        if path.parent.name.endswith("_" + sample_id)
+    )
     return matches[0] if matches else None

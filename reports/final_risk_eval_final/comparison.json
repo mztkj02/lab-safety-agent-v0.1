@@ -1,0 +1,114 @@
+{
+  "多 Agent + 工具调用": {
+    "sample_count": 40,
+    "predicted_samples": 43,
+    "failed_samples": 3,
+    "failed_sample_ids": [
+      "7230876",
+      "synth_ppe_missing_02",
+      "synth_ppe_missing_06"
+    ],
+    "failure_rate": 0.0698,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "food_or_drink",
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "support": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.4,
+        "recall": 0.6667,
+        "f1": 0.5,
+        "support": 3,
+        "tp": 2,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 0.6667,
+        "recall": 0.5,
+        "f1": 0.5714,
+        "support": 4,
+        "tp": 2,
+        "fp": 1,
+        "fn": 2
+      }
+    ],
+    "macro": {
+      "precision": 0.3467,
+      "recall": 0.3667,
+      "f1": 0.3476
+    },
+    "micro": {
+      "precision": 0.4615,
+      "recall": 0.375,
+      "f1": 0.4138
+    },
+    "totals": {
+      "tp": 6,
+      "fp": 7,
+      "fn": 10
+    },
+    "false_positive_samples": 7,
+    "missed_samples": 10,
+    "false_positive_rate": 0.175,
+    "false_positive_rate_on_normal": 0.2083,
+    "normal_samples": 24,
+    "rejected_findings": 0,
+    "miss_rate": 0.25,
+    "abstain_samples": 5,
+    "abstain_rate": 0.125,
+    "confusions": [
+      {
+        "pair": "flammable_near_heat -> reagent_management",
+        "count": 1
+      },
+      {
+        "pair": "food_or_drink -> ppe_missing",
+        "count": 1
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 19251.9,
+      "avg_model_calls": 2.0,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 80,
+      "total_tool_calls": 0,
+      "cost_sample_count": 40
+    },
+    "bootstrap": {
+      "macro_f1": 0.3476,
+      "ci_low": 0.1238,
+      "ci_high": 0.4933,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  }
+}

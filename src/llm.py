@@ -7,6 +7,7 @@
 
 任务类型（task）：
 - "perception"：图像 -> 场景描述 + 候选风险
+- "lab_inventory"：图像 -> 实验室仪器/设施/试剂清单
 - "review"    ：图像 + 单条风险 -> 证据是否支持该结论
 - 文本任务（analysis / review_text）走 complete_json()
 """
@@ -22,11 +23,77 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 from typing import Any, Dict, List, Optional
 
 #: 值得重试的 HTTP 状态码。429=限流，5xx=服务端临时故障，408/409/425=瞬时冲突。
 #: 其余 4xx 属于请求本身有问题（模型名写错、参数非法），重试只会浪费额度。
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+LLM_CONFIG_PATH = PROJECT_ROOT / "configs" / "llm_config.json"
+LLM_DEFAULTS = {
+    "provider": "openai",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "image_format": "data_uri",
+}
+
+
+def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[str, str]:
+    """校验 GUI/配置文件设置；空 Key 表示保留原 Key。"""
+    settings = {key: str(data.get(key) or LLM_DEFAULTS[key]).strip()
+                for key in ("provider", "base_url", "model", "image_format")}
+    if "model" in data and not str(data.get("model") or "").strip():
+        raise ValueError("模型名称不能为空")
+    parsed = urlparse(settings["base_url"])
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("接口地址必须是完整的 http(s) URL")
+    if not settings["model"] or len(settings["model"]) > 200:
+        raise ValueError("模型名称不能为空且不能超过 200 字符")
+    if settings["image_format"] not in ("data_uri", "base64"):
+        raise ValueError("图片格式必须为 data_uri 或 base64")
+    if len(settings["provider"]) > 50:
+        raise ValueError("provider 名称不能超过 50 字符")
+    key = str(data.get("api_key") or "").strip()
+    if key in ("********",) or not key:
+        key = existing_key
+    if len(key) > 4096:
+        raise ValueError("API Key 过长")
+    settings["api_key"] = key
+    return settings
+
+
+def load_llm_settings(project_root: Path | None = None) -> Dict[str, str]:
+    """环境变量优先；未设置时读取 configs/llm_config.json。"""
+    path = Path(project_root) / "configs" / "llm_config.json" if project_root else LLM_CONFIG_PATH
+    saved: Dict[str, Any] = {}
+    if path.exists():
+        try:
+            saved = validate_llm_settings(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, TypeError):
+            saved = {}
+    settings = {key: saved.get(key, default) for key, default in LLM_DEFAULTS.items()}
+    settings["api_key"] = saved.get("api_key", "")
+    for field, env in (("base_url", "SAFETY_LLM_BASE_URL"), ("model", "SAFETY_LLM_MODEL"),
+                       ("image_format", "SAFETY_LLM_IMAGE_FORMAT"), ("api_key", "SAFETY_LLM_API_KEY")):
+        value = os.getenv(env)
+        if value:
+            settings[field] = value.strip()
+    return settings
+
+
+def public_llm_settings(settings: Dict[str, str]) -> Dict[str, Any]:
+    """返回可安全展示的配置，绝不回显 Key。"""
+    return {
+        "provider": settings.get("provider", LLM_DEFAULTS["provider"]),
+        "base_url": settings.get("base_url", LLM_DEFAULTS["base_url"]),
+        "model": settings.get("model", LLM_DEFAULTS["model"]),
+        "image_format": settings.get("image_format", LLM_DEFAULTS["image_format"]),
+        "has_api_key": bool(settings.get("api_key")),
+        "api_key": "********" if settings.get("api_key") else "",
+        "key_source": "env" if os.getenv("SAFETY_LLM_API_KEY") else "config",
+    }
 
 
 def _positive_int(raw: Any, default: int = 0) -> int:
@@ -296,6 +363,9 @@ class MockLLM(BaseLLM):
                 "supported": False,
             }
 
+        if task == "lab_inventory":
+            return {"items": [], "note": _MOCK_DISCLAIMER}
+
         findings = []
         for keywords, payload in _MOCK_NAME_RULES:
             if any(k in name for k in keywords):
@@ -385,14 +455,13 @@ class OpenAICompatibleVisionLLM(BaseLLM):
         max_retries: int = 2,
         rate_limit_retries: int = 6,
     ):
-        self.api_key = api_key or os.getenv("SAFETY_LLM_API_KEY")
-        self.base_url = (
-            base_url or os.getenv("SAFETY_LLM_BASE_URL") or "https://api.openai.com/v1"
-        ).rstrip("/")
-        self.model = model or os.getenv("SAFETY_LLM_MODEL") or "gpt-4o-mini"
+        settings = load_llm_settings()
+        self.api_key = api_key or settings["api_key"]
+        self.base_url = (base_url or settings["base_url"]).rstrip("/")
+        self.model = model or settings["model"]
         # 图片传参格式：data_uri（OpenAI 标准，"data:image/jpeg;base64,..."）
         # 或 base64（只给裸 base64 串）。智谱 GLM-4V 等国内接口有的只吃后者。
-        self.image_format = (os.getenv("SAFETY_LLM_IMAGE_FORMAT") or "data_uri").strip().lower()
+        self.image_format = settings["image_format"]
         # 超时可从环境变量覆盖：视觉模型遇到大图（长视频帧）会明显变慢，
         # 国内免费模型高峰期尤其明显，默认 120s 不设死。
         env_timeout = os.getenv("SAFETY_LLM_TIMEOUT")
@@ -412,7 +481,7 @@ class OpenAICompatibleVisionLLM(BaseLLM):
         #: 实测单次视觉调用多烧 168~523 个 reasoning token，且慢 2~4 秒。
         self.reasoning_effort = (os.getenv("SAFETY_LLM_REASONING_EFFORT") or "").strip()
         if not self.api_key:
-            raise ValueError("缺少 SAFETY_LLM_API_KEY 环境变量")
+            raise ValueError("缺少 API Key：请在 GUI「模型设置」填写，或设置 SAFETY_LLM_API_KEY")
 
     # ---------- 底层请求 ----------
     def _post(self, messages: list, response_format: bool = True,
@@ -485,7 +554,7 @@ class OpenAICompatibleVisionLLM(BaseLLM):
                             "SAFETY_LLM_DIRECT_HOSTS=agi.tongji.edu.cn 后重试。"
                         ) from err
                     raise RuntimeError(
-                        f"API 鉴权失败（{err.code}），请检查 .env 里的 SAFETY_LLM_API_KEY。"
+                        f"API 鉴权失败（{err.code}），请在 GUI「模型设置」检查 API Key。"
                     ) from err
                 # 400 通常是该模型不支持 response_format，降级重试一次
                 if err.code == 400 and response_format:
@@ -546,14 +615,15 @@ class OpenAICompatibleVisionLLM(BaseLLM):
         return extract_json(self._content(data))
 
 
-def describe_backend() -> Dict[str, Any]:
+def describe_backend(project_root: Path | None = None) -> Dict[str, Any]:
     """给界面/报告用：当前会走真实 API 还是模拟模式。"""
-    has_key = bool(os.getenv("SAFETY_LLM_API_KEY"))
+    settings = load_llm_settings(project_root)
+    has_key = bool(settings["api_key"])
     return {
         "has_api_key": has_key,
-        "base_url": os.getenv("SAFETY_LLM_BASE_URL", "https://api.openai.com/v1"),
-        "model": os.getenv("SAFETY_LLM_MODEL", "gpt-4o-mini"),
-        "image_format": (os.getenv("SAFETY_LLM_IMAGE_FORMAT") or "data_uri").strip().lower(),
+        "base_url": settings["base_url"],
+        "model": settings["model"],
+        "image_format": settings["image_format"],
         "mode": "api" if has_key else "mock",
     }
 
