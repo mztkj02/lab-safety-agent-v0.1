@@ -1,0 +1,14 @@
+Command: .venv/Scripts/python.exe -m pytest -q
+Result: 648 passed, 1 failed in 16.85s
+Failure: tests/test_incidents.py::test_cross_process_concurrency_creates_one_active_incident
+Assertion: event_count == 30, observed 10 (earlier full run observed 25)
+Scope: unrelated incident SQLite concurrency test; no incident/pipeline files modified by this task.
+
+Isolated rerun:
+Command: .venv/Scripts/python.exe -m pytest -q tests/test_incidents.py::test_cross_process_concurrency_creates_one_active_incident
+Result: 1 failed in 0.32s
+Assertion: event_count == 30, observed 25
+
+Targeted risk tests:
+Command: .venv/Scripts/python.exe -m pytest -q tests/test_risk_rules.py tests/test_risk_rules_integration.py
+Result: 165 passed in 3.34s

@@ -1,0 +1,200 @@
+{
+  "version": "v1",
+  "metrics": {
+    "sample_count": 5,
+    "analyzed_samples": 5,
+    "predicted_samples": 5,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "missing_samples": 0,
+    "missing_sample_ids": [],
+    "missing_rate": 0.0,
+    "failed_risk_samples": 0,
+    "failed_normal_samples": 0,
+    "failure_rate": 0.0,
+    "risk_samples": 1,
+    "normal_samples": 4,
+    "analyzed_normal_samples": 4,
+    "per_class": [
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 1
+      }
+    ],
+    "macro": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "micro": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "totals": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1
+    },
+    "false_positive_samples": 1,
+    "missed_samples": 1,
+    "false_positive_rate": 0.25,
+    "false_positive_rate_on_normal": 0.25,
+    "false_positive_rate_on_analyzed_normal": 0.25,
+    "rejected_findings": 5,
+    "sample_miss_rate": 1.0,
+    "miss_rate": 1.0,
+    "risk_conditional_recall": 0.0,
+    "risk_conditional_miss_rate": 1.0,
+    "invalid_prediction_count": 0,
+    "invalid_prediction_samples": 0,
+    "invalid_prediction_types": [],
+    "invalid_prediction_rate": 0.0,
+    "abstain_samples": 3,
+    "abstain_rate": 0.6,
+    "confusions": [],
+    "cost": {
+      "avg_duration_ms": 51013.0,
+      "avg_model_calls": 5.0,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 25,
+      "total_tool_calls": 0,
+      "cost_sample_count": 5
+    },
+    "evaluation_level": "sample",
+    "event_level_available": false,
+    "event_level": null,
+    "bootstrap": {
+      "macro_f1": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "14829613",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [
+        "ppe_missing"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN",
+      "model_calls": 5,
+      "duration_ms": 42662,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核：1 人，未见明确未佩戴护目镜",
+        "结构化预检查补漏：ppe"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/ppe_key_api/multi/14829613_report.json"
+    },
+    {
+      "sample_id": "4031319",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN",
+      "model_calls": 4,
+      "duration_ms": 48320,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent、flammable、spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/ppe_key_api/multi/4031319_report.json"
+    },
+    {
+      "sample_id": "7230876",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN",
+      "model_calls": 7,
+      "duration_ms": 74642,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：flammable",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/ppe_key_api/multi/7230876_report.json"
+    },
+    {
+      "sample_id": "8531365",
+      "expected": [
+        "normal"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FP",
+      "model_calls": 4,
+      "duration_ms": 52869,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：flammable"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/ppe_key_api/multi/8531365_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_03",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [],
+      "abstain": [
+        "ppe_missing"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FN",
+      "model_calls": 5,
+      "duration_ms": 36572,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核：1 人，未见明确未佩戴护目镜",
+        "结构化预检查补漏：ppe"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/ppe_key_api/multi/synth_ppe_missing_03_report.json"
+    }
+  ]
+}

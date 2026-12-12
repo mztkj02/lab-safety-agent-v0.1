@@ -68,7 +68,7 @@ TRUSTED_IDENTITY_SOURCES = {
     "rule_engine", "chemical_rules",
 }
 TRUSTED_DISTANCE_SOURCES = {"measured", "calibrated", "manual", "structured_fact"}
-TRUSTED_PPE_SOURCES = {"ppe_precheck", "manual", "structured_fact", "local_detector"}
+TRUSTED_PPE_SOURCES = {"ppe_precheck", "ppe_zoom", "manual", "structured_fact", "local_detector"}
 TRUSTED_LABEL_SOURCES = {"label_precheck", "reagent_precheck", "ocr_label", "manual", "structured_fact"}
 TRUSTED_REAGENT_STATE_SOURCES = TRUSTED_LABEL_SOURCES | {"local_detector"}
 HEAT_KINDS = {"heat_source", "heating", "heater", "burner", "hot_plate"}
@@ -148,8 +148,8 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
     "RR-PPE-MISSING-001": {
         "risk_type": "ppe_missing",
         "title": "清晰可见人员缺少必需 PPE",
-        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，处于化学操作任务，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7。",
-        "exclusions": ["人员或相应身体部位不可见；字段为 null；普通眼镜不能替代护目镜；自由文本 VLM 结论；明确为记录、显微镜观察或讨论等非化学操作任务。"],
+        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7；实验区内未戴护目镜独立于任务类型，手套/实验服缺失要求化学操作上下文。",
+        "exclusions": ["人员或相应身体部位不可见；字段为 null；普通眼镜不能替代护目镜；自由文本 VLM 结论；非实验区域；仅手套/实验服缺失且明确为记录、显微镜观察或讨论等非化学操作任务。"],
         "severity": "medium",
         "required_facts": ["ppe_precheck", "visible", "body_part_visible", "ppe_boolean", "confidence>=0.7"],
         "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
@@ -406,18 +406,24 @@ def _is_reagent(row: Mapping[str, Any]) -> bool:
     )
 
 
-def _is_combustible(row: Mapping[str, Any]) -> bool:
+def _inherently_combustible(row: Mapping[str, Any]) -> bool:
     name_id = _norm(f"{row.get('name') or ''} {row.get('id') or ''}")
     return (
-        _norm(row.get("hazard_class")) in COMBUSTIBLE_HAZARDS
-        or _hazard_class(row.get("hazard_class")) in COMBUSTIBLE_HAZARDS
-        or row.get("combustible") is True
-        or _norm(row.get("kind")) in COMBUSTIBLE_KINDS
+        _norm(row.get("kind")) in COMBUSTIBLE_KINDS
         or _norm(row.get("material")) in COMBUSTIBLE_MATERIALS
         or any(cue in name_id for cue in (
             "纸巾", "卫生纸", "纸箱", "纸张", "文件", "纸板", "纸盒", "抹布", "毛巾",
             "塑料瓶", "塑料量筒", "塑料洗瓶", "塑料离心管", "塑料管",
         ))
+    )
+
+
+def _is_combustible(row: Mapping[str, Any]) -> bool:
+    return (
+        _norm(row.get("hazard_class")) in COMBUSTIBLE_HAZARDS
+        or _hazard_class(row.get("hazard_class")) in COMBUSTIBLE_HAZARDS
+        or row.get("combustible") is True
+        or _inherently_combustible(row)
     )
 
 
@@ -651,6 +657,11 @@ def _direct_identity(item: Mapping[str, Any], inventory: List[Dict[str, Any]]) -
         }
     name = str(item.get("name") or "").strip()
     hazard = _hazard_class(item.get("hazard_class")) or ("combustible" if _is_combustible(item) else "")
+    if (hazard == "flammable" and _inherently_combustible(item)
+            and not _readable_label_text(item.get("label_text"))
+            and _source(item) not in {"ocr", "ocr_label", "inventory", "registry", "manual", "manual_registry"}):
+        # 纸/塑料/织物本身是结构化可燃事实，不要求液体标签；仍保留 source/confidence 门控。
+        hazard = "combustible"
     flammable_corroborated = (
         hazard != "flammable" or _source(item) in {"ocr", "ocr_label", "inventory", "registry", "manual",
                                                      "manual_registry", "chemical_equality", "chemical_eq",
@@ -1056,7 +1067,20 @@ def _flammable_rule(
         if _norm(item.get("id")) not in GENERIC_HEAT_IDS
         and _norm(item.get("name")) not in GENERIC_HEAT_IDS
     ]
-    heats = specific_heats or heats
+    if specific_heats:
+        merged_heats = []
+        for idx, heat in specific_heats:
+            if _heat_active(heat) is None:
+                for generic_index, generic in heats:
+                    if generic_index == idx or _norm(generic.get("id")) not in GENERIC_HEAT_IDS:
+                        continue
+                    same_name = (_norm(heat.get("name")) and _norm(heat.get("name")) == _norm(generic.get("name")))
+                    same_location = (_norm(heat.get("location")) and _norm(heat.get("location")) == _norm(generic.get("location")))
+                    if same_name or same_location:
+                        heat = {**heat, "active": _heat_active(generic)}
+                        break
+            merged_heats.append((idx, heat))
+        heats = merged_heats
     fuels = [
         (idx, item) for idx, item in enumerate(items)
         if not _is_heat(item) and (
@@ -1263,7 +1287,7 @@ def _ppe_task_context(person: Mapping[str, Any], facts: Mapping[str, Any]) -> st
     ))
     action_cues = (
         "倾倒", "移液枪进行操作", "手持移液", "移液操作", "滴定", "加热", "搅拌",
-        "化学反应", "溶剂操作", "试剂操作",
+        "化学反应", "溶剂操作", "试剂操作", "手部操作", "操作器皿", "操作玻璃器皿",
     )
     if any(cue in text for cue in ("记录", "笔记", "显微镜", "讨论", "观察")) and not any(
         cue in text for cue in action_cues
@@ -1276,7 +1300,9 @@ def _ppe_task_context(person: Mapping[str, Any], facts: Mapping[str, Any]) -> st
     if any(cue in items for cue in action_cues):
         return "chemical"
     if task_type in CHEMICAL_TASK_TYPES:
-        # 模型偶尔把单纯站立误标成 chemical_handling；没有明确布尔值或操作证据时保持 uncertain。
+        # 可见手部 + 明确未戴手套 + 化学任务类型，足以证明存在化学操作；单纯站立仍保持 uncertain。
+        if person.get("hands_visible") is True and person.get("gloves") is False:
+            return "chemical"
         return "unknown"
     return "unknown"
 
@@ -1293,6 +1319,8 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         check_type = _norm(person.get("check_type"))
         trusted = _precheck_trusted(source, check_type, TRUSTED_PPE_SOURCES)
         task_context = _ppe_task_context(person, facts)
+        zones = facts.get("zones") if isinstance(facts.get("zones"), Mapping) else {}
+        person_zone = _zone_for(person, facts, zones)
         chain = [_fact("逐人 PPE 预检查", person, {
             "source": source, "check_type": check_type,
             "visible": person.get("visible"), "face_visible": person.get("face_visible"),
@@ -1300,7 +1328,7 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             **states,
         }), _fact("任务上下文", person, {
             "task_type": person.get("task_type"), "chemical_handling": person.get("chemical_handling"),
-            "context": task_context,
+            "context": task_context, "zone": person_zone or "unknown",
         })]
         location = _location(person, f"第 {idx} 人")
         if not missing and not unknown:
@@ -1313,14 +1341,31 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             status, severity = "uncertain", "uncertain"
             evidence = "PPE 预检查置信度不足，不能确认缺失"
             uncertainty = f"置信度 {confidence:.2f} 低于阈值"
+        elif person_zone in NON_LAB_ZONES:
+            status, severity = "rejected", "uncertain"
+            evidence = "人员明确位于非实验区域，不按实验室 PPE 缺失上报"
+            uncertainty = ""
+        elif states["goggles"] is False and (
+            person_zone in LAB_ZONES or task_context == "chemical"
+        ):
+            status = "confirmed"
+            severity = "high" if person.get("chemical_handling") is True and any(
+                key in missing for key in ("goggles", "gloves")
+            ) else "medium"
+            evidence = f"第 {idx} 人清晰可见，实验区内未戴护目镜"
+            if len(missing) > 1:
+                evidence += "，且未戴" + "、".join(labels[key] for key in missing if key != "goggles")
+            uncertainty = ""
+            if unknown:
+                uncertainty = "其余 PPE 项看不清：" + "、".join(labels[key] for key in unknown)
         elif task_context == "nonchemical":
             status, severity = "rejected", "uncertain"
             evidence = "当前任务为记录、显微镜观察或讨论等非化学操作，不按化学操作 PPE 缺失上报"
             uncertainty = ""
         elif task_context == "unknown":
             status, severity = "uncertain", "uncertain"
-            evidence = "PPE 有缺失线索，但任务上下文未知，不能确认必需 PPE"
-            uncertainty = "需要明确 chemical_handling 或非化学任务类型"
+            evidence = "PPE 有缺失线索，但任务上下文或实验区上下文未知，不能确认必需 PPE"
+            uncertainty = "需要明确 chemical_handling、非化学任务类型或实验区事实"
         elif missing:
             status = "confirmed"
             severity = "high" if person.get("chemical_handling") is True and any(
@@ -1603,12 +1648,22 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
                 emit("rejected", "uncertain", "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选")
                 continue
             path_impact = any(row.get(key) is True for key in ("in_walkway", "blocks_path", "blocks_exit"))
-            corroborated = any(cue in context_text for cue in object_cues)
+            dedicated_precheck = _source(row) in {"obstruction_precheck", "structured_obstruction_precheck"}
+            path_context = any(cue in context_text for cue in (
+                "通道", "过道", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
+                "两侧有金属桌子", "桌子之间", "工作台之间",
+            ))
+            wall_storage = any(cue in context_text for cue in ("墙角", "墙边", "靠墙")) and not path_context
+            corroborated = not wall_storage and (
+                any(cue in context_text for cue in object_cues)
+                or (dedicated_precheck and path_context)
+            )
             if not _enough(confidence):
                 emit("uncertain", "uncertain", "障碍物观测置信度不足", "置信度不足")
             elif row.get("obstructs") is True and path_impact and corroborated:
                 severity = "high" if row.get("blocks_exit") is True or row.get("blocks_path") is True else "medium"
-                emit("confirmed", severity, "物品明确阻塞通道、行走路径或出口，且与场景/物品清单交叉印证")
+                source_note = "独立障碍物专项预检" if dedicated_precheck else "场景/物品清单交叉印证"
+                emit("confirmed", severity, f"物品明确阻塞通道、行走路径或出口，且通过{source_note}")
             elif row.get("obstructs") is True and path_impact:
                 emit("uncertain", "uncertain", "障碍物声明缺少场景或物品清单交叉印证", "缺少独立对象事实")
             else:
@@ -1622,6 +1677,10 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
             continue
         if row.get("liquid_visible") is False:
             emit("rejected", "uncertain", "观测明确看不到液体")
+            continue
+        solid_text = _norm(" ".join(str(row.get(key) or "") for key in ("name", "kind", "evidence", "observation")))
+        if any(cue in solid_text for cue in ("粉末", "颗粒", "powder", "granule")):
+            emit("uncertain", "uncertain", "观测文字描述为粉末/颗粒，与液体滩事实冲突", "需要区分固体粉末与液体")
             continue
         if row.get("contained") is True and row.get("leaking") is False:
             emit("rejected", "uncertain", "液体在接液容器内且未泄漏，不构成洒漏")

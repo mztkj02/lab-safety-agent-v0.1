@@ -1,0 +1,197 @@
+{
+  "version": "v2",
+  "metrics": {
+    "sample_count": 4,
+    "analyzed_samples": 4,
+    "predicted_samples": 4,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "missing_samples": 0,
+    "missing_sample_ids": [],
+    "missing_rate": 0.0,
+    "failed_risk_samples": 0,
+    "failed_normal_samples": 0,
+    "failure_rate": 0.0,
+    "risk_samples": 4,
+    "normal_samples": 0,
+    "analyzed_normal_samples": 0,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "support": 3,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      }
+    ],
+    "macro": {
+      "precision": 0.5,
+      "recall": 0.1667,
+      "f1": 0.25
+    },
+    "micro": {
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333
+    },
+    "totals": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 3
+    },
+    "false_positive_samples": 1,
+    "missed_samples": 3,
+    "false_positive_rate": 0.0,
+    "false_positive_rate_on_normal": 0.0,
+    "false_positive_rate_on_analyzed_normal": 0.0,
+    "rejected_findings": 3,
+    "sample_miss_rate": 0.75,
+    "miss_rate": 0.75,
+    "risk_conditional_recall": 0.25,
+    "risk_conditional_miss_rate": 0.75,
+    "invalid_prediction_count": 0,
+    "invalid_prediction_samples": 0,
+    "invalid_prediction_types": [],
+    "invalid_prediction_rate": 0.0,
+    "abstain_samples": 2,
+    "abstain_rate": 0.5,
+    "confusions": [
+      {
+        "pair": "ppe_missing -> spill_or_obstruction",
+        "count": 1
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 72856.0,
+      "avg_model_calls": 6.0,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 24,
+      "total_tool_calls": 0,
+      "cost_sample_count": 4
+    },
+    "evaluation_level": "sample",
+    "event_level_available": false,
+    "event_level": null,
+    "bootstrap": {
+      "macro_f1": 0.25,
+      "ci_low": 0.0,
+      "ci_high": 0.5,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "synth_flammable_near_heat_02",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [
+        "flammable_near_heat"
+      ],
+      "abstain": [
+        "flammable_near_heat",
+        "reagent_management"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 6,
+      "duration_ms": 66209,
+      "perception_summary": "5 次 VLM 获取结构化事实，规则候选 6 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "结构化预检查补漏：ppe、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/key_api/multi/synth_flammable_near_heat_02_report.json"
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_03",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [],
+      "abstain": [
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 8,
+      "duration_ms": 98014,
+      "perception_summary": "5 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "结构化预检查补漏：ppe、flammable、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/key_api/multi/synth_flammable_near_heat_03_report.json"
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_04",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FN",
+      "model_calls": 6,
+      "duration_ms": 64666,
+      "perception_summary": "5 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "结构化预检查补漏：ppe、flammable、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/key_api/multi/synth_flammable_near_heat_04_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_03",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [
+        "spill_or_obstruction"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FN_FP",
+      "model_calls": 4,
+      "duration_ms": 62535,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 5 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：flammable"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/key_api/multi/synth_ppe_missing_03_report.json"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "group": "多 Agent + 工具调用",
+  "generated_at": "2026-12-12 18:56:02",
+  "started_at": "2026-12-12T10:54:42+00:00",
+  "ended_at": "2026-12-12T10:56:02+00:00",
+  "git_commit": "f21773ae5b1d9f017158e3ae49bbeccd686ab6c1",
+  "git_diff_sha256": "95f671b4e7b0132b723e44ed706f06370d80c500df5710cb82e0e7eace41eeb9",
+  "git": {
+    "status": "ok",
+    "commit": "f21773ae5b1d9f017158e3ae49bbeccd686ab6c1",
+    "dirty": true,
+    "diff_sha256": "95f671b4e7b0132b723e44ed706f06370d80c500df5710cb82e0e7eace41eeb9",
+    "diff_bytes": 42659,
+    "status_output": [
+      " M src/agents.py",
+      " M src/risk_rules.py",
+      " M tests/test_risk_rules.py",
+      " M tests/test_risk_rules_integration.py",
+      "?? data/augmentation_candidates/images/",
+      "?? data/augmentation_candidates/labels/",
+      "?? data/targeted_candidates/",
+      "?? reports/augmentation_plan/",
+      "?? reports/chem_phase_smoke/",
+      "?? reports/clip_rerank/",
+      "?? reports/data_integrity/FINAL_REPORT.md",
+      "?? reports/data_integrity/analyze_strict_groups.py",
+      "?? reports/data_integrity/build_temporal_visual_groups.py",
+      "?? reports/data_integrity/class_support.csv",
+      "?? reports/data_integrity/clip_group_probe.py",
+      "?? reports/data_integrity/debug_strict_groups.py",
+      "?? reports/data_integrity/debug_strict_v2.py",
+      "?? reports/data_integrity/duplicate_pairs.csv",
+      "?? reports/data_integrity/independent_verification.json",
+      "?? reports/data_integrity/independent_verify.py",
+      "?? reports/data_integrity/integrity_report.md",
+      "?? reports/data_integrity/leakage_report.json",
+      "?? reports/data_integrity/migrations.csv",
+      "?? reports/data_integrity/removed_images.csv",
+      "?? reports/data_integrity/strict/",
+      "?? reports/data_integrity/strict_independent_verify.py",
+      "?? reports/data_integrity/strict_v2_independent_verify.py",
+      "?? reports/data_integrity/strict_v2_visual_review.py",
+      "?? reports/data_integrity/strict_visual_review.py",
+      "?? reports/data_integrity/summary.json",
+      "?? reports/final_risk_eval/",
+      "?? reports/final_risk_eval_final/multi/",
+      "?? reports/final_risk_eval_integrated/multi/",
+      "?? reports/final_risk_eval_ppe/",
+      "?? reports/final_risk_eval_release/",
+      "?? reports/final_risk_eval_release2/comparison.json",
+      "?? reports/final_risk_eval_release2/comparison.md",
+      "?? reports/final_risk_eval_release2/multi/",
+      "?? reports/final_risk_eval_rules/",
+      "?? reports/final_risk_eval_top5/multi/",
+      "?? reports/final_risk_eval_top5_repeat/multi/",
+      "?? reports/final_risk_eval_yolo/",
+      "?? reports/hard_samples/",
+      "?? reports/lab_items_smoke/",
+      "?? reports/lab_yolo_final/annotated/",
+      "?? reports/lab_yolo_final/real_images.json",
+      "?? reports/lab_yolo_interim/",
+      "?? reports/lab_yolo_smoke/",
+      "?? reports/prompt_calibration/",
+      "?? reports/prompt_calibration_labels.csv",
+      "?? reports/prompt_calibration_v2/",
+      "?? reports/prompt_calibration_v2_labels.csv",
+      "?? reports/prompt_calibration_v3/",
+      "?? reports/prompt_calibration_v3_labels.csv",
+      "?? reports/recall_boost/comparison.json",
+      "?? reports/recall_boost/comparison.md",
+      "?? reports/recall_boost/labels.csv",
+      "?? reports/recall_boost/multi/",
+      "?? reports/recall_boost/summarize.py",
+      "?? reports/review_queue.jsonl",
+      "?? reports/risk_parallel/",
+      "?? reports/risk_recall_opt/",
+      "?? reports/sahi_val/",
+      "?? reports/targeted_data/",
+      "?? reports/tiled_yolo/",
+      "?? reports/tracking_smoke/frames.csv",
+      "?? reports/tracking_smoke/run_tracking_smoke.py",
+      "?? reports/tracking_smoke/run_video_path_smoke.py",
+      "?? reports/tracking_smoke/tracking_smoke.json",
+      "?? reports/tracking_smoke/video_path_smoke.json",
+      "?? reports/twin/",
+      "?? reports/worldv2/",
+      "?? reports/yolo_ensemble/",
+      "?? scripts/collect_targeted_data.py",
+      "?? scripts/evaluate_sahi_val.py"
+    ],
+    "reason": null
+  },
+  "mode": "api",
+  "backend": {
+    "has_api_key": true,
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "mode": "api"
+  },
+  "strategy_version": "v0.9-rules-fast",
+  "strategy_path": "configs\\strategy_current.json",
+  "strategy_sha256": "1eae3925f5039e06ba05351017f469c720f596510cf3178b51c2550e9087ba79",
+  "config_files": {
+    "configs\\llm_config.json": {
+      "status": "ok",
+      "size_bytes": 143,
+      "sha256": "281166966e9851fcd6907d03487fbe3376fc5b314a365806a91e85afbc113535"
+    },
+    "configs\\model_zoo.json": {
+      "status": "ok",
+      "size_bytes": 714,
+      "sha256": "e60a024e32b7e97865265e8c5f4bca5b0163358b79ffb3f01a730e91a9493f73"
+    },
+    "configs\\policy.json": {
+      "status": "ok",
+      "size_bytes": 86460,
+      "sha256": "76b9e3c5b2e555424820ce9378e37dcdd0d06c3c1e7c8aa5f1c36ff760a61a94"
+    },
+    "configs\\policy_final.json": {
+      "status": "ok",
+      "size_bytes": 396,
+      "sha256": "2c65629d04e21206c722c4bb85a1f51a64034ee77796cad733f5ea2a1e0c9f8e"
+    },
+    "configs\\policy_g54.json": {
+      "status": "ok",
+      "size_bytes": 76712,
+      "sha256": "904b53b2184b85cca30fb6a791e6cbc87ef7aca420da53e8f672d9e81ddbf9e1"
+    },
+    "configs\\policy_perclass.json": {
+      "status": "ok",
+      "size_bytes": 76664,
+      "sha256": "1e5d846152575c6dc6bf8c333201d0701bd64f83ba8c238092a1066e24550d96"
+    },
+    "configs\\policy_test_check.json": {
+      "status": "ok",
+      "size_bytes": 76510,
+      "sha256": "f3ea1ac6e9bec8b35877096b1da15d83fdc049cda335d0a53bd209a0a748664c"
+    },
+    "configs\\reagent_compatibility.json": {
+      "status": "ok",
+      "size_bytes": 5895,
+      "sha256": "44adc002f326dbc251221fc23d00193b71c7769ef48aad43d9b8a32b5f2503d6"
+    },
+    "configs\\strategy_current.json": {
+      "status": "ok",
+      "size_bytes": 29265,
+      "sha256": "1eae3925f5039e06ba05351017f469c720f596510cf3178b51c2550e9087ba79"
+    },
+    "models\\lab_items_yolo.thresholds.json": {
+      "status": "ok",
+      "size_bytes": 628,
+      "sha256": "8a24bdb47958ac94d744128ab47b35bdd5235cd192a392eb935d90db3326e3bb"
+    },
+    "rules\\lab_safety_rules.json": {
+      "status": "ok",
+      "size_bytes": 10066,
+      "sha256": "0527839dfa6e15b1aea6733f18a5aa5751d80df84e38ce827d296973f57b6dff"
+    }
+  },
+  "data_files": {
+    "data\\synth\\synth_ppe_missing_03.jpg": {
+      "status": "ok",
+      "size_bytes": 237221,
+      "sha256": "faa60fda83a08ecff5f57228e0d4656f271b75bb87fc4517b21d10f378204f49"
+    },
+    "data\\web_raw\\14829613.jpg": {
+      "status": "ok",
+      "size_bytes": 80510,
+      "sha256": "52c739c759c8b43b7cd85c5042eeba8d09005c88009da393ac85fb38b26df059"
+    },
+    "data\\web_raw\\4031319.jpg": {
+      "status": "ok",
+      "size_bytes": 115008,
+      "sha256": "6077d575a2315bb3b1433b2c8b4bfb5aef85b6d39cb02a4e85426413f642ab19"
+    },
+    "data\\web_raw\\7230876.jpg": {
+      "status": "ok",
+      "size_bytes": 119610,
+      "sha256": "0a2473e1beadf3d5061d0c38b49b56fe23f9e0e07d44a08cc657d6dda1b8c07c"
+    },
+    "data\\web_raw\\8531365.jpg": {
+      "status": "ok",
+      "size_bytes": 131912,
+      "sha256": "677c762d8010418d8d44f51296a8271891718e8fd91f599a94c0af897a2d411a"
+    },
+    "reports\\risk_parallel\\ppe_key_labels_v2.csv": {
+      "status": "ok",
+      "size_bytes": 1346,
+      "sha256": "2227a48ec909b427dc8d4d1fa7c6a9ae8b79d929f7e4540259134c70c69dcb67"
+    }
+  },
+  "weights": {
+    "D:\\XHHinfo\\relate-sandbox\\weights\\yolo26m.pt": {
+      "status": "ok",
+      "size_bytes": 44255705,
+      "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+    },
+    "models\\heinsight_chemical.pt": {
+      "status": "ok",
+      "size_bytes": 52009878,
+      "sha256": "00b0be2dd8eec4aedd5d56da0fa196b95454d420a0df7eae453178ab9fbcc485"
+    },
+    "models\\lab_items_yolo.pt": {
+      "status": "ok",
+      "size_bytes": 219953263,
+      "sha256": "6e192bcff74b2af00e0a448d66f451d5e8fb20f3fc5aef3eb5092af9f0687440"
+    },
+    "vision\\models\\yolov8n.onnx": {
+      "status": "missing",
+      "size_bytes": null,
+      "sha256": null
+    }
+  },
+  "python_version": "3.12.14",
+  "package_versions": {
+    "flask": "3.1.3",
+    "opencv-python": "5.1.0.95",
+    "pillow": "12.3.0",
+    "onnxruntime": "1.31.0",
+    "rapidocr-onnxruntime": "1.4.4",
+    "pytest": "9.2.0",
+    "numpy": "2.3.5",
+    "torch": "2.15.0",
+    "ultralytics": "8.4.226"
+  },
+  "sample_count": 5,
+  "report_count": 5,
+  "sample_ids": [
+    "14829613",
+    "4031319",
+    "7230876",
+    "8531365",
+    "synth_ppe_missing_03"
+  ],
+  "reports": [
+    "14829613_report.json",
+    "4031319_report.json",
+    "7230876_report.json",
+    "8531365_report.json",
+    "synth_ppe_missing_03_report.json"
+  ]
+}

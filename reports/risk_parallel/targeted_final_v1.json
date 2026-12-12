@@ -1,0 +1,820 @@
+{
+  "version": "v1",
+  "metrics": {
+    "sample_count": 30,
+    "analyzed_samples": 30,
+    "predicted_samples": 43,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "missing_samples": 0,
+    "missing_sample_ids": [],
+    "missing_rate": 0.0,
+    "failed_risk_samples": 0,
+    "failed_normal_samples": 0,
+    "failure_rate": 0.0,
+    "risk_samples": 18,
+    "normal_samples": 12,
+    "analyzed_normal_samples": 12,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "support": 3,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "risk_type": "food_or_drink",
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.5714,
+        "recall": 0.8,
+        "f1": 0.6667,
+        "support": 5,
+        "tp": 4,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "support": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571,
+        "support": 4,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      }
+    ],
+    "macro": {
+      "precision": 0.8476,
+      "recall": 0.6433,
+      "f1": 0.6981
+    },
+    "micro": {
+      "precision": 0.75,
+      "recall": 0.6667,
+      "f1": 0.7059
+    },
+    "totals": {
+      "tp": 12,
+      "fp": 4,
+      "fn": 6
+    },
+    "false_positive_samples": 4,
+    "missed_samples": 6,
+    "false_positive_rate": 0.25,
+    "false_positive_rate_on_normal": 0.25,
+    "false_positive_rate_on_analyzed_normal": 0.25,
+    "rejected_findings": 20,
+    "sample_miss_rate": 0.3333,
+    "miss_rate": 0.3333,
+    "risk_conditional_recall": 0.6667,
+    "risk_conditional_miss_rate": 0.3333,
+    "invalid_prediction_count": 0,
+    "invalid_prediction_samples": 0,
+    "invalid_prediction_types": [],
+    "invalid_prediction_rate": 0.0,
+    "abstain_samples": 7,
+    "abstain_rate": 0.2333,
+    "confusions": [
+      {
+        "pair": "food_or_drink -> ppe_missing",
+        "count": 1
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 36081.1,
+      "avg_model_calls": 4.27,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 128,
+      "total_tool_calls": 0,
+      "cost_sample_count": 30
+    },
+    "evaluation_level": "sample",
+    "event_level_available": false,
+    "event_level": null,
+    "bootstrap": {
+      "macro_f1": 0.6981,
+      "ci_low": 0.3527,
+      "ci_high": 0.8476,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "synth_flammable_near_heat_02",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [],
+      "abstain": [
+        "flammable_near_heat",
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FN",
+      "model_calls": 6,
+      "duration_ms": 62269,
+      "perception_summary": "6 次 VLM 获取结构化事实，规则候选 7 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：ppe、flammable、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_flammable_near_heat_02_report.json"
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_03",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [],
+      "abstain": [
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 8,
+      "duration_ms": 86180,
+      "perception_summary": "6 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：ppe、flammable、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_flammable_near_heat_03_report.json"
+    },
+    {
+      "sample_id": "synth_flammable_near_heat_04",
+      "expected": [
+        "flammable_near_heat"
+      ],
+      "positive": [
+        "flammable_near_heat"
+      ],
+      "abstain": [],
+      "rejected": [
+        "flammable_near_heat",
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 6,
+      "duration_ms": 53773,
+      "perception_summary": "6 次 VLM 获取结构化事实，规则候选 5 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：ppe、reagent、flammable、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_flammable_near_heat_04_report.json"
+    },
+    {
+      "sample_id": "14829613",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [
+        "ppe_missing"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN",
+      "model_calls": 5,
+      "duration_ms": 26460,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核：1 人，未见明确未佩戴护目镜",
+        "结构化预检查补漏：ppe、flammable"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/14829613_report.json"
+    },
+    {
+      "sample_id": "4031319",
+      "expected": [
+        "normal"
+      ],
+      "positive": [
+        "reagent_management"
+      ],
+      "abstain": [
+        "ppe_missing"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FP",
+      "model_calls": 6,
+      "duration_ms": 40992,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核：2 人，未见明确未佩戴护目镜",
+        "结构化预检查补漏：ppe、reagent、flammable、spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/4031319_report.json"
+    },
+    {
+      "sample_id": "7230876",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 4,
+      "duration_ms": 34282,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent、flammable"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/7230876_report.json"
+    },
+    {
+      "sample_id": "8531365",
+      "expected": [
+        "normal"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FP",
+      "model_calls": 3,
+      "duration_ms": 26751,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/8531365_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_02",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 7,
+      "duration_ms": 67502,
+      "perception_summary": "5 次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "结构化预检查补漏：flammable、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_ppe_missing_02_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_03",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FN",
+      "model_calls": 5,
+      "duration_ms": 39766,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核：1 人，未见明确未佩戴护目镜",
+        "结构化预检查补漏：flammable"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_ppe_missing_03_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_05",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 33463,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 6 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_ppe_missing_05_report.json"
+    },
+    {
+      "sample_id": "synth_ppe_missing_06",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [
+        "reagent_management"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 4,
+      "duration_ms": 27549,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：flammable、spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_ppe_missing_06_report.json"
+    },
+    {
+      "sample_id": "8851786",
+      "expected": [
+        "ppe_missing"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [
+        "ppe_missing",
+        "spill_or_obstruction"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 4,
+      "duration_ms": 46137,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 5 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：flammable、spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/8851786_report.json"
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_01",
+      "expected": [
+        "spill_or_obstruction"
+      ],
+      "positive": [
+        "spill_or_obstruction"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 17535,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_spill_or_obstruction_01_report.json"
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_02",
+      "expected": [
+        "spill_or_obstruction"
+      ],
+      "positive": [],
+      "abstain": [
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "FN",
+      "model_calls": 4,
+      "duration_ms": 21894,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核：1 人，未见明确未佩戴护目镜"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_spill_or_obstruction_02_report.json"
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_04",
+      "expected": [
+        "spill_or_obstruction"
+      ],
+      "positive": [
+        "spill_or_obstruction"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 20794,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_spill_or_obstruction_04_report.json"
+    },
+    {
+      "sample_id": "synth_spill_or_obstruction_05",
+      "expected": [
+        "spill_or_obstruction"
+      ],
+      "positive": [
+        "spill_or_obstruction"
+      ],
+      "abstain": [
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 23422,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_spill_or_obstruction_05_report.json"
+    },
+    {
+      "sample_id": "synth_food_or_drink_03",
+      "expected": [
+        "food_or_drink"
+      ],
+      "positive": [
+        "food_or_drink"
+      ],
+      "abstain": [
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 17154,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_food_or_drink_03_report.json"
+    },
+    {
+      "sample_id": "synth_food_or_drink_04",
+      "expected": [
+        "food_or_drink"
+      ],
+      "positive": [
+        "food_or_drink"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 4,
+      "duration_ms": 17557,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核：1 人，未见明确未佩戴护目镜"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_food_or_drink_04_report.json"
+    },
+    {
+      "sample_id": "synth_food_or_drink_05",
+      "expected": [
+        "food_or_drink"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [
+        "flammable_near_heat",
+        "reagent_management"
+      ],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FN_FP",
+      "model_calls": 7,
+      "duration_ms": 55266,
+      "perception_summary": "5 次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "易燃近热专项预检：热源、独立可燃物与关系补漏",
+        "结构化预检查补漏：flammable、spill",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_food_or_drink_05_report.json"
+    },
+    {
+      "sample_id": "synth_reagent_management_02",
+      "expected": [
+        "reagent_management"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "FN",
+      "model_calls": 3,
+      "duration_ms": 39035,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "首次结构化感知失败，已用紧凑预检查恢复"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_reagent_management_02_report.json"
+    },
+    {
+      "sample_id": "synth_reagent_management_04",
+      "expected": [
+        "reagent_management"
+      ],
+      "positive": [
+        "reagent_management"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 3,
+      "duration_ms": 21188,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_reagent_management_04_report.json"
+    },
+    {
+      "sample_id": "synth_reagent_management_05",
+      "expected": [
+        "reagent_management"
+      ],
+      "positive": [
+        "reagent_management"
+      ],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TP",
+      "model_calls": 4,
+      "duration_ms": 39427,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：ppe、reagent、flammable、spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_reagent_management_05_report.json"
+    },
+    {
+      "sample_id": "synth_confuse_07",
+      "expected": [
+        "normal"
+      ],
+      "positive": [
+        "ppe_missing"
+      ],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "FP",
+      "model_calls": 3,
+      "duration_ms": 42016,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_confuse_07_report.json"
+    },
+    {
+      "sample_id": "synth_confuse_09",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 52106,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_confuse_09_report.json"
+    },
+    {
+      "sample_id": "synth_confuse_14",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [
+        "spill_or_obstruction"
+      ],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 24835,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/synth_confuse_14_report.json"
+    },
+    {
+      "sample_id": "7518749",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 5,
+      "duration_ms": 37959,
+      "perception_summary": "5 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：flammable",
+        "补漏后缺失 confidence 定点重试",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/7518749_report.json"
+    },
+    {
+      "sample_id": "4031524",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 24781,
+      "perception_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/4031524_report.json"
+    },
+    {
+      "sample_id": "9243751",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [
+        "ppe_missing"
+      ],
+      "rejected": [],
+      "outcome": "TN",
+      "model_calls": 6,
+      "duration_ms": 41154,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：flammable",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/9243751_report.json"
+    },
+    {
+      "sample_id": "18471527",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN",
+      "model_calls": 3,
+      "duration_ms": 18874,
+      "perception_summary": "3 次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/18471527_report.json"
+    },
+    {
+      "sample_id": "12703057",
+      "expected": [
+        "normal"
+      ],
+      "positive": [],
+      "abstain": [],
+      "rejected": [
+        "spill_or_obstruction"
+      ],
+      "outcome": "TN",
+      "model_calls": 4,
+      "duration_ms": 22311,
+      "perception_summary": "4 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "perception_conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：ppe、spill"
+      ],
+      "analysis_errors": [],
+      "report_file": "reports/risk_parallel/full43_api/multi/12703057_report.json"
+    }
+  ]
+}

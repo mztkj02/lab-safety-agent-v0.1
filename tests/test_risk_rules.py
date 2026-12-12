@@ -449,6 +449,14 @@ def test_contained_liquid_without_leak_is_rejected():
     assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
 
 
+def test_powder_description_conflicts_with_liquid_spill():
+    facts = {"spills": [{
+        "id": "s1", "kind": "spill", "confidence": 0.8, "evidence": "白色粉末状物质",
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
 def test_isolated_maintenance_with_warning_is_rejected():
     facts = {"spills": [{
         "id": "s1", "kind": "liquid", "confidence": 0.95,
@@ -480,6 +488,28 @@ def test_uncorroborated_box_obstruction_is_uncertain():
         "id": "box1", "kind": "纸箱", "confidence": 0.99,
         "obstructs": True, "in_walkway": True, "blocks_path": True,
     }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_dedicated_obstruction_precheck_is_independent_corroboration():
+    facts = {"scene_description": "两侧金属桌子之间的通道", "obstructions": [{
+        "id": "cart", "kind": "推车", "confidence": 0.99, "source": "obstruction_precheck",
+        "obstructs": True, "in_walkway": True, "blocks_path": True,
+    }]}
+    finding = only(evaluate_risk(facts), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert "独立障碍物专项预检" in finding["evidence"]
+
+
+def test_wall_corner_storage_blocks_obstruction_confirmation():
+    facts = {
+        "scene_description": "走廊角落放有桶和折叠凳，走道畅通",
+        "items": [item("stool", "other", "折叠凳", location="墙角")],
+        "obstructions": [{
+            "id": "stool", "kind": "凳子", "confidence": 0.99, "source": "obstruction_precheck",
+            "obstructs": True, "in_walkway": True, "blocks_path": True,
+        }],
+    }
     assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
 
 
@@ -677,6 +707,17 @@ def test_structured_flammable_claim_without_readable_label_is_uncertain():
     assert "可读标签" in finding["uncertainty"]
 
 
+def test_obvious_paper_is_normalized_to_combustible_without_liquid_label():
+    facts = heat_fuel_facts(
+        name="卫生纸卷", hazard_class="flammable", identity_source="structured_fact",
+        material="paper", label_text="",
+    )
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "confirmed"
+    identity = next(row for row in finding["evidence_chain"] if row["fact"] == "化学身份")
+    assert identity["value"]["hazard_class"] == "combustible"
+
+
 def test_lit_candle_id_is_heat_and_touching_paper_is_confirmed():
     facts = {
         "items": [
@@ -724,6 +765,22 @@ def test_generic_followup_heat_id_links_to_single_specific_heat():
             "left_id": "热源", "right_id": "纸巾", "distance_cm": 0,
             "distance_verified": True, "same_surface": True, "protective_barrier": False,
             "touching": True, "confidence": 0.99,
+        }],
+    }
+    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
+
+
+def test_generic_duplicate_heat_supplies_missing_active_state():
+    facts = {
+        "items": [
+            item("heat-1", "heat_source", "加热板", location="底部中央", source="structured_fact"),
+            item("heat_source", "heat_source", "加热板", active=True, location="底部中央", source="structured_fact"),
+            item("plastic", "combustible", "塑料量筒", source="structured_fact"),
+        ],
+        "relations": [{
+            "left_id": "heat_source", "right_id": "plastic", "distance_cm": 15,
+            "distance_verified": True, "same_surface": True, "protective_barrier": False,
+            "confidence": 0.9,
         }],
     }
     assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
@@ -787,21 +844,65 @@ def test_rechecked_missing_detached_alias_can_confirm():
     assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
 
 
-@pytest.mark.parametrize("task_type,expected", [
-    ("data_recording", "rejected"),
-    ("microscope_observation", "rejected"),
-    ("discussion", "rejected"),
-    ("chemical_handling", "uncertain"),
-    ("unknown", "uncertain"),
+@pytest.mark.parametrize("task_type", [
+    "data_recording", "microscope_observation", "discussion", "chemical_handling", "unknown",
 ])
-def test_ppe_task_context_gates_confirmation(task_type, expected):
-    facts = {"ppe_checks": [{
+def test_lab_eye_protection_is_required_across_task_types(task_type):
+    facts = {"scene_zone": "wet_lab", "ppe_checks": [{
         "person_id": "p1", "visible": True,
         "face_visible": True, "hands_visible": True, "body_visible": True,
         "goggles": False, "gloves": False, "coat": True,
         "task_type": task_type, "chemical_handling": False, "confidence": 0.95,
     }]}
-    assert only(evaluate_risk(facts), "ppe_missing")["status"] == expected
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
+
+
+def test_nonchemical_gloves_only_missing_is_rejected():
+    facts = {"scene_zone": "wet_lab", "ppe_checks": [{
+        "person_id": "p1", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": True, "gloves": False, "coat": True,
+        "task_type": "data_recording", "chemical_handling": False, "confidence": 0.95,
+    }]}
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "rejected"
+
+
+def test_ppe_zoom_source_confirms_lab_eye_missing():
+    facts = {"scene_zone": "wet_lab", "ppe_checks": [{
+        "person_id": "ppe_zoom", "visible": True, "face_visible": True,
+        "hands_visible": False, "body_visible": False,
+        "goggles": False, "gloves": None, "coat": None,
+        "task_type": "lab_presence", "chemical_handling": False,
+        "confidence": 0.85, "check_type": "ppe", "source": "ppe_zoom",
+    }]}
+    finding = only(evaluate_risk(facts), "ppe_missing")
+    assert finding["status"] == "confirmed"
+    assert finding["evidence_chain"][0]["source"] == "ppe_zoom"
+
+
+def test_visible_hands_operation_confirms_missing_gloves_without_face():
+    facts = {
+        "scene_zone": "wet_lab", "scene_description": "一些玻璃器皿正在被手部操作",
+        "ppe_checks": [{
+            "person_id": "p1", "visible": True, "face_visible": False,
+            "hands_visible": True, "body_visible": False,
+            "goggles": None, "gloves": False, "coat": None,
+            "task_type": "chemical_handling", "confidence": 0.9,
+            "check_type": "ppe", "source": "ppe_precheck",
+        }],
+    }
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
+
+
+def test_chemical_task_with_visible_bare_hands_confirms_missing_gloves():
+    facts = {"scene_zone": "wet_lab", "ppe_checks": [{
+        "person_id": "p1", "visible": True, "face_visible": False,
+        "hands_visible": True, "body_visible": False,
+        "goggles": None, "gloves": False, "coat": None,
+        "task_type": "chemical_handling", "confidence": 0.9,
+        "check_type": "ppe", "source": "ppe_precheck",
+    }]}
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
 
 
 def test_food_container_alias_normalizes_kind():

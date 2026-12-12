@@ -15,6 +15,7 @@ import copy
 import json
 import math
 import os
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -358,8 +359,10 @@ class PerceptionAgent:
             "task_type 只能是 chemical_handling/microscope_observation/data_recording/discussion/unknown；"
             "只有正在倾倒、移液、滴定、加热、搅拌或直接操作化学试剂/液体时才 chemical_handling=true，"
             "单纯站立、记录数据、观察显微镜或讨论时填 false；"
+            "实验室人员的护目镜要求独立于任务类型：记录数据、观察显微镜、讨论时也必须佩戴护目镜；"
+            "护目镜、安全眼镜、防护面屏都算眼部防护，普通眼镜不算；"
             "人物及对应身体部位清晰可见时，如果没看到护目镜/手套/实验服，必须填 false，不能填 null；"
-            "只有人物或相应部位不可见时才填 null。普通眼镜不算护目镜；每个可见人物都必须输出；\n"
+            "只有人物或相应部位不可见时才填 null。每个可见人物都必须输出；\n"
             "reagent_checks: [...]，最多 8 项，每项字段 item_id/check_type:'label'/source:'label_precheck'/"
             "label_status/label_check_complete/label_region_visible/ghs_visible/label_text/open/sealed/placement/confidence；"
             "label_region_visible 只有实际看到并检查了容器贴标签的表面才填 true；标签缺失时只要应贴标签的容器表面可见也填 true；"
@@ -508,14 +511,21 @@ class PerceptionAgent:
             for key in ("id", "name", "kind", "category", "evidence", "observation", "location")
         )
         tasks: List[str] = []
-        ppe_usable = any(_usable_precheck(row, {"ppe"}) for row in facts.get("ppe_checks") or [])
+        ppe_rows = facts.get("ppe_checks") or []
+        ppe_usable = any(_usable_precheck(row, {"ppe"}) for row in ppe_rows)
+        ppe_incomplete = any(
+            not _usable_precheck(row, {"ppe"})
+            or any(row.get(key) is None for key in ("goggles", "gloves", "coat"))
+            or (row.get("goggles") is not True and row.get("face_visible") is not True)
+            for row in ppe_rows
+        )
         ppe_cues = (
             "人", "学生", "实验员", "人员", "操作", "倾倒", "移液", "滴定", "通风橱", "加热板",
-            "液体", "移液枪",
+            "液体", "移液枪", "手臂", "手部", "短袖", "裸露", "处理",
         )
-        if "ppe_missing" not in confirmed and not ppe_usable and any(
+        if "ppe_missing" not in confirmed and (ppe_incomplete or (not ppe_usable and any(
             cue in scene + item_text for cue in ppe_cues
-        ):
+        ))):
             tasks.append("ppe")
         checks_by_id = {
             str(row.get("item_id") or row.get("container_id") or row.get("id") or ""): row
@@ -650,6 +660,174 @@ class PerceptionAgent:
             )
         return data if isinstance(data, dict) else {}
 
+    def _needs_flammable_precheck(
+        self, facts: Dict[str, Any], findings: List[Dict[str, Any]],
+    ) -> bool:
+        if any(row.get("risk_type") == "flammable_near_heat" and row.get("status") == "confirmed"
+               for row in findings):
+            return False
+        text = str(facts.get("scene_description") or "") + " " + " ".join(
+            str(row.get(key) or "") for row in facts.get("items") or []
+            for key in ("id", "name", "kind", "category", "evidence", "observation")
+        )
+        return any(cue in text for cue in (
+            "heat_source", "加热与温控", "热源", "加热", "酒精灯", "本生灯", "蜡烛",
+            "明火", "火焰", "电热板", "加热板", "加热套", "燃烧",
+        ))
+
+    def _inspect_flammable(self, image_path: Path, scenario: str, facts: Dict[str, Any]) -> Dict[str, Any]:
+        """最小化易燃近热补漏：只索取热源、独立可燃物和结构化关系。"""
+        items = [{
+            key: row.get(key) for key in (
+                "id", "name", "kind", "category", "location", "evidence", "active",
+                "hazard_class", "identity_source", "material",
+            ) if row.get(key) not in (None, "")
+        } for row in facts.get("items") or []]
+        prompt = (
+            "你只检查实验室里的易燃物近热风险，不看其他风险。必须区分正在被加热的反应容器与旁边独立可燃物。\n"
+            "1) 逐个核对酒精灯、本生灯、蜡烛、明火、加热板、加热套、电热板：清楚看到火焰、指示灯或加热状态才 active=true；"
+            "断电、未点燃、熄灭才 active=false；看不清填 null。\n"
+            "2) 逐个核对热源旁的纸巾、纸卷、纸张、文件、抹布、塑料量筒、塑料洗瓶、塑料瓶、敞口溶剂容器："
+            "明显纸类/塑料/织物写 kind=combustible、hazard_class=combustible、identity_source=structured_fact；"
+            "未知液体不要猜名称，只有可读标签或登记表身份才写 flammable。\n"
+            "3) 每对同时可见的热源与独立可燃物都必须在 relations 输出一条：left_id/right_id/distance_cm/"
+            "distance_verified/same_surface/protective_barrier/touching/directly_adjacent/confidence。"
+            "清楚接触或紧贴填 touching=true 或 directly_adjacent=true、distance_cm=0、distance_verified=true；"
+            "同台面且无隔挡填 same_surface=true、protective_barrier=false。距离未知时 distance_cm=null，禁止省略字段。\n"
+            "4) 沿用已有物品 id；新增物品使用稳定 id，并给 evidence/confidence。所有 item/relation 必须显式给出 0~1 confidence。"
+            "relations 的每个 left_id/right_id 都必须在 extra_items 有对应物品；使用 heat_source 作为 id 时也必须输出该项。"
+            "正在加热的圆底烧瓶本身不算独立燃料，旁边塑料量筒/洗瓶必须单独输出；重点检查热源左右两侧与正前方。\n"
+            "只输出 JSON：{\"extra_items\":[...],\"relations\":[...]}。没有热源或独立可燃物才输出空数组。\n"
+            f"场景：{scenario}\n已有物品：\n" + json.dumps(items, ensure_ascii=False)
+        )
+        with tempfile.TemporaryDirectory(prefix="safety_flammable_") as crop_dir:
+            images = [image_path]
+            try:
+                from PIL import Image
+
+                for row in facts.get("items") or []:
+                    text = " ".join(str(row.get(key) or "") for key in (
+                        "id", "name", "kind", "category", "evidence", "observation",
+                    ))
+                    if not any(cue in text for cue in (
+                        "heat_source", "加热与温控", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰", "加热板", "加热套",
+                    )):
+                        continue
+                    box = row.get("bbox_xyxy") or row.get("bbox")
+                    if not isinstance(box, (list, tuple)) or len(box) != 4:
+                        continue
+                    x1, y1, x2, y2 = [float(value) for value in box]
+                    with Image.open(image_path) as image:
+                        width, height = image.size
+                        margin = int(max(160, max(x2 - x1, y2 - y1) * 1.5))
+                        crop = image.crop((
+                            max(0, int(x1) - margin), max(0, int(y1) - margin),
+                            min(width, int(x2) + margin), min(height, int(y2) + margin),
+                        ))
+                        crop_path = Path(crop_dir) / "heat_crop.jpg"
+                        crop.save(crop_path, quality=92)
+                    images.append(crop_path)
+                    break
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                data = self.llm.analyze_images(prompt, images, task="perception_flammable")
+            except Exception:  # noqa: BLE001
+                data = self.llm.analyze_images(
+                    prompt + "\n上一次 JSON 被截断或无法解析，请重新输出完整 JSON，不要省略 confidence。",
+                    images, task="perception_flammable_retry",
+                )
+            if isinstance(data, dict):
+                item_ids = {
+                    str(row.get("id") or row.get("item_id") or "")
+                    for key in ("extra_items", "items", "observed_items")
+                    for row in data.get(key) or [] if isinstance(row, dict)
+                }
+                referenced = {
+                    str(row.get(key) or "")
+                    for row in data.get("relations") or [] if isinstance(row, dict)
+                    for key in ("left_id", "right_id", "a", "b")
+                }
+                missing_heat = sorted(
+                    item_id for item_id in referenced - item_ids
+                    if item_id in {"heat_source", "热源", "heating_source", "hot_source"}
+                )
+                if missing_heat:
+                    try:
+                        data = self.llm.analyze_images(
+                            prompt + "\n上一轮 relations 引用了未输出物品的热源 id："
+                            + ",".join(missing_heat)
+                            + "。必须在 extra_items 输出对应 kind=heat_source、active 和 confidence，再输出 relations。",
+                            images, task="perception_flammable_link_repair",
+                        )
+                    except Exception:  # noqa: BLE001
+                        pass
+                if isinstance(data, dict):
+                    item_rows = [
+                        row for key in ("extra_items", "items", "observed_items")
+                        for row in data.get(key) or [] if isinstance(row, dict)
+                    ]
+                    item_text = " ".join(
+                        str(row.get(key) or "") for row in item_rows
+                        for key in ("id", "name", "kind", "category", "material", "evidence")
+                    )
+                    has_heat = any(cue in item_text for cue in (
+                        "heat_source", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰", "加热板", "加热套",
+                    ))
+                    has_fuel = any(cue in item_text for cue in (
+                        "combustible", "可燃", "易燃", "纸巾", "纸卷", "纸张", "文件", "抹布", "毛巾",
+                        "塑料量筒", "塑料洗瓶", "塑料瓶", "溶剂容器",
+                    ))
+                    if has_heat and not has_fuel:
+                        try:
+                            data = self.llm.analyze_images(
+                                prompt + "\n上一轮只输出了热源，漏掉独立可燃物。重新检查热源左右两侧："
+                                "纸巾/纸卷/纸张/文件/抹布/塑料量筒/塑料洗瓶/塑料瓶/敞口溶剂容器只要可见就必须输出，"
+                                "并为每个候选输出与热源的 relation。",
+                                images, task="perception_flammable_fuel_repair",
+                            )
+                        except Exception:  # noqa: BLE001
+                            pass
+        return data if isinstance(data, dict) else {}
+
+    def _needs_ppe_zoom(
+        self, facts: Dict[str, Any], findings: List[Dict[str, Any]],
+    ) -> bool:
+        if any(row.get("risk_type") == "ppe_missing" and row.get("status") == "confirmed"
+               for row in findings):
+            return False
+        rows = facts.get("ppe_checks") or []
+        if rows and all(
+            row.get("visible") is True
+            and all(row.get(key) is True for key in ("goggles", "gloves", "coat"))
+            for row in rows
+        ):
+            return False
+        # 与障碍物一样，实验室场景必须独立查一遍；YOLO 无人时不会产生模型调用。
+        return True
+
+    def _inspect_ppe_zoom(self, image_path: Path) -> Tuple[Dict[str, Any], str]:
+        """复用现有头部裁剪复核；只把明确的未佩戴结果转成结构化 PPE 行。"""
+        from ppe_zoom import scan_image
+
+        with tempfile.TemporaryDirectory(prefix="safety_ppe_zoom_") as crop_dir:
+            zoom = scan_image(self.llm, image_path, work_dir=Path(crop_dir))
+        people = int(zoom.get("people") or 0)
+        if zoom.get("status") != "ok":
+            return {}, f"PPE 头部裁剪复核不可用：{zoom.get('reason') or zoom.get('status')}"
+        if zoom.get("any_without_goggles") is not True:
+            return {}, f"PPE 头部裁剪复核：{people} 人，未见明确未佩戴护目镜"
+        return {
+            "ppe_precheck": {"people": [{
+                "person_id": "ppe_zoom", "location": "人物头部", "visible": True,
+                "face_visible": True, "hands_visible": False, "body_visible": False,
+                "goggles": False, "gloves": None, "coat": None,
+                "task_type": "lab_presence", "chemical_handling": False,
+                "confidence": 0.85, "check_type": "ppe", "source": "ppe_zoom",
+                "evidence": "头部裁剪复核可见面部且未佩戴护目镜",
+            }]},
+        }, f"PPE 头部裁剪复核：{people} 人中发现未佩戴护目镜"
+
     @staticmethod
     def _needs_confidence_repair(facts: Dict[str, Any]) -> bool:
         for key in ("items", "relations", "ppe_checks", "reagent_checks"):
@@ -766,6 +944,10 @@ class PerceptionAgent:
                 try:
                     obstruction = self._inspect_obstruction(image_path, scenario)
                     if obstruction:
+                        for key in ("obstructions", "obstruction_checks", "path_obstructions"):
+                            for row in obstruction.get(key) or []:
+                                if isinstance(row, dict):
+                                    row["source"] = "obstruction_precheck"
                         result = self._merge_precheck_results(result, obstruction)
                         facts = self._facts_from_result(result, image_path, scenario)
                         conflicts.append("障碍物专项预检查：独立必执行第二遍")
@@ -788,6 +970,32 @@ class PerceptionAgent:
                         conflicts.append("缺失 confidence 定点重试")
                 except Exception as err:  # noqa: BLE001
                     conflicts.append(f"缺失 confidence 定点重试失败，保留 uncertain：{err}")
+
+            lab_scene = "lab" in scenario.lower() or "实验" in scenario
+            if (lab_scene and not _normalize_requests(result.get("tool_requests"))
+                    and self._needs_flammable_precheck(facts, rule_findings)):
+                precheck_rounds += 1
+                try:
+                    flammable = self._inspect_flammable(image_path, scenario, facts)
+                    if flammable:
+                        result = self._merge_precheck_results(result, flammable)
+                        facts = self._facts_from_result(result, image_path, scenario)
+                        rule_findings = evaluate_risk(facts)
+                        conflicts.append("易燃近热专项预检：热源、独立可燃物与关系补漏")
+                except Exception as err:  # noqa: BLE001
+                    conflicts.append(f"易燃近热专项预检失败，保留首次事实：{err}")
+
+            if lab_scene and self._needs_ppe_zoom(facts, rule_findings):
+                precheck_rounds += 1
+                try:
+                    ppe_zoom, zoom_note = self._inspect_ppe_zoom(image_path)
+                    if ppe_zoom:
+                        result = self._merge_precheck_results(result, ppe_zoom)
+                        facts = self._facts_from_result(result, image_path, scenario)
+                        rule_findings = evaluate_risk(facts)
+                    conflicts.append(zoom_note)
+                except Exception as err:  # noqa: BLE001
+                    conflicts.append(f"PPE 头部裁剪复核失败，保留首次事实：{err}")
 
             threshold = _high_confidence_threshold(self.strategy)
             high_confidence = any(

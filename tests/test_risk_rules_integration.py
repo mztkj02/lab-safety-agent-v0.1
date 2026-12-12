@@ -71,7 +71,9 @@ class CombinedLLM:
             "perception_combined", "perception_combined_followup",
             "perception_obstruction", "perception_obstruction_retry",
             "perception_combined_followup_retry", "perception_confidence_repair",
-            "perception_confidence_repair_retry",
+            "perception_confidence_repair_retry", "perception_flammable",
+            "perception_flammable_retry", "perception_flammable_link_repair",
+            "perception_flammable_fuel_repair", "ppe_zoom",
         }
         return self.results.pop(0) if self.results else combined_result()
 
@@ -124,6 +126,7 @@ def test_combined_prompt_requires_decisive_visible_prechecks(tmp_path):
     prompt = agent._combined_prompt("chemistry_lab")
     assert "人物及对应身体部位清晰可见时" in prompt
     assert "必须填 false" in prompt
+    assert "实验室人员的护目镜要求独立于任务类型" in prompt
     assert "容器正面完整可见且标签区域无字迹/无标签时" in prompt
     assert "必须填 missing 或 detached" in prompt
     assert "清晰可见给 0.8 及以上" in prompt
@@ -784,25 +787,35 @@ def test_pipeline_preserves_facts_and_rule_audit_with_obstruction_second_pass(tm
         "goggles": False, "gloves": True, "coat": True,
         "confidence": 0.95, "check_type": "ppe", "source": "ppe_precheck",
     }]}
-    pipeline.llm = CombinedLLM([result, {"obstructions": []}, {"items": [], "relations": []}])
+    pipeline.llm = CombinedLLM([
+        result, {"obstructions": []}, {"items": [], "relations": []}, combined_result(),
+    ])
     pipeline.lab_item_recognizer = None
 
     report = pipeline.analyze(image, "chemistry_lab", tmp_path / "out")
 
-    assert report.model_calls == 3
-    assert report.findings[0].status == "confirmed"
-    assert report.findings[0].rule_id == "RR-PPE-MISSING-001"
-    assert report.findings[0].evidence_chain
-    audit = report.findings[0].arbitration
+    assert report.model_calls == 4
+    ppe_finding = next(row for row in report.findings if row.risk_type == "ppe_missing")
+    assert ppe_finding.status == "confirmed"
+    assert ppe_finding.rule_id == "RR-PPE-MISSING-001"
+    assert ppe_finding.evidence_chain
+    audit = ppe_finding.arbitration
     assert audit["input"]["rule_id"] == "RR-PPE-MISSING-001"
     assert audit["review_opinion"]["source"] == "deterministic"
     assert audit["selected_source"] == "rules"
     assert audit["reason"]
     assert report.config["risk_facts"][0]["facts"]["ppe_checks"]
-    assert report.config["rule_findings"][0]["findings"][0]["evidence_chain"]
+    saved_ppe_row = next(
+        row for row in report.config["rule_findings"][0]["findings"]
+        if row["risk_type"] == "ppe_missing"
+    )
+    assert saved_ppe_row["evidence_chain"]
     saved = json.loads((tmp_path / "out" / "ppe_report.json").read_text(encoding="utf-8"))
     assert saved["config"]["deterministic_risk_rules"] is True
-    saved_audit = saved["config"]["rule_findings"][0]["findings"][0]["arbitration"]
+    saved_audit = next(
+        row for row in saved["config"]["rule_findings"][0]["findings"]
+        if row["risk_type"] == "ppe_missing"
+    )["arbitration"]
     assert saved_audit["input"]["rule_id"] == "RR-PPE-MISSING-001"
     assert saved_audit["review_opinion"]["source"] == "deterministic"
     assert saved_audit["selected_source"] == "rules"
@@ -909,3 +922,60 @@ def test_missing_confidence_gets_one_targeted_retry(tmp_path):
     assert llm.calls == 3
     assert only_status(output["facts"], "flammable_near_heat") == "confirmed"
     assert any("confidence 定点重试" in note for note in trace.conflicts)
+
+
+def test_flammable_special_precheck_recovers_structured_relation(tmp_path):
+    first = {
+        "scene_description": "实验台上有加热设备",
+        "extra_items": [{
+            "id": "heat", "kind": "heat_source", "name": "加热板", "active": True,
+            "confidence": 0.95, "location": "台面", "evidence": "加热指示灯亮",
+        }],
+        "relations": [], "ppe_precheck": {"people": []}, "reagent_checks": [],
+        "tool_requests": [],
+    }
+    flammable = {
+        "extra_items": [{
+            "id": "paper", "kind": "combustible", "name": "纸巾", "material": "paper",
+            "hazard_class": "combustible", "identity_source": "structured_fact",
+            "confidence": 0.95, "location": "加热板旁", "evidence": "纸巾紧贴加热板",
+        }],
+        "relations": [{
+            "left_id": "heat", "right_id": "paper", "distance_cm": 0,
+            "distance_verified": True, "same_surface": True, "protective_barrier": False,
+            "touching": True, "directly_adjacent": True, "confidence": 0.95,
+        }],
+    }
+    llm = CombinedLLM([first, {"obstructions": []}, flammable])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+
+    output, trace = agent.run(image, "chemistry_lab")
+
+    assert llm.calls == 3
+    assert only_status(output["facts"], "flammable_near_heat") == "confirmed"
+    assert any("易燃近热专项预检" in note for note in trace.conflicts)
+
+
+def test_ppe_zoom_structured_fact_confirms_lab_eye_protection(tmp_path, monkeypatch):
+    import ppe_zoom
+
+    monkeypatch.setattr(ppe_zoom, "scan_image", lambda *args, **kwargs: {
+        "status": "ok", "people": 1, "any_without_goggles": True,
+    })
+    first = {
+        "scene_description": "实验台前有人操作", "items": [], "relations": [],
+        "ppe_precheck": {"people": []}, "reagent_checks": [], "tool_requests": [],
+    }
+    llm = CombinedLLM([first, {"obstructions": []}])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+
+    output, trace = agent.run(image, "chemistry_lab")
+
+    assert llm.calls == 2
+    assert output["facts"]["ppe_checks"][0]["source"] == "ppe_zoom"
+    assert only_status(output["facts"], "ppe_missing") == "confirmed"
+    assert any("PPE 头部裁剪复核" in note for note in trace.conflicts)
