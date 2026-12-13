@@ -1,0 +1,19 @@
+W1214 03:33:18.204000 24028 torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+[2026-12-14 03:33:20] [WARNING] rf-detr - resume='D:\\XHHinfo\\datasets\\lab-yolo\\runs\\rfdetr_ab\\rfdetr_nano_640_e3_probe\\checkpoint_best_total.pth' points at one of BestModelCallback's lightweight checkpoints, which intentionally omit optimizer/LR-scheduler state to stay small. Model weights and epoch count will resume. Callback state can restore only for matching configured callbacks; the optimizer and LR scheduler restart cold. To resume with optimizer/scheduler state too, pass the trainer's full checkpoint instead (e.g. D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe/last.ckpt or D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe/checkpoint_<epoch>.ckpt).
+D:\XHHinfo\venvs\lab-yolo\Lib\site-packages\lightning_fabric\loggers\csv_logs.py:268: Experiment logs directory D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\ exists and is not empty. Previous log files in this directory will be deleted when the new ones are saved!
+Using bfloat16 Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+\U0001f4a1 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+D:\XHHinfo\venvs\lab-yolo\Lib\site-packages\rfdetr\datasets\coco.py:1883: UserWarning: RF-DETR has changed the default training augmentation backend from Albumentations (cv2 INTER_LINEAR, no antialias) to torchvision (BILINEAR + antialias=True). Pixel values will differ slightly from previous versions; mAP may drift on existing benchmarks. To restore the previous behaviour, install rfdetr[augment] and pass aug_config=AUG_CONFIG from rfdetr.datasets.aug_configs.
+  transforms=make_coco_transforms_square_div_64(
+D:\XHHinfo\venvs\lab-yolo\Lib\site-packages\pytorch_lightning\callbacks\model_checkpoint.py:881: Checkpoint directory D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe exists and is not empty.
+Restoring states from the checkpoint path at D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Loading `train_dataloader` to estimate number of stepping batches.
+D:\XHHinfo\venvs\lab-yolo\Lib\site-packages\pytorch_lightning\utilities\_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+D:\XHHinfo\venvs\lab-yolo\Lib\site-packages\pytorch_lightning\trainer\connectors\data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=23` in the `DataLoader` to improve performance.
+D:\XHHinfo\venvs\lab-yolo\Lib\site-packages\pytorch_lightning\utilities\model_summary\model_summary.py:242: Precision bf16-mixed is not supported by the model summary.  Estimated model size in MB will not be accurate. Using 32 bits instead.
+Restored all states from the checkpoint at D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth
+D:\XHHinfo\venvs\lab-yolo\Lib\site-packages\pytorch_lightning\trainer\connectors\data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=23` in the `DataLoader` to improve performance.
+`Trainer.fit` stopped: `max_epochs=10` reached.

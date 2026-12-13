@@ -49,7 +49,7 @@ import copy
 import math
 import re
 from collections.abc import Mapping
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 RISK_TYPES = (
     "flammable_near_heat",
@@ -61,6 +61,9 @@ RISK_TYPES = (
 
 MIN_FACT_CONFIDENCE = 0.7
 MAX_HEAT_DISTANCE_CM = 50.0
+# 像素级紧邻兜底：关系事实缺失可靠距离，但两侧归一化 bbox 间隙不超过该比例时，
+# 允许把图像平面紧邻当作"直接相邻"的空间证据。
+MAX_ADJACENT_BBOX_GAP = 0.10
 
 TRUSTED_IDENTITY_SOURCES = {
     "ocr", "ocr_label", "inventory", "registry", "manual", "manual_registry",
@@ -507,6 +510,39 @@ def _row_bbox(row: Mapping[str, Any]) -> List[float]:
     return box if all(math.isfinite(value) for value in box) and box[2] > box[0] and box[3] > box[1] else []
 
 
+def _row_bbox_norm(row: Mapping[str, Any]) -> Optional[Tuple[float, float, float, float]]:
+    raw = row.get("bbox_norm_xyxy") or row.get("bbox_norm")
+    if not isinstance(raw, (list, tuple)) or len(raw) != 4:
+        return None
+    box: List[float] = []
+    for value in raw:
+        number = _number(value)
+        if number is None:
+            return None
+        box.append(number)
+    x1, y1, x2, y2 = box
+    if x2 <= x1 or y2 <= y1:
+        return None
+    # 轻微越界按边缘截断；明显越界说明这不是 0~1 归一化坐标
+    if x1 < -0.02 or y1 < -0.02 or x2 > 1.02 or y2 > 1.02:
+        return None
+    return (
+        min(max(x1, 0.0), 1.0), min(max(y1, 0.0), 1.0),
+        min(max(x2, 0.0), 1.0), min(max(y2, 0.0), 1.0),
+    )
+
+
+def _bbox_adjacency_gap(left: Mapping[str, Any], right: Mapping[str, Any]) -> Optional[float]:
+    """图像平面内两个归一化框的间隙；两轴间隙都不超过 MAX_ADJACENT_BBOX_GAP 时返回最大间隙。"""
+    a, b = _row_bbox_norm(left), _row_bbox_norm(right)
+    if a is None or b is None:
+        return None
+    gap_x = max(a[0] - b[2], b[0] - a[2], 0.0)
+    gap_y = max(a[1] - b[3], b[1] - a[3], 0.0)
+    gap = max(gap_x, gap_y)
+    return gap if gap <= MAX_ADJACENT_BBOX_GAP else None
+
+
 def _is_ghs_marker(row: Mapping[str, Any]) -> bool:
     text = _norm(" ".join(str(row.get(key) or "") for key in ("name", "id", "evidence", "observation")))
     return any(cue in text for cue in ("ghs", "菱形", "象形", "警告标志", "危险标识", "警示标志"))
@@ -617,6 +653,50 @@ def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]
         if checks[-1].get("location") and not target.get("location"):
             target["location"] = checks[-1]["location"]
     return linked
+
+
+def _adopt_orphan_reagent_checks(
+    items: List[Dict[str, Any]], rows: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """把匹配不到任何 item 的否定标签预检行升格为伪 item（FN 修复：恢复路径自造 id）。
+
+    感知恢复路径 `_inspect_missing([], ...)` 之后，模型常用自造 id（bottle_1 等）输出
+    reagent_checks，与 items 的 inst_* id 对不上，导致完整的标签预检事实无人承载。
+    这里只升格“否定状态、无正面/冲突反证、来源可信”的孤立行，并让它们走与正常
+    挂接完全相同的标签规则路径（complete/region_visible/GHS/置信度门原样生效）。
+    """
+    by_id = {_item_id(item, idx): item for idx, item in enumerate(items)}
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        target_id = row.get("item_id") or row.get("container_id") or row.get("id")
+        if target_id is None:
+            continue
+        grouped.setdefault(str(target_id), []).append(row)
+    adopted: List[Dict[str, Any]] = []
+    for target_id, group in grouped.items():
+        if target_id in by_id:
+            continue
+        statuses = {_norm(row.get("label_status")) for row in group}
+        if not (statuses & {"missing", "detached", "illegible", "unreadable",
+                           "missing/detached", "detached/missing"}):
+            continue
+        if statuses & {"present", "readable", "clear", "conflict"}:
+            continue
+        source = _source(group[0]) or "reagent_precheck"
+        if source not in TRUSTED_LABEL_SOURCES:
+            continue
+        pseudo = dict(group[0])
+        pseudo["id"] = target_id
+        pseudo.setdefault("name", f"容器 {target_id}")
+        pseudo["is_reagent"] = True
+        pseudo.setdefault("source", source)
+        pseudo["label_check_source"] = source
+        pseudo["label_check_type"] = _norm(group[0].get("check_type")) or "label"
+        pseudo["label_check_confidence"] = _confidence(group[0], 1.0)
+        adopted.append(pseudo)
+    return items + adopted
 
 
 def _inventory_match(item: Mapping[str, Any], inventory: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -1121,6 +1201,22 @@ def _flammable_rule(
             protective_barrier = relation.get("protective_barrier")
             if touching and protective_barrier is None:
                 protective_barrier = False
+            pixel_adjacency_gap = None
+            if (
+                not touching and not _distance_verified(relation)
+                and distance is None
+                and relation.get("same_surface") is not False
+                and relation.get("protective_barrier") is not True
+            ):
+                # 像素级紧邻兜底：关系事实缺少可靠距离，但两侧归一化框几乎贴合时，
+                # 把图像平面紧邻当作"直接相邻"的空间证据；身份/active 门槛不变。
+                pixel_adjacency_gap = _bbox_adjacency_gap(heat, fuel)
+                if pixel_adjacency_gap is not None:
+                    touching = True
+                    effective_distance = 0
+                    distance_verified = True
+                    if protective_barrier is None:
+                        protective_barrier = False
             chain = [
                 _fact("热源", heat, {"name": heat.get("name"), "active": active}),
                 _fact("候选易燃物", fuel, {"name": fuel.get("name"), "kind": fuel.get("kind")}),
@@ -1132,6 +1228,7 @@ def _flammable_rule(
                     "touching": relation.get("touching"),
                     "directly_adjacent": relation.get("directly_adjacent"),
                     "contact_inferred_distance": touching and distance is None,
+                    "pixel_adjacency_gap": pixel_adjacency_gap,
                 }),
             ]
             identity = identities[fuel_id]
@@ -1196,6 +1293,8 @@ def _flammable_rule(
             distance_text = ("直接接触/紧贴" if touching and distance is None
                              else f"{effective_distance:g} cm" if effective_distance is not None
                              else "直接接触/紧贴")
+            if pixel_adjacency_gap is not None:
+                distance_text += f"（像素级紧邻，框间隙约 {pixel_adjacency_gap:.0%}）"
             emit(
                 "confirmed", "high",
                 f"工作中的{heat.get('name') or '热源'}与已确认易燃/可燃物{identity['name'] or fuel.get('name')}"
@@ -1649,11 +1748,20 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
                 continue
             path_impact = any(row.get(key) is True for key in ("in_walkway", "blocks_path", "blocks_exit"))
             dedicated_precheck = _source(row) in {"obstruction_precheck", "structured_obstruction_precheck"}
-            path_context = any(cue in context_text for cue in (
+            row_text = _norm(" ".join(str(row.get(key) or "") for key in (
+                "location", "evidence", "observation",
+            )))
+            # 障碍物预检行自身的过道/门口描述也是路径上下文证据（不只是 scene/items 文本）
+            row_path_cue = any(cue in row_text for cue in (
+                "通道", "过道", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
+            ))
+            path_context = row_path_cue or any(cue in context_text for cue in (
                 "通道", "过道", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
                 "两侧有金属桌子", "桌子之间", "工作台之间",
             ))
-            wall_storage = any(cue in context_text for cue in ("墙角", "墙边", "靠墙")) and not path_context
+            wall_storage = any(
+                cue in row_text + " " + context_text for cue in ("墙角", "墙边", "靠墙")
+            ) and not path_context
             corroborated = not wall_storage and (
                 any(cue in context_text for cue in object_cues)
                 or (dedicated_precheck and path_context)
@@ -1724,6 +1832,7 @@ def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             raw = raw.get("containers", [])
         reagent_checks.extend(_rows({"reagent_precheck": raw}, "reagent_precheck"))
     items = _link_reagent_checks(items, reagent_checks)
+    items = _adopt_orphan_reagent_checks(items, reagent_checks)
     inventory = _rows(facts, "inventory")
     identities = _identity_map(items, inventory, _rows(facts, "chemical_equalities"))
     relations = _relations(facts)

@@ -506,6 +506,10 @@ class PerceptionAgent:
         """只补关键字段缺失的类别；自由文本仅用于触发复核，不参与确认。"""
         confirmed = {row.get("risk_type") for row in findings if row.get("status") == "confirmed"}
         scene = str(result.get("scene_description") or "")
+        try:
+            zoom_people = int((result or {}).get("ppe_zoom_people") or 0)
+        except (TypeError, ValueError):
+            zoom_people = 0
         item_text = " ".join(
             str(item.get(key) or "") for item in facts.get("items") or []
             for key in ("id", "name", "kind", "category", "evidence", "observation", "location")
@@ -525,7 +529,7 @@ class PerceptionAgent:
         )
         if "ppe_missing" not in confirmed and (ppe_incomplete or (not ppe_usable and any(
             cue in scene + item_text for cue in ppe_cues
-        ))):
+        )) or zoom_people > 0):
             tasks.append("ppe")
         checks_by_id = {
             str(row.get("item_id") or row.get("container_id") or row.get("id") or ""): row
@@ -566,6 +570,16 @@ class PerceptionAgent:
             cue in scene + item_text for cue in ("液体", "水渍", "洒漏", "溢出", "积水", "spill", "leak")
         ):
             tasks.append("spill")
+        # 有人或有饮用线索就必须独立查一遍食品饮料（主感知经常漏报）
+        if "food_or_drink" not in confirmed and (
+            ppe_rows or zoom_people > 0 or any(
+                cue in scene + item_text for cue in (
+                    "纸杯", "咖啡", "奶茶", "饮料瓶", "保温杯", "水杯", "杯子",
+                    "食品", "食物", "饮用", "饭盒", "便当", "午餐",
+                )
+            )
+        ):
+            tasks.append("food")
         return tasks
 
     def _inspect_missing(
@@ -610,6 +624,14 @@ class PerceptionAgent:
                 "逐项检查这些物品是否侵入通道，即使位于角落或靠墙，只要剩余宽度不足人通行就是阻塞；"
                 "只要画面出现纸箱/篮子/推车/凳子/椅子/电线/插排/仪器箱，就必须为每个候选输出一行，"
                 "明确不阻塞也填 obstructs=false，禁止直接输出空数组；没有任何候选才输出 []。"
+            ),
+            "food": (
+                "检查实验台面、物品架与人员手中是否有清晰可见的食品或饮料（纸杯/咖啡杯/马克杯/"
+                "保温杯/奶茶杯/饮料瓶/矿泉水瓶/食物/外卖），有则逐个在 extra_items 输出："
+                "kind=drink 或 kind=food、name、location、zone、confidence（0~1）；"
+                "zone 填物品所在区域：实验台/实验操作区写 lab_bench，餐饮休息区写 break_area，"
+                "办公室写 office；烧杯、量筒、试剂瓶、培养皿等实验器皿绝不算食品饮料；"
+                "没有可见食品饮料才输出空数组。"
             ),
         }
         compact_items = [{
@@ -806,7 +828,7 @@ class PerceptionAgent:
         # 与障碍物一样，实验室场景必须独立查一遍；YOLO 无人时不会产生模型调用。
         return True
 
-    def _inspect_ppe_zoom(self, image_path: Path) -> Tuple[Dict[str, Any], str]:
+    def _inspect_ppe_zoom(self, image_path: Path) -> Tuple[Dict[str, Any], str, int]:
         """复用现有头部裁剪复核；只把明确的未佩戴结果转成结构化 PPE 行。"""
         from ppe_zoom import scan_image
 
@@ -814,9 +836,9 @@ class PerceptionAgent:
             zoom = scan_image(self.llm, image_path, work_dir=Path(crop_dir))
         people = int(zoom.get("people") or 0)
         if zoom.get("status") != "ok":
-            return {}, f"PPE 头部裁剪复核不可用：{zoom.get('reason') or zoom.get('status')}"
+            return {}, f"PPE 头部裁剪复核不可用：{zoom.get('reason') or zoom.get('status')}", people
         if zoom.get("any_without_goggles") is not True:
-            return {}, f"PPE 头部裁剪复核：{people} 人，未见明确未佩戴护目镜"
+            return {}, f"PPE 头部裁剪复核：{people} 人，未见明确未佩戴护目镜", people
         return {
             "ppe_precheck": {"people": [{
                 "person_id": "ppe_zoom", "location": "人物头部", "visible": True,
@@ -826,7 +848,7 @@ class PerceptionAgent:
                 "confidence": 0.85, "check_type": "ppe", "source": "ppe_zoom",
                 "evidence": "头部裁剪复核可见面部且未佩戴护目镜",
             }]},
-        }, f"PPE 头部裁剪复核：{people} 人中发现未佩戴护目镜"
+        }, f"PPE 头部裁剪复核：{people} 人中发现未佩戴护目镜", people
 
     @staticmethod
     def _needs_confidence_repair(facts: Dict[str, Any]) -> bool:
@@ -988,11 +1010,15 @@ class PerceptionAgent:
             if lab_scene and self._needs_ppe_zoom(facts, rule_findings):
                 precheck_rounds += 1
                 try:
-                    ppe_zoom, zoom_note = self._inspect_ppe_zoom(image_path)
+                    ppe_zoom, zoom_note, zoom_people = self._inspect_ppe_zoom(image_path)
                     if ppe_zoom:
                         result = self._merge_precheck_results(result, ppe_zoom)
                         facts = self._facts_from_result(result, image_path, scenario)
                         rule_findings = evaluate_risk(facts)
+                    if zoom_people > 0 and not ppe_zoom:
+                        # 见到人但面部不可判（如俯拍），保留人数标记给补漏任务：
+                        # 让整图 ppe 补查拿到手部/手套/任务上下文。
+                        result["ppe_zoom_people"] = zoom_people
                     conflicts.append(zoom_note)
                 except Exception as err:  # noqa: BLE001
                     conflicts.append(f"PPE 头部裁剪复核失败，保留首次事实：{err}")

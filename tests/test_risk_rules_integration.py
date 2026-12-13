@@ -979,3 +979,121 @@ def test_ppe_zoom_structured_fact_confirms_lab_eye_protection(tmp_path, monkeypa
     assert output["facts"]["ppe_checks"][0]["source"] == "ppe_zoom"
     assert only_status(output["facts"], "ppe_missing") == "confirmed"
     assert any("PPE 头部裁剪复核" in note for note in trace.conflicts)
+
+
+# ---------------------------------------------------------------------------
+# FN 修复 3：zoom 见人但无结构化行 → 整图 ppe 补查
+# FN 修复 4：有人员行 → food 补查任务
+# ---------------------------------------------------------------------------
+
+def test_missing_tasks_zoom_people_marker_triggers_ppe_and_food():
+    agent = PerceptionAgent(CombinedLLM([]), strategy(), registry=RegistryStub(), lab_items=[])
+    tasks = agent._missing_precheck_tasks(
+        {"scene_description": "俯拍公共实验区", "ppe_zoom_people": 2},
+        {"items": [], "ppe_checks": []},
+        [],
+    )
+    assert tasks == ["ppe", "food"]
+
+
+def test_missing_tasks_stay_empty_without_people_or_food_cues():
+    agent = PerceptionAgent(CombinedLLM([]), strategy(), registry=RegistryStub(), lab_items=[])
+    tasks = agent._missing_precheck_tasks(
+        {"scene_description": "空实验台与几件玻璃器皿"},
+        {"items": [], "ppe_checks": []},
+        [],
+    )
+    assert tasks == []
+
+
+def test_zoom_people_without_structured_row_triggers_full_ppe_followup(tmp_path, monkeypatch):
+    import ppe_zoom
+
+    monkeypatch.setattr(ppe_zoom, "scan_image", lambda *args, **kwargs: {
+        "status": "ok", "people": 1, "any_without_goggles": False,
+    })
+    first = {
+        "scene_description": "公共实验室，几名学生俯身在实验台前操作", "items": [],
+        "relations": [], "ppe_precheck": {"people": []}, "reagent_checks": [],
+        "tool_requests": [],
+    }
+    followup = {
+        "ppe_precheck": {"people": [{
+            "person_id": "p1", "location": "实验台前", "visible": True,
+            "face_visible": True, "hands_visible": True, "body_visible": True,
+            "goggles": True, "gloves": False, "coat": True,
+            "task_type": "chemical_handling", "chemical_handling": True,
+            "confidence": 0.9, "check_type": "ppe", "source": "ppe_precheck",
+        }]},
+        "reagent_checks": [], "extra_items": [], "spills": [],
+    }
+    llm = CombinedLLM([first, {"obstructions": []}, followup])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+
+    output, trace = agent.run(image, "chemistry_lab")
+
+    assert llm.calls == 3
+    assert "逐个检查画面中每个人" in llm.prompts[2]
+    assert "食品或饮料" in llm.prompts[2]
+    assert any("结构化预检查补漏：ppe、food" in note for note in trace.conflicts)
+    assert output["facts"]["ppe_checks"][0]["person_id"] == "p1"
+    assert only_status(output["facts"], "ppe_missing") == "confirmed"
+
+
+def test_person_row_triggers_food_followup_and_confirms_drink_in_lab(tmp_path):
+    first = {
+        "scene_description": "学生坐在实验台前做记录", "items": [],
+        "relations": [],
+        "ppe_precheck": {"people": [{
+            "person_id": "p1", "location": "实验台前", "visible": True,
+            "face_visible": True, "hands_visible": True, "body_visible": True,
+            "goggles": True, "gloves": True, "coat": True,
+            "task_type": "data_recording", "chemical_handling": False,
+            "confidence": 0.95, "check_type": "ppe", "source": "ppe_precheck",
+        }]},
+        "reagent_checks": [], "tool_requests": [],
+    }
+    followup = {
+        "extra_items": [{
+            "id": "cup1", "kind": "drink", "name": "咖啡杯", "location": "实验台右侧",
+            "zone": "lab_bench", "confidence": 0.9,
+        }],
+    }
+    llm = CombinedLLM([first, {"obstructions": []}, followup])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+
+    output, trace = agent.run(image, "chemistry_lab")
+
+    assert llm.calls == 3
+    assert "检查实验台面、物品架与人员手中是否有清晰可见的食品或饮料" in llm.prompts[2]
+    assert any("结构化预检查补漏：food" in note for note in trace.conflicts)
+    assert only_status(output["facts"], "food_or_drink") == "confirmed"
+
+
+def test_food_followup_empty_output_creates_no_food_finding(tmp_path):
+    first = {
+        "scene_description": "学生坐在实验台前做记录", "items": [],
+        "relations": [],
+        "ppe_precheck": {"people": [{
+            "person_id": "p1", "location": "实验台前", "visible": True,
+            "face_visible": True, "hands_visible": True, "body_visible": True,
+            "goggles": True, "gloves": True, "coat": True,
+            "task_type": "data_recording", "chemical_handling": False,
+            "confidence": 0.95, "check_type": "ppe", "source": "ppe_precheck",
+        }]},
+        "reagent_checks": [], "tool_requests": [],
+    }
+    llm = CombinedLLM([first, {"obstructions": []}, {"extra_items": []}])
+    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
+    image = tmp_path / "a.jpg"
+    image.write_bytes(b"fake")
+
+    output, trace = agent.run(image, "chemistry_lab")
+
+    assert llm.calls == 3
+    assert not [row for row in evaluate_risk(output["facts"])
+                if row["risk_type"] == "food_or_drink"]

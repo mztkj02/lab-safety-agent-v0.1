@@ -949,3 +949,182 @@ def test_material_evidence_marks_small_glass_cup_for_open_reagent_rule():
         }],
     }
     assert only(evaluate_risk(facts), "reagent_management")["status"] == "confirmed"
+
+
+# ---------------------------------------------------------------------------
+# FN 修复 1：孤立 label_precheck 行兜底（恢复路径自造 id 挂不上 item）
+# ---------------------------------------------------------------------------
+
+def orphan_reagent_facts(**overrides):
+    checks = [
+        {"item_id": "bottle_1", "check_type": "label", "source": "label_precheck",
+         "label_status": "missing", "label_check_complete": True,
+         "label_region_visible": True, "ghs_visible": False, "label_text": "",
+         "sealed": True, "confidence": 1.0},
+        {"item_id": "bottle_2", "check_type": "label", "source": "label_precheck",
+         "label_status": "illegible", "label_check_complete": True,
+         "label_region_visible": True, "ghs_visible": False, "label_text": "",
+         "sealed": True, "confidence": 1.0},
+    ]
+    for target, patch in overrides.items():
+        checks[int(target.rsplit("_", 1)[-1]) - 1].update(patch)
+    return {
+        "items": [item("inst_1", "其他仪器", "棕色玻璃瓶", source="structured_fact")],
+        "reagent_checks": checks,
+    }
+
+
+def test_orphan_label_precheck_row_confirms_missing_label():
+    findings = evaluate_risk(orphan_reagent_facts())
+    rows = [row for row in findings if row["risk_type"] == "reagent_management"]
+    confirmed = [row for row in rows if row["status"] == "confirmed"]
+    assert confirmed, rows
+    assert confirmed[0]["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert any(
+        entry["fact"] == "逐容器标签预检查"
+        and entry["value"].get("label_status") == "missing"
+        for entry in confirmed[0]["evidence_chain"]
+    )
+
+
+def test_orphan_label_row_with_visible_ghs_stays_uncertain():
+    facts = orphan_reagent_facts(bottle_1={"ghs_visible": True})
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert not [row for row in rows if row["status"] == "confirmed"]
+
+
+def test_orphan_label_row_incomplete_check_stays_uncertain():
+    facts = orphan_reagent_facts(bottle_1={"label_check_complete": False},
+                                bottle_2={"label_check_complete": False})
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert not [row for row in rows if row["status"] == "confirmed"]
+
+
+def test_orphan_label_row_region_not_visible_stays_uncertain():
+    facts = orphan_reagent_facts(bottle_1={"label_region_visible": False})
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert not [row for row in rows if row["status"] == "confirmed"]
+
+
+def test_orphan_label_row_low_confidence_stays_uncertain():
+    facts = orphan_reagent_facts(bottle_1={"confidence": 0.5},
+                                bottle_2={"confidence": 0.5})
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert not [row for row in rows if row["status"] == "confirmed"]
+
+
+def test_orphan_label_row_untrusted_source_is_not_adopted():
+    facts = orphan_reagent_facts(bottle_1={"source": "vlm"}, bottle_2={"source": "vlm"})
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert rows == []
+
+
+def test_orphan_positive_label_rows_are_not_adopted():
+    facts = orphan_reagent_facts(
+        bottle_1={"label_status": "present"}, bottle_2={"label_status": "present"},
+    )
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert rows == []
+
+
+def test_orphan_conflicting_label_group_is_not_adopted():
+    facts = orphan_reagent_facts()
+    facts["reagent_checks"].append({
+        "item_id": "bottle_1", "check_type": "label", "source": "label_precheck",
+        "label_status": "present", "label_text": "Ethanol", "confidence": 1.0,
+    })
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert not [row for row in rows if row["status"] == "confirmed"]
+
+
+def test_adoption_does_not_duplicate_linked_reagent_findings():
+    # 既有挂接路径（check id == item id）行为不变：只有一条 reagent finding。
+    facts = reagent_label_facts()
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert len(rows) == 1
+    assert rows[0]["status"] == "confirmed"
+
+
+# ---------------------------------------------------------------------------
+# FN 修复 2：障碍物预检行自身 location 参与路径上下文判定
+# ---------------------------------------------------------------------------
+
+def mid_aisle_obstruction_facts(row_location="中间过道"):
+    return {
+        "scene_description": "试剂架和杂物堆放在房间右侧墙边",
+        "items": [item("bags", "other", "编织袋", location="墙边"),
+                  item("box_a", "other", "纸箱", location="角落")],
+        "obstructions": [{
+            "id": "box2", "kind": "纸箱", "location": row_location,
+            "source": "obstruction_precheck", "confidence": 1.0,
+            "obstructs": True, "in_walkway": True, "blocks_path": True,
+        }],
+    }
+
+
+def test_dedicated_precheck_row_location_counts_as_path_context():
+    finding = only(evaluate_risk(mid_aisle_obstruction_facts()), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+
+
+def test_row_location_against_wall_still_blocks_confirmation():
+    finding = only(
+        evaluate_risk(mid_aisle_obstruction_facts(row_location="靠墙的角落")),
+        "spill_or_obstruction",
+    )
+    assert finding["status"] == "uncertain"
+
+
+# ---------------------------------------------------------------------------
+# FN 修复 5：归一化 bbox 像素级紧邻兜底（关系距离未验证时）
+# ---------------------------------------------------------------------------
+
+def flammable_bbox_facts(gap=0.055, barrier=None, active=True):
+    return {
+        "items": [
+            item("heat", "heat_source", "磁力搅拌加热板", active=active,
+                 source="structured_fact", location="台面中部",
+                 bbox_norm_xyxy=[0.33, 0.12, 0.44, 0.23]),
+            item("paper", "other", "卫生纸卷", source="structured_fact",
+                 location="台面上", material="纸",
+                 bbox_norm_xyxy=[0.44 + gap, 0.08, 0.55 + gap, 0.23]),
+        ],
+        "relations": [{
+            "left_id": "heat", "right_id": "paper", "distance_cm": None,
+            "distance_verified": False, "same_surface": True,
+            "protective_barrier": barrier, "touching": False,
+            "directly_adjacent": False, "confidence": 0.8,
+        }],
+    }
+
+
+def test_pixel_adjacent_combustible_confirms_without_reliable_distance():
+    finding = only(evaluate_risk(flammable_bbox_facts()), "flammable_near_heat")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+    assert "像素级紧邻" in finding["evidence"]
+
+
+def test_far_apart_boxes_do_not_confirm():
+    finding = only(evaluate_risk(flammable_bbox_facts(gap=0.35)), "flammable_near_heat")
+    assert finding["status"] == "uncertain"
+    assert "缺少可靠的非负距离" in finding["uncertainty"]
+
+
+def test_pixel_adjacency_with_barrier_stays_rejected():
+    finding = only(evaluate_risk(flammable_bbox_facts(barrier=True)), "flammable_near_heat")
+    assert finding["status"] == "rejected"
+
+
+def test_pixel_adjacency_requires_active_heat():
+    finding = only(evaluate_risk(flammable_bbox_facts(active=False)), "flammable_near_heat")
+    assert finding["status"] == "rejected"
+
+
+def test_pixel_adjacency_requires_missing_distance_fact():
+    # 关系里有未验证的具体距离数字时不启用兜底，避免用不可靠数字拒绝。
+    facts = flammable_bbox_facts()
+    facts["relations"][0]["distance_cm"] = 90
+    finding = only(evaluate_risk(facts), "flammable_near_heat")
+    assert finding["status"] == "uncertain"

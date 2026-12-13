@@ -1,0 +1,545 @@
+{
+  "group": "多 Agent + 工具调用",
+  "generated_at": "2026-12-14 04:55:32",
+  "started_at": "2026-12-13T20:50:47+00:00",
+  "ended_at": "2026-12-13T20:55:32+00:00",
+  "git_commit": "b8a68f65e9d7e7d4dbb495a59021b32aece1a58f",
+  "git_diff_sha256": "861f91de26aa2ab29f19bec10c45f32720093fe0f398061022532d912e2eeb46",
+  "git": {
+    "status": "ok",
+    "commit": "b8a68f65e9d7e7d4dbb495a59021b32aece1a58f",
+    "dirty": true,
+    "diff_sha256": "861f91de26aa2ab29f19bec10c45f32720093fe0f398061022532d912e2eeb46",
+    "diff_bytes": 60245,
+    "status_output": [
+      " M reports/rfdetr_ab/train_resume_e10.err.log",
+      " M reports/rfdetr_ab/train_resume_e10.log",
+      " M src/agents.py",
+      " M src/risk_rules.py",
+      " M tests/test_risk_rules.py",
+      " M tests/test_risk_rules_integration.py",
+      "?? data/augmentation_candidates/images/",
+      "?? data/augmentation_candidates/labels/",
+      "?? data/targeted_candidates/",
+      "?? reports/augmentation_plan/",
+      "?? reports/chem_phase_smoke/",
+      "?? reports/clip_rerank/",
+      "?? reports/data_integrity/FINAL_REPORT.md",
+      "?? reports/data_integrity/analyze_strict_groups.py",
+      "?? reports/data_integrity/build_temporal_visual_groups.py",
+      "?? reports/data_integrity/class_support.csv",
+      "?? reports/data_integrity/clip_group_probe.py",
+      "?? reports/data_integrity/debug_strict_groups.py",
+      "?? reports/data_integrity/debug_strict_v2.py",
+      "?? reports/data_integrity/duplicate_pairs.csv",
+      "?? reports/data_integrity/independent_verification.json",
+      "?? reports/data_integrity/independent_verify.py",
+      "?? reports/data_integrity/integrity_report.md",
+      "?? reports/data_integrity/leakage_report.json",
+      "?? reports/data_integrity/migrations.csv",
+      "?? reports/data_integrity/removed_images.csv",
+      "?? reports/data_integrity/strict/",
+      "?? reports/data_integrity/strict_independent_verify.py",
+      "?? reports/data_integrity/strict_v2_independent_verify.py",
+      "?? reports/data_integrity/strict_v2_visual_review.py",
+      "?? reports/data_integrity/strict_visual_review.py",
+      "?? reports/data_integrity/summary.json",
+      "?? reports/final_risk_eval/",
+      "?? reports/final_risk_eval_final/multi/",
+      "?? reports/final_risk_eval_integrated/multi/",
+      "?? reports/final_risk_eval_ppe/",
+      "?? reports/final_risk_eval_release/",
+      "?? reports/final_risk_eval_release2/comparison.json",
+      "?? reports/final_risk_eval_release2/comparison.md",
+      "?? reports/final_risk_eval_release2/multi/",
+      "?? reports/final_risk_eval_rules/",
+      "?? reports/final_risk_eval_top5/multi/",
+      "?? reports/final_risk_eval_top5_repeat/multi/",
+      "?? reports/final_risk_eval_yolo/",
+      "?? reports/hard_samples/",
+      "?? reports/lab_items_smoke/",
+      "?? reports/lab_yolo_final/annotated/",
+      "?? reports/lab_yolo_final/real_images.json",
+      "?? reports/lab_yolo_interim/",
+      "?? reports/lab_yolo_smoke/",
+      "?? reports/prompt_calibration/",
+      "?? reports/prompt_calibration_labels.csv",
+      "?? reports/prompt_calibration_v2/",
+      "?? reports/prompt_calibration_v2_labels.csv",
+      "?? reports/prompt_calibration_v3/",
+      "?? reports/prompt_calibration_v3_labels.csv",
+      "?? reports/recall_boost/comparison.json",
+      "?? reports/recall_boost/comparison.md",
+      "?? reports/recall_boost/labels.csv",
+      "?? reports/recall_boost/multi/",
+      "?? reports/recall_boost/summarize.py",
+      "?? reports/review_queue.jsonl",
+      "?? reports/risk_parallel/fn_fix_targeted_v2/",
+      "?? reports/risk_parallel/fn_triage.md",
+      "?? reports/risk_recall_opt/",
+      "?? reports/strict_v2_960_ab_baseline.log",
+      "?? reports/strict_v2_960_ab_finetuned.log",
+      "?? reports/strict_v2_960_ab_status.json",
+      "?? reports/targeted_data/category_stats.csv",
+      "?? reports/targeted_data/category_stats.json",
+      "?? reports/targeted_data/contact_sheet_01.png",
+      "?? reports/targeted_data/contact_sheet_02.png",
+      "?? reports/targeted_data/contact_sheet_03.png",
+      "?? reports/targeted_data/contact_sheet_04.png",
+      "?? reports/targeted_data/contact_sheet_05.png",
+      "?? reports/targeted_data/contact_sheet_06.png",
+      "?? reports/targeted_data/contact_sheet_07.png",
+      "?? reports/targeted_data/contact_sheet_08.png",
+      "?? reports/targeted_data/contact_sheet_09.png",
+      "?? reports/targeted_data/contact_sheet_10.png",
+      "?? reports/targeted_data/contact_sheet_11.png",
+      "?? reports/targeted_data/contact_sheet_12.png",
+      "?? reports/targeted_data/contact_sheet_13.png",
+      "?? reports/targeted_data/contact_sheet_14.png",
+      "?? reports/targeted_data/contact_sheet_15.png",
+      "?? reports/targeted_data/contact_sheet_16.png",
+      "?? reports/targeted_data/contact_sheet_index.json",
+      "?? reports/targeted_data/dedup_report.json",
+      "?? reports/targeted_data/prelabel_review/cand_0001.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0002.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0003.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0006.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0011.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0013.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0014.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0015.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0019.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0020.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0021.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0022.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0023.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0024.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0025.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0026.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0028.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0032.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0033.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0034.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0035.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0036.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0037.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0038.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0040.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0061.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0062.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0063.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0064.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0065.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0067.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0068.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0069.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0073.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0074.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0075.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0076.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0077.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0079.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0083.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0084.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0087.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0088.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0089.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0090.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0094.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0095.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0096.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0098.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0100.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0101.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0102.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0103.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0104.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0105.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0106.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0108.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0110.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0111.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0112.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0114.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0121.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0122.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0123.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0124.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0125.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0126.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0127.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0128.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0129.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0130.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0131.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0132.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0133.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0134.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0135.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0136.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0138.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0140.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0142.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0143.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0144.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0145.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0147.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0148.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0149.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0150.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0152.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0171.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0177.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0178.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0179.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0180.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0181.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0183.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0184.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0185.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0186.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0187.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0188.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0189.jpg",
+      "?? reports/targeted_data/prelabel_review/cand_0190.jpg",
+      "?? reports/targeted_data/review_guide.md",
+      "?? reports/targeted_data/test_exclusion_report.json",
+      "?? reports/tiled_yolo/",
+      "?? reports/tracking_smoke/frames.csv",
+      "?? reports/tracking_smoke/run_tracking_smoke.py",
+      "?? reports/tracking_smoke/run_video_path_smoke.py",
+      "?? reports/tracking_smoke/tracking_smoke.json",
+      "?? reports/tracking_smoke/video_path_smoke.json",
+      "?? reports/twin/",
+      "?? reports/worldv2/",
+      "?? reports/yolo_ensemble/",
+      "?? scripts/collect_targeted_data.py"
+    ],
+    "reason": null
+  },
+  "mode": "api",
+  "backend": {
+    "has_api_key": true,
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "mode": "api"
+  },
+  "strategy_version": "v0.9-rules-fast",
+  "strategy_path": "configs\\strategy_current.json",
+  "strategy_sha256": "1eae3925f5039e06ba05351017f469c720f596510cf3178b51c2550e9087ba79",
+  "config_files": {
+    "configs\\llm_config.json": {
+      "status": "ok",
+      "size_bytes": 143,
+      "sha256": "281166966e9851fcd6907d03487fbe3376fc5b314a365806a91e85afbc113535"
+    },
+    "configs\\model_zoo.json": {
+      "status": "ok",
+      "size_bytes": 714,
+      "sha256": "e60a024e32b7e97865265e8c5f4bca5b0163358b79ffb3f01a730e91a9493f73"
+    },
+    "configs\\policy.json": {
+      "status": "ok",
+      "size_bytes": 86460,
+      "sha256": "76b9e3c5b2e555424820ce9378e37dcdd0d06c3c1e7c8aa5f1c36ff760a61a94"
+    },
+    "configs\\policy_final.json": {
+      "status": "ok",
+      "size_bytes": 396,
+      "sha256": "2c65629d04e21206c722c4bb85a1f51a64034ee77796cad733f5ea2a1e0c9f8e"
+    },
+    "configs\\policy_g54.json": {
+      "status": "ok",
+      "size_bytes": 76712,
+      "sha256": "904b53b2184b85cca30fb6a791e6cbc87ef7aca420da53e8f672d9e81ddbf9e1"
+    },
+    "configs\\policy_perclass.json": {
+      "status": "ok",
+      "size_bytes": 76664,
+      "sha256": "1e5d846152575c6dc6bf8c333201d0701bd64f83ba8c238092a1066e24550d96"
+    },
+    "configs\\policy_test_check.json": {
+      "status": "ok",
+      "size_bytes": 76510,
+      "sha256": "f3ea1ac6e9bec8b35877096b1da15d83fdc049cda335d0a53bd209a0a748664c"
+    },
+    "configs\\reagent_compatibility.json": {
+      "status": "ok",
+      "size_bytes": 5895,
+      "sha256": "44adc002f326dbc251221fc23d00193b71c7769ef48aad43d9b8a32b5f2503d6"
+    },
+    "configs\\strategy_current.json": {
+      "status": "ok",
+      "size_bytes": 29265,
+      "sha256": "1eae3925f5039e06ba05351017f469c720f596510cf3178b51c2550e9087ba79"
+    },
+    "models\\lab_items_yolo.thresholds.json": {
+      "status": "ok",
+      "size_bytes": 628,
+      "sha256": "8a24bdb47958ac94d744128ab47b35bdd5235cd192a392eb935d90db3326e3bb"
+    },
+    "rules\\lab_safety_rules.json": {
+      "status": "ok",
+      "size_bytes": 10066,
+      "sha256": "0527839dfa6e15b1aea6733f18a5aa5751d80df84e38ce827d296973f57b6dff"
+    }
+  },
+  "data_files": {
+    "data\\synth\\synth_confuse_07.jpg": {
+      "status": "ok",
+      "size_bytes": 215327,
+      "sha256": "ec1009a8dd8cb7e22e00e500f87785c0860a48638598c0e4b0ec3dba3681ea30"
+    },
+    "data\\synth\\synth_confuse_09.jpg": {
+      "status": "ok",
+      "size_bytes": 176033,
+      "sha256": "ecedf6e88691e1f8f2d9a28be65a84fbc078d1be289672ed59d05b4c225b92a1"
+    },
+    "data\\synth\\synth_confuse_14.jpg": {
+      "status": "ok",
+      "size_bytes": 211248,
+      "sha256": "4d4aeb5db19eb054dcfa17173de4a5748ba3dc1a4d966f35f6880494d680e6de"
+    },
+    "data\\synth\\synth_flammable_near_heat_02.jpg": {
+      "status": "ok",
+      "size_bytes": 193078,
+      "sha256": "bffc2e99c391ee30573a8d6a343aa284d3cee8114805167da7bbfa64fa4b78e5"
+    },
+    "data\\synth\\synth_flammable_near_heat_03.jpg": {
+      "status": "ok",
+      "size_bytes": 234601,
+      "sha256": "820a5fbe921f69904b997bcd66cc3548b0a0a4f7fed997903d8f5a71cd89d43e"
+    },
+    "data\\synth\\synth_flammable_near_heat_04.jpg": {
+      "status": "ok",
+      "size_bytes": 215637,
+      "sha256": "e7cc136c36ff23de5392ae6ca0c1a880b129c1e33a3551f15a3e25124fc06eff"
+    },
+    "data\\synth\\synth_food_or_drink_03.jpg": {
+      "status": "ok",
+      "size_bytes": 230018,
+      "sha256": "e5f2a8498bff4120b81fda6d43b19fc293acd8e51650767a60193ee57a9abcbb"
+    },
+    "data\\synth\\synth_food_or_drink_04.jpg": {
+      "status": "ok",
+      "size_bytes": 244413,
+      "sha256": "f3f35288bdef998acfc59208f5e3732a803edce16c46a4d045ecf78598f0c1a6"
+    },
+    "data\\synth\\synth_food_or_drink_05.jpg": {
+      "status": "ok",
+      "size_bytes": 185927,
+      "sha256": "bf5878187065d7fe5151a019dbc8f89fed7d5e17c65736018e8710db87dff49c"
+    },
+    "data\\synth\\synth_ppe_missing_02.jpg": {
+      "status": "ok",
+      "size_bytes": 210015,
+      "sha256": "893c53a79e169b6803a6de03d881a2bec5447a70ef3451098a0e48231a5e9a0c"
+    },
+    "data\\synth\\synth_ppe_missing_03.jpg": {
+      "status": "ok",
+      "size_bytes": 237221,
+      "sha256": "faa60fda83a08ecff5f57228e0d4656f271b75bb87fc4517b21d10f378204f49"
+    },
+    "data\\synth\\synth_ppe_missing_05.jpg": {
+      "status": "ok",
+      "size_bytes": 171851,
+      "sha256": "e7a55d9c9aa7b11c98389dbd1b44d8a16c87ea1333c13c2e0bec91e7a1205003"
+    },
+    "data\\synth\\synth_ppe_missing_06.jpg": {
+      "status": "ok",
+      "size_bytes": 231855,
+      "sha256": "0349ec887ebebc09ae6057fb3a40eae445dc603afac513d41de4f53f996b1193"
+    },
+    "data\\synth\\synth_reagent_management_02.jpg": {
+      "status": "ok",
+      "size_bytes": 195605,
+      "sha256": "0cba1350003c914def02f61a8f1aace7e5a6962604b76c4f53f2b8a6a1d245c7"
+    },
+    "data\\synth\\synth_reagent_management_04.jpg": {
+      "status": "ok",
+      "size_bytes": 159084,
+      "sha256": "b872c4d5a33e882f41ee528d3cd8af3b54976899d1d85d325b1e94b153de642f"
+    },
+    "data\\synth\\synth_reagent_management_05.jpg": {
+      "status": "ok",
+      "size_bytes": 168254,
+      "sha256": "4d1f766ff8259753909cfddccf75367d5384d9bfde2b0f79c526f19dab27385c"
+    },
+    "data\\synth\\synth_spill_or_obstruction_01.jpg": {
+      "status": "ok",
+      "size_bytes": 306016,
+      "sha256": "877bf5b282e298c245a58eab07e493a62713f9c71e25168e4b45f570d5f8c377"
+    },
+    "data\\synth\\synth_spill_or_obstruction_02.jpg": {
+      "status": "ok",
+      "size_bytes": 221670,
+      "sha256": "1797f15e3fa760c9fa3ca8f988f4fa983557729ca6c913a80b08c728e093abd9"
+    },
+    "data\\synth\\synth_spill_or_obstruction_04.jpg": {
+      "status": "ok",
+      "size_bytes": 242133,
+      "sha256": "ec299b08ea4c8d14e325e5b6657464a523a7f8fe00c736fcca8071902d463079"
+    },
+    "data\\synth\\synth_spill_or_obstruction_05.jpg": {
+      "status": "ok",
+      "size_bytes": 278832,
+      "sha256": "c1e703defa67fa4d3b997241228b9f50b9fd87b32781f8d54db853586c227e0a"
+    },
+    "data\\web_raw\\12703057.jpg": {
+      "status": "ok",
+      "size_bytes": 99904,
+      "sha256": "4a1c3c107b18b383a8fae1a5ae06d44fcfaee4e171bae4daba82362182c1b603"
+    },
+    "data\\web_raw\\14829613.jpg": {
+      "status": "ok",
+      "size_bytes": 80510,
+      "sha256": "52c739c759c8b43b7cd85c5042eeba8d09005c88009da393ac85fb38b26df059"
+    },
+    "data\\web_raw\\18471527.jpg": {
+      "status": "ok",
+      "size_bytes": 169185,
+      "sha256": "09f38cc8247db0e2e88fb3cbf82495c498263ed4fbfd85ee55cf1038e8abac89"
+    },
+    "data\\web_raw\\4031319.jpg": {
+      "status": "ok",
+      "size_bytes": 115008,
+      "sha256": "6077d575a2315bb3b1433b2c8b4bfb5aef85b6d39cb02a4e85426413f642ab19"
+    },
+    "data\\web_raw\\4031524.jpg": {
+      "status": "ok",
+      "size_bytes": 119990,
+      "sha256": "60fc299ad51ee466e5494f5c01f4842a5bcc33dc6c588731e795b4ade0257d57"
+    },
+    "data\\web_raw\\7230876.jpg": {
+      "status": "ok",
+      "size_bytes": 119610,
+      "sha256": "0a2473e1beadf3d5061d0c38b49b56fe23f9e0e07d44a08cc657d6dda1b8c07c"
+    },
+    "data\\web_raw\\7518749.jpg": {
+      "status": "ok",
+      "size_bytes": 186582,
+      "sha256": "c7684783cda6edfb66e388c461d6c0642154de91868d4aeafc4f1be134d4bfc6"
+    },
+    "data\\web_raw\\8531365.jpg": {
+      "status": "ok",
+      "size_bytes": 131912,
+      "sha256": "677c762d8010418d8d44f51296a8271891718e8fd91f599a94c0af897a2d411a"
+    },
+    "data\\web_raw\\8851786.jpg": {
+      "status": "ok",
+      "size_bytes": 129452,
+      "sha256": "9f0854dfb7d3d3eb34fd9beb5ddb09205fbc18c11ae6e149ce9708ce2e64a8cf"
+    },
+    "data\\web_raw\\9243751.jpg": {
+      "status": "ok",
+      "size_bytes": 110623,
+      "sha256": "16d5f741ff8f4913541f2c91711f3056c2cdb80c183b10483cc54219681dd72e"
+    },
+    "reports\\risk_parallel\\targeted_labels_v2.csv": {
+      "status": "ok",
+      "size_bytes": 8043,
+      "sha256": "e943870230d11b4b19fd41267f1d387ad77af51b09b55a86b1af498960418366"
+    }
+  },
+  "weights": {
+    "D:\\XHHinfo\\relate-sandbox\\weights\\yolo26m.pt": {
+      "status": "ok",
+      "size_bytes": 44255705,
+      "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+    },
+    "models\\heinsight_chemical.pt": {
+      "status": "ok",
+      "size_bytes": 52009878,
+      "sha256": "00b0be2dd8eec4aedd5d56da0fa196b95454d420a0df7eae453178ab9fbcc485"
+    },
+    "models\\lab_items_yolo.pt": {
+      "status": "ok",
+      "size_bytes": 219953263,
+      "sha256": "6e192bcff74b2af00e0a448d66f451d5e8fb20f3fc5aef3eb5092af9f0687440"
+    },
+    "vision\\models\\yolov8n.onnx": {
+      "status": "missing",
+      "size_bytes": null,
+      "sha256": null
+    }
+  },
+  "python_version": "3.12.14",
+  "package_versions": {
+    "flask": "3.1.3",
+    "opencv-python": "5.1.0.95",
+    "pillow": "12.3.0",
+    "onnxruntime": "1.31.0",
+    "rapidocr-onnxruntime": "1.4.4",
+    "pytest": "9.2.0",
+    "numpy": "2.3.5",
+    "torch": "2.15.0",
+    "ultralytics": "8.4.226"
+  },
+  "sample_count": 30,
+  "report_count": 30,
+  "sample_ids": [
+    "synth_flammable_near_heat_02",
+    "synth_flammable_near_heat_03",
+    "synth_flammable_near_heat_04",
+    "14829613",
+    "4031319",
+    "7230876",
+    "8531365",
+    "synth_ppe_missing_02",
+    "synth_ppe_missing_03",
+    "synth_ppe_missing_05",
+    "synth_ppe_missing_06",
+    "8851786",
+    "synth_spill_or_obstruction_01",
+    "synth_spill_or_obstruction_02",
+    "synth_spill_or_obstruction_04",
+    "synth_spill_or_obstruction_05",
+    "synth_food_or_drink_03",
+    "synth_food_or_drink_04",
+    "synth_food_or_drink_05",
+    "synth_reagent_management_02",
+    "synth_reagent_management_04",
+    "synth_reagent_management_05",
+    "synth_confuse_07",
+    "synth_confuse_09",
+    "synth_confuse_14",
+    "7518749",
+    "4031524",
+    "9243751",
+    "18471527",
+    "12703057"
+  ],
+  "reports": [
+    "12703057_report.json",
+    "14829613_report.json",
+    "18471527_report.json",
+    "4031319_report.json",
+    "4031524_report.json",
+    "7230876_report.json",
+    "7518749_report.json",
+    "8531365_report.json",
+    "8851786_report.json",
+    "9243751_report.json",
+    "synth_confuse_07_report.json",
+    "synth_confuse_09_report.json",
+    "synth_confuse_14_report.json",
+    "synth_flammable_near_heat_02_report.json",
+    "synth_flammable_near_heat_03_report.json",
+    "synth_flammable_near_heat_04_report.json",
+    "synth_food_or_drink_03_report.json",
+    "synth_food_or_drink_04_report.json",
+    "synth_food_or_drink_05_report.json",
+    "synth_ppe_missing_02_report.json",
+    "synth_ppe_missing_03_report.json",
+    "synth_ppe_missing_05_report.json",
+    "synth_ppe_missing_06_report.json",
+    "synth_reagent_management_02_report.json",
+    "synth_reagent_management_04_report.json",
+    "synth_reagent_management_05_report.json",
+    "synth_spill_or_obstruction_01_report.json",
+    "synth_spill_or_obstruction_02_report.json",
+    "synth_spill_or_obstruction_04_report.json",
+    "synth_spill_or_obstruction_05_report.json"
+  ]
+}
