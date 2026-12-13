@@ -104,8 +104,10 @@ def main() -> None:
     paths = [str(COCO / im["file_name"]) for im in images]
     yolo = YOLO(str(YOLO_WEIGHTS))
     rf = RFDETRNano(num_classes=len(names), device="cuda", resolution=640, pretrain_weights=str(RF_WEIGHTS))
+    rf704 = RFDETRNano(num_classes=len(names), device="cuda", resolution=704, pretrain_weights=str(RF_WEIGHTS))
     yolo_preds: list[dict] = []
     rf_preds: list[dict] = []
+    rf704_preds: list[dict] = []
     t0 = time.perf_counter()
     for idx, (im, path) in enumerate(zip(images, paths)):
         result = yolo.predict(path, imgsz=640, conf=0.001, iou=0.7, max_det=300, device="cuda", verbose=False)[0]
@@ -116,6 +118,10 @@ def main() -> None:
         for box, score, cls_id in zip(det.xyxy, det.confidence, det.class_id):
             x1, y1, x2, y2 = (float(v) for v in box)
             rf_preds.append({"image_id": im["id"], "category_id": int(cls_id) + 1, "bbox": [x1, y1, x2 - x1, y2 - y1], "score": float(score)})
+        det704 = rf704.predict([path], threshold=0.001, include_source_image=False)[0]
+        for box, score, cls_id in zip(det704.xyxy, det704.confidence, det704.class_id):
+            x1, y1, x2, y2 = (float(v) for v in box)
+            rf704_preds.append({"image_id": im["id"], "category_id": int(cls_id) + 1, "bbox": [x1, y1, x2 - x1, y2 - y1], "score": float(score)})
         if (idx + 1) % 500 == 0:
             print(f"{idx + 1}/{len(images)} {time.perf_counter() - t0:.1f}s", flush=True)
     variants = {
@@ -127,6 +133,8 @@ def main() -> None:
         "wbf_040": wbf(yolo_preds + rf_preds, 0.40),
         "wbf_050": wbf(yolo_preds + rf_preds, 0.50),
         "wbf_060": wbf(yolo_preds + rf_preds, 0.60),
+        "wbf_640_704_060": wbf(yolo_preds + rf_preds + rf704_preds, 0.60),
+        "union_nms_640_704_070": nms(yolo_preds + rf_preds + rf704_preds, 0.70),
     }
     yolo_pc = json.loads((ROOT / "reports" / "rfdetr_ab" / "baseline_yolo_coco_protocol.json").read_text(encoding="utf-8"))["overall"]["per_class"]
     rf_pc = json.loads((ROOT / "reports" / "rfdetr_ab" / "eval_rfdetr_nano_640_e10_best.json").read_text(encoding="utf-8"))["overall"]["per_class"]
