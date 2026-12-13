@@ -49,6 +49,51 @@ def nms(preds: list[dict], iou_thr: float = 0.5) -> list[dict]:
     return kept
 
 
+def wbf(preds: list[dict], iou_thr: float = 0.5) -> list[dict]:
+    by_image: dict[int, list[dict]] = {}
+    for pred in preds:
+        by_image.setdefault(pred["image_id"], []).append(pred)
+    kept: list[dict] = []
+    for rows in by_image.values():
+        rows = sorted(rows, key=lambda r: r["score"], reverse=True)
+        clusters: list[list[dict]] = []
+        for row in rows:
+            x1, y1, w, h = row["bbox"]
+            box = [x1, y1, x1 + w, y1 + h]
+            best_cluster = None
+            best_iou = 0.0
+            for cluster in clusters:
+                if cluster[0]["category_id"] != row["category_id"]:
+                    continue
+                ox1, oy1, ow, oh = cluster[0]["bbox"]
+                other_box = [ox1, oy1, ox1 + ow, oy1 + oh]
+                ix1, iy1 = max(box[0], other_box[0]), max(box[1], other_box[1])
+                ix2, iy2 = min(box[2], other_box[2]), min(box[3], other_box[3])
+                inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+                union = (box[2] - box[0]) * (box[3] - box[1]) + (other_box[2] - other_box[0]) * (other_box[3] - other_box[1]) - inter
+                iou = inter / union if union > 0 else 0.0
+                if iou > best_iou:
+                    best_iou, best_cluster = iou, cluster
+            if best_cluster is not None and best_iou >= iou_thr:
+                best_cluster.append(row)
+            else:
+                clusters.append([row])
+        for cluster in clusters:
+            weights = [max(float(r["score"]), 1e-6) for r in cluster]
+            total = sum(weights)
+            x1 = sum(r["bbox"][0] * w for r, w in zip(cluster, weights)) / total
+            y1 = sum(r["bbox"][1] * w for r, w in zip(cluster, weights)) / total
+            x2 = sum((r["bbox"][0] + r["bbox"][2]) * w for r, w in zip(cluster, weights)) / total
+            y2 = sum((r["bbox"][1] + r["bbox"][3]) * w for r, w in zip(cluster, weights)) / total
+            kept.append({
+                "image_id": cluster[0]["image_id"],
+                "category_id": cluster[0]["category_id"],
+                "bbox": [x1, y1, max(x2 - x1, 0.0), max(y2 - y1, 0.0)],
+                "score": max(float(r["score"]) for r in cluster),
+            })
+    return kept
+
+
 def main() -> None:
     from rfdetr import RFDETRNano
 
@@ -79,7 +124,24 @@ def main() -> None:
         "union_nms_050": nms(yolo_preds + rf_preds, 0.50),
         "union_nms_060": nms(yolo_preds + rf_preds, 0.60),
         "union_nms_070": nms(yolo_preds + rf_preds, 0.70),
+        "wbf_040": wbf(yolo_preds + rf_preds, 0.40),
+        "wbf_050": wbf(yolo_preds + rf_preds, 0.50),
+        "wbf_060": wbf(yolo_preds + rf_preds, 0.60),
     }
+    yolo_pc = json.loads((ROOT / "reports" / "rfdetr_ab" / "baseline_yolo_coco_protocol.json").read_text(encoding="utf-8"))["overall"]["per_class"]
+    rf_pc = json.loads((ROOT / "reports" / "rfdetr_ab" / "eval_rfdetr_nano_640_e10_best.json").read_text(encoding="utf-8"))["overall"]["per_class"]
+    for metric, tag in (("AP50_95", "router_5095"), ("AP50", "router_50")):
+        choose_rf = set()
+        for name in names:
+            y = yolo_pc.get(name, {}).get(metric, 0.0)
+            r = rf_pc.get(name, {}).get(metric, 0.0)
+            if isinstance(y, float) and isinstance(r, float) and r > y:
+                choose_rf.add(name_to_id[name])
+        variants[tag] = [
+            pred for pred in rf_preds if pred["category_id"] in choose_rf
+        ] + [
+            pred for pred in yolo_preds if pred["category_id"] not in choose_rf
+        ]
     report = {
         "protocol": "pycocotools bbox maxDets=[1,10,100], val only",
         "yolo_weights": str(YOLO_WEIGHTS),
