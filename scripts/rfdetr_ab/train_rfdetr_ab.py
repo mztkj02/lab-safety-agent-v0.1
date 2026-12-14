@@ -24,7 +24,7 @@ import torch
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--coco", default=r"D:\XHHinfo\datasets\lab-yolo\rfdetr_ab\strict_v2_coco")
-    ap.add_argument("--model", default="nano", choices=["nano", "small"])
+    ap.add_argument("--model", default="nano", choices=["nano", "small", "medium", "large"])
     ap.add_argument("--resolution", type=int, default=512, help="<=704, divisible by 32")
     ap.add_argument("--epochs", type=int, default=5)
     ap.add_argument("--batch", type=int, default=1)
@@ -43,9 +43,9 @@ def main() -> int:
     gt = json.loads((coco / "valid" / "_annotations.coco.json").read_text(encoding="utf-8"))
     names = [c["name"] for c in gt["categories"]]
 
-    from rfdetr import RFDETRNano, RFDETRSmall
+    from rfdetr import RFDETRNano, RFDETRSmall, RFDETRMedium, RFDETRLarge
 
-    cls = {"nano": RFDETRNano, "small": RFDETRSmall}[args.model]
+    cls = {"nano": RFDETRNano, "small": RFDETRSmall, "medium": RFDETRMedium, "large": RFDETRLarge}[args.model]
     model = cls(num_classes=len(names), device="cuda", resolution=args.resolution)
 
     out_dir = Path(args.out) / args.tag

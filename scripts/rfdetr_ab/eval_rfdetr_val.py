@@ -23,7 +23,7 @@ from coco_metrics import best_f1_point, coco_eval, pr_at_threshold  # noqa: E402
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--weights", required=True)
-    ap.add_argument("--model", default="nano", choices=["nano", "small"])
+    ap.add_argument("--model", default="nano", choices=["nano", "small", "medium", "large"])
     ap.add_argument("--resolution", type=int, default=512)
     ap.add_argument("--coco", default=r"D:\XHHinfo\datasets\lab-yolo\rfdetr_ab\strict_v2_coco")
     ap.add_argument("--batch", type=int, default=4)
@@ -33,7 +33,7 @@ def main() -> int:
     ap.add_argument("--out-dir", default=r"D:\XHHinfo\projects\lab-safety-agent-v0.1\reports\rfdetr_ab")
     args = ap.parse_args()
 
-    from rfdetr import RFDETRNano, RFDETRSmall
+    from rfdetr import RFDETRNano, RFDETRSmall, RFDETRMedium, RFDETRLarge
 
     valid_dir = Path(args.coco) / "valid"
     gt_path = valid_dir / "_annotations.coco.json"
@@ -42,7 +42,7 @@ def main() -> int:
     images = gt["images"]
     paths = [str(valid_dir / im["file_name"]) for im in images]
 
-    cls = {"nano": RFDETRNano, "small": RFDETRSmall}[args.model]
+    cls = {"nano": RFDETRNano, "small": RFDETRSmall, "medium": RFDETRMedium, "large": RFDETRLarge}[args.model]
     model = cls(num_classes=len(names), device="cuda", resolution=args.resolution, pretrain_weights=args.weights)
     inner = getattr(model.model, "model", None)
     if hasattr(inner, "eval"):
