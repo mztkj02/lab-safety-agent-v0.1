@@ -18,8 +18,10 @@ from typing import Dict, List, Optional, Tuple
 PROMPT = (
     "这是一张实验室人物头部的放大裁剪图。先判断能不能看清这个人的眼睛/面部，"
     "再看眼部有没有防护。护目镜、安全眼镜、防护面屏、连体防护服的透明面窗都算防护；"
+    "护目镜必须实际覆盖眼睛，推到额头、挂在脖子上、拿在手里都不算佩戴；"
     "口罩、发帽、背影、被遮挡都算看不清面部。\n"
-    '只输出 JSON：{"face_visible": true/false, "protected": true/false, "reason": "依据"}'
+    '只输出 JSON：{"face_visible": true/false, "protected": true/false, '
+    '"goggles_position": "on_eyes|on_forehead|around_neck|in_hand|absent|unknown", "reason": "依据"}'
 )
 
 DEFAULT_WEIGHTS = Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")
@@ -124,6 +126,7 @@ def scan_image(llm, image_path: Path, weights: Optional[Path] = None,
 
     image = Image.open(image_path).convert("RGB")
     verdicts = []
+    positions = []
     for index, box in enumerate(boxes):
         crop = _head_crop(image, box)
         if crop is None:
@@ -135,15 +138,21 @@ def scan_image(llm, image_path: Path, weights: Optional[Path] = None,
             if isinstance(answer, dict):
                 face_visible = bool(answer.get("face_visible"))
                 protected = bool(answer.get("protected"))
-                # 看不清脸就不算「没戴」：dev 上 4 张误报全是侧脸/被遮挡
-                verdicts.append(face_visible and not protected)
+                position = str(answer.get("goggles_position") or "unknown")
+                positions.append(position)
+                # 看不清脸就不算「没戴」；护目镜不在眼睛上也不算佩戴。
+                misplaced = position in {"on_forehead", "around_neck", "in_hand", "absent"}
+                verdicts.append(face_visible and (not protected or misplaced))
             else:
                 verdicts.append(None)
+                positions.append("unknown")
         except Exception:  # noqa: BLE001
             verdicts.append(None)
+            positions.append("unknown")
 
     if not verdicts:
         return {"status": "no_people", "people": len(boxes), "any_without_goggles": False}
     return {"status": "ok", "people": len(verdicts),
             "any_without_goggles": any(v is True for v in verdicts),
+            "goggles_positions": positions,
             "verdicts": verdicts}

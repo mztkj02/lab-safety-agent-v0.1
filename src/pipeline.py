@@ -435,10 +435,12 @@ class SafetyAnalysisPipeline:
                 self.ppe_zoom_hits = getattr(self, "ppe_zoom_hits", 0) + 1
 
         # 检测器否决闸门：画面里检到护目镜，就不维持 PPE 缺失结论。
-        # dev/test 实测把误报 0.098→0.073 / 0.116→0.093，漏报不变。
+        # 但若头部复核明确看到护目镜在额头/脖子上，检测器命中不能否决。
         if ppe_zoom_enabled(self.strategy):
             goggles_visible = has_goggles(image_path)
-            if goggles_visible:
+            zoom_positions = zoom.get("goggles_positions") or []
+            goggles_misplaced = any(pos in {"on_forehead", "around_neck", "in_hand"} for pos in zoom_positions)
+            if goggles_visible and not goggles_misplaced:
                 for finding in reviewed:
                     if finding.risk_type == "ppe_missing" and finding.status == "confirmed":
                         finding.status = "uncertain"

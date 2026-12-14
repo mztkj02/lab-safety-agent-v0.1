@@ -77,3 +77,22 @@ def test_scan_ok_when_goggles_present(tmp_path, monkeypatch):
     result = ppe_zoom.scan_image(FakeLLM(), image_path, work_dir=tmp_path)
     assert result["status"] == "ok"
     assert result["any_without_goggles"] is False
+
+
+def test_scan_flags_goggles_on_forehead(tmp_path, monkeypatch):
+    from PIL import Image
+
+    image_path = tmp_path / "person4.jpg"
+    Image.new("RGB", (600, 400), "white").save(image_path)
+    monkeypatch.setattr(ppe_zoom, "_person_boxes", lambda image, weights: [(50, 40, 250, 360)])
+
+    class FakeLLM:
+        def analyze_images(self, prompt, paths, task=None):
+            return {"face_visible": True, "protected": True,
+                    "goggles_position": "on_forehead", "reason": "护目镜推到额头"}
+
+    result = ppe_zoom.scan_image(FakeLLM(), image_path, work_dir=tmp_path)
+    assert result["any_without_goggles"] is True
+    assert result["goggles_positions"] == ["on_forehead"]
+
+
