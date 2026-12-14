@@ -1,0 +1,64 @@
+﻿candidate_id,target_class,action,boxes,reason
+cand_0001,centrifuge_tube,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0003,centrifuge_tube,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0011,centrifuge_tube,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0013,centrifuge_tube,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0015,centrifuge_tube,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0019,centrifuge_tube,corrected,1,原框略松，按含盖管体可见外沿收紧为1框
+cand_0021,culture_dish,corrected,3,原2框基本贴合；漏检上方第3只培养皿，保留原2框并补1框（共3框）
+cand_0023,culture_dish,verified,1,原1框贴合培养皿可见外沿，verified
+cand_0025,culture_dish,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0033,culture_dish,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0035,culture_dish,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0037,culture_dish,verified,1,原1框贴合空培养皿可见外沿，verified
+cand_0041,flame,skipped,0,unsupported: target_class=flame 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0043,flame,skipped,0,unsupported: target_class=flame 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0047,flame,skipped,0,unsupported: target_class=flame 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0049,flame,skipped,0,unsupported: target_class=flame 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0051,flame,skipped,0,unsupported: target_class=flame 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0053,flame,skipped,0,unsupported: target_class=flame 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0055,flame,skipped,0,unsupported: target_class=flame 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0061,gloves,corrected,2,原6框为两只紫手套的重复/碎片；归并为左右手各1框（共2框）
+cand_0063,gloves,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0065,gloves,corrected,1,保留蓝手套紧框并微调；删除覆盖全图的RFDetr误检（共1框）
+cand_0067,gloves,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0069,gloves,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0073,gloves,corrected,1,原2框仅为同一只青蓝手套的条带重复；合并为整只主手套1框，上方虚化指影不硬标
+cand_0075,gloves,corrected,1,原框几乎全图过松；收紧到受损蓝手套可见边界（1框）
+cand_0077,gloves,corrected,2,原1个大框合并两只手；拆为左上、右下两只蓝手套各1框（共2框）
+cand_0079,gloves,corrected,2,原1个大框过松；拆为左侧持瓶手套、前景持移液器手套共2框
+cand_0083,goggles,verified,2,两个人物各1个护目镜框，位置与边界合理，全部保留（2框）
+cand_0087,goggles,corrected,1,删覆盖全图的大误检；保留蓝框护目镜1框并收紧上下边界
+cand_0089,goggles,verified,1,原1框贴合深色护目镜可见轮廓，verified
+cand_0095,goggles,corrected,2,原2框错位且相互重叠；改为上、下两只黄色护目镜（含带）各1框
+cand_0101,lab_coat,corrected,2,原1框合并了两人；拆为左侧深发女士、右侧金发女士的白大褂逐人各1框
+cand_0103,lab_coat,corrected,1,原框含上方挂钩且底端偏短；上沿收紧到衣领、下沿放宽至衣摆底边（1框）
+cand_0105,lab_coat,corrected,4,原4框有整片合并/重复；按4件独立大褂重框：左、中左、中右、右
+cand_0111,lab_coat,verified,1,原1框涵盖扎染大褂主体及两袖可见外沿，verified
+cand_0121,narrow_mouth_bottle,verified,1,原1框贴合窄口瓶含瓶塞的可见轮廓，verified
+cand_0123,narrow_mouth_bottle,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0125,narrow_mouth_bottle,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0127,narrow_mouth_bottle,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0129,narrow_mouth_bottle,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0131,narrow_mouth_bottle,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0133,pear_shaped_separatory_funnel,corrected,1,原yolo框含上方装置且过宽；按可见玻璃漏斗主体至上沿、下端管尖收紧为1框
+cand_0135,pear_shaped_separatory_funnel,corrected,1,保留RFDetr漏斗框（含黄色塞至上端管尖）；删除覆盖全图的yolo误检（共1框）
+cand_0143,pear_shaped_separatory_funnel,corrected,1,原2框重复且一框近全图；按整只漏斗（瓶塞至下端管尖）收紧为1框
+cand_0145,pear_shaped_separatory_funnel,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0147,pear_shaped_separatory_funnel,corrected,1,原框上缘含大量空白；按横放漏斗可见轮廓收紧为1框（右侧到边）
+cand_0149,pear_shaped_separatory_funnel,corrected,1,原yolo为全图误检；保留RFDetr单框并将上沿放宽至出画边（1框）
+cand_0153,person,skipped,0,unsupported: target_class=person 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0155,person,skipped,0,unsupported: target_class=person 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0157,person,skipped,0,unsupported: target_class=person 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0159,person,skipped,0,unsupported: target_class=person 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0163,person,skipped,0,unsupported: target_class=person 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0165,person,skipped,0,unsupported: target_class=person 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0167,person,skipped,0,unsupported: target_class=person 不在 strict_v2 names；prelabel为空，未生成标签
+cand_0171,sand_core_funnel,skipped,0,prelabels_ensemble .txt 为空，按要求skipped，不硬标
+cand_0177,spatula,corrected,1,原框上下大片留白；收紧到横向双头药匙可见外沿（1框）
+cand_0179,spatula,corrected,1,删全图yolo框；保留药匙框并放宽至药匙可见外沿（1框）
+cand_0181,spatula,corrected,1,原框几乎整图；收紧到竖向白色塑料药匙可见轮廓（1框）
+cand_0183,spatula,corrected,1,删全图yolo框；保留药匙框并放宽至可见外沿（1框）
+cand_0185,spatula,corrected,2,原4框重复/近整图；改为上右、下左两把勺药匙各1框
+cand_0187,spatula,corrected,3,原1框几乎整图；原图可见3把独立金属药匙，逐把各1框（注：notes称两把与原图不符）
+cand_0189,spatula,corrected,2,原框为整图及局部重复；改为竖放、斜放交叉药匙各1框（共2框）
