@@ -17,6 +17,7 @@ GT_PATH = COCO / "_annotations.coco.json"
 YOLO_WEIGHTS = Path(r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt")
 YOLO_L_WEIGHTS = Path(r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26l_v4_strict_v2_e30\weights\best.pt")
 YOLO_V6_WEIGHTS = Path(r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v6_targeted_ds_review_e10\weights\best.pt")
+YOLO_V7_WEIGHTS = Path(r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_targeted_ds_review_v2_e10\weights\best.pt")
 RF_WEIGHTS = Path(r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth")
 RF_SMALL_WEIGHTS = Path(r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_small_640_e5_probe\checkpoint_best_total.pth")
 RF_MEDIUM_WEIGHTS = Path(r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_medium_640_e5_probe\checkpoint_best_total.pth")
@@ -109,6 +110,7 @@ def main() -> None:
     yolo = YOLO(str(YOLO_WEIGHTS))
     yolo_l = YOLO(str(YOLO_L_WEIGHTS))
     yolo_v6 = YOLO(str(YOLO_V6_WEIGHTS))
+    yolo_v7 = YOLO(str(YOLO_V7_WEIGHTS))
     rf = RFDETRNano(num_classes=len(names), device="cuda", resolution=640, pretrain_weights=str(RF_WEIGHTS))
     rf704 = RFDETRNano(num_classes=len(names), device="cuda", resolution=704, pretrain_weights=str(RF_WEIGHTS))
     rf_small = RFDETRSmall(num_classes=len(names), device="cuda", resolution=640, pretrain_weights=str(RF_SMALL_WEIGHTS))
@@ -116,6 +118,7 @@ def main() -> None:
     yolo_preds: list[dict] = []
     yolo_l_preds: list[dict] = []
     yolo_v6_preds: list[dict] = []
+    yolo_v7_preds: list[dict] = []
     rf_preds: list[dict] = []
     rf704_preds: list[dict] = []
     rf_small_preds: list[dict] = []
@@ -134,6 +137,10 @@ def main() -> None:
         for box, score, cls_id in zip(result_v6.boxes.xyxy, result_v6.boxes.conf, result_v6.boxes.cls):
             x1, y1, x2, y2 = (float(v) for v in box.tolist())
             yolo_v6_preds.append({"image_id": im["id"], "category_id": int(cls_id) + 1, "bbox": [x1, y1, x2 - x1, y2 - y1], "score": float(score)})
+        result_v7 = yolo_v7.predict(path, imgsz=640, conf=0.001, iou=0.7, max_det=300, device="cuda", verbose=False)[0]
+        for box, score, cls_id in zip(result_v7.boxes.xyxy, result_v7.boxes.conf, result_v7.boxes.cls):
+            x1, y1, x2, y2 = (float(v) for v in box.tolist())
+            yolo_v7_preds.append({"image_id": im["id"], "category_id": int(cls_id) + 1, "bbox": [x1, y1, x2 - x1, y2 - y1], "score": float(score)})
         det = rf.predict([path], threshold=0.001, include_source_image=False)[0]
         for box, score, cls_id in zip(det.xyxy, det.confidence, det.class_id):
             x1, y1, x2, y2 = (float(v) for v in box)
@@ -164,6 +171,7 @@ def main() -> None:
         "wbf_640_704_060": wbf(yolo_preds + rf_preds + rf704_preds, 0.60),
         "wbf_640_704_small_060": wbf(yolo_preds + rf_preds + rf704_preds + rf_small_preds, 0.60),
         "wbf_640_704_small_v6_060": wbf(yolo_preds + yolo_v6_preds + rf_preds + rf704_preds + rf_small_preds, 0.60),
+        "wbf_640_704_small_v7_060": wbf(yolo_preds + yolo_v7_preds + rf_preds + rf704_preds + rf_small_preds, 0.60),
         "wbf_640_704_small_yolol_060": wbf(yolo_preds + yolo_l_preds + rf_preds + rf704_preds + rf_small_preds, 0.60),
         "wbf_640_704_small_medium_060": wbf(yolo_preds + rf_preds + rf704_preds + rf_small_preds + rf_medium_preds, 0.60),
         "union_nms_640_704_070": nms(yolo_preds + rf_preds + rf704_preds, 0.70),
