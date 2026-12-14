@@ -1,0 +1,76 @@
+{
+  "sample_id": "web_9243751",
+  "image": "data/web_raw/9243751.jpg",
+  "source_image": "data/web_raw/9243751.jpg",
+  "image_size_wh": [
+    1280,
+    853
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "显微镜观察近景：左侧短发男性穿白色防护服俯身将眼贴近黑色目镜；右侧金发女性穿白色防护服，透明安全护目镜推在头顶头发上，没有遮住眼睛，其双眼和面部清楚可见。画面下方可见两只蓝色一次性手套的手：一只在前景调显微镜，另一只在右下握着一支透明玻璃试管；左侧男性的手未入镜。女性未把护目镜正确佩戴于眼部，男性眼周被目镜遮挡、无法确认是否佩戴护目镜。未见裸露的手。",
+  "items": [
+    {
+      "id": "microscope",
+      "name": "光学显微镜（黑色双目镜筒及目镜）",
+      "kind": "microscope",
+      "category": "光学与电学",
+      "location": "画面中央下方，被人物围绕",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "黑色斜面双目镜筒位于两人面部下方，左侧男性将眼贴近目镜，机身及载物台多数被遮挡/出框。"
+    },
+    {
+      "id": "glass_test_tube",
+      "name": "透明玻璃试管（右下蓝色手套所持）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面右下角，女性身前",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "一支透明圆柱形玻璃试管竖直向上，被画面右下角的蓝色手套手指握住管身下部；管口敞开，未见明显液体或内容物。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面左侧，短发男性，俯身将眼贴近显微镜目镜",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": false,
+      "body_visible": true,
+      "goggles": null,
+      "gloves": null,
+      "coat": true,
+      "task_type": "microscope_observation",
+      "chemical_handling": false,
+      "confidence": 0.9,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "男性面部侧面清晰可见但眼部紧贴/部分被黑色目镜遮挡，眼角和额颞部未见护目镜框或头带，但不足以完全确认是否佩戴护目镜；两只蓝色手套的手均不能明确判定属于他，双手未入镜；穿白色防护服。"
+    },
+    {
+      "person_id": "person_2",
+      "location": "画面右侧，金发女性，俯身看向显微镜方向",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": false,
+      "gloves": true,
+      "coat": true,
+      "task_type": "microscope_observation",
+      "chemical_handling": false,
+      "confidence": 0.94,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "女性双眼及完整面部清楚可见，透明安全护目镜被推到头顶发际上方、镜片未覆盖眼部，眼部无其他防护；穿白色防护服；可见的蓝色一次性手套覆盖手指，双手戴手套。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

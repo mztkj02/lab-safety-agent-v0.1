@@ -1,0 +1,99 @@
+{
+  "sample_id": "web_6627687",
+  "image": "data/web_raw/6627687.jpg",
+  "source_image": "data/web_raw/6627687.jpg",
+  "image_size_wh": [
+    1280,
+    853
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "台式离心机装样近景：白色离心机上盖打开，灰色转子周围有多个管孔和彩色管帽，一只戴青绿色一次性手套的手捏着一支橙色管帽、内有暗红色液体的采血管，位于转子上方；另一只同色手套的手在上盖/机身边缘扶稳。仅见双手和青绿色防护衣袖，面、身未入镜。左侧墙上插座连着黑色电源线，转子孔内可见其他采血管的彩盖。暗红色液体只在试管内，无可见洒漏。",
+  "items": [
+    {
+      "id": "centrifuge",
+      "name": "白色台式离心机（上盖打开）",
+      "kind": "centrifuge",
+      "category": "分析仪器",
+      "location": "画面中央至右下",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "evidence": "白色外壳的台式离心机，上盖向上打开并露出灰色圆形转子腔；右侧有锁扣/按钮，左侧有操作按键，插着黑色电源线。"
+    },
+    {
+      "id": "centrifuge_lid",
+      "name": "离心机打开的深灰色上盖",
+      "kind": "centrifuge_part",
+      "category": "其他仪器",
+      "location": "画面中央上方",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "深灰色圆形上盖竖起打开，中央有白色圆盖状观察窗/紧固件，内衬为深色。"
+    },
+    {
+      "id": "rotor",
+      "name": "灰色转子（带多个管孔）",
+      "kind": "centrifuge_part",
+      "category": "其他仪器",
+      "location": "离心机内腔中央",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "evidence": "机腔内灰色圆筒形转子，顶面有多个圆孔，部分孔位内可见彩色管帽或白色空孔/塞。"
+    },
+    {
+      "id": "held_blood_tube",
+      "name": "手持的橙色管帽采血管（内有暗红色液体）",
+      "kind": "blood_collection_tube",
+      "category": "其他",
+      "location": "画面中央偏右，右上方手套捏持",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "青绿色手套的拇指和食指捏着橙色管帽，透明管身带白色标签与多行小字/条码，管内为暗红色液体；标签内容不可辨。"
+    },
+    {
+      "id": "tubes_in_rotor",
+      "name": "转子孔位中的多支采血管（彩色管帽）",
+      "kind": "blood_collection_tube",
+      "category": "其他",
+      "location": "离心机转子上方周围",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "灰色转子周围可见红色、橙色、绿色、蓝色、灰白色等多个管帽/盖，插在孔位中，部分被遮挡。"
+    },
+    {
+      "id": "power_outlet_cord",
+      "name": "墙面电源插座与黑色电源线",
+      "kind": "electrical",
+      "category": "其他",
+      "location": "画面左侧背景",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "左侧白色墙面插座插着黑色插头，黑色线缆弯曲垂下并通向离心机方向。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面左右两侧仅见戴手套的双手及青绿色衣袖",
+      "visible": true,
+      "face_visible": false,
+      "hands_visible": true,
+      "body_visible": false,
+      "goggles": null,
+      "gloves": true,
+      "coat": null,
+      "task_type": "sample_handling",
+      "chemical_handling": false,
+      "confidence": 0.92,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "双手均戴青绿色一次性手套；腕部可见青绿色防护衣袖口，但躯干未入镜不能确认实验服/防护服；面部完全未入镜，不能判断护目镜。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

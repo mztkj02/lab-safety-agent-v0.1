@@ -1,0 +1,76 @@
+{
+  "sample_id": "web_7230876",
+  "image": "data/web_raw/7230876.jpg",
+  "image_size_wh": [
+    1280,
+    853
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "灰色背景下，两名人员都穿着灰色连帽连体防护服，戴防护眼镜、白色口罩和白色手套；左侧人员手持一支小瓶/试管，右侧人员举起一只盛有白色粉末的玻璃烧杯；面前白色实验台上摆着烧杯、容量瓶等玻璃器皿。",
+  "items": [
+    {
+      "id": "beaker_held",
+      "name": "举起的玻璃烧杯（内有白色粉末/固体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面右侧人物手中",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "右侧人员戴手套的手把一只透明玻璃烧杯举到眼前，杯底有白色粉末或固体。"
+    },
+    {
+      "id": "table_glassware",
+      "name": "实验台上的玻璃器皿（烧杯、容量瓶等）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面底部实验台",
+      "confidence": 0.85,
+      "source": "structured_fact",
+      "evidence": "画面底部白色台面上摆着多只透明玻璃烧杯、容量瓶和小瓶等。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面左侧",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": true,
+      "gloves": true,
+      "coat": true,
+      "task_type": "chemical_handling",
+      "chemical_handling": true,
+      "confidence": 0.93,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "穿灰色连帽连体防护服（拉链拉好，帽戴起），戴深色边框透明防护眼镜、白色口罩、白色一次性手套；双手在胸前拿一支小瓶/试管。"
+    },
+    {
+      "person_id": "person_2",
+      "location": "画面右侧",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": true,
+      "gloves": true,
+      "coat": true,
+      "task_type": "chemical_handling",
+      "chemical_handling": true,
+      "confidence": 0.93,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "穿灰色连帽连体防护服，戴透明防护眼镜、白色口罩和白色一次性手套；右手举起一只盛白色粉末的玻璃烧杯，左手垂在台边。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [],
+  "source_image": "data/web_raw/7230876.jpg"
+}

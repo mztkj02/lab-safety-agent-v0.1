@@ -1,0 +1,79 @@
+{
+  "sample_id": "web_8531365",
+  "image": "data/web_raw/8531365.jpg",
+  "image_size_wh": [
+    853,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "一名穿白色实验服、戴浅蓝色口罩的女性坐在实验台前，用蓝色笔在网格笔记本上书写记录；她未戴护目镜和手套。台面右侧有插着绿色/橙色液体试管的白色试管架和玻璃烧杯，背景可见显微镜。",
+  "items": [
+    {
+      "id": "notebook",
+      "name": "打开的网格笔记本（手写记录）",
+      "kind": "stationery",
+      "category": "其他",
+      "location": "实验台左前方，人物手下",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "人物用蓝色笔在打开的网格笔记本上书写，纸页上可见手写公式/字迹。"
+    },
+    {
+      "id": "test_tube_rack",
+      "name": "白色试管架（插有多支试管，内有绿色/橙色/浅绿液体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "实验台右侧",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "白色塑料试管架上插着多支玻璃试管，几支管内分别可见绿色、橙色和浅绿色液体。"
+    },
+    {
+      "id": "beaker_right",
+      "name": "带刻度的玻璃烧杯（右侧，部分出框）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "实验台最右侧",
+      "confidence": 0.88,
+      "source": "structured_fact",
+      "evidence": "右侧边缘有一只带刻度数字的透明玻璃烧杯，部分在画外。"
+    },
+    {
+      "id": "microscope_background",
+      "name": "背景中的显微镜",
+      "kind": "microscope",
+      "category": "光学与电学",
+      "location": "左后方背景台面",
+      "confidence": 0.85,
+      "source": "structured_fact",
+      "evidence": "左后方台面上可见一台白色/黑色显微镜。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面中央，实验台前坐着",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": false,
+      "gloves": false,
+      "coat": true,
+      "task_type": "data_recording",
+      "chemical_handling": false,
+      "confidence": 0.92,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "女性穿白色实验服（袖口卷起至前臂），戴浅蓝色医用口罩；低头看笔记本，双眼及额头清晰可见，未戴护目镜或安全眼镜；双手裸露，右手握蓝色笔书写、左手按本子，未戴手套。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [],
+  "source_image": "data/web_raw/8531365.jpg"
+}

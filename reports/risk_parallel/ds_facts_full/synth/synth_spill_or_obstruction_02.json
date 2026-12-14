@@ -1,0 +1,154 @@
+{
+  "sample_id": "synth_spill_or_obstruction_02",
+  "image": "data/synth/synth_spill_or_obstruction_02.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室两侧是白色实验台，中间过道被大量纸箱、叠放的米色和黑色塑料筐、一辆带轮金属推车以及蓝色塑料箱堵住，地面几乎看不到可通行的空隙；地面干燥，未见明显液体滩。",
+  "items": [
+    {
+      "id": "carton_front",
+      "name": "敞口大纸箱（过道左侧地面）",
+      "kind": "box",
+      "category": "杂物",
+      "location": "中间过道左侧地面，前景",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "一个敞口瓦楞纸箱放在过道地面，箱口朝上，占去过道左半。",
+      "bbox_norm_xyxy": [
+        0.2646,
+        0.5391,
+        0.4465,
+        0.7383
+      ]
+    },
+    {
+      "id": "cardboard_pile",
+      "name": "堆叠的纸箱堆",
+      "kind": "box",
+      "category": "杂物",
+      "location": "中间过道中部及左侧台边",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "多只大小不一的纸箱堆在过道中后部与左侧台边，挤占过道。",
+      "bbox_norm_xyxy": [
+        0.1158,
+        0.2578,
+        0.5623,
+        0.5469
+      ]
+    },
+    {
+      "id": "beige_crates",
+      "name": "叠放的米色塑料周转筐（高高一摞）",
+      "kind": "crate",
+      "category": "杂物",
+      "location": "中间过道右侧",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "一大摞米色塑料筐从地面叠起，占去过道右半边。",
+      "bbox_norm_xyxy": [
+        0.5568,
+        0.4492,
+        0.882,
+        0.9609
+      ]
+    },
+    {
+      "id": "black_crates",
+      "name": "叠放的黑色塑料周转筐",
+      "kind": "crate",
+      "category": "杂物",
+      "location": "中间过道右前方",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "黑色塑料筐叠在米色筐前面，进一步挡住过道。",
+      "bbox_norm_xyxy": [
+        0.6174,
+        0.6758,
+        1.0,
+        0.9727
+      ]
+    },
+    {
+      "id": "blue_crate",
+      "name": "蓝色塑料周转箱",
+      "kind": "crate",
+      "category": "杂物",
+      "location": "右侧实验台边",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "一只蓝色塑料周转箱放在右侧实验台边。",
+      "bbox_norm_xyxy": [
+        0.8247,
+        0.3656,
+        1.0,
+        0.5156
+      ]
+    },
+    {
+      "id": "trolley",
+      "name": "带轮金属推车（车上堆有杂物）",
+      "kind": "trolley",
+      "category": "杂物",
+      "location": "中间过道中段",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "一辆带轮的金属推车停在过道中央，车上有瓶子、纸盒等杂物，挡住通道。",
+      "bbox_norm_xyxy": [
+        0.4135,
+        0.3945,
+        0.6781,
+        0.6367
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [
+    {
+      "id": "cardboard_pile",
+      "kind": "obstruction",
+      "location": "实验室中间过道（地面及左侧）",
+      "confidence": 0.95,
+      "obstructs": true,
+      "in_walkway": true,
+      "blocks_path": true,
+      "blocks_exit": false,
+      "source": "obstruction_precheck",
+      "evidence": "多只纸箱堆放在过道地面和左侧台边：前景敞口大纸箱占地，后面还有一摞摞纸箱，堵住通行路径。"
+    },
+    {
+      "id": "beige_crates",
+      "kind": "obstruction",
+      "location": "实验室中间过道右侧",
+      "confidence": 0.95,
+      "obstructs": true,
+      "in_walkway": true,
+      "blocks_path": true,
+      "blocks_exit": false,
+      "source": "obstruction_precheck",
+      "evidence": "大量米色和黑色塑料筐层层叠放，又有一个蓝色塑料周转箱放在右侧台边，与纸箱一起夹住过道，行人无法通过。"
+    },
+    {
+      "id": "trolley",
+      "kind": "obstruction",
+      "location": "实验室中间过道中段",
+      "confidence": 0.93,
+      "obstructs": true,
+      "in_walkway": true,
+      "blocks_path": true,
+      "blocks_exit": false,
+      "source": "obstruction_precheck",
+      "evidence": "一辆带轮金属推车停在过道中央、上面堆满杂物，和两侧箱筐一起切断通道；未见明显可通行空隙。"
+    }
+  ],
+  "source_image": "data/synth/synth_spill_or_obstruction_02.jpg"
+}

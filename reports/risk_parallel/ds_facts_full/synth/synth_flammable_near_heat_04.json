@@ -1,0 +1,181 @@
+{
+  "sample_id": "synth_flammable_near_heat_04",
+  "image": "data/synth/synth_flammable_near_heat_04.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室台面上有一座带斜置玻璃门的玻璃罩（通风橱）：罩内中央的金属烛台上有一支点燃的蜡烛，罩内左侧有一套盛蓝色液体的圆底烧瓶装置；罩外右侧台面紧邻一摞打印纸、一块揉皱抹布和一只带白盖的塑料桶，左下角还有一只绿色白盖容器。",
+  "items": [
+    {
+      "id": "candle",
+      "name": "点燃的蜡烛（带金属烛台，位于玻璃罩内）",
+      "kind": "heat_source",
+      "category": "热源",
+      "location": "画面中央偏右，玻璃罩内",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "active": true,
+      "evidence": "金属烛台上一支蜡烛正在燃烧，火焰明亮；旁边玻璃面上可见火焰倒影。",
+      "bbox_norm_xyxy": [
+        0.4741,
+        0.5273,
+        0.6174,
+        0.6992
+      ]
+    },
+    {
+      "id": "paper_stack",
+      "name": "一摞白色打印纸/文件（上面放着一支笔）",
+      "kind": "combustible",
+      "category": "可燃物",
+      "location": "玻璃罩外右侧台面",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "hazard_class": "combustible",
+      "identity_source": "structured_fact",
+      "material": "paper",
+      "evidence": "玻璃罩外侧台面上有一摞纸张，纸页和笔清晰可见，纸堆边缘紧贴玻璃罩底框。",
+      "bbox_norm_xyxy": [
+        0.5491,
+        0.6641,
+        0.9647,
+        0.8125
+      ]
+    },
+    {
+      "id": "cloth_rag",
+      "name": "揉皱的棕色/米色抹布",
+      "kind": "combustible",
+      "category": "可燃物",
+      "location": "台面前方，纸堆下方",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "hazard_class": "combustible",
+      "identity_source": "structured_fact",
+      "material": "cloth",
+      "evidence": "一块揉皱的棕色/米色织物抹布垫在纸堆下方并贴着玻璃罩底座前缘。",
+      "bbox_norm_xyxy": [
+        0.5447,
+        0.7695,
+        0.7222,
+        0.8594
+      ]
+    },
+    {
+      "id": "plastic_jug",
+      "name": "白色半透明带提手塑料桶（白色螺纹盖已旋上）",
+      "kind": "combustible",
+      "category": "可燃物",
+      "location": "玻璃罩外右侧台面，纸堆后方",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "hazard_class": "combustible",
+      "identity_source": "structured_fact",
+      "material": "plastic",
+      "evidence": "带把手的半透明白色塑料大桶，白色螺纹盖盖着；内有无色液体、标签字迹不可辨，内容物身份未知，只确认塑料容器本身可燃。",
+      "bbox_norm_xyxy": [
+        0.6836,
+        0.4492,
+        0.8379,
+        0.6992
+      ]
+    },
+    {
+      "id": "blue_flask",
+      "name": "圆底烧瓶（内有蓝色液体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "玻璃罩内左侧",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "玻璃罩内左侧有一个盛蓝色液体的圆底烧瓶，上接竖直玻璃柱；液体身份未知，不判危害类别。",
+      "bbox_norm_xyxy": [
+        0.1488,
+        0.6602,
+        0.2977,
+        0.7617
+      ]
+    },
+    {
+      "id": "glass_hood",
+      "name": "玻璃防护罩/通风橱（斜置玻璃门）",
+      "kind": "equipment",
+      "category": "其他仪器",
+      "location": "画面左侧至中央",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "带金属框的玻璃防护罩，玻璃门呈斜置状态；罩内左侧是烧瓶装置，中央烛台在罩内。",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.1484,
+        0.7166,
+        0.8906
+      ]
+    },
+    {
+      "id": "green_container",
+      "name": "绿色圆柱形带白盖容器（身份不明）",
+      "kind": "container",
+      "category": "其他",
+      "location": "画面左下角前景",
+      "confidence": 0.85,
+      "source": "structured_fact",
+      "evidence": "绿色圆柱形、白色圆盖的容器，只露出上部；无标签文字可辨，内容物和材质不明。",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.7617,
+        0.0948,
+        1.0
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [
+    {
+      "left_id": "candle",
+      "right_id": "paper_stack",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": true,
+      "confidence": 0.88,
+      "evidence": "蜡烛在玻璃罩内靠右侧，纸堆在罩外右侧同一台面、紧贴玻璃罩底框；玻璃门斜置未形成有效防火隔挡；距离未知。"
+    },
+    {
+      "left_id": "candle",
+      "right_id": "cloth_rag",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": true,
+      "confidence": 0.86,
+      "evidence": "抹布在玻璃罩底框外侧台面、纸堆下方，与罩内蜡烛同台面相邻，无有效防火隔挡；距离未知。"
+    },
+    {
+      "left_id": "candle",
+      "right_id": "plastic_jug",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": true,
+      "confidence": 0.82,
+      "evidence": "带盖塑料桶在玻璃罩外右侧台面、纸堆后方，与罩内蜡烛同台面相邻，无有效防火隔挡；内容物身份不明，只按塑料容器可燃计。"
+    }
+  ],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [],
+  "source_image": "data/synth/synth_flammable_near_heat_04.jpg"
+}

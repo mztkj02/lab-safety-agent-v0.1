@@ -1,0 +1,121 @@
+{
+  "sample_id": "synth_flammable_near_heat_02",
+  "image": "data/synth/synth_flammable_near_heat_02.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "黑色实验台面上，玻璃量筒的筒口有明火燃烧（量筒置于玻璃培养皿中、内盛浅黄色液体）；右侧紧邻一大卷白色纸巾，左侧有一只敞口、内留白色残留物的玻璃瓶和取下的瓶盖。",
+  "items": [
+    {
+      "id": "heat_burning_cylinder",
+      "name": "筒口燃烧的玻璃量筒（内有浅黄色液体）",
+      "kind": "heat_source",
+      "category": "热源",
+      "location": "台面中央",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "active": true,
+      "material": "glass",
+      "evidence": "玻璃量筒立在玻璃培养皿中，筒口灯芯处可见橙黄色明火，筒内盛浅黄色液体。",
+      "bbox_norm_xyxy": [
+        0.441,
+        0.3422,
+        0.602,
+        0.6344
+      ]
+    },
+    {
+      "id": "paper_towel_roll",
+      "name": "白色卷筒纸巾（一大卷压纹厨房纸）",
+      "kind": "combustible",
+      "category": "可燃物",
+      "location": "台面右侧",
+      "confidence": 0.97,
+      "source": "structured_fact",
+      "hazard_class": "combustible",
+      "identity_source": "structured_fact",
+      "material": "paper",
+      "evidence": "一大卷白色压纹纸巾立在量筒右侧同一黑色台面上，无包装无隔挡。",
+      "bbox_norm_xyxy": [
+        0.7453,
+        0.1734,
+        1.0,
+        0.793
+      ]
+    },
+    {
+      "id": "glass_jar",
+      "name": "敞口宽口玻璃瓶（内壁有白色残留物）",
+      "kind": "container",
+      "category": "玻璃与塑料器皿",
+      "location": "台面左侧",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "open": true,
+      "sealed": false,
+      "evidence": "无盖宽口玻璃瓶，内壁与底部附着白色糊状残留，未见任何标贴。",
+      "bbox_norm_xyxy": [
+        0.011,
+        0.3031,
+        0.3352,
+        0.682
+      ]
+    },
+    {
+      "id": "jar_lid",
+      "name": "取下的半透明圆形瓶盖",
+      "kind": "container_part",
+      "category": "其他",
+      "location": "台面前缘偏左",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "一只圆形半透明盖子倒放在玻璃瓶前方的台面上（瓶盖已取下）。",
+      "bbox_norm_xyxy": [
+        0.2359,
+        0.6641,
+        0.4179,
+        0.793
+      ]
+    },
+    {
+      "id": "glass_petri_dish",
+      "name": "玻璃培养皿（托着量筒）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "台面中央",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "圆形透明玻璃培养皿平放在台面上，量筒立于其中；培养皿很浅，不是防火隔板。",
+      "bbox_norm_xyxy": [
+        0.3308,
+        0.5117,
+        0.6836,
+        0.6797
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [
+    {
+      "left_id": "heat_burning_cylinder",
+      "right_id": "paper_towel_roll",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": true,
+      "confidence": 0.85,
+      "evidence": "点燃的量筒与右侧的卷筒纸巾位于同一台面、相邻摆放，中间没有防火隔挡；无法量出厘米距离。"
+    }
+  ],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [],
+  "source_image": "data/synth/synth_flammable_near_heat_02.jpg"
+}

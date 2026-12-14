@@ -1,0 +1,127 @@
+{
+  "sample_id": "synth_spill_or_obstruction_05",
+  "image": "data/synth/synth_spill_or_obstruction_05.jpg",
+  "source_image": "data/synth/synth_spill_or_obstruction_05.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "狭长的实验室通道：两侧金属实验台和工作台上摆满仪器、叠放的黑色塑料筐、成摞白色塑料椅子及黄色篮子；但画面中央的瓷砖地面从前景一直延伸到远处绿色安全出口门，通道连续可辨、没有被物品完全堵死。通道较窄，两侧杂物向过道边缘突出，未见液体滩。",
+  "items": [
+    {
+      "id": "stacked_white_chairs_left",
+      "name": "左侧叠放的白色塑料椅子（带轮金属架）",
+      "kind": "furniture",
+      "category": "杂物",
+      "location": "画面左侧前景，靠实验台边",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "多把白色塑料靠背椅子叠放在带轮金属架上，位于画面左侧前景台边，向过道边缘略有突出。"
+    },
+    {
+      "id": "stacked_white_chairs_right",
+      "name": "右侧叠放的白色塑料椅子",
+      "kind": "furniture",
+      "category": "杂物",
+      "location": "画面右侧前景台面上",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "右侧前景台面上叠放着多把白色塑料椅子/塑料板状靠背，位于台面边缘，向通道上方投影。"
+    },
+    {
+      "id": "black_crates_stack",
+      "name": "叠放的多只黑色塑料筐（周转筐）",
+      "kind": "crate",
+      "category": "杂物",
+      "location": "画面右侧中上部工作台上",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "一摞黑色网格塑料筐层层叠放在右侧工作台上，从台面向上叠高，未落到中央地面通道。"
+    },
+    {
+      "id": "yellow_basket",
+      "name": "黄色塑料篮（内装小瓶等杂物）",
+      "kind": "basket",
+      "category": "杂物",
+      "location": "画面右前角台面",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "黄色塑料小提篮放在右前角不锈钢工作台上，篮内装有一些小瓶/小物件。"
+    },
+    {
+      "id": "narrow_aisle",
+      "name": "中央窄通道（瓷砖地面，可通往远处安全出口）",
+      "kind": "walkway",
+      "category": "通行区域",
+      "location": "画面中央纵向",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "bbox_norm_xyxy": [
+        0.28,
+        0.15,
+        0.62,
+        0.99
+      ],
+      "evidence": "两侧实验台之间的浅色瓷砖地面通道，从画面下缘到远处绿色门口的地面连续，宽度较窄但仍可见可供通行的空隙，没有被物体横挡或堵死。"
+    },
+    {
+      "id": "green_exit_door",
+      "name": "绿色安全出口门（上方绿色 EXIT 指示灯）",
+      "kind": "door",
+      "category": "建筑结构",
+      "location": "画面远处正中央",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "evidence": "通道尽头一扇深绿色门，门上方有发绿光的安全出口/EXIT 指示牌，门和指示灯都清晰可见。"
+    },
+    {
+      "id": "lab_benches",
+      "name": "两侧不锈钢实验台与台上仪器",
+      "kind": "equipment",
+      "category": "实验设备",
+      "location": "通道左右两侧",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "material": "metal",
+      "evidence": "通道两侧是长条金属实验台，上面摆满白色/灰色仪器、管线、木垫块等；占据两侧但不横挡中央过道。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [
+    {
+      "id": "stacked_white_chairs_left",
+      "kind": "obstruction",
+      "location": "通道左侧前景实验台边",
+      "confidence": 0.85,
+      "obstructs": false,
+      "in_walkway": false,
+      "blocks_path": false,
+      "blocks_exit": false,
+      "source": "obstruction_precheck",
+      "evidence": "两侧台边和台面上叠放的白色塑料椅子、黑色塑料筐与仪器使通道变窄，但它们都在实验台边/台面上，未占用中央地砖通道，也未堵死出口；中央通道和远处绿色安全出口清晰可见，不构成阻塞。"
+    },
+    {
+      "id": "black_crates_stack",
+      "kind": "obstruction",
+      "location": "通道右侧工作台上",
+      "confidence": 0.83,
+      "obstructs": false,
+      "in_walkway": false,
+      "blocks_path": false,
+      "blocks_exit": false,
+      "source": "obstruction_precheck",
+      "evidence": "黑色塑料筐叠放在右侧工作台上，未落到通道地面；中央瓷砖通道仍连续可走，安全出口可见，不构成通道阻塞。"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "sample_id": "web_4031524",
+  "image": "data/web_raw/4031524.jpg",
+  "source_image": "data/web_raw/4031524.jpg",
+  "image_size_wh": [
+    1280,
+    853
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室两位人员并肩核对记录：左侧女性、右侧男性均穿白色实验服，戴透明包覆式安全护目镜和蓝色一次性手套，面部清楚可见。男性一手托黑色夹板、一手持银色笔，女性抬手指向夹板上的纸；两人低头注视记录。右侧边缘有部分入镜的白色仪器和线缆，背景为浅色竖百叶帘。未见裸露的手、缺少的护目镜或实验服。",
+  "items": [
+    {
+      "id": "clipboard",
+      "name": "黑色夹板（夹有白色记录纸）",
+      "kind": "clipboard",
+      "category": "其他",
+      "location": "两人身前中央",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "右侧男性戴蓝色手套的手托着一块黑色夹板，夹有白纸；左侧女性的手套靠近纸面指点。"
+    },
+    {
+      "id": "pen",
+      "name": "银色书写笔",
+      "kind": "stationery",
+      "category": "其他",
+      "location": "右侧男性戴手套的手",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "evidence": "右侧男性蓝色手套的手指间握着一支银色笔，笔尖朝向夹板。"
+    },
+    {
+      "id": "instrument_right",
+      "name": "白色实验仪器（仅部分入镜，带接口与管线）",
+      "kind": "lab_instrument",
+      "category": "分析仪器",
+      "location": "画面最右侧",
+      "confidence": 0.8,
+      "source": "structured_fact",
+      "evidence": "右边框内可见白色仪器机壳的侧面、接口、绿色标记和灰色软管，主体多数出框，不能确定型号。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面左侧，站在男性旁边并抬手指向夹板",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": true,
+      "gloves": true,
+      "coat": true,
+      "task_type": "data_recording",
+      "chemical_handling": false,
+      "confidence": 0.95,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "左侧女性面部清楚，戴透明包覆式安全护目镜；穿白色实验服；双手戴蓝色一次性手套，一只抬起作指点状。"
+    },
+    {
+      "person_id": "person_2",
+      "location": "画面右侧，双手托夹板并持笔",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": true,
+      "gloves": true,
+      "coat": true,
+      "task_type": "data_recording",
+      "chemical_handling": false,
+      "confidence": 0.95,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "右侧男性面部清楚，戴透明包覆式安全护目镜；穿白色实验服；双手戴蓝色一次性手套，一手托夹板、一手握笔。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

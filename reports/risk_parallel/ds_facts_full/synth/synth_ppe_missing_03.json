@@ -1,0 +1,184 @@
+{
+  "sample_id": "synth_ppe_missing_03",
+  "image": "data/synth/synth_ppe_missing_03.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "俯视实验台：台面散落白色粉末和少量棕色颗粒，摆着许多玻璃烧瓶、试管、量筒和一把金属药勺；画面上方一只裸手的两根手指拿着玻璃试管，右侧另一人的两条裸露前臂与手握着玻璃烧瓶；两个人都没有戴手套，面部和身体未入镜。",
+  "items": [
+    {
+      "id": "held_test_tube",
+      "name": "手持的玻璃试管",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面上方，双手之间",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "画面上方一只裸手的两根手指捏持一支透明玻璃试管，管口/管底可见。",
+      "bbox_norm_xyxy": [
+        0.2889,
+        0.0,
+        0.4796,
+        0.1758
+      ]
+    },
+    {
+      "id": "held_center_flask",
+      "name": "手持的圆底玻璃烧瓶",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面中央",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "右侧伸入的两只裸手正在握持并扶住一只透明圆底烧瓶。",
+      "bbox_norm_xyxy": [
+        0.4068,
+        0.4227,
+        0.5843,
+        0.582
+      ]
+    },
+    {
+      "id": "flask_mid_left",
+      "name": "圆底玻璃烧瓶（台面中左侧）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "台面中左侧",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "evidence": "透明圆底烧瓶直立在台面上，瓶口朝上。",
+      "bbox_norm_xyxy": [
+        0.2591,
+        0.3008,
+        0.43,
+        0.4336
+      ]
+    },
+    {
+      "id": "flask_bottom_left",
+      "name": "大圆底玻璃烧瓶（长颈，台面左下）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "台面左下角",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "大圆底烧瓶斜躺在台面左下角，长颈伸向画面左下边缘。",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.7227,
+        0.4741,
+        1.0
+      ]
+    },
+    {
+      "id": "graduated_cylinder_top",
+      "name": "玻璃量筒（带刻度）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "台面上方偏右",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "直立的透明带刻度玻璃量筒，位于画面上方。",
+      "bbox_norm_xyxy": [
+        0.6262,
+        0.0156,
+        0.7299,
+        0.2125
+      ]
+    },
+    {
+      "id": "bottle_white_liquid",
+      "name": "装有白色液体的透明玻璃瓶",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面右上角",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "evidence": "透明玻璃瓶，瓶内下部有白色浑浊液体，瓶口在画外。",
+      "bbox_norm_xyxy": [
+        0.7663,
+        0.0,
+        0.9405,
+        0.1703
+      ]
+    },
+    {
+      "id": "flask_red_liquid",
+      "name": "盛红棕色液体的玻璃烧瓶（台面右侧）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "台面右侧偏中",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "透明圆底烧瓶，内盛红棕色液体，瓶口向上。",
+      "bbox_norm_xyxy": [
+        0.645,
+        0.4023,
+        0.86,
+        0.5469
+      ]
+    },
+    {
+      "id": "spatula",
+      "name": "金属药勺/刮刀",
+      "kind": "tool",
+      "category": "实验工具",
+      "location": "台面左上方",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "一把金属药勺/刮刀斜放在有白色粉末的台面上。",
+      "bbox_norm_xyxy": [
+        0.3175,
+        0.1484,
+        0.5017,
+        0.3281
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_top",
+      "location": "画面上方（仅双手及少许手腕入镜）",
+      "visible": true,
+      "face_visible": false,
+      "hands_visible": true,
+      "body_visible": false,
+      "goggles": null,
+      "gloves": false,
+      "coat": null,
+      "task_type": "chemical_handling",
+      "chemical_handling": true,
+      "confidence": 0.92,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "上方入镜的是一只裸手的两根手指，正拿着玻璃试管；手与手指裸露、未见手套。面部和身体未入镜，不能判断护目镜与实验服。"
+    },
+    {
+      "person_id": "person_right",
+      "location": "画面右侧（仅两条裸露前臂和双手入镜）",
+      "visible": true,
+      "face_visible": false,
+      "hands_visible": true,
+      "body_visible": false,
+      "goggles": null,
+      "gloves": false,
+      "coat": null,
+      "task_type": "chemical_handling",
+      "chemical_handling": true,
+      "confidence": 0.92,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "右侧入镜的是两条裸露前臂与手（两只手分别握住/扶住同一只圆底烧瓶）；手与前臂裸露、未见手套。面部和身体未入镜，不能判断护目镜与实验服。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [],
+  "source_image": "data/synth/synth_ppe_missing_03.jpg"
+}

@@ -1,0 +1,85 @@
+{
+  "sample_id": "synth_food_or_drink_03",
+  "image": "data/synth/synth_food_or_drink_03.jpg",
+  "source_image": "data/synth/synth_food_or_drink_03.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {
+    "insulated_mug": "lab_bench"
+  },
+  "scene_description": "暖光下的实验台近景：画面左前是一只带把手的银色不锈钢保温杯/随行杯，杯口盖着灰色塑料饮水盖；右侧紧挨一台带绿色液晶屏和两个黑色旋钮的实验室仪器，杯后是摊开的手写记录本，旁边有白色纸巾。保温杯放在有划痕的浅色台面上，属于实验区内的饮用容器。",
+  "items": [
+    {
+      "id": "insulated_mug",
+      "name": "不锈钢保温杯/随行杯（灰色塑料饮水盖，带把手）",
+      "kind": "drink",
+      "category": "食品饮料",
+      "location": "画面前景左侧实验台上",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "material": "stainless steel",
+      "zone": "lab_bench",
+      "sealed": true,
+      "is_drink": true,
+      "bbox_norm_xyxy": [
+        0.0,
+        0.42,
+        0.67,
+        1.0
+      ],
+      "evidence": "带把手的银色不锈钢随行保温杯，杯口盖着带饮水口的灰色塑料盖并盖合，杯身有细小划痕和反光；是可重复使用的饮用杯，放在实验台面上。"
+    },
+    {
+      "id": "lab_instrument_right",
+      "name": "带绿色液晶屏的灰白色实验室仪器（两个黑色旋钮）",
+      "kind": "laboratory_instrument",
+      "category": "实验仪器",
+      "location": "画面右侧，紧邻保温杯",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "evidence": "灰白色机身，前面板上方有绿色背光液晶屏，下面竖排两个黑色旋钮；屏幕读数不清，无法确认具体功能或是否通电工作，不按热源处理。"
+    },
+    {
+      "id": "lab_notebook",
+      "name": "摊开的手写记录本/纸张",
+      "kind": "document",
+      "category": "纸质物品",
+      "location": "保温杯后方台面",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "material": "paper",
+      "evidence": "浅色纸张上有多行手写字迹，摊在仪器后方的台面上，被保温杯部分遮挡；不是食品。"
+    },
+    {
+      "id": "white_tissue",
+      "name": "白色纸巾/擦拭纸（团放）",
+      "kind": "paper",
+      "category": "纸质物品",
+      "location": "仪器后方台面",
+      "confidence": 0.88,
+      "source": "structured_fact",
+      "material": "paper",
+      "evidence": "一团揉放的白色纸巾/擦拭纸，在记录本右后侧；在实验室中用作擦拭纸，不是食品。"
+    },
+    {
+      "id": "lab_bench",
+      "name": "有划痕的浅色实验室台面",
+      "kind": "surface",
+      "category": "台面",
+      "location": "画面下部",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "evidence": "浅色台面带有长期使用留下的划痕、污点和磨损，保温杯和仪器都放在其上。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

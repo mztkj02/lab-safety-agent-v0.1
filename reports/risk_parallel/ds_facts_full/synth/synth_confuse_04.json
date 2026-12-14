@@ -1,0 +1,73 @@
+{
+  "sample_id": "synth_confuse_04",
+  "image": "data/synth/synth_confuse_04.jpg",
+  "source_image": "data/synth/synth_confuse_04.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "俯拍的实验室亮面米色瓷砖地面：上方是一大片很亮的长条顶灯反光，中央到左下是一道斜向深色窗框状阴影及其中的透光格。横竖砖缝连续可辨、砖面干燥，除镜面反光与阴影外没有液体滩，也没有容器或实验器具入镜。",
+  "items": [
+    {
+      "id": "floor_tiles",
+      "name": "米色抛光瓷砖地面",
+      "kind": "floor",
+      "category": "地面",
+      "location": "全画面",
+      "confidence": 0.97,
+      "source": "structured_fact",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "evidence": "米色大块抛光瓷砖铺成的地面，砖缝横竖连续清晰，砖面有细小斑点和少量灰尘，未见裂纹或破损。"
+    },
+    {
+      "id": "overhead_light_reflection",
+      "name": "瓷砖表面的长条顶灯强反光",
+      "kind": "light_reflection",
+      "category": "地面反光",
+      "location": "画面上部",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "liquid_visible": false,
+      "bounded": false,
+      "reflection_only": true,
+      "appearance": "reflection",
+      "bbox_norm_xyxy": [
+        0.06,
+        0.13,
+        0.84,
+        0.24
+      ],
+      "evidence": "画面上部的长条白色高亮区边缘发虚，形状与顶灯位置对应，是抛光砖面的镜面反光；没有液体边界、厚度、液滴或飞溅。"
+    },
+    {
+      "id": "window_shadow",
+      "name": "斜向窗框/窗格投影",
+      "kind": "shadow",
+      "category": "阴影",
+      "location": "画面中央至左下",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.44,
+        0.67,
+        1.0
+      ],
+      "evidence": "一道斜向的深色框架状阴影落在砖面上，阴影内部有数个矩形透光格，与窗框投影一致；不是液体的边界。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

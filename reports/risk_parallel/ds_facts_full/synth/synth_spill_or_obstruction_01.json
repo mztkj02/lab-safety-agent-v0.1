@@ -1,0 +1,105 @@
+{
+  "sample_id": "synth_spill_or_obstruction_01",
+  "image": "data/synth/synth_spill_or_obstruction_01.jpg",
+  "source_image": "data/synth/synth_spill_or_obstruction_01.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室灰绿色水磨石瓷砖地面上，金属实验台支架腿和一张圆凳的凳脚之间有一大滩透明液体，形状不规则但边界清楚，表面有强反光并倒映顶灯；未见警示牌、围挡或吸附材料，画面中也没有明显粉末或颗粒。实验室地面可见。",
+  "items": [
+    {
+      "id": "clear_spill_puddle",
+      "name": "地砖上的透明液体滩（边界清楚，表面有强反光）",
+      "kind": "liquid_spill",
+      "category": "洒漏",
+      "location": "画面中部偏下的实验室灰绿色水磨石瓷砖地面，金属桌腿与圆凳脚之间",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "liquid_visible": true,
+      "bounded": true,
+      "reflection_only": false,
+      "appearance": "liquid_puddle",
+      "contained": false,
+      "maintenance": false,
+      "isolated": false,
+      "warning_sign": false,
+      "absorbent_materials": false,
+      "in_walkway": null,
+      "bbox_norm_xyxy": [
+        0.15,
+        0.47,
+        0.88,
+        0.97
+      ],
+      "evidence": "地砖上有一大滩不规则形状的透明液体，边缘有清楚的弯曲液面界线，内部强反光并倒映顶灯和周围金属腿，表面还可见细小气泡/环纹；不是仅有窗光反光或阴影。周围未见警示牌、围栏或吸附材料。液体身份未知，不判为腐蚀性。"
+    },
+    {
+      "id": "metal_bench_leg",
+      "name": "金属实验台支架腿（方管截面）",
+      "kind": "furniture_part",
+      "category": "实验家具",
+      "location": "画面左上至中部",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "material": "metal",
+      "evidence": "银灰色方管金属桌腿及横撑，表面有磨痕；桌腿下端靠近液体滩上缘。"
+    },
+    {
+      "id": "round_stool",
+      "name": "灰色圆凳（金属凳脚）",
+      "kind": "furniture",
+      "category": "家具",
+      "location": "画面右上方",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "一张灰色圆形凳面、多条浅灰色金属腿的圆凳，位于液体滩右上方，凳脚靠近液滩边缘。"
+    },
+    {
+      "id": "floor_tiles",
+      "name": "灰绿色水磨石瓷砖地面",
+      "kind": "floor",
+      "category": "地面",
+      "location": "全画面下方背景",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "灰绿色带碎石花纹的方形地砖，砖缝清晰；液体滩覆盖其部分表面。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [
+    {
+      "id": "clear_spill_puddle",
+      "name": "地砖上的透明液体滩（边界清楚，表面有强反光）",
+      "kind": "liquid_spill",
+      "category": "洒漏",
+      "location": "画面中部偏下的实验室灰绿色水磨石瓷砖地面，金属桌腿与圆凳脚之间",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "liquid_visible": true,
+      "bounded": true,
+      "reflection_only": false,
+      "appearance": "liquid_puddle",
+      "contained": false,
+      "maintenance": false,
+      "isolated": false,
+      "warning_sign": false,
+      "absorbent_materials": false,
+      "in_walkway": null,
+      "evidence": "地砖上有一大滩不规则形状的透明液体，边缘有清楚的弯曲液面界线，内部强反光并倒映顶灯和周围金属腿，表面还可见细小气泡/环纹；不是仅有窗光反光或阴影。周围未见警示牌、围栏或吸附材料。液体身份未知，不判为腐蚀性。",
+      "bbox_norm_xyxy": [
+        0.15,
+        0.47,
+        0.88,
+        0.97
+      ]
+    }
+  ],
+  "obstructions": []
+}

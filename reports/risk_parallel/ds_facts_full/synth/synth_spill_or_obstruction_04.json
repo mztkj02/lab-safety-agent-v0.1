@@ -1,0 +1,84 @@
+{
+  "sample_id": "synth_spill_or_obstruction_04",
+  "image": "data/synth/synth_spill_or_obstruction_04.jpg",
+  "source_image": "data/synth/synth_spill_or_obstruction_04.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室地面近景：画面中央是一把深灰软垫木框椅子，椅脚下方盘着多根黑色和米白色电源线以及一个多孔插排；线缆杂乱盘绕后横穿过通行走道，一直延伸到前景地面，椅子脚压在上面。左侧是带轮不锈钢实验台，右后方还有另一把椅子；地面干燥，未见液体滩。",
+  "items": [
+    {
+      "id": "power_cords_across_walkway",
+      "name": "横穿地面的多根电源线（黑色、米白色）与多孔插排",
+      "kind": "power_cord",
+      "category": "杂物",
+      "location": "画面中部通行走道，椅脚下方至前景",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "material": "plastic/rubber",
+      "bbox_norm_xyxy": [
+        0.25,
+        0.3,
+        0.72,
+        0.99
+      ],
+      "evidence": "多根黑色和米白色电源线连着一个多孔插排，杂乱盘绕并横穿实验室通行走道，从椅脚下方一直延伸到前景地面；椅子脚压在电线上，通道被线缆横跨、行走受阻且有绊倒风险。"
+    },
+    {
+      "id": "power_strip",
+      "name": "多孔插排（排在椅脚旁地面上）",
+      "kind": "power_strip",
+      "category": "杂物",
+      "location": "画面中央，椅子坐垫下方地面",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "一只深色多孔插排平放在地面上，多根黑色/米白色电线从其两端伸出，盘绕在椅脚附近。"
+    },
+    {
+      "id": "chair_over_cords",
+      "name": "深灰软垫木框椅（椅脚压在线缆上）",
+      "kind": "furniture",
+      "category": "家具",
+      "location": "画面中央",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "material": "wood/fabric",
+      "evidence": "一把木框深灰色软垫椅，四条椅脚落在地面，椅脚直接压/跨在盘绕的电源线上。"
+    },
+    {
+      "id": "stainless_table",
+      "name": "带轮不锈钢实验台（左侧）",
+      "kind": "furniture",
+      "category": "实验家具",
+      "location": "画面左侧",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "material": "metal",
+      "evidence": "不锈钢实验台的一角，可见带脚轮的金属腿和下层金属横撑；靠近电线但未接触。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [
+    {
+      "id": "power_cords_across_walkway",
+      "kind": "obstruction",
+      "location": "实验室地砖通行走道中央，椅脚下方并延伸到前景",
+      "confidence": 0.95,
+      "obstructs": true,
+      "in_walkway": true,
+      "blocks_path": true,
+      "blocks_exit": false,
+      "source": "obstruction_precheck",
+      "evidence": "多根黑色和米白色电源线连着一个多孔插排，杂乱盘绕并横穿实验室通行走道，从椅脚下方一直延伸到前景地面；椅子脚压在电线上，通道被线缆横跨、行走受阻且有绊倒风险。"
+    }
+  ]
+}

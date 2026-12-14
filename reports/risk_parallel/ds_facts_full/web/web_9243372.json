@@ -1,0 +1,69 @@
+{
+  "sample_id": "web_9243372",
+  "image": "data/web_raw/9243372.jpg",
+  "source_image": "data/web_raw/9243372.jpg",
+  "image_size_wh": [
+    853,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室正面半身照：一名人员穿白色连帽连体防护服、戴白色口罩和透明包覆式安全护目镜，双手戴蓝色一次性手套，举着两支玻璃试管——左手试管内为青蓝色液体，右手试管内为粉红色液体。前景中央是一台米白色光学显微镜，可见双目镜筒、物镜转盘、载物台和调焦旋钮；背景浅灰白。面部眼部清楚可见且被护目镜覆盖，未见裸露的手。",
+  "items": [
+    {
+      "id": "microscope",
+      "name": "米白色光学显微镜（双目镜筒、物镜转盘、载物台与调焦旋钮）",
+      "kind": "microscope",
+      "category": "光学与电学",
+      "location": "画面前景中央下方",
+      "confidence": 0.97,
+      "source": "structured_fact",
+      "evidence": "米白色机身的双目显微镜放在白色台面上，前方可见黑色载物台、多个金属物镜、粗微调焦旋钮及底座电源开关/接口。"
+    },
+    {
+      "id": "test_tube_cyan",
+      "name": "玻璃试管（内盛青蓝色液体，左手持）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面左上方，蓝色手套握持",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "一支透明玻璃试管略倾斜，左上方蓝色手套的手指捏持管口附近；管底至中部可见青蓝色液体，管口无盖。"
+    },
+    {
+      "id": "test_tube_pink",
+      "name": "玻璃试管（内盛粉红色液体，右手持）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面右上方，蓝色手套握持",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "一支透明玻璃试管被右手蓝色手套举在胸前偏上，管内可见粉红色液体，管口无盖。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面中央，白色连帽防护服人员，位于显微镜后方",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": true,
+      "gloves": true,
+      "coat": true,
+      "task_type": "microscope_observation",
+      "chemical_handling": false,
+      "confidence": 0.95,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "面部侧面/正面眼部清楚可见，戴透明包覆式安全护目镜罩住双眼；白色连帽连体防护服覆盖头、躯干和双臂；双手戴蓝色一次性手套，分别举着两支试管；另戴白色口罩。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

@@ -1,0 +1,61 @@
+{
+  "sample_id": "web_8442029",
+  "image": "data/web_raw/8442029.jpg",
+  "source_image": "data/web_raw/8442029.jpg",
+  "image_size_wh": [
+    854,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "临床检验台面近景：一台白色台式试管旋转混匀仪上装着透明倾斜转盘，转盘上插有多支红橙色管帽、带白色标签的采血管，管内有暗红色液体；仪器倾斜控制面板可见红色/灰色按键。背景失焦，可见显示器、试管架等台面设备；左下角有橙色管帽试管部分入框。画面无人员，暗红色液体局限在采血管内，台面未见洒漏。",
+  "items": [
+    {
+      "id": "tube_rotator",
+      "name": "白色台式试管旋转混匀仪",
+      "kind": "laboratory_mixer",
+      "category": "其他仪器",
+      "location": "画面中央偏左的白色台面",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "白色流线形机身，左上方斜面控制面板带红色/灰色按键，右侧转轴上装着倾斜的透明圆盘；不能从静态画面判断是否正在转动。"
+    },
+    {
+      "id": "rotator_disc_with_tubes",
+      "name": "旋转盘上的多支红橙色管帽采血管（含暗红色液体）",
+      "kind": "blood_collection_tube",
+      "category": "其他",
+      "location": "画面中央倾斜转盘",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "evidence": "透明圆盘边缘夹/插着多支（约六支）红色或橙红色管帽的透明采血管，管身贴白色标签并有黑色小字，管内可见暗红色液体。"
+    },
+    {
+      "id": "background_lab_equipment",
+      "name": "失焦的试管架、显示器等实验台设备",
+      "kind": "lab_equipment",
+      "category": "其他仪器",
+      "location": "画面上方背景",
+      "confidence": 0.78,
+      "source": "structured_fact",
+      "evidence": "上方背景失焦，可辨黑色显示器边角、灰白色多层试管架和蓝色实验器具轮廓。"
+    },
+    {
+      "id": "orange_cap_tubes_corner",
+      "name": "左下角部分入框的橙色管帽试管组",
+      "kind": "blood_collection_tube",
+      "category": "其他",
+      "location": "画面左下角",
+      "confidence": 0.86,
+      "source": "structured_fact",
+      "evidence": "左下角仅露出数支橙色管帽的顶部，管身和内容大部分出框。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

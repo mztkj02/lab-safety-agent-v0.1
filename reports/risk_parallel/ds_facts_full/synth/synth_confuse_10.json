@@ -1,0 +1,57 @@
+{
+  "sample_id": "synth_confuse_10",
+  "image": "data/synth/synth_confuse_10.jpg",
+  "source_image": "data/synth/synth_confuse_10.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "俯拍的亮面瓷砖地面：一道宽斜向强光从右上斜穿到左下，光区内外的地面出现大片不规则、波纹状的高光/倒影，看起来像水膜漫延；砖缝在该区域仍连续可见。没有可明确判定的液滴、洒漏源或有边界液面，单凭图像无法可靠区分干燥抛光砖的窗光反射与透明液体洒漏。",
+  "items": [
+    {
+      "id": "floor_tiles",
+      "name": "亮面米色瓷砖地面",
+      "kind": "floor",
+      "category": "地面",
+      "location": "全画面",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "evidence": "米色亮面瓷砖地面，砖缝横竖连续可见，砖面有细小黑点、划痕和污迹；底部入镜的只是一角深色柜/门框。"
+    },
+    {
+      "id": "glare_or_wet_patch",
+      "name": "斜向强光下的疑似水膜/镜面反光区（性质不明）",
+      "kind": "uncertain_floor_wetness",
+      "category": "地面观察",
+      "location": "画面中部至右下的大部分地面",
+      "confidence": 0.45,
+      "source": "structured_fact",
+      "liquid_visible": null,
+      "bounded": null,
+      "reflection_only": null,
+      "appearance": "ambiguous_glare_or_liquid",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.18,
+        1.0,
+        0.98
+      ],
+      "evidence": "斜向强光带落在亮面瓷砖上，反光区内可见不规则、波纹状、片状的亮纹和类似液膜的弯曲边缘，倒影明显扭曲；砖缝在反光下仍可辨。既可能是窗光/顶灯在抛光砖上的反射，也可能是透明液体薄层，无法可靠区分，不确认液体洒漏。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

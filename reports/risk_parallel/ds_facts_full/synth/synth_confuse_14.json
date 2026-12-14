@@ -1,0 +1,84 @@
+{
+  "sample_id": "synth_confuse_14",
+  "image": "data/synth/synth_confuse_14.jpg",
+  "source_image": "data/synth/synth_confuse_14.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "corridor",
+  "zones": {},
+  "scene_description": "室内走廊/门口墙角：浅色塑胶地面、白色打孔墙面与灰色门框，左后方的门内可见实验室。靠墙角落并排放着一张矮木质折叠凳和一只带白色盖子的半透明白色塑料桶，两件物品都紧贴墙边收纳，不占中间通行路线；左侧通行走道/门口完全畅通。",
+  "items": [
+    {
+      "id": "folding_stool",
+      "name": "木质折叠凳（木条座面，X形折叠腿）",
+      "kind": "furniture",
+      "category": "杂物",
+      "location": "走廊墙角左侧，靠墙",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "material": "wood",
+      "evidence": "矮小的木质折叠凳，木条座面、X形交叉腿，靠墙放在角落；未伸入左侧通行走道。"
+    },
+    {
+      "id": "white_plastic_bucket",
+      "name": "带白盖的半透明白色塑料桶",
+      "kind": "container",
+      "category": "杂物",
+      "location": "走廊墙角右侧，贴墙",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "material": "plastic",
+      "open": false,
+      "sealed": true,
+      "evidence": "半透明白色塑料桶，白色圆盖盖着，带提手；靠墙放在折叠凳右侧，桶内是否有物不可辨，不猜为空桶。"
+    },
+    {
+      "id": "corridor_floor",
+      "name": "走廊浅色塑胶地面（通行走道）",
+      "kind": "floor",
+      "category": "通行区域",
+      "location": "画面下半部至左侧门口",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.72,
+        1.0,
+        1.0
+      ],
+      "evidence": "浅米色带划痕的走廊地板，从前景到左后方门内的地面连续无障碍，通行宽度充足。"
+    },
+    {
+      "id": "doorway_to_lab",
+      "name": "左侧通向实验室的门洞/通道口",
+      "kind": "door",
+      "category": "建筑结构",
+      "location": "画面左后方",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "左侧打开的门洞，可见里面的实验仪器和另一盏灯；门口无物品遮挡，通行畅通。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [
+    {
+      "id": "folding_stool",
+      "kind": "obstruction",
+      "location": "走廊墙角，靠墙",
+      "confidence": 0.9,
+      "obstructs": false,
+      "in_walkway": false,
+      "blocks_path": false,
+      "blocks_exit": false,
+      "source": "obstruction_precheck",
+      "evidence": "木质折叠凳和旁边的带盖塑料桶都靠墙放在走廊角落，未伸入通行通道；画面左侧通行走道和门口完全畅通，不构成阻塞。"
+    }
+  ]
+}

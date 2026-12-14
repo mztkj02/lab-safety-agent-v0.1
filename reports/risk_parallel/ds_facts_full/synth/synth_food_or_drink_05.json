@@ -1,0 +1,138 @@
+{
+  "sample_id": "synth_food_or_drink_05",
+  "image": "data/synth/synth_food_or_drink_05.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {
+    "drink_cup": "lab_bench"
+  },
+  "scene_description": "实验室台边，一名穿白色实验服的女性坐在椅子上，未戴护目镜和手套，把一只白色敞口杯举到嘴边饮用；她面前的实验台上有电热板（其上放着盛有无色液体的烧杯）、两只带蓝白标签的透明按压泵瓶和一些器皿。",
+  "items": [
+    {
+      "id": "drink_cup",
+      "name": "白色敞口杯（被举至嘴边饮用）",
+      "kind": "drink",
+      "category": "食品饮料",
+      "location": "人物手中，实验台边",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "zone": "lab_bench",
+      "sealed": false,
+      "evidence": "白色圆柱形敞口杯/食品罐，杯身有印刷字迹，被人物举到嘴边正在饮用。",
+      "bbox_norm_xyxy": [
+        0.4862,
+        0.4062,
+        0.6064,
+        0.5172
+      ]
+    },
+    {
+      "id": "hot_plate",
+      "name": "电热板/磁力搅拌加热板（圆形加热盘）",
+      "kind": "heat_source",
+      "category": "加热与温控",
+      "location": "实验台左侧，人物面前",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "active": null,
+      "evidence": "灰色圆形加热盘，右侧有暗红色旋钮；未见蒸汽、沸腾或亮灯，是否通电工作未知。",
+      "bbox_norm_xyxy": [
+        0.2128,
+        0.5609,
+        0.505,
+        0.6438
+      ]
+    },
+    {
+      "id": "beaker",
+      "name": "玻璃烧杯（内有少量无色液体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "电热板加热盘上",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "透明小烧杯放在电热板圆形加热盘上，内盛少量无色液体，杯壁有刻度。",
+      "bbox_norm_xyxy": [
+        0.3054,
+        0.5094,
+        0.3782,
+        0.5938
+      ]
+    },
+    {
+      "id": "pump_bottle_left",
+      "name": "透明按压泵瓶（蓝白标签，最左侧）",
+      "kind": "bottle",
+      "category": "其他",
+      "location": "实验台最左侧",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "透明大塑料泵瓶，白色按压泵头，蓝白标签上可见英文字样但小字无法可靠辨认；瓶内淡黄色液体。",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.4375,
+        0.1213,
+        0.6445
+      ]
+    },
+    {
+      "id": "pump_bottle_right",
+      "name": "透明按压泵瓶（蓝白标签，靠右）",
+      "kind": "bottle",
+      "category": "其他",
+      "location": "实验台最左侧，前一只右侧",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "透明大塑料泵瓶，白色按压泵头，蓝白标签；瓶内淡黄色液体。标签上的小字无法可靠辨认。",
+      "bbox_norm_xyxy": [
+        0.1103,
+        0.4375,
+        0.2404,
+        0.6367
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [
+    {
+      "left_id": "hot_plate",
+      "right_id": "beaker",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": true,
+      "directly_adjacent": true,
+      "confidence": 0.9,
+      "evidence": "烧杯直接坐在电热板圆形加热盘上，底面接触。"
+    }
+  ],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面右侧，实验台边坐着",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": false,
+      "gloves": false,
+      "coat": true,
+      "task_type": "unknown",
+      "chemical_handling": false,
+      "confidence": 0.88,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "一名穿白色实验服的女性侧身坐在实验台边，双手裸露、正把一只白色敞口杯举到嘴边饮用；侧脸可见，眼部未戴护目镜或安全眼镜。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": [],
+  "source_image": "data/synth/synth_food_or_drink_05.jpg"
+}

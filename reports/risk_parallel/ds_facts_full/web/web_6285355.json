@@ -1,0 +1,89 @@
+{
+  "sample_id": "web_6285355",
+  "image": "data/web_raw/6285355.jpg",
+  "source_image": "data/web_raw/6285355.jpg",
+  "image_size_wh": [
+    1280,
+    853
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "不锈钢实验台上的采血管近景：画面上方一只戴浅青绿色一次性手套的手，正从黄色塑料试管架中捏取一支绿色管帽的真空采血管；架上还插有灰、橙、淡紫、蓝等不同颜色管帽、带白色条码标签的采血管。左侧有金属托盘，后方另有一只黄色试管架（失焦）。仅一只手入镜，无面部、无身体；金属台面的条状影为器具倒影，无可见液体滩。",
+  "items": [
+    {
+      "id": "yellow_tube_rack",
+      "name": "黄色多孔塑料试管架（前景）",
+      "kind": "tube_rack",
+      "category": "实验耗材",
+      "location": "画面中央偏右台面",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "evidence": "黄色塑料多孔试管架置于反光金属台面上，孔位中插有多支采血管。"
+    },
+    {
+      "id": "held_green_tube",
+      "name": "被捏取的绿色管帽采血管",
+      "kind": "blood_collection_tube",
+      "category": "其他",
+      "location": "画面中央上方，手套指尖之间",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "evidence": "戴浅青绿色丁腈手套的拇指和食指捏住一支深绿色圆管帽的采血管上部；管身为透明玻璃/塑料并有白色标签，局部被手指遮挡。"
+    },
+    {
+      "id": "tubes_in_front_rack",
+      "name": "黄色试管架上的多支彩色管帽采血管",
+      "kind": "blood_collection_tube",
+      "category": "其他",
+      "location": "画面中央黄色试管架内",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "evidence": "架上可见多支带灰色、棕黄、橙色、淡紫蓝色管帽的真空采血管，管身贴白色条码/文字标签；标签小字不能辨认。"
+    },
+    {
+      "id": "metal_tray",
+      "name": "不锈钢托盘（左侧）",
+      "kind": "tray",
+      "category": "其他",
+      "location": "画面左侧台面",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "左侧有一只反光不锈钢浅托盘，盘内可见少量带印刷图案/颜色的包装物一角，内容不清。"
+    },
+    {
+      "id": "yellow_rack_back",
+      "name": "后方黄色试管架（失焦）",
+      "kind": "tube_rack",
+      "category": "实验耗材",
+      "location": "画面左后方",
+      "confidence": 0.82,
+      "source": "structured_fact",
+      "evidence": "背景左侧另有一只黄色塑料架，插有带橙色等颜色管帽的管子，整体失焦。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面中央上方，仅一只戴手套的手入镜",
+      "visible": true,
+      "face_visible": false,
+      "hands_visible": true,
+      "body_visible": false,
+      "goggles": null,
+      "gloves": true,
+      "coat": null,
+      "task_type": "sample_handling",
+      "chemical_handling": false,
+      "confidence": 0.93,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "画面只露出戴浅青绿色一次性手套的一只手及少量手腕，正在拿采血管；面部和身体均未入镜，不能判断护目镜与实验服，手套可见。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

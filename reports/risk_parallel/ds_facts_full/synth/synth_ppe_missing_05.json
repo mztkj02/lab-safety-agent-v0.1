@@ -1,0 +1,101 @@
+{
+  "sample_id": "synth_ppe_missing_05",
+  "image": "data/synth/synth_ppe_missing_05.jpg",
+  "source_image": "data/synth/synth_ppe_missing_05.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室内，一名黑发年轻男性站在打开的通风橱前操作：他身穿黑色短袖T恤，面部清楚，未戴护目镜，双臂和双手裸露、未戴手套，也未穿实验服；右手握着一支顶部为蓝色的移液器伸向通风橱视窗内。通风橱顶上排着棕色和透明玻璃瓶，右下有卷筒纸巾和透明塑料瓶。",
+  "items": [
+    {
+      "id": "micropipette",
+      "name": "蓝色顶部的移液器（右手握持）",
+      "kind": "pipette",
+      "category": "实验工具",
+      "location": "人物右手中，通风橱视窗前",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "一支上端为蓝色、下接透明吸头的移液器被右手握持，斜向下伸到打开的通风橱玻璃视窗内。"
+    },
+    {
+      "id": "fume_hood_open",
+      "name": "通风橱（米白色老式，玻璃视窗抬起打开，内有烧杯）",
+      "kind": "equipment",
+      "category": "实验设备",
+      "location": "画面中部偏右",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "米白色通风橱，带倾斜玻璃视窗的视窗掀起/打开，内部可见玻璃烧杯和器具；操作者把手和移液器伸至视窗前。"
+    },
+    {
+      "id": "glassware_in_hood",
+      "name": "通风橱内的玻璃烧杯/玻璃容器",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "通风橱内下部",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "打开的通风橱内部下缘可见数只透明玻璃烧杯/杯，部分里面有少量无色液体；为实验器皿，不是饮料。"
+    },
+    {
+      "id": "amber_bottles_on_hood",
+      "name": "通风橱顶部的一排棕色玻璃瓶（白色瓶盖，约五只）及透明瓶",
+      "kind": "bottle",
+      "category": "其他器皿",
+      "location": "通风橱顶部后侧",
+      "confidence": 0.88,
+      "source": "structured_fact",
+      "evidence": "台顶排着数只棕色玻璃瓶和透明瓶，白色瓶盖；瓶身有白标签但文字小且虚焦不可辨，未逐瓶判断试剂状态或化学身份。"
+    },
+    {
+      "id": "paper_towel_roll",
+      "name": "白色卷筒纸巾",
+      "kind": "paper",
+      "category": "可燃物",
+      "location": "画面右下角",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "material": "paper",
+      "evidence": "一大卷白色厨房纸巾立在右下角台面，旁边有折叠的白色纸巾；是擦拭用纸，不是食品。"
+    },
+    {
+      "id": "clear_bottles_right",
+      "name": "透明塑料瓶（蓝色盖，多只，右下角）",
+      "kind": "bottle",
+      "category": "其他器皿",
+      "location": "画面右下，纸巾旁",
+      "confidence": 0.85,
+      "source": "structured_fact",
+      "evidence": "几只透明带蓝盖的大型塑料瓶立在纸巾右侧，瓶身有蓝白印刷条；无饮料/饮用行为的清晰证据，不按食品饮料记录，内容物未知。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面左侧，打开的通风橱前",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": false,
+      "gloves": false,
+      "coat": false,
+      "task_type": "chemical_handling",
+      "chemical_handling": true,
+      "confidence": 0.95,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "一名黑发年轻男性穿黑色短袖T恤，面部和双眼清晰可见；未戴护目镜或眼镜，双臂与双手裸露无手套，未穿实验服。右手握着一支顶部为蓝色的移液器在通风橱视窗前操作。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

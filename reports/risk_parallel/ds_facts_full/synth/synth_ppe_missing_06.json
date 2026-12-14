@@ -1,0 +1,121 @@
+{
+  "sample_id": "synth_ppe_missing_06",
+  "image": "data/synth/synth_ppe_missing_06.jpg",
+  "source_image": "data/synth/synth_ppe_missing_06.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "室内实验室/实验台旁：两名青年男子相对坐着交谈。左边男子穿蓝灰色连帽卫衣，右手举起一支透明玻璃搅拌棒比划；右边男子穿白色短袖T恤、侧脸可见，双手放在膝前。两人面部清楚，均未戴护目镜、未戴手套、未穿实验服。两人之间的实验台上有大号透明塑料瓶（蓝盖）、长颈玻璃容量瓶、试管架、漏斗和小金属杯等。",
+  "items": [
+    {
+      "id": "glass_stirring_rod",
+      "name": "透明玻璃搅拌棒（左侧男子右手持）",
+      "kind": "tool",
+      "category": "实验工具",
+      "location": "画面中左，左侧男子右手",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "一支细长透明玻璃棒被左侧男子右手举起、斜握作手势，棒身完整可见。"
+    },
+    {
+      "id": "large_plastic_bottle_blue_cap",
+      "name": "大号透明塑料瓶（蓝色螺纹盖）",
+      "kind": "bottle",
+      "category": "其他器皿",
+      "location": "两人之间的实验台上",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "大号透明塑料瓶，蓝色螺纹盖；瓶身有蓝白标签，但文字虚焦不可辨，看起来像实验室用瓶。未见饮料名称、吸管或饮用行为等证据，不按食品饮料记录，内容物用途不明。"
+    },
+    {
+      "id": "volumetric_flask",
+      "name": "长颈玻璃容量瓶",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "实验台中央偏右",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "透明细长颈玻璃容量瓶立在台面上，瓶内大致无色透明；为实验玻璃器皿。"
+    },
+    {
+      "id": "test_tube_rack",
+      "name": "试管架与多支玻璃试管",
+      "kind": "equipment",
+      "category": "实验器材",
+      "location": "实验台右侧背景",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "透明玻璃试管插在架子上，管口朝上，部分被前景物品遮挡。"
+    },
+    {
+      "id": "red_funnel",
+      "name": "红色塑料漏斗",
+      "kind": "tool",
+      "category": "实验工具",
+      "location": "实验台右侧",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "一只红色塑料漏斗倒扣/斜放在台面右边，可见锥形斗口。"
+    },
+    {
+      "id": "metal_cup",
+      "name": "小金属杯（台面容器）",
+      "kind": "container",
+      "category": "其他器皿",
+      "location": "实验台中央，蓝色盖瓶右侧",
+      "confidence": 0.87,
+      "source": "structured_fact",
+      "material": "metal",
+      "evidence": "一个银灰色小金属杯/量杯状容器放在台面上，内盛物看不清；无食品饮料证据，仅记容器。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_left_hoodie",
+      "location": "画面左侧，实验台旁坐着",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": false,
+      "gloves": false,
+      "coat": false,
+      "task_type": "discussion",
+      "chemical_handling": false,
+      "confidence": 0.94,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "左侧青年男性留黑色短发，穿蓝灰色连帽卫衣和牛仔裤，面部正对镜头、清楚可见；眼部未戴护目镜或眼镜，右手裸露并举起一支透明玻璃搅拌棒，未戴手套，未穿实验服，正在与对面男子交谈讨论。"
+    },
+    {
+      "person_id": "person_right_tshirt",
+      "location": "画面右侧前景，实验台旁坐着",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": false,
+      "gloves": false,
+      "coat": false,
+      "task_type": "discussion",
+      "chemical_handling": false,
+      "confidence": 0.9,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "右侧青年男性穿白色短袖T恤和牛仔裤，侧脸及眼部可见；未戴护目镜或眼镜，前臂与双手裸露无手套，未穿实验服，双手放在膝前与左侧男子交谈。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

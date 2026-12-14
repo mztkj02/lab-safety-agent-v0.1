@@ -1,0 +1,116 @@
+{
+  "sample_id": "web_8851786",
+  "image": "data/web_raw/8851786.jpg",
+  "source_image": "data/web_raw/8851786.jpg",
+  "image_size_wh": [
+    1280,
+    854
+  ],
+  "annotation_source": "ds_risk_facts_full (direct read_image by DeepSeek; manual visual facts; bbox omitted because optional)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "化学实验台前：画面左侧一名留长卷发、胡须的男性穿白色实验服、戴黑色手套和深色细框眼镜（普通框架眼镜，未见包覆式护目镜），右手握着一根伸入锥形瓶的玻璃滴定/移液管，左手持橙色小器具，正在做滴定或移液类操作。其身后中央偏左另露出一只蓝色手套的手，所属人员的脸和身体被主操作者遮挡。台面上有盛暗红色液体的锥形瓶和带刻度烧杯、多只玻璃管、试管架；立架上有多个绿色夹头，背景架上的玻璃瓶失焦、标签不可读。",
+  "items": [
+    {
+      "id": "titration_stand",
+      "name": "滴定/铁架台立杆与多个绿色夹头",
+      "kind": "lab_stand",
+      "category": "其他仪器",
+      "location": "画面中央至右侧背景",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "evidence": "多根银色竖直金属杆，上装多个绿色夹头/夹具，分布在台面后方并向上延伸出框。"
+    },
+    {
+      "id": "erlenmeyer_left",
+      "name": "锥形瓶（内有少量暗红色液体，插有玻璃管尖端）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面下方中央偏左台面",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "透明锥形瓶置于台面，瓶内底部有少量暗红色液体，一根细长玻璃管/移液管从上方由戴黑手套的手握住，尖端伸入瓶内。"
+    },
+    {
+      "id": "beaker_dark_red",
+      "name": "带刻度的玻璃烧杯（内盛暗红色液体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面下方中央，锥形瓶右侧",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "透明圆柱形玻璃烧杯，杯壁有白色刻度线，底部盛约四分之一至三分之一的暗红色液体。"
+    },
+    {
+      "id": "assorted_tubes_and_racks",
+      "name": "台面上多支玻璃管、小烧杯及白色试管架（失焦）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面下方中央至右侧背景",
+      "confidence": 0.86,
+      "source": "structured_fact",
+      "evidence": "锥形瓶和烧杯周围有多支竖直玻璃管、小透明容器和白色架子，部分管内呈淡红/橙色，均失焦且无标签可读。"
+    },
+    {
+      "id": "orange_hand_tool",
+      "name": "左手所持的橙色圆形小器具（疑似橡胶球/旋钮）",
+      "kind": "lab_tool",
+      "category": "其他",
+      "location": "画面左侧人物戴黑手套的左手",
+      "confidence": 0.82,
+      "source": "structured_fact",
+      "evidence": "主操作者左手黑色手套的指间握着一个橙色圆形部件，位于玻璃滴定管旁；具体是什么器具不能确认。"
+    },
+    {
+      "id": "background_bottles",
+      "name": "背景架上的多只玻璃瓶（失焦，标签不可读）",
+      "kind": "bottle",
+      "category": "容器",
+      "location": "画面左上方和中央后方背景架",
+      "confidence": 0.76,
+      "source": "structured_fact",
+      "evidence": "后景架子上有多只不同高度和颜色的玻璃瓶，呈蓝绿、棕、透明等颜色，均明显失焦，无法读出标签，也不能确认是否试剂瓶或其内容物。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面左侧前景，正在握持玻璃管操作",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": false,
+      "gloves": true,
+      "coat": true,
+      "task_type": "chemical_handling",
+      "chemical_handling": true,
+      "confidence": 0.95,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "男性侧脸清楚可见，眼部戴一副深色细框、透明镜片的普通框架眼镜，无包覆式护目镜或防护面屏；穿白色实验服；双手均戴黑色一次性手套（右手握玻璃管、左手持橙色器具）；正进行滴定/移液类化学操作。"
+    },
+    {
+      "person_id": "person_2",
+      "location": "画面中央偏左，主操作者手臂后方，仅一只蓝色手套的手入镜",
+      "visible": true,
+      "face_visible": false,
+      "hands_visible": true,
+      "body_visible": false,
+      "goggles": null,
+      "gloves": true,
+      "coat": null,
+      "task_type": "unknown",
+      "chemical_handling": false,
+      "confidence": 0.8,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "主操作者身后仅露出一只蓝色一次性手套的手/腕及少量蓝色袖口，被前方手臂遮挡，面部和躯干完全未入镜；可确认该可见手戴手套，不能判断护目镜和实验服。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

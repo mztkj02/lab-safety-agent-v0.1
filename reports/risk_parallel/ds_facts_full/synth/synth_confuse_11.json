@@ -1,0 +1,89 @@
+{
+  "sample_id": "synth_confuse_11",
+  "image": "data/synth/synth_confuse_11.jpg",
+  "source_image": "data/synth/synth_confuse_11.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室灰色台面近景：一只细长透明玻璃试剂瓶直立在画面中央，内盛约半瓶无色透明液体。瓶口敞开、没有瓶盖；瓶身后方贴有白色印刷标签，从瓶后透见且文字反向，不可读；瓶身正面下部贴有红边白底菱形黑色感叹号 GHS 象形标识（下方还有一块绿色小方贴）。瓶内液体化学身份不明。",
+  "items": [
+    {
+      "id": "glass_reagent_bottle",
+      "name": "无盖透明玻璃试剂瓶（内有透明液体，标签背向，正面可见 GHS 感叹号）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "画面中央，灰色台面",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "material": "glass",
+      "open": true,
+      "sealed": false,
+      "ghs_visible": true,
+      "label_status": "back_facing",
+      "label_region_visible": true,
+      "label_check_complete": true,
+      "label_text": "",
+      "bbox_norm_xyxy": [
+        0.33,
+        0.02,
+        0.66,
+        1.0
+      ],
+      "evidence": "细长圆柱形透明玻璃瓶，瓶口敞开无盖，内装约半瓶无色透明液体；瓶身背面有白色印刷标签（透过玻璃看到反向文字，不可读），正面下部有红边菱形黑色感叹号的 GHS 危险象形标识和一块绿色小方贴。液体身份不明，不猜具体化学品。"
+    },
+    {
+      "id": "ghs_exclamation_pictogram",
+      "name": "红边白底菱形黑色感叹号 GHS 象形标识",
+      "kind": "label",
+      "category": "危险标识",
+      "location": "瓶身正面下部",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "bbox_norm_xyxy": [
+        0.39,
+        0.575,
+        0.56,
+        0.705
+      ],
+      "evidence": "红色菱形边框、白底、黑色感叹号，是 GHS 象形图，贴在瓶身正面清晰可见；仅据此不能确定具体危害类别。"
+    },
+    {
+      "id": "green_square_sticker",
+      "name": "绿色小方块贴纸",
+      "kind": "label",
+      "category": "标签附件",
+      "location": "瓶身正面，GHS 标识下方",
+      "confidence": 0.88,
+      "source": "structured_fact",
+      "evidence": "贴在 GHS 菱形下方的一块黄绿色方形小贴纸，未见可辨文字，用途不明。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [
+    {
+      "item_id": "glass_reagent_bottle",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "back_facing",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "label_text": "",
+      "ghs_visible": true,
+      "ocr_complete": false,
+      "open": true,
+      "sealed": false,
+      "placement": "bench",
+      "confidence": 0.93,
+      "evidence": "印刷标签位于瓶背、从玻璃后透见，文字反向不可读；瓶身正面下方清楚可见红边菱形感叹号 GHS 象形标识。瓶口无盖、瓶内液体敞露。"
+    }
+  ],
+  "spills": [],
+  "obstructions": []
+}

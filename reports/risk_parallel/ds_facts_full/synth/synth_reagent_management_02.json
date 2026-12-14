@@ -1,0 +1,214 @@
+{
+  "sample_id": "synth_reagent_management_02",
+  "image": "data/synth/synth_reagent_management_02.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "木质试剂架/架边上，几只积灰陈旧的棕色和透明玻璃试剂瓶挤在一起，瓶子靠白色泡沫托架斜撑；最前方的大棕色瓶只剩磨损的蓝黑旧标签，另有透明瓶残留撕裂白标签，其余多处看不到标签，也没有可辨认的 GHS 危险象形图。",
+  "items": [
+    {
+      "id": "amber_back_left",
+      "name": "棕色玻璃试剂瓶（后排左，深色盖）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "试剂架左侧后排",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "evidence": "后排左侧的大棕色玻璃瓶，深色瓶盖，瓶身积灰；下半部被前排瓶挡住，可见部分未见完整标签。",
+      "bbox_norm_xyxy": [
+        0.0309,
+        0.1625,
+        0.3308,
+        0.5078
+      ]
+    },
+    {
+      "id": "amber_front_left",
+      "name": "棕色玻璃试剂瓶（前排左，残损标签）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "试剂架左侧前排",
+      "confidence": 0.96,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "evidence": "前排左边最大的棕色玻璃瓶，黑色瓶盖；瓶身贴有一张磨损的蓝黑色残旧标签，字迹和图案无法辨认，未见可读的危险图标。",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.2734,
+        0.4322,
+        0.8187
+      ]
+    },
+    {
+      "id": "clear_white_cap",
+      "name": "透明玻璃试剂瓶（白色塑料盖）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "试剂架中后方",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "evidence": "后排中间的透明玻璃瓶，白色塑料盖，瓶身可见部分没有可辨认标签。",
+      "bbox_norm_xyxy": [
+        0.3396,
+        0.1914,
+        0.5788,
+        0.4844
+      ]
+    },
+    {
+      "id": "clear_center",
+      "name": "透明玻璃试剂瓶（旧盖，中间）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "试剂架中央",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "evidence": "中间的透明玻璃试剂瓶，瓶口沾有褐色污垢/旧盖，瓶身部分被泡沫托架遮挡。",
+      "bbox_norm_xyxy": [
+        0.5292,
+        0.2734,
+        0.6891,
+        0.5469
+      ]
+    },
+    {
+      "id": "clear_gray_cap",
+      "name": "透明玻璃试剂瓶（灰色金属螺纹盖）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "试剂架右侧偏中",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "evidence": "透明玻璃瓶，灰色金属螺纹盖；瓶身左侧残留一张撕裂的白色旧标签，无可读字迹、未见危险图标。",
+      "bbox_norm_xyxy": [
+        0.6703,
+        0.3531,
+        0.8324,
+        0.6133
+      ]
+    },
+    {
+      "id": "amber_right",
+      "name": "棕色玻璃试剂瓶（右侧，白盖）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "试剂架最右侧",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "evidence": "最右边一只棕色玻璃瓶，白色瓶盖；可见正面未见标签。",
+      "bbox_norm_xyxy": [
+        0.8247,
+        0.4062,
+        0.9923,
+        0.6719
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [
+    {
+      "item_id": "amber_back_left",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "unknown",
+      "label_check_complete": false,
+      "label_region_visible": true,
+      "ghs_visible": false,
+      "label_text": "",
+      "open": false,
+      "sealed": true,
+      "placement": "shelf",
+      "confidence": 0.8,
+      "evidence": "后排左瓶下半部被前排瓶遮挡，只能看到部分瓶身，无法确认有无标签。"
+    },
+    {
+      "item_id": "amber_front_left",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "illegible",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "ghs_visible": false,
+      "label_text": "",
+      "open": false,
+      "sealed": true,
+      "placement": "shelf",
+      "confidence": 0.92,
+      "evidence": "前排左瓶可见一张磨损的蓝黑色旧标签，字迹图案均无法辨认，无 GHS 象形标识。"
+    },
+    {
+      "item_id": "clear_white_cap",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "missing",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "ghs_visible": false,
+      "label_text": "",
+      "open": false,
+      "sealed": true,
+      "placement": "shelf",
+      "confidence": 0.84,
+      "evidence": "白色盖透明瓶可见的正面/侧面没有标签，未见 GHS 标识；瓶体下部被前瓶部分遮挡所以只记可见面。"
+    },
+    {
+      "item_id": "clear_center",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "unknown",
+      "label_check_complete": false,
+      "label_region_visible": true,
+      "ghs_visible": false,
+      "label_text": "",
+      "open": false,
+      "sealed": true,
+      "placement": "shelf",
+      "confidence": 0.8,
+      "evidence": "中间透明瓶被泡沫托架和其他瓶部分遮挡，标签检查不完整。"
+    },
+    {
+      "item_id": "clear_gray_cap",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "illegible",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "ghs_visible": false,
+      "label_text": "",
+      "open": false,
+      "sealed": true,
+      "placement": "shelf",
+      "confidence": 0.84,
+      "evidence": "灰盖透明瓶左侧残留撕裂的白色旧标签，字迹不可读，无 GHS 标识。"
+    },
+    {
+      "item_id": "amber_right",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "missing",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "ghs_visible": false,
+      "label_text": "",
+      "open": false,
+      "sealed": true,
+      "placement": "shelf",
+      "confidence": 0.86,
+      "evidence": "白盖棕色瓶可见正面未贴标签，无 GHS 标识。"
+    }
+  ],
+  "spills": [],
+  "obstructions": [],
+  "source_image": "data/synth/synth_reagent_management_02.jpg"
+}

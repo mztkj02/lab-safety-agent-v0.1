@@ -1,0 +1,74 @@
+{
+  "sample_id": "synth_confuse_09",
+  "image": "data/synth/synth_confuse_09.jpg",
+  "source_image": "data/synth/synth_confuse_09.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "俯视灰色实验台：中央是一台 VELP 电热板/磁力加热搅拌器，顶部为带同心圆纹的黑色圆形盘面；前面板液晶屏全暗、没有亮灯或加热迹象，黑色电源线在仪器左侧盘成圈。右下角台面上斜放一张印有表格的白色纸单，与仪器之间留有空隙。",
+  "items": [
+    {
+      "id": "velp_hotplate",
+      "name": "VELP 电热板/磁力加热搅拌器（圆形黑盘，显示屏全暗，未工作）",
+      "kind": "heat_source",
+      "category": "加热与温控",
+      "location": "画面中央，灰色台面上",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "active": false,
+      "material": "ceramic/metal",
+      "evidence": "黑色圆形盘面刻有同心圆纹，方形机身上方银白边框；前部窄液晶屏全暗无显示，未见亮灯、蒸汽、沸腾或加热发红迹象。线缆盘在左侧，判为未工作；是否已完全冷却无法由照片确认。"
+    },
+    {
+      "id": "power_cord_coil",
+      "name": "盘成圈的黑色电源线",
+      "kind": "equipment_part",
+      "category": "仪器配件",
+      "location": "仪器左侧台面",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "evidence": "一根黑色电源线在仪器左侧台面盘成数圈；插头是否插接插座不在可见范围内。"
+    },
+    {
+      "id": "paper_procedure_sheet",
+      "name": "右下角白色打印纸/规程单",
+      "kind": "paper",
+      "category": "可燃物",
+      "location": "画面右下角台面",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "material": "paper",
+      "hazard_class": "combustible",
+      "bbox_norm_xyxy": [
+        0.75,
+        0.83,
+        1.0,
+        1.0
+      ],
+      "evidence": "一张斜放的白色打印纸，上面印有表格和文字，部分出画；放在电热板右前侧的台面，与机身之间有明显空隙，未接触。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [
+    {
+      "left_id": "velp_hotplate",
+      "right_id": "paper_procedure_sheet",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": false,
+      "confidence": 0.82,
+      "evidence": "纸单与电热板位于同一灰色台面，纸在仪器右前侧且两者之间有明显空隙、未接触；无标尺不能给出厘米距离。"
+    }
+  ],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

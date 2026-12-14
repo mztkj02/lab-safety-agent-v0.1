@@ -1,0 +1,78 @@
+{
+  "sample_id": "synth_reagent_management_04",
+  "image": "data/synth/synth_reagent_management_04.jpg",
+  "source_image": "data/synth/synth_reagent_management_04.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "窗边不锈钢台面近景：左侧立着一只白色半透明塑料大瓶，配白色宽口螺纹盖，内装约半瓶无色透明液体；瓶身只贴着一片边缘撕破的旧胶带，上有褪色手写字迹，无法可靠辨认。右侧是一只透明玻璃小瓶，银灰色金属螺纹盖，内盛少量无色透明液体，瓶身完全无标签。背景是窗外树木的亮光。",
+  "items": [
+    {
+      "id": "large_plastic_bottle_tape_label",
+      "name": "白色半透明塑料试剂瓶（白色宽螺纹盖，旧胶带手写标签）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "画面左侧，窗边不锈钢台面",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "material": "plastic",
+      "evidence": "白色半透明塑料大瓶，内装约半瓶无色透明液体，白色宽口螺纹盖已旋紧；瓶身正面只贴一片边缘撕裂、泛黄的旧胶带，上有褪色手写字迹，无法可靠辨读，未见任何印刷危险图标或说明。标签是唯一标识但已不可读。"
+    },
+    {
+      "id": "small_glass_vial",
+      "name": "透明玻璃小瓶（银灰色金属螺纹盖，无标签）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "画面中央偏右，同一不锈钢台面",
+      "confidence": 0.94,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "material": "glass",
+      "evidence": "小型透明玻璃瓶，银灰色金属螺纹盖拧紧，内装少量无色透明液体；可见瓶身正面、侧面均无标签、无字迹，也无任何危险图标。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [
+    {
+      "item_id": "large_plastic_bottle_tape_label",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "illegible",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "label_text": "",
+      "ghs_visible": false,
+      "ocr_complete": false,
+      "open": false,
+      "sealed": true,
+      "placement": "bench",
+      "confidence": 0.9,
+      "evidence": "塑料瓶的瓶盖已旋紧；瓶身只有一片撕破、褪色的手写旧胶带标签，手写字迹模糊不可辨，没有其他印刷标签，也未见 GHS 象形标识。"
+    },
+    {
+      "item_id": "small_glass_vial",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "missing",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "label_text": "",
+      "ghs_visible": false,
+      "ocr_complete": false,
+      "open": false,
+      "sealed": true,
+      "placement": "bench",
+      "confidence": 0.92,
+      "evidence": "小玻璃瓶的银色金属螺纹盖拧紧；可见瓶身各面均无任何标签、字迹或 GHS 标识。"
+    }
+  ],
+  "spills": [],
+  "obstructions": []
+}

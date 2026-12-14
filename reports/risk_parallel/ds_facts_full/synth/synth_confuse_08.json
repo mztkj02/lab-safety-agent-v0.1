@@ -1,0 +1,99 @@
+{
+  "sample_id": "synth_confuse_08",
+  "image": "data/synth/synth_confuse_08.jpg",
+  "source_image": "data/synth/synth_confuse_08.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts_full/synth (direct read_image by DeepSeek ds-full-synth; manual normalized bboxes only where present; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验台面近景：透明玻璃烧杯内盛无色透明液体，杯口盖着一块圆形凹面玻璃表面皿/玻璃盖；烧杯后方是一只蓝色螺纹盖的透明玻璃试剂瓶，印刷标签正面朝前，可辨“3-1-0 / 0.1M / 10.0”；右侧台面上放着白色塑料药匙。烧杯已盖好，瓶盖拧紧，标签完好。",
+  "items": [
+    {
+      "id": "beaker_covered",
+      "name": "透明玻璃烧杯（内盛无色透明液体，已盖玻璃皿）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "画面前景中央",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "material": "glass",
+      "open": false,
+      "sealed": true,
+      "bbox_norm_xyxy": [
+        0.14,
+        0.43,
+        0.66,
+        0.97
+      ],
+      "evidence": "透明圆筒形玻璃烧杯内约半杯无色透明液体，杯口由一块圆形凹面玻璃表面皿/盖盖住，未见敞露液面或泼洒。"
+    },
+    {
+      "id": "watch_glass_cover",
+      "name": "圆形凹面玻璃表面皿/玻璃盖（覆盖在烧杯口）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "烧杯口正上方",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "圆形浅凹的透明玻璃皿/盖倒扣在烧杯口上，同心圆纹清晰，遮住杯口。"
+    },
+    {
+      "id": "reagent_bottle_blue_cap",
+      "name": "透明玻璃试剂瓶（蓝色螺纹盖，印刷标签朝前可读）",
+      "kind": "reagent_container",
+      "category": "试剂容器",
+      "location": "烧杯后方右侧台面",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "is_reagent": true,
+      "material": "glass",
+      "open": false,
+      "sealed": true,
+      "bbox_norm_xyxy": [
+        0.55,
+        0.36,
+        0.88,
+        0.69
+      ],
+      "evidence": "透明玻璃试剂瓶，蓝色塑料螺纹盖拧紧；瓶身正面白色印刷标签朝向镜头，清晰可读“3-1-0”“0.1M”“10.0”三处字样，其余小字模糊。"
+    },
+    {
+      "id": "white_plastic_spatula",
+      "name": "白色塑料药匙/刮勺（洁净）",
+      "kind": "tool",
+      "category": "实验工具",
+      "location": "画面右下角台面",
+      "confidence": 0.92,
+      "source": "structured_fact",
+      "material": "plastic",
+      "evidence": "白色塑料材质的小勺/刮刀斜放在台面右侧，表面干净未见残留粉末或附着物。"
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [],
+  "reagent_checks": [
+    {
+      "item_id": "reagent_bottle_blue_cap",
+      "check_type": "label",
+      "source": "label_precheck",
+      "label_status": "present",
+      "label_check_complete": true,
+      "label_region_visible": true,
+      "label_text": "3-1-0 0.1M 10.0",
+      "ghs_visible": false,
+      "ocr_complete": false,
+      "open": false,
+      "sealed": true,
+      "placement": "bench",
+      "confidence": 0.9,
+      "evidence": "蓝色螺纹盖已拧紧；瓶身正面白色印刷标签朝向镜头，清楚可读“3-1-0 / 0.1M / 10.0”，标签完整可读，无缺失或脱落。其余小字模糊，不据此猜测化学品名。"
+    }
+  ],
+  "spills": [],
+  "obstructions": []
+}
