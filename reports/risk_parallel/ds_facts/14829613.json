@@ -1,0 +1,102 @@
+{
+  "sample_id": "14829613",
+  "image": "data/web_raw/14829613.jpg",
+  "image_size_wh": [
+    853,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验台前的手部特写：一名戴白色一次性手套的人员双手握着一只小玻璃瓶和带针头的一次性注射器，针尖处有液体呈喷射/飞溅状；右下方黑色托盘上还有一只棕色小瓶和一只白色盖小瓶；画面只见其前臂和双手，未见露脸。",
+  "items": [
+    {
+      "id": "syringe_a",
+      "name": "一次性注射器（带针头，下握持）",
+      "kind": "medical_device",
+      "category": "其他仪器",
+      "location": "画面中央偏下，戴手套的手握持",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "一只手握着带针头的透明一次性注射器，针尖朝上；针筒上有刻度。",
+      "bbox_norm_xyxy": [
+        0.4549,
+        0.5469,
+        0.5627,
+        0.7539
+      ]
+    },
+    {
+      "id": "vial_upper",
+      "name": "小玻璃瓶（上握持，瓶口朝下与针头相接）",
+      "kind": "container",
+      "category": "玻璃与塑料器皿",
+      "location": "画面中央偏上，另一只戴手套的手握持",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "一只手倒握一只银盖小玻璃瓶（药瓶），瓶口/胶塞朝下对着针头。",
+      "bbox_norm_xyxy": [
+        0.4642,
+        0.3828,
+        0.5862,
+        0.4766
+      ]
+    },
+    {
+      "id": "vial_tray_amber",
+      "name": "棕色小玻璃瓶（黑色托盘中）",
+      "kind": "container",
+      "category": "玻璃与塑料器皿",
+      "location": "画面右下黑色托盘",
+      "confidence": 0.82,
+      "source": "structured_fact",
+      "evidence": "右下方黑色托盘上立着一只棕色小瓶，画面失焦。",
+      "bbox_norm_xyxy": [
+        0.6178,
+        0.8398,
+        0.6448,
+        0.9336
+      ]
+    },
+    {
+      "id": "vial_tray_clear",
+      "name": "透明小玻璃瓶（白色盖，黑色托盘中）",
+      "kind": "container",
+      "category": "玻璃与塑料器皿",
+      "location": "画面右下黑色托盘",
+      "confidence": 0.82,
+      "source": "structured_fact",
+      "evidence": "右下方黑色托盘上立着一只白盖透明小瓶，画面失焦。",
+      "bbox_norm_xyxy": [
+        0.6682,
+        0.8359,
+        0.7175,
+        0.9219
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "画面中央（仅双臂、双手入镜）",
+      "visible": true,
+      "face_visible": false,
+      "hands_visible": true,
+      "body_visible": false,
+      "goggles": null,
+      "gloves": true,
+      "coat": null,
+      "task_type": "chemical_handling",
+      "chemical_handling": true,
+      "confidence": 0.95,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "双手戴白色一次性手套，正在握持一瓶一针并操作液体，针尖处可见喷射/飞溅液体；小臂袖口为黑白条纹针织衫，仅前臂和双手入镜，面部未入镜，不能判断护目镜和实验服。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

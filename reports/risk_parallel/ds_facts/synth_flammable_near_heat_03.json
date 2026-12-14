@@ -1,0 +1,182 @@
+{
+  "sample_id": "synth_flammable_near_heat_03",
+  "image": "data/synth/synth_flammable_near_heat_03.jpg",
+  "image_size_wh": [
+    907,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "杂乱的实验台面上，一台带红色旋钮和绿色指示灯的黑色电加热套内坐着圆底烧瓶（内有无色液体、上接竖直玻璃柱）；加热套左侧紧邻一个半透明塑料量筒和一只棕色塑料洗瓶，前方台面有揉皱的蓝印花纸巾和铝箔；背景货架上有纸箱和带标签的试剂瓶。",
+  "items": [
+    {
+      "id": "heat_mantle",
+      "name": "黑色电加热套（红色旋钮，绿色指示灯亮）",
+      "kind": "heat_source",
+      "category": "加热与温控",
+      "location": "台面中央",
+      "confidence": 0.88,
+      "source": "structured_fact",
+      "active": true,
+      "evidence": "黑色圆形电加热套内放圆底烧瓶；左侧红色旋钮上方的绿色指示灯呈亮起状态，判为通电工作；无明火。",
+      "bbox_norm_xyxy": [
+        0.3087,
+        0.6133,
+        0.6891,
+        0.8672
+      ]
+    },
+    {
+      "id": "heating_flask",
+      "name": "圆底烧瓶（置于加热套中，内有无色透明液体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "加热套上方",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "圆底烧瓶坐在黑色加热套中，瓶内无色透明液体；瓶口经磨口接竖直玻璃柱，侧支管接白色软管。",
+      "bbox_norm_xyxy": [
+        0.3727,
+        0.4688,
+        0.6119,
+        0.6172
+      ]
+    },
+    {
+      "id": "glass_column",
+      "name": "竖直玻璃冷凝柱（带刻度）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "圆底烧瓶正上方",
+      "confidence": 0.9,
+      "source": "structured_fact",
+      "material": "glass",
+      "evidence": "从圆底烧瓶瓶口向上延伸的带刻度竖直玻璃柱，中段有侧支管连出白色软管。",
+      "bbox_norm_xyxy": [
+        0.452,
+        0.0742,
+        0.5733,
+        0.5938
+      ]
+    },
+    {
+      "id": "plastic_graduated_cylinder",
+      "name": "半透明塑料量筒（有刻度）",
+      "kind": "combustible",
+      "category": "可燃物",
+      "location": "台面左前方，紧邻加热套",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "hazard_class": "combustible",
+      "identity_source": "structured_fact",
+      "material": "plastic",
+      "evidence": "半透明塑料量筒竖立在加热套左侧的台面上，底部圆盘紧靠加热套底座左侧。",
+      "bbox_norm_xyxy": [
+        0.1566,
+        0.5078,
+        0.2889,
+        0.8594
+      ]
+    },
+    {
+      "id": "plastic_wash_bottle",
+      "name": "棕色半透明塑料洗瓶（白色尖嘴盖）",
+      "kind": "combustible",
+      "category": "可燃物",
+      "location": "台面最左侧，紧邻加热套",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "hazard_class": "combustible",
+      "identity_source": "structured_fact",
+      "material": "plastic",
+      "evidence": "带白色尖嘴喷头的棕色半透明塑料挤瓶，放在加热套左侧台面、塑料量筒旁。",
+      "bbox_norm_xyxy": [
+        0.0088,
+        0.4906,
+        0.1555,
+        0.793
+      ]
+    },
+    {
+      "id": "paper_towel",
+      "name": "揉皱的白色纸巾（蓝色印花）",
+      "kind": "combustible",
+      "category": "可燃物",
+      "location": "台面前缘，加热套正前方",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "hazard_class": "combustible",
+      "identity_source": "structured_fact",
+      "material": "paper",
+      "evidence": "带蓝色印花的白色纸巾揉皱后摊在加热套正前方的台面上，边缘接近加热套底座。",
+      "bbox_norm_xyxy": [
+        0.3308,
+        0.8047,
+        0.9923,
+        1.0
+      ]
+    },
+    {
+      "id": "aluminum_foil",
+      "name": "揉皱的铝箔",
+      "kind": "metal_foil",
+      "category": "其他",
+      "location": "台面左前角",
+      "confidence": 0.85,
+      "source": "structured_fact",
+      "material": "aluminum",
+      "evidence": "银色揉皱铝箔铺在台面左前角，金属材质，不是可燃物。",
+      "bbox_norm_xyxy": [
+        0.0,
+        0.8672,
+        0.3859,
+        1.0
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [
+    {
+      "left_id": "heat_mantle",
+      "right_id": "plastic_graduated_cylinder",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": true,
+      "confidence": 0.9,
+      "evidence": "塑料量筒立在加热套左侧，底座紧靠加热套底座（同一台面，直接紧邻），无防护隔挡；无标尺不能给厘米数。"
+    },
+    {
+      "left_id": "heat_mantle",
+      "right_id": "plastic_wash_bottle",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": true,
+      "confidence": 0.87,
+      "evidence": "棕色塑料洗瓶放在加热套左侧、量筒旁边，同一台面紧邻摆放，无防护隔挡；无标尺不能给厘米数。"
+    },
+    {
+      "left_id": "heat_mantle",
+      "right_id": "paper_towel",
+      "distance_cm": null,
+      "distance_verified": false,
+      "same_surface": true,
+      "protective_barrier": false,
+      "touching": false,
+      "directly_adjacent": true,
+      "confidence": 0.85,
+      "evidence": "揉皱纸巾在加热套正前方的台面上，紧贴加热套底座前缘，同一台面无防护隔挡；无标尺不能给厘米数。"
+    }
+  ],
+  "ppe_checks": [],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}

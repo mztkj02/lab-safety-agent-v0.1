@@ -1,0 +1,103 @@
+{
+  "sample_id": "4031319",
+  "image": "data/web_raw/4031319.jpg",
+  "image_size_wh": [
+    853,
+    1280
+  ],
+  "annotation_source": "ds_risk_facts (direct read_image by DeepSeek; no detector boxes, no GLM text reused)",
+  "scene_zone": "wet_lab",
+  "zones": {},
+  "scene_description": "实验室里，前景右侧一名穿白大褂的女性戴着透明防护眼镜和蓝色手套俯身操作显微镜；左后方还有一名穿白大褂的男性（背景失焦）。台面上摆着盛蓝色液体的烧瓶等玻璃器皿。",
+  "items": [
+    {
+      "id": "microscope",
+      "name": "光学显微镜（双目镜）",
+      "kind": "microscope",
+      "category": "光学与电学",
+      "location": "前景右侧实验台",
+      "confidence": 0.95,
+      "source": "structured_fact",
+      "evidence": "白色机身双目显微镜放在台面上，前景女性俯身对其目镜观察。",
+      "bbox_norm_xyxy": [
+        0.3834,
+        0.4883,
+        0.6917,
+        0.8047
+      ]
+    },
+    {
+      "id": "conical_flask_blue",
+      "name": "锥形瓶（内有蓝色液体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "前景台面，显微镜右侧",
+      "confidence": 0.93,
+      "source": "structured_fact",
+      "evidence": "透明锥形瓶内盛蓝色液体，位于前景中央。",
+      "bbox_norm_xyxy": [
+        0.5205,
+        0.6172,
+        0.6213,
+        0.8438
+      ]
+    },
+    {
+      "id": "round_flask_blue",
+      "name": "圆底烧瓶（内有蓝色液体）",
+      "kind": "glassware",
+      "category": "玻璃与塑料器皿",
+      "location": "中景台面，显微镜左侧",
+      "confidence": 0.88,
+      "source": "structured_fact",
+      "evidence": "透明圆底烧瓶内盛蓝色液体，位于中景台面。",
+      "bbox_norm_xyxy": [
+        0.2169,
+        0.6445,
+        0.3869,
+        0.7539
+      ]
+    }
+  ],
+  "extra_items": [],
+  "relations": [],
+  "ppe_checks": [
+    {
+      "person_id": "person_1",
+      "location": "前景右侧，俯身观察显微镜",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": true,
+      "body_visible": true,
+      "goggles": true,
+      "gloves": true,
+      "coat": true,
+      "task_type": "microscope_observation",
+      "chemical_handling": false,
+      "confidence": 0.95,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "女性侧脸可见，戴透明安全防护眼镜、蓝色一次性手套、白色实验服，低头观察显微镜并用戴手套的手调节载物台。"
+    },
+    {
+      "person_id": "person_2",
+      "location": "左后方背景（失焦）",
+      "visible": true,
+      "face_visible": true,
+      "hands_visible": false,
+      "body_visible": true,
+      "goggles": null,
+      "gloves": null,
+      "coat": true,
+      "task_type": "unknown",
+      "chemical_handling": false,
+      "confidence": 0.72,
+      "check_type": "ppe",
+      "source": "ppe_precheck",
+      "evidence": "背景男性侧脸可见但整体失焦：白色实验服可见；眼部有疑似框架眼镜的暗色轮廓，但不能确认是否为防护眼镜；双手未入镜。"
+    }
+  ],
+  "reagent_checks": [],
+  "spills": [],
+  "obstructions": []
+}
