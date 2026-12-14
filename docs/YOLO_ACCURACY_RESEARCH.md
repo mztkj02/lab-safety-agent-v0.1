@@ -69,3 +69,12 @@ Anomalib 用正常样本学习特征记忆，输出异常分数和热力图；�
 5. RF-DETR Nano/Small 同数据 A/B，作为互补架构
 6. TTA/多尺度推理评估精度收益与延迟成本
 7. EMA/权重平均和分阶段微调
+
+## 7. 相关数据集与 90% 指标的参考
+
+- `Real-world chemistry lab image dataset`：4,599 张、25 类真实化学器材，RF-DETR mAP@50 0.992、YOLOv11 0.987。类别少、任务只做器材定位、标注口径统一，因此不能直接与我们的 90 类风险检测比较。[论文](https://www.nature.com/articles/s41597-025-05952-3)
+- `Chemist Eye`：900 张 NORMAL/PPE/PRONE 场景，含多人、遮挡，CC BY 4.0，可用于 PPE/person 弱类补数。[数据集](https://zenodo.org/records/19206709)
+- `Laboratory protective equipment based on improved YOLOv7`：针对实验护具小目标引入 GAM 等注意力机制，说明 PPE 需要专门的小目标策略。[论文](https://pmc.ncbi.nlm.nih.gov/articles/PMC11382166/pdf/main.pdf)
+- RF-DETR 小数据微调需要更强颜色/几何增强，否则 DETR 类骨干容易过拟合。[官方 issue](https://github.com/roboflow/rf-detr/issues/81)
+
+结论：90% 在领域数据干净、类别聚焦时可达；本项目应优先补 PPE/person/烟雾等真实数据，并保持分组去泄漏评测。
