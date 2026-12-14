@@ -960,11 +960,11 @@ def orphan_reagent_facts(**overrides):
         {"item_id": "bottle_1", "check_type": "label", "source": "label_precheck",
          "label_status": "missing", "label_check_complete": True,
          "label_region_visible": True, "ghs_visible": False, "label_text": "",
-         "sealed": True, "confidence": 1.0},
+         "placement": "shelf", "sealed": True, "confidence": 1.0},
         {"item_id": "bottle_2", "check_type": "label", "source": "label_precheck",
          "label_status": "illegible", "label_check_complete": True,
          "label_region_visible": True, "ghs_visible": False, "label_text": "",
-         "sealed": True, "confidence": 1.0},
+         "placement": "shelf", "sealed": True, "confidence": 1.0},
     ]
     for target, patch in overrides.items():
         checks[int(target.rsplit("_", 1)[-1]) - 1].update(patch)
@@ -1015,6 +1015,12 @@ def test_orphan_label_row_low_confidence_stays_uncertain():
 
 def test_orphan_label_row_untrusted_source_is_not_adopted():
     facts = orphan_reagent_facts(bottle_1={"source": "vlm"}, bottle_2={"source": "vlm"})
+    rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
+    assert rows == []
+
+
+def test_orphan_label_row_outside_reagent_storage_is_not_adopted():
+    facts = orphan_reagent_facts(bottle_1={"placement": "in_rack"}, bottle_2={"placement": "in_rack"})
     rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
     assert rows == []
 

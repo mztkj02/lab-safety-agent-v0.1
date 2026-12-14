@@ -687,6 +687,9 @@ def _adopt_orphan_reagent_checks(
         source = _source(group[0]) or "reagent_precheck"
         if source not in TRUSTED_LABEL_SOURCES:
             continue
+        placement = _norm(group[0].get("placement"))
+        if placement not in {"shelf", "reagent_shelf", "cabinet", "reagent_cabinet", "试剂架", "试剂柜"}:
+            continue
         pseudo = dict(group[0])
         pseudo["id"] = target_id
         pseudo.setdefault("name", f"容器 {target_id}")
