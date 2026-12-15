@@ -15,7 +15,7 @@ def main() -> int:
     rows = list(csv.DictReader(LABELS.open(encoding="utf-8-sig")))
     errors = []
     files = set()
-    counts = Counter()
+    counts = Counter({label: 0 for label in ("normal", "risk", "abstain")})
     for row in rows:
         index = row["index"]
         label = (row["human_label"] or "").strip()
@@ -33,7 +33,8 @@ def main() -> int:
         if row["file"] in files:
             errors.append(f"{index}: duplicate file")
         files.add(row["file"])
-    report = {"total": len(rows), "labeled": sum(counts.values()), "counts": dict(counts), "errors": errors, "ok": not errors}
+    labeled = sum(counts.values())
+    report = {"total": len(rows), "labeled": labeled, "complete": labeled == len(rows), "counts": dict(counts), "errors": errors, "ok": not errors}
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     return 0 if not errors else 1
