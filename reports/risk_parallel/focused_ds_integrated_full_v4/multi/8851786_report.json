@@ -1,0 +1,1763 @@
+{
+  "sample_id": "8851786",
+  "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_raw\\8851786.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-15 22:17:21",
+  "duration_ms": 49176,
+  "frame_count": 1,
+  "model_calls": 4,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "glm-4v-flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "8851786.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "conical_flask",
+              "category": "其他仪器",
+              "confidence": 0.84,
+              "location": "画面(65%,91%)",
+              "evidence": "YOLO 检测到 conical_flask",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                791.4,
+                704.9,
+                884.6,
+                851.5
+              ],
+              "bbox_norm_xyxy": [
+                0.61828125,
+                0.8254098360655737,
+                0.6910937500000001,
+                0.997072599531616
+              ],
+              "instance_id": "inst_4ae9a4c131c7b3e7",
+              "id": "inst_4ae9a4c131c7b3e7",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                791.4,
+                704.9,
+                884.6,
+                851.5
+              ],
+              "observation": "YOLO 检测到 conical_flask",
+              "inference": ""
+            },
+            {
+              "name": "conical_flask",
+              "category": "其他仪器",
+              "confidence": 0.728,
+              "location": "画面(52%,88%)",
+              "evidence": "YOLO 检测到 conical_flask",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                624.1,
+                672.1,
+                706.6,
+                833.5
+              ],
+              "bbox_norm_xyxy": [
+                0.48757812500000003,
+                0.7870023419203748,
+                0.55203125,
+                0.9759953161592506
+              ],
+              "instance_id": "inst_88959400dff8736b",
+              "id": "inst_88959400dff8736b",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                624.1,
+                672.1,
+                706.6,
+                833.5
+              ],
+              "observation": "YOLO 检测到 conical_flask",
+              "inference": ""
+            },
+            {
+              "name": "烧杯",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.428,
+              "location": "画面(59%,89%)",
+              "evidence": "YOLO 检测到 beaker",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                704.5,
+                670.7,
+                797.8,
+                851.8
+              ],
+              "bbox_norm_xyxy": [
+                0.550390625,
+                0.7853629976580797,
+                0.62328125,
+                0.997423887587822
+              ],
+              "instance_id": "inst_41af03a93f235523",
+              "id": "inst_41af03a93f235523",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                704.5,
+                670.7,
+                797.8,
+                851.8
+              ],
+              "observation": "YOLO 检测到 beaker",
+              "inference": ""
+            },
+            {
+              "name": "移液管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "手持移液管正在操作液体",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                200.0,
+                300.0,
+                250.0,
+                350.0
+              ],
+              "bbox_norm_xyxy": [
+                0.15625,
+                0.351288056206089,
+                0.1953125,
+                0.4098360655737705
+              ],
+              "instance_id": "inst_f082a790d6d44a80",
+              "id": "inst_f082a790d6d44a80",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                200.0,
+                300.0,
+                250.0,
+                350.0
+              ],
+              "observation": "手持移液管正在操作液体",
+              "inference": ""
+            },
+            {
+              "name": "锥形瓶",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "锥形瓶内有红色液体",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                150.0,
+                400.0,
+                200.0,
+                450.0
+              ],
+              "bbox_norm_xyxy": [
+                0.1171875,
+                0.468384074941452,
+                0.15625,
+                0.5269320843091335
+              ],
+              "instance_id": "inst_cfa98b6ed8816e94",
+              "id": "inst_cfa98b6ed8816e94",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                150.0,
+                400.0,
+                200.0,
+                450.0
+              ],
+              "observation": "锥形瓶内有红色液体",
+              "inference": ""
+            },
+            {
+              "name": "烧杯",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "烧杯内有黑色液体",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                100.0,
+                500.0,
+                150.0,
+                550.0
+              ],
+              "bbox_norm_xyxy": [
+                0.078125,
+                0.585480093676815,
+                0.1171875,
+                0.6440281030444965
+              ],
+              "instance_id": "inst_0a25b30e8ad29332",
+              "id": "inst_0a25b30e8ad29332",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                100.0,
+                500.0,
+                150.0,
+                550.0
+              ],
+              "observation": "烧杯内有黑色液体",
+              "inference": ""
+            },
+            {
+              "name": "试管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "试管内有透明液体",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                50.0,
+                600.0,
+                100.0,
+                650.0
+              ],
+              "bbox_norm_xyxy": [
+                0.0390625,
+                0.702576112412178,
+                0.078125,
+                0.7611241217798594
+              ],
+              "instance_id": "inst_e58e53996662859c",
+              "id": "inst_e58e53996662859c",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                50.0,
+                600.0,
+                100.0,
+                650.0
+              ],
+              "observation": "试管内有透明液体",
+              "inference": ""
+            },
+            {
+              "name": "乙醇",
+              "category": "试剂",
+              "confidence": 0.8,
+              "location": "画面(60%,90%)",
+              "evidence": "YOLO 检测到乙醇",
+              "source": "yolo",
+              "id": "乙醇",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [],
+              "observation": "YOLO 检测到乙醇",
+              "inference": ""
+            },
+            {
+              "name": "丙酮",
+              "category": "试剂",
+              "confidence": 0.8,
+              "location": "画面(62%,92%)",
+              "evidence": "YOLO 检测到丙酮",
+              "source": "yolo",
+              "id": "丙酮",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [],
+              "observation": "YOLO 检测到丙酮",
+              "inference": ""
+            }
+          ],
+          "relations": [
+            {
+              "left_id": "inst_4ae9a4c131c7b3e7",
+              "right_id": "inst_88959400dff8736b",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": false,
+              "confidence": 0.8
+            },
+            {
+              "left_id": "inst_88959400dff8736b",
+              "right_id": "inst_41af03a93f235523",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": false,
+              "confidence": 0.8
+            }
+          ],
+          "spills": [],
+          "obstructions": [
+            {
+              "id": "1",
+              "kind": "bench",
+              "location": "center",
+              "confidence": 0.9,
+              "obstructs": true,
+              "in_walkway": true,
+              "blocks_path": false,
+              "blocks_exit": false,
+              "source": "obstruction_precheck"
+            }
+          ],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [
+            {
+              "person_id": "person_1",
+              "location": "画面(10%,20%)",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": true,
+              "gloves": true,
+              "coat": true,
+              "confidence": 0.8,
+              "task_type": "chemical_handling",
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            },
+            {
+              "person_id": "person_2",
+              "location": "画面(30%,40%)",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": true,
+              "gloves": true,
+              "coat": true,
+              "confidence": 0.8,
+              "task_type": "chemical_handling",
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            }
+          ],
+          "reagent_checks": [
+            {
+              "item_id": "inst_4ae9a4c131c7b3e7",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 0.8
+            },
+            {
+              "item_id": "inst_88959400dff8736b",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 0.8
+            },
+            {
+              "item_id": "inst_41af03a93f235523",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 0.8
+            },
+            {
+              "item_id": "inst_4ae9a4c131c7b3e7",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on laboratory bench",
+              "confidence": 1.0
+            },
+            {
+              "item_id": "inst_88959400dff8736b",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on laboratory bench",
+              "confidence": 1.0
+            },
+            {
+              "item_id": "inst_41af03a93f235523",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on laboratory bench",
+              "confidence": 1.0
+            },
+            {
+              "item_id": "inst_f082a790d6d44a80",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "in hand",
+              "confidence": 1.0
+            },
+            {
+              "item_id": "inst_cfa98b6ed8816e94",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on laboratory bench",
+              "confidence": 1.0
+            },
+            {
+              "item_id": "inst_0a25b30e8ad29332",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on laboratory bench",
+              "confidence": 1.0
+            },
+            {
+              "item_id": "inst_e58e53996662859c",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing/detached",
+              "label_check_complete": true,
+              "label_region_visible": false,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "on laboratory bench",
+              "confidence": 1.0
+            }
+          ],
+          "zones": {},
+          "scene_zone": "实验室",
+          "scene_description": "两名穿着白色实验服的人员正在实验室中进行化学实验。",
+          "reagent_rechecked": true,
+          "source_image": "8851786.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "8851786.jpg",
+        "findings": [
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "obstruction_precheck",
+                "value": {
+                  "id": "1",
+                  "kind": "bench",
+                  "location": "center",
+                  "confidence": 0.9,
+                  "obstructs": true,
+                  "in_walkway": true,
+                  "blocks_path": false,
+                  "blocks_exit": false,
+                  "source": "obstruction_precheck"
+                }
+              }
+            ],
+            "location": "center",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "8851786.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "1",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "center",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "obstruction_precheck",
+                    "value": {
+                      "id": "1",
+                      "kind": "bench",
+                      "location": "center",
+                      "confidence": 0.9,
+                      "obstructs": true,
+                      "in_walkway": true,
+                      "blocks_path": false,
+                      "blocks_exit": false,
+                      "source": "obstruction_precheck"
+                    }
+                  }
+                ],
+                "source_image": "8851786.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "effective": 0,
+    "by_status": {
+      "rejected": 1
+    },
+    "by_severity": {
+      "uncertain": 1
+    },
+    "high_risk": 0,
+    "needs_human_review": 1,
+    "conflict_count": 1,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 7,
+    "instrument_count": 7,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 0,
+    "process_state_count": 1,
+    "sensor_risk_count": 0
+  },
+  "findings": [
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "center",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "8851786.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "obstruction_precheck",
+          "value": {
+            "id": "1",
+            "kind": "bench",
+            "location": "center",
+            "confidence": 0.9,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": false,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "conical_flask",
+            "category": "其他仪器",
+            "confidence": 0.84,
+            "location": "画面(65%,91%)",
+            "evidence": "YOLO 检测到 conical_flask",
+            "source": "yolo",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              791.4,
+              704.9,
+              884.6,
+              851.5
+            ],
+            "bbox_norm_xyxy": [
+              0.61828125,
+              0.8254098360655737,
+              0.6910937500000001,
+              0.997072599531616
+            ],
+            "instance_id": "inst_4ae9a4c131c7b3e7",
+            "id": "inst_4ae9a4c131c7b3e7",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              791.4,
+              704.9,
+              884.6,
+              851.5
+            ],
+            "observation": "YOLO 检测到 conical_flask",
+            "inference": ""
+          },
+          {
+            "name": "conical_flask",
+            "category": "其他仪器",
+            "confidence": 0.728,
+            "location": "画面(52%,88%)",
+            "evidence": "YOLO 检测到 conical_flask",
+            "source": "yolo",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              624.1,
+              672.1,
+              706.6,
+              833.5
+            ],
+            "bbox_norm_xyxy": [
+              0.48757812500000003,
+              0.7870023419203748,
+              0.55203125,
+              0.9759953161592506
+            ],
+            "instance_id": "inst_88959400dff8736b",
+            "id": "inst_88959400dff8736b",
+            "class_id": "",
+            "kind": "其他仪器",
+            "bbox": [
+              624.1,
+              672.1,
+              706.6,
+              833.5
+            ],
+            "observation": "YOLO 检测到 conical_flask",
+            "inference": ""
+          },
+          {
+            "name": "烧杯",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.428,
+            "location": "画面(59%,89%)",
+            "evidence": "YOLO 检测到 beaker",
+            "source": "yolo",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              704.5,
+              670.7,
+              797.8,
+              851.8
+            ],
+            "bbox_norm_xyxy": [
+              0.550390625,
+              0.7853629976580797,
+              0.62328125,
+              0.997423887587822
+            ],
+            "instance_id": "inst_41af03a93f235523",
+            "id": "inst_41af03a93f235523",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              704.5,
+              670.7,
+              797.8,
+              851.8
+            ],
+            "observation": "YOLO 检测到 beaker",
+            "inference": ""
+          },
+          {
+            "name": "移液管",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "桌面上",
+            "evidence": "手持移液管正在操作液体",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              200.0,
+              300.0,
+              250.0,
+              350.0
+            ],
+            "bbox_norm_xyxy": [
+              0.15625,
+              0.351288056206089,
+              0.1953125,
+              0.4098360655737705
+            ],
+            "instance_id": "inst_f082a790d6d44a80",
+            "id": "inst_f082a790d6d44a80",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              200.0,
+              300.0,
+              250.0,
+              350.0
+            ],
+            "observation": "手持移液管正在操作液体",
+            "inference": ""
+          },
+          {
+            "name": "锥形瓶",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "桌面上",
+            "evidence": "锥形瓶内有红色液体",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              150.0,
+              400.0,
+              200.0,
+              450.0
+            ],
+            "bbox_norm_xyxy": [
+              0.1171875,
+              0.468384074941452,
+              0.15625,
+              0.5269320843091335
+            ],
+            "instance_id": "inst_cfa98b6ed8816e94",
+            "id": "inst_cfa98b6ed8816e94",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              150.0,
+              400.0,
+              200.0,
+              450.0
+            ],
+            "observation": "锥形瓶内有红色液体",
+            "inference": ""
+          },
+          {
+            "name": "烧杯",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "桌面上",
+            "evidence": "烧杯内有黑色液体",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              100.0,
+              500.0,
+              150.0,
+              550.0
+            ],
+            "bbox_norm_xyxy": [
+              0.078125,
+              0.585480093676815,
+              0.1171875,
+              0.6440281030444965
+            ],
+            "instance_id": "inst_0a25b30e8ad29332",
+            "id": "inst_0a25b30e8ad29332",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              100.0,
+              500.0,
+              150.0,
+              550.0
+            ],
+            "observation": "烧杯内有黑色液体",
+            "inference": ""
+          },
+          {
+            "name": "试管",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "桌面上",
+            "evidence": "试管内有透明液体",
+            "source": "vlm",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              50.0,
+              600.0,
+              100.0,
+              650.0
+            ],
+            "bbox_norm_xyxy": [
+              0.0390625,
+              0.702576112412178,
+              0.078125,
+              0.7611241217798594
+            ],
+            "instance_id": "inst_e58e53996662859c",
+            "id": "inst_e58e53996662859c",
+            "class_id": "",
+            "kind": "玻璃与塑料器皿",
+            "bbox": [
+              50.0,
+              600.0,
+              100.0,
+              650.0
+            ],
+            "observation": "试管内有透明液体",
+            "inference": ""
+          },
+          {
+            "name": "乙醇",
+            "category": "试剂",
+            "confidence": 0.8,
+            "location": "画面(60%,90%)",
+            "evidence": "YOLO 检测到乙醇",
+            "source": "yolo",
+            "id": "乙醇",
+            "class_id": "",
+            "kind": "试剂",
+            "bbox": [],
+            "observation": "YOLO 检测到乙醇",
+            "inference": ""
+          },
+          {
+            "name": "丙酮",
+            "category": "试剂",
+            "confidence": 0.8,
+            "location": "画面(62%,92%)",
+            "evidence": "YOLO 检测到丙酮",
+            "source": "yolo",
+            "id": "丙酮",
+            "class_id": "",
+            "kind": "试剂",
+            "bbox": [],
+            "observation": "YOLO 检测到丙酮",
+            "inference": ""
+          }
+        ],
+        "relations": [
+          {
+            "left_id": "inst_4ae9a4c131c7b3e7",
+            "right_id": "inst_88959400dff8736b",
+            "distance_cm": null,
+            "distance_verified": false,
+            "same_surface": true,
+            "protective_barrier": false,
+            "touching": false,
+            "directly_adjacent": false,
+            "confidence": 0.8
+          },
+          {
+            "left_id": "inst_88959400dff8736b",
+            "right_id": "inst_41af03a93f235523",
+            "distance_cm": null,
+            "distance_verified": false,
+            "same_surface": true,
+            "protective_barrier": false,
+            "touching": false,
+            "directly_adjacent": false,
+            "confidence": 0.8
+          }
+        ],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "1",
+            "kind": "bench",
+            "location": "center",
+            "confidence": 0.9,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": false,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [
+          {
+            "person_id": "person_1",
+            "location": "画面(10%,20%)",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": true,
+            "gloves": true,
+            "coat": true,
+            "confidence": 0.8,
+            "task_type": "chemical_handling",
+            "check_type": "ppe",
+            "source": "ppe_precheck"
+          },
+          {
+            "person_id": "person_2",
+            "location": "画面(30%,40%)",
+            "visible": true,
+            "face_visible": true,
+            "hands_visible": true,
+            "body_visible": true,
+            "goggles": true,
+            "gloves": true,
+            "coat": true,
+            "confidence": 0.8,
+            "task_type": "chemical_handling",
+            "check_type": "ppe",
+            "source": "ppe_precheck"
+          }
+        ],
+        "reagent_checks": [
+          {
+            "item_id": "inst_4ae9a4c131c7b3e7",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌面",
+            "confidence": 0.8
+          },
+          {
+            "item_id": "inst_88959400dff8736b",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌面",
+            "confidence": 0.8
+          },
+          {
+            "item_id": "inst_41af03a93f235523",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "桌面",
+            "confidence": 0.8
+          },
+          {
+            "item_id": "inst_4ae9a4c131c7b3e7",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on laboratory bench",
+            "confidence": 1.0
+          },
+          {
+            "item_id": "inst_88959400dff8736b",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on laboratory bench",
+            "confidence": 1.0
+          },
+          {
+            "item_id": "inst_41af03a93f235523",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on laboratory bench",
+            "confidence": 1.0
+          },
+          {
+            "item_id": "inst_f082a790d6d44a80",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "in hand",
+            "confidence": 1.0
+          },
+          {
+            "item_id": "inst_cfa98b6ed8816e94",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on laboratory bench",
+            "confidence": 1.0
+          },
+          {
+            "item_id": "inst_0a25b30e8ad29332",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on laboratory bench",
+            "confidence": 1.0
+          },
+          {
+            "item_id": "inst_e58e53996662859c",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "missing/detached",
+            "label_check_complete": true,
+            "label_region_visible": false,
+            "ghs_visible": false,
+            "label_text": "",
+            "open": false,
+            "sealed": true,
+            "placement": "on laboratory bench",
+            "confidence": 1.0
+          }
+        ],
+        "zones": {},
+        "scene_zone": "实验室",
+        "scene_description": "两名穿着白色实验服的人员正在实验室中进行化学实验。",
+        "reagent_rechecked": true,
+        "source_image": "8851786.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "center",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "obstruction_precheck",
+              "value": {
+                "id": "1",
+                "kind": "bench",
+                "location": "center",
+                "confidence": 0.9,
+                "obstructs": true,
+                "in_walkway": true,
+                "blocks_path": false,
+                "blocks_exit": false,
+                "source": "obstruction_precheck"
+              }
+            }
+          ],
+          "source_image": "8851786.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "1",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    }
+  ],
+  "conflicts": [
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    }
+  ],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "conical_flask",
+      "category": "其他仪器",
+      "confidence": 0.84,
+      "location": "画面(65%,91%)",
+      "evidence": "YOLO 检测到 conical_flask",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        791.4,
+        704.9,
+        884.6,
+        851.5
+      ],
+      "bbox_norm_xyxy": [
+        0.61828125,
+        0.8254098360655737,
+        0.6910937500000001,
+        0.997072599531616
+      ],
+      "instance_id": "inst_4ae9a4c131c7b3e7",
+      "id": "inst_4ae9a4c131c7b3e7"
+    },
+    {
+      "name": "conical_flask",
+      "category": "其他仪器",
+      "confidence": 0.728,
+      "location": "画面(52%,88%)",
+      "evidence": "YOLO 检测到 conical_flask",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        624.1,
+        672.1,
+        706.6,
+        833.5
+      ],
+      "bbox_norm_xyxy": [
+        0.48757812500000003,
+        0.7870023419203748,
+        0.55203125,
+        0.9759953161592506
+      ],
+      "instance_id": "inst_88959400dff8736b",
+      "id": "inst_88959400dff8736b"
+    },
+    {
+      "name": "烧杯",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "烧杯内有黑色液体",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        100.0,
+        500.0,
+        150.0,
+        550.0
+      ],
+      "bbox_norm_xyxy": [
+        0.078125,
+        0.585480093676815,
+        0.1171875,
+        0.6440281030444965
+      ],
+      "instance_id": "inst_0a25b30e8ad29332",
+      "id": "inst_0a25b30e8ad29332"
+    },
+    {
+      "name": "移液管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "手持移液管正在操作液体",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        200.0,
+        300.0,
+        250.0,
+        350.0
+      ],
+      "bbox_norm_xyxy": [
+        0.15625,
+        0.351288056206089,
+        0.1953125,
+        0.4098360655737705
+      ],
+      "instance_id": "inst_f082a790d6d44a80",
+      "id": "inst_f082a790d6d44a80"
+    },
+    {
+      "name": "试管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "试管内有透明液体",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        50.0,
+        600.0,
+        100.0,
+        650.0
+      ],
+      "bbox_norm_xyxy": [
+        0.0390625,
+        0.702576112412178,
+        0.078125,
+        0.7611241217798594
+      ],
+      "instance_id": "inst_e58e53996662859c",
+      "id": "inst_e58e53996662859c"
+    },
+    {
+      "name": "锥形瓶",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "锥形瓶内有红色液体",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        150.0,
+        400.0,
+        200.0,
+        450.0
+      ],
+      "bbox_norm_xyxy": [
+        0.1171875,
+        0.468384074941452,
+        0.15625,
+        0.5269320843091335
+      ],
+      "instance_id": "inst_cfa98b6ed8816e94",
+      "id": "inst_cfa98b6ed8816e94"
+    },
+    {
+      "name": "烧杯",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.428,
+      "location": "画面(59%,89%)",
+      "evidence": "YOLO 检测到 beaker",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        704.5,
+        670.7,
+        797.8,
+        851.8
+      ],
+      "bbox_norm_xyxy": [
+        0.550390625,
+        0.7853629976580797,
+        0.62328125,
+        0.997423887587822
+      ],
+      "instance_id": "inst_41af03a93f235523",
+      "id": "inst_41af03a93f235523"
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 3 个目标；视觉模型返回 4 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签",
+  "process_states": [
+    {
+      "phase": "Homo",
+      "confidence": 0.784,
+      "bbox_xyxy": [
+        464.2,
+        0.0,
+        1277.8,
+        853.9
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "8851786.jpg"
+      ],
+      "frames_seen": 1
+    }
+  ],
+  "sensor_fusion": {},
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 8851786.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "3 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "结构化预检查补漏：reagent、flammable、spill、food"
+      ],
+      "duration_ms": 40701,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 1 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 1 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 1
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 1 个",
+      "output_summary": "确认 0 个，不确定 0 个，驳回误报 1 个，与风险分析 Agent 存在 1 处分歧",
+      "tool_calls": [],
+      "conflicts": [
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认"
+      ],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

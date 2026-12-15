@@ -1,0 +1,126 @@
+"""Focused DeepSeek second opinion for ambiguous lab-risk findings."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from models import RiskFinding
+
+PROMPTS = {
+    "ppe_missing": "检查图中做实验的人是否戴手套、护目镜、实验服。护目镜必须覆盖眼睛；推到额头、挂在脖子上、拿在手里都不算。只输出 JSON：{\"people\":[{\"gloves\":true/false/null,\"goggles\":true/false/null,\"coat\":true/false/null,\"goggles_position\":\"on_eyes|on_forehead|around_neck|in_hand|absent|unknown\",\"evidence\":\"\"}]}。",
+    "flammable_near_heat": "检查图中热源（加热板、加热套、本生灯、酒精灯等）周围是否有纸巾、纸盒、纸张、塑料瓶、塑料量筒、洗瓶等可燃物。只输出 JSON：{\"has_heat_source\":true/false,\"has_combustible_near_heat\":true/false,\"items\":[],\"evidence\":\"\"}。",
+    "food_or_drink": "检查实验台或实验区内是否有食物、饮料、水杯、餐盒等。只输出 JSON：{\"has_food_or_drink\":true/false,\"items\":[],\"evidence\":\"\"}。",
+    "reagent_management": "检查图中试剂容器的标签是否缺失、脱落或无法辨认。只输出 JSON：{\"has_label_issue\":true/false,\"containers\":[{\"label_status\":\"missing|illegible|present|unknown\",\"evidence\":\"\"}],\"evidence\":\"\"}。",
+    "spill_or_obstruction": "检查图中通道、过道、门口是否有纸箱、塑料筐、推车等障碍物阻塞，或地面是否有明显液体洒漏。只输出 JSON：{\"has_spill_or_obstruction\":true/false,\"kind\":\"spill|obstruction|none\",\"evidence\":\"\"}。",
+}
+
+
+def enabled() -> bool:
+    return (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower() in {"1", "true", "on", "yes", "all"}
+
+
+def _api_key() -> str:
+    key = os.getenv("SAFETY_FOCUSED_DS_API_KEY") or os.getenv("COMMANDCODE_API_KEY")
+    if key:
+        return key
+    try:
+        import winreg
+
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as handle:
+            return str(winreg.QueryValueEx(handle, "COMMANDCODE_API_KEY")[0])
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _trigger_types(findings: List[RiskFinding], lab_items: List[Dict[str, Any]], image_path: Optional[Path] = None) -> set[str]:
+    uncertain = {row.risk_type for row in findings if row.status == "uncertain"}
+    confirmed = {row.risk_type for row in findings if row.status == "confirmed"}
+    text = " ".join(str(row.get("name") or "") for row in lab_items).casefold()
+    triggers = set(uncertain)
+    if "显微镜" in text or "microscope" in text:
+        triggers.add("ppe_missing")
+    if any(cue in text for cue in ("加热", "heat", "hot_plate", "heating", "蜡烛", "燃烧", "明火", "火焰", "酒精灯", "本生灯")):
+        triggers.add("flammable_near_heat")
+    if image_path is not None:
+        try:
+            from PIL import Image
+            from ppe_zoom import _default_weights, _person_boxes
+
+            if _person_boxes(Image.open(image_path).convert("RGB"), _default_weights()):
+                triggers.add("ppe_missing")
+        except Exception:  # noqa: BLE001
+            pass
+    if confirmed:
+        triggers.add("food_or_drink")
+    return triggers & set(PROMPTS)
+
+
+def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
+    if risk_type == "ppe_missing":
+        for person in answer.get("people") or []:
+            if any(person.get(key) is False for key in ("gloves", "goggles", "coat")):
+                return True
+            if person.get("goggles_position") in {"on_forehead", "around_neck", "in_hand", "absent"}:
+                return True
+        return False
+    if risk_type == "flammable_near_heat":
+        return answer.get("has_heat_source") is True and answer.get("has_combustible_near_heat") is True
+    if risk_type == "food_or_drink":
+        return answer.get("has_food_or_drink") is True
+    if risk_type == "reagent_management":
+        return answer.get("has_label_issue") is True
+    return answer.get("has_spill_or_obstruction") is True
+
+
+def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[Dict[str, Any]]) -> List[RiskFinding]:
+    if not enabled():
+        return []
+    mode = (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower()
+    triggered = _trigger_types(findings, lab_items, image_path)
+    triggers = ((set(PROMPTS) - {"reagent_management"}) | triggered) if mode == "all" else triggered
+    already = {row.risk_type for row in findings if row.status == "confirmed"}
+    triggers -= already
+    if not triggers:
+        return []
+    key = _api_key()
+    if not key:
+        return []
+    from llm import OpenAICompatibleVisionLLM
+
+    llm = OpenAICompatibleVisionLLM(
+        api_key=key,
+        base_url=os.getenv("SAFETY_FOCUSED_DS_BASE_URL") or "https://api.commandcode.ai/provider/v1",
+        model=os.getenv("SAFETY_FOCUSED_DS_MODEL") or "deepseek/deepseek-v4.1-flash",
+        timeout=180,
+        max_retries=1,
+        rate_limit_retries=2,
+    )
+    llm.image_format = "data_uri"
+    llm.reasoning_effort = "off"
+    additions = []
+    for risk_type in sorted(triggers):
+        try:
+            answer = llm.analyze_images(PROMPTS[risk_type], [image_path], task=f"focused_{risk_type}")
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(answer, dict) or not _hit(risk_type, answer):
+            continue
+        evidence = str(answer.get("evidence") or "")
+        if risk_type == "ppe_missing":
+            evidence = "；".join(str(row.get("evidence") or "") for row in answer.get("people") or [] if row.get("evidence")) or evidence
+        additions.append(RiskFinding(
+            risk_type=risk_type,
+            severity="high" if risk_type in {"flammable_near_heat", "spill_or_obstruction"} else "medium",
+            evidence=f"Focused DeepSeek 复核：{evidence}",
+            location=image_path.name,
+            confidence=0.85,
+            recommendation="按对应风险类型复核现场并处置。",
+            status="confirmed",
+            source_image=image_path.name,
+            rule_ids=[f"FOCUSED-DS-{risk_type.upper()}"],
+            rule_id=f"FOCUSED-DS-{risk_type.upper()}",
+            evidence_chain=[{"fact": "Focused DeepSeek 复核", "source": "commandcode", "value": answer}],
+            review_verdict="confirmed",
+        ))
+    return additions

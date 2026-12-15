@@ -1,0 +1,4583 @@
+{
+  "sample_id": "10419527",
+  "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_raw\\10419527.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-15 22:13:32",
+  "duration_ms": 44859,
+  "frame_count": 1,
+  "model_calls": 5,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "glm-4v-flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "10419527.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "culture_dish",
+              "category": "heat_source",
+              "confidence": 0.9,
+              "location": "画面(64%,68%)",
+              "evidence": "YOLO检测到culture_dish",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                298.4,
+                675.5,
+                677.7,
+                1062.2
+              ],
+              "bbox_norm_xyxy": [
+                0.3910878112712975,
+                0.527734375,
+                0.8882044560943644,
+                0.82984375
+              ],
+              "instance_id": "inst_b1acdda4b96a6cd0",
+              "id": "inst_b1acdda4b96a6cd0",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "YOLO检测到culture_dish",
+              "inference": "",
+              "active": false,
+              "hazard_class": "",
+              "identity_source": "",
+              "material": "",
+              "validation_error": "missing_confidence"
+            },
+            {
+              "name": "culture_dish",
+              "category": "heat_source",
+              "confidence": 0.9,
+              "location": "画面(20%,55%)",
+              "evidence": "YOLO检测到culture_dish",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                0.0,
+                533.3,
+                302.2,
+                885.6
+              ],
+              "bbox_norm_xyxy": [
+                0.0,
+                0.416640625,
+                0.3960681520314548,
+                0.691875
+              ],
+              "instance_id": "inst_a6d5900e0f297888",
+              "id": "inst_a6d5900e0f297888",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "YOLO检测到culture_dish",
+              "inference": "",
+              "active": false,
+              "hazard_class": "",
+              "identity_source": "",
+              "material": "",
+              "validation_error": "missing_confidence"
+            },
+            {
+              "name": "vessel",
+              "category": "heat_source",
+              "confidence": 0.2,
+              "location": "画面(89%,40%)",
+              "evidence": "YOLO检测到vessel",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                594.3,
+                352.1,
+                760.2,
+                675.3
+              ],
+              "bbox_norm_xyxy": [
+                0.7788990825688072,
+                0.275078125,
+                0.9963302752293579,
+                0.527578125
+              ],
+              "instance_id": "inst_fc5f6c4861735f3a",
+              "id": "inst_fc5f6c4861735f3a",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "YOLO检测到vessel",
+              "inference": "",
+              "active": false,
+              "hazard_class": "",
+              "identity_source": "",
+              "material": "",
+              "validation_error": "missing_confidence"
+            },
+            {
+              "name": "culture_dish",
+              "category": "heat_source",
+              "confidence": 0.9,
+              "location": "画面(61%,30%)",
+              "evidence": "YOLO检测到culture_dish",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                307.3,
+                234.3,
+                625.9,
+                537.6
+              ],
+              "bbox_norm_xyxy": [
+                0.40275229357798165,
+                0.183046875,
+                0.8203145478374836,
+                0.42000000000000004
+              ],
+              "instance_id": "inst_6bfcae9a9c860654",
+              "id": "inst_6bfcae9a9c860654",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "YOLO检测到culture_dish",
+              "inference": "",
+              "active": false,
+              "hazard_class": "",
+              "identity_source": "",
+              "material": "",
+              "validation_error": "missing_confidence"
+            },
+            {
+              "name": "culture_dish",
+              "category": "heat_source",
+              "confidence": 0.9,
+              "location": "画面(25%,21%)",
+              "evidence": "YOLO检测到culture_dish",
+              "source": "structured_fact",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                38.0,
+                122.8,
+                347.8,
+                407.1
+              ],
+              "bbox_norm_xyxy": [
+                0.04980340760157274,
+                0.0959375,
+                0.4558322411533421,
+                0.318046875
+              ],
+              "instance_id": "inst_65a96991415b4add",
+              "id": "inst_65a96991415b4add",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "YOLO检测到culture_dish",
+              "inference": "",
+              "active": false,
+              "hazard_class": "",
+              "identity_source": "",
+              "material": "",
+              "validation_error": "missing_confidence"
+            },
+            {
+              "name": "培养皿",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "左上角",
+              "evidence": "透明圆形玻璃容器，内部有培养基",
+              "source": "structured_fact",
+              "label_text": "10^5 G#I#",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                50.0,
+                150.0,
+                200.0,
+                300.0
+              ],
+              "bbox_norm_xyxy": [
+                0.0655307994757536,
+                0.1171875,
+                0.2621231979030144,
+                0.234375
+              ],
+              "instance_id": "inst_e23b217cde2dec41",
+              "id": "inst_e23b217cde2dec41",
+              "class_id": "",
+              "kind": "培养皿",
+              "bbox": [],
+              "observation": "透明圆形玻璃容器，内部有培养基",
+              "inference": ""
+            },
+            {
+              "name": "培养皿",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "右上角",
+              "evidence": "透明圆形玻璃容器，内部有培养基",
+              "source": "structured_fact",
+              "label_text": "10^6 G#I#",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                250.0,
+                100.0,
+                400.0,
+                250.0
+              ],
+              "bbox_norm_xyxy": [
+                0.32765399737876805,
+                0.078125,
+                0.5242463958060288,
+                0.1953125
+              ],
+              "instance_id": "inst_05d249b0ab3c6d9e",
+              "id": "inst_05d249b0ab3c6d9e",
+              "class_id": "",
+              "kind": "培养皿",
+              "bbox": [],
+              "observation": "透明圆形玻璃容器，内部有培养基",
+              "inference": ""
+            },
+            {
+              "name": "培养皿",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "右下角",
+              "evidence": "透明圆形玻璃容器，内部有培养基",
+              "source": "structured_fact",
+              "label_text": "10^7 G#I#",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                350.0,
+                300.0,
+                500.0,
+                450.0
+              ],
+              "bbox_norm_xyxy": [
+                0.45871559633027525,
+                0.234375,
+                0.6553079947575361,
+                0.3515625
+              ],
+              "instance_id": "inst_87558e32dbf6a380",
+              "id": "inst_87558e32dbf6a380",
+              "class_id": "",
+              "kind": "培养皿",
+              "bbox": [],
+              "observation": "透明圆形玻璃容器，内部有培养基",
+              "inference": ""
+            },
+            {
+              "name": "培养皿",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "左下角",
+              "evidence": "透明圆形玻璃容器，内部有培养基",
+              "source": "structured_fact",
+              "label_text": "10^8 G#I#",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                100.0,
+                350.0,
+                250.0,
+                500.0
+              ],
+              "bbox_norm_xyxy": [
+                0.1310615989515072,
+                0.2734375,
+                0.32765399737876805,
+                0.390625
+              ],
+              "instance_id": "inst_5424546f0f35b30f",
+              "id": "inst_5424546f0f35b30f",
+              "class_id": "",
+              "kind": "培养皿",
+              "bbox": [],
+              "observation": "透明圆形玻璃容器，内部有培养基",
+              "inference": ""
+            }
+          ],
+          "relations": [],
+          "spills": [],
+          "obstructions": [
+            {
+              "id": "petri_dish_1",
+              "kind": "petri dish",
+              "location": "center left",
+              "confidence": 1.0,
+              "obstructs": true,
+              "in_walkway": true,
+              "blocks_path": true,
+              "blocks_exit": false,
+              "source": "obstruction_precheck"
+            },
+            {
+              "id": "petri_dish_2",
+              "kind": "petri dish",
+              "location": "top center",
+              "confidence": 1.0,
+              "obstructs": true,
+              "in_walkway": true,
+              "blocks_path": true,
+              "blocks_exit": false,
+              "source": "obstruction_precheck"
+            },
+            {
+              "id": "petri_dish_3",
+              "kind": "petri dish",
+              "location": "top right",
+              "confidence": 1.0,
+              "obstructs": true,
+              "in_walkway": true,
+              "blocks_path": true,
+              "blocks_exit": false,
+              "source": "obstruction_precheck"
+            },
+            {
+              "id": "petri_dish_4",
+              "kind": "petri dish",
+              "location": "bottom left",
+              "confidence": 1.0,
+              "obstructs": true,
+              "in_walkway": true,
+              "blocks_path": true,
+              "blocks_exit": false,
+              "source": "obstruction_precheck"
+            },
+            {
+              "id": "petri_dish_5",
+              "kind": "petri dish",
+              "location": "bottom center",
+              "confidence": 1.0,
+              "obstructs": true,
+              "in_walkway": true,
+              "blocks_path": true,
+              "blocks_exit": false,
+              "source": "obstruction_precheck"
+            }
+          ],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [],
+          "reagent_checks": [
+            {
+              "item_id": "inst_e23b217cde2dec41",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "10^5 G#I#",
+              "open": false,
+              "sealed": true,
+              "placement": "center",
+              "confidence": 0.99
+            },
+            {
+              "item_id": "inst_05d249b0ab3c6d9e",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "10^6 G#I#",
+              "open": false,
+              "sealed": true,
+              "placement": "center",
+              "confidence": 0.99
+            },
+            {
+              "item_id": "inst_87558e32dbf6a380",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "10^7 G#I#",
+              "open": false,
+              "sealed": true,
+              "placement": "center",
+              "confidence": 0.99
+            },
+            {
+              "item_id": "inst_5424546f0f35b30f",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "present",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "10^8 G#I#",
+              "open": false,
+              "sealed": true,
+              "placement": "center",
+              "confidence": 0.99
+            }
+          ],
+          "zones": {},
+          "scene_zone": "chemistry_lab",
+          "scene_description": "实验室中有五个培养皿，其中三个位于上方，两个位于下方。",
+          "reagent_rechecked": false,
+          "source_image": "10419527.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "10419527.jpg",
+        "findings": [
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "obstruction_precheck",
+                "value": {
+                  "id": "petri_dish_5",
+                  "kind": "petri dish",
+                  "location": "bottom center",
+                  "confidence": 1.0,
+                  "obstructs": true,
+                  "in_walkway": true,
+                  "blocks_path": true,
+                  "blocks_exit": false,
+                  "source": "obstruction_precheck"
+                }
+              }
+            ],
+            "location": "bottom center",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "10419527.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "petri_dish_5",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "bottom center",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "obstruction_precheck",
+                    "value": {
+                      "id": "petri_dish_5",
+                      "kind": "petri dish",
+                      "location": "bottom center",
+                      "confidence": 1.0,
+                      "obstructs": true,
+                      "in_walkway": true,
+                      "blocks_path": true,
+                      "blocks_exit": false,
+                      "source": "obstruction_precheck"
+                    }
+                  }
+                ],
+                "source_image": "10419527.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "obstruction_precheck",
+                "value": {
+                  "id": "petri_dish_4",
+                  "kind": "petri dish",
+                  "location": "bottom left",
+                  "confidence": 1.0,
+                  "obstructs": true,
+                  "in_walkway": true,
+                  "blocks_path": true,
+                  "blocks_exit": false,
+                  "source": "obstruction_precheck"
+                }
+              }
+            ],
+            "location": "bottom left",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "10419527.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "petri_dish_4",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "bottom left",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "obstruction_precheck",
+                    "value": {
+                      "id": "petri_dish_4",
+                      "kind": "petri dish",
+                      "location": "bottom left",
+                      "confidence": 1.0,
+                      "obstructs": true,
+                      "in_walkway": true,
+                      "blocks_path": true,
+                      "blocks_exit": false,
+                      "source": "obstruction_precheck"
+                    }
+                  }
+                ],
+                "source_image": "10419527.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "obstruction_precheck",
+                "value": {
+                  "id": "petri_dish_1",
+                  "kind": "petri dish",
+                  "location": "center left",
+                  "confidence": 1.0,
+                  "obstructs": true,
+                  "in_walkway": true,
+                  "blocks_path": true,
+                  "blocks_exit": false,
+                  "source": "obstruction_precheck"
+                }
+              }
+            ],
+            "location": "center left",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "10419527.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "petri_dish_1",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "center left",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "obstruction_precheck",
+                    "value": {
+                      "id": "petri_dish_1",
+                      "kind": "petri dish",
+                      "location": "center left",
+                      "confidence": 1.0,
+                      "obstructs": true,
+                      "in_walkway": true,
+                      "blocks_path": true,
+                      "blocks_exit": false,
+                      "source": "obstruction_precheck"
+                    }
+                  }
+                ],
+                "source_image": "10419527.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "obstruction_precheck",
+                "value": {
+                  "id": "petri_dish_2",
+                  "kind": "petri dish",
+                  "location": "top center",
+                  "confidence": 1.0,
+                  "obstructs": true,
+                  "in_walkway": true,
+                  "blocks_path": true,
+                  "blocks_exit": false,
+                  "source": "obstruction_precheck"
+                }
+              }
+            ],
+            "location": "top center",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "10419527.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "petri_dish_2",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "top center",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "obstruction_precheck",
+                    "value": {
+                      "id": "petri_dish_2",
+                      "kind": "petri dish",
+                      "location": "top center",
+                      "confidence": 1.0,
+                      "obstructs": true,
+                      "in_walkway": true,
+                      "blocks_path": true,
+                      "blocks_exit": false,
+                      "source": "obstruction_precheck"
+                    }
+                  }
+                ],
+                "source_image": "10419527.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "matched_rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "evidence_chain": [
+              {
+                "fact": "现场观测",
+                "source": "obstruction_precheck",
+                "value": {
+                  "id": "petri_dish_3",
+                  "kind": "petri dish",
+                  "location": "top right",
+                  "confidence": 1.0,
+                  "obstructs": true,
+                  "in_walkway": true,
+                  "blocks_path": true,
+                  "blocks_exit": false,
+                  "source": "obstruction_precheck"
+                }
+              }
+            ],
+            "location": "top right",
+            "uncertainty": "",
+            "recommendation": "移走障碍物，恢复通道和出口畅通。",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "10419527.jpg",
+            "bbox_xyxy": [],
+            "instance_id": "petri_dish_3",
+            "track_id": "",
+            "arbitration": {
+              "input": {
+                "source": "deterministic_rules",
+                "risk_type": "spill_or_obstruction",
+                "rule_id": "RR-SPILL-OBSTRUCTION-001",
+                "matched_rule_ids": [
+                  "RR-SPILL-OBSTRUCTION-001"
+                ],
+                "status": "rejected",
+                "severity": "uncertain",
+                "confidence": 0.0,
+                "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+                "location": "top right",
+                "uncertainty": "",
+                "recommendation": "移走障碍物，恢复通道和出口畅通。",
+                "evidence_chain": [
+                  {
+                    "fact": "现场观测",
+                    "source": "obstruction_precheck",
+                    "value": {
+                      "id": "petri_dish_3",
+                      "kind": "petri dish",
+                      "location": "top right",
+                      "confidence": 1.0,
+                      "obstructs": true,
+                      "in_walkway": true,
+                      "blocks_path": true,
+                      "blocks_exit": false,
+                      "source": "obstruction_precheck"
+                    }
+                  }
+                ],
+                "source_image": "10419527.jpg"
+              },
+              "review_opinion": {
+                "verdict": "rejected",
+                "reason": "确定性规则状态不允许升级",
+                "source": "deterministic"
+              },
+              "selected_source": "rules",
+              "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 5,
+    "effective": 0,
+    "by_status": {
+      "rejected": 5
+    },
+    "by_severity": {
+      "uncertain": 5
+    },
+    "high_risk": 0,
+    "needs_human_review": 5,
+    "conflict_count": 5,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 9,
+    "instrument_count": 9,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 0,
+    "process_state_count": 1,
+    "sensor_risk_count": 0
+  },
+  "findings": [
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "bottom center",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "10419527.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "obstruction_precheck",
+          "value": {
+            "id": "petri_dish_5",
+            "kind": "petri dish",
+            "location": "bottom center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(64%,68%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              298.4,
+              675.5,
+              677.7,
+              1062.2
+            ],
+            "bbox_norm_xyxy": [
+              0.3910878112712975,
+              0.527734375,
+              0.8882044560943644,
+              0.82984375
+            ],
+            "instance_id": "inst_b1acdda4b96a6cd0",
+            "id": "inst_b1acdda4b96a6cd0",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(20%,55%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              0.0,
+              533.3,
+              302.2,
+              885.6
+            ],
+            "bbox_norm_xyxy": [
+              0.0,
+              0.416640625,
+              0.3960681520314548,
+              0.691875
+            ],
+            "instance_id": "inst_a6d5900e0f297888",
+            "id": "inst_a6d5900e0f297888",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "vessel",
+            "category": "heat_source",
+            "confidence": 0.2,
+            "location": "画面(89%,40%)",
+            "evidence": "YOLO检测到vessel",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              594.3,
+              352.1,
+              760.2,
+              675.3
+            ],
+            "bbox_norm_xyxy": [
+              0.7788990825688072,
+              0.275078125,
+              0.9963302752293579,
+              0.527578125
+            ],
+            "instance_id": "inst_fc5f6c4861735f3a",
+            "id": "inst_fc5f6c4861735f3a",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到vessel",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(61%,30%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              307.3,
+              234.3,
+              625.9,
+              537.6
+            ],
+            "bbox_norm_xyxy": [
+              0.40275229357798165,
+              0.183046875,
+              0.8203145478374836,
+              0.42000000000000004
+            ],
+            "instance_id": "inst_6bfcae9a9c860654",
+            "id": "inst_6bfcae9a9c860654",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(25%,21%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              38.0,
+              122.8,
+              347.8,
+              407.1
+            ],
+            "bbox_norm_xyxy": [
+              0.04980340760157274,
+              0.0959375,
+              0.4558322411533421,
+              0.318046875
+            ],
+            "instance_id": "inst_65a96991415b4add",
+            "id": "inst_65a96991415b4add",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^5 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              50.0,
+              150.0,
+              200.0,
+              300.0
+            ],
+            "bbox_norm_xyxy": [
+              0.0655307994757536,
+              0.1171875,
+              0.2621231979030144,
+              0.234375
+            ],
+            "instance_id": "inst_e23b217cde2dec41",
+            "id": "inst_e23b217cde2dec41",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^6 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              250.0,
+              100.0,
+              400.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.32765399737876805,
+              0.078125,
+              0.5242463958060288,
+              0.1953125
+            ],
+            "instance_id": "inst_05d249b0ab3c6d9e",
+            "id": "inst_05d249b0ab3c6d9e",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^7 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              300.0,
+              500.0,
+              450.0
+            ],
+            "bbox_norm_xyxy": [
+              0.45871559633027525,
+              0.234375,
+              0.6553079947575361,
+              0.3515625
+            ],
+            "instance_id": "inst_87558e32dbf6a380",
+            "id": "inst_87558e32dbf6a380",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^8 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              100.0,
+              350.0,
+              250.0,
+              500.0
+            ],
+            "bbox_norm_xyxy": [
+              0.1310615989515072,
+              0.2734375,
+              0.32765399737876805,
+              0.390625
+            ],
+            "instance_id": "inst_5424546f0f35b30f",
+            "id": "inst_5424546f0f35b30f",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          }
+        ],
+        "relations": [],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "petri_dish_1",
+            "kind": "petri dish",
+            "location": "center left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_2",
+            "kind": "petri dish",
+            "location": "top center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_3",
+            "kind": "petri dish",
+            "location": "top right",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_4",
+            "kind": "petri dish",
+            "location": "bottom left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_5",
+            "kind": "petri dish",
+            "location": "bottom center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [],
+        "reagent_checks": [
+          {
+            "item_id": "inst_e23b217cde2dec41",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^5 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_05d249b0ab3c6d9e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^6 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_87558e32dbf6a380",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^7 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_5424546f0f35b30f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^8 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          }
+        ],
+        "zones": {},
+        "scene_zone": "chemistry_lab",
+        "scene_description": "实验室中有五个培养皿，其中三个位于上方，两个位于下方。",
+        "reagent_rechecked": false,
+        "source_image": "10419527.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "bottom center",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "obstruction_precheck",
+              "value": {
+                "id": "petri_dish_5",
+                "kind": "petri dish",
+                "location": "bottom center",
+                "confidence": 1.0,
+                "obstructs": true,
+                "in_walkway": true,
+                "blocks_path": true,
+                "blocks_exit": false,
+                "source": "obstruction_precheck"
+              }
+            }
+          ],
+          "source_image": "10419527.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "petri_dish_5",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "bottom left",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "10419527.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "obstruction_precheck",
+          "value": {
+            "id": "petri_dish_4",
+            "kind": "petri dish",
+            "location": "bottom left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(64%,68%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              298.4,
+              675.5,
+              677.7,
+              1062.2
+            ],
+            "bbox_norm_xyxy": [
+              0.3910878112712975,
+              0.527734375,
+              0.8882044560943644,
+              0.82984375
+            ],
+            "instance_id": "inst_b1acdda4b96a6cd0",
+            "id": "inst_b1acdda4b96a6cd0",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(20%,55%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              0.0,
+              533.3,
+              302.2,
+              885.6
+            ],
+            "bbox_norm_xyxy": [
+              0.0,
+              0.416640625,
+              0.3960681520314548,
+              0.691875
+            ],
+            "instance_id": "inst_a6d5900e0f297888",
+            "id": "inst_a6d5900e0f297888",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "vessel",
+            "category": "heat_source",
+            "confidence": 0.2,
+            "location": "画面(89%,40%)",
+            "evidence": "YOLO检测到vessel",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              594.3,
+              352.1,
+              760.2,
+              675.3
+            ],
+            "bbox_norm_xyxy": [
+              0.7788990825688072,
+              0.275078125,
+              0.9963302752293579,
+              0.527578125
+            ],
+            "instance_id": "inst_fc5f6c4861735f3a",
+            "id": "inst_fc5f6c4861735f3a",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到vessel",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(61%,30%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              307.3,
+              234.3,
+              625.9,
+              537.6
+            ],
+            "bbox_norm_xyxy": [
+              0.40275229357798165,
+              0.183046875,
+              0.8203145478374836,
+              0.42000000000000004
+            ],
+            "instance_id": "inst_6bfcae9a9c860654",
+            "id": "inst_6bfcae9a9c860654",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(25%,21%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              38.0,
+              122.8,
+              347.8,
+              407.1
+            ],
+            "bbox_norm_xyxy": [
+              0.04980340760157274,
+              0.0959375,
+              0.4558322411533421,
+              0.318046875
+            ],
+            "instance_id": "inst_65a96991415b4add",
+            "id": "inst_65a96991415b4add",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^5 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              50.0,
+              150.0,
+              200.0,
+              300.0
+            ],
+            "bbox_norm_xyxy": [
+              0.0655307994757536,
+              0.1171875,
+              0.2621231979030144,
+              0.234375
+            ],
+            "instance_id": "inst_e23b217cde2dec41",
+            "id": "inst_e23b217cde2dec41",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^6 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              250.0,
+              100.0,
+              400.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.32765399737876805,
+              0.078125,
+              0.5242463958060288,
+              0.1953125
+            ],
+            "instance_id": "inst_05d249b0ab3c6d9e",
+            "id": "inst_05d249b0ab3c6d9e",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^7 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              300.0,
+              500.0,
+              450.0
+            ],
+            "bbox_norm_xyxy": [
+              0.45871559633027525,
+              0.234375,
+              0.6553079947575361,
+              0.3515625
+            ],
+            "instance_id": "inst_87558e32dbf6a380",
+            "id": "inst_87558e32dbf6a380",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^8 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              100.0,
+              350.0,
+              250.0,
+              500.0
+            ],
+            "bbox_norm_xyxy": [
+              0.1310615989515072,
+              0.2734375,
+              0.32765399737876805,
+              0.390625
+            ],
+            "instance_id": "inst_5424546f0f35b30f",
+            "id": "inst_5424546f0f35b30f",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          }
+        ],
+        "relations": [],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "petri_dish_1",
+            "kind": "petri dish",
+            "location": "center left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_2",
+            "kind": "petri dish",
+            "location": "top center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_3",
+            "kind": "petri dish",
+            "location": "top right",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_4",
+            "kind": "petri dish",
+            "location": "bottom left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_5",
+            "kind": "petri dish",
+            "location": "bottom center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [],
+        "reagent_checks": [
+          {
+            "item_id": "inst_e23b217cde2dec41",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^5 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_05d249b0ab3c6d9e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^6 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_87558e32dbf6a380",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^7 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_5424546f0f35b30f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^8 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          }
+        ],
+        "zones": {},
+        "scene_zone": "chemistry_lab",
+        "scene_description": "实验室中有五个培养皿，其中三个位于上方，两个位于下方。",
+        "reagent_rechecked": false,
+        "source_image": "10419527.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "bottom left",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "obstruction_precheck",
+              "value": {
+                "id": "petri_dish_4",
+                "kind": "petri dish",
+                "location": "bottom left",
+                "confidence": 1.0,
+                "obstructs": true,
+                "in_walkway": true,
+                "blocks_path": true,
+                "blocks_exit": false,
+                "source": "obstruction_precheck"
+              }
+            }
+          ],
+          "source_image": "10419527.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "petri_dish_4",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "center left",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "10419527.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "obstruction_precheck",
+          "value": {
+            "id": "petri_dish_1",
+            "kind": "petri dish",
+            "location": "center left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(64%,68%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              298.4,
+              675.5,
+              677.7,
+              1062.2
+            ],
+            "bbox_norm_xyxy": [
+              0.3910878112712975,
+              0.527734375,
+              0.8882044560943644,
+              0.82984375
+            ],
+            "instance_id": "inst_b1acdda4b96a6cd0",
+            "id": "inst_b1acdda4b96a6cd0",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(20%,55%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              0.0,
+              533.3,
+              302.2,
+              885.6
+            ],
+            "bbox_norm_xyxy": [
+              0.0,
+              0.416640625,
+              0.3960681520314548,
+              0.691875
+            ],
+            "instance_id": "inst_a6d5900e0f297888",
+            "id": "inst_a6d5900e0f297888",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "vessel",
+            "category": "heat_source",
+            "confidence": 0.2,
+            "location": "画面(89%,40%)",
+            "evidence": "YOLO检测到vessel",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              594.3,
+              352.1,
+              760.2,
+              675.3
+            ],
+            "bbox_norm_xyxy": [
+              0.7788990825688072,
+              0.275078125,
+              0.9963302752293579,
+              0.527578125
+            ],
+            "instance_id": "inst_fc5f6c4861735f3a",
+            "id": "inst_fc5f6c4861735f3a",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到vessel",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(61%,30%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              307.3,
+              234.3,
+              625.9,
+              537.6
+            ],
+            "bbox_norm_xyxy": [
+              0.40275229357798165,
+              0.183046875,
+              0.8203145478374836,
+              0.42000000000000004
+            ],
+            "instance_id": "inst_6bfcae9a9c860654",
+            "id": "inst_6bfcae9a9c860654",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(25%,21%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              38.0,
+              122.8,
+              347.8,
+              407.1
+            ],
+            "bbox_norm_xyxy": [
+              0.04980340760157274,
+              0.0959375,
+              0.4558322411533421,
+              0.318046875
+            ],
+            "instance_id": "inst_65a96991415b4add",
+            "id": "inst_65a96991415b4add",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^5 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              50.0,
+              150.0,
+              200.0,
+              300.0
+            ],
+            "bbox_norm_xyxy": [
+              0.0655307994757536,
+              0.1171875,
+              0.2621231979030144,
+              0.234375
+            ],
+            "instance_id": "inst_e23b217cde2dec41",
+            "id": "inst_e23b217cde2dec41",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^6 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              250.0,
+              100.0,
+              400.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.32765399737876805,
+              0.078125,
+              0.5242463958060288,
+              0.1953125
+            ],
+            "instance_id": "inst_05d249b0ab3c6d9e",
+            "id": "inst_05d249b0ab3c6d9e",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^7 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              300.0,
+              500.0,
+              450.0
+            ],
+            "bbox_norm_xyxy": [
+              0.45871559633027525,
+              0.234375,
+              0.6553079947575361,
+              0.3515625
+            ],
+            "instance_id": "inst_87558e32dbf6a380",
+            "id": "inst_87558e32dbf6a380",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^8 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              100.0,
+              350.0,
+              250.0,
+              500.0
+            ],
+            "bbox_norm_xyxy": [
+              0.1310615989515072,
+              0.2734375,
+              0.32765399737876805,
+              0.390625
+            ],
+            "instance_id": "inst_5424546f0f35b30f",
+            "id": "inst_5424546f0f35b30f",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          }
+        ],
+        "relations": [],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "petri_dish_1",
+            "kind": "petri dish",
+            "location": "center left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_2",
+            "kind": "petri dish",
+            "location": "top center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_3",
+            "kind": "petri dish",
+            "location": "top right",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_4",
+            "kind": "petri dish",
+            "location": "bottom left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_5",
+            "kind": "petri dish",
+            "location": "bottom center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [],
+        "reagent_checks": [
+          {
+            "item_id": "inst_e23b217cde2dec41",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^5 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_05d249b0ab3c6d9e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^6 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_87558e32dbf6a380",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^7 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_5424546f0f35b30f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^8 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          }
+        ],
+        "zones": {},
+        "scene_zone": "chemistry_lab",
+        "scene_description": "实验室中有五个培养皿，其中三个位于上方，两个位于下方。",
+        "reagent_rechecked": false,
+        "source_image": "10419527.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "center left",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "obstruction_precheck",
+              "value": {
+                "id": "petri_dish_1",
+                "kind": "petri dish",
+                "location": "center left",
+                "confidence": 1.0,
+                "obstructs": true,
+                "in_walkway": true,
+                "blocks_path": true,
+                "blocks_exit": false,
+                "source": "obstruction_precheck"
+              }
+            }
+          ],
+          "source_image": "10419527.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "petri_dish_1",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "top center",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "10419527.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "obstruction_precheck",
+          "value": {
+            "id": "petri_dish_2",
+            "kind": "petri dish",
+            "location": "top center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(64%,68%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              298.4,
+              675.5,
+              677.7,
+              1062.2
+            ],
+            "bbox_norm_xyxy": [
+              0.3910878112712975,
+              0.527734375,
+              0.8882044560943644,
+              0.82984375
+            ],
+            "instance_id": "inst_b1acdda4b96a6cd0",
+            "id": "inst_b1acdda4b96a6cd0",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(20%,55%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              0.0,
+              533.3,
+              302.2,
+              885.6
+            ],
+            "bbox_norm_xyxy": [
+              0.0,
+              0.416640625,
+              0.3960681520314548,
+              0.691875
+            ],
+            "instance_id": "inst_a6d5900e0f297888",
+            "id": "inst_a6d5900e0f297888",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "vessel",
+            "category": "heat_source",
+            "confidence": 0.2,
+            "location": "画面(89%,40%)",
+            "evidence": "YOLO检测到vessel",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              594.3,
+              352.1,
+              760.2,
+              675.3
+            ],
+            "bbox_norm_xyxy": [
+              0.7788990825688072,
+              0.275078125,
+              0.9963302752293579,
+              0.527578125
+            ],
+            "instance_id": "inst_fc5f6c4861735f3a",
+            "id": "inst_fc5f6c4861735f3a",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到vessel",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(61%,30%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              307.3,
+              234.3,
+              625.9,
+              537.6
+            ],
+            "bbox_norm_xyxy": [
+              0.40275229357798165,
+              0.183046875,
+              0.8203145478374836,
+              0.42000000000000004
+            ],
+            "instance_id": "inst_6bfcae9a9c860654",
+            "id": "inst_6bfcae9a9c860654",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(25%,21%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              38.0,
+              122.8,
+              347.8,
+              407.1
+            ],
+            "bbox_norm_xyxy": [
+              0.04980340760157274,
+              0.0959375,
+              0.4558322411533421,
+              0.318046875
+            ],
+            "instance_id": "inst_65a96991415b4add",
+            "id": "inst_65a96991415b4add",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^5 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              50.0,
+              150.0,
+              200.0,
+              300.0
+            ],
+            "bbox_norm_xyxy": [
+              0.0655307994757536,
+              0.1171875,
+              0.2621231979030144,
+              0.234375
+            ],
+            "instance_id": "inst_e23b217cde2dec41",
+            "id": "inst_e23b217cde2dec41",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^6 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              250.0,
+              100.0,
+              400.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.32765399737876805,
+              0.078125,
+              0.5242463958060288,
+              0.1953125
+            ],
+            "instance_id": "inst_05d249b0ab3c6d9e",
+            "id": "inst_05d249b0ab3c6d9e",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^7 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              300.0,
+              500.0,
+              450.0
+            ],
+            "bbox_norm_xyxy": [
+              0.45871559633027525,
+              0.234375,
+              0.6553079947575361,
+              0.3515625
+            ],
+            "instance_id": "inst_87558e32dbf6a380",
+            "id": "inst_87558e32dbf6a380",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^8 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              100.0,
+              350.0,
+              250.0,
+              500.0
+            ],
+            "bbox_norm_xyxy": [
+              0.1310615989515072,
+              0.2734375,
+              0.32765399737876805,
+              0.390625
+            ],
+            "instance_id": "inst_5424546f0f35b30f",
+            "id": "inst_5424546f0f35b30f",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          }
+        ],
+        "relations": [],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "petri_dish_1",
+            "kind": "petri dish",
+            "location": "center left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_2",
+            "kind": "petri dish",
+            "location": "top center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_3",
+            "kind": "petri dish",
+            "location": "top right",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_4",
+            "kind": "petri dish",
+            "location": "bottom left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_5",
+            "kind": "petri dish",
+            "location": "bottom center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [],
+        "reagent_checks": [
+          {
+            "item_id": "inst_e23b217cde2dec41",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^5 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_05d249b0ab3c6d9e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^6 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_87558e32dbf6a380",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^7 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_5424546f0f35b30f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^8 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          }
+        ],
+        "zones": {},
+        "scene_zone": "chemistry_lab",
+        "scene_description": "实验室中有五个培养皿，其中三个位于上方，两个位于下方。",
+        "reagent_rechecked": false,
+        "source_image": "10419527.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "top center",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "obstruction_precheck",
+              "value": {
+                "id": "petri_dish_2",
+                "kind": "petri dish",
+                "location": "top center",
+                "confidence": 1.0,
+                "obstructs": true,
+                "in_walkway": true,
+                "blocks_path": true,
+                "blocks_exit": false,
+                "source": "obstruction_precheck"
+              }
+            }
+          ],
+          "source_image": "10419527.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "petri_dish_2",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+      "location": "top right",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "10419527.jpg",
+      "rule_ids": [
+        "RR-SPILL-OBSTRUCTION-001"
+      ],
+      "case_ids": [
+        "case_1795944757707",
+        "case_1795944757711"
+      ],
+      "rule_id": "RR-SPILL-OBSTRUCTION-001",
+      "evidence_chain": [
+        {
+          "fact": "现场观测",
+          "source": "obstruction_precheck",
+          "value": {
+            "id": "petri_dish_3",
+            "kind": "petri dish",
+            "location": "top right",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        }
+      ],
+      "rule_status": "rejected",
+      "rule_facts": {
+        "items": [
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(64%,68%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              298.4,
+              675.5,
+              677.7,
+              1062.2
+            ],
+            "bbox_norm_xyxy": [
+              0.3910878112712975,
+              0.527734375,
+              0.8882044560943644,
+              0.82984375
+            ],
+            "instance_id": "inst_b1acdda4b96a6cd0",
+            "id": "inst_b1acdda4b96a6cd0",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(20%,55%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              0.0,
+              533.3,
+              302.2,
+              885.6
+            ],
+            "bbox_norm_xyxy": [
+              0.0,
+              0.416640625,
+              0.3960681520314548,
+              0.691875
+            ],
+            "instance_id": "inst_a6d5900e0f297888",
+            "id": "inst_a6d5900e0f297888",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "vessel",
+            "category": "heat_source",
+            "confidence": 0.2,
+            "location": "画面(89%,40%)",
+            "evidence": "YOLO检测到vessel",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              594.3,
+              352.1,
+              760.2,
+              675.3
+            ],
+            "bbox_norm_xyxy": [
+              0.7788990825688072,
+              0.275078125,
+              0.9963302752293579,
+              0.527578125
+            ],
+            "instance_id": "inst_fc5f6c4861735f3a",
+            "id": "inst_fc5f6c4861735f3a",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到vessel",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(61%,30%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              307.3,
+              234.3,
+              625.9,
+              537.6
+            ],
+            "bbox_norm_xyxy": [
+              0.40275229357798165,
+              0.183046875,
+              0.8203145478374836,
+              0.42000000000000004
+            ],
+            "instance_id": "inst_6bfcae9a9c860654",
+            "id": "inst_6bfcae9a9c860654",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "culture_dish",
+            "category": "heat_source",
+            "confidence": 0.9,
+            "location": "画面(25%,21%)",
+            "evidence": "YOLO检测到culture_dish",
+            "source": "structured_fact",
+            "label_text": "",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              38.0,
+              122.8,
+              347.8,
+              407.1
+            ],
+            "bbox_norm_xyxy": [
+              0.04980340760157274,
+              0.0959375,
+              0.4558322411533421,
+              0.318046875
+            ],
+            "instance_id": "inst_65a96991415b4add",
+            "id": "inst_65a96991415b4add",
+            "class_id": "",
+            "kind": "heat_source",
+            "bbox": [],
+            "observation": "YOLO检测到culture_dish",
+            "inference": "",
+            "active": false,
+            "hazard_class": "",
+            "identity_source": "",
+            "material": "",
+            "validation_error": "missing_confidence"
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^5 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              50.0,
+              150.0,
+              200.0,
+              300.0
+            ],
+            "bbox_norm_xyxy": [
+              0.0655307994757536,
+              0.1171875,
+              0.2621231979030144,
+              0.234375
+            ],
+            "instance_id": "inst_e23b217cde2dec41",
+            "id": "inst_e23b217cde2dec41",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右上角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^6 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              250.0,
+              100.0,
+              400.0,
+              250.0
+            ],
+            "bbox_norm_xyxy": [
+              0.32765399737876805,
+              0.078125,
+              0.5242463958060288,
+              0.1953125
+            ],
+            "instance_id": "inst_05d249b0ab3c6d9e",
+            "id": "inst_05d249b0ab3c6d9e",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "右下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^7 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              350.0,
+              300.0,
+              500.0,
+              450.0
+            ],
+            "bbox_norm_xyxy": [
+              0.45871559633027525,
+              0.234375,
+              0.6553079947575361,
+              0.3515625
+            ],
+            "instance_id": "inst_87558e32dbf6a380",
+            "id": "inst_87558e32dbf6a380",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          },
+          {
+            "name": "培养皿",
+            "category": "玻璃与塑料器皿",
+            "confidence": 0.99,
+            "location": "左下角",
+            "evidence": "透明圆形玻璃容器，内部有培养基",
+            "source": "structured_fact",
+            "label_text": "10^8 G#I#",
+            "inventory_id": "",
+            "uncertainty": "",
+            "source_images": [],
+            "frames_seen": 1,
+            "bbox_xyxy": [
+              100.0,
+              350.0,
+              250.0,
+              500.0
+            ],
+            "bbox_norm_xyxy": [
+              0.1310615989515072,
+              0.2734375,
+              0.32765399737876805,
+              0.390625
+            ],
+            "instance_id": "inst_5424546f0f35b30f",
+            "id": "inst_5424546f0f35b30f",
+            "class_id": "",
+            "kind": "培养皿",
+            "bbox": [],
+            "observation": "透明圆形玻璃容器，内部有培养基",
+            "inference": ""
+          }
+        ],
+        "relations": [],
+        "spills": [],
+        "obstructions": [
+          {
+            "id": "petri_dish_1",
+            "kind": "petri dish",
+            "location": "center left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_2",
+            "kind": "petri dish",
+            "location": "top center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_3",
+            "kind": "petri dish",
+            "location": "top right",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_4",
+            "kind": "petri dish",
+            "location": "bottom left",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          },
+          {
+            "id": "petri_dish_5",
+            "kind": "petri dish",
+            "location": "bottom center",
+            "confidence": 1.0,
+            "obstructs": true,
+            "in_walkway": true,
+            "blocks_path": true,
+            "blocks_exit": false,
+            "source": "obstruction_precheck"
+          }
+        ],
+        "inventory": [
+          {
+            "item_id": "item_001",
+            "name": "乙醇",
+            "aliases": [
+              "酒精",
+              "ethanol"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "易燃，闪点约 13 ℃，易挥发",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "常配 75% 消毒液；废液单独收集",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_002",
+            "name": "丙酮",
+            "aliases": [
+              "acetone"
+            ],
+            "hazard_class": "flammable",
+            "state": "liquid",
+            "container": "棕色玻璃瓶",
+            "storage": "试剂柜A-1",
+            "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "与氧化剂严禁同柜",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_003",
+            "name": "高锰酸钾",
+            "aliases": [
+              "potassium permanganate"
+            ],
+            "hazard_class": "oxidizer",
+            "state": "solid",
+            "container": "广口塑料瓶",
+            "storage": "试剂柜B-2",
+            "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "溶液现配现用",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_004",
+            "name": "盐酸",
+            "aliases": [
+              "hydrochloric acid",
+              "HCl"
+            ],
+            "hazard_class": "acid",
+            "state": "liquid",
+            "container": "耐酸塑料瓶",
+            "storage": "试剂柜B-1",
+            "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+            "risk_types": [
+              "reagent_management"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "稀释时酸入水，不可反向",
+            "times_updated": 1
+          },
+          {
+            "item_id": "item_005",
+            "name": "甘油",
+            "aliases": [
+              "丙三醇",
+              "glycerol",
+              "glycerin"
+            ],
+            "hazard_class": "organic",
+            "state": "liquid",
+            "container": "塑料瓶",
+            "storage": "试剂柜C",
+            "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+            "risk_types": [
+              "flammable_near_heat"
+            ],
+            "annotated_by": "示例数据",
+            "annotated_at": "2026-11-29 15:52:00",
+            "notes": "",
+            "times_updated": 1
+          }
+        ],
+        "chemical_equalities": [],
+        "ppe_checks": [],
+        "reagent_checks": [
+          {
+            "item_id": "inst_e23b217cde2dec41",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^5 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_05d249b0ab3c6d9e",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^6 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_87558e32dbf6a380",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^7 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          },
+          {
+            "item_id": "inst_5424546f0f35b30f",
+            "check_type": "label",
+            "source": "label_precheck",
+            "label_status": "present",
+            "label_check_complete": true,
+            "label_region_visible": true,
+            "ghs_visible": false,
+            "label_text": "10^8 G#I#",
+            "open": false,
+            "sealed": true,
+            "placement": "center",
+            "confidence": 0.99
+          }
+        ],
+        "zones": {},
+        "scene_zone": "chemistry_lab",
+        "scene_description": "实验室中有五个培养皿，其中三个位于上方，两个位于下方。",
+        "reagent_rechecked": false,
+        "source_image": "10419527.jpg"
+      },
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "spill_or_obstruction",
+          "rule_id": "RR-SPILL-OBSTRUCTION-001",
+          "matched_rule_ids": [
+            "RR-SPILL-OBSTRUCTION-001"
+          ],
+          "status": "rejected",
+          "severity": "uncertain",
+          "confidence": 0.0,
+          "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+          "location": "top right",
+          "uncertainty": "",
+          "recommendation": "移走障碍物，恢复通道和出口畅通。",
+          "evidence_chain": [
+            {
+              "fact": "现场观测",
+              "source": "obstruction_precheck",
+              "value": {
+                "id": "petri_dish_3",
+                "kind": "petri dish",
+                "location": "top right",
+                "confidence": 1.0,
+                "obstructs": true,
+                "in_walkway": true,
+                "blocks_path": true,
+                "blocks_exit": false,
+                "source": "obstruction_precheck"
+              }
+            }
+          ],
+          "source_image": "10419527.jpg"
+        },
+        "review_opinion": {
+          "verdict": "rejected",
+          "reason": "确定性规则状态不允许升级",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "调度采纳复核驳回：确定性规则状态不允许升级"
+      },
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "petri_dish_3",
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    }
+  ],
+  "conflicts": [
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    }
+  ],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "culture_dish",
+      "category": "其他仪器",
+      "confidence": 0.817,
+      "location": "画面(64%,68%)",
+      "evidence": "YOLO 检测到 culture_dish",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        298.4,
+        675.5,
+        677.7,
+        1062.2
+      ],
+      "bbox_norm_xyxy": [
+        0.3910878112712975,
+        0.527734375,
+        0.8882044560943644,
+        0.82984375
+      ],
+      "instance_id": "inst_b1acdda4b96a6cd0",
+      "id": "inst_b1acdda4b96a6cd0"
+    },
+    {
+      "name": "culture_dish",
+      "category": "其他仪器",
+      "confidence": 0.676,
+      "location": "画面(20%,55%)",
+      "evidence": "YOLO 检测到 culture_dish",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        0.0,
+        533.3,
+        302.2,
+        885.6
+      ],
+      "bbox_norm_xyxy": [
+        0.0,
+        0.416640625,
+        0.3960681520314548,
+        0.691875
+      ],
+      "instance_id": "inst_a6d5900e0f297888",
+      "id": "inst_a6d5900e0f297888"
+    },
+    {
+      "name": "vessel",
+      "category": "其他仪器",
+      "confidence": 0.591,
+      "location": "画面(89%,40%)",
+      "evidence": "YOLO 检测到 vessel",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        594.3,
+        352.1,
+        760.2,
+        675.3
+      ],
+      "bbox_norm_xyxy": [
+        0.7788990825688072,
+        0.275078125,
+        0.9963302752293579,
+        0.527578125
+      ],
+      "instance_id": "inst_fc5f6c4861735f3a",
+      "id": "inst_fc5f6c4861735f3a"
+    },
+    {
+      "name": "culture_dish",
+      "category": "其他仪器",
+      "confidence": 0.396,
+      "location": "画面(61%,30%)",
+      "evidence": "YOLO 检测到 culture_dish",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        307.3,
+        234.3,
+        625.9,
+        537.6
+      ],
+      "bbox_norm_xyxy": [
+        0.40275229357798165,
+        0.183046875,
+        0.8203145478374836,
+        0.42000000000000004
+      ],
+      "instance_id": "inst_6bfcae9a9c860654",
+      "id": "inst_6bfcae9a9c860654"
+    },
+    {
+      "name": "culture_dish",
+      "category": "其他仪器",
+      "confidence": 0.383,
+      "location": "画面(25%,21%)",
+      "evidence": "YOLO 检测到 culture_dish",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        38.0,
+        122.8,
+        347.8,
+        407.1
+      ],
+      "bbox_norm_xyxy": [
+        0.04980340760157274,
+        0.0959375,
+        0.4558322411533421,
+        0.318046875
+      ],
+      "instance_id": "inst_65a96991415b4add",
+      "id": "inst_65a96991415b4add"
+    },
+    {
+      "name": "培养皿",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "右上角",
+      "evidence": "透明圆形玻璃容器，内部有培养基",
+      "source": "vlm",
+      "label_text": "10^6 G#I#",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        250.0,
+        100.0,
+        400.0,
+        250.0
+      ],
+      "bbox_norm_xyxy": [
+        0.32765399737876805,
+        0.078125,
+        0.5242463958060288,
+        0.1953125
+      ],
+      "instance_id": "inst_05d249b0ab3c6d9e",
+      "id": "inst_05d249b0ab3c6d9e"
+    },
+    {
+      "name": "培养皿",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "左下角",
+      "evidence": "透明圆形玻璃容器，内部有培养基",
+      "source": "vlm",
+      "label_text": "10^8 G#I#",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        100.0,
+        350.0,
+        250.0,
+        500.0
+      ],
+      "bbox_norm_xyxy": [
+        0.1310615989515072,
+        0.2734375,
+        0.32765399737876805,
+        0.390625
+      ],
+      "instance_id": "inst_5424546f0f35b30f",
+      "id": "inst_5424546f0f35b30f"
+    },
+    {
+      "name": "培养皿",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "右下角",
+      "evidence": "透明圆形玻璃容器，内部有培养基",
+      "source": "vlm",
+      "label_text": "10^7 G#I#",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        350.0,
+        300.0,
+        500.0,
+        450.0
+      ],
+      "bbox_norm_xyxy": [
+        0.45871559633027525,
+        0.234375,
+        0.6553079947575361,
+        0.3515625
+      ],
+      "instance_id": "inst_87558e32dbf6a380",
+      "id": "inst_87558e32dbf6a380"
+    },
+    {
+      "name": "培养皿",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "左上角",
+      "evidence": "透明圆形玻璃容器，内部有培养基",
+      "source": "vlm",
+      "label_text": "10^5 G#I#",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        50.0,
+        150.0,
+        200.0,
+        300.0
+      ],
+      "bbox_norm_xyxy": [
+        0.0655307994757536,
+        0.1171875,
+        0.2621231979030144,
+        0.234375
+      ],
+      "instance_id": "inst_e23b217cde2dec41",
+      "id": "inst_e23b217cde2dec41"
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 5 个目标；视觉模型返回 4 项物品；OCR 完成，读取 1 个文本块，确认 0 个试剂标签",
+  "process_states": [
+    {
+      "phase": "Residue",
+      "confidence": 0.805,
+      "bbox_xyxy": [
+        0.0,
+        0.0,
+        762.0,
+        1264.4
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "10419527.jpg"
+      ],
+      "frames_seen": 1
+    }
+  ],
+  "sensor_fusion": {},
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 10419527.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "5 次 VLM 获取结构化事实，规则候选 5 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：flammable",
+        "补漏后缺失 confidence 定点重试"
+      ],
+      "duration_ms": 37560,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 5 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 5 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 5
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 1,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 5 个",
+      "output_summary": "确认 0 个，不确定 0 个，驳回误报 5 个，与风险分析 Agent 存在 5 处分歧",
+      "tool_calls": [],
+      "conflicts": [
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+        "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认"
+      ],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

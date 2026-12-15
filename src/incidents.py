@@ -26,6 +26,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import time
 import re
 import sqlite3
 import threading
@@ -341,9 +342,17 @@ class IncidentService:
         if self.path is not None:
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                with self._connect() as conn:
-                    conn.execute("PRAGMA journal_mode = WAL")
-                    self._ensure_schema(conn)
+                deadline = time.monotonic() + 30
+                while True:
+                    try:
+                        with self._connect() as conn:
+                            conn.execute("PRAGMA journal_mode = WAL")
+                            self._ensure_schema(conn)
+                        break
+                    except sqlite3.OperationalError as exc:
+                        if "locked" not in str(exc).lower() or time.monotonic() >= deadline:
+                            raise
+                        time.sleep(0.1)
                 self._backend = "sqlite"
                 self._degraded_reason = ""
             except (OSError, sqlite3.Error) as exc:
