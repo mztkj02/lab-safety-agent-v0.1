@@ -123,3 +123,4 @@
 - 第 533 轮四模评审：abstain 需保留系统输出统计；other 不进共享白名单，拆具名风险。已补 abstain ID/阳性/无效统计和 Markdown 展示；试点仅推理完成，不能宣称评测通过。
 - 已将 other 拆为 packaging_damage/container_bulging，接入注册表、规则、focused prompt 和策略；4 张试点 packaging_damage 2 TP/1 FP、container_bulging 1 FN。#9 实为绷带卷，用户“鼓胀罐头”与模型轮廓规整判断冲突，已标待仲裁。全量 681 passed。
 - 第 534 轮四模评审后修复：triggered 模式生效；all 默认关闭新风险自动复核；container_bulging 升为 high；新规则增加专用预检来源白名单。全量 684 passed。
+- 标注规范正式废弃 other，改用 packaging_damage/container_bulging；校验器对 other 给出弃用警告。

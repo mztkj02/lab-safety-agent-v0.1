@@ -14,6 +14,7 @@ ALLOWED_TYPES = {"ppe_missing", "flammable_near_heat", "food_or_drink", "reagent
 def main() -> int:
     rows = list(csv.DictReader(LABELS.open(encoding="utf-8-sig")))
     errors = []
+    warnings = []
     files = set()
     counts = Counter({label: 0 for label in ("normal", "risk", "abstain")})
     for row in rows:
@@ -28,13 +29,15 @@ def main() -> int:
             errors.append(f"{index}: invalid label {label}")
         if label == "risk" and risk_type not in ALLOWED_TYPES:
             errors.append(f"{index}: risk requires valid risk_type")
+        if label == "risk" and risk_type == "other":
+            warnings.append(f"{index}: other is deprecated; prefer a named risk type")
         if label in {"risk", "abstain"} and not notes:
             errors.append(f"{index}: {label} requires notes")
         if row["file"] in files:
             errors.append(f"{index}: duplicate file")
         files.add(row["file"])
     labeled = sum(counts.values())
-    report = {"total": len(rows), "labeled": labeled, "complete": labeled == len(rows), "counts": dict(counts), "errors": errors, "ok": not errors}
+    report = {"total": len(rows), "labeled": labeled, "complete": labeled == len(rows), "counts": dict(counts), "warnings": warnings, "errors": errors, "ok": not errors}
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     return 0 if not errors else 1
