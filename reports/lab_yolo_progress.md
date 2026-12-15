@@ -100,3 +100,4 @@
 - 干净专家路由独立 test 一次评测：mAP@50 0.7790、mAP@50:95 0.5963（933 张 / 2,073 实例）。未达到 90% 验收线；test 已使用，后续不再据此调参。
 - Focused DeepSeek 单风险复核全量 43 张：20 TP/0 FN/10 FP；接入管线后 all 模式对 reagent_management 保留触发条件，其余 4 类全量复核，保存结果裁剪复算 20 TP/0 FN/7 FP（条件漏报 0%，正常误报 30.4%）。运行时通过 SAFETY_FOCUSED_DS_REVIEW=triggered|all 显式开启，默认关闭。
 - 修复跨进程 IncidentService 初始化锁竞争导致静默回退内存、事件计数丢失的问题；全量 677 passed。
+- 当前干净专家路由（8 分支）实测约 2.81 FPS、峰值显存 0.94 GB，仍满足监控流 ≥1 FPS。
