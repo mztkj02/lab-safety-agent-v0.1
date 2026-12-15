@@ -140,3 +140,4 @@
 - 第 542 轮四模评审：暂停增发，等已发批次回标；C01–C12 仅硬负例，第3批可不标，保留一个标注入口。
 - 标签合并新增 other 未覆盖风险出口：单列 *_uncovered.csv，不混入主评测，也不映射为 abstain。
 - 第 543 轮四模评审后 other 分流前也查重；uncovered 原子写并清理残留；新增 complete/evaluation_ready，当前无 normal 负样本，尚不可评测。
+- YOLO26m baseline/v7_clean/v12_clean 权重平均实验：val 0.5222/0.4127，低于基线，否决。
