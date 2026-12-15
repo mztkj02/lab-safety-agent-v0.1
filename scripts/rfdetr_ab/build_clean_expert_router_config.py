@@ -11,7 +11,9 @@ METRIC_FILES = {
     "yolo": "baseline_yolo_coco_protocol.json",
     "yolo_tta": "yolo_tta_coco_protocol.json",
     "v7clean": "v7clean_coco_protocol.json",
+    "v7clean_tta": "v7clean_tta_coco_protocol.json",
     "v12clean": "v12clean_coco_protocol.json",
+    "v12clean_tta": "v12clean_tta_coco_protocol.json",
     "yolol": "yolol_coco_protocol.json",
     "rf640": "eval_rfdetr_nano_640_e10_best.json",
     "rf704": "eval_rfdetr_nano_704_eval.json",
@@ -22,7 +24,9 @@ WEIGHTS = {
     "yolo": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
     "yolo_tta": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
     "v7clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_clean_targeted_e10\weights\best.pt",
+    "v7clean_tta": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_clean_targeted_e10\weights\best.pt",
     "v12clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v12_clean_lowap_e10\weights\best.pt",
+    "v12clean_tta": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v12_clean_lowap_e10\weights\best.pt",
     "yolol": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26l_v4_strict_v2_e30\weights\best.pt",
     "rf640": r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth",
     "rf704": r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth",
@@ -52,7 +56,7 @@ def main() -> None:
                 "weights": WEIGHTS[branch],
                 "resolution": RESOLUTIONS.get(branch, 640),
                 "classes": sorted(classes),
-                **({"augment": True} if branch == "yolo_tta" else {}),
+                **({"augment": True} if branch.endswith("_tta") else {}),
             }
             for branch, classes in assignments.items()
         },
