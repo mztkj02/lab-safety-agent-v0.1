@@ -241,12 +241,22 @@ def evaluate_run(
     failed_risk_samples = 0
     failed_normal_samples = 0
     fp_on_normal = 0
+    abstain_label_ids: List[str] = []
+    abstain_label_positive_samples = 0
+    abstain_label_positive_count = 0
+    abstain_label_invalid_samples = 0
 
     total_samples = len(labels)
     abstain_label_samples = sum(1 for true_set in labels.values() if true_set == {ABSTAIN})
     evaluated_samples = total_samples - abstain_label_samples
     for sample_id, true_set in labels.items():
         if true_set == {ABSTAIN}:
+            pred_all = predictions.get(sample_id)
+            positive, _, _, invalid = _prediction_sets(pred_all)
+            abstain_label_ids.append(sample_id)
+            abstain_label_positive_samples += bool(positive)
+            abstain_label_positive_count += len(positive)
+            abstain_label_invalid_samples += bool(invalid)
             continue
         true_risks = _true_risks(true_set)
         pred_all = predictions.get(sample_id)
@@ -352,13 +362,17 @@ def evaluate_run(
         "sample_count": total_samples,
         "evaluated_samples": evaluated_samples,
         "abstain_label_samples": abstain_label_samples,
+        "abstain_label_ids": sorted(abstain_label_ids),
+        "abstain_label_positive_samples": abstain_label_positive_samples,
+        "abstain_label_positive_count": abstain_label_positive_count,
+        "abstain_label_invalid_samples": abstain_label_invalid_samples,
         "analyzed_samples": analyzed_samples,
         "predicted_samples": len(predictions),
         "failed_samples": len(failed_samples),
         "failed_sample_ids": sorted(failed_samples),
         "missing_samples": len(missing_samples),
         "missing_sample_ids": sorted(missing_samples),
-        "missing_rate": round(_div(len(missing_samples), total_samples), 4),
+        "missing_rate": round(_div(len(missing_samples), evaluated_samples), 4),
         "failed_risk_samples": failed_risk_samples,
         "failed_normal_samples": failed_normal_samples,
         "failure_rate": round(_div(len(failed_samples), evaluated_samples), 4),
@@ -490,8 +504,8 @@ def _mean(values: List[float]) -> float:
 
 def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
     lines = ["# 评测结果", "", "## 总体对比", ""]
-    lines.append("| 实验组 | 样本数 | 分析失败 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 样本漏报率 | 条件漏报率 | 正常误报率 | 无效预测 | 弃权率 |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| 实验组 | 样本数 | 分析失败 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 样本漏报率 | 条件漏报率 | 正常误报率 | 无效预测 | 弃权率 | 不可判定标签 |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name, _, m in runs:
         failed = m.get("failed_samples", 0)
         failed_txt = f"{failed} ({m.get('failure_rate', 0):.1%})" if failed else "0"
@@ -501,7 +515,7 @@ def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
             f"| {name} | {m['sample_count']} | {failed_txt} | {m['macro']['precision']:.3f} | {m['macro']['recall']:.3f} "
             f"| {m['macro']['f1']:.3f} | {ci_txt} | {m['micro']['f1']:.3f} | {m['sample_miss_rate']:.3f} "
             f"| {m['risk_conditional_miss_rate']:.3f} | {m['false_positive_rate_on_normal']:.3f} "
-            f"| {m['invalid_prediction_samples']} | {m['abstain_rate']:.3f} |"
+            f"| {m['invalid_prediction_samples']} | {m['abstain_rate']:.3f} | {m.get('abstain_label_samples', 0)} |"
         )
 
     if any(m.get("bootstrap") for _, _, m in runs):
@@ -519,6 +533,15 @@ def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
             "> 正常失败单列为失败，不冒充正确正常样本。`failure_rate` 与漏报率同时报告。",
             "> 每组的失败样本编号见 `comparison.json` 的 `failed_sample_ids`。",
         ])
+
+    for name, _, m in runs:
+        if m.get("abstain_label_ids"):
+            lines.extend([
+                "",
+                f"> **{name} 不可判定标签**：{', '.join(m['abstain_label_ids'])}；"
+                f"其中系统报阳性 {m.get('abstain_label_positive_samples', 0)} 张、"
+                f"阳性结论 {m.get('abstain_label_positive_count', 0)} 条。",
+            ])
 
     lines.extend([
         "",

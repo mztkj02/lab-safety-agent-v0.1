@@ -115,6 +115,9 @@ def test_abstain_labels_are_excluded_from_risk_metrics():
     assert metrics["risk_samples"] == 1
     assert metrics["normal_samples"] == 1
     assert metrics["totals"] == {"tp": 1, "fp": 0, "fn": 0}
+    assert metrics["abstain_label_ids"] == ["a1"]
+    assert metrics["abstain_label_positive_samples"] == 1
+    assert metrics["abstain_label_positive_count"] == 1
 
 
 def test_conditional_miss_rate_uses_risk_instances_not_normal_samples():
