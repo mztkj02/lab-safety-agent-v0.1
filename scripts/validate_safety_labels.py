@@ -1,0 +1,43 @@
+from __future__ import annotations
+
+import csv
+import json
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LABELS = ROOT / "reports" / "safety_test" / "human_labels_template.csv"
+OUT = ROOT / "reports" / "safety_test" / "human_labels_validation.json"
+ALLOWED_TYPES = {"ppe_missing", "flammable_near_heat", "food_or_drink", "reagent_management", "spill_or_obstruction", "other"}
+
+
+def main() -> int:
+    rows = list(csv.DictReader(LABELS.open(encoding="utf-8-sig")))
+    errors = []
+    files = set()
+    counts = Counter()
+    for row in rows:
+        index = row["index"]
+        label = (row["human_label"] or "").strip()
+        risk_type = (row["risk_type"] or "").strip()
+        notes = (row["notes"] or "").strip()
+        if not label:
+            continue
+        counts[label] += 1
+        if label not in {"normal", "risk", "abstain"}:
+            errors.append(f"{index}: invalid label {label}")
+        if label == "risk" and risk_type not in ALLOWED_TYPES:
+            errors.append(f"{index}: risk requires valid risk_type")
+        if label in {"risk", "abstain"} and not notes:
+            errors.append(f"{index}: {label} requires notes")
+        if row["file"] in files:
+            errors.append(f"{index}: duplicate file")
+        files.add(row["file"])
+    report = {"total": len(rows), "labeled": sum(counts.values()), "counts": dict(counts), "errors": errors, "ok": not errors}
+    OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False))
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
