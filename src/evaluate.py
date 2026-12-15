@@ -35,6 +35,7 @@ except ImportError:  # pragma: no cover - 取决于调用方的导入路径
     )
 
 NORMAL = "normal"
+ABSTAIN = "abstain"
 INVALID_PREDICTION = "invalid_prediction"
 #: 兼容旧调用方；统一定义已迁移到 risk_registry。
 RISK_TYPES = VISUAL_RISK_TYPES
@@ -176,7 +177,7 @@ def _prediction_sets(pred_all: Optional[Dict[str, Any]]) -> Tuple[Set[str], Set[
 
 
 def _true_risks(true_set: Set[str]) -> Set[str]:
-    risks = set(true_set) - {NORMAL}
+    risks = set(true_set) - {NORMAL, ABSTAIN}
     unknown = risks - RISK_TYPE_WHITELIST
     if unknown:
         raise ValueError(f"标注包含白名单外的风险类型，不能静默创建评测类别：{sorted(unknown)}")
@@ -191,6 +192,8 @@ def _class_counts(
     """按同一套失败/白名单规则计数，供 bootstrap 复用。"""
     tp, fp, fn = Counter(), Counter(), Counter()
     for sample_id in sample_ids:
+        if labels[sample_id] == {ABSTAIN}:
+            continue
         true_risks = _true_risks(labels[sample_id])
         pred_all = predictions.get(sample_id)
         if pred_all is None or pred_all.get("failed"):
@@ -240,7 +243,11 @@ def evaluate_run(
     fp_on_normal = 0
 
     total_samples = len(labels)
+    abstain_label_samples = sum(1 for true_set in labels.values() if true_set == {ABSTAIN})
+    evaluated_samples = total_samples - abstain_label_samples
     for sample_id, true_set in labels.items():
+        if true_set == {ABSTAIN}:
+            continue
         true_risks = _true_risks(true_set)
         pred_all = predictions.get(sample_id)
         positive, abstain, rejected, invalid = _prediction_sets(pred_all)
@@ -327,7 +334,7 @@ def evaluate_run(
     total_fn = sum(fn.values())
     micro_p = _div(total_tp, total_tp + total_fp)
     micro_r = _div(total_tp, total_tp + total_fn)
-    analyzed_samples = total_samples - len(failed_samples)
+    analyzed_samples = evaluated_samples - len(failed_samples)
     sample_miss_rate = _div(len(missed_samples), risk_samples)
     conditional_recall = _div(total_tp, total_tp + total_fn)
     conditional_miss_rate = _div(total_fn, total_tp + total_fn)
@@ -336,12 +343,15 @@ def evaluate_run(
     # 成本仍只汇总成功分析的样本；失败成本单列在原始报告中，不混入成功样本均值。
     cost_scope = {
         sid for sid in labels
+        if labels[sid] != {ABSTAIN}
         if predictions.get(sid) is not None and not predictions[sid].get("failed")
     }
     cost_block = _summarize_costs(costs, cost_scope)
 
     return {
         "sample_count": total_samples,
+        "evaluated_samples": evaluated_samples,
+        "abstain_label_samples": abstain_label_samples,
         "analyzed_samples": analyzed_samples,
         "predicted_samples": len(predictions),
         "failed_samples": len(failed_samples),
@@ -351,7 +361,7 @@ def evaluate_run(
         "missing_rate": round(_div(len(missing_samples), total_samples), 4),
         "failed_risk_samples": failed_risk_samples,
         "failed_normal_samples": failed_normal_samples,
-        "failure_rate": round(_div(len(failed_samples), total_samples), 4),
+        "failure_rate": round(_div(len(failed_samples), evaluated_samples), 4),
         "risk_samples": risk_samples,
         "normal_samples": normal_samples,
         "analyzed_normal_samples": analyzed_normal_samples,
@@ -373,7 +383,7 @@ def evaluate_run(
         "invalid_prediction_count": invalid_prediction_count,
         "invalid_prediction_samples": len(invalid_samples),
         "invalid_prediction_types": sorted(invalid_types),
-        "invalid_prediction_rate": round(_div(len(invalid_samples), total_samples), 4),
+        "invalid_prediction_rate": round(_div(len(invalid_samples), evaluated_samples), 4),
         "abstain_samples": abstained_samples,
         "abstain_rate": round(_div(abstained_samples, analyzed_samples), 4),
         "confusions": [{"pair": k, "count": v} for k, v in confusion.most_common()],
@@ -404,7 +414,7 @@ def bootstrap_macro_f1(
     类别集合固定为有金标准支持的白名单类别，避免合法但无标签的预测制造 per-class 指标，
     也避免某个类别在某次重采样中消失后改变 Macro 分母。固定随机种子，保证结果可复现。
     """
-    sample_ids = list(labels)
+    sample_ids = [sid for sid, true_set in labels.items() if true_set != {ABSTAIN}]
     if not sample_ids:
         return {}
 

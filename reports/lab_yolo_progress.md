@@ -119,3 +119,4 @@
 - 曾尝试按 (risk_type, rule_id, status, source_image) 去重，但四模评审指出会跨位置误并、丢证据链和冲突信息；已回退，保留 temporal fusion 原有逻辑。
 - 安全标注规范已落盘：部分可见/模糊/不确定线索判 abstain；物品出现不等于风险；首批 4 条标签映射为 other 并通过校验。
 - 第 531 轮四模评审后修订：#3 改 abstain；#4/#5 补无菌屏障破损证据；#9 保留 other；CSV 增加 annotator/adjudication，校验增加完整性和三类计数。
+- 评测器新增 abstain 标签排除逻辑；4 张安全试点已跑通，但 other 类不在当前五类风险白名单，系统未识别这些破损/鼓胀风险，需单独扩展 taxonomy 后再纳入端到端指标。全量 678 passed。

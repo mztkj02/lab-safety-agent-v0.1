@@ -101,6 +101,22 @@ def test_unlabeled_valid_prediction_counts_as_micro_fp_only():
     assert boot["macro_f1"] == 1.0
 
 
+def test_abstain_labels_are_excluded_from_risk_metrics():
+    labels = {"r1": {"ppe_missing"}, "n1": {"normal"}, "a1": {"abstain"}}
+    predictions = {
+        "r1": {"positive": {"ppe_missing"}, "failed": False},
+        "n1": {"positive": set(), "failed": False},
+        "a1": {"positive": {"food_or_drink"}, "failed": False},
+    }
+    metrics = evaluate_run(labels, predictions)
+    assert metrics["sample_count"] == 3
+    assert metrics["evaluated_samples"] == 2
+    assert metrics["abstain_label_samples"] == 1
+    assert metrics["risk_samples"] == 1
+    assert metrics["normal_samples"] == 1
+    assert metrics["totals"] == {"tp": 1, "fp": 0, "fn": 0}
+
+
 def test_conditional_miss_rate_uses_risk_instances_not_normal_samples():
     labels = {
         "r1": {"ppe_missing", "food_or_drink"},
