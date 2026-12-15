@@ -178,6 +178,7 @@ class SafetyAnalysisPipeline:
                 for row in sensor_fusion.get("inferred_risks", [])
             )
             merged.sort(key=lambda f: (f.severity != "high", f.severity != "medium", -f.confidence))
+        merged = self._dedupe_findings(merged)
         merged_lab_items = merge_frame_items(frame_lab_items)
         merged_process_states = merge_frame_states(frame_process_states)
         lab_items_note = "；".join(dict.fromkeys(lab_item_notes))
@@ -258,6 +259,16 @@ class SafetyAnalysisPipeline:
             f"落盘 {sample_id}_report.json / .md",
         )
         return report
+
+    @staticmethod
+    def _dedupe_findings(findings: List[RiskFinding]) -> List[RiskFinding]:
+        deduped: Dict[tuple[str, str, str, str], RiskFinding] = {}
+        for finding in findings:
+            key = (finding.risk_type, finding.rule_id, finding.status, finding.source_image)
+            current = deduped.get(key)
+            if current is None or finding.confidence > current.confidence:
+                deduped[key] = finding
+        return list(deduped.values())
 
     # ------------------------------------------------------------ 单帧处理
     def _detect_process_states(self, image_path: Path) -> List[Dict[str, Any]]:
