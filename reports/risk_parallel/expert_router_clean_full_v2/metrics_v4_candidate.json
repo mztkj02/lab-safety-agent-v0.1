@@ -1,0 +1,129 @@
+{
+  "expert_router_clean_full_v4_candidate": {
+    "sample_count": 43,
+    "analyzed_samples": 43,
+    "predicted_samples": 43,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "missing_samples": 0,
+    "missing_sample_ids": [],
+    "missing_rate": 0.0,
+    "failed_risk_samples": 0,
+    "failed_normal_samples": 0,
+    "failure_rate": 0.0,
+    "risk_samples": 20,
+    "normal_samples": 23,
+    "analyzed_normal_samples": 23,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "support": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "risk_type": "food_or_drink",
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.8571,
+        "recall": 0.75,
+        "f1": 0.8,
+        "support": 8,
+        "tp": 6,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.5,
+        "recall": 0.6667,
+        "f1": 0.5714,
+        "support": 3,
+        "tp": 2,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "support": 3,
+        "tp": 3,
+        "fp": 3,
+        "fn": 0
+      }
+    ],
+    "macro": {
+      "precision": 0.7048,
+      "recall": 0.75,
+      "f1": 0.701
+    },
+    "micro": {
+      "precision": 0.6818,
+      "recall": 0.75,
+      "f1": 0.7143
+    },
+    "totals": {
+      "tp": 15,
+      "fp": 7,
+      "fn": 5
+    },
+    "false_positive_samples": 6,
+    "missed_samples": 5,
+    "false_positive_rate": 0.2174,
+    "false_positive_rate_on_normal": 0.2174,
+    "false_positive_rate_on_analyzed_normal": 0.2174,
+    "rejected_findings": 29,
+    "sample_miss_rate": 0.25,
+    "miss_rate": 0.25,
+    "risk_conditional_recall": 0.75,
+    "risk_conditional_miss_rate": 0.25,
+    "invalid_prediction_count": 0,
+    "invalid_prediction_samples": 0,
+    "invalid_prediction_types": [],
+    "invalid_prediction_rate": 0.0,
+    "abstain_samples": 9,
+    "abstain_rate": 0.2093,
+    "confusions": [
+      {
+        "pair": "food_or_drink -> ppe_missing",
+        "count": 1
+      },
+      {
+        "pair": "food_or_drink -> flammable_near_heat",
+        "count": 1
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 33647.4,
+      "avg_model_calls": 4.02,
+      "avg_tool_calls": 0.0,
+      "total_model_calls": 173,
+      "total_tool_calls": 0,
+      "cost_sample_count": 43
+    },
+    "evaluation_level": "sample",
+    "event_level_available": false,
+    "event_level": null,
+    "bootstrap": {
+      "macro_f1": 0.701,
+      "ci_low": 0.4121,
+      "ci_high": 0.8621,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  }
+}
