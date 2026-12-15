@@ -124,3 +124,4 @@
 - 已将 other 拆为 packaging_damage/container_bulging，接入注册表、规则、focused prompt 和策略；4 张试点 packaging_damage 2 TP/1 FP、container_bulging 1 FN。#9 实为绷带卷，用户“鼓胀罐头”与模型轮廓规整判断冲突，已标待仲裁。全量 681 passed。
 - 第 534 轮四模评审后修复：triggered 模式生效；all 默认关闭新风险自动复核；container_bulging 升为 high；新规则增加专用预检来源白名单。全量 684 passed。
 - 标注规范正式废弃 other，改用 packaging_damage/container_bulging；校验器对 other 给出弃用警告。
+- 第 535 轮四模评审后补强：normal/abstain 不得带 risk_type；校验报告新增风险类型计数；明确鼓胀优先于包装破损，other 仅用于过期/缺失等未覆盖场景。
