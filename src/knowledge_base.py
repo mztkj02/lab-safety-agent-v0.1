@@ -44,6 +44,8 @@ RISK_LABELS = {
     "flammable_near_heat": "热源附近易燃物",
     "food_or_drink": "实验区饮食",
     "spill_or_obstruction": "洒漏或通道阻塞",
+    "packaging_damage": "包装破损",
+    "container_bulging": "容器鼓胀",
 }
 
 

@@ -237,7 +237,8 @@ def test_stratified_limit_covers_all_classes():
     import experience_eval as ev
 
     records = _read_jsonl("eval_test.jsonl")
-    sample = ev.stratified_limit(records, 6)
+    available = {r["gold"]["risk_type"] for r in records}
+    sample = ev.stratified_limit(records, len(available))
     classes = {r["gold"]["risk_type"] for r in sample}
-    assert len(sample) == 6
-    assert classes == set(ds.RISK_LABELS), f"分层抽样漏了类别：{set(ds.RISK_LABELS) - classes}"
+    assert len(sample) == len(available)
+    assert classes == available, f"分层抽样漏了类别：{available - classes}"

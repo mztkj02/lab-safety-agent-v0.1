@@ -57,6 +57,8 @@ RISK_TYPES = (
     "ppe_missing",
     "reagent_management",
     "spill_or_obstruction",
+    "packaging_damage",
+    "container_bulging",
 )
 
 MIN_FACT_CONFIDENCE = 0.7
@@ -217,6 +219,24 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
         "severity": "medium",
         "required_facts": ["obstructs", "path_impact", "confidence"],
         "recommendation": "移走障碍物，恢复通道和出口畅通。",
+    },
+    "RR-PACKAGE-DAMAGE-001": {
+        "risk_type": "packaging_damage",
+        "title": "包装破损导致无菌屏障破坏或内容物暴露",
+        "trigger": "包装完整性检查明确 packaging_intact=false，且 sterile_barrier_broken=true 或 contents_exposed=true，confidence>=0.7。",
+        "exclusions": ["包装完整；仅外观陈旧；无法判断是否影响无菌屏障或内容物。"],
+        "severity": "medium",
+        "required_facts": ["package_check", "packaging_intact", "sterile_barrier_broken_or_contents_exposed", "confidence>=0.7"],
+        "recommendation": "隔离破损物品，检查内容物污染情况并更换包装。",
+    },
+    "RR-CONTAINER-BULGING-001": {
+        "risk_type": "container_bulging",
+        "title": "容器鼓胀或严重变形",
+        "trigger": "容器检查明确 bulging=true 或 deformed=true，且 confidence>=0.7。",
+        "exclusions": ["容器形状正常；仅标签卷曲；无法判断是否鼓胀。"],
+        "severity": "high",
+        "required_facts": ["container_check", "bulging_or_deformed", "confidence>=0.7"],
+        "recommendation": "不要开启或使用，隔离并按化学品/食品安全流程处理。",
     },
 }
 
@@ -1701,6 +1721,50 @@ def _reagent_rule(
     return out
 
 
+def _package_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for row in _rows(facts, "package_checks"):
+        confidence = _confidence(row, 0.0)
+        chain = [_fact("包装完整性检查", row, dict(row))]
+        intact = row.get("packaging_intact")
+        exposed = row.get("contents_exposed") is True or row.get("sterile_barrier_broken") is True
+        if intact is False and exposed and _enough(confidence):
+            status, severity, evidence, uncertainty = "confirmed", "medium", "包装破损且无菌屏障破坏或内容物暴露", ""
+        elif intact is False and exposed:
+            status, severity, evidence, uncertainty = "uncertain", "uncertain", "包装可能破损并暴露内容物，但置信度不足", "置信度不足"
+        elif intact is True:
+            status, severity, evidence, uncertainty = "rejected", "uncertain", "包装完整", ""
+        else:
+            status, severity, evidence, uncertainty = "uncertain", "uncertain", "包装完整性或内容物暴露状态不明", "缺少可靠包装完整性事实"
+        out.append(_make_finding(
+            facts, "RR-PACKAGE-DAMAGE-001", status, severity, confidence,
+            evidence, chain, _location(row), uncertainty, detection=row,
+        ))
+    return out
+
+
+def _container_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for row in _rows(facts, "container_checks"):
+        confidence = _confidence(row, 0.0)
+        chain = [_fact("容器状态检查", row, dict(row))]
+        abnormal = row.get("bulging") is True or row.get("deformed") is True
+        normal = row.get("bulging") is False and row.get("deformed") is False
+        if abnormal and _enough(confidence):
+            status, severity, evidence, uncertainty = "confirmed", "high", "容器明确鼓胀或严重变形", ""
+        elif abnormal:
+            status, severity, evidence, uncertainty = "uncertain", "uncertain", "容器可能鼓胀或变形，但置信度不足", "置信度不足"
+        elif normal:
+            status, severity, evidence, uncertainty = "rejected", "uncertain", "容器形状正常", ""
+        else:
+            status, severity, evidence, uncertainty = "uncertain", "uncertain", "容器是否鼓胀或变形不明", "缺少可靠容器状态事实"
+        out.append(_make_finding(
+            facts, "RR-CONTAINER-BULGING-001", status, severity, confidence,
+            evidence, chain, _location(row), uncertainty, detection=row,
+        ))
+    return out
+
+
 def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     observations: List[Dict[str, Any]] = []
@@ -1863,6 +1927,8 @@ def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     findings.extend(_ppe_rule(facts))
     findings.extend(reagent_findings)
     findings.extend(_spill_rule(facts, items))
+    findings.extend(_package_rule(facts))
+    findings.extend(_container_rule(facts))
     order = {risk_type: idx for idx, risk_type in enumerate(RISK_TYPES)}
     findings.sort(key=lambda item: (
         order[item["risk_type"]], item["location"], item["rule_id"], item["evidence"],

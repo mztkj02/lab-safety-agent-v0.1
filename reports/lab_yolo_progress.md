@@ -121,3 +121,4 @@
 - 第 531 轮四模评审后修订：#3 改 abstain；#4/#5 补无菌屏障破损证据；#9 保留 other；CSV 增加 annotator/adjudication，校验增加完整性和三类计数。
 - 评测器新增 abstain 标签排除逻辑；4 张安全试点已跑通，但 other 类不在当前五类风险白名单，系统未识别这些破损/鼓胀风险，需单独扩展 taxonomy 后再纳入端到端指标。全量 678 passed。
 - 第 533 轮四模评审：abstain 需保留系统输出统计；other 不进共享白名单，拆具名风险。已补 abstain ID/阳性/无效统计和 Markdown 展示；试点仅推理完成，不能宣称评测通过。
+- 已将 other 拆为 packaging_damage/container_bulging，接入注册表、规则、focused prompt 和策略；4 张试点 packaging_damage 2 TP/1 FP、container_bulging 1 FN。#9 实为绷带卷，用户“鼓胀罐头”与模型轮廓规整判断冲突，已标待仲裁。全量 681 passed。

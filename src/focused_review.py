@@ -13,6 +13,8 @@ PROMPTS = {
     "food_or_drink": "检查实验台或实验区内是否有食物、饮料、水杯、餐盒等。只输出 JSON：{\"has_food_or_drink\":true/false,\"items\":[],\"evidence\":\"\"}。",
     "reagent_management": "检查图中试剂容器的标签是否缺失、脱落或无法辨认。只输出 JSON：{\"has_label_issue\":true/false,\"containers\":[{\"label_status\":\"missing|illegible|present|unknown\",\"evidence\":\"\"}],\"evidence\":\"\"}。",
     "spill_or_obstruction": "检查图中通道、过道、门口是否有纸箱、塑料筐、推车等障碍物阻塞，或地面是否有明显液体洒漏。只输出 JSON：{\"has_spill_or_obstruction\":true/false,\"kind\":\"spill|obstruction|none\",\"evidence\":\"\"}。",
+    "packaging_damage": "检查图中食品、药品、试剂或医疗用品的包装是否破损，并导致无菌屏障破坏或内容物暴露。单纯容器鼓胀/变形但包装未破损不算。只输出 JSON：{\"has_packaging_damage\":true/false,\"items\":[],\"evidence\":\"\"}。",
+    "container_bulging": "检查图中罐头、瓶罐或其他容器是否鼓胀、歪斜或严重变形；不要因为标签卷曲或包装皱褶判断。只输出 JSON：{\"has_container_bulging\":true/false,\"items\":[],\"evidence\":\"\"}。",
 }
 
 
@@ -70,6 +72,10 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
         return answer.get("has_food_or_drink") is True
     if risk_type == "reagent_management":
         return answer.get("has_label_issue") is True
+    if risk_type == "packaging_damage":
+        return answer.get("has_packaging_damage") is True
+    if risk_type == "container_bulging":
+        return answer.get("has_container_bulging") is True
     return answer.get("has_spill_or_obstruction") is True
 
 

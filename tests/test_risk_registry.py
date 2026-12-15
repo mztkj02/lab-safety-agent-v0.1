@@ -28,6 +28,8 @@ def test_visual_risk_types_match_rules_and_strategy():
         "ppe_missing",
         "reagent_management",
         "spill_or_obstruction",
+        "packaging_damage",
+        "container_bulging",
     )
     assert RULE_RISK_TYPES == VISUAL_RISK_TYPES
     strategy = json.loads((PROJECT_ROOT / "configs" / "strategy_current.json").read_text(encoding="utf-8"))

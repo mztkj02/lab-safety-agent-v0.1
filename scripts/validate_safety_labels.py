@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = ROOT / "reports" / "safety_test" / "human_labels_template.csv"
 OUT = ROOT / "reports" / "safety_test" / "human_labels_validation.json"
-ALLOWED_TYPES = {"ppe_missing", "flammable_near_heat", "food_or_drink", "reagent_management", "spill_or_obstruction", "other"}
+ALLOWED_TYPES = {"ppe_missing", "flammable_near_heat", "food_or_drink", "reagent_management", "spill_or_obstruction", "packaging_damage", "container_bulging", "other"}
 
 
 def main() -> int:

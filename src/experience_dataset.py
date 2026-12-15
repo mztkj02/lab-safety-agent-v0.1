@@ -51,6 +51,8 @@ RISK_LABELS: Dict[str, str] = {
     "flammable_near_heat": "热源附近易燃物",
     "food_or_drink": "实验区饮食",
     "spill_or_obstruction": "洒漏或通道阻塞",
+    "packaging_damage": "包装破损",
+    "container_bulging": "容器鼓胀",
 }
 
 #: 等级语义。`normal` 是「无风险」而不是一个风险等级，这点必须写清楚，
