@@ -20,6 +20,7 @@ METRIC_FILES = {
     "v12clean": "v12clean_coco_protocol.json",
     "v12clean_tta": "v12clean_tta_coco_protocol.json",
     "yolol": "yolol_coco_protocol.json",
+    "yolol_tta": "yolol_tta_coco_protocol.json",
     "rf640": "eval_rfdetr_nano_640_e10_best.json",
     "rf704": "eval_rfdetr_nano_704_eval.json",
     "small": "eval_rfdetr_small_640_e5_best.json",
@@ -34,7 +35,7 @@ def main() -> int:
     with (ROOT / "reports" / "rfdetr_ab" / "val_branch_predictions_all.pkl").open("rb") as handle:
         all_branches = pickle.load(handle)
     branches = {name: preds for name, preds in all_branches.items() if name in METRIC_FILES}
-    for branch in ("v7clean", "v12clean", "yolo_tta", "v7clean_tta", "v12clean_tta"):
+    for branch in ("v7clean", "v12clean", "yolo_tta", "v7clean_tta", "v12clean_tta", "yolol_tta"):
         with (ROOT / "reports" / "rfdetr_ab" / f"val_{branch}_predictions.pkl").open("rb") as handle:
             branches[branch] = pickle.load(handle)
     pcs = {}
