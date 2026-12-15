@@ -171,6 +171,14 @@ def main() -> None:
     v8_pc = {r["class"]: float(r["ap50"]) for r in csv.DictReader((ROOT / "reports" / "v8_targeted_ds_review_v3_val" / "val_per_class.csv").open(encoding="utf-8-sig"))}
     choose_v8 = {name_to_id[name] for name in names if v8_pc.get(name, 0.0) > v7_pc.get(name, 0.0)}
     yolo_v7v8_preds = [p for p in yolo_v8_preds if p["category_id"] in choose_v8] + [p for p in yolo_v7_preds if p["category_id"] not in choose_v8]
+    branch_specs = {
+        "yolo": (yolo_preds, "baseline_yolo_coco_protocol.json"),
+        "v7": (yolo_v7_preds, "v7_coco_protocol.json"),
+        "rf640": (rf_preds, "eval_rfdetr_nano_640_e10_best.json"),
+        "rf704": (rf704_preds, "eval_rfdetr_nano_704_eval.json"),
+        "small": (rf_small_preds, "eval_rfdetr_small_640_e5_best.json"),
+    }
+    branch_pc = {name: json.loads((ROOT / "reports" / "rfdetr_ab" / filename).read_text(encoding="utf-8"))["overall"]["per_class"] for name, (_, filename) in branch_specs.items()}
     variants = {
         "yolo": yolo_preds,
         "rfdetr": rf_preds,
@@ -203,6 +211,20 @@ def main() -> None:
         ] + [
             pred for pred in yolo_preds if pred["category_id"] not in choose_rf
         ]
+    for metric, tag in (("AP50", "router_all_ap50"), ("AP50_95", "router_all_ap5095")):
+        chosen = {}
+        for name in names:
+            cid = name_to_id[name]
+            candidates = []
+            for branch, pc in branch_pc.items():
+                value = pc.get(name, {}).get(metric, 0.0)
+                if isinstance(value, (int, float)) and value == value:
+                    candidates.append((value, branch))
+            chosen[cid] = max(candidates)[1] if candidates else "yolo"
+        routed = []
+        for branch, (preds, _) in branch_specs.items():
+            routed.extend(p for p in preds if chosen.get(p["category_id"]) == branch)
+        variants[tag] = routed
     report = {
         "protocol": "pycocotools bbox maxDets=[1,10,100], val only",
         "yolo_weights": str(YOLO_WEIGHTS),

@@ -31,6 +31,7 @@ def main() -> int:
     ap.add_argument("--conf", type=float, default=0.001)
     ap.add_argument("--max-det", type=int, default=300)
     ap.add_argument("--latency-n", type=int, default=60)
+    ap.add_argument("--tag", default="baseline_yolo_coco_protocol")
     ap.add_argument("--out-dir", default=r"D:\XHHinfo\projects\lab-safety-agent-v0.1\reports\rfdetr_ab")
     args = ap.parse_args()
 
@@ -118,7 +119,7 @@ def main() -> int:
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "baseline_yolo_coco_protocol.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / f"{args.tag}.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in metrics.items() if k != "overall"}, ensure_ascii=False, indent=2))
     print("overall:", json.dumps({k: v for k, v in metrics["overall"].items() if k != "per_class"}, ensure_ascii=False))
     return 0
