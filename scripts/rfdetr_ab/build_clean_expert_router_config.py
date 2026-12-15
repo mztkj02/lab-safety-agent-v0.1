@@ -9,6 +9,7 @@ OUT = ROOT / "models" / "lab_items_yolo.expert_router.json"
 CPU_OUT = ROOT / "models" / "lab_items_yolo.expert_router_cpu.json"
 METRIC_FILES = {
     "yolo": "baseline_yolo_coco_protocol.json",
+    "yolo_tta": "yolo_tta_coco_protocol.json",
     "v7clean": "v7clean_coco_protocol.json",
     "v12clean": "v12clean_coco_protocol.json",
     "yolol": "yolol_coco_protocol.json",
@@ -19,6 +20,7 @@ METRIC_FILES = {
 }
 WEIGHTS = {
     "yolo": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
+    "yolo_tta": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
     "v7clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_clean_targeted_e10\weights\best.pt",
     "v12clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v12_clean_lowap_e10\weights\best.pt",
     "yolol": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26l_v4_strict_v2_e30\weights\best.pt",
@@ -31,7 +33,10 @@ RESOLUTIONS = {"rf640": 640, "rf704": 704, "small": 640, "medium": 640}
 
 
 def main() -> None:
-    pcs = {branch: json.loads((REPORTS / filename).read_text(encoding="utf-8"))["overall"]["per_class"] for branch, filename in METRIC_FILES.items()}
+    pcs = {}
+    for branch, filename in METRIC_FILES.items():
+        data = json.loads((REPORTS / filename).read_text(encoding="utf-8"))
+        pcs[branch] = data["per_class"] if "per_class" in data else data["overall"]["per_class"]
     names = sorted(next(iter(pcs.values())).keys())
     assignments = {branch: [] for branch in METRIC_FILES}
     for name in names:
@@ -47,6 +52,7 @@ def main() -> None:
                 "weights": WEIGHTS[branch],
                 "resolution": RESOLUTIONS.get(branch, 640),
                 "classes": sorted(classes),
+                **({"augment": True} if branch == "yolo_tta" else {}),
             }
             for branch, classes in assignments.items()
         },

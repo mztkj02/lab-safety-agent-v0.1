@@ -46,7 +46,7 @@ def main() -> int:
         started = time.perf_counter()
         for branch, model in models.items():
             if branch in yolo_branches:
-                result = model.predict(path, imgsz=640, conf=0.001, iou=0.7, max_det=300, device="cuda", verbose=False)[0]
+                result = model.predict(path, imgsz=640, conf=0.001, iou=0.7, max_det=300, augment=bool(config["branches"][branch].get("augment")), device="cuda", verbose=False)[0]
                 for box, score, cls_id in zip(result.boxes.xyxy, result.boxes.conf, result.boxes.cls):
                     cid = int(cls_id) + 1
                     if chosen.get(cid) != branch:
