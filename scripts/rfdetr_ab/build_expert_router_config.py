@@ -11,6 +11,7 @@ METRIC_FILES = {
     "yolo": "baseline_yolo_coco_protocol.json",
     "v7": "v7_coco_protocol.json",
     "v9": "v9_coco_protocol.json",
+    "v12": "v12_coco_protocol.json",
     "v8": "v8_coco_protocol.json",
     "yolol": "yolol_coco_protocol.json",
     "rf640": "eval_rfdetr_nano_640_e10_best.json",
@@ -22,6 +23,7 @@ WEIGHTS = {
     "yolo": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
     "v7": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_targeted_ds_review_v2_e10\weights\best.pt",
     "v9": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v9_chemist_eye_e10\weights\best.pt",
+    "v12": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v12_lowap_review_e10\weights\best.pt",
     "v8": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v8_targeted_ds_review_v3_e10\weights\best.pt",
     "yolol": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26l_v4_strict_v2_e30\weights\best.pt",
     "rf640": r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth",
@@ -54,7 +56,7 @@ def main() -> None:
         },
     }
     OUT.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
-    cpu_branches = {"yolo", "v7", "v9", "v8", "yolol"}
+    cpu_branches = {"yolo", "v7", "v9", "v12", "v8", "yolol"}
     cpu_assignments = {branch: [] for branch in cpu_branches}
     for name in names:
         branch = max((pcs[branch].get(name, {}).get("AP50", 0.0), branch) for branch in cpu_branches)[1]
