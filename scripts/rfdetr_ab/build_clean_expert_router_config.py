@@ -10,6 +10,7 @@ CPU_OUT = ROOT / "models" / "lab_items_yolo.expert_router_cpu.json"
 METRIC_FILES = {
     "yolo": "baseline_yolo_coco_protocol.json",
     "v7clean": "v7clean_coco_protocol.json",
+    "v12clean": "v12clean_coco_protocol.json",
     "yolol": "yolol_coco_protocol.json",
     "rf640": "eval_rfdetr_nano_640_e10_best.json",
     "rf704": "eval_rfdetr_nano_704_eval.json",
@@ -19,6 +20,7 @@ METRIC_FILES = {
 WEIGHTS = {
     "yolo": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
     "v7clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_clean_targeted_e10\weights\best.pt",
+    "v12clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v12_clean_lowap_e10\weights\best.pt",
     "yolol": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26l_v4_strict_v2_e30\weights\best.pt",
     "rf640": r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth",
     "rf704": r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_nano_640_e3_probe\checkpoint_best_total.pth",
@@ -50,7 +52,7 @@ def main() -> None:
         },
     }
     OUT.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
-    cpu_branches = {"yolo", "v7clean", "yolol"}
+    cpu_branches = {"yolo", "v7clean", "v12clean", "yolol"}
     cpu_assignments = {branch: [] for branch in cpu_branches}
     for name in names:
         branch = max((pcs[branch].get(name, {}).get("AP50", 0.0), branch) for branch in cpu_branches)[1]
