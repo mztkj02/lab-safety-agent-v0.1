@@ -524,6 +524,7 @@ class OpenAICompatibleVisionLLM(BaseLLM):
                 headers={
                     "Authorization": f"Bearer {self.api_key}",
                     "Content-Type": "application/json",
+                    "User-Agent": "python-requests/2.34.2",
                 },
                 method="POST",
             )

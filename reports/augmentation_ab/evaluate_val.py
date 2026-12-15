@@ -210,6 +210,8 @@ def main() -> int:
     similar_rows = []
     for left, right in SIMILAR_PAIRS:
         for target, predicted in ((left, right), (right, left)):
+            if target not in name_to_id or predicted not in name_to_id:
+                continue
             similar_rows.append({
                 "target_class": target,
                 "predicted_class": predicted,
