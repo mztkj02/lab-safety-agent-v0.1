@@ -26,6 +26,8 @@ from continuous_learning import (
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_THRESHOLDS_PATH = PROJECT_ROOT / "models" / "lab_items_yolo.thresholds.json"
 DEFAULT_REVIEW_QUEUE_PATH = PROJECT_ROOT / "reports" / "review_queue.jsonl"
+DEFAULT_EXPERT_CONFIG_PATH = PROJECT_ROOT / "models" / "lab_items_yolo.expert_router.json"
+DEFAULT_EXPERT_CPU_CONFIG_PATH = PROJECT_ROOT / "models" / "lab_items_yolo.expert_router_cpu.json"
 GENERIC_VESSEL_LABELS = {"vessel", "generic vessel", "generic_vessel"}
 
 
@@ -111,6 +113,7 @@ class LabYoloDetector:
         self._review_lock = threading.Lock()
 
         self._model = None
+        self._expert_models = None
         self._lock = threading.Lock()
         self._error = ""
 
@@ -196,6 +199,60 @@ class LabYoloDetector:
 
     def _threshold_for(self, label: str) -> float:
         return self.thresholds.get(_norm_label(label), self.conf)
+
+    def _expert_enabled(self) -> bool:
+        return (os.getenv("SAFETY_LAB_YOLO_EXPERT_ROUTER") or "").strip().lower() in {"1", "true", "on", "yes"}
+
+    def _load_expert(self):
+        if self._expert_models is not None:
+            return self._expert_models
+        with self._lock:
+            if self._expert_models is not None:
+                return self._expert_models
+            import torch
+
+            default_config = DEFAULT_EXPERT_CONFIG_PATH if torch.cuda.is_available() else DEFAULT_EXPERT_CPU_CONFIG_PATH
+            config_path = Path(os.getenv("SAFETY_LAB_YOLO_EXPERT_CONFIG") or default_config)
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            models = {}
+            for name, spec in (config.get("branches") or {}).items():
+                classes = {_norm_label(value) for value in spec.get("classes") or []}
+                if not classes:
+                    continue
+                weights = Path(spec["weights"])
+                if spec.get("kind") == "rfdetr":
+                    from rfdetr import RFDETRMedium, RFDETRNano, RFDETRSmall
+
+                    cls = {"rf640": RFDETRNano, "rf704": RFDETRNano, "small": RFDETRSmall, "medium": RFDETRMedium}[name]
+                    model = cls(num_classes=90, device="cuda", resolution=int(spec.get("resolution") or 640), pretrain_weights=str(weights))
+                else:
+                    from ultralytics import YOLO
+
+                    model = YOLO(str(weights))
+                models[name] = (spec.get("kind") or "yolo", model, classes)
+            self._expert_models = models
+            return models
+
+    def _detect_expert(self, image_path: Path) -> List[Dict[str, Any]]:
+        models = self._load_expert()
+        class_names = self._load().names
+        detections: List[Dict[str, Any]] = []
+        for branch, (kind, model, classes) in models.items():
+            if kind == "rfdetr":
+                result = model.predict([str(image_path)], threshold=0.05, include_source_image=False)[0]
+                rows = ((float(score), int(cls_id), [float(v) for v in box]) for box, score, cls_id in zip(result.xyxy, result.confidence, result.class_id))
+            else:
+                result = model.predict(str(image_path), conf=0.05, verbose=False)[0]
+                names = getattr(result, "names", {}) or {}
+                rows = ((float(box.conf[0]), int(box.cls[0]), [float(v) for v in box.xyxy[0]]) for box in getattr(result, "boxes", []) or [])
+            for confidence, cls_id, xyxy in rows:
+                label = names.get(cls_id, str(cls_id)) if kind != "rfdetr" else class_names.get(cls_id, str(cls_id))
+                if _norm_label(label) not in classes or len(xyxy) != 4 or not all(math.isfinite(v) for v in xyxy):
+                    continue
+                if xyxy[2] <= xyxy[0] or xyxy[3] <= xyxy[1]:
+                    continue
+                detections.append({"label": label, "confidence": confidence, "bbox_xyxy": xyxy, "source": f"expert:{branch}"})
+        return self._postprocess(detections, image_path)
 
     def _queue_review(
         self,
@@ -291,12 +348,17 @@ class LabYoloDetector:
             "label": detection["label"],
             "confidence": round(detection["confidence"], 3),
             "bbox_xyxy": [round(value, 1) for value in detection["bbox_xyxy"]],
-            "source": "yolo",
+            "source": detection.get("source", "yolo"),
         }
 
     def detect(self, image_path: Path) -> List[Dict[str, Any]]:
         if not self.available:
             return []
+        if self._expert_enabled():
+            try:
+                return self._detect_expert(image_path)
+            except Exception as exc:  # noqa: BLE001 - 专家路由失败时回退单模型
+                self._error = f"实验室 YOLO 专家路由失败，已回退单模型：{exc}"
         try:
             model = self._load()
             # 逐类阈值最低为 0.05；用同一地板预测，才能把低于阈值的框送复核队列。

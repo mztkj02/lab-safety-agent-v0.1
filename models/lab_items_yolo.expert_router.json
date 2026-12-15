@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "selection_metric": "COCO AP50 on strict_v2 val",
+  "default_conf": 0.25,
+  "branches": {
+    "yolo": {
+      "kind": "yolo",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v4_strict_v2\\weights\\best.pt",
+      "resolution": 640,
+      "classes": [
+        "beaker",
+        "dropper",
+        "lab_jack",
+        "ph_meter",
+        "rotary_evaporator",
+        "screw_top_glass_bottle",
+        "sharps_container",
+        "volumetric_flask"
+      ]
+    },
+    "v7": {
+      "kind": "yolo",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v7_targeted_ds_review_v2_e10\\weights\\best.pt",
+      "resolution": 640,
+      "classes": [
+        "burette",
+        "clean_bench",
+        "colorimetric_tube",
+        "pear_shaped_separatory_funnel",
+        "powder_funnel",
+        "round_bottom_flask_3_neck"
+      ]
+    },
+    "v9": {
+      "kind": "yolo",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v9_chemist_eye_e10\\weights\\best.pt",
+      "resolution": 640,
+      "classes": [
+        "biosafety_cabinet",
+        "first_aid_kit",
+        "goggles",
+        "two_neck_flask",
+        "vortex_mixer"
+      ]
+    },
+    "v8": {
+      "kind": "yolo",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v8_targeted_ds_review_v3_e10\\weights\\best.pt",
+      "resolution": 640,
+      "classes": [
+        "conical_flask",
+        "precision_balance",
+        "round_bottom_flask",
+        "test_tube_brush"
+      ]
+    },
+    "yolol": {
+      "kind": "yolo",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26l_v4_strict_v2_e30\\weights\\best.pt",
+      "resolution": 640,
+      "classes": [
+        "analytical_balance",
+        "autoclave",
+        "buchner_funnel",
+        "bunsen_burner",
+        "chromatography_column",
+        "crucible",
+        "crucible_tongs",
+        "crystallizing_dish",
+        "desiccator",
+        "dropper_bottle",
+        "magnetic_stirrer",
+        "measuring_cup",
+        "mechanical_balance",
+        "muffle_furnace",
+        "nessler_reagent_bottle",
+        "oven",
+        "retort_stand",
+        "sand_core_funnel",
+        "separatory_funnel",
+        "shaker",
+        "spectrophotometer",
+        "uv_lamp",
+        "vacuum_oven",
+        "water_bath",
+        "weighing_bottle"
+      ]
+    },
+    "rf640": {
+      "kind": "rfdetr",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\rfdetr_ab\\rfdetr_nano_640_e3_probe\\checkpoint_best_total.pth",
+      "resolution": 640,
+      "classes": [
+        "eyewash",
+        "face_shield",
+        "hot_plate",
+        "mortar_pestle",
+        "thermometer",
+        "volumetric_pipette"
+      ]
+    },
+    "rf704": {
+      "kind": "rfdetr",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\rfdetr_ab\\rfdetr_nano_640_e3_probe\\checkpoint_best_total.pth",
+      "resolution": 704,
+      "classes": [
+        "alcohol_lamp",
+        "centrifuge_tube",
+        "culture_dish",
+        "evaporating_dish",
+        "fire_blanket",
+        "reagent_bottle",
+        "respirator",
+        "round_bottom_flask_2_neck",
+        "safety_shower",
+        "three_neck_flask",
+        "vacuum_pump"
+      ]
+    },
+    "small": {
+      "kind": "rfdetr",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\rfdetr_ab\\rfdetr_small_640_e5_probe\\checkpoint_best_total.pth",
+      "resolution": 640,
+      "classes": [
+        "burette_stand",
+        "centrifuge",
+        "fire_extinguisher",
+        "fume_hood",
+        "gloves",
+        "heating_mantle",
+        "spatula",
+        "test_tube",
+        "test_tube_holder",
+        "timer",
+        "ultrasonic_cleaner",
+        "wash_bottle",
+        "wide_mouth_bottle"
+      ]
+    },
+    "medium": {
+      "kind": "rfdetr",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\rfdetr_ab\\rfdetr_medium_640_e5_probe\\checkpoint_best_total.pth",
+      "resolution": 640,
+      "classes": [
+        "calorimeter",
+        "filter_flask",
+        "funnel",
+        "glass_rod",
+        "inoculating_loop",
+        "lab_coat",
+        "measuring_cylinder",
+        "microscope",
+        "narrow_mouth_bottle",
+        "pipette",
+        "rubber_suction_bulb",
+        "vessel"
+      ]
+    }
+  }
+}
