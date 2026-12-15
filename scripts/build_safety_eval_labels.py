@@ -23,6 +23,7 @@ def main() -> int:
     parser.add_argument("--allow-incomplete", action="store_true")
     args = parser.parse_args()
     rows = []
+    uncovered_rows = []
     errors = []
     seen = {}
     sample_ids = set()
@@ -53,6 +54,10 @@ def main() -> int:
             if label == "risk" and risk_type not in {"ppe_missing", "flammable_near_heat", "food_or_drink", "reagent_management", "spill_or_obstruction", "packaging_damage", "container_bulging", "other"}:
                 errors.append(f"{path.name}:{row.get('index')}: invalid risk_type {risk_type}")
                 continue
+            if label == "risk" and risk_type == "other":
+                uncovered_rows.append({"source": path.name, **row})
+                counts["uncovered"] += 1
+                continue
             if label in {"normal", "abstain"} and risk_type:
                 errors.append(f"{path.name}:{row.get('index')}: {label} with risk_type")
                 continue
@@ -72,7 +77,7 @@ def main() -> int:
                 "scenario": "chemistry_lab",
                 "risk_type": risk_type if label == "risk" else label,
             })
-    report = {"input_rows": input_rows, "samples": len(rows), "skipped": skipped, "counts": dict(counts), "errors": errors, "ok": not errors}
+    report = {"input_rows": input_rows, "samples": len(rows), "skipped": skipped, "uncovered": len(uncovered_rows), "counts": dict(counts), "errors": errors, "ok": not errors}
     if not errors:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         temp = args.out.with_suffix(args.out.suffix + ".tmp")
@@ -81,6 +86,12 @@ def main() -> int:
             writer.writeheader()
             writer.writerows(rows)
         temp.replace(args.out)
+    if uncovered_rows:
+        uncovered_out = args.out.with_name(args.out.stem + "_uncovered.csv")
+        with uncovered_out.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(uncovered_rows[0]))
+            writer.writeheader()
+            writer.writerows(uncovered_rows)
     args.summary.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     return 0 if not errors else 1
