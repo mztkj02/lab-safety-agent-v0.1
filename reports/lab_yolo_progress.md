@@ -127,3 +127,4 @@
 - 第 535 轮四模评审后补强：normal/abstain 不得带 risk_type；校验报告新增风险类型计数；明确鼓胀优先于包装破损，other 仅用于过期/缺失等未覆盖场景。
 - focused DeepSeek 预筛 60 张安全队列的包装/鼓胀风险，仅命中已知 #4/#5，无新增鼓胀样本；已发第 3 批人工标注。
 - 按四模建议用 YOLO 从 222 张候选池筛出 39 张容器图，focused 预筛仅新增 synth_food_or_drink_02 包装破损候选，仍无鼓胀正例；预筛不作真值。
+- 修订 prompt 后 4 张试点复跑：packaging_damage 2 TP/0 FP，container_bulging 仍 1 FN（#9 标签待仲裁）；不再把绷带卷误报为包装破损。
