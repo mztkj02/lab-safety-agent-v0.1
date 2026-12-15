@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import pickle
 import sys
 import time
 from pathlib import Path
@@ -179,6 +180,8 @@ def main() -> None:
         "small": (rf_small_preds, "eval_rfdetr_small_640_e5_best.json"),
     }
     branch_pc = {name: json.loads((ROOT / "reports" / "rfdetr_ab" / filename).read_text(encoding="utf-8"))["overall"]["per_class"] for name, (_, filename) in branch_specs.items()}
+    with (ROOT / "reports" / "rfdetr_ab" / "val_branch_predictions.pkl").open("wb") as handle:
+        pickle.dump({name: preds for name, (preds, _) in branch_specs.items()}, handle, protocol=pickle.HIGHEST_PROTOCOL)
     variants = {
         "yolo": yolo_preds,
         "rfdetr": rf_preds,
@@ -225,6 +228,20 @@ def main() -> None:
         for branch, (preds, _) in branch_specs.items():
             routed.extend(p for p in preds if chosen.get(p["category_id"]) == branch)
         variants[tag] = routed
+    for metric, tag in (("AP50", "router_top2_ap50_wbf"), ("AP50_95", "router_top2_ap5095_wbf")):
+        chosen = {}
+        for name in names:
+            cid = name_to_id[name]
+            candidates = []
+            for branch, pc in branch_pc.items():
+                value = pc.get(name, {}).get(metric, 0.0)
+                if isinstance(value, (int, float)) and value == value:
+                    candidates.append((value, branch))
+            chosen[cid] = {branch for _, branch in sorted(candidates, reverse=True)[:2]}
+        routed = []
+        for branch, (preds, _) in branch_specs.items():
+            routed.extend(p for p in preds if p["category_id"] in chosen and branch in chosen[p["category_id"]])
+        variants[tag] = wbf(routed, 0.60)
     report = {
         "protocol": "pycocotools bbox maxDets=[1,10,100], val only",
         "yolo_weights": str(YOLO_WEIGHTS),
