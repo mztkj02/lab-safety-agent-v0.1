@@ -19,7 +19,7 @@ PROMPTS = {
 
 
 def enabled() -> bool:
-    return (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower() in {"1", "true", "on", "yes", "all"}
+    return (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower() in {"1", "true", "on", "yes", "triggered", "all"}
 
 
 def _api_key() -> str:
@@ -84,7 +84,13 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
         return []
     mode = (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower()
     triggered = _trigger_types(findings, lab_items, image_path)
-    triggers = ((set(PROMPTS) - {"reagent_management"}) | triggered) if mode == "all" else triggered
+    if mode == "all":
+        excluded = {"reagent_management", "packaging_damage", "container_bulging"}
+        if (os.getenv("SAFETY_FOCUSED_DS_INCLUDE_NEW") or "").strip().lower() in {"1", "true", "on", "yes"}:
+            excluded -= {"packaging_damage", "container_bulging"}
+        triggers = (set(PROMPTS) - excluded) | triggered
+    else:
+        triggers = triggered
     already = {row.risk_type for row in findings if row.status == "confirmed"}
     triggers -= already
     if not triggers:
@@ -117,7 +123,7 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
             evidence = "；".join(str(row.get("evidence") or "") for row in answer.get("people") or [] if row.get("evidence")) or evidence
         additions.append(RiskFinding(
             risk_type=risk_type,
-            severity="high" if risk_type in {"flammable_near_heat", "spill_or_obstruction"} else "medium",
+            severity="high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium",
             evidence=f"Focused DeepSeek 复核：{evidence}",
             location=image_path.name,
             confidence=0.85,

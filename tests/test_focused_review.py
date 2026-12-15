@@ -1,4 +1,4 @@
-from focused_review import _hit, _trigger_types
+from focused_review import _hit, _trigger_types, enabled
 from models import RiskFinding
 
 
@@ -19,3 +19,13 @@ def test_ppe_hit_accepts_misplaced_goggles():
 def test_flammable_requires_heat_and_fuel():
     assert _hit("flammable_near_heat", {"has_heat_source": True, "has_combustible_near_heat": True}) is True
     assert _hit("flammable_near_heat", {"has_heat_source": True, "has_combustible_near_heat": False}) is False
+
+
+def test_triggered_mode_is_enabled(monkeypatch):
+    monkeypatch.setenv("SAFETY_FOCUSED_DS_REVIEW", "triggered")
+    assert enabled() is True
+
+
+def test_new_safety_hit_parsers():
+    assert _hit("packaging_damage", {"has_packaging_damage": True}) is True
+    assert _hit("container_bulging", {"has_container_bulging": True}) is True

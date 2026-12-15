@@ -451,7 +451,7 @@ class SafetyAnalysisPipeline:
                             + "检测器在画面中检到护目镜，按保守口径降级")
                         self.goggles_veto = getattr(self, "goggles_veto", 0) + 1
 
-        if (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower() in {"1", "true", "on", "yes", "all"}:
+        if (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower() in {"1", "true", "on", "yes", "triggered", "all"}:
             from focused_review import review_image
 
             reviewed.extend(review_image(image_path, reviewed, normalize_item_rows([x.to_dict() for x in (lab_items or [])])))

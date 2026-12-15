@@ -76,6 +76,8 @@ TRUSTED_DISTANCE_SOURCES = {"measured", "calibrated", "manual", "structured_fact
 TRUSTED_PPE_SOURCES = {"ppe_precheck", "ppe_zoom", "manual", "structured_fact", "local_detector"}
 TRUSTED_LABEL_SOURCES = {"label_precheck", "reagent_precheck", "ocr_label", "manual", "structured_fact"}
 TRUSTED_REAGENT_STATE_SOURCES = TRUSTED_LABEL_SOURCES | {"local_detector"}
+TRUSTED_PACKAGE_SOURCES = {"package_precheck", "container_precheck", "manual", "structured_fact"}
+TRUSTED_CONTAINER_SOURCES = TRUSTED_PACKAGE_SOURCES
 HEAT_KINDS = {"heat_source", "heating", "heater", "burner", "hot_plate"}
 GENERIC_HEAT_IDS = {"热源", "heat_source", "heating_source", "hot_source"}
 HEAT_NAMES = {
@@ -1728,10 +1730,11 @@ def _package_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         chain = [_fact("包装完整性检查", row, dict(row))]
         intact = row.get("packaging_intact")
         exposed = row.get("contents_exposed") is True or row.get("sterile_barrier_broken") is True
-        if intact is False and exposed and _enough(confidence):
+        trusted = _source(row) in TRUSTED_PACKAGE_SOURCES
+        if intact is False and exposed and _enough(confidence) and trusted:
             status, severity, evidence, uncertainty = "confirmed", "medium", "包装破损且无菌屏障破坏或内容物暴露", ""
         elif intact is False and exposed:
-            status, severity, evidence, uncertainty = "uncertain", "uncertain", "包装可能破损并暴露内容物，但置信度不足", "置信度不足"
+            status, severity, evidence, uncertainty = "uncertain", "uncertain", "包装可能破损并暴露内容物，但来源或置信度不足", "来源或置信度不足"
         elif intact is True:
             status, severity, evidence, uncertainty = "rejected", "uncertain", "包装完整", ""
         else:
@@ -1750,10 +1753,11 @@ def _container_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         chain = [_fact("容器状态检查", row, dict(row))]
         abnormal = row.get("bulging") is True or row.get("deformed") is True
         normal = row.get("bulging") is False and row.get("deformed") is False
-        if abnormal and _enough(confidence):
+        trusted = _source(row) in TRUSTED_CONTAINER_SOURCES
+        if abnormal and _enough(confidence) and trusted:
             status, severity, evidence, uncertainty = "confirmed", "high", "容器明确鼓胀或严重变形", ""
         elif abnormal:
-            status, severity, evidence, uncertainty = "uncertain", "uncertain", "容器可能鼓胀或变形，但置信度不足", "置信度不足"
+            status, severity, evidence, uncertainty = "uncertain", "uncertain", "容器可能鼓胀或变形，但来源或置信度不足", "来源或置信度不足"
         elif normal:
             status, severity, evidence, uncertainty = "rejected", "uncertain", "容器形状正常", ""
         else:

@@ -1145,7 +1145,7 @@ def test_pixel_adjacency_requires_missing_distance_fact():
 def test_packaging_damage_confirms_only_with_exposed_contents():
     facts = {"package_checks": [{
         "id": "pkg1", "packaging_intact": False, "contents_exposed": True,
-        "confidence": 0.95, "location": "台面左侧",
+        "confidence": 0.95, "location": "台面左侧", "source": "package_precheck",
     }]}
     finding = only(evaluate_risk(facts), "packaging_damage")
     assert finding["status"] == "confirmed"
@@ -1155,7 +1155,7 @@ def test_packaging_damage_confirms_only_with_exposed_contents():
 def test_packaging_damage_unknown_is_uncertain():
     facts = {"package_checks": [{
         "id": "pkg1", "packaging_intact": False, "contents_exposed": None,
-        "confidence": 0.95, "location": "台面左侧",
+        "confidence": 0.95, "location": "台面左侧", "source": "package_precheck",
     }]}
     finding = only(evaluate_risk(facts), "packaging_damage")
     assert finding["status"] == "uncertain"
@@ -1164,7 +1164,7 @@ def test_packaging_damage_unknown_is_uncertain():
 def test_container_bulging_confirms_and_normal_rejects():
     facts = {"container_checks": [{
         "id": "can1", "bulging": True, "deformed": True,
-        "confidence": 0.95, "location": "台面右侧",
+        "confidence": 0.95, "location": "台面右侧", "source": "container_precheck",
     }]}
     finding = only(evaluate_risk(facts), "container_bulging")
     assert finding["status"] == "confirmed"
@@ -1172,3 +1172,12 @@ def test_container_bulging_confirms_and_normal_rejects():
     facts["container_checks"][0].update(bulging=False, deformed=False)
     finding = only(evaluate_risk(facts), "container_bulging")
     assert finding["status"] == "rejected"
+
+
+def test_new_safety_rules_require_trusted_precheck_source():
+    facts = {"container_checks": [{
+        "id": "can1", "bulging": True, "deformed": False,
+        "confidence": 0.99, "location": "台面", "source": "vlm_free_text",
+    }]}
+    finding = only(evaluate_risk(facts), "container_bulging")
+    assert finding["status"] == "uncertain"
