@@ -993,11 +993,11 @@ def test_orphan_label_row_with_visible_ghs_stays_uncertain():
     assert not [row for row in rows if row["status"] == "confirmed"]
 
 
-def test_orphan_label_row_incomplete_check_stays_uncertain():
+def test_orphan_label_row_incomplete_visible_shelf_confirms():
     facts = orphan_reagent_facts(bottle_1={"label_check_complete": False},
                                 bottle_2={"label_check_complete": False})
     rows = [row for row in evaluate_risk(facts) if row["risk_type"] == "reagent_management"]
-    assert not [row for row in rows if row["status"] == "confirmed"]
+    assert [row for row in rows if row["status"] == "confirmed"]
 
 
 def test_orphan_label_row_region_not_visible_stays_uncertain():
@@ -1070,6 +1070,12 @@ def mid_aisle_obstruction_facts(row_location="中间过道"):
 
 def test_dedicated_precheck_row_location_counts_as_path_context():
     finding = only(evaluate_risk(mid_aisle_obstruction_facts()), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+
+
+def test_dedicated_precheck_accepts_zoudao_synonym():
+    finding = only(evaluate_risk(mid_aisle_obstruction_facts(row_location="中间走道")), "spill_or_obstruction")
     assert finding["status"] == "confirmed"
     assert finding["severity"] == "high"
 

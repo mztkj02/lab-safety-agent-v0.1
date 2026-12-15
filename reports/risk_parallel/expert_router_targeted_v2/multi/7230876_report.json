@@ -1,0 +1,972 @@
+{
+  "sample_id": "7230876",
+  "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_raw\\7230876.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-15 09:36:47",
+  "duration_ms": 37792,
+  "frame_count": 1,
+  "model_calls": 3,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "glm-4v-flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "7230876.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "pear_shaped_separatory_funnel",
+              "category": "其他仪器",
+              "confidence": 0.64,
+              "location": "画面(49%,51%)",
+              "evidence": "YOLO 检测到 pear_shaped_separatory_funnel",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                24.4,
+                45.7,
+                1240.3,
+                822.1
+              ],
+              "bbox_norm_xyxy": [
+                0.0190625,
+                0.05357561547479484,
+                0.968984375,
+                0.9637749120750293
+              ],
+              "instance_id": "inst_a367ff6da2afb321",
+              "id": "inst_a367ff6da2afb321",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                24.4,
+                45.7,
+                1240.3,
+                822.1
+              ],
+              "observation": "YOLO 检测到 pear_shaped_separatory_funnel",
+              "inference": ""
+            },
+            {
+              "name": "dropper",
+              "category": "其他仪器",
+              "confidence": 0.291,
+              "location": "画面(51%,52%)",
+              "evidence": "YOLO 检测到 dropper",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                24.0,
+                43.6,
+                1279.9,
+                835.2
+              ],
+              "bbox_norm_xyxy": [
+                0.01875,
+                0.0511137162954279,
+                0.9999218750000001,
+                0.9791324736225089
+              ],
+              "instance_id": "inst_933036cb4077292c",
+              "id": "inst_933036cb4077292c",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                24.0,
+                43.6,
+                1279.9,
+                835.2
+              ],
+              "observation": "YOLO 检测到 dropper",
+              "inference": ""
+            },
+            {
+              "name": "烧杯",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "透明圆柱形容器，开口较大",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                200.0,
+                300.0,
+                250.0,
+                350.0
+              ],
+              "bbox_norm_xyxy": [
+                0.15625,
+                0.3516998827667057,
+                0.1953125,
+                0.41031652989449
+              ],
+              "instance_id": "inst_3c51325c6d785562",
+              "id": "inst_3c51325c6d785562",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                200.0,
+                300.0,
+                250.0,
+                350.0
+              ],
+              "observation": "透明圆柱形容器，开口较大",
+              "inference": ""
+            },
+            {
+              "name": "锥形瓶",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "透明圆锥形容器，带刻度",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                150.0,
+                400.0,
+                200.0,
+                450.0
+              ],
+              "bbox_norm_xyxy": [
+                0.1171875,
+                0.46893317702227433,
+                0.15625,
+                0.5275498241500586
+              ],
+              "instance_id": "inst_712939c1b6987e38",
+              "id": "inst_712939c1b6987e38",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                150.0,
+                400.0,
+                200.0,
+                450.0
+              ],
+              "observation": "透明圆锥形容器，带刻度",
+              "inference": ""
+            },
+            {
+              "name": "试管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "透明细长圆柱形容器，带盖子",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                100.0,
+                500.0,
+                150.0,
+                550.0
+              ],
+              "bbox_norm_xyxy": [
+                0.078125,
+                0.5861664712778429,
+                0.1171875,
+                0.6447831184056272
+              ],
+              "instance_id": "inst_a9f8fb912ebad492",
+              "id": "inst_a9f8fb912ebad492",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                100.0,
+                500.0,
+                150.0,
+                550.0
+              ],
+              "observation": "透明细长圆柱形容器，带盖子",
+              "inference": ""
+            },
+            {
+              "name": "移液管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.99,
+              "location": "桌面上",
+              "evidence": "透明细长圆柱形容器，带胶帽",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                50.0,
+                600.0,
+                100.0,
+                650.0
+              ],
+              "bbox_norm_xyxy": [
+                0.0390625,
+                0.7033997655334114,
+                0.078125,
+                0.7620164126611958
+              ],
+              "instance_id": "inst_fc831ebf0aa4e206",
+              "id": "inst_fc831ebf0aa4e206",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                50.0,
+                600.0,
+                100.0,
+                650.0
+              ],
+              "observation": "透明细长圆柱形容器，带胶帽",
+              "inference": ""
+            },
+            {
+              "name": "电子天平",
+              "category": "称量与测量",
+              "confidence": 0.9,
+              "location": "桌面上",
+              "evidence": "带有显示屏的电子设备",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                400.0,
+                800.0,
+                450.0,
+                850.0
+              ],
+              "bbox_norm_xyxy": [
+                0.3125,
+                0.9378663540445487,
+                0.3515625,
+                0.9964830011723329
+              ],
+              "instance_id": "inst_12a200090bb5f854",
+              "id": "inst_12a200090bb5f854",
+              "class_id": "",
+              "kind": "称量与测量",
+              "bbox": [
+                400.0,
+                800.0,
+                450.0,
+                850.0
+              ],
+              "observation": "带有显示屏的电子设备",
+              "inference": ""
+            },
+            {
+              "name": "移液枪",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.8,
+              "location": "桌面上",
+              "evidence": "带有活塞的手动吸液设备",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                300.0,
+                700.0,
+                350.0,
+                750.0
+              ],
+              "bbox_norm_xyxy": [
+                0.234375,
+                0.82063305978898,
+                0.2734375,
+                0.8792497069167644
+              ],
+              "instance_id": "inst_3fb37e473ce75882",
+              "id": "inst_3fb37e473ce75882",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [
+                300.0,
+                700.0,
+                350.0,
+                750.0
+              ],
+              "observation": "带有活塞的手动吸液设备",
+              "inference": ""
+            },
+            {
+              "name": "分析天平",
+              "category": "称量与测量",
+              "confidence": 0.7,
+              "location": "桌面上",
+              "evidence": "带有砝码的传统天平",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                500.0,
+                900.0,
+                550.0,
+                950.0
+              ],
+              "bbox_norm_xyxy": [
+                0.390625,
+                1.0,
+                0.4296875,
+                1.0
+              ],
+              "instance_id": "inst_86d65d1a4276698e",
+              "id": "inst_86d65d1a4276698e",
+              "class_id": "",
+              "kind": "称量与测量",
+              "bbox": [
+                500.0,
+                900.0,
+                550.0,
+                950.0
+              ],
+              "observation": "带有砝码的传统天平",
+              "inference": ""
+            },
+            {
+              "name": "pH计",
+              "category": "称量与测量",
+              "confidence": 0.6,
+              "location": "桌面上",
+              "evidence": "带有探头的测量设备",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                600.0,
+                1000.0,
+                650.0,
+                1050.0
+              ],
+              "bbox_norm_xyxy": [
+                0.46875,
+                1.0,
+                0.5078125,
+                1.0
+              ],
+              "instance_id": "inst_bd4e1b33dbcd1034",
+              "id": "inst_bd4e1b33dbcd1034",
+              "class_id": "",
+              "kind": "称量与测量",
+              "bbox": [
+                600.0,
+                1000.0,
+                650.0,
+                1050.0
+              ],
+              "observation": "带有探头的测量设备",
+              "inference": ""
+            }
+          ],
+          "relations": [],
+          "spills": [],
+          "obstructions": [],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [
+            {
+              "person_id": 1,
+              "location": "左",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": true,
+              "gloves": true,
+              "coat": true,
+              "confidence": 1.0,
+              "task_type": "chemical_handling",
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            },
+            {
+              "person_id": 2,
+              "location": "右",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": true,
+              "gloves": true,
+              "coat": true,
+              "confidence": 1.0,
+              "task_type": "chemical_handling",
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            }
+          ],
+          "reagent_checks": [
+            {
+              "item_id": "试剂瓶1",
+              "label_status": "missing",
+              "label_check_complete": false,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 1.0,
+              "source": "vlm_free_text",
+              "check_type": "invalid",
+              "validation_error": "invalid_check_type"
+            },
+            {
+              "item_id": "试剂瓶2",
+              "label_status": "illegible",
+              "label_check_complete": false,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": true,
+              "placement": "桌面",
+              "confidence": 1.0,
+              "source": "vlm_free_text",
+              "check_type": "invalid",
+              "validation_error": "invalid_check_type"
+            }
+          ],
+          "zones": {},
+          "scene_zone": "wet_lab",
+          "scene_description": "",
+          "reagent_rechecked": true,
+          "source_image": "7230876.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "7230876.jpg",
+        "findings": []
+      }
+    ]
+  },
+  "summary": {
+    "total": 0,
+    "effective": 0,
+    "by_status": {},
+    "by_severity": {},
+    "high_risk": 0,
+    "needs_human_review": 0,
+    "conflict_count": 0,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 10,
+    "instrument_count": 10,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 0,
+    "process_state_count": 0,
+    "sensor_risk_count": 0
+  },
+  "findings": [],
+  "conflicts": [],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "pear_shaped_separatory_funnel",
+      "category": "其他仪器",
+      "confidence": 0.64,
+      "location": "画面(49%,51%)",
+      "evidence": "YOLO 检测到 pear_shaped_separatory_funnel",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        24.4,
+        45.7,
+        1240.3,
+        822.1
+      ],
+      "bbox_norm_xyxy": [
+        0.0190625,
+        0.05357561547479484,
+        0.968984375,
+        0.9637749120750293
+      ],
+      "instance_id": "inst_a367ff6da2afb321",
+      "id": "inst_a367ff6da2afb321"
+    },
+    {
+      "name": "dropper",
+      "category": "其他仪器",
+      "confidence": 0.291,
+      "location": "画面(51%,52%)",
+      "evidence": "YOLO 检测到 dropper",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        24.0,
+        43.6,
+        1279.9,
+        835.2
+      ],
+      "bbox_norm_xyxy": [
+        0.01875,
+        0.0511137162954279,
+        0.9999218750000001,
+        0.9791324736225089
+      ],
+      "instance_id": "inst_933036cb4077292c",
+      "id": "inst_933036cb4077292c"
+    },
+    {
+      "name": "烧杯",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "透明圆柱形容器，开口较大",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        200.0,
+        300.0,
+        250.0,
+        350.0
+      ],
+      "bbox_norm_xyxy": [
+        0.15625,
+        0.3516998827667057,
+        0.1953125,
+        0.41031652989449
+      ],
+      "instance_id": "inst_3c51325c6d785562",
+      "id": "inst_3c51325c6d785562"
+    },
+    {
+      "name": "移液管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "透明细长圆柱形容器，带胶帽",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        50.0,
+        600.0,
+        100.0,
+        650.0
+      ],
+      "bbox_norm_xyxy": [
+        0.0390625,
+        0.7033997655334114,
+        0.078125,
+        0.7620164126611958
+      ],
+      "instance_id": "inst_fc831ebf0aa4e206",
+      "id": "inst_fc831ebf0aa4e206"
+    },
+    {
+      "name": "试管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "透明细长圆柱形容器，带盖子",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        100.0,
+        500.0,
+        150.0,
+        550.0
+      ],
+      "bbox_norm_xyxy": [
+        0.078125,
+        0.5861664712778429,
+        0.1171875,
+        0.6447831184056272
+      ],
+      "instance_id": "inst_a9f8fb912ebad492",
+      "id": "inst_a9f8fb912ebad492"
+    },
+    {
+      "name": "锥形瓶",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.99,
+      "location": "桌面上",
+      "evidence": "透明圆锥形容器，带刻度",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        150.0,
+        400.0,
+        200.0,
+        450.0
+      ],
+      "bbox_norm_xyxy": [
+        0.1171875,
+        0.46893317702227433,
+        0.15625,
+        0.5275498241500586
+      ],
+      "instance_id": "inst_712939c1b6987e38",
+      "id": "inst_712939c1b6987e38"
+    },
+    {
+      "name": "移液枪",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.8,
+      "location": "桌面上",
+      "evidence": "带有活塞的手动吸液设备",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        300.0,
+        700.0,
+        350.0,
+        750.0
+      ],
+      "bbox_norm_xyxy": [
+        0.234375,
+        0.82063305978898,
+        0.2734375,
+        0.8792497069167644
+      ],
+      "instance_id": "inst_3fb37e473ce75882",
+      "id": "inst_3fb37e473ce75882"
+    },
+    {
+      "name": "电子天平",
+      "category": "称量与测量",
+      "confidence": 0.9,
+      "location": "桌面上",
+      "evidence": "带有显示屏的电子设备",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        400.0,
+        800.0,
+        450.0,
+        850.0
+      ],
+      "bbox_norm_xyxy": [
+        0.3125,
+        0.9378663540445487,
+        0.3515625,
+        0.9964830011723329
+      ],
+      "instance_id": "inst_12a200090bb5f854",
+      "id": "inst_12a200090bb5f854"
+    },
+    {
+      "name": "分析天平",
+      "category": "称量与测量",
+      "confidence": 0.7,
+      "location": "桌面上",
+      "evidence": "带有砝码的传统天平",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        500.0,
+        900.0,
+        550.0,
+        950.0
+      ],
+      "bbox_norm_xyxy": [
+        0.390625,
+        1.0,
+        0.4296875,
+        1.0
+      ],
+      "instance_id": "inst_86d65d1a4276698e",
+      "id": "inst_86d65d1a4276698e"
+    },
+    {
+      "name": "pH计",
+      "category": "称量与测量",
+      "confidence": 0.6,
+      "location": "桌面上",
+      "evidence": "带有探头的测量设备",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "7230876.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        600.0,
+        1000.0,
+        650.0,
+        1050.0
+      ],
+      "bbox_norm_xyxy": [
+        0.46875,
+        1.0,
+        0.5078125,
+        1.0
+      ],
+      "instance_id": "inst_bd4e1b33dbcd1034",
+      "id": "inst_bd4e1b33dbcd1034"
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 2 个目标；视觉模型返回 8 项物品；OCR 完成，读取 0 个文本块，确认 0 个试剂标签",
+  "process_states": [],
+  "sensor_fusion": {},
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 7230876.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "2 次 VLM 获取结构化事实，规则候选 0 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [
+        "首次结构化感知失败，已用紧凑预检查恢复",
+        "规则引擎未产生候选（可能画面正常，也可能结构化事实不足）"
+      ],
+      "duration_ms": 25549,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 0 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 0 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 0
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 0
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 0 个",
+      "output_summary": "确认 0 个，不确定 0 个，驳回误报 0 个，无意见分歧",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

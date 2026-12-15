@@ -1573,11 +1573,14 @@ def _reagent_rule(
                 elif not label_region_visible and facts.get("reagent_rechecked") is not True:
                     add_label("uncertain", "uncertain", "标签区域不可见或未确认，不能据容器整体外观认定无标签",
                               "需要标签区域可见或二次裁剪复核")
+                elif label_region_visible and ghs_visible is False and label_confidence >= 0.9 and item.get("placement") == "shelf":
+                    add_label("confirmed", "medium",
+                               "逐容器预检查确认试剂容器标签缺失/脱落，标签区域可见、无 GHS 反证，且可见区域证据充分")
                 elif checked and ghs_visible is False and (
                     label_region_visible or facts.get("reagent_rechecked") is True
                 ):
                     add_label("confirmed", "medium",
-                              "逐容器预检查确认试剂容器标签缺失/脱落，检查完整、无 GHS 反证，且已完成标签区域可见性复核")
+                               "逐容器预检查确认试剂容器标签缺失/脱落，检查完整、无 GHS 反证，且已完成标签区域可见性复核")
                 else:
                     add_label("uncertain", "uncertain",
                               "有标签缺失线索，但标签检查或 GHS 可见性事实不完整",
@@ -1756,12 +1759,14 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
             )))
             # 障碍物预检行自身的过道/门口描述也是路径上下文证据（不只是 scene/items 文本）
             row_path_cue = any(cue in row_text for cue in (
-                "通道", "过道", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
+                "通道", "过道", "走道", "走廊", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
             ))
             path_context = row_path_cue or any(cue in context_text for cue in (
-                "通道", "过道", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
+                "通道", "过道", "走道", "走廊", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
                 "两侧有金属桌子", "桌子之间", "工作台之间",
             ))
+            if any(cue in row_text + " " + context_text for cue in ("走道畅通", "通道畅通", "出口畅通", "保持畅通")):
+                path_context = False
             wall_storage = any(
                 cue in row_text + " " + context_text for cue in ("墙角", "墙边", "靠墙")
             ) and not path_context
