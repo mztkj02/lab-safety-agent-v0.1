@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import json
+import argparse
 from collections import Counter
 from pathlib import Path
 
@@ -12,7 +13,11 @@ ALLOWED_TYPES = {"ppe_missing", "flammable_near_heat", "food_or_drink", "reagent
 
 
 def main() -> int:
-    rows = list(csv.DictReader(LABELS.open(encoding="utf-8-sig")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--labels", type=Path, default=LABELS)
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    rows = list(csv.DictReader(args.labels.open(encoding="utf-8-sig")))
     errors = []
     warnings = []
     risk_type_counts = Counter()
@@ -43,7 +48,7 @@ def main() -> int:
         files.add(row["file"])
     labeled = sum(counts.values())
     report = {"total": len(rows), "labeled": labeled, "complete": labeled == len(rows), "counts": dict(counts), "risk_type_counts": dict(risk_type_counts), "warnings": warnings, "errors": errors, "ok": not errors}
-    OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     return 0 if not errors else 1
 
