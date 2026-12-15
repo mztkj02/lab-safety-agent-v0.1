@@ -110,3 +110,4 @@
 - v7_clean/v12_clean 的 TTA 分支继续提升干净路由：val 0.7157/0.5806（AP50）与 0.7060/0.5982（AP50:95）；11 分支 benchmark 2.61 FPS、峰值显存 1.17 GB，仍满足 ≥1 FPS。全量 677 passed。
 - YOLO26l TTA 分支加入路由后仅提升约 0.001，复杂度不划算，不接入运行时。
 - 第 523 轮四模评审：TTA 健康但近饱和，停止堆分支；冻结当前配置，优先独立安全双标、风险阈值复评和小目标数据。已拆分部署版与 YOLO26l 探针报告，统一数字口径。
+- CLIP 全图安全排序噪声过大，试标图不可用，未发送人工；改用候选池采源类别构建 60 张安全双标队列（first_aid_kit/flame/fume_hood/gloves/goggles/lab_coat/person/respirator/smoke），已发首批 12 张试标，并准备剩余 4 批与标签模板。
