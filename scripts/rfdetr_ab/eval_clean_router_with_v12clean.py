@@ -16,6 +16,7 @@ GT_PATH = COCO / "_annotations.coco.json"
 WEIGHTS = {
     "v7clean": Path(r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_clean_targeted_e10\weights\best.pt"),
     "v12clean": Path(r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v12_clean_lowap_e10\weights\best.pt"),
+    "v13clean": Path(r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v13_clean_weak2_e10\weights\best.pt"),
 }
 OUT = ROOT / "reports" / "rfdetr_ab" / "clean_router_with_v12clean.json"
 
@@ -39,10 +40,13 @@ def main() -> int:
             if (idx + 1) % 500 == 0:
                 print(f"{branch} {idx + 1}/{len(gt['images'])}", flush=True)
         branches[branch] = preds
+        with (ROOT / "reports" / "rfdetr_ab" / f"val_{branch}_predictions.pkl").open("wb") as handle:
+            pickle.dump(preds, handle, protocol=pickle.HIGHEST_PROTOCOL)
     metric_files = {
         "yolo": "baseline_yolo_coco_protocol.json",
         "v7clean": "v7clean_coco_protocol.json",
         "v12clean": "v12clean_coco_protocol.json",
+        "v13clean": "v13clean_coco_protocol.json",
         "yolol": "yolol_coco_protocol.json",
         "rf640": "eval_rfdetr_nano_640_e10_best.json",
         "rf704": "eval_rfdetr_nano_704_eval.json",
