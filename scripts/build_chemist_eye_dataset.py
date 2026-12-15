@@ -11,7 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 STRICT = Path(r"D:\XHHinfo\datasets\lab-yolo\unified_v4_clean_strict_v2")
-OUT = Path(r"D:\XHHinfo\datasets\lab-yolo\unified_v9_chemist_eye")
+OUT = Path(r"D:\XHHinfo\datasets\lab-yolo\unified_v10_chemist_eye_300")
 APPROVED = ROOT / "reports" / "targeted_data" / "review" / "approved.csv"
 MANIFEST = ROOT / "data" / "targeted_candidates" / "manifest.json"
 LABEL_DIRS = [
@@ -21,7 +21,7 @@ LABEL_DIRS = [
 ]
 EXCLUDE = {"cand_0099", "cand_0256", "cand_0258", "cand_0268", "cand_0276"}
 CE_ROOT = Path(r"D:\XHHinfo\datasets\lab-yolo\external\chemist_eye\Datasets")
-REPORT = ROOT / "reports" / "targeted_data" / "chemist_eye_dataset_manifest.json"
+REPORT = ROOT / "reports" / "targeted_data" / "chemist_eye_300_dataset_manifest.json"
 
 
 def link_or_copy(src: Path, dst: Path) -> None:
