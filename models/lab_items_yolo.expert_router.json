@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "selection_metric": "COCO AP50 on strict_v2 val",
+  "schema_version": 2,
+  "selection_metric": "COCO AP50 on strict_v2 val; duplicate-free branches only",
   "default_conf": 0.25,
   "branches": {
     "yolo": {
@@ -8,9 +8,12 @@
       "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v4_strict_v2\\weights\\best.pt",
       "resolution": 640,
       "classes": [
-        "beaker",
+        "clean_bench",
+        "colorimetric_tube",
         "dropper",
+        "first_aid_kit",
         "lab_jack",
+        "pear_shaped_separatory_funnel",
         "ph_meter",
         "rotary_evaporator",
         "screw_top_glass_bottle",
@@ -18,49 +21,21 @@
         "volumetric_flask"
       ]
     },
-    "v7": {
+    "v7clean": {
       "kind": "yolo",
-      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v7_targeted_ds_review_v2_e10\\weights\\best.pt",
+      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v7_clean_targeted_e10\\weights\\best.pt",
       "resolution": 640,
       "classes": [
-        "burette",
-        "clean_bench",
-        "colorimetric_tube",
-        "pear_shaped_separatory_funnel",
+        "beaker",
+        "conical_flask",
+        "fire_extinguisher",
+        "hot_plate",
+        "narrow_mouth_bottle",
         "powder_funnel",
-        "round_bottom_flask_3_neck"
-      ]
-    },
-    "v9": {
-      "kind": "yolo",
-      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v9_chemist_eye_e10\\weights\\best.pt",
-      "resolution": 640,
-      "classes": [
+        "round_bottom_flask_2_neck",
+        "round_bottom_flask_3_neck",
         "two_neck_flask",
         "vortex_mixer"
-      ]
-    },
-    "v12": {
-      "kind": "yolo",
-      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v12_lowap_review_e10\\weights\\best.pt",
-      "resolution": 640,
-      "classes": [
-        "biosafety_cabinet",
-        "fire_extinguisher",
-        "first_aid_kit",
-        "goggles",
-        "separatory_funnel"
-      ]
-    },
-    "v8": {
-      "kind": "yolo",
-      "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v8_targeted_ds_review_v3_e10\\weights\\best.pt",
-      "resolution": 640,
-      "classes": [
-        "conical_flask",
-        "precision_balance",
-        "round_bottom_flask",
-        "test_tube_brush"
       ]
     },
     "yolol": {
@@ -72,6 +47,7 @@
         "autoclave",
         "buchner_funnel",
         "bunsen_burner",
+        "burette",
         "chromatography_column",
         "crucible",
         "crucible_tongs",
@@ -86,6 +62,7 @@
         "oven",
         "retort_stand",
         "sand_core_funnel",
+        "separatory_funnel",
         "shaker",
         "spectrophotometer",
         "uv_lamp",
@@ -101,7 +78,6 @@
       "classes": [
         "eyewash",
         "face_shield",
-        "hot_plate",
         "mortar_pestle",
         "thermometer",
         "volumetric_pipette"
@@ -119,7 +95,6 @@
         "fire_blanket",
         "reagent_bottle",
         "respirator",
-        "round_bottom_flask_2_neck",
         "safety_shower",
         "three_neck_flask",
         "vacuum_pump"
@@ -135,6 +110,7 @@
         "fume_hood",
         "gloves",
         "heating_mantle",
+        "precision_balance",
         "spatula",
         "test_tube",
         "test_tube_holder",
@@ -149,17 +125,20 @@
       "weights": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\rfdetr_ab\\rfdetr_medium_640_e5_probe\\checkpoint_best_total.pth",
       "resolution": 640,
       "classes": [
+        "biosafety_cabinet",
         "calorimeter",
         "filter_flask",
         "funnel",
         "glass_rod",
+        "goggles",
         "inoculating_loop",
         "lab_coat",
         "measuring_cylinder",
         "microscope",
-        "narrow_mouth_bottle",
         "pipette",
+        "round_bottom_flask",
         "rubber_suction_bulb",
+        "test_tube_brush",
         "vessel"
       ]
     }
