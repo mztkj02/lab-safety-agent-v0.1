@@ -53,6 +53,8 @@ def main() -> int:
         if (idx + 1) % 500 == 0:
             print(f"medium {idx + 1}/{len(images)}", flush=True)
     branches["medium"] = medium_preds
+    with (ROOT / "reports" / "rfdetr_ab" / "val_branch_predictions_all.pkl").open("wb") as handle:
+        pickle.dump(branches, handle, protocol=pickle.HIGHEST_PROTOCOL)
     metric_files = {
         "yolo": "baseline_yolo_coco_protocol.json",
         "v7": "v7_coco_protocol.json",
