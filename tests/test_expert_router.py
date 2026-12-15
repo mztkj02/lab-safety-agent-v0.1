@@ -25,7 +25,7 @@ def test_expert_router_filters_assigned_classes(tmp_path, monkeypatch):
 
     detector = LabYoloDetector(weights, review_queue=False)
     monkeypatch.setattr(detector, "_load", lambda: SimpleNamespace(names={0: "beaker", 1: "goggles"}))
-    monkeypatch.setattr(detector, "_load_expert", lambda: {"branch": ("yolo", FakeModel(), {"beaker"}, False)})
+    monkeypatch.setattr(detector, "_load_expert", lambda: {"branch": ("yolo", FakeModel(), {"beaker"}, False, 640)})
 
     detections = detector.detect(image)
     assert len(detections) == 1

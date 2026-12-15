@@ -10,6 +10,7 @@ CPU_OUT = ROOT / "models" / "lab_items_yolo.expert_router_cpu.json"
 METRIC_FILES = {
     "yolo": "baseline_yolo_coco_protocol.json",
     "yolo_tta": "yolo_tta_coco_protocol.json",
+    "yolo800": "yolo26m_800_coco_protocol.json",
     "v7clean": "v7clean_coco_protocol.json",
     "v7clean_tta": "v7clean_tta_coco_protocol.json",
     "v12clean": "v12clean_coco_protocol.json",
@@ -23,6 +24,7 @@ METRIC_FILES = {
 WEIGHTS = {
     "yolo": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
     "yolo_tta": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v4_strict_v2\weights\best.pt",
+    "yolo800": r"D:\XHHinfo\datasets\lab-yolo\runs\yolo26m_v4_strict_v2_800_e5\weights\best.pt",
     "v7clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_clean_targeted_e10\weights\best.pt",
     "v7clean_tta": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v7_clean_targeted_e10\weights\best.pt",
     "v12clean": r"D:\XHHinfo\datasets\lab-yolo\runs\lab_yolo26m_v12_clean_lowap_e10\weights\best.pt",
@@ -34,6 +36,7 @@ WEIGHTS = {
     "medium": r"D:\XHHinfo\datasets\lab-yolo\runs\rfdetr_ab\rfdetr_medium_640_e5_probe\checkpoint_best_total.pth",
 }
 RESOLUTIONS = {"rf640": 640, "rf704": 704, "small": 640, "medium": 640}
+RESOLUTIONS["yolo800"] = 800
 
 
 def main() -> None:
@@ -52,7 +55,7 @@ def main() -> None:
         "default_conf": 0.25,
         "branches": {
             branch: {
-                "kind": "rfdetr" if branch in RESOLUTIONS else "yolo",
+                "kind": "rfdetr" if branch in {"rf640", "rf704", "small", "medium"} else "yolo",
                 "weights": WEIGHTS[branch],
                 "resolution": RESOLUTIONS.get(branch, 640),
                 "classes": sorted(classes),

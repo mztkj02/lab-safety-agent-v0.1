@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import pickle
 import sys
 import time
 from pathlib import Path
@@ -119,6 +120,7 @@ def main() -> int:
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    (out / f"val_{args.tag}_predictions.pkl").write_bytes(pickle.dumps(preds, protocol=pickle.HIGHEST_PROTOCOL))
     (out / f"{args.tag}.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in metrics.items() if k != "overall"}, ensure_ascii=False, indent=2))
     print("overall:", json.dumps({k: v for k, v in metrics["overall"].items() if k != "per_class"}, ensure_ascii=False))

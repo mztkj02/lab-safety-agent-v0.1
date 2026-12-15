@@ -229,7 +229,7 @@ class LabYoloDetector:
                     from ultralytics import YOLO
 
                     model = YOLO(str(weights))
-                models[name] = (spec.get("kind") or "yolo", model, classes, bool(spec.get("augment")))
+                models[name] = (spec.get("kind") or "yolo", model, classes, bool(spec.get("augment")), int(spec.get("resolution") or 640))
             self._expert_models = models
             return models
 
@@ -237,12 +237,12 @@ class LabYoloDetector:
         models = self._load_expert()
         class_names = self._load().names
         detections: List[Dict[str, Any]] = []
-        for branch, (kind, model, classes, augment) in models.items():
+        for branch, (kind, model, classes, augment, resolution) in models.items():
             if kind == "rfdetr":
                 result = model.predict([str(image_path)], threshold=0.05, include_source_image=False)[0]
                 rows = ((float(score), int(cls_id), [float(v) for v in box]) for box, score, cls_id in zip(result.xyxy, result.confidence, result.class_id))
             else:
-                result = model.predict(str(image_path), conf=0.05, augment=augment, verbose=False)[0]
+                result = model.predict(str(image_path), conf=0.05, augment=augment, imgsz=resolution, verbose=False)[0]
                 names = getattr(result, "names", {}) or {}
                 rows = ((float(box.conf[0]), int(box.cls[0]), [float(v) for v in box.xyxy[0]]) for box in getattr(result, "boxes", []) or [])
             for confidence, cls_id, xyxy in rows:
