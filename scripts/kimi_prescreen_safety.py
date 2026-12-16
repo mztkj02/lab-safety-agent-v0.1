@@ -2,6 +2,7 @@ import base64
 import csv
 import json
 import os
+import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -45,7 +46,11 @@ def review(row):
 
 
 def main():
-    rows = list(csv.DictReader((ROOT / "reports/safety_test/human_labels_template.csv").open(encoding="utf-8-sig")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--labels", type=Path, default=ROOT / "reports/safety_test/human_labels_template.csv")
+    parser.add_argument("--out", type=Path, default=ROOT / "reports/safety_test/kimi_missing17_suggestions.json")
+    args = parser.parse_args()
+    rows = list(csv.DictReader(args.labels.open(encoding="utf-8-sig")))
     missing = [r for r in rows if not (r.get("human_label") or "").strip()]
     results = []
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -53,8 +58,8 @@ def main():
         for future in as_completed(futures):
             results.append(future.result())
             print(len(results), len(missing), flush=True)
-    results.sort(key=lambda r: int(r["index"]))
-    out = ROOT / "reports/safety_test/kimi_missing17_suggestions.json"
+    results.sort(key=lambda r: int("".join(ch for ch in r["index"] if ch.isdigit())))
+    out = args.out
     out.write_text(json.dumps({"results": results}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(out)
 
