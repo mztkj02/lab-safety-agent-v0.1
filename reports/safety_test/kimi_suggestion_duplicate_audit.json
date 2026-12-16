@@ -1,6 +1,89 @@
 {
-  "threshold": 8,
-  "kimi_missing17_suggestions.json": [],
-  "kimi_container26_suggestions.json": [],
-  "note": "No near-duplicate pairs with conflicting labels at dHash distance <=8; semantic duplicates may still exist."
+  "thresholds": [
+    6,
+    8,
+    10,
+    12
+  ],
+  "files": {
+    "kimi_missing17_suggestions.json": {
+      "images": 17,
+      "pair_count": 136,
+      "min_distance": 10,
+      "conflicts": {
+        "6": [],
+        "8": [],
+        "10": [
+          {
+            "a": "1",
+            "b": "8",
+            "distance": 10,
+            "labels": [
+              "risk",
+              "normal"
+            ]
+          }
+        ],
+        "12": [
+          {
+            "a": "1",
+            "b": "8",
+            "distance": 10,
+            "labels": [
+              "risk",
+              "normal"
+            ]
+          }
+        ]
+      },
+      "cross_reference_near_duplicates": [
+        {
+          "index": "6",
+          "file": "data\\targeted_candidates\\images\\first_aid_kit\\cand_0329_dd339d8c95ca.jpg",
+          "nearest_reference": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_strict_v2\\images\\val\\base_hein_4960Train.jpg",
+          "distance": 9,
+          "label": "normal"
+        },
+        {
+          "index": "11",
+          "file": "data\\targeted_candidates\\images\\flame\\cand_0041_3776e253f290.jpg",
+          "nearest_reference": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_strict_v2\\images\\train\\base_ctg_235_2986194468.jpg",
+          "distance": 9,
+          "label": "risk"
+        }
+      ]
+    },
+    "kimi_container26_suggestions.json": {
+      "images": 26,
+      "pair_count": 325,
+      "min_distance": 13,
+      "conflicts": {
+        "6": [],
+        "8": [],
+        "10": [],
+        "12": []
+      },
+      "cross_reference_near_duplicates": [
+        {
+          "index": "R18",
+          "file": "data\\targeted_candidates\\images\\flame\\cand_0051_db0e43901701.jpg",
+          "nearest_reference": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\targeted_candidates\\images\\flame\\cand_0051_db0e43901701.jpg",
+          "distance": 0,
+          "label": "risk"
+        },
+        {
+          "index": "R26",
+          "file": "data\\targeted_candidates\\images\\smoke\\cand_0172_30a561d8599f.jpg",
+          "nearest_reference": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\targeted_candidates\\images\\smoke\\cand_0172_30a561d8599f.jpg",
+          "distance": 0,
+          "label": "risk"
+        }
+      ]
+    }
+  },
+  "reference_images": 11392,
+  "semantic_pair_11_12": {
+    "dhash_distance": 45,
+    "clip_cosine": 0.8700401186943054
+  }
 }
