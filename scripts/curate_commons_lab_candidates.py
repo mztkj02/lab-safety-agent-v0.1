@@ -8,7 +8,7 @@ from PIL import Image
 ROOT = Path(r"D:\XHHinfo\projects\lab-safety-agent-v0.1")
 meta = json.loads((ROOT / "reports/commons_lab_candidates/filtered_metadata.json").read_text(encoding="utf-8"))["items"]
 BAD = re.compile(r"painting|watercolour|watercolor|engraving|illustration|drawing|sketch|schematic|diagram|emblem|logo|exterior|building|monument|plaque|sign|tunnel|tesla|vintage|antique|\bold\b|19\d\d|archive|historical|museum|\bart\b|cover|poster|cartoon|comic|internals|dpla|wellcome|book page", re.I)
-MANUAL_EXCLUDE = {"commons_004.jpg", "commons_036.jpg", "commons_010.jpg", "commons_032.jpg", "commons_038.jpg", "commons_039.jpg", "commons_040.jpg"}
+MANUAL_EXCLUDE = {"commons_004.jpg", "commons_009.jpg", "commons_036.jpg", "commons_010.jpg", "commons_032.jpg", "commons_038.jpg", "commons_039.jpg", "commons_040.jpg", "commons_050.jpg"}
 
 def dhash(path):
     pixels = np.asarray(Image.open(path).convert("L").resize((9, 8), Image.Resampling.LANCZOS), dtype=np.uint8)
