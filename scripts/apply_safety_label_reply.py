@@ -20,6 +20,7 @@ CONTAINER_SUGGESTED = {
 }
 OPTIONS = {
     "1": {"A": "packaging_damage", "B": "normal", "C": "abstain"},
+    "8": {"A": "normal", "B": "abstain"},
     "R16": {"A": "spill_or_obstruction", "B": "normal", "C": "abstain"},
     "9": {"A": "container_bulging", "B": "normal", "C": "abstain"},
 }
