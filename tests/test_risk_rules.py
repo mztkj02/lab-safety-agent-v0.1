@@ -199,7 +199,7 @@ def test_non_consumable_experimental_sample_is_not_food_risk():
 
 @pytest.mark.parametrize("chemical_handling,expected", [(False, "low"), (True, "high")])
 def test_ppe_missing_confirmed_with_severity(chemical_handling, expected):
-    facts = {"ppe_checks": [{
+    facts = {"scene_zone": "wet_lab", "ppe_checks": [{
         "person_id": "p1", "location": "通风橱前", "visible": True,
         "face_visible": True, "hands_visible": True, "body_visible": True,
         "goggles": False, "gloves": True, "coat": True,
@@ -213,8 +213,20 @@ def test_ppe_missing_confirmed_with_severity(chemical_handling, expected):
         assert finding["evidence"].startswith("警告")
 
 
+def test_chemical_task_type_escalates_goggles_only_to_high():
+    facts = {"ppe_checks": [{
+        "person_id": "p1", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "task_type": "chemical_handling", "chemical_handling": False, "confidence": 0.95,
+    }]}
+    finding = only(evaluate_risk(facts), "ppe_missing")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+
+
 def test_ppe_precheck_accepts_current_people_mapping():
-    facts = {"ppe_precheck": {"people": [{
+    facts = {"scene_zone": "wet_lab", "ppe_precheck": {"people": [{
         "person_id": "p1", "location": "通风橱前", "visible": True,
         "face_visible": True, "hands_visible": True, "body_visible": True,
         "goggles": False, "gloves": True, "coat": True,

@@ -148,7 +148,7 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
         "title": "实验区内出现食品或饮料",
         "trigger": "可辨认的食品/饮料位于实验区、实验台或实验操作区。",
         "exclusions": ["明确位于餐饮区、休息区、办公室或室外；明确为非食用实验样品。"],
-        "severity": "medium",
+        "severity": "low",
         "required_facts": ["food_or_drink", "zone", "confidence"],
         "recommendation": "将食品饮料移出实验区，清洁台面后再继续实验。",
     },
@@ -1417,15 +1417,15 @@ def _ppe_task_context(person: Mapping[str, Any], facts: Mapping[str, Any]) -> st
         cue in text for cue in action_cues
     ):
         return "nonchemical"
-    if any(cue in text for cue in ("通风橱", *action_cues)):
+    if any(cue in text for cue in action_cues):
         return "chemical"
-    if any(cue in scene for cue in ("通风橱", *action_cues)):
+    if any(cue in scene for cue in action_cues):
         return "chemical"
     if any(cue in items for cue in action_cues):
         return "chemical"
     if task_type in CHEMICAL_TASK_TYPES:
-        # 可见手部 + 明确未戴手套 + 化学任务类型，足以证明存在化学操作；单纯站立仍保持 uncertain。
-        if person.get("hands_visible") is True and person.get("gloves") is False:
+        # 可见手部 + 明确 PPE 缺失 + 化学任务类型，足以证明存在化学操作；单纯站立仍保持 uncertain。
+        if person.get("hands_visible") is True and (person.get("gloves") is False or person.get("goggles") is False):
             return "chemical"
         return "unknown"
     return "unknown"
@@ -1474,7 +1474,7 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         ):
             status = "confirmed"
             goggles_only = missing == ["goggles"]
-            severity = "high" if person.get("chemical_handling") is True and any(
+            severity = "high" if task_context == "chemical" and any(
                 key in missing for key in ("goggles", "gloves")
             ) else ("low" if goggles_only else "medium")
             evidence = ("警告：" if severity == "low" else "") + f"第 {idx} 人清晰可见，实验区内未戴护目镜"
