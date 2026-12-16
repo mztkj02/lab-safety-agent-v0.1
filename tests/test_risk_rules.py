@@ -197,7 +197,7 @@ def test_non_consumable_experimental_sample_is_not_food_risk():
     assert only(evaluate_risk(facts), "food_or_drink")["status"] == "rejected"
 
 
-@pytest.mark.parametrize("chemical_handling,expected", [(False, "medium"), (True, "high")])
+@pytest.mark.parametrize("chemical_handling,expected", [(False, "low"), (True, "high")])
 def test_ppe_missing_confirmed_with_severity(chemical_handling, expected):
     facts = {"ppe_checks": [{
         "person_id": "p1", "location": "通风橱前", "visible": True,
@@ -209,6 +209,8 @@ def test_ppe_missing_confirmed_with_severity(chemical_handling, expected):
     assert finding["status"] == "confirmed"
     assert finding["severity"] == expected
     assert "护目镜" in finding["evidence"]
+    if not chemical_handling:
+        assert finding["evidence"].startswith("警告")
 
 
 def test_ppe_precheck_accepts_current_people_mapping():

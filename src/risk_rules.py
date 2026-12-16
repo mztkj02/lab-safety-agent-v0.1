@@ -155,7 +155,7 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
     "RR-PPE-MISSING-001": {
         "risk_type": "ppe_missing",
         "title": "清晰可见人员缺少必需 PPE",
-        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7；实验区内未戴护目镜独立于任务类型，手套/实验服缺失要求化学操作上下文。",
+        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7；实验区内未戴护目镜独立于任务类型，但仅护目镜缺失降为低风险警告，手套/实验服缺失要求化学操作上下文。",
         "exclusions": ["人员或相应身体部位不可见；字段为 null；普通眼镜不能替代护目镜；自由文本 VLM 结论；非实验区域；仅手套/实验服缺失且明确为记录、显微镜观察或讨论等非化学操作任务。"],
         "severity": "medium",
         "required_facts": ["ppe_precheck", "visible", "body_part_visible", "ppe_boolean", "confidence>=0.7"],
@@ -1473,10 +1473,11 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             person_zone in LAB_ZONES or task_context == "chemical"
         ):
             status = "confirmed"
+            goggles_only = missing == ["goggles"]
             severity = "high" if person.get("chemical_handling") is True and any(
                 key in missing for key in ("goggles", "gloves")
-            ) else "medium"
-            evidence = f"第 {idx} 人清晰可见，实验区内未戴护目镜"
+            ) else ("low" if goggles_only else "medium")
+            evidence = ("警告：" if severity == "low" else "") + f"第 {idx} 人清晰可见，实验区内未戴护目镜"
             if len(missing) > 1:
                 evidence += "，且未戴" + "、".join(labels[key] for key in missing if key != "goggles")
             uncertainty = ""
