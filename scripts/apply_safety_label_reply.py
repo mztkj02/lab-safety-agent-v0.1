@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,55 +30,74 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--text", required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     source_rows = list(csv.DictReader(SOURCE.open(encoding="utf-8-sig")))
     container_rows = list(csv.DictReader(CONTAINER.open(encoding="utf-8-sig")))
     source_by_id = {r["index"]: r for r in source_rows}
     container_by_id = {r["index"]: r for r in container_rows}
     changes = []
+    assignments = {}
+    changed_queues = set()
 
-    def set_label(queue, index, label, notes=""):
+    def set_label(queue, index, label, notes="", force=False):
         if index in EXCLUDED:
             raise ValueError(f"cannot label excluded item {index}")
         row = source_by_id[index] if queue == "source" else container_by_id[index]
+        key = (queue, index)
+        if key in assignments and assignments[key] != label:
+            raise ValueError(f"conflicting assignments for {index}")
+        assignments[key] = label
+        if row.get("human_label") and row.get("adjudication") != "excluded":
+            if not force:
+                return
+            if row["human_label"] == ("risk" if label not in {"normal", "abstain"} else label) and row.get("risk_type", "") == (label if row["human_label"] == "risk" else ""):
+                return
+            row["notes"] = (row.get("notes") or "") + f" | previous={row.get('human_label')}:{row.get('risk_type')}"
         row["human_label"] = "risk" if label not in {"normal", "abstain"} else label
         row["risk_type"] = label if row["human_label"] == "risk" else ""
-        row["annotator"] = "user"
+        row["annotator"] = "user_via_template"
         row["adjudication"] = "confirmed"
         if notes:
             row["notes"] = notes
         changes.append((queue, index, label))
+        changed_queues.add(queue)
 
-    if "确认无争议项" in args.text:
+    if re.search(r"^\s*确认无争议项\s*$", args.text, re.MULTILINE):
         for index in SOURCE_NORMALS:
             set_label("source", index, "normal", "confirmed via reply template")
         for index, label in CONTAINER_SUGGESTED.items():
             set_label("container", index, label, "confirmed via reply template")
 
-    for match in re.finditer(r"(#?\d+|R\d+)\s*[=:：]\s*([ABC])", args.text, re.IGNORECASE):
+    for match in re.finditer(r"(#\d+|R\d+)\s*[=:：]\s*([ABC])", args.text, re.IGNORECASE):
         raw, option = match.group(1).upper(), match.group(2).upper()
         index = raw.lstrip("#")
         queue = "container" if index.startswith("R") else "source"
         if index not in OPTIONS:
             raise ValueError(f"no options for {raw}")
-        set_label(queue, index, OPTIONS[index][option], "explicit adjudication")
+        set_label(queue, index, OPTIONS[index][option], "explicit adjudication", force=True)
 
     food = re.search(r"R19\s*(?:食物|food)\s*[=:：]\s*([ABC])", args.text, re.IGNORECASE)
     if food:
         option = food.group(1).upper()
         if option == "A":
             raise ValueError("R19 multi-label food+PPE requires manual multi-label handling")
-        set_label("container", "R19", "ppe_missing", "food risk denied/abstained; PPE missing confirmed")
+        set_label("container", "R19", "ppe_missing", "food risk denied/abstained; PPE missing confirmed", force=True)
 
-    if args.dry_run:
+    if not args.apply or args.dry_run:
         print(changes)
         return 0
-    for path, rows in ((SOURCE, source_rows), (CONTAINER, container_rows)):
-        with path.open("w", encoding="utf-8-sig", newline="") as handle:
+    for queue, path, rows in (("source", SOURCE, source_rows), ("container", CONTAINER, container_rows)):
+        if queue not in changed_queues:
+            continue
+        shutil.copy2(path, path.with_suffix(path.suffix + ".bak"))
+        temp = path.with_suffix(path.suffix + ".tmp")
+        with temp.open("w", encoding="utf-8-sig", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
-    print(f"applied {len(changes)} labels")
+        temp.replace(path)
+    print(f"applied {len(changes)} labels: {changes}")
     return 0
 
 
