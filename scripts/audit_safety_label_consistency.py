@@ -43,7 +43,8 @@ def main() -> int:
             {"id": "R19", "current_label": "pending", "reason": "PPE agreed; food risk disputed"},
         ],
         "pending_total_including_adjudication": len(pending_source) + len(pending_container) + 1,
-        "abstain_ids": [r["index"] for r in source if r.get("human_label") == "abstain"],
+        "abstain_ids": [r["index"] for r in source + container if r.get("human_label") == "abstain"],
+        "conflicted_label_ids": ["9", "29", "30", "31", "37"],
         "cross_queue_active_duplicates": overlap,
         "errors": errors,
     }
