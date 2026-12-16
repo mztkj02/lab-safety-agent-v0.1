@@ -40,7 +40,6 @@ def main() -> int:
         "pending_adjudication": [
             {"id": "9", "current_label": "container_bulging/risk", "reason": "image is a bandage roll; label conflict"},
             {"id": "1/8", "current_label": "pending", "reason": "dHash=10 near-duplicate pair with conflicting Kimi labels"},
-            {"id": "R16", "current_label": "pending", "reason": "Kimi spill vs DeepSeek no-spill conflict"},
             {"id": "R19", "current_label": "pending", "reason": "PPE agreed; food risk disputed"},
         ],
         "pending_total_including_adjudication": len(pending_source) + len(pending_container) + 1,
