@@ -161,3 +161,4 @@
 - Kimi预标近重复审计：dHash距离≤8未发现标签冲突对；语义重复仍可能存。
 - 详细审计补齐阈值/跨集查重：#6/#11与strict val/train距离9，剔除；R18/R26与已标20/59完全同图，去重；#1/#8距离10但Kimi一risk一normal，待人工仲裁。
 - 四模复评后补R18/R26 SHA256同图证明；#1/#8列入pending_adjudication，未仲裁前不计入独立样本。
+- 8张容器候选独立DeepSeek复核：R01/R07/R24/R25与Kimi基本一致；R16/R18/R26风险类型冲突；R19额外命中food_or_drink。
