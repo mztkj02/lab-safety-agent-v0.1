@@ -148,7 +148,7 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
     if mode == "all":
         excluded = {"reagent_management", "packaging_damage", "container_bulging"}
         if (os.getenv("SAFETY_FOCUSED_DS_INCLUDE_NEW") or "").strip().lower() in {"1", "true", "on", "yes"}:
-            excluded -= {"packaging_damage", "container_bulging"}
+            excluded -= {"reagent_management", "packaging_damage", "container_bulging"}
         triggers = (set(PROMPTS) - excluded) | triggered
     else:
         triggers = triggered
