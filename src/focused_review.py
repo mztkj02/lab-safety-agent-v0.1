@@ -20,6 +20,8 @@ PROMPTS = {
     "container_bulging": "检查图中罐头、瓶罐或其他容器是否鼓胀、歪斜或严重变形；不要因为标签卷曲或包装皱褶判断。只输出 JSON：{\"has_container_bulging\":true/false,\"items\":[],\"evidence\":\"\"}。",
 }
 
+FLAMMABLE_STORAGE_PROMPT = "只检查图中加热设备（加热板、烘箱、干燥箱、加热套等）的表面或紧贴位置是否放有纸张、滤纸、纸巾、纸盒、泡沫等可燃物。只看是否放置，不管设备是否点亮，也不判断距离。只输出 JSON：{\"heating_equipment\":true/false,\"combustible_on_equipment\":true/false,\"items\":[{\"item\":\"滤纸\",\"is_combustible\":true/false,\"on_or_touching_equipment\":true/false,\"evidence\":\"\"}]}。"
+
 
 def enabled() -> bool:
     return (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower() in {"1", "true", "on", "yes", "triggered", "all"}
@@ -140,6 +142,13 @@ def _ppe_status_severity(answer: Dict[str, Any]) -> tuple[str, str]:
     return "warning", "low"
 
 
+def _flammable_storage_hit(answer: Dict[str, Any]) -> bool:
+    return answer.get("heating_equipment") is True and answer.get("combustible_on_equipment") is True and any(
+        row.get("is_combustible") is True and row.get("on_or_touching_equipment") is True
+        for row in (answer.get("items") or []) if isinstance(row, dict)
+    )
+
+
 def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[Dict[str, Any]]) -> List[RiskFinding]:
     if not enabled():
         return []
@@ -184,6 +193,15 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
             hit = isinstance(answer, dict) and _hit(risk_type, answer)
         except (AttributeError, TypeError):
             hit = False
+        if risk_type == "flammable_near_heat" and not hit and isinstance(answer, dict) and answer.get("has_heat_source") is True:
+            try:
+                storage = llm.analyze_images(FLAMMABLE_STORAGE_PROMPT, [image_path], task="focused_flammable_storage")
+            except Exception:  # noqa: BLE001
+                storage = {}
+            if isinstance(storage, dict) and _flammable_storage_hit(storage):
+                evidence = next((str(row.get("evidence") or "") for row in storage.get("items") or [] if isinstance(row, dict) and row.get("evidence")), "加热设备表面或紧贴位置放有可燃物")
+                answer = {"evidence": evidence, "storage": storage}
+                hit = True
         if not hit:
             continue
         evidence = str(answer.get("evidence") or "")

@@ -1,6 +1,6 @@
 import pytest
 
-from focused_review import _hit, _ppe_status_severity, _trigger_types, enabled
+from focused_review import _flammable_storage_hit, _hit, _ppe_status_severity, _trigger_types, enabled
 from models import RiskFinding
 
 
@@ -118,6 +118,11 @@ def test_flammable_structured_pair_boundaries():
 def test_flammable_unverified_distance_requires_calibrated_confidence():
     assert _hit("flammable_near_heat", _flammable_answer(distance_verified=False, confidence=0.86)) is True
     assert _hit("flammable_near_heat", _flammable_answer(distance_verified=False, confidence=0.84)) is False
+
+
+def test_flammable_storage_second_opinion_requires_visible_contact():
+    assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": True}]}) is True
+    assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": False}]}) is False
 
 
 def test_food_requires_structured_item():
