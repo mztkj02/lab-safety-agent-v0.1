@@ -43,6 +43,8 @@ RISK_TYPES = VISUAL_RISK_TYPES
 POSITIVE_STATUSES = {"confirmed", "simulated", "analyzed"}
 #: 计入“系统主动弃权”的状态
 ABSTAIN_STATUSES = {"uncertain"}
+#: 报告中允许出现的全部风险状态；未知状态必须显式失败，不能静默丢弃。
+KNOWN_STATUSES = POSITIVE_STATUSES | ABSTAIN_STATUSES | {"candidate", "warning", "rejected"}
 
 
 # ------------------------------------------------------------------ 数据读取
@@ -91,8 +93,8 @@ def _iter_report_files(reports_dir: Path):
     """报告可能平铺，也可能一层层按会话建子目录（Web 端 reports/sessions/<id>/）。
 
     早期只用 `glob("*_report.json")`，导致 Web 端评测一个报告都读不到、
-    「全部样本都被判成没预测」，指标恒等于全漏报。这里改成递归，
-    同一个 sample_id 出现多份时以路径排序最后一份为准（且会被显式记录）。
+     「全部样本都被判成没预测」，指标恒等于全漏报。这里改成递归；
+     同一个 sample_id 出现多份时直接报错，避免静默覆盖。
     """
     reports_dir = Path(reports_dir)
     if not reports_dir.exists():
@@ -100,20 +102,35 @@ def _iter_report_files(reports_dir: Path):
     return sorted(reports_dir.rglob("*_report.json"))
 
 
-def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
-    """从报告目录读取预测。返回 sample_id -> {positive, abstain, rejected, invalid, failed}。"""
-    predictions: Dict[str, Dict[str, Any]] = {}
+def _iter_report_data(reports_dir: Path):
+    """Yield report data with normalized, unique sample IDs for all loaders."""
+    seen: Dict[str, Path] = {}
     for path in _iter_report_files(reports_dir):
         data = json.loads(path.read_text(encoding="utf-8"))
         sample_id = normalize_sample_id(
             data.get("sample_id") or path.stem.replace("_report", "")
         )
+        if sample_id in seen:
+            raise ValueError(f"重复 sample_id={sample_id!r}: {seen[sample_id]} 与 {path}")
+        seen[sample_id] = path
+        yield path, data, sample_id
+
+
+def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
+    """从报告目录读取预测。返回 sample_id -> {positive, abstain, rejected, invalid, failed}。"""
+    predictions: Dict[str, Dict[str, Any]] = {}
+    for path, data, sample_id in _iter_report_data(reports_dir):
         positive, abstain, rejected, invalid, warning = set(), set(), set(), set(), set()
         for finding in data.get("findings", []):
-            status = finding.get("status", "")
+            status = str(finding.get("status") or "").strip()
             risk_type = (finding.get("risk_type") or "").strip()
             if not risk_type:
                 continue
+            if status not in KNOWN_STATUSES:
+                raise ValueError(
+                    f"{path}: sample_id={sample_id!r} 未知风险状态 {status!r}"
+                    f"（risk_type={risk_type!r}）"
+                )
             if risk_type not in RISK_TYPE_WHITELIST:
                 invalid.add(risk_type)
                 continue
@@ -143,11 +160,7 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
 def load_costs(reports_dir: Path) -> Dict[str, Dict[str, float]]:
     """读取每个样本的处理耗时与调用成本，用于成本对比。"""
     costs: Dict[str, Dict[str, float]] = {}
-    for path in _iter_report_files(reports_dir):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        sample_id = normalize_sample_id(
-            data.get("sample_id") or path.stem.replace("_report", "")
-        )
+    for _path, data, sample_id in _iter_report_data(reports_dir):
         costs[sample_id] = {
             "duration_ms": float(data.get("duration_ms") or 0),
             "model_calls": float(data.get("model_calls") or 0),
@@ -305,6 +318,7 @@ def evaluate_run(
             if not true_risks:
                 normal_alert_samples += 1
 
+        # 白名单外类型计样本级误报，但不进入 per-class/Macro/Micro 的类别 FP。
         has_false_positive = bool((positive - true_risks) or invalid)
         if has_false_positive:
             false_positive_samples.add(sample_id)
@@ -522,8 +536,8 @@ def _mean(values: List[float]) -> float:
 
 def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
     lines = ["# 评测结果", "", "## 总体对比", ""]
-    lines.append("| 实验组 | 样本数 | 分析失败 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 样本漏报率 | 条件漏报率 | 正常误报率 | 无效预测 | 弃权率 | 不可判定标签 |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| 实验组 | 样本数 | 分析失败 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 样本漏报率 | 条件漏报率 | 正常误报率 | 无效预测 | 弃权率 | Warning率 | Alert率 | Normal任意Alert率 | 不可判定标签 |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name, _, m in runs:
         failed = m.get("failed_samples", 0)
         failed_txt = f"{failed} ({m.get('failure_rate', 0):.1%})" if failed else "0"
@@ -533,7 +547,9 @@ def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
             f"| {name} | {m['sample_count']} | {failed_txt} | {m['macro']['precision']:.3f} | {m['macro']['recall']:.3f} "
             f"| {m['macro']['f1']:.3f} | {ci_txt} | {m['micro']['f1']:.3f} | {m['sample_miss_rate']:.3f} "
             f"| {m['risk_conditional_miss_rate']:.3f} | {m['false_positive_rate_on_normal']:.3f} "
-            f"| {m['invalid_prediction_samples']} | {m['abstain_rate']:.3f} | {m.get('abstain_label_samples', 0)} |"
+            f"| {m['invalid_prediction_samples']} | {m['abstain_rate']:.3f} "
+            f"| {m['warning_rate']:.3f} | {m['alert_rate']:.3f} | {m['normal_any_alert_rate']:.3f} "
+            f"| {m.get('abstain_label_samples', 0)} |"
         )
 
     if any(m.get("bootstrap") for _, _, m in runs):
@@ -565,6 +581,8 @@ def render_markdown(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
         "",
         "> **评测层级**：当前报告与标注没有 track ID，以上均为 sample-level（样本级）指标；",
         "> 不计算、也不声称 event-level（事件级）指标。",
+        "> **告警口径**：warning/alert 率分母为成功分析样本；normal_any_alert_rate 分母为全部 normal（含失败/缺失）。",
+        "> **无效预测**：白名单外类型计样本级误报，但不进入 Macro/Micro 类别 FP。",
     ])
 
     if any(m.get("cost") for _, _, m in runs):
@@ -612,6 +630,11 @@ def render_console(runs: List[Tuple[str, Path, Dict[str, Any]]]) -> str:
             f"样本漏报率={m['sample_miss_rate']:.3f} 条件漏报率={m['risk_conditional_miss_rate']:.3f} "
             f"条件召回率={m['risk_conditional_recall']:.3f} 正常误报率={m['false_positive_rate_on_normal']:.3f} "
             f"弃权率={m['abstain_rate']:.3f}"
+        )
+        out.append(
+            f"warning={m['warning_samples']} ({m['warning_rate']:.1%}) "
+            f"alert={m['alert_samples']} ({m['alert_rate']:.1%}) "
+            f"normal_any_alert={m['normal_alert_samples']} ({m['normal_any_alert_rate']:.1%})"
         )
         c = m.get("cost") or {}
         if c:

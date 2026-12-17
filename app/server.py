@@ -27,7 +27,7 @@ if str(SRC_DIR) not in sys.path:
 
 from continuous_learning import CorrectionStore  # noqa: E402
 from evaluate import evaluate_run, load_costs, load_labels, load_predictions  # noqa: E402
-from events import EventStore, report_id_for_path  # noqa: E402
+from events import EventStore, STATUSES, report_id_for_path  # noqa: E402
 from lab_memory import HAZARD_CLASSES, LabInventory  # noqa: E402
 from llm import (  # noqa: E402
     describe_backend,
@@ -385,8 +385,7 @@ def create_app(project_root: Path | None = None) -> Flask:
     @app.get("/api/events")
     def api_events():
         status = request.args.get("status", "")
-        if status and status not in {"pending", "candidate", "analyzed", "confirmed",
-                                     "uncertain", "rejected", "simulated", "resolved"}:
+        if status and status not in STATUSES:
             return jsonify({"ok": False, "error": "非法事件状态"}), 400
         try:
             limit = int(request.args.get("limit", "200"))
@@ -785,9 +784,13 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "error": "找不到测试集标注文件，已尝试 data/"
                          + "、data/".join(LABEL_FILE_CANDIDATES),
             }), 400
-        labels = load_labels(labels_path)
-        predictions = load_predictions(sessions_dir)
-        return jsonify({"ok": True, "metrics": evaluate_run(labels, predictions, load_costs(sessions_dir))})
+        try:
+            labels = load_labels(labels_path)
+            predictions = load_predictions(sessions_dir)
+            metrics = evaluate_run(labels, predictions, load_costs(sessions_dir))
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        return jsonify({"ok": True, "metrics": metrics})
 
     # ------------------------------------------------------------ 错误兜底
 

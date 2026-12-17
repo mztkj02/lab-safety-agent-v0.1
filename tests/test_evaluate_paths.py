@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
@@ -33,6 +35,21 @@ def test_normalize_sample_id_strips_web_prefix():
     assert normalize_sample_id("web_8851786") == "8851786"
     assert normalize_sample_id(" synth_01 ") == "synth_01", "同时会去掉首尾空白"
     assert normalize_sample_id("") == ""
+
+
+@pytest.mark.parametrize("loader", [load_predictions, load_costs])
+@pytest.mark.parametrize("first_id,second_id", [("same", "same"), ("web_123", "123")])
+def test_duplicate_normalized_sample_id_is_rejected(tmp_path, loader, first_id, second_id):
+    first = tmp_path / "a_report.json"
+    second = tmp_path / "b_report.json"
+    _write_report(first, first_id, [])
+    _write_report(second, second_id, [])
+
+    with pytest.raises(ValueError, match="重复 sample_id") as exc:
+        loader(tmp_path)
+    message = str(exc.value)
+    assert str(first) in message
+    assert str(second) in message
 
 
 def test_load_predictions_reads_nested_session_dirs(tmp_path):

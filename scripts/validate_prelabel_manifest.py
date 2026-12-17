@@ -51,6 +51,12 @@ from prelabel_guard import (  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
 
+# Only a human-confirmed manifest with these three fields (top-level AND rows)
+# may be used for training. The auto-prelabel candidate defaults are rejected.
+TRAIN_ANNOTATION_STATUS = "human_confirmed"
+VALID_MODES = ("candidate", "train")
+
+
 # ---------------------------------------------------------------------------
 # Small fixture helpers (used by --self-test only)
 # ---------------------------------------------------------------------------
@@ -138,7 +144,21 @@ def _yaml_scalar(text: str, key: str) -> str | None:
 
 
 def validate_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
-                     check_holdout: bool = True) -> tuple[list[str], dict]:
+                     check_holdout: bool = True, mode: str = "candidate"
+                     ) -> tuple[list[str], dict]:
+    """Validate a candidate dataset (default) or a human-confirmed GT dataset.
+
+    ``mode="candidate"`` keeps the auto-prelabel guard semantics from 2026-12-18.
+    ``mode="train"`` additionally requires human confirmation everywhere and is
+    the only mode accepted by ``scripts/train_detector.py``.
+    """
+    if mode not in VALID_MODES:
+        raise ValueError(f"mode must be one of {VALID_MODES}, got {mode!r}")
+    training = mode == "train"
+    expected_annotation = TRAIN_ANNOTATION_STATUS if training else ANNOTATION_STATUS
+    expected_ground_truth = bool(training)
+    expected_verified = bool(training)
+
     out = Path(out_dir).resolve()
     errors: list[str] = []
     counts: dict = {}
@@ -154,14 +174,17 @@ def validate_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
     except json.JSONDecodeError as exc:
         return [f"manifest.json invalid JSON: {exc}"], counts
 
-    if manifest.get("artifact_kind") != ARTIFACT_KIND:
+    if not training and manifest.get("artifact_kind") != ARTIFACT_KIND:
         err(f"artifact_kind is not {ARTIFACT_KIND!r}")
-    if manifest.get("annotation_status") != ANNOTATION_STATUS:
-        err("top-level annotation_status is not 'candidate'")
-    if manifest.get("is_ground_truth") is not False:
-        err("top-level is_ground_truth must be False")
-    if manifest.get("human_verified") is not False:
-        err("top-level human_verified must be False")
+    if manifest.get("annotation_status") != expected_annotation:
+        err(f"top-level annotation_status is not {expected_annotation!r} "
+            f"(mode={mode}, got {manifest.get('annotation_status')!r})")
+    if manifest.get("is_ground_truth") is not expected_ground_truth:
+        err(f"top-level is_ground_truth must be {expected_ground_truth} "
+            f"(mode={mode}, got {manifest.get('is_ground_truth')!r})")
+    if manifest.get("human_verified") is not expected_verified:
+        err(f"top-level human_verified must be {expected_verified} "
+            f"(mode={mode}, got {manifest.get('human_verified')!r})")
 
     # dataset.yaml: train and val must be two distinct existing directories.
     yaml_path = out / "dataset.yaml"
@@ -188,7 +211,7 @@ def validate_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
                 err("dataset.yaml train/val directories do not exist")
             if yaml_path_value and normalize_path(yaml_path_value) != normalize_path(out):
                 err("dataset.yaml path does not point at this dataset directory")
-        if "AUTO-PRELABEL CANDIDATE" not in text:
+        if not training and "AUTO-PRELABEL CANDIDATE" not in text:
             err("dataset.yaml is missing the candidate-only warning comment")
 
     rows = manifest.get("images")
@@ -212,6 +235,11 @@ def validate_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
             for key in ("split", "source", "group_id", "sha256", "dhash64"):
                 if str(flat.get(key)) != str(row.get(key)):
                     err(f"manifest.csv mismatch for {row.get('sample_id')} field {key}")
+            if training:
+                for key in ("annotation_status", "is_ground_truth", "human_verified"):
+                    if str(flat.get(key)) != str(row.get(key)):
+                        err(f"manifest.csv mismatch for {row.get('sample_id')} field {key} "
+                            "(train mode requires human_confirmed everywhere)")
     else:
         err("manifest.csv missing")
 
@@ -234,10 +262,12 @@ def validate_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
         if split not in ("train", "val"):
             err(f"{sid}: invalid split {split!r}")
             continue
-        if row["annotation_status"] != ANNOTATION_STATUS:
-            err(f"{sid}: annotation_status is not candidate")
-        if row["is_ground_truth"] is not False:
-            err(f"{sid}: is_ground_truth must be False")
+        if row["annotation_status"] != expected_annotation:
+            err(f"{sid}: annotation_status is not {expected_annotation!r} (mode={mode})")
+        if row["is_ground_truth"] is not expected_ground_truth:
+            err(f"{sid}: is_ground_truth must be {expected_ground_truth} (mode={mode})")
+        if training and row.get("human_verified") is not True:
+            err(f"{sid}: training mode requires per-row human_verified=True")
         if not row.get("source"):
             err(f"{sid}: empty source")
         if not row.get("group_id"):
@@ -346,6 +376,7 @@ def validate_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
         err("both train and val must contain at least one image")
 
     counts = {
+        "mode": mode,
         "manifest_rows": len(rows),
         "train_images": len(expected_images["train"]),
         "val_images": len(expected_images["val"]),
@@ -354,6 +385,12 @@ def validate_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
         "errors": len(errors),
     }
     return errors, counts
+
+
+def validate_training_dataset(out_dir: str | Path, holdout: HoldoutIndex | None = None,
+                              check_holdout: bool = True) -> tuple[list[str], dict]:
+    """Strict training gate: only human-confirmed GT may pass."""
+    return validate_dataset(out_dir, holdout=holdout, check_holdout=check_holdout, mode="train")
 
 
 # ---------------------------------------------------------------------------
@@ -491,8 +528,80 @@ def self_test() -> list[str]:
         errors, _ = validate_dataset(bad_out, holdout=holdout, check_holdout=True)
         check(any("holdout overlap" in e for e in errors), "validator did not catch a holdout copy")
 
-        # --- non-empty output directory must be refused ------------------
+        # --- training mode: candidate is refused; human_confirmed passes ---
+        train_errors, _ = validate_dataset(out, holdout=holdout, check_holdout=True, mode="train")
+        check(any("human_confirmed" in e for e in train_errors),
+              "candidate dataset was not rejected by validator in train mode")
+        check(any("training mode requires per-row human_verified" in e for e in train_errors),
+              "candidate rows without human_verified were not rejected in train mode")
+
+        def _repoint_yaml(directory: Path, old_path: str, new_path: str) -> None:
+            yaml_file = directory / "dataset.yaml"
+            yaml_text = yaml_file.read_text(encoding="utf-8")
+            yaml_file.write_text(yaml_text.replace(old_path, new_path), encoding="utf-8")
+
+        confirmed_out = root / "confirmed_gt_out"
+        shutil.copytree(out, confirmed_out)
+        _repoint_yaml(confirmed_out, out.resolve().as_posix(), confirmed_out.resolve().as_posix())
+        confirmed_manifest = json.loads((confirmed_out / "manifest.json").read_text(encoding="utf-8"))
+        confirmed_manifest.update({
+            "annotation_status": TRAIN_ANNOTATION_STATUS,
+            "is_ground_truth": True,
+            "human_verified": True,
+        })
+        for row in confirmed_manifest["images"]:
+            row["annotation_status"] = TRAIN_ANNOTATION_STATUS
+            row["is_ground_truth"] = True
+            row["human_verified"] = True
+        (confirmed_out / "manifest.json").write_text(
+            json.dumps(confirmed_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        with (confirmed_out / "manifest.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(confirmed_manifest["images"][0]))
+            writer.writeheader()
+            writer.writerows(confirmed_manifest["images"])
+        errors, _ = validate_dataset(confirmed_out, holdout=holdout, check_holdout=True, mode="train")
+        check(not errors, f"valid human_confirmed fixture failed train validation: {errors[:8]}")
+
+        # one unconfirmed row must fail the whole training dataset
+        unverified_out = root / "unverified_gt_out"
+        shutil.copytree(confirmed_out, unverified_out)
+        _repoint_yaml(unverified_out, confirmed_out.resolve().as_posix(), unverified_out.resolve().as_posix())
+        unverified_manifest = json.loads((unverified_out / "manifest.json").read_text(encoding="utf-8"))
+        unverified_manifest["images"][0].pop("human_verified", None)
+        (unverified_out / "manifest.json").write_text(
+            json.dumps(unverified_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        errors, _ = validate_dataset(unverified_out, holdout=holdout, check_holdout=True, mode="train")
+        check(any("human_verified" in e for e in errors),
+              "partially confirmed dataset was not rejected in train mode")
+
+        # train == val (same directory) must fail even with confirmed fields
+        same_out = root / "same_split_out"
+        shutil.copytree(confirmed_out, same_out)
+        _repoint_yaml(same_out, confirmed_out.resolve().as_posix(), same_out.resolve().as_posix())
+        same_yaml = (same_out / "dataset.yaml").read_text(encoding="utf-8")
+        (same_out / "dataset.yaml").write_text(
+            same_yaml.replace("\nval: images/val\n", "\nval: images/train\n"), encoding="utf-8")
+        errors, _ = validate_dataset(same_out, holdout=holdout, check_holdout=True, mode="train")
+        check(any("same directory" in e for e in errors),
+              "train==val was not rejected by train validator")
+
+        # train_detector's gate must refuse candidate and accept confirmed GT
         import importlib
+        train_detector = importlib.import_module("train_detector")
+        gate_refused = False
+        try:
+            train_detector.gate_training_data(out)
+        except train_detector.GateError as exc:
+            gate_refused = "validator rejected" in str(exc) or "human_confirmed" in str(exc)
+        check(gate_refused, "train_detector gate did not reject the candidate dataset")
+        try:
+            _gate_dir, _gate_counts, gate_sha = train_detector.gate_training_data(confirmed_out)
+            check(len(gate_sha) == 64, "train_detector gate did not return manifest sha256")
+            check(_gate_counts.get("mode") == "train", "train_detector gate did not run validator in train mode")
+        except Exception as exc:  # noqa: BLE001
+            failures.append(f"train_detector gate rejected a valid confirmed GT fixture: {exc}")
+
+        # --- non-empty output directory must be refused ------------------
         sys.path.insert(0, str(SCRIPT_DIR))
         prelabel = importlib.import_module("prelabel_dataset")
         refused = False
@@ -512,9 +621,12 @@ def self_test() -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate auto-prelabel candidate manifest")
+    parser = argparse.ArgumentParser(
+        description="Validate auto-prelabel candidate manifest or human-confirmed GT manifest")
     parser.add_argument("--dataset-dir", default=None)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--mode", choices=VALID_MODES, default="candidate",
+                        help="candidate = auto-prelabel guard; train = human-confirmed GT only")
     parser.add_argument("--no-holdout-check", action="store_true",
                         help="structural checks only (not for acceptance)")
     args = parser.parse_args()
@@ -546,14 +658,18 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             print(f"FAIL: cannot build holdout index: {exc}")
             return 1
-    errors, counts = validate_dataset(out, holdout=holdout, check_holdout=not args.no_holdout_check)
+    errors, counts = validate_dataset(
+        out, holdout=holdout, check_holdout=not args.no_holdout_check, mode=args.mode)
     print(json.dumps({"dataset_dir": str(out), **counts, "ok": not errors}, ensure_ascii=False))
     if errors:
         print(f"FAIL: {len(errors)} validation error(s)")
         for item in errors[:30]:
             print(" -", item)
         return 1
-    print("OK: manifest + hashes + disjoint group-pure train/val + no holdout overlap")
+    if args.mode == "train":
+        print("OK: human_confirmed GT + manifest + hashes + disjoint group-pure train/val + no holdout overlap")
+    else:
+        print("OK: manifest + hashes + disjoint group-pure train/val + no holdout overlap")
     return 0
 
 

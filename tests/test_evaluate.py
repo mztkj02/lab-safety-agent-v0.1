@@ -1,8 +1,17 @@
 """端到端风险评测口径回归测试。"""
 
 import json
+from pathlib import Path
 
-from evaluate import bootstrap_macro_f1, evaluate_run, load_predictions
+import pytest
+
+from evaluate import (
+    bootstrap_macro_f1,
+    evaluate_run,
+    load_predictions,
+    render_console,
+    render_markdown,
+)
 
 
 def _write_report(tmp_path, sample_id, findings, errors=None):
@@ -41,6 +50,22 @@ def test_unknown_types_go_to_invalid_bucket_not_new_classes(tmp_path):
     assert metrics["false_positive_samples"] == 2
     assert metrics["false_positive_rate_on_normal"] == 1.0
     assert metrics["totals"] == {"tp": 1, "fp": 0, "fn": 0}
+    assert metrics["per_class"][0]["fp"] == 0
+    assert metrics["micro"]["f1"] == 1.0
+
+
+@pytest.mark.parametrize("status", ["typo", None])
+def test_unknown_status_raises_instead_of_being_silently_dropped(tmp_path, status):
+    _write_report(tmp_path, "r1", [
+        {"risk_type": "ppe_missing", "status": status},
+    ])
+
+    with pytest.raises(ValueError, match="未知风险状态") as exc:
+        load_predictions(tmp_path)
+    message = str(exc.value)
+    assert "r1_report.json" in message
+    assert "sample_id='r1'" in message
+    assert "risk_type='ppe_missing'" in message
 
 
 def test_warning_status_is_not_counted_as_risk(tmp_path):
@@ -68,6 +93,25 @@ def test_warning_plus_uncertain_is_not_double_counted_as_abstain(tmp_path):
     assert metrics["abstain_samples"] == 0
     assert metrics["warning_samples"] == 1
     assert metrics["normal_any_alert_rate"] == 1.0
+
+
+def test_warning_and_alert_metrics_are_rendered(tmp_path):
+    _write_report(tmp_path, "n1", [
+        {"risk_type": "ppe_missing", "status": "warning"},
+    ])
+    metrics = evaluate_run({"n1": {"normal"}}, load_predictions(tmp_path))
+    runs = [("demo", Path("reports/demo"), metrics)]
+
+    console = render_console(runs)
+    assert "warning=1 (100.0%)" in console
+    assert "alert=1 (100.0%)" in console
+    assert "normal_any_alert=1 (100.0%)" in console
+
+    markdown = render_markdown(runs)
+    assert "| Warning率 | Alert率 | Normal任意Alert率 |" in markdown
+    assert "| 1.000 | 1.000 | 1.000 |" in markdown
+    assert "warning/alert 率分母为成功分析样本" in markdown
+    assert "白名单外类型计样本级误报" in markdown
 
 
 def test_sensor_fusion_types_are_valid_without_creating_unlabeled_classes(tmp_path):

@@ -1,0 +1,389 @@
+[
+  {
+    "sample_id": "flammable_01",
+    "target_risk_type": "flammable_near_heat",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synthetic_risk_round2\\flammable_01.png",
+    "elapsed_s": 11.2,
+    "hit": false,
+    "addition_count": 0,
+    "additions": [],
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "本生灯",
+          "heat_active": true,
+          "fuel": "纸张",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 20,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.86,
+          "evidence": "本生灯正在燃烧，右侧同一台面上有一叠白纸，目测距离约20 cm，无防火隔挡；距离为估计值。"
+        },
+        {
+          "heat": "本生灯",
+          "heat_active": true,
+          "fuel": "玻璃瓶",
+          "is_combustible": false,
+          "same_surface": true,
+          "distance_cm": 15,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.9,
+          "evidence": "右侧为透明玻璃瓶，非可燃物；目测距离约15 cm，无隔挡。"
+        }
+      ],
+      "evidence": "画面中本生灯有蓝色火焰，处于工作状态；同一台面上有白纸叠和玻璃瓶。白纸为可燃物且距火焰较近，构成候选风险；玻璃瓶不可燃。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "flammable_02",
+    "target_risk_type": "flammable_near_heat",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synthetic_risk_round2\\flammable_02.png",
+    "elapsed_s": 13.1,
+    "hit": false,
+    "addition_count": 0,
+    "additions": [],
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "纸盒",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 30,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.9,
+          "evidence": "点燃的酒精灯与棕色纸盒位于同一台面，中间仅隔透明玻璃瓶，无有效防火隔挡；目测距离约30 cm，未精确测量。"
+        }
+      ],
+      "evidence": "画面中酒精灯正在燃烧，同一台面上有纸盒等可燃物，且无防火隔挡，存在近距离可燃物风险。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "flammable_03",
+    "target_risk_type": "flammable_near_heat",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synthetic_risk_round2\\flammable_03.png",
+    "elapsed_s": 9.8,
+    "hit": true,
+    "addition_count": 1,
+    "additions": [
+      {
+        "status": "confirmed",
+        "severity": "high",
+        "confidence": 0.85,
+        "evidence": "Focused DeepSeek 复核：台面左侧有正在燃烧的酒精灯，右侧同一台面上有白色纸巾和透明瓶，均无有效防火隔挡且距离小于50 cm。"
+      }
+    ],
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "纸巾",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 35,
+          "distance_verified": true,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.9,
+          "evidence": "点燃的酒精灯与右侧白色纸巾位于同一金属台面，中间无有效防火隔挡，目测距离约35 cm，小于50 cm。"
+        },
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "透明塑料瓶",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 20,
+          "distance_verified": true,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.75,
+          "evidence": "点燃的酒精灯与透明瓶位于同一金属台面，中间无有效防火隔挡，目测距离约20 cm；瓶体外观疑似塑料，但材质无法完全确认。"
+        }
+      ],
+      "evidence": "台面左侧有正在燃烧的酒精灯，右侧同一台面上有白色纸巾和透明瓶，均无有效防火隔挡且距离小于50 cm。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "food_02",
+    "target_risk_type": "food_or_drink",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synthetic_risk_round2\\food_02.png",
+    "elapsed_s": 7.7,
+    "hit": false,
+    "addition_count": 0,
+    "additions": [],
+    "raw": {
+      "has_food_or_drink": false,
+      "food_items": [
+        {
+          "name": "银色铝箔包装袋",
+          "is_food_or_drink": null,
+          "in_lab_area": true,
+          "is_lab_sample": null,
+          "confidence": 0.55,
+          "evidence": "位于实验台面上，外观为未拆封的银色铝箔小袋，无法确认内容物是否为食品或实验样本。"
+        },
+        {
+          "name": "透明瓶装淡黄色液体",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.8,
+          "evidence": "位于实验台面，与试管架、试剂瓶等实验器皿并列，外观更像实验试剂或样本，非明确食品饮料。"
+        }
+      ],
+      "evidence": "实验台面上可见试管架、试剂瓶、仪器及一个未拆封铝箔小袋；无明确可识别的食品、饮料、水杯或餐盒，铝箔袋内容物无法确认。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "risk_022",
+    "target_risk_type": "flammable_near_heat",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_risk_candidates\\risk_022.jpg",
+    "elapsed_s": 4.3,
+    "hit": false,
+    "addition_count": 0,
+    "additions": [],
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "本生灯",
+          "heat_active": true,
+          "fuel": "纸张",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 30,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.78,
+          "evidence": "本生灯正在燃烧，蓝色火焰加热锥形瓶；右下方同一台面上散落数张纸片，与灯座之间无隔挡，目测距离约30 cm，但未实测。"
+        }
+      ],
+      "evidence": "图中本生灯处于工作状态，火焰明显；同一台面右下方有散落纸张，属于可燃物，与热源之间无有效防火隔挡，估计距离不超过50 cm。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "risk_074",
+    "target_risk_type": "flammable_near_heat",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_risk_candidates\\risk_074.jpg",
+    "elapsed_s": 3.7,
+    "hit": false,
+    "addition_count": 0,
+    "additions": [],
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "加热板",
+          "heat_active": true,
+          "fuel": "塑料洗瓶",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 15,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.78,
+          "evidence": "加热板位于通风柜台面，前方紧邻一个带红色弯嘴的塑料洗瓶，二者之间无隔挡，目测距离约15 cm。"
+        }
+      ],
+      "evidence": "图中加热板正在工作，其前方台面上有塑料洗瓶，属于可燃物且距离较近；未见有效防火隔挡。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "risk_217",
+    "target_risk_type": "flammable_near_heat",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_risk_candidates\\risk_217.jpg",
+    "elapsed_s": 5.9,
+    "hit": false,
+    "addition_count": 0,
+    "additions": [],
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "纸巾",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 35,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.72,
+          "evidence": "酒精灯位于台面中央并点燃；左侧白色纸巾卷/纸巾位于同一不锈钢台面，目测距离约30–40 cm，无隔挡。"
+        },
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "塑料瓶",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 40,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.68,
+          "evidence": "酒精灯左后方蓝色试管架上有多个带蓝色盖的塑料管/瓶，位于同一台面，目测距离约35–45 cm，无隔挡。"
+        },
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "塑料盒",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 45,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.62,
+          "evidence": "酒精灯右后方有蓝绿色塑料盒，位于同一台面，目测距离约40–50 cm，无隔挡。"
+        },
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "塑料袋",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 45,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.6,
+          "evidence": "酒精灯右侧有白色塑料袋，位于同一台面，目测距离约40–50 cm，无隔挡。"
+        }
+      ],
+      "evidence": "台面中央酒精灯正在燃烧；同一台面左侧有纸巾卷，左后方有塑料管/瓶，右后方有塑料盒，右侧有塑料袋，均无有效防火隔挡，目测距离约35–50 cm。培养皿本身不计为可燃物。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "risk_106",
+    "target_risk_type": "food_or_drink",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_risk_candidates\\risk_106.jpg",
+    "elapsed_s": 7.3,
+    "hit": false,
+    "addition_count": 0,
+    "additions": [],
+    "raw": {
+      "has_food_or_drink": false,
+      "food_items": [
+        {
+          "name": "谷物棒状样品",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.86,
+          "evidence": "位于实验台，呈长条状，但与其他培养皿、样品瓶和粉末样本一起作为实验样本摆放，无法确认是食用食品。"
+        },
+        {
+          "name": "深色块状样品",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.86,
+          "evidence": "位于实验台，与实验样本并列，外观为深色块状，属于非食用实验样本。"
+        },
+        {
+          "name": "圆形浅色样品",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.84,
+          "evidence": "位于实验台，呈圆形浅色块状，与谷物/粉末样品一同作为实验样本摆放。"
+        },
+        {
+          "name": "小碟中的谷物或粉末样品",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.9,
+          "evidence": "多个小碟内为谷物、粉末或颗粒状实验样本，位于实验操作区。"
+        },
+        {
+          "name": "带蓝盖样品瓶中的液体或粉末",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.9,
+          "evidence": "实验台上的带标签样品瓶，内容物为实验样本，非饮料。"
+        },
+        {
+          "name": "白色塑料瓶中的样品",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.88,
+          "evidence": "实验台上的白色样品瓶，瓶身有标签，属于实验样本。"
+        },
+        {
+          "name": "白色圆罐中的颗粒样品",
+          "is_food_or_drink": false,
+          "in_lab_area": true,
+          "is_lab_sample": true,
+          "confidence": 0.88,
+          "evidence": "实验台右前方的白色圆罐，内装颗粒状实验样本。"
+        }
+      ],
+      "evidence": "画面为实验室内实验台操作场景，可见培养皿、样品瓶、粉末和谷物状实验样本；未见明确位于实验区内的食物、饮料、水杯或餐盒。"
+    },
+    "error": null
+  },
+  {
+    "sample_id": "risk_207",
+    "target_risk_type": "food_or_drink",
+    "image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_risk_candidates\\risk_207.jpg",
+    "elapsed_s": 3.1,
+    "hit": true,
+    "addition_count": 1,
+    "additions": [
+      {
+        "status": "confirmed",
+        "severity": "medium",
+        "confidence": 0.85,
+        "evidence": "Focused DeepSeek 复核：实验区操作台内可见香蕉，属于食物；未见其他明确食物或饮料。"
+      }
+    ],
+    "raw": {
+      "has_food_or_drink": true,
+      "food_items": [
+        {
+          "name": "香蕉",
+          "is_food_or_drink": true,
+          "in_lab_area": true,
+          "is_lab_sample": false,
+          "confidence": 0.9,
+          "evidence": "实验台/操作区内可见黄色香蕉，位于两人之间的台面上。"
+        }
+      ],
+      "evidence": "实验区操作台内可见香蕉，属于食物；未见其他明确食物或饮料。"
+    },
+    "error": null
+  }
+]

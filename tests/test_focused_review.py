@@ -1,14 +1,50 @@
+import pytest
+
 from focused_review import _hit, _ppe_status_severity, _trigger_types, enabled
 from models import RiskFinding
+
+
+def _flammable_answer(**changes):
+    pair = {
+        "heat": "本生灯",
+        "heat_active": True,
+        "fuel": "纸巾",
+        "is_combustible": True,
+        "same_surface": True,
+        "distance_cm": 10,
+        "distance_verified": True,
+        "touching": False,
+        "protective_barrier": False,
+        "confidence": 0.9,
+    }
+    pair.update(changes)
+    return {"has_heat_source": True, "has_combustible_near_heat": True, "pairs": [pair]}
+
+
+def _food_answer(**changes):
+    row = {
+        "name": "香蕉",
+        "is_food_or_drink": True,
+        "in_lab_area": True,
+        "is_lab_sample": False,
+        "confidence": 0.9,
+    }
+    row.update(changes)
+    return {"has_food_or_drink": True, "food_items": [row]}
 
 
 def test_trigger_types_include_uncertain_and_special_cues():
     findings = [
         RiskFinding(risk_type="reagent_management", status="uncertain"),
-        RiskFinding(risk_type="food_or_drink", status="confirmed"),
+        RiskFinding(risk_type="food_or_drink", status="uncertain"),
     ]
     triggers = _trigger_types(findings, [{"name": "显微镜"}, {"name": "加热板"}])
     assert {"reagent_management", "food_or_drink", "ppe_missing", "flammable_near_heat"} <= triggers
+
+
+def test_confirmed_non_food_risk_does_not_trigger_food_review():
+    triggers = _trigger_types([RiskFinding(risk_type="ppe_missing", status="confirmed")], [])
+    assert "food_or_drink" not in triggers
 
 
 def test_ppe_hit_accepts_misplaced_goggles():
@@ -32,9 +68,86 @@ def test_ppe_chemical_goggles_only_is_confirmed_high():
     assert _ppe_status_severity({"people": [{"goggles": False, "gloves": True, "coat": True, "chemical_handling": True}]}) == ("confirmed", "high")
 
 
-def test_flammable_requires_heat_and_fuel():
-    assert _hit("flammable_near_heat", {"has_heat_source": True, "has_combustible_near_heat": True}) is True
+def test_flammable_requires_structured_pair_not_just_summary_booleans():
+    assert _hit("flammable_near_heat", {"has_heat_source": True, "has_combustible_near_heat": True}) is False
     assert _hit("flammable_near_heat", {"has_heat_source": True, "has_combustible_near_heat": False}) is False
+
+
+def test_flammable_structured_pair_passes_hard_gate():
+    assert _hit("flammable_near_heat", _flammable_answer()) is True
+    summary_off = _flammable_answer()
+    summary_off["has_combustible_near_heat"] = False
+    assert _hit("flammable_near_heat", summary_off) is False
+
+
+@pytest.mark.parametrize("change", [
+    {"heat_active": False},
+    {"heat_active": None},
+    {"is_combustible": False},
+    {"is_combustible": None},
+    {"same_surface": False},
+    {"same_surface": None},
+    {"protective_barrier": True},
+    {"protective_barrier": None},
+    {"distance_verified": False},
+    {"distance_cm": None},
+    {"distance_cm": -1},
+    {"distance_cm": 51},
+    {"confidence": 0.69},
+    {"confidence": None},
+])
+def test_flammable_structured_pair_fails_closed(change):
+    assert _hit("flammable_near_heat", _flammable_answer(**change)) is False
+
+
+def test_flammable_structured_pair_boundaries():
+    assert _hit("flammable_near_heat", _flammable_answer(distance_cm=50)) is True
+    assert _hit(
+        "flammable_near_heat",
+        _flammable_answer(touching=True, distance_cm=None, distance_verified=False),
+    ) is True
+    assert _hit(
+        "flammable_near_heat",
+        _flammable_answer(touching=True, distance_cm=51, distance_verified=False),
+    ) is False
+    assert _hit(
+        "flammable_near_heat",
+        {"has_heat_source": True, "has_combustible_near_heat": True, "pairs": ["bad", None]},
+    ) is False
+
+
+def test_food_requires_structured_item():
+    assert _hit("food_or_drink", _food_answer()) is True
+    assert _hit("food_or_drink", {"has_food_or_drink": True}) is False
+    summary_off = _food_answer()
+    summary_off["has_food_or_drink"] = False
+    assert _hit("food_or_drink", summary_off) is False
+
+
+@pytest.mark.parametrize("change", [
+    {"is_food_or_drink": False},
+    {"is_food_or_drink": None},
+    {"in_lab_area": False},
+    {"in_lab_area": None},
+    {"is_lab_sample": True},
+    {"is_lab_sample": None},
+    {"confidence": 0.69},
+    {"confidence": None},
+])
+def test_food_structured_item_fails_closed(change):
+    assert _hit("food_or_drink", _food_answer(**change)) is False
+
+
+def test_food_valid_row_wins_among_invalid_rows():
+    answer = _food_answer()
+    answer["food_items"].insert(0, {
+        "is_food_or_drink": True,
+        "in_lab_area": True,
+        "is_lab_sample": True,
+        "confidence": 0.99,
+    })
+    assert _hit("food_or_drink", answer) is True
+    assert _hit("food_or_drink", {"has_food_or_drink": True, "food_items": ["香蕉"]}) is False
 
 
 def test_triggered_mode_is_enabled(monkeypatch):

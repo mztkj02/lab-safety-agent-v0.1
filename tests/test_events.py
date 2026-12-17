@@ -60,6 +60,14 @@ def _write_report(root: Path, folder: str, payload: dict, with_md: bool = False)
     return path
 
 
+def _write_compare_labels(root: Path):
+    data = root / "data"
+    data.mkdir(exist_ok=True)
+    (data / "web_labels_test.csv").write_text(
+        "sample_id,risk_type\ns1,normal\n", encoding="utf-8",
+    )
+
+
 @pytest.fixture()
 def api_project(tmp_path):
     root = tmp_path / "project"
@@ -366,6 +374,42 @@ def test_event_api_lists_details_queue_and_review_actions(api_project):
     assert client.get("/api/events?status=resolved").get_json()["count"] == 1
     assert client.post("/api/events/missing/confirm", json={"reviewer": "张三"}).status_code == 404
     assert client.post(f"/api/events/{event_id}/invalid", json={"reviewer": "张三"}).status_code == 400
+
+
+def test_event_api_filters_warning_status(api_project):
+    _write_report(api_project, "20261211_warning", _report(
+        report_id="20261211_warning", findings=[_finding(status="warning")],
+    ))
+    client = create_app(api_project).test_client()
+
+    response = client.get("/api/events?status=warning")
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["count"] == 1
+    assert payload["events"][0]["status"] == "warning"
+    assert client.get("/api/events?status=not-a-status").status_code == 400
+
+
+def test_compare_rejects_unknown_prediction_status(api_project):
+    _write_compare_labels(api_project)
+    _write_report(api_project, "s1", _report(sample_id="s1", findings=[_finding(status="typo")]))
+
+    response = create_app(api_project).test_client().get("/api/compare")
+    assert response.status_code == 400
+    assert "未知风险状态" in response.get_json()["error"]
+
+
+def test_compare_rejects_duplicate_sample_reports(api_project):
+    _write_compare_labels(api_project)
+    _write_report(api_project, "s1", _report(sample_id="s1", findings=[]))
+    source = api_project / "reports" / "sessions" / "s1" / "s1_report.json"
+    duplicate_dir = api_project / "reports" / "sessions" / "duplicate"
+    duplicate_dir.mkdir()
+    shutil.copy(source, duplicate_dir / "s1_report.json")
+
+    response = create_app(api_project).test_client().get("/api/compare")
+    assert response.status_code == 400
+    assert "重复 sample_id" in response.get_json()["error"]
 
 
 def test_report_id_selects_exact_duplicate_and_latest_fallback(api_project):
