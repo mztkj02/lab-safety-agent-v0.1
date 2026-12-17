@@ -210,3 +210,4 @@
 - 团队整合：禁用focused PPE；warning/alert口径；障碍物双上下文+衣物污渍守卫；事件warning/稳定身份；预标入口防泄漏；dev_v1 150→143唯一图。全量709 passed。
 - 团队第二轮：focused flammable/food结构化硬门控（9张探针TP4→1、normalFP5→1，召回代价待校准）；训练入口强制human_confirmed GT；评测未知状态/重复ID硬失败、warning/alert渲染；全量749 passed。DSH右侧栏团队聊天室插件已安装并验证消息显示。
 - flammable门控校准：旧9张+新6张独立探针支持distance_verified=false且confidence>=0.85放行；6/6正例保留、旧3/3误报及新3/3负例挡住，241 tests passed。
+- 真实数据推进：从中国石油大学储建学院2025年6月实验室安全检查通报下载21张问题照片，覆盖试剂/食物/通道阻塞/电气/气瓶等，已发用户确认；授权状态待发布前复核。
