@@ -173,3 +173,8 @@ def test_reagent_hit_requires_explicit_chemical_identity():
     assert _hit("reagent_management", {"has_label_issue": True, "containers": []}) is False
     assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": False, "label_status": "missing"}]}) is False
     assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": True, "label_status": "missing"}]}) is True
+
+
+def test_reagent_hit_accepts_explicit_storage_issue():
+    assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": True, "label_status": "present", "storage_issue": True}]}) is True
+    assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": False, "label_status": "missing", "storage_issue": True}]}) is False
