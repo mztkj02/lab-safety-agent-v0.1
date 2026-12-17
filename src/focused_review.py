@@ -13,7 +13,7 @@ PROMPTS = {
     "food_or_drink": "检查实验台或实验区内是否有食物、饮料、水杯、餐盒等。只输出 JSON：{\"has_food_or_drink\":true/false,\"items\":[],\"evidence\":\"\"}。",
     "reagent_management": "只检查明确装有化学试剂的容器标签是否缺失、脱落或无法辨认；不要检查空玻璃器皿、试管、烧杯、容量瓶、样本瓶、显微镜载玻片、食品/药品包装，也不要把只有品牌/容量标签的空瓶当试剂。只输出 JSON：{\"has_label_issue\":true/false,\"containers\":[{\"is_chemical_reagent\":true/false,\"label_status\":\"missing|illegible|present|unknown\",\"evidence\":\"\"}],\"evidence\":\"\"}。",
     "spill_or_obstruction": "检查图中通道、过道、门口是否有纸箱、塑料筐、推车等障碍物阻塞，或地面是否有明显液体洒漏。只输出 JSON：{\"has_spill_or_obstruction\":true/false,\"kind\":\"spill|obstruction|none\",\"evidence\":\"\"}。",
-    "packaging_damage": "检查图中食品、药品、试剂或医疗用品的包装是否破损，并导致无菌屏障破坏或内容物暴露。单纯容器鼓胀/变形但包装未破损不算。只输出 JSON：{\"has_packaging_damage\":true/false,\"items\":[],\"evidence\":\"\"}。",
+    "packaging_damage": "只检查食品、药品、试剂或医疗用品的包装是否破损，并导致无菌屏障破坏或内容物暴露。破碎玻璃器皿、破裂容器、鼓胀容器、普通纸盒/塑料袋不算。只输出 JSON：{\"has_packaging_damage\":true/false,\"items\":[{\"is_packaging\":true/false,\"sterile_barrier_damaged\":true/false,\"evidence\":\"\"}],\"evidence\":\"\"}。",
     "container_bulging": "检查图中罐头、瓶罐或其他容器是否鼓胀、歪斜或严重变形；不要因为标签卷曲或包装皱褶判断。只输出 JSON：{\"has_container_bulging\":true/false,\"items\":[],\"evidence\":\"\"}。",
 }
 
@@ -77,7 +77,10 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
             for row in answer.get("containers") or []
         )
     if risk_type == "packaging_damage":
-        return answer.get("has_packaging_damage") is True
+        return any(
+            row.get("is_packaging") is True and row.get("sterile_barrier_damaged") is True
+            for row in answer.get("items") or []
+        )
     if risk_type == "container_bulging":
         return answer.get("has_container_bulging") is True
     return answer.get("has_spill_or_obstruction") is True
@@ -85,10 +88,14 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
 
 def _ppe_status_severity(answer: Dict[str, Any]) -> tuple[str, str]:
     people = answer.get("people") or []
-    if any(person.get("chemical_handling") is True and person.get("goggles") is False for person in people):
-        return "confirmed", "high"
-    if any(person.get("gloves") is False or person.get("coat") is False for person in people):
-        return "confirmed", "medium"
+    if any(
+        person.get("chemical_handling") is True
+        and (person.get("goggles") is False or person.get("gloves") is False or person.get("coat") is False)
+        for person in people
+    ):
+        return "confirmed", "high" if any(
+            person.get("chemical_handling") is True and person.get("goggles") is False for person in people
+        ) else "medium"
     return "warning", "low"
 
 
@@ -141,13 +148,13 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
             severity=severity,
             evidence=f"Focused DeepSeek 复核：{evidence}",
             location=image_path.name,
-            confidence=0.85,
+            confidence=0.85 if status == "confirmed" else 0.6,
             recommendation="按对应风险类型复核现场并处置。",
             status=status,
             source_image=image_path.name,
             rule_ids=[f"FOCUSED-DS-{risk_type.upper()}"],
             rule_id=f"FOCUSED-DS-{risk_type.upper()}",
             evidence_chain=[{"fact": "Focused DeepSeek 复核", "source": "commandcode", "value": answer}],
-            review_verdict="confirmed",
+            review_verdict=status,
         ))
     return additions

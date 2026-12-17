@@ -204,3 +204,5 @@
 - warning状态复算140张开发集：正常误报39.8%→24.6%，Macro F1 0.526→0.565，条件漏报9.1%，warning率24.3%；全量690 passed。方向改善但精确率仍低。
 - 剩余误报主要为PPE/试剂；新增10张明确正例（4 PPE+6试剂）发用户确认，5张不满足负向要求的生成图剔除。
 - 第573轮收紧试剂规则：玻璃器皿/未确认试剂不确认标签风险，focused增加is_chemical_reagent硬门控；7张探针reagent TP1/FP0，整体开发集正常误报20.3%、Macro F1 0.580，全量691 passed。
+- 第574轮PPE硬门控：focused手套/实验服缺失也要求chemical_handling=true；PPE探针FP6→4、正例4/4；整体开发集正常误报17.8%、Macro F1 0.605、条件漏报9.1%，全量692 passed。
+- 第575轮包装硬门控：必须is_packaging+sterile_barrier_damaged；探针3正例全中、7硬负例零FP。最终合并开发集正常误报18.6%、Macro F1 0.669、条件漏报9.1%，包装P/R=1.0，全量693 passed。
