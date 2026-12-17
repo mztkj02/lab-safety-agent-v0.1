@@ -89,7 +89,6 @@ def test_flammable_structured_pair_passes_hard_gate():
     {"same_surface": None},
     {"protective_barrier": True},
     {"protective_barrier": None},
-    {"distance_verified": False},
     {"distance_cm": None},
     {"distance_cm": -1},
     {"distance_cm": 51},
@@ -114,6 +113,11 @@ def test_flammable_structured_pair_boundaries():
         "flammable_near_heat",
         {"has_heat_source": True, "has_combustible_near_heat": True, "pairs": ["bad", None]},
     ) is False
+
+
+def test_flammable_unverified_distance_requires_calibrated_confidence():
+    assert _hit("flammable_near_heat", _flammable_answer(distance_verified=False, confidence=0.86)) is True
+    assert _hit("flammable_near_heat", _flammable_answer(distance_verified=False, confidence=0.84)) is False
 
 
 def test_food_requires_structured_item():

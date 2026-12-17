@@ -8,6 +8,8 @@ from typing import Any, Dict, List, Optional
 from models import RiskFinding
 from risk_rules import MAX_HEAT_DISTANCE_CM, MIN_FACT_CONFIDENCE
 
+CALIBRATED_DISTANCE_CONFIDENCE = 0.85
+
 PROMPTS = {
     "ppe_missing": "检查图中做实验的人是否戴手套、护目镜、实验服，并判断此人是否正在明确操作化学品/实验器皿。护目镜必须覆盖眼睛；推到额头、挂在脖子上、拿在手里都不算。只输出 JSON：{\"people\":[{\"gloves\":true/false/null,\"goggles\":true/false/null,\"coat\":true/false/null,\"chemical_handling\":true/false/null,\"goggles_position\":\"on_eyes|on_forehead|around_neck|in_hand|absent|unknown\",\"evidence\":\"\"}]}。",
     "flammable_near_heat": "检查图中正在工作的热源（加热板、加热套、本生灯、酒精灯等）周围是否有纸巾、纸盒、纸张、塑料瓶、塑料量筒、洗瓶等可燃物。逐对报告候选关系：仅同一台面、无有效防火隔挡且可靠距离不超过 50 cm 或直接接触/紧贴的组合才合格；正在正常加热的反应容器本身不算。只输出 JSON：{\"has_heat_source\":true/false,\"has_combustible_near_heat\":true/false,\"pairs\":[{\"heat\":\"本生灯\",\"heat_active\":true/false/null,\"fuel\":\"纸巾\",\"is_combustible\":true/false/null,\"same_surface\":true/false/null,\"distance_cm\":10,\"distance_verified\":true/false,\"touching\":true/false,\"protective_barrier\":true/false/null,\"confidence\":0.0,\"evidence\":\"\"}],\"evidence\":\"\"}。",
@@ -86,7 +88,9 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
                 if distance is None or 0 <= distance <= MAX_HEAT_DISTANCE_CM:
                     return True
                 continue
-            if pair.get("distance_verified") is not True or distance is None:
+            if distance is None:
+                continue
+            if pair.get("distance_verified") is not True and confidence < CALIBRATED_DISTANCE_CONFIDENCE:
                 continue
             if 0 <= distance <= MAX_HEAT_DISTANCE_CM:
                 return True

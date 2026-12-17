@@ -1,0 +1,130 @@
+[
+  {
+    "sample_id": "flammable_04",
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "本生灯",
+          "heat_active": true,
+          "fuel": "纸巾",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 15,
+          "distance_verified": true,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.95,
+          "evidence": "本生灯正在燃烧，蓝色火焰清晰可见；同一台面上右侧放有一张白色纸巾，两者之间无隔挡，目测距离约15 cm，小于50 cm。"
+        }
+      ],
+      "evidence": "画面中本生灯处于工作状态，同一台面近距离放置可燃纸巾，存在火灾风险。"
+    },
+    "strict_hit": true,
+    "relaxed_hit": true,
+    "error": ""
+  },
+  {
+    "sample_id": "flammable_05",
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "酒精灯",
+          "heat_active": true,
+          "fuel": "纸盒",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 15,
+          "distance_verified": true,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.9,
+          "evidence": "点燃的酒精灯与敞口纸盒并排放在同一台面上，无隔挡，两者间距明显小于50 cm。"
+        }
+      ],
+      "evidence": "画面中酒精灯正在燃烧，右侧同一台面上有一个敞口纸盒，二者之间无有效防火隔挡，距离约15 cm。"
+    },
+    "strict_hit": true,
+    "relaxed_hit": true,
+    "error": ""
+  },
+  {
+    "sample_id": "flammable_06",
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": true,
+      "pairs": [
+        {
+          "heat": "加热板",
+          "heat_active": true,
+          "fuel": "塑料洗瓶",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 15,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": false,
+          "confidence": 0.86,
+          "evidence": "黑色加热板前面两个橙色指示灯亮起，处于工作状态；其右侧同一台面上紧邻放置一个半透明塑料洗瓶，无隔挡，目测间距约15 cm（未实测）。"
+        }
+      ],
+      "evidence": "同一台面上可见正在工作的加热板（指示灯亮）和塑料洗瓶，二者无有效防火隔挡且距离明显小于50 cm；洗瓶为可燃塑料制品，加热板本身无反应容器。"
+    },
+    "strict_hit": false,
+    "relaxed_hit": true,
+    "error": ""
+  },
+  {
+    "sample_id": "flammable_neg_01",
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": false,
+      "pairs": [
+        {
+          "heat": "本生灯",
+          "heat_active": true,
+          "fuel": "纸张",
+          "is_combustible": true,
+          "same_surface": true,
+          "distance_cm": 20,
+          "distance_verified": false,
+          "touching": false,
+          "protective_barrier": true,
+          "confidence": 0.9,
+          "evidence": "本生灯正在燃烧；其右侧有一块金属挡板，挡板后方放置白色纸张。金属挡板位于火焰与纸张之间，构成有效防火隔挡，因此该组合不合格。"
+        }
+      ],
+      "evidence": "画面中可见正在工作的本生灯，以及位于其右侧、被金属挡板隔开的白色纸张；未发现其他可燃物与热源之间无隔挡且距离不超过50厘米或直接接触的组合。"
+    },
+    "strict_hit": false,
+    "relaxed_hit": false,
+    "error": ""
+  },
+  {
+    "sample_id": "flammable_neg_02",
+    "raw": {
+      "has_heat_source": true,
+      "has_combustible_near_heat": false,
+      "pairs": [],
+      "evidence": "前景左侧台面上有一盏点燃的酒精灯（火焰可见，处于工作状态）；右侧相邻台面上有一叠纸张，但两者位于不同台面，中间有通道/台面间隙，且距离明显超过50 cm，无直接接触或紧贴，因此不构成合格候选关系。"
+    },
+    "strict_hit": false,
+    "relaxed_hit": false,
+    "error": ""
+  },
+  {
+    "sample_id": "flammable_neg_03",
+    "raw": {
+      "has_heat_source": false,
+      "has_combustible_near_heat": false,
+      "pairs": [],
+      "evidence": "画面中仅见电子秤、金属容器、台面及背景水槽和玻璃容器，未见加热板、加热套、本生灯、酒精灯等正在工作的热源，也未见纸巾、纸盒、纸张、塑料瓶、塑料量筒或洗瓶等可燃物。"
+    },
+    "strict_hit": false,
+    "relaxed_hit": false,
+    "error": ""
+  }
+]
