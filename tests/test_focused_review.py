@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from focused_review import _flammable_storage_hit, _hit, _ppe_status_severity, _trigger_types, enabled
@@ -123,6 +125,17 @@ def test_flammable_unverified_distance_requires_calibrated_confidence():
 def test_flammable_storage_second_opinion_requires_visible_contact():
     assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": True}]}) is True
     assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": False}]}) is False
+
+
+def test_review_image_skips_focused_hit_without_evidence(monkeypatch):
+    import focused_review
+    from llm import OpenAICompatibleVisionLLM
+
+    monkeypatch.setenv("SAFETY_FOCUSED_DS_REVIEW", "all")
+    monkeypatch.setenv("SAFETY_FOCUSED_DS_INCLUDE_NEW", "1")
+    monkeypatch.setattr(focused_review, "_api_key", lambda: "test-key")
+    monkeypatch.setattr(OpenAICompatibleVisionLLM, "analyze_images", lambda self, prompt, images, task: {"has_heat_source": True, "has_combustible_near_heat": True, "pairs": [{"heat_active": True, "is_combustible": True, "same_surface": True, "protective_barrier": False, "distance_cm": 10, "distance_verified": True, "confidence": 0.9}], "evidence": ""})
+    assert focused_review.review_image(Path("unused.jpg"), [], []) == []
 
 
 def test_food_requires_structured_item():

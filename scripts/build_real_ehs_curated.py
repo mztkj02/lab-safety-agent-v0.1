@@ -13,6 +13,10 @@ SOURCES = {
     "nefu_20250929": "https://elab.nefu.edu.cn/lx20250929.pdf",
     "shu_2023_06": "https://sbc.shu.edu.cn/616.pdf",
     "upc_mechatronic_2025": "https://cmee.upc.edu.cn/_upload/article/files/75/f2/4cb842624a9ebf3921f5650a580a/65ef88a6-9d9d-43dc-ac74-70b5bc7fd15c.pdf",
+    "nefu_20250429": "https://elab.nefu.edu.cn/hz20250429.pdf",
+    "nefu_2021": "https://elab.nefu.edu.cn/hzc.pdf",
+    "bucea_2025": "https://gzc.bucea.edu.cn/docs/2025-12/9fc38291b64945ba84b25c9668393ebe.pdf",
+    "upc_202510": "https://cj.upc.edu.cn/_upload/article/files/38/95/3667107c404fb77096a0333cb460/b7b83f85-3a56-40bf-9fc7-882ce63290b4.pdf",
 }
 items = [
 ("nefu_20240914", "p03_000.jpeg", "reagent_management", "易制毒化学品未按规定储存于专用储存柜"),
@@ -53,6 +57,13 @@ items = [
 ("shu_2023_06", "p04_006.jpeg", "reagent_management", "化学品混放、标签脱落"),
 ("upc_mechatronic_2025", "p02_008.jpeg", "food_or_drink", "实验台上有食物/饮料"),
 ("upc_mechatronic_2025", "p03_014.jpeg", "other", "插排放在地上/电气不规范"),
+("nefu_20250429", "p03_001.jpeg", "food_or_drink", "实验台上放置饮品"),
+("nefu_20250429", "p04_009.jpeg", "food_or_drink", "实验台上放置食品"),
+("nefu_20250429", "p05_017.jpeg", "food_or_drink", "实验台上放置水果和饮品"),
+("nefu_20250429", "p05_020.jpeg", "food_or_drink", "实验台上放置奶茶等饮品"),
+("nefu_2021", "p08_011.jpeg", "flammable_near_heat", "高温设备上粘贴纸质标识"),
+("bucea_2025", "p06_022.jpeg", "spill_or_obstruction", "纸箱堆放阻塞门口/通道"),
+("upc_202510", "p02_003.jpeg", "reagent_management", "试剂/洗瓶无标签"),
 ]
 OUT.mkdir(parents=True, exist_ok=True)
 REPORT.mkdir(parents=True, exist_ok=True)

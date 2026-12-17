@@ -20,7 +20,7 @@ PROMPTS = {
     "container_bulging": "检查图中罐头、瓶罐或其他容器是否鼓胀、歪斜或严重变形；不要因为标签卷曲或包装皱褶判断。只输出 JSON：{\"has_container_bulging\":true/false,\"items\":[],\"evidence\":\"\"}。",
 }
 
-FLAMMABLE_STORAGE_PROMPT = "只检查图中加热设备（加热板、烘箱、干燥箱、加热套等）的表面或紧贴位置是否放有纸张、滤纸、纸巾、纸盒、泡沫等可燃物。只看是否放置，不管设备是否点亮，也不判断距离。只输出 JSON：{\"heating_equipment\":true/false,\"combustible_on_equipment\":true/false,\"items\":[{\"item\":\"滤纸\",\"is_combustible\":true/false,\"on_or_touching_equipment\":true/false,\"evidence\":\"\"}]}。"
+FLAMMABLE_STORAGE_PROMPT = "只检查图中加热设备（加热板、烘箱、干燥箱、加热套等）的门、表面或紧贴位置是否放有或粘贴纸张、滤纸、纸巾、纸盒、泡沫等可燃物。只看是否放置，不管设备是否点亮，也不判断距离。只输出 JSON：{\"heating_equipment\":true/false,\"combustible_on_equipment\":true/false,\"items\":[{\"item\":\"纸张\",\"is_combustible\":true/false,\"on_or_touching_equipment\":true/false,\"evidence\":\"\"}]}。"
 
 
 def enabled() -> bool:
@@ -193,7 +193,7 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
             hit = isinstance(answer, dict) and _hit(risk_type, answer)
         except (AttributeError, TypeError):
             hit = False
-        if risk_type == "flammable_near_heat" and not hit and isinstance(answer, dict) and answer.get("has_heat_source") is True:
+        if risk_type == "flammable_near_heat" and not hit:
             try:
                 storage = llm.analyze_images(FLAMMABLE_STORAGE_PROMPT, [image_path], task="focused_flammable_storage")
             except Exception:  # noqa: BLE001
@@ -205,6 +205,8 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
         if not hit:
             continue
         evidence = str(answer.get("evidence") or "")
+        if not evidence.strip():
+            continue
         status, severity = "confirmed", "high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium"
         if risk_type == "ppe_missing":
             evidence = "；".join(str(row.get("evidence") or "") for row in answer.get("people") or [] if row.get("evidence")) or evidence
