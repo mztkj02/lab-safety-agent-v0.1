@@ -79,6 +79,13 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
     return answer.get("has_spill_or_obstruction") is True
 
 
+def _ppe_status_severity(answer: Dict[str, Any]) -> tuple[str, str]:
+    people = answer.get("people") or []
+    if any(person.get("gloves") is False or person.get("coat") is False for person in people):
+        return "confirmed", "medium"
+    return "warning", "low"
+
+
 def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[Dict[str, Any]]) -> List[RiskFinding]:
     if not enabled():
         return []
@@ -91,7 +98,7 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
         triggers = (set(PROMPTS) - excluded) | triggered
     else:
         triggers = triggered
-    already = {row.risk_type for row in findings if row.status == "confirmed"}
+    already = {row.risk_type for row in findings if row.status in {"confirmed", "warning"}}
     triggers -= already
     if not triggers:
         return []
@@ -119,16 +126,18 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
         if not isinstance(answer, dict) or not _hit(risk_type, answer):
             continue
         evidence = str(answer.get("evidence") or "")
+        status, severity = "confirmed", "high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium"
         if risk_type == "ppe_missing":
             evidence = "；".join(str(row.get("evidence") or "") for row in answer.get("people") or [] if row.get("evidence")) or evidence
+            status, severity = _ppe_status_severity(answer)
         additions.append(RiskFinding(
             risk_type=risk_type,
-            severity="high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium",
+            severity=severity,
             evidence=f"Focused DeepSeek 复核：{evidence}",
             location=image_path.name,
             confidence=0.85,
             recommendation="按对应风险类型复核现场并处置。",
-            status="confirmed",
+            status=status,
             source_image=image_path.name,
             rule_ids=[f"FOCUSED-DS-{risk_type.upper()}"],
             rule_id=f"FOCUSED-DS-{risk_type.upper()}",

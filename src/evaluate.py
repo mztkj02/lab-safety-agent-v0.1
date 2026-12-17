@@ -108,7 +108,7 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
         sample_id = normalize_sample_id(
             data.get("sample_id") or path.stem.replace("_report", "")
         )
-        positive, abstain, rejected, invalid = set(), set(), set(), set()
+        positive, abstain, rejected, invalid, warning = set(), set(), set(), set(), set()
         for finding in data.get("findings", []):
             status = finding.get("status", "")
             risk_type = (finding.get("risk_type") or "").strip()
@@ -119,6 +119,8 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
                 continue
             if status in POSITIVE_STATUSES:
                 positive.add(risk_type)
+            elif status == "warning":
+                warning.add(risk_type)
             elif status in ABSTAIN_STATUSES:
                 abstain.add(risk_type)
             elif status == "rejected":
@@ -129,6 +131,7 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
             "positive": positive,
             "abstain": abstain,
             "rejected": rejected,
+            "warning": warning,
             "invalid": invalid,
             # 分析彻底失败的样本：模型没跑成，它的「无风险」不是结论。
             # 评测仍纳入样本分母；风险样本按漏报计，另报 failure_rate。
@@ -245,6 +248,7 @@ def evaluate_run(
     abstain_label_positive_samples = 0
     abstain_label_positive_count = 0
     abstain_label_invalid_samples = 0
+    warning_samples = 0
 
     total_samples = len(labels)
     abstain_label_samples = sum(1 for true_set in labels.values() if true_set == {ABSTAIN})
@@ -286,6 +290,8 @@ def evaluate_run(
         if not true_risks:
             analyzed_normal_samples += 1
         rejected_total += len(rejected)
+        if pred_all and pred_all.get("warning"):
+            warning_samples += 1
         invalid_prediction_count += len(invalid)
         if invalid:
             invalid_samples.add(sample_id)
@@ -400,6 +406,8 @@ def evaluate_run(
         "invalid_prediction_rate": round(_div(len(invalid_samples), evaluated_samples), 4),
         "abstain_samples": abstained_samples,
         "abstain_rate": round(_div(abstained_samples, analyzed_samples), 4),
+        "warning_samples": warning_samples,
+        "warning_rate": round(_div(warning_samples, analyzed_samples), 4),
         "confusions": [{"pair": k, "count": v} for k, v in confusion.most_common()],
         "cost": cost_block,
         "evaluation_level": "sample",

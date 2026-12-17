@@ -796,7 +796,7 @@ def test_pipeline_preserves_facts_and_rule_audit_with_obstruction_second_pass(tm
 
     assert report.model_calls == 4
     ppe_finding = next(row for row in report.findings if row.risk_type == "ppe_missing")
-    assert ppe_finding.status == "confirmed"
+    assert ppe_finding.status == "warning"
     assert ppe_finding.rule_id == "RR-PPE-MISSING-001"
     assert ppe_finding.evidence_chain
     audit = ppe_finding.arbitration
@@ -975,9 +975,9 @@ def test_ppe_zoom_structured_fact_confirms_lab_eye_protection(tmp_path, monkeypa
 
     output, trace = agent.run(image, "chemistry_lab")
 
-    assert llm.calls == 2
+    assert llm.calls == 3
     assert output["facts"]["ppe_checks"][0]["source"] == "ppe_zoom"
-    assert only_status(output["facts"], "ppe_missing") == "confirmed"
+    assert only_status(output["facts"], "ppe_missing") == "warning"
     assert any("PPE 头部裁剪复核" in note for note in trace.conflicts)
 
 

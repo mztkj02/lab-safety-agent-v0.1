@@ -1,4 +1,4 @@
-from focused_review import _hit, _trigger_types, enabled
+from focused_review import _hit, _ppe_status_severity, _trigger_types, enabled
 from models import RiskFinding
 
 
@@ -14,6 +14,14 @@ def test_trigger_types_include_uncertain_and_special_cues():
 def test_ppe_hit_accepts_misplaced_goggles():
     answer = {"people": [{"goggles": True, "goggles_position": "on_forehead"}]}
     assert _hit("ppe_missing", answer) is True
+
+
+def test_ppe_goggles_only_is_warning():
+    assert _ppe_status_severity({"people": [{"goggles": False, "gloves": True, "coat": True}]}) == ("warning", "low")
+
+
+def test_ppe_missing_gloves_is_confirmed():
+    assert _ppe_status_severity({"people": [{"goggles": True, "gloves": False, "coat": True}]}) == ("confirmed", "medium")
 
 
 def test_flammable_requires_heat_and_fuel():

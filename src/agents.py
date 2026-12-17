@@ -1775,6 +1775,8 @@ class EvidenceReviewAgent:
                 item = _clone_finding(f)
                 if self.llm.is_simulated:
                     item.status = "simulated"
+                elif item.status == "warning":
+                    pass
                 elif item.status not in ("uncertain", "rejected"):
                     item.status = "confirmed"
                 item.analysis_severity = item.severity
@@ -1818,6 +1820,13 @@ class EvidenceReviewAgent:
                 _finalize_rule_arbitration(
                     finding, item, "uncertain", "模拟模式：结果不可作为真实识别结论", "simulated",
                 )
+                reviewed.append(item)
+                continue
+
+            if item.status == "warning":
+                item.analysis_severity = item.severity
+                item.review_verdict = "warning"
+                _finalize_rule_arbitration(finding, item, "warning", "低风险警告，不进入风险复核", "deterministic")
                 reviewed.append(item)
                 continue
 

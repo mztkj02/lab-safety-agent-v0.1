@@ -43,6 +43,19 @@ def test_unknown_types_go_to_invalid_bucket_not_new_classes(tmp_path):
     assert metrics["totals"] == {"tp": 1, "fp": 0, "fn": 0}
 
 
+def test_warning_status_is_not_counted_as_risk(tmp_path):
+    _write_report(tmp_path, "n1", [
+        {"risk_type": "ppe_missing", "status": "warning"},
+    ])
+    predictions = load_predictions(tmp_path)
+    assert predictions["n1"]["warning"] == {"ppe_missing"}
+    metrics = evaluate_run({"n1": {"normal"}}, predictions)
+    assert metrics["totals"] == {"tp": 0, "fp": 0, "fn": 0}
+    assert metrics["false_positive_samples"] == 0
+    assert metrics["warning_samples"] == 1
+    assert metrics["warning_rate"] == 1.0
+
+
 def test_sensor_fusion_types_are_valid_without_creating_unlabeled_classes(tmp_path):
     _write_report(tmp_path, "n1", [
         {"risk_type": "gas_exposure", "status": "confirmed"},

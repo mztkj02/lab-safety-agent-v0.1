@@ -932,9 +932,11 @@ def _make_finding(
     detection: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     card = RULE_CARDS[rule_id]
-    if status != "confirmed":
+    if status not in {"confirmed", "warning"}:
         severity = "uncertain"
         confidence = min(confidence, 0.49) if status == "uncertain" else 0.0
+    elif status == "warning":
+        confidence = min(confidence, 0.69)
     matched_ids = list(dict.fromkeys([rule_id, *matched]))
     return {
         "risk_type": card["risk_type"],
@@ -1472,11 +1474,11 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         elif states["goggles"] is False and (
             person_zone in LAB_ZONES or task_context == "chemical"
         ):
-            status = "confirmed"
             goggles_only = missing == ["goggles"]
             severity = "high" if task_context == "chemical" and any(
                 key in missing for key in ("goggles", "gloves")
             ) else ("low" if goggles_only else "medium")
+            status = "warning" if severity == "low" else "confirmed"
             evidence = ("警告：" if severity == "low" else "") + f"第 {idx} 人清晰可见，实验区内未戴护目镜"
             if len(missing) > 1:
                 evidence += "，且未戴" + "、".join(labels[key] for key in missing if key != "goggles")

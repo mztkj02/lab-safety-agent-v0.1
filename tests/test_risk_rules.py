@@ -206,7 +206,7 @@ def test_ppe_missing_confirmed_with_severity(chemical_handling, expected):
         "chemical_handling": chemical_handling, "confidence": 0.95,
     }]}
     finding = only(evaluate_risk(facts), "ppe_missing")
-    assert finding["status"] == "confirmed"
+    assert finding["status"] == ("warning" if expected == "low" else "confirmed")
     assert finding["severity"] == expected
     assert "护目镜" in finding["evidence"]
     if not chemical_handling:
@@ -232,7 +232,7 @@ def test_ppe_precheck_accepts_current_people_mapping():
         "goggles": False, "gloves": True, "coat": True,
         "check_type": "ppe", "source": "ppe_precheck", "confidence": 0.95,
     }]}}
-    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "warning"
 
 
 def test_ppe_free_text_source_is_uncertain_not_confirmed():
@@ -890,7 +890,7 @@ def test_ppe_zoom_source_confirms_lab_eye_missing():
         "confidence": 0.85, "check_type": "ppe", "source": "ppe_zoom",
     }]}
     finding = only(evaluate_risk(facts), "ppe_missing")
-    assert finding["status"] == "confirmed"
+    assert finding["status"] == "warning"
     assert finding["evidence_chain"][0]["source"] == "ppe_zoom"
 
 
