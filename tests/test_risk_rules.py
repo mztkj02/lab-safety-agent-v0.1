@@ -994,6 +994,18 @@ def test_nonchemical_gloves_only_missing_is_rejected():
     assert only(evaluate_risk(facts), "ppe_missing")["status"] == "rejected"
 
 
+def test_lab_coat_missing_is_confirmed_in_lab_zone_without_chemical_task():
+    facts = {"scene_zone": "wet_lab", "ppe_checks": [{
+        "person_id": "p1", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": True, "gloves": True, "coat": False,
+        "task_type": "discussion", "chemical_handling": False, "confidence": 0.95,
+    }]}
+    finding = only(evaluate_risk(facts), "ppe_missing")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "medium"
+
+
 def test_ppe_zoom_source_confirms_lab_eye_missing():
     facts = {"scene_zone": "wet_lab", "ppe_checks": [{
         "person_id": "ppe_zoom", "visible": True, "face_visible": True,

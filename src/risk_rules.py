@@ -1483,11 +1483,20 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
                 key in missing for key in ("goggles", "gloves")
             ) else ("low" if goggles_only else "medium")
             status = "confirmed" if active_chemical else ("warning" if goggles_only else "uncertain")
+            if not active_chemical and not goggles_only and states["coat"] is False and person_zone in LAB_ZONES:
+                status, severity = "confirmed", "medium"
             if status == "uncertain":
                 severity = "uncertain"
             evidence = ("警告：" if severity == "low" else "") + f"第 {idx} 人清晰可见，实验区内未戴护目镜"
             if len(missing) > 1:
                 evidence += "，且未戴" + "、".join(labels[key] for key in missing if key != "goggles")
+            uncertainty = ""
+            if unknown:
+                uncertainty = "其余 PPE 项看不清：" + "、".join(labels[key] for key in unknown)
+        elif states["coat"] is False and person_zone in LAB_ZONES:
+            status = "confirmed"
+            severity = "medium"
+            evidence = f"第 {idx} 人清晰可见，实验区内未穿实验服"
             uncertainty = ""
             if unknown:
                 uncertainty = "其余 PPE 项看不清：" + "、".join(labels[key] for key in unknown)
