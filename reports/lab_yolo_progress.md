@@ -200,3 +200,4 @@
 - 用户确认新增14张全部可用；22张Seedream风险正例标签定稿。
 - 构建140张开发集（22合成风险+118真实正常），当前风险链路后台评测中。
 - 干净开发集首轮：条件漏报4.5%、正常误报39.8%、Macro F1 0.526；误报大头为PPE。按用户要求增加warning状态，护目镜-only不计风险，相关211 tests passed，正在重跑复算。
+- 第572轮四模复核后补chemical_handling字段：明确化学操作缺护目镜仍high；warning不计阳性并单列warning_rate；ppe warning去重避免重复补查。相关213 tests passed。

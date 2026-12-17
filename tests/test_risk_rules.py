@@ -225,6 +225,18 @@ def test_chemical_task_type_escalates_goggles_only_to_high():
     assert finding["severity"] == "high"
 
 
+def test_chemical_task_type_goggles_only_high_even_when_hands_hidden():
+    facts = {"ppe_checks": [{
+        "person_id": "p1", "visible": True,
+        "face_visible": True, "hands_visible": False, "body_visible": True,
+        "goggles": False, "gloves": None, "coat": True,
+        "task_type": "chemical_handling", "chemical_handling": False, "confidence": 0.95,
+    }]}
+    finding = only(evaluate_risk(facts), "ppe_missing")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+
+
 def test_ppe_precheck_accepts_current_people_mapping():
     facts = {"scene_zone": "wet_lab", "ppe_precheck": {"people": [{
         "person_id": "p1", "location": "通风橱前", "visible": True,

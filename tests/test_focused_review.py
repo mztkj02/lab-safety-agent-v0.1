@@ -24,6 +24,10 @@ def test_ppe_missing_gloves_is_confirmed():
     assert _ppe_status_severity({"people": [{"goggles": True, "gloves": False, "coat": True}]}) == ("confirmed", "medium")
 
 
+def test_ppe_chemical_goggles_only_is_confirmed_high():
+    assert _ppe_status_severity({"people": [{"goggles": False, "gloves": True, "coat": True, "chemical_handling": True}]}) == ("confirmed", "high")
+
+
 def test_flammable_requires_heat_and_fuel():
     assert _hit("flammable_near_heat", {"has_heat_source": True, "has_combustible_near_heat": True}) is True
     assert _hit("flammable_near_heat", {"has_heat_source": True, "has_combustible_near_heat": False}) is False

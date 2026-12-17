@@ -504,7 +504,8 @@ class PerceptionAgent:
         self, result: Dict[str, Any], facts: Dict[str, Any], findings: List[Dict[str, Any]],
     ) -> List[str]:
         """只补关键字段缺失的类别；自由文本仅用于触发复核，不参与确认。"""
-        confirmed = {row.get("risk_type") for row in findings if row.get("status") == "confirmed"}
+        handled = {row.get("risk_type") for row in findings if row.get("status") in {"confirmed", "warning"}}
+        confirmed = handled
         scene = str(result.get("scene_description") or "")
         try:
             zoom_people = int((result or {}).get("ppe_zoom_people") or 0)
@@ -527,7 +528,7 @@ class PerceptionAgent:
             "人", "学生", "实验员", "人员", "操作", "倾倒", "移液", "滴定", "通风橱", "加热板",
             "液体", "移液枪", "手臂", "手部", "短袖", "裸露", "处理",
         )
-        if "ppe_missing" not in confirmed and (ppe_incomplete or (not ppe_usable and any(
+        if "ppe_missing" not in handled and (ppe_incomplete or (not ppe_usable and any(
             cue in scene + item_text for cue in ppe_cues
         )) or zoom_people > 0):
             tasks.append("ppe")

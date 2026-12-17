@@ -1426,10 +1426,7 @@ def _ppe_task_context(person: Mapping[str, Any], facts: Mapping[str, Any]) -> st
     if any(cue in items for cue in action_cues):
         return "chemical"
     if task_type in CHEMICAL_TASK_TYPES:
-        # 可见手部 + 明确 PPE 缺失 + 化学任务类型，足以证明存在化学操作；单纯站立仍保持 uncertain。
-        if person.get("hands_visible") is True and (person.get("gloves") is False or person.get("goggles") is False):
-            return "chemical"
-        return "unknown"
+        return "chemical"
     return "unknown"
 
 

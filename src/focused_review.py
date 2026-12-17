@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 from models import RiskFinding
 
 PROMPTS = {
-    "ppe_missing": "检查图中做实验的人是否戴手套、护目镜、实验服。护目镜必须覆盖眼睛；推到额头、挂在脖子上、拿在手里都不算。只输出 JSON：{\"people\":[{\"gloves\":true/false/null,\"goggles\":true/false/null,\"coat\":true/false/null,\"goggles_position\":\"on_eyes|on_forehead|around_neck|in_hand|absent|unknown\",\"evidence\":\"\"}]}。",
+    "ppe_missing": "检查图中做实验的人是否戴手套、护目镜、实验服，并判断此人是否正在明确操作化学品/实验器皿。护目镜必须覆盖眼睛；推到额头、挂在脖子上、拿在手里都不算。只输出 JSON：{\"people\":[{\"gloves\":true/false/null,\"goggles\":true/false/null,\"coat\":true/false/null,\"chemical_handling\":true/false/null,\"goggles_position\":\"on_eyes|on_forehead|around_neck|in_hand|absent|unknown\",\"evidence\":\"\"}]}。",
     "flammable_near_heat": "检查图中热源（加热板、加热套、本生灯、酒精灯等）周围是否有纸巾、纸盒、纸张、塑料瓶、塑料量筒、洗瓶等可燃物。只输出 JSON：{\"has_heat_source\":true/false,\"has_combustible_near_heat\":true/false,\"items\":[],\"evidence\":\"\"}。",
     "food_or_drink": "检查实验台或实验区内是否有食物、饮料、水杯、餐盒等。只输出 JSON：{\"has_food_or_drink\":true/false,\"items\":[],\"evidence\":\"\"}。",
     "reagent_management": "检查图中试剂容器的标签是否缺失、脱落或无法辨认。只输出 JSON：{\"has_label_issue\":true/false,\"containers\":[{\"label_status\":\"missing|illegible|present|unknown\",\"evidence\":\"\"}],\"evidence\":\"\"}。",
@@ -81,6 +81,8 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
 
 def _ppe_status_severity(answer: Dict[str, Any]) -> tuple[str, str]:
     people = answer.get("people") or []
+    if any(person.get("chemical_handling") is True and person.get("goggles") is False for person in people):
+        return "confirmed", "high"
     if any(person.get("gloves") is False or person.get("coat") is False for person in people):
         return "confirmed", "medium"
     return "warning", "low"
