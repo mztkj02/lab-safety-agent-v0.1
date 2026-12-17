@@ -41,3 +41,9 @@ def test_triggered_mode_is_enabled(monkeypatch):
 def test_new_safety_hit_parsers():
     assert _hit("packaging_damage", {"has_packaging_damage": True}) is True
     assert _hit("container_bulging", {"has_container_bulging": True}) is True
+
+
+def test_reagent_hit_requires_explicit_chemical_identity():
+    assert _hit("reagent_management", {"has_label_issue": True, "containers": []}) is False
+    assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": False, "label_status": "missing"}]}) is False
+    assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": True, "label_status": "missing"}]}) is True

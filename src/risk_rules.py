@@ -424,6 +424,12 @@ def _heat_active(row: Mapping[str, Any]) -> Optional[bool]:
 
 
 def _is_reagent(row: Mapping[str, Any]) -> bool:
+    text = _norm(f"{row.get('name') or ''} {row.get('kind') or ''}")
+    if any(cue in text for cue in (
+        "锥形瓶", "烧杯", "试管", "容量瓶", "培养皿", "载玻片", "滴管", "量筒",
+        "conical flask", "beaker", "test tube", "volumetric flask", "petri dish", "microscope slide",
+    )):
+        return False
     return (
         row.get("is_reagent") is True
         or _norm(row.get("kind")) in REAGENT_KINDS
@@ -1574,6 +1580,11 @@ def _reagent_rule(
                      })]
 
             def add_label(status: str, severity: str, evidence: str, uncertainty: str = "") -> None:
+                if status == "confirmed" and "未确认" in _norm(item.get("name")):
+                    status = "uncertain"
+                    severity = "uncertain"
+                    evidence = "容器试剂身份未确认，不能确认标签管理风险"
+                    uncertainty = "需要明确化学试剂身份或危险类别事实"
                 add("RR-REAGENT-LABEL-001", status, severity, evidence, chain,
                     uncertainty, label_confidence)
 
@@ -1636,6 +1647,11 @@ def _reagent_rule(
         if open_state is None:
             open_state = {"open": True, "closed": False}.get(_norm(item.get("container_state")))
         if open_state is True or item.get("sealed") is False:
+            if "未确认" in _norm(item.get("name")):
+                add("RR-REAGENT-OPEN-001", "uncertain", "uncertain",
+                    "容器试剂身份未确认，不能确认敞口风险", chain,
+                    "需要明确化学试剂身份", state_confidence)
+                continue
             hazard = identity["hazard_class"]
             severity = "high" if hazard in ACUTE_HAZARDS and item.get("near_people") is True else "medium"
             state_row = {"source": state_source, "check_type": state_type}

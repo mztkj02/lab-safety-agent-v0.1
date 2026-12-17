@@ -203,3 +203,4 @@
 - 第572轮四模复核后补chemical_handling字段：明确化学操作缺护目镜仍high；warning不计阳性并单列warning_rate；ppe warning去重避免重复补查。相关213 tests passed。
 - warning状态复算140张开发集：正常误报39.8%→24.6%，Macro F1 0.526→0.565，条件漏报9.1%，warning率24.3%；全量690 passed。方向改善但精确率仍低。
 - 剩余误报主要为PPE/试剂；新增10张明确正例（4 PPE+6试剂）发用户确认，5张不满足负向要求的生成图剔除。
+- 第573轮收紧试剂规则：玻璃器皿/未确认试剂不确认标签风险，focused增加is_chemical_reagent硬门控；7张探针reagent TP1/FP0，整体开发集正常误报20.3%、Macro F1 0.580，全量691 passed。

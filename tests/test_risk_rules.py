@@ -52,7 +52,7 @@ def reagent_label_facts(**check_kwargs):
     }
     check.update(check_kwargs)
     return {
-        "items": [item("bottle", "reagent_container", "未确认试剂", source="yolo")],
+        "items": [item("bottle", "reagent_container", "试剂瓶", source="yolo")],
         "reagent_checks": [check],
     }
 

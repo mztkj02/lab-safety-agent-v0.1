@@ -734,7 +734,7 @@ def test_combined_prompt_uses_compact_inventory_and_completeness_checklist():
     prompt = agent._combined_prompt("chemistry_lab")
     assert "禁止抄入 extra_items" in prompt
     assert "不应把长备注重复给模型" not in prompt
-    assert "每个可见试剂容器" in prompt
+    assert "只检查明确装有化学试剂的容器" in prompt
     assert "返回前逐项核对" in prompt
     assert "点燃的蜡烛" in prompt
 

@@ -371,7 +371,7 @@ class PerceptionAgent:
             "容器正面完整可见且标签区域无字迹/无标签时，必须填 missing 或 detached，不能填 unknown；"
             "有标签但字迹无法辨认时填 illegible，label_text 留空，不要把“无法辨认”写进 label_text；"
             "只有检查不完整时才填 unknown。标签背向但 GHS 可见时写 back_facing+ghs_visible=true，不能写 missing；"
-            "每个可见试剂容器（棕色瓶/透明瓶/塑料瓶/溶剂桶等）都必须输出一项；\n"
+            "只检查明确装有化学试剂的容器（棕色瓶/透明瓶/塑料瓶/溶剂桶等）；空玻璃器皿、试管、烧杯、容量瓶、样本瓶、显微镜载玻片、食品/药品包装不算；只有品牌/容量标签但无化学名称的空瓶也不算；\n"
             "所有 precheck 的 confidence 必须是 0~1 数字；清晰可见给 0.8 及以上，看不清才低于 0.8；\n"
             "tool_requests: 只有局部细节看不清时才申请 crop_region；search_rules/search_cases/detect_objects "
             "已由系统复用，不要重复申请。\n"
