@@ -249,6 +249,8 @@ def evaluate_run(
     abstain_label_positive_count = 0
     abstain_label_invalid_samples = 0
     warning_samples = 0
+    alert_samples = 0
+    normal_alert_samples = 0
 
     total_samples = len(labels)
     abstain_label_samples = sum(1 for true_set in labels.values() if true_set == {ABSTAIN})
@@ -296,8 +298,12 @@ def evaluate_run(
         if invalid:
             invalid_samples.add(sample_id)
             invalid_types |= invalid
-        if not positive and abstain:
+        if not positive and not (pred_all and pred_all.get("warning")) and abstain:
             abstained_samples += 1
+        if positive or (pred_all and pred_all.get("warning")):
+            alert_samples += 1
+            if not true_risks:
+                normal_alert_samples += 1
 
         has_false_positive = bool((positive - true_risks) or invalid)
         if has_false_positive:
@@ -408,6 +414,10 @@ def evaluate_run(
         "abstain_rate": round(_div(abstained_samples, analyzed_samples), 4),
         "warning_samples": warning_samples,
         "warning_rate": round(_div(warning_samples, analyzed_samples), 4),
+        "alert_samples": alert_samples,
+        "alert_rate": round(_div(alert_samples, analyzed_samples), 4),
+        "normal_alert_samples": normal_alert_samples,
+        "normal_any_alert_rate": round(_div(normal_alert_samples, normal_samples), 4),
         "confusions": [{"pair": k, "count": v} for k, v in confusion.most_common()],
         "cost": cost_block,
         "evaluation_level": "sample",

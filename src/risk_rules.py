@@ -1448,6 +1448,7 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         check_type = _norm(person.get("check_type"))
         trusted = _precheck_trusted(source, check_type, TRUSTED_PPE_SOURCES)
         task_context = _ppe_task_context(person, facts)
+        active_chemical = person.get("chemical_handling") is True or _norm(person.get("task_type")) in CHEMICAL_TASK_TYPES
         zones = facts.get("zones") if isinstance(facts.get("zones"), Mapping) else {}
         person_zone = _zone_for(person, facts, zones)
         chain = [_fact("逐人 PPE 预检查", person, {
@@ -1478,10 +1479,12 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             person_zone in LAB_ZONES or task_context == "chemical"
         ):
             goggles_only = missing == ["goggles"]
-            severity = "high" if task_context == "chemical" and any(
+            severity = "high" if active_chemical and any(
                 key in missing for key in ("goggles", "gloves")
             ) else ("low" if goggles_only else "medium")
-            status = "warning" if severity == "low" else "confirmed"
+            status = "confirmed" if active_chemical else ("warning" if goggles_only else "uncertain")
+            if status == "uncertain":
+                severity = "uncertain"
             evidence = ("警告：" if severity == "low" else "") + f"第 {idx} 人清晰可见，实验区内未戴护目镜"
             if len(missing) > 1:
                 evidence += "，且未戴" + "、".join(labels[key] for key in missing if key != "goggles")
@@ -1496,15 +1499,19 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             status, severity = "uncertain", "uncertain"
             evidence = "PPE 有缺失线索，但任务上下文或实验区上下文未知，不能确认必需 PPE"
             uncertainty = "需要明确 chemical_handling、非化学任务类型或实验区事实"
-        elif missing:
+        elif missing and active_chemical:
             status = "confirmed"
-            severity = "high" if person.get("chemical_handling") is True and any(
+            severity = "high" if active_chemical and any(
                 key in missing for key in ("goggles", "gloves")
             ) else "medium"
             evidence = f"第 {idx} 人清晰可见，未戴" + "、".join(labels[key] for key in missing)
             uncertainty = ""
             if unknown:
                 uncertainty = "其余 PPE 项看不清：" + "、".join(labels[key] for key in unknown)
+        elif missing:
+            status, severity = "uncertain", "uncertain"
+            evidence = "PPE 有缺失线索，但未明确正在操作化学品，不能确认必需 PPE"
+            uncertainty = "需要明确 chemical_handling 或化学任务类型"
         else:
             status, severity = "uncertain", "uncertain"
             evidence = f"第 {idx} 人可见，但部分 PPE 无法辨认"
@@ -1841,23 +1848,26 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
             row_text = _norm(" ".join(str(row.get(key) or "") for key in (
                 "location", "evidence", "observation",
             )))
-            # 障碍物预检行自身的过道/门口描述也是路径上下文证据（不只是 scene/items 文本）
-            row_path_cue = any(cue in row_text for cue in (
-                "通道", "过道", "走道", "走廊", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
-            ))
-            path_context = row_path_cue or any(cue in context_text for cue in (
+            # 路径上下文只来自初始场景/物品感知；障碍物专项行自己的描述不能自证。
+            path_context = any(cue in context_text for cue in (
                 "通道", "过道", "走道", "走廊", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
                 "两侧有金属桌子", "桌子之间", "工作台之间",
             ))
-            if any(cue in row_text + " " + context_text for cue in ("走道畅通", "通道畅通", "出口畅通", "保持畅通")):
+            if any(cue in context_text for cue in ("走道畅通", "通道畅通", "出口畅通", "保持畅通")):
                 path_context = False
-            wall_storage = any(
-                cue in row_text + " " + context_text for cue in ("墙角", "墙边", "靠墙")
-            ) and not path_context
-            corroborated = not wall_storage and (
-                any(cue in context_text for cue in object_cues)
-                or (dedicated_precheck and path_context)
-            )
+            # 专项行自己写明在过道/门口时，只在“初始 items 有同一对象 + 阻塞 flags”
+            # 或“初始 context 有路径词 + 专项预检”时才算交叉印证；它仍不能单独自证。
+            row_path = any(cue in row_text for cue in (
+                "通道", "过道", "走道", "走廊", "门口", "出口", "堵塞", "堵死", "无法通行", "窄通道",
+            ))
+            row_wall = any(cue in row_text for cue in ("墙角", "墙边", "靠墙"))
+            context_wall = any(cue in context_text for cue in ("墙角", "墙边", "靠墙")) and not path_context and not row_path
+            wall_storage = row_wall or context_wall
+            context_object = any(cue in context_text for cue in object_cues)
+            blocks_route = row.get("blocks_path") is True or row.get("blocks_exit") is True
+            context_object_evidence = context_object and (path_context or blocks_route)
+            dedicated_evidence = path_context and dedicated_precheck
+            corroborated = not wall_storage and (context_object_evidence or dedicated_evidence)
             if not _enough(confidence):
                 emit("uncertain", "uncertain", "障碍物观测置信度不足", "置信度不足")
             elif row.get("obstructs") is True and path_impact and corroborated:
@@ -1879,6 +1889,11 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
             emit("rejected", "uncertain", "观测明确看不到液体")
             continue
         solid_text = _norm(" ".join(str(row.get(key) or "") for key in ("name", "kind", "evidence", "observation")))
+        # 只在“污渍所在表面/对象”本身是衣物时排除；叙述里顺带提到实验服不能否决真实液滩。
+        surface_text = _norm(" ".join(str(row.get(key) or "") for key in ("location", "name", "kind")))
+        if any(cue in surface_text for cue in ("实验服", "衣服", "衣物", "布料", "lab coat", "clothing", "apron", "围裙", "实验衣", "白大褂")):
+            emit("rejected", "uncertain", "观测位于衣物/布料表面，不构成地面或台面液体滩")
+            continue
         if any(cue in solid_text for cue in ("粉末", "颗粒", "powder", "granule")):
             emit("uncertain", "uncertain", "观测文字描述为粉末/颗粒，与液体滩事实冲突", "需要区分固体粉末与液体")
             continue

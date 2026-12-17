@@ -54,6 +54,20 @@ def test_warning_status_is_not_counted_as_risk(tmp_path):
     assert metrics["false_positive_samples"] == 0
     assert metrics["warning_samples"] == 1
     assert metrics["warning_rate"] == 1.0
+    assert metrics["alert_samples"] == 1
+    assert metrics["normal_alert_samples"] == 1
+    assert metrics["normal_any_alert_rate"] == 1.0
+
+
+def test_warning_plus_uncertain_is_not_double_counted_as_abstain(tmp_path):
+    _write_report(tmp_path, "n1", [
+        {"risk_type": "ppe_missing", "status": "warning"},
+        {"risk_type": "reagent_management", "status": "uncertain"},
+    ])
+    metrics = evaluate_run({"n1": {"normal"}}, load_predictions(tmp_path))
+    assert metrics["abstain_samples"] == 0
+    assert metrics["warning_samples"] == 1
+    assert metrics["normal_any_alert_rate"] == 1.0
 
 
 def test_sensor_fusion_types_are_valid_without_creating_unlabeled_classes(tmp_path):

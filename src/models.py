@@ -6,6 +6,7 @@
     candidate  感知阶段产生的候选风险，尚未分析
     analyzed   风险分析 Agent 已完成定级
     confirmed  证据复核 Agent 确认成立
+    warning    低风险提示，不作为已确认风险结论
     uncertain  证据不足，无法可靠判断
     rejected   复核判定为误报
     simulated  模拟(mock)模式产生的结果 —— 永远不能冒充真实识别结论
@@ -15,7 +16,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Union
 
 SEVERITIES = ("low", "medium", "high", "uncertain")
-STATUSES = ("candidate", "analyzed", "confirmed", "uncertain", "rejected", "simulated")
+STATUSES = ("candidate", "analyzed", "confirmed", "warning", "uncertain", "rejected", "simulated")
 
 #: 只有这几种状态才被视为“系统给出的有效风险结论”
 EFFECTIVE_STATUSES = ("confirmed", "simulated", "uncertain")
@@ -154,7 +155,7 @@ class AnalysisReport:
             by_severity[f.severity] = by_severity.get(f.severity, 0) + 1
         return {
             "total": len(self.findings),
-            "effective": sum(1 for f in self.findings if f.status not in ("rejected",)),
+            "effective": sum(1 for f in self.findings if f.status in EFFECTIVE_STATUSES),
             "by_status": by_status,
             "by_severity": by_severity,
             "high_risk": sum(1 for f in self.findings if f.severity == "high"),

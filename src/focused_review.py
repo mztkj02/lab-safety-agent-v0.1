@@ -61,6 +61,8 @@ def _trigger_types(findings: List[RiskFinding], lab_items: List[Dict[str, Any]],
 def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
     if risk_type == "ppe_missing":
         for person in answer.get("people") or []:
+            if not isinstance(person, dict):
+                continue
             if any(person.get(key) is False for key in ("gloves", "goggles", "coat")):
                 return True
             if person.get("goggles_position") in {"on_forehead", "around_neck", "in_hand", "absent"}:
@@ -74,12 +76,12 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
         return any(
             row.get("is_chemical_reagent") is True
             and row.get("label_status") in {"missing", "illegible"}
-            for row in answer.get("containers") or []
+            for row in (answer.get("containers") or []) if isinstance(row, dict)
         )
     if risk_type == "packaging_damage":
         return any(
             row.get("is_packaging") is True and row.get("sterile_barrier_damaged") is True
-            for row in answer.get("items") or []
+            for row in (answer.get("items") or []) if isinstance(row, dict)
         )
     if risk_type == "container_bulging":
         return answer.get("has_container_bulging") is True
@@ -111,6 +113,9 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
         triggers = (set(PROMPTS) - excluded) | triggered
     else:
         triggers = triggered
+    # Focused PPE 目前缺少 visible/部位可见性/confidence 的结构化门控，直接产出会绕过规则。
+    # 现有 PPE 正例均由 RR-PPE-MISSING-001 命中；恢复前需先落结构化 ppe_check 再走规则。
+    triggers.discard("ppe_missing")
     already = {row.risk_type for row in findings if row.status in {"confirmed", "warning"}}
     triggers -= already
     if not triggers:
@@ -136,7 +141,11 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
             answer = llm.analyze_images(PROMPTS[risk_type], [image_path], task=f"focused_{risk_type}")
         except Exception:  # noqa: BLE001
             continue
-        if not isinstance(answer, dict) or not _hit(risk_type, answer):
+        try:
+            hit = isinstance(answer, dict) and _hit(risk_type, answer)
+        except (AttributeError, TypeError):
+            hit = False
+        if not hit:
             continue
         evidence = str(answer.get("evidence") or "")
         status, severity = "confirmed", "high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium"

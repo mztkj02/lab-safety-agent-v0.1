@@ -21,7 +21,7 @@ EVENT_COLUMNS = (
 SEVERITIES = {"low", "medium", "high", "uncertain"}
 STATUSES = {
     "pending", "candidate", "analyzed", "confirmed", "uncertain",
-    "rejected", "simulated", "resolved",
+    "warning", "rejected", "simulated", "resolved",
 }
 REVIEW_ACTIONS = {"confirm": "confirmed", "reject": "rejected", "resolve": "resolved"}
 
@@ -122,6 +122,26 @@ def _detection_link(finding: Dict[str, Any]):
     return None, "", ""
 
 
+def _finding_signature(finding: Dict[str, Any]) -> str:
+    """Return stable finding content without mutable status/evidence fields."""
+    box, track_id, instance_id = _detection_link(finding)
+    return json.dumps({
+        "risk_type": _text(finding.get("risk_type"), "unknown"),
+        "source_image": _text(finding.get("source_image")),
+        "location": _text(finding.get("location")),
+        "time_range": _text(finding.get("time_range")),
+        "bbox": box,
+        "track_id": track_id,
+        "instance_id": instance_id,
+        "rule_id": _text(finding.get("rule_id")),
+    }, ensure_ascii=False, sort_keys=True, default=str)
+
+
+def _finding_identity(finding: Dict[str, Any]) -> str:
+    """Prefer an explicit finding ID; otherwise use the stable content signature."""
+    return _identifier(finding.get("finding_id")) or _finding_signature(finding)
+
+
 class EventStore:
     """每个操作独立连接 SQLite，避免 Flask 多线程共享连接。"""
 
@@ -218,7 +238,7 @@ class EventStore:
         report_path: Optional[Path] = None,
         sessions_dir: Optional[Path] = None,
     ) -> int:
-        """按 report_id + finding 序号幂等导入；已有人工复核不会被覆盖。"""
+        """按 report_id + finding 稳定身份幂等导入；已有人工复核不会被覆盖。"""
         if not isinstance(report, dict):
             return 0
         sample_id = _text(report.get("sample_id"), "unknown")
@@ -230,12 +250,15 @@ class EventStore:
             return 0
         created_at = _text(report.get("generated_at")) or _now()
         rows = []
-        for index, finding in enumerate(findings):
+        signatures = {}
+        for finding in findings:
             if not isinstance(finding, dict):
                 continue
+            identity = _finding_identity(finding)
             event_id = "evt_" + uuid.uuid5(
-                uuid.NAMESPACE_URL, f"lab-safety-event:{report_id}:{index}"
+                uuid.NAMESPACE_URL, f"lab-safety-event:{report_id}:{identity}"
             ).hex[:24]
+            signatures[event_id] = _finding_signature(finding)
             severity = _text(finding.get("severity"), "uncertain")
             status = _text(finding.get("status"), "pending")
             box, track_id, _instance_id = _detection_link(finding)
@@ -255,6 +278,30 @@ class EventStore:
         if not rows:
             return 0
         with self._connect() as conn:
+            existing = {
+                row["event_id"]: row
+                for row in conn.execute(
+                    "SELECT event_id, reviewer, reviewed_at, finding_json FROM events WHERE report_id = ?",
+                    (report_id,),
+                )
+            }
+            for row in rows:
+                old = existing.get(row[0])
+                if old is None:
+                    continue
+                has_review = conn.execute(
+                    "SELECT 1 FROM event_reviews WHERE event_id = ? LIMIT 1", (row[0],)
+                ).fetchone()
+                if not (old["reviewer"] or old["reviewed_at"] or has_review):
+                    continue
+                try:
+                    old_finding = json.loads(old["finding_json"] or "{}")
+                except (TypeError, json.JSONDecodeError):
+                    old_finding = {}
+                if not isinstance(old_finding, dict):
+                    old_finding = {}
+                if _finding_signature(old_finding) != signatures[row[0]]:
+                    raise ValueError(f"已复核事件的 finding 身份发生变化：{row[0]}")
             conn.executemany(
                 """
                 INSERT INTO events
@@ -266,11 +313,17 @@ class EventStore:
                     sample_id = excluded.sample_id,
                     risk_type = excluded.risk_type,
                     severity = excluded.severity,
+                    status = excluded.status,
                     evidence = excluded.evidence,
                     bbox = excluded.bbox,
                     track_id = excluded.track_id,
                     created_at = excluded.created_at,
                     finding_json = excluded.finding_json
+                WHERE COALESCE(events.reviewer, '') = ''
+                  AND COALESCE(events.reviewed_at, '') = ''
+                  AND NOT EXISTS (
+                      SELECT 1 FROM event_reviews WHERE event_id = events.event_id
+                  )
                 """,
                 rows,
             )

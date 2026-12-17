@@ -206,3 +206,5 @@
 - 第573轮收紧试剂规则：玻璃器皿/未确认试剂不确认标签风险，focused增加is_chemical_reagent硬门控；7张探针reagent TP1/FP0，整体开发集正常误报20.3%、Macro F1 0.580，全量691 passed。
 - 第574轮PPE硬门控：focused手套/实验服缺失也要求chemical_handling=true；PPE探针FP6→4、正例4/4；整体开发集正常误报17.8%、Macro F1 0.605、条件漏报9.1%，全量692 passed。
 - 第575轮包装硬门控：必须is_packaging+sterile_barrier_damaged；探针3正例全中、7硬负例零FP。最终合并开发集正常误报18.6%、Macro F1 0.669、条件漏报9.1%，包装P/R=1.0，全量693 passed。
+- 第576轮启动8代理swarm（4 Kimi+4 DeepSeek），并行审计PPE/试剂/明火食物/溢洒/评测/数据路径。
+- 团队整合：禁用focused PPE；warning/alert口径；障碍物双上下文+衣物污渍守卫；事件warning/稳定身份；预标入口防泄漏；dev_v1 150→143唯一图。全量709 passed。

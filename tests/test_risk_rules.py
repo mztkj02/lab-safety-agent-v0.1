@@ -483,6 +483,53 @@ def test_powder_description_conflicts_with_liquid_spill():
     assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
 
 
+def test_clothing_stain_is_not_a_liquid_spill():
+    facts = {"spills": [{
+        "id": "s1", "kind": "spill", "location": "实验服上", "confidence": 0.8,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "contained": False, "leaking": False,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
+
+
+def test_clothing_stain_kind_is_rejected_even_without_location_cue():
+    facts = {"spills": [{
+        "id": "s1", "kind": "衣物污渍", "location": "-", "confidence": 0.95,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
+
+
+def test_liquid_spill_story_mentioning_a_lab_coat_is_not_rejected():
+    facts = {"spills": [{
+        "id": "s1", "kind": "spill", "location": "实验台面", "confidence": 0.95,
+        "evidence": "倾倒的烧杯流出液体，部分溅到旁边挂着的实验服",
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "contained": False, "leaking": True,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "confirmed"
+
+
+def test_broken_glass_observation_with_bounded_liquid_stays_confirmed():
+    facts = {"spills": [{
+        "id": "s1", "kind": "broken glass", "location": "central-right", "confidence": 0.99,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "contained": False, "leaking": False, "in_walkway": False,
+    }]}
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "confirmed"
+
+
+def test_leaking_broken_bottle_spill_stays_high_confirmed():
+    facts = {"spills": [{
+        "id": "s1", "kind": "破碎玻璃瓶", "location": "地面中央偏左", "confidence": 0.99,
+        "liquid_visible": True, "bounded": True, "reflection_only": False,
+        "contained": False, "leaking": True, "in_walkway": True,
+    }]}
+    finding = only(evaluate_risk(facts), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "high"
+
+
 def test_isolated_maintenance_with_warning_is_rejected():
     facts = {"spills": [{
         "id": "s1", "kind": "liquid", "confidence": 0.95,
@@ -545,6 +592,59 @@ def test_bottle_is_not_a_path_obstruction_candidate():
         "obstructs": True, "in_walkway": True, "blocks_path": True,
     }]}
     assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"
+
+
+def test_in_walkway_flag_alone_does_not_confirm_without_route_blocking_evidence():
+    facts = {
+        "items": [item("box", "other", "纸箱", location="右侧工作台")],
+        "obstructions": [{
+            "id": "box", "kind": "纸箱", "location": "右侧工作台", "confidence": 1.0,
+            "source": "obstruction_precheck", "obstructs": True, "in_walkway": True,
+            "blocks_path": False, "blocks_exit": False,
+        }],
+    }
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_dedicated_row_location_cannot_corroborate_itself():
+    facts = {
+        "scene_description": "实验室中央有一个黄色主体配红色盖子的设备。",
+        "items": [item("respirator", "安全与应急", "防毒面具", location="中心")],
+        "obstructions": [{
+            "id": "1", "kind": "仪器箱", "location": "化学实验室门口", "confidence": 1.0,
+            "source": "obstruction_precheck", "obstructs": True,
+            "in_walkway": True, "blocks_path": True, "blocks_exit": False,
+        }],
+    }
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_wall_located_dedicated_row_stays_uncertain_even_if_scene_mentions_a_path():
+    facts = {
+        "scene_description": "实验室墙边有一张折叠凳，房间另一侧是通道。",
+        "items": [item("stool", "other", "折叠凳", location="墙角")],
+        "obstructions": [{
+            "id": "stool", "kind": "凳子", "location": "墙角", "confidence": 0.99,
+            "source": "obstruction_precheck", "obstructs": True,
+            "in_walkway": True, "blocks_path": True, "blocks_exit": False,
+        }],
+    }
+    assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "uncertain"
+
+
+def test_context_path_word_and_matched_object_confirm_without_blocking_flag():
+    facts = {
+        "scene_description": "实验室走廊中有几个纸箱。",
+        "items": [item("boxes", "other", "纸箱", location="右侧墙角")],
+        "obstructions": [{
+            "id": "box1", "kind": "纸箱", "location": "右侧墙壁旁", "confidence": 1.0,
+            "source": "obstruction_precheck", "obstructs": True, "in_walkway": True,
+            "blocks_path": False, "blocks_exit": False,
+        }],
+    }
+    finding = only(evaluate_risk(facts), "spill_or_obstruction")
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "medium"
 
 
 def test_trusted_chemical_equality_propagates_verified_identity():
@@ -880,7 +980,8 @@ def test_lab_eye_protection_is_required_across_task_types(task_type):
         "goggles": False, "gloves": False, "coat": True,
         "task_type": task_type, "chemical_handling": False, "confidence": 0.95,
     }]}
-    assert only(evaluate_risk(facts), "ppe_missing")["status"] == "confirmed"
+    expected = "confirmed" if task_type == "chemical_handling" else "uncertain"
+    assert only(evaluate_risk(facts), "ppe_missing")["status"] == expected
 
 
 def test_nonchemical_gloves_only_missing_is_rejected():

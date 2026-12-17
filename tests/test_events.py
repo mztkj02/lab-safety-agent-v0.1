@@ -18,7 +18,7 @@ for path in (ROOT / "app", ROOT / "src"):
 
 pytest.importorskip("flask")
 from events import EVENT_COLUMNS, EventStore  # noqa: E402
-from models import AnalysisReport, RiskFinding  # noqa: E402
+from models import STATUSES, AnalysisReport, RiskFinding  # noqa: E402
 from risk_rules import evaluate_risk  # noqa: E402
 from server import create_app  # noqa: E402
 
@@ -106,6 +106,77 @@ def test_event_store_schema_import_is_idempotent_and_keeps_review(tmp_path):
     assert resolved["reviewed_at"]
     assert [row["action"] for row in resolved["reviews"]] == ["confirm", "resolve"]
     assert [row["reviewer"] for row in resolved["reviews"]] == ["张三", "李四"]
+
+
+def test_warning_status_round_trips(tmp_path):
+    assert "warning" in STATUSES
+    store = EventStore(tmp_path / "events.sqlite3")
+    store.import_report(_report(findings=[_finding(status="warning")]), report_id="report-warning")
+
+    event = store.list_events()[0]
+    assert event["status"] == "warning"
+    assert event["finding"]["status"] == "warning"
+    assert [row["event_id"] for row in store.list_events(status="warning")] == [event["event_id"]]
+
+
+def test_reordered_findings_keep_review_bound_to_stable_identity(tmp_path):
+    store = EventStore(tmp_path / "events.sqlite3")
+    store.import_report(_report(findings=[
+        _finding("ppe_missing", "candidate"),
+        _finding("food_or_drink", "candidate"),
+    ]), report_id="report-reorder")
+    original = {row["risk_type"]: row for row in store.list_events()}
+    ppe_id = original["ppe_missing"]["event_id"]
+    food_id = original["food_or_drink"]["event_id"]
+    store.review_event(ppe_id, "confirm", "张三", "PPE 已核实")
+
+    store.import_report(_report(findings=[
+        _finding("food_or_drink", "confirmed"),
+        _finding("ppe_missing", "rejected"),
+    ]), report_id="report-reorder")
+    reordered = {row["risk_type"]: row for row in store.list_events()}
+
+    assert reordered["ppe_missing"]["event_id"] == ppe_id
+    assert reordered["food_or_drink"]["event_id"] == food_id
+    assert reordered["ppe_missing"]["status"] == "confirmed"
+    assert reordered["ppe_missing"]["reviewer"] == "张三"
+    assert reordered["ppe_missing"]["review_note"] == "PPE 已核实"
+    assert reordered["food_or_drink"]["status"] == "confirmed"
+    assert reordered["food_or_drink"]["reviewer"] == ""
+
+
+def test_reimport_rejects_identity_change_for_reviewed_event(tmp_path):
+    store = EventStore(tmp_path / "events.sqlite3")
+    store.import_report(_report(findings=[
+        _finding("ppe_missing", "candidate", finding_id="stable-finding-1"),
+    ]), report_id="report-stable")
+    event = store.list_events()[0]
+    store.review_event(event["event_id"], "confirm", "张三", "已核实")
+
+    with pytest.raises(ValueError, match="身份"):
+        store.import_report(_report(findings=[
+            _finding("food_or_drink", "confirmed", finding_id="stable-finding-1"),
+        ]), report_id="report-stable")
+
+    unchanged = store.get_event(event["event_id"])
+    assert unchanged["risk_type"] == "ppe_missing"
+    assert unchanged["status"] == "confirmed"
+    assert unchanged["review_note"] == "已核实"
+
+
+def test_analysis_report_summary_uses_effective_statuses():
+    report = AnalysisReport(
+        sample_id="sample", input_path="sample.jpg", scenario="chemistry_lab",
+        mode="api", strategy_version="v1", traces=[],
+        findings=[
+            RiskFinding(risk_type="ppe_missing", status="candidate"),
+            RiskFinding(risk_type="food_or_drink", status="confirmed"),
+            RiskFinding(risk_type="spill_or_obstruction", status="warning"),
+        ],
+    )
+
+    assert report.summary()["effective"] == 1
+    assert report.summary()["by_status"]["candidate"] == 1
 
 
 def test_risk_finding_serializes_audit_and_detection_link_fields(tmp_path):
