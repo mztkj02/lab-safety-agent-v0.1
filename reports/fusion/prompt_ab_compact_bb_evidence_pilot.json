@@ -1,0 +1,960 @@
+{
+  "task": "task-41 B1e compact+bb+evidence pilot",
+  "generated_at": "2026-12-18T20:51:14.320683+00:00",
+  "branch_head": {
+    "branch": "1218noon",
+    "head": "3221176"
+  },
+  "backend_masked": {
+    "provider": "openai",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "has_api_key": true,
+    "api_key": "********",
+    "key_source": "env",
+    "override_env": false
+  },
+  "temperature": 0,
+  "timeout_s": 90,
+  "sent_max_tokens": false,
+  "inv_cap": 12,
+  "ev_max_chars": 24,
+  "b1e_prompt_chars": 2063,
+  "b1e_prompt": "你是实验室场景事实Agent，只看输入图像，场景 chemistry_lab。只产出可观察事实，不产出风险/等级/confirmed 等任何结论。\n【inv 对象清单】最多 12 件最关键对象，优先:柜/冰箱/通风橱/试剂架及其内部容器、明火或热源、易燃物、洒漏或障碍、包装破损或容器鼓胀、人员。每件一个对象:{\"id\":\"o1\",\"region\":九宫格之一(bottom_center | bottom_left | bottom_right | center | middle_left | middle_right | top_center | top_left | top_right),\"category\":\"container|glassware|equipment|heat_source|paper_textile|food_drink|spill_or_mark|furniture|person|other\",\"bb\":[x1,y1,x2,y2] 归一化0~1(左上x1,y1右下x2,y2,0≤x1<x2≤1且0≤y1<y2≤1);容器/试剂瓶尽量框住整个可见容器含顶部标签带,别只框液面;无法定位就省略该键,\"flags\":\"仅列真项:liq(可见液面/弯月面)|heat(火焰/发热体发红/面板ON)|comb(纸/塑料/织物外观或可读标签),全部未见省略,\"label\":\"容器标签 readable|illegible|absent|back_or_occluded,未知省略,\"ev\":\"凡本对象给了 flags 或 label 就必须有,≤24字写你看到的依据(液面/火焰/空白标签/纸塑外观等),不得省略不得空,\"conf\":0.9|0.7|0.5|0.3}。规则:conf 0.9=直接可读无遮挡,0.7=可见但远/部分遮挡,0.5=仅形状颜色,0.3=弱线索。柜门关闭或内部不可见按 unable_to_check,不得凭常识补全。\n【cls 逐类三态】对 [\"ppe_missing\", \"reagent_management\", \"flammable_near_heat\", \"food_or_drink\", \"spill_or_obstruction\", \"packaging_damage\", \"container_bulging\"] 每一类各给一条,值只能三选一,且候选必须绑定对象:candidate_objects:oX,oY(冒号后是 inv 中真实存在的对象 id、逗号分隔;判为候选却不绑 id 的裸 candidate_objects=违约,必须写出依据对象) | checked_not_found(确实看到且不成立) | unable_to_check(看不到或看不清无法判定)。7 类一个都不能缺,漏类=违约。\n【硬约束】\n- 禁止常识补全:品牌名/包装款式/瓶形/场景习惯都不是化学身份依据;空瓶/试管/载玻片/水杯/矿泉水瓶按 category 如实记录,不得改名\"试剂\"。金属件与固定管路不算 comb;仅通电插头不算 heat;窗光地板亮条不算 spill。\n- inv 为空时 cls 一律 unable_to_check,绝不允许 checked_not_found,更不得暗示正常/无风险。\n- 只输出紧凑单行 JSON:无换行、无缩进、无多余空格、不要 markdown 围栏、不要解释文字,顶层只有 inv 与 cls。bb 是数组数字坐标 0~1 两位小数,ev≤24字。\n示例(仅示格式勿照抄):{\"inv\":[{\"id\":\"o1\",\"region\":\"bottom_left\",\"category\":\"container\",\"bb\":[0.05,0.55,0.18,0.85],\"flags\":\"liq\",\"label\":\"illegible\",\"ev\":\"敞口瓶见液面标签空白\",\"conf\":0.7},{\"id\":\"o2\",\"region\":\"center\",\"category\":\"heat_source\",\"bb\":[0.45,0.5,0.55,0.8],\"flags\":\"heat\",\"ev\":\"酒精灯燃着有明火\",\"conf\":0.9}],\"cls\":{\"ppe_missing\":\"checked_not_found\",\"reagent_management\":\"candidate_objects:o1\",\"flammable_near_heat\":\"candidate_objects:o1,o2\",\"food_or_drink\":\"checked_not_found\",\"spill_or_obstruction\":\"unable_to_check\",\"packaging_damage\":\"checked_not_found\",\"container_bulging\":\"checked_not_found\"}}",
+  "vs_b1d": "在 task-40 B1d（紧凑+bb）上加证据纪律：①flags/label 必带≤24字 ev 不得省；②candidate_objects 必绑 :oX 真实 id（禁裸候选）；③容器 bb 尽量框整瓶含标签带；仍单行紧凑。不发 max_tokens",
+  "scope_caveat": "B1e raw 单发口径(同 B1c/B1d),不发 max_tokens=服务端默认 1024 上限。4 张合成图 pilot=可行性/方向证据,非准确率、非验收;未跑 dev/blind_v1;未改 config/src;未提交 git;未做解析失败后二次重试。参考标签 informational。",
+  "http": {
+    "budget": 12,
+    "logical_calls": 8,
+    "http_attempts": 8,
+    "rounds": 2,
+    "by_status": {
+      "200": 8
+    },
+    "response_format_downgrades": 0
+  },
+  "baseline_B1d_from_task40": {
+    "task": "task-40 B1d (bb, no evidence rule)",
+    "parse_ok": "4/4",
+    "strict_json": 4,
+    "truncated_length": 0,
+    "completion_max": 397,
+    "completion_per_image": {
+      "synth_flammable_near_heat_02": 277,
+      "synth_reagent_management_01": 397,
+      "synth_confuse_03": 210,
+      "synth_confuse_02": 277
+    },
+    "elapsed_ms_median": 6500,
+    "total_tokens": 10721,
+    "ev_missing": 12,
+    "cls_ok": 4,
+    "bb_coverage": 1.0,
+    "bb_legal_rate": 1.0,
+    "b1d_prompt_chars": 1900
+  },
+  "rounds": [
+    {
+      "summary": {
+        "round": 1,
+        "calls": 4,
+        "http_ok": 4,
+        "parse_ok": 4,
+        "parse_ok_of_all": 1.0,
+        "strict_json": 4,
+        "truncated_length": 0,
+        "finish_reasons": {
+          "synth_flammable_near_heat_02": "stop",
+          "synth_reagent_management_01": "stop",
+          "synth_confuse_03": "stop",
+          "synth_confuse_02": "stop"
+        },
+        "completion_tokens": {
+          "synth_flammable_near_heat_02": 358,
+          "synth_reagent_management_01": 463,
+          "synth_confuse_03": 263,
+          "synth_confuse_02": 368
+        },
+        "completion_max": 463,
+        "raw_chars": {
+          "synth_flammable_near_heat_02": 698,
+          "synth_reagent_management_01": 881,
+          "synth_confuse_03": 548,
+          "synth_confuse_02": 732
+        },
+        "inventory_n": {
+          "synth_flammable_near_heat_02": 3,
+          "synth_reagent_management_01": 4,
+          "synth_confuse_03": 2,
+          "synth_confuse_02": 3
+        },
+        "bb": {
+          "objects_total": 12,
+          "bb_present": 12,
+          "bb_legal": 12,
+          "coverage_of_objects": 1.0,
+          "legal_of_present": 1.0,
+          "per_image_coverage": {
+            "synth_flammable_near_heat_02": 1.0,
+            "synth_reagent_management_01": 1.0,
+            "synth_confuse_03": 1.0,
+            "synth_confuse_02": 1.0
+          }
+        },
+        "evidence": {
+          "objects_needing_ev": 12,
+          "objects_with_ev": 12,
+          "ev_coverage": 1.0,
+          "ev_missing": 0,
+          "ev_over_len_objects": 0,
+          "ev_max_len": 14
+        },
+        "binding": {
+          "candidates_total": 3,
+          "bound_with_valid_ids": 3,
+          "bare_candidates": 0,
+          "binding_legal_rate": 1.0,
+          "per_image": {
+            "synth_flammable_near_heat_02": {
+              "flammable_near_heat": "candidate_objects:o2"
+            },
+            "synth_reagent_management_01": {
+              "reagent_management": "candidate_objects:o1,o2,o3,o4"
+            },
+            "synth_confuse_02": {
+              "reagent_management": "candidate_objects:o1,o2,o3"
+            }
+          }
+        },
+        "elapsed_ms_median": 7520,
+        "elapsed_ms_max": 8019,
+        "tokens": {
+          "prompt_tokens": 9820,
+          "completion_tokens": 1452,
+          "total_tokens": 11272
+        },
+        "cls_ok": 4,
+        "violation_totals": {
+          "cls_total": 28
+        },
+        "informational": {
+          "positives_hit": 2,
+          "positives_evaluable": 2,
+          "normal_controls": 2,
+          "normal_flagged": 1
+        }
+      },
+      "images": [
+        {
+          "sample_id": "synth_flammable_near_heat_02",
+          "ref_risk_type_manifest": "flammable_near_heat",
+          "ref_confusable": false,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 7191,
+          "usage": {
+            "completion_tokens": 358,
+            "prompt_tokens": 2455,
+            "total_tokens": 2813
+          },
+          "finish_reason": "stop",
+          "raw_chars": 698,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "flammable_near_heat",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 3,
+          "bb_present": 3,
+          "bb_legal": 3,
+          "bb_coverage": 1.0,
+          "ev_required": 3,
+          "ev_present": 3,
+          "ev_max_len": 14,
+          "cls_ok": true,
+          "candidates": [
+            "flammable_near_heat"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "candidate_objects",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 1,
+          "cand_bound_ok": 1,
+          "candidate_bindings": {
+            "flammable_near_heat": "candidate_objects:o2"
+          },
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_candidate_classes": 1
+          }
+        },
+        {
+          "sample_id": "synth_reagent_management_01",
+          "ref_risk_type_manifest": "reagent_management",
+          "ref_confusable": false,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 8019,
+          "usage": {
+            "completion_tokens": 463,
+            "prompt_tokens": 2455,
+            "total_tokens": 2918
+          },
+          "finish_reason": "stop",
+          "raw_chars": 881,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "reagent_management",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 4,
+          "bb_present": 4,
+          "bb_legal": 4,
+          "bb_coverage": 1.0,
+          "ev_required": 4,
+          "ev_present": 4,
+          "ev_max_len": 11,
+          "cls_ok": true,
+          "candidates": [
+            "reagent_management"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "candidate_objects",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 1,
+          "cand_bound_ok": 1,
+          "candidate_bindings": {
+            "reagent_management": "candidate_objects:o1,o2,o3,o4"
+          },
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_candidate_classes": 1
+          }
+        },
+        {
+          "sample_id": "synth_confuse_03",
+          "ref_risk_type_manifest": "normal",
+          "ref_confusable": true,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 5790,
+          "usage": {
+            "completion_tokens": 263,
+            "prompt_tokens": 2455,
+            "total_tokens": 2718
+          },
+          "finish_reason": "stop",
+          "raw_chars": 548,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 2,
+          "bb_present": 2,
+          "bb_legal": 2,
+          "bb_coverage": 1.0,
+          "ev_required": 2,
+          "ev_present": 2,
+          "ev_max_len": 14,
+          "cls_ok": true,
+          "candidates": [],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 0,
+          "cand_bound_ok": 0,
+          "candidate_bindings": {},
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        },
+        {
+          "sample_id": "synth_confuse_02",
+          "ref_risk_type_manifest": "normal",
+          "ref_confusable": true,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 7520,
+          "usage": {
+            "completion_tokens": 368,
+            "prompt_tokens": 2455,
+            "total_tokens": 2823
+          },
+          "finish_reason": "stop",
+          "raw_chars": 732,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 3,
+          "bb_present": 3,
+          "bb_legal": 3,
+          "bb_coverage": 1.0,
+          "ev_required": 3,
+          "ev_present": 3,
+          "ev_max_len": 12,
+          "cls_ok": true,
+          "candidates": [
+            "reagent_management"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "candidate_objects",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 1,
+          "cand_bound_ok": 1,
+          "candidate_bindings": {
+            "reagent_management": "candidate_objects:o1,o2,o3"
+          },
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": true,
+            "n_candidate_classes": 1
+          }
+        }
+      ]
+    },
+    {
+      "summary": {
+        "round": 2,
+        "calls": 4,
+        "http_ok": 4,
+        "parse_ok": 4,
+        "parse_ok_of_all": 1.0,
+        "strict_json": 4,
+        "truncated_length": 0,
+        "finish_reasons": {
+          "synth_flammable_near_heat_02": "stop",
+          "synth_reagent_management_01": "stop",
+          "synth_confuse_03": "stop",
+          "synth_confuse_02": "stop"
+        },
+        "completion_tokens": {
+          "synth_flammable_near_heat_02": 374,
+          "synth_reagent_management_01": 555,
+          "synth_confuse_03": 271,
+          "synth_confuse_02": 368
+        },
+        "completion_max": 555,
+        "raw_chars": {
+          "synth_flammable_near_heat_02": 734,
+          "synth_reagent_management_01": 1036,
+          "synth_confuse_03": 558,
+          "synth_confuse_02": 732
+        },
+        "inventory_n": {
+          "synth_flammable_near_heat_02": 3,
+          "synth_reagent_management_01": 5,
+          "synth_confuse_03": 2,
+          "synth_confuse_02": 3
+        },
+        "bb": {
+          "objects_total": 13,
+          "bb_present": 13,
+          "bb_legal": 13,
+          "coverage_of_objects": 1.0,
+          "legal_of_present": 1.0,
+          "per_image_coverage": {
+            "synth_flammable_near_heat_02": 1.0,
+            "synth_reagent_management_01": 1.0,
+            "synth_confuse_03": 1.0,
+            "synth_confuse_02": 1.0
+          }
+        },
+        "evidence": {
+          "objects_needing_ev": 13,
+          "objects_with_ev": 13,
+          "ev_coverage": 1.0,
+          "ev_missing": 0,
+          "ev_over_len_objects": 0,
+          "ev_max_len": 20
+        },
+        "binding": {
+          "candidates_total": 3,
+          "bound_with_valid_ids": 3,
+          "bare_candidates": 0,
+          "binding_legal_rate": 1.0,
+          "per_image": {
+            "synth_flammable_near_heat_02": {
+              "flammable_near_heat": "candidate_objects:o1,o2"
+            },
+            "synth_reagent_management_01": {
+              "reagent_management": "candidate_objects:o1,o2,o3,o4,o5"
+            },
+            "synth_confuse_02": {
+              "reagent_management": "candidate_objects:o1,o2,o3"
+            }
+          }
+        },
+        "elapsed_ms_median": 7806,
+        "elapsed_ms_max": 13488,
+        "tokens": {
+          "prompt_tokens": 9820,
+          "completion_tokens": 1568,
+          "total_tokens": 11388
+        },
+        "cls_ok": 4,
+        "violation_totals": {
+          "cls_total": 28
+        },
+        "informational": {
+          "positives_hit": 2,
+          "positives_evaluable": 2,
+          "normal_controls": 2,
+          "normal_flagged": 1
+        }
+      },
+      "images": [
+        {
+          "sample_id": "synth_flammable_near_heat_02",
+          "ref_risk_type_manifest": "flammable_near_heat",
+          "ref_confusable": false,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 7621,
+          "usage": {
+            "completion_tokens": 374,
+            "prompt_tokens": 2455,
+            "total_tokens": 2829
+          },
+          "finish_reason": "stop",
+          "raw_chars": 734,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "flammable_near_heat",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 3,
+          "bb_present": 3,
+          "bb_legal": 3,
+          "bb_coverage": 1.0,
+          "ev_required": 3,
+          "ev_present": 3,
+          "ev_max_len": 14,
+          "cls_ok": true,
+          "candidates": [
+            "flammable_near_heat"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "candidate_objects",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 1,
+          "cand_bound_ok": 1,
+          "candidate_bindings": {
+            "flammable_near_heat": "candidate_objects:o1,o2"
+          },
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_candidate_classes": 1
+          }
+        },
+        {
+          "sample_id": "synth_reagent_management_01",
+          "ref_risk_type_manifest": "reagent_management",
+          "ref_confusable": false,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 13488,
+          "usage": {
+            "completion_tokens": 555,
+            "prompt_tokens": 2455,
+            "total_tokens": 3010
+          },
+          "finish_reason": "stop",
+          "raw_chars": 1036,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "reagent_management",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 5,
+          "bb_present": 5,
+          "bb_legal": 5,
+          "bb_coverage": 1.0,
+          "ev_required": 5,
+          "ev_present": 5,
+          "ev_max_len": 12,
+          "cls_ok": true,
+          "candidates": [
+            "reagent_management"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "candidate_objects",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 1,
+          "cand_bound_ok": 1,
+          "candidate_bindings": {
+            "reagent_management": "candidate_objects:o1,o2,o3,o4,o5"
+          },
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_candidate_classes": 1
+          }
+        },
+        {
+          "sample_id": "synth_confuse_03",
+          "ref_risk_type_manifest": "normal",
+          "ref_confusable": true,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 7806,
+          "usage": {
+            "completion_tokens": 271,
+            "prompt_tokens": 2455,
+            "total_tokens": 2726
+          },
+          "finish_reason": "stop",
+          "raw_chars": 558,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 2,
+          "bb_present": 2,
+          "bb_legal": 2,
+          "bb_coverage": 1.0,
+          "ev_required": 2,
+          "ev_present": 2,
+          "ev_max_len": 20,
+          "cls_ok": true,
+          "candidates": [],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 0,
+          "cand_bound_ok": 0,
+          "candidate_bindings": {},
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        },
+        {
+          "sample_id": "synth_confuse_02",
+          "ref_risk_type_manifest": "normal",
+          "ref_confusable": true,
+          "exists": true,
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 6082,
+          "usage": {
+            "completion_tokens": 368,
+            "prompt_tokens": 2455,
+            "total_tokens": 2823
+          },
+          "finish_reason": "stop",
+          "raw_chars": 732,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "cls",
+            "inv"
+          ],
+          "violations": {
+            "not_object": 0,
+            "inv_over_cap": false,
+            "missing_cls": false,
+            "cls_missing_types": 0,
+            "cls_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "flags_offlist": 0,
+            "label_offlist": 0,
+            "ev_missing": 0,
+            "ev_over_len": 0,
+            "conf_offanchor": 0,
+            "dangling_object_ids": 0,
+            "empty_inv_but_cn": 0,
+            "conclusion_field_leak": false,
+            "cls_total": 7,
+            "bb_missing": 0,
+            "bb_illegal": 0,
+            "bare_candidate": 0
+          },
+          "inventory_n": 3,
+          "bb_present": 3,
+          "bb_legal": 3,
+          "bb_coverage": 1.0,
+          "ev_required": 3,
+          "ev_present": 3,
+          "ev_max_len": 12,
+          "cls_ok": true,
+          "candidates": [
+            "reagent_management"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "candidate_objects",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "cand_total": 1,
+          "cand_bound_ok": 1,
+          "candidate_bindings": {
+            "reagent_management": "candidate_objects:o1,o2,o3"
+          },
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": true,
+            "n_candidate_classes": 1
+          }
+        }
+      ]
+    }
+  ],
+  "final_round_summary": {
+    "round": 2,
+    "calls": 4,
+    "http_ok": 4,
+    "parse_ok": 4,
+    "parse_ok_of_all": 1.0,
+    "strict_json": 4,
+    "truncated_length": 0,
+    "finish_reasons": {
+      "synth_flammable_near_heat_02": "stop",
+      "synth_reagent_management_01": "stop",
+      "synth_confuse_03": "stop",
+      "synth_confuse_02": "stop"
+    },
+    "completion_tokens": {
+      "synth_flammable_near_heat_02": 374,
+      "synth_reagent_management_01": 555,
+      "synth_confuse_03": 271,
+      "synth_confuse_02": 368
+    },
+    "completion_max": 555,
+    "raw_chars": {
+      "synth_flammable_near_heat_02": 734,
+      "synth_reagent_management_01": 1036,
+      "synth_confuse_03": 558,
+      "synth_confuse_02": 732
+    },
+    "inventory_n": {
+      "synth_flammable_near_heat_02": 3,
+      "synth_reagent_management_01": 5,
+      "synth_confuse_03": 2,
+      "synth_confuse_02": 3
+    },
+    "bb": {
+      "objects_total": 13,
+      "bb_present": 13,
+      "bb_legal": 13,
+      "coverage_of_objects": 1.0,
+      "legal_of_present": 1.0,
+      "per_image_coverage": {
+        "synth_flammable_near_heat_02": 1.0,
+        "synth_reagent_management_01": 1.0,
+        "synth_confuse_03": 1.0,
+        "synth_confuse_02": 1.0
+      }
+    },
+    "evidence": {
+      "objects_needing_ev": 13,
+      "objects_with_ev": 13,
+      "ev_coverage": 1.0,
+      "ev_missing": 0,
+      "ev_over_len_objects": 0,
+      "ev_max_len": 20
+    },
+    "binding": {
+      "candidates_total": 3,
+      "bound_with_valid_ids": 3,
+      "bare_candidates": 0,
+      "binding_legal_rate": 1.0,
+      "per_image": {
+        "synth_flammable_near_heat_02": {
+          "flammable_near_heat": "candidate_objects:o1,o2"
+        },
+        "synth_reagent_management_01": {
+          "reagent_management": "candidate_objects:o1,o2,o3,o4,o5"
+        },
+        "synth_confuse_02": {
+          "reagent_management": "candidate_objects:o1,o2,o3"
+        }
+      }
+    },
+    "elapsed_ms_median": 7806,
+    "elapsed_ms_max": 13488,
+    "tokens": {
+      "prompt_tokens": 9820,
+      "completion_tokens": 1568,
+      "total_tokens": 11388
+    },
+    "cls_ok": 4,
+    "violation_totals": {
+      "cls_total": 28
+    },
+    "informational": {
+      "positives_hit": 2,
+      "positives_evaluable": 2,
+      "normal_controls": 2,
+      "normal_flagged": 1
+    }
+  },
+  "key_hygiene": "API Key 仅存于进程环境/config,未打印、未落盘;请求体 base64 图片未写入任何产物;raw 响应只存模型文本。",
+  "raw_dump": "reports/fusion/prompt_ab_compact_bb_evidence_pilot_work/raw_responses.json + http_log.json"
+}
