@@ -1,0 +1,2825 @@
+{
+  "schema_version": "second-opinion-trigger-shadow-v1",
+  "generated_at": "2026-12-19",
+  "scope": "read-only shadow over 189 existing dev reports; triggers only; no second-opinion answers or model calls; not accuracy, not blind test",
+  "trigger_definitions": {
+    "A_uncertain_only": "status == 'uncertain'",
+    "B_uncertain_or_high_risk_low_conf": "A or (status=='confirmed' and severity=='high' and confidence<0.85)",
+    "C_uncertain_or_conflict_or_boundary": "A or disagreement nonempty or analysis_severity != severity or evidence_caveat/uncertainty 含证据边界",
+    "D_uncertain_or_any_confirmed_low_conf": "A or (status=='confirmed' and confidence<0.85)",
+    "E_any_uncertain_conflict_boundary_low_conf": "A or conflict or boundary or confidence<0.85 (宽松上界)"
+  },
+  "groups": {
+    "clean": {
+      "expected": 140,
+      "reports": 140,
+      "samples": 140,
+      "findings": 307,
+      "status": {
+        "confirmed": 57,
+        "rejected": 157,
+        "uncertain": 84,
+        "warning": 9
+      },
+      "severity": {
+        "medium": 29,
+        "uncertain": 241,
+        "high": 28,
+        "low": 9
+      },
+      "confidence_bins": {
+        ">=0.85": 53,
+        "<0.45": 160,
+        "0.45-<0.85": 94
+      },
+      "triggers": {
+        "C_uncertain_or_conflict_or_boundary": 241,
+        "E_any_uncertain_conflict_boundary_low_conf": 254,
+        "A_uncertain_only": 84,
+        "B_uncertain_or_high_risk_low_conf": 90,
+        "D_uncertain_or_any_confirmed_low_conf": 94
+      },
+      "calls_per_sample": {
+        "C_uncertain_or_conflict_or_boundary": 241,
+        "E_any_uncertain_conflict_boundary_low_conf": 254,
+        "A_uncertain_only": 84,
+        "B_uncertain_or_high_risk_low_conf": 90,
+        "D_uncertain_or_any_confirmed_low_conf": 94
+      },
+      "calls_cap2": {
+        "C_uncertain_or_conflict_or_boundary": 179,
+        "E_any_uncertain_conflict_boundary_low_conf": 187,
+        "A_uncertain_only": 73,
+        "B_uncertain_or_high_risk_low_conf": 78,
+        "D_uncertain_or_any_confirmed_low_conf": 82
+      },
+      "triggers_by_type": {
+        "spill_or_obstruction": {
+          "C_uncertain_or_conflict_or_boundary": 158,
+          "A_uncertain_only": 16,
+          "B_uncertain_or_high_risk_low_conf": 16,
+          "D_uncertain_or_any_confirmed_low_conf": 17
+        },
+        "reagent_management": {
+          "A_uncertain_only": 26,
+          "B_uncertain_or_high_risk_low_conf": 26,
+          "C_uncertain_or_conflict_or_boundary": 26,
+          "D_uncertain_or_any_confirmed_low_conf": 26
+        },
+        "ppe_missing": {
+          "A_uncertain_only": 37,
+          "B_uncertain_or_high_risk_low_conf": 43,
+          "C_uncertain_or_conflict_or_boundary": 47,
+          "D_uncertain_or_any_confirmed_low_conf": 46
+        },
+        "flammable_near_heat": {
+          "C_uncertain_or_conflict_or_boundary": 10,
+          "A_uncertain_only": 5,
+          "B_uncertain_or_high_risk_low_conf": 5,
+          "D_uncertain_or_any_confirmed_low_conf": 5
+        }
+      },
+      "triggers_per_100_samples": {
+        "C_uncertain_or_conflict_or_boundary": 172.14,
+        "E_any_uncertain_conflict_boundary_low_conf": 181.43,
+        "A_uncertain_only": 60.0,
+        "B_uncertain_or_high_risk_low_conf": 64.29,
+        "D_uncertain_or_any_confirmed_low_conf": 67.14
+      },
+      "calls_if_one_call_per_trigger_per_100_samples": {
+        "C_uncertain_or_conflict_or_boundary": 172.14,
+        "E_any_uncertain_conflict_boundary_low_conf": 181.43,
+        "A_uncertain_only": 60.0,
+        "B_uncertain_or_high_risk_low_conf": 64.29,
+        "D_uncertain_or_any_confirmed_low_conf": 67.14
+      }
+    },
+    "normal": {
+      "expected": 30,
+      "reports": 30,
+      "samples": 30,
+      "findings": 65,
+      "status": {
+        "rejected": 46,
+        "confirmed": 6,
+        "uncertain": 13
+      },
+      "severity": {
+        "uncertain": 59,
+        "high": 2,
+        "medium": 4
+      },
+      "confidence_bins": {
+        "<0.45": 46,
+        "0.45-<0.85": 15,
+        ">=0.85": 4
+      },
+      "triggers": {
+        "C_uncertain_or_conflict_or_boundary": 59,
+        "E_any_uncertain_conflict_boundary_low_conf": 61,
+        "B_uncertain_or_high_risk_low_conf": 15,
+        "D_uncertain_or_any_confirmed_low_conf": 15,
+        "A_uncertain_only": 13
+      },
+      "calls_per_sample": {
+        "C_uncertain_or_conflict_or_boundary": 59,
+        "E_any_uncertain_conflict_boundary_low_conf": 61,
+        "B_uncertain_or_high_risk_low_conf": 15,
+        "D_uncertain_or_any_confirmed_low_conf": 15,
+        "A_uncertain_only": 13
+      },
+      "calls_cap2": {
+        "C_uncertain_or_conflict_or_boundary": 40,
+        "E_any_uncertain_conflict_boundary_low_conf": 42,
+        "B_uncertain_or_high_risk_low_conf": 13,
+        "D_uncertain_or_any_confirmed_low_conf": 13,
+        "A_uncertain_only": 11
+      },
+      "triggers_by_type": {
+        "spill_or_obstruction": {
+          "C_uncertain_or_conflict_or_boundary": 50,
+          "A_uncertain_only": 4,
+          "B_uncertain_or_high_risk_low_conf": 4,
+          "D_uncertain_or_any_confirmed_low_conf": 4
+        },
+        "ppe_missing": {
+          "B_uncertain_or_high_risk_low_conf": 7,
+          "D_uncertain_or_any_confirmed_low_conf": 7,
+          "A_uncertain_only": 5,
+          "C_uncertain_or_conflict_or_boundary": 5
+        },
+        "reagent_management": {
+          "A_uncertain_only": 4,
+          "B_uncertain_or_high_risk_low_conf": 4,
+          "C_uncertain_or_conflict_or_boundary": 4,
+          "D_uncertain_or_any_confirmed_low_conf": 4
+        }
+      },
+      "triggers_per_100_samples": {
+        "C_uncertain_or_conflict_or_boundary": 196.67,
+        "E_any_uncertain_conflict_boundary_low_conf": 203.33,
+        "B_uncertain_or_high_risk_low_conf": 50.0,
+        "D_uncertain_or_any_confirmed_low_conf": 50.0,
+        "A_uncertain_only": 43.33
+      },
+      "calls_if_one_call_per_trigger_per_100_samples": {
+        "C_uncertain_or_conflict_or_boundary": 196.67,
+        "E_any_uncertain_conflict_boundary_low_conf": 203.33,
+        "B_uncertain_or_high_risk_low_conf": 50.0,
+        "D_uncertain_or_any_confirmed_low_conf": 50.0,
+        "A_uncertain_only": 43.33
+      }
+    },
+    "real_ehs": {
+      "expected": 19,
+      "reports": 19,
+      "samples": 19,
+      "findings": 65,
+      "status": {
+        "confirmed": 29,
+        "uncertain": 21,
+        "rejected": 15
+      },
+      "severity": {
+        "medium": 20,
+        "uncertain": 36,
+        "high": 9
+      },
+      "confidence_bins": {
+        ">=0.85": 25,
+        "<0.45": 27,
+        "0.45-<0.85": 13
+      },
+      "triggers": {
+        "A_uncertain_only": 21,
+        "B_uncertain_or_high_risk_low_conf": 21,
+        "C_uncertain_or_conflict_or_boundary": 36,
+        "D_uncertain_or_any_confirmed_low_conf": 25,
+        "E_any_uncertain_conflict_boundary_low_conf": 40
+      },
+      "calls_per_sample": {
+        "A_uncertain_only": 21,
+        "B_uncertain_or_high_risk_low_conf": 21,
+        "C_uncertain_or_conflict_or_boundary": 36,
+        "D_uncertain_or_any_confirmed_low_conf": 25,
+        "E_any_uncertain_conflict_boundary_low_conf": 40
+      },
+      "calls_cap2": {
+        "A_uncertain_only": 12,
+        "B_uncertain_or_high_risk_low_conf": 12,
+        "C_uncertain_or_conflict_or_boundary": 20,
+        "D_uncertain_or_any_confirmed_low_conf": 16,
+        "E_any_uncertain_conflict_boundary_low_conf": 23
+      },
+      "triggers_by_type": {
+        "reagent_management": {
+          "A_uncertain_only": 15,
+          "B_uncertain_or_high_risk_low_conf": 15,
+          "C_uncertain_or_conflict_or_boundary": 15,
+          "D_uncertain_or_any_confirmed_low_conf": 15
+        },
+        "spill_or_obstruction": {
+          "C_uncertain_or_conflict_or_boundary": 21,
+          "A_uncertain_only": 6,
+          "B_uncertain_or_high_risk_low_conf": 6,
+          "D_uncertain_or_any_confirmed_low_conf": 6
+        },
+        "ppe_missing": {
+          "D_uncertain_or_any_confirmed_low_conf": 4
+        }
+      },
+      "triggers_per_100_samples": {
+        "A_uncertain_only": 110.53,
+        "B_uncertain_or_high_risk_low_conf": 110.53,
+        "C_uncertain_or_conflict_or_boundary": 189.47,
+        "D_uncertain_or_any_confirmed_low_conf": 131.58,
+        "E_any_uncertain_conflict_boundary_low_conf": 210.53
+      },
+      "calls_if_one_call_per_trigger_per_100_samples": {
+        "A_uncertain_only": 110.53,
+        "B_uncertain_or_high_risk_low_conf": 110.53,
+        "C_uncertain_or_conflict_or_boundary": 189.47,
+        "D_uncertain_or_any_confirmed_low_conf": 131.58,
+        "E_any_uncertain_conflict_boundary_low_conf": 210.53
+      }
+    }
+  },
+  "overall": {
+    "samples": 189,
+    "findings": 437,
+    "status": {
+      "confirmed": 92,
+      "rejected": 218,
+      "uncertain": 118,
+      "warning": 9
+    },
+    "severity": {
+      "medium": 53,
+      "uncertain": 336,
+      "high": 39,
+      "low": 9
+    },
+    "confidence_bins": {
+      ">=0.85": 82,
+      "<0.45": 233,
+      "0.45-<0.85": 122
+    },
+    "triggers": {
+      "C_uncertain_or_conflict_or_boundary": 336,
+      "E_any_uncertain_conflict_boundary_low_conf": 355,
+      "A_uncertain_only": 118,
+      "B_uncertain_or_high_risk_low_conf": 126,
+      "D_uncertain_or_any_confirmed_low_conf": 134
+    },
+    "triggers_by_type": {
+      "spill_or_obstruction": {
+        "C_uncertain_or_conflict_or_boundary": 229,
+        "A_uncertain_only": 26,
+        "B_uncertain_or_high_risk_low_conf": 26,
+        "D_uncertain_or_any_confirmed_low_conf": 27
+      },
+      "reagent_management": {
+        "A_uncertain_only": 45,
+        "B_uncertain_or_high_risk_low_conf": 45,
+        "C_uncertain_or_conflict_or_boundary": 45,
+        "D_uncertain_or_any_confirmed_low_conf": 45
+      },
+      "ppe_missing": {
+        "A_uncertain_only": 42,
+        "B_uncertain_or_high_risk_low_conf": 50,
+        "C_uncertain_or_conflict_or_boundary": 52,
+        "D_uncertain_or_any_confirmed_low_conf": 57
+      },
+      "flammable_near_heat": {
+        "C_uncertain_or_conflict_or_boundary": 10,
+        "A_uncertain_only": 5,
+        "B_uncertain_or_high_risk_low_conf": 5,
+        "D_uncertain_or_any_confirmed_low_conf": 5
+      }
+    },
+    "calls_per_sample": {
+      "C_uncertain_or_conflict_or_boundary": 336,
+      "E_any_uncertain_conflict_boundary_low_conf": 355,
+      "A_uncertain_only": 118,
+      "B_uncertain_or_high_risk_low_conf": 126,
+      "D_uncertain_or_any_confirmed_low_conf": 134
+    },
+    "calls_cap2": {
+      "C_uncertain_or_conflict_or_boundary": 239,
+      "E_any_uncertain_conflict_boundary_low_conf": 252,
+      "A_uncertain_only": 96,
+      "B_uncertain_or_high_risk_low_conf": 103,
+      "D_uncertain_or_any_confirmed_low_conf": 111
+    },
+    "triggers_per_100_samples": {
+      "C_uncertain_or_conflict_or_boundary": 177.78,
+      "E_any_uncertain_conflict_boundary_low_conf": 187.83,
+      "A_uncertain_only": 62.43,
+      "B_uncertain_or_high_risk_low_conf": 66.67,
+      "D_uncertain_or_any_confirmed_low_conf": 70.9
+    },
+    "calls_if_one_call_per_trigger_per_100_samples": {
+      "C_uncertain_or_conflict_or_boundary": 177.78,
+      "E_any_uncertain_conflict_boundary_low_conf": 187.83,
+      "A_uncertain_only": 62.43,
+      "B_uncertain_or_high_risk_low_conf": 66.67,
+      "D_uncertain_or_any_confirmed_low_conf": 70.9
+    }
+  },
+  "samples": [
+    {
+      "group": "clean",
+      "sample_id": "brokenglass_01",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "brokenglass_02",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "brokenglass_03",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "bulging_01",
+      "findings": 4,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "bulging_02",
+      "findings": 3,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "bulging_03",
+      "findings": 4,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_005",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_006",
+      "findings": 3,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_011",
+      "findings": 3,
+      "status": {
+        "confirmed": 1,
+        "warning": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "E_any_uncertain_conflict_boundary_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_016",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_021",
+      "findings": 7,
+      "status": {
+        "uncertain": 3,
+        "rejected": 4
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 3,
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 7,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 7
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_031",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_035",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_037",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_041",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_042",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_044",
+      "findings": 4,
+      "status": {
+        "uncertain": 2,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_045",
+      "findings": 2,
+      "status": {
+        "uncertain": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_046",
+      "findings": 3,
+      "status": {
+        "uncertain": 1,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_047",
+      "findings": 4,
+      "status": {
+        "uncertain": 3,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 3,
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_048",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_049",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_051",
+      "findings": 5,
+      "status": {
+        "warning": 1,
+        "uncertain": 2,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_054",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_055",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_061",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_064",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_066",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_067",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_068",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_069",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_070",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_071",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_075",
+      "findings": 5,
+      "status": {
+        "rejected": 5
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 5,
+        "E_any_uncertain_conflict_boundary_low_conf": 5
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_076",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_077",
+      "findings": 4,
+      "status": {
+        "rejected": 4
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_078",
+      "findings": 4,
+      "status": {
+        "rejected": 4
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_079",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_080",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_082",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_083",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_084",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_108",
+      "findings": 4,
+      "status": {
+        "warning": 1,
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "E_any_uncertain_conflict_boundary_low_conf": 4,
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_109",
+      "findings": 1,
+      "status": {
+        "confirmed": 1
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_134",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_141",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_148",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_150",
+      "findings": 4,
+      "status": {
+        "confirmed": 1,
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_151",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_152",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_154",
+      "findings": 4,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_155",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_156",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_157",
+      "findings": 1,
+      "status": {
+        "confirmed": 1
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "flammable_01",
+      "findings": 5,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "flammable_02",
+      "findings": 5,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 3
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 3,
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "flammable_03",
+      "findings": 7,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 3,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 3,
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 5,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 5
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "food_01",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "food_02",
+      "findings": 7,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 4,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 4,
+        "B_uncertain_or_high_risk_low_conf": 4,
+        "C_uncertain_or_conflict_or_boundary": 5,
+        "D_uncertain_or_any_confirmed_low_conf": 4,
+        "E_any_uncertain_conflict_boundary_low_conf": 5
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "food_03",
+      "findings": 3,
+      "status": {
+        "confirmed": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "obstruction_01",
+      "findings": 1,
+      "status": {
+        "confirmed": 1
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "obstruction_02",
+      "findings": 1,
+      "status": {
+        "confirmed": 1
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "obstruction_03",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "packaging_01",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "packaging_02",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "packaging_03",
+      "findings": 4,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "reagent_01",
+      "findings": 4,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 3
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 3,
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_015",
+      "findings": 2,
+      "status": {
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_021",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_022",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_025",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_047",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_049",
+      "findings": 2,
+      "status": {
+        "uncertain": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_050",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_057",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_058",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_068",
+      "findings": 2,
+      "status": {
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_070",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_074",
+      "findings": 4,
+      "status": {
+        "confirmed": 2,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_099",
+      "findings": 1,
+      "status": {
+        "confirmed": 1
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_104",
+      "findings": 4,
+      "status": {
+        "confirmed": 4
+      },
+      "trigger_hits": {
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_105",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_106",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_107",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_108",
+      "findings": 15,
+      "status": {
+        "warning": 1,
+        "uncertain": 4,
+        "rejected": 10
+      },
+      "trigger_hits": {
+        "E_any_uncertain_conflict_boundary_low_conf": 15,
+        "A_uncertain_only": 4,
+        "B_uncertain_or_high_risk_low_conf": 4,
+        "C_uncertain_or_conflict_or_boundary": 14,
+        "D_uncertain_or_any_confirmed_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_109",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_117",
+      "findings": 5,
+      "status": {
+        "uncertain": 4,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 4,
+        "B_uncertain_or_high_risk_low_conf": 4,
+        "C_uncertain_or_conflict_or_boundary": 5,
+        "D_uncertain_or_any_confirmed_low_conf": 4,
+        "E_any_uncertain_conflict_boundary_low_conf": 5
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_119",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_120",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_124",
+      "findings": 2,
+      "status": {
+        "confirmed": 2
+      },
+      "trigger_hits": {
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_136",
+      "findings": 1,
+      "status": {
+        "warning": 1
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_148",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_152",
+      "findings": 4,
+      "status": {
+        "warning": 1,
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_154",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_155",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_158",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_161",
+      "findings": 2,
+      "status": {
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_163",
+      "findings": 3,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_164",
+      "findings": 4,
+      "status": {
+        "uncertain": 2,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_165",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_167",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_168",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_170",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_171",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_172",
+      "findings": 2,
+      "status": {
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_173",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_174",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_177",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_180",
+      "findings": 3,
+      "status": {
+        "uncertain": 1,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_182",
+      "findings": 2,
+      "status": {
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_183",
+      "findings": 2,
+      "status": {
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_184",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_185",
+      "findings": 3,
+      "status": {
+        "confirmed": 1,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_186",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_188",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_189",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_192",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_193",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_194",
+      "findings": 3,
+      "status": {
+        "warning": 1,
+        "uncertain": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_195",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_196",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_197",
+      "findings": 1,
+      "status": {
+        "confirmed": 1
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_198",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_201",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_202",
+      "findings": 4,
+      "status": {
+        "uncertain": 1,
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_203",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_206",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_207",
+      "findings": 4,
+      "status": {
+        "confirmed": 3,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_208",
+      "findings": 3,
+      "status": {
+        "warning": 1,
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_209",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_210",
+      "findings": 5,
+      "status": {
+        "warning": 1,
+        "uncertain": 2,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 4,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_211",
+      "findings": 3,
+      "status": {
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_212",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_213",
+      "findings": 1,
+      "status": {
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_214",
+      "findings": 2,
+      "status": {
+        "uncertain": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_216",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_217",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "spill_01",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "spill_02",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "spill_03",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_005",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_006",
+      "findings": 3,
+      "status": {
+        "confirmed": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_011",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_016",
+      "findings": 2,
+      "status": {
+        "confirmed": 2
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_021",
+      "findings": 5,
+      "status": {
+        "uncertain": 3,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 3,
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 5,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 5
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_031",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_035",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2,
+        "A_uncertain_only": 1,
+        "C_uncertain_or_conflict_or_boundary": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_037",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_041",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_042",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_044",
+      "findings": 3,
+      "status": {
+        "uncertain": 3
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 3,
+        "B_uncertain_or_high_risk_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_045",
+      "findings": 2,
+      "status": {
+        "uncertain": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_046",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_047",
+      "findings": 3,
+      "status": {
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_048",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_049",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_051",
+      "findings": 2,
+      "status": {
+        "uncertain": 2
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_054",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_055",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_061",
+      "findings": 0,
+      "status": {},
+      "trigger_hits": {}
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_064",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_066",
+      "findings": 11,
+      "status": {
+        "rejected": 11
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 11,
+        "E_any_uncertain_conflict_boundary_low_conf": 11
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_067",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_068",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_069",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_070",
+      "findings": 2,
+      "status": {
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_071",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_075",
+      "findings": 5,
+      "status": {
+        "rejected": 5
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 5,
+        "E_any_uncertain_conflict_boundary_low_conf": 5
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_076",
+      "findings": 3,
+      "status": {
+        "rejected": 3
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_077",
+      "findings": 1,
+      "status": {
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "findings": 8,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 6,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 6,
+        "B_uncertain_or_high_risk_low_conf": 6,
+        "C_uncertain_or_conflict_or_boundary": 7,
+        "D_uncertain_or_any_confirmed_low_conf": 6,
+        "E_any_uncertain_conflict_boundary_low_conf": 7
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_004_nefu_20240914_p03_006",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_005_nefu_20240914_p03_007",
+      "findings": 2,
+      "status": {
+        "confirmed": 2
+      },
+      "trigger_hits": {
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_008_nefu_20240914_p04_012",
+      "findings": 3,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_015_nefu_20240914_p04_019",
+      "findings": 3,
+      "status": {
+        "confirmed": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3,
+        "C_uncertain_or_conflict_or_boundary": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_017_nefu_20250708_p03_001",
+      "findings": 4,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_018_nefu_20250708_p03_002",
+      "findings": 3,
+      "status": {
+        "confirmed": 1,
+        "rejected": 2
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 2
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_019_nefu_20250708_p03_004",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_023_nefu_20250708_p04_016",
+      "findings": 9,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 7,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 7,
+        "B_uncertain_or_high_risk_low_conf": 7,
+        "C_uncertain_or_conflict_or_boundary": 8,
+        "D_uncertain_or_any_confirmed_low_conf": 7,
+        "E_any_uncertain_conflict_boundary_low_conf": 8
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_035_shu_2023_06_p04_005",
+      "findings": 3,
+      "status": {
+        "confirmed": 3
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_036_shu_2023_06_p04_006",
+      "findings": 7,
+      "status": {
+        "confirmed": 2,
+        "uncertain": 1,
+        "rejected": 4
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 1,
+        "B_uncertain_or_high_risk_low_conf": 1,
+        "C_uncertain_or_conflict_or_boundary": 5,
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 5
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_037_upc_mechatronic_2025_p02_008",
+      "findings": 4,
+      "status": {
+        "confirmed": 1,
+        "uncertain": 2,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "A_uncertain_only": 2,
+        "B_uncertain_or_high_risk_low_conf": 2,
+        "C_uncertain_or_conflict_or_boundary": 3,
+        "D_uncertain_or_any_confirmed_low_conf": 2,
+        "E_any_uncertain_conflict_boundary_low_conf": 3
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_039_nefu_20250429_p03_001",
+      "findings": 2,
+      "status": {
+        "confirmed": 2
+      },
+      "trigger_hits": {}
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_040_nefu_20250429_p04_009",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_041_nefu_20250429_p05_017",
+      "findings": 2,
+      "status": {
+        "confirmed": 1,
+        "rejected": 1
+      },
+      "trigger_hits": {
+        "C_uncertain_or_conflict_or_boundary": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_042_nefu_20250429_p05_020",
+      "findings": 3,
+      "status": {
+        "confirmed": 3
+      },
+      "trigger_hits": {
+        "D_uncertain_or_any_confirmed_low_conf": 1,
+        "E_any_uncertain_conflict_boundary_low_conf": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_044_bucea_2025_p06_022",
+      "findings": 2,
+      "status": {
+        "confirmed": 2
+      },
+      "trigger_hits": {}
+    }
+  ],
+  "boundaries": [
+    "189 份均为开发/既有报告，不是 blind_v1/v2，也不是准确率评测。",
+    "触发率仅代表‘如果只对某些 finding 调第二意见，需要调用多少次’，不表示这些调用会带来增量召回；没有自动标注答案、没有 ΔFPR 实测。",
+    "触发口径 A–E 是按常见保守边界构造的候选集合，不是已验证策略；正式上线前需 dev A/B + 人工审核。",
+    "blind_v1 已冻结 FAIL（42.11% 漏报），不可用于调参或重评；blind_v2 临时标签不是金标。",
+    "既有 focused 实验（orchestration_model_design.md 记载：43图20TP/0FN/10FP，入链后7FP、正常误报30.4%）仅作历史参考，不是本 shadow 的对照实验，且属合成/benchmark 口径。"
+  ]
+}

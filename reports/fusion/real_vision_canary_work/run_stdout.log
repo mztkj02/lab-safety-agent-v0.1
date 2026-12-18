@@ -1,0 +1,10 @@
+[preflight] has_key=True mode=api host=open.bigmodel.cn model=glm-4v-flash image_format=base64 key_source=env blocking=[]
+[preflight] selected data/synth/synth_flammable_near_heat_02.jpg label=flammable_near_heat synthetic=True
+[preflight] selected data/synth/synth_confuse_04.jpg label=normal synthetic=True
+[probe] status=ok gateway_reachable=True parse_ok=True elapsed_ms=2427 http=1/1 tokens=1685
+[pipeline] sample=synth_flammable_near_heat_02 status=ok gate_a=PASS mode=api llm=OpenAICompatibleVisionLLM/api model_calls=3 analysis_errors=0 wall_ms=33439 total_tokens=11643 findings=5
+[pipeline] gate_a_detail={"mode_api": true, "llm_not_simulated": true, "model_calls_ge_1": true, "analysis_errors_empty": true, "facts_parseable": true, "report_json_parseable": true, "risk_output_present": true, "config_model_matches": true, "findings_valid": true, "all_passed": true}
+[pipeline] sample=synth_confuse_04 status=ok gate_a=PASS mode=api llm=OpenAICompatibleVisionLLM/api model_calls=3 analysis_errors=0 wall_ms=14630 total_tokens=8944 findings=1
+[pipeline] gate_a_detail={"mode_api": true, "llm_not_simulated": true, "model_calls_ge_1": true, "analysis_errors_empty": true, "facts_parseable": true, "report_json_parseable": true, "risk_output_present": true, "config_model_matches": true, "findings_valid": true, "all_passed": true}
+[done] overall=PASS probe=ok gate_a=PASS runs_ok=2/2 combined_http=7/7 combined_tokens=22272 elapsed_s=50.7
+[done] wrote reports/fusion/real_vision_canary.json (25638 chars), reports/fusion/real_vision_canary.md (9654 chars), work_dir=reports/fusion/real_vision_canary_work

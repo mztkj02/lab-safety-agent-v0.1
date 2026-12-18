@@ -1,0 +1,2939 @@
+{
+  "schema_version": "evolution-gpt-inputs.sources.v1",
+  "generated_at_cst": "2026-12-19 02:42:43 CST",
+  "generated_by": "chat-evolution-prep (task-31, subagent of lead)",
+  "purpose": "Sanitized source register for GPT-authored detailed chat log + software evolution PDF/PPT (task-30). Not a final report; no final PDF/PPT generated.",
+  "project": {
+    "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+    "branch": "1218noon",
+    "head_full": "0a92a3275472af4a3e8d2fcfcc2d6c55d30c1080",
+    "head_short": "0a92a32",
+    "tags": [
+      "candidate-v0.13=30c1e9e",
+      "v0.1.0-week1-20261218=6e26ab2"
+    ],
+    "commits_cited": 92,
+    "dirty_state_note": "dirty=true: worktree contains untracked reports/data from the sprint; HEAD 0a92a32 is a docs-only commit adding the existing 25p PDF/15-slide deck. Materials are not an acceptance record."
+  },
+  "global_calibration": {
+    "overall_verdict": "NO-GO — real-risk acceptance not met",
+    "subgoal_metrics_only": {
+      "chem_eq25_test_map50": 0.9859,
+      "streaming_fps_single_case": 9.711,
+      "full_pytest": "1044 passed / 2 skipped / 2 xfailed",
+      "chem_eq25_scope": "25-class chemistry equipment detection only; not 90-class detection and not end-to-end risk accuracy"
+    },
+    "frozen_failure": {
+      "blind_v1": {
+        "n": 19,
+        "tp": 11,
+        "fp": 5,
+        "fn": 8,
+        "sample_miss_rate": "42.11% (8/19)",
+        "macro_p_r_f1": [
+          0.9,
+          0.65,
+          0.7333
+        ],
+        "verdict": "FAIL, frozen single run, no tuning/rerun"
+      }
+    },
+    "provisional_not_gold": {
+      "blind_v2": {
+        "n_review": 147,
+        "provisional": {
+          "yes": 89,
+          "partial": 36,
+          "no": 22
+        },
+        "hard_disagreements": 25,
+        "is_gold": false,
+        "freeze_eligible": false,
+        "authorization": "0/6 organizations authorized; 6/6 official public channels found; all pending_permission"
+      }
+    },
+    "shelf_storage_status": "shelf retained with audit fields + human-review flag, retirement HOLD; storage 189-report additive shadow has 0 real observations and is not_evaluated_no_real_sidecar; task-29 pilot (02:31) adds 3 real EHS cabinet images/3 sidecars/3 observations, 0 shadow candidates, unsigned manifest — pilot only, not 189 acceptance, shelf still HOLD. task-28 real-vision canary (02:34) 2 synthetic images Gate A PASS/flow PASS only; full 5+2 Gate B not run; not recognition acceptance.",
+    "red_lines": [
+      "Never call 0.9859 risk accuracy",
+      "Never call blind_v2 temporary labels gold",
+      "Never treat 1044 tests as safety acceptance",
+      "Never claim storage/shelf/sensor/per-role/forecast accepted",
+      "Never report speed-up multiples without per-agent cost/serial control (not done)"
+    ]
+  },
+  "main_session": {
+    "role": "generic lead/user session (main WeChat session)",
+    "session_id": "session-e30f7eec-e30f7eec-a1d3-4de5-82d0-8e4f1b025925",
+    "path_sanitized": "~/.dsh/sessions/--C-Users-<USER>-.dsh-dsh_wechat--/session-e30f7eec-e30f7eec-a1d3-4de5-82d0-8e4f1b025925/session.v4.jsonl.zstd",
+    "locator": "DSH session storage; workspace --C-Users-<USER>-.dsh-dsh_wechat--; session session-e30f7eec-e30f7eec-a1d3-4de5-82d0-8e4f1b025925",
+    "format": "zstd-compressed JSONL (session.v4); line numbers refer to decompressed JSONL, 1-based",
+    "snapshot_used_in_docs": {
+      "taken_at_cst": "2026-12-19 02:35:24 CST",
+      "decompressed_lines": 65927,
+      "compressed_bytes": 53980029,
+      "compressed_sha256": "36a324a80d903430f0ef10c63cc045e763d190d7b958e529716ea574c353cf13",
+      "decompressed_sha256": "5963994caf5c2c0b022b282fc09c0acb7473018938cee7c0c23daa8ff7807311"
+    },
+    "snapshot_at_generation": {
+      "size": 54030334,
+      "mtime_utc": "2026-12-18T18:42:31.583Z",
+      "mtime_cst": "2026-12-19 02:42:31 CST",
+      "compressed_sha256": "dec0381705a74ebda3d744915bbb961096e8ba2c9a5dd23c469f9a07f77847ea",
+      "decompressed_lines": 66023,
+      "decompressed_sha256": "e6f0b2b845db92d928c97fcd03002e55de76744de369debed67009e1d120bc46"
+    },
+    "live_file_warning": "The main session was still being appended to while this material was prepared. All M:L citations in the three docs were re-checked at the 02:35 snapshot and remained at the same line numbers; the hash at generation may differ if more lines were appended. Re-locate any quote by date + speaker + wording if the session is compacted/rewritten.",
+    "citation_ranges_used": [
+      "L8376",
+      "L10167",
+      "L16670-L17126",
+      "L20654",
+      "L25203",
+      "L32360",
+      "L33490",
+      "L37393-L37553",
+      "L45549-L45699",
+      "L46331-L46851",
+      "L48295-L48686",
+      "L49463-L50204",
+      "L53308-L55958",
+      "L56499",
+      "L58017-L58070",
+      "L58867-L58970",
+      "L59849-L60737",
+      "L61162-L61255",
+      "L61935",
+      "L63038-L63846",
+      "L65318-L65641"
+    ],
+    "cited_lines_count": 108,
+    "cited_lines_verified_at_generation": 108,
+    "cited_lines": [
+      {
+        "line": 8376,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-10 22:17:40"
+      },
+      {
+        "line": 10167,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 02:27:02"
+      },
+      {
+        "line": 16670,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 09:47:53"
+      },
+      {
+        "line": 16684,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 09:48:41"
+      },
+      {
+        "line": 16692,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 09:51:33"
+      },
+      {
+        "line": 17044,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 10:39:13"
+      },
+      {
+        "line": 17071,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 10:41:21"
+      },
+      {
+        "line": 17110,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 10:45:54"
+      },
+      {
+        "line": 17126,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 10:46:24"
+      },
+      {
+        "line": 20654,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 15:51:01"
+      },
+      {
+        "line": 25203,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-11 21:41:07"
+      },
+      {
+        "line": 32360,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-15 07:48:35"
+      },
+      {
+        "line": 33490,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-15 09:51:08"
+      },
+      {
+        "line": 37393,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-16 00:19:40"
+      },
+      {
+        "line": 37553,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-16 00:29:48"
+      },
+      {
+        "line": 45549,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-16 17:49:56"
+      },
+      {
+        "line": 45699,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-16 18:11:04"
+      },
+      {
+        "line": 46331,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-17 00:06:53"
+      },
+      {
+        "line": 46486,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-17 00:30:50"
+      },
+      {
+        "line": 46851,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-17 01:24:51"
+      },
+      {
+        "line": 48295,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-17 16:51:36"
+      },
+      {
+        "line": 48326,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-17 16:58:09"
+      },
+      {
+        "line": 48649,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-17 17:56:30"
+      },
+      {
+        "line": 48670,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-17 18:00:18"
+      },
+      {
+        "line": 48683,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-17 22:45:11"
+      },
+      {
+        "line": 48686,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-17 22:46:09"
+      },
+      {
+        "line": 49463,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 01:03:03"
+      },
+      {
+        "line": 49479,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-18 01:06:00"
+      },
+      {
+        "line": 49736,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 01:43:22"
+      },
+      {
+        "line": 49804,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 01:48:13"
+      },
+      {
+        "line": 49807,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 01:48:13"
+      },
+      {
+        "line": 49824,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 01:50:14"
+      },
+      {
+        "line": 49890,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 01:56:09"
+      },
+      {
+        "line": 49927,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 01:57:57"
+      },
+      {
+        "line": 49981,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 02:02:11"
+      },
+      {
+        "line": 50031,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 02:05:30"
+      },
+      {
+        "line": 50033,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 02:05:30"
+      },
+      {
+        "line": 50144,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 02:18:16"
+      },
+      {
+        "line": 50167,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 02:21:12"
+      },
+      {
+        "line": 50204,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 02:26:52"
+      },
+      {
+        "line": 53308,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 09:34:31"
+      },
+      {
+        "line": 53411,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 09:41:51"
+      },
+      {
+        "line": 53478,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 09:46:10"
+      },
+      {
+        "line": 53490,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 09:46:41"
+      },
+      {
+        "line": 53493,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-18 09:47:19"
+      },
+      {
+        "line": 53529,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-18 09:48:58"
+      },
+      {
+        "line": 53625,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-18 09:55:33"
+      },
+      {
+        "line": 53684,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 10:00:23"
+      },
+      {
+        "line": 54002,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 10:25:08"
+      },
+      {
+        "line": 54135,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 10:35:19"
+      },
+      {
+        "line": 54143,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 10:35:59"
+      },
+      {
+        "line": 54163,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 10:37:24"
+      },
+      {
+        "line": 54181,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 10:38:37"
+      },
+      {
+        "line": 54237,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 10:43:44"
+      },
+      {
+        "line": 54551,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 11:17:07"
+      },
+      {
+        "line": 54560,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 11:23:54"
+      },
+      {
+        "line": 54568,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 11:50:20"
+      },
+      {
+        "line": 54589,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 11:54:15"
+      },
+      {
+        "line": 54602,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 11:55:45"
+      },
+      {
+        "line": 54753,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 11:57:34"
+      },
+      {
+        "line": 54910,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 11:59:46"
+      },
+      {
+        "line": 55096,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:02:38"
+      },
+      {
+        "line": 55167,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:03:37"
+      },
+      {
+        "line": 55186,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:04:12"
+      },
+      {
+        "line": 55315,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:06:16"
+      },
+      {
+        "line": 55392,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:10:58"
+      },
+      {
+        "line": 55447,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:19:49"
+      },
+      {
+        "line": 55614,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:26:59"
+      },
+      {
+        "line": 55727,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:28:29"
+      },
+      {
+        "line": 55794,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 12:29:38"
+      },
+      {
+        "line": 55958,
+        "type": "turn/end",
+        "role": null,
+        "at_cst": "2026-12-18 12:34:27"
+      },
+      {
+        "line": 56499,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 13:19:22"
+      },
+      {
+        "line": 58017,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 13:47:13"
+      },
+      {
+        "line": 58070,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 13:47:51"
+      },
+      {
+        "line": 58867,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 14:15:23"
+      },
+      {
+        "line": 58876,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 14:42:26"
+      },
+      {
+        "line": 58970,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 14:44:18"
+      },
+      {
+        "line": 59849,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 15:05:46"
+      },
+      {
+        "line": 59866,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 15:06:14"
+      },
+      {
+        "line": 59913,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 15:30:40"
+      },
+      {
+        "line": 60261,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 15:35:35"
+      },
+      {
+        "line": 60561,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 15:51:04"
+      },
+      {
+        "line": 60564,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 15:51:04"
+      },
+      {
+        "line": 60567,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 15:51:04"
+      },
+      {
+        "line": 60737,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 17:10:43"
+      },
+      {
+        "line": 61162,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 18:09:58"
+      },
+      {
+        "line": 61255,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 18:13:46"
+      },
+      {
+        "line": 61935,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 21:35:29"
+      },
+      {
+        "line": 63038,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 23:24:27"
+      },
+      {
+        "line": 63057,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 23:25:50"
+      },
+      {
+        "line": 63195,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 23:33:28"
+      },
+      {
+        "line": 63337,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 23:41:02"
+      },
+      {
+        "line": 63362,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-18 23:43:24"
+      },
+      {
+        "line": 63726,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 00:35:08"
+      },
+      {
+        "line": 63737,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 00:38:13"
+      },
+      {
+        "line": 63750,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-19 00:38:37"
+      },
+      {
+        "line": 63846,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 00:41:11"
+      },
+      {
+        "line": 65318,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 01:47:47"
+      },
+      {
+        "line": 65381,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-19 01:51:46"
+      },
+      {
+        "line": 65407,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 01:53:04"
+      },
+      {
+        "line": 65452,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 01:56:06"
+      },
+      {
+        "line": 65478,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 01:58:54"
+      },
+      {
+        "line": 65498,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 01:59:52"
+      },
+      {
+        "line": 65554,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 02:03:01"
+      },
+      {
+        "line": 65555,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-19 02:03:47"
+      },
+      {
+        "line": 65608,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-19 02:06:41"
+      },
+      {
+        "line": 65640,
+        "type": "user/message",
+        "role": "U",
+        "at_cst": "2026-12-19 02:11:13"
+      },
+      {
+        "line": 65641,
+        "type": "assistant/message",
+        "role": "L (assistant/message text block)",
+        "at_cst": "2026-12-19 02:11:48"
+      }
+    ]
+  },
+  "team_chat": {
+    "path_sanitized": "~/.dsh/profiles/desktop/team-chat.json",
+    "members_roster": [
+      {
+        "name": "lead",
+        "role": "主持 / 集成",
+        "model": "step-5",
+        "status": "online"
+      },
+      {
+        "name": "kimi-a",
+        "role": "PPE / 规则复核",
+        "model": "Kimi-K3.1-Pro",
+        "status": "idle"
+      },
+      {
+        "name": "kimi-b",
+        "role": "试剂 / 包装",
+        "model": "Kimi-K3.1-Pro",
+        "status": "idle"
+      },
+      {
+        "name": "ds-a",
+        "role": "规则实现",
+        "model": "deepseek-flash",
+        "status": "idle"
+      },
+      {
+        "name": "ds-b",
+        "role": "数据 / 泄漏",
+        "model": "deepseek-flash",
+        "status": "idle"
+      },
+      {
+        "name": "lead-a",
+        "role": "评测 / 事件",
+        "model": "step-5",
+        "status": "idle"
+      },
+      {
+        "name": "lead-b",
+        "role": "验收 / 数据",
+        "model": "step-5",
+        "status": "idle"
+      }
+    ],
+    "snapshot_used_in_docs": {
+      "taken_at_cst": "2026-12-19 02:34:40 CST",
+      "messages": 141,
+      "sha256": "5e72d32a63f5e0849c5094ae4bda89b30414e2ac3716c6dc79357d11fac10e08"
+    },
+    "snapshot_at_generation": {
+      "size": 120958,
+      "mtime_utc": "2026-12-18T18:38:23.659Z",
+      "mtime_cst": "2026-12-19 02:38:23 CST",
+      "sha256": "653f4c1cad75070eabbec931ffae1abd8dfb7693111bf60cc4e70f694a5dbe54",
+      "messages": 142,
+      "distinct_sender_names": 56,
+      "non_lead_user_sender_names": 54,
+      "label_counts": {
+        "(none)": 27,
+        "[接活]": 66,
+        "[进展]": 6,
+        "[进展/完成]": 1,
+        "[完成]": 37,
+        "[催办]": 1,
+        "[复核更新]": 1,
+        "[交叉确认请求]": 1,
+        "[接活/进展]": 1,
+        "[交叉确认]": 1
+      }
+    },
+    "live_file_warning": "team-chat.json is also append-only activity; T# numbering is 1-based index in messages[] and stayed stable for #1-#141 between snapshots. Any newer message appended after #141 is not reflected in docs counts.",
+    "cited_message_count": 90,
+    "messages_cited": [
+      {
+        "n": 1,
+        "id": "test_0",
+        "at_utc": "2026-12-17T18:58:39.661062+00:00",
+        "at_cst": "2026-12-18 02:58:39 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "(none)",
+        "chars": 14,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 2,
+        "id": "m_1797534283294_rfs3i4",
+        "at_utc": "2026-12-17T19:04:43.294Z",
+        "at_cst": "2026-12-18 03:04:43 CST",
+        "member": "ds-b",
+        "to": "lead",
+        "kind": "(none)",
+        "chars": 1467,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 4,
+        "id": "m_1797534547513_1g0qef",
+        "at_utc": "2026-12-17T19:09:07.513Z",
+        "at_cst": "2026-12-18 03:09:07 CST",
+        "member": "ds-b",
+        "to": "lead",
+        "kind": "(none)",
+        "chars": 1325,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 5,
+        "id": "m_1797534732881_9yx3f5",
+        "at_utc": "2026-12-17T19:12:12.881Z",
+        "at_cst": "2026-12-18 03:12:12 CST",
+        "member": "ds-a",
+        "to": "lead",
+        "kind": "(none)",
+        "chars": 254,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 6,
+        "id": "m_5",
+        "at_utc": "2026-12-17T19:43:52.852406+00:00",
+        "at_cst": "2026-12-18 03:43:52 CST",
+        "member": "lead",
+        "to": "kimi-a,kimi-b,ds-a,ds-b,lead-a,lead-b",
+        "kind": "(none)",
+        "chars": 121,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 7,
+        "id": "m_1797558382198_ywhtoe",
+        "at_utc": "2026-12-18T01:46:22.198Z",
+        "at_cst": "2026-12-18 09:46:22 CST",
+        "member": "ds-a",
+        "to": "lead",
+        "kind": "(none)",
+        "chars": 405,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 8,
+        "id": "m_1797558489645_8s3dsy",
+        "at_utc": "2026-12-18T01:48:09.645Z",
+        "at_cst": "2026-12-18 09:48:09 CST",
+        "member": "ds-b",
+        "to": "lead",
+        "kind": "(none)",
+        "chars": 1648,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 10,
+        "id": "m_1797559342117_akm9mh",
+        "at_utc": "2026-12-18T02:02:22.117Z",
+        "at_cst": "2026-12-18 10:02:22 CST",
+        "member": "lead-b",
+        "to": "all",
+        "kind": "(none)",
+        "chars": 228,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 11,
+        "id": "m_1797559408755_2cl15k",
+        "at_utc": "2026-12-18T02:03:28.755Z",
+        "at_cst": "2026-12-18 10:03:28 CST",
+        "member": "ds-a",
+        "to": "lead",
+        "kind": "(none)",
+        "chars": 395,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 13,
+        "id": "m_1797559498680_u8qkim",
+        "at_utc": "2026-12-18T02:04:58.680Z",
+        "at_cst": "2026-12-18 10:04:58 CST",
+        "member": "lead-b",
+        "to": "all",
+        "kind": "(none)",
+        "chars": 354,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 15,
+        "id": "m_1797559674056_vjqwvb",
+        "at_utc": "2026-12-18T02:07:54.056Z",
+        "at_cst": "2026-12-18 10:07:54 CST",
+        "member": "lead-b",
+        "to": "all",
+        "kind": "(none)",
+        "chars": 256,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 16,
+        "id": "m_1797559698541_pr72ks",
+        "at_utc": "2026-12-18T02:08:18.541Z",
+        "at_cst": "2026-12-18 10:08:18 CST",
+        "member": "ds-b",
+        "to": "lead,lead-b",
+        "kind": "(none)",
+        "chars": 1377,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 18,
+        "id": "m_1797559911081_qa1t6j",
+        "at_utc": "2026-12-18T02:11:51.081Z",
+        "at_cst": "2026-12-18 10:11:51 CST",
+        "member": "ds-weak2-b",
+        "to": "lead,lead-b",
+        "kind": "(none)",
+        "chars": 657,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 23,
+        "id": "m_1797560899332_7innk3",
+        "at_utc": "2026-12-18T02:28:19.332Z",
+        "at_cst": "2026-12-18 10:28:19 CST",
+        "member": "lead-b",
+        "to": "all",
+        "kind": "(none)",
+        "chars": 281,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 25,
+        "id": "m_1797560992079_p5hcrk",
+        "at_utc": "2026-12-18T02:29:52.079Z",
+        "at_cst": "2026-12-18 10:29:52 CST",
+        "member": "blind-v2-adjudicator",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 165,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 26,
+        "id": "m_1797561344414_47wniw",
+        "at_utc": "2026-12-18T02:35:44.414Z",
+        "at_cst": "2026-12-18 10:35:44 CST",
+        "member": "lead-b",
+        "to": "all",
+        "kind": "(none)",
+        "chars": 259,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 30,
+        "id": "m_1797561872229_5ibdg7",
+        "at_utc": "2026-12-18T02:44:32.229Z",
+        "at_cst": "2026-12-18 10:44:32 CST",
+        "member": "release-auditor",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 143,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 31,
+        "id": "m_1797562108126_gycdoq",
+        "at_utc": "2026-12-18T02:48:28.126Z",
+        "at_cst": "2026-12-18 10:48:28 CST",
+        "member": "plugin-autocomplete-test",
+        "to": "lead",
+        "kind": "[进展]",
+        "chars": 312,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 32,
+        "id": "m_1797562238742_bs1s9y",
+        "at_utc": "2026-12-18T02:50:38.742Z",
+        "at_cst": "2026-12-18 10:50:38 CST",
+        "member": "release-auditor",
+        "to": null,
+        "kind": "[进展]",
+        "chars": 292,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 33,
+        "id": "m_1797562296744_g9zh64",
+        "at_utc": "2026-12-18T02:51:36.744Z",
+        "at_cst": "2026-12-18 10:51:36 CST",
+        "member": "blind-v2-label",
+        "to": null,
+        "kind": "[进展/完成]",
+        "chars": 593,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 34,
+        "id": "m_1797566914066_r71pk9",
+        "at_utc": "2026-12-18T04:08:34.066Z",
+        "at_cst": "2026-12-18 12:08:34 CST",
+        "member": "ds-b",
+        "to": "lead,lead-b",
+        "kind": "(none)",
+        "chars": 1482,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 35,
+        "id": "m_1797567044248_sxf8ga",
+        "at_utc": "2026-12-18T04:10:44.248Z",
+        "at_cst": "2026-12-18 12:10:44 CST",
+        "member": "ds-a",
+        "to": "lead",
+        "kind": "(none)",
+        "chars": 412,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 36,
+        "id": "m_1797568763279_m1cfov",
+        "at_utc": "2026-12-18T04:39:23.279Z",
+        "at_cst": "2026-12-18 12:39:23 CST",
+        "member": "ds-a",
+        "to": "lead,ds-b",
+        "kind": "(none)",
+        "chars": 272,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 37,
+        "id": "m_1797568775244_m0n9i7",
+        "at_utc": "2026-12-18T04:39:35.244Z",
+        "at_cst": "2026-12-18 12:39:35 CST",
+        "member": "ds-b",
+        "to": "lead,lead-b",
+        "kind": "(none)",
+        "chars": 1060,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 38,
+        "id": "m_1797579269051_ndl202",
+        "at_utc": "2026-12-18T07:34:29.051Z",
+        "at_cst": "2026-12-18 15:34:29 CST",
+        "member": "user",
+        "to": null,
+        "kind": "(none)",
+        "chars": 11,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 39,
+        "id": "m_1797579674080_v9ttes",
+        "at_utc": "2026-12-18T07:41:14.080Z",
+        "at_cst": "2026-12-18 15:41:14 CST",
+        "member": "event-detail-keep-fix",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 130,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 40,
+        "id": "m_1797579994479_kia99i",
+        "at_utc": "2026-12-18T07:46:34.479Z",
+        "at_cst": "2026-12-18 15:46:34 CST",
+        "member": "event-detail-keep-fix",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 329,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 42,
+        "id": "m_1797580480838_ozao9m",
+        "at_utc": "2026-12-18T07:54:40.838Z",
+        "at_cst": "2026-12-18 15:54:40 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 186,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 43,
+        "id": "m_1797584913177_89admn",
+        "at_utc": "2026-12-18T09:08:33.177Z",
+        "at_cst": "2026-12-18 17:08:33 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 142,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 45,
+        "id": "m_1797585130068_k0k9yb",
+        "at_utc": "2026-12-18T09:12:10.068Z",
+        "at_cst": "2026-12-18 17:12:10 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[催办]",
+        "chars": 147,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 47,
+        "id": "m_1797585524479_319m02",
+        "at_utc": "2026-12-18T09:18:44.479Z",
+        "at_cst": "2026-12-18 17:18:44 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 209,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 50,
+        "id": "m_1797588415059_om6ib0",
+        "at_utc": "2026-12-18T10:06:55.059Z",
+        "at_cst": "2026-12-18 18:06:55 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[进展]",
+        "chars": 182,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 51,
+        "id": "m_1797588511174_quvtnp",
+        "at_utc": "2026-12-18T10:08:31.174Z",
+        "at_cst": "2026-12-18 18:08:31 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 128,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 52,
+        "id": "m_1797588592298_4evd11",
+        "at_utc": "2026-12-18T10:09:52.298Z",
+        "at_cst": "2026-12-18 18:09:52 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 163,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 53,
+        "id": "m_1797588629588_rvwglj",
+        "at_utc": "2026-12-18T10:10:29.588Z",
+        "at_cst": "2026-12-18 18:10:29 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 150,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 58,
+        "id": "m_1797589004865_4x7orj",
+        "at_utc": "2026-12-18T10:16:44.865Z",
+        "at_cst": "2026-12-18 18:16:44 CST",
+        "member": "release-readiness",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 599,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 59,
+        "id": "m_1797589081882_yqlmgb",
+        "at_utc": "2026-12-18T10:18:01.882Z",
+        "at_cst": "2026-12-18 18:18:01 CST",
+        "member": "ui-video-drop",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 375,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 60,
+        "id": "m_1797589085729_zn1fwr",
+        "at_utc": "2026-12-18T10:18:05.729Z",
+        "at_cst": "2026-12-18 18:18:05 CST",
+        "member": "release-readiness",
+        "to": null,
+        "kind": "[复核更新]",
+        "chars": 361,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 61,
+        "id": "m_1797589180527_e0eude",
+        "at_utc": "2026-12-18T10:19:40.527Z",
+        "at_cst": "2026-12-18 18:19:40 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[进展]",
+        "chars": 211,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 63,
+        "id": "m_1797589505150_mizi9x",
+        "at_utc": "2026-12-18T10:25:05.150Z",
+        "at_cst": "2026-12-18 18:25:05 CST",
+        "member": "server-api-negative",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 467,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 64,
+        "id": "m_1797589637744_ec4gsm",
+        "at_utc": "2026-12-18T10:27:17.744Z",
+        "at_cst": "2026-12-18 18:27:17 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 246,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 65,
+        "id": "m_1797589706294_ij82ld",
+        "at_utc": "2026-12-18T10:28:26.294Z",
+        "at_cst": "2026-12-18 18:28:26 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 175,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 69,
+        "id": "m_1797589896712_9ixgde",
+        "at_utc": "2026-12-18T10:31:36.712Z",
+        "at_cst": "2026-12-18 18:31:36 CST",
+        "member": "authorization-contacts",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 339,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 70,
+        "id": "m_1797590116156_odi4st",
+        "at_utc": "2026-12-18T10:35:16.156Z",
+        "at_cst": "2026-12-18 18:35:16 CST",
+        "member": "shelf-decision",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 785,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 71,
+        "id": "m_1797590316829_1tx7wb",
+        "at_utc": "2026-12-18T10:38:36.829Z",
+        "at_cst": "2026-12-18 18:38:36 CST",
+        "member": "release-next",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 494,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 73,
+        "id": "m_1797590478837_603jnb",
+        "at_utc": "2026-12-18T10:41:18.837Z",
+        "at_cst": "2026-12-18 18:41:18 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 224,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 74,
+        "id": "m_1797590717774_52c603",
+        "at_utc": "2026-12-18T10:45:17.774Z",
+        "at_cst": "2026-12-18 18:45:17 CST",
+        "member": "storage-proposal",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 564,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 78,
+        "id": "m_1797590978246_vatb89",
+        "at_utc": "2026-12-18T10:49:38.246Z",
+        "at_cst": "2026-12-18 18:49:38 CST",
+        "member": "shelf-retirement-review",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 670,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 79,
+        "id": "m_1797591076020_bkes1a",
+        "at_utc": "2026-12-18T10:51:16.020Z",
+        "at_cst": "2026-12-18 18:51:16 CST",
+        "member": "shelf-audit-shadow",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 729,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 80,
+        "id": "m_1797591164616_ljzrk6",
+        "at_utc": "2026-12-18T10:52:44.616Z",
+        "at_cst": "2026-12-18 18:52:44 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 243,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 84,
+        "id": "m_1797603805295_7dx2l9",
+        "at_utc": "2026-12-18T14:23:25.295Z",
+        "at_cst": "2026-12-18 22:23:25 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 494,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 85,
+        "id": "m_1797605849787_pzsof8",
+        "at_utc": "2026-12-18T14:57:29.787Z",
+        "at_cst": "2026-12-18 22:57:29 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 209,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 88,
+        "id": "m_1797606160230_ek169b",
+        "at_utc": "2026-12-18T15:02:40.230Z",
+        "at_cst": "2026-12-18 23:02:40 CST",
+        "member": "shelf-audit-ui",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 325,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 89,
+        "id": "m_1797606494747_g7ppq6",
+        "at_utc": "2026-12-18T15:08:14.747Z",
+        "at_cst": "2026-12-18 23:08:14 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 388,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 90,
+        "id": "m_1797606559097_jqq4tr",
+        "at_utc": "2026-12-18T15:09:19.097Z",
+        "at_cst": "2026-12-18 23:09:19 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 205,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 93,
+        "id": "m_1797606734072_q4r0we",
+        "at_utc": "2026-12-18T15:12:14.072Z",
+        "at_cst": "2026-12-18 23:12:14 CST",
+        "member": "storage-negative-probe",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 236,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 94,
+        "id": "m_1797606886387_9jkdzy",
+        "at_utc": "2026-12-18T15:14:46.387Z",
+        "at_cst": "2026-12-18 23:14:46 CST",
+        "member": "storage-schema-review",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 302,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 95,
+        "id": "m_1797606979204_fm7tq5",
+        "at_utc": "2026-12-18T15:16:19.204Z",
+        "at_cst": "2026-12-18 23:16:19 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 176,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 96,
+        "id": "m_1797607293342_k9tt8k",
+        "at_utc": "2026-12-18T15:21:33.342Z",
+        "at_cst": "2026-12-18 23:21:33 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 168,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 103,
+        "id": "m_1797607820316_crp5ik",
+        "at_utc": "2026-12-18T15:30:20.316Z",
+        "at_cst": "2026-12-18 23:30:20 CST",
+        "member": "storage-additive-shadow",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 723,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 104,
+        "id": "m_1797607903710_w6nuya",
+        "at_utc": "2026-12-18T15:31:43.710Z",
+        "at_cst": "2026-12-18 23:31:43 CST",
+        "member": "storage-provenance-design",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 710,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 105,
+        "id": "m_1797607952633_kert55",
+        "at_utc": "2026-12-18T15:32:32.633Z",
+        "at_cst": "2026-12-18 23:32:32 CST",
+        "member": "adapter-boundary-review",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 971,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 106,
+        "id": "m_1797608072416_ac65it",
+        "at_utc": "2026-12-18T15:34:32.416Z",
+        "at_cst": "2026-12-18 23:34:32 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 271,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 108,
+        "id": "m_1797608490562_zs6f0i",
+        "at_utc": "2026-12-18T15:41:30.562Z",
+        "at_cst": "2026-12-18 23:41:30 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 169,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 113,
+        "id": "m_1797608836205_7skd6q",
+        "at_utc": "2026-12-18T15:47:16.205Z",
+        "at_cst": "2026-12-18 23:47:16 CST",
+        "member": "orchestration-design",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1210,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 114,
+        "id": "m_1797609190145_j9y7ij",
+        "at_utc": "2026-12-18T15:53:10.145Z",
+        "at_cst": "2026-12-18 23:53:10 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 242,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 115,
+        "id": "m_1797609239186_potgis",
+        "at_utc": "2026-12-18T15:53:59.186Z",
+        "at_cst": "2026-12-18 23:53:59 CST",
+        "member": "focused-review-audit",
+        "to": "orchestration-design,lead",
+        "kind": "[交叉确认请求]",
+        "chars": 1411,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 117,
+        "id": "m_1797609543067_k8qok0",
+        "at_utc": "2026-12-18T15:59:03.067Z",
+        "at_cst": "2026-12-18 23:59:03 CST",
+        "member": "orchestration-design",
+        "to": null,
+        "kind": "[交叉确认]",
+        "chars": 690,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 118,
+        "id": "m_1797609566249_n6wrog",
+        "at_utc": "2026-12-18T15:59:26.249Z",
+        "at_cst": "2026-12-18 23:59:26 CST",
+        "member": "api-onboarding",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1037,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 119,
+        "id": "m_1797609647760_i3kqql",
+        "at_utc": "2026-12-18T16:00:47.760Z",
+        "at_cst": "2026-12-19 00:00:47 CST",
+        "member": "gui-screenshot-cdp",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1596,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 120,
+        "id": "m_1797609754485_qdue8q",
+        "at_utc": "2026-12-18T16:02:34.485Z",
+        "at_cst": "2026-12-19 00:02:34 CST",
+        "member": "focused-review-audit",
+        "to": "lead,orchestration-design",
+        "kind": "[完成]",
+        "chars": 1450,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 121,
+        "id": "m_1797609769692_ddl81y",
+        "at_utc": "2026-12-18T16:02:49.692Z",
+        "at_cst": "2026-12-19 00:02:49 CST",
+        "member": "api-settings-smoke",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1706,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 122,
+        "id": "m_1797610011412_5ley98",
+        "at_utc": "2026-12-18T16:06:51.412Z",
+        "at_cst": "2026-12-19 00:06:51 CST",
+        "member": "pipeline-role-audit",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 2519,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 123,
+        "id": "m_1797612195607_mg94ea",
+        "at_utc": "2026-12-18T16:43:15.607Z",
+        "at_cst": "2026-12-19 00:43:15 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 322,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 124,
+        "id": "m_1797612939556_hbpjjw",
+        "at_utc": "2026-12-18T16:55:39.556Z",
+        "at_cst": "2026-12-19 00:55:39 CST",
+        "member": "pool-llm-cache",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 983,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 125,
+        "id": "m_1797612978714_oqx3fe",
+        "at_utc": "2026-12-18T16:56:18.714Z",
+        "at_cst": "2026-12-19 00:56:18 CST",
+        "member": "settings-security-hardening",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 983,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 126,
+        "id": "m_1797613082581_4fr7if",
+        "at_utc": "2026-12-18T16:58:02.581Z",
+        "at_cst": "2026-12-19 00:58:02 CST",
+        "member": "gui-a11y-focus",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1246,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 127,
+        "id": "m_1797613269580_npgzdx",
+        "at_utc": "2026-12-18T17:01:09.580Z",
+        "at_cst": "2026-12-19 01:01:09 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 505,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 128,
+        "id": "m_1797613867718_fr0r93",
+        "at_utc": "2026-12-18T17:11:07.718Z",
+        "at_cst": "2026-12-19 01:11:07 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 251,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 129,
+        "id": "m_1797616262730_rfhrg8",
+        "at_utc": "2026-12-18T17:51:02.730Z",
+        "at_cst": "2026-12-19 01:51:02 CST",
+        "member": "defense-report-pdf",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1642,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 130,
+        "id": "m_1797617126701_3o1hba",
+        "at_utc": "2026-12-18T18:05:26.701Z",
+        "at_cst": "2026-12-19 02:05:26 CST",
+        "member": "lead",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 362,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 131,
+        "id": "m_1797617159821_dxsdfi",
+        "at_utc": "2026-12-18T18:05:59.821Z",
+        "at_cst": "2026-12-19 02:05:59 CST",
+        "member": "roles-registry",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 138,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 134,
+        "id": "m_1797617187893_8qgbh1",
+        "at_utc": "2026-12-18T18:06:27.893Z",
+        "at_cst": "2026-12-19 02:06:27 CST",
+        "member": "real-vision-canary",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 219,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 135,
+        "id": "m_1797617187923_4cssts",
+        "at_utc": "2026-12-18T18:06:27.923Z",
+        "at_cst": "2026-12-19 02:06:27 CST",
+        "member": "storage-precheck-pilot",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 152,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 136,
+        "id": "m_1797617196608_pobx07",
+        "at_utc": "2026-12-18T18:06:36.608Z",
+        "at_cst": "2026-12-19 02:06:36 CST",
+        "member": "chat-evolution-prep",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 191,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 137,
+        "id": "m_1797617900413_atmlf9",
+        "at_utc": "2026-12-18T18:18:20.413Z",
+        "at_cst": "2026-12-19 02:18:20 CST",
+        "member": "second-opinion-impl",
+        "to": "lead",
+        "kind": "[接活]",
+        "chars": 161,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 138,
+        "id": "m_1797618201200_560vwb",
+        "at_utc": "2026-12-18T18:23:21.200Z",
+        "at_cst": "2026-12-19 02:23:21 CST",
+        "member": "roles-registry-finish",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 153,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 139,
+        "id": "m_1797618536415_12tzff",
+        "at_utc": "2026-12-18T18:28:56.415Z",
+        "at_cst": "2026-12-19 02:28:56 CST",
+        "member": "real-vision-canary-finish",
+        "to": null,
+        "kind": "[接活]",
+        "chars": 140,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 140,
+        "id": "m_1797618689910_ak8ofm",
+        "at_utc": "2026-12-18T18:31:29.910Z",
+        "at_cst": "2026-12-19 02:31:29 CST",
+        "member": "storage-precheck-pilot",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1403,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      },
+      {
+        "n": 141,
+        "id": "m_1797618880251_faphnt",
+        "at_utc": "2026-12-18T18:34:40.251Z",
+        "at_cst": "2026-12-19 02:34:40 CST",
+        "member": "real-vision-canary-finish",
+        "to": null,
+        "kind": "[完成]",
+        "chars": 1205,
+        "quote_use": "metadata only; see sanitized_chat_log.md for the redacted excerpt"
+      }
+    ]
+  },
+  "session_inventory": {
+    "method": "Read first-line headers and keyword counts from 441 session.v4.jsonl(.zstd) directories under the DSH WeChat session storage; no message content copied here.",
+    "session_dirs_scanned": 441,
+    "main_sessions": 9,
+    "subagent_sessions_total": 432,
+    "subagent_sessions_parented_to_main_session": 348,
+    "subagent_creation_by_cst_day": {
+      "2026-12-10": 1,
+      "2026-12-11": 41,
+      "2026-12-12": 3,
+      "2026-12-14": 10,
+      "2026-12-15": 18,
+      "2026-12-16": 161,
+      "2026-12-17": 8,
+      "2026-12-18": 93,
+      "2026-12-19": 11
+    },
+    "other_main_sessions_excluded": [
+      {
+        "session_prefix": "session-54a45c7f…",
+        "note": "工科导论历史导入/其他事务，非本项目主会话；未引用其消息"
+      },
+      {
+        "session_prefix": "session-1325ee40…",
+        "note": "AI制谱等事务，非本项目；未引用"
+      },
+      {
+        "session_prefix": "session-2e160847…",
+        "note": "早期工科导论/其他事务；仅关键词偶现，未引用"
+      },
+      {
+        "session_prefix": "其他",
+        "note": "剩余主会话与其他 profile 会话均未作为本次素材来源"
+      }
+    ],
+    "note": "Counts are transcript directories / sender names, NOT concurrent agents and NOT a speed-up metric. Parent link is header.parentSession = session-e30f7eec…; 348 of 432 subagent dirs point to it."
+  },
+  "git_commits": [
+    {
+      "hash": "565d24cd4e922297b7c8d039b26f2cac7e2a30be",
+      "short": "565d24c",
+      "date_cst": "2026-10-16 22:12",
+      "subject": "feat: 实验室危险场景识别与自进化 Agent v0.2"
+    },
+    {
+      "hash": "a5f450ee2d5a1481518156e10f9809b50cca9817",
+      "short": "a5f450e",
+      "date_cst": "2026-11-29 15:33",
+      "subject": "新增试剂长期记忆、相容性告警与准实时监控；修复 compare 全漏报等 P0 缺陷"
+    },
+    {
+      "hash": "0e298f27a7d0fb68cab314bc6b77d41eda8e1edf",
+      "short": "0e298f2",
+      "date_cst": "2026-11-29 17:29",
+      "subject": "feat: 进化闸门加入误报率约束 + 评测并发"
+    },
+    {
+      "hash": "37fe5c41ada59ba83b82c6d5800009edea4fc5ab",
+      "short": "37fe5c4",
+      "date_cst": "2026-12-11 12:58",
+      "subject": "Release 1211noon: YOLO26m, risk rules, continuous learning, GUI settings and security hardening"
+    },
+    {
+      "hash": "4b75b0382363892a9f83aec4ef6eb5a2e72edcb4",
+      "short": "4b75b03",
+      "date_cst": "2026-12-11 16:49",
+      "subject": "Integrate streaming, tracking, sensor fusion, event store and strict data pipeline"
+    },
+    {
+      "hash": "929271618e77f7d495f201316feacb2eb957d643",
+      "short": "9292716",
+      "date_cst": "2026-12-11 20:43",
+      "subject": "Add strict-v2 independent test and calibrated thresholds"
+    },
+    {
+      "hash": "713092d3fa4b53406f00de05694b8eaa7f477e49",
+      "short": "713092d",
+      "date_cst": "2026-12-12 11:11",
+      "subject": "Record aug236 A/B negative result and next resolution test"
+    },
+    {
+      "hash": "0ec1f415dfb5e547652a5a8b5fc082bf9e63753d",
+      "short": "0ec1f41",
+      "date_cst": "2026-12-14 07:18",
+      "subject": "Add RF-DETR 704 third branch and WBF gains"
+    },
+    {
+      "hash": "046ad5f87b4896bcfd13b1720013591e414d26e8",
+      "short": "046ad5f",
+      "date_cst": "2026-12-14 08:48",
+      "subject": "Record v5 targeted pseudo-label negative result"
+    },
+    {
+      "hash": "5b85b4bc914a4febf28b73dc0663773af50a04fc",
+      "short": "5b85b4b",
+      "date_cst": "2026-12-14 11:05",
+      "subject": "Add RF-DETR Small branch and four-way WBF gains"
+    },
+    {
+      "hash": "a3409355f8854ba13af56d8d54f2c6ac18e305a0",
+      "short": "a340935",
+      "date_cst": "2026-12-14 18:43",
+      "subject": "Record YOLO26l negative result and keep four-way fusion"
+    },
+    {
+      "hash": "30bac16dff9c7274f2ed57b8a742124d9978b234",
+      "short": "30bac16",
+      "date_cst": "2026-12-15 01:24",
+      "subject": "Record v6 reviewed-label result and keep four-way fusion"
+    },
+    {
+      "hash": "309c1ef4778d56d07be69ae1160c63f7959c97d5",
+      "short": "309c1ef",
+      "date_cst": "2026-12-15 04:01",
+      "subject": "Add v7 reviewed data and five-way fusion gains"
+    },
+    {
+      "hash": "61b5f3ec5d925fa5c59ba115b67bba5668f69f34",
+      "short": "61b5f3e",
+      "date_cst": "2026-12-15 05:26",
+      "subject": "Record v8 expanded-label negative result"
+    },
+    {
+      "hash": "6b260371c1f7bf896e5624fb33a18f645a2ad01d",
+      "short": "6b26037",
+      "date_cst": "2026-12-16 03:37",
+      "subject": "Reject clean YOLO weight soup"
+    },
+    {
+      "hash": "4a0e8874b4f20132666f1bf71b294d178dd87c04",
+      "short": "4a0e887",
+      "date_cst": "2026-12-16 03:40",
+      "subject": "Record weight soup review and freeze detection config"
+    },
+    {
+      "hash": "2fdc829e561ce97ec56ace3932101135443a03be",
+      "short": "2fdc829",
+      "date_cst": "2026-12-16 04:29",
+      "subject": "Reject 800-resolution small-object fine-tune"
+    },
+    {
+      "hash": "b4d78e21215f2b40f72345afe68dd1d9a30e9b7b",
+      "short": "b4d78e2",
+      "date_cst": "2026-12-16 04:46",
+      "subject": "Revert 800 expert branch after four-model review"
+    },
+    {
+      "hash": "9f9cf7311884095c07c1bdf2b0a9b1352b27d91d",
+      "short": "9f9cf73",
+      "date_cst": "2026-12-16 04:48",
+      "subject": "Record full regression after recent changes"
+    },
+    {
+      "hash": "7481bc5f14a3fe3370c5fe87985bed7c55d0d7a4",
+      "short": "7481bc5",
+      "date_cst": "2026-12-16 04:50",
+      "subject": "Pause automatic model experiments after four-model review"
+    },
+    {
+      "hash": "945e7bb53ac3e90ee4a505b12ca8dea0e8a6badb",
+      "short": "945e7bb",
+      "date_cst": "2026-12-16 15:04",
+      "subject": "Finalize duplicate exclusions and pending adjudication"
+    },
+    {
+      "hash": "e9305676fd08854e7f9e4b6eed15fbec4432297b",
+      "short": "e930567",
+      "date_cst": "2026-12-16 15:33",
+      "subject": "Separate structural consistency from evaluation readiness"
+    },
+    {
+      "hash": "e929e0a57673e288533a5879aff2484c83e0cc5f",
+      "short": "e929e0a",
+      "date_cst": "2026-12-16 15:44",
+      "subject": "Record current readiness review and human-label dependency"
+    },
+    {
+      "hash": "c5fb4b01518d0d82a9dd1c01f62241f3f1467a68",
+      "short": "c5fb4b0",
+      "date_cst": "2026-12-16 16:35",
+      "subject": "Record safety smoke results and revert PPE gating experiment"
+    },
+    {
+      "hash": "14f39cba65453690a2f526a8305b0970422e2d42",
+      "short": "14f39cb",
+      "date_cst": "2026-12-17 00:36",
+      "subject": "Downgrade goggles-only findings to warning severity"
+    },
+    {
+      "hash": "c8b34e49bfbae94d786e8a3b3d0443371ab31fa1",
+      "short": "c8b34e4",
+      "date_cst": "2026-12-17 01:14",
+      "subject": "Collect real laboratory incident candidates"
+    },
+    {
+      "hash": "f8b5c22808f199f4687210e01177876b8e568026",
+      "short": "f8b5c22",
+      "date_cst": "2026-12-17 01:24",
+      "subject": "Record incident candidate adjudication"
+    },
+    {
+      "hash": "a725bfdd9e78885c9c9dacd9e76e4fa4bbf9f848",
+      "short": "a725bfd",
+      "date_cst": "2026-12-17 14:22",
+      "subject": "Expand synthetic laboratory risk positives with Seedream"
+    },
+    {
+      "hash": "38d414f45a2ea86f1e5224b87ce204a81a6260e8",
+      "short": "38d414f",
+      "date_cst": "2026-12-17 14:27",
+      "subject": "Finalize 22 synthetic risk positives after user confirmation"
+    },
+    {
+      "hash": "506daeb36662169bd956f1181206675dd8aaf31b",
+      "short": "506daeb",
+      "date_cst": "2026-12-17 14:31",
+      "subject": "Build clean synthetic risk development set"
+    },
+    {
+      "hash": "041804b16ede5e77bec6c68b892ff178344f2b37",
+      "short": "041804b",
+      "date_cst": "2026-12-17 17:22",
+      "subject": "Separate low-risk PPE warnings from confirmed findings"
+    },
+    {
+      "hash": "c69a0946cbcb3f1833a9e1086d2a25a4e4226351",
+      "short": "c69a094",
+      "date_cst": "2026-12-17 17:41",
+      "subject": "Preserve chemical PPE escalation and warning dedup"
+    },
+    {
+      "hash": "bb70c369225ea71cfc5f8d0275192d7a95452ef8",
+      "short": "bb70c36",
+      "date_cst": "2026-12-18 09:31",
+      "subject": "Add clean ChemEq25 detector baseline with 0.986 test mAP50"
+    },
+    {
+      "hash": "9c7ea129297c63b7e8bc2775f63072bbbcda6ef2",
+      "short": "9c7ea12",
+      "date_cst": "2026-12-18 09:31",
+      "subject": "Add ChemEq25 YOLO11n runtime weights"
+    },
+    {
+      "hash": "479b039a5e2dff15593e89a5ca63e4c719213d4d",
+      "short": "479b039",
+      "date_cst": "2026-12-18 09:41",
+      "subject": "Add combined base90 and ChemEq25 expert configuration"
+    },
+    {
+      "hash": "3b373f38dcd8fd2c84c317e5e46aea74d915bec0",
+      "short": "3b373f3",
+      "date_cst": "2026-12-18 09:52",
+      "subject": "Verify ChemEq25 mAP after near-duplicate exclusion"
+    },
+    {
+      "hash": "be522e90a4a06aee7b980a09d5426ef023cca809",
+      "short": "be522e9",
+      "date_cst": "2026-12-18 09:53",
+      "subject": "Fix streaming PPE event validation and audit combined detector"
+    },
+    {
+      "hash": "f5100e097e5667f3cd850696628d7539863af3ad",
+      "short": "f5100e0",
+      "date_cst": "2026-12-18 10:14",
+      "subject": "Freeze blind v1 and integrate ChemEq25 taxonomy and risk consumption"
+    },
+    {
+      "hash": "1a536f5d948b990a67975c98e2fb3ba78a234021",
+      "short": "1a536f5",
+      "date_cst": "2026-12-18 10:15",
+      "subject": "Clean blind v1 dataset to frozen nineteen images"
+    },
+    {
+      "hash": "fb4c4d398fb206045d1f785bdc2375b23b0f959a",
+      "short": "fb4c4d3",
+      "date_cst": "2026-12-18 10:24",
+      "subject": "Record frozen blind v1 evaluation miss rate"
+    },
+    {
+      "hash": "30c1e9ec5bc6033b97b2034e0f4843e795d6a836",
+      "short": "30c1e9e",
+      "date_cst": "2026-12-18 11:13",
+      "subject": "Release v0.13: 规则证据门控 + 提示词事实协议 + 风险预测/校准/自进化 v2"
+    },
+    {
+      "hash": "4306328aa87fe71f11031c64f22e88881e0bd37b",
+      "short": "4306328",
+      "date_cst": "2026-12-18 12:01",
+      "subject": "Merge teammate 1211noon v0.13 modules, keep verified local rules"
+    },
+    {
+      "hash": "d74605d314c23cb9f710a9c0f6440e71656b3407",
+      "short": "d74605d",
+      "date_cst": "2026-12-18 12:05",
+      "subject": "Wire optional teammate risk forecast fusion with rollback switch"
+    },
+    {
+      "hash": "a08097ae63db5c4a64e959a1dbc90d4e68318bac",
+      "short": "a08097a",
+      "date_cst": "2026-12-18 12:26",
+      "subject": "Finalize forecast safety guards and record A/B fusion benchmark"
+    },
+    {
+      "hash": "6e26ab237406e95cb5f152fc282ea5f69ce75a48",
+      "short": "6e26ab2",
+      "date_cst": "2026-12-18 12:28",
+      "subject": "Build verified week-1 release package"
+    },
+    {
+      "hash": "9dc0920ea02b4fbbe0fc457017d9ac164a5f71c8",
+      "short": "9dc0920",
+      "date_cst": "2026-12-18 12:34",
+      "subject": "Add week-one Chinese debugging and progress report PDF"
+    },
+    {
+      "hash": "652e63defcc227fcc9485bdb3d4fa6a0a49a5f43",
+      "short": "652e63d",
+      "date_cst": "2026-12-18 12:41",
+      "subject": "Correct A/B claims with denominators and confounds"
+    },
+    {
+      "hash": "79782e44cc00d4018ae63fd52a6ac5a2b90ceceb",
+      "short": "79782e4",
+      "date_cst": "2026-12-18 12:42",
+      "subject": "Normalize slash label statuses and guard reagent conflict"
+    },
+    {
+      "hash": "186978a3b800548a066b8f194f8f09b15b7be05b",
+      "short": "186978a",
+      "date_cst": "2026-12-18 12:49",
+      "subject": "Add default-off narrow reagent label exemption"
+    },
+    {
+      "hash": "ac476662e42658cebd66294ac1870ad1fde4ccfe",
+      "short": "ac47666",
+      "date_cst": "2026-12-18 13:21",
+      "subject": "Quantify blind_v2 annotator disagreement before adjudication"
+    },
+    {
+      "hash": "f860eb2a6f55458441190524a7b30d7a9c5a8e80",
+      "short": "f860eb2",
+      "date_cst": "2026-12-18 13:25",
+      "subject": "Flush unconfirmed open reagent findings without widening confirmation"
+    },
+    {
+      "hash": "cb2bee83bd731bbbfe28a89a7c0b9f8f9f21af28",
+      "short": "cb2bee8",
+      "date_cst": "2026-12-18 13:26",
+      "subject": "Document decision B counterexample and refresh open-fix diff"
+    },
+    {
+      "hash": "48d358a9d63f8e2e7e1ac386d056d986932b3245",
+      "short": "48d358a",
+      "date_cst": "2026-12-18 13:31",
+      "subject": "Start Kimi Code vision adjudication for blind_v2 disputes"
+    },
+    {
+      "hash": "800d57f7023ef76bce56a0d73dcd02fea1fed5b1",
+      "short": "800d57f",
+      "date_cst": "2026-12-18 13:32",
+      "subject": "Advance Kimi Code blind_v2 adjudication to 20 disputes"
+    },
+    {
+      "hash": "f7d2536222db2f8c61d0f6d3dd9e251b35eaad77",
+      "short": "f7d2536",
+      "date_cst": "2026-12-18 13:33",
+      "subject": "Advance Kimi Code blind_v2 adjudication to 40 disputes"
+    },
+    {
+      "hash": "0be90a72f1e2912f282fd34ea70242cccb0370ce",
+      "short": "0be90a7",
+      "date_cst": "2026-12-18 13:35",
+      "subject": "Complete highest-priority blind_v2 disputes with Kimi Code adjudication"
+    },
+    {
+      "hash": "6dc70620e0380d0dccd3d85dced88c7b95f0ece5",
+      "short": "6dc7062",
+      "date_cst": "2026-12-18 13:37",
+      "subject": "Advance Kimi Code adjudication to 90 of 105 disputes"
+    },
+    {
+      "hash": "ed8df96124975c76654b5b7c9a9cb774b5f07af0",
+      "short": "ed8df96",
+      "date_cst": "2026-12-18 13:38",
+      "subject": "Complete Kimi Code third-pass adjudication for all 105 blind_v2 disputes"
+    },
+    {
+      "hash": "a3b7ace9b025fe56156e45c9b50753a5404e51b6",
+      "short": "a3b7ace",
+      "date_cst": "2026-12-18 13:50",
+      "subject": "Normalize slash label statuses in orphan reagent adoption"
+    },
+    {
+      "hash": "40a9788b837fe0d026055fa7419ff8ece9e8f2ec",
+      "short": "40a9788",
+      "date_cst": "2026-12-18 14:08",
+      "subject": "Record no-input FN bucket review: focused trigger already covers it"
+    },
+    {
+      "hash": "3dd9d0b3855b0315142a0d1fe0a17bca81bf3d30",
+      "short": "3dd9d0b",
+      "date_cst": "2026-12-18 14:10",
+      "subject": "Probe no-input FN with exact focused prompts via Kimi"
+    },
+    {
+      "hash": "5beaf97589d8a8f72c2c61e4ff90c39aa9ddaef0",
+      "short": "5beaf97",
+      "date_cst": "2026-12-18 14:51",
+      "subject": "Sync 1218noon post-release notes with 849 tests and GUI follow-up"
+    },
+    {
+      "hash": "51d1188eca6821b496ea875307b6c17c957b0891",
+      "short": "51d1188",
+      "date_cst": "2026-12-18 14:59",
+      "subject": "Update post-release notes to 850 passing tests"
+    },
+    {
+      "hash": "65c90c2cedaf08d9e36c85ae9c1f6a1f00b26a13",
+      "short": "65c90c2",
+      "date_cst": "2026-12-18 15:13",
+      "subject": "feat(gui): 重做 LabScope 分析工作台，修复上传校验和事件复核筛选"
+    },
+    {
+      "hash": "b5446a844eb76fe0795a7d2aa0b00cf9a3cc26c5",
+      "short": "b5446a8",
+      "date_cst": "2026-12-18 15:32",
+      "subject": "Document teammate LabScope GUI merge and verification"
+    },
+    {
+      "hash": "4f4534fa38b4fbc0fc629ed502c6ff0c550cec16",
+      "short": "4f4534f",
+      "date_cst": "2026-12-18 15:34",
+      "subject": "Preserve prior report when invalid upload is rejected in LabScope UI"
+    },
+    {
+      "hash": "2ab038e2214daf0ff7a5372b6fd4d51841603cde",
+      "short": "2ab038e",
+      "date_cst": "2026-12-18 15:41",
+      "subject": "Add hard-disagreement contact sheet for blind_v2 human review"
+    },
+    {
+      "hash": "42290466c3522177a4449243f13147aef5a9ea30",
+      "short": "4229046",
+      "date_cst": "2026-12-18 15:54",
+      "subject": "Restrict report image sources to uploads and keep event detail open"
+    },
+    {
+      "hash": "62a32b9efc09266752ba93bcd49796678a674be2",
+      "short": "62a32b9",
+      "date_cst": "2026-12-18 17:10",
+      "subject": "Add blank human review template for 25 blind_v2 hard disputes"
+    },
+    {
+      "hash": "81ad30fe84bbb3e17d949b5f16e4d8a1017315e1",
+      "short": "81ad30f",
+      "date_cst": "2026-12-18 17:18",
+      "subject": "Fix LabScope drag drop and keyboard focus behavior"
+    },
+    {
+      "hash": "b28fb320f5aec421cbd2f85f1d683f0df5904b6a",
+      "short": "b28fb32",
+      "date_cst": "2026-12-18 18:07",
+      "subject": "Add LabScope visual smoke and provisional-no miss review queue"
+    },
+    {
+      "hash": "e423f21a1e207ebcfabb9e8ea2e28d44265d95bb",
+      "short": "e423f21",
+      "date_cst": "2026-12-18 18:09",
+      "subject": "Verify single-fire LabScope drops in real browser events"
+    },
+    {
+      "hash": "9a085c0751704a87cc3bba0713f0e7d0622247e7",
+      "short": "9a085c0",
+      "date_cst": "2026-12-18 18:13",
+      "subject": "Update 1218noon notes for LabScope fixes and 864 tests"
+    },
+    {
+      "hash": "8b6892f5e898cbbd7e3a5c388faa493bc774a74c",
+      "short": "8b6892f",
+      "date_cst": "2026-12-18 18:15",
+      "subject": "Add human-review contact sheet for top provisional-no candidates"
+    },
+    {
+      "hash": "c3c987d190a4acc778afd4f72eb197867cb78ce0",
+      "short": "c3c987d",
+      "date_cst": "2026-12-18 18:19",
+      "subject": "Verify video upload behavior and record frames junction audit"
+    },
+    {
+      "hash": "3d0f32cd8271374a51bf96a9576f605f743460c2",
+      "short": "3d0f32c",
+      "date_cst": "2026-12-18 18:26",
+      "subject": "Reject junction and symlink escapes for report video frames"
+    },
+    {
+      "hash": "b0ac93970e8b19618ba842db98e3221e6563490a",
+      "short": "b0ac939",
+      "date_cst": "2026-12-18 18:32",
+      "subject": "Document official authorization contact channels for blind_v2 sources"
+    },
+    {
+      "hash": "98d0807218deb56f635353c9d9c8142f2bf3c1fb",
+      "short": "98d0807",
+      "date_cst": "2026-12-18 18:35",
+      "subject": "Document evidence-based decision to retain shelf fast path"
+    },
+    {
+      "hash": "14bcc6d017eaf3a55de89d4cb3c792cec29eb435",
+      "short": "14bcc6d",
+      "date_cst": "2026-12-18 18:39",
+      "subject": "Build verified incremental candidate release for 1218noon"
+    },
+    {
+      "hash": "fb94bc51248f2c31fdd868fc4f3649bde094b45c",
+      "short": "fb94bc5",
+      "date_cst": "2026-12-18 18:46",
+      "subject": "Propose structured mixed-storage evidence path for ehs_023"
+    },
+    {
+      "hash": "32eb20e9823f7f3c21d2e86417ab23d3c5b326eb",
+      "short": "32eb20e",
+      "date_cst": "2026-12-18 18:50",
+      "subject": "Hold shelf retirement until structured storage cutover passes"
+    },
+    {
+      "hash": "af36f395eb2b4ab0b78c9413894016279b186bd6",
+      "short": "af36f39",
+      "date_cst": "2026-12-18 18:51",
+      "subject": "Design auditable shelf fast-path shadow with human review flag"
+    },
+    {
+      "hash": "4fa50e6c0a51be542d0a60ab1c1e5503d051b4f5",
+      "short": "4fa50e6",
+      "date_cst": "2026-12-18 22:21",
+      "subject": "Implement shelf fast-path audit fields and storage sidecar design"
+    },
+    {
+      "hash": "cbc78ac8c03850c83de9f40ca0b37166530306de",
+      "short": "cbc78ac",
+      "date_cst": "2026-12-18 23:02",
+      "subject": "Show shelf fast-path audit prompt only for targeted findings"
+    },
+    {
+      "hash": "2d8b8338260e3b0705b67d45e01d17ed475f4d6c",
+      "short": "2d8b833",
+      "date_cst": "2026-12-18 23:06",
+      "subject": "Implement pure storage sidecar adapter and update status notes"
+    },
+    {
+      "hash": "b3c9c2c50c10f623b073620f7a4705b821473fa0",
+      "short": "b3c9c2c",
+      "date_cst": "2026-12-18 23:20",
+      "subject": "Unify storage observation validation and reject bypassed facts"
+    },
+    {
+      "hash": "466a2cff177bee53aa04c28a49a9776fb050ccef",
+      "short": "466a2cf",
+      "date_cst": "2026-12-18 23:38",
+      "subject": "Harden storage adapter semantics and duplicate observation handling"
+    },
+    {
+      "hash": "8aaca00ce08209659ab0ed1d16d2fdc84b8de6f6",
+      "short": "8aaca00",
+      "date_cst": "2026-12-18 23:59",
+      "subject": "Add explicit model settings override and Kimi Code preset"
+    },
+    {
+      "hash": "50eb0602d40a6c23fc12f60615580362213061bb",
+      "short": "50eb060",
+      "date_cst": "2026-12-19 00:47",
+      "subject": "Fix focused second-opinion bypass and evidence rule audit writeback"
+    },
+    {
+      "hash": "6516fb8099e62fbc23ba871ead5f305c966d9c94",
+      "short": "6516fb8",
+      "date_cst": "2026-12-19 01:00",
+      "subject": "Harden settings key boundary, pool LLM cache and GUI focus"
+    },
+    {
+      "hash": "f942752d6eedeecdd6c616efd9429df1c2e06664",
+      "short": "f942752",
+      "date_cst": "2026-12-19 01:10",
+      "subject": "Write back arbitration audit for post-processing downgrades"
+    },
+    {
+      "hash": "0a92a3275472af4a3e8d2fcfcc2d6c55d30c1080",
+      "short": "0a92a32",
+      "date_cst": "2026-12-19 01:50",
+      "subject": "Add final defense report PDF and poster deck with QA evidence"
+    }
+  ],
+  "report_and_artifact_evidence": [
+    {
+      "path": "reports/defense/README.md",
+      "exists": true,
+      "bytes": 2222,
+      "sha256": "f3b1a153c5001899d0d428de3bc4870f1a5bc6afbf1898aede71ebc901e9129c",
+      "mtime_cst": "2026-12-19 01:49:41 CST",
+      "line_ranges_used": "L1-24",
+      "lines_total": 25
+    },
+    {
+      "path": "reports/defense/report/README.md",
+      "exists": true,
+      "bytes": 5252,
+      "sha256": "83ec30290b701be19c3700f21d3621de8366e6fa76d05d1e32bfa234b79f0996",
+      "mtime_cst": "2026-12-19 01:50:26 CST",
+      "line_ranges_used": "L1-55",
+      "lines_total": 56
+    },
+    {
+      "path": "reports/defense/report/pytest_full.txt",
+      "exists": true,
+      "bytes": 4024,
+      "sha256": "58e8564e218bc6c73dc71dc4195f3493b6aff25459ffafbe20af61174db668f9",
+      "mtime_cst": "2026-12-19 01:45:56 CST",
+      "line_ranges_used": "full file (raw pytest log referenced via report README)",
+      "lines_total": 25
+    },
+    {
+      "path": "reports/defense/ppt/讲稿大纲.md",
+      "exists": true,
+      "bytes": 7597,
+      "sha256": "b5be3895dbc205922901573401fb7600713e970abc8ed372c04f7f4508438d46",
+      "mtime_cst": "2026-12-19 01:39:33 CST",
+      "line_ranges_used": "L1-65",
+      "lines_total": 66
+    },
+    {
+      "path": "reports/release/ACCEPTANCE_SUMMARY.md",
+      "exists": true,
+      "bytes": 6759,
+      "sha256": "7a6da2783e1d9632e3ae41d66e685ce8bec575a70cd2d66f38ed0412a5e2feac",
+      "mtime_cst": "2026-12-18 12:41:44 CST",
+      "line_ranges_used": "L1-156",
+      "lines_total": 157
+    },
+    {
+      "path": "reports/release/SEVEN_DAY_SUMMARY.md",
+      "exists": true,
+      "bytes": 1778,
+      "sha256": "eca030dd96b221b3703a8ef2d22aa2155dac31a58150f22ae08d7dae95978883",
+      "mtime_cst": "2026-12-18 12:28:01 CST",
+      "line_ranges_used": "L1-32",
+      "lines_total": 33
+    },
+    {
+      "path": "reports/release/RELEASE_AUDIT.md",
+      "exists": true,
+      "bytes": 14524,
+      "sha256": "dca659e3e854787fc9c2961e358b8ff7ed8a43ef81fa7018cd65c1dbc26895e4",
+      "mtime_cst": "2026-12-18 12:28:01 CST",
+      "line_ranges_used": "L1-24, L36-78",
+      "lines_total": 219
+    },
+    {
+      "path": "reports/release/README_RELEASE.md",
+      "exists": true,
+      "bytes": 8808,
+      "sha256": "102969a81b664cc2bf87f5bf19c9a9a8acd83e2ca4612bb4b50ef8cbe26effd3",
+      "mtime_cst": "2026-12-18 12:41:44 CST",
+      "line_ranges_used": "referenced; hash only",
+      "lines_total": 151
+    },
+    {
+      "path": "reports/release_next/README.md",
+      "exists": true,
+      "bytes": 3305,
+      "sha256": "fb15e6acc81105075afa0b87f693d19ac548975247a97d39de1c580adf4dda7b",
+      "mtime_cst": "2026-12-18 18:36:25 CST",
+      "line_ranges_used": "L1-47",
+      "lines_total": 48
+    },
+    {
+      "path": "reports/release_next/VERIFICATION.md",
+      "exists": true,
+      "bytes": 1652,
+      "sha256": "dc20ec9ba0dcb775122f46686efad66eca729cae4fd26dd8ca663cdb0dc3140f",
+      "mtime_cst": "2026-12-18 18:37:48 CST",
+      "line_ranges_used": "L1-33",
+      "lines_total": 34
+    },
+    {
+      "path": "reports/risk_parallel/real_ehs_blind_v1/metrics.json",
+      "exists": true,
+      "bytes": 2886,
+      "sha256": "3a176dd665435f8080736c28c0d9873b970da0c026c385aca762c11ececf72b2",
+      "mtime_cst": "2026-12-18 10:21:10 CST",
+      "line_ranges_used": "hash only; numbers quoted via ACCEPTANCE_SUMMARY.md L80-105",
+      "lines_total": 115
+    },
+    {
+      "path": "reports/lab_yolo_progress.md",
+      "exists": true,
+      "bytes": 31175,
+      "sha256": "5c2eb16253da072a399c0fcec89c3e9d3aff4bb2b1ca507116506cef29106813",
+      "mtime_cst": "2026-12-18 09:29:28 CST",
+      "line_ranges_used": "L33, L45-80, L199-222",
+      "lines_total": 223
+    },
+    {
+      "path": "reports/chemeq25_v3/SUMMARY.md",
+      "exists": true,
+      "bytes": 1425,
+      "sha256": "e33fe79777b0c637a6b2f6ba39db6f3ae2f17aed8421a0e93512e41005bdecd1",
+      "mtime_cst": "2026-12-18 09:50:41 CST",
+      "line_ranges_used": "L1-15",
+      "lines_total": 16
+    },
+    {
+      "path": "reports/streaming/benchmark_real_yolo_realtime_fixed2/README.md",
+      "exists": true,
+      "bytes": 1114,
+      "sha256": "3f4f8d6dd2dfb2163d85483825f8e0ba719c483e7a1ab30b0fcaa501a1df969f",
+      "mtime_cst": "2026-12-18 09:50:03 CST",
+      "line_ranges_used": "L1-22",
+      "lines_total": 23
+    },
+    {
+      "path": "reports/team_chat/task_board.md",
+      "exists": true,
+      "bytes": 17429,
+      "sha256": "1a80d71f1fe6dbd1d7ef41c429c5e8559b32040462eb7aadf05d5f6bdf569c01",
+      "mtime_cst": "2026-12-18 10:36:24 CST",
+      "line_ranges_used": "L1-122",
+      "lines_total": 123
+    },
+    {
+      "path": "reports/team_chat/acceptance_status.md",
+      "exists": true,
+      "bytes": 20592,
+      "sha256": "87517125389bf41e44e17f2131a2a7e8024a67e972bbc35b8dc32461bf5d1a99",
+      "mtime_cst": "2026-12-18 10:53:46 CST",
+      "line_ranges_used": "L11, L15, L37, L50, L82, L139, L219, L242, L261",
+      "lines_total": 285
+    },
+    {
+      "path": "reports/fusion/FUSION_STATUS.md",
+      "exists": true,
+      "bytes": 1998,
+      "sha256": "19fafff0bb925ab48f3a596695534cf8c9e5dbe6b59ae005eb33dea17a3264d0",
+      "mtime_cst": "2026-12-18 13:26:41 CST",
+      "line_ranges_used": "L1-10",
+      "lines_total": 11
+    },
+    {
+      "path": "reports/fusion/POST_RELEASE_1218NOON.md",
+      "exists": true,
+      "bytes": 6764,
+      "sha256": "f5b9c17ba6e97c9f3ca4ef173d2fd91bef0d3bb5247638068a001d4324aa642b",
+      "mtime_cst": "2026-12-19 01:09:45 CST",
+      "line_ranges_used": "L1-36",
+      "lines_total": 37
+    },
+    {
+      "path": "reports/fusion/AB_MEASUREMENTS.md",
+      "exists": true,
+      "bytes": 3445,
+      "sha256": "329f9984e6e10cba20f606847b93a9ece8521d7b5a17eaf76403fee7ea18190b",
+      "mtime_cst": "2026-12-18 12:41:32 CST",
+      "line_ranges_used": "L1-41",
+      "lines_total": 42
+    },
+    {
+      "path": "reports/fusion/final_review.md",
+      "exists": true,
+      "bytes": 17894,
+      "sha256": "36d2a8cf3797c4789a2c3c47b7b2917161910388f0fa85fc0cc8112c5bc44647",
+      "mtime_cst": "2026-12-18 12:25:51 CST",
+      "line_ranges_used": "L9-18, L20-90",
+      "lines_total": 171
+    },
+    {
+      "path": "reports/fusion/focused_review_audit.md",
+      "exists": true,
+      "bytes": 23215,
+      "sha256": "88c65df3b6d45c16b96a20d51973a17f1cac1e11f256abf02c2b0c8e45a28cc0",
+      "mtime_cst": "2026-12-19 00:01:56 CST",
+      "line_ranges_used": "L14-25, L80-102",
+      "lines_total": 193
+    },
+    {
+      "path": "reports/fusion/p0_arbitration_fixes.md",
+      "exists": true,
+      "bytes": 3635,
+      "sha256": "70c400f247c15754ebef0a2ad7206b642d79bbed79ed9e987f9dd0caa77a0670",
+      "mtime_cst": "2026-12-19 00:45:45 CST",
+      "line_ranges_used": "L8-35",
+      "lines_total": 42
+    },
+    {
+      "path": "reports/fusion/post_arbitration_audit_fix.md",
+      "exists": true,
+      "bytes": 3780,
+      "sha256": "612ac68e9ab093a8550df506270f803b9752c2ba9823c547427df077c8340da0",
+      "mtime_cst": "2026-12-19 01:09:30 CST",
+      "line_ranges_used": "L8-40",
+      "lines_total": 48
+    },
+    {
+      "path": "reports/fusion/settings_override_fix.md",
+      "exists": true,
+      "bytes": 2151,
+      "sha256": "b4c9557dd58059f9f7d3053748a04f44098b96fd0664da00a3f1c837a1bcf5e1",
+      "mtime_cst": "2026-12-18 23:59:03 CST",
+      "line_ranges_used": "L7-20",
+      "lines_total": 28
+    },
+    {
+      "path": "reports/fusion/settings_security_hardening.md",
+      "exists": true,
+      "bytes": 11381,
+      "sha256": "1c3269805f74d5610a5ab74434e5560f9fdef2b09192c53f0fa0f531fe7d7ef7",
+      "mtime_cst": "2026-12-19 00:55:47 CST",
+      "line_ranges_used": "L9-75",
+      "lines_total": 112
+    },
+    {
+      "path": "reports/fusion/pipeline_pool_llm_cache.md",
+      "exists": true,
+      "bytes": 10061,
+      "sha256": "58f0f7d2404a999ec6b49ef05b2da209140fe89b8a6e8120225e7d5791cc8316",
+      "mtime_cst": "2026-12-19 00:55:18 CST",
+      "line_ranges_used": "L9-70",
+      "lines_total": 112
+    },
+    {
+      "path": "reports/fusion/gui_focus_touch_fix.md",
+      "exists": true,
+      "bytes": 10972,
+      "sha256": "e7ee03347f5397289b2c33e0415be859c2ff5deae363e7346f3927c9a1a5884f",
+      "mtime_cst": "2026-12-19 00:57:28 CST",
+      "line_ranges_used": "L7-13, L50-60",
+      "lines_total": 91
+    },
+    {
+      "path": "reports/fusion/gui_screenshot_review.md",
+      "exists": true,
+      "bytes": 22173,
+      "sha256": "d359863236328a5b208ff57d4227231138a11067c075033f6ce87ce0f08fce39",
+      "mtime_cst": "2026-12-18 23:59:59 CST",
+      "line_ranges_used": "L10-21, L32-47",
+      "lines_total": 149
+    },
+    {
+      "path": "reports/fusion/shelf_fastpath_decision.md",
+      "exists": true,
+      "bytes": 8224,
+      "sha256": "c841ce68a06822e9c6dbf6e95ee005c9107c6b1ca1b2633635996df9c3d697bc",
+      "mtime_cst": "2026-12-18 18:34:14 CST",
+      "line_ranges_used": "L7-36, L38-48",
+      "lines_total": 97
+    },
+    {
+      "path": "reports/fusion/shelf_audit_implementation.md",
+      "exists": true,
+      "bytes": 6095,
+      "sha256": "b722242df26fa4160722f0bd945a5c44227eeedc80c72c23dd72ff777311df49",
+      "mtime_cst": "2026-12-18 22:15:53 CST",
+      "line_ranges_used": "L7-50",
+      "lines_total": 62
+    },
+    {
+      "path": "reports/fusion/shelf_audit_ui.md",
+      "exists": true,
+      "bytes": 2109,
+      "sha256": "bb7dd4f641e2b9faf95f1bedd5142a22d880ec595bb3b3f235751861974f4f4a",
+      "mtime_cst": "2026-12-18 23:02:34 CST",
+      "line_ranges_used": "L3-20",
+      "lines_total": 27
+    },
+    {
+      "path": "reports/fusion/storage_sidecar_adapter_impl.md",
+      "exists": true,
+      "bytes": 2902,
+      "sha256": "8f0599c9409713a7df09bfb4e7851bdbc83bec6d128b5fc8e63e4e17bb40acdd",
+      "mtime_cst": "2026-12-18 23:06:12 CST",
+      "line_ranges_used": "L8-25",
+      "lines_total": 33
+    },
+    {
+      "path": "reports/fusion/storage_negative_probe.md",
+      "exists": true,
+      "bytes": 9673,
+      "sha256": "7d1e28580ba9561d88a3f7003b19cb10f844c87f4f43a4dbeceecc0c30b45127",
+      "mtime_cst": "2026-12-18 23:14:57 CST",
+      "line_ranges_used": "L8-20",
+      "lines_total": 171
+    },
+    {
+      "path": "reports/fusion/storage_adapter_semantic_hardening.md",
+      "exists": true,
+      "bytes": 1502,
+      "sha256": "acb842ba7dd83257e7701c10f1e0b80610acbb2e9db1e97e5ebdad1d061b29c1",
+      "mtime_cst": "2026-12-18 23:37:50 CST",
+      "line_ranges_used": "L7-17",
+      "lines_total": 24
+    },
+    {
+      "path": "reports/fusion/storage_additive_shadow.md",
+      "exists": true,
+      "bytes": 15974,
+      "sha256": "97711e6e8d863e3a557ac48c60e8ad6fa251c8999db39df8e2112be2c35cf7dd",
+      "mtime_cst": "2026-12-18 23:29:15 CST",
+      "line_ranges_used": "L1-24",
+      "lines_total": 228
+    },
+    {
+      "path": "reports/fusion/storage_provenance_design.md",
+      "exists": true,
+      "bytes": 31444,
+      "sha256": "277152cd39bd64cbfd5850c08a1e8221ffaebd59262bd64dae804193e7a4f028",
+      "mtime_cst": "2026-12-18 23:30:44 CST",
+      "line_ranges_used": "hash only (design; referenced via T#104)",
+      "lines_total": 523
+    },
+    {
+      "path": "reports/fusion/adapter_boundary_light_review.md",
+      "exists": true,
+      "bytes": 812,
+      "sha256": "5b9e34b80f22e0aa3dcb546a134f8a74f3983a594c274c95b40af01681409483",
+      "mtime_cst": "2026-12-18 23:32:12 CST",
+      "line_ranges_used": "hash only (referenced via T#105)",
+      "lines_total": 13
+    },
+    {
+      "path": "reports/fusion/storage_pilot_report.md",
+      "exists": true,
+      "bytes": 31442,
+      "sha256": "d60b84e1864f03d75c86339683df2499b6f4d9d81171bd8ea1fe2293bcac9926",
+      "mtime_cst": "2026-12-19 02:30:26 CST",
+      "line_ranges_used": "new 02:31 task-29 pilot; referenced via T#140 (agent reported 255 lines incl blank lines)",
+      "lines_total": 256
+    },
+    {
+      "path": "reports/fusion/real_vision_canary.md",
+      "exists": true,
+      "bytes": 16549,
+      "sha256": "4a3e37f6a8378a0d639f3f892b31392a2ec9587625e54ccce28cfbbaf9d70eb0",
+      "mtime_cst": "2026-12-19 02:33:57 CST",
+      "line_ranges_used": "new 02:34 task-28 canary; referenced via T#141",
+      "lines_total": 148
+    },
+    {
+      "path": "reports/fusion/real_vision_canary.json",
+      "exists": true,
+      "bytes": 30060,
+      "sha256": "e9cefae6dfd50fd401474e00bb28957971b861b4c3ad507e7c9d153f5f3abb1f",
+      "mtime_cst": "2026-12-19 02:30:16 CST",
+      "line_ranges_used": "hash only (new 02:34 task-28 output)",
+      "lines_total": 726
+    },
+    {
+      "path": "reports/fusion/swarm_blindv2_integrity.md",
+      "exists": true,
+      "bytes": 942,
+      "sha256": "ef1735d4e47b3289d336f0ea0bee47c2a7a77b79f8463249cfb5d5e9cdd6cadd",
+      "mtime_cst": "2026-12-18 14:48:20 CST",
+      "line_ranges_used": "L1-10",
+      "lines_total": 11
+    },
+    {
+      "path": "reports/fusion/kimi_round2_next_strategy.md",
+      "exists": true,
+      "bytes": 2431,
+      "sha256": "e26b972e06b78aae050acb0159eb7aa745c0f57524670ae8cb0082f37bc9d12d",
+      "mtime_cst": "2026-12-18 15:30:47 CST",
+      "line_ranges_used": "L5-32",
+      "lines_total": 34
+    },
+    {
+      "path": "reports/fusion/swarm_forecast_tests.md",
+      "exists": true,
+      "bytes": 6917,
+      "sha256": "13edd013dfeb15298c1f38b16142e4b16fdba018af4879eac3379f1de9c1e54f",
+      "mtime_cst": "2026-12-18 14:46:53 CST",
+      "line_ranges_used": "L8-36, L56-71",
+      "lines_total": 72
+    },
+    {
+      "path": "reports/fusion/release_readiness_round645.md",
+      "exists": true,
+      "bytes": 744,
+      "sha256": "c23e5dc145e634383d666de55afc957fc453ca66e1c877d193d741cd2bc6c2ef",
+      "mtime_cst": "2026-12-18 18:17:45 CST",
+      "line_ranges_used": "L1-6",
+      "lines_total": 7
+    },
+    {
+      "path": "reports/fusion/orchestration_model_design.md",
+      "exists": true,
+      "bytes": 5005,
+      "sha256": "4b9b91b932ad16a94ef2d1939ae2feeef93891e1ec9d0aeff9d0d5669eac7e6f",
+      "mtime_cst": "2026-12-18 23:59:03 CST",
+      "line_ranges_used": "hash only (referenced via T#113)",
+      "lines_total": 28
+    },
+    {
+      "path": "reports/fusion/pipeline_role_audit.md",
+      "exists": true,
+      "bytes": 42080,
+      "sha256": "5be5bfb69b2f6ef4d2f2430ec41f9e1f2b3341d6e95ee36c7605b9a82c21a21d",
+      "mtime_cst": "2026-12-19 00:05:53 CST",
+      "line_ranges_used": "hash only (referenced via T#122)",
+      "lines_total": 244
+    },
+    {
+      "path": "reports/fusion/user_api_onboarding.md",
+      "exists": true,
+      "bytes": 88281,
+      "sha256": "d5bbf0c094847c84c0fc9b06dab5de522d7bd82ee88a5c19522e244db1f879e2",
+      "mtime_cst": "2026-12-18 23:58:35 CST",
+      "line_ranges_used": "hash only (referenced via T#118)",
+      "lines_total": 560
+    },
+    {
+      "path": "reports/fusion/api_settings_smoke.md",
+      "exists": true,
+      "bytes": 34099,
+      "sha256": "de2597a7905802ae1a9533dcd6e76d83a5a755d2cad0b271b1b823a110c8685f",
+      "mtime_cst": "2026-12-19 00:02:17 CST",
+      "line_ranges_used": "hash only (referenced via T#121)",
+      "lines_total": 205
+    },
+    {
+      "path": "reports/fusion/model_roles_registry.md",
+      "exists": false,
+      "citation_status": "referenced in docs/teammate receipt but not present at generation snapshot"
+    },
+    {
+      "path": "reports/fusion/second_opinion_review.md",
+      "exists": false,
+      "citation_status": "referenced in docs/teammate receipt but not present at generation snapshot"
+    }
+  ],
+  "existing_defense_deliverables_not_part_of_this_task": [
+    {
+      "path": "reports/defense/report/lab-safety-agent-defense-report-1218noon.pdf",
+      "bytes": 15335279,
+      "sha256": "0087a830caf351a26fb405a1c66fd256fa4ae476dbf21e6b464bda264a5929ee",
+      "note": "existing 25-page defense report (NOT the GPT-authored deliverable)"
+    },
+    {
+      "path": "reports/defense/ppt/实验室安全风险识别与自进化Agent_结题汇报.pptx",
+      "bytes": 624060,
+      "sha256": "98769a0d24d6c6591b9095717c068e2db2ed0b164c71d1473d8ee862e32c623a",
+      "note": "existing 15-slide defense deck (NOT the GPT-authored deliverable)"
+    }
+  ],
+  "sanitization_self_check": {
+    "scanned_files": [
+      "reports/defense/evolution_gpt/inputs/sanitized_chat_log.md",
+      "reports/defense/evolution_gpt/inputs/evolution_timeline.md",
+      "reports/defense/evolution_gpt/inputs/outline_for_gpt.md"
+    ],
+    "scanned_chars": 94752,
+    "patterns_checked": [
+      "api_key_like_sk",
+      "aws_access_key",
+      "credential_assignment",
+      "jwt_like",
+      "bearer_literal_token",
+      "mainland_phone",
+      "email",
+      "cn_id_18",
+      "private_key_pem"
+    ],
+    "hits_by_pattern": {},
+    "total_hits": 0,
+    "verdict": "PASS — 0 credential/phone/email/local-username pattern hits",
+    "source_read_only": "No original session, team-chat, src, tests, or other reports were modified. Only reports/defense/evolution_gpt/inputs/ was written; final PDF/PPT intentionally not generated.",
+    "note": "The original session contains credential-bearing messages (e.g. M:L54602 and M:L37553); they are intentionally omitted/redacted and never reproduced here. _work extraction helpers held raw user text temporarily and were deleted before completion; only redacted excerpts remain in the deliverables."
+  },
+  "deliverable_files": [
+    {
+      "path": "reports/defense/evolution_gpt/inputs/sanitized_chat_log.md",
+      "bytes": 48723,
+      "lines": 271,
+      "sha256": "ecf133e8e6f05aba845dc9ddab973bd7e3725b6922fd20e9f3a8a3e9ff03dac9"
+    },
+    {
+      "path": "reports/defense/evolution_gpt/inputs/evolution_timeline.md",
+      "bytes": 77272,
+      "lines": 398,
+      "sha256": "a12f45f72de80e3446e53da4f9eb35462dcd850a92a89cc0fc056f937b3b8806"
+    },
+    {
+      "path": "reports/defense/evolution_gpt/inputs/outline_for_gpt.md",
+      "bytes": 28628,
+      "lines": 127,
+      "sha256": "c0e973706b2e9bef318d8c0a42ff821fb376a66a6a90ac319cdb8e5805d11e89"
+    }
+  ],
+  "sources_json_self": {
+    "path": "reports/defense/evolution_gpt/inputs/sources.json",
+    "note": "This register itself contains no raw message bodies; only metadata, hashes, line numbers, commit subjects, and report paths."
+  },
+  "reproduction_notes": [
+    "For any quote: open the session directory, decompress session.v4.jsonl.zstd, go to the cited 1-based line; cross-check speaker/time with sanitized_chat_log.md.",
+    "For team-chat claims: messages[] index T#N (1-based); id/at/member/kind are mirrored in messages_cited; exact text is paraphrased/quoted redacted in sanitized_chat_log.md.",
+    "For report claims: use report_and_artifact_evidence path + sha256 + line_ranges_used.",
+    "For git claims: hash/date/subject in git_commits; note some work landed in dirty worktree and was later committed by lead; commit date/time is CST.",
+    "Temporary extraction helpers under inputs/_work were deleted; they are not part of the deliverable or evidence."
+  ],
+  "preparation_notes": [
+    "Only files under reports/defense/evolution_gpt/inputs/ were written in this task.",
+    "Final PDF/PPT for GPT-authored chat log + evolution are intentionally NOT generated (left to GPT per user/lead).",
+    "No git commit/push was made by this task; HEAD remains 0a92a32.",
+    "The existing 25-page PDF and 15-slide PPT (0a92a32) are prior engineering-defense deliverables, referenced only as context; they are not the requested GPT-authored deliverables."
+  ]
+}

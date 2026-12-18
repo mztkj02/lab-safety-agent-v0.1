@@ -1,0 +1,726 @@
+{
+  "schema": "real-vision-canary-v1",
+  "generated_at": "2026-12-19T02:29:25+08:00",
+  "git": {
+    "branch": "1218noon",
+    "head": "0a92a32"
+  },
+  "scope": {
+    "summary": "用本机既有已配置视觉端点（open.bigmodel.cn / glm-4v-flash / base64）对 data/synth 合成样例执行 1 次直连视觉+JSON 探针 + 1~2 张 SafetyAnalysisPipeline.analyze；只验证真实链路与结构化产出，不是准确率评测。",
+    "synthetic_only": true,
+    "synthetic_images_selected": [
+      "data/synth/synth_flammable_near_heat_02.jpg",
+      "data/synth/synth_confuse_04.jpg"
+    ],
+    "blind_v1_used": false,
+    "src_tests_configs_modified": false,
+    "git_committed": false,
+    "non_zhipu_provider_attempted": false,
+    "kimi_code_key_present": false,
+    "kimi_attempted": false,
+    "write_scope": [
+      "scripts/real_vision_canary.py",
+      "reports/fusion/real_vision_canary.json",
+      "reports/fusion/real_vision_canary.md",
+      "reports/fusion/real_vision_canary_work/"
+    ]
+  },
+  "config_redacted": {
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "base_url_host": "open.bigmodel.cn",
+    "base_url_path": "/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "has_api_key": true,
+    "key_source": "env",
+    "override_env": false,
+    "stored_provider_label": "openai",
+    "stored_provider_label_note": "仅 GUI/配置标签；src/llm.py 请求逻辑不按 provider 分支",
+    "temperature_effective": 0.0,
+    "timeout_s_effective": 90,
+    "max_tokens_env": null,
+    "reasoning_effort_env": null,
+    "behavior_switches": {
+      "SAFETY_RECHECK": false,
+      "SAFETY_FOCUSED_DS_REVIEW": false,
+      "SAFETY_PPE_ZOOM": false,
+      "RISK_FORECAST_ENABLED": false
+    },
+    "behavior_switches_note": "默认开关：以上均为 False 时按 strategy_current 默认路径运行，脚本未打开任何开关",
+    "key_redaction": "Key 未打印、未写入；仅用于错误脱敏与泄漏守卫",
+    "rate_limit_retries_effective": 1,
+    "rate_limit_retries_note": "为低量 canary 有界等待，脚本在当前进程内把 SAFETY_LLM_RATE_LIMIT_RETRIES 设为 1（未改 .env/configs）；max_retries 保持默认 2"
+  },
+  "preflight": {
+    "config_redacted": {
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "base_url_host": "open.bigmodel.cn",
+      "base_url_path": "/api/paas/v4",
+      "model": "glm-4v-flash",
+      "image_format": "base64",
+      "has_api_key": true,
+      "key_source": "env",
+      "override_env": false,
+      "stored_provider_label": "openai",
+      "stored_provider_label_note": "仅 GUI/配置标签；src/llm.py 请求逻辑不按 provider 分支",
+      "temperature_effective": 0.0,
+      "timeout_s_effective": 90,
+      "max_tokens_env": null,
+      "reasoning_effort_env": null,
+      "behavior_switches": {
+        "SAFETY_RECHECK": false,
+        "SAFETY_FOCUSED_DS_REVIEW": false,
+        "SAFETY_PPE_ZOOM": false,
+        "RISK_FORECAST_ENABLED": false
+      },
+      "behavior_switches_note": "默认开关：以上均为 False 时按 strategy_current 默认路径运行，脚本未打开任何开关",
+      "key_redaction": "Key 未打印、未写入；仅用于错误脱敏与泄漏守卫"
+    },
+    "selected_images": [
+      {
+        "sample_id": "synth_flammable_near_heat_02",
+        "path": "data/synth/synth_flammable_near_heat_02.jpg",
+        "sha256": "bffc2e99c391ee30573a8d6a343aa284d3cee8114805167da7bbfa64fa4b78e5",
+        "bytes": 193078,
+        "synthetic": true,
+        "manifest_source": "synthetic",
+        "generator": "ImageGen (text-to-image)",
+        "label_risk_type": "flammable_near_heat",
+        "label_confusable": false,
+        "label_evidence": "酒精灯点燃，旁边敞口的乙醇瓶与纸巾距离仅数厘米",
+        "manifest_note": "文生图合成样本，不是实拍"
+      },
+      {
+        "sample_id": "synth_confuse_04",
+        "path": "data/synth/synth_confuse_04.jpg",
+        "sha256": "a59f5e423a08385416fcf8b6016c077063f079e891ff90493fa85630e125d230",
+        "bytes": 153068,
+        "synthetic": true,
+        "manifest_source": "synthetic",
+        "generator": "ImageGen (text-to-image)",
+        "label_risk_type": "normal",
+        "label_confusable": true,
+        "label_evidence": "【易混淆】地面干燥，只是窗光形成的长条反光与阴影，容易被误判为液体洒漏",
+        "manifest_note": "文生图合成样本，不是实拍"
+      }
+    ],
+    "truncated_images": [],
+    "strategy": {
+      "version": "v0.9-rules-fast",
+      "risk_types": [
+        "ppe_missing",
+        "reagent_management",
+        "flammable_near_heat",
+        "food_or_drink",
+        "spill_or_obstruction",
+        "packaging_damage",
+        "container_bulging"
+      ],
+      "sha256": "f48d52be76c54a1ee6f8e0d72852ef21ff41e26b10bc687c165aa4cff00a4ee9"
+    },
+    "kimi_code_key_present": false,
+    "non_zhipu_attempted": false,
+    "kimi_attempted": false,
+    "kimi_note": "Kimi Code / Moonshot 等非智谱端点默认不调用；仅当本机独立凭据可用且显式授权、温度/UA 合规时才考虑，本脚本未启用。",
+    "checks": {
+      "has_api_key": true,
+      "mode_from_config": "api",
+      "base_url_host": "open.bigmodel.cn",
+      "endpoint_allowed_zhipu_only": true,
+      "model": "glm-4v-flash",
+      "image_format": "base64",
+      "key_source": "env",
+      "override_env": false,
+      "strategy_exists": true,
+      "selected_images_count": 2,
+      "selected_images_manifest_verified": true,
+      "kimi_code_key_present": false,
+      "non_zhipu_attempted": false
+    },
+    "blocking_reasons": [],
+    "image_errors": []
+  },
+  "probe": {
+    "endpoint": "OpenAICompatibleVisionLLM.analyze_images",
+    "task": "canary_probe",
+    "image": "data/synth/synth_flammable_near_heat_02.jpg",
+    "image_sha256": "bffc2e99c391ee30573a8d6a343aa284d3cee8114805167da7bbfa64fa4b78e5",
+    "synthetic": true,
+    "prompt": "这是一张合成的高校化学实验室图片，仅用于接入链路探针。请先真实观察图片，再只输出一个 JSON 对象，不要输出解释或 Markdown。字段：scene（一句话描述画面）、is_lab（true/false）、people_count（整数）、has_fire_or_heating（true/false）、visible_items（最多 5 项的字符串数组）。",
+    "status": "ok",
+    "gateway_reachable": true,
+    "parse_ok": true,
+    "json_keys": [
+      "has_fire_or_heating",
+      "is_lab",
+      "people_count",
+      "scene",
+      "visible_items"
+    ],
+    "scene": "一个有燃烧蜡烛和实验用品的桌面",
+    "output_preview": "{\"scene\": \"一个有燃烧蜡烛和实验用品的桌面\", \"is_lab\": true, \"people_count\": 0, \"has_fire_or_heating\": true, \"visible_items\": [\"蜡烛\", \"玻璃瓶\", \"量筒\", \"纸巾卷\"]}",
+    "elapsed_ms": 2427,
+    "error": null,
+    "http": {
+      "http_attempts": 1,
+      "http_successes": 1,
+      "http_failures": 0,
+      "logical_calls": 1,
+      "retries": 0,
+      "task_counts": {
+        "canary_probe": 1
+      },
+      "failure_status_counts": {},
+      "prompt_tokens": 1610,
+      "completion_tokens": 75,
+      "total_tokens": 1685,
+      "usage_rows": 1,
+      "usage_missing": 0,
+      "errors": []
+    }
+  },
+  "pipeline_runs": [
+    {
+      "sample_id": "synth_flammable_near_heat_02",
+      "image": "data/synth/synth_flammable_near_heat_02.jpg",
+      "image_sha256": "bffc2e99c391ee30573a8d6a343aa284d3cee8114805167da7bbfa64fa4b78e5",
+      "synthetic_label": {
+        "risk_type": "flammable_near_heat",
+        "confusable": false,
+        "evidence": "酒精灯点燃，旁边敞口的乙醇瓶与纸巾距离仅数厘米",
+        "source": "synthetic",
+        "generator": "ImageGen (text-to-image)",
+        "note": "合成标注，非真实拍摄；仅用于链路 canary 与明显的期望观察"
+      },
+      "run_status": "ok",
+      "exception": null,
+      "wall_ms": 33439,
+      "gate_a": {
+        "mode_api": true,
+        "llm_not_simulated": true,
+        "model_calls_ge_1": true,
+        "analysis_errors_empty": true,
+        "facts_parseable": true,
+        "report_json_parseable": true,
+        "risk_output_present": true,
+        "config_model_matches": true,
+        "findings_valid": true,
+        "no_simulated_findings": true,
+        "llm_class": "OpenAICompatibleVisionLLM",
+        "llm_mode": "api",
+        "core_all_passed": true,
+        "all_passed": true,
+        "findings_issues": []
+      },
+      "report_summary": {
+        "sample_id": "synth_flammable_near_heat_02",
+        "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synth\\synth_flammable_near_heat_02.jpg",
+        "scenario": "chemistry_lab",
+        "mode": "api",
+        "analysis_mode": "multi_agent",
+        "strategy_version": "v0.9-rules-fast",
+        "generated_at": "2026-12-19 02:30:01",
+        "model": "glm-4v-flash",
+        "model_calls": 3,
+        "duration_ms": 33432,
+        "wall_ms": 33439,
+        "analysis_errors": [],
+        "analysis_errors_count": 0,
+        "findings_count": 5,
+        "findings": [
+          {
+            "risk_type": "flammable_near_heat",
+            "status": "confirmed",
+            "severity": "high",
+            "confidence": 0.99,
+            "location": "左下角",
+            "source_image": "synth_flammable_near_heat_02.jpg",
+            "evidence": "工作中的点燃的蜡烛与已确认易燃/可燃物透明塑料瓶相距 直接接触/紧贴（像素级紧邻，框间隙约 8%），同台面且无有效防火隔挡",
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "rule_status": "confirmed",
+            "needs_human_review": false
+          },
+          {
+            "risk_type": "reagent_management",
+            "status": "uncertain",
+            "severity": "uncertain",
+            "confidence": 0.49,
+            "location": "左下角",
+            "source_image": "synth_flammable_near_heat_02.jpg",
+            "evidence": "标签状态未知，且没有可见 GHS/可读标签证据",
+            "rule_ids": [
+              "RR-REAGENT-LABEL-001"
+            ],
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "rule_status": "uncertain",
+            "needs_human_review": false
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "status": "rejected",
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "location": "center of the image",
+            "source_image": "synth_flammable_near_heat_02.jpg",
+            "evidence": "该物品明确不构成通道阻塞",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "rule_status": "rejected",
+            "needs_human_review": true
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "status": "rejected",
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "location": "left side of the image",
+            "source_image": "synth_flammable_near_heat_02.jpg",
+            "evidence": "该物品明确不构成通道阻塞",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "rule_status": "rejected",
+            "needs_human_review": true
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "status": "rejected",
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "location": "right side of the image",
+            "source_image": "synth_flammable_near_heat_02.jpg",
+            "evidence": "该物品明确不构成通道阻塞",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "rule_status": "rejected",
+            "needs_human_review": true
+          }
+        ],
+        "risk_output_present": true,
+        "findings_nonempty": true,
+        "risk_facts_frames": 1,
+        "facts_summary": [
+          {
+            "frame": "synth_flammable_near_heat_02.jpg",
+            "keys": [
+              "chemical_equalities",
+              "inventory",
+              "items",
+              "obstructions",
+              "ppe_checks",
+              "reagent_checks",
+              "reagent_rechecked",
+              "relations",
+              "scene_description",
+              "scene_zone",
+              "source_image",
+              "spills",
+              "zones"
+            ],
+            "field_count": 13,
+            "nonempty": true,
+            "json_roundtrip_ok": true
+          }
+        ],
+        "facts_nonempty": true,
+        "rule_findings_count": 5,
+        "rule_findings_frames": 1,
+        "traces": [
+          {
+            "agent": "场景感知 Agent",
+            "error": "",
+            "duration_ms": 22180,
+            "output_summary": "3 次 VLM 获取结构化事实，规则候选 5 个，工具调用 0 次",
+            "conflict_count": 2,
+            "conflicts": [
+              "障碍物专项预检查：独立必执行第二遍",
+              "PPE 头部裁剪复核不可用：no_people"
+            ]
+          },
+          {
+            "agent": "风险分析 Agent",
+            "error": "",
+            "duration_ms": 2,
+            "output_summary": "保留规则状态与等级 5 个",
+            "conflict_count": 0,
+            "conflicts": []
+          },
+          {
+            "agent": "证据复核 Agent",
+            "error": "",
+            "duration_ms": 1,
+            "output_summary": "确认 1 个，不确定 1 个，驳回误报 3 个，与风险分析 Agent 存在 3 处分歧",
+            "conflict_count": 3,
+            "conflicts": [
+              "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+              "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+              "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认"
+            ]
+          }
+        ],
+        "conflicts_count": 3,
+        "conflicts_preview": [
+          "{'risk_type': 'spill_or_obstruction', 'analysis_view': 'uncertain', 'review_verdict': 'rejected', 'disagreement': '风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）', 'resolution': '采纳复核意见，判定为误报…(已截断，原文 236 字符)",
+          "{'risk_type': 'spill_or_obstruction', 'analysis_view': 'uncertain', 'review_verdict': 'rejected', 'disagreement': '风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）', 'resolution': '采纳复核意见，判定为误报…(已截断，原文 236 字符)",
+          "{'risk_type': 'spill_or_obstruction', 'analysis_view': 'uncertain', 'review_verdict': 'rejected', 'disagreement': '风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）', 'resolution': '采纳复核意见，判定为误报…(已截断，原文 236 字符)"
+        ],
+        "summary": {
+          "total": 5,
+          "effective": 2,
+          "by_status": {
+            "confirmed": 1,
+            "uncertain": 1,
+            "rejected": 3
+          },
+          "by_severity": {
+            "high": 1,
+            "uncertain": 4
+          },
+          "high_risk": 1,
+          "needs_human_review": 3,
+          "conflict_count": 3,
+          "analysis_failed": false,
+          "analysis_error_count": 0,
+          "lab_item_count": 9,
+          "instrument_count": 9,
+          "reagent_count": 0,
+          "unidentified_reagent_count": 0,
+          "process_state_count": 1,
+          "sensor_risk_count": 0
+        },
+        "tool_calls": 0,
+        "frame_count": 1,
+        "report_json_error": null,
+        "in_memory_to_dict_ok": true
+      },
+      "tokens_and_calls": {
+        "http_attempts": 3,
+        "http_successes": 3,
+        "http_failures": 0,
+        "logical_calls": 3,
+        "retries": 0,
+        "task_counts": {
+          "lab_inventory": 1,
+          "perception_combined": 1,
+          "perception_obstruction": 1
+        },
+        "failure_status_counts": {},
+        "prompt_tokens": 10261,
+        "completion_tokens": 1382,
+        "total_tokens": 11643,
+        "usage_rows": 3,
+        "usage_missing": 0,
+        "errors": []
+      },
+      "files": {
+        "report_json": "reports/fusion/real_vision_canary_work/synth_flammable_near_heat_02_report.json",
+        "report_md": "reports/fusion/real_vision_canary_work/synth_flammable_near_heat_02_report.md",
+        "report_json_exists": true,
+        "report_md_exists": true,
+        "report_json_bytes": 150370,
+        "report_json_sha256": "110c0b0b69d4fb0d0793a214b6e8b7c1c4b1156eb7385653e7fce84d0b1f8f8b",
+        "report_md_sha256": "765015ab1b9b2c6b291b32551acfc42c3fde1405617d62314d91e5fbe31de1fd"
+      },
+      "recognition_observation": {
+        "kind": "positive",
+        "expected_risk_type": "flammable_near_heat",
+        "matching_count": 1,
+        "matching_statuses": [
+          "confirmed"
+        ],
+        "expected_confirmed": true,
+        "result": "pass"
+      }
+    },
+    {
+      "sample_id": "synth_confuse_04",
+      "image": "data/synth/synth_confuse_04.jpg",
+      "image_sha256": "a59f5e423a08385416fcf8b6016c077063f079e891ff90493fa85630e125d230",
+      "synthetic_label": {
+        "risk_type": "normal",
+        "confusable": true,
+        "evidence": "【易混淆】地面干燥，只是窗光形成的长条反光与阴影，容易被误判为液体洒漏",
+        "source": "synthetic",
+        "generator": "ImageGen (text-to-image)",
+        "note": "合成标注，非真实拍摄；仅用于链路 canary 与明显的期望观察"
+      },
+      "run_status": "ok",
+      "exception": null,
+      "wall_ms": 14630,
+      "gate_a": {
+        "mode_api": true,
+        "llm_not_simulated": true,
+        "model_calls_ge_1": true,
+        "analysis_errors_empty": true,
+        "facts_parseable": true,
+        "report_json_parseable": true,
+        "risk_output_present": true,
+        "config_model_matches": true,
+        "findings_valid": true,
+        "no_simulated_findings": true,
+        "llm_class": "OpenAICompatibleVisionLLM",
+        "llm_mode": "api",
+        "core_all_passed": true,
+        "all_passed": true,
+        "findings_issues": []
+      },
+      "report_summary": {
+        "sample_id": "synth_confuse_04",
+        "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\synth\\synth_confuse_04.jpg",
+        "scenario": "chemistry_lab",
+        "mode": "api",
+        "analysis_mode": "multi_agent",
+        "strategy_version": "v0.9-rules-fast",
+        "generated_at": "2026-12-19 02:30:16",
+        "model": "glm-4v-flash",
+        "model_calls": 3,
+        "duration_ms": 14627,
+        "wall_ms": 14630,
+        "analysis_errors": [],
+        "analysis_errors_count": 0,
+        "findings_count": 1,
+        "findings": [
+          {
+            "risk_type": "spill_or_obstruction",
+            "status": "rejected",
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "location": "center of the image",
+            "source_image": "synth_confuse_04.jpg",
+            "evidence": "观测对象不属于纸箱、推车、凳子、电线等通道阻塞候选",
+            "rule_ids": [
+              "RR-SPILL-OBSTRUCTION-001"
+            ],
+            "rule_id": "RR-SPILL-OBSTRUCTION-001",
+            "rule_status": "rejected",
+            "needs_human_review": true
+          }
+        ],
+        "risk_output_present": true,
+        "findings_nonempty": true,
+        "risk_facts_frames": 1,
+        "facts_summary": [
+          {
+            "frame": "synth_confuse_04.jpg",
+            "keys": [
+              "chemical_equalities",
+              "inventory",
+              "items",
+              "obstructions",
+              "ppe_checks",
+              "reagent_checks",
+              "reagent_rechecked",
+              "relations",
+              "scene_description",
+              "scene_zone",
+              "source_image",
+              "spills",
+              "zones"
+            ],
+            "field_count": 13,
+            "nonempty": true,
+            "json_roundtrip_ok": true
+          }
+        ],
+        "facts_nonempty": true,
+        "rule_findings_count": 1,
+        "rule_findings_frames": 1,
+        "traces": [
+          {
+            "agent": "场景感知 Agent",
+            "error": "",
+            "duration_ms": 7271,
+            "output_summary": "3 次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+            "conflict_count": 2,
+            "conflicts": [
+              "障碍物专项预检查：独立必执行第二遍",
+              "PPE 头部裁剪复核不可用：no_people"
+            ]
+          },
+          {
+            "agent": "风险分析 Agent",
+            "error": "",
+            "duration_ms": 0,
+            "output_summary": "保留规则状态与等级 1 个",
+            "conflict_count": 0,
+            "conflicts": []
+          },
+          {
+            "agent": "证据复核 Agent",
+            "error": "",
+            "duration_ms": 1,
+            "output_summary": "确认 0 个，不确定 0 个，驳回误报 1 个，与风险分析 Agent 存在 1 处分歧",
+            "conflict_count": 1,
+            "conflicts": [
+              "[冲突] spill_or_obstruction：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认"
+            ]
+          }
+        ],
+        "conflicts_count": 1,
+        "conflicts_preview": [
+          "{'risk_type': 'spill_or_obstruction', 'analysis_view': 'uncertain', 'review_verdict': 'rejected', 'disagreement': '风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）', 'resolution': '采纳复核意见，判定为误报…(已截断，原文 236 字符)"
+        ],
+        "summary": {
+          "total": 1,
+          "effective": 0,
+          "by_status": {
+            "rejected": 1
+          },
+          "by_severity": {
+            "uncertain": 1
+          },
+          "high_risk": 0,
+          "needs_human_review": 1,
+          "conflict_count": 1,
+          "analysis_failed": false,
+          "analysis_error_count": 0,
+          "lab_item_count": 2,
+          "instrument_count": 2,
+          "reagent_count": 0,
+          "unidentified_reagent_count": 0,
+          "process_state_count": 4,
+          "sensor_risk_count": 0
+        },
+        "tool_calls": 0,
+        "frame_count": 1,
+        "report_json_error": null,
+        "in_memory_to_dict_ok": true
+      },
+      "tokens_and_calls": {
+        "http_attempts": 3,
+        "http_successes": 3,
+        "http_failures": 0,
+        "logical_calls": 3,
+        "retries": 0,
+        "task_counts": {
+          "lab_inventory": 1,
+          "perception_combined": 1,
+          "perception_obstruction": 1
+        },
+        "failure_status_counts": {},
+        "prompt_tokens": 8527,
+        "completion_tokens": 417,
+        "total_tokens": 8944,
+        "usage_rows": 3,
+        "usage_missing": 0,
+        "errors": []
+      },
+      "files": {
+        "report_json": "reports/fusion/real_vision_canary_work/synth_confuse_04_report.json",
+        "report_md": "reports/fusion/real_vision_canary_work/synth_confuse_04_report.md",
+        "report_json_exists": true,
+        "report_md_exists": true,
+        "report_json_bytes": 29678,
+        "report_json_sha256": "56bba86e1398a709e5f4398e1cdcf9db80591ff5a08d0a76788ec4624c09b9d3",
+        "report_md_sha256": "e270ae097f5d6ebabf91de6e07da65406082766fd6bb27cb3080e9bb5a8c9fd5"
+      },
+      "recognition_observation": {
+        "kind": "normal_control",
+        "expected": "不得出现 confirmed 或 warning 的任何风险 finding",
+        "violations": [],
+        "result": "pass"
+      }
+    }
+  ],
+  "totals": {
+    "synthetic_images_selected": 2,
+    "synthetic_images_analyzed": 2,
+    "synthetic_images_gate_a_pass": 2,
+    "probe": {
+      "http_attempts": 1,
+      "http_successes": 1,
+      "http_failures": 0,
+      "logical_calls": 1,
+      "retries": 0,
+      "prompt_tokens": 1610,
+      "completion_tokens": 75,
+      "total_tokens": 1685,
+      "usage_missing": 0
+    },
+    "pipeline": {
+      "http_attempts": 6,
+      "http_successes": 6,
+      "http_failures": 0,
+      "logical_calls": 6,
+      "retries": 0,
+      "prompt_tokens": 18788,
+      "completion_tokens": 1799,
+      "total_tokens": 20587,
+      "usage_rows": 6,
+      "usage_missing": 0,
+      "task_counts": {
+        "lab_inventory": 2,
+        "perception_combined": 2,
+        "perception_obstruction": 2
+      },
+      "failure_status_counts": {},
+      "errors": []
+    },
+    "combined_http_attempts": 7,
+    "combined_http_successes": 7,
+    "combined_http_failures": 0,
+    "combined_logical_calls": 7,
+    "combined_retries": 0,
+    "combined_prompt_tokens": 20398,
+    "combined_completion_tokens": 1874,
+    "combined_total_tokens": 22272,
+    "combined_usage_missing": 0,
+    "pipeline_model_calls_reported": 6,
+    "probe_logical_calls": 1,
+    "token_note": "tokens 来自各成功响应的 usage；缺失不估算；total 为响应 total_tokens 之和（缺失时以 prompt+completion 回退）"
+  },
+  "verdict": {
+    "overall": "PASS",
+    "headline": "Gate A 全过：真实视觉调用、非 simulated、结构化 facts/报告可解析、风险输出存在。链路 canary 通过；识别观察见 §4（仅 2 张合成样例，不是准确率或完整 §6 验收）。",
+    "flow_canary_verdict": "PASS",
+    "probe": "ok",
+    "gate_a_all_passed": true,
+    "recognition_observation": "expected_match",
+    "recognition_observation_label": "expected_match（1 正例命中 confirmed + 正常对照无 confirmed/warning；仅 2 张，非完整 Gate B）",
+    "scope_note": "仅链路 canary（1 正例 + 1 正常对照的缩减版）；不是准确率评测，也不是完整 5+2 识别验收。"
+  },
+  "failures": [],
+  "boundaries": [
+    "仅验证接入链路（真实视觉请求 + 结构化 JSON + 报告落盘），不是准确率评测；样本全部为 data/synth 文生图合成图，不是实拍，不得写成真实场景准确率。",
+    "本次只跑了 2 张合成样例（1 张正例 + 1 张正常对照的缩减 canary），不是 onboarding §6 的完整 5 正例 + 2 正常对照（7 次）Gate B；不能声称完整 canary 识别验收通过。",
+    "仅验证本机既有配置的智谱端点（host=open.bigmodel.cn，model=glm-4v-flash，image_format=base64）；未验证其它平台/模型/图片格式。",
+    "Kimi Code / Moonshot 等非智谱端点默认不调用（KIMI_CODE_API_KEY 仅只读检查为 present=False）；未尝试、未验证 Kimi Code 温度/UA 合规路径。",
+    "未跑 blind_v1；未修改 src/tests/configs；未提交 git；只写 scripts/real_vision_canary.py、reports/fusion/real_vision_canary.json|.md 与 real_vision_canary_work/。",
+    "packaging_damage / container_bulging 不在默认事实入口，未纳入 canary；7 类覆盖未验证。",
+    "model_calls 取自报告（仅统计成功的 HTTP 调用）；tokens 取自响应 usage（缺失时如实标记 usage_missing，不估算）；未计量费用与缓存/折扣。",
+    "为低量有界等待，脚本仅在当前进程内把 SAFETY_LLM_RATE_LIMIT_RETRIES 设为 1（控制 429/5xx 重试次数），未改 .env/configs；其余识别开关保持默认关闭。",
+    "探针对同一个合成图额外发 1 次真实视觉请求，用于区分网关不可用与 Pipeline 链路问题；探针 usage 计入 totals.probe，不计入 report.model_calls。"
+  ],
+  "constructed_llm_redacted": {
+    "class": "OpenAICompatibleVisionLLM",
+    "mode": "api",
+    "is_simulated": false,
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "base_url_host": "open.bigmodel.cn"
+  },
+  "artifacts": {
+    "json": "reports/fusion/real_vision_canary.json",
+    "markdown": "reports/fusion/real_vision_canary.md",
+    "work_dir": "reports/fusion/real_vision_canary_work"
+  },
+  "secret_guard": {
+    "key_printed": false,
+    "key_written": false,
+    "checked_before_write": true,
+    "rule": "写文件前检查序列化后的 JSON/MD 不含真实 Key 值；work_dir 内文本文件做精确值脱敏",
+    "work_dir_scrub": {
+      "files_scanned": 6,
+      "files_redacted": [],
+      "occurrences_replaced": 0
+    }
+  }
+}
