@@ -59,3 +59,13 @@
 2. 给 real_ehs_curated 里"图内可验证"19 张（T01 名单）做容器/热源粗 bbox 标，A3 的 recall 评测才有分母。
 3. 若继续容器路线：先测 conf=0.10-0.15 + 逐类阈值（models/lab_items_yolo.thresholds.json 现值偏严，router_audit 已示 .34/.43 截框问题），再看是否需真实域微调。
 4. OCR 瓶签路线建议降级：仅对高分辨率/放大 crop 启用，别在 260px 整图上花预算。
+
+
+## 追加（round671）：内存窗口补跑完成 10/10，结论不变
+
+- 之前两轮 `lab_items_yolo` 因内存守护（默认1.6GB）只跑5/10或1/10；本轮无并发、全机 avail≈2.23GB 时用 `A3_MIN_AVAIL_GB=1.0`（脚本新增 env 覆盖，**默认仍1.6**）重跑，**blocks=0，OCR/COCO/lab 三 lanes 全部 10/10**；JSON 已更新为完整轮（generated_at 2026-12-18T22:47:42Z）。
+- 真实 EHS 6张 `lab_items_yolo` 仍：`ehs_001/005/017/037` **0 框**，`ehs_027` 1框 safety_shower .714（疑似FP），`ehs_033` 2框 three_neck_flask .616 + conical_flask .510；**热源/active 全部0**。真实图结论与首轮一致，非内存偏差。
+- 新补齐的 synth 4张: `synth_flammable_near_heat_02`: vessel×4 (.947/.862/.731/.536)；`synth_flammable_near_heat_04`: biosafety_cabinet×1 (.532)；`synth_reagent_management_02`: 0框；`synth_reagent_management_05`: vessel×1 (.877)。说明标签有“vessel”类但真实EHS域未泛化。
+- OCR/COCO proxy 结果与首轮一致（OCR试剂关键词0/10；COCO容器代理真实图有 bottle/cup 但类别粒度粗）。
+- **仍然：现有 lab_items_yolo 达不到真实EHS容器/热源证据要求；A3硬前提是真实容器/热源bbox+active人工标注（模板已备），不是再调一个置信阈值。**
+- 全量回归/上线均不受（脚本未接pipeline，零API）。

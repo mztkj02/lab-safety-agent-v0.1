@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gc
 import json
+import os
 import re
 import sys
 import time
@@ -22,7 +23,7 @@ import psutil
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports" / "fusion" / "a3_container_recall_baseline.json"
 
-MIN_AVAIL_GB = 1.6        # 每步开始前的最低可用内存，低于则跳过并记录
+MIN_AVAIL_GB = float(os.environ.get("A3_MIN_AVAIL_GB", "1.6"))  # 默认1.6；可用env谨慎覆盖，低于阈值跳过并记录
 LOAD_BUDGET_S = 120.0     # 模型加载时间预算（lead 要求 >2min 即停）
 INFER_BUDGET_S = 30.0     # 单图推理时间预算
 
