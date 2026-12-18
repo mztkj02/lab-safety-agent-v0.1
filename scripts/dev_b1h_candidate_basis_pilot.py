@@ -83,8 +83,7 @@ def gate_frame(raw, sample_id, finish_reason):
     s, c = g.get("summary") or {}, g.get("candidates") or []
     return {"decision": g.get("decision"), "guard_status": g.get("guard_status"), "by_decision": s.get("by_decision"),
             "candidates_total": s.get("candidates_total"), "human_review": s.get("human_review"),
-            "rule_reentry": s.get("rule_reentry_required"), "blocked": s.get("blocked"), "confirmed_findings": s.get("confirmed_findings"),
-            "confirmed_emitted": bool((g.get("invariants") or {}).get("confirmed_emitted")),
+            "rule_reentry": s.get("rule_reentry_required"), "blocked": s.get("blocked"), "confirmed_findings": s.get("confirmed_findings"), "confirmed_emitted": bool((g.get("invariants") or {}).get("confirmed_emitted")),
             "per_candidate": [{"risk_type": x.get("risk_type"), "decision": x.get("decision"), "weak_signals": x.get("weak_signals")} for x in c],
             "triage_queue_n": len(((g.get("triage") or {}).get("queue") or [])), "route_tiers": (g.get("route") or {}).get("tiers")}
 def basis_ok_for(rt, objs):
@@ -167,8 +166,7 @@ def baseline52():
             "elapsed_ms_median": s.get("elapsed_ms_median"), "total_tokens": (s.get("tokens") or {}).get("total_tokens"),
             "normal_with_candidates": f"{n.get('with_candidates')}/{n.get('n')}", "normal_candidates_total": n.get("candidates_total"),
             "normal_no_label_basis": n.get("no_label_basis"), "normal_clean_but_candidate": n.get("clean_but_candidate"),
-            "guard_needs_human": g.get("needs_human"), "guard_ev_mismatch": g.get("evidence_property_mismatch"),
-            "positive_hit_ref": f"{p.get('hit_ref')}/{p.get('n')}"}
+            "guard_needs_human": g.get("needs_human"), "guard_ev_mismatch": g.get("evidence_property_mismatch"), "positive_hit_ref": f"{p.get('hit_ref')}/{p.get('n')}"}
 def write_md(rep):
     s, sm, v = rep["summary"], rep["samples"], rep.get("vs_task52_B1f") or {}
     n, pos, gw, gd, NL = s["normal_controls"], s["positives"], s["gateway"], s["guard"], chr(10)

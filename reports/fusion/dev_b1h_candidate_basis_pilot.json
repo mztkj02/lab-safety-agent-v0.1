@@ -1,9 +1,9 @@
 {
   "task": "task-53 B1h candidate-semantic-basis pilot on real non-blind dev 8 images",
-  "generated_at": "2026-12-18T22:23:36.247629+00:00",
+  "generated_at": "2026-12-18T22:28:11.974193+00:00",
   "branch_head": {
     "branch": "1218noon",
-    "head": "e3e2151"
+    "head": "af2bc7f"
   },
   "backend_masked": {
     "provider": "openai",
@@ -1331,7 +1331,15 @@
     "guard_ev_mismatch": 10,
     "positive_hit_ref": "1/4"
   },
-  "verdict": "- **抑制有效但召回存疑（不扩样）**：正常候选降到 0/4，但正例命中参考 0/4 低于 B1f 的 1/4，约束可能连带压掉真候选 → 先补正例正向示范，暂不进 blind。",
+  "verdict": "- **不建议按现形态扩样（抑制有效，代价未定）**：正常候选 4/4 → **0/4**、网关 confirmed=0、parse 8/8 无截断；但正例参考命中 1/4 → **0/4**，且抑制是把 28 个 cls 槽全填成 checked_not_found（unable_to_check 0）+ 正例侧多贴 label 换来的：等于用未核实的\"无问题\"断言替换误报，FP 降低与静默 FN 在本 8 图上不可分 → 先修提示词缺陷、补 unable_to_check 与\"确有标签问题照样 candidate\"的正向示范，并复核冲突参考，再谈扩样/blind。",
+  "findings": [
+    "- **提示词构造缺陷（不粉饰）**：实际发出的 B1h 比设计稿多一行『# 构造说明…』——压缩补丁误落进 _BLOCK 字符串，**已随真实请求发出**：实际 sha cf0a708452b54956/3263字，设计稿 sha 535a4a3cbb5211a7/3190字。无法排除这行噪声对抑制强度的影响 → 本次只是\"带缺陷提示词的观测\"。",
+    "- **三态塌陷成 checked_not_found**：正常对照 4 帧 cls 槽 checked_not_found **28** 个、unable_to_check **0** 个 → 约束没教会模型\"没把握就 abstain\"，而是用\"确实看清且无问题\"顶掉候选；commons_006/016 主线旧结论曾含 food_or_drink/ppe_missing/spill_or_obstruction，本次同为 checked_not_found，8 张图**分不清真抑制还是静默漏报**（参考互相冲突、非金标）。",
+    "- **参考命中实损**：task-52 唯一命中图 ehs_003(reagent_management) 本次零候选，且 6 件对象**一个 label 都没声明** → 模型按\"不提标签就不触发约束\"绕行，命中 1/4 → **0/4**。",
+    "- **正例侧改靠多贴 label 凑依据**：仍 2/4 张正例 candidate reagent_management（标签风险对象占比 ehs_028 2/2、ehs_014 12/12、ehs_044 2/2），语义自查判\"依据成立\"、但这两张参考类型是 food_or_drink/spill_or_obstruction → 跨类误报换合规外衣过关：网关 human_review 1（ehs_014 weak_evidence+unsupported_properties）、rule_reentry 1（ehs_044）；guard ev mismatch 10→15 同源。",
+    "- **成本/形态无退化**：加长 934 字后 parse 8/8、strict_json 8/8、截断 0、completion 峰值 787（未触 1024）、total tokens 17276（B1f 14159）、延迟中位 6940ms（B1f 7250）、bb 覆盖/合法 1.0。"
+  ],
+  "prompt_defect_note": "- **提示词构造缺陷（不粉饰）**：实际发出的 B1h 比设计稿多一行『# 构造说明…』——压缩补丁误落进 _BLOCK 字符串，**已随真实请求发出**：实际 sha cf0a708452b54956/3263字，设计稿 sha 535a4a3cbb5211a7/3190字。无法排除这行噪声对抑制强度的影响 → 本次只是\"带缺陷提示词的观测\"。",
   "bb": {
     "objects": 32,
     "present": 32,

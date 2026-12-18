@@ -1,15 +1,15 @@
 # 子 Agent 接活/完成协议审计
 
-- 生成时间：2026-12-18T22:08:40+00:00
+- 生成时间：2026-12-18T22:30:16+00:00
 - 来源：`C:\Users\25486\.dsh\profiles\desktop\team-chat.json`（只读）
 - 审计窗口：2026-12-18T18:05:00Z 起（round652 起生效）
-- 消息：选中 65 / 总 194
+- 消息：选中 68 / 总 197
 
 ## 汇总
 
 | 合规 | 不合规 | 缺接活 | 缺完成 | 缺可接活清单 |
 |---:|---:|---:|---:|---:|
-| 17 | 9 | 0 | 9 | 9 |
+| 18 | 9 | 0 | 9 | 9 |
 
 ## 成员明细
 
@@ -20,6 +20,7 @@
 | arch-radical | 1 | 1 | 0 | 1 | ok | — |
 | candidate-gateway | 1 | 1 | 0 | 1 | ok | — |
 | chat-evolution-prep | 1 | 1 | 0 | 1 | ok | — |
+| dev-b1h-pilot | 1 | 1 | 0 | 1 | ok | — |
 | dev-fpr-shadow | 1 | 2 | 0 | 1 | ok | — |
 | disagreement-grid | 1 | 1 | 0 | 1 | ok | — |
 | escalation-router | 1 | 1 | 0 | 1 | ok | — |

@@ -1,6 +1,6 @@
 # task-53 B1h：候选语义依据硬约束 · 真实非盲 dev 8 图 pilot
 
-- 2026-12-18T22:23:36Z｜1218noon e3e2151｜glm-4v-flash temp0 / json_object / **未发 max_tokens**（默认 1024）/ timeout 90s / base64
+- 2026-12-18T22:28:11Z｜1218noon af2bc7f｜glm-4v-flash temp0 / json_object / **未发 max_tokens**（默认 1024）/ timeout 90s / base64
 - 提示词：B1f（sha 778738facd9ae5d6，2329字，与 task-48/52 存档逐字一致=**True**）→ **B1h**（sha cf0a708452b54956，3263字，+934字）。仅两处改动：插入候选语义依据段 + 示例 o1 flags liq→liq,comb（让示例自身满足新 flammable 规则），其余逐字未动。
 - 链路：每帧真实输出 → `facts_v2_guard.guard_facts_response` 回放 → `fact_candidate_gateway.gate_fact_candidates(enabled)` 出口判定（均只读，未改 src）。
 
@@ -40,8 +40,13 @@
 
 正常帧 cls 三态分布 {"ppe_missing": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "reagent_management": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "flammable_near_heat": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "food_or_drink": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "spill_or_obstruction": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "packaging_damage": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "container_bulging": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}}；正例 cls 三态分布 {"ppe_missing": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "reagent_management": {"candidate_objects": 2, "checked_not_found": 2, "unable_to_check": 0, "other": 0}, "flammable_near_heat": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "food_or_drink": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "spill_or_obstruction": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "packaging_damage": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}, "container_bulging": {"candidate_objects": 0, "checked_not_found": 4, "unable_to_check": 0, "other": 0}}。
 
-## 判定
-- **抑制有效但召回存疑（不扩样）**：正常候选降到 0/4，但正例命中参考 0/4 低于 B1f 的 1/4，约束可能连带压掉真候选 → 先补正例正向示范，暂不进 blind。
+## 判定与关键观察
+- **不建议按现形态扩样（抑制有效，代价未定）**：正常候选 4/4 → **0/4**、网关 confirmed=0、parse 8/8 无截断；但正例参考命中 1/4 → **0/4**，且抑制是把 28 个 cls 槽全填成 checked_not_found（unable_to_check 0）+ 正例侧多贴 label 换来的：等于用未核实的"无问题"断言替换误报，FP 降低与静默 FN 在本 8 图上不可分 → 先修提示词缺陷、补 unable_to_check 与"确有标签问题照样 candidate"的正向示范，并复核冲突参考，再谈扩样/blind。
+- **提示词构造缺陷（不粉饰）**：实际发出的 B1h 比设计稿多一行『# 构造说明…』——压缩补丁误落进 _BLOCK 字符串，**已随真实请求发出**：实际 sha cf0a708452b54956/3263字，设计稿 sha 535a4a3cbb5211a7/3190字。无法排除这行噪声对抑制强度的影响 → 本次只是"带缺陷提示词的观测"。
+- **三态塌陷成 checked_not_found**：正常对照 4 帧 cls 槽 checked_not_found **28** 个、unable_to_check **0** 个 → 约束没教会模型"没把握就 abstain"，而是用"确实看清且无问题"顶掉候选；commons_006/016 主线旧结论曾含 food_or_drink/ppe_missing/spill_or_obstruction，本次同为 checked_not_found，8 张图**分不清真抑制还是静默漏报**（参考互相冲突、非金标）。
+- **参考命中实损**：task-52 唯一命中图 ehs_003(reagent_management) 本次零候选，且 6 件对象**一个 label 都没声明** → 模型按"不提标签就不触发约束"绕行，命中 1/4 → **0/4**。
+- **正例侧改靠多贴 label 凑依据**：仍 2/4 张正例 candidate reagent_management（标签风险对象占比 ehs_028 2/2、ehs_014 12/12、ehs_044 2/2），语义自查判"依据成立"、但这两张参考类型是 food_or_drink/spill_or_obstruction → 跨类误报换合规外衣过关：网关 human_review 1（ehs_014 weak_evidence+unsupported_properties）、rule_reentry 1（ehs_044）；guard ev mismatch 10→15 同源。
+- **成本/形态无退化**：加长 934 字后 parse 8/8、strict_json 8/8、截断 0、completion 峰值 787（未触 1024）、total tokens 17276（B1f 14159）、延迟中位 6940ms（B1f 7250）、bb 覆盖/合法 1.0。
 
 ## HTTP / tokens 账
 - 逻辑调用 8 / HTTP 尝试 8（预算 12）；状态 {"200": 8}；response_format 降级 0 次；图片共 254.4 KB（base64 不落盘）。
