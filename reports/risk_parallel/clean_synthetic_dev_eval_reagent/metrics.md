@@ -4,7 +4,7 @@
 
 | 实验组 | 样本数 | 分析失败 | Macro P | Macro R | Macro F1 | F1 95% CI | Micro F1 | 样本漏报率 | 条件漏报率 | 正常误报率 | 无效预测 | 弃权率 | 不可判定标签 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| clean_synthetic_dev_reagent | 140 | 0 | 0.495 | 0.926 | 0.580 | 0.376~0.688 | 0.482 | 0.091 | 0.091 | 0.203 | 0 | 0.264 | 0 |
+| clean_synthetic_dev_reagent | 140 | 0 | 0.606 | 0.907 | 0.659 | 0.456~0.757 | 0.520 | 0.136 | 0.136 | 0.186 | 0 | 0.279 | 0 |
 
 > **F1 95% CI** 是按样本有放回重采样（固定种子 20261129）得到的区间。
 > 重采样包含失败样本，风险失败按 FN 计；无效预测不进入 Macro/Micro 类别。
@@ -17,7 +17,7 @@
 
 | 实验组 | 平均耗时 (ms) | 平均模型调用 | 平均工具调用 | 模型调用总数 |
 | --- | --- | --- | --- | --- |
-| clean_synthetic_dev_reagent | 57385.1 | 4.23 | 0.0 | 592 |
+| clean_synthetic_dev_reagent | 57048.2 | 4.13 | 0.0 | 578 |
 
 ## clean_synthetic_dev_reagent — 分类别指标
 
@@ -26,12 +26,10 @@
 | container_bulging | 1.000 | 0.667 | 0.800 | 3 | 2 | 0 | 1 |
 | flammable_near_heat | 0.500 | 1.000 | 0.667 | 3 | 3 | 3 | 0 |
 | food_or_drink | 0.429 | 1.000 | 0.600 | 3 | 3 | 4 | 0 |
-| packaging_damage | 0.300 | 1.000 | 0.462 | 3 | 3 | 7 | 0 |
+| packaging_damage | 1.000 | 1.000 | 1.000 | 3 | 3 | 0 | 0 |
 | reagent_management | 0.125 | 1.000 | 0.222 | 1 | 1 | 7 | 0 |
-| spill_or_obstruction | 0.615 | 0.889 | 0.727 | 9 | 8 | 5 | 1 |
+| spill_or_obstruction | 0.583 | 0.778 | 0.667 | 9 | 7 | 5 | 2 |
 
 主要混淆对：
 
-- `spill_or_obstruction -> packaging_damage` × 1
 - `container_bulging -> reagent_management` × 1
-- `container_bulging -> packaging_damage` × 1

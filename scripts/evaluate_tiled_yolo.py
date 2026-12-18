@@ -52,7 +52,7 @@ from evaluate_yolo_ensemble import (
 )
 
 PROJECT = Path(__file__).resolve().parents[1]
-DEFAULT_DATA = Path(r"D:\XHHinfo\datasets\lab-yolo\unified_v3_balanced\data.yaml")
+DEFAULT_DATA = Path(r"D:\XHHinfo\datasets\lab-yolo\unified_v3\data.yaml")
 DEFAULT_WEIGHTS = PROJECT / "models" / "lab_items_yolo.pt"
 DEFAULT_OUT = PROJECT / "reports" / "tiled_yolo"
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
@@ -73,7 +73,7 @@ VARIANT_LABELS = {
     "roi": "高置信框外扩 ROI 二次检测",
 }
 SMALL_AREA = 32 * 32
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 
 
 def concat_preds(preds: Iterable[dict[str, np.ndarray]]) -> dict[str, np.ndarray]:
@@ -238,8 +238,15 @@ def merge_prediction(raw: dict[str, np.ndarray], args: argparse.Namespace) -> tu
         "merged_boxes": len(merged["conf"]),
         "suppressed_duplicates": raw_count - nms_count,
         "duplicate_rate": (raw_count - nms_count) / raw_count if raw_count else 0.0,
+        "raw_boxes_conf025": int(np.count_nonzero(raw["conf"] >= FIXED_CONF)),
+        "nms_boxes_conf025": int(np.count_nonzero(suppressed["conf"] >= FIXED_CONF)),
         "max_det_dropped": max(0, nms_count - len(merged["conf"])),
     }
+    operating_raw = stats["raw_boxes_conf025"]
+    stats["suppressed_duplicates_conf025"] = operating_raw - stats["nms_boxes_conf025"]
+    stats["duplicate_rate_conf025"] = (
+        stats["suppressed_duplicates_conf025"] / operating_raw if operating_raw else 0.0
+    )
     return merged, stats
 
 
@@ -276,11 +283,12 @@ def infer_variant(
     raise ValueError(f"Unknown variant: {variant}")
 
 
-def image_paths(data: dict[str, Any], split: str) -> list[Path]:
-    return sorted(
+def image_paths(data: dict[str, Any], split: str, limit: int = 0) -> list[Path]:
+    paths = sorted(
         path for path in Path(data[split]).iterdir()
         if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
     )
+    return paths[:limit] if limit > 0 else paths
 
 
 def load_image(path: Path) -> np.ndarray:
@@ -345,6 +353,7 @@ def inference_signature(args: argparse.Namespace, data: dict[str, Any], weights_
         "global_nms_iou": args.global_nms_iou,
         "max_det": args.max_det,
         "infer_batch": args.infer_batch,
+        "max_images": args.max_images,
         "tile_overlap": args.tile_overlap,
         "roi_conf": args.roi_conf,
         "roi_expand": args.roi_expand,
@@ -390,14 +399,17 @@ def predict_split(
         print(f"[cache] {split}: {len(cached)} images", flush=True)
         return cached
 
-    print(f"[predict] {split}: {len(image_paths(data, split))} images, variants={variants}", flush=True)
+    paths = image_paths(data, split, args.max_images)
+    print(f"[predict] {split}: {len(paths)} images, variants={variants}", flush=True)
     records: list[dict[str, Any]] = []
     stats = {variant: {"raw_boxes": 0, "nms_boxes": 0, "merged_boxes": 0,
                        "suppressed_duplicates": 0, "max_det_dropped": 0,
+                       "raw_boxes_conf025": 0, "nms_boxes_conf025": 0,
+                       "suppressed_duplicates_conf025": 0,
                        "roi_seed_count": 0, "roi_crop_count": 0, "images_with_roi": 0}
              for variant in variants}
     started = time.perf_counter()
-    for index, path in enumerate(image_paths(data, split)):
+    for index, path in enumerate(paths):
         image = load_image(path)
         height, width = image.shape[:2]
         relpath = path.resolve().relative_to(Path(data["path"]).resolve()).as_posix()
@@ -415,13 +427,14 @@ def predict_split(
             raw, extra = infer_variant(variant, image, original_raw, backend, device, args)
             merged, merge_stats = merge_prediction(raw, args)
             record[variant] = merged
-            for key in ("raw_boxes", "nms_boxes", "merged_boxes", "suppressed_duplicates", "max_det_dropped"):
+            for key in ("raw_boxes", "nms_boxes", "merged_boxes", "suppressed_duplicates", "max_det_dropped",
+                        "raw_boxes_conf025", "nms_boxes_conf025", "suppressed_duplicates_conf025"):
                 stats[variant][key] += merge_stats[key]
             for key in ("roi_seed_count", "roi_crop_count"):
                 stats[variant][key] += extra[key]
             stats[variant]["images_with_roi"] += int(extra["roi_crop_count"] > 0)
         records.append(record)
-        if (index + 1) % 100 == 0 or index + 1 == len(image_paths(data, split)):
+        if (index + 1) % 100 == 0 or index + 1 == len(paths):
             elapsed = time.perf_counter() - started
             print(f"[predict] {split}: {index + 1} images, {elapsed:.1f}s", flush=True)
 
@@ -429,6 +442,10 @@ def predict_split(
         item = stats[variant]
         raw_count = item["raw_boxes"]
         item["duplicate_rate"] = item["suppressed_duplicates"] / raw_count if raw_count else 0.0
+        operating_raw = item["raw_boxes_conf025"]
+        item["duplicate_rate_conf025"] = (
+            item["suppressed_duplicates_conf025"] / operating_raw if operating_raw else 0.0
+        )
         item["images_with_roi_rate"] = item["images_with_roi"] / len(records) if records else 0.0
     payload = {
         "metadata": {
@@ -512,6 +529,7 @@ def benchmark(
     paths = image_paths(data, "val")[:args.runtime_images]
     images = [load_image(path) for path in paths]
     times: list[float] = []
+    warmup = min(5, len(images) // 5)
     cuda = device.type == "cuda"
     if cuda:
         torch.cuda.reset_peak_memory_stats()
@@ -525,7 +543,7 @@ def benchmark(
         if cuda:
             torch.cuda.synchronize()
         elapsed = (time.perf_counter() - started) * 1000.0
-        if index >= min(5, len(images)):
+        if index >= warmup:
             times.append(elapsed)
     return {
         "label": variant,
@@ -581,11 +599,13 @@ def write_val_markdown(
         "",
         "主表为 90 类。Precision/Recall 是 Ultralytics 最大 F1 工作点；fixed-0.25 是 conf≥0.25、"
         "同类全局 NMS IoU=0.5 的微平均指标。切块重叠率 20%；ROI 由首轮 conf≥0.50 框外扩 1.5 倍，"
-        "每图最多 32 个 ROI。",
+        "每图最多 32 个 ROI。重复框率@0.25 是 conf≥0.25 原始框中被全局同类 NMS 抑制的比例；"
+        "全置信度版本见 JSON。所有方案共用单图 640×640 letterbox、模型 NMS IoU=0.7、"
+        "全局同类 NMS IoU=0.5；原图基线只用于本报告内部对比。",
         "",
         "## 主结果",
         "",
-        "| 方案 | mAP@50 | mAP@50:95 | Precision | Recall | fixed-0.25 P | fixed-0.25 R | 重复框率 | 原始→合并框数 |",
+        "| 方案 | mAP@50 | mAP@50:95 | Precision | Recall | fixed-0.25 P | fixed-0.25 R | 重复框率@0.25 | 原始→合并框数 |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for variant in VARIANTS:
@@ -594,7 +614,7 @@ def write_val_markdown(
         lines.append(
             f"| {VARIANT_LABELS[variant]} | {fmt(item['map50'])} | {fmt(item['map5095'])} "
             f"| {fmt(item['precision'])} | {fmt(item['recall'])} | {fmt(item['micro_precision_conf025'])} "
-            f"| {fmt(item['micro_recall_conf025'])} | {fmt(stats['duplicate_rate'])} "
+            f"| {fmt(item['micro_recall_conf025'])} | {fmt(stats['duplicate_rate_conf025'])} "
             f"| {stats['raw_boxes']}→{stats['merged_boxes']} |"
         )
     lines += [
@@ -694,9 +714,12 @@ def write_summary(
         "",
         f"**{conclusion}**",
         "",
+        "口径：所有方案共用单图 640×640 letterbox、模型 NMS IoU=0.7、全局同类 NMS IoU=0.5；"
+        "本报告原图基线只用于内部对比，不与历史 rect-batch 指标混用。",
+        "",
         "## val 主结果",
         "",
-        "| 方案 | mAP@50 | mAP@50:95 | Precision | Recall | 弱类宏 AP50 | 小目标 R@0.5 | 重复框率 | p50 ms |",
+        "| 方案 | mAP@50 | mAP@50:95 | Precision | Recall | 弱类宏 AP50 | 小目标 R@0.5 | 重复框率@0.25 | p50 ms |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for variant in VARIANTS:
@@ -704,7 +727,7 @@ def write_summary(
         lines.append(
             f"| {VARIANT_LABELS[variant]} | {fmt(item['map50'])} | {fmt(item['map5095'])} "
             f"| {fmt(item['precision'])} | {fmt(item['recall'])} | {fmt(focus[variant]['weak_macro']['ap50'])} "
-            f"| {fmt(focus[variant]['small_targets']['recall'])} | {fmt(prediction_stats[variant]['duplicate_rate'])} "
+            f"| {fmt(focus[variant]['small_targets']['recall'])} | {fmt(prediction_stats[variant]['duplicate_rate_conf025'])} "
             f"| {fmt(runtime[variant]['pipeline_ms_p50'], 2)} |"
         )
     lines += [
@@ -721,6 +744,19 @@ def write_summary(
         lines.append("采用高置信框外扩 1.5 倍 ROI 二次检测；保留原图结果并做全局同类 NMS。")
     else:
         lines.append("不采用切块或 ROI 作为默认路径；优先补弱类、遮挡和极小目标数据。")
+    for variant in ("tile2", "tile3", "roi"):
+        improved = sum(
+            variants[variant]["per_class"][name]["ap50"] > variants["original"]["per_class"][name]["ap50"] + 1e-9
+            for name in variants["original"]["per_class"]
+        )
+        regressed = sum(
+            variants[variant]["per_class"][name]["ap50"] < variants["original"]["per_class"][name]["ap50"] - 1e-9
+            for name in variants["original"]["per_class"]
+        )
+        lines.append(
+            f"- {VARIANT_LABELS[variant]}：90 类中 AP50 提升 {improved} 类、退化 {regressed} 类；"
+            f"弱类宏 AP50 Δ={stability[variant]['delta']['weak_macro_ap50']:+.4f}。"
+        )
     lines += [
         "",
         f"选中方案：{VARIANT_LABELS[selected]}；test 状态：{test_status}。",
@@ -797,6 +833,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--roi-expand", type=float, default=1.50)
     parser.add_argument("--roi-max", type=int, default=32)
     parser.add_argument("--runtime-images", type=int, default=100)
+    parser.add_argument("--max-images", type=int, default=0, help="0 uses the full split; intended for smoke tests")
     parser.add_argument("--skip-runtime", action="store_true")
     parser.add_argument("--run-test", action="store_true")
     parser.add_argument("--self-test", action="store_true")
@@ -830,7 +867,7 @@ def main() -> None:
             raise FileNotFoundError(path)
     if not 0.0 < args.conf < 1.0 or not 0.0 < args.base_iou < 1.0 or not 0.0 < args.global_nms_iou < 1.0:
         raise ValueError("conf and IoU thresholds must be in (0, 1)")
-    if not 0.0 <= args.tile_overlap < 1.0 or args.roi_expand < 1.0 or args.roi_max <= 0:
+    if not 0.0 <= args.tile_overlap < 1.0 or args.roi_expand < 1.0 or args.roi_max <= 0 or args.max_images < 0:
         raise ValueError("Invalid tile/ROI configuration")
     if str(args.device).isdigit() and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but unavailable; use --device cpu")
@@ -862,6 +899,7 @@ def main() -> None:
         "data_yaml": str(args.data),
         "data_yaml_sha256": sha256_file(args.data),
         "dataset_root": str(data["path"]),
+        "dataset_note": "unified_v3_balanced was removed; balance_dataset.py copied val/test unchanged from unified_v3",
         "weights": str(args.weights),
         "weights_sha256": weights_hash,
         "classes": len(names),
@@ -871,6 +909,7 @@ def main() -> None:
         "global_nms_iou": args.global_nms_iou,
         "max_det": args.max_det,
         "infer_batch": args.infer_batch,
+        "max_images": args.max_images,
         "tile_overlap": args.tile_overlap,
         "roi_conf": args.roi_conf,
         "roi_expand": args.roi_expand,
