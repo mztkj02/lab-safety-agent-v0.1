@@ -92,13 +92,20 @@ def _valid_bbox(values: Any) -> List[float]:
 
 
 def _normalize_bbox(values: Any, width: int = 1, height: int = 1) -> Tuple[List[float], List[float]]:
-    """保留原始框，同时返回 0~1 归一化框；支持像素和归一化两种输入。"""
+    """保留合法原始框，同时返回 0~1 归一化框；支持像素和归一化两种输入。
+
+    Fail-closed for out-of-frame pixel boxes: a VLM box with any coordinate outside
+    the real image bounds is rejected (both raw and normalized), instead of clamping
+    it into a plausible-looking tiny 0..1 box or letting the invalid raw box flow on.
+    """
     box = _valid_bbox(values)
     if not box:
         return [], []
     if all(0.0 <= value <= 1.0 for value in box):
         norm = [max(0.0, min(1.0, value)) for value in box]
     elif width > 1 and height > 1:
+        if box[0] < 0 or box[1] < 0 or box[2] > width or box[3] > height:
+            return [], []
         norm = [
             max(0.0, min(1.0, box[0] / width)),
             max(0.0, min(1.0, box[1] / height)),
