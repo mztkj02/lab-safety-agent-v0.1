@@ -106,7 +106,7 @@
       "positive_target_confirmed": "9->9",
       "warning": "1->1",
       "abstain": "59->59",
-      "tests": "tests/test_risk_rules.py 176 passed; full pytest 844 passed,2 xfailed (after orphan normalization); narrow exemption tests 20 passed",
+        "tests": "tests/test_risk_rules.py 176 passed; full pytest 844 passed,2 xfailed (after orphan normalization); `pytest -k unconfirmed_reagent_label_exemption`: 19 passed,157 deselected at HEAD 5e497a2 (this -k count excludes the separately added open-flush regressions)",
       "dev_caveat": "140 dev has only 1 reagent positive and zero changed on/off; this is a safety/no-regression validation, not a measured recall lift. Any efficacy claim would need a pre-registered fresh dev split; do not use blind_v1 for tuning or acceptance.",
       "needed_regressions": [
         "conflict normalization preserves present+missing/detached as conflict",
