@@ -5,7 +5,7 @@
 
 ## 文件
 
-- `reports/fusion/a3_labeling_template.csv`：45 行场景级模板（已带 image_id/path/width/height；其余空白）。
+- `reports/fusion/a3_labeling_template.csv`：45 行场景级模板（已带 **contact_index #01–#45** / image_id/path/width/height；其余空白）。
 - `reports/fusion/a3_object_labeling_template.csv`：对象级模板，仅有表头；一行一个可见对象/热源/容器/标签框。
 - **联系表**：`reports/fusion/a3_labeling_contact_sheets/a3_contact_01..03.png`（每张15图5×3，标 #01–#45、文件名、尺寸；只供看图对照编号，未预填GT）；生成脚本 `scripts/make_a3_contact_sheets.py`。
 - 复现：`.venv\Scripts\python.exe scripts/make_a3_labeling_template.py`（只读图片尺寸、不读模型/不调API/不读blind_v1）。

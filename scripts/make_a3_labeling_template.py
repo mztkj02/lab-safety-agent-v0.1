@@ -13,7 +13,7 @@ OUT_SCENE = ROOT / "reports" / "fusion" / "a3_labeling_template.csv"
 OUT_OBJECT = ROOT / "reports" / "fusion" / "a3_object_labeling_template.csv"
 
 SCENE_FIELDS = [
-    "image_id", "image_path", "width", "height",
+    "contact_index", "image_id", "image_path", "width", "height",
     "container_count_gt", "heat_source_count_gt", "active_heat_visible",
     "label_region_visible_for_containers", "risk_types_gt", "notes",
     "annotator", "annotated_at", "annotation_status",
@@ -34,14 +34,14 @@ def main():
     with OUT_SCENE.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=SCENE_FIELDS)
         w.writeheader()
-        for p in files:
+        for idx, p in enumerate(files, start=1):
             with Image.open(p) as im:
                 width, height = im.size
             try:
                 rel = p.relative_to(ROOT).as_posix()
             except ValueError:
                 rel = str(p)
-            w.writerow({"image_id": p.stem, "image_path": rel, "width": width, "height": height,
+            w.writerow({"contact_index": f"#{idx:02d}", "image_id": p.stem, "image_path": rel, "width": width, "height": height,
                         "annotation_status": "blank_template_not_labeled"})
     with OUT_OBJECT.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=OBJECT_FIELDS)
