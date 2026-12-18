@@ -928,6 +928,26 @@ def test_reagent_label_conflict_is_uncertain_not_last_wins():
     assert "冲突" in finding["uncertainty"]
 
 
+def test_reagent_label_conflict_present_vs_missing_detached():
+    """Slash-combined statuses must participate in the conflict gate (risk_068)."""
+    from risk_rules import _link_reagent_checks
+
+    for missing_status in ("missing/detached", "detached/missing"):
+        facts = reagent_label_facts(
+            label_status="present", label_text="Ethanol", ghs_visible=True, confidence=0.99,
+        )
+        facts["reagent_checks"].append({
+            **facts["reagent_checks"][0], "label_status": missing_status,
+            "label_text": "", "ghs_visible": False, "confidence": 1.0,
+        })
+        linked = _link_reagent_checks(normalize_item_rows(facts["items"]), facts["reagent_checks"])
+        assert linked[0]["label_check_conflict"] is True
+        assert linked[0]["label_status"] == "conflict"
+        finding = only(evaluate_risk(facts), "reagent_management")
+        assert finding["status"] == "uncertain"
+        assert "冲突" in finding["uncertainty"]
+
+
 def test_spatial_ghs_blocks_missing_label_confirmation():
     facts = reagent_label_facts()
     facts["items"][0]["bbox_xyxy"] = [10, 10, 100, 100]

@@ -671,6 +671,13 @@ def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]
                 if key in label_row:
                     target[key] = label_row[key]
             statuses = {_norm(row.get("label_status")) for row in label_checks}
+            statuses = {
+                {
+                    "present/readable": "present", "readable/present": "present",
+                    "missing/detached": "missing", "detached/missing": "missing",
+                }.get(status, status)
+                for status in statuses
+            }
             positive = bool(statuses & {"present", "readable", "clear"}) or any(
                 _readable_label_text(row.get("label_text")) for row in label_checks
             )
