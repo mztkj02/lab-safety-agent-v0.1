@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>实验室安全风险识别与自进化 Agent · 结题报告（1218noon / f942752）</title>
+<style>
+/* ============ 页面与基础排版 ============ */
+@page { size: A4; margin: 14mm 14mm 17mm 14mm; }
+@page :first { margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "Microsoft YaHei UI", "SimHei", sans-serif;
+  font-size: 9.15pt; line-height: 1.58; color: #1b2a26;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  text-rendering: optimizeLegibility;
+}
+p { margin: 0 0 4.5px 0; text-align: justify; }
+strong { color: #0c3f3a; font-weight: 700; }
+em { font-style: normal; background: #fff4d6; padding: 0 2px; border-radius: 2px; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.7pt; background: #f1f6f4; border: 0.5px solid #dbe7e3; border-radius: 3px; padding: 0 2.5px; color: #0d4f49; word-break: break-all; }
+a { color: #0f766e; text-decoration: none; }
+ul, ol { margin: 3px 0 5px 0; padding-left: 18px; }
+li { margin: 1.5px 0; }
+.small { font-size: 8.3pt; color: #5a6d67; line-height: 1.55; }
+.muted { color: #62736d; }
+.nowrap { white-space: nowrap; }
+.right { text-align: right; }
+.center { text-align: center; }
+.mono { font-family: Consolas, "Courier New", monospace; }
+.clear { clear: both; }
+
+/* ============ 封面 ============ */
+.cover {
+  width: 210mm; height: 297mm; overflow: hidden; position: relative;
+  page-break-after: always; break-after: page;
+  background: linear-gradient(152deg, #062e2a 0%, #0b4f49 42%, #0f766e 73%, #164e63 100%);
+  color: #f2fbf8; padding: 20mm 19mm 16mm 19mm;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.cover::before {
+  content: ""; position: absolute; right: -42mm; top: -48mm; width: 148mm; height: 148mm;
+  border-radius: 50%; background: radial-gradient(circle at 34% 34%, rgba(94,234,212,.30), rgba(20,184,166,.08) 55%, rgba(20,184,166,0) 72%);
+}
+.cover::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 64mm;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.045) 0 1px, transparent 1px 9mm);
+  -webkit-mask-image: linear-gradient(0deg, #000, transparent); mask-image: linear-gradient(0deg, #000, transparent);
+  pointer-events: none;
+}
+.cover-top, .cover-main, .cover-bottom { position: relative; z-index: 2; }
+.cover-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-mark { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(145deg, #5eead4, #2dd4bf); color: #063f3a; font-weight: 800; font-size: 15pt; display: flex; align-items: center; justify-content: center; letter-spacing: -0.5px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.brand-name { font-size: 15pt; font-weight: 700; letter-spacing: .2px; line-height: 1.2; }
+.brand-sub { font-size: 8pt; color: #b7e8df; letter-spacing: 1.6px; margin-top: 2px; }
+.cover-branch { font-family: Consolas, monospace; font-size: 8.3pt; color: #a7e3d7; border: 1px solid rgba(167,227,215,.36); border-radius: 20px; padding: 5px 12px; background: rgba(0,0,0,.12); letter-spacing: .4px; }
+.cover-main { margin-top: 15mm; }
+.eyebrow { font-family: Consolas, monospace; font-size: 9pt; letter-spacing: 2.8px; color: #7de3d0; margin-bottom: 8mm; }
+.cover h1 { font-size: 38pt; line-height: 1.25; margin: 0 0 7mm 0; letter-spacing: 1px; font-weight: 800; text-shadow: 0 2px 18px rgba(0,0,0,.18); }
+.cover-sub { font-size: 13.2pt; line-height: 1.72; color: #d1f2eb; margin: 0 0 10mm 0; font-weight: 400; letter-spacing: .3px; max-width: 168mm; }
+.cover-chips { display: flex; flex-wrap: wrap; gap: 7px; max-width: 174mm; }
+.chip { display: inline-block; font-size: 8.8pt; font-weight: 600; letter-spacing: .2px; padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); color: #f0fdfa; }
+.chip-green { background: rgba(52,211,153,.20); border-color: rgba(110,231,183,.55); color: #d9fff3; }
+.chip-red { background: rgba(248,113,113,.24); border-color: rgba(252,165,165,.68); color: #ffe9e7; }
+.chip-amber { background: rgba(251,191,36,.20); border-color: rgba(253,224,71,.60); color: #fff6d6; }
+.cover-bottom { border-top: 1px solid rgba(193,240,230,.26); padding-top: 7mm; }
+.cover-facts { display: flex; gap: 12mm; margin-bottom: 6mm; }
+.cover-facts label { display: block; font-size: 7.4pt; letter-spacing: 1.4px; color: #90d7c9; margin-bottom: 2px; }
+.cover-facts b { font-size: 9.4pt; font-weight: 600; color: #effffb; }
+.cover-note { font-size: 8pt; line-height: 1.65; color: #a9dcd2; }
+.cover-rule { position: absolute; right: 19mm; bottom: 44mm; width: 52mm; height: 52mm; border: 1px solid rgba(125,227,208,.30); border-radius: 50%; z-index: 1; }
+.cover-rule::before { content: ""; position: absolute; inset: 7mm; border: 1px dashed rgba(125,227,208,.25); border-radius: 50%; }
+.cover-rule::after { content: "LAB SCOPE / 1218"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: Consolas, monospace; font-size: 7.5pt; letter-spacing: 2px; color: rgba(170,235,222,.65); transform: rotate(-14deg); }
+
+/* ============ 章节与标题 ============ */
+.page-lead { page-break-after: always; break-after: page; }
+.section { margin-top: 13px; }
+.section.pb { page-break-before: always; break-before: page; }
+.sec-head { border-bottom: 2px solid #0f766e; padding-bottom: 7px; margin: 0 0 9px 0; display: flex; align-items: flex-end; gap: 12px; }
+.sec-no { font-family: Consolas, "Courier New", monospace; font-size: 23pt; font-weight: 700; color: #8fc9bf; line-height: 1; letter-spacing: -1px; padding-bottom: 2px; }
+.sec-kicker { font-family: Consolas, monospace; font-size: 7.6pt; letter-spacing: 2px; color: #0f766e; text-transform: uppercase; margin-bottom: 1px; }
+h2.sec-title { font-size: 18.5pt; line-height: 1.3; margin: 0; color: #0b3b36; font-weight: 800; letter-spacing: .2px; }
+h2 { break-after: avoid; }
+h3 { font-size: 11.6pt; line-height: 1.4; color: #0d4b45; margin: 10px 0 4px 0; break-after: avoid; }
+h3 .h-num { font-family: Consolas, monospace; color: #0f766e; font-size: 10pt; margin-right: 5px; font-weight: 700; }
+h4 { font-size: 10.2pt; margin: 8px 0 3px 0; color: #164e48; break-after: avoid; }
+.section > p:first-of-type, .lead { font-size: 9.95pt; line-height: 1.65; color: #213b35; }
+.lead { background: linear-gradient(90deg, #eefaf6, rgba(238,250,246,0)); border-left: 3px solid #14b8a6; padding: 6px 10px 6px 12px; border-radius: 0 6px 6px 0; margin-bottom: 7px; }
+
+/* ============ 卡片、提示、指标 ============ */
+.verdict { border-radius: 9px; padding: 8px 12px; margin: 6px 0 8px 0; border: 1px solid #f2d19b; background: #fff9ec; border-left: 5px solid #d97706; break-inside: avoid; }
+.verdict.red { border-color: #f3c6c2; background: #fff6f5; border-left-color: #b42318; }
+.verdict.green { border-color: #b7e4d5; background: #f2fbf8; border-left-color: #0f766e; }
+.verdict .v-title { font-size: 11.2pt; font-weight: 800; color: #8a3f07; margin-bottom: 3px; }
+.verdict.red .v-title { color: #8f1d14; }
+.verdict p:last-child { margin-bottom: 0; }
+.callout { border-radius: 7px; padding: 6.5px 10px; margin: 6px 0 7px 0; background: #f3faf8; border: 0.6px solid #cfe8e1; break-inside: avoid; font-size: 9.0pt; }
+.callout.warn { background: #fffbf2; border-color: #f1d9ad; }
+.callout.dark { background: #0d3b37; color: #e7fbf6; border: none; }
+.callout.dark strong { color: #9df5e3; }
+.callout .co-label { display: inline-block; font-size: 7.6pt; font-weight: 800; letter-spacing: 1px; color: #0f766e; margin-right: 7px; text-transform: uppercase; }
+.callout.warn .co-label { color: #b45309; }
+.callout.dark .co-label { color: #7de3d0; }
+.kpi-row { display: flex; gap: 6px; margin: 6px 0 8px 0; break-inside: avoid; }
+.kpi { flex: 1; border: 0.7px solid #d5e9e2; border-top: 3px solid #14b8a6; border-radius: 7px; background: #fbfefd; padding: 5.5px 8px 5.5px 8px; }
+.kpi.red { border-top-color: #dc2626; }
+.kpi.amber { border-top-color: #d97706; }
+.kpi.green { border-top-color: #059669; }
+.kpi .k-val { font-family: "Microsoft YaHei", sans-serif; font-size: 16.5pt; font-weight: 800; line-height: 1.18; color: #0d5c54; letter-spacing: -.3px; }
+.kpi.red .k-val { color: #b42318; }
+.kpi.amber .k-val { color: #a0560b; }
+.kpi .k-lab { font-size: 8.1pt; color: #3f5751; margin-top: 1px; font-weight: 600; }
+.kpi .k-note { font-size: 7.1pt; color: #748680; line-height: 1.45; margin-top: 2px; }
+
+/* ============ 表格 ============ */
+table.tbl { width: 100%; border-collapse: collapse; margin: 4px 0 7px 0; font-size: 8.0pt; line-height: 1.48; table-layout: fixed; }
+table.tbl th { background: #eaf6f3; color: #0b4f49; font-weight: 700; text-align: left; padding: 3.6px 5px; border-top: 1.6px solid #0f766e; border-bottom: 1px solid #a9d4ca; vertical-align: middle; word-break: break-word; }
+table.tbl td { padding: 3.1px 5px; border-bottom: 0.5px solid #d8e7e3; vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
+table.tbl tr { break-inside: avoid; }
+table.tbl tbody tr:nth-child(even) td { background: #fbfefd; }
+table.tbl td.num, table.tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.tbl td.c, table.tbl th.c { text-align: center; }
+table.tbl .ok { color: #067647; font-weight: 700; }
+table.tbl .bad { color: #b42318; font-weight: 700; }
+table.tbl .warn { color: #b45309; font-weight: 700; }
+table.tbl.compact { font-size: 7.72pt; }
+table.tbl.compact td, table.tbl.compact th { padding: 2.7px 4.5px; }
+.tbl-cap { font-size: 7.6pt; color: #63766f; margin: -4px 0 7px 0; line-height: 1.48; }
+.tbl-cap b { color: #0f5a53; }
+
+/* ============ 图 ============ */
+figure { margin: 7px 0 9px 0; break-inside: avoid; }
+figure img { display: block; }
+.shot-row { display: flex; align-items: flex-start; gap: 6mm; }
+.shot-row .desk { width: 122mm; }
+.shot-row .desk img { width: 122mm; height: auto; border: 0.7px solid #c9dcd6; border-radius: 5px; box-shadow: 0 3px 10px rgba(11,79,73,.10); }
+.shot-row .mob { width: 36mm; }
+.shot-row .mob img { width: 34mm; height: auto; border: 0.7px solid #c9dcd6; border-radius: 5px; box-shadow: 0 3px 10px rgba(11,79,73,.10); }
+figcaption { font-size: 7.8pt; line-height: 1.55; color: #5b6e68; margin-top: 4px; padding-left: 2px; }
+figcaption b { color: #0d5a53; }
+.side-fig { display: flex; gap: 9px; align-items: flex-start; break-inside: avoid; }
+.side-fig .imgwrap { flex: 0 0 51mm; }
+.side-fig .imgwrap img { width: 51mm; border: 0.7px solid #c9dcd6; border-radius: 5px; }
+.side-fig .txt { flex: 1; }
+.adv-fig { width: 95mm; margin: 5px auto 2px auto; }
+.adv-fig img { width: 95mm; border: 0.7px solid #c9dcd6; border-radius: 5px; box-shadow: 0 3px 10px rgba(11,79,73,.10); }
+
+/* 流程图（纯 HTML/CSS） */
+.flow { display: flex; align-items: stretch; gap: 4px; margin: 5px 0 3px 0; break-inside: avoid; }
+.flow .node { flex: 1; border: 0.8px solid #b7d9d0; border-radius: 7px; background: #f7fdfb; padding: 5px 5px 5px 6px; position: relative; }
+.flow .node .n-step { font-family: Consolas, monospace; font-size: 7pt; letter-spacing: 1px; color: #0f766e; font-weight: 700; }
+.flow .node .n-title { font-size: 8.5pt; font-weight: 800; color: #0c3f3a; line-height: 1.32; margin: 1px 0 2px 0; }
+.flow .node .n-desc { font-size: 7.0pt; line-height: 1.46; color: #485e58; }
+.flow code, .swarm code { font-size: 7.1pt; word-break: normal; overflow-wrap: anywhere; padding: 0 1px; }
+.flow .node.model { background: #e9fbf6; border-color: #2db6a1; }
+.flow .node.det { background: #f4f8fb; border-color: #b9cfe0; }
+.flow .node.audit { background: #fffbf3; border-color: #ecd3a6; }
+.flow .node .badge { display: inline-block; font-size: 6.8pt; font-weight: 700; border-radius: 3px; padding: 0 4px; margin-top: 3px; background: #d9f5ee; color: #0b6158; }
+.flow .node.det .badge { background: #e1ebf4; color: #31506c; }
+.flow .node.audit .badge { background: #fbeacb; color: #8a4a07; }
+.flow .arrow { align-self: center; font-size: 12pt; color: #5ea99f; font-weight: 700; flex: 0 0 9px; text-align: center; }
+.flow-legend { font-size: 7.7pt; color: #5b6e68; margin: 0 0 8px 1px; line-height: 1.55; }
+.swarm { display: flex; gap: 6px; margin: 7px 0 4px 0; break-inside: avoid; align-items: stretch; }
+.swarm .col { flex: 1; border-radius: 7px; padding: 5px 6px; border: 0.7px solid #cfdfe6; background: #f6fafb; }
+.swarm .col.lead { flex: 0 0 31mm; background: #0d3b37; color: #e6fbf6; border: none; }
+.swarm .col.lead .s-title { color: #9df5e3; }
+.swarm .col .s-title { font-size: 8.6pt; font-weight: 800; margin-bottom: 2px; color: #0c3f3a; }
+.swarm .col .s-body { font-size: 7.2pt; line-height: 1.5; color: #4b625b; }
+.swarm .col.lead .s-body { color: #c2ebe3; }
+.swarm .col.gate { flex: 0 0 29mm; background: #fff9ed; border-color: #ecd3a6; }
+.swarm .col.gate .s-title { color: #8a4a07; }
+
+/* ============ 案例卡 ============ */
+.case { margin: 5.5px 0 7px 0; padding: 6px 9px 5.5px 9px; border: 0.65px solid #d7e7e2; border-left: 3.5px solid #0f766e; border-radius: 0 7px 7px 0; background: #fcfffe; break-inside: avoid; }
+.case.amber { border-left-color: #d97706; }
+.case.blue { border-left-color: #2563eb; }
+.case .c-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 4px; }
+.case .c-no { font-family: Consolas, monospace; font-size: 8pt; font-weight: 700; color: #0f766e; letter-spacing: .5px; }
+.case .c-title { font-size: 10.0pt; font-weight: 800; color: #0b3b36; line-height: 1.34; }
+.case .pill { display: inline-block; font-size: 6.9pt; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: #e2f5ef; color: #0b6158; white-space: nowrap; vertical-align: 1px; }
+.case .pill.red { background: #fde8e6; color: #9f1f15; }
+.case .pill.amber { background: #fdeed3; color: #8a4a07; }
+.case .pill.blue { background: #e4edfd; color: #1e40af; }
+.case dl { display: grid; grid-template-columns: 32px 1fr; column-gap: 6px; row-gap: 1.5px; margin: 0; }
+.case dt { font-size: 7.8pt; font-weight: 800; color: #0f766e; padding-top: 1px; letter-spacing: .4px; }
+.case.amber dt { color: #b45309; }
+.case dd { margin: 0; font-size: 8.45pt; line-height: 1.55; color: #243b35; }
+.case dd .sep { color: #c7d8d3; margin: 0 3px; }
+.case .boundary { margin-top: 3px; padding-top: 3px; border-top: 0.5px dashed #d5e3df; font-size: 7.85pt; color: #6a5a3a; line-height: 1.52; }
+.case .boundary b { color: #8a4a07; }
+
+/* ============ 目录 ============ */
+.toc-page { page-break-after: always; break-after: page; }
+.toc-title { font-size: 19pt; color: #0b3b36; font-weight: 800; margin: 2mm 0 1mm 0; }
+.toc-sub { font-size: 8.6pt; color: #657972; margin-bottom: 7mm; letter-spacing: .4px; }
+.toc-list { width: 100%; border-collapse: collapse; }
+.toc-list td { padding: 7.3px 2px; border-bottom: 0.6px dotted #a9c7bf; font-size: 10.2pt; vertical-align: baseline; }
+.toc-list td.toc-p { width: 28px; text-align: right; font-family: Consolas, monospace; font-size: 9.5pt; color: #0f766e; font-weight: 700; }
+.toc-list td.toc-n { width: 33px; font-family: Consolas, monospace; font-size: 8.8pt; color: #6da99f; font-weight: 700; }
+.toc-list tr.main td { padding-top: 9px; font-weight: 700; color: #0d4b45; }
+.toc-list tr.sub td.toc-t { padding-left: 30px; font-size: 9.1pt; color: #435a54; font-weight: 400; padding-top: 4.5px; padding-bottom: 4.5px; }
+.toc-list tr.sub td.toc-p { font-size: 8.8pt; font-weight: 400; color: #5b7f78; }
+.toc-note { margin-top: 9mm; padding: 9px 11px; background: #f3faf8; border: 0.6px solid #cfe8e1; border-radius: 7px; font-size: 8.4pt; color: #4f6760; line-height: 1.65; }
+.toc-note b { color: #0d5a53; }
+
+/* ============ 杂项 ============ */
+.two-col { display: flex; gap: 10px; align-items: flex-start; }
+.two-col > div { flex: 1; }
+.tag { display: inline-block; font-size: 7.2pt; font-weight: 700; letter-spacing: .3px; padding: 1px 5px; border-radius: 3px; background: #eaf6f3; color: #0d6158; margin-right: 3px; }
+.hr { height: 0.6px; background: #d5e5e0; margin: 9px 0; }
+.evidence { font-size: 7.9pt; color: #5e716b; line-height: 1.55; }
+.evidence b { color: #0f5a53; }
+.checklist { list-style: none; padding-left: 0; margin: 4px 0 7px 0; }
+.checklist li { position: relative; padding-left: 15px; margin: 2.5px 0; }
+.checklist li::before { content: "▸"; position: absolute; left: 2px; top: 0; color: #14b8a6; font-size: 9pt; }
+.numlist { counter-reset: n; list-style: none; padding-left: 0; }
+.numlist li { counter-increment: n; position: relative; padding-left: 22px; margin: 4px 0; }
+.numlist li::before { content: counter(n); position: absolute; left: 0; top: 1px; width: 15px; height: 15px; border-radius: 50%; background: #0f766e; color: #fff; font-size: 7.6pt; font-weight: 700; text-align: center; line-height: 15px; }
+.keep { break-inside: avoid; }
+.pb { page-break-before: always; break-before: page; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================= 封面 ================= -->
+<div class="cover">
+  <div class="cover-top">
+    <div class="brand">
+      <div class="brand-mark">LS</div>
+      <div><div class="brand-name">LabScope</div><div class="brand-sub">实验室安全分析系统</div></div>
+    </div>
+    <div class="cover-branch">1218noon · HEAD f942752</div>
+  </div>
+
+  <div class="cover-main">
+    <div class="eyebrow">结题报告 / FINAL DEFENSE REPORT · 2026-12-19</div>
+    <h1>实验室安全风险识别<br>与自进化 Agent</h1>
+    <p class="cover-sub">把“模型看见什么”与“规则据此判什么”分开——<br>一份关于成果、未达标边界与协作方式的诚实记录。</p>
+    <div class="cover-chips">
+      <span class="chip chip-green">检测器子目标 PASS · ChemEq25 mAP@50 0.9859</span>
+      <span class="chip chip-green">流式 benchmark PASS · 9.711 FPS ≥ 1 FPS</span>
+      <span class="chip chip-red">blind_v1 FAIL · 19 张漏 8 = 42.11%</span>
+      <span class="chip chip-amber">整体安全验收 NO-GO · 策略未批准</span>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-facts">
+      <div><label>分支 / 提交</label><b>1218noon · HEAD f942752</b></div>
+      <div><label>报告日期</label><b>2026-12-19（Asia/Shanghai）</b></div>
+      <div><label>证据来源</label><b>reports/fusion · reports/team_chat · git log</b></div>
+    </div>
+    <div class="cover-note">本报告只读取证：未修改 src / tests / configs，未调用 GPU / 模型 API，未重跑 blind_v1。<br>全量 pytest 为本报告独立复跑；所有截图均来自既有真实浏览器证据，未合成、未改图。</div>
+  </div>
+  <div class="cover-rule"></div>
+</div>
+
+<!-- ================= 执行摘要 ================= -->
+<section class="page-lead" id="summary">
+  <div class="sec-head">
+    <div><div class="sec-kicker">EXECUTIVE SUMMARY</div><h2 class="sec-title">执行摘要：先给结论，再给证据</h2></div>
+  </div>
+
+  <div class="verdict red">
+    <div class="v-title">总裁决：整体安全验收 NO-GO（未达标），策略未批准</div>
+    <p>本轮交付的是一套<strong>可运行、可演示、可审计的研究原型</strong>，不是已通过真实安全验收的系统。独立检测器与流式基准有可核证据；“端到端真实风险识别”仍被 <strong>blind_v1 的 19 张漏 8（42.11% 漏报）</strong> 否决。新盲测 blind_v2 只有<strong>临时第三方复核</strong>，人工标签与授权未到，<em>不是金标、不能冻结、不能称验收</em>。</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi green"><div class="k-val">0.9859</div><div class="k-lab">ChemEq25 独立 test mAP@50</div><div class="k-note">25 类化学器材；P/R 0.949/0.963；不是整体 95%</div></div>
+    <div class="kpi green"><div class="k-val">9.711 <span style="font-size:9pt">FPS</span></div><div class="k-lab">流式处理 116 帧，p95 29.67 ms</div><div class="k-note">单案例 + benchmark GT PPE 标签；≥1 FPS PASS</div></div>
+    <div class="kpi red"><div class="k-val">42.11%</div><div class="k-lab">blind_v1 样本漏报率（8 FN / 19）</div><div class="k-note">TP11 / FP5 / FN8；Macro F1 0.7333；冻结单次 FAIL</div></div>
+    <div class="kpi"><div class="k-val">1044</div><div class="k-lab">pytest passed（本报告复跑）</div><div class="k-note">+2 skipped / 2 xfailed；27.94s；仅工程回归，非准确率</div></div>
+  </div>
+
+  <table class="tbl compact">
+    <colgroup><col style="width:23%"><col style="width:26%"><col style="width:15%"><col style="width:36%"></colgroup>
+    <thead><tr><th>验收项</th><th>最新实测</th><th>判定</th><th>口径与边界（不可外推）</th></tr></thead>
+    <tbody>
+      <tr><td><b>ChemEq25 25 类检测器</b>（独立 test）</td><td>mAP@50 <b>0.9859</b>；P 0.949 / R 0.963；mAP@50-95 0.6856</td><td class="ok">PASS（子目标）</td><td>只覆盖 25 类化学器材，不含 person/PPE，不等同于 90 类总体检测或风险链；该 test 已消费。</td></tr>
+      <tr><td><b>流式快速链路 + PPE 事件校验</b></td><td>116 帧，<b>9.711 FPS</b>，p95 29.67 ms，drop 3.3%，event_count=1</td><td class="ok">PASS（benchmark harness）</td><td>单一案例 <code>video_ppe_persist</code>；<code>yolo11n.pt</code> + benchmark GT PPE 标签；传感器 unavailable；待冻结构建复跑。</td></tr>
+      <tr><td><b>真实独立安全盲测 blind_v1</b></td><td>19 张：TP 11 / FP 5 / <b>FN 8</b>；漏报 <b>42.11%</b>；条件召回 57.89%；Macro F1 0.7333</td><td class="bad">FAIL（冻结单次，已消费）</td><td>已冻结只跑一次；禁止在其上调参、改标签或重跑。看不到图内证据的“通报标签”与图内可验证风险存在口径差。</td></tr>
+      <tr><td><b>30 张 normal 误报探针</b></td><td>4/30 样本有 FP，FPR <b>13.33%</b>（95% CI 5.45%–29.83%）</td><td class="warn">未达标 / 仅探针</td><td>来自既有 dev normal，与 dev_v1 重叠，不是独立盲测负例；高于 10% 探针口径。</td></tr>
+      <tr><td><b>19 张 EHS 清晰集条件漏报</b></td><td>0/19；Macro F1 0.7942；FP 7；但单侧 95% 漏报上界 <b>14.59%</b></td><td class="warn">小样本探针，不作验收</td><td>非盲测；来源授权未明确；增加第二意见后 0 FN 但 FP 5→7，对复核路径敏感。</td></tr>
+      <tr><td><b>blind_v2 新盲测</b></td><td>105/105 待裁决争议完成 Kimi Code 视觉第三遍；临时 yes 89 / partial 36 / no 22（含首二轮一致 42 条）</td><td class="warn">未完成：待人工标签/授权</td><td>临时标签<b>不是金标</b>；<code>freeze=false</code>、授权 pending；另有 25 条高分歧待人工复核；不得作验收或调参依据。</td></tr>
+      <tr><td><b>全量工程回归</b></td><td><b>1044 passed / 2 skipped / 2 xfailed</b> / 3 warnings（27.94s）</td><td class="ok">工程回归通过</td><td>由本报告在 HEAD f942752 独立复跑；只证明代码行为回归，不是检测/风险准确率。2 skip 为 Windows 符号链接权限门控。</td></tr>
+      <tr><td><b>整体安全验收 / 策略批准</b></td><td><code>pending_api_evaluation</code>，<code>approved=false</code>；发布裁决 NO-GO</td><td class="bad">整体 NO-GO</td><td>只能在子目标口径下宣称检测器与流式 benchmark 通过；不能宣称项目整体达标。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 1｜一页看懂验收状态。</b>来源：<code>reports/team_chat/acceptance_status.md</code>、<code>reports/fusion/POST_RELEASE_1218NOON.md</code>、<code>reports/fusion/release_readiness_round645.md</code>、<code>reports/release/README_RELEASE.md</code>；pytest 为本报告 2026-12-19 复跑结果。</div>
+
+  <div class="callout warn">
+    <span class="co-label">三条红线</span>
+    <b>① 0.9859 不是“整体检测 95% 达标”。</b>它是 25 类化学器材子集；原 90 类干净专家路由独立 test 仅 mAP@50 0.7790，且已消费。
+    <b>② 9.711 FPS 不是“完整真实风险链实时验收”。</b>它是单案例 benchmark harness，PPE 标签来自 GT，不是完整 VLM+规则+事件链，也不代表真实 PPE 精度。
+    <b>③ 测试数不是准确率。</b>1044 passed 只说明工程回归；blind_v2 临时标签不能充数，blind_v1 已冻结 FAIL、不可用来调参。
+  </div>
+
+</section>
+
+<!-- ================= 目录 ================= -->
+<section class="toc-page" id="toc">
+  <div class="toc-title">目录</div>
+  <div class="toc-sub">CONTENTS · 页码由生成脚本按实际渲染回填，非手工填写</div>
+  <table class="toc-list">
+    <tr class="main"><td class="toc-n">00</td><td class="toc-t">执行摘要：先给结论，再给证据</td><td class="toc-p" data-ref="summary">2</td></tr>
+    <tr class="main"><td class="toc-n">01</td><td class="toc-t">项目目标与验收线</td><td class="toc-p" data-ref="s1">4</td></tr>
+    <tr class="main"><td class="toc-n">02</td><td class="toc-t">系统架构：从像素到可审计结论</td><td class="toc-p" data-ref="s2">5</td></tr>
+    <tr class="main"><td class="toc-n">03</td><td class="toc-t">关键实测指标：达到了什么、没达到什么</td><td class="toc-p" data-ref="s3">7</td></tr>
+    <tr class="main"><td class="toc-n">04</td><td class="toc-t">研发问题与解决：八个真实案例</td><td class="toc-p" data-ref="s4">10</td></tr>
+    <tr class="main"><td class="toc-n">05</td><td class="toc-t">Teamwork / Swarm：如何把效率拉高</td><td class="toc-p" data-ref="s5">14</td></tr>
+    <tr class="main"><td class="toc-n">06</td><td class="toc-t">局限、未达标边界与下一步</td><td class="toc-p" data-ref="s6">17</td></tr>
+    <tr class="main"><td class="toc-n">07</td><td class="toc-t">团队分工与交付清单</td><td class="toc-p" data-ref="s7">19</td></tr>
+    <tr class="main"><td class="toc-n">A</td><td class="toc-t">附录 A：数字出处与口径对照</td><td class="toc-p" data-ref="sa">21</td></tr>
+    <tr class="main"><td class="toc-n">B</td><td class="toc-t">附录 B：关键提交、验证记录与证据索引</td><td class="toc-p" data-ref="sb">22</td></tr>
+    <tr class="main"><td class="toc-n">C</td><td class="toc-t">附录 C：未采信、无法核实与省略项</td><td class="toc-p" data-ref="sc">24</td></tr>
+  </table>
+  <div class="toc-note">
+    <b>阅读约定：</b>本报告把证据分为三层——<b>验收级</b>（冻结、独立、盲测；本轮仅 blind_v1，结果 FAIL）、<b>子目标级</b>（独立 test / benchmark harness；ChemEq25 检测器与流式速度）、<b>开发/探针级</b>（dev 影子、条件漏报、临时复核；不作为验收）。文中每个关键数字都可回到 <code>reports/</code> 下的原始报告；凡找不到出处的数字一律不写，存疑项列在附录 C。
+  </div>
+</section>
+
+<!-- ================= 01 项目目标与验收线 ================= -->
+<section class="section" id="s1">
+  <div class="sec-head"><div class="sec-no">01</div><div><div class="sec-kicker">CHAPTER 01 · GOALS &amp; ACCEPTANCE LINES</div><h2 class="sec-title">项目目标与验收线</h2></div></div>
+  <p class="lead">这一章先把“要做什么”和“什么才算做到”说清楚。验收线不是本报告事后发明的：它来自 <code>reports/team_chat/acceptance_status.md</code> 的最终验收状态与任务板。先把门槛摆在前面，后文的每个数字才知道该跟什么比。</p>
+
+  <h3><span class="h-num">1.1</span>问题与目标：不是“识别图片”，而是“可信地提示风险”</h3>
+  <p>面向高校化学 / 材料实验室，系统接收实验室图片或视频（加上可选的观测时间与传感器事件），输出风险类别、位置、时间段、风险等级、可见证据、处理建议与不确定性说明；并通过人工纠错、事件复核与策略版本机制持续改进。项目定位是<strong>教学与辅助分析</strong>：未识别到风险不代表场景安全，最终结论须经人工复核（LabScope 页面页脚原文）。</p>
+  <p>因此项目真正要守住的不是“模型说得多像”，而是三件事：<strong>（a）判定可追责</strong>——每条结论能回到图像区域、结构化事实、规则 ID、复核意见与仲裁记录；<strong>（b）不知道就说不知道</strong>——证据不足保持 <code>uncertain</code>，不能由 VLM 自由文本直出 <code>confirmed</code>；<strong>（c）不拿未经验证的标签与测试数充数</strong>——真实盲测的结果即使难看也要原样保留。</p>
+  <p>项目同时承担一条工程主线：把上述原则落进 Python 3.12 服务、LabScope Web 工作台与测试体系。本轮（分支 <code>1218noon</code>，HEAD <code>f942752</code>）的增量工作，主要不是再加一层模型，而是把已存在的“判定—复核—审计”链上的旁路与口径漏洞补上，并把“未达标”的状态如实冻结。</p>
+
+  <h3><span class="h-num">1.2</span>验收线：四条硬门槛 + 一条总裁决</h3>
+  <table class="tbl">
+    <colgroup><col style="width:19%"><col style="width:26%"><col style="width:18%"><col style="width:37%"></colgroup>
+    <thead><tr><th>验收维度</th><th>门槛 / 口径（文件所载）</th><th>本轮实测</th><th>如何理解</th></tr></thead>
+    <tbody>
+      <tr><td><b>检测器子目标</b></td><td>ChemEq25 25 类化学器材 mAP@50 ≥90% / ≥95% 原定门槛；独立 test</td><td class="ok">0.9859（PASS）</td><td>仅器材检测子目标；不外推到 90 类总体、person/PPE 或风险链。</td></tr>
+      <tr><td><b>真实独立安全盲测</b></td><td>样本漏报率 ≤5%；须为冻结的独立盲测；0 漏报时至少 59 个真实正例，样本量才支撑单侧 95% 上界 ≤5%</td><td class="bad">blind_v1：42.11%（19 张，8 FN）FAIL</td><td>19 张下即使 0 漏报，单侧 95% 上界仍 14.59%；真实独立验收未达标。</td></tr>
+      <tr><td><b>正常场景误报</b></td><td>FPR 控制目标 ≤10% 探针口径；独立 normal 目标样本量 200</td><td class="warn">normal30：13.33%（4/30 样本）</td><td>来自既有 dev normal、与 dev_v1 重叠，仅探针；不是独立盲测负例。</td></tr>
+      <tr><td><b>流式实时性</b></td><td>处理速度 ≥1 FPS（含 tracking / 规则 / 事件校验）</td><td class="ok">9.711 FPS，p95 29.67 ms（PASS）</td><td>单案例 benchmark harness；使用 benchmark GT PPE 标签，传感器 unavailable。</td></tr>
+      <tr><td><b>工程回归</b></td><td>全量 pytest 通过；不引入回归</td><td class="ok">1044 passed / 2 skipped / 2 xfailed</td><td>只说明工程链路与修复可回归，不是准确率；skip/xfail 为既有环境/严格预期项。</td></tr>
+      <tr><td><b>策略与总裁决</b></td><td>策略需完成 API 评测并获批准（<code>approved=true</code>）</td><td class="bad">pending_api_evaluation，approved=false；整体 NO-GO</td><td>任何“整体通过”表述都不成立；只能按子目标逐项陈述。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 2｜验收门槛与口径对照。</b>来源：<code>acceptance_status.md</code> §1、§4.2、§9；<code>reports/release/README_RELEASE.md</code> 发布裁决。门槛按现有文件所载口径引用，本报告不新增、不放宽、不替换验收线。</div>
+
+  <div class="callout">
+    <span class="co-label">口径提醒</span>
+    “整体 NO-GO”与“部分子目标 PASS”并不矛盾：<strong>检测器、流式 benchmark 是局部子目标；端到端真实风险识别是整体验收。</strong>只看 0.9859 或 9.711 就宣布成功，等于拿百米成绩证明高考录取。本报告的目的之一，就是让这两类结论各有各的位置。
+  </div>
+
+  <h3><span class="h-num">1.3</span>本报告采用的证据分级</h3>
+  <div class="kpi-row">
+    <div class="kpi green"><div class="k-val" style="font-size:12.5pt;line-height:1.5">验收级</div><div class="k-lab">冻结、独立、盲测</div><div class="k-note">本轮只有 blind_v1：冻结、只跑一次、已消费。结果 FAIL。不是可反复调参的验证集。</div></div>
+    <div class="kpi"><div class="k-val" style="font-size:12.5pt;line-height:1.5">子目标级</div><div class="k-lab">独立 test / benchmark harness</div><div class="k-note">ChemEq25 445 张 test、combined expert 微基准、流式 fixed2。各自有独立边界，只证明对应子目标。</div></div>
+    <div class="kpi amber"><div class="k-val" style="font-size:12.5pt;line-height:1.5">开发 / 探针级</div><div class="k-lab">dev 影子、条件探针、临时复核</div><div class="k-note">189 份 dev 影子、19 张 EHS 清晰集、30 张 normal、blind_v2 临时复核、各审计探针。只用于开发、回归、决策辅助，不作验收。</div></div>
+  </div>
+  <p class="small">这套分级贯穿全文：每个指标下面都写明它属于哪一级、来自哪个文件、分母是什么。相比“把所有能跑的测试都叫验收”，这样做会显得不够漂亮，但它是唯一能避免把失败藏起来、把子目标当整体的做法。</p>
+</section>
+
+<!-- ================= 02 系统架构 ================= -->
+<section class="section" id="s2">
+  <div class="sec-head"><div class="sec-no">02</div><div><div class="sec-kicker">CHAPTER 02 · ARCHITECTURE</div><h2 class="sec-title">系统架构：从像素到可审计结论</h2></div></div>
+  <p class="lead">一句话版本：<strong>VLM 产结构化 facts → 确定性规则判定 → 确定性证据复核 → 规则型仲裁 / 调度 → 报告与 GUI</strong>。模型只参与“看见并描述”，判定与审计留给可回放的代码。代码中的 <code>PerceptionAgent</code>、<code>RiskAnalysisAgent</code>、<code>EvidenceReviewAgent</code> 是角色名，不等于三个独立 LLM。</p>
+
+  <h3><span class="h-num">2.1</span>默认链路：谁在什么时候调用了模型</h3>
+  <div class="flow">
+    <div class="node model"><div class="n-step">01 / INPUT</div><div class="n-title">素材与上下文</div><div class="n-desc">图片 / 视频抽帧；观测时间；可选传感器事件；消融开关。</div><div class="badge">确定性预处理</div></div>
+    <div class="arrow">→</div>
+    <div class="node model"><div class="n-step">02 / FACTS</div><div class="n-title">VLM 产 facts</div><div class="n-desc">YOLO / OCR / 化学相 + 同一主 VLM 多次按需调用，产出 items、relations、PPE、试剂标签等 facts；自报 confidence / check_type 受校验。</div><div class="badge">默认唯一模型阶段</div></div>
+    <div class="arrow">→</div>
+    <div class="node det"><div class="n-step">03 / JUDGE</div><div class="n-title">规则判定</div><div class="n-desc">规则函数读 facts 判风险，不接收图片、不调模型；输出状态、等级、置信度、规则 ID 与证据链。</div><div class="badge">确定性规则</div></div>
+    <div class="arrow">→</div>
+    <div class="node det"><div class="n-step">04 / REVIEW</div><div class="n-title">证据复核</div><div class="n-desc">阈值（置信度 0.45 起、证据 ≥8 字）与证据规则；只下调或驳回，不能把不确定结论升级。写入统一仲裁。</div><div class="badge">默认 0 次模型调用</div></div>
+    <div class="arrow">→</div>
+    <div class="node audit"><div class="n-step">05 / ARBITRATE</div><div class="n-title">仲裁 / 调度</div><div class="n-desc">固定代码顺序与 if / env 开关，无 LLM 规划器；单一终裁写 input、review_opinion、selected_source、reason；可选后处理默认关或显式触发。</div><div class="badge">确定性代码</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="n-step">06 / DELIVER</div><div class="n-title">报告 · GUI</div><div class="n-desc">JSON / Markdown 报告、LabScope 工作台、事件复核队列、人审提示、审计字段与证据链。</div><div class="badge">可追溯交付</div></div>
+  </div>
+  <div class="flow-legend"><b>图 1｜默认主链。</b>箭头表示调用 / 数据顺序，不表示每个方框都调用 LLM。模型调用只默认发生在 02 阶段；06 之后的人审与可选后处理（证据规则 R1/R2、evidence_recheck、ppe_zoom、goggles veto、focused 第二意见、跨帧融合、传感器融合、forecast）独立开关，默认大多关闭，且修复后改判须写回审计。</div>
+
+  <table class="tbl compact">
+    <colgroup><col style="width:16%"><col style="width:24%"><col style="width:11%"><col style="width:49%"></colgroup>
+    <thead><tr><th>阶段 / 角色</th><th>默认实际执行者</th><th>默认调模型？</th><th>关键约束与证据</th></tr></thead>
+    <tbody>
+      <tr><td><b>感知</b></td><td><code>PerceptionAgent</code>（合并感知，同一导入的主 VLM）+ YOLO/OCR/化学相</td><td class="c warn">是</td><td>VLM 只产 facts；模型自报 findings 不进默认结论；非法 confidence / check_type 归零并记 validation_error。默认单帧最少 3 次 VLM 调用；73 份既有 API 单帧报告实测 <code>model_calls=3–6</code>，全部是同一导入模型——不是“1 次调用”，也不是三个独立模型。</td></tr>
+      <tr><td><b>风险分析</b></td><td><code>RiskAnalysisAgent</code>（规则透传）</td><td class="c ok">否</td><td><code>analysis.use_llm=false</code>；可选 LLM 只补 recommendation，不改 status / severity / confidence / evidence_chain。</td></tr>
+      <tr><td><b>证据复核</b></td><td><code>EvidenceReviewAgent</code> + 确定性阈值回退 + 单链终裁</td><td class="c ok">否</td><td><code>review.use_llm=false</code>；阈值复核与单链终裁；规则为 uncertain/rejected 的不允许升级；<code>arbitrate_findings</code> 旧双候选链不在默认路径。</td></tr>
+      <tr><td><b>证据规则 R1–R5</b></td><td><code>evidence_rules.apply_rules</code></td><td class="c ok">否</td><td>修复后 <code>strategy_current.json</code> 显式 <code>["R1","R2"]</code>，<code>DEFAULT_RULES=("R1","R2")</code>；R3/R4/R5 需显式开启；降级同步写回 arbitration、rule_status、confidence、needs_human_review 与 config.rule_findings 快照。</td></tr>
+      <tr><td><b>统筹 / 调度</b></td><td><code>pipeline</code> 固定顺序 + if / env / strategy 开关</td><td class="c ok">否</td><td>无独立“调度 Agent”实例；<code>arbitration.mode=deterministic_rules</code>。可选后处理：focused、recheck、ppe_zoom、forecast 默认关；传感器融合需事件文件；跨帧融合对视频生效。</td></tr>
+      <tr><td><b>定向第二意见</b></td><td><code>focused_review.review_image</code>：独立构造 OpenAI 兼容客户端（默认 commandcode 的 DeepSeek V4.1 Flash）</td><td class="c warn">仅显式开启</td><td><code>SAFETY_FOCUSED_DS_REVIEW</code> 默认 off。修复后即使命中，也只产出 <code>uncertain / second_opinion</code> + 人审 + 完整 arbitration，不得直出 confirmed；evidence_chain 记实际 provider / model / base_url。</td></tr>
+      <tr><td><b>本地小模型 / forecast</b></td><td>本地 qwen2.5vl:3b 仅初筛；forecast 为 numpy 后处理</td><td class="c">可选，默认关</td><td>本地小模型不得终判或独立复核（单图冒烟 9.46s、PPE/可见风险 null）；<code>RISK_FORECAST_ENABLED</code> 默认关，只写 risk_forecast / config，不改 findings，未做验收。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 3｜默认角色与模型调用边界。</b>来源：<code>pipeline_role_audit.md</code> §0、§2（审计基线 466a2cf）；<code>orchestration_model_design.md</code>；<code>p0_arbitration_fixes.md</code>。角色表回答“谁判定”，不把代码角色包装成多个独立大模型。</div>
+
+  <h3><span class="h-num">2.2</span>可审计证据链：让每一条结论都能被追问到底</h3>
+  <p>默认链路为每条规则派生结论保留 <code>finding.arbitration</code>，至少包含四段：<code>input</code>（复核前的规则候选快照：rule_id / status / severity / confidence / evidence / evidence_chain / 快通道字段）、<code>review_opinion</code>（复核意见与来源）、<code>selected_source</code>（规则保留、复核改判、疑似旁路或第二意见）、<code>reason</code>（为什么这样裁）。配合规则输出中的 <code>rule_id</code>、<code>evidence_chain</code>、<code>uncertainty</code> 与人审标记，可把终态一路追回图像位置与规则卡。</p>
+  <p>这条链在本轮之前并不完整。审计发现：<code>focused_review</code> 能在仲裁之后追加 <code>confirmed / 0.85</code> 且 <code>arbitration={}</code>；默认配置 <code>evidence_rules=[]</code> 实际关掉了 R1/R2；<code>apply_rules</code> 降级只改顶层、不回写仲裁与规则快照；<code>evidence_recheck</code>、<code>ppe_zoom</code>、goggles veto、跨帧融合也能改判而不留审计。第 4 章会逐条说明这些修复。修复后的不变量是：<strong>默认路径与已启用的后处理，凡是改变结论，都要留下“改前—改后—来源—原因”。</strong></p>
+  <div class="callout">
+    <span class="co-label">仍要诚实</span>
+    后置审计修复只覆盖已列出的后处理路径；<strong>传感器融合、forecast、temporal 的重复画面说明文本不属于风险改判</strong>，没有被强行写入 arbitration（<code>post_arbitration_audit_fix.md</code>）。<code>evidence_recheck</code>、<code>ppe_zoom</code>、goggles veto 默认仍关闭；视频跨帧融合默认开启，但 189 份单帧 dev 报告不触发。审计完整不等于业务验收通过。
+  </div>
+
+  <h3><span class="h-num">2.3</span>两条“把例外讲明白”的审计支线：shelf 快通道与 storage sidecar</h3>
+  <p><b>shelf 快通道：</b>规则实现允许“标签区域可见、GHS 不可见、置信度 ≥0.9、placement=shelf、但 label_check_complete=false”的试剂标签候选直接 confirmed，与规则文档“完整检查才确认”不一致。直接删分支的 189 份 dev 影子显示 188 份不变、仅 <code>ehs_023</code> 丢失 1 个 confirmed（real EHS 总 TP 19→18、reagent recall 1.0→0.75），但该 TP 的标注证据其实是“化学品未分类存放”，而 focused gate 给出 label_status=present。裁决因此是：<strong>暂不退役、不扩域、不降阈值，先给命中项加审计字段与人审提示</strong>（<code>fastpath=shelf_visible_region</code>、<code>label_check_complete=false</code>、<code>needs_human_review=true</code>、<code>evidence_caveat</code>、第三段 deterministic_rules 证据链），并通过模型与 UI 全链传播。189 份影子 <code>decision_changed=0</code>、<code>audit_changed=1（仅 ehs_023）</code>。UI 只在三条件同时成立时展示“Shelf 快通道审计与人审提示”，并明说“不改变本次 confirmed”。<br>
+  <b>storage sidecar：</b>为把 <code>ehs_023</code> 的召回从“标签缺失”迁到“可见未分类混放”的正确机理，先设计 <code>storage-sidecar-v1</code>：每张图一份 JSON，三态 <code>true / false / "unknown"</code>（缺字段当 unknown，绝不当 false），观察绑定 image_sha256 / source_image / zone / bbox / 确定性 observation_id；adapter 是纯函数、只增 <code>facts["storage_observations"]</code>。本轮只做到<strong>设计 + 纯函数 adapter + 64 条测试</strong>，<code>shadow/off</code>，<strong>没有接主流程、没有真实 sidecar、没有 additive / atomic-cutover shadow</strong>，shelf 退役保持 HOLD / NO-GO。</p>
+
+  <h3><span class="h-num">2.4</span>交互层 LabScope：同一套确定性结论，桌面与手机都可读</h3>
+  <figure>
+    <div class="shot-row">
+      <div class="desk"><img src="assets/desktop_1440x1000_firstscreen.png" alt="LabScope 桌面首屏 1440×1000"></div>
+      <div class="mob"><img src="assets/mobile_390x844_fullpage.png" alt="LabScope 手机整页 390×1253"></div>
+    </div>
+    <figcaption><b>图 2｜LabScope 真实浏览器截图（桌面 1440×1000 首屏；手机 390×1253 整页）。</b>Microsoft Edge 159 headless + CDP，<code>file://</code> 离线演示态，截图时 UI SHA256 前缀 <code>bb59451c…</code>（23:47 快照）；桌面首屏与手机整页分别与旧基线同哈希 <code>5e134fb5…</code> / <code>6cbe7022…</code>。图中“离线演示模式 / 本地服务离线 / 等待分析”是该证据态下的预期显示，<strong>不代表在线分析输出</strong>；未覆盖在线服务态、真实模型长文本与列表渲染。来源：<code>reports/fusion/gui_screenshot_review_assets/</code>，原图未改。</figcaption>
+  </figure>
+  <p><b>界面信息架构：</b>左侧为分析工作台、Agent 过程、分析报告、安全管理（事件复核 / 试剂登记）、模型优化（框选纠错 / 纠错反馈 / 策略版本）与模型设置；主区是上传 / 拖放、3 个样例、场景选择、运行分析与结果卡。390px 下改为抽屉导航、单列堆叠与高级设置模态；<code>gui_usability_review.md</code> 的 9 页签逐一切换显示 <code>scrollWidth=390</code>、无页面级横向溢出（<code>.page-head</code> 负 margin 造成的盒内溢出被判定为非阻塞）。</p>
+  <div class="side-fig">
+    <div class="imgwrap"><img src="assets/desktop_1440x1000_advanced_open.png" alt="高级设置模态框"></div>
+    <div class="txt">
+      <p style="margin-top:0"><b>高级设置与消融</b>：模态框在桌面与手机均不溢出；Tab 焦点留在对话框内，Esc / 点外关闭后归还触发按钮；观测时间与传感器事件 JSON 仅用于本次分析；四个消融项明确写出预期方向（如关规则检索→漏报上升、关证据复核→误报显著上升）。<strong>“关闭”按钮不会成为隐形的验收捷径</strong>——默认仍全部开启，只有显式勾选才进入消融。</p>
+      <p class="small">图 3 桌面高级设置模态（1440×1000，真实鼠标点击打开；<code>gui_screenshot_review.md</code> §5，来源 <code>gui_screenshot_review_assets/desktop_1440x1000_advanced_open.png</code>）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 关键实测指标 ================= -->
+<section class="section" id="s3">
+  <div class="sec-head"><div class="sec-no">03</div><div><div class="sec-kicker">CHAPTER 03 · MEASURED RESULTS</div><h2 class="sec-title">关键实测指标：达到了什么、没达到什么</h2></div></div>
+  <p class="lead">这一章只做两件事：把<strong>确实有证据的专项结果</strong>讲清楚，把<strong>没有达标的部分</strong>原样摆出来。每个数字都带分母、口径、来源与不能外推的边界。</p>
+
+  <h3><span class="h-num">3.1</span>检测器子目标 PASS：ChemEq25 独立 test mAP@50 0.9859</h3>
+  <div class="two-col">
+    <div>
+      <table class="tbl compact" style="margin-top:0">
+        <thead><tr><th>ChemEq25 v3（YOLO11n，25 类）</th><th class="num">数值</th></tr></thead>
+        <tbody>
+          <tr><td>数据拆分（SHA256 去重后）</td><td class="num">train 3,179 / val 893 / test 445</td></tr>
+          <tr><td>val mAP@50</td><td class="num">0.977</td></tr>
+          <tr><td><b>独立 test mAP@50</b></td><td class="num"><b>0.9859</b></td></tr>
+          <tr><td>独立 test mAP@50-95</td><td class="num">0.6856</td></tr>
+          <tr><td>独立 test Precision / Recall</td><td class="num">0.949 / 0.963</td></tr>
+          <tr><td>test_nodup 复跑（396 图 / 607 实例）</td><td class="num">mAP@50 0.98624</td></tr>
+          <tr><td>严格 mAP@50 &lt;0.95 的弱类</td><td class="num">2 类：0.9384 / 0.9384</td></tr>
+          <tr><td>旧 90 类干净专家路由独立 test</td><td class="num">mAP@50 0.7790（已消费）</td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-cap" style="margin-top:-4px"><b>表 4｜ChemEq25 检测器指标。</b>来源：<code>acceptance_status.md</code> §2；数据与权重见 <code>reports/chemeq25_*</code>、<code>models/chemeq25_yolo11n.pt</code>。</div>
+    </div>
+    <div>
+      <div class="callout green" style="margin-top:0;background:#f2fbf8;border-color:#b7e4d5">
+        <span class="co-label">为什么算 PASS</span>
+        ChemEq25 的 <b>25 类化学器材检测子目标</b>达到并超过原 ≥90% / ≥95% mAP@50 门槛（<code>acceptance_status.md</code> §2.2 原话）。这是一个<b>有独立 test、有去重复核、有弱类分析</b>的检测器结果，值得作为工程成果如实报告。
+      </div>
+      <div class="callout warn" style="margin-top:0">
+        <span class="co-label">不能外推</span>
+        • 仅 25 类化学器材，<b>不覆盖 person / PPE</b>，不能证明 90 类总体检测、VLM 风险事实、规则、事件链或误报控制达标。<br>
+        • mAP@50-95 仅 0.6856：高 IoU 定位明显弱于 mAP@50。<br>
+        • <code>test_nodup</code> 已用于选择弱类，<b>不再作为独立确认集</b>；<code>conical_flask</code> 与 <code>test_tube_holder</code> 仍为弱项，40 张定向补数的门控（T17）未满足、继续阻塞。<br>
+        • 该 445 张 test 本次验收后应视为<b>已消费</b>；combined config 仍为 <b>opt-in</b>，不是默认配置。
+      </div>
+    </div>
+  </div>
+  <p><b>combined expert 性能与回退：</b>75 图 × 3 轮微基准中，base90 / chemeq25 / combined 三模式的 CPU FPS 为 7.06 / 36.44 / <b>5.39</b>，CUDA FPS 为 69.42 / 80.88 / <b>39.75</b>，均 ≥1 FPS；CUDA combined 为 25.16 ms/帧、p95 55.75 ms，PyTorch 峰值显存 200.9 MiB allocated / 326.0 MiB reserved。缺 config、坏分支权重均回退为 <code>source=yolo</code>，输出与 base90 一致；<b>残留风险</b>是坏分支权重每次调用仍先重载 base90 expert 再失败，持续故障时延迟与内存峰值反复出现，且 combined 同时持有三个模型实例。性能与回退 PASS 只证明工程可用性，不以框数推断 precision / recall。</p>
+
+  <h3><span class="h-num">3.2</span>流式快速链路 benchmark PASS：116 帧 9.711 FPS、p95 29.67 ms</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+    <thead><tr><th>指标（fixed2 最新基准）</th><th>实测 / 判定</th></tr></thead>
+    <tbody>
+      <tr><td>视频 / 案例</td><td><code>video_ppe_persist</code>，单一案例；处理 <b>116 帧</b>（输入 120，drop 4）</td></tr>
+      <tr><td><b>Analysis FPS</b></td><td><b>9.711 FPS</b> → ≥1 FPS 门槛 <span class="ok">PASS</span></td></tr>
+      <tr><td>延迟 p50 / p95</td><td>23.93 ms / <b>29.67 ms</b></td></tr>
+      <tr><td>Drop rate</td><td>3.3%（4/120）</td></tr>
+      <tr><td>事件校验</td><td><code>event_count=1</code>（<code>ppe_missing</code>）；README overall passed；case 仍标记 <code>degraded</code></td></tr>
+      <tr><td>失败对照</td><td>此前基准 118 帧 9.889 FPS，但 <code>event_count=0</code>、整体 failed / degraded；fixed2 修复了 PPE 事件校验</td></tr>
+      <tr><td>使用条件</td><td><code>yolo11n.pt</code> + <b>benchmark GT PPE labels</b>；YOLO 只提供 person boxes；<b>不是</b> ChemEq25 combined，也不是完整 VLM 风险链；sensor provider 仍 unavailable；slow tasks 仍为 simulated sleeps</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 5｜流式 benchmark 结果与边界。</b>来源：<code>acceptance_status.md</code> §3、<code>reports/streaming/benchmark_real_yolo_realtime_fixed2/README.md</code>。PASS 只覆盖该 benchmark harness 的速度、tracker、规则与预期事件 gates；冻结构建仍需复跑并保存 manifest。</div>
+  <div class="callout warn"><span class="co-label">口径</span>“≥1 FPS 有证据”与“完整实时安全监控已验收”是两件事。9.711 FPS 证明的是：在固定单案例、GT PPE 标签与 benchmark harness 条件下，快速链路能稳定触发 1 个 PPE 事件并达到门槛；它不能证明真实视频里 PPE 检测精度、传感器融合、VLM 风险链或多种事件均达标。</div>
+
+  <h3><span class="h-num">3.3</span>端到端盲测 blind_v1：FAIL，19 张漏 8 = 42.11% 漏报</h3>
+  <div class="verdict red">
+    <div class="v-title">这是本报告最重要的一组数字：真实独立盲测未达标</div>
+    <p>blind_v1 以全新来源构建、<strong>冻结后只跑一次</strong>，共 19 张风险样本（0 张 normal）。结果 <strong>TP 11 / FP 5 / FN 8</strong>，样本漏报率 <strong>42.11%</strong>，条件召回 <strong>57.89%</strong>，Macro P/R/F1 = <strong>0.900 / 0.650 / 0.7333</strong>；已冻结、已消费，<strong>禁止在其上改标签、阈值、提示词或规则后重跑</strong>。</p>
+  </div>
+  <div class="two-col">
+    <div>
+      <table class="tbl compact" style="margin-top:0">
+        <thead><tr><th>blind_v1 主要指标</th><th class="num">数值</th></tr></thead>
+        <tbody>
+          <tr><td>风险 / normal 样本</td><td class="num">19 / 0</td></tr>
+          <tr><td>TP / FP / FN</td><td class="num"><b>11 / 5 / 8</b></td></tr>
+          <tr><td>样本漏报率</td><td class="num"><b>42.11%</b></td></tr>
+          <tr><td>条件召回</td><td class="num">57.89%</td></tr>
+          <tr><td>Macro P / R / F1</td><td class="num">0.900 / 0.650 / 0.7333</td></tr>
+          <tr><td>Micro P / R / F1</td><td class="num">0.6875 / 0.5789 / 0.6286</td></tr>
+          <tr><td>Macro F1 bootstrap 95% CI</td><td class="num">0.451–0.900（500 次）</td></tr>
+          <tr><td>漏报率 CP 95% CI</td><td class="num">19.71%–67.38%</td></tr>
+          <tr><td>召回 CP 95% CI</td><td class="num">32.62%–80.29%</td></tr>
+          <tr><td>弃权率</td><td class="num">26.32%</td></tr>
+          <tr><td>平均耗时</td><td class="num">63.37 s/样本</td></tr>
+          <tr><td>run manifest</td><td class="num">commit 1a536f5d…；dirty=true</td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-cap" style="margin-top:-4px"><b>表 6｜blind_v1 总指标。</b>来源：<code>reports/risk_parallel/real_ehs_blind_v1/metrics.json</code>，转引自 <code>acceptance_status.md</code> §4.4；run manifest 含 diff SHA256。</div>
+    </div>
+    <div>
+      <table class="tbl compact" style="margin-top:0">
+        <thead><tr><th>风险类型</th><th class="num">TP / FP / FN</th><th class="num">Recall</th><th class="num">支持数</th></tr></thead>
+        <tbody>
+          <tr><td><code>flammable_near_heat</code></td><td class="num">4 / 1 / 1</td><td class="num">0.80</td><td class="num">5</td></tr>
+          <tr><td><code>reagent_management</code></td><td class="num">7 / 0 / 7</td><td class="num"><b>0.50</b></td><td class="num">14</td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-cap" style="margin-top:-4px"><b>表 7｜blind_v1 逐类表现。</b>14 个 reagent 样本是主要失分点。</div>
+      <h4>失败模式（来自冻结结果分析，只用于 blind_v2 设计）</h4>
+      <ul class="checklist" style="font-size:8.8pt">
+        <li><b>“通报标签”与“图内可验证风险”有口径差</b>：7 个 <code>reagent_management</code> FN 中，多数是通报里的分类 / 存放问题，图内没有明显标签或容器证据。</li>
+        <li><b>看到了却未升级</b>：<code>blind_008</code> 图内可见未标注液体容器，报告只形成“未确认试剂 / 物品”事实，未升级为 reagent finding。</li>
+        <li><b>试剂混淆</b>：3 条 reagent 被误归为 <code>spill_or_obstruction</code> 1、<code>flammable_near_heat</code> 1、<code>food_or_drink</code> 1。</li>
+      </ul>
+    </div>
+  </div>
+  <p><b>统计不确定性也要说清：</b>n=19 时即使 0 漏报，单侧 95% 上界仍是 14.59%；本轮 8/19 漏报的点估计 42.11%，CP 95% CI 为 19.71%–67.38%，区间宽说明小样本下精确值不确定，但<strong>点估计与区间都不支持“≤5% 漏报”</strong>。blind_v1 的失败不是可以靠再跑几次“调好”的波动——它已冻结且只跑一次，任何重跑都违反协议。下一步只能按预注册协议做 blind_v2，并等人工标签 / 授权。</p>
+
+  <h3><span class="h-num">3.4</span>开发 / 探针级证据与 blind_v2 状态：都不能当验收</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:20%"><col style="width:30%"><col style="width:14%"><col style="width:36%"></colgroup>
+    <thead><tr><th>组 / 探针</th><th>实测</th><th>性质</th><th>为什么不能算验收</th></tr></thead>
+    <tbody>
+      <tr><td><b>19 张 EHS 清晰集</b>（final2）</td><td>TP/FP/FN = 19/7/0；条件漏报 0%；Macro F1 0.7942；平均 39.75 s/样本</td><td class="warn">小样本探针</td><td>来自此前 28 张 EHS probe 的“图内可验证”子集，经 15→19 张迭代，<b>不是冻结盲测</b>；0/19 的单侧 95% 漏报上界 14.59%。同一 19 张在 expanded 版为 18 TP / 1 FN（5.26%）；final2 加第二意见后 0 FN 但 FP 5→7，对复核路径敏感。来源许可未明确，仅研究评测候选。</td></tr>
+      <tr><td><b>30 张 normal 误报</b></td><td>FP findings / 样本 = 5 / 4；FPR <b>13.33%</b>；abstain 5/30；平均 44.57 s/样本</td><td class="bad">未达标 / 仅探针</td><td>来自既有 Commons dev normal，与 dev_v1 重叠，不是独立盲测负例；精确 95% CI 5.45%–29.83%；高于 10% 探针口径。新增 FP 来自既有 PPE / 食物 / 通道规则。</td></tr>
+      <tr><td><b>blind_v2</b></td><td>105/105 待裁决争议完成 Kimi Code 视觉第三遍；临时 yes 89 / partial 36 / no 22（含首二轮一致 42 条）；25 条高分歧待人工复核</td><td class="warn">未完成</td><td>临时标签<b>不是金标</b>（not gold）；授权 pending、<code>freeze=false</code>；人工复核输入包括高分歧联系表、空白复核模板、优先 provisional-no 漏报复核队列。禁止把临时标签当验收结果或调参依据。</td></tr>
+      <tr><td><b>189 份 dev 影子</b>（shelf audit）</td><td>clean 140 / normal 30 / real EHS 19；<code>decision_changed=0</code>；<code>audit_changed=1</code>（仅 ehs_023）；confirmed 数 35→35、6→6、14→14</td><td class="warn">离线重放</td><td>是对既有 dev 报告的离线规则重放，不是新盲测；只对既有 dev 集负责，不能宣称线上绝无 FP。</td></tr>
+      <tr><td><b>R1/R2 默认开启影子</b></td><td>189 份既有 dev 的 final findings 无任何条目命中 R1/R2（affected=0）；clean 57 / normal 6 / real EHS 29 confirmed 不变</td><td class="warn">dev 影子</td><td>说明启用不改变这 189 份既有判定，不构成新盲测；默认开启正确性由契约测试与探针验证。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 8｜开发 / 探针级证据一览。</b>来源：<code>acceptance_status.md</code> §4–§5、§9；<code>POST_RELEASE_1218NOON.md</code>；<code>shelf_audit_implementation.md</code>；<code>p0_arbitration_fixes.md</code>；<code>swarm_blindv2_integrity.md</code> 等。</div>
+
+  <h3><span class="h-num">3.5</span>工程回归：本报告实测 1044 passed / 2 skipped / 2 xfailed</h3>
+  <p>本报告在分支 <code>1218noon</code>、HEAD <code>f942752</code> 的既有工作树上独立复跑全量测试：<code>.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider</code> → <strong>1044 passed, 2 skipped, 2 xfailed, 3 warnings in 27.94s</strong>。与 <code>POST_RELEASE_1218NOON.md</code> 记载的“1044 passed / 2 skipped / 2 xfailed”一致。2 个 skipped 为 Windows 无创建符号链接权限的既有环境门控（task-7 仍待有权限环境复验）；2 个 xfailed 为仓库既有 strict-xfail 项（<code>_error</code> 残留 / hard override 专家路径）；3 条 warning 来自 <code>src/calibration.py</code> 的 <code>numpy.trapz</code> 弃用提示。</p>
+</section>
+
+<!-- ================= 04 研发问题与解决 ================= -->
+<section class="section pb" id="s4">
+  <div class="sec-head"><div class="sec-no">04</div><div><div class="sec-kicker">CHAPTER 04 · ENGINEERING CASES</div><h2 class="sec-title">研发问题与解决：八个真实案例</h2></div></div>
+  <p class="lead">这一章不讲“模型多聪明”，而讲八个真实翻车点：它们分别破坏了<strong>评测可信度、设置真实性、密钥边界、判定链完整性、存储校验与界面可用性</strong>。每个案例按“症状与证据 → 根因 → 修复 → 验证 → 剩余边界”记录；修复均落在 <code>1218noon</code> 的小提交里，没有借修复重跑 blind_v1 或调用真实模型 API。</p>
+
+  <div class="case blue">
+    <div class="c-head"><span class="c-no">CASE 01</span><span class="c-title">先立规矩：不拿未验证标签充数，不让评测口径漂移</span><span class="pill blue">评测治理</span></div>
+    <dl>
+      <dt>症状</dt><dd>项目早期的高测试数、dev 集成绩与“真实独立效果”混在一起：normal 30 张来自既有 dev normal（与 dev_v1 重叠），<code>test_nodup</code> 被用于挑弱类后仍被当作确认集，blind_v1 则是一次性冻结盲测。若把这些都叫“验收”，结论会系统性偏乐观。</dd>
+      <dt>护栏</dt><dd>评测前预标入口防泄漏、holdout 排除 dev CSV；训练入口要求 <code>human_confirmed</code> GT；评测遇未知 status / 重复 <code>sample_id</code> 硬失败；统一 warning / alert 的评测口径与渲染；事件保持稳定身份；<b>blind_v1 冻结单次、已消费、禁止调参重跑</b>；blind_v2 临时标签明确 not gold、<code>freeze=false</code>、授权 pending，人工复核输入单独成册。<span class="sep">·</span>来源：<code>acceptance_status.md</code> §6、§9；<code>POST_RELEASE_1218NOON.md</code>。</dd>
+      <dt>结果</dt><dd><b>blind_v1 原样报告 FAIL（42.11% 漏报）；0.9859 只写在 25 类检测器子目标名下；normal 13.33% 写“未达标 / 仅探针”。</b> 1044 passed 不被当成准确率；blind_v2 临时 yes 89 / partial 36 / no 22 不被当成验收。</dd>
+    </dl>
+    <div class="boundary"><b>边界：</b>这些是流程与口径护栏，不改变 blind_v1 的失败结果；真正的独立验收仍须 blind_v2 完成人工标签、授权与冻结后只跑一次。</div>
+  </div>
+
+  <div class="case">
+    <div class="c-head"><span class="c-no">CASE 02</span><span class="c-title">“保存成功”却不生效：GUI 模型设置被环境变量静默覆盖</span><span class="pill red">设置页 blocker</span></div>
+    <dl>
+      <dt>触发</dt><dd><code>gui-usability-review</code> 的真实探针（临时根 + Flask test client，未改源码）。仓库默认检出带 <code>.env</code>，其中 <code>SAFETY_LLM_API_KEY</code> 非空并设置 <code>BASE_URL / MODEL / IMAGE_FORMAT</code>（智谱 GLM）。页面提交 <code>https://api.moonshot.cn/v1 / kimi-latest / 新 Key / data_uri</code> → HTTP <b>200</b>，<code>configs/llm_config.json</code> 确实写入新值；但响应与后续 <code>load_llm_settings</code> 仍是 <code>bigmodel / glm-4v-flash / base64 / key_source=env</code>，界面还提示“设置已保存。下次分析使用新配置”。干净环境（探针 B）保存链路本身可用。</dd>
+      <dt>根因</dt><dd><code>src/llm.py</code> 在 import 时加载 <code>.env</code>，<code>load_llm_settings</code> 让 env 覆盖四项；设置页无条件写成功文案，未暴露真实生效来源；同时缺 Kimi Code 预设、缺按角色分模型。</dd>
+      <dt>修复</dt><dd>提交 <code>8aaca00</code>：新增 <code>override_env</code> 显式开关（<b>默认 false，保持 env 优先</b>）；只有用户勾选“允许此页配置覆盖环境变量”并保存后才由页面接管；已有 env Key 时必须重输 Key，避免把 env Key 复制进 config；返回 <code>override_env</code> 与 <code>key_source</code>，保存成功文案区分“env 仍优先”与“此页已接管”；新增 Kimi Code 预设（<code>https://api.kimi.com/coding/v1</code>、<code>k3.1-pro</code>、<code>data_uri</code>）。</dd>
+      <dt>验证</dt><dd><code>tests/test_gui.py</code> 17 passed；全量当时 1005 passed / 2 skipped / 2 xfailed；覆盖“默认 env 优先不变、override 后保存生效且 key_source=config、保存不回显 Key、已有 env Key 时空 Key 覆盖返回 400”。未改真实 <code>.env</code> 或真实 <code>llm_config.json</code>。</dd>
+    </dl>
+    <div class="boundary"><b>边界：</b>只解决“配置来源与生效可观察性”。当前仍是<b>一套共享模型配置</b>，无 per-role 模型；Kimi Code 预设未经真实视觉流水线验收；“连接测试”只测文本，不等于视觉可用。</div>
+  </div>
+
+  <div class="case">
+    <div class="c-head"><span class="c-no">CASE 03</span><span class="c-title">换端点却把旧 Key 带走：<code>********</code> 不是“新 Key”</span><span class="pill red">密钥边界</span></div>
+    <dl>
+      <dt>症状</dt><dd><code>api-settings-smoke</code> 在基线 <code>466a2cf</code> 实测：<code>api_key</code> 填掩码 <code>"********"</code> 并更换 <code>base_url</code> 时，<code>POST /api/settings</code> 返回 200，<b>旧保存 Key 被绑定到新端点</b>；<code>POST /api/settings/test</code> 更把旧 Key 作为 <code>Authorization: Bearer</code> 发往新 URL。另一侧：env Key 存在时，提交空 Key 会清掉 config 旧 Key，提交掩码会把 env Key 写进本地 config 明文。正常 GUI 留空发送 <code>""</code> 能被 400 挡住，但接口层可被掩码绕过。</dd>
+      <dt>根因</dt><dd>原逻辑只判断“提交的原始 Key 字符串非空”，而 <code>"********"</code> 是 truthy；随后校验层又把掩码映射回 <code>current["api_key"]</code>，并回退到 env 生效 Key。保存与连接测试两端都没有“换端点 = 必须显式重新输入新 Key”的守卫。</dd>
+      <dt>修复</dt><dd><code>settings-security-hardening</code>（提交并入 <code>6516fb8</code>）：新增 <code>_placeholder_api_key()</code> 把 <code>""</code>、纯空白、<code>"********"</code> 统一视为“未重新输入”；<code>_saved_llm_settings()</code> 只读 config 旧 Key、不叠加 env；保存 / 测试两端：提交的 base 与当前生效 base 不同且 Key 为占位 → <b>400，零 <code>urlopen</code>，配置逐字节不变</b>；只有显式非空、非掩码的新 Key 才允许换端点；占位 Key 永不读取 env Key 回填 config。尾斜杠仅归一化、不视为换端点。</dd>
+      <dt>验证</dt><dd>新增 14 个测试函数（参数化后 20 条），<code>tests/test_gui.py</code> <b>37 passed</b>；全量 <b>1033 passed / 2 skipped / 2 xfailed</b>（19.80s）。全部使用临时根、<code>*.invalid</code> 假地址、假 Key 与进程内 fake <code>urlopen</code>，没有真实网络/Key；响应均脱敏。</dd>
+    </dl>
+    <div class="boundary"><b>边界：</b>显式提交新 Key 发往新端点是设置接口的正常功能，不是漏洞；本地 <code>llm_config.json</code> 仍是明文存储（Windows 上 chmod 基本无效），属本地教学原型的已知风险；真实网络 / TLS / 供应商兼容不在该任务范围。</div>
+  </div>
+
+  <div class="case">
+    <div class="c-head"><span class="c-no">CASE 04</span><span class="c-title">换了模型，Pool 还在用旧 LLM：300 秒缓存里的“幽灵配置”</span><span class="pill amber">缓存失效</span></div>
+    <dl>
+      <dt>症状</dt><dd><code>PipelinePool</code> 的缓存键包含 root、strategy、strategy digest、构造参数，却<b>不含 LLM 配置</b>；默认 idle TTL 300s。此前分析过时，用户在 GUI 保存新的 provider / base_url / model / Key 后，下一次分析可能继续复用旧 pipeline、旧 <code>self.llm</code>，最长约 300 秒。设置页的“下次分析使用新配置”因此与运行时脱节。</dd>
+      <dt>修复</dt><dd><code>pool-llm-cache</code>（并入 <code>6516fb8</code>）：每次 <code>analyze</code> 读取当前生效配置，把 <code>provider / base_url / model / image_format / Key 的 SHA-256 摘要 / override_env</code> 六项的摘要作为缓存键末段；任一变化即新建 pipeline，并<b>立即退役同项目下旧摘要实例</b>——空闲的立即 <code>close()</code>，正在服务的等请求结束再关闭，创建中的交给原请求后销毁；Key 明文不进缓存键、<code>stats()</code> 或日志；既有命中 / LRU / 并发 / 异常销毁语义保留。</dd>
+      <dt>验证</dt><dd>新增 5 条回归（六字段逐项变更、env 变化与 override_env、跨策略退役、in-flight 延迟关闭、创建中被顶替仍服务创建者），<code>tests/test_runtime.py</code> 共 16 条；最终定向 57 passed、全量 <b>1032 passed</b>（19.38s）。另有内存并发压力探针：8 worker 各 80 次 + 最终 1 次，约每 0.5 ms 切配置 → <b>641 请求、0 异常 / 0 超时 / 0 destroy 错误，630 creates / 68 hits / 629 destroys，结束后 pool_size=1</b>，最终请求拿到最终配置。</dd>
+    </dl>
+    <div class="boundary"><b>边界：</b>仅覆盖六个 GUI / 生效字段；temperature、max_tokens、reasoning_effort、timeout、retries、direct_hosts 不在缓存键范围；未调用真实模型；保存时已有排队旧请求可能按启动快照创建临时旧配置，属固有竞态（新请求不会复用，并会在下一次未命中时退役）。</div>
+  </div>
+
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">CASE 05</span><span class="c-title">第二意见不能当终判，默认关闭不能假装开启：focused、R1/R2 与审计断链</span><span class="pill amber">判定链 P0</span></div>
+    <dl>
+      <dt>触发</dt><dd><code>focused-review-audit</code> 与 <code>pipeline-role-audit</code> 两条只读审计线（行号基线 <code>466a2cf</code>，探针使用真实 <code>_analyze_frame</code> 与合成 fixtures，不触网/不跑 blind）独立复现同一组问题；<code>orchestration-design</code> 交叉回执确认三点，无修正。</dd>
+      <dt>发现</dt><dd><b>F1：</b>focused 在确定性复核 / 仲裁之后独立追加，命中即写 <code>status=confirmed、confidence=0.85、arbitration={}</code>，绕过风险规则与仲裁；即使 R1 已把同文本规则候选降为 uncertain，focused 条目仍可 confirmed。<b>F2：</b><code>strategy_current.json</code> 的 <code>evidence_rules=[]</code> 覆盖 fallback，探针 spy 到 <code>enabled_arg=[]</code>，R1/R2 <b>实际全关</b>，与注释 / 单测口径相反。<b>F3：</b><code>apply_rules</code> 降级只改顶层 status 等字段，<code>arbitration</code> 原样保留“confirmed / rules”，<code>rule_status</code> 仍 confirmed、confidence 0.9、needs_human_review=false，<code>config.rule_findings</code> 快照也仍是 confirmed。<b>F4：</b>focused 的 <code>source="commandcode"</code> 为硬编码、confidence 固定 0.85，无 provider / model / 独立来源 / 人审标记；默认 focused 确实关闭（F1 未在默认路径触发），但它是可由环境变量开启的活跃旁路。</dd>
+      <dt>修复</dt><dd><b>提交 <code>50eb060</code>（P0 裁决链）：</b>focused 命中保留候选等级供人审，但终态只产出 <code>uncertain / second_opinion / needs_human_review=true</code>，每条带完整 <code>arbitration</code>（<code>selected_source=focused_second_opinion</code>、<code>independent_verified=false</code>、原因“未经风险规则与统一仲裁不得直接 confirmed”），<code>evidence_chain</code> 记实际 provider/model/base_url（不记 Key）；R1/R2 在 <code>strategy_current.json</code> 与 <code>DEFAULT_RULES</code> 显式统一开启（R3–R5 需显式），pipeline 用 <code>DEFAULT_RULES</code>；<code>apply_rules</code> 降级写回 arbitration 的 <code>review_opinion / selected_source / reason / post_arbitration.before/after</code>，同步 <code>rule_status=uncertain</code>、<code>confidence≤0.49</code>、<code>needs_human_review=true</code> 与 <code>config.rule_findings</code> 快照。<b>提交 <code>f942752</code>（后置审计）：</b><code>evidence_recheck</code> 降级、<code>ppe_zoom</code> 规则重入 / 第二意见、goggles veto、跨帧瞬时降级与持续加成，分别写 <code>arbitration</code> / <code>post_arbitration</code> 审计。</dd>
+      <dt>验证</dt><dd>P0 定向 4 个测试文件 <b>166 passed</b>；修复后重跑 focused 探针：R1 命中 → status/severity/rule_status=uncertain、confidence=0.49、needs_human_review=true、selected_source=<code>evidence_rule:R1</code>、快照同步 uncertain；focused 条目为 uncertain/second_opinion 且 arbitration 非空。189 份 dev 报告只读影子：R1/R2 对 final findings 命中 <b>affected=0</b>（clean 57 / normal 6 / real EHS 29 confirmed 不变）。后置审计新增 6 + 2 条测试；全量 <b>1044 passed / 2 skipped / 2 xfailed</b>（3 warnings）。</dd>
+    </dl>
+    <div class="boundary"><b>边界：</b>evidence_recheck、ppe_zoom、goggles veto、focused 默认仍关闭；跨帧融合默认开但 189 份单帧报告不触发；只读影子不是新盲测。F4 的“独立性”目前只做到<b>如实标记未独立</b>，统一 roles 注册表、异 provider/异凭据校验与预算/超时适配器仍未实现；focused 即使开启也只能人审、不能独立升级。</div>
+  </div>
+
+  <div class="case blue">
+    <div class="c-head"><span class="c-no">CASE 06</span><span class="c-title">校验写在 <code>load_sidecar</code>，却从 <code>observation_to_fact</code> 旁路：storage adapter 统一入口</span><span class="pill blue">负例交叉确认</span></div>
+    <dl>
+      <dt>负例</dt><dd><code>storage-negative-probe</code> 直接调用 <code>observation_to_fact({}, obs)</code> 与 <code>observation_to_fact(facts, [obs])</code>：一条 <code>source="vlm"</code>、<code>observation_id="obs_arbitrary"</code>、<code>check_type="label"</code>、无 <code>zone</code> 的记录被<b>接受</b>并写入 <code>facts["storage_observations"]</code>；同一记录经 <code>load_sidecar</code> 则被拒绝（<code>SidecarError: observations[0]: source must be 'storage_precheck'</code>）。<code>storage-schema-review</code> 交叉确认：两种调用形式均绕过 load 入口的 source / check_type / source_image / zone / 确定性 ID 校验，负例成立、定级 blocker；既有 258–272 行测试只覆盖 load 入口、未覆盖 adapter 旁路。</dd>
+      <dt>根因</dt><dd>adapter 只做 tri-state 与 <code>subject_instance_ids</code> 归一化，没有复用 <code>_normalize_observation</code>；列表入口也没有重复 ID 检查，<code>observation_to_fact(facts, None)</code> 还会把 facts 误当 observation。</dd>
+      <dt>修复</dt><dd><b><code>b3c9c2c</code>：</b>单条与列表入口都必须带 <code>image_sha256 / source_image / image_size</code> 上下文并逐条复用 <code>_normalize_observation</code>；列表加 <code>seen_ids</code>，重复 ID 整批拒绝；单条省略形式仅当首参确实含 source/check_type/zone 才接受；<code>facts.source_image</code> 存在时必须与上下文一致；拒绝 <code>unknown/unclear/unspecified/未知/不详/无法确定</code> 等不可定位 zone；保留深拷贝、只增不覆盖。<b><code>466a2cf</code>：</b>拒绝 <code>unknown area / N/A / 未知区域 / 看不清</code> 等 location；<code>source_image</code> strip 后非空并与 observation/facts/上下文绑定；bbox 的 120 与 120.0 归一为同一 observation_id；未声明字段白名单（拒绝 <code>spill_or_obstruction / status / unexpected_flag</code> 等透传）。</dd>
+      <dt>验证</dt><dd>sidecar 测试 <b>43 → 53 → 64 passed</b>；负例实测当前返回 <code>SidecarError: observations[0]: source must be 'storage_precheck'</code>；全量在 boundary 修复时为 <b>953 passed / 2 skipped / 2 xfailed</b>（3 warnings）；<code>git diff --check</code> 通过；语义加固报告记录轻量复核指出的 R1 旁路已关闭。</dd>
+    </dl>
+    <div class="boundary"><b>边界：</b>纯函数 adapter，<b>shadow/off、不接主流程</b>；没有真实 sidecar、没有采集真实 observation（当前=0）、未做 additive / atomic-cutover shadow；<code>produced_by</code> 只是元数据，仍不能证明真实生产链；受控 provenance runner / 验签 / release registry 尚未实现。shelf 退役继续 HOLD。</div>
+  </div>
+
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">CASE 07</span><span class="c-title">证据机理有争议，也不能一刀切删掉：shelf 快通道保留 + 审计 + 退役 HOLD</span><span class="pill amber">召回 vs 可审计</span></div>
+    <dl>
+      <dt>触发</dt><dd><code>kimi_audit_rules.md</code>（Kimi Code <code>k3.1-pro</code>）指出 shelf fast-confirm 可疑：<code>placement=shelf</code>、标签区域可见、GHS 不可见、置信度 ≥0.9、<code>label_check_complete=false</code> 时可直接 confirmed，而规则卡写的是“完整检查才确认”。lead 没有直接照做，而是先在 189 份既有 dev 报告上做禁用影子。</dd>
+      <dt>证据</dt><dd>140 clean changed=0、30 normal changed=0、19 real EHS <b>changed=1</b>：仅 <code>ehs_023</code> 丢失 confirmed <code>reagent_management</code>；按唯一 diff 推导，real EHS 总 TP 19→18、FN 0→1、reagent TP 4→3 / FN 0→1 / recall 1.0→0.75、样本漏报 0→5.26%。但该 TP 的机理并不可靠：focused gate 给 <code>has_label_issue=false、has_storage_issue=true</code>，容器多为 <code>label_status=present</code>；人工标签证据其实是“化学品未分类存放”。</dd>
+      <dt>裁决</dt><dd><b>保留 shelf 召回安全网、冻结触发域（不扩 placement/状态、不降阈值），同时补齐审计：</b>命中项带 <code>fastpath=shelf_visible_region</code>、<code>label_check_complete=false</code>、<code>needs_human_review=true</code>、<code>human_review_reason / prompt / evidence_caveat</code>，第三段 <code>deterministic_rules</code> 证据链记录 fastpath、linkage、precheck item id；字段经 <code>RiskFinding</code> / agents / arbitration input 全链传播。UI 仅当 <code>fastpath</code> + <code>label_check_complete=false</code> + <code>needs_human_review=true</code> 三条同时成立才默认展开“Shelf 快通道审计与人审提示”，明说“不改变本次 confirmed”。</dd>
+      <dt>验证</dt><dd>189 份影子：<b>decision_changed=0</b>（confirmed 35→35 / 6→6 / 14→14），<b>audit_changed=1</b>（仅 ehs_023）；real EHS 19/19 TP、reagent 4/4 TP 保留。新增规则 / 集成测试后全量 <b>898 passed</b>；UI 后 <b>900 passed</b>；真实浏览器 <code>labscope_behavior_smoke.mjs</code>：<code>shelfAuditShown=true</code>、<code>normalFindingHasNoShelfAudit=true</code>，其余上传 / 拖放 / 焦点行为回归通过。退役评审结论 <b>HOLD / NO-GO</b>：不得删除或加硬门；仅当 storage 真 sidecar 实现并依次过 additive、atomic-cutover 全部门（140 / 30 / 19 changed=0，唯 ehs_023 机理替换且仍 confirmed）才允许原子切。</dd>
+    </dl>
+    <div class="boundary"><b>边界 / 证据缺口：</b>本报告未在仓库找到 shelf 审计 UI 的静态截图；<code>shelf_audit_ui.md</code> 记录的是真实浏览器冒烟结果（见上），本报告如实转述、<b>不伪造截图</b>。189 份是既有 dev 离线重放，不是新盲测；ehs_023 仍依赖 shelf 快通道；storage 仅设计 + adapter，<b>没有真实 sidecar、未通过 additive / cutover</b>，shelf 仍 HOLD。</div>
+  </div>
+
+  <div class="case">
+    <div class="c-head"><span class="c-no">CASE 08</span><span class="c-title">看得见的焦点、点得准的按钮：F-01 / F-02 修复与“首屏像素不变”</span><span class="pill red">可访问性</span></div>
+    <dl>
+      <dt>触发</dt><dd><code>gui_screenshot_review</code> 用真实 Edge 159 headless（1440×1000 与 390×844，CDP）发现：<b>F-01</b> <code>#panel-result</code> 可 Tab 聚焦，但 <code>.panel:focus{outline:none}</code> 把环清掉；桌面第 5 次 Tab 后截图与首屏逐字节同哈希（无任何反馈），手机第 4 次 Tab 后浏览器为露出 1013px 高面板把 <code>scrollY</code> 从 0 自动滚到 <b>161px</b>，顶栏与标题滚出视口且无焦点环。<b>F-02</b> 触控目标偏小：<code>换一组</code> 55×19.2px、手机帮助仅 17×25px。<b>F-03</b> 既有移动端 smoke 的 <code>inner</code> 两条是负 margin 与读屏隐藏节点造成的假阳性，并非真实溢出。</dd>
+      <dt>修复</dt><dd><code>gui-a11y-focus</code>（并入 <code>6516fb8</code>，仅改 <code>ui/index.html</code> +8/−2 与新增 <code>tests/test_gui_a11y.py</code>）：<code>.panel:focus:not(:focus-visible){outline:none}</code>；<code>#panel-result:focus-visible</code> 3px 青色实线环 + <code>outline-offset:3px</code> + 柔和外晕；<code>#panel-result{scroll-margin-top:240px}</code>（大于桌面面板顶 197.2px 与手机 161.1px，Chrome 计算滚动量被钳到 0）；<code>#swapSamples</code> 以等量内边距/负外边距把热区从 55×19.2 扩到 <b>71×39.2px</b>，手机 <code>#help</code> 由 17×25 扩到 <b>44×44px</b>，布局、文案与图标位置不变。</dd>
+      <dt>验证</dt><dd>修复前 HEAD 副本 vs 修复后工作区各跑真实浏览器：桌面第 5 Tab 出现 3px 环 + 外晕、<code>scrollY=0</code>；手机第 4 Tab <code>scrollY=0</code>、面板仍在 y=161.1、标题/顶栏完整可见；手机帮助 44×44、换一组 71×39.2 且四角 hit-test 命中、不压样例；桌面/手机默认首屏分别保持原 SHA256（<code>5e134fb5…</code> / <code>111bba38…</code>，逐字节相同，手机整页仍 390×1253）。新增 3 条测试（2 静态 + 1 真实 Edge DOM，含 8 次 Tab 逐停靠点断言），<code>test_gui_a11y.py</code> + <code>test_gui.py</code> → <b>40 passed</b>；全量当时 <b>1036 passed / 2 skipped / 2 xfailed</b>（27.99s）；内联脚本 <code>node --check</code> 通过。</dd>
+    </dl>
+    <div class="boundary"><b>边界：</b>只实测 Edge 159 headless 的 1440×1000 与 390×844、dpr=1；未测其他视口 / 缩放 / Firefox / Safari / 真实触屏手势 / 读屏。保留 <code>tabindex=0</code> 是为兼容既有测试契约的折中；“回到 0”依赖面板起始偏移小于 240px（当前余量约 43–79px）。</div>
+  </div>
+
+  <h3><span class="h-num">4.9</span>其余工程加固：小改动，守住同一套可信度</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:20%"><col style="width:47%"><col style="width:33%"></colgroup>
+    <thead><tr><th>加固项</th><th>做了什么 / 证据</th><th>边界</th></tr></thead>
+    <tbody>
+      <tr><td><b>试剂标签口径</b></td><td>斜杠标签（<code>present/readable</code>、<code>missing/detached</code>）冲突归一 <code>79782e4</code>；孤立试剂预检复用同一归一 <code>a3b7ace</code>。dev 重放 normal confirmed FP 7→7、positive target 9→9；140 dev facts changed=0。</td><td>仅既有 dev 口径；不跑 blind_v1 调参。</td></tr>
+      <tr><td><b>窄豁免与敞口未确认试剂</b></td><td><code>SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION</code> 默认 off（<code>186978a</code>）；仅当可信 label_precheck + 完整/全侧 + 区域可见 + GHS false + 置信度 ≥0.7 + 容器证据 + 非燃料样全部成立才可触发。open / sealed 未确认试剂不再被吞：默认 off 时 <code>RR-REAGENT-OPEN-001 uncertain</code>；开启且全部窄条件命中时 <code>RR-REAGENT-LABEL-001 confirmed</code> 是预期合法确认（<code>f860eb2 / cb2bee8</code>）。</td><td>未在新的盲测数据上验证；默认关闭。</td></tr>
+      <tr><td><b>可选风险预测的序列化</b></td><td>Kimi Code 审计指出 forecast 结果可能含不可 JSON 序列化值：现在先 <code>json.dumps(allow_nan=False)</code> 校验，失败写入 <code>config.risk_forecast_error</code>，主报告仍可保存；补回归测试（当时 850 passed）。<code>RISK_FORECAST_ENABLED</code> 默认 off，只排序分流 / 不改 findings。</td><td>未做验收测试，不是安全门控；不宣称“风险预测融合已验收”。</td></tr>
+      <tr><td><b>媒体 / 帧边界</b></td><td>原始图像限定在 <code>reports/uploads</code>；事件详情刷新后保留；视频帧拒绝 junction 根、文件符号链接与不安全帧名（<code>4229046</code>、<code>3d0f32c</code> 等）。</td><td>文件符号链接用例在 Windows 无权限时 skip，待有权限环境复验（task-7）。</td></tr>
+      <tr><td><b>LabScope 工作台合并</b></td><td>队友 <code>65c90c2</code> 合入新版 LabScope；非法上传保留旧报告（<code>4f4534f</code>）、拖放只触发一次、键盘焦点归还、390px 溢出检查（<code>81ad30f / e423f21</code>）。</td><td>真实浏览器证据主要是离线 <code>file://</code> 演示态；真实 HTTP 后端上传/保存/复核 E2E 未由 GUI 截图线端到端覆盖。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 9｜其余已落盘的工程加固。</b>来源：<code>POST_RELEASE_1218NOON.md</code>、<code>kimi_audit_summary.md</code> 与 <code>reports/fusion/</code> 下对应报告。这些改动不改变 blind_v1 的 FAIL，也不构成端到端验收。</div>
+</section>
+
+<!-- ================= 05 Teamwork / Swarm ================= -->
+<section class="section" id="s5">
+  <div class="sec-head"><div class="sec-no">05</div><div><div class="sec-kicker">CHAPTER 05 · TEAMWORK &amp; SWARM</div><h2 class="sec-title">Teamwork / Swarm：如何把效率拉高</h2></div></div>
+  <p class="lead">本轮效率的关键变量，不是某一次模型回答更长，而是 <strong>lead 主控 + 多子 Agent 并行 + 共享任务板 + 交叉复验 + 测试兜底</strong>：把工作拆成可独立验证的小块，让“审查—实现—复验—合流”在同一晚循环。我们不做未经测量的“提速 N 倍”宣称；下面用组织机制、真实模型分工、可核对的并行案例与提交时间线，说明效率具体从哪里来。</p>
+
+  <h3><span class="h-num">5.1</span>怎么组织：主控裁决、并行车道、合流门禁</h3>
+  <div class="swarm">
+    <div class="col lead"><div class="s-title">LEAD · 主控</div><div class="s-body">读广播 / 裁决口径 / 拆任务与写范围 / 接住审计结论 / 亲自补位（shelf 审计、storage adapter）/ 合流提交 / 最终 NO-GO 口径</div></div>
+    <div class="col"><div class="s-title">审查 · 只读并行</div><div class="s-body">gui-usability-review · gui-screenshot-review · api-settings-smoke · storage-negative-probe · storage-schema-review · focused-review-audit · pipeline-role-audit · orchestration-design · Kimi Code 三路审计<br><b>只读、不改源码，各交报告 + 探针 / 原始 JSON</b></div></div>
+    <div class="col"><div class="s-title">实现 · 分文件并行</div><div class="s-body">settings override + Kimi 预设（8aaca00）· storage adapter 统一校验（b3c9c2c / 466a2cf）· settings Key 守卫 · pool 缓存失效 · GUI 焦点 / 触控 · P0 focused / R1 / R2 · 后置仲裁审计<br><b>各自声明写范围、小步提交</b></div></div>
+    <div class="col gate"><div class="s-title">合流 · 门禁</div><div class="s-body">6516fb8 三路合并<br>全量 pytest 反复重跑<br>189 份 dev 影子 / 探针复跑<br>POST_RELEASE 同步<br>未验证标签不充数<br>NO-GO 冻结</div></div>
+  </div>
+  <div class="flow-legend"><b>图 4｜Swarm 运行图。</b>审查车道尽量只读，实现车道按文件分工；lead 是唯一合流点与最终口径负责人。不是所有子 Agent 都改代码，也不是每条审查结论都直接采纳——每条需交叉复现或影子验证。</div>
+
+  <ul class="checklist">
+    <li><b>共享任务板（<code>reports/team_chat/task_board.md</code>）：</b>T01–T21 每个任务写明认领人、状态、依赖、重复风险与下一步；每轮读取团队聊天室广播、<code>list_agents</code> 与最新报告后同步。重复对（如 lead-a↔speed-boost 的 FPS 边界、ds-b↔lead-b 的规则边界）事先标出，避免同题重复劳动。</li>
+    <li><b>认领—交付—广播：</b>任务认领前先读团队聊天室；以认领广播标明任务，避免重复；完成后广播交付结果与后续可承接事项；重要结论落盘到 <code>reports/fusion/</code>，并在 <code>POST_RELEASE_1218NOON.md</code> 汇成可追溯的发布说明。</li>
+    <li><b>以“可核证据”为交付单元：</b>每项任务尽量同时交四件套——报告 <code>.md</code>、探针脚本 / 原始 JSON 或日志、测试、提交（或明确的未提交边界）。只有口头结论、没有可复现证据的，不算完成。</li>
+    <li><b>默认关闭与独立开关是并行的安全垫：</b>focused、recheck、ppe_zoom、forecast、窄豁免等默认 off，新逻辑先 shadow + 单测，不抢默认路径；修复可以并行落在不同模块，不会互相改变默认判定。每轮合并后再跑全量测试与 189 份 dev 影子。</li>
+    <li><b>测试即合流门禁：</b>全量 pytest 单次约 19–29 秒，能在同一晚多次重跑（898 → 900 → 953 → 1005 → 1032 → 1033 → 1036 → <b>1044</b>）；测试数每次按实际重新计数，不沿用旧数字，也不把通过数当准确率。</li>
+  </ul>
+
+  <h3><span class="h-num">5.2</span>真实模型分配：谁负责重评审，谁做轻量执行</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:17%"><col style="width:23%"><col style="width:33%"><col style="width:27%"></colgroup>
+    <thead><tr><th>层级 / 任务类型</th><th>实际模型 / 通道</th><th>本轮典型工作</th><th>仓库可核依据与边界</th></tr></thead>
+    <tbody>
+      <tr><td><b>主控 / 裁决 / 合流</b></td><td>lead（根 Agent，主控会话）；最终口径与提交责任人</td><td>拆任务与写范围、裁决 shelf 保留 / HOLD、接住审计并补位实现、合并 <code>8aaca00 / 50eb060 / 6516fb8 / f942752</code>、发布说明与 NO-GO 口径</td><td>任务板维护人 lead-b；提交记录与 <code>POST_RELEASE_1218NOON.md</code>。lead 也亲自完成 storage sidecar 设计 / shelf 审计实现（Kimi 子 Agent 429 后接管，见 <code>shelf_audit_implementation.md</code> 与 <code>storage_sidecar_design.md</code>）。</td></tr>
+      <tr><td><b>复杂评审 / 架构设计 / 第三方视觉复核</b></td><td><b>Kimi Code <code>k3.1-pro</code></b>（直连 <code>api.kimi.com/coding/v1</code>；仅思考模式；<code>temperature=0.6</code>，给足 <code>max_tokens</code> / 超时）</td><td>① 三路并行代码审计：<code>pipeline / rules / server</code>；② GUI / LabScope 评审与 25 条最难 blind_v2 争议复核；③ blind_v2 <b>105/105</b> 待裁决争议的视觉第三遍；④ shelf fast-confirm / storage 证据路径等设计评审</td><td><code>kimi_audit_summary.md</code>、<code>kimi_audit_*_usage.json</code>（三路审计 usage 合计 <b>52,296 tokens</b>）、<code>blind_v2</code> 相关报告、<code>KIMI_CODE_ROUTING.md</code>。Kimi 的结论不被直接当代码：只采纳经复现的 forecast 序列化护栏；shelf 结论先做 189 份影子再裁决；orphan / 反斜杠 / merge-order 等claim记录为“未复现或未验证”。</td></tr>
+      <tr><td><b>轻量子任务 / 实现与审查</b></td><td><b>commandcode 中转的 DeepSeek V4.1 Flash</b>（<code>deepseek/deepseek-v4.1-flash</code>）</td><td>据 lead 的任务分配记录：轻量只读审查、交叉复验、小型实现与报告整理子任务（gui-usability-review、storage-negative-probe、storage-schema-review、focused-review-audit、pipeline-role-audit、api-settings-smoke、gui-screenshot-review、orchestration-design 等角色）</td><td>仓库可核对应：<code>focused_review_audit.md</code> 与 <code>pipeline_role_audit.md</code> 记录 <code>focused_review</code> 的默认第二意见即独立构造的 <b>commandcode + <code>deepseek/deepseek-v4.1-flash</code></b> 客户端；各报告署名与探针产物。逐子 Agent 的 token / 成本日志未完整入库，本报告只给分工口径，不做逐 Agent 成本核算。</td></tr>
+      <tr><td><b>被验收系统本体</b></td><td>默认只有感知阶段调用<b>一个共享的主 VLM</b>（由用户配置决定）；analysis / review / arbitration 默认 0 次模型调用；focused 可选第二意见默认 off；本地 <code>qwen2.5vl:3b</code> 只初筛</td><td>主 VLM 产 facts；确定性规则判定；确定性复核与仲裁。Kimi Code 只作为<b>开发期</b>预设进入设置页，未经真实视觉流水线验收</td><td><code>pipeline_role_audit.md</code> §0–§2；<code>orchestration_model_design.md</code>；<code>user_api_onboarding.md</code> §5。73 份既有 API 单帧报告 <code>model_calls=3–6</code>，全部同一导入模型。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 10｜真实模型分配与职责边界。</b>“开发期评审模型”不等于“系统运行模型”：<code>k3.1-pro</code> / DeepSeek Flash 是团队用来审查、复验、设计的模型；被验收的系统仍以单一主 VLM + 确定性规则 / 复核 / 仲裁为默认。不能把评审模型的能力当成本系统的能力。</div>
+
+  <h3><span class="h-num">5.3</span>四个并行加速案例：从“发现问题”到“钉死问题”</h3>
+  <div class="case">
+    <div class="c-head"><span class="c-no">加速 A</span><span class="c-title">GUI 同一晚三线并进：可用性抓 blocker、截图定基线、API 冒烟挖密钥缺口</span><span class="pill">23:35–00:00</span></div>
+    <dl>
+      <dt>并行</dt><dd>① <code>gui-usability-review</code> 在 23:35–23:50 用临时根 + 回环 stub 实测，发现默认 <code>.env</code> 下“保存成功却不生效”的设置页 blocker（探针 A），并记录干净环境链路可用（探针 B）、缺 Kimi / 缺角色模型 / 连接测试只测文本；② <code>gui-screenshot-review</code> 在 23:47–23:52 用真实 Edge headless 抓 17 张桌面 / 手机图与 <code>capture_metrics</code>，同时明确标注 UI 快照 SHA <code>bb59451c…</code>，并提醒“23:55 起 lead 将并行修改 <code>ui/index.html</code>”；③ <code>api-settings-smoke</code> 在冻结快照 <code>466a2cf</code> 上另跑接口级探针，发现 G1/G2/G3 密钥旁路与 Kimi 预设缺失。</dd>
+      <dt>合流</dt><dd>lead 在 23:55 左右开始 settings override 修复，<b>23:59 提交 <code>8aaca00</code></b>：<code>override_env</code> 显式开关 + 真实生效提示 + Kimi 预设，17 条设置测试、全量 1005。G1/G2/G3 由后续 <code>settings-security-hardening</code> 在 00:47 前后修完并并入 <code>6516fb8</code>。截图线留下的“旧快照 vs 新 UI”边界，使后续 a11y 修复能准确对比基线与最终态。</dd>
+      <dt>效率</dt><dd>三条线问的是三个不同问题（用户能否生效？密钥会不会被带走？界面看不看得清 / 点不点得准），没有互相等待；从 review 发现 blocker 到提交修复约 <b>24 分钟</b>。截图报告明确记录“快照 SHA / 修改时间”，避免并行修改后把旧图当新证据。</dd>
+    </dl>
+  </div>
+
+  <div class="case blue">
+    <div class="c-head"><span class="c-no">加速 B</span><span class="c-title">storage 旁路：负例探针 + schema 评审交叉确认，32 分钟内修完两轮</span><span class="pill blue">23:06–23:38</span></div>
+    <dl>
+      <dt>并行</dt><dd><code>storage-negative-probe</code> 直接对 <code>observation_to_fact</code> 打负例并给出可复现代码；<code>storage-schema-review</code> 独立读码 + 交叉确认“负例成立、定级 blocker”，同时指出既有测试只覆盖 <code>load_sidecar</code>、没覆盖 adapter 旁路。两条线互不依赖，却在同一结论上会合，降低单点误判。</dd>
+      <dt>修复</dt><dd><code>2d8b833</code>（23:06 实现 adapter）→ 负例确认 → <b><code>b3c9c2c</code>（23:20 统一入口校验）</b> → <b><code>466a2cf</code>（23:38 语义加固）</b>；sidecar 测试 43 → 53 → 64。之后语义加固又收到轻量复核指出 R1 残留旁路并关闭。</dd>
+      <dt>效率</dt><dd>从 adapter 落地到两轮修复完成仅约 <b>32 分钟</b>，靠的是“审查者只读探针、实现者按报告修、测试负责证明负例已关闭”，而不是等一个串行步骤全部走完再开始下一环。</dd>
+    </dl>
+  </div>
+
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">加速 C</span><span class="c-title">focused/R1/R2 旁路：两条审计线独立复现，设计线交叉回执，再动手修</span><span class="pill amber">00:47 / 01:10</span></div>
+    <dl>
+      <dt>并行</dt><dd><code>focused-review-audit</code> 用真实 <code>_analyze_frame</code> 只读探针复现 F1–F4；<code>pipeline-role-audit</code> 独立读码 + 零网络探针，确认默认链、<code>enabled_arg=[]</code>、R1/R2 实关、后处理改判不回写；<code>orchestration-design</code> 读完探针后交叉确认三点、无修正；<code>api_settings_smoke</code> 与截图线继续并行。多条结论一致后才由 lead 落 <b><code>50eb060</code>（00:47）</b>。</dd>
+      <dt>继续</dt><dd>修复后，<code>pipeline-role-audit</code> 指出的“仲裁后改判 / 追加不回写”仍留有 evidence_recheck、ppe_zoom、goggles veto、跨帧融合等缺口；lead 在 <b>01:10 提交 <code>f942752</code></b> 增加后置审计写回与 8 条回归。审计—修复形成闭环，而不是一次性报告。</dd>
+      <dt>效率</dt><dd>三条只读线并行读同一套代码，分别从 focused、角色映射、模型设计角度切入，交叉确认后才改代码，避免“修了一个旁路、漏了四个后处理”。<code>orchestration-design</code> 还提前把“默认 off / 不升级 / 审计 100%”写进设计约束，修复直接对齐；189 份 dev 影子确认 R1/R2 不改变既有判定，让默认开启可以安全落地。</dd>
+    </dl>
+  </div>
+
+  <div class="case">
+    <div class="c-head"><span class="c-no">加速 D</span><span class="c-title">三路并行修复 settings / pool / GUI 后合流：一个提交、一次全量回归</span><span class="pill">01:00 · 6516fb8</span></div>
+    <dl>
+      <dt>并行</dt><dd><code>settings-security-hardening</code> 只改 <code>app/server.py</code> + <code>tests/test_gui.py</code>（+392/−11）；<code>pool-llm-cache</code> 只改 <code>src/runtime.py</code> + <code>tests/test_runtime.py</code>；<code>gui-a11y-focus</code> 只改 <code>ui/index.html</code> + 新增 <code>tests/test_gui_a11y.py</code>。三条线在报告里都写明“实施期间其他并行任务提交了 <code>50eb060</code> / 把 <code>test_gui.py</code> 从 17 扩到 36→37 / HEAD 已前进”，但各自代码范围清晰。</dd>
+      <dt>合流</dt><dd><b><code>6516fb8</code>（01:00）</b>一次合入三个修复：<code>app/server.py</code>、<code>src/runtime.py</code>、<code>ui/index.html</code>、三个报告与三组测试，共 <b>10 files changed, +1524 / −21</b>。此前各自验证：GUI 37 passed、runtime 定向 57 passed（含 integration/GUI）、a11y + GUI 40 passed；全量分别 1033 / 1032 / 1036；合流后统一 <b>1044 passed / 2 skipped / 2 xfailed</b>。</dd>
+      <dt>效率</dt><dd>三个问题互不依赖（Key 边界、缓存失效、焦点触控），同时开工；若串行，每个都要经历“读代码—写测试—跑全量”的整套节拍。合流只做一次统一回归，验证三条线在同一 HEAD 上互不破坏。代价是合流冲突与计数漂移要由 lead 兜底：并发的 <code>test_gui.py</code> 被不同任务扩充，pool 报告特别注明“定向合计 57、全量 1032 来自最终工作树，不沿用旧基线”。</dd>
+    </dl>
+  </div>
+
+  <h3><span class="h-num">5.4</span>效率账本：可核验的吞吐、时延与返工避免</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:14%"><col style="width:22%"><col style="width:40%"><col style="width:24%"></colgroup>
+    <thead><tr><th>时间</th><th>提交 / 里程碑</th><th>并行工作线</th><th>产出（可核）</th></tr></thead>
+    <tbody>
+      <tr><td>18:35–18:51</td><td>98d0807 · 32eb20e · af36f39</td><td>shelf 保留 / 退役评审 / 审计设计（Kimi 审计→影子→裁决）</td><td>决策保留；HOLD；189 份影子 changed=1</td></tr>
+      <tr><td>22:21–23:02</td><td>4fa50e6 · cbc78ac</td><td>shelf 审计字段全链传播 + UI 三条件展示</td><td>898 / 900 passed；真实浏览器 shelfAuditShown=true</td></tr>
+      <tr><td>23:06–23:38</td><td>2d8b833 · b3c9c2c · 466a2cf</td><td>storage sidecar adapter；负例探针 + schema 评审并行；两轮修复</td><td>43→53→64 sidecar tests；953 passed</td></tr>
+      <tr><td>23:35–23:59</td><td>可用性 / 截图 / API 冒烟 → <b>8aaca00</b></td><td>三条只读审查线并行；lead 修 override_env + Kimi 预设</td><td>17 GUI tests；1005 passed；截图 17 张 + metrics</td></tr>
+      <tr><td>00:47</td><td><b>50eb060</b></td><td>focused / R1-R2 / 审计写回（两条审计线 + 设计线交叉确认）</td><td>166 定向 passed；189 份影子 affected=0</td></tr>
+      <tr><td>01:00</td><td><b>6516fb8</b></td><td>settings Key 守卫 ∥ pool 缓存 ∥ GUI a11y，三路合流</td><td>10 files，+1524/−21；37 / 57 / 40 定向；1033 / 1032 / 1036 全量</td></tr>
+      <tr><td>01:10</td><td><b>f942752</b></td><td>后置仲裁审计（接续 pipeline 审计缺口）</td><td>8 新测试；<b>1044 passed / 2 skipped / 2 xfailed</b></td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 11｜并行交付时间线（Asia/Shanghai，提交时间取自 <code>git log</code>；工时与测试数取自各报告）。</b>18:35–01:10 约 6 小时 35 分内，落在同一分支的 12 个提交覆盖 shelf 审计与 storage、GUI 设置与可用性、settings Key 守卫、pool 缓存、focused/仲裁、GUI 焦点触控等 6 条线；23:06–01:10 的 124 分钟内 8 个提交，全量测试从 898 增至 1044（+146）。</div>
+  <div class="two-col">
+    <div class="callout green" style="margin-top:0">
+      <span class="co-label">效率从哪里来</span>
+      <b>① 并行读 / 查 / 实现：</b>同一晚 3–6 条线推进，审查不必等实现、实现不必等全量回归；<b>② 共享任务板与聊天室：</b>重复风险提前标注、认领前先读、完成后广播，减少撞车与重复采集；<b>③ 交叉复验：</b>负例探针 + schema 评审、两条管线审计 + 设计回执、三路测试各自独立，结论更稳；<b>④ 测试兜底：</b>全量 19–29 秒即可重跑，合流后同 HEAD 回归，默认关闭与影子让并行修复不扰动验收口径。
+    </div>
+    <div class="callout warn" style="margin-top:0">
+      <span class="co-label">不宣称的部分</span>
+      本轮<b>没有</b>记录每个子任务的精确起止时间、token / 成本、以及“同样任务串行执行”的对照实验，因此<strong>不报“提速 N 倍”</strong>。表 11 是可由提交时间戳、报告时间戳与测试记录互证的吞吐 / 时延，不是因果实验。能确认的“快”是：发现→修复的周转（如设置 blocker 约 24 分钟、storage 旁路两轮修复约 32 分钟）、一晚并行覆盖 6 条线、合流后 27.94 秒全量回归且 1044 全绿。真正的效率还体现在<strong>避免的错误方向</strong>：没有因 Kimi 一条 shelf 指控就删掉真实召回；没有在 R1/R2 实际关闭时宣称“默认开启”；没有把 blind_v2 临时标签当验收。
+    </div>
+  </div>
+
+  <h3><span class="h-num">5.5</span>教训与制度性修正：哪些协作习惯必须改</h3>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">教训 1</span><span class="c-title">私聊不同步聊天室 → 强制 team_chat，否则“并行”会变成“重复劳动”</span></div>
+    <dl><dt>问题</dt><dd>若关键结论只留在私聊或单份报告里，其他成员看不到，就可能重复采集、重复评估，或继续使用旧口径（例如任务板中的重复风险、已由其他线认领的 T09 / T05）。</dd><dt>修正</dt><dd>任务认领前先 <code>team_chat read</code>；认领与完成均通过团队频道广播，并同步任务板每轮依据聊天室、<code>list_agents</code> 与最新报告更新。本报告的编写也遵守同一原则：只写 <code>reports/defense/report/</code>，完成后回传负责人。</dd></dl>
+  </div>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">教训 2</span><span class="c-title">并发写范围隔离：共享文件必须单写入者 / 显式协调 / 合流前重看 diff</span></div>
+    <dl><dt>问题</dt><dd>本轮 <code>ui/index.html</code> 先被 settings override 修改（<code>8aaca00</code>），随后又被 GUI a11y 修改（<code>6516fb8</code>）；<code>tests/test_gui.py</code> 被 settings 任务从 17 扩到 36→37，而 pool 任务在同期看到计数变化并在报告中重新计数。共用文件与动态测试数是并发下的真实冲突面。</dd><dt>修正</dt><dd>任务声明写范围（本报告只写 <code>reports/defense/report/</code>，不碰 <code>src/tests/configs</code>）；同文件尽量单一写入者或由 lead 串行合流；不再引用“开工时”的测试数，合流后以最终工作树重跑值为准；提交前重看 diff / 状态。此次 <code>6516fb8</code> 三路改动按文件清晰重叠最小，但 <code>ui/index.html</code> 与 <code>test_gui.py</code> 说明规则仍需严格执行。</dd></dl>
+  </div>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">教训 3</span><span class="c-title">不拿未验证标签充数，也不盲从任何“聪明模型”的结论</span></div>
+    <dl><dt>问题</dt><dd>blind_v2 的 Kimi 第三方视觉结果只是临时标签（yes 89 / partial 36 / no 22），授权 pending、<code>freeze=false</code>；blind_v1 是冻结单次 FAIL。若为了报告好看把临时标签当金标、把测试数当准确率，或直接把 Kimi 的每条发现写进代码，会把整个验收口径弄脏。</dd><dt>修正</dt><dd>blind_v2 只能等人工标签 + 授权 + 冻结后另跑；blind_v1 禁止调参重跑；1044 passed 只作工程回归；Kimi 结论逐条复现后再采纳——forecast 序列化护栏被采纳，shelf fast-confirm 先做 189 份影子再裁决“保留 + 审计 + HOLD”，orphan mixed-source 探针给出 <code>uncertain 0.49</code> 而非 Kimi 所称 confirmed（未复现），反斜杠路径穿越在 Windows 上不成立，merge-order 未验证。子 Agent 报告同样需交叉证据，不能以署名代替证据。</dd></dl>
+  </div>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">教训 4</span><span class="c-title">证据卫生：数字必须带快照、时间、分母与口径</span></div>
+    <dl><dt>问题</dt><dd>截图会随并行修改过时；冒烟脚本写死旧 HEAD / <code>crossConfirmation=pending</code> 只是模板常量；mobile smoke 的 <code>inner</code> 存在负 margin 假阳性；旧 90 类 test 与 <code>test_nodup</code> 已被消费却仍可能被误引。</dd><dt>修正</dt><dd>报告标注 commit / UI SHA / 起止时间（如截图 SHA <code>bb59451…</code>、23:47 快照；23:55 后 UI 有并行修改）；不把模板常量当独立复核；区分 dev 探针 / 影子 / 盲测 / 子目标；本报告附录列每个数字的出处，无法核实出处的数字不写入正文，并在附录 C 说明取舍原则。</dd></dl>
+  </div>
+</section>
+
+<!-- ================= 06 局限与下一步 ================= -->
+<section class="section" id="s6">
+  <div class="sec-head"><div class="sec-no">06</div><div><div class="sec-kicker">CHAPTER 06 · LIMITS &amp; NEXT STEPS</div><h2 class="sec-title">局限、未达标边界与下一步</h2></div></div>
+  <p class="lead">把没做到的事写清楚，比把做到的事写长更重要。下面这些不是“未来优化项”的客套话，而是<strong>当前不能宣称整体通过的具体原因</strong>；每一条都能在仓库找到对应证据。</p>
+
+  <table class="tbl compact">
+    <colgroup><col style="width:18%"><col style="width:31%"><col style="width:22%"><col style="width:29%"></colgroup>
+    <thead><tr><th>未达标 / 未完成项</th><th>当前状态与证据</th><th>影响 / 风险</th><th>下一步与前置条件</th></tr></thead>
+    <tbody>
+      <tr><td><b>blind_v1 真实盲测 FAIL</b></td><td>19 张 TP11/FP5/FN8，漏报 42.11%；冻结、只跑一次、已消费。reagent recall 0.50，flammable 0.80。</td><td>端到端安全验收不通过；42.11% 远高于 ≤5%。</td><td>不得改标签 / 阈值 / 提示词后重跑；失败分析只用于 blind_v2 设计。</td></tr>
+      <tr><td><b>blind_v2 尚未成为验收</b></td><td>105/105 待裁决争议仅完成 Kimi Code 视觉第三遍；临时 yes 89 / partial 36 / no 22；25 条高分歧待人工；授权 pending、freeze=false。</td><td>没有可替换 blind_v1 的独立冻结结果；临时标签不能当金标。</td><td>先人工复核 25 条高分歧 + 完成授权；按预注册协议双标、仲裁、冻结后只跑一次。样本量：0 漏报时至少 59 个真实正例才能支撑单侧 95% 上界 ≤5%；normal 目标 200。</td></tr>
+      <tr><td><b>normal 误报未达标</b></td><td>30 张既有 dev normal：4/30 样本 FP，FPR 13.33%（95% CI 5.45–29.83%），高于 10% 探针口径；abstain 16.67%。</td><td>说明既有 PPE / 食物 / 通道规则仍有误报，但不是独立盲测负例。</td><td>独立 normal 集扩到目标量级并在冻结协议下评测；不得用 dev 重放代替。</td></tr>
+      <tr><td><b>流式 / 传感器仅 benchmark 级</b></td><td>fixed2 单案例 116 帧 9.711 FPS、p95 29.67 ms、event_count=1；yolo11n + benchmark GT PPE 标签；sensor provider unavailable；slow tasks 为 simulated sleeps；case 仍 degraded。</td><td>证明快速链路与 PPE 事件 harness 达标，不证明完整真实风险链 / 传感器融合 / 真实 PPE 精度。</td><td>冻结构建上保存 manifest 重跑；补 sensor fusion 后再做完整端到端实时验收；覆盖更多事件与案例。</td></tr>
+      <tr><td><b>combined 检测器未晋升默认</b></td><td>ChemEq25 combined 配置为 opt-in；默认仍指向旧 expert router；微基准 CPU 5.39 / CUDA 39.75 FPS、回退 PASS，但坏分支权重每次重载 base90 expert 的残留开销仍在。</td><td>0.9859 子目标未转化为默认运行能力；故障分支有延迟 / 内存峰值风险。</td><td>blind_v1 FAIL 后保持 opt-in；待 blind_v2 与完整回归 / 冻结评测后再决定晋升、回退或保留 opt-in；先修坏分支重复加载。</td></tr>
+      <tr><td><b>策略未批准</b></td><td><code>strategy_current.json</code>：<code>pending_api_evaluation</code>、<code>approved=false</code>；发布裁决 NO-GO。</td><td>不能宣称当前策略已完成最终 API 评测或获批。</td><td>完成独立 API 评测与人工批准；在此之前所有“整体通过”表述不成立。</td></tr>
+      <tr><td><b>shelf 退役 HOLD，storage 未上线</b></td><td>shelf 仍兜底 ehs_023 唯一 confirmed；storage 只到设计 + 纯函数 adapter（64 tests），shadow/off，无真实 sidecar、无生产 hook、无 additive / atomic-cutover shadow。</td><td>ehs_023 的 TP 证据机理仍错配（“未分类存放”却由标签缺失路径支撑）；直接删 shelf 会丢召回 4→3。</td><td>先接受控 provenance 设计实现 runner / 验签 / registry，产出真实 sidecar；再做 additive shadow 与 atomic-cutover（140 / 30 / 19 全门 + 唯 ehs_023 机理替换）；全过才允许原子切。</td></tr>
+      <tr><td><b>独立性 / 角色模型未落地</b></td><td>focused 仅做到 <code>independent_verified=false</code> + uncertain + 人审；无统一 roles 注册表、异 provider / 模型族 / 凭据独立性校验；Kimi Code 预设未经真实视觉流水线验收；设置仍是一套共享模型配置；连接测试只测文本。</td><td>不能把任何同源第二意见称为“独立复核”；不能宣称“按角色选模型”或 Kimi 视觉可用。</td><td>实现 roles 配置、独立性校验、预算 / 超时 / 熔断适配器，默认只启 perception；真实视觉连接测试用图片 + 正确 image_format；异 provider 第二模型默认 off，先 shadow 再 canary。</td></tr>
+      <tr><td><b>工程 / 证据卫生残留</b></td><td>pytest 2 skipped（Windows 符号链接权限，task-7 待有权限环境复验）、2 xfailed 既有；GUI 截图 / 多数冒烟为 <code>file://</code> 离线态，未做真实 HTTP 后端到浏览器的完整 E2E；真实模型长文本 / 列表 / 在线服务态未纳入首屏视觉验收。</td><td>不是验收 blocker，但属于未覆盖边界；不能把离线首屏截图当在线全功能证明。</td><td>有权限环境重跑 symlink 用例；补 live 服务浏览器 E2E（mock 模式即可，勿用真实 Key）；保留原始日志 / manifest。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 12｜未达标与未完成项清单。</b>来源：<code>acceptance_status.md</code> §1、§3–§5、§8–§9；<code>shelf_fastpath_retirement_review.md</code>；<code>storage_sidecar_design.md</code>；<code>storage_adapter_*</code>；<code>settings_override_fix.md</code>；<code>gui_screenshot_review.md</code>；<code>POST_RELEASE_1218NOON.md</code>。</div>
+
+  <div class="callout warn">
+    <span class="co-label">何时才能改口</span>
+    本报告的口径是：<strong>只有当（a）blind_v2 完成人工标签、授权与冻结后只跑一次，以足够样本量达到漏报 ≤5% 与 normal FPR 目标；（b）传感器与完整流式风险链在冻结构建上复跑通过；（c）策略完成独立 API 评测并获批准；（d）combined 配置的晋升 / 回退有正式裁决——整体验收才可能从 NO-GO 改口。</strong>在此之前，任何“检测器 0.9859”“9.711 FPS”“1044 全绿”都只能在各自子目标口径下陈述，不能拼接成“整体达标”。
+  </div>
+
+  <h3><span class="h-num">6.1</span>下一步最短路径（按依赖排序）</h3>
+  <ol class="numlist">
+    <li><b>先完成 blind_v2 的人工标签与授权，而不是继续加模型 / 改规则。</b>把 25 条高分歧交给人工复核并回填；确认来源授权；形成冻结 manifest；之后按预注册协议只跑一次。临时 yes / partial / no 不作为评测结果，也不进调参。</li>
+    <li><b>冻结当前构建并重跑全量验证与探针，保存原始日志 / commit / diff hash。</b>本轮 1044 是本报告在既有工作树的复跑；正式验收需冻结构建和 manifest。冻结构建上再重跑 19 EHS / 30 normal（仍只作探针）、streaming fixed2（仍需补 sensor）、189 份影子。</li>
+    <li><b>把 storage 从“adapter shadow”推进到“真实受控 sidecar + addtive / atomic-cutover shadow”。</b>先实现 provenance runner / 验签 / registry，产出真实 <code>storage-sidecar-v1</code> observations；再依次过 140 / 30 / 19 门槛，才评估 shelf 退役。任何阶段失败：shelf 继续冻结保留，storage 继续 shadow/off。</li>
+    <li><b>补全流式与传感器融合。</b>接真实 sensor provider、把 simulated sleeps 换掉、覆盖更多事件案例，在冻结构建上保存完整 manifest 后重跑；在此之前只保留“单案例 benchmark PASS”结论。</li>
+    <li><b>补“真正可用”的模型配置与独立性：</b>真实视觉连接测试（图片 + image_format，而非文本 “Reply OK”）、per-role 配置与异 provider / 异族 / 异凭据校验、Kimi Code 预设的真实流水线验收。继续默认只启 perception、第二模型默认 off。</li>
+  </ol>
+  <p class="small"><b>一句话：</b>先把“真实结果”拿到，再谈“更好模型”；在此之前，保持报告与发布口径的 NO-GO，是对团队工作最大的保护。相关完整清单见 <code>acceptance_status.md</code> §9 与 <code>POST_RELEASE_1218NOON.md</code>。</p>
+</section>
+
+<!-- ================= 07 团队分工 ================= -->
+<section class="section" id="s7">
+  <div class="sec-head"><div class="sec-no">07</div><div><div class="sec-kicker">CHAPTER 07 · TEAM &amp; DELIVERABLES</div><h2 class="sec-title">团队分工与交付清单</h2></div></div>
+  <p class="lead">这一章回答“谁做了什么”。分工不是装饰：任务板上每个交付都有认领人、状态、依赖与证据；后一阶段（1218noon post-release）以 swarm 方式补充审计、修复与复验。成员名沿用任务板 / 报告署名。</p>
+
+  <h3><span class="h-num">7.1</span>周内交付团队（任务板 T01–T21，2026-12-18）</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:17%"><col style="width:50%"><col style="width:33%"></colgroup>
+    <thead><tr><th>成员 / 角色</th><th>主要职责与已交付成果</th><th>状态 / 关键证据</th></tr></thead>
+    <tbody>
+      <tr><td><b>lead</b>（主控）</td><td>一周交付统筹、blind_v1 验收与最终裁决、T09 / T13 / T14；后段亲自补位 shelf 审计实现、storage sidecar 设计与适配器修复、合流提交与 NO-GO 口径。</td><td>blind_v1 FAIL 冻结；<code>POST_RELEASE_1218NOON.md</code>；提交 <code>4fa50e6 / b3c9c2c / 466a2cf / 50eb060 / 6516fb8 / f942752</code> 等。</td></tr>
+      <tr><td><b>lead-b</b></td><td>T08 任务板每轮同步、<code>acceptance_status.md</code> 维护、真实集协议与 dev_v1 manifest；重复风险对表。</td><td><code>reports/team_chat/task_board.md</code>、<code>acceptance_status.md</code>；T01–T21 登记与每轮更新。</td></tr>
+      <tr><td><b>lead-a</b></td><td>T03 / T12 端到端 acceptance runner 与 streaming PPE 事件校验；fixed2 修复 <code>event_count=0</code> 问题。</td><td>116 帧 9.711 FPS、p95 29.67 ms、drop 3.3%、event_count=1；报告见 <code>reports/streaming/benchmark_real_yolo_realtime_fixed2/</code>。</td></tr>
+      <tr><td><b>ds-a</b></td><td>T04 ChemEq25 taxonomy v2 映射验收：补齐 4 个 raw label alias，25/25 映射无碰撞。</td><td>定向 + 全量 767 passed / 2 xfailed；<code>reports/chemeq25_router_audit/TAXONOMY_ACCEPTANCE.md</code>。</td></tr>
+      <tr><td><b>ds-b</b></td><td>T05 ChemEq25→lab_items / risk_rules 消费审计与最小修复：nessler 仅候选容器、容量瓶误分类修复、wash_bottle 不自动可燃。</td><td>全量 776 passed / 2 xfailed；原始日志与报告 <code>reports/chemeq25_risk_consumption/</code>。</td></tr>
+      <tr><td><b>speed-boost</b></td><td>T06 combined expert 三口径性能复测与回退 smoke（75 图 × 3 轮；CPU/CUDA/显存/回退）。</td><td>CPU 5.39 / CUDA 39.75 FPS；回退 PASS；残留坏分支重复加载；<code>reports/combined_expert_perf_retest/REPORT.md</code>。</td></tr>
+      <tr><td><b>worldv2-eval</b></td><td>T02 ChemEq25 弱类分析与一周最小补数计划；T17 条件任务（40 张定向困难样本）。</td><td>仅 <code>conical_flask / test_tube_holder</code> 0.9384；T17 因 blind 门控未满足继续 blocked。</td></tr>
+      <tr><td><b>ds-weak2-b</b></td><td>T01 真实 EHS 45 张标签复核与争议清单。</td><td>29 图内可验证（19 yes / 10 partial）、11 背景依赖、5 不可判断；27 争议（8 high）待 T10。</td></tr>
+      <tr><td><b>blind-v2-label</b></td><td>T18 blind_v2 候选采集与图内可验证初筛（严格去重 blind_v1 / curated / upc_2025）；不跑模型。</td><td>任务板 running；产出 manifest / contact sheet；授权与争议另行处理。</td></tr>
+      <tr><td><b>blind-v2-adjudicator</b></td><td>T19 第二标注、仲裁与冻结协议、schema；等待 T18 manifest 与 T10。</td><td>协议 / schema 已建立；freeze=false；后续 Kimi 第三遍临时复核 105/105。</td></tr>
+      <tr><td><b> flammable-recall</b> / <b>release-packager</b></td><td>T20 通用明火安全改进与 dev/normal 回归；T21 一周 release 包与证据链目录。</td><td>任务板 running；<code>reports/release/</code>、<code>reports/release_next/</code> 等产物；最终发布裁决仍 NO-GO。</td></tr>
+      <tr><td><b>kimi-a / kimi-b</b>（暂停）</td><td>PPE / focused 规则审计；试剂 / 包装标签审计。因额度、重叠与任务边界暂 inactive；恢复需 lead 限定交叉复核范围。</td><td>任务板列为 inactive / paused；避免与 T03/T04、T01/T02 重复。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 13｜周内团队分工。</b>来源：<code>reports/team_chat/task_board.md</code>（2026-12-18 10:36 版）与 <code>acceptance_status.md</code> §11。任务板中若状态与后续提交不同，以对应证据报告与 git 记录为准。</div>
+
+  <h3><span class="h-num">7.2</span>Post-release Swarm：1218noon 的审计、修复与复验角色</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:26%"><col style="width:40%"><col style="width:34%"></colgroup>
+    <thead><tr><th>成员 / 任务线</th><th>交付</th><th>关键结果 / 落盘</th></tr></thead>
+    <tbody>
+      <tr><td><code>gui-usability-review</code></td><td>LabScope 可用性验收：真实探针 A/B/C、390px 九页签、上传 / 去重 / 焦点行为脚本。</td><td>抓到 env 覆盖设置 blocker；缺 Kimi / 角色模型 / 视觉连接测试；<code>gui_usability_review.md</code> + 探针 / 截图。</td></tr>
+      <tr><td><code>gui-screenshot-review</code>（<code>gui-screenshot-cdp</code>）</td><td>真实 Edge 159 headless 截图、焦点 / 抽屉 / 模态 / Tab 走查。</td><td>17 张 PNG + metrics；F-01 / F-02 / F-03；<code>gui_screenshot_review.md</code> 与 <code>gui_screenshot_review_assets/</code>。</td></tr>
+      <tr><td><code>api-settings-smoke</code></td><td>冻结快照 <code>466a2cf</code> 上的设置接口小冒烟（23 条不变量 + 4 组缺口）。</td><td>G1 掩码换端点带旧 Key / G2 连接测试语义 / G3 env 副作用 / G4 无 Kimi 预设；<code>api_settings_smoke.md</code> + 探针。</td></tr>
+      <tr><td><code>storage-negative-probe</code> · <code>storage-schema-review</code></td><td>storage sidecar 负例直调探针；schema / 边界 / 语义评审与交叉确认。</td><td>adapter 旁路 blocker 成立；修复后 43→53→64 tests；<code>storage_negative_probe.md</code>、<code>storage_schema_review.md</code>。</td></tr>
+      <tr><td><code>focused-review-audit</code> · <code>pipeline-role-audit</code> · <code>orchestration-design</code></td><td>focused / evidence_rules 只读真实管线探针；默认角色与模型映射审计；三 Agent / 模型设计约束与交叉回执。</td><td>F1–F4、R1/R2 实关、降级不回写、后处理审计缺口；驱动 <code>50eb060</code> 与 <code>f942752</code>。</td></tr>
+      <tr><td><code>settings-security-hardening</code> · <code>pool-llm-cache</code> · <code>gui-a11y-focus</code></td><td>Key 守卫 20 条回归；PipelinePool 配置摘要缓存与退役 5 条回归；焦点环 / scroll-margin / 触控目标 + 3 条 a11y 测试。</td><td>37 / 16 / 40 定向测试；合流 <code>6516fb8</code>；全量 1033 / 1032 / 1036 → 合并后 1044。</td></tr>
+      <tr><td><code>Kimi Code k3.1-pro</code>（外部审阅模型）</td><td>三路代码审计 <code>pipeline / rules / server</code>；GUI / LabScope 评审；25 条最难 blind_v2 争议；105/105 第三方视觉复核。</td><td>三路 usage 合计 52,296 tokens；采纳 forecast 序列化护栏；shelf 指控触发影子后裁决保留 + HOLD；其余 claim 复现后再定。</td></tr>
+      <tr><td><code>defense-report-pdf</code>（本报告）</td><td>只读聚合 20+ 份报告、<code>git log</code>、真实截图与 pytest 复跑；生成中文 PDF / HTML / 脚本。</td><td><code>reports/defense/report/</code>；未改 src / tests / configs，未调用 GPU / 模型 API / blind_v1。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 14｜Post-release Swarm 分工。</b>来源：各任务落盘报告与 <code>POST_RELEASE_1218NOON.md</code>。子 Agent 调用与成本未完整入库；模型类别分工据 lead 的任务分配记录与可核报告元数据（边界见 5.2）。</div>
+
+  <h3><span class="h-num">7.3</span>本报告交付清单与复现</h3>
+  <div class="two-col">
+    <div>
+      <h4>交付物（全部位于 <code>reports/defense/report/</code>）</h4>
+      <ul class="checklist">
+        <li><code>lab-safety-agent-defense-report-1218noon.pdf</code>：最终中文结题报告（A4，含书签、目录页码、页脚、嵌入真实截图）。</li>
+        <li><code>report.html</code>：HTML 源（CSS 内嵌、图片相对引用；目录页码由脚本回填）。</li>
+        <li><code>build_report.py</code>：生成脚本（Edge headless 打印 + PyMuPDF 目录定位 / 页脚 / 书签 / 预览 / 验收）。</li>
+        <li><code>assets/</code>：5 张原始截图拷贝（前 3 张嵌入正文图 2 / 图 3，另 2 张作为证据附件备查），均未改图。</li>
+        <li><code>preview/page-XX.png</code>：全部页面渲染预览；<code>verification_log.txt</code>：构建与验收输出。</li>
+      </ul>
+    </div>
+    <div>
+      <h4>复现命令（PowerShell，项目根目录）</h4>
+      <div class="callout" style="font-size:8.2pt;line-height:1.55">
+        <code>.\.venv\Scripts\python.exe reports\defense\report\build_report.py</code><br>
+        依赖：Python 3.12 venv 内 <code>pymupdf</code>（fitz）、系统 Microsoft Edge；中文字体 <code>C:\Windows\Fonts\msyh.ttc / msyhbd.ttc</code>。若 Edge 不在默认路径，可加 <code>--edge "…\msedge.exe"</code>。首次渲染为草稿，脚本用 PyMuPDF 按标题定位实际页码回填目录后重渲，再加页脚 / 书签 / 预览，并输出校验结果。
+      </div>
+      <p class="small" style="margin-top:5px">本报告独立复跑：<code>.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider</code> → 1044 passed, 2 skipped, 2 xfailed, 3 warnings in 27.94s。未运行 GPU、模型 API、blind_v1，未写 <code>src/</code>、<code>tests/</code>、<code>configs/</code>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 附录 A ================= -->
+<section class="section pb" id="sa">
+  <div class="sec-head"><div class="sec-no">A</div><div><div class="sec-kicker">APPENDIX A · NUMBER PROVENANCE</div><h2 class="sec-title">附录 A：数字出处与口径对照</h2></div></div>
+  <p class="lead">本表给出正文关键数字的出处与口径。凡“数值”一栏与原文有换算（如百分比由分数算出），均在口径中写明；不改变原始报告的口径。</p>
+  <table class="tbl compact" style="font-size:7.65pt">
+    <colgroup><col style="width:24%"><col style="width:21%"><col style="width:32%"><col style="width:23%"></colgroup>
+    <thead><tr><th>数字 / 结论</th><th>数值</th><th>出处（文件 / 章节）</th><th>口径 / 级别</th></tr></thead>
+    <tbody>
+      <tr><td>ChemEq25 独立 test mAP@50</td><td><b>0.9859</b></td><td><code>reports/team_chat/acceptance_status.md</code> §2.2；ChemEq25 SUMMARY（SHA <code>e33fe797…</code>）</td><td>YOLO11n，25 类化学器材；独立 test 445 张；子目标级</td></tr>
+      <tr><td>ChemEq25 test P / R</td><td>0.949 / 0.963</td><td>同上 §2.2</td><td>点估计，未报告置信区间；子目标级</td></tr>
+      <tr><td>ChemEq25 mAP@50-95</td><td>0.6856</td><td>同上 §2.2</td><td>信息项；高 IoU 定位弱于 mAP@50</td></tr>
+      <tr><td>旧 90 类干净专家路由 test mAP@50</td><td>0.7790</td><td>同上 §2.2</td><td>已消费，不再用于选参；不得外推为当前模型总体</td></tr>
+      <tr><td>ChemEq25 弱类 mAP@50</td><td>0.9384 / 0.9384</td><td>同上 §2.2；worldv2-eval T02</td><td><code>conical_flask</code> / <code>test_tube_holder</code>；<code>test_nodup</code> 已用于选弱类，不作独立确认</td></tr>
+      <tr><td>combined expert CPU / CUDA FPS</td><td>5.39 / 39.75</td><td>同上 §2.4；<code>reports/combined_expert_perf_retest/REPORT.md</code></td><td>75 图 × 3 轮微基准；CPU/CUDA 依赖版本不同；性能子目标</td></tr>
+      <tr><td>流式 Analysis FPS</td><td><b>9.711</b></td><td>同上 §3；<code>reports/streaming/benchmark_real_yolo_realtime_fixed2/README.md</code></td><td><code>video_ppe_persist</code>，116 帧；≥1 FPS PASS；benchmark harness（单案例）</td></tr>
+      <tr><td>流式 p50 / p95 延迟</td><td>23.93 / 29.67 ms</td><td>同上 §3</td><td>同上；case 仍标记 degraded</td></tr>
+      <tr><td>流式 drop rate / event_count</td><td>3.3%（4/120）/ 1</td><td>同上 §3</td><td>事件 <code>ppe_missing</code>；使用 benchmark GT PPE 标签；非完整风险链</td></tr>
+      <tr><td>blind_v1 TP / FP / FN</td><td><b>11 / 5 / 8</b></td><td>同上 §4.4；<code>reports/risk_parallel/real_ehs_blind_v1/metrics.json</code></td><td>19 张风险、0 normal；冻结单次，已消费；验收级 FAIL</td></tr>
+      <tr><td>blind_v1 样本漏报率 / 条件召回</td><td><b>42.11%</b> / 57.89%</td><td>同上 §4.4</td><td>漏报 = 8/19；召回 = 11/19；验收级</td></tr>
+      <tr><td>blind_v1 Macro P / R / F1</td><td>0.900 / 0.650 / 0.7333</td><td>同上 §4.4</td><td>Macro F1 bootstrap 95% CI 0.451–0.900（500 次）；Micro 0.6875 / 0.5789 / 0.6286</td></tr>
+      <tr><td>blind_v1 漏报率 CP 95% CI</td><td>19.71%–67.38%</td><td>同上 §4.4</td><td>召回 CP 95% CI 32.62%–80.29%；弃权 26.32%；平均 63.37 s/样本</td></tr>
+      <tr><td>blind_v1 逐类 recall</td><td>flammable 0.80；reagent 0.50</td><td>同上 §4.4</td><td>flammable 4/1/1（支持 5）；reagent 7/0/7（支持 14）</td></tr>
+      <tr><td>EHS 清晰集（final2）</td><td>19/7/0；漏报 0%；Macro F1 0.7942</td><td>同上 §4.1–§4.2；<code>reports/risk_parallel/real_ehs_clear_verified_final2/metrics.json</code></td><td>19 张、非盲测、非验收；0/19 单侧 95% 漏报上界 14.59%；平均 39.75 s/样本</td></tr>
+      <tr><td>normal 30 张 FP 样本 / FPR</td><td>4/30；<b>13.33%</b></td><td>同上 §5；<code>reports/risk_parallel/normal30_final2/metrics.json</code></td><td>FP findings 5；精确 95% CI 5.45%–29.83%；来自既有 dev normal，非独立盲测</td></tr>
+      <tr><td>blind_v2 临时复核</td><td>105/105；yes 89 / partial 36 / no 22</td><td><code>POST_RELEASE_1218NOON.md</code>；<code>reports/real_ehs_blind_v2_adjudication/</code>；<code>swarm_blindv2_integrity*.md</code></td><td>Kimi Code 视觉第三遍；含首二轮一致 42 条合并；临时、非金标；25 条高分歧待人工；授权 pending、freeze=false</td></tr>
+      <tr><td>shelf 禁用影子 changed</td><td>1 / 189（仅 ehs_023）；140 / 30 为 0</td><td><code>shelf_fastpath_decision.md</code> §独立复算；<code>shelf_fastpath_shadow.json</code></td><td>既有 dev 离线重放；禁用后 real EHS TP 19→18、reagent TP 4→3、recall 1.0→0.75（推导）</td></tr>
+      <tr><td>shelf 审计影子 decision / audit changed</td><td>0 / 1（189 份）</td><td><code>shelf_audit_implementation.md</code>；<code>shelf_audit_implementation_shadow.json</code></td><td>离线重放；仅 ehs_023 增加审计字段；confirmed 数 35/6/14 不变</td></tr>
+      <tr><td>R1/R2 默认开启影子</td><td>affected=0（189 份）</td><td><code>p0_arbitration_fixes.md</code> §验证</td><td>只读 dev 影子；不是新盲测</td></tr>
+      <tr><td>storage sidecar 测试数</td><td>43 → 53 → 64</td><td><code>storage_adapter_boundary_fix.md</code>；<code>storage_adapter_semantic_hardening.md</code>；<code>storage_sidecar_design.md</code></td><td>纯函数 adapter，shadow/off，无生产 hook；非真实 sidecar 验收</td></tr>
+      <tr><td>settings / pool / a11y 回归</td><td>37 / 16 / 3（a11y）+ 37 GUI；全量 1033 / 1032 / 1036</td><td><code>settings_security_hardening.md</code>；<code>pipeline_pool_llm_cache.md</code>；<code>gui_focus_touch_fix.md</code></td><td>各自任务工作树；合流后统一 1044 passed / 2 skipped / 2 xfailed</td></tr>
+      <tr><td><b>当前全量 pytest（本报告复跑）</b></td><td><b>1044 passed / 2 skipped / 2 xfailed / 3 warnings；27.94s</b></td><td>本报告 2026-12-19 实测；HEAD f942752；与 <code>POST_RELEASE_1218NOON.md</code> 一致</td><td>工程回归，不是准确率；2 skip 为 Windows symlink 权限；2 xfailed 既有；3 warnings 为 numpy.trapz</td></tr>
+      <tr><td>整体裁决</td><td>NO-GO；approved=false</td><td><code>acceptance_status.md</code> §1 / §10；<code>release_readiness_round645.md</code>；<code>reports/release/README_RELEASE.md</code></td><td>端到端安全验收未达标；仅检测器 / 流式 / PPE 事件校验等子目标 PASS</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 附录 B ================= -->
+<section class="section" id="sb">
+  <div class="sec-head"><div class="sec-no">B</div><div><div class="sec-kicker">APPENDIX B · COMMITS &amp; EVIDENCE INDEX</div><h2 class="sec-title">附录 B：关键提交、验证记录与证据索引</h2></div></div>
+  <h3><span class="h-num">B.1</span>1218noon 分支关键提交（2026-12-18 18:35 → 2026-12-19 01:10）</h3>
+  <table class="tbl compact" style="font-size:7.8pt">
+    <colgroup><col style="width:11%"><col style="width:37%"><col style="width:52%"></colgroup>
+    <thead><tr><th>提交 / 时间</th><th>标题（git log）</th><th>与本报告相关的意义</th></tr></thead>
+    <tbody>
+      <tr><td><code>98d0807</code><br>18:35</td><td>Document evidence-based decision to retain shelf fast path</td><td>shelf 保留 / 冻结触发域的证据裁决（含 189 份影子）。</td></tr>
+      <tr><td><code>32eb20e</code> / <code>fb94bc5</code><br>18:46–18:50</td><td>Hold shelf retirement until structured storage cutover passes / Propose structured mixed-storage evidence path for ehs_023</td><td>退役 HOLD；storage 证据路径提案，仅提案未验收。</td></tr>
+      <tr><td><code>af36f39</code><br>18:51</td><td>Design auditable shelf fast-path shadow with human review flag</td><td>审计设计；Kimi 429 后 lead 接管完成。</td></tr>
+      <tr><td><code>4fa50e6</code> · <code>cbc78ac</code><br>22:21–23:02</td><td>Implement shelf fast-path audit fields and storage sidecar design / Show shelf fast-path audit prompt only for targeted findings</td><td>审计字段全链 + UI 三条件门；898 / 900 passed；真实浏览器冒烟。</td></tr>
+      <tr><td><code>2d8b833</code><br>23:06</td><td>Implement pure storage sidecar adapter and update status notes</td><td>纯函数 adapter 初版（43 sidecar tests）；shadow/off。</td></tr>
+      <tr><td><code>b3c9c2c</code><br>23:20</td><td>Unify storage observation validation and reject bypassed facts</td><td>负例确认后的统一入口修复（53 sidecar tests；全量 953）。</td></tr>
+      <tr><td><code>466a2cf</code><br>23:38</td><td>Harden storage adapter semantics and duplicate observation handling</td><td>未知区域 / 空 source_image / bbox 归一 / 字段白名单（64 sidecar tests）。</td></tr>
+      <tr><td><code>8aaca00</code><br>23:59</td><td>Add explicit model settings override and Kimi Code preset</td><td>override_env 显式开关 + 生效提示 + Kimi 预设（17 GUI tests；1005 passed）。</td></tr>
+      <tr><td><code>50eb060</code><br>00:47</td><td>Fix focused second-opinion bypass and evidence rule audit writeback</td><td>focused 不得直出 confirmed；R1/R2 显式开启并统一；降级回写 arbitration / 快照。</td></tr>
+      <tr><td><code>6516fb8</code><br>01:00</td><td>Harden settings key boundary, pool LLM cache and GUI focus</td><td>三路合流：settings Key 守卫 + Pool 摘要缓存 + GUI 焦点 / 触控；10 files +1524/−21。</td></tr>
+      <tr><td><code>f942752</code><br>01:10</td><td>Write back arbitration audit for post-processing downgrades</td><td>本报告 HEAD；evidence_recheck / ppe_zoom / goggles veto / 跨帧融合后置审计；全量 1044。</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-cap"><b>表 15｜关键提交。</b>时间均为 Asia/Shanghai，取自 <code>git log --format='%h %ad %s' --date=format:'%m-%d %H:%M'</code>；完整 1218noon 提交史见仓库 git log 与 <code>POST_RELEASE_1218NOON.md</code>。</div>
+
+  <h3><span class="h-num">B.2</span>必读证据索引（本报告引用 / 核对的落盘文档）</h3>
+  <table class="tbl compact" style="font-size:7.55pt">
+    <colgroup><col style="width:39%"><col style="width:61%"></colgroup>
+    <thead><tr><th>文件（相对 <code>reports/</code>）</th><th>它支撑的结论 / 本报告用法</th></tr></thead>
+    <tbody>
+      <tr><td><code>fusion/POST_RELEASE_1218NOON.md</code></td><td>1218noon 全部变更总览、1044 passed、blind_v2 临时复核、R1/R2、shelf、storage、settings、pool、a11y 的权威入口。</td></tr>
+      <tr><td><code>team_chat/acceptance_status.md</code> · <code>team_chat/task_board.md</code></td><td>验收线、盲测 / 探针 / 流式 / 检测器指标口径、T01–T21 分工与重复风险、最终 NO-GO。</td></tr>
+      <tr><td><code>fusion/p0_arbitration_fixes.md</code> · <code>fusion/post_arbitration_audit_fix.md</code></td><td>focused 第二意见、R1/R2 显式开启、降级回写、后置审计；166 / 8 / 全量 1044 验证。</td></tr>
+      <tr><td><code>fusion/focused_review_audit.md</code> · <code>fusion/pipeline_role_audit.md</code> · <code>fusion/orchestration_model_design.md</code></td><td>F1–F4、默认链角色映射、模型调用边界、focused 默认 DeepSeek Flash via commandcode、后处理缺口与设计约束。</td></tr>
+      <tr><td><code>fusion/settings_override_fix.md</code> · <code>fusion/gui_usability_review.md</code></td><td>env 覆盖设置 blocker 的发现（探针 A / B）、override_env 修复、17 tests、页面提示诚实化与缺口。</td></tr>
+      <tr><td><code>fusion/api_settings_smoke.md</code> · <code>fusion/settings_security_hardening.md</code></td><td>G1/G2/G3 密钥边界缺口与修复；37 GUI tests / 1033 passed；明文 Key 与连接测试边界。</td></tr>
+      <tr><td><code>fusion/pipeline_pool_llm_cache.md</code></td><td>Pool 旧 LLM 缓存问题、六字段摘要、退役语义、5 新回归、641 请求压力探针与未覆盖参数。</td></tr>
+      <tr><td><code>fusion/gui_screenshot_review.md</code> · <code>fusion/gui_focus_touch_fix.md</code>，以及 <code>fusion/gui_screenshot_review_assets/</code>（17 PNG + capture / probe / metrics）</td><td>真实 Edge 截图、F-01 / F-02 / F-03、修复前后对照、首屏哈希不变；本报告图 2 / 图 3 与手机修复前图均取自此。</td></tr>
+      <tr><td><code>fusion/storage_sidecar_design.md</code> · <code>fusion/storage_schema_review.md</code> · <code>fusion/storage_negative_probe.md</code></td><td>sidecar schema / tri-state / 规则触发设计；schema 评审；adapter 旁路负例与可复现代码；仅设计 + shadow。</td></tr>
+      <tr><td><code>fusion/storage_adapter_boundary_fix.md</code> · <code>fusion/storage_adapter_semantic_hardening.md</code></td><td>统一入口 / 重复 ID / 显式 None；未知区域 / 空 source / bbox 归一 / 字段白名单；53 / 64 tests。</td></tr>
+      <tr><td><code>fusion/shelf_fastpath_decision.md</code> · <code>fusion/shelf_fastpath_retirement_review.md</code> · <code>fusion/shelf_audit_implementation.md</code> · <code>fusion/shelf_audit_ui.md</code></td><td>shelf 保留裁决、189 份禁用影子、HOLD / NO-GO、审计字段传播（898 passed）、UI 三条件展示与真实浏览器冒烟。</td></tr>
+      <tr><td><code>fusion/kimi_audit_summary.md</code> · <code>fusion/kimi_audit_*_usage.json</code> · <code>fusion/KIMI_CODE_ROUTING.md</code> · <code>fusion/kimi_round2_*.md</code></td><td>Kimi Code <code>k3.1-pro</code> 三路并行审计、52,296 tokens、采纳与未复现 claim；路由 / 温度要求。</td></tr>
+      <tr><td><code>fusion/release_readiness_round645.md</code> · <code>release/README_RELEASE.md</code> · <code>release/ACCEPTANCE_SUMMARY.md</code> · <code>release_next/VERIFICATION.md</code></td><td>发布裁决 NO-GO、blind_v1 FAIL、blind_v2 非金标 / 授权 pending / freeze=false；历史包 vs 当前分支边界。</td></tr>
+      <tr><td><code>fusion/swarm_blindv2_integrity.md</code> · <code>swarm_blindv2_integrity_annex.md</code> · <code>swarm_gui_review.md</code> · <code>swarm_forecast_tests.md</code> 等</td><td>swarm 交叉复验与完整性审计、blind_v2 人工复核输入、预测回归、并发复验记录。</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="h-num">B.3</span>本报告验证记录</h3>
+  <table class="tbl compact">
+    <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+    <tbody>
+      <tr><td><b>代码/文档基线</b></td><td>项目 <code>D:\XHHinfo\projects\lab-safety-agent-v0.1</code>；分支 <code>1218noon</code>；HEAD <code>f942752</code>。只读引用；未 checkout / 改分支；工作树已有其它任务未提交改动，不影响本报告只读证据。</td></tr>
+      <tr><td><b>全量回归（本报告复跑）</b></td><td><code>.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider</code> → <b>1044 passed, 2 skipped, 2 xfailed, 3 warnings in 27.94s</b>（exit 0）。</td></tr>
+      <tr><td><b>PDF 生成链</b></td><td>Edge 159 headless <code>--print-to-pdf</code>（A4，CSS <code>@page</code>）→ PyMuPDF 定位 TOC 实际页码 → 二次渲染 → 叠加页脚（第 X / N 页）+ 书签 + 元数据 → 全部页面渲染 PNG 目检。脚本 <code>build_report.py</code> 输出 size / pages / 关键字 / 字体 / replacement-char 校验，结果见 <code>verification_log.txt</code>。</td></tr>
+      <tr><td><b>图像证据</b></td><td>来自 <code>reports/fusion/gui_screenshot_review_assets/</code> 与 <code>reports/fusion/</code> 的原始 PNG 拷贝（未改图、未合成）：桌面首屏 1440×1000（197,577 B，SHA <code>5e134fb5…</code>）、手机整页 390×1253（110,801 B，SHA <code>6cbe7022…</code>）、桌面高级设置 1440×1000（206,014 B）<b>三张嵌入正文</b>；另有手机修复前焦点 390×844（85,775 B）与 390 设置页（36,862 B）作为证据附件保留在 <code>assets/</code>，未嵌入正文。</td></tr>
+      <tr><td><b>限制声明</b></td><td>本报告只写 <code>reports/defense/report/</code>；未修改 <code>src/</code>、<code>tests/</code>、<code>configs/</code>；未调用 GPU / 真实模型 API / 未重跑 blind_v1；除全量 pytest 外不做新实验。未见截图支撑的 shelf 审计 UI 以文字注记，不伪造图。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 附录 C ================= -->
+<section class="section" id="sc">
+  <div class="sec-head"><div class="sec-no">C</div><div><div class="sec-kicker">APPENDIX C · NOT CITED / UNVERIFIED</div><h2 class="sec-title">附录 C：未采信、无法核实与省略项</h2></div></div>
+  <p class="lead">这一页记录“哪些东西本报告故意没写、为什么没写”。它和正文同样重要：只有把不确定与省略摆在明面上，读者才能判断哪些结论可依赖。</p>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">C.1</span><span class="c-title">只引用可在仓库核实出处的数字</span></div>
+    <dl><dt>原则</dt><dd>本报告只引用能在 <code>reports/</code> 等仓库报告中核实出处、并注明口径与证据级别的数字；<b>无法核实出处的数字不纳入正文，也不作猜测、补写或以未核实名义混入结论</b>。经逐项核对，正文采用的关键数字均有据可查：ChemEq25 独立 test mAP@50 → <b>0.9859</b>（<code>acceptance_status.md</code> §2.2）；stream FPS → <b>9.711</b>（<code>reports/streaming/benchmark_real_yolo_realtime_fixed2/README.md</code>）；blind_v1 FAIL / 漏报 <b>42.11%</b>（<code>acceptance_status.md</code> §4.4）；全量 pytest → <b>1044 passed</b>（本报告 2026-12-19 独立复跑，HEAD <code>f942752</code>）。未能在仓库核实出处或口径不明的指标，一律不写入正文。</dd></dl>
+  </div>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">C.2</span><span class="c-title">无法证实或不适合写进报告的“效率数字”</span></div>
+    <dl>
+      <dt>提速倍数</dt><dd>本轮没有对“同一任务串行 vs 并行”做计时对照，也没有完整记录每个子任务起止与 token 成本，因此<b>不写“提速 N 倍”</b>。第 5 章只报告可核的提交时间线、发现→修复时延、测试增长与并行车道数；明确标注它们是吞吐 / 时延证据，不是因果实验。</dd>
+      <dt>逐 Agent 成本</dt><dd>仓库可核的只有 Kimi Code 三路审计 usage（合计 52,296 tokens，见 <code>kimi_audit_*_usage.json</code>）等片段；没有完整子 Agent 成本账本，因此不提供人均 / 每任务成本排名。轻量子任务走 commandcode DeepSeek V4.1 Flash、复杂评审核走 Kimi Code k3.1-pro，是依据 lead 的任务分配记录与报告元数据的分工口径（5.2 已注明边界）。</dd>
+      <dt>未验证标签</dt><dd>blind_v2 的临时 yes 89 / partial 36 / no 22 只作为状态描述（待人工、非金标、<code>freeze=false</code>）；<b>没有换算成任何 recall / FPR / F1</b>，没有进入任何“达标”判断，也不作为调参依据。</dd>
+    </dl>
+  </div>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">C.3</span><span class="c-title">旧文档、历史数字与当前口径的冲突</span></div>
+    <dl>
+      <dt>历史数字</dt><dd>仓库较早的 <code>docs/答辩要点.md</code>、<code>README.md</code> 等包含旧版实验数字（如 43 个 test 的旧 F1 / FPR、v0.13 的 0.891 / 0.080 / 0.023、旧“三 Agent 都调用大模型”的描述、旧 813 / 776 回归数）。它们属于历史版本或不同口径，<b>本报告不把这些当作当前成果</b>：当前默认链以 <code>pipeline_role_audit.md</code> 与 <code>configs/strategy_current.json</code> 为准，当前回归以本报告复跑 1044 为准，当前验收以 <code>acceptance_status.md</code> 与发布 NO-GO 为准。</dd>
+      <dt>已消费数据集</dt><dd>旧 90 类 test（mAP@50 0.7790）已消费；ChemEq25 445 张 test 本轮验收后视为已消费；<code>test_nodup</code> 已用于弱类选择，不再作独立确认；EHS 19 张、normal 30 张为 dev / 小样本探针，不是独立盲测。<b>不能拿它们反复调参后再称“独立结果”。</b></dd>
+      <dt>旧流式结果</dt><dd>此前 118 帧 9.889 FPS 的基准因 <code>event_count=0</code>、整体 failed / degraded，<b>没有被本报告用作 PASS 证据</b>；只作为 fixed2 修复前后的失败对照，并在表 5 中注明。</dd>
+    </dl>
+  </div>
+  <div class="case amber">
+    <div class="c-head"><span class="c-no">C.4</span><span class="c-title">证据边界与未覆盖项</span></div>
+    <dl>
+      <dt>无截图项</dt><dd>本报告未找到 shelf 审计 UI 的静态截图；<code>shelf_audit_ui.md</code> 仅记录真实浏览器冒烟 <code>shelfAuditShown=true</code>、<code>normalFindingHasNoShelfAudit=true</code>。正文按“文字说明 + 证据出处”处理，未合成或重绘截图。若后续需要，可在真实报告数据上以真实浏览器复跑并补图。</dd>
+      <dt>截图边界</dt><dd>图 2 / 图 3 为 Edge 159 headless 的离线 <code>file://</code> 演示态，不是在线服务态、不是真实模型分析输出；离线模式下的“离线演示模式 / 等待分析 / 本地服务离线”是预期状态。真实 HTTP 上传→分析→事件复核的浏览器 E2E 未由截图线覆盖；接口层与真实浏览器行为由其它任务（<code>tests/test_server_api.py</code>、<code>gui_usability_review.md</code> 等）分别补位，但本报告不宣称完整 E2E。</dd>
+      <dt>模型 / 端点边界</dt><dd>Kimi Code 预设经 8aaca00 加入 GUI，但未做真实视觉流水线验收；连接测试只发文本 “Reply OK”；主 VLM 真实视觉链路（本地模型 / 用户 API）没有本轮新验收结果；本地 <code>qwen2.5vl:3b</code> 冒烟不是合格判定器。相关结论均按 <code>user_api_onboarding.md</code> 与 <code>pipeline_role_audit.md</code> 的边界引用。</dd>
+      <dt>文件 / 工作树</dt><dd>本报告取证时工作树含其他任务未提交改动；报告依赖的代码事实来自 <code>git show</code> / 各报告所记提交，不依赖未提交 diff。全量 pytest 跑在既有工作树上（HEAD f942752），与 <code>POST_RELEASE_1218NOON.md</code> 记载一致；正式冻结构建仍需重新运行并保存 commit / diff hash / 原始日志。</dd>
+    </dl>
+  </div>
+  <div class="callout" style="margin-top:10px">
+    <span class="co-label">结语</span>
+    <b>这份报告的底色是“克制”而非“自谦”。</b>0.9859 与 9.711 FPS 是真实可核的工程进步；42.11% 的漏报与整体 NO-GO 也是真实结果。把两者放在同一份文件里，是为了让团队下一步不被漂亮数字带偏：先完成 blind_v2 的人工标签与授权、冻结验证与 storage 置换，再谈整体达标。与此同时，这轮 swarm 的协作方式——lead 主控、并行车道、共享任务板、交叉复验、测试兜底、以及把教训写回制度——已经证明能在同一晚把多条审计线推进到可交付状态；它不保证结论好看，但保证结论可信。
+  </div>
+</section>
+
+<!-- END -->
+</main>
+</body>
+</html>
