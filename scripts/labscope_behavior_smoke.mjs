@@ -33,6 +33,20 @@ const expression = `(async()=>{
  out.invalidVisible=document.getElementById('resultBanner').textContent.includes('文件类型不支持');
  out.tabPanels=[...document.querySelectorAll('.panel')].map(p=>({id:p.id,active:p.classList.contains('active'),hidden:p.hidden,aria:p.getAttribute('aria-hidden'),tabIndex:p.tabIndex}));
  out.activePanelFocusable=out.tabPanels.every(p=>p.active ? (!p.hidden && p.aria!=='true') : (p.hidden && p.aria==='true' && p.tabIndex===-1));
+ selectTab(document.getElementById('tab-result'));
+ const originalSetFile=setFile;
+ const dropCalls=[];
+ setFile=file=>{dropCalls.push(file.name);originalSetFile(file)};
+ const fireDrop=(target,name)=>{
+   const data=new DataTransfer();
+   data.items.add(new File([new Uint8Array([1,2,3])],name,{type:'image/png'}));
+   target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:data}));
+ };
+ fireDrop(document.getElementById('preview').firstElementChild,'preview-drop.png');
+ out.previewDropCalls=dropCalls.slice();
+ fireDrop(document.getElementById('replaceFile'),'filebar-drop.png');
+ out.fileBarDropCalls=dropCalls.slice();
+ out.dropExactlyOnce=out.previewDropCalls.length===1 && out.fileBarDropCalls.length===2 && state.file?.name==='filebar-drop.png';
  const event={event_id:'evt-smoke',report_id:'r1',sample_id:'lab-photo',risk_type:'ppe_missing',severity:'high',status:'pending',finding:{status:'confirmed',severity:'high',evidence:'smoke',recommendation:'review'},reviews:[]};
  state.events=[event];
  api=async()=>({event});
@@ -52,4 +66,4 @@ const value=r.result?.result?.value;
 console.log(JSON.stringify(value,null,2));
 fs.writeFileSync(root+'/reports/fusion/labscope_behavior_smoke.json',JSON.stringify(value,null,2));
 ws.close(); proc.kill();
-if(!value?.validAccepted || !value?.invalidKeepsPrior || !value?.invalidVisible || !value?.activePanelFocusable || !value?.detailFocused || !value?.openerFocusRestored || value.viewport.sw!==390) process.exitCode=1;
+if(!value?.validAccepted || !value?.invalidKeepsPrior || !value?.invalidVisible || !value?.activePanelFocusable || !value?.detailFocused || !value?.openerFocusRestored || !value?.dropExactlyOnce || value.viewport.sw!==390) process.exitCode=1;

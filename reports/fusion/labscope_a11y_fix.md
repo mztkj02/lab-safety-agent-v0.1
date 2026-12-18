@@ -57,5 +57,6 @@
 - lead 用真实浏览器运行 `scripts/labscope_behavior_smoke.mjs`：**validAccepted=true、invalidKeepsPrior=true、invalidVisible=true；390px 无横向溢出；tabPanels 的 hidden / aria / tabIndex 全部正确**。
 - lead 补充实测事件页：**detailFocused=true、openerFocusRestored=true**（先切到事件页，隐藏面板不可聚焦的前提已校验）；`reports/fusion/labscope_behavior_smoke.json` 保存完整输出。
 - lead 最终复跑全量：**864 passed / 2 xfailed / 3 warnings in 19.36s**。
+- round644 追加真实 `DragEvent` 行为测试：向预览区 drop 一次 `previewDropCalls=[preview-drop.png]`，再向 `replaceFile` 操作按钮 drop 一次，累计 `[preview-drop.png,filebar-drop.png]`；两次均只调用一次 `setFile`，最终文件为 `filebar-drop.png`，`dropExactlyOnce=true`。结果保存在 `labscope_behavior_smoke.json`。
 
 未做人工读屏演示；真实浏览器行为 smoke 由 lead 执行并回传上述结果。
