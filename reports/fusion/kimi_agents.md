@@ -1,0 +1,1 @@
+以A为底座，禁止整体替换；建特性开关，分批cherry-pick B。保留A的focused复核及回退、PPE可见性与任务上下文优先级、streaming事件契约、超时/异常回退、现有facts schema和指标。仅移植B的两函数：activity、material、GHS、PPE activity映射到A的facts键，缺失留空、不覆盖原值，做类型/长度校验，不改流式与返回结构。测试：先按123个失败定位契约破坏；补空值、畸形、新旧fixture、PPE/任务冲突优先级、不可见PPE、stream分片与中断回退单测；再跑原测试、黄金快照和全量回归，灰度对比A/B，异常一键回滚。
