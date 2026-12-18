@@ -40,7 +40,7 @@
 - **两个通过子目标已独立复算**（只读、既有权重/视频、不训练/不调阈值/不改划分）：
   - ChemEq25 clean test **445图**：P .9493/R .9635/**mAP@50 .98585**/mAP50-95 .68554（报告 .9859/.6856 复现）；nodup396图 .98625/P .9491/R .9621；仍仅25类器材检测子目标。
   - streaming fixed2 `video_ppe_persist` 同视频/权重重跑：**9.464 FPS**、p95 31.10ms、drop5.8%、events1、validation PASS、≥1FPS true（原9.711/p9529.67/drop3.3%；CPU实时抖动差2-6%）；仍单案例/GT PPE/模拟慢路径，不是完整链。
-  - **回滚/干净检出**：round686演练发现旧基线 `3221176` 干净worktree有1 failed（`dataset/experience.json` LF86025 vs manifest记录CRLF87677，历史EOL/manifest问题）；round687用 `normalize_dataset_eol.py` 归一LF并刷新manifest（`470780b`），主树 **1540 passed**，**当前HEAD干净worktree：1501 passed / 3 skipped / 2 xfailed，exit 0**（少39例因主树有untracked旧测试`tests/test_reagent_storage_rules.py`，不是失败）；旧基线回滚需带此修复；生产切换/回滚演练未做。
+  - **回滚/干净检出**：round686演练发现旧基线 `3221176` 干净worktree有1 failed（`dataset/experience.json` LF86025 vs manifest记录CRLF87677，历史EOL/manifest问题）；round687用 `normalize_dataset_eol.py` 归一LF并刷新manifest（`470780b`），主树 **1540 passed**，**补齐 tracked storage pilot 的未入库依赖后（a69ca1a/5849d92：reagent_storage_rules、38条测试、storage_additive_shadow脚本/报告），当前HEAD干净worktree：1539 passed / 3 skipped / 2 xfailed，exit 0（主树1540/2skip；总收集1542一致）**；旧基线回滚需带这些修复；生产切换/回滚演练未做。
 - 最新提交：`c29d025`（streaming复算）；前序 `e6efa5d`（ChemEq25复算）, `985627a`, `6be1a05`, `0d8747a`, `a8eb705`, `58239c8`, `d298a10`, `28ff31c`, `c7fd8b4`, `371c72c`, `1f0f714`, `54dfb1e`, `8ce8f53`, `3182494` 等（均 push 到 `1218noon`）。
 - 任务板：无 in_progress；已把 task-1/2实际人工进度、task-37暂停提示词API写入描述；剩 task-1/2（等用户/授权）、task-7（需支持symlink环境）、task-30（等GPT）、task-37（等预算/clean v2/参考校准）。
 
