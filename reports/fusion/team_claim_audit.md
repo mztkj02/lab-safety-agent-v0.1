@@ -1,9 +1,9 @@
 # 子 Agent 接活/完成协议审计
 
-- 生成时间：2026-12-18T20:36:29+00:00
+- 生成时间：2026-12-18T20:41:20+00:00
 - 来源：`C:\Users\25486\.dsh\profiles\desktop\team-chat.json`（只读）
 - 审计窗口：2026-12-18T18:05:00Z 起（round652 起生效）
-- 消息：选中 34 / 总 163
+- 消息：选中 35 / 总 164
 
 ## 汇总
 
@@ -19,7 +19,7 @@
 | arch-radical | 1 | 1 | 0 | 1 | ok | — |
 | chat-evolution-prep | 1 | 1 | 0 | 1 | ok | — |
 | facts-bridge | 1 | 1 | 0 | 1 | ok | — |
-| prompt-ab-compact | 1 | 1 | 0 | 1 | ok | — |
+| prompt-ab-compact | 2 | 1 | 0 | 1 | ok | — |
 | prompt-ab-pilot | 1 | 1 | 0 | 1 | ok | — |
 | prompt-redesign | 1 | 1 | 0 | 1 | ok | — |
 | real-vision-canary | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
