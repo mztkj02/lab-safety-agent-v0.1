@@ -35,3 +35,17 @@
 - 夜间 summary/wakeup brief 中“参考冲突非金标”的表述需按此修正：**normal参考是用户确认正常（更硬）；positive参考才是来源标签待确认**。
 - 旧 normal30 报告里 commons006/016 的 confirmed 应视为旧管线FP证据，而不是normals有争议。
 - 下一步（需用户）：确认4张正例来源标签（是否风险类型/是否正例）；如要正式FPR/召回，走blind_v2双标冻结，绝不拿本小样本当验收。
+
+
+## 4. 旧 normal30 报告的 confirmed FP 样本（round679 只读核查）
+
+对 `reports/risk_parallel/normal30_final2/multi/*_report.json` 逐份检查 status=confirmed：
+- **4 张**（与 metrics `false_positive_samples=4` 一致）：
+  - `commons_006`：`ppe_missing RR-PPE-MISSING-001 confirmed` + `food_or_drink RR-FOOD-LAB-001 confirmed`
+  - `commons_011`：`food_or_drink RR-FOOD-LAB-001 confirmed`
+  - `commons_016`：`spill_or_obstruction RR-SPILL-OBSTRUCTION-001 confirmed` ×2
+  - `commons_035`：`ppe_missing RR-PPE-MISSING-001 confirmed`
+- `normal30_secondopinion` confirmed 正常帧 **3 张**：commons_006、commons_011、commons_016（与 `false_positive_samples=3` 一致）。
+- 这30张在 `normal30_secondopinion_labels.csv` 全部 `risk_type=normal/evidence=用户确认正常` → 上述 confirmed 全是**旧管线在用户确认正常图上的误报**。
+- 夜间 dev shadow 的4张 normal（006/016/021/042）包含其中 **2 张旧FP**（006/016）；B1f 在4/4 normal 又全出 reagent candidate = 新的4个候选级FP；B1h 0/4，但正例0/4+全checked_not_found，不可称质量提升。
+- 这纠正了“normal参考冲突/非金标”的旧表述：**normal参考是用户确认正常（dev强参考，仍非独立盲测金标）；正例来源标签才待用户确认**。
