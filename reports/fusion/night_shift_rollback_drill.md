@@ -1,0 +1,32 @@
+# 夜间回滚演练报告（round686，未通过全绿）
+
+- 日期：2026-12-19 07:22；目的：验证夜间前基线 `1218noon @ 3221176` 能否在独立 worktree 干净检出并跑全量回归（回答“可回滚”）。
+- 方法：`git worktree add --detach D:\XHHinfo\tmp\lab-safety-rollback-3221176 3221176`（不改主工作树/不提交/不切主分支），在临时 worktree 用同一 `.venv\Scripts\python.exe -m pytest -q` 跑全量；完成后 `git worktree remove --force` 已移除临时 worktree（`git worktree list` 仅剩主树与旧 lab-v013-core）。
+- **结果：1378 passed / 1 failed / 3 skipped / 2 xfailed，exit 1（28.07s）→ 回滚检出可构建但并非全绿。**
+
+## 唯一失败：`tests/test_experience_dataset.py::test_manifest_matches_files`
+
+- 断言：`dataset/experience.json` 字节数 = `dataset/manifest.json` 的 `bytes` 记录（期望 87677），实际临时 worktree 文件 **86025**（差1652字节=行数）。
+- 诊断（`git ls-files --eol`）：
+  - index：`dataset/experience.json` **i/lf**；`dataset/manifest.json` i/lf；`.gitattributes` 规定 `dataset/*.json text eol=lf`。
+  - 主工作树：w/crlf，实际 **87677** 字节（manifest bytes 记录的是 CRLF 版本）→ 主树完整 pytest 1540 passed（但依赖未提交的 CRLF 工作副本）。
+  - 临时 worktree 干净检出：按 `.gitattributes` LF → **86025** 字节 → 与 manifest 的 87677 不一致，断言失败。
+- 结论：**不是夜间新代码引起**（基线 3221176 已存在；夜间未改 dataset/.gitattributes）；是既有 **行尾/清单 bytes 不一致**：主工作区脏 CRLF 让测试绿，干净检出/跨平台 LF 会失败。任何“回滚/新环境复现”都必须先解决此可移植性问题。
+
+## 对回滚结论的修正
+
+- 可以说的：夜间改动是线性提交+全部默认 off/未改 configs/盲测/权重，主工作树全量 **1540 passed**；`git revert`/新 worktree 可还原代码。
+- **不能说“回滚已演练全绿”**：基线 3221176 干净检出有上述1个manifest字节失败；需先修：
+  1. 以 canonical LF 重新生成 `dataset/manifest.json` 的 bytes（86025等）并统一工作树为 LF，再跑主树+干净worktree双绿；或
+  2. 让 `test_manifest_matches_files` 比较 EOL-normalized 字节/或说明 manifest bytes 针对哪个平台；这需单独评审/测试；
+  3. 修正后重做本演练（worktree 从基线+该修复提交）并要求 0 failed。
+- 本次未改任何 dataset/.gitattributes/测试；避免在夜间无评审地改动数据清单/行尾。
+
+## 复核命令
+
+```powershell
+git worktree add --detach D:\XHHinfo\tmp\rollback 3221176
+cd D:\XHHinfo\tmp\rollback; <venv-python> -m pytest -q
+git worktree remove --force D:\XHHinfo\tmp\rollback
+git ls-files --eol -- dataset/experience.json dataset/manifest.json
+```
