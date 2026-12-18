@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "run_id": "ppe_realtime_final",
+  "status": "passed",
+  "started_at": "2026-12-18T02:06:18.099990+00:00",
+  "source_time_zero": "2026-12-18T02:06:18.099990+00:00",
+  "finished_at": "2026-12-18T02:06:32.357716+00:00",
+  "input": {
+    "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_video\\video_ppe_persist.mp4",
+    "kind": "video",
+    "files": [
+      {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\web_video\\video_ppe_persist.mp4",
+        "bytes": 2374661,
+        "sha256": "3a603b250f7ea9c67720de6f6801f849f4f56f3048dfc114b7dcf1101d60037b"
+      }
+    ]
+  },
+  "detector": {
+    "backend": "RealYoloDetector",
+    "weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+    "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "class_names": [
+      "airplane",
+      "apple",
+      "backpack",
+      "banana",
+      "baseball bat",
+      "baseball glove",
+      "bear",
+      "bed",
+      "bench",
+      "bicycle",
+      "bird",
+      "boat",
+      "book",
+      "bottle",
+      "bowl",
+      "broccoli",
+      "bus",
+      "cake",
+      "car",
+      "carrot",
+      "cat",
+      "cell phone",
+      "chair",
+      "clock",
+      "couch",
+      "cow",
+      "cup",
+      "dining table",
+      "dog",
+      "donut",
+      "elephant",
+      "fire hydrant",
+      "fork",
+      "frisbee",
+      "giraffe",
+      "hair drier",
+      "handbag",
+      "horse",
+      "hot dog",
+      "keyboard",
+      "kite",
+      "knife",
+      "laptop",
+      "microwave",
+      "motorcycle",
+      "mouse",
+      "orange",
+      "oven",
+      "parking meter",
+      "person",
+      "pizza",
+      "potted plant",
+      "refrigerator",
+      "remote",
+      "sandwich",
+      "scissors",
+      "sheep",
+      "sink",
+      "skateboard",
+      "skis",
+      "snowboard",
+      "spoon",
+      "sports ball",
+      "stop sign",
+      "suitcase",
+      "surfboard",
+      "teddy bear",
+      "tennis racket",
+      "tie",
+      "toaster",
+      "toilet",
+      "toothbrush",
+      "traffic light",
+      "train",
+      "truck",
+      "tv",
+      "umbrella",
+      "vase",
+      "wine glass",
+      "zebra"
+    ],
+    "gt_ppe_start_seconds": 3.0,
+    "status_counts": {
+      "ok": 92
+    },
+    "calls": 92
+  },
+  "tracker": {
+    "config": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\configs\\tracking.json",
+    "config_sha256": "341fae23e428f9d15b9730c85d9dbff3fd4351ad5b0c7e87c2d71ce9df802978",
+    "status_counts": {
+      "ok": 92
+    },
+    "frames_with_tracks": 86
+  },
+  "rules": {
+    "expected_events": [
+      "ppe_missing"
+    ],
+    "events_by_type": {
+      "ppe_missing": 1
+    },
+    "event_count": 1
+  },
+  "sensor": {
+    "provider": "unavailable",
+    "provider_sha256": null,
+    "rows": 0,
+    "required": false,
+    "status_counts": {
+      "unavailable": 92
+    }
+  },
+  "metrics": {
+    "frames_processed": 92,
+    "analysis_fps": 7.660893,
+    "latency_ms": {
+      "p50": 31.927,
+      "p95": 48.23,
+      "max": 2981.232
+    },
+    "queue": {
+      "capacity": 2,
+      "current": 0,
+      "max": 2,
+      "average": 0.7009,
+      "produced": 120,
+      "dropped": 28,
+      "drop_rate": 0.233333,
+      "policy": "latest_wins",
+      "producer_blocks_on_full": false
+    }
+  },
+  "gates": {
+    "source_ok": true,
+    "frames_nonzero": true,
+    "detector_ok": true,
+    "tracker_ok": true,
+    "fps": true,
+    "drop_rate": true,
+    "p95_latency": true,
+    "expected_events": true,
+    "sensor": true
+  },
+  "artifacts": {
+    "events": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\acceptance\\ppe_realtime_final\\events.json",
+      "sha256": "e824db98a06960b1f3cc413b0c009386bfaad57e43e2ff40ea80f2f072a66b5a"
+    },
+    "evidence": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\acceptance\\ppe_realtime_final\\evidence.jsonl",
+      "sha256": "4a0c9014a4dd4a3131e0b55486caa12b29b97a9298c1a5217d41b822fb15342e"
+    }
+  },
+  "rollback_pointer": {
+    "previous_pass": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\acceptance\\ppe_realtime\\manifest.json",
+    "previous_events": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\acceptance\\ppe_realtime\\events.json"
+  },
+  "degradations": {
+    "sensors": "no sensor provider injected; sensor fusion is unavailable"
+  }
+}

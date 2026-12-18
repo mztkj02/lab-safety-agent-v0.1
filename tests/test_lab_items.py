@@ -75,6 +75,23 @@ def test_taxonomy_has_broad_instrument_coverage(project_root):
     assert len(names) == len(set(names))
 
 
+def test_chemeq25_labels_map_to_runtime_taxonomy(project_root):
+    recognizer = LabItemRecognizer(
+        MockLLM(), project_root / "knowledge" / "lab_items_taxonomy.json", None, use_ocr=False,
+    )
+    labels = [
+        "beaker", "buchner_funnel", "burette_stand", "calorimeter", "conical_flask",
+        "funnel", "glass_rod", "measuring_cylinder", "mechanical_balance_scale",
+        "nessler_reagent_bottle", "pipette", "porcelain_mortar_pestle", "precision_weight_scale",
+        "reagent_bottle", "round_bottom_flask_borosilicate_glass_1_neck",
+        "round_bottom_flask_borosilicate_glass_2_neck", "round_bottom_flask_borosilicate_glass_3_neck",
+        "separating_funnel", "spirit_lamp", "testtube_holder", "test_tube", "volumetric_flask",
+        "volumetric_pipet", "wash_bottle", "weighing_bottle",
+    ]
+    missing = [label for label in labels if recognizer._canonical_instrument(label) is None]
+    assert missing == []
+
+
 def test_vlm_instruments_and_reagent_safety_gate(tmp_path):
     image = tmp_path / "lab.jpg"
     Image.new("RGB", (32, 32), "white").save(image)

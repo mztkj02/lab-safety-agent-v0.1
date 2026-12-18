@@ -52,6 +52,11 @@ def _norm(text: Any) -> str:
     return re.sub(r"\s+", " ", str(text or "").strip()).lower()
 
 
+def _taxonomy_norm(text: Any) -> str:
+    """Model labels use underscores/hyphens; taxonomy aliases use spaces."""
+    return re.sub(r"\s+", " ", re.sub(r"[_-]+", " ", str(text or "").strip())).lower()
+
+
 def _reagent_observation_visible(row: Dict[str, Any]) -> bool:
     """登记表命中还必须有容器/可读标签证据，不能把火焰等对象确认为试剂。"""
     text = _norm(" ".join(str(row.get(key) or "") for key in ("evidence", "observation", "location")))
@@ -408,7 +413,7 @@ class LabItemRecognizer:
         for item in self.instruments:
             for key in [item.get("name"), *(item.get("aliases") or [])]:
                 if key:
-                    self._instrument_map[_norm(key)] = item
+                    self._instrument_map[_taxonomy_norm(key)] = item
         self._reagent_map: Dict[str, Dict[str, Any]] = {}
         for item in self.reagents:
             for key in [item.get("name"), *(item.get("aliases") or [])]:
@@ -459,7 +464,7 @@ class LabItemRecognizer:
         return None
 
     def _canonical_instrument(self, name: str) -> Optional[Dict[str, Any]]:
-        return self._instrument_map.get(_norm(name))
+        return self._instrument_map.get(_taxonomy_norm(name))
 
     def _canonical_reagent(self, name: str) -> Optional[Dict[str, Any]]:
         direct = self._reagent_map.get(_norm(name))

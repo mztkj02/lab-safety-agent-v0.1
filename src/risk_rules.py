@@ -430,6 +430,15 @@ def _is_reagent(row: Mapping[str, Any]) -> bool:
         "conical flask", "beaker", "test tube", "volumetric flask", "petri dish", "microscope slide",
     )):
         return False
+    # 更新后的 ChemEq25 taxonomy 会把 nessler_reagent_bottle / reagent_bottle
+    # 映射为「奈斯勒试剂瓶」这类中文规范名；不能只依赖 category=="试剂"。
+    # 仅按名称后缀升级为「候选试剂容器」，化学身份/危害仍需 OCR、登记表或人工事实。
+    name_key = _norm(row.get("name")).replace("_", " ").replace("-", " ")
+    kind_key = _norm(row.get("kind")).replace("_", " ").replace("-", " ")
+    if any(key.endswith(suffix) for key in (name_key, kind_key) for suffix in (
+        "试剂瓶", "试剂容器", "reagent bottle", "reagent container",
+    )):
+        return True
     return (
         row.get("is_reagent") is True
         or _norm(row.get("kind")) in REAGENT_KINDS
@@ -461,6 +470,11 @@ def _is_combustible(row: Mapping[str, Any]) -> bool:
 def _looks_like_reagent_container(row: Mapping[str, Any]) -> bool:
     if _is_reagent(row) or _is_food(row):
         return bool(_is_reagent(row))
+    # 不能把 taxonomy 的「玻璃与塑料器皿」分类名当成“塑料瓶”材质证据：
+    # 否则容量瓶会被误判成试剂容器，随后挂上 reagent_check 时被升级 is_reagent。
+    name = _norm(row.get("name") or "")
+    if any(cue in name for cue in ("烧杯", "试管", "容量瓶", "锥形瓶", "圆底烧瓶", "培养皿")):
+        return False
     text = " ".join(str(row.get(key) or "") for key in ("name", "category", "kind", "id", "evidence", "observation")).lower()
     cues = ("试剂", "溶剂", "药瓶", "棕色瓶", "透明瓶", "玻璃瓶",
             "小瓶", "溶剂桶", "试剂桶", "化学容器", "未确认试剂")

@@ -2,7 +2,7 @@
 
 - 日期：2026-12-18
 - 范围：ChemEq25 检测器、真实 EHS 清晰子集、30 张 normal、实时速度、回归测试、证据链与回滚状态
-- 结论口径：**检测器子目标与快速链路速度已达标；端到端安全验收尚未达标，真实盲测仍缺失。**
+- 结论口径：**检测器子目标、快速链路速度与 streaming PPE 事件校验已达标；端到端安全验收尚未达标，真实盲测仍在采集中。**
 
 ## 1. 总裁决
 
@@ -11,11 +11,11 @@
 | ChemEq25 v3 独立 test mAP@50 | **0.9859** | **PASS（检测器子目标）** | 仅 25 类化学器材检测，不等同于 90 类总体检测或风险链 |
 | ChemEq25 P / R | **0.949 / 0.963** | PASS（点估计） | 未报告置信区间 |
 | ChemEq25 mAP@50-95 | 0.6856 | 信息项 | 高 IoU 定位仍明显弱于 mAP@50 |
-| 实时快速链路 | **9.889 FPS**，p95 15.38 ms，drop 1.7% | **PASS（速度子目标）** | 仅 118 帧、单一视频、base YOLO；综合 streaming benchmark 仍 failed/degraded |
-| 19 张真实 EHS 清晰集条件漏报 | **0/19，Recall 1.0** | **小样本探针，不作验收** | 0 漏报的单侧 95% 上界仍为 **14.59%**；来源标签/授权待确认；非盲测 |
+| 实时快速链路 + PPE 事件校验 | **116 帧 9.711 FPS**，p95 29.67 ms，drop 3.3%，event_count=1 | **PASS（benchmark harness）** | 使用 yolo11n + benchmark GT PPE labels；传感器仍 unavailable；待冻结构建复跑 |
+| 19 张真实 EHS 清晰集条件漏报 | **0/19，Recall 1.0** | **小样本探针，不作验收** | 0 漏报的单侧 95% 上界仍为 **14.59%**；T01 复核有19张 label_support=yes，但授权/仲裁仍待确认；非盲测 |
 | 30 张 normal 误报 | **4/30 = 13.33%** | **未达标/仅探针** | 精确 95% CI **5.45%–29.83%**；样本来自既有 dev normal |
-| 回归测试 | **753 passed** | **报告通过，待冻结构建复跑留档** | 仅有进度记录，未找到原始 pytest 日志；当前 HEAD 已晚于 EHS 评测提交 |
-| 真实独立安全盲测 | 尚未建立 | **BLOCKED** | 真实风险正例样本量与许可/双标/去重闸门未完成 |
+| 回归测试 | **776 passed / 2 xfailed** | **最新报告通过，待冻结构建复跑留档** | DS-B 已留原始 pytest 日志；仍需冻结构建保存 commit/diff hash 并复跑 |
+| 真实独立安全盲测 | blind_v1 采集中 | **IN PROGRESS / BLOCKED** | lead 已认领，使用3份全新 NEFU 通报；来源标签/授权仍待用户确认 |
 | 策略批准 | `pending_api_evaluation`，`approved=false` | **未批准** | 不得宣称当前策略已最终批准 |
 
 ## 2. ChemEq25 检测器：子目标已达标
@@ -40,6 +40,8 @@
 
 判定：ChemEq25 的 **25 类器材检测子目标**超过原 ≥90% 与 ≥95% mAP@50 要求。
 
+弱类复现：`test_nodup`（445 张中排除 49 张 dHash≤5，剩 396 张 / 607 实例）复跑 mAP@50 **0.98624095**；严格 mAP50<0.95 仅 `conical_flask` 与 `test_tube_holder`（均 0.9384）。`test_nodup` 已用于弱类选择，不再作为独立确认集；worldv2-eval 建议先由 blind_v1 门控，复现后才补 40 张定向困难样本（T17，条件任务，尚未认领）。
+
 但必须区分：
 
 - 项目原有 90 类干净专家路由独立 test 仍为 **mAP@50 0.7790**，且该 test 已消费、不得再用于选参。
@@ -53,27 +55,28 @@
 - **当前不是默认配置**：`src/lab_yolo.py` 默认仍指向 `lab_items_yolo.expert_router.json` / CPU 配置；需要显式设置 `SAFETY_LAB_YOLO_EXPERT_ROUTER=1` 和 `SAFETY_LAB_YOLO_EXPERT_CONFIG=models/lab_items_yolo.expert_router_chemeq25.json`。
 - 真实 EHS smoke 已看到两个分支均有检测，但 combined config 尚未经过真实盲测与完整回归晋升为默认。
 
-## 3. 实时速度：快速链路 PASS，综合链路 FAIL
+## 3. 实时速度与 PPE 事件校验：最新 benchmark PASS
 
-基准：`reports/streaming/benchmark_real_yolo_realtime/video_ppe_persist.json`
+最新基准：`reports/streaming/benchmark_real_yolo_realtime_fixed2/README.md`
 
 | 指标 | 数值 |
 |---|---:|
 | 视频/案例 | `video_ppe_persist`，单一案例 |
-| 处理帧数 | 118 |
-| Analysis FPS | **9.889** |
-| p50 / p95 | 11.825 / **15.38 ms** |
-| Drop rate | **1.7%**（2/120） |
+| 处理帧数 | 116 |
+| Analysis FPS | **9.711** |
+| p50 / p95 | 23.93 / **29.67 ms** |
+| Drop rate | **3.3%**（4/120） |
 | ≥1 FPS | **PASS** |
-| 事件数 | **0** |
-| 整体状态 | **degraded / README overall failed** |
+| 事件数 | **1**（`ppe_missing`） |
+| 整体状态 | **README overall passed**；case 仍标记 degraded |
+
+此前基准 `reports/streaming/benchmark_real_yolo_realtime/video_ppe_persist.json` 为 118 帧 9.889 FPS、event_count=0、整体 failed/degraded；fixed2 已修复 PPE 事件校验。
 
 限制：
 
-- benchmark 使用的是 `lab_items_yolo.pt` base detector，不是 ChemEq25 combined config，也不是端到端风险链。
-- tracking 不可用：`No module named 'trackers'`；sensor fusion 未注入；slow tasks 为 simulated sleeps。
-- PPE event 未触发，综合事件校验失败。
-- 因此只能宣称“快速检测链路速度达标”，不能宣称“实时监控系统验收达标”。
+- fixed2 使用 `yolo11n.pt` + benchmark GT PPE labels，YOLO 只提供 person boxes；不是 ChemEq25 combined config，也不是完整真实风险链。
+- sensor provider 仍 unavailable；slow tasks 仍为 simulated sleeps。
+- 当前 PASS 只覆盖 benchmark harness 的速度、tracker、规则与预期事件 gates；冻结构建仍需复跑并保存 manifest。
 
 ## 4. 真实 EHS 清晰集：0 漏报是小样本探针，不是验收
 
@@ -106,6 +109,7 @@
 - 这 19 张来自此前 28 张 EHS probe 的“图内可验证”子集，经过 15→19 张迭代，不是冻结盲测。
 - `reports/real_ehs_curated/metadata.csv` 标记为 `source_label_pending_human_review`。
 - 许可字段明确：学校/机构公开通报，**未明确开放许可，仅作研究评测候选，发布前需确认授权**。
+- T01 已完成 45 张复核：29 张图内可验证（19 yes / 10 partial）、11 张依赖通报背景、5 张不可判断；27 条争议中 8 条 high（ehs_024/027/028/029/032/033/034/043）。授权与 adjudication 原值未改，仍待 T10。
 - 因此 0% 漏报只能作为开发/烟雾证据，不能作为真实独立验收。
 
 ## 5. 30 张 normal：误报 13.3%，仍不达标
@@ -129,7 +133,7 @@
 
 ## 6. 回归测试与工程修复
 
-进度记录 `reports/lab_yolo_progress.md:222`：**全量 753 passed**。
+最新 DS-B ChemEq25 消费审计报告 `reports/chemeq25_risk_consumption/REPORT.md`：**全量 776 passed / 2 xfailed**，原始日志 `pytest_full.txt` 已留档；此前 DS-A taxonomy v2 为 767 passed / 2 xfailed，最早进度记录为 753 passed。
 
 已完成的工程修复/护栏：
 
@@ -141,13 +145,15 @@
 - 训练入口要求 `human_confirmed` GT；
 - 评测未知 status / 重复 sample_id 硬失败；
 - flammable/food 结构化硬门控与明火窄第二意见。
+- ChemEq25 taxonomy v2：补齐 4 个 raw label alias，运行时 25 names 与 raw 25 labels 均 25/25 映射，别名无碰撞。
+- ChemEq25→risk_rules 消费安全修复：`nessler_reagent_bottle` 仅作候选试剂容器；容量瓶被 category 误判为试剂容器的 bug 已修；`wash_bottle` 不自动可燃，必须显式材料事实。
 
 证据限制：
 
-- 未找到 753 passed 的原始 pytest 日志，当前只有进度记录。
+- 776 passed / 2 xfailed 已有原始 `pytest_full.txt`；2 个 xfailed 是前任务 strict-xfail（`_error` 残留 / hard override 专家路径），不是本次新增失败。
 - EHS final2 / normal30 final2 的 run manifest 指向提交 `55eb54379f5a5df19ec84277f387dd7bf5eeed84`，`dirty=true`，diff SHA256 `eccf0d334cc731ccc80b5ab9ec39727abb5086946aaea43ab4a4aa9af5f593e3`。
-- 当前 HEAD 为 `479b039a5e2dff15593e89a5ca63e4c719213d4d`，晚于上述评测提交。
-- 因此 753 passed 应视为“已报告通过”，最终冻结构建仍需重新运行并保存原始日志、commit、diff hash。
+- 当前 HEAD 为 `be522e90a4a06aee7b980a09d5426ef023cca809`，晚于上述 EHS 评测提交。
+- 因此 776 passed / 2 xfailed 应视为“最新报告通过”，最终冻结构建仍需重新运行并保存 commit、diff hash 与对应日志。
 
 ## 7. 证据链
 
@@ -161,6 +167,13 @@
 | EHS final2 metrics | `1b8bfe3e0f6aef36b69f940191d5f696298e96871868944de57b856a342b7149` | 19/19 召回 |
 | normal30 final2 metrics | `6fac09cfdb6e4a8c9f2a188d508cc2dd86778593a40e2c6095bc77371900b10b` | 4/30 FPR |
 | streaming JSON | `a7dd2c659f89e171799c291e314c8833433b5346afce3e65b6bbbd1edabdb91d` | 9.889 FPS / degraded |
+| streaming fixed2 README | `3f4f8d6dd2dfb2163d85483825f8e0ba719c483e7a1ab30b0fcaa501a1df969f` | 116 帧 9.711 FPS / event_count=1 / PASS |
+| streaming fixed2 summary | `e3e5026048f23efdabdb015ab2bbfc6048eac8b48c0c6a7e6628f189b4a705d9` | benchmark gates 与事件明细 |
+| ChemEq25 taxonomy v2 验收 | `4b8a29381ab984372b70b18d2f772564a85f695c570b665758d95efb6381cf04` | 25/25 映射；767 passed / 2 xfailed |
+| ChemEq25 risk consumption | `483b9d1a7e347b9483562b167a25e8ccb6bf60673061e38f36f1d9cb0e7b4699` | nessler/容量瓶/wash_bottle 安全口径 |
+| DS-B pytest 原始日志 | `9d324ff80de7776950c18550072700bcb892f199070e84dacf9b80b053723ce5` | 776 passed / 2 xfailed |
+| EHS 标签复核 summary | `8c5966f9105f5768654161cf0092accd7c2c5540f5ccf2c8444f5d3fc9cfc458` | 45张复核；27争议（8 high） |
+| ChemEq25 弱类计划 | `80f16ca74031e0588585e3c012014a62d4f323313378b5a2a8c530c0b1a0372d` | 仅2类<0.95；40张补数须先过 blind_v1 门控 |
 
 ## 8. 激活与回滚状态
 
@@ -169,25 +182,44 @@
 | focused PPE 第二意见 | **禁用/回退** | `src/focused_review.py:164–166` |
 | 宽泛“加热设备存储放宽” | **已回退** | 无收益且增误报 |
 | 明火窄第二意见（设备表面/紧贴可燃物） | **保留** | `src/focused_review.py:196–204` |
-| warning/alert、事件稳定身份、预标防泄漏、human_confirmed 训练门控 | **已修复并报告回归通过** | 进度 210–211、753 passed |
+| warning/alert、事件稳定身份、预标防泄漏、human_confirmed 训练门控 | **已修复并报告回归通过** | 进度 210–211、767 passed / 2 xfailed |
 | ChemEq25 combined router | **仅 opt-in，未晋升默认** | `lab_yolo.py` 默认配置与 env 开关 |
+| ChemEq25 taxonomy v2 | **验收完成** | 25/25 names、25/25 raw labels、无别名碰撞 |
+| ChemEq25→risk_rules 消费修复 | **已完成** | nessler 仅候选；容量瓶误判已修；wash_bottle 不自动可燃 |
+| streaming PPE 事件校验 | **benchmark PASS / 待冻结复跑** | fixed2 116 帧 9.711 FPS、event_count=1 |
 | 旧 90 类 YOLO test | **已消费** | 不再用于选参 |
 | ChemEq25 445 test | **本次验收后应视为已消费** | 后续改动需新 test |
 | 当前策略 | **未批准** | `strategy_current.json`：pending_api_evaluation / approved=false |
 
 ## 9. 尚需完成的验收动作
 
-1. 按 `reports/team_chat/real_testset_plan.md` 建立真实独立盲测集：至少 59 个真实正例才能支持 0 漏报时单侧 95% 漏报上界≤5%；normal 目标 200。
-2. 解决 EHS 来源标签人工确认与授权；未解决前只作内部探针。
+1. lead 已认领 blind_v1，按 `reports/team_chat/real_testset_plan.md` 用3份全新 NEFU 通报采集：至少 59 个真实正例才能支持 0 漏报时单侧 95% 漏报上界≤5%；normal 目标 200。
+2. T01 已完成 45 张标签复核；下一步由用户裁决 27 条争议（8 high）并确认授权，未解决前只作内部探针。
 3. 冻结当前构建，重新运行全量测试并保存原始日志、commit、diff hash。
 4. 在冻结构建上重跑 EHS/normal 探针以确认结果可复现，但仍不作为真实盲测验收。
-5. 修复 streaming event validation、tracking 与 sensor degradation 后再做端到端实时验收。
+5. streaming PPE event validation 已 PASS；仍需在冻结构建复跑，并补 sensor fusion 后再做完整端到端实时验收。
 6. ChemEq25 combined config 只有通过真实盲测与完整回归后才能考虑晋升默认；失败时保持 opt-in 或回退默认旧路由。
+7. T17（40 张 ChemEq25 定向困难样本）暂不启动；仅当 blind_v1 复现两类 AP50<0.95 时才认领并执行，且不得与 T07 重复采集。
 
 ## 10. 最终判定
 
-- **已达标**：ChemEq25 25 类独立检测 mAP@50 0.9859；base YOLO 快速链路 9.889 FPS；753 tests 报告通过。
+- **已达标**：ChemEq25 25 类独立检测 mAP@50 0.9859；streaming fixed2 116 帧 9.711 FPS、event_count=1、validation PASS；最新 776 tests passed / 2 xfailed 报告通过。
 - **仅小样本/开发证据**：19 张 EHS 0 漏报、30 张 normal 13.3% FPR。
-- **未达标/未完成**：真实独立风险盲测、端到端事件校验、实时 tracking/sensor、策略最终批准。
+- **未达标/未完成**：真实独立风险盲测、传感器融合、冻结构建复跑、策略最终批准。
 
 **当前不能宣称项目整体验收通过；可以宣称检测器子目标与快速链路速度子目标通过。**
+
+## 11. 本轮任务板同步（2026-12-18 10:12）
+
+- 已建立 [一周交付任务板](<D:\XHHinfo\projects\lab-safety-agent-v0.1\reports\team_chat\task_board.md>)：登记 11 个当前/暂停成员任务、16 项交付任务。
+- DS-A 已完成 ChemEq25 taxonomy v2 验收：25/25 映射、无别名碰撞；当时全量测试 **767 passed / 2 xfailed**（随后由 DS-B 更新为 776）。
+- DS-B T05 已完成 ChemEq25→risk_rules 消费审计与最小安全修复；最新全量测试 **776 passed / 2 xfailed**，原始日志已留档。
+- ds-weak2-b T01 已完成 45 张真实 EHS 标签复核：29 图内可验证（19 yes / 10 partial）、11 背景依赖、5 不可判断；27 争议（8 high）待 T10 用户裁决/授权。
+- worldv2-eval T02 已完成弱类计划；新增 T17 条件任务（40 张定向困难样本），blocked on blind_v1，未获门控前不得启动。
+- DS-B 当前任务已更新为 ChemEq25→lab_items/risk_rules 消费审计与最小安全修复；发现 `nessler_reagent_bottle` 不进 `_is_reagent`、`volumetric_flask` 被 category 误判为试剂容器、`wash_bottle` 无 material 不算可燃物，待 lead 确认口径后修复并回归。
+- lead 已认领 T09 blind_v1，正在用3份全新 NEFU 通报采集；T10 等待用户确认来源标签/授权。
+- lead-a 已完成 T03/T12 streaming PPE 事件校验：116 帧 9.711 FPS、event_count=1、validation PASS，标记 done/待冻结构建复跑。
+- T13 暂不晋升 ChemEq25 默认配置，保持 opt-in，等 blind_v1 结果。
+- 剩余无人认领/待确认 P0：T10 用户确认、T11 冻结构建全量测试留档；T09/T12 已认领，T13 已决定暂缓。
+- 重复边界已明确：lead-a 拥有 acceptance runner；ds-a 的 taxonomy v2 验收已完成；lead-b 拥有 dev_v1 manifest，ds-b 审计 prelabel/holdout；lead-a 与 speed-boost 分别负责端到端 FPS 与 detector 微基准。
+- 本轮新增 streaming PPE 事件校验 PASS；检测器子目标、速度与事件校验子目标通过，真实盲测与完整端到端安全验收仍 BLOCKED。
