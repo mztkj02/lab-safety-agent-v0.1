@@ -204,9 +204,10 @@
   <div>
     <section class="card">
       <h2>1. 输入</h2>
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择图片或视频" aria-describedby="dzHint">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择图片或视频" aria-describedby="dzFormat dzHint">
         <strong>点击选择，或把图片 / 视频拖到这里</strong>
-        <span id="dzHint">支持 jpg / png / webp / bmp / gif / tiff / mp4 / mov / avi / mkv / webm</span>
+        <span id="dzFormat">支持 jpg / png / webp / bmp / gif / tiff / mp4 / mov / avi / mkv / webm</span><br>
+        <span id="dzHint" aria-live="polite">未选择文件</span>
       </div>
       <input type="file" id="fileInput" accept="image/*,video/*" aria-label="选择图片或视频文件" style="display:none" />
       <div id="preview"></div>
@@ -1303,7 +1304,7 @@ function resetFileSelection() {
   $('preview').style.display = 'none';
   $('preview').innerHTML = '';
   $('fileInput').value = '';
-  $('dzHint').textContent = '支持 jpg / png / webp / bmp / gif / tiff / mp4 / mov / avi / mkv / webm';
+  $('dzHint').textContent = '未选择文件';
 }
 
 function setFile(file) {
@@ -1322,7 +1323,7 @@ function setFile(file) {
     return;
   }
   state.file = file;
-  $('dzHint').textContent = name + '  (' + (file.size / 1024).toFixed(0) + ' KB)';
+  $('dzHint').textContent = '已选择：' + name + '  (' + (file.size / 1024).toFixed(0) + ' KB)';
   if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
   const url = URL.createObjectURL(file);
   state.previewUrl = url;

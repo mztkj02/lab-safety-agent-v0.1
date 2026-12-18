@@ -82,6 +82,8 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "文件类型不支持" in html
     assert "bmp / gif / tiff" in html
     assert "mkv / webm" in html
+    assert 'id="dzHint" aria-live="polite"' in html
+    assert "dzFormat dzHint" in html
     assert r"const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);" in html
 
 
