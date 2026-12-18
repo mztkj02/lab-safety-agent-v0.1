@@ -1,0 +1,2453 @@
+{
+  "schema_version": "active-evidence-dev-dry-run-v1",
+  "generated_at": "2026-12-19",
+  "scope": "Read-only zero-API dry-run of src.active_evidence.plan_active_evidence on 189 existing dev reports. Enabled=true in memory only; no model calls, no image crop/OCR, no pipeline change. Trigger counts are planning counts, not recall/FPR.",
+  "config": {
+    "enabled": true
+  },
+  "module_defaults": {
+    "max_requests": 2,
+    "max_calls": 4,
+    "max_tokens": 1200,
+    "timeout_s": 8.0,
+    "max_retries_per_request": 1,
+    "low_confidence_threshold": 0.85
+  },
+  "groups": {
+    "clean": {
+      "expected": 140,
+      "reports": 140,
+      "samples": 140,
+      "samples_with_requests": 16,
+      "findings": 307,
+      "requests": 21,
+      "skipped": 286,
+      "images_read": 140,
+      "images_missing": 0,
+      "request_reason_codes": {
+        "uncertain": 19,
+        "evidence_boundary": 2
+      },
+      "request_risk_types": {
+        "reagent_management": 17,
+        "flammable_near_heat": 4
+      },
+      "skip_reason_codes": {
+        "no_reliable_bbox": 76,
+        "rejected": 157,
+        "not_triggered": 49,
+        "max_requests": 4
+      },
+      "requests_per_100_samples": 15.0,
+      "samples_with_requests_rate": 0.1143
+    },
+    "normal": {
+      "expected": 30,
+      "reports": 30,
+      "samples": 30,
+      "samples_with_requests": 2,
+      "findings": 65,
+      "requests": 3,
+      "skipped": 62,
+      "images_read": 30,
+      "images_missing": 0,
+      "request_reason_codes": {
+        "uncertain": 3
+      },
+      "request_risk_types": {
+        "reagent_management": 3
+      },
+      "skip_reason_codes": {
+        "rejected": 46,
+        "no_reliable_bbox": 12,
+        "not_triggered": 4
+      },
+      "requests_per_100_samples": 10.0,
+      "samples_with_requests_rate": 0.0667
+    },
+    "real_ehs": {
+      "expected": 19,
+      "reports": 19,
+      "samples": 19,
+      "samples_with_requests": 4,
+      "findings": 65,
+      "requests": 6,
+      "skipped": 59,
+      "images_read": 19,
+      "images_missing": 0,
+      "request_reason_codes": {
+        "uncertain": 6
+      },
+      "request_risk_types": {
+        "reagent_management": 6
+      },
+      "skip_reason_codes": {
+        "not_triggered": 22,
+        "max_requests": 5,
+        "no_reliable_bbox": 17,
+        "rejected": 15
+      },
+      "requests_per_100_samples": 31.58,
+      "samples_with_requests_rate": 0.2105
+    }
+  },
+  "overall": {
+    "samples": 189,
+    "samples_with_requests": 22,
+    "findings": 437,
+    "requests": 30,
+    "skipped": 407,
+    "images_read": 189,
+    "images_missing": 0,
+    "request_reason_codes": {
+      "uncertain": 28,
+      "evidence_boundary": 2
+    },
+    "request_risk_types": {
+      "reagent_management": 26,
+      "flammable_near_heat": 4
+    },
+    "skip_reason_codes": {
+      "no_reliable_bbox": 105,
+      "rejected": 218,
+      "not_triggered": 75,
+      "max_requests": 9
+    },
+    "requests_per_100_samples": 15.87,
+    "samples_with_requests_rate": 0.1164
+  },
+  "by_risk_type": {
+    "flammable_near_heat": {
+      "requests": 4,
+      "reason_uncertain": 4
+    },
+    "reagent_management": {
+      "requests": 26,
+      "reason_uncertain": 24,
+      "reason_evidence_boundary": 2
+    }
+  },
+  "samples": [
+    {
+      "group": "clean",
+      "sample_id": "brokenglass_01",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "brokenglass_02",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "brokenglass_03",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "bulging_01",
+      "image_read": true,
+      "findings": 4,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            500.0,
+            350.0,
+            650.0,
+            550.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "bulging_02",
+      "image_read": true,
+      "findings": 3,
+      "requests": [
+        {
+          "request_id": "ae:1:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            50.0,
+            200.0,
+            150.0,
+            400.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "bulging_03",
+      "image_read": true,
+      "findings": 4,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            150.0,
+            350.0,
+            450.0,
+            450.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_005",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_006",
+      "image_read": true,
+      "findings": 3,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            450.0,
+            200.0,
+            500.0,
+            300.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_011",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_016",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_021",
+      "image_read": true,
+      "findings": 7,
+      "requests": [
+        {
+          "request_id": "ae:0:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            380.0,
+            220.0,
+            450.0,
+            285
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2,
+        "rejected": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_031",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_035",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_037",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_041",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_042",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_044",
+      "image_read": true,
+      "findings": 4,
+      "requests": [
+        {
+          "request_id": "ae:1:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            320.0,
+            220.0,
+            340.0,
+            240.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_045",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_046",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_047",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 3,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_048",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_049",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_051",
+      "image_read": true,
+      "findings": 5,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            400.0,
+            100.0,
+            450.0,
+            150.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_054",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_055",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_061",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_064",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_066",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_067",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_068",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_069",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_070",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_071",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_075",
+      "image_read": true,
+      "findings": 5,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 5
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_076",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_077",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_078",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 4
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_079",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_080",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_082",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_083",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_084",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_108",
+      "image_read": true,
+      "findings": 4,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "evidence_boundary",
+          "risk_type": "reagent_management",
+          "bbox": [
+            200.0,
+            50.0,
+            400.0,
+            150.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_109",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_134",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_141",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_148",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_150",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_151",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_152",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_154",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_155",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_156",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "commons_157",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "flammable_01",
+      "image_read": true,
+      "findings": 5,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-FLAMMABLE-HEAT-001",
+          "reason_code": "uncertain",
+          "risk_type": "flammable_near_heat",
+          "bbox": [
+            250.0,
+            400.0,
+            350.0,
+            500.0
+          ]
+        },
+        {
+          "request_id": "ae:3:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            250.0,
+            400.0,
+            350.0,
+            500.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "flammable_02",
+      "image_read": true,
+      "findings": 5,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-FLAMMABLE-HEAT-001",
+          "reason_code": "uncertain",
+          "risk_type": "flammable_near_heat",
+          "bbox": [
+            250.0,
+            200.0,
+            350.0,
+            450.0
+          ]
+        },
+        {
+          "request_id": "ae:3:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            250.0,
+            200.0,
+            350.0,
+            450.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "flammable_03",
+      "image_read": true,
+      "findings": 7,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-FLAMMABLE-HEAT-001",
+          "reason_code": "uncertain",
+          "risk_type": "flammable_near_heat",
+          "bbox": [
+            250.0,
+            200.0,
+            350.0,
+            350.0
+          ]
+        },
+        {
+          "request_id": "ae:3:RR-FLAMMABLE-HEAT-001",
+          "reason_code": "uncertain",
+          "risk_type": "flammable_near_heat",
+          "bbox": [
+            400.0,
+            250.0,
+            500.0,
+            350.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "max_requests": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "food_01",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "food_02",
+      "image_read": true,
+      "findings": 7,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            200.0,
+            150.0,
+            250.0,
+            300.0
+          ]
+        },
+        {
+          "request_id": "ae:3:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            250.0,
+            150.0,
+            300.0,
+            300.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "max_requests": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "food_03",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "obstruction_01",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "obstruction_02",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "obstruction_03",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "packaging_01",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "packaging_02",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "packaging_03",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "reagent_01",
+      "image_read": true,
+      "findings": 4,
+      "requests": [
+        {
+          "request_id": "ae:1:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            200.0,
+            300.0,
+            300.0,
+            500.0
+          ]
+        },
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            400.0,
+            300.0,
+            500.0,
+            500.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "max_requests": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_015",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_021",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_022",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_025",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_047",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_049",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_050",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_057",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_058",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_068",
+      "image_read": true,
+      "findings": 2,
+      "requests": [
+        {
+          "request_id": "ae:0:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            300.0,
+            50.0,
+            500.0,
+            350.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_070",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_074",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_099",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_104",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 3,
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_105",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_106",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_107",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_108",
+      "image_read": true,
+      "findings": 15,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 5,
+        "rejected": 10
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_109",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_117",
+      "image_read": true,
+      "findings": 5,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 4,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_119",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_120",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_124",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_136",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_148",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_152",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_154",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_155",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_158",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_161",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_163",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_164",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_165",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_167",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_168",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_170",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_171",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_172",
+      "image_read": true,
+      "findings": 2,
+      "requests": [
+        {
+          "request_id": "ae:0:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            150.0,
+            300.0,
+            200.0,
+            350.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_173",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_174",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_177",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_180",
+      "image_read": true,
+      "findings": 3,
+      "requests": [
+        {
+          "request_id": "ae:0:RR-REAGENT-LABEL-001",
+          "reason_code": "evidence_boundary",
+          "risk_type": "reagent_management",
+          "bbox": [
+            180.0,
+            280.0,
+            230.0,
+            303
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_182",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_183",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_184",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_185",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_186",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_188",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_189",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_192",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_193",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_194",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_195",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_196",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_197",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_198",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_201",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_202",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 3
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_203",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_206",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_207",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 3,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_208",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_209",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_210",
+      "image_read": true,
+      "findings": 5,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 3,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_211",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_212",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_213",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_214",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_216",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "risk_217",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "spill_01",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "spill_02",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "clean",
+      "sample_id": "spill_03",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_005",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_006",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_011",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_016",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_021",
+      "image_read": true,
+      "findings": 5,
+      "requests": [
+        {
+          "request_id": "ae:0:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            380.0,
+            220.0,
+            450.0,
+            285
+          ]
+        },
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            300.0,
+            280.0,
+            370.0,
+            285
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_031",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_035",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_037",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_041",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_042",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_044",
+      "image_read": true,
+      "findings": 3,
+      "requests": [
+        {
+          "request_id": "ae:1:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            220.0,
+            160.0,
+            230.0,
+            170.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_045",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_046",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_047",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_048",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_049",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_051",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_054",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_055",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_061",
+      "image_read": true,
+      "findings": 0,
+      "requests": [],
+      "skipped_reason_codes": {}
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_064",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_066",
+      "image_read": true,
+      "findings": 11,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 11
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_067",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_068",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_069",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_070",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 2
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_071",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_075",
+      "image_read": true,
+      "findings": 5,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 5
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_076",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 3
+      }
+    },
+    {
+      "group": "normal",
+      "sample_id": "commons_077",
+      "image_read": true,
+      "findings": 1,
+      "requests": [],
+      "skipped_reason_codes": {
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "image_read": true,
+      "findings": 8,
+      "requests": [
+        {
+          "request_id": "ae:1:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            250.0,
+            200.0,
+            350.0,
+            300.0
+          ]
+        },
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            450.0,
+            200.0,
+            462,
+            300.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "max_requests": 1,
+        "no_reliable_bbox": 3,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_004_nefu_20240914_p03_006",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_005_nefu_20240914_p03_007",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_008_nefu_20240914_p04_012",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_015_nefu_20240914_p04_019",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_017_nefu_20250708_p03_001",
+      "image_read": true,
+      "findings": 4,
+      "requests": [
+        {
+          "request_id": "ae:1:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            250.0,
+            300.0,
+            400.0,
+            347
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_018_nefu_20250708_p03_002",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 2
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_019_nefu_20250708_p03_004",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_023_nefu_20250708_p04_016",
+      "image_read": true,
+      "findings": 9,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            300.0,
+            150.0,
+            350.0,
+            250.0
+          ]
+        },
+        {
+          "request_id": "ae:3:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            400.0,
+            150.0,
+            450.0,
+            250.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 1,
+        "max_requests": 4,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_035_shu_2023_06_p04_005",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "no_reliable_bbox": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_036_shu_2023_06_p04_006",
+      "image_read": true,
+      "findings": 7,
+      "requests": [
+        {
+          "request_id": "ae:2:RR-REAGENT-LABEL-001",
+          "reason_code": "uncertain",
+          "risk_type": "reagent_management",
+          "bbox": [
+            50.0,
+            150.0,
+            200.0,
+            300.0
+          ]
+        }
+      ],
+      "skipped_reason_codes": {
+        "not_triggered": 2,
+        "rejected": 4
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_037_upc_mechatronic_2025_p02_008",
+      "image_read": true,
+      "findings": 4,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "no_reliable_bbox": 2,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_039_nefu_20250429_p03_001",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 1,
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_040_nefu_20250429_p04_009",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_041_nefu_20250429_p05_017",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 1,
+        "rejected": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_042_nefu_20250429_p05_020",
+      "image_read": true,
+      "findings": 3,
+      "requests": [],
+      "skipped_reason_codes": {
+        "no_reliable_bbox": 2,
+        "not_triggered": 1
+      }
+    },
+    {
+      "group": "real_ehs",
+      "sample_id": "ehs_044_bucea_2025_p06_022",
+      "image_read": true,
+      "findings": 2,
+      "requests": [],
+      "skipped_reason_codes": {
+        "not_triggered": 2
+      }
+    }
+  ],
+  "boundaries": [
+    "零 API、零图片裁剪、零 OCR；仅执行纯规划函数 plan_active_evidence。",
+    "真实 dev 报告里大量 finding 的 bbox 为空/不合法，因此 no_reliable_bbox 被如实计入；本 dry-run 没有伪造 bbox。",
+    "触发/请求数不是收益：没有调用第二意见，也不知道会否带来 ΔTP/ΔFPR。",
+    "blind_v1 已冻结 FAIL（42.11% 漏报），不可重跑/调参；blind_v2 临时标签不是金标；shelf 仍 HOLD。"
+  ]
+}
