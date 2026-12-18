@@ -1,5 +1,7 @@
 # 系统自主迭代升级报告（2026-12-18）
 
+> **归属说明（lead 合并后补）**：本报告是队友 `origin/1211noon` 的 v0.13 分支实验证据，不是当前 `1211noon-opt` 默认策略的验收结论。当前分支只并入其预测/校准/进化模块，核心规则与策略仍是本地已验证版本；v0.13 核心已冻结为 `candidate-v0.13` 备选。
+
 > 迭代基线：`1211noon`（策略 v0.9-rules-fast，提交 `37fe5c41ad`）。
 > 迭代产物：策略 **v0.13**（`configs/strategy_current.json`，快照 `versions/strategy_v0.13.json` + `versions/rules_v0.13.json`）。
 > 全部实验在同一台机器（CPU、无 GPU）上、使用真实模型 API 完成；测试集 `data/web_labels_test.csv`（43 样本）、开发集 `data/web_labels_dev.csv`（41 样本）互不重叠，调参只看 dev，test 只做最终验收。
@@ -207,4 +209,3 @@ $env:YOLO_CONFIG_DIR="D:\工科导论项目\lab-safety-agent-v0.1-1211noon\Ultra
 - 校验：远程 tree 与本地逐文件 SHA 一致（2035 个 blob，0 mismatch）；远程不存在 `.env` / `llm_config.json`；LFS 指针仍为 `git-lfs` 指针。
 - 上传脚本：`scripts/iter_github_push.py`（`--dry-run` / `--apply` / `--verify`；从 Windows 凭据管理器读取 token，仅内存使用、不落盘、不打印）。
 - 复现：`.\.venv\Scripts\python.exe scripts\iter_github_push.py --dry-run`，确认后 `--apply`，最后 `--verify`。
-

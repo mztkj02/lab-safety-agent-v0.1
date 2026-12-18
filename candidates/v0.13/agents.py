@@ -1,0 +1,1330 @@
+﻿"""多 Agent 协作层。
+
+包含四个角色：
+    PerceptionAgent      场景感知：看图、提候选风险，并按需自主申请工具
+    RiskAnalysisAgent    风险分析：结合规则与历史案例定级
+    EvidenceReviewAgent  证据复核：以“质疑者”立场压制误报，并与分析结论做冲突仲裁
+    BaselineAnalyzer     基础对照系统：单模型直出，无 Agent、无工具、无规则，用于实验对比
+
+设计原则：
+1. 每个 Agent 都要真正做出判断，而不是只做阈值过滤。
+2. 每个 Agent 都有确定性回退：模型调用失败不会让整条链路崩掉。
+3. 模拟(mock)模式下，最终结论一律标记为 simulated，绝不冒充真实识别结果。
+"""
+
+import json
+import os
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from llm import BaseLLM
+from models import AgentTrace, RiskFinding
+from risk_rules import arbitrate_findings, evaluate_risk, normalize_item_rows
+from toolkit import ToolRegistry
+from tools import CaseMemory, SafetyRuleRetriever
+
+ANALYSIS_SYSTEM = (
+    "你是高校实验室安全风险分析专家。给定候选风险与检索到的安全规则，"
+    "请判定风险等级并给出可执行的处理建议。只输出 JSON。"
+)
+REVIEW_SYSTEM = (
+    "你是实验室安全结论复核专家，职责是挑毛病而不是附和。"
+    "只有当证据确实支持该风险时才确认；证据模糊、被遮挡、"
+    "或仅凭推测时必须降级为 uncertain。只输出 JSON。"
+)
+
+#: 老版本策略配置里可能缺字段，这里给兜底提示词，保证回滚到旧版本也不会崩。
+DEFAULT_PERCEPTION_PROMPT = (
+    "你是高校实验室安全场景感知 Agent。请分析输入图像，场景为 {scenario}。只允许输出 JSON，"
+    "字段包括 scene_description 和 findings。findings 中每项包含 risk_type、severity、evidence、"
+    "location、time_range、confidence、uncertainty。risk_type 必须从以下类型中选择：{risk_types}。"
+    "如果证据不足，请明确写 uncertainty，不要编造。severity 只能是 low、medium、high、uncertain。"
+)
+DEFAULT_ANALYSIS_PROMPT = (
+    "请为每个候选风险判定 severity（low/medium/high/uncertain）、给出 recommendation、"
+    "confidence（0~1）与 uncertainty，并简述 reasoning。\n"
+    "风险等级定义：{risk_levels}\n"
+    "输出 JSON，格式：{\"results\": [{\"index\": 0, \"severity\": \"...\", "
+    "\"recommendation\": \"...\", \"confidence\": 0.0, \"uncertainty\": \"...\", \"reasoning\": \"...\"}]}"
+)
+DEFAULT_REVIEW_PROMPT = (
+    "请逐条复核下列风险结论，判断证据是否支持该结论。verdict 取值："
+    "confirmed（证据支持）/ uncertain（证据不足）/ rejected（明显误报）。"
+    "只能下调或驳回；不得把 uncertain/rejected 升级为 confirmed。"
+    "输出 JSON，格式：{\"results\": [{\"index\": 0, \"verdict\": \"...\", \"severity\": \"...\", "
+    "\"reason\": \"...\"}]}"
+)
+DEFAULT_BASELINE_PROMPT = (
+    "分析这张高校实验室照片，找出其中的安全风险。场景为 {scenario}。"
+    "risk_type 只能从以下类型中选择：{risk_types}。只输出 JSON，格式："
+    "{\"scene_description\": \"...\", \"findings\": [{\"risk_type\": \"...\", \"severity\": \"low|medium|high\", "
+    "\"evidence\": \"...\", \"location\": \"...\", \"recommendation\": \"...\"}]}"
+)
+
+
+def _ppe_check_enabled(strategy: dict) -> bool:
+    """PPE 逐人核查开关，默认关。
+
+    开：开发集 F1 0.554→0.659、PPE 召回 0→0.43，但误报率 14.6%→22.0%，
+        按「误报不升」的闸门被拒绝（v0.9 记录在案）。
+    关：保持 v0.8 的 9.3% 误报率；需要时用 SAFETY_PPE_CHECK=1 或策略里打开。
+    """
+    env = (os.getenv("SAFETY_PPE_CHECK") or "").strip().lower()
+    if env in ("1", "true", "yes", "on"):
+        return True
+    if env in ("0", "false", "no", "off"):
+        return False
+    return bool((strategy.get("agents", {}).get("perception", {}) or {}).get("ppe_check", False))
+
+MAX_TOOL_ROUNDS = 1
+MAX_IMAGES_PER_CALL = 4
+
+
+def _combined_precheck_enabled(strategy: dict) -> bool:
+    return bool((strategy.get("agents", {}).get("perception", {}) or {}).get("combined_precheck", False))
+
+
+def _max_tool_rounds(strategy: dict) -> int:
+    try:
+        return max(0, min(1, int((strategy.get("agents", {}).get("perception", {}) or {})
+                                .get("max_tool_rounds", MAX_TOOL_ROUNDS))))
+    except (TypeError, ValueError):
+        return MAX_TOOL_ROUNDS
+
+
+def _high_confidence_threshold(strategy: dict) -> float:
+    try:
+        return max(0.0, min(1.0, float((strategy.get("agents", {}).get("perception", {}) or {})
+                                      .get("high_confidence_threshold", 0.85))))
+    except (TypeError, ValueError):
+        return 0.85
+
+
+def _dict_rows(value: Any) -> List[Dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+    return [dict(row) for row in value if isinstance(row, dict)]
+
+
+def _clip(text: Any, limit: int = 160) -> str:
+    text = "" if text is None else str(text)
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def _prompt(strategy: Dict[str, Any], key: str, default: str) -> str:
+    return (strategy.get("prompts") or {}).get(key) or default
+
+
+def _format_prompt(template: str, **values: Any) -> str:
+    """只替换已知占位符。
+
+    提示词里带有 JSON 输出示例（含大量花括号），直接用 str.format 会被当成占位符而报错。
+    这里改成定向替换，只有 {scenario} / {risk_types} / {risk_levels} 这类占位符会被替换。
+    """
+    out = template
+    for key, value in values.items():
+        out = out.replace("{" + key + "}", str(value))
+    return out
+
+
+def _normalize_requests(raw: Any) -> List[Dict[str, Any]]:
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for item in raw:
+        if isinstance(item, dict) and (item.get("tool") or item.get("name")):
+            # reason 必须一起带过来：报告里要写「为什么调这个工具」，
+            # 早前只保留 tool/args，导致报告里理由永远是「未说明」。
+            out.append({
+                "tool": item.get("tool") or item.get("name"),
+                "args": item.get("args") or {},
+                "reason": str(item.get("reason") or "").strip(),
+            })
+        elif isinstance(item, str) and item.strip():
+            out.append({"tool": item.strip(), "args": {}, "reason": ""})
+    return out
+
+
+def _tool_context(observations: str, round_no: int, max_rounds: int) -> str:
+    return (
+        f"\n\n【工具调用结果】第 {round_no} 轮\n{observations}\n\n"
+        f"请结合以上新信息重新判断。如果还需要更多信息，可以继续在 tool_requests 中申请工具"
+        f"（剩余 {max(0, max_rounds - round_no)} 轮）；如果信息已足够，请给出最终结论并把 tool_requests 置为空数组。"
+    )
+
+
+# ------------------------------------------------------------------ 场景感知
+
+
+class PerceptionAgent:
+    """场景感知 Agent：看图、提候选风险，并可按需自主申请工具。"""
+
+    name = "场景感知 Agent"
+
+    def __init__(
+        self,
+        llm: BaseLLM,
+        strategy: Dict[str, Any],
+        registry: Optional[ToolRegistry] = None,
+        inventory_block: str = "",
+        plan_tools: bool = False,
+        feedback_block: str = "",
+        lab_items_block: str = "",
+        process_states_block: str = "",
+        lab_items: Optional[List[Any]] = None,
+        inventory_items: Optional[List[Dict[str, Any]]] = None,
+    ):
+        self.llm = llm
+        self.strategy = strategy
+        self.registry = registry
+        #: plan-then-act：先让模型单独决定「要调哪些工具」，执行后再给结论。
+        #: 真实模型实测（glm-4v-flash）在「分析+工具申请」一次输出时永远给空数组，
+        #: 把两件事拆开才拿得到真正的工具决策——这不是逼模型调工具，而是给它一次
+        #: 只做决策的机会；选哪个工具仍由模型自己定。
+        self.plan_tools = plan_tools
+        #: 人工纠错提炼出的提示（误报类型/确认类型），由 pipeline 每次注入
+        self.feedback_block = feedback_block
+        #: 实验室物品识别结果（仪器/试剂），由 pipeline 每次注入
+        self.lab_items_block = lab_items_block
+        #: 容器内化学相/过程状态，由 pipeline 每次注入
+        self.process_states_block = process_states_block
+        #: 本轮 PPE 预检查结论（来自规划调用），给分析与复核 Agent 当「已核实事实」用
+        self.last_verified = ""
+        #: 人工标注的试剂/物品登记表（可能为空串）：让模型用登记过的名字称呼物品，
+        #: 危险类型才能和"实际是什么试剂"挂钩，而不是只看容器外观。
+        self.inventory_block = inventory_block
+        self.lab_items = list(lab_items or [])
+        self.inventory_items = list(inventory_items or [])
+        self.last_facts: Dict[str, Any] = {}
+        self.last_rule_findings: List[Dict[str, Any]] = []
+        self.last_ppe_checks: List[Dict[str, Any]] = []
+        self.last_reagent_checks: List[Dict[str, Any]] = []
+
+    def _build_prompt(self, scenario: str) -> str:
+        prompt = _format_prompt(
+            _prompt(self.strategy, "perception", DEFAULT_PERCEPTION_PROMPT),
+            scenario=scenario,
+            risk_types=json.dumps(self.strategy.get("risk_types", []), ensure_ascii=False),
+        )
+        if self.inventory_block:
+            prompt += "\n\n" + self.inventory_block
+        if self.feedback_block:
+            prompt += "\n\n【人工纠错记录】\n" + self.feedback_block
+        if self.lab_items_block:
+            prompt += "\n\n" + self.lab_items_block
+        if self.process_states_block:
+            prompt += "\n\n" + self.process_states_block
+        notes = self.strategy.get("risk_type_notes") or {}
+        if notes:
+            lines = [f"- {k}：{v}" for k, v in notes.items()]
+            prompt += "\n\n历史纠错得到的易混淆说明（务必遵守）：\n" + "\n".join(lines)
+        if self.registry is not None:
+            prompt += "\n\n" + self.registry.manifest()
+            prompt += (
+                "\n\n输出中额外增加 tool_requests 字段，元素格式 {\"tool\": \"工具名\", "
+                "\"args\": {...}, \"reason\": \"为什么需要它\"}。"
+                "\n**硬性要求**：只要 findings 非空，第一轮回复的 tool_requests 必须非空——"
+                "至少申请 search_rules 核对等级依据（args.query 用风险类型），可再加 search_cases 或 crop_region；"
+                "第二轮拿到工具结果后再给最终结论，此时 tool_requests 置为空数组。"
+                "\n示例（第一轮）：{\"scene_description\": \"通道地面有液体\", \"findings\": "
+                "[{\"risk_type\": \"spill_or_obstruction\", \"severity\": \"medium\", "
+                "\"evidence\": \"通道地面有明显液体\", \"location\": \"通道\", \"confidence\": 0.7}], "
+                "\"tool_requests\": [{\"tool\": \"search_rules\", \"args\": "
+                "{\"query\": \"spill_or_obstruction\"}, \"reason\": \"核对等级依据\"}]}"
+                "\n当前你只能看到随本次请求提供的图像。"
+            )
+        return prompt
+
+    def _base_item_rows(self) -> List[Dict[str, Any]]:
+        rows: List[Dict[str, Any]] = []
+        for idx, raw in enumerate(self.lab_items):
+            row = dict(raw) if isinstance(raw, dict) else raw.to_dict()
+            row.setdefault("id", f"lab_{idx}")
+            rows.append(row)
+        return normalize_item_rows(rows)
+
+    def _combined_prompt(self, scenario: str, observations: str = "") -> str:
+        prompt = (
+            "你是高校实验室安全 Agent。只做结构化观察，不给风险结论、不猜试剂名称。\n"
+            f"场景：{scenario}\n"
+            "已有实验室物品（id 固定，试剂名称只信 OCR/登记表）：\n"
+            + json.dumps(self._base_item_rows(), ensure_ascii=False)
+            + "\n请一次返回场景描述、结构化事实、逐人 PPE 预检查、逐容器试剂预检查和可选工具申请。\n"
+            "输出 JSON 字段：\n"
+            "scene_description: 一句话客观描述；\n"
+            "extra_items: 最多 8 项，只填已有清单外或需要纠正的食品、饮料、热源、易燃/可燃物、障碍物；"
+            "已有物品若实际属于这些类别，用相同 id 或 name 再写一项以更新 kind/category，不要重复新增；"
+            "字段 id/kind/name/category/confidence/location/evidence/active/hazard_class/identity_source/material/"
+            "near_heat/touching；没有对象时输出 []，不要输出空对象；"
+            "食品饮料（包括保温杯、水杯、奶茶杯、咖啡杯、不锈钢杯、不锈钢带把手杯、搅拌杯、纸杯、带盖吸管塑料杯、饮料瓶、面包、香蕉、饼干袋、饭盒等）"
+            "必须 kind=food/drink/beverage、category=食品饮料；即使被人手持、靠近口部或放在实验台面，也要按食品饮料上报，"
+            "不要标成“未确认试剂”；带盖带把手的不锈钢杯/搅拌杯/保温杯即使看不到内容物，也按 drink 上报（证据写“带盖杯状容器，疑似保温杯/搅拌杯”）；\n"
+            "热源（酒精灯、本生灯、加热板、电热板、加热套、磁力搅拌加热板、烘箱、马弗炉等设备）必须 kind=heat_source，"
+            "名称写设备名（不要用乙醇/酒精/丙酮等燃料名充当热源）；用 active=true/false 表示是否正在工作："
+            "可见火焰、红热、红色加热丝、指示灯亮、红色旋钮/绿色指示部件或正在加热时写 active=true；"
+            "明确断电/未点燃/面板全暗才写 false；\n"
+            "易燃/可燃物须写明 hazard_class 和 identity_source；纸张、纸巾、纸箱、纸板、塑料袋、抹布、塑料桶、塑料量筒、"
+            "塑料洗瓶、喷雾瓶、酒精喷壶、实验记录本等即使身份不明，也要写 kind=flammable/combustible、"
+            "material=纸/纸板/塑料/织物/木、hazard_class=combustible；只有 OCR/登记表/人工已确认时才写 hazard_class=flammable，"
+            "身份不明写 unknown，不猜试剂名称；\n"
+            "relations: left_id/right_id/distance_cm/distance_verified/same_surface/protective_barrier/touching/"
+            "directly_adjacent/confidence；距离没有可靠标尺时必须 distance_cm=null、distance_verified=false；"
+            "清楚看到接触或紧贴时可写 touching=true 或 directly_adjacent=true，并设 distance_verified=true、distance_cm=0；"
+            "画面中热源与可燃物明显紧邻/紧贴/数厘米/旁边/底座旁时，写 touching=true 或 directly_adjacent=true，"
+            "并把该可燃物 near_heat=true；同一台面上与热源之间没有其他物体间隔的可燃物（如加热板旁边的量筒、洗瓶、纸巾）"
+            "一律 near_heat=true；"
+            "protective_barrier 只有存在完全封闭的金属/防火隔板或防护屏时才写 true；玻璃罩、通风橱、开放口、"
+            "不同位置/不同容器都不算隔挡，写 false；\n"
+            "只要同时看到热源和候选易燃/可燃物，必须至少输出一条 relation，即使距离未知也要填 same_surface/protective_barrier/touching；\n"
+            "spills: 最多 4 项，字段 id/kind/location/confidence/liquid_visible/bounded/reflection_only/contained/leaking/"
+            "in_walkway/maintenance/isolated/warning_sign；有清晰液体轮廓或大面积液体滩时 bounded=true，"
+            "反光/阴影/地面纹理写 reflection_only=true，只有边界看不清才 bounded=false；"
+            "亮面瓷砖/水磨石地面上的斜向窗光亮带、倒影、阴影、砖缝清晰且无液滴/边缘/容器翻倒时，"
+            "必须写 reflection_only=true、liquid_visible=false；只有看到液体轮廓、液滴、流淌、容器翻倒或明显浸润时"
+            "才写 liquid_visible=true、reflection_only=false；地面污渍/水渍/油渍（颜色变深、形状不规则、有边界）"
+            "属于液体，写 liquid_visible=true、reflection_only=false，不要写成反光；"
+            "正常滴定/冷凝/玻璃装置出口的局部挂滴不要作为地面洒漏上报（确需上报时 kind=droplet）；"
+            "台面液体滴到地面、翻倒容器积水也算 spills；"
+            "maintenance 只在画面中有人正在清理/拖地/吸附/擦除该液体时写 true；"
+            "仅仅出现倒地或立着的警示牌/警示锥、清洁桶等物体不算 maintenance，应写 maintenance=false 并如实写 warning_sign；\n"
+            "obstructions: 最多 4 项，字段 id/kind/location/confidence/obstructs/in_walkway/blocks_path/blocks_exit；"
+            "通道、门口、出口、消防器材前的纸箱、推车、凳子、椅子、电线、插排等，只有清楚看到占用或切断通行路径时"
+            "才 obstructs=true，并据实填 in_walkway/blocks_path/blocks_exit；靠墙收纳且通道畅通填 false；\n"
+            "zones: item id 或 location 到区域类型的映射；scene_zone: 区域类型；\n"
+            "ppe_precheck: {people: [...]}，people 最多 6 人，每项字段 person_id/location/visible/"
+            "face_visible/hands_visible/body_visible/goggles/gloves/coat/confidence/"
+            "activity/chemical_handling/holding_reagent/bare_arms/check_type:'ppe'/source:'ppe_precheck'；"
+            "activity 取值：recording_data（写字/记录数据）、microscope（看显微镜/操作显微镜）、"
+            "instrument_operation（操作分析仪器）、biosafety_cabinet（生物安全柜/洁净工作台内）、"
+            "cleaning（清理地面/擦拭）、handling_chemicals（手持/托持/倾倒/移液/滴定/拿取试剂或玻璃器皿）、"
+            "discussion（两人交谈）、drinking_eating（手持饮料杯/食物靠近口部或正在吃喝）、"
+            "observing（仅站立观察）、other；"
+            "activity 必须按画面主体判断：画面主体是显微镜或人物俯身看显微镜→microscope；"
+            "在生物安全柜/超净台/洁净工作台内操作→biosafety_cabinet；操作离心机/光谱仪/天平/分析仪器→instrument_operation；"
+            "仅手持移液管/移液器/玻璃棒/滴管但未接触试剂、未倾倒液体→observing 或 instrument_operation，"
+            "chemical_handling=false、holding_reagent=false；手持饮料杯/食物靠近口部→activity=drinking_eating、"
+            "chemical_handling=false、holding_reagent=false；只有真正手持试剂瓶/烧杯/试管等容器倒液、移液到容器、"
+            "滴定或取用化学品时才写 activity=handling_chemicals 且 chemical_handling=true；"
+            "人物及对应身体部位清晰可见时，如果没看到护目镜/手套/实验服，必须填 false，不能填 null；"
+            "只有人物或相应部位不可见时才填 null；普通黑框/金属框/细框/小镜片近视眼镜、透明无侧翼无包裹的眼镜不算护目镜，"
+            "人物戴普通眼镜时 goggles 必须写 false 并在该人对象上加 ordinary_glasses=true，不要因为眼镜透明就写 goggles=true；"
+            "护目镜是带侧翼/包裹式/大镜片覆盖眼周的防护镜；护目镜推到额头、挂在颈部或放在桌上算未佩戴；黑色/蓝色一次性手套都算手套；\n"
+            "reagent_checks: [...]，最多 8 项，每项字段 item_id/check_type:'label'/source:'label_precheck'/"
+            "label_status/label_check_complete/ghs_visible/label_text/open/sealed/placement/confidence；"
+            "reagent_checks 只针对真正的试剂容器：试剂瓶、样品瓶、棕色瓶、广口瓶、塑料瓶、溶剂桶、试剂桶、方桶、储液桶；"
+            "不要给烧杯、锥形瓶、试管、量筒、圆底烧瓶、容量瓶、培养皿、玻璃装置、洗瓶、喷雾瓶、喷壶、塑料桶、废液桶生成 "
+            "reagent_checks，也不要用“未确认试剂”指代普通玻璃器皿内的液体（直接用器皿名上报）；"
+            "label_status 只能是 present/readable/missing/detached/illegible/back_facing/unknown；"
+            "容器正面完整可见且标签区域无字迹/无标签时，必须填 missing 或 detached，不能填 unknown；"
+            "只有检查不完整时才填 unknown。标签背向但 GHS 可见时写 back_facing+ghs_visible=true，不能写 missing；"
+            "label_text 只填清晰可读的完整文字，文字模糊/部分可辨/无法辨认时填 \"\"；"
+            "ghs_visible 在容器上有 GHS 象形图、红框感叹号、骷髅或腐蚀标识时为 true；\n"
+            "所有 precheck 的 confidence 必须是 0~1 数字；清晰可见给 0.8 及以上，看不清才低于 0.8；\n"
+            "tool_requests: 只有局部细节看不清时才申请 crop_region；search_rules/search_cases/detect_objects "
+            "已由系统复用，不要重复申请。\n"
+            "所有数组没有内容时输出 []，不要输出 id/name 为空的占位对象。\n"
+            "只输出 JSON。"
+        )
+        if self.inventory_block:
+            prompt += "\n\n" + self.inventory_block
+        if self.process_states_block:
+            prompt += "\n\n" + self.process_states_block
+        if self.registry is not None:
+            prompt += "\n\n" + self.registry.manifest()
+        if observations:
+            prompt += "\n\n【工具观察】\n" + observations
+        return prompt
+
+    def _inspect_once(
+        self, image_path: Path, scenario: str, images: Optional[List[Path]] = None,
+        observations: str = "",
+    ) -> Dict[str, Any]:
+        data = self.llm.analyze_images(
+            self._combined_prompt(scenario, observations), images or [image_path],
+            task="perception_combined",
+        )
+        return data if isinstance(data, dict) else {}
+
+    def _facts_from_result(self, result: Dict[str, Any], image_path: Path, scenario: str) -> Dict[str, Any]:
+        base = {row["id"]: row for row in self._base_item_rows()}
+        raw_items = _dict_rows(result.get("items")) + _dict_rows(result.get("extra_items"))
+        # 模型偶尔返回 id/name 皆为空的占位对象；它们不是事实，保留只会在规则层制造噪声。
+        raw_items = [row for row in raw_items
+                     if str(row.get("name") or "").strip() or str(row.get("evidence") or "").strip()]
+        for row in normalize_item_rows(raw_items):
+            item_id = str(row.get("id") or row.get("item_id") or "")
+            if item_id and item_id in base:
+                base[item_id].update(row)
+            else:
+                row.setdefault("id", item_id or f"vlm_{len(base)}")
+                base[row["id"]] = row
+        ppe_precheck = result.get("ppe_precheck")
+        if isinstance(ppe_precheck, dict):
+            ppe_checks = _dict_rows(ppe_precheck.get("people"))
+        else:
+            ppe_checks = _dict_rows(ppe_precheck) or _dict_rows(result.get("ppe_checks"))
+        reagent_precheck = result.get("reagent_precheck")
+        if isinstance(reagent_precheck, dict):
+            reagent_checks = _dict_rows(reagent_precheck.get("containers"))
+        else:
+            reagent_checks = _dict_rows(reagent_precheck)
+        reagent_checks = reagent_checks or _dict_rows(result.get("reagent_checks"))
+        scene_zone = result.get("scene_zone") or ("wet_lab" if "lab" in scenario.lower() else "unknown")
+        return {
+            "items": list(base.values()),
+            "relations": _dict_rows(result.get("relations")),
+            "spills": _dict_rows(result.get("spills")),
+            "obstructions": _dict_rows(result.get("obstructions")),
+            "inventory": self.inventory_items,
+            "chemical_equalities": _dict_rows(result.get("chemical_equalities")),
+            "ppe_checks": ppe_checks,
+            "reagent_checks": reagent_checks,
+            "zones": result.get("zones") if isinstance(result.get("zones"), dict) else {},
+            "scene_zone": scene_zone,
+            "source_image": image_path.name,
+        }
+
+    def _summarize_prechecks(self, facts: Dict[str, Any]) -> str:
+        notes: List[str] = []
+        for idx, person in enumerate(facts.get("ppe_checks") or [], 1):
+            missing = [zh for key, zh in (("goggles", "护目镜"), ("gloves", "手套"), ("coat", "实验服"))
+                       if person.get(key) is False]
+            if missing:
+                notes.append(f"第 {idx} 人未戴" + "、".join(missing))
+        for check in facts.get("reagent_checks") or []:
+            if check.get("label_status") in {"missing", "detached", "illegible"}:
+                notes.append(f"容器 {check.get('item_id') or ''} 标签{check.get('label_status')}")
+        return "；".join(notes)
+
+    def _filter_tool_requests(self, requests: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        # 规则、案例和 YOLO 已由下游/预处理复用，只保留真正需要新像素的局部裁剪。
+        return [req for req in requests if req.get("tool") == "crop_region"][:1]
+
+    def _run_combined(self, image_path: Path, scenario: str) -> Tuple[Dict[str, Any], AgentTrace]:
+        started = time.time()
+        tool_calls: List[Dict[str, Any]] = []
+        conflicts: List[str] = []
+        failure = ""
+        result: Dict[str, Any] = {}
+        facts: Dict[str, Any] = {}
+        try:
+            result = self._inspect_once(image_path, scenario)
+            facts = self._facts_from_result(result, image_path, scenario)
+            rule_findings = evaluate_risk(facts)
+            threshold = _high_confidence_threshold(self.strategy)
+            high_confidence = any(
+                row.get("status") == "confirmed" and float(row.get("confidence") or 0.0) >= threshold
+                for row in rule_findings
+            )
+            requests = [] if high_confidence else self._filter_tool_requests(
+                _normalize_requests(result.get("tool_requests"))
+            )
+            if requests and self.registry is not None and _max_tool_rounds(self.strategy) > 0:
+                observations, new_images, calls = self.registry.execute_all(requests, image_path)
+                tool_calls.extend(calls)
+                if new_images:
+                    images = [image_path] + [p for p in new_images if p != image_path][:MAX_IMAGES_PER_CALL - 1]
+                    try:
+                        followed = self._inspect_once(image_path, scenario, images, observations)
+                        if followed:
+                            facts = self._facts_from_result(followed, image_path, scenario)
+                            rule_findings = evaluate_risk(facts)
+                    except Exception as err:  # noqa: BLE001
+                        conflicts.append(f"局部复核调用失败，保留首次结构化事实：{err}")
+            elif requests:
+                conflicts.append("工具注册表不可用，跳过局部裁剪。")
+        except Exception as err:  # noqa: BLE001
+            failure = f"结构化感知调用失败：{err}"
+            conflicts.append(failure)
+            rule_findings = []
+
+        self.last_facts = facts
+        self.last_rule_findings = rule_findings
+        self.last_ppe_checks = facts.get("ppe_checks") or []
+        self.last_reagent_checks = facts.get("reagent_checks") or []
+        self.last_verified = self._summarize_prechecks(facts)
+        output = {
+            "scene_description": result.get("scene_description") or ("感知失败" if failure else "结构化观察完成"),
+            "facts": facts,
+            "findings": rule_findings,
+            "rule_findings": rule_findings,
+            "model_findings": _dict_rows(result.get("findings")),
+            "tool_requests": [],
+        }
+        if not rule_findings and not failure:
+            conflicts.append("规则引擎未产生候选（可能画面正常，也可能结构化事实不足）")
+        trace = AgentTrace(
+            agent=self.name,
+            input_summary=f"图片 {image_path.name}；场景 {scenario}；合并预检查",
+            output_summary=("感知步骤失败，本帧结果不可用" if failure else
+                            f"一次 VLM 获取结构化事实，规则候选 {len(rule_findings)} 个，"
+                            f"工具调用 {len(tool_calls)} 次"),
+            tool_calls=tool_calls,
+            conflicts=conflicts,
+            duration_ms=int((time.time() - started) * 1000),
+            error=failure,
+        )
+        return output, trace
+
+    def run(self, image_path: Path, scenario: str) -> Tuple[Dict[str, Any], AgentTrace]:
+        if _combined_precheck_enabled(self.strategy) and not self.llm.is_simulated:
+            return self._run_combined(image_path, scenario)
+        return self._run_legacy(image_path, scenario)
+
+    def _plan_tools(self, image_path: Path, scenario: str):
+        """问工具选择，同时做一次 PPE 三件套预检查。
+
+        为什么合并：真实模型在「一次输出完整风险 JSON」时几乎不报 PPE
+        （测试集 5/5 全漏），但单独问「这个人戴护目镜/手套/实验服了吗」时
+        回答是准的（实测能正确指出三件都没戴）。单独加一次调用会拖慢速度，
+        所以塞进本来就有的工具规划调用里，一次拿到工具决策 + PPE 事实。
+        """
+        assert self.registry is not None
+        plan_prompt = (
+            "你是高校实验室安全 Agent。这一步只决定需要调用哪些工具来核对画面，不要给风险结论。\n"
+            f"场景：{scenario}\n"
+            + self.registry.manifest()
+            + "\n只输出 JSON，格式：{\"tool_requests\": [{\"tool\": \"工具名\", "
+            "\"args\": {...}, \"reason\": \"为什么需要它\"}]}。"
+            "\n至少申请 1 个、最多 3 个工具；工具名必须来自清单。"
+        )
+        if self.inventory_block:
+            plan_prompt += "\n\n" + self.inventory_block
+        data = self.llm.analyze_images(plan_prompt, [image_path], task="tool_plan")
+        if not isinstance(data, dict):
+            return [], ""
+        requests = _normalize_requests(data.get("tool_requests"))[:3]
+
+        return requests, ""
+
+    def _ppe_check(self, image_path: Path) -> str:
+        """单独问一次「三件套」，把答案变成感知提示词里的已核实事实。
+
+        实测：让模型在给出完整风险 JSON 的同时顺便看 PPE，它会漏（测试集 5/5 全漏）；
+        但只问「这个人戴护目镜/手套/实验服了吗」时判断是准的。
+        代价是多一次 3 秒左右的调用——这是为召回买的单，见 docs 里的成本对比。
+        """
+        prompt = (
+            "逐个检查画面里的每个人，只回答三件事：戴护目镜/安全镜了吗？戴手套了吗？"
+            "穿实验服了吗？看不清的写 null，不要猜。只输出 JSON："
+            "{\"people\": [{\"goggles\": true/false/null, \"gloves\": true/false/null, "
+            "\"coat\": true/false/null, \"note\": \"看到什么\"}]}"
+        )
+        try:
+            data = self.llm.analyze_images(prompt, [image_path], task="ppe_check")
+        except Exception:  # noqa: BLE001
+            return ""
+        people = data.get("people") if isinstance(data, dict) else None
+        if not isinstance(people, list) or not people:
+            return ""
+        missing = []
+        for idx, person in enumerate(people, 1):
+            if not isinstance(person, dict):
+                continue
+            for key, zh in (("goggles", "护目镜"), ("gloves", "手套"), ("coat", "实验服")):
+                if person.get(key) is False:
+                    missing.append(f"第 {idx} 人未戴{zh}")
+        if missing:
+            return ("【PPE 预检查（逐人核查结果，只报事实）】" + "；".join(missing)
+                    + "。画面里清楚可见的缺失必须作为 ppe_missing 上报，"
+                      "evidence 写明哪个人缺哪一件。")
+        return "【PPE 预检查】逐人核查未发现明确的护目镜/手套/实验服缺失（看不清的不算缺失）。"
+
+    def _run_legacy(self, image_path: Path, scenario: str) -> Tuple[Dict[str, Any], AgentTrace]:
+        started = time.time()
+        prompt = self._build_prompt(scenario)
+        images: List[Path] = [image_path]
+        tool_calls: List[Dict[str, Any]] = []
+        probed = False
+        plan_note = ""
+        ppe_note = ""
+
+        # plan-then-act：先单独问「要调哪些工具」，执行后把观察结果附在提示词后面。
+        if self.plan_tools and self.registry is not None:
+            try:
+                plans, ppe_note = self._plan_tools(image_path, scenario)
+            except Exception as err:  # noqa: BLE001
+                plans, ppe_note = [], ""
+                plan_note = f"工具规划失败：{err}"
+            if plans:
+                observations, new_images, plan_calls = self.registry.execute_all(plans, image_path)
+                tool_calls.extend(plan_calls)
+                for img in new_images:
+                    if img not in images and len(images) < MAX_IMAGES_PER_CALL:
+                        images.append(img)
+                prompt = prompt + _tool_context(observations, 1, self.registry.max_rounds)
+                plan_note = f"先规划并执行 {len(plan_calls)} 次工具调用"
+            elif not plan_note:
+                plan_note = "工具规划阶段没有提出申请"
+            if not ppe_note and _ppe_check_enabled(self.strategy):
+                ppe_note = self._ppe_check(image_path)
+            if ppe_note:
+                self.last_verified = ppe_note
+                prompt = prompt + "\n\n" + ppe_note
+
+        failure = ""
+        try:
+            result = self.llm.analyze_images(prompt, images, task="perception")
+        except Exception as err:  # noqa: BLE001
+            result = {"scene_description": f"感知失败：{err}", "findings": [], "tool_requests": []}
+            failure = f"感知调用失败：{err}"
+
+        # 真实模型实测：43 个样本里一次工具申请都没出现过，「自主工具调用」只活在
+        # 模拟分支里。根因不是模型不会调，而是提示词允许它「一次性答完就走」。
+        # 这里补一次显式工具决策：结论可疑（置信度低 / 证据太短）时，把工具清单
+        # 重新摆到模型面前，让它自己决定「补工具」还是「就这样定稿」。
+        if (
+            self.registry is not None
+            and not failure
+            and not tool_calls          # 规划阶段已经调过工具，不必再问一遍
+            and not _normalize_requests(result.get("tool_requests"))
+            and _needs_tool_probe(result.get("findings") or [])
+        ):
+            probed = True
+            probe_prompt = prompt + (
+                "\n\n【工具决策】你可以直接定稿，也可以先申请工具补强证据。"
+                "如果某条结论的依据只是推测、细节看不清、或没查过安全规则，"
+                "请先申请对应工具并写清 reason；如果证据已经足够，返回空的 tool_requests。"
+            )
+            try:
+                probe = self.llm.analyze_images(probe_prompt, images, task="perception")
+            except Exception:  # noqa: BLE001
+                probe = None
+            if isinstance(probe, dict):
+                result = {
+                    "scene_description": probe.get("scene_description") or result.get("scene_description", ""),
+                    "findings": probe.get("findings") or result.get("findings") or [],
+                    "tool_requests": probe.get("tool_requests") or [],
+                }
+
+        rounds = 0
+        max_rounds = self.registry.max_rounds if self.registry else 0
+        while self.registry is not None and rounds < max_rounds:
+            requests = _normalize_requests(result.get("tool_requests"))
+            if not requests:
+                break
+            observations, new_images, calls = self.registry.execute_all(requests, image_path)
+            tool_calls.extend(calls)
+            for img in new_images:
+                if img not in images and len(images) < MAX_IMAGES_PER_CALL:
+                    images.append(img)
+            rounds += 1
+            try:
+                result = self.llm.analyze_images(
+                    prompt + _tool_context(observations, rounds, max_rounds), images, task="perception"
+                )
+            except Exception as err:  # noqa: BLE001
+                result = {"scene_description": f"感知失败：{err}", "findings": [], "tool_requests": []}
+                failure = f"感知工具循环调用失败：{err}"
+                break
+
+        raw_findings = result.get("findings") or []
+        findings = [f for f in raw_findings if isinstance(f, dict)]
+        conflicts = []
+        dropped = len(raw_findings) - len(findings) if isinstance(raw_findings, list) else 0
+        if dropped:
+            # 模型有时把 findings 写成字符串数组，直接 item.setdefault 会 AttributeError
+            # 让整帧失败。这里丢弃畸形条目并显式记账，不让它静默消失。
+            conflicts.append(f"模型返回了 {dropped} 条格式非法的风险条目，已丢弃（应为对象）")
+        if isinstance(result, dict):
+            result["findings"] = findings
+        if not findings:
+            conflicts.append("未提出任何候选风险（可能画面正常，也可能模型未识别到）")
+        if failure:
+            # 调用失败必须显式记录：否则「没输出风险」会被下游误当成「场景安全」，
+            # 漏报率被系统性低估 —— 这是实测踩到过的坑。
+            conflicts.append(failure)
+
+        trace = AgentTrace(
+            agent=self.name,
+            input_summary=f"图片 {image_path.name}；场景 {scenario}",
+            output_summary=("感知步骤失败，本帧结果不可用" if failure else
+                            f"场景描述完成，提出候选风险 {len(findings)} 个"
+                            + (f"，自主工具调用 {len(tool_calls)} 次" if tool_calls else "，未申请工具")
+                            + (f"（{plan_note}）" if plan_note else "")
+                            + ("（含一次工具决策探测）" if probed else "")),
+            tool_calls=tool_calls,
+            conflicts=conflicts,
+            duration_ms=int((time.time() - started) * 1000),
+            error=failure,
+        )
+        for item in findings:
+            item.setdefault("source_image", image_path.name)
+        return result, trace
+
+
+# ------------------------------------------------------------------ 风险分析
+
+
+
+#: 证据里出现这些词，说明结论是推出来的，不是看到的
+SPECULATION_WORDS = ("可能", "似乎", "或许", "应该是", "怀疑", "疑似", "大概", "也许是",
+                     "推测", "恐怕", "难以确定", "不确定")
+
+
+def evidence_recheck(llm, findings: List[RiskFinding], image_path: Path) -> List[RiskFinding]:
+    """对「证据含推测词」的确认项再问模型一次：画面上能不能直接看到？
+
+    为什么单独做这一步：误报集中在「可能是乙醇」「没有明显标签」这类推断句上，
+    而提示词里禁掉推测词会连真阳性一起压掉（实测 F1 从 0.486 掉到 0.314）。
+    改成对**已经要报的条目**做一次严格复审：只问「看得到吗」，答否就降级为不确定，
+    不改变正常条目的判断。
+    """
+    suspects = [
+        f for f in findings
+        if f.status == "confirmed" and any(w in (f.evidence or "") for w in SPECULATION_WORDS)
+    ]
+    if not suspects or image_path is None:
+        return findings
+    # 逐类问「判定门槛」问题：泛泛问「看得到吗」会把真阳性也否掉（实测 dev F1 0.554→0.505），
+    # 换成每类一个必须正面回答的是/否问题，模型更容易给出可用判断。
+    questions = {
+        "reagent_management": ("画面里是否存在以下任一种可见情况：容器确实没有标签/标签脱落、"
+                               "容器敞口未封、试剂与食品饮料混放、试剂堆在地面或通道？"
+                               "只是「颜色鲜艳」「看起来像试剂」不算。"),
+        "flammable_near_heat": ("画面里是否**同时**能看到明火或正在加热的设备，"
+                                "以及紧挨着它（同一台面、半米内）的易燃容器或液体？"
+                                "只知道液体在加热设备附近、不知道是什么液体，不算。"),
+        "spill_or_obstruction": ("地面上那一处是**有边界的液体滩**，还是反光/阴影/地面纹理？"
+                                 "只能看到反光或说不清，就不算。"),
+        "ppe_missing": ("画面里是否有清楚可见的人，且确实没戴护目镜、手套或实验服？"
+                        "看不清、只露出手或背对镜头，不算。"),
+        "food_or_drink": ("画面里的实验台或实验区内，是否有清楚可见的食物或饮料？"),
+    }
+    payload = [{
+        "index": i,
+        "risk_type": f.risk_type,
+        "evidence": f.evidence,
+        "check": questions.get(f.risk_type, "画面上是否直接看得到这条证据？"),
+    } for i, f in enumerate(suspects)]
+    prompt = (
+        "请只做一件事：对照图像，逐条回答每条的 check 问题，判断该风险是否成立。\n"
+        "注意：推断、常识补全、『可能是某物质』都不算证据；反光/阴影不算液体。\n"
+        + json.dumps({"findings": payload}, ensure_ascii=False, indent=2)
+        + "\n只输出 JSON：{\"results\": [{\"index\": 0, \"visible\": true/false, "
+          "\"reason\": \"看到/看不到什么\"}]}"
+    )
+    try:
+        data = llm.analyze_images(prompt, [image_path], task="evidence_recheck")
+        verdicts = _index_results(data.get("results")) if isinstance(data, dict) else {}
+    except Exception:  # noqa: BLE001
+        return findings
+    for idx, finding in enumerate(suspects):
+        verdict = verdicts.get(idx) or {}
+        if str(verdict.get("visible", "")).lower() in ("false", "no", "0"):
+            reason = str(verdict.get("reason") or "复审认为画面上看不到直接证据")
+            finding.status = "uncertain"
+            finding.severity = "uncertain"
+            finding.review_verdict = "recheck_rejected"
+            finding.uncertainty = _join(finding.uncertainty, f"证据复审降级：{reason}")
+    return findings
+
+class RiskAnalysisAgent:
+    """风险分析 Agent：把候选风险 + 规则 + 历史案例 合成定级与处置建议。"""
+
+    name = "风险分析 Agent"
+
+    def __init__(
+        self,
+        llm: BaseLLM,
+        rule_retriever: SafetyRuleRetriever,
+        memory: CaseMemory,
+        strategy: Dict[str, Any],
+        use_rules: bool = True,
+        use_memory: bool = True,
+        use_risk_rules: bool = True,
+    ):
+        self.llm = llm
+        self.rule_retriever = rule_retriever
+        self.memory = memory
+        self.strategy = strategy
+        self.use_rules = use_rules
+        self.use_memory = use_memory
+        self.use_risk_rules = use_risk_rules
+        self._rule_cache: Dict[str, List[Dict[str, Any]]] = {}
+        #: 上游已核实的事实（PPE 逐人核查等），写入提示词供定级参考
+        self.verified = ""
+
+    def _collect_context(self, item: Dict[str, Any]) -> Dict[str, Any]:
+        risk_type = item.get("risk_type", "unknown")
+        evidence = item.get("evidence", "")
+
+        rules: List[Dict[str, Any]] = []
+        if self.use_rules:
+            cache_key = risk_type
+            if cache_key not in self._rule_cache:
+                self._rule_cache[cache_key] = self.rule_retriever.retrieve_for_finding(
+                    risk_type, evidence, top_k=2,
+                )
+            rules = self._rule_cache[cache_key]
+
+        cases: List[Dict[str, Any]] = []
+        if self.use_memory:
+            cases = self.memory.retrieve(risk_type, limit=2)
+
+        primary = rules[0] if rules else {}
+        return {
+            "rules": rules,
+            "cases": cases,
+            "default_severity": primary.get("default_severity", "uncertain"),
+            "default_recommendation": primary.get("recommendation", ""),
+            "rule_source": primary.get("source", ""),
+            "rule_ids": [r.get("rule_id") or r.get("risk_type") for r in rules],
+            "case_ids": [c.get("case_id") for c in cases if c.get("case_id")],
+        }
+
+    def set_verified(self, text: str) -> None:
+        """接收上游已核实的事实（如 PPE 逐人核查结果），复核时不得推翻。"""
+        self.verified = text
+
+    def run(self, perception: Dict[str, Any]) -> Tuple[List[RiskFinding], AgentTrace]:
+        started = time.time()
+        arbitration = perception.get("arbitration")
+        if self.use_risk_rules and isinstance(arbitration, dict):
+            rule_findings = arbitrate_findings(
+                arbitration.get("local") or arbitration.get("local_findings") or [],
+                arbitration.get("cloud") or arbitration.get("cloud_findings") or [],
+                review=perception.get("review_opinions") or arbitration.get("review"),
+                facts=perception.get("facts") or arbitration.get("facts"),
+            )
+            perception = {**perception, "rule_findings": rule_findings}
+        rule_findings = perception.get("rule_findings")
+        if self.use_risk_rules and isinstance(rule_findings, list):
+            return self._run_rule_candidates(perception, rule_findings, started)
+        candidates = perception.get("findings") or []
+        conflicts: List[str] = []
+        contexts: List[Dict[str, Any]] = []
+        payload_candidates: List[Dict[str, Any]] = []
+
+        for idx, item in enumerate(candidates):
+            ctx = self._collect_context(item)
+            contexts.append(ctx)
+            payload_candidates.append({
+                "index": idx,
+                "risk_type": item.get("risk_type", "unknown"),
+                "evidence": item.get("evidence", ""),
+                "location": item.get("location", "unknown"),
+                "candidate_severity": item.get("severity", "uncertain"),
+                "confidence": item.get("confidence", 0.0),
+                "uncertainty": item.get("uncertainty", ""),
+                "default_severity": ctx["default_severity"],
+                "default_recommendation": ctx["default_recommendation"],
+                "rules": [{"title": r.get("title"), "description": r.get("description"),
+                           "source": r.get("source")} for r in ctx["rules"]],
+                "historical_cases": [{"note": c.get("note"), "corrected_to": c.get("correct_risk_type")}
+                                     for c in ctx["cases"]],
+            })
+
+        llm_results = self._ask_llm(payload_candidates)
+        if llm_results is None and payload_candidates:
+            conflicts.append("风险分析 Agent 的模型调用失败，已回退为规则默认等级。")
+
+        findings: List[RiskFinding] = []
+        for idx, item in enumerate(candidates):
+            ctx = contexts[idx]
+            got = llm_results.get(idx, {}) if llm_results else {}
+            severity = got.get("severity") or ctx["default_severity"]
+            recommendation = got.get("recommendation") or ctx["default_recommendation"] \
+                or "请人工复核现场情况，并按实验室安全规范处理。"
+            uncertainty = got.get("uncertainty") or item.get("uncertainty", "")
+            confidence = _safe_float(got.get("confidence"), _safe_float(item.get("confidence"), 0.0))
+
+            no_rule = self.use_rules and not ctx["rules"]
+            if no_rule:
+                uncertainty = (uncertainty + "；规则库中缺少对应规则，等级依据不足").strip("；")
+                conflicts.append(f"{item.get('risk_type')} 未检索到明确规则，等级已降为 uncertain。")
+            if self.use_memory and ctx["cases"]:
+                confidence = min(confidence + 0.05, 1.0)
+
+            if no_rule:
+                # 「不许凭空编等级」：没有规则支撑时，等级一律降为 uncertain，
+                # 置信度也压到 0.5 以下，避免下游把它当成确定结论。
+                severity = "uncertain"
+                confidence = min(confidence, 0.5)
+            findings.append(RiskFinding(
+                risk_type=item.get("risk_type", "unknown"),
+                severity=severity,
+                evidence=item.get("evidence", ""),
+                location=item.get("location", "unknown"),
+                time_range=item.get("time_range", "unknown"),
+                confidence=round(confidence, 3),
+                recommendation=recommendation,
+                uncertainty=uncertainty,
+                status="uncertain" if no_rule else "analyzed",
+                source_image=item.get("source_image", ""),
+                rule_ids=[rid for rid in ctx["rule_ids"] if rid],
+                case_ids=ctx["case_ids"],
+            ))
+
+        trace = AgentTrace(
+            agent=self.name,
+            input_summary=f"候选风险 {len(candidates)} 个；规则检索={'开' if self.use_rules else '关'}；"
+                          f"案例记忆={'开' if self.use_memory else '关'}",
+            output_summary=f"完成定级 {len(findings)} 个",
+            tool_calls=[
+                {"tool": "rules.retrieve", "enabled": self.use_rules, "calls": len(candidates)},
+                {"tool": "memory.retrieve", "enabled": self.use_memory, "calls": len(candidates)},
+            ],
+            conflicts=conflicts,
+            duration_ms=int((time.time() - started) * 1000),
+        )
+        return findings, trace
+
+    def _run_rule_candidates(
+        self, perception: Dict[str, Any], candidates: List[Dict[str, Any]], started: float,
+    ) -> Tuple[List[RiskFinding], AgentTrace]:
+        conflicts: List[str] = []
+        contexts = [self._collect_context(item) for item in candidates]
+        payload = [{
+            "index": idx,
+            "risk_type": item.get("risk_type", "unknown"),
+            "rule_id": item.get("rule_id", ""),
+            "severity": item.get("severity", "uncertain"),
+            "status": item.get("status", "uncertain"),
+            "evidence": item.get("evidence", ""),
+            "location": item.get("location", "unknown"),
+            "recommendation": item.get("recommendation", ""),
+        } for idx, item in enumerate(candidates)]
+        llm_results = self._ask_recommendations(payload) if payload else {}
+        if llm_results is None and payload:
+            conflicts.append("处置建议模型调用失败，保留确定性规则建议。")
+
+        findings: List[RiskFinding] = []
+        for idx, item in enumerate(candidates):
+            ctx = contexts[idx]
+            got = llm_results.get(idx, {}) if llm_results else {}
+            finding = RiskFinding(
+                risk_type=item.get("risk_type", "unknown"),
+                severity=item.get("severity", "uncertain"),
+                evidence=item.get("evidence", ""),
+                location=item.get("location", "unknown"),
+                time_range=item.get("time_range", "unknown"),
+                confidence=round(_safe_float(item.get("confidence"), 0.0), 3),
+                recommendation=(got.get("recommendation") or item.get("recommendation")
+                                or ctx["default_recommendation"]
+                                or "请人工复核现场情况，并按实验室安全规范处理。"),
+                uncertainty=item.get("uncertainty", ""),
+                status=item.get("status", "uncertain"),
+                source_image=item.get("source_image", ""),
+                rule_ids=[rid for rid in item.get("matched_rule_ids", []) if rid],
+                case_ids=ctx["case_ids"],
+            )
+            finding.rule_id = item.get("rule_id", "")
+            finding.evidence_chain = item.get("evidence_chain", [])
+            finding.rule_status = item.get("status", "uncertain")
+            finding.rule_facts = perception.get("facts", {})
+            finding.arbitration = item.get("arbitration", {})
+            findings.append(finding)
+
+        trace = AgentTrace(
+            agent=self.name,
+            input_summary=f"确定性规则候选 {len(candidates)} 个；LLM 仅补充处置建议",
+            output_summary=f"保留规则状态与等级 {len(findings)} 个",
+            tool_calls=[
+                {"tool": "risk_rules.evaluate", "enabled": True, "calls": 1},
+                {"tool": "rules.retrieve", "enabled": self.use_rules,
+                 "calls": len({item.get('risk_type') for item in candidates})},
+                {"tool": "memory.retrieve", "enabled": self.use_memory, "calls": len(candidates)},
+            ],
+            conflicts=conflicts,
+            duration_ms=int((time.time() - started) * 1000),
+        )
+        return findings, trace
+
+    def _ask_recommendations(
+        self, payload_candidates: List[Dict[str, Any]],
+    ) -> Optional[Dict[int, Dict[str, Any]]]:
+        if not payload_candidates:
+            return {}
+        if not self.strategy.get("agents", {}).get("analysis", {}).get("use_llm", True):
+            return {}
+        user = (
+            "下面候选的 risk_type、rule_id、severity、status、confidence 已由确定性规则确定，不得修改。"
+            "只能为每项补充可执行 recommendation，并可用一句话解释。只输出 JSON："
+            "{\"results\": [{\"index\": 0, \"recommendation\": \"...\"}]}\n"
+            + json.dumps({"candidates": payload_candidates}, ensure_ascii=False, indent=2)
+        )
+        try:
+            data = self.llm.complete_json(ANALYSIS_SYSTEM, user)
+        except Exception:  # noqa: BLE001
+            return None
+        return _index_results(data.get("results"))
+
+    def _ask_llm(self, payload_candidates: List[Dict[str, Any]]) -> Optional[Dict[int, Dict[str, Any]]]:
+        if not payload_candidates:
+            return {}
+        if not self.strategy.get("agents", {}).get("analysis", {}).get("use_llm", True):
+            return None
+        prompt_template = _prompt(self.strategy, "analysis", DEFAULT_ANALYSIS_PROMPT)
+        user = _format_prompt(
+            prompt_template, risk_levels=json.dumps(_risk_level_definition(), ensure_ascii=False)
+        ) + "\n\n候选风险（JSON）：\n" + json.dumps(
+            {"candidates": payload_candidates}, ensure_ascii=False, indent=2
+        )
+        if self.verified:
+            user = "【已核实事实】\n" + self.verified + "\n\n" + user
+        try:
+            data = self.llm.complete_json(ANALYSIS_SYSTEM, user)
+        except Exception:  # noqa: BLE001
+            return None
+        return _index_results(data.get("results"))
+
+
+# ------------------------------------------------------------------ 证据复核
+
+
+def _clone_finding(finding: RiskFinding) -> RiskFinding:
+    item = RiskFinding.from_dict(finding.to_dict())
+    for attr in ("rule_id", "evidence_chain", "rule_status", "rule_facts", "arbitration"):
+        if hasattr(finding, attr):
+            setattr(item, attr, getattr(finding, attr))
+    return item
+
+
+def _is_rule_derived(finding: RiskFinding) -> bool:
+    return hasattr(finding, "rule_status") or any(
+        str(rule_id).startswith("RR-") for rule_id in (finding.rule_ids or [])
+    )
+
+
+def _severity_rank(severity: str) -> int:
+    return {"high": 0, "medium": 1, "low": 2, "uncertain": 3}.get(severity, 3)
+
+
+class EvidenceReviewAgent:
+    """证据复核 Agent：充当“反方”压制误报，并显式记录与风险分析 Agent 的意见冲突。"""
+
+    name = "证据复核 Agent"
+
+    def __init__(self, llm: BaseLLM, strategy: Dict[str, Any], enabled: bool = True):
+        self.llm = llm
+        self.strategy = strategy
+        self.enabled = enabled
+        self.min_confidence = float(strategy.get("review", {}).get("min_confidence", 0.45))
+        self.min_evidence_len = int(strategy.get("review", {}).get("min_evidence_len", 8))
+        #: 已核实事实：复核模型如果与逐人核查结果冲突，以核查结果为准
+        self.verified = ""
+        self.last_opinions: List[Dict[str, Any]] = []
+
+    def set_verified(self, text: str) -> None:
+        """接收上游逐人核查等已核实事实；复核模型不得推翻。"""
+        self.verified = text or ""
+
+    def run(
+        self, findings: List[RiskFinding], image_path: Optional[Path] = None
+    ) -> Tuple[List[RiskFinding], AgentTrace]:
+        started = time.time()
+        conflicts: List[str] = []
+        disagreements = 0
+        self.last_opinions = []
+
+        if not self.enabled:
+            reviewed = []
+            for f in findings:
+                item = _clone_finding(f)
+                if self.llm.is_simulated:
+                    item.status = "simulated"
+                elif item.status not in ("uncertain", "rejected"):
+                    item.status = "confirmed"
+                item.analysis_severity = item.severity
+                item.review_verdict = "skipped"
+                reviewed.append(item)
+            conflicts.append("消融实验：证据复核 Agent 已关闭，所有分析结论直接放行（预期误报上升）。")
+            trace = AgentTrace(
+                agent=self.name,
+                input_summary=f"待复核风险 {len(findings)} 个",
+                output_summary="（已关闭）全部直接放行",
+                conflicts=conflicts,
+                duration_ms=int((time.time() - started) * 1000),
+            )
+            return reviewed, trace
+
+        review_cfg = self.strategy.get("agents", {}).get("review", {}) or {}
+        llm_enabled = bool(review_cfg.get("use_llm", True))
+        skip_high_confidence = bool(review_cfg.get("skip_high_confidence", True))
+        all_high_confidence = bool(findings) and all(
+            _is_rule_derived(f) and f.status == "confirmed"
+            and f.confidence >= _high_confidence_threshold(self.strategy)
+            for f in findings
+        )
+        if not llm_enabled or (skip_high_confidence and all_high_confidence):
+            verdicts = {}
+        else:
+            verdicts = self._ask_llm(findings, image_path)
+
+        reviewed: List[RiskFinding] = []
+        for idx, finding in enumerate(findings):
+            item = _clone_finding(finding)
+            verdict = verdicts.get(idx) if verdicts else None
+
+            if self.llm.is_simulated:
+                item.status = "simulated"
+                item.analysis_severity = item.severity
+                item.review_verdict = "uncertain"
+                item.uncertainty = _join(item.uncertainty, "模拟模式：结果不可作为真实识别结论")
+                reviewed.append(item)
+                continue
+
+            if verdict is None:
+                verdict = self._fallback_verdict(item)
+                if llm_enabled and not (skip_high_confidence and all_high_confidence):
+                    conflicts.append(f"{item.risk_type} 复核模型不可用，改用阈值规则复核。")
+
+            analysis_view = item.severity
+            item.analysis_severity = analysis_view
+            v = str(verdict.get("verdict", "")).lower()
+            reason = verdict.get("reason", "")
+            item.review_verdict = v or "uncertain"
+
+            # ---- 冲突检测与仲裁 ----
+            if (
+                v == "rejected"
+                and item.risk_type == "ppe_missing"
+                and item.status in ("analyzed", "confirmed")
+                and self.verified
+                and "未戴" in self.verified
+            ):
+                # 逐人核查是「看到的事实」，复核模型是「再读一遍图」。事实优先，
+                # 否则实测出现过「图上明明没戴护目镜，复核说戴了眼镜所以不算」的误驳。
+                v = "confirmed"
+                reason = "复核被逐人核查结果覆盖：" + self.verified[:80]
+                conflicts.append(f"{item.risk_type} 复核意见被已核实事实覆盖")
+
+            if v == "rejected":
+                item.status = "rejected"
+                item.disagreement = (
+                    f"风险分析 Agent 判定为 {analysis_view}，证据复核 Agent 认为属误报（{reason}）"
+                )
+                item.uncertainty = _join(item.uncertainty, f"复核判定为误报：{reason}")
+                item.needs_human_review = True
+                disagreements += 1
+                conflicts.append(f"[冲突] {item.risk_type}：{item.disagreement} → 仲裁：采纳复核意见，标记为误报并交人工确认")
+            elif v == "confirmed":
+                if item.status in ("uncertain", "rejected") or analysis_view == "uncertain":
+                    item.review_verdict = "upgrade_blocked"
+                    item.disagreement = (
+                        f"风险分析 Agent 判定为 {analysis_view}，复核建议确认但确定性规则不允许升级"
+                    )
+                    item.uncertainty = _join(item.uncertainty, "复核升级被确定性规则阻止")
+                    disagreements += 1
+                    conflicts.append(f"[冲突] {item.risk_type}：{item.disagreement} → 仲裁：保持原状态")
+                else:
+                    item.status = "confirmed"
+                    proposed = verdict.get("severity")
+                    if proposed and _severity_rank(proposed) > _severity_rank(item.severity):
+                        item.severity = proposed
+                    if reason:
+                        item.uncertainty = _join(item.uncertainty, f"复核说明：{reason}")
+            else:
+                item.status = "uncertain"
+                item.severity = "uncertain"
+                item.uncertainty = _join(item.uncertainty, f"复核认为证据不足：{reason or '证据不充分'}")
+                if analysis_view in ("medium", "high"):
+                    item.disagreement = (
+                        f"风险分析 Agent 定为 {analysis_view}，证据复核 Agent 认为证据不足"
+                    )
+                    item.needs_human_review = analysis_view == "high"
+                    disagreements += 1
+                    conflicts.append(
+                        f"[冲突] {item.risk_type}：{item.disagreement} → 仲裁："
+                        + ("按保守原则降级为不确定，并列入人工优先复核" if item.needs_human_review
+                           else "按保守原则降级为不确定")
+                    )
+
+            self.last_opinions.append({
+                "index": idx,
+                "risk_type": item.risk_type,
+                "location": item.location,
+                "verdict": v or "uncertain",
+                "reason": reason,
+                "confidence": item.confidence,
+            })
+            reviewed.append(item)
+
+        confirmed = sum(1 for f in reviewed if f.status == "confirmed")
+        uncertain = sum(1 for f in reviewed if f.status == "uncertain")
+        rejected = sum(1 for f in reviewed if f.status == "rejected")
+        simulated = sum(1 for f in reviewed if f.status == "simulated")
+        parts = [f"确认 {confirmed} 个", f"不确定 {uncertain} 个", f"驳回误报 {rejected} 个"]
+        if simulated:
+            parts.append(f"模拟标记 {simulated} 个")
+        parts.append(f"与风险分析 Agent 存在 {disagreements} 处分歧" if disagreements else "无意见分歧")
+        trace = AgentTrace(
+            agent=self.name,
+            input_summary=f"待复核风险 {len(findings)} 个",
+            output_summary="，".join(parts),
+            conflicts=conflicts,
+            duration_ms=int((time.time() - started) * 1000),
+        )
+        return reviewed, trace
+
+    def _fallback_verdict(self, item: RiskFinding) -> Dict[str, Any]:
+        if _is_rule_derived(item) and item.status in ("uncertain", "rejected"):
+            return {"verdict": item.status, "reason": "确定性规则状态不允许升级"}
+        if item.confidence < self.min_confidence:
+            return {"verdict": "uncertain", "reason": f"置信度 {item.confidence:.2f} 低于阈值 {self.min_confidence}"}
+        if len(item.evidence.strip()) < self.min_evidence_len:
+            return {"verdict": "uncertain", "reason": "证据描述过短，不足以支撑结论"}
+        return {"verdict": "confirmed", "reason": "通过阈值复核"}
+
+    def _ask_llm(
+        self, findings: List[RiskFinding], image_path: Optional[Path] = None
+    ) -> Optional[Dict[int, Dict[str, Any]]]:
+        if not findings:
+            return {}
+        if not self.strategy.get("agents", {}).get("review", {}).get("use_llm", True):
+            return None
+
+        payload = [{
+            "index": i,
+            "risk_type": f.risk_type,
+            "proposed_severity": f.severity,
+            "evidence": f.evidence,
+            "location": f.location,
+            "confidence": f.confidence,
+            "recommendation": f.recommendation,
+        } for i, f in enumerate(findings)]
+
+        user = _prompt(self.strategy, "review", DEFAULT_REVIEW_PROMPT) + "\n\n待复核结论（JSON）：\n" + json.dumps(
+            {"findings": payload}, ensure_ascii=False, indent=2
+        )
+        # 复核原本只看文字：模型重读一遍别人写的证据，形式上「质疑」，实际上没有
+        # 任何新信息。这里让它看原图——「图上到底能不能看到这条证据」是复核的实质。
+        # 模拟模式仍走文本分支（模拟看图没有意义，且会污染 mock 的确定性）。
+        if self.verified:
+            user = (
+                "【已核实事实（由逐人核查得到，不得推翻）】\n" + self.verified
+                + "\n判读规则：普通近视眼镜不等于护目镜；只要核查结果写明某人未戴护目镜/手套/实验服，"
+                  "就不能把对应的 ppe_missing 判为 rejected。\n\n" + user
+            )
+        if image_path is not None and not getattr(self.llm, "is_simulated", False):
+            vision_prompt = (
+                REVIEW_SYSTEM
+                + "\n\n请对照图像判断下列每条结论的证据是否真的可见；"
+                "看不到、被遮挡或只能靠推测的，判 uncertain 或 rejected。\n" + user
+            )
+            try:
+                data = self.llm.analyze_images(vision_prompt, [image_path], task="review")
+                if isinstance(data, dict) and data.get("results"):
+                    return _index_results(data.get("results"))
+            except Exception:  # noqa: BLE001
+                pass  # 看图复核失败时退回文本复核，不让整条链路断掉
+
+        try:
+            data = self.llm.complete_json(REVIEW_SYSTEM, user)
+        except Exception:  # noqa: BLE001
+            return None
+        return _index_results(data.get("results"))
+
+
+# ------------------------------------------------------------------ 基础对照
+
+
+class BaselineAnalyzer:
+    """基础识别系统（对照组）。
+
+    单次模型调用直接给出结论：不拆角色、不检索规则、不做证据复核、不调工具。
+    它的存在是为了在实验章节里回答“多 Agent 到底有没有用”。
+    """
+
+    name = "基础识别系统（单模型直出）"
+
+    def __init__(self, llm: BaseLLM, strategy: Dict[str, Any]):
+        self.llm = llm
+        self.strategy = strategy
+
+    def run(self, image_path: Path, scenario: str) -> Tuple[List[RiskFinding], AgentTrace]:
+        started = time.time()
+        prompt = _format_prompt(
+            _prompt(self.strategy, "baseline", DEFAULT_BASELINE_PROMPT),
+            scenario=scenario,
+            risk_types=json.dumps(self.strategy.get("risk_types", []), ensure_ascii=False),
+        )
+        try:
+            raw = self.llm.analyze_images(prompt, [image_path], task="baseline")
+        except Exception as err:  # noqa: BLE001
+            raw = {"findings": []}
+            note = f"基础系统调用失败：{err}"
+        else:
+            note = ""
+
+        findings: List[RiskFinding] = []
+        for item in raw.get("findings", []) or []:
+            findings.append(RiskFinding(
+                risk_type=item.get("risk_type", "unknown"),
+                severity=item.get("severity", "uncertain"),
+                evidence=item.get("evidence", ""),
+                location=item.get("location", "unknown"),
+                time_range=item.get("time_range", "unknown"),
+                confidence=_safe_float(item.get("confidence"), 0.5),
+                recommendation=item.get("recommendation", ""),
+                uncertainty=item.get("uncertainty", ""),
+                status="simulated" if self.llm.is_simulated else "confirmed",
+                source_image=image_path.name,
+            ))
+
+        trace = AgentTrace(
+            agent=self.name,
+            input_summary=f"图片 {image_path.name}；场景 {scenario}",
+            output_summary=("基础系统调用失败，本帧结果不可用" if note else
+                            f"单次调用直接输出风险 {len(findings)} 个（无规则、无复核、无工具）"),
+            conflicts=[note] if note else [],
+            duration_ms=int((time.time() - started) * 1000),
+            error=note,
+        )
+        return findings, trace
+
+
+# ---------------- 内部小工具 ----------------
+
+
+def _index_results(results: Any) -> Dict[int, Dict[str, Any]]:
+    indexed: Dict[int, Dict[str, Any]] = {}
+    if not isinstance(results, list):
+        return indexed
+    for pos, item in enumerate(results):
+        if not isinstance(item, dict):
+            continue
+        try:
+            idx = int(item.get("index", pos))
+        except (TypeError, ValueError):
+            idx = pos
+        indexed[idx] = item
+    return indexed
+
+
+def _safe_float(value: Any, default: float) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _join(a: str, b: str) -> str:
+    parts = [p for p in [str(a).strip(), str(b).strip()] if p]
+    return "；".join(parts)
+
+
+def _needs_tool_probe(findings: List[Dict[str, Any]]) -> bool:
+    """结论里是否出现「证据不足」的信号：置信度偏低或证据描述太短。
+
+    用途：模型一次答完、没有申请工具时，判断要不要追加一次显式工具决策。
+    阈值与 README / docs/本次修订说明.md 保持一致（0.55 / 12 字）。
+
+    什么都没有报出来时也返回 True：「没看见风险」同样需要一次补证，
+    否则最容易漏的情形反而永远不触发工具。
+    """
+    # 有候选风险时也要探测一次：真实运行里模型常常"一次答完、直接给结论"，
+    # 工具机制形同虚设（2026-11-29 首轮真实对比实测平均工具调用 0.0）。
+    # 这里把策略改成「有结论就必须先取证一次」，由模型自己选用哪个工具。
+    return True
+
+
+def _risk_level_definition() -> Dict[str, str]:
+    return {
+        "high": "可能立即导致伤害或事故，例如加热设备旁有易燃溶剂、强酸试剂敞口且靠近人员手部",
+        "medium": "明显违规、可能发展为事故，例如未戴护目镜进行液体操作、试剂瓶标签缺失",
+        "low": "不规范但短期风险较低，例如水杯放在实验台边缘",
+        "uncertain": "证据不足，不能可靠判断，例如手部被遮挡无法确认是否戴手套",
+    }

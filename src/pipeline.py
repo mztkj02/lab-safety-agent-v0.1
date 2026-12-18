@@ -251,11 +251,13 @@ class SafetyAnalysisPipeline:
                 "sensor_events_source": sensor_source,
                 **sensor_context,
             })
-        if (os.getenv("RISK_FORECAST_ENABLED") or "").strip().lower() in {"1", "true", "on", "yes"}:
+        if (os.getenv("RISK_FORECAST_ENABLED") or "").strip().lower() in {"1", "true", "on", "yes"} and not getattr(self.llm, "is_simulated", False):
             try:
                 from risk_forecast import RiskForecaster
                 forecast_path = Path(__file__).resolve().parents[1] / "models" / "risk_forecast.json"
-                report.config["risk_forecast"] = RiskForecaster.load(forecast_path).forecast(report.to_dict())
+                forecast = RiskForecaster.load(forecast_path).forecast(report.to_dict())
+                report.risk_forecast = forecast
+                report.config["risk_forecast"] = forecast
             except Exception as exc:  # noqa: BLE001 - 可选后处理失败不能影响主报告
                 report.config["risk_forecast_error"] = f"{type(exc).__name__}: {exc}"
         self._save_report(report, output_dir)

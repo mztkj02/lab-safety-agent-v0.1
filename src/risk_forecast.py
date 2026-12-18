@@ -315,7 +315,7 @@ def _rule_confirmed_types(report: Mapping[str, Any]) -> List[str]:
         if not isinstance(f, Mapping):
             continue
         rt = f.get("risk_type")
-        if rt in RISK_TYPES and f.get("status") in {"confirmed", "warning", "simulated", "analyzed"} and rt not in out:
+        if rt in RISK_TYPES and f.get("status") == "confirmed" and rt not in out:
             out.append(rt)
     return out
 
