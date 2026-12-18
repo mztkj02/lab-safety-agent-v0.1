@@ -76,6 +76,7 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "res.status === 413" in html
     assert "btn.setAttribute('aria-busy', 'true')" in html
     assert "正在分析，可能需要几十秒" in html
+    assert "selectTab($('tab-result'));\n  $('resultBanner').innerHTML = '<div class=\"banner info\" role=\"status\">正在分析" in html
     assert "64 * 1024 * 1024" in html
     assert "文件类型不支持" in html
 

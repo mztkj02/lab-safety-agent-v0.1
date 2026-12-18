@@ -1,0 +1,3 @@
+1. **运行错误可能完全不可见**（`runAnalysis`）：进度和 `catch` 中的错误都写入 `resultBanner`，但未切到结果页；该面板未激活时，视觉用户看不到错误，隐藏的 `aria-live` 通常也不会播报。网络失败、413 等情况下按钮只会恢复原状。建议进度使用可见状态区，失败统一调用 `showResultError`。
+2. **嵌套 live region 可能重复播报**：`resultBanner` 已有 `aria-live="polite"`，内部又使用 `role="alert"`（隐式 assertive）或 `role="status"`，部分读屏软件会重复播报且优先级冲突。保留一种通知机制即可。
+3. **前端校验与声明的格式范围不一致**：`setFile` 实际允许 GIF、BMP、WebM、MKV，但界面和错误提示仅声明 JPG/PNG/WebP、MP4/MOV/AVI，可能把后端不支持的文件直接提交。应统一校验白名单、`accept` 和提示文案。

@@ -1309,8 +1309,8 @@ function resetFileSelection() {
 function setFile(file) {
   if (!file) return;
   const name = file.name || '';
-  const isImage = (file.type || '').startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp)$/i.test(name);
-  const isVideo = (file.type || '').startsWith('video/') || /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
+  const isImage = (file.type || '').startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(name);
+  const isVideo = (file.type || '').startsWith('video/') || /\.(mp4|mov|avi)$/i.test(name);
   if (!isImage && !isVideo) {
     resetFileSelection();
     showResultError('文件类型不支持：请选择图片（jpg / png / webp）或视频（mp4 / mov / avi）。');
@@ -1376,6 +1376,7 @@ async function runAnalysis() {
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
   btn.innerHTML = '<span class="spin"></span> 分析中…';
+  selectTab($('tab-result'));
   $('resultBanner').innerHTML = '<div class="banner info" role="status">正在分析，可能需要几十秒；请勿重复提交。</div>';
 
   const fd = new FormData();
