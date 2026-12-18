@@ -92,6 +92,27 @@ def test_missing_detector_models_and_sensors_are_explicit_and_fabricate_nothing(
         analyzer.close()
 
 
+def test_frame_aware_detector_receives_source_timestamp():
+    seen = []
+
+    class FrameDetector:
+        def detect_frame(self, current):
+            seen.append((current.index, current.timestamp))
+            return person_detector(current.image)
+
+    analyzer = StreamingAnalyzer(
+        FrameDetector(),
+        tracker=TrackingEngine(config=tracking_config(), tracker=StableTracker()),
+        config={"slow_path": {"tasks": []}},
+    )
+    try:
+        result = analyzer.process_frame(frame(3))
+        assert result.detector_status == "ok"
+        assert seen == [(3, 3 / 30)]
+    finally:
+        analyzer.close()
+
+
 def test_every_processed_frame_runs_detector_bytetrack_rules_and_sensor_fusion():
     rules = {
         "restricted_area_entry": {

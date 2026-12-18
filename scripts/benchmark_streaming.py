@@ -4,6 +4,8 @@
 Real YOLO runs use a local weights file only; nothing is downloaded.  The
 synthetic case uses color segmentation and synthetic sensor events, so its
 events validate orchestration/tracking, not real-world detection accuracy.
+The scripted PPE sequence uses ground-truth PPE labels with a real person
+detector; it validates tracking/rules, not PPE recognition accuracy.
 Slow VLM/OCR/chemical tasks are deliberately simulated sleeps unless a caller
 replaces them; no API key or model service is required.
 """
@@ -28,6 +30,9 @@ from streaming import StreamingAnalyzer  # noqa: E402
 from tracking import TrackingEngine, load_tracking_config  # noqa: E402
 
 
+PROJECT_GROUND_TRUTH_EVENTS = {"video_ppe_persist": {"ppe_missing"}}
+
+
 def _local_yolo_weights(explicit: Optional[str]) -> Optional[Path]:
     if explicit:
         path = Path(explicit)
@@ -35,6 +40,7 @@ def _local_yolo_weights(explicit: Optional[str]) -> Optional[Path]:
             raise FileNotFoundError(f"YOLO weights not found: {path}")
         return path
     candidates = [
+        ROOT / "models" / "yolo11n.pt",
         ROOT.parent.parent / "models" / "yolov8n.pt",
         ROOT / "models" / "lab_items_yolo.pt",
     ]
@@ -75,6 +81,24 @@ class RealYoloDetector:
                     })
                 except Exception:  # noqa: BLE001 - one malformed box is not a detector failure
                     continue
+        return rows
+
+
+class SequencePpeGroundTruthDetector:
+    """Add known PPE labels to a person detector for the scripted benchmark video."""
+
+    def __init__(self, detector: Any, ppe_start_seconds: float = 3.0):
+        self.detector = detector
+        self.ppe_start_seconds = ppe_start_seconds
+
+    def detect_frame(self, frame: Any) -> List[Dict[str, Any]]:
+        raw = self.detector(frame.image) if callable(self.detector) else self.detector.detect(frame.image)
+        rows = [dict(row) for row in raw or []]
+        missing = frame.timestamp >= self.ppe_start_seconds
+        for row in rows:
+            if str(row.get("class_name") or "").strip().casefold() == "person":
+                row["ppe_missing"] = ("goggles",) if missing else ()
+                row["ppe_source"] = "benchmark_ground_truth"
         return rows
 
 
@@ -273,6 +297,31 @@ def _tracking_engine() -> TrackingEngine:
     return TrackingEngine(config=load_tracking_config(ROOT / "configs" / "tracking.json"))
 
 
+def _validate_case(name: str, stats: Dict[str, Any], args: argparse.Namespace, synthetic_sensors: bool) -> Dict[str, bool]:
+    counters = stats["counters"]
+    validation = {
+        "source_ok": not stats["source_error"],
+        "frames_nonzero": stats["frames_processed"] > 0,
+        "detector_ok": counters.get("detector_status_ok", 0) == stats["frames_processed"],
+        "tracking_ok": counters.get("tracking_status_ok", 0) == stats["frames_processed"],
+        "target_1fps": stats["target_1fps_met"],
+        "slow_path_ok": args.no_slow or (
+            counters.get("slow_scheduled", 0) > 0
+            and counters.get("slow_completed", 0) == counters.get("slow_scheduled", 0)
+            and counters.get("slow_errors", 0) == 0
+        ),
+    }
+    if synthetic_sensors:
+        expected = {"smoke_detected", "flame_detected", "gas_exposure", "overheating", "spill_or_obstruction"}
+        validation["synthetic_ground_truth_events"] = expected.issubset(set(stats["events_by_type"]))
+    expected_project = PROJECT_GROUND_TRUTH_EVENTS.get(name)
+    if expected_project:
+        missing = sorted(expected_project - set(stats["events_by_type"]))
+        validation["project_ground_truth_events"] = not missing
+        stats["missing_expected_events"] = missing
+    return validation
+
+
 def run_case(
     name: str,
     video: Path,
@@ -328,22 +377,7 @@ def run_case(
         "resources": sampler.stats(),
         "config": analyzer.config,
     })
-    counters = stats["counters"]
-    validation = {
-        "source_ok": not stats["source_error"],
-        "frames_nonzero": stats["frames_processed"] > 0,
-        "detector_ok": counters.get("detector_status_ok", 0) == stats["frames_processed"],
-        "tracking_ok": counters.get("tracking_status_ok", 0) == stats["frames_processed"],
-        "target_1fps": stats["target_1fps_met"],
-        "slow_path_ok": args.no_slow or (
-            counters.get("slow_scheduled", 0) > 0
-            and counters.get("slow_completed", 0) == counters.get("slow_scheduled", 0)
-            and counters.get("slow_errors", 0) == 0
-        ),
-    }
-    if synthetic_sensors:
-        expected = {"smoke_detected", "flame_detected", "gas_exposure", "overheating", "spill_or_obstruction"}
-        validation["synthetic_ground_truth_events"] = expected.issubset(set(stats["events_by_type"]))
+    validation = _validate_case(name, stats, args, synthetic_sensors)
     stats["validation"] = validation
     stats["benchmark_passed"] = all(validation.values())
     destination = out_dir / f"{name}.json"
@@ -372,6 +406,7 @@ def write_markdown(summary: Dict[str, Any], path: Path) -> None:
         f"- Pacing: **{summary['cases'][0]['pacing'] if summary['cases'] else 'n/a'}**",
         "- Fast latency is capture-to-fast-result; slow tasks are asynchronous and reported separately.",
         "- Project-video events use real local YOLO. Synthetic events/sensors validate orchestration only.",
+        "- video_ppe_persist uses benchmark ground-truth PPE labels; YOLO only supplies person boxes.",
         "",
         "| Case | Detector | Frames | Analysis FPS | p50 ms | p95 ms | Queue max | Drop rate | Events | RSS peak MiB | GPU peak MiB | ≥1 FPS |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
@@ -455,6 +490,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             detector, label = yolo_detector, f"real ultralytics YOLO ({yolo_weights.name})"
         else:
             detector, label = None, "unavailable (no local weights)"
+        if video.stem in PROJECT_GROUND_TRUTH_EVENTS and detector is not None:
+            detector = SequencePpeGroundTruthDetector(detector)
+            label += " + benchmark GT PPE labels"
         cases.append(run_case(
             video.stem, video, detector=detector, detector_label=label,
             out_dir=out_dir, args=args, synthetic_sensors=False,
@@ -492,6 +530,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "Default runs pace file reads to source time to emulate a live camera; --no-realtime is a saturation/backpressure test.",
             "Slow VLM/OCR/chemical tasks are simulated sleeps; benchmark does not measure model accuracy or real VLM latency.",
             "Synthetic detector/sensor events are not evidence of real person/smoke/flame recognition.",
+            "video_ppe_persist uses ground-truth PPE labels; it validates person detection plus tracking/rules, not PPE recognition accuracy.",
             "GPU memory is reported only when CUDA is available in the benchmark process.",
         ],
     }

@@ -788,6 +788,12 @@ class TrackingEngine:
                 name for name, polygon in polygons.items()
                 if _point_in_polygon(center_x, center_y, polygon)
             }
+            # PPE zones describe a fixed area; full-body boxes need overlap rather than a center point.
+            for name, zone in self._zones.items():
+                if "persistent_ppe_missing" not in zone.rules:
+                    continue
+                if _bbox_zone_coverage(state.bbox, polygons[name]) > _EPSILON:
+                    center_inside.add(name)
             area_rule_types = {"path_obstruction", "exit_blocked"}
             inside = []
             for name, zone in self._zones.items():

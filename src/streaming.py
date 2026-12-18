@@ -328,7 +328,12 @@ class StreamingAnalyzer:
         scenario: str = "chemistry_lab",
         clock: Callable[[], float] = time.perf_counter,
     ):
-        if detector is not None and not callable(detector) and not callable(getattr(detector, "detect", None)):
+        if (
+            detector is not None
+            and not callable(detector)
+            and not callable(getattr(detector, "detect", None))
+            and not callable(getattr(detector, "detect_frame", None))
+        ):
             raise TypeError("detector must be callable or expose detect(frame)")
         for name, task in (("vlm", vlm), ("ocr", ocr), ("chemical_phase", chemical_phase)):
             if task is not None and not callable(task):
@@ -635,7 +640,11 @@ class StreamingAnalyzer:
         else:
             try:
                 self._count("detector_calls")
-                raw = self.detector(frame.image) if callable(self.detector) else self.detector.detect(frame.image)
+                detect_frame = getattr(self.detector, "detect_frame", None)
+                if callable(detect_frame):
+                    raw = detect_frame(frame)
+                else:
+                    raw = self.detector(frame.image) if callable(self.detector) else self.detector.detect(frame.image)
                 rows = _normalise_rows(raw, require_track_id=False)
             except Exception as exc:  # noqa: BLE001 - external detector failure is explicit
                 detector_status = "error"

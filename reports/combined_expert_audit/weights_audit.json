@@ -1,0 +1,186 @@
+{
+  "config_path": "models/lab_items_yolo.expert_router_chemeq25.json",
+  "config_sha256": "4873533a8a345c13cbab97c1cdc2425d8cc71a20b6c7c2fca590a9443fbd003c",
+  "weights": {
+    "base90": {
+      "path": "models/lab_items_yolo.pt",
+      "bytes": 219953263,
+      "sha256": "6e192bcff74b2af00e0a448d66f451d5e8fb20f3fc5aef3eb5092af9f0687440",
+      "classes": 90
+    },
+    "chemeq25": {
+      "path": "models/chemeq25_yolo11n.pt",
+      "bytes": 26646637,
+      "sha256": "9b916806871c14415347b411f0821d18079f5c73b4a61ee0c2f978093a5abef8",
+      "classes": 25
+    }
+  },
+  "class_overlap": {
+    "base90": 90,
+    "chemeq25": 25,
+    "intersection": 25,
+    "base_only": 65,
+    "chemeq_only": 0,
+    "person_in_base90": false
+  },
+  "thresholds": {
+    "path": "models/lab_items_yolo.thresholds.json",
+    "sha256": "8a24bdb47958ac94d744128ab47b35bdd5235cd192a392eb935d90db3326e3bb",
+    "default": 0.25,
+    "override_count": 20,
+    "chemeq_explicit": 13,
+    "chemeq_default_classes": [
+      "calorimeter",
+      "funnel",
+      "measuring_cylinder",
+      "mechanical_balance",
+      "nessler_reagent_bottle",
+      "mortar_pestle",
+      "precision_balance",
+      "reagent_bottle",
+      "round_bottom_flask",
+      "separatory_funnel",
+      "volumetric_flask",
+      "weighing_bottle"
+    ]
+  },
+  "chemeq_checkpoint_vs_training_best": {
+    "best_path": "reports/chemeq25_v3/yolo11n_clean/weights/best.pt",
+    "best_sha256": "167e71d01ec00b4145787ff3676ad7006e4f13a9acd652ab4d8c45d9376d5fa0",
+    "best_bytes": 26654051,
+    "config_epoch": 25,
+    "best_epoch": 25,
+    "config_best_fitness": 0.67547,
+    "best_fitness": 0.67547,
+    "state_dict_tensors": 499,
+    "max_abs_diff_config_model_vs_best_ema": 0.0,
+    "all_state_keys_equal": true,
+    "names_changed_to_runtime_taxonomy": [
+      {
+        "id": 0,
+        "best": "Beaker",
+        "config_weight": "beaker"
+      },
+      {
+        "id": 1,
+        "best": "Buchner_Funnel",
+        "config_weight": "buchner_funnel"
+      },
+      {
+        "id": 2,
+        "best": "Burette_Stands",
+        "config_weight": "burette_stand"
+      },
+      {
+        "id": 3,
+        "best": "Calorimeter",
+        "config_weight": "calorimeter"
+      },
+      {
+        "id": 4,
+        "best": "Conical_Flask",
+        "config_weight": "conical_flask"
+      },
+      {
+        "id": 5,
+        "best": "Funnel",
+        "config_weight": "funnel"
+      },
+      {
+        "id": 6,
+        "best": "Glass_Rod",
+        "config_weight": "glass_rod"
+      },
+      {
+        "id": 7,
+        "best": "Measuring_Cylinder",
+        "config_weight": "measuring_cylinder"
+      },
+      {
+        "id": 8,
+        "best": "Mechanical_Balance_Scale",
+        "config_weight": "mechanical_balance"
+      },
+      {
+        "id": 9,
+        "best": "Nessler_Reagent_Bottle",
+        "config_weight": "nessler_reagent_bottle"
+      },
+      {
+        "id": 10,
+        "best": "Pipette",
+        "config_weight": "pipette"
+      },
+      {
+        "id": 11,
+        "best": "Porcelain_Mortar Pestle",
+        "config_weight": "mortar_pestle"
+      },
+      {
+        "id": 12,
+        "best": "Precision_Weight_Scale",
+        "config_weight": "precision_balance"
+      },
+      {
+        "id": 13,
+        "best": "Reagent_Bottle",
+        "config_weight": "reagent_bottle"
+      },
+      {
+        "id": 14,
+        "best": "Round_Bottom_Flask_Borosilicate_Glass_1_Neck",
+        "config_weight": "round_bottom_flask"
+      },
+      {
+        "id": 15,
+        "best": "Round_Bottom_Flask_Borosilicate_Glass_2_Neck",
+        "config_weight": "round_bottom_flask_2_neck"
+      },
+      {
+        "id": 16,
+        "best": "Round_Bottom_Flask_Borosilicate_Glass_3_Neck",
+        "config_weight": "round_bottom_flask_3_neck"
+      },
+      {
+        "id": 17,
+        "best": "Separating_Funnel",
+        "config_weight": "separatory_funnel"
+      },
+      {
+        "id": 18,
+        "best": "Spirit_Lamp",
+        "config_weight": "alcohol_lamp"
+      },
+      {
+        "id": 19,
+        "best": "TestTube_Holder",
+        "config_weight": "test_tube_holder"
+      },
+      {
+        "id": 20,
+        "best": "Test_Tube",
+        "config_weight": "test_tube"
+      },
+      {
+        "id": 21,
+        "best": "Volumetric_Flask",
+        "config_weight": "volumetric_flask"
+      },
+      {
+        "id": 22,
+        "best": "Volumetric_Pipet",
+        "config_weight": "volumetric_pipette"
+      },
+      {
+        "id": 23,
+        "best": "Wash_Bottle",
+        "config_weight": "wash_bottle"
+      },
+      {
+        "id": 24,
+        "best": "Weighing_Bottle",
+        "config_weight": "weighing_bottle"
+      }
+    ]
+  }
+}

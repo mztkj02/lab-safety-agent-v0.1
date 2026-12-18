@@ -397,6 +397,22 @@ def test_persistent_ppe_missing_requires_duration_and_resets_when_ppe_is_present
     assert second.events[0].duration == 3.0
 
 
+def test_ppe_zone_uses_bbox_overlap_for_full_body_boxes():
+    engine = TrackingEngine(
+        config=make_config(
+            zone_rules={"ppe": ["persistent_ppe_missing"]},
+            rule_options={"persistent_ppe_missing": {"min_duration_seconds": 0}},
+        ),
+        tracker=FakeTracker([[
+            detection(bbox=[40, 150, 60, 300], ppe_missing=["goggles"]),
+        ]]),
+    )
+
+    result = engine.update([], timestamp=0)
+    assert len(result.events) == 1
+    assert result.events[0].event_type == "persistent_ppe_missing"
+
+
 def test_short_occlusion_preserves_zone_state_but_expired_state_restarts():
     fake = FakeTracker([
         [detection()],

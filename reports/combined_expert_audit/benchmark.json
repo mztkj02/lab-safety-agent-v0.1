@@ -1,0 +1,810 @@
+{
+  "generated_at": "2026-12-18T01:45:31.991955+00:00",
+  "started_at": "2026-12-18T01:45:18.531615+00:00",
+  "purpose": "engineering smoke + single-frame latency of combined expert config (base90 + chemeq25)",
+  "not_an_accuracy_benchmark": "no object-level ground truth for these detector boxes; detection counts only",
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "torch": "2.15.0+cpu",
+    "cuda_available": false,
+    "torch_num_threads": 8,
+    "cpu_count": 24,
+    "device": "cpu"
+  },
+  "config": {
+    "path": "models/lab_items_yolo.expert_router_chemeq25.json",
+    "sha256": "4873533a8a345c13cbab97c1cdc2425d8cc71a20b6c7c2fca590a9443fbd003c",
+    "selection_metric": "base90 for PPE/person plus ChemEq25 clean real equipment expert",
+    "default_conf_in_config": 0.25,
+    "branches": {
+      "base90": {
+        "weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\lab_items_yolo.pt",
+        "resolution": 640,
+        "weight_exists": true,
+        "weight_sha256": "6e192bcff74b2af00e0a448d66f451d5e8fb20f3fc5aef3eb5092af9f0687440",
+        "n_classes": 90,
+        "kind": "yolo"
+      },
+      "chemeq25": {
+        "weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\chemeq25_yolo11n.pt",
+        "resolution": 640,
+        "weight_exists": true,
+        "weight_sha256": "9b916806871c14415347b411f0821d18079f5c73b4a61ee0c2f978093a5abef8",
+        "n_classes": 25,
+        "kind": "yolo"
+      }
+    },
+    "thresholds_path": "models/lab_items_yolo.thresholds.json",
+    "thresholds_sha256": "8a24bdb47958ac94d744128ab47b35bdd5235cd192a392eb935d90db3326e3bb",
+    "thresholds_default": 0.25,
+    "thresholds_class_count": 20
+  },
+  "detector": {
+    "class": "LabYoloDetector",
+    "weights_arg": "models/lab_items_yolo.pt",
+    "env_SAFETY_LAB_YOLO_EXPERT_ROUTER": "1",
+    "env_SAFETY_LAB_YOLO_EXPERT_CONFIG": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\lab_items_yolo.expert_router_chemeq25.json",
+    "effective_threshold_default": 0.25,
+    "effective_threshold_class_count": 20,
+    "nms": true,
+    "nms_iou": 0.5,
+    "review_queue_disabled_for_benchmark": true,
+    "expert_models_loaded": {
+      "base90": {
+        "kind": "yolo",
+        "n_classes": 90,
+        "augment": false,
+        "resolution": 640,
+        "weight_names_count": 90,
+        "matches_config_names": true
+      },
+      "chemeq25": {
+        "kind": "yolo",
+        "n_classes": 25,
+        "augment": false,
+        "resolution": 640,
+        "weight_names_count": 25,
+        "matches_config_names": true
+      }
+    },
+    "main_base_model_also_loaded": true,
+    "base90_branch_is_same_object_as_main_model": false,
+    "error_after_run": "",
+    "error_messages_during_run": 0
+  },
+  "inputs": {
+    "real_ehs": {
+      "metadata": "reports/real_ehs_curated/metadata.csv",
+      "rows": 45
+    },
+    "normal30": {
+      "labels": "reports/risk_parallel/normal30_secondopinion_labels.csv",
+      "rows": 30
+    },
+    "note": "EHS rows are real EHS screenshot/news-report images; adjudication=source_label_pending_human_review. normal30 rows are clean_real_normal weak labels. Both are used ONLY as smoke inputs, not object-level GT."
+  },
+  "latency_definition": "public LabYoloDetector.detect(path) on CPU, batch=1, sequential, after 2 warm-up calls; includes file decode + both branch predictions + postprocess; excludes lazy model loading/warm-up.",
+  "warmup": {
+    "calls": 2,
+    "ms": [
+      1609.173,
+      185.724
+    ],
+    "first_call_includes_lazy_weight_load": true
+  },
+  "latency_all": {
+    "n": 75,
+    "mean_ms": 154.87,
+    "median_ms": 149.529,
+    "p95_ms": 212.351,
+    "min_ms": 113.24,
+    "max_ms": 247.76,
+    "stdev_ms": 27.68,
+    "fps_from_mean": 6.457,
+    "fps_from_median": 6.688
+  },
+  "by_set": {
+    "real_ehs": {
+      "latency": {
+        "n": 45,
+        "mean_ms": 154.191,
+        "median_ms": 150.37,
+        "p95_ms": 195.539,
+        "min_ms": 113.24,
+        "max_ms": 211.763,
+        "stdev_ms": 22.663,
+        "fps_from_mean": 6.485,
+        "fps_from_median": 6.65
+      },
+      "images": 45,
+      "images_with_any_final_detection": 23,
+      "images_with_base90": 10,
+      "images_with_chemeq25": 19,
+      "images_with_both_branches": 6,
+      "raw_total": 177,
+      "final_total": 37,
+      "final_base90": 14,
+      "final_chemeq25": 23,
+      "below_threshold": 140,
+      "duplicate_suppressed": 0,
+      "cross_branch_duplicate_suppressed": 0,
+      "generic_vessel_suppressed": 0,
+      "cross_label_overlap_pairs": 2,
+      "reasons": {
+        "below_threshold": 140
+      }
+    },
+    "normal30": {
+      "latency": {
+        "n": 30,
+        "mean_ms": 155.888,
+        "median_ms": 146.534,
+        "p95_ms": 231.509,
+        "min_ms": 115.012,
+        "max_ms": 247.76,
+        "stdev_ms": 34.265,
+        "fps_from_mean": 6.415,
+        "fps_from_median": 6.824
+      },
+      "images": 30,
+      "images_with_any_final_detection": 22,
+      "images_with_base90": 21,
+      "images_with_chemeq25": 12,
+      "images_with_both_branches": 11,
+      "raw_total": 291,
+      "final_total": 81,
+      "final_base90": 60,
+      "final_chemeq25": 21,
+      "below_threshold": 203,
+      "duplicate_suppressed": 6,
+      "cross_branch_duplicate_suppressed": 6,
+      "generic_vessel_suppressed": 1,
+      "cross_label_overlap_pairs": 7,
+      "reasons": {
+        "below_threshold": 203,
+        "generic_vessel_suppressed": 1,
+        "duplicate_suppressed": 6
+      }
+    }
+  },
+  "assumptions": {
+    "fps_estimate": "1000 / mean warm single-frame ms; median-based estimate also reported. Sequential single process, no batching/async/streaming overhead.",
+    "caveat": "one short warm run; not a statistical guarantee; other CPU load/thermal state can shift values."
+  },
+  "detections": {
+    "raw_total": 468,
+    "raw_by_source": {
+      "expert:chemeq25": 209,
+      "expert:base90": 259
+    },
+    "final_total": 118,
+    "final_by_source": {
+      "expert:chemeq25": 44,
+      "expert:base90": 74
+    },
+    "images_with_any_final": 45,
+    "images_with_base90": 31,
+    "images_with_chemeq25": 31,
+    "images_with_both_branches": 17,
+    "final_top_labels": [
+      [
+        "test_tube",
+        12
+      ],
+      [
+        "beaker",
+        11
+      ],
+      [
+        "measuring_cylinder",
+        10
+      ],
+      [
+        "volumetric_flask",
+        9
+      ],
+      [
+        "precision_balance",
+        7
+      ],
+      [
+        "conical_flask",
+        7
+      ],
+      [
+        "screw_top_glass_bottle",
+        6
+      ],
+      [
+        "burette_stand",
+        6
+      ],
+      [
+        "glass_rod",
+        6
+      ],
+      [
+        "round_bottom_flask",
+        5
+      ],
+      [
+        "dropper_bottle",
+        5
+      ],
+      [
+        "pipette",
+        4
+      ],
+      [
+        "nessler_reagent_bottle",
+        3
+      ],
+      [
+        "reagent_bottle",
+        3
+      ],
+      [
+        "fume_hood",
+        3
+      ],
+      [
+        "colorimetric_tube",
+        3
+      ],
+      [
+        "weighing_bottle",
+        2
+      ],
+      [
+        "test_tube_holder",
+        2
+      ],
+      [
+        "three_neck_flask",
+        2
+      ],
+      [
+        "narrow_mouth_bottle",
+        2
+      ]
+    ],
+    "raw_top_labels": [
+      [
+        "volumetric_flask",
+        45
+      ],
+      [
+        "beaker",
+        44
+      ],
+      [
+        "measuring_cylinder",
+        38
+      ],
+      [
+        "test_tube",
+        35
+      ],
+      [
+        "conical_flask",
+        30
+      ],
+      [
+        "narrow_mouth_bottle",
+        27
+      ],
+      [
+        "burette_stand",
+        25
+      ],
+      [
+        "screw_top_glass_bottle",
+        19
+      ],
+      [
+        "pipette",
+        18
+      ],
+      [
+        "round_bottom_flask",
+        17
+      ],
+      [
+        "dropper_bottle",
+        17
+      ],
+      [
+        "precision_balance",
+        15
+      ],
+      [
+        "glass_rod",
+        15
+      ],
+      [
+        "reagent_bottle",
+        11
+      ],
+      [
+        "colorimetric_tube",
+        11
+      ],
+      [
+        "test_tube_holder",
+        8
+      ],
+      [
+        "volumetric_pipette",
+        8
+      ],
+      [
+        "nessler_reagent_bottle",
+        7
+      ],
+      [
+        "fume_hood",
+        6
+      ],
+      [
+        "separatory_funnel",
+        6
+      ]
+    ],
+    "below_threshold_by_source": {
+      "expert:chemeq25": 160,
+      "expert:base90": 183
+    },
+    "below_threshold_top_labels": [
+      [
+        "volumetric_flask",
+        34
+      ],
+      [
+        "beaker",
+        32
+      ],
+      [
+        "measuring_cylinder",
+        28
+      ],
+      [
+        "narrow_mouth_bottle",
+        25
+      ],
+      [
+        "test_tube",
+        22
+      ],
+      [
+        "conical_flask",
+        21
+      ],
+      [
+        "burette_stand",
+        19
+      ],
+      [
+        "pipette",
+        14
+      ],
+      [
+        "screw_top_glass_bottle",
+        13
+      ],
+      [
+        "round_bottom_flask",
+        12
+      ],
+      [
+        "dropper_bottle",
+        12
+      ],
+      [
+        "glass_rod",
+        9
+      ],
+      [
+        "precision_balance",
+        8
+      ],
+      [
+        "reagent_bottle",
+        8
+      ],
+      [
+        "volumetric_pipette",
+        8
+      ],
+      [
+        "colorimetric_tube",
+        8
+      ],
+      [
+        "test_tube_holder",
+        6
+      ],
+      [
+        "separatory_funnel",
+        5
+      ],
+      [
+        "nessler_reagent_bottle",
+        4
+      ],
+      [
+        "wash_bottle",
+        4
+      ]
+    ],
+    "events": {
+      "below_threshold": 343,
+      "generic_vessel_suppressed": 1,
+      "duplicate_suppressed": 6
+    },
+    "any_same_label_overlap_pairs_remaining": 0,
+    "cross_label_overlap_pairs": 9,
+    "cross_label_pair_counts_top": [
+      [
+        "measuring_cylinder x test_tube | same-branch",
+        2
+      ],
+      [
+        "burette_stand x precision_balance | same-branch",
+        1
+      ],
+      [
+        "reagent_bottle x round_bottom_flask | cross-branch",
+        1
+      ],
+      [
+        "conical_flask x three_neck_flask | cross-branch",
+        1
+      ],
+      [
+        "round_bottom_flask x round_bottom_flask_2_neck | cross-branch",
+        1
+      ],
+      [
+        "colorimetric_tube x pipette | same-branch",
+        1
+      ],
+      [
+        "measuring_cylinder x volumetric_flask | same-branch",
+        1
+      ],
+      [
+        "glass_rod x pipette | same-branch",
+        1
+      ]
+    ]
+  },
+  "duplicate_examples": [
+    {
+      "sample_id": "commons_066",
+      "set": "normal30",
+      "reason": "duplicate_suppressed",
+      "label": "conical_flask",
+      "confidence": 0.7444,
+      "source": "expert:chemeq25",
+      "threshold": 0.39,
+      "suppressed_by_source": "expert:base90",
+      "suppressed_by_label": "conical_flask",
+      "suppressed_by_confidence": 0.9188
+    },
+    {
+      "sample_id": "commons_066",
+      "set": "normal30",
+      "reason": "duplicate_suppressed",
+      "label": "volumetric_flask",
+      "confidence": 0.698,
+      "source": "expert:chemeq25",
+      "threshold": 0.25,
+      "suppressed_by_source": "expert:base90",
+      "suppressed_by_label": "volumetric_flask",
+      "suppressed_by_confidence": 0.8871
+    },
+    {
+      "sample_id": "commons_068",
+      "set": "normal30",
+      "reason": "duplicate_suppressed",
+      "label": "beaker",
+      "confidence": 0.7142,
+      "source": "expert:chemeq25",
+      "threshold": 0.34,
+      "suppressed_by_source": "expert:base90",
+      "suppressed_by_label": "beaker",
+      "suppressed_by_confidence": 0.854
+    },
+    {
+      "sample_id": "commons_068",
+      "set": "normal30",
+      "reason": "duplicate_suppressed",
+      "label": "volumetric_flask",
+      "confidence": 0.6817,
+      "source": "expert:chemeq25",
+      "threshold": 0.25,
+      "suppressed_by_source": "expert:base90",
+      "suppressed_by_label": "volumetric_flask",
+      "suppressed_by_confidence": 0.8802
+    },
+    {
+      "sample_id": "commons_068",
+      "set": "normal30",
+      "reason": "duplicate_suppressed",
+      "label": "conical_flask",
+      "confidence": 0.398,
+      "source": "expert:chemeq25",
+      "threshold": 0.39,
+      "suppressed_by_source": "expert:base90",
+      "suppressed_by_label": "conical_flask",
+      "suppressed_by_confidence": 0.8714
+    },
+    {
+      "sample_id": "commons_075",
+      "set": "normal30",
+      "reason": "duplicate_suppressed",
+      "label": "test_tube",
+      "confidence": 0.3489,
+      "source": "expert:base90",
+      "threshold": 0.3,
+      "suppressed_by_source": "expert:chemeq25",
+      "suppressed_by_label": "test_tube",
+      "suppressed_by_confidence": 0.599
+    }
+  ],
+  "cross_label_examples": [
+    {
+      "sample_id": "ehs_012",
+      "set": "real_ehs",
+      "a": {
+        "label": "precision_balance",
+        "confidence": 0.673,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          0.0,
+          127.3,
+          254.9,
+          346.9
+        ]
+      },
+      "b": {
+        "label": "burette_stand",
+        "confidence": 0.345,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          0.4,
+          31.3,
+          228.6,
+          347.0
+        ]
+      },
+      "iou": 0.6432,
+      "cross_branch": false
+    },
+    {
+      "sample_id": "ehs_020",
+      "set": "real_ehs",
+      "a": {
+        "label": "reagent_bottle",
+        "confidence": 0.648,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          32.1,
+          4.6,
+          195.0,
+          210.7
+        ]
+      },
+      "b": {
+        "label": "round_bottom_flask",
+        "confidence": 0.53,
+        "source": "expert:base90",
+        "bbox_xyxy": [
+          57.7,
+          31.8,
+          194.3,
+          191.7
+        ]
+      },
+      "iou": 0.6506,
+      "cross_branch": true
+    },
+    {
+      "sample_id": "commons_068",
+      "set": "normal30",
+      "a": {
+        "label": "three_neck_flask",
+        "confidence": 0.887,
+        "source": "expert:base90",
+        "bbox_xyxy": [
+          0.1,
+          131.4,
+          93.3,
+          291.7
+        ]
+      },
+      "b": {
+        "label": "conical_flask",
+        "confidence": 0.828,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          0.0,
+          114.7,
+          90.8,
+          302.4
+        ]
+      },
+      "iou": 0.8335,
+      "cross_branch": true
+    },
+    {
+      "sample_id": "commons_070",
+      "set": "normal30",
+      "a": {
+        "label": "round_bottom_flask",
+        "confidence": 0.833,
+        "source": "expert:base90",
+        "bbox_xyxy": [
+          49.0,
+          200.5,
+          213.1,
+          364.3
+        ]
+      },
+      "b": {
+        "label": "round_bottom_flask_2_neck",
+        "confidence": 0.407,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          37.4,
+          186.1,
+          265.7,
+          393.0
+        ]
+      },
+      "iou": 0.5691,
+      "cross_branch": true
+    },
+    {
+      "sample_id": "commons_075",
+      "set": "normal30",
+      "a": {
+        "label": "test_tube",
+        "confidence": 0.599,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          147.4,
+          129.7,
+          222.5,
+          306.3
+        ]
+      },
+      "b": {
+        "label": "measuring_cylinder",
+        "confidence": 0.298,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          146.7,
+          120.4,
+          223.8,
+          307.0
+        ]
+      },
+      "iou": 0.9219,
+      "cross_branch": false
+    },
+    {
+      "sample_id": "commons_075",
+      "set": "normal30",
+      "a": {
+        "label": "measuring_cylinder",
+        "confidence": 0.501,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          406.2,
+          87.9,
+          474.8,
+          306.1
+        ]
+      },
+      "b": {
+        "label": "test_tube",
+        "confidence": 0.345,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          409.5,
+          83.2,
+          474.9,
+          304.7
+        ]
+      },
+      "iou": 0.9254,
+      "cross_branch": false
+    },
+    {
+      "sample_id": "commons_075",
+      "set": "normal30",
+      "a": {
+        "label": "pipette",
+        "confidence": 0.382,
+        "source": "expert:base90",
+        "bbox_xyxy": [
+          326.2,
+          55.7,
+          390.3,
+          302.5
+        ]
+      },
+      "b": {
+        "label": "colorimetric_tube",
+        "confidence": 0.288,
+        "source": "expert:base90",
+        "bbox_xyxy": [
+          325.9,
+          60.5,
+          390.7,
+          301.7
+        ]
+      },
+      "iou": 0.967,
+      "cross_branch": false
+    },
+    {
+      "sample_id": "commons_076",
+      "set": "normal30",
+      "a": {
+        "label": "volumetric_flask",
+        "confidence": 0.348,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          122.3,
+          250.3,
+          178.6,
+          352.4
+        ]
+      },
+      "b": {
+        "label": "measuring_cylinder",
+        "confidence": 0.31,
+        "source": "expert:chemeq25",
+        "bbox_xyxy": [
+          124.1,
+          249.2,
+          181.7,
+          353.7
+        ]
+      },
+      "iou": 0.8971,
+      "cross_branch": false
+    },
+    {
+      "sample_id": "commons_077",
+      "set": "normal30",
+      "a": {
+        "label": "glass_rod",
+        "confidence": 0.367,
+        "source": "expert:base90",
+        "bbox_xyxy": [
+          173.5,
+          55.1,
+          239.2,
+          312.7
+        ]
+      },
+      "b": {
+        "label": "pipette",
+        "confidence": 0.259,
+        "source": "expert:base90",
+        "bbox_xyxy": [
+          172.0,
+          58.3,
+          246.4,
+          312.7
+        ]
+      },
+      "iou": 0.8734,
+      "cross_branch": false
+    }
+  ]
+}
