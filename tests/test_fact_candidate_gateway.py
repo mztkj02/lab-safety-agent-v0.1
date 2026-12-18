@@ -34,7 +34,18 @@ def guard(status="ok", inv=None, cls=None, rc=None, nhr=False, viol=None):
 
 
 def clean_strong_guard(rt="reagent_management"):
-    inv = [obj("o1"), obj("o2")]
+    if rt == "reagent_management":
+        inv = [
+            obj("o1", label="illegible", evidence="瓶身标签字迹模糊看不清，瓶内有液体"),
+            obj("o2", label="illegible", evidence="白色标签字迹模糊，瓶内有液体"),
+        ]
+    elif rt == "flammable_near_heat":
+        inv = [
+            obj("o1", flags=["heat"], category="heat_source", evidence="点燃的火焰正在加热"),
+            obj("o2", flags=["comb"], category="paper_textile", evidence="旁边堆放纸巾纸质可燃物"),
+        ]
+    else:
+        inv = [obj("o1"), obj("o2")]
     cls = {rt: cell(rt, valid_object_ids=["o1", "o2"])}
     for other in TYPES:
         if other != rt:
@@ -191,3 +202,34 @@ def test_summary_has_no_confirmed_across_all_paths():
         r = gate_fact_candidates(g, cfg=ON)
         assert r["summary"]["confirmed_findings"] == 0
         assert all(c["decision"] != "confirmed" for c in r["candidates"])
+
+
+def test_reagent_candidate_with_only_liquid_and_no_label_fact_goes_human():
+    inv = [obj("o1", category="glassware", flags=["liq"], label="", evidence="透明玻璃器皿内有液体残留")]
+    cls = {"reagent_management": cell("reagent_management", valid_object_ids=["o1"])}
+    r = gate_fact_candidates(guard(inv=inv, cls=cls, rc=["reagent_management"], nhr=False), cfg=ON)
+    cand = r["candidates"][0]
+    assert cand["decision"] == D_HUMAN
+    assert "candidate_basis_missing:reagent_label_risk_fact" in cand["reasons"]
+    assert cand["confirmed"] is False and r["summary"]["confirmed_findings"] == 0
+
+
+def test_flammable_candidate_needs_both_heat_and_combustible_facts():
+    inv = [obj("o1", flags=["heat"], category="heat_source", evidence="点燃的火焰"),
+           obj("o2", flags=["liq"], category="container", evidence="烧杯内有液体")]
+    cls = {"flammable_near_heat": cell("flammable_near_heat", valid_object_ids=["o1", "o2"])}
+    r = gate_fact_candidates(guard(inv=inv, cls=cls, rc=["flammable_near_heat"], nhr=False), cfg=ON)
+    cand = r["candidates"][0]
+    assert cand["decision"] == D_HUMAN
+    assert "candidate_basis_missing:heat_and_combustible_facts" in cand["reasons"]
+
+    strong = gate_fact_candidates(clean_strong_guard("flammable_near_heat"), cfg=ON)
+    assert strong["candidates"][0]["decision"] == D_REENTRY  # still never confirmed
+
+
+def test_ppe_candidate_without_person_or_ppe_fact_goes_human():
+    inv = [obj("o1", category="container", flags=["liq"], evidence="瓶内有液体")]
+    cls = {"ppe_missing": cell("ppe_missing", valid_object_ids=["o1"])}
+    r = gate_fact_candidates(guard(inv=inv, cls=cls, rc=["ppe_missing"], nhr=False), cfg=ON)
+    assert r["candidates"][0]["decision"] == D_HUMAN
+    assert "candidate_basis_missing:ppe_person_or_ppe_fact" in r["candidates"][0]["reasons"]

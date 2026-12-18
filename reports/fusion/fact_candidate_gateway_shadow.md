@@ -78,3 +78,20 @@ confuse_02 候选且 `needs_human_review=True`、ranks 稳定；多候选混合 
 - 默认 `enabled=False` → 直接 pass-through no-op；本原型未接入 pipeline，不改任何其它 src/规则/配置、不调 API、不碰 blind_v1。
 - 网关本身无「语义真值」，不能判定 confuse_02 一定是误报；它保证的是**出口永不确认**，把语义核查交给
   下游可信门/仲裁/人审。下一步可在 dev 小 shadow 用独立第二模型跑真实 A4 分歧，并核对人审预算与队列长度上限。
+
+
+## 7. 追加（round666）：候选语义依据门（Candidate Semantic Basis）
+
+真实 dev shadow 抓出 guard 只查“已声明属性有依据”，不查“候选本身有没有风险事实”：`commons_016/021` 的 reagent_management 候选所绑对象只有“玻璃器皿盛液”，根本没 label 声明，整帧 guard=ok / needs_human=false。已在 `src/fact_candidate_gateway.py` 新增 `_semantic_basis_reasons`（tests 17→20）：
+
+- reagent_management：绑定对象至少一个必须有 `label ∈ {absent,illegible,back_or_occluded}` 风险事实；仅“盛液/液体残留”→`candidate_basis_missing:reagent_label_risk_fact`→human_review。
+- flammable_near_heat：绑定对象需同时有 heat 与 comb 事实。
+- spill_or_obstruction：需有 liq / spill_or_mark / 可见溢漏障碍词。
+- ppe_missing：需 person 或护目镜/手套/实验服等证据；food_or_drink 需 food 对象/词；packaging_damage/container_bulging 需容器或破损/鼓胀词。
+- 强候选仍只 `rule_reentry_required`/verification_required，confirmed 恒 0；弱/缺依据→human_review 并入 A8 队列。
+
+真实 dev 8帧用新网关零API回放：
+- 4张 normal：`commons_006/016/021/042` 的 reagent 候选**全部 human_review**（016/021 由“guard-clean”转为 basis_missing）；A8入队/人审；无 confirmed。
+- 正例：`ehs_003` reagent 候选因缺 label 风险事实→human_review；`ehs_028/014` reagent 候选→rule_reentry_required（仍不 confirmed）；`ehs_044` 无候选（guard human=True）。
+- 测试：`pytest tests/test_fact_candidate_gateway.py -q` → **20 passed**；全量回归见 POST_RELEASE。
+- 边界：语义依据门是粗规则，覆盖有限、可能把正例漏判成 human（保守方向）；不替代下游规则/仲裁/人审；没有准确率/召回数字。

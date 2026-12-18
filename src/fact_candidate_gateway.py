@@ -84,6 +84,51 @@ def _candidate_signals(guard: Mapping[str, Any], rt: str, by_id: Dict[str, Mappi
     return list(dict.fromkeys(reasons))
 
 
+def _semantic_basis_reasons(rt: str, guard: Mapping[str, Any],
+                            by_id: Dict[str, Mapping[str, Any]]) -> List[str]:
+    """候选必须绑到至少一个能支撑该 risk_type 的可见事实；仅“器皿盛液”不算 reagent 风险依据。"""
+    cell = guard.get("class_checks", {}).get(rt) if isinstance(guard.get("class_checks"), Mapping) else None
+    cell = cell if isinstance(cell, Mapping) else {}
+    objs = [by_id[str(o)] for o in (cell.get("valid_object_ids") or []) if str(o) in by_id]
+    if not objs:
+        return []  # binding_missing 已由 _candidate_signals 处理
+
+    def ev_of(o: Mapping[str, Any]) -> str:
+        return str(o.get("evidence") or "")
+
+    def has_any(words: tuple) -> bool:
+        return any(w in ev_of(o) for o in objs for w in words)
+
+    if rt == "reagent_management":
+        risk_labels = {"absent", "illegible", "back_or_occluded"}
+        ok = any(str(o.get("label") or "") in risk_labels for o in objs)
+        if not ok:
+            return ["candidate_basis_missing:reagent_label_risk_fact"]
+    elif rt == "flammable_near_heat":
+        heat = any("heat" in (o.get("flags") or []) for o in objs)
+        comb = any("comb" in (o.get("flags") or []) for o in objs)
+        if not (heat and comb):
+            return ["candidate_basis_missing:heat_and_combustible_facts"]
+    elif rt == "spill_or_obstruction":
+        ok = any("liq" in (o.get("flags") or []) or o.get("category") == "spill_or_mark"
+                 or any(w in ev_of(o) for w in ("洒", "漏", "障碍", "堆放", "堵塞", "挡")) for o in objs)
+        if not ok:
+            return ["candidate_basis_missing:spill_or_obstruction_fact"]
+    elif rt == "ppe_missing":
+        ok = any(o.get("category") == "person" or any(w in ev_of(o) for w in ("护目镜", "手套", "实验服", "口罩", "未戴", "未穿")) for o in objs)
+        if not ok:
+            return ["candidate_basis_missing:ppe_person_or_ppe_fact"]
+    elif rt == "food_or_drink":
+        ok = any(o.get("category") == "food_drink" or any(w in ev_of(o) for w in ("饮料", "食品", "食物", "水瓶", "零食", "娃哈哈")) for o in objs)
+        if not ok:
+            return ["candidate_basis_missing:food_drink_fact"]
+    elif rt in ("packaging_damage", "container_bulging"):
+        ok = any(o.get("category") == "container" or any(w in ev_of(o) for w in ("破损", "鼓胀", "膨胀", "变形", "泄漏", "渗", "裂")) for o in objs)
+        if not ok:
+            return ["candidate_basis_missing:container_damage_fact"]
+    return []
+
+
 def _a4_divergence(guard: Mapping[str, Any], second: Any) -> Dict[str, str]:
     """用 A4 from_facts_v2 比较两份 guard 结果的 cls 槽位 → rt 状态；不可用则返回空表。"""
     if not isinstance(second, Mapping):
@@ -204,9 +249,11 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
     stubs: List[Dict[str, Any]] = []
     for rt in cands:
         local = _candidate_signals(g, rt, by_id)
+        basis_missing = _semantic_basis_reasons(rt, g, by_id)
         diverge = a4.get(rt.lower(), "") in {"differ", "only_a", "only_b", "missing"}
         reasons = list(dict.fromkeys(
             local
+            + basis_missing
             + (["guard_needs_human_review"] if global_human else [])
             + ([f"guard_violations:{k}" for k in active_viol] if active_viol else [])
             + (["a4_divergence"] if diverge else [])))
@@ -219,7 +266,7 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
         cand = {
             "risk_type": rt, "decision": decision,
             "verification_required": True, "confirmed": False,
-            "weak_signals": local, "a4_status": a4.get(rt.lower(), "") if a4 else "",
+            "weak_signals": local + basis_missing, "a4_status": a4.get(rt.lower(), "") if a4 else "",
             "guard_violations": active_viol, "needs_human_review": global_human,
             "reasons": reasons, "tier_hint": ("quarantine" if decision == D_BLOCKED
                                               else "tier3" if decision == D_HUMAN else "tier2"),
