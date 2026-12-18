@@ -1930,18 +1930,15 @@ function setFile(file) {
   const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
   const isVideo = /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
   if (!isImage && !isVideo) {
-    resetFileSelection();
     showResultError('文件类型不支持：请选择系统支持的图片或视频格式（jpg / png / webp / gif / bmp / tiff / mp4 / mov / avi / mkv / webm）。');
     return;
   }
   if (!file.size) {
-    resetFileSelection();
     showResultError('所选文件为空，请重新选择图片或视频。');
     return;
   }
   // Flask 的上限包含 multipart 表单字段和文件头。
   if (file.size >= 64 * 1024 * 1024) {
-    resetFileSelection();
     showResultError('文件须小于 64 MB，请先压缩或截取片段后再上传。');
     return;
   }
@@ -1972,7 +1969,6 @@ function showMedia(file,isVideo) {
 
 /* ---------------- 运行分析 ---------------- */
 function showResultError(message) {
-  if (state.report) clearReport();
   setStatus('检查输入','failed');
   selectTab($('tab-result'));
   focusResult();
