@@ -141,8 +141,10 @@ Remove-Item Env:SAFETY_LAB_YOLO_EXPERT_CONFIG -ErrorAction SilentlyContinue
 **再次强调：本包是“交付包”，不是“整体验收通过证书”。**
 
 
-## A/B common dev benchmark (2026-12-18)
+## A/B common dev benchmark (2026-12-18) — directional only
 
-- A current stable core: real EHS clear dev 19 images, missed 0, Macro F1 0.900; normal 30, FPR 10.0%.
-- B teammate v0.13 core candidate: clear dev analyzed 18/19 (1 failed), missed 83.3%, Macro F1 0.173; normal 27/30 analyzed (3 failed), FPR 3.7%.
-- Decision: A stays default; B core is frozen as branch `backup/teammate-v0.13-core`, tag `candidate-v0.13`, snapshot `candidates/v0.13/`.
+- Development sets (n=19 real EHS clear / n=30 normal), single run, already iterated; non-blind, no per-class CI or significance. Not proof that A is statistically superior.
+- A: clear 19/19 analyzed, 0 misses, Macro F1 0.900; normal FPR 3/30=10.0%, alert 4/30=13.3%, abstain 8/30=26.7%.
+- B v0.13 core: clear 18/19 valid (1 failed), 15 misses = 83.3% among valid (15-16/19 ≈84.2% if the failure is counted as no-finding), Macro F1 0.173; normal 27/30 valid (3 failed), FPR 1/27=3.7% among valid, no alert field — not apples-to-apples.
+- A vs B had different image_format (base64 vs data_uri); uncontrolled confound. B's own 43-sample benchmark (F1 0.891) is another dataset and not comparable.
+- Engineering decision: keep A default; B core frozen as ackup/teammate-v0.13-core, tag candidate-v0.13, snapshot candidates/v0.13/. This is not validation of optional RISK_FORECAST_ENABLED.
