@@ -36,8 +36,11 @@
 
 ## 4. 最新验证
 
-- 全量回归：**1537 passed / 2 skipped / 2 xfailed / 3 warnings**（~30s；含本夜全部新模块测试）。
-- 最新提交：`744c1b7`（07:00 summary）；前序 `69a6867`, `4a2b7b2`, `fc34a55`, `1721486`, `e3e2151`, `067673f`, `af2bc7f`, `a5e75b3`, `d840714`, `5ab2cf2`, `6b06816`, `dd7a746`, `2d21d26`, `3221176`, `de444cf`, `59441df`, `6184dd6`, `9633329` 等（均 push 到 `1218noon`）。
+- 全量回归：**1540 passed / 2 skipped / 2 xfailed / 3 warnings**（~30s；含本夜全部新模块测试；07:12健康复跑 1540 passed 通过）。
+- **两个通过子目标已独立复算**（只读、既有权重/视频、不训练/不调阈值/不改划分）：
+  - ChemEq25 clean test **445图**：P .9493/R .9635/**mAP@50 .98585**/mAP50-95 .68554（报告 .9859/.6856 复现）；nodup396图 .98625/P .9491/R .9621；仍仅25类器材检测子目标。
+  - streaming fixed2 `video_ppe_persist` 同视频/权重重跑：**9.464 FPS**、p95 31.10ms、drop5.8%、events1、validation PASS、≥1FPS true（原9.711/p9529.67/drop3.3%；CPU实时抖动差2-6%）；仍单案例/GT PPE/模拟慢路径，不是完整链。
+- 最新提交：`c29d025`（streaming复算）；前序 `e6efa5d`（ChemEq25复算）, `985627a`, `6be1a05`, `0d8747a`, `a8eb705`, `58239c8`, `d298a10`, `28ff31c`, `c7fd8b4`, `371c72c`, `1f0f714`, `54dfb1e`, `8ce8f53`, `3182494` 等（均 push 到 `1218noon`）。
 - 任务板：无 in_progress；已把 task-1/2实际人工进度、task-37暂停提示词API写入描述；剩 task-1/2（等用户/授权）、task-7（需支持symlink环境）、task-30（等GPT）、task-37（等预算/clean v2/参考校准）。
 
 ## 5. 建议的下一步（按优先级）
