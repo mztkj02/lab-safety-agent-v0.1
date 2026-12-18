@@ -106,6 +106,25 @@ def _resolve_report_image_source(report: Dict[str, Any], project_root: Path) -> 
     return source
 
 
+def _resolve_report_frame_source(report_path: Path, frame: Any) -> Path | None:
+    """视频帧必须是报告会话 frames 目录解析后的直接子文件。"""
+    frame = safe_sample_id(frame)
+    try:
+        report_dir = report_path.parent.resolve()
+        frames_dir = (report_dir / "frames").resolve()
+        source = (frames_dir / frame).resolve()
+        if (
+            frames_dir.parent != report_dir
+            or source.parent != frames_dir
+            or source.suffix.lower() not in IMAGE_SUFFIXES
+            or not source.is_file()
+        ):
+            return None
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return source
+
+
 def create_app(project_root: Path | None = None) -> Flask:
     project_root = Path(project_root or PROJECT_ROOT_DEFAULT).resolve()
     app = Flask(__name__, static_folder=None)
@@ -494,12 +513,10 @@ def create_app(project_root: Path | None = None) -> Flask:
         frame = str(data.get("frame") or "").strip()
         if frame:
             try:
-                frame = safe_sample_id(frame)
+                source = _resolve_report_frame_source(report_path, frame)
             except ValueError as err:
                 return jsonify({"ok": False, "error": str(err)}), 400
-            frames_dir = (report_path.parent / "frames").resolve()
-            source = (frames_dir / frame).resolve()
-            if source.parent != frames_dir or source.suffix.lower() not in IMAGE_SUFFIXES:
+            if source is None:
                 return jsonify({"ok": False, "error": "非法视频帧"}), 400
         else:
             source = _resolve_report_image_source(report, project_root)
@@ -576,10 +593,16 @@ def create_app(project_root: Path | None = None) -> Flask:
         if report_path is None:
             return jsonify({"ok": False, "error": "找不到报告"}), 404
         frames_dir = report_path.parent / "frames"
-        frames = sorted(
-            path.name for path in frames_dir.iterdir()
-            if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
-        ) if frames_dir.is_dir() else []
+        frames = []
+        if frames_dir.is_dir():
+            for path in frames_dir.iterdir():
+                try:
+                    source = _resolve_report_frame_source(report_path, path.name)
+                except ValueError:
+                    continue
+                if source is not None:
+                    frames.append(path.name)
+        frames.sort()
         return jsonify({"ok": True, "frames": frames})
 
     @app.get("/api/report/<sample_id>/media")
@@ -594,10 +617,12 @@ def create_app(project_root: Path | None = None) -> Flask:
         frame = request.args.get("frame", "")
         if frame:
             try:
-                frame = safe_sample_id(frame)
+                source = _resolve_report_frame_source(report_path, frame)
             except ValueError as err:
                 return jsonify({"ok": False, "error": str(err)}), 400
-            return send_from_directory(report_path.parent / "frames", frame)
+            if source is None:
+                return jsonify({"ok": False, "error": "找不到合法视频帧"}), 404
+            return send_file(source)
         source = _resolve_report_image_source(report, project_root)
         if source is None:
             return jsonify({"ok": False, "error": "该报告没有图片源文件；视频请选择抽帧"}), 404

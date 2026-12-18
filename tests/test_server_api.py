@@ -6,6 +6,7 @@
 
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -195,6 +196,59 @@ def test_report_frame_does_not_use_input_path_boundary(tmp_path, endpoint):
     assert res.status_code == 200
     if endpoint == "media":
         assert res.data == frame.read_bytes()
+
+
+@pytest.mark.parametrize("endpoint", ["media", "correction"])
+@pytest.mark.parametrize("frame", [
+    "../outside.png", r"..\outside.png", r"C:\outside.png", r"\\server\share\outside.png",
+])
+def test_report_frame_rejects_unsafe_names(tmp_path, endpoint, frame):
+    root = _make_project(tmp_path)
+    _write_media_report(root, root / "data" / "video.mp4")
+    client = create_app(root).test_client()
+
+    res = _request_report_source(client, endpoint, frame)
+
+    assert res.status_code == 400
+
+
+@pytest.mark.parametrize("endpoint", ["media", "correction"])
+def test_report_frame_rejects_frames_root_junction(tmp_path, endpoint):
+    if sys.platform != "win32":
+        pytest.skip("Windows junction 专项")
+    root = _make_project(tmp_path)
+    outside = tmp_path / "outside" / "outside.png"
+    _write_png(outside)
+    session = _write_media_report(root, root / "data" / "video.mp4")
+    subprocess.run(
+        ["cmd", "/c", "mklink", "/J", str(session / "frames"), str(outside.parent)],
+        check=True, capture_output=True,
+    )
+    client = create_app(root).test_client()
+
+    res = _request_report_source(client, endpoint, outside.name)
+
+    assert res.status_code == (404 if endpoint == "media" else 400)
+    assert client.get("/api/report/s1/frames").get_json()["frames"] == []
+
+
+@pytest.mark.parametrize("endpoint", ["media", "correction"])
+def test_report_frame_rejects_file_symlink_outside(tmp_path, endpoint):
+    root = _make_project(tmp_path)
+    outside = root / "data" / "outside.png"
+    _write_png(outside)
+    session = _write_media_report(root, root / "data" / "video.mp4")
+    link = session / "frames" / "outside.png"
+    link.parent.mkdir()
+    try:
+        link.symlink_to(outside)
+    except (NotImplementedError, OSError) as err:
+        pytest.skip(f"当前环境不能创建文件符号链接：{err}")
+    client = create_app(root).test_client()
+
+    res = _request_report_source(client, endpoint, link.name)
+
+    assert res.status_code == (404 if endpoint == "media" else 400)
 
 
 def test_twin_endpoint_builds_animation(tmp_path):
