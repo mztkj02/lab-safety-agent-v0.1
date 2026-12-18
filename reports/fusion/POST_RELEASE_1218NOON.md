@@ -12,7 +12,7 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - GUI: client-side 64MB/type validation, stale-file reset, inline aria-live errors, busy state, friendly offline/413 messages — `ca9fc18`, `dd9776d`, `06db569`, `653ccaf`.
 - GUI review follow-up — removed nested live region, suffix-only MIME validation matching the server, split format hint from selected-file status — `8f381bb`, `4b37cec`. New `tests/test_risk_forecast_integration.py` covers default-off / simulated / optional success / error fallback.
 - blind_v2: 105/105 outstanding disputes adjudicated by Kimi Code vision third pass (provisional yes 89 / partial 36 / no 22 after merging with the 42 first=second agreements). **Not gold**, authorization pending, freeze forbidden; 25 hard disagreements listed for human review.
-- Full regression at last run: **849 passed / 2 xfailed** (default-off paths).
+- Full regression at last run: **850 passed / 2 xfailed** (default-off paths; includes forecast serialization fallback regression).
 
 ## Rollback
 
