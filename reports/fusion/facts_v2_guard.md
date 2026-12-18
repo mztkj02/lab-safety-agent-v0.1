@@ -34,3 +34,7 @@ B1c pilot 证明压缩 facts 能在 1024 补全 token 内稳定输出，但还�
 1. 把 `guard_facts_response` 接进 B1c/B1d 的结果评估脚本，输出 `accepted/truncated/needs_human_review` 汇总。
 2. 在有预算的调用层加“length → 拆分/重试一次”策略，但失败仍计入分母。
 3. 为 `ev_missing` 做解析侧降级展示（weak_candidate → 人审队列），不送规则 direct confirm。
+
+## 追加：证据-属性匹配（round663）
+
+真实 B1e 回放发现“ev 非空 ≠ ev 支撑声明”（label:illegible 的 ev 只写“瓶内有液体”、heat 的 ev 写设备 OFF）。已新增 `_unsupported_properties` + `violations.evidence_property_mismatch`：label/flags 与 ev 关键词不匹配 → 对象 `unsupported_properties`、引用它的 candidate `weak_evidence=True`、整体 `needs_human_review=True`。测试由 13→**16 passed**；B1e 8 条真响应回放 8/8 可解析、7/8 触发人审、5/8 候选 weak。详见 `reports/fusion/b1e_evidence_guard_audit.md`；关键词启发式不是语义证明，只用于降级不用于确认。

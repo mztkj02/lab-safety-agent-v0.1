@@ -161,3 +161,41 @@ def test_compact_str_flags_and_label_preserved():
     o1 = r["inventory"][0]
     assert o1["flags"] == ["liq", "comb"] and o1["label"] == "illegible"
     assert "reagent_management" in r["risk_candidates"]
+
+
+def test_present_ev_must_support_label_claim_else_weak_candidate():
+    obj = compact_obj()
+    obj["inv"][0].update({"label": "illegible", "ev": "透明玻璃瓶内有液体", "conf": 0.9})
+    obj["cls"]["reagent_management"] = "candidate_objects:o1"
+    r = guard_facts_response(json.dumps(obj, ensure_ascii=False), risk_types=TYPES)
+    o1 = next(x for x in r["inventory"] if x["id"] == "o1")
+    assert o1["evidence_missing"] is False  # ev is present...
+    assert "label:illegible" in o1["unsupported_properties"]  # ...but it does not mention label/text basis
+    cell = r["class_checks"]["reagent_management"]
+    assert cell["weak_evidence"] is True and cell["state"] == "candidate_objects"
+    assert r["violations"]["evidence_property_mismatch"] >= 1
+    assert r["needs_human_review"] is True
+
+
+def test_present_ev_with_label_cues_supports_illegible_claim():
+    obj = compact_obj()
+    obj["inv"][0].update({"label": "illegible", "ev": "瓶身标签字迹模糊看不清，瓶内有液体", "conf": 0.9})
+    obj["cls"]["reagent_management"] = "candidate_objects:o1"
+    r = guard_facts_response(json.dumps(obj, ensure_ascii=False), risk_types=TYPES)
+    o1 = next(x for x in r["inventory"] if x["id"] == "o1")
+    assert o1["unsupported_properties"] == []
+    assert r["class_checks"]["reagent_management"]["weak_evidence"] is False
+    assert r["violations"].get("evidence_property_mismatch", 0) == 0
+    assert r["needs_human_review"] is False
+
+
+def test_heat_flag_with_off_statement_or_comb_without_combustible_cue_is_mismatch():
+    obj = compact_obj()
+    obj["inv"][0].update({"flags": "heat", "ev": "设备显示 OFF 状态，表面有灰尘", "conf": 0.9})
+    obj["inv"][1].update({"flags": "comb", "ev": "透明玻璃瓶内有液体", "conf": 0.9})
+    r = guard_facts_response(json.dumps(obj, ensure_ascii=False), risk_types=TYPES)
+    o1 = next(x for x in r["inventory"] if x["id"] == "o1")
+    o2 = next(x for x in r["inventory"] if x["id"] == "o2")
+    assert "flag:heat" in o1["unsupported_properties"]
+    assert "flag:comb" in o2["unsupported_properties"]
+    assert r["violations"]["evidence_property_mismatch"] >= 2 and r["needs_human_review"] is True

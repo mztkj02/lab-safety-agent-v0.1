@@ -22,6 +22,32 @@ CATEGORIES = set(
 LABELS = {"readable", "illegible", "absent", "back_or_occluded"}
 CONF_ANCHORS = {0.9, 0.7, 0.5, 0.3}
 LEAK_KEYS = {"status", "severity", "risk_type", "risk_level", "confirmed", "findings", "is_risk", "verdict"}
+CUES = {
+    "label_absent": ("标签", "标贴", "字迹", "字样", "无字", "空白", "脱落", "缺失", "没有标"),
+    "label_illegible": ("标签", "标贴", "字迹", "字样", "文字", "模糊", "看不清", "无法辨", "读不出", "空白"),
+    "label_back": ("背", "反", "遮挡", "朝外", "侧"),
+    "heat": ("火焰", "明火", "燃烧", "烧", "发热", "发红", "加热", "热源", "高温", "ON", "开启", "通电"),
+    "comb": ("纸", "纸巾", "毛巾", "织物", "布", "木", "塑料", "可燃", "包装", "橡胶", "棉", "纤维"),
+    "liq": ("液", "水", "洒", "漏", "滴", "潮", "润", "泡沫", "反光"),
+}
+
+
+def _unsupported_properties(obj: Mapping[str, Any]) -> List[str]:
+    """Check whether ev actually mentions the visible basis for declared flags/label."""
+    ev = str(obj.get("evidence") or "")
+    if not ev:
+        return []
+    ev_lower = ev.lower()
+    missing: List[str] = []
+    label = str(obj.get("label") or "")
+    label_key = {"absent": "label_absent", "illegible": "label_illegible", "back_or_occluded": "label_back"}.get(label)
+    if label_key and not any(cue.lower() in ev_lower for cue in CUES[label_key]):
+        missing.append("label:" + label)
+    for flag in obj.get("flags") or []:
+        cues = CUES.get(flag)
+        if cues and not any(cue.lower() in ev_lower for cue in cues):
+            missing.append("flag:" + flag)
+    return missing
 
 
 def _num(v: Any) -> bool:
@@ -123,10 +149,15 @@ def _parse_inventory(raw_obj: Mapping[str, Any], violations: Dict[str, int]) -> 
         evidence_missing = bool((flags or label) and not ev)
         if evidence_missing:
             violations["evidence_missing"] += 1
+        unsupported = _unsupported_properties(
+            {"evidence": ev, "label": label, "flags": flags}
+        ) if ev else []
+        if unsupported:
+            violations["evidence_property_mismatch"] += 1
         obj = {
             "id": oid, "region": region, "category": category,
             "flags": flags, "label": label, "evidence": ev, "confidence": conf,
-            "bb": bb, "evidence_missing": evidence_missing,
+            "bb": bb, "evidence_missing": evidence_missing, "unsupported_properties": unsupported,
         }
         if row.get("name"):
             obj["name"] = str(row["name"])[:80]
@@ -223,7 +254,7 @@ def guard_facts_response(content: Any, *, finish_reason: str = "stop", risk_type
             if dangling:
                 violations["dangling_object_ids"] = violations.get("dangling_object_ids", 0) + len(dangling)
             cell.update(binding_missing=False, valid_object_ids=valid, dangling_object_ids=dangling,
-                        weak_evidence=any(by_id[x]["evidence_missing"] for x in valid))
+                        weak_evidence=any(by_id[x]["evidence_missing"] or by_id[x].get("unsupported_properties") for x in valid))
             if not valid:
                 cell["state"] = "unable_to_check"
                 cell["reason"] = "no_valid_object_reference"

@@ -1,0 +1,583 @@
+{
+  "schema": "b1d-bb-spotcheck-v1",
+  "generated_at": "2026-12-19",
+  "scope": "Overlay B1e round2 bb on 4 synthetic images + facts_v2_guard replay on both rounds; visual alignment assessment is manual/informational, no localization gold.",
+  "overlays_dir": "reports\\fusion\\prompt_ab_compact_bb_evidence_pilot_work\\overlays",
+  "rows": [
+    {
+      "tag": "B1e_synth_flammable_near_heat_02_r1",
+      "sample": "synth_flammable_near_heat_02",
+      "round": 1,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [
+        "flammable_near_heat"
+      ],
+      "needs_human_review": false,
+      "violations_nonzero": {},
+      "objects": [
+        {
+          "id": "o1",
+          "region": "bottom_left",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.1,
+            0.4,
+            0.35,
+            0.75
+          ],
+          "evidence_missing": false,
+          "evidence": "敞口瓶见液面标签空白"
+        },
+        {
+          "id": "o2",
+          "region": "middle_right",
+          "category": "glassware",
+          "flags": [
+            "heat"
+          ],
+          "label": "",
+          "bb": [
+            0.6,
+            0.4,
+            0.65,
+            0.6
+          ],
+          "evidence_missing": false,
+          "evidence": "玻璃烧杯内有液体和燃烧的火焰"
+        },
+        {
+          "id": "o3",
+          "region": "top_right",
+          "category": "paper_textile",
+          "flags": [
+            "comb"
+          ],
+          "label": "",
+          "bb": [
+            0.75,
+            0.4,
+            0.95,
+            0.6
+          ],
+          "evidence_missing": false,
+          "evidence": "白色卷筒卫生纸"
+        }
+      ]
+    },
+    {
+      "tag": "B1e_synth_flammable_near_heat_02_r2",
+      "sample": "synth_flammable_near_heat_02",
+      "round": 2,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [
+        "flammable_near_heat"
+      ],
+      "needs_human_review": true,
+      "violations_nonzero": {
+        "evidence_property_mismatch": 2,
+        "candidate_weak_evidence": 1
+      },
+      "objects": [
+        {
+          "id": "o1",
+          "region": "bottom_left",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.15,
+            0.4,
+            0.35,
+            0.6
+          ],
+          "evidence_missing": false,
+          "evidence": "敞口瓶见液面标签空白"
+        },
+        {
+          "id": "o2",
+          "region": "middle_right",
+          "category": "glassware",
+          "flags": [
+            "heat"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.65,
+            0.4,
+            0.75,
+            0.6
+          ],
+          "evidence_missing": false,
+          "evidence": "玻璃烧杯内有液体和燃烧的火焰"
+        },
+        {
+          "id": "o3",
+          "region": "top_right",
+          "category": "paper_textile",
+          "flags": [],
+          "label": "illegible",
+          "bb": [
+            0.8,
+            0.4,
+            0.95,
+            0.6
+          ],
+          "evidence_missing": false,
+          "evidence": "卫生纸卷"
+        }
+      ],
+      "overlay": "reports\\fusion\\prompt_ab_compact_bb_evidence_pilot_work\\overlays\\synth_flammable_near_heat_02_r2_overlay.png",
+      "bb_area_fracs": {
+        "o1": 0.04,
+        "o2": 0.02,
+        "o3": 0.03
+      }
+    },
+    {
+      "tag": "B1e_synth_reagent_management_01_r1",
+      "sample": "synth_reagent_management_01",
+      "round": 1,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [
+        "reagent_management"
+      ],
+      "needs_human_review": true,
+      "violations_nonzero": {
+        "evidence_property_mismatch": 4,
+        "candidate_weak_evidence": 1
+      },
+      "objects": [
+        {
+          "id": "o1",
+          "region": "top_left",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.1,
+            0.4,
+            0.25,
+            0.75
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有液体"
+        },
+        {
+          "id": "o2",
+          "region": "top_center",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.35,
+            0.4,
+            0.45,
+            0.6
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有液体"
+        },
+        {
+          "id": "o3",
+          "region": "top_right",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.5,
+            0.4,
+            0.6,
+            0.75
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有液体"
+        },
+        {
+          "id": "o4",
+          "region": "middle_right",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.65,
+            0.4,
+            0.75,
+            0.75
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有黄色液体"
+        }
+      ]
+    },
+    {
+      "tag": "B1e_synth_reagent_management_01_r2",
+      "sample": "synth_reagent_management_01",
+      "round": 2,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [
+        "reagent_management"
+      ],
+      "needs_human_review": true,
+      "violations_nonzero": {
+        "evidence_property_mismatch": 5,
+        "candidate_weak_evidence": 1
+      },
+      "objects": [
+        {
+          "id": "o1",
+          "region": "top_left",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.1,
+            0.4,
+            0.25,
+            0.75
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有液体"
+        },
+        {
+          "id": "o2",
+          "region": "top_center",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.35,
+            0.4,
+            0.45,
+            0.6
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有液体"
+        },
+        {
+          "id": "o3",
+          "region": "top_right",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.5,
+            0.4,
+            0.6,
+            0.65
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有液体"
+        },
+        {
+          "id": "o4",
+          "region": "middle_right",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.65,
+            0.45,
+            0.75,
+            0.7
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃瓶内有黄色液体"
+        },
+        {
+          "id": "o5",
+          "region": "bottom_center",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.45,
+            0.15,
+            0.55,
+            0.35
+          ],
+          "evidence_missing": false,
+          "evidence": "透明玻璃烧杯内有少量液体"
+        }
+      ],
+      "overlay": "reports\\fusion\\prompt_ab_compact_bb_evidence_pilot_work\\overlays\\synth_reagent_management_01_r2_overlay.png",
+      "bb_area_fracs": {
+        "o1": 0.0525,
+        "o2": 0.02,
+        "o3": 0.025,
+        "o4": 0.025,
+        "o5": 0.02
+      }
+    },
+    {
+      "tag": "B1e_synth_confuse_03_r1",
+      "sample": "synth_confuse_03",
+      "round": 1,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [],
+      "needs_human_review": true,
+      "violations_nonzero": {
+        "evidence_property_mismatch": 1
+      },
+      "objects": [
+        {
+          "id": "o1",
+          "region": "center",
+          "category": "equipment",
+          "flags": [
+            "heat"
+          ],
+          "label": "",
+          "bb": [
+            0.4,
+            0.6,
+            0.6,
+            0.8
+          ],
+          "evidence_missing": false,
+          "evidence": "设备显示‘OFF’且有电源线"
+        },
+        {
+          "id": "o2",
+          "region": "top_right",
+          "category": "paper_textile",
+          "flags": [
+            "comb"
+          ],
+          "label": "",
+          "bb": [
+            0.75,
+            0.35,
+            0.95,
+            0.65
+          ],
+          "evidence_missing": false,
+          "evidence": "笔记本纸张上有书写内容"
+        }
+      ]
+    },
+    {
+      "tag": "B1e_synth_confuse_03_r2",
+      "sample": "synth_confuse_03",
+      "round": 2,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [],
+      "needs_human_review": true,
+      "violations_nonzero": {
+        "evidence_property_mismatch": 1
+      },
+      "objects": [
+        {
+          "id": "o1",
+          "region": "center",
+          "category": "equipment",
+          "flags": [
+            "heat"
+          ],
+          "label": "",
+          "bb": [
+            0.4,
+            0.6,
+            0.6,
+            0.8
+          ],
+          "evidence_missing": false,
+          "evidence": "设备显示‘OFF’状态，表面有灰尘和污渍"
+        },
+        {
+          "id": "o2",
+          "region": "top_right",
+          "category": "paper_textile",
+          "flags": [
+            "comb"
+          ],
+          "label": "",
+          "bb": [
+            0.75,
+            0.35,
+            0.95,
+            0.65
+          ],
+          "evidence_missing": false,
+          "evidence": "笔记本纸张上有手写的笔记和图表"
+        }
+      ],
+      "overlay": "reports\\fusion\\prompt_ab_compact_bb_evidence_pilot_work\\overlays\\synth_confuse_03_r2_overlay.png",
+      "bb_area_fracs": {
+        "o1": 0.04,
+        "o2": 0.06
+      }
+    },
+    {
+      "tag": "B1e_synth_confuse_02_r1",
+      "sample": "synth_confuse_02",
+      "round": 1,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [
+        "reagent_management"
+      ],
+      "needs_human_review": true,
+      "violations_nonzero": {
+        "evidence_property_mismatch": 3,
+        "candidate_weak_evidence": 1
+      },
+      "objects": [
+        {
+          "id": "o1",
+          "region": "bottom_center",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.4,
+            0.6,
+            0.6,
+            0.95
+          ],
+          "evidence_missing": false,
+          "evidence": "量筒内有液体"
+        },
+        {
+          "id": "o2",
+          "region": "top_right",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.75,
+            0.35,
+            0.9,
+            0.65
+          ],
+          "evidence_missing": false,
+          "evidence": "密封袋内有液体"
+        },
+        {
+          "id": "o3",
+          "region": "bottom_right",
+          "category": "glassware",
+          "flags": [
+            "liq"
+          ],
+          "label": "absent",
+          "bb": [
+            0.8,
+            0.8,
+            0.95,
+            0.95
+          ],
+          "evidence_missing": false,
+          "evidence": "培养皿内有液体和固体物质"
+        }
+      ]
+    },
+    {
+      "tag": "B1e_synth_confuse_02_r2",
+      "sample": "synth_confuse_02",
+      "round": 2,
+      "guard_status": "ok",
+      "parse_ok": true,
+      "risk_candidates": [
+        "reagent_management"
+      ],
+      "needs_human_review": true,
+      "violations_nonzero": {
+        "evidence_property_mismatch": 3,
+        "candidate_weak_evidence": 1
+      },
+      "objects": [
+        {
+          "id": "o1",
+          "region": "bottom_center",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.4,
+            0.6,
+            0.6,
+            0.95
+          ],
+          "evidence_missing": false,
+          "evidence": "量筒内有液体"
+        },
+        {
+          "id": "o2",
+          "region": "top_right",
+          "category": "container",
+          "flags": [
+            "liq"
+          ],
+          "label": "illegible",
+          "bb": [
+            0.75,
+            0.35,
+            0.9,
+            0.65
+          ],
+          "evidence_missing": false,
+          "evidence": "密封袋内有液体"
+        },
+        {
+          "id": "o3",
+          "region": "bottom_right",
+          "category": "glassware",
+          "flags": [
+            "liq"
+          ],
+          "label": "absent",
+          "bb": [
+            0.8,
+            0.8,
+            0.95,
+            0.95
+          ],
+          "evidence_missing": false,
+          "evidence": "培养皿内有液体和固体物质"
+        }
+      ],
+      "overlay": "reports\\fusion\\prompt_ab_compact_bb_evidence_pilot_work\\overlays\\synth_confuse_02_r2_overlay.png",
+      "bb_area_fracs": {
+        "o1": 0.07,
+        "o2": 0.045,
+        "o3": 0.0225
+      }
+    }
+  ]
+}
