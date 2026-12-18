@@ -245,8 +245,29 @@ def create_app(project_root: Path | None = None) -> Flask:
 
     # ------------------------------------------------------------ 模型设置
 
+    MASKED_LLM_API_KEY = "********"
+
     def _llm_settings():
         return load_llm_settings(project_root)
+
+    def _saved_llm_settings() -> Dict[str, str]:
+        """只读 configs/llm_config.json（不叠加环境变量），用于确认旧 Key 的归属。"""
+        if not llm_config_path.exists():
+            return {}
+        try:
+            raw = json.loads(llm_config_path.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict):
+                return {}
+            return validate_llm_settings(raw)
+        except (OSError, ValueError, TypeError):
+            return {}
+
+    def _placeholder_api_key(data: Dict[str, Any]) -> bool:
+        """留空与回显掩码都表示“未重新输入 Key”，不是可提交的新凭据。"""
+        return str(data.get("api_key") or "").strip() in ("", MASKED_LLM_API_KEY)
+
+    def _same_base_url(left: str, right: str) -> bool:
+        return str(left or "").rstrip("/") == str(right or "").rstrip("/")
 
     @app.get("/api/settings")
     def api_settings_get():
@@ -260,14 +281,26 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "设置必须是 JSON 对象"}), 400
         try:
             current = _llm_settings()
-            settings = validate_llm_settings(data, current["api_key"])
+            saved = _saved_llm_settings()
+            saved_key = saved.get("api_key", "")
+            placeholder = _placeholder_api_key(data)
+            # 掩码/留空只保留 config 里同一 base_url 下的旧 Key：绝不以 env Key 兜底，
+            # 也不允许把旧 Key 迁移到新的 base_url。显式新 Key 才允许更换端点。
+            settings = validate_llm_settings(data, saved_key if placeholder else "")
             validate_llm_base_url(settings["base_url"])
-            if (settings["base_url"].rstrip("/") != current["base_url"].rstrip("/")
-                    and not str(data.get("api_key") or "").strip()):
-                raise ValueError("更换接口地址时必须重新输入 API Key")
-            if os.getenv("SAFETY_LLM_API_KEY") and not str(data.get("api_key") or "").strip():
-                settings["api_key"] = ""
-            if settings.get("override_env") and os.getenv("SAFETY_LLM_API_KEY") and not str(data.get("api_key") or "").strip():
+            if placeholder:
+                same_as_current = _same_base_url(settings["base_url"], current["base_url"])
+                same_as_saved = bool(saved) and _same_base_url(settings["base_url"], saved["base_url"])
+                if not same_as_current:
+                    raise ValueError("更换接口地址时必须重新输入 API Key")
+                if saved_key and not same_as_saved:
+                    # env 生效的 base_url 与旧 Key 保存时的 base_url 不同：
+                    # 若沿用旧 Key 落盘，就会把旧 Key 绑定到它从未被授权的端点。
+                    raise ValueError("更换接口地址时必须重新输入 API Key")
+                if not same_as_saved:
+                    # 没有旧 Key 可保留（如仅 env 配置后的首次保存），绝不把 env Key 写入 config。
+                    settings["api_key"] = ""
+            if settings.get("override_env") and os.getenv("SAFETY_LLM_API_KEY") and placeholder:
                 raise ValueError("启用页面覆盖环境变量时必须重新输入 API Key，避免把环境变量中的 Key 复制到配置文件")
             llm_config_path.parent.mkdir(parents=True, exist_ok=True)
             tmp_path = llm_config_path.with_suffix(llm_config_path.suffix + ".tmp")
@@ -287,15 +320,33 @@ def create_app(project_root: Path | None = None) -> Flask:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return jsonify({"ok": False, "error": "设置必须是 JSON 对象"}), 400
+        settings: Dict[str, Any] = {}
         try:
             current = _llm_settings()
-            settings = validate_llm_settings(data, current["api_key"])
+            saved = _saved_llm_settings()
+            placeholder = _placeholder_api_key(data)
+            if placeholder:
+                # 先只校验提交的 base/model 等；留空/掩码不是新 Key，不参与端点变更。
+                probe = validate_llm_settings({**data, "api_key": ""})
+                validate_llm_base_url(probe["base_url"])
+                if not _same_base_url(probe["base_url"], current["base_url"]):
+                    if not (current.get("api_key") or saved.get("api_key")):
+                        raise ValueError("请先填写 API Key")
+                    raise ValueError("更换接口地址时必须重新输入 API Key")
+                env_key_active = bool(os.getenv("SAFETY_LLM_API_KEY")) and not bool(current.get("override_env"))
+                if (not env_key_active and saved.get("api_key")
+                        and current.get("api_key") == saved.get("api_key")
+                        and not _same_base_url(current["base_url"], saved["base_url"])):
+                    # 只有 env base_url 覆盖、没有 env Key 时，生效配置会把旧保存 Key 带到
+                    # 另一个端点；连接测试同样不能借留空/掩码把它发过去。
+                    raise ValueError("更换接口地址时必须重新输入 API Key")
+                # 同当前生效 base_url：留空/掩码沿用当前生效 Key（无 env/已勾选覆盖时即已保存 Key）。
+                settings = validate_llm_settings(data, current["api_key"])
+            else:
+                settings = validate_llm_settings(data, "")
             validate_llm_base_url(settings["base_url"])
             if not settings["api_key"]:
                 raise ValueError("请先填写 API Key")
-            if (settings["base_url"].rstrip("/") != current["base_url"].rstrip("/")
-                    and not str(data.get("api_key") or "").strip()):
-                raise ValueError("更换接口地址时必须重新输入 API Key")
             payload = json.dumps({
                 "model": settings["model"],
                 "messages": [{"role": "user", "content": "Reply OK"}],

@@ -1,5 +1,6 @@
 """跨请求运行池的缓存、并发和回收回归。"""
 
+import json
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -49,6 +50,40 @@ def _analyze(pool, image_path, project_root, strategy_path, **kwargs):
         output_dir=image_path.parent / "out",
         **kwargs,
     )
+
+
+def _llm_config(project_root, **overrides):
+    """在临时项目里写一份完整的 llm_config.json，返回实际写入的内容。"""
+    payload = {
+        "provider": "openai",
+        "base_url": "https://llm-a.example.invalid/v1",
+        "model": "model-a",
+        "image_format": "data_uri",
+        "api_key": "sk-test-alpha",
+        "override_env": False,
+    }
+    payload.update(overrides)
+    config_dir = Path(project_root) / "configs"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    (config_dir / "llm_config.json").write_text(
+        json.dumps(payload, ensure_ascii=False), encoding="utf-8"
+    )
+    return payload
+
+
+@pytest.fixture()
+def llm_project(tmp_path, monkeypatch):
+    """清空 LLM 环境变量，确保测试只观察临时项目自己的配置。"""
+    for key in (
+        "SAFETY_LLM_API_KEY",
+        "SAFETY_LLM_BASE_URL",
+        "SAFETY_LLM_MODEL",
+        "SAFETY_LLM_IMAGE_FORMAT",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    root = tmp_path / "llm_project"
+    root.mkdir()
+    return root
 
 
 def test_cache_hit_and_key_separation(tmp_path, strategy_path):
@@ -461,3 +496,317 @@ def test_close_rejects_new_analysis(tmp_path, strategy_path):
     assert pipeline.closed == 1
     with pytest.raises(PoolClosedError):
         _analyze(pool, image, root, strategy_path)
+
+
+def test_llm_settings_changes_invalidate_cache_and_retire_old_pipeline(
+    tmp_path, strategy_path, llm_project
+):
+    created = []
+
+    def factory(*args, **kwargs):
+        pipeline = FakePipeline(*args, **kwargs)
+        created.append(pipeline)
+        return pipeline
+
+    pool = PipelinePool(max_size=8, idle_ttl=None, factory=factory)
+    image = tmp_path / "sample.jpg"
+    image.write_bytes(b"fake")
+
+    current = _llm_config(llm_project)
+    first = _analyze(pool, image, llm_project, strategy_path)
+    second = _analyze(pool, image, llm_project, strategy_path)
+    assert second["pipeline"] is first["pipeline"]
+    assert first["pipeline"].calls == 2
+    previous = first["pipeline"]
+    expected_creates = 1
+    expected_destroys = 0
+    expected_hits = 1
+    secrets = ["sk-test-alpha"]
+
+    # 每个生效字段单独变化都必须产生新 pipeline，并关闭旧配置的空闲实例。
+    mutations = [
+        {"provider": "custom"},
+        {"base_url": "https://llm-b.example.invalid/v1"},
+        {"model": "model-b"},
+        {"image_format": "base64"},
+        {"api_key": "sk-test-beta"},
+        {"override_env": True},
+    ]
+    for mutation in mutations:
+        current.update(mutation)
+        _llm_config(llm_project, **current)
+        if "api_key" in mutation:
+            secrets.append(mutation["api_key"])
+        result = _analyze(pool, image, llm_project, strategy_path)
+        new_pipeline = result["pipeline"]
+        assert new_pipeline is not previous, mutation
+        assert previous.closed == 1, mutation
+        assert new_pipeline.calls == 1
+        previous = new_pipeline
+        expected_creates += 1
+        expected_destroys += 1
+
+        again = _analyze(pool, image, llm_project, strategy_path)
+        assert again["pipeline"] is new_pipeline, mutation
+        expected_hits += 1
+        stats = pool.stats()
+        assert stats["creates"] == expected_creates
+        assert stats["destroys"] == expected_destroys
+        assert stats["hits"] == expected_hits
+        assert stats["pool_size"] == 1
+        assert new_pipeline.calls == 2
+
+    # 缓存键、stats 里都只能出现摘要，不能出现明文 Key。
+    key_blob = repr([entry.key for entry in pool._entries.values()])
+    stats_blob = repr(pool.stats())
+    for secret in secrets:
+        assert secret not in key_blob
+        assert secret not in stats_blob
+    key = next(iter(pool._entries))
+    assert len(key) == 5
+    assert len(key[-1]) == 64 and all(ch in "0123456789abcdef" for ch in key[-1])
+
+
+def test_llm_env_changes_invalidate_cache_and_override_env_is_part_of_key(
+    tmp_path, strategy_path, llm_project, monkeypatch
+):
+    created = []
+
+    def factory(*args, **kwargs):
+        pipeline = FakePipeline(*args, **kwargs)
+        created.append(pipeline)
+        return pipeline
+
+    pool = PipelinePool(max_size=8, idle_ttl=None, factory=factory)
+    image = tmp_path / "sample.jpg"
+    image.write_bytes(b"fake")
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-key-one")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", "https://env-a.example.invalid/v1")
+    monkeypatch.setenv("SAFETY_LLM_MODEL", "env-model-a")
+    monkeypatch.setenv("SAFETY_LLM_IMAGE_FORMAT", "base64")
+
+    first = _analyze(pool, image, llm_project, strategy_path)
+    assert _analyze(pool, image, llm_project, strategy_path)["pipeline"] is first["pipeline"]
+
+    # 环境变量优先于未保存/未 override 的配置，改模型或 Key 都要新建实例。
+    monkeypatch.setenv("SAFETY_LLM_MODEL", "env-model-b")
+    second = _analyze(pool, image, llm_project, strategy_path)
+    assert second["pipeline"] is not first["pipeline"]
+    assert first["pipeline"].closed == 1
+
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-key-two")
+    third = _analyze(pool, image, llm_project, strategy_path)
+    assert third["pipeline"] is not second["pipeline"]
+    assert second["pipeline"].closed == 1
+
+    # override_env=True 后保存的配置生效，环境变量再变也不应击穿缓存。
+    _llm_config(
+        llm_project,
+        provider="kimicode",
+        base_url="https://saved.example.invalid/v1",
+        model="saved-model",
+        image_format="data_uri",
+        api_key="saved-key-one",
+        override_env=True,
+    )
+    fourth = _analyze(pool, image, llm_project, strategy_path)
+    assert fourth["pipeline"] is not third["pipeline"]
+    assert third["pipeline"].closed == 1
+
+    monkeypatch.setenv("SAFETY_LLM_MODEL", "env-model-c")
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-key-three")
+    fifth = _analyze(pool, image, llm_project, strategy_path)
+    assert fifth["pipeline"] is fourth["pipeline"]
+    assert fourth["pipeline"].calls == 2
+
+    stats = pool.stats()
+    assert stats["creates"] == 4
+    assert stats["destroys"] == 3
+    assert stats["hits"] == 2
+    assert stats["pool_size"] == 1
+    key_blob = repr([entry.key for entry in pool._entries.values()])
+    for secret in (
+        "env-key-one",
+        "env-key-two",
+        "env-key-three",
+        "saved-key-one",
+    ):
+        assert secret not in key_blob
+        assert secret not in repr(stats)
+
+
+def test_llm_config_change_retires_old_pipelines_across_options_and_strategies(
+    tmp_path, strategy_path, llm_project
+):
+    created = []
+
+    def factory(*args, **kwargs):
+        pipeline = FakePipeline(*args, **kwargs)
+        created.append(pipeline)
+        return pipeline
+
+    pool = PipelinePool(max_size=8, idle_ttl=None, factory=factory)
+    image = tmp_path / "sample.jpg"
+    image.write_bytes(b"fake")
+    other_strategy = tmp_path / "strategy_v2.json"
+    other_strategy.write_text('{"version": "v2"}', encoding="utf-8")
+    _llm_config(llm_project, model="model-a")
+
+    default = _analyze(pool, image, llm_project, strategy_path)["pipeline"]
+    mock = _analyze(pool, image, llm_project, strategy_path, force_mock=True)["pipeline"]
+    other = _analyze(pool, image, llm_project, other_strategy)["pipeline"]
+    assert len({default, mock, other}) == 3
+
+    # LLM 配置按项目生效：新配置请求会退役同项目下旧摘要的全部 pipeline。
+    _llm_config(llm_project, model="model-b")
+    fresh = _analyze(pool, image, llm_project, strategy_path)["pipeline"]
+    assert fresh is not default
+    assert fresh not in {default, mock, other}
+    assert default.closed == 1
+    assert mock.closed == 1
+    assert other.closed == 1
+    stats = pool.stats()
+    assert stats["creates"] == 4
+    assert stats["destroys"] == 3
+    assert stats["pool_size"] == 1
+
+    # 其他策略/构造参数仍各自成项，但复用的是当前配置，不会碰旧摘要。
+    fresh_mock = _analyze(
+        pool, image, llm_project, other_strategy, force_mock=True
+    )["pipeline"]
+    assert fresh_mock is not fresh
+    assert fresh_mock not in {default, mock, other}
+    assert fresh_mock.calls == 1
+    assert default.calls == mock.calls == other.calls == 1
+    stats = pool.stats()
+    assert stats["creates"] == 5
+    assert stats["destroys"] == 3
+    assert stats["pool_size"] == 2
+
+
+def test_busy_old_pipeline_closes_after_inflight_request_finishes(
+    tmp_path, strategy_path, llm_project
+):
+    started = threading.Event()
+    release = threading.Event()
+    created = []
+
+    class BlockingPipeline(FakePipeline):
+        block = False
+
+        def analyze(self, image_path, scenario, output_dir, sensor_events=None):
+            if self.block:
+                started.set()
+                assert release.wait(5)
+            return super().analyze(image_path, scenario, output_dir, sensor_events)
+
+    def factory(*args, **kwargs):
+        pipeline = BlockingPipeline(*args, **kwargs)
+        pipeline.block = len(created) == 0
+        created.append(pipeline)
+        return pipeline
+
+    pool = PipelinePool(
+        max_size=4,
+        idle_ttl=None,
+        global_limit=2,
+        project_limit=2,
+        acquire_timeout=2,
+        factory=factory,
+    )
+    image = tmp_path / "sample.jpg"
+    image.write_bytes(b"fake")
+    _llm_config(llm_project, model="model-a")
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        old_future = executor.submit(_analyze, pool, image, llm_project, strategy_path)
+        try:
+            assert started.wait(timeout=2)
+            _llm_config(llm_project, model="model-b")
+            new_result = _analyze(pool, image, llm_project, strategy_path)
+            assert new_result["pipeline"] is created[1]
+            # 旧实例仍在执行当前请求，不能提前 close；但已从缓存摘除。
+            assert created[0].closed == 0
+            assert pool.stats()["pool_size"] == 1
+        finally:
+            release.set()
+        old_result = old_future.result(timeout=2)
+
+    assert old_result["pipeline"] is created[0]
+    assert old_result["pipeline"].calls == 1
+    assert created[0].closed == 1
+    assert created[1].closed == 0
+    stats = pool.stats()
+    assert stats["creates"] == 2
+    assert stats["destroys"] == 1
+    assert stats["hits"] == 0
+    assert stats["pool_size"] == 1
+    again = _analyze(pool, image, llm_project, strategy_path)
+    assert again["pipeline"] is created[1]
+    assert again["pipeline"].calls == 2
+
+
+def test_superseded_pipeline_creation_still_serves_creator_then_disposes(
+    tmp_path, strategy_path, llm_project
+):
+    factory_entered = threading.Event()
+    release_factory = threading.Event()
+    created = {}
+    calls = 0
+    count_lock = threading.Lock()
+
+    def factory(*args, **kwargs):
+        nonlocal calls
+        with count_lock:
+            calls += 1
+            call_no = calls
+        if call_no == 1:
+            factory_entered.set()
+            assert release_factory.wait(5)
+        pipeline = FakePipeline(*args, **kwargs)
+        created[call_no] = pipeline
+        return pipeline
+
+    pool = PipelinePool(
+        max_size=4,
+        idle_ttl=None,
+        global_limit=2,
+        project_limit=2,
+        acquire_timeout=2,
+        factory=factory,
+    )
+    image = tmp_path / "sample.jpg"
+    image.write_bytes(b"fake")
+    _llm_config(llm_project, model="model-a")
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        old_future = executor.submit(_analyze, pool, image, llm_project, strategy_path)
+        try:
+            assert factory_entered.wait(timeout=2)
+            _llm_config(llm_project, model="model-b")
+            new_future = executor.submit(_analyze, pool, image, llm_project, strategy_path)
+            # 新配置不等旧工厂返回，先完成自己的创建与分析。
+            new_result = new_future.result(timeout=2)
+            assert new_result["pipeline"] is created[2]
+            assert new_result["pipeline"].calls == 1
+            assert 1 not in created
+            stats = pool.stats()
+            assert stats["creates"] == 1
+            assert stats["pool_size"] == 1
+        finally:
+            release_factory.set()
+        old_result = old_future.result(timeout=2)
+
+    old_pipeline = old_result["pipeline"]
+    assert old_pipeline is created[1]
+    assert old_pipeline.calls == 1
+    assert old_pipeline.closed == 1
+    assert created[2].closed == 0
+    stats = pool.stats()
+    assert stats["creates"] == 2
+    assert stats["destroys"] == 1
+    assert stats["hits"] == 0
+    assert stats["pool_size"] == 1
+    again = _analyze(pool, image, llm_project, strategy_path)
+    assert again["pipeline"] is created[2]
+    assert again["pipeline"].calls == 2

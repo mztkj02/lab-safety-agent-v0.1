@@ -37,7 +37,10 @@
   .ghost{background:white;color:#415267;border:1px solid #dbe3e9;box-shadow:0 1px 2px #23395208;font-weight:500}
   .ghost:hover:not(:disabled),.secondary:hover:not(:disabled){background:#f0faf8;border-color:#8dd4c9;color:var(--deep)}
   :focus-visible{outline:3px solid #3bafac;outline-offset:3px}
-  .panel:focus{outline:none}
+  .panel:focus:not(:focus-visible){outline:none}
+  /* #panel-result 是可聚焦的大面板：键盘聚焦时保留可见焦点环；scroll-margin-top 大于面板的文档起始偏移（桌面≈197px / 手机≈161px），使 Tab 聚焦时浏览器不会再为“露出整个面板”把页面自动滚到面板顶部。 */
+  #panel-result{scroll-margin-top:240px}
+  #panel-result:focus-visible{outline:3px solid #3bafac;outline-offset:3px;box-shadow:0 0 0 4px #3bafac2e}
   #sidebar{position:fixed;inset:0 auto 0 0;z-index:10;width:var(--nav);border-right:1px solid var(--line);
     background:white;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
   .identity,.topbar{height:var(--header);display:flex;align-items:center;flex:none;background:white}
@@ -122,7 +125,8 @@
   #fileBar .ico{width:15px;height:15px}
   .between{min-height:22px;margin-bottom:10px}
   .between b,.scenario-field label{font-weight:600;font-size:14px}
-  #swapSamples{font-size:12px;gap:5px;padding:0}
+  /* 触控热区：用内边距 + 等量负外边距把点击框扩大到约 71×39px，图标/文字位置与行布局保持不变。 */
+  #swapSamples{font-size:12px;gap:5px;padding:10px 8px;margin:-10px -8px}
   #swapSamples .ico{width:14px;height:14px}
   .sample-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .sample{height:clamp(76px,9.5vh,110px);position:relative;overflow:hidden;background:#d4e3ea;border-radius:9px;
@@ -364,6 +368,8 @@
   @media (max-width: 640px){
     :root{--pad:13px;--space:15px}
     .topbar .crumb,.crumb-chevron,#help span{display:none}
+    /* 手机顶栏帮助只有图标：44×44 热区，靠负 margin-left 吸收新增宽度，图标仍贴右缘、模式药丸位置不变。 */
+    #help{min-width:44px;min-height:44px;justify-content:flex-end;padding:0;margin:-10px 0 -10px -27px}
     .topbar{padding:0 17px}
     .top-actions{gap:8px}
     .pill{font-size:12px;padding:6px 10px}

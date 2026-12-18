@@ -22,8 +22,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - Adapter semantic hardening (task-18): rejects unknown-area/N-A locations and blank source_image, canonicalizes numeric bbox IDs, and rejects undeclared observation fields. 64 sidecar tests.
 - Model settings override fix: explicit `override_env` lets users opt into GUI settings over environment variables (default remains env-first), with a Kimi Code preset and honest effective-source messaging. 17 settings tests; no real config or key changed.
 - P0 arbitration fixes: focused_review now emits only uncertain second-opinion findings with audit (never direct confirmed); R1/R2 are explicitly enabled and unified in config/module/pipeline; evidence-rule downgrades write back arbitration, rule_status, confidence, needs_human_review and the config.rule_findings snapshot. 189 dev shadow shows zero R1/R2 hits on final findings.
+- Settings Key guard: blank/`********` placeholder keys cannot move an old saved key to a new base_url and are not sent to a new endpoint; env keys are never copied into saved config; explicit new key is required to change endpoints. 37 GUI tests.
+- PipelinePool cache key now includes the effective LLM settings digest (provider/base_url/model/image_format/key hash/override_env); changing settings retires old pipelines immediately (in-flight requests finish before disposal) instead of reusing stale LLM up to 300s. 16 runtime tests.
+- GUI a11y/touch: visible focus ring for the focusable result panel, no auto-scroll jump on mobile Tab, larger “换一组”/help touch targets. The final UI keeps the original desktop/mobile first-screen pixel hashes and passes real browser upload/drop/focus smoke.
 - blind_v2 human-review inputs: hard-disagreement contact sheet (`2ab038e`), blank review template (`62a32b9`), and prioritized provisional-no miss-review queue (`b28fb32`). These are **not** gold or new blind results.
-- Full regression at last run: **1008 passed / 2 skipped / 2 xfailed** (includes forecast serialization fallback regression, shelf audit, storage sidecar boundary, model settings and P0 arbitration tests).
+- Full regression at last run: **1036 passed / 2 skipped / 2 xfailed** (includes forecast serialization fallback regression, shelf audit, storage sidecar boundary, model settings, Key guard, pool cache, GUI a11y and P0 arbitration tests).
 
 ## Rollback
 

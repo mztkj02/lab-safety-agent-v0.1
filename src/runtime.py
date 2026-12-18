@@ -8,6 +8,7 @@ Web 入口可直接使用模块级 ``analyze`` / ``stats``；需要自定义容�
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import os
 import threading
@@ -16,6 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict
 
+from llm import load_llm_settings
 from pipeline import SafetyAnalysisPipeline
 
 
@@ -61,6 +63,28 @@ def _freeze(value: Any) -> Any:
     return (type(value).__name__, repr(value))
 
 
+def _api_key_digest(api_key: str) -> str:
+    """只返回 API Key 的不可逆摘要；空 Key 用空串占位。"""
+    if not api_key:
+        return ""
+    return hashlib.sha256(f"lab-safety-llm-key:{api_key}".encode("utf-8")).hexdigest()
+
+
+def _llm_settings_digest(project_root: Path) -> str:
+    """把项目当前生效的 LLM 设置压成摘要，明文 Key 不进入缓存键。"""
+    settings = load_llm_settings(project_root)
+    summary = {
+        "provider": str(settings.get("provider") or ""),
+        "base_url": str(settings.get("base_url") or ""),
+        "model": str(settings.get("model") or ""),
+        "image_format": str(settings.get("image_format") or ""),
+        "api_key_sha256": _api_key_digest(str(settings.get("api_key") or "")),
+        "override_env": bool(settings.get("override_env", False)),
+    }
+    canonical = json.dumps(summary, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 @dataclass
 class _Entry:
     key: tuple
@@ -75,7 +99,7 @@ class _Entry:
 
 
 class PipelinePool:
-    """按项目、策略和构造参数缓存 Pipeline 的线程安全运行池。"""
+    """按项目、策略、构造参数和生效 LLM 配置缓存 Pipeline 的线程安全运行池。"""
 
     def __init__(
         self,
@@ -134,9 +158,12 @@ class PipelinePool:
         """复用 Pipeline 分析一张图片或一段视频。
 
         ``pipeline_kwargs`` 会传给 Pipeline 构造函数，并参与缓存键，避免
-        ``force_mock``、``ablation`` 等不同配置串用同一个实例。``timestamp``
-        是每次请求的观测时间，不参与缓存键。分析过程中的异常会销毁当前实例，
-        下一次请求重新创建。
+        ``force_mock``、``ablation`` 等不同配置串用同一个实例。缓存键还包含
+        项目生效的 LLM 配置摘要（provider/base_url/model/image_format/API Key
+        摘要/override_env）：保存新设置后，即使旧实例仍在 idle TTL 内也不会
+        被复用；旧实例在空闲时立即关闭，使用中则等当前请求结束后关闭。
+        ``timestamp`` 是每次请求的观测时间，不参与缓存键。分析过程中的异常
+        会销毁当前实例，下一次请求重新创建。
         """
         root = Path(project_root).expanduser().resolve()
         strategy = Path(strategy_path).expanduser().resolve()
@@ -144,7 +171,9 @@ class PipelinePool:
         strategy_key = os.path.normcase(str(strategy))
         strategy_digest = hashlib.sha256(strategy.read_bytes()).hexdigest()
         options = dict(pipeline_kwargs)
-        key = (root_key, strategy_key, strategy_digest, _freeze(options))
+        # 前四段标识同一条「项目+策略+构造参数」流水线；末段是 LLM 配置摘要。
+        base_key = (root_key, strategy_key, strategy_digest, _freeze(options))
+        key = base_key + (_llm_settings_digest(root),)
         timeout = self.acquire_timeout if acquire_timeout is None else _seconds(
             "acquire_timeout", acquire_timeout, allow_none=False
         )
@@ -295,6 +324,9 @@ class PipelinePool:
                     self._hits += 1
                     entry.users += 1
                 else:
+                    # 同一流水线换了 LLM 配置：先退役旧配置的实例，避免空闲旧
+                    # pipeline（持有旧 self.llm）在 TTL 内继续占用额度/缓存。
+                    disposed.extend(self._retire_superseded_locked(key))
                     disposed.extend(self._prune_locked())
                     if len(self._entries) >= self.max_size:
                         idle = [item for item in self._entries.values() if item.users == 0]
@@ -332,15 +364,18 @@ class PipelinePool:
                 # 先拿到实例锁再发布，避免等待者抢在创建者前面执行。
                 entry.lock.acquire()
                 with self._condition:
-                    abandoned = self._closed or self._entries.get(key) is not entry
-                    if abandoned:
+                    if self._closed:
                         entry.creating = False
                         entry.users = 0
                         entry.closed = True
+                        abandoned = True
                     else:
+                        # 创建期间若被新配置顶替，实例已从 _entries 摘除，但仍
+                        # 交给发起请求使用；_finish 会在这批用户离开后销毁它。
                         entry.pipeline = pipeline
                         entry.creating = False
                         self._creates += 1
+                        abandoned = False
                     self._condition.notify_all()
                 if abandoned:
                     entry.lock.release()
@@ -360,6 +395,29 @@ class PipelinePool:
             if not broken:
                 return entry, entry.pipeline
             self._finish(entry, failed=True)
+
+    def _retire_superseded_locked(self, key: tuple) -> list[Any]:
+        """摘除同项目但 LLM 配置摘要不同的旧项，返回需在锁外关闭的实例。
+
+        LLM 配置按项目生效，与策略、构造参数无关；因此保存新设置后，同一
+        项目下所有持有旧配置摘要的 pipeline（含其他策略/force_mock 组合）
+        都不应继续占用缓存。摘要相同的其他项不受影响。
+        """
+        root_key = key[0]
+        pipelines = []
+        superseded = [
+            entry for entry_key, entry in self._entries.items()
+            if entry_key[0] == root_key and entry_key[-1] != key[-1]
+        ]
+        for entry in superseded:
+            del self._entries[entry.key]
+            if entry.users == 0 and not entry.creating:
+                pipeline = self._mark_closed_locked(entry)
+                if pipeline is not None:
+                    pipelines.append(pipeline)
+            # 使用中/创建中的旧项不立即关闭：活跃请求仍持有它，_finish 或创建
+            # 完成路径会因已不在 _entries 中而把它标记为 retired 并释放。
+        return pipelines
 
     def _wait_for_creation(self, deadline: float | None) -> None:
         remaining = None if deadline is None else max(0.0, deadline - time.monotonic())

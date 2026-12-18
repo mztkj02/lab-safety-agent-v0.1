@@ -222,6 +222,336 @@ def test_connection_test_without_key_has_clear_error(gui_project):
     assert response.get_json()["error"] == "连接失败：请先填写 API Key"
 
 
+def _write_llm_config(project_root, **overrides):
+    saved = {
+        "provider": "custom",
+        "base_url": "https://saved.example.invalid/v1",
+        "model": "saved-model",
+        "api_key": "saved-secret",
+        "image_format": "data_uri",
+        "override_env": False,
+    }
+    saved.update(overrides)
+    path = project_root / "configs" / "llm_config.json"
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    return saved, path
+
+
+class _ConnectionResponse:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return b'{"choices": [{"message": {"content": "OK"}}]}'
+
+
+def _record_connections(monkeypatch):
+    calls = []
+
+    def fake_urlopen(req, timeout=None):
+        calls.append({
+            "url": req.full_url,
+            "timeout": timeout,
+            "authorization": req.get_header("Authorization"),
+            "body": json.loads(req.data.decode("utf-8")),
+        })
+        return _ConnectionResponse()
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    return calls
+
+
+@pytest.mark.parametrize("api_key", ["", "   ", "********", " ******** "])
+def test_settings_save_rejects_placeholder_key_when_base_url_changes(gui_project, api_key):
+    saved, path = _write_llm_config(gui_project)
+    before = path.read_bytes()
+    client = create_app(gui_project).test_client()
+    response = client.post("/api/settings", json={
+        "provider": "custom", "base_url": "https://moved.example.invalid/v1",
+        "model": "moved-model", "api_key": api_key, "image_format": "data_uri",
+    })
+    assert response.status_code == 400
+    assert "重新输入 API Key" in response.get_json()["error"]
+    assert "saved-secret" not in response.get_data(as_text=True)
+    assert path.read_bytes() == before
+    assert load_llm_settings(gui_project)["base_url"] == saved["base_url"]
+    assert load_llm_settings(gui_project)["api_key"] == "saved-secret"
+
+
+def test_settings_save_mask_on_changed_base_without_saved_key_is_rejected(gui_project):
+    response = create_app(gui_project).test_client().post("/api/settings", json={
+        "provider": "custom", "base_url": "https://moved.example.invalid/v1",
+        "model": "moved-model", "api_key": "********", "image_format": "data_uri",
+    })
+    assert response.status_code == 400
+    assert "重新输入 API Key" in response.get_json()["error"]
+    assert not (gui_project / "configs" / "llm_config.json").exists()
+
+
+def test_settings_save_new_key_allows_base_url_change_and_replaces_saved_key(gui_project):
+    _, path = _write_llm_config(gui_project)
+    client = create_app(gui_project).test_client()
+    response = client.post("/api/settings", json={
+        "provider": "custom", "base_url": "https://moved.example.invalid/v1",
+        "model": "moved-model", "api_key": "brand-new-key", "image_format": "base64",
+    })
+    assert response.status_code == 200
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["base_url"] == "https://moved.example.invalid/v1"
+    assert saved["model"] == "moved-model"
+    assert saved["image_format"] == "base64"
+    assert saved["api_key"] == "brand-new-key"
+    body = response.get_data(as_text=True)
+    assert "saved-secret" not in body and "brand-new-key" not in body
+    assert response.get_json()["settings"]["api_key"] == "********"
+    loaded = load_llm_settings(gui_project)
+    assert loaded["base_url"] == "https://moved.example.invalid/v1"
+    assert loaded["api_key"] == "brand-new-key"
+
+
+def test_settings_save_mask_same_base_trailing_slash_keeps_saved_key(gui_project):
+    saved, path = _write_llm_config(gui_project)
+    client = create_app(gui_project).test_client()
+    response = client.post("/api/settings", json={
+        "provider": "custom", "base_url": saved["base_url"] + "/",
+        "model": "saved-model-2", "api_key": "********", "image_format": "data_uri",
+    })
+    assert response.status_code == 200
+    on_disk = json.loads(path.read_text(encoding="utf-8"))
+    assert on_disk["api_key"] == "saved-secret"
+    assert on_disk["model"] == "saved-model-2"
+    assert "saved-secret" not in response.get_data(as_text=True)
+
+
+def test_settings_save_preserves_config_key_when_env_key_exists(gui_project, monkeypatch):
+    saved, path = _write_llm_config(gui_project)
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-secret")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", saved["base_url"])
+    client = create_app(gui_project).test_client()
+    for api_key, model in (("", "saved-model-blank"), ("********", "saved-model-mask")):
+        response = client.post("/api/settings", json={
+            "provider": "custom", "base_url": saved["base_url"],
+            "model": model, "api_key": api_key, "image_format": "data_uri",
+        })
+        assert response.status_code == 200
+        body = response.get_data(as_text=True)
+        assert "env-secret" not in body and "saved-secret" not in body
+        public = response.get_json()["settings"]
+        assert public["key_source"] == "env"
+        assert public["api_key"] == "********"
+        on_disk = json.loads(path.read_text(encoding="utf-8"))
+        assert on_disk["api_key"] == "saved-secret"
+        assert on_disk["model"] == model
+    assert load_llm_settings(gui_project)["api_key"] == "env-secret"
+    assert "env-secret" not in path.read_text(encoding="utf-8")
+
+
+def test_settings_save_without_saved_key_never_persists_env_key(gui_project, monkeypatch):
+    env_base = "https://env.example.invalid/v1"
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-secret")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", env_base)
+    client = create_app(gui_project).test_client()
+    before = client.get("/api/settings").get_json()["settings"]
+    assert before["base_url"] == env_base
+    assert before["key_source"] == "env"
+    path = gui_project / "configs" / "llm_config.json"
+    for api_key, model in (("********", "env-model-mask"), ("", "env-model-blank")):
+        response = client.post("/api/settings", json={
+            "provider": "custom", "base_url": env_base,
+            "model": model, "api_key": api_key, "image_format": "data_uri",
+        })
+        assert response.status_code == 200
+        assert "env-secret" not in response.get_data(as_text=True)
+        on_disk = json.loads(path.read_text(encoding="utf-8"))
+        assert on_disk["api_key"] == ""
+        assert on_disk["model"] == model
+        assert "env-secret" not in path.read_text(encoding="utf-8")
+    assert load_llm_settings(gui_project)["api_key"] == "env-secret"
+
+
+def test_settings_save_under_different_env_base_never_rebinds_saved_key(gui_project, monkeypatch):
+    saved, path = _write_llm_config(gui_project)
+    env_base = "https://env.example.invalid/v1"
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-secret")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", env_base)
+    before = path.read_bytes()
+    client = create_app(gui_project).test_client()
+    for base_url, api_key in ((env_base, ""), (env_base, "********"), (saved["base_url"], "********")):
+        response = client.post("/api/settings", json={
+            "provider": "custom", "base_url": base_url,
+            "model": "env-model", "api_key": api_key, "image_format": "data_uri",
+        })
+        assert response.status_code == 400
+        assert "重新输入 API Key" in response.get_json()["error"]
+        assert "env-secret" not in response.get_data(as_text=True)
+        assert path.read_bytes() == before
+    assert load_llm_settings(gui_project)["api_key"] == "env-secret"
+
+
+def test_override_env_save_with_placeholder_never_persists_env_key(gui_project, monkeypatch):
+    saved, path = _write_llm_config(gui_project, override_env=True)
+    before = path.read_bytes()
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-secret")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", "https://env.example.invalid/v1")
+    client = create_app(gui_project).test_client()
+    for api_key in ("", "********"):
+        response = client.post("/api/settings", json={
+            "provider": "custom", "base_url": saved["base_url"],
+            "model": "override-model", "api_key": api_key,
+            "image_format": "data_uri", "override_env": True,
+        })
+        assert response.status_code == 400
+        assert "重新输入 API Key" in response.get_json()["error"]
+        assert "env-secret" not in response.get_data(as_text=True)
+        assert path.read_bytes() == before
+    assert "env-secret" not in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("api_key", ["", "   ", "********", " ******** "])
+def test_connection_test_rejects_placeholder_key_when_base_url_changes(gui_project, monkeypatch, api_key):
+    _, path = _write_llm_config(gui_project)
+    before = path.read_bytes()
+    calls = _record_connections(monkeypatch)
+    response = create_app(gui_project).test_client().post("/api/settings/test", json={
+        "provider": "custom", "base_url": "https://moved.example.invalid/v1",
+        "model": "moved-model", "api_key": api_key,
+    })
+    assert response.status_code == 400
+    assert "重新输入 API Key" in response.get_json()["error"]
+    assert calls == []
+    assert "saved-secret" not in response.get_data(as_text=True)
+    assert path.read_bytes() == before
+
+
+def test_connection_test_mask_without_saved_key_is_rejected_without_call(gui_project, monkeypatch):
+    calls = _record_connections(monkeypatch)
+    response = create_app(gui_project).test_client().post("/api/settings/test", json={
+        "provider": "custom", "base_url": "https://example.invalid/v1",
+        "model": "demo-model", "api_key": "********",
+    })
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "连接失败：请先填写 API Key"
+    assert calls == []
+
+
+def test_connection_test_new_key_sends_only_new_key_to_changed_base(gui_project, monkeypatch):
+    _, path = _write_llm_config(gui_project)
+    before = path.read_bytes()
+    calls = _record_connections(monkeypatch)
+    response = create_app(gui_project).test_client().post("/api/settings/test", json={
+        "provider": "custom", "base_url": "https://other.example.invalid/v1",
+        "model": "other-model", "api_key": "brand-new-key",
+    })
+    assert response.status_code == 200
+    assert len(calls) == 1
+    call = calls[0]
+    assert call["url"] == "https://other.example.invalid/v1/chat/completions"
+    assert call["timeout"] == 15
+    assert call["authorization"] == "Bearer brand-new-key"
+    assert call["body"]["model"] == "other-model"
+    assert "saved-secret" not in response.get_data(as_text=True)
+    assert "brand-new-key" not in response.get_data(as_text=True)
+    assert path.read_bytes() == before
+    assert load_llm_settings(gui_project)["api_key"] == "saved-secret"
+
+
+def test_connection_test_same_base_blank_or_mask_reuses_saved_key(gui_project, monkeypatch):
+    saved, path = _write_llm_config(gui_project)
+    before = path.read_bytes()
+    calls = _record_connections(monkeypatch)
+    client = create_app(gui_project).test_client()
+    cases = (
+        ("", "saved-model-blank", saved["base_url"]),
+        ("********", "saved-model-mask", saved["base_url"] + "/"),
+    )
+    for api_key, model, base_url in cases:
+        response = client.post("/api/settings/test", json={
+            "provider": "custom", "base_url": base_url, "model": model, "api_key": api_key,
+        })
+        assert response.status_code == 200
+        call = calls[-1]
+        assert call["url"] == saved["base_url"] + "/chat/completions"
+        assert call["authorization"] == "Bearer saved-secret"
+        assert call["body"]["model"] == model
+        assert call["body"]["max_tokens"] == 1
+        assert "saved-secret" not in response.get_data(as_text=True)
+    assert len(calls) == 2
+    # 同 base_url 显式提交新 Key 时，只使用提交的新 Key 做测试，且不落盘。
+    response = client.post("/api/settings/test", json={
+        "provider": "custom", "base_url": saved["base_url"],
+        "model": "submitted-model", "api_key": "submitted-key",
+    })
+    assert response.status_code == 200
+    assert calls[-1]["authorization"] == "Bearer submitted-key"
+    assert path.read_bytes() == before
+
+
+def test_connection_test_uses_effective_key_only_at_effective_base(gui_project, monkeypatch):
+    saved, path = _write_llm_config(gui_project)
+    before = path.read_bytes()
+    env_base = "https://env.example.invalid/v1"
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-secret")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", env_base)
+    calls = _record_connections(monkeypatch)
+    client = create_app(gui_project).test_client()
+    for api_key, model in (("********", "env-model-mask"), ("", "env-model-blank")):
+        response = client.post("/api/settings/test", json={
+            "provider": "custom", "base_url": env_base, "model": model, "api_key": api_key,
+        })
+        assert response.status_code == 200
+        call = calls[-1]
+        assert call["url"] == env_base + "/chat/completions"
+        assert call["authorization"] == "Bearer env-secret"
+        assert call["body"]["model"] == model
+        body = response.get_data(as_text=True)
+        assert "env-secret" not in body and "saved-secret" not in body
+    assert len(calls) == 2
+    # env 生效时，旧保存 Key 所在的 base 和任意新 base 都不能借留空/掩码回退到 Key。
+    for base_url in (saved["base_url"], "https://third.example.invalid/v1"):
+        response = client.post("/api/settings/test", json={
+            "provider": "custom", "base_url": base_url,
+            "model": "moved-model", "api_key": "********",
+        })
+        assert response.status_code == 400
+        assert "重新输入 API Key" in response.get_json()["error"]
+    assert len(calls) == 2
+    assert path.read_bytes() == before
+
+
+def test_connection_test_does_not_send_saved_key_to_env_base_without_env_key(gui_project, monkeypatch):
+    saved, path = _write_llm_config(gui_project)
+    before = path.read_bytes()
+    env_base = "https://env-base.example.invalid/v1"
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", env_base)
+    assert load_llm_settings(gui_project)["base_url"] == env_base
+    assert load_llm_settings(gui_project)["api_key"] == "saved-secret"
+    calls = _record_connections(monkeypatch)
+    client = create_app(gui_project).test_client()
+    for base_url, api_key in ((env_base, "********"), (env_base, ""), (saved["base_url"], "********")):
+        response = client.post("/api/settings/test", json={
+            "provider": "custom", "base_url": base_url,
+            "model": "moved-model", "api_key": api_key,
+        })
+        assert response.status_code == 400
+        assert "重新输入 API Key" in response.get_json()["error"]
+        assert "saved-secret" not in response.get_data(as_text=True)
+    assert calls == []
+    assert path.read_bytes() == before
+    # 显式提交新 Key 后，才允许测试 env 指定的新端点。
+    response = client.post("/api/settings/test", json={
+        "provider": "custom", "base_url": env_base,
+        "model": "env-model", "api_key": "fresh-key",
+    })
+    assert response.status_code == 200
+    assert len(calls) == 1
+    assert calls[0]["url"] == env_base + "/chat/completions"
+    assert calls[0]["authorization"] == "Bearer fresh-key"
+    assert path.read_bytes() == before
+
+
 def test_report_lookup_does_not_match_partial_sample_ids(gui_project):
     client = create_app(gui_project).test_client()
     sessions = gui_project / "reports" / "sessions"
