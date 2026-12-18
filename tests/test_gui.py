@@ -68,6 +68,10 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "fd.append('sensor_events'" in html
     assert "@media (max-width: 640px)" in html
     assert "prefers-reduced-motion" in html
+    assert 'id="resultBanner" aria-live="polite"' in html
+    assert "function showResultError" in html
+    assert "64 * 1024 * 1024" in html
+    assert "文件类型不支持" in html
 
 
 def test_settings_roundtrip_masks_key(gui_project):
