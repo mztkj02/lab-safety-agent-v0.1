@@ -5,10 +5,9 @@
   "last_hourly_summary_hour": "2026-12-19T05",
   "hourly_dir": "reports/fusion/night_shift_hourly",
   "open_threads": [
-    "task-45 A1 adapter done (14 tests): second-opinion untrusted source rejected by current rules trust gate, B1e replay rule candidates 0/applied 0 — needs policy review",
-    "task-46 A3 local container baseline done: lab_items_yolo misses most real-EHS containers, heat-source 0/10, OCR reagent 0/10; needs real bbox/active labels",
-    "task-47 A7 risk ledger v0 done by Lead (23 tests) after agent context failure; default off, two-lane policy, expiry/rollback",
-    "next (05:30-06:00): guard truthfulness audit committed (5ab2cf2); second batch commit pending; then consider B1f prompt/CUES alignment or dev FPR shadow; avoid full synth expansion until truthfulness/FPR gates pass"
+    "task-48 B1f prompt pilot + guard demotion done: mismatch 19->13, poor labels still (12/18 demoted), normal-control semantic FP persists 1/2; guard now strips unsupported claims to empty (claimed_ kept); not in pipeline",
+    "A3 lab lane rerun blocked by 1.23GB avail (<1.6GB guard); original run restored; defer to free-memory window",
+    "next (05:40-06:00): commit B1f/demotion; hourly summary at 06:00; next ideas: guard-in-the-loop one-shot self-correction pilot on 4 images, or wire B1f->guard->adapter/human triage shadow; dev FPR shadow before expanding synth full"
   ],
   "hard_boundaries": [
     "整体 NO-GO 未变；不得重跑/调参 blind_v1；blind_v2 临时标签非金标、授权 pending；shelf HOLD；189 storage observations 仍 0",

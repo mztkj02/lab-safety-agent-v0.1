@@ -153,13 +153,17 @@ def test_fenced_json_and_invalid_confidence_or_region_flagged():
     assert r["violations"]["confidence_offanchor"] == 1 and r["violations"]["region_offlist"] == 1
 
 
-def test_compact_str_flags_and_label_preserved():
+def test_unsupported_flags_and_label_are_demoted_but_claims_kept_for_audit():
     obj = compact_obj()
     obj["inv"][0].update({"flags": "liq,comb", "label": "illegible", "conf": 0.7})
     obj["cls"]["reagent_management"] = "candidate_objects:o1"
     r = guard_facts_response(json.dumps(obj, ensure_ascii=False), risk_types=TYPES)
     o1 = r["inventory"][0]
-    assert o1["flags"] == ["liq", "comb"] and o1["label"] == "illegible"
+    # ev mentions liquid only -> liq kept; comb/label claims unsupported -> demoted in normalized facts
+    assert o1["flags"] == ["liq"] and o1["label"] == ""
+    assert o1["claimed_flags"] == ["liq", "comb"] and o1["claimed_label"] == "illegible"
+    assert set(o1["unsupported_properties"]) == {"flag:comb", "label:illegible"}
+    assert r["class_checks"]["reagent_management"]["weak_evidence"] is True
     assert "reagent_management" in r["risk_candidates"]
 
 

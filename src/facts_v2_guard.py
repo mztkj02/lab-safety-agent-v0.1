@@ -154,10 +154,16 @@ def _parse_inventory(raw_obj: Mapping[str, Any], violations: Dict[str, int]) -> 
         ) if ev else []
         if unsupported:
             violations["evidence_property_mismatch"] += 1
+            for prop in unsupported:
+                if prop.startswith("label:"):
+                    label = ""
+                elif prop.startswith("flag:") and prop[5:] in flags:
+                    flags.remove(prop[5:])
         obj = {
             "id": oid, "region": region, "category": category,
             "flags": flags, "label": label, "evidence": ev, "confidence": conf,
             "bb": bb, "evidence_missing": evidence_missing, "unsupported_properties": unsupported,
+            "claimed_flags": _flags_of(row, {}), "claimed_label": _label_of(row),
         }
         if row.get("name"):
             obj["name"] = str(row["name"])[:80]
