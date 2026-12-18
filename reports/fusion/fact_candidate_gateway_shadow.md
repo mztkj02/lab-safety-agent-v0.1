@@ -95,3 +95,13 @@ confuse_02 候选且 `needs_human_review=True`、ranks 稳定；多候选混合 
 - 正例：`ehs_003` reagent 候选因缺 label 风险事实→human_review；`ehs_028/014` reagent 候选→rule_reentry_required（仍不 confirmed）；`ehs_044` 无候选（guard human=True）。
 - 测试：`pytest tests/test_fact_candidate_gateway.py -q` → **20 passed**；全量回归见 POST_RELEASE。
 - 边界：语义依据门是粗规则，覆盖有限、可能把正例漏判成 human（保守方向）；不替代下游规则/仲裁/人审；没有准确率/召回数字。
+
+
+## 8. 追加（round667）：候选类型↔绑定对象类别一致性门
+
+B1h 回执指出模型会给 `paper_textile`（卫生纸卷）贴 `label:absent/illegible` 凑 reagent 候选。`src/fact_candidate_gateway.py` 新增 `_category_consistency_reasons`：
+- reagent_management：如果绑定对象里有 label 风险声明，但**没有任何 container/glassware 对象**承担该风险（只有 paper_textile/equipment 等），标 `candidate_category_mismatch:reagent_label_not_on_container` → human_review，绝不当强候选。
+- 只要至少一个 container/glassware 有 label 风险，类别门通过；仍只会 `rule_reentry_required` 或因其它弱信号 human_review，永不 confirmed。
+- 测试 `tests/test_fact_candidate_gateway.py` **20→22 passed**（新增：只绑纸卷 label→human；container+纸卷都有 label 风险→reentry 且无类别 mismatch）。
+- 与语义依据门合起来：候选必须①有对应风险事实（label/heat+comb/spill/person/food/damage）②事实在合理对象类别上③证据自洽无弱信号；仍然任何路径 confirmed=0、由下游规则/仲裁/人审决定。
+- 全量回归见 POST_RELEASE；未接 pipeline。

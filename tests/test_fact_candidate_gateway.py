@@ -233,3 +233,24 @@ def test_ppe_candidate_without_person_or_ppe_fact_goes_human():
     r = gate_fact_candidates(guard(inv=inv, cls=cls, rc=["ppe_missing"], nhr=False), cfg=ON)
     assert r["candidates"][0]["decision"] == D_HUMAN
     assert "candidate_basis_missing:ppe_person_or_ppe_fact" in r["candidates"][0]["reasons"]
+
+
+def test_reagent_candidate_label_on_paper_textile_only_is_category_mismatch_human():
+    inv = [obj("o1", category="paper_textile", flags=[], label="absent",
+               evidence="白色卫生纸卷，无标签字迹")]
+    cls = {"reagent_management": cell("reagent_management", valid_object_ids=["o1"])}
+    r = gate_fact_candidates(guard(inv=inv, cls=cls, rc=["reagent_management"], nhr=False), cfg=ON)
+    cand = r["candidates"][0]
+    assert cand["decision"] == D_HUMAN
+    assert "candidate_category_mismatch:reagent_label_not_on_container" in cand["reasons"]
+    assert cand["confirmed"] is False
+
+
+def test_reagent_candidate_with_container_label_risk_plus_paper_still_reentry():
+    inv = [obj("o1", category="container", label="absent", evidence="白色塑料试剂瓶表面没有任何标签字迹"),
+           obj("o2", category="paper_textile", flags=[], label="absent", evidence="卫生纸卷无标签字迹")]
+    cls = {"reagent_management": cell("reagent_management", valid_object_ids=["o1", "o2"])}
+    r = gate_fact_candidates(guard(inv=inv, cls=cls, rc=["reagent_management"], nhr=False), cfg=ON)
+    cand = r["candidates"][0]
+    assert cand["decision"] == D_REENTRY  # still never confirmed
+    assert "candidate_category_mismatch:reagent_label_not_on_container" not in cand["reasons"]

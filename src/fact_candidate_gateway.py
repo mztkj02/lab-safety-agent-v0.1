@@ -129,6 +129,26 @@ def _semantic_basis_reasons(rt: str, guard: Mapping[str, Any],
     return []
 
 
+def _category_consistency_reasons(rt: str, guard: Mapping[str, Any],
+                                  by_id: Dict[str, Mapping[str, Any]]) -> List[str]:
+    """候选类型需与所绑对象类别一致：纸卷/设备上的“标签缺失”不能充当 reagent 候选依据。"""
+    cell = guard.get("class_checks", {}).get(rt) if isinstance(guard.get("class_checks"), Mapping) else None
+    cell = cell if isinstance(cell, Mapping) else {}
+    objs = [by_id[str(o)] for o in (cell.get("valid_object_ids") or []) if str(o) in by_id]
+    if not objs:
+        return []
+    if rt == "reagent_management":
+        risk_labels = {"absent", "illegible", "back_or_occluded"}
+        has_label_risk = any(str(o.get("label") or "") in risk_labels for o in objs)
+        has_container_label_risk = any(
+            str(o.get("label") or "") in risk_labels and str(o.get("category") or "") in {"container", "glassware"}
+            for o in objs
+        )
+        if has_label_risk and not has_container_label_risk:
+            return ["candidate_category_mismatch:reagent_label_not_on_container"]
+    return []
+
+
 def _a4_divergence(guard: Mapping[str, Any], second: Any) -> Dict[str, str]:
     """用 A4 from_facts_v2 比较两份 guard 结果的 cls 槽位 → rt 状态；不可用则返回空表。"""
     if not isinstance(second, Mapping):
@@ -250,10 +270,12 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
     for rt in cands:
         local = _candidate_signals(g, rt, by_id)
         basis_missing = _semantic_basis_reasons(rt, g, by_id)
+        category_mismatch = _category_consistency_reasons(rt, g, by_id)
         diverge = a4.get(rt.lower(), "") in {"differ", "only_a", "only_b", "missing"}
         reasons = list(dict.fromkeys(
             local
             + basis_missing
+            + category_mismatch
             + (["guard_needs_human_review"] if global_human else [])
             + ([f"guard_violations:{k}" for k in active_viol] if active_viol else [])
             + (["a4_divergence"] if diverge else [])))
@@ -266,7 +288,7 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
         cand = {
             "risk_type": rt, "decision": decision,
             "verification_required": True, "confirmed": False,
-            "weak_signals": local + basis_missing, "a4_status": a4.get(rt.lower(), "") if a4 else "",
+            "weak_signals": local + basis_missing + category_mismatch, "a4_status": a4.get(rt.lower(), "") if a4 else "",
             "guard_violations": active_viol, "needs_human_review": global_human,
             "reasons": reasons, "tier_hint": ("quarantine" if decision == D_BLOCKED
                                               else "tier3" if decision == D_HUMAN else "tier2"),
