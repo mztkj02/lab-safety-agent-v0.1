@@ -20,8 +20,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - Storage sidecar adapter (task-13): pure-function schema/tri-state/ID validation, additive fact conversion and summary; default shadow/off, no production hook. 43 adapter tests; not a storage cutover.
 - Storage adapter boundary hardening (task-15 follow-up): `observation_to_fact` now requires `image_sha256/source_image/image_size` and reuses `_normalize_observation` for single/list forms, rejects duplicate IDs, explicit-None ambiguity, untrusted source/check_type and unknown zone. 53 sidecar tests; no storage production hook.
 - Adapter semantic hardening (task-18): rejects unknown-area/N-A locations and blank source_image, canonicalizes numeric bbox IDs, and rejects undeclared observation fields. 64 sidecar tests.
+- Model settings override fix: explicit `override_env` lets users opt into GUI settings over environment variables (default remains env-first), with a Kimi Code preset and honest effective-source messaging. 17 settings tests; no real config or key changed.
 - blind_v2 human-review inputs: hard-disagreement contact sheet (`2ab038e`), blank review template (`62a32b9`), and prioritized provisional-no miss-review queue (`b28fb32`). These are **not** gold or new blind results.
-- Full regression at last run: **1002 passed / 2 skipped / 2 xfailed** (default-off paths; includes forecast serialization fallback regression, shelf audit and storage sidecar boundary tests).
+- Full regression at last run: **1005 passed / 2 skipped / 2 xfailed** (default-off paths; includes forecast serialization fallback regression, shelf audit, storage sidecar boundary and model settings tests).
 
 ## Rollback
 

@@ -61,6 +61,8 @@ def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[
     if len(key) > 4096:
         raise ValueError("API Key 过长")
     settings["api_key"] = key
+    # 只有用户显式选择时，GUI 保存的配置才允许覆盖环境变量。
+    settings["override_env"] = bool(data.get("override_env", False))
     return settings
 
 
@@ -75,11 +77,13 @@ def load_llm_settings(project_root: Path | None = None) -> Dict[str, str]:
             saved = {}
     settings = {key: saved.get(key, default) for key, default in LLM_DEFAULTS.items()}
     settings["api_key"] = saved.get("api_key", "")
-    for field, env in (("base_url", "SAFETY_LLM_BASE_URL"), ("model", "SAFETY_LLM_MODEL"),
-                       ("image_format", "SAFETY_LLM_IMAGE_FORMAT"), ("api_key", "SAFETY_LLM_API_KEY")):
-        value = os.getenv(env)
-        if value:
-            settings[field] = value.strip()
+    settings["override_env"] = bool(saved.get("override_env", False))
+    if not settings.get("override_env", False):
+        for field, env in (("base_url", "SAFETY_LLM_BASE_URL"), ("model", "SAFETY_LLM_MODEL"),
+                           ("image_format", "SAFETY_LLM_IMAGE_FORMAT"), ("api_key", "SAFETY_LLM_API_KEY")):
+            value = os.getenv(env)
+            if value:
+                settings[field] = value.strip()
     return settings
 
 
@@ -92,7 +96,10 @@ def public_llm_settings(settings: Dict[str, str]) -> Dict[str, Any]:
         "image_format": settings.get("image_format", LLM_DEFAULTS["image_format"]),
         "has_api_key": bool(settings.get("api_key")),
         "api_key": "********" if settings.get("api_key") else "",
-        "key_source": "env" if os.getenv("SAFETY_LLM_API_KEY") else "config",
+        "key_source": "config" if settings.get("override_env") else (
+            "env" if os.getenv("SAFETY_LLM_API_KEY") else "config"
+        ),
+        "override_env": bool(settings.get("override_env", False)),
     }
 
 

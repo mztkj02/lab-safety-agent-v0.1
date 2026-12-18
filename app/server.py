@@ -267,6 +267,8 @@ def create_app(project_root: Path | None = None) -> Flask:
                 raise ValueError("更换接口地址时必须重新输入 API Key")
             if os.getenv("SAFETY_LLM_API_KEY") and not str(data.get("api_key") or "").strip():
                 settings["api_key"] = ""
+            if settings.get("override_env") and os.getenv("SAFETY_LLM_API_KEY") and not str(data.get("api_key") or "").strip():
+                raise ValueError("启用页面覆盖环境变量时必须重新输入 API Key，避免把环境变量中的 Key 复制到配置文件")
             llm_config_path.parent.mkdir(parents=True, exist_ok=True)
             tmp_path = llm_config_path.with_suffix(llm_config_path.suffix + ".tmp")
             tmp_path.write_text(

@@ -41,6 +41,7 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert '.table-wrap' in html
     for element_id in ("fileInput", "runBtn", "tab-settings", "setProvider", "setBaseUrl",
                        "setModel", "setApiKey", "setImageFormat", "saveSettings", "testSettings",
+                       "setOverrideEnv",
                        "tab-events", "eventStatus", "eventSearch", "eventQueueOnly", "refreshEvents",
                        "eventList", "eventDetail", "eventReviewForm", "eventReviewer", "eventAction",
                        "eventNote", "eventResolution", "submitEventReview", "tab-bbox", "bboxFrame",
@@ -63,6 +64,9 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "renderSensorFusion" in html and "renderTracking" in html
     assert "pointerdown" in html and "pointermove" in html and "pointerup" in html
     assert "touch-action: none" in html
+    assert 'value="kimicode"' in html
+    assert 'https://api.kimi.com/coding/v1' in html
+    assert "override_env" in html
     assert "function normalizeObservedAt" in html
     assert "new Date(value)" in html and "date.toISOString()" in html
     assert "fd.append('observed_at', observedAt)" in html
@@ -130,6 +134,55 @@ def test_environment_precedes_saved_settings(gui_project, monkeypatch):
     public = public_llm_settings(settings)
     assert "env-key" not in json.dumps(public)
     assert public["key_source"] == "env"
+
+
+def test_gui_override_env_uses_saved_settings(gui_project, monkeypatch):
+    (gui_project / "configs" / "llm_config.json").write_text(json.dumps({
+        "provider": "kimicode", "base_url": "https://api.kimi.com/coding/v1",
+        "model": "k3.1-pro", "api_key": "saved-key", "image_format": "data_uri",
+        "override_env": True,
+    }), encoding="utf-8")
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-key")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", "https://env.example/v1")
+    settings = load_llm_settings(gui_project)
+    assert settings["base_url"] == "https://api.kimi.com/coding/v1"
+    assert settings["model"] == "k3.1-pro"
+    assert settings["api_key"] == "saved-key"
+    public = public_llm_settings(settings)
+    assert public["override_env"] is True
+    assert public["key_source"] == "config"
+
+
+def test_settings_save_override_env_takes_effect_and_masks_key(gui_project, monkeypatch):
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-key")
+    monkeypatch.setenv("SAFETY_LLM_BASE_URL", "https://env.example/v1")
+    client = create_app(gui_project).test_client()
+    response = client.post("/api/settings", json={
+        "provider": "kimicode", "base_url": "https://api.kimi.com/coding/v1",
+        "model": "k3.1-pro", "api_key": "new-key", "image_format": "data_uri",
+        "override_env": True,
+    })
+    assert response.status_code == 200
+    settings = response.get_json()["settings"]
+    assert settings["override_env"] is True
+    assert settings["key_source"] == "config"
+    assert settings["model"] == "k3.1-pro"
+    assert settings["api_key"] == "********"
+    saved = json.loads((gui_project / "configs" / "llm_config.json").read_text(encoding="utf-8"))
+    assert saved["override_env"] is True
+    assert saved["api_key"] == "new-key"
+    assert "new-key" not in response.get_data(as_text=True)
+
+
+def test_override_env_requires_new_key_when_env_key_exists(gui_project, monkeypatch):
+    monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-key")
+    client = create_app(gui_project).test_client()
+    response = client.post("/api/settings", json={
+        "provider": "kimicode", "base_url": "https://api.kimi.com/coding/v1",
+        "model": "k3.1-pro", "image_format": "data_uri", "override_env": True,
+    })
+    assert response.status_code == 400
+    assert "重新输入 API Key" in response.get_json()["error"]
 
 
 def test_connection_test_uses_supplied_settings_without_leaking_key(gui_project, monkeypatch):

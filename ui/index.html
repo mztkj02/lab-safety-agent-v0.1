@@ -798,12 +798,13 @@
     </div>
 
     <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true" tabindex="-1" hidden>
-      <p class="hint">API Key 仅保存在本机。环境变量优先于此处保存的设置。</p>
+      <p class="hint">API Key 仅保存在本机。默认环境变量优先；只有勾选“覆盖环境变量”后，此页配置才接管分析。</p>
       <div class="field" style="margin-top:0;">
         <label for="setProvider">服务商预设</label>
         <select id="setProvider">
           <option value="openai">OpenAI</option>
           <option value="zhipu">智谱 GLM</option>
+          <option value="kimicode">Kimi Code</option>
           <option value="custom">自定义 OpenAI 兼容接口</option>
         </select>
       </div>
@@ -814,6 +815,8 @@
         <label for="setImageFormat">图片传参格式</label>
         <select id="setImageFormat"><option value="data_uri">data_uri（OpenAI 标准）</option><option value="base64">base64（部分国内接口）</option></select>
       </div>
+      <label class="switch" for="setOverrideEnv"><input id="setOverrideEnv" type="checkbox" /> 允许此页配置覆盖环境变量</label>
+      <p class="hint" id="overrideHint">默认环境变量优先；勾选后，保存的页面配置才会接管当前分析。</p>
       <div class="row"><button class="secondary" id="saveSettings">保存设置</button><button class="ghost" id="testSettings">测试连接</button></div>
       <div id="settingsMsg" aria-live="polite"></div>
       <div class="env"><h3>运行环境</h3>
@@ -1247,6 +1250,8 @@ function renderSettings(s) {
   $('setApiKey').value = '';
   $('setApiKey').placeholder = s.has_api_key ? '已配置 Key（留空保留）' : '请输入 API Key';
   $('setImageFormat').value = s.image_format || 'data_uri';
+  $('setOverrideEnv').checked = s.override_env === true;
+  $('overrideHint').textContent = s.override_env ? '当前使用此页配置，已覆盖环境变量。' : '默认环境变量优先；勾选后，保存的页面配置才会接管当前分析。';
   $('settingsMsg').innerHTML = !s.has_api_key ? '' : `<div class="banner info">当前 Key 来源：${s.key_source === 'env' ? '环境变量（优先，GUI 修改不会覆盖它）' : '本地配置文件'}。</div>`;
 }
 
@@ -1257,6 +1262,7 @@ function readSettings() {
     model: $('setModel').value.trim(),
     api_key: $('setApiKey').value.trim(),
     image_format: $('setImageFormat').value,
+    override_env: $('setOverrideEnv').checked,
   };
 }
 
@@ -1271,7 +1277,7 @@ async function saveSettings(testOnly = false) {
       $('settingsMsg').innerHTML = `<div class="banner info" role="status">${esc(data.message)}</div>`;
     } else {
       renderSettings(data.settings);
-      $('settingsMsg').innerHTML = '<div class="banner info" role="status">设置已保存。下次分析使用新配置；若 Key 来自环境变量，环境变量仍优先。</div>';
+      $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.settings.override_env ? '设置已保存，当前分析将使用此页配置（已覆盖环境变量）。' : '设置已保存；环境变量仍优先。如需此页接管，请勾选“允许此页配置覆盖环境变量”后重新保存。'}</div>`;
       const res = await fetch('/api/status');
       if (res.ok) { const status = await res.json(); renderEnv(status.backend, true); }
     }
@@ -1874,6 +1880,7 @@ function bindEvents() {
     const presets = {
       openai: ['https://api.openai.com/v1', 'gpt-4o-mini', 'data_uri'],
       zhipu: ['https://open.bigmodel.cn/api/paas/v4', 'glm-4v-flash', 'base64'],
+      kimicode: ['https://api.kimi.com/coding/v1', 'k3.1-pro', 'data_uri'],
     };
     const preset = presets[$('setProvider').value];
     if (preset) {
