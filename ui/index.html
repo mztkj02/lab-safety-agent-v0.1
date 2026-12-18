@@ -1309,8 +1309,11 @@ function resetFileSelection() {
 function setFile(file) {
   if (!file) return;
   const name = file.name || '';
-  const isImage = (file.type || '').startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
-  const isVideo = (file.type || '').startsWith('video/') || /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
+  const mime = (file.type || '').toLowerCase();
+  const imageMimes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/tiff']);
+  const videoMimes = new Set(['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/avi', 'video/webm', 'video/x-matroska']);
+  const isImage = imageMimes.has(mime) || /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
+  const isVideo = videoMimes.has(mime) || /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
   if (!isImage && !isVideo) {
     resetFileSelection();
     showResultError('文件类型不支持：请选择系统支持的图片或视频格式（jpg / png / webp / gif / bmp / tiff / mp4 / mov / avi / mkv / webm）。');

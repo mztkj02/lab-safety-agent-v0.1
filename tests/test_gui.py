@@ -81,6 +81,8 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "文件类型不支持" in html
     assert "bmp / gif / tiff" in html
     assert "mkv / webm" in html
+    assert "imageMimes.has(mime)" in html
+    assert "videoMimes.has(mime)" in html
 
 
 def test_settings_roundtrip_masks_key(gui_project):
