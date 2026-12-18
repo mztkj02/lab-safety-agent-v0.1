@@ -25,8 +25,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - Settings Key guard: blank/`********` placeholder keys cannot move an old saved key to a new base_url and are not sent to a new endpoint; env keys are never copied into saved config; explicit new key is required to change endpoints. 37 GUI tests.
 - PipelinePool cache key now includes the effective LLM settings digest (provider/base_url/model/image_format/key hash/override_env); changing settings retires old pipelines immediately (in-flight requests finish before disposal) instead of reusing stale LLM up to 300s. 16 runtime tests.
 - GUI a11y/touch: visible focus ring for the focusable result panel, no auto-scroll jump on mobile Tab, larger “换一组”/help touch targets. The final UI keeps the original desktop/mobile first-screen pixel hashes and passes real browser upload/drop/focus smoke.
+- Post-arbitration audit writeback: evidence_recheck, ppe_zoom rule reentry/second opinion, goggles veto and temporal fusion transient downgrade/persistence bonus now write `arbitration` source/before/after/reason; default decisions unchanged.
 - blind_v2 human-review inputs: hard-disagreement contact sheet (`2ab038e`), blank review template (`62a32b9`), and prioritized provisional-no miss-review queue (`b28fb32`). These are **not** gold or new blind results.
-- Full regression at last run: **1036 passed / 2 skipped / 2 xfailed** (includes forecast serialization fallback regression, shelf audit, storage sidecar boundary, model settings, Key guard, pool cache, GUI a11y and P0 arbitration tests).
+- Full regression at last run: **1044 passed / 2 skipped / 2 xfailed** (includes forecast serialization fallback regression, shelf audit, storage sidecar boundary, model settings, Key guard, pool cache, GUI a11y and post-arbitration audit tests).
 
 ## Rollback
 

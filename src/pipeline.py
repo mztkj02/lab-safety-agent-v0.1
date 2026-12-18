@@ -440,6 +440,8 @@ class SafetyAnalysisPipeline:
             zoom = scan_image(self.llm, image_path, work_dir=crop_dir)
             if zoom.get("status") == "ok" and zoom.get("any_without_goggles"):
                 if self.flags["use_risk_rules"] and facts:
+                    from post_arbitration_audit import ensure_post_arbitration_audit
+
                     facts.setdefault("ppe_checks", []).append({
                         "person_id": "ppe_zoom", "location": "人物头部", "visible": True,
                         "face_visible": True, "goggles": False, "gloves": None, "coat": None,
@@ -448,19 +450,38 @@ class SafetyAnalysisPipeline:
                     zoom_findings = evaluate_risk(facts)
                     ppe_rows = [row for row in zoom_findings if row["risk_type"] == "ppe_missing"]
                     if ppe_rows:
+                        zoom_items = [
+                            ensure_post_arbitration_audit(
+                                _rule_finding_to_risk(row, image_path.name, facts),
+                                source="ppe_zoom:rule_reentry",
+                                action="rule_reentry",
+                                reason="头部裁剪复核补充 ppe_zoom 结构化事实并重入确定性规则",
+                            )
+                            for row in ppe_rows
+                        ]
                         reviewed = [f for f in reviewed if f.risk_type != "ppe_missing"]
-                        reviewed.extend(_rule_finding_to_risk(row, image_path.name, facts) for row in ppe_rows)
+                        reviewed.extend(zoom_items)
                         if self._frame_risk_facts:
                             self._frame_risk_facts[-1]["facts"] = facts
                         if self._frame_rule_findings:
                             self._frame_rule_findings[-1]["findings"] = zoom_findings
                 elif not any(f.risk_type == "ppe_missing" for f in reviewed):
-                    reviewed.append(RiskFinding(
+                    from post_arbitration_audit import ensure_post_arbitration_audit
+
+                    zoom_fallback = RiskFinding(
                         risk_type="ppe_missing", severity="medium", confidence=0.85,
                         evidence=f"头部裁剪放大后判定：{zoom['people']} 人中有人未佩戴护目镜",
                         location="人物头部", status="uncertain",
                         source_image=image_path.name, rule_ids=["PPE-ZOOM"],
-                    ))
+                    )
+                    ensure_post_arbitration_audit(
+                        zoom_fallback,
+                        source="ppe_zoom:second_opinion",
+                        action="append_uncertain",
+                        reason="头部裁剪复核命中但未形成规则事实，仅作 uncertain 第二意见转人工复核",
+                    )
+                    zoom_fallback.needs_human_review = True
+                    reviewed.append(zoom_fallback)
                 self.ppe_zoom_hits = getattr(self, "ppe_zoom_hits", 0) + 1
 
         # 检测器否决闸门：画面里检到护目镜，就不维持 PPE 缺失结论。
@@ -470,14 +491,18 @@ class SafetyAnalysisPipeline:
             zoom_positions = zoom.get("goggles_positions") or []
             goggles_misplaced = any(pos in {"on_forehead", "around_neck", "in_hand"} for pos in zoom_positions)
             if goggles_visible and not goggles_misplaced:
+                from post_arbitration_audit import downgrade_with_audit
+
                 for finding in reviewed:
                     if finding.risk_type == "ppe_missing" and finding.status == "confirmed":
-                        finding.status = "uncertain"
-                        finding.severity = "uncertain"
-                        finding.review_verdict = "goggles_detected_veto"
-                        finding.uncertainty = (
-                            (finding.uncertainty + "；" if finding.uncertainty else "")
-                            + "检测器在画面中检到护目镜，按保守口径降级")
+                        downgrade_with_audit(
+                            finding,
+                            source="goggles_detected_veto",
+                            reason="检测器在画面中检到护目镜，按保守口径降级为 uncertain 并转人工复核",
+                            review_verdict="goggles_detected_veto",
+                            confidence_cap=0.49,
+                            append_uncertainty="检测器在画面中检到护目镜，按保守口径降级",
+                        )
                         self.goggles_veto = getattr(self, "goggles_veto", 0) + 1
 
         if (os.getenv("SAFETY_FOCUSED_DS_REVIEW") or "").strip().lower() in {"1", "true", "on", "yes", "triggered", "all"}:
@@ -765,15 +790,43 @@ class SafetyAnalysisPipeline:
                         "视频各帧为同一画面，无法提供时间维度证据，本结论只代表单张画面",
                     )
                 elif unique_seen <= 1 and unique_total >= 3:
+                    prior_confidence = item.confidence
+                    prior_status = item.status
+                    prior_severity = item.severity
                     item.confidence = round(item.confidence * TRANSIENT_PENALTY, 3)
                     item.uncertainty = _join(item.uncertainty, "该风险仅在单帧出现，可能是瞬时误检，已降低置信度")
                     if item.status == "confirmed":
-                        item.status = "uncertain"
-                        item.severity = "uncertain"
-                        item.needs_human_review = True
+                        from post_arbitration_audit import downgrade_with_audit
+
+                        downgrade_with_audit(
+                            item,
+                            source="temporal_fusion:transient",
+                            reason="该风险仅在单帧出现，可能是瞬时误检，已降低置信度并降为 uncertain 转人工复核",
+                            review_verdict="temporal_transient_downgraded",
+                            confidence_cap=None,
+                        )
+                        audit = item.arbitration if isinstance(item.arbitration, dict) else {}
+                        post = audit.get("post_arbitration")
+                        if isinstance(post, dict):
+                            post["before"] = {
+                                "status": prior_status,
+                                "severity": prior_severity,
+                                "confidence": prior_confidence,
+                                "needs_human_review": False,
+                            }
                 elif item.persistence >= 0.5:
+                    prior_confidence = item.confidence
                     item.confidence = round(min(item.confidence + PERSISTENT_BONUS, 1.0), 3)
                     item.uncertainty = _join(item.uncertainty, "该风险在多数帧中持续出现，证据较强")
+                    from post_arbitration_audit import annotate_post_arbitration
+
+                    annotate_post_arbitration(
+                        item,
+                        source="temporal_fusion:persistent",
+                        action="confidence_bonus",
+                        reason="该风险在多数帧中持续出现，证据较强；仅调整置信度，不改变状态与等级",
+                        before={"confidence": prior_confidence, "status": item.status},
+                    )
             else:
                 item.temporal_note = "单帧图像输入"
 

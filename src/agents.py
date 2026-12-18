@@ -1414,10 +1414,15 @@ def evidence_recheck(llm, findings: List[RiskFinding], image_path: Path) -> List
         verdict = verdicts.get(idx) or {}
         if str(verdict.get("visible", "")).lower() in ("false", "no", "0"):
             reason = str(verdict.get("reason") or "复审认为画面上看不到直接证据")
-            finding.status = "uncertain"
-            finding.severity = "uncertain"
-            finding.review_verdict = "recheck_rejected"
-            finding.uncertainty = _join(finding.uncertainty, f"证据复审降级：{reason}")
+            from post_arbitration_audit import downgrade_with_audit
+
+            downgrade_with_audit(
+                finding,
+                source="evidence_recheck",
+                reason=f"证据复审降级：{reason}",
+                review_verdict="recheck_rejected",
+                append_uncertainty=f"证据复审降级：{reason}",
+            )
     return findings
 
 class RiskAnalysisAgent:

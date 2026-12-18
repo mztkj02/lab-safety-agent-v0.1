@@ -1130,3 +1130,73 @@ def test_shelf_fastpath_audit_fields_survive_risk_agent_and_review(tmp_path):
     assert after.human_review_reason == "shelf_fastpath_incomplete_label_check"
     assert after.arbitration["input"]["fastpath"] == "shelf_visible_region"
     assert any(e.get("fact") == "shelf 快通道审计" for e in after.evidence_chain)
+
+
+def _ppe_pipeline_result():
+    result = combined_result()
+    result["relations"] = []
+    result["ppe_precheck"] = {"people": [{
+        "person_id": "p1", "location": "通风橱前", "visible": True,
+        "face_visible": True, "hands_visible": True, "body_visible": True,
+        "goggles": False, "gloves": True, "coat": True,
+        "chemical_handling": True, "task_type": "chemical_handling",
+        "confidence": 0.95, "check_type": "ppe", "source": "ppe_precheck",
+    }]}
+    return result
+
+
+def test_pipeline_goggles_veto_writes_post_arbitration_audit(tmp_path, project_root, monkeypatch):
+    import ppe_zoom
+
+    monkeypatch.setattr(ppe_zoom, "enabled", lambda strategy=None: True)
+    monkeypatch.setattr(ppe_zoom, "scan_image", lambda *args, **kwargs: {
+        "status": "ok", "people": 0, "any_without_goggles": False, "goggles_positions": [],
+    })
+    monkeypatch.setattr(ppe_zoom, "has_goggles", lambda image: True)
+    image = tmp_path / "ppe.jpg"
+    image.write_bytes(b"fake")
+    pipeline = SafetyAnalysisPipeline(project_root, project_root / "configs" / "strategy_current.json", force_mock=True)
+    pipeline.llm = CombinedLLM([_ppe_pipeline_result(), {"obstructions": []}, {"items": [], "relations": []}])
+    pipeline.lab_item_recognizer = None
+
+    report = pipeline.analyze(image, "chemistry_lab", tmp_path / "out")
+
+    finding = next(row for row in report.findings if row.risk_type == "ppe_missing")
+    assert (finding.status, finding.severity) == ("uncertain", "uncertain")
+    assert finding.review_verdict == "goggles_detected_veto"
+    assert finding.needs_human_review is True
+    assert finding.confidence <= 0.49
+    audit = finding.arbitration
+    assert audit["selected_source"] == "goggles_detected_veto"
+    assert audit["review_opinion"]["verdict"] == "uncertain"
+    assert audit["post_arbitration"]["before"]["status"] == "confirmed"
+    assert audit["post_arbitration"]["after"]["status"] == "uncertain"
+    assert "检测器" in audit["reason"]
+
+
+def test_pipeline_ppe_zoom_rule_reentry_has_audit(tmp_path, project_root, monkeypatch):
+    import ppe_zoom
+
+    monkeypatch.setattr(ppe_zoom, "enabled", lambda strategy=None: True)
+    monkeypatch.setattr(ppe_zoom, "scan_image", lambda *args, **kwargs: {
+        "status": "ok", "people": 1, "any_without_goggles": True, "goggles_positions": [],
+    })
+    monkeypatch.setattr(ppe_zoom, "has_goggles", lambda image: False)
+    image = tmp_path / "ppe_zoom.jpg"
+    image.write_bytes(b"fake")
+    result = combined_result()
+    result["relations"] = []
+    result["ppe_precheck"] = {"people": []}
+    pipeline = SafetyAnalysisPipeline(project_root, project_root / "configs" / "strategy_current.json", force_mock=True)
+    pipeline.llm = CombinedLLM([result, {"obstructions": []}, {"items": [], "relations": []}])
+    pipeline.lab_item_recognizer = None
+
+    report = pipeline.analyze(image, "chemistry_lab", tmp_path / "out")
+
+    finding = next(row for row in report.findings if row.risk_type == "ppe_missing")
+    assert finding.rule_id == "RR-PPE-MISSING-001"
+    assert finding.status in ("confirmed", "warning")
+    audit = finding.arbitration
+    assert audit["selected_source"] == "ppe_zoom:rule_reentry"
+    assert audit["post_arbitration"]["action"] == "rule_reentry"
+    assert audit["review_opinion"]["source"] == "ppe_zoom:rule_reentry"
