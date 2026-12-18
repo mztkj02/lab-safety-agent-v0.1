@@ -1,0 +1,361 @@
+{
+  "release_id": "1218noon-incremental-b0ac939",
+  "package_type": "incremental_candidate",
+  "generated_at": "2026-12-18T10:37:06.792098+00:00",
+  "source": {
+    "branch_at_packaging": "1218noon",
+    "commit": "b0ac93970e8b19618ba842db98e3221e6563490a",
+    "repository_head_at_packaging": "98d0807218deb56f635353c9d9c8142f2bf3c1fb",
+    "base_tag": "v0.1.0-week1-20261218",
+    "base_commit": "6e26ab237406e95cb5f152fc282ea5f69ce75a48",
+    "dirty": true,
+    "tracked_status_entries": 349,
+    "untracked_status_entries": 597,
+    "untracked_files": 37080,
+    "tracked_diff_sha256": "194f3fdd4c99d76eac7179482a196e68e29940deeb962f171fa28e1cc810d3e7",
+    "staged_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status_output_file": "source_status.txt",
+    "status_output_sha256": "bc688b29eed17ef23fee5e3acc76040ba49332ef35be8a5a666897bcd850f331",
+    "source_paths_clean_at_packaging": true,
+    "code_head_matches_frozen_commit": true,
+    "incremental_patch": "incremental_6e26ab2_to_b0ac939.patch",
+    "incremental_patch_sha256": "4e2a12fb14531f8205793137b4a43bae061d634446ed019e670d8c1ea7c542ae",
+    "incremental_scope": [
+      "app",
+      "src",
+      "ui",
+      "tests"
+    ],
+    "note": "The patch is commit-to-commit only. Dirty and untracked working-tree content is recorded but not delivered as source.",
+    "later_documentation_note": "Later documentation-only commits do not change this frozen code baseline; rebuild for any app/src/ui/tests change."
+  },
+  "incremental_changed_files": [
+    "M\tapp/server.py",
+    "M\tsrc/pipeline.py",
+    "M\tsrc/risk_rules.py",
+    "M\ttests/test_events.py",
+    "M\ttests/test_gui.py",
+    "A\ttests/test_risk_forecast_integration.py",
+    "M\ttests/test_risk_rules.py",
+    "M\ttests/test_server_api.py",
+    "A\tui/examples/flammable_01.png",
+    "A\tui/examples/food_03.png",
+    "A\tui/examples/obstruction_01.png",
+    "A\tui/examples/ppe_coat_02.png",
+    "A\tui/examples/reagent_02.png",
+    "A\tui/examples/spill_02.png",
+    "M\tui/index.html"
+  ],
+  "regression": {
+    "command": ".venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider",
+    "passed": 874,
+    "skipped": 2,
+    "xfailed": 2,
+    "raw_log": "pytest_full.txt",
+    "raw_log_sha256": "08da5ef083633f2f4c05cfd85ff3da88edb5e7d539df5302edf07d24336d278f",
+    "environment": "RISK_FORECAST_ENABLED and SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION unset; default-off paths",
+    "scope": "Offline software regression only; not real-world risk acceptance and not a blind_v1 rerun."
+  },
+  "feature_flags": {
+    "RISK_FORECAST_ENABLED": {
+      "default": "off",
+      "acceptance": "not real-world risk acceptance tested"
+    },
+    "SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION": {
+      "default": "off",
+      "acceptance": "not validated on new blind data"
+    }
+  },
+  "blind_v1": {
+    "status": "FAIL",
+    "frozen": true,
+    "rerun_by_this_packaging": false,
+    "sample_count": 19,
+    "fn": 8,
+    "sample_miss_rate": 0.4211,
+    "risk_conditional_recall": 0.5789,
+    "macro": {
+      "precision": 0.9,
+      "recall": 0.65,
+      "f1": 0.7333
+    },
+    "evidence": "evidence/blind_v1_metrics.json"
+  },
+  "blind_v2": {
+    "status": "pending",
+    "authorization_status": "pending_permission",
+    "freeze": false,
+    "is_gold": false,
+    "provisional_counts": {
+      "yes": 89,
+      "partial": 36,
+      "no": 22
+    },
+    "hard_disagreements": 25,
+    "evidence": [
+      "evidence/blind_v2_integrity.md",
+      "evidence/blind_v2_authorization_contacts.md"
+    ]
+  },
+  "overall_acceptance_passed": false,
+  "release_decision": "NO-GO",
+  "evidence": [
+    {
+      "origin": "reports/fusion/POST_RELEASE_1218NOON.md",
+      "snapshot": "evidence/post_release_notes.md",
+      "claim": "post-tag change and rollback summary",
+      "bytes": 3632,
+      "sha256": "19efe8ec5289c7d53faf502850ca6bfd46415f97d2ee4b3ca7aa87a5cf1c677c"
+    },
+    {
+      "origin": "reports/fusion/GUI_MERGE_20261218.md",
+      "snapshot": "evidence/labscope_gui_merge.md",
+      "claim": "LabScope workstation merge and mobile smoke",
+      "bytes": 926,
+      "sha256": "98518ab276facfceb49a4703b698c51a8ff486cc9e97cbdf8f59249c1a48269a"
+    },
+    {
+      "origin": "reports/fusion/labscope_a11y_fix.md",
+      "snapshot": "evidence/labscope_a11y_fix.md",
+      "claim": "drag/drop, tabpanel and event-detail focus evidence",
+      "bytes": 4272,
+      "sha256": "9a4a9a26b09fc2ea9b6eef3c6cda03d80f55f4c6ae6f26c7873254d6237a2cdc"
+    },
+    {
+      "origin": "reports/fusion/labscope_behavior_smoke.json",
+      "snapshot": "evidence/labscope_behavior_smoke.json",
+      "claim": "real-browser LabScope behavior results",
+      "bytes": 1739,
+      "sha256": "e0fcff868ca5b53713c6e63716cbfc780f4d6492a8eb6a0f865779888c5ff24d"
+    },
+    {
+      "origin": "reports/fusion/labscope_video_smoke.md",
+      "snapshot": "evidence/labscope_video_smoke.md",
+      "claim": "video drop, removal and replacement smoke",
+      "bytes": 1828,
+      "sha256": "cceb8c833259be77b8097cea5b626d36016f8c8227386f49df0c288d89c9a2ec"
+    },
+    {
+      "origin": "reports/fusion/labscope_video_smoke.json",
+      "snapshot": "evidence/labscope_video_smoke.json",
+      "claim": "machine-readable video behavior results",
+      "bytes": 2305,
+      "sha256": "425b86313d7e8a4b8e8b5bc507816721b1d0bcc35abed62318c9fa0496dbc96e"
+    },
+    {
+      "origin": "reports/fusion/event_review_keep_detail.md",
+      "snapshot": "evidence/event_review_keep_detail.md",
+      "claim": "event detail retained after review save",
+      "bytes": 2165,
+      "sha256": "9a0cda9f5997e678c7f5fbeaaf4165f29aa1eeb6c7c19f26a92ca6beffd8214a"
+    },
+    {
+      "origin": "reports/fusion/server_boundary_fix.md",
+      "snapshot": "evidence/server_boundary_fix.md",
+      "claim": "uploads-only original-image boundary",
+      "bytes": 3004,
+      "sha256": "6ed39081656ddd5a2c42c136e7f2563141debee680598800a2f1e7ab5797d013"
+    },
+    {
+      "origin": "reports/fusion/server_api_negative_review.md",
+      "snapshot": "evidence/server_api_negative_review.md",
+      "claim": "media/frame traversal negative tests and 874-test report",
+      "bytes": 887,
+      "sha256": "cc872570f1e54eefc9f6c1d2f3592ada6fa8e0aa7c9dfc8831c4bf29fa42c375"
+    },
+    {
+      "origin": "reports/fusion/frames_junction_fix.md",
+      "snapshot": "evidence/frames_junction_fix.md",
+      "claim": "frames root junction and file symlink hardening",
+      "bytes": 1115,
+      "sha256": "36ff4906a9530a97076b1f9a961c9b05c42e30e9fa709f5209fa07c21a4ea776"
+    },
+    {
+      "origin": "reports/fusion/swarm_forecast_tests.md",
+      "snapshot": "evidence/forecast_tests.md",
+      "claim": "default-off risk forecast integration tests",
+      "bytes": 6917,
+      "sha256": "13edd013dfeb15298c1f38b16142e4b16fdba018af4879eac3379f1de9c1e54f"
+    },
+    {
+      "origin": "reports/fusion/narrow_unconfirmed_label_exemption_implementation.md",
+      "snapshot": "evidence/narrow_reagent_exemption.md",
+      "claim": "default-off narrow reagent exemption boundaries",
+      "bytes": 5022,
+      "sha256": "f3e16659decae184dba12c1e982dd7a01b353973f6df9a0d24a543943033ec83"
+    },
+    {
+      "origin": "reports/fusion/unconfirmed_open_fix_verification.md",
+      "snapshot": "evidence/unconfirmed_open_fix.md",
+      "claim": "open/sealed candidate flush fix and regressions",
+      "bytes": 5008,
+      "sha256": "0891d94ecd66e346e70b8f16fff577f281e397411751b6d7c6d8e26498c7d001"
+    },
+    {
+      "origin": "reports/fusion/swarm_blindv2_integrity.md",
+      "snapshot": "evidence/blind_v2_integrity.md",
+      "claim": "blind_v2 provisional, pending permission and freeze=false",
+      "bytes": 942,
+      "sha256": "ef1735d4e47b3289d336f0ea0bee47c2a7a77b79f8463249cfb5d5e9cdd6cadd"
+    },
+    {
+      "origin": "reports/fusion/blind_v2_authorization_contacts.md",
+      "snapshot": "evidence/blind_v2_authorization_contacts.md",
+      "claim": "official contact routes only; no authorization granted",
+      "bytes": 9675,
+      "sha256": "ab1a48c813aa44fd1ddcb3c4dee914c948994908536191c0b8c4d8f39c971fdc"
+    },
+    {
+      "origin": "reports/risk_parallel/real_ehs_blind_v1/metrics.json",
+      "snapshot": "evidence/blind_v1_metrics.json",
+      "claim": "frozen blind_v1 FAIL metrics",
+      "bytes": 2886,
+      "sha256": "3a176dd665435f8080736c28c0d9873b970da0c026c385aca762c11ececf72b2"
+    },
+    {
+      "origin": "reports/risk_parallel/real_ehs_blind_v1/multi/run_manifest.json",
+      "snapshot": "evidence/blind_v1_run_manifest.json",
+      "claim": "blind_v1 provenance",
+      "bytes": 43788,
+      "sha256": "c365bd8efe9ad39a017dde826a6043501c8d124ede8829dfc1c8856192a44da2"
+    }
+  ],
+  "release_files": [
+    {
+      "path": "build_manifest.py",
+      "bytes": 11683,
+      "sha256": "8e6fd850bdb3d44686f3444f8b45bc58b008bbb39e5b200337e10f0d8b2b0d84"
+    },
+    {
+      "path": "DELIVERY_CHECKLIST.md",
+      "bytes": 1663,
+      "sha256": "8603f99fdcce05eef06250c2835c5ba565ed17688eabadaf7d02904df6fd55e0"
+    },
+    {
+      "path": "evidence/blind_v1_metrics.json",
+      "bytes": 2886,
+      "sha256": "3a176dd665435f8080736c28c0d9873b970da0c026c385aca762c11ececf72b2"
+    },
+    {
+      "path": "evidence/blind_v1_run_manifest.json",
+      "bytes": 43788,
+      "sha256": "c365bd8efe9ad39a017dde826a6043501c8d124ede8829dfc1c8856192a44da2"
+    },
+    {
+      "path": "evidence/blind_v2_authorization_contacts.md",
+      "bytes": 9675,
+      "sha256": "ab1a48c813aa44fd1ddcb3c4dee914c948994908536191c0b8c4d8f39c971fdc"
+    },
+    {
+      "path": "evidence/blind_v2_integrity.md",
+      "bytes": 942,
+      "sha256": "ef1735d4e47b3289d336f0ea0bee47c2a7a77b79f8463249cfb5d5e9cdd6cadd"
+    },
+    {
+      "path": "evidence/event_review_keep_detail.md",
+      "bytes": 2165,
+      "sha256": "9a0cda9f5997e678c7f5fbeaaf4165f29aa1eeb6c7c19f26a92ca6beffd8214a"
+    },
+    {
+      "path": "evidence/forecast_tests.md",
+      "bytes": 6917,
+      "sha256": "13edd013dfeb15298c1f38b16142e4b16fdba018af4879eac3379f1de9c1e54f"
+    },
+    {
+      "path": "evidence/frames_junction_fix.md",
+      "bytes": 1115,
+      "sha256": "36ff4906a9530a97076b1f9a961c9b05c42e30e9fa709f5209fa07c21a4ea776"
+    },
+    {
+      "path": "evidence/labscope_a11y_fix.md",
+      "bytes": 4272,
+      "sha256": "9a4a9a26b09fc2ea9b6eef3c6cda03d80f55f4c6ae6f26c7873254d6237a2cdc"
+    },
+    {
+      "path": "evidence/labscope_behavior_smoke.json",
+      "bytes": 1739,
+      "sha256": "e0fcff868ca5b53713c6e63716cbfc780f4d6492a8eb6a0f865779888c5ff24d"
+    },
+    {
+      "path": "evidence/labscope_gui_merge.md",
+      "bytes": 926,
+      "sha256": "98518ab276facfceb49a4703b698c51a8ff486cc9e97cbdf8f59249c1a48269a"
+    },
+    {
+      "path": "evidence/labscope_video_smoke.json",
+      "bytes": 2305,
+      "sha256": "425b86313d7e8a4b8e8b5bc507816721b1d0bcc35abed62318c9fa0496dbc96e"
+    },
+    {
+      "path": "evidence/labscope_video_smoke.md",
+      "bytes": 1828,
+      "sha256": "cceb8c833259be77b8097cea5b626d36016f8c8227386f49df0c288d89c9a2ec"
+    },
+    {
+      "path": "evidence/narrow_reagent_exemption.md",
+      "bytes": 5022,
+      "sha256": "f3e16659decae184dba12c1e982dd7a01b353973f6df9a0d24a543943033ec83"
+    },
+    {
+      "path": "evidence/post_release_notes.md",
+      "bytes": 3632,
+      "sha256": "19efe8ec5289c7d53faf502850ca6bfd46415f97d2ee4b3ca7aa87a5cf1c677c"
+    },
+    {
+      "path": "evidence/server_api_negative_review.md",
+      "bytes": 887,
+      "sha256": "cc872570f1e54eefc9f6c1d2f3592ada6fa8e0aa7c9dfc8831c4bf29fa42c375"
+    },
+    {
+      "path": "evidence/server_boundary_fix.md",
+      "bytes": 3004,
+      "sha256": "6ed39081656ddd5a2c42c136e7f2563141debee680598800a2f1e7ab5797d013"
+    },
+    {
+      "path": "evidence/unconfirmed_open_fix.md",
+      "bytes": 5008,
+      "sha256": "0891d94ecd66e346e70b8f16fff577f281e397411751b6d7c6d8e26498c7d001"
+    },
+    {
+      "path": "FOLLOW_UP.md",
+      "bytes": 1440,
+      "sha256": "3f8d9890dabcf2f55f660eeea719003f39ee0d4fe9b1aa2b0e8c4389d85fc56b"
+    },
+    {
+      "path": "incremental_6e26ab2_to_b0ac939.patch",
+      "bytes": 12506935,
+      "sha256": "4e2a12fb14531f8205793137b4a43bae061d634446ed019e670d8c1ea7c542ae"
+    },
+    {
+      "path": "pytest_full.txt",
+      "bytes": 1848,
+      "sha256": "08da5ef083633f2f4c05cfd85ff3da88edb5e7d539df5302edf07d24336d278f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3305,
+      "sha256": "fb15e6acc81105075afa0b87f693d19ac548975247a97d39de1c580adf4dda7b"
+    },
+    {
+      "path": "ROLLBACK.md",
+      "bytes": 2185,
+      "sha256": "92408f4c252624a7f7792c7849c3565bb89f1c712495f24c6beed8eb83982700"
+    },
+    {
+      "path": "source_status.txt",
+      "bytes": 54425,
+      "sha256": "bc688b29eed17ef23fee5e3acc76040ba49332ef35be8a5a666897bcd850f331"
+    },
+    {
+      "path": "verify_release.py",
+      "bytes": 7300,
+      "sha256": "dab53d00b1e4d2b6e0b9c30cea53e7911214836525851d5c627b7908d9a5a3d1"
+    }
+  ],
+  "notes": [
+    "This package is independent of reports/release and does not replace or retag the week-1 release.",
+    "874 passed / 2 skipped / 2 xfailed is a software regression result, never a substitute for blind risk acceptance.",
+    "No model weights, credentials, blind_v2 gold labels or new blind result are included.",
+    "Two local symlink tests skipped because Windows privilege was unavailable (WinError 1314); privileged validation remains open."
+  ]
+}

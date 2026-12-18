@@ -1,0 +1,25 @@
+# 1218noon post-release update notes
+
+Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `1218noon` contains post-release fixes; **not** the tagged archive unless a new tag is created.
+
+## What changed after the tag
+
+- Reagent conflict normalization for slash labels (`present/readable`, `missing/detached`) — `79782e4`; dev replay normal confirmed FP 7→7, positive target 9→9.
+- Default-off narrow exemption `SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION` — `186978a`. Opt-in only; all of trusted `label_precheck` + complete/all_sides + region visible + GHS false + conf≥0.7 + container evidence + not fuel-like must hold. Not validated on new blind data.
+- Open/sealed unconfirmed reagent findings no longer swallowed — `f860eb2` / `cb2bee8`; decision B documents `env on + open + all narrow conditions = RR-REAGENT-LABEL-001 confirmed` as expected previously swallowed legal confirmation. Default-off gives `RR-REAGENT-OPEN-001 uncertain`.
+- Orphan reagent checks reuse the same slash-status normalization (`present/readable` no longer misread as negative) — `a3b7ace`; 140 dev facts changed=0.
+- Optional `RISK_FORECAST_ENABLED` (default off) appends `report.risk_forecast` / `config.risk_forecast` after report build; skips simulated; errors go to `config.risk_forecast_error`; not acceptance-tested.
+- GUI: client-side 64MB/type validation, stale-file reset, inline aria-live errors, busy state, friendly offline/413 messages — `ca9fc18`, `dd9776d`, `06db569`, `653ccaf`.
+- GUI review follow-up — removed nested live region, suffix-only MIME validation matching the server, split format hint from selected-file status — `8f381bb`, `4b37cec`. New `tests/test_risk_forecast_integration.py` covers default-off / simulated / optional success / error fallback.
+- blind_v2: 105/105 outstanding disputes adjudicated by Kimi Code vision third pass (provisional yes 89 / partial 36 / no 22 after merging with the 42 first=second agreements). **Not gold**, authorization pending, freeze forbidden; 25 hard disagreements listed for human review.
+- Teammate LabScope GUI merge — `65c90c2`; invalid uploads preserve the prior report (`4f4534f`). Media/YOLO image sources are constrained to `reports/uploads`, and event detail survives refresh (`4229046`).
+- LabScope drag/drop and keyboard focus fixes — `81ad30f`; real browser `DragEvent`, focus restoration, invalid-upload retention, 390px overflow checks (`e423f21`). Upload and example-image compatibility review found no product blocker.
+- Media/frame hardening — `4229046` restricts original images to uploads; task-6 additionally rejects frames-root junctions, file symlinks and unsafe frame names while preserving valid frames. File-symlink cases skip locally due to Windows privilege (`task-7` pending privileged validation).
+- blind_v2 human-review inputs: hard-disagreement contact sheet (`2ab038e`), blank review template (`62a32b9`), and prioritized provisional-no miss-review queue (`b28fb32`). These are **not** gold or new blind results.
+- Full regression at last run: **874 passed / 2 skipped / 2 xfailed** (default-off paths; includes forecast serialization fallback regression).
+
+## Rollback
+
+1. Disable opt-in flags: unset `RISK_FORECAST_ENABLED`, `SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION`.
+2. To return to tagged week-1 artifact: `git checkout v0.1.0-week1-20261218` and use the tagged release zip / manifest; 1218noon is a separate branch with extra fixes.
+3. Do not use blind_v1 to tune; it remains frozen FAIL (42.11% miss). blind_v2 provisional labels must not be used as gold until human review + authorization.
