@@ -1,0 +1,489 @@
+{
+  "task": "task-49 B1g guard-in-the-loop one-shot self-correct pilot",
+  "generated_at": "2026-12-18T21:44:20.769686+00:00",
+  "branch_head": {
+    "branch": "1218noon",
+    "head": "6a24849"
+  },
+  "backend_masked": {
+    "provider": "openai",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "has_api_key": true,
+    "api_key": "********",
+    "key_source": "env",
+    "override_env": false
+  },
+  "temperature": 0,
+  "timeout_s": 90,
+  "sent_max_tokens": false,
+  "guard_version": "src/facts_v2_guard.guard_facts_response (enhanced: counts evidence_property_mismatch AND clears unsupported label/flag, records claimed_*/unsupported_properties)",
+  "method": "不重跑基线；读 task-48 B1f 8 帧真实 raw + 原4图；pre=current guard 判 mismatch>0 的帧，各发 1 次最小反馈(逐对象 unsupported+缺依据类别，补依据或留空，保持其它/cls/绑定/bb)；post=同 guard 回放自纠输出；对比 pre vs post 全 8 帧。",
+  "scope_caveat": "4 图 pilot=方向证据,非准确率/验收;未跑 dev/blind;未改 config/src(guard 仅只读);未提交 git;每帧只自纠一次。guard 会清空 unsupported 属性,但 mismatch 违规仍计,故 mismatch 不降即措辞/属实未修。",
+  "http": {
+    "budget": 8,
+    "logical_calls": 4,
+    "http_attempts": 4,
+    "by_status": {
+      "200": 4
+    },
+    "response_format_downgrades": 0
+  },
+  "frames_total": 8,
+  "corrected_frames": 4,
+  "selfcorrect_completion_tokens_max": 318,
+  "selfcorrect_elapsed_ms_max": 9610,
+  "selfcorrect_elapsed_ms_median": 7619,
+  "aggregate_PRE_B1f_same_guard": {
+    "frames": 8,
+    "evidence_property_mismatch": 13,
+    "evidence_missing": 0,
+    "candidate_weak_evidence": 3,
+    "dangling_object_ids": 0,
+    "invalid_bbox": 0,
+    "region_offlist": 1,
+    "category_offlist": 0,
+    "confidence_offanchor": 0,
+    "conclusion_field_leak": 0,
+    "missing_class_check": 0,
+    "state_offlist": 0,
+    "accepted_clean_frames": 3,
+    "needs_human_frames": 5,
+    "truncated": 0,
+    "parse_failed": 0,
+    "positives": 4,
+    "positives_hit": 4,
+    "normal_controls": 4,
+    "normal_flagged": 2,
+    "total_candidates": 6
+  },
+  "aggregate_POST_selfcorrect": {
+    "frames": 8,
+    "evidence_property_mismatch": 9,
+    "evidence_missing": 0,
+    "candidate_weak_evidence": 2,
+    "dangling_object_ids": 0,
+    "invalid_bbox": 0,
+    "region_offlist": 1,
+    "category_offlist": 0,
+    "confidence_offanchor": 0,
+    "conclusion_field_leak": 0,
+    "missing_class_check": 0,
+    "state_offlist": 0,
+    "accepted_clean_frames": 4,
+    "needs_human_frames": 4,
+    "truncated": 0,
+    "parse_failed": 0,
+    "positives": 4,
+    "positives_hit": 4,
+    "normal_controls": 4,
+    "normal_flagged": 2,
+    "total_candidates": 6
+  },
+  "delta_post_minus_pre": {
+    "evidence_property_mismatch": -4,
+    "candidate_weak_evidence": -1,
+    "needs_human_frames": -1,
+    "accepted_clean_frames": 1,
+    "normal_flagged": 0,
+    "truncated": 0,
+    "parse_failed": 0
+  },
+  "per_frame": [
+    {
+      "key": "B1f_synth_flammable_near_heat_02_r1",
+      "sample_id": "synth_flammable_near_heat_02",
+      "round": 1,
+      "ref": "flammable_near_heat",
+      "action": "corrected",
+      "pre_mismatch": 4,
+      "post_mismatch": 4,
+      "pre_weak": 1,
+      "post_weak": 1,
+      "pre_needs_human": true,
+      "post_needs_human": true,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": "stop",
+      "post_completion": 307,
+      "pre_candidates": [
+        "flammable_near_heat"
+      ],
+      "post_candidates": [
+        "flammable_near_heat"
+      ],
+      "unsupported_detail": [
+        {
+          "id": "o1",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "透明塑料瓶内残留白色液体"
+        },
+        {
+          "id": "o2",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "玻璃量筒内有黄色液体"
+        },
+        {
+          "id": "o3",
+          "unsupported": [
+            "label:absent",
+            "flag:heat"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "heat"
+          ],
+          "ev": "玻璃量筒内有黄色液体"
+        },
+        {
+          "id": "o4",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "comb"
+          ],
+          "ev": "卫生纸卷"
+        }
+      ],
+      "http": {
+        "attempts": 1,
+        "status": 200,
+        "error": null,
+        "elapsed_ms": 9610,
+        "usage": {
+          "completion_tokens": 307,
+          "prompt_tokens": 2352,
+          "total_tokens": 2659
+        },
+        "finish_reason": "stop",
+        "raw_chars": 886,
+        "ok": true
+      }
+    },
+    {
+      "key": "B1f_synth_reagent_management_01_r1",
+      "sample_id": "synth_reagent_management_01",
+      "round": 1,
+      "ref": "reagent_management",
+      "action": "skipped_clean",
+      "pre_mismatch": 0,
+      "post_mismatch": 0,
+      "pre_weak": 0,
+      "post_weak": 0,
+      "pre_needs_human": false,
+      "post_needs_human": false,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": null,
+      "post_completion": null,
+      "pre_candidates": [
+        "reagent_management"
+      ],
+      "post_candidates": [
+        "reagent_management"
+      ],
+      "unsupported_detail": [],
+      "http": null
+    },
+    {
+      "key": "B1f_synth_confuse_03_r1",
+      "sample_id": "synth_confuse_03",
+      "round": 1,
+      "ref": "normal",
+      "action": "corrected",
+      "pre_mismatch": 1,
+      "post_mismatch": 1,
+      "pre_weak": 0,
+      "post_weak": 0,
+      "pre_needs_human": true,
+      "post_needs_human": true,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": "stop",
+      "post_completion": 167,
+      "pre_candidates": [],
+      "post_candidates": [],
+      "unsupported_detail": [
+        {
+          "id": "o1",
+          "unsupported": [
+            "flag:heat"
+          ],
+          "claimed_label": "",
+          "claimed_flags": [
+            "heat"
+          ],
+          "ev": "设备显示为OFF状态"
+        }
+      ],
+      "http": {
+        "attempts": 1,
+        "status": 200,
+        "error": null,
+        "elapsed_ms": 6141,
+        "usage": {
+          "completion_tokens": 167,
+          "prompt_tokens": 1966,
+          "total_tokens": 2133
+        },
+        "finish_reason": "stop",
+        "raw_chars": 540,
+        "ok": true
+      }
+    },
+    {
+      "key": "B1f_synth_confuse_02_r1",
+      "sample_id": "synth_confuse_02",
+      "round": 1,
+      "ref": "normal",
+      "action": "skipped_clean",
+      "pre_mismatch": 0,
+      "post_mismatch": 0,
+      "pre_weak": 0,
+      "post_weak": 0,
+      "pre_needs_human": false,
+      "post_needs_human": false,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": null,
+      "post_completion": null,
+      "pre_candidates": [
+        "reagent_management"
+      ],
+      "post_candidates": [
+        "reagent_management"
+      ],
+      "unsupported_detail": [],
+      "http": null
+    },
+    {
+      "key": "B1f_synth_flammable_near_heat_02_r2",
+      "sample_id": "synth_flammable_near_heat_02",
+      "round": 2,
+      "ref": "flammable_near_heat",
+      "action": "corrected",
+      "pre_mismatch": 4,
+      "post_mismatch": 4,
+      "pre_weak": 1,
+      "post_weak": 1,
+      "pre_needs_human": true,
+      "post_needs_human": true,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": "stop",
+      "post_completion": 300,
+      "pre_candidates": [
+        "flammable_near_heat"
+      ],
+      "post_candidates": [
+        "flammable_near_heat"
+      ],
+      "unsupported_detail": [
+        {
+          "id": "o1",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "透明塑料瓶内残留白色液体"
+        },
+        {
+          "id": "o2",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "玻璃量筒内有黄色液体"
+        },
+        {
+          "id": "o3",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "heat"
+          ],
+          "ev": "玻璃量筒内有黄色液体正在燃烧"
+        },
+        {
+          "id": "o4",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "comb"
+          ],
+          "ev": "卫生纸卷"
+        }
+      ],
+      "http": {
+        "attempts": 1,
+        "status": 200,
+        "error": null,
+        "elapsed_ms": 7172,
+        "usage": {
+          "completion_tokens": 300,
+          "prompt_tokens": 2285,
+          "total_tokens": 2585
+        },
+        "finish_reason": "stop",
+        "raw_chars": 878,
+        "ok": true
+      }
+    },
+    {
+      "key": "B1f_synth_reagent_management_01_r2",
+      "sample_id": "synth_reagent_management_01",
+      "round": 2,
+      "ref": "reagent_management",
+      "action": "corrected",
+      "pre_mismatch": 4,
+      "post_mismatch": 0,
+      "pre_weak": 1,
+      "post_weak": 0,
+      "pre_needs_human": true,
+      "post_needs_human": false,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": "stop",
+      "post_completion": 318,
+      "pre_candidates": [
+        "reagent_management"
+      ],
+      "post_candidates": [
+        "reagent_management"
+      ],
+      "unsupported_detail": [
+        {
+          "id": "o1",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "透明玻璃瓶内装满液体"
+        },
+        {
+          "id": "o2",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "透明玻璃瓶内装满液体"
+        },
+        {
+          "id": "o3",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "透明玻璃瓶内装满液体"
+        },
+        {
+          "id": "o4",
+          "unsupported": [
+            "label:absent"
+          ],
+          "claimed_label": "absent",
+          "claimed_flags": [
+            "liq"
+          ],
+          "ev": "透明玻璃瓶内装黄色液体"
+        }
+      ],
+      "http": {
+        "attempts": 1,
+        "status": 200,
+        "error": null,
+        "elapsed_ms": 7619,
+        "usage": {
+          "completion_tokens": 318,
+          "prompt_tokens": 2288,
+          "total_tokens": 2606
+        },
+        "finish_reason": "stop",
+        "raw_chars": 887,
+        "ok": true
+      }
+    },
+    {
+      "key": "B1f_synth_confuse_03_r2",
+      "sample_id": "synth_confuse_03",
+      "round": 2,
+      "ref": "normal",
+      "action": "skipped_clean",
+      "pre_mismatch": 0,
+      "post_mismatch": 0,
+      "pre_weak": 0,
+      "post_weak": 0,
+      "pre_needs_human": true,
+      "post_needs_human": true,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": null,
+      "post_completion": null,
+      "pre_candidates": [],
+      "post_candidates": [],
+      "unsupported_detail": [],
+      "http": null
+    },
+    {
+      "key": "B1f_synth_confuse_02_r2",
+      "sample_id": "synth_confuse_02",
+      "round": 2,
+      "ref": "normal",
+      "action": "skipped_clean",
+      "pre_mismatch": 0,
+      "post_mismatch": 0,
+      "pre_weak": 0,
+      "post_weak": 0,
+      "pre_needs_human": false,
+      "post_needs_human": false,
+      "pre_status": "ok",
+      "post_status": "ok",
+      "post_finish": null,
+      "post_completion": null,
+      "pre_candidates": [
+        "reagent_management"
+      ],
+      "post_candidates": [
+        "reagent_management"
+      ],
+      "unsupported_detail": [],
+      "http": null
+    }
+  ],
+  "key_hygiene": "API Key 仅存于进程环境/config,未打印、未落盘;base64 图片未写入任何产物;raw/自纠后文本仅存模型文本+guard 结论。",
+  "raw_dump": "reports/fusion/prompt_ab_guard_in_loop_pilot_work/raw_responses.json + http_log.json"
+}

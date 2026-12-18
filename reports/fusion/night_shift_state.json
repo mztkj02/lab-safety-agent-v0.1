@@ -5,9 +5,9 @@
   "last_hourly_summary_hour": "2026-12-19T05",
   "hourly_dir": "reports/fusion/night_shift_hourly",
   "open_threads": [
-    "task-48 B1f prompt pilot + guard demotion done: mismatch 19->13, poor labels still (12/18 demoted), normal-control semantic FP persists 1/2; guard now strips unsupported claims to empty (claimed_ kept); not in pipeline",
-    "A3 lab lane rerun blocked by 1.23GB avail (<1.6GB guard); original run restored; defer to free-memory window",
-    "next (05:40-06:00): commit B1f/demotion; hourly summary at 06:00; next ideas: guard-in-the-loop one-shot self-correction pilot on 4 images, or wire B1f->guard->adapter/human triage shadow; dev FPR shadow before expanding synth full"
+    "task-49 B1g guard-in-the-loop self-correct done (4 HTTP all 200): mismatch 13->9, weak 3->2, human 5->4, clean 3->4; only 1/4 corrected frames fixed, normal FP unchanged 2/4; deterministic guard clearing is the real protection",
+    "B1f->A1 adapter replay addendum: applied=0/8; untrusted second_opinion_vlm trust gate rejects rule candidate; policy review needed",
+    "next (06:00+) ideas: route semantic FP to A5 escalation/A8 triage shadow; small dev (non-blind) FPR shadow for B1g/guard; consider B1h hard feedback only if not fabrication-prone; keep A3 memory retry deferred; 06:00 hourly summary due"
   ],
   "hard_boundaries": [
     "整体 NO-GO 未变；不得重跑/调参 blind_v1；blind_v2 临时标签非金标、授权 pending；shelf HOLD；189 storage observations 仍 0",
