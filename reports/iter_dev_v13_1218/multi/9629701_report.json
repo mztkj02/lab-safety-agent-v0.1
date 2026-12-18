@@ -1,0 +1,811 @@
+{
+  "sample_id": "9629701",
+  "input_path": "D:\\工科导论项目\\lab-safety-agent-v0.1-1211noon\\data\\web_raw\\9629701.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-18 05:25:11",
+  "duration_ms": 12527,
+  "frame_count": 1,
+  "model_calls": 2,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true,
+      "use_risk_forecast": true
+    },
+    "max_video_frames": 4,
+    "model": "DeepSeek-V4.1-Flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "9629701.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "round_bottom_flask",
+              "category": "其他仪器",
+              "confidence": 0.96,
+              "location": "画面(24%,61%)",
+              "evidence": "YOLO 检测到 round_bottom_flask",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                122.4,
+                231.7,
+                481.8,
+                805.3
+              ],
+              "id": "round_bottom_flask",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                122.4,
+                231.7,
+                481.8,
+                805.3
+              ],
+              "observation": "YOLO 检测到 round_bottom_flask",
+              "inference": ""
+            },
+            {
+              "name": "volumetric_flask",
+              "category": "其他仪器",
+              "confidence": 0.665,
+              "location": "画面(50%,62%)",
+              "evidence": "YOLO 检测到 volumetric_flask",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                563.0,
+                266.7,
+                728.7,
+                786.0
+              ],
+              "id": "volumetric_flask",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                563.0,
+                266.7,
+                728.7,
+                786.0
+              ],
+              "observation": "YOLO 检测到 volumetric_flask",
+              "inference": ""
+            },
+            {
+              "name": "test_tube",
+              "category": "其他仪器",
+              "confidence": 0.324,
+              "location": "画面(59%,36%)",
+              "evidence": "YOLO 检测到 test_tube",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                732.6,
+                134.2,
+                784.5,
+                485.1
+              ],
+              "id": "test_tube",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                732.6,
+                134.2,
+                784.5,
+                485.1
+              ],
+              "observation": "YOLO 检测到 test_tube",
+              "inference": ""
+            },
+            {
+              "name": "圆底烧瓶",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.95,
+              "location": "画面左侧后方",
+              "evidence": "透明玻璃圆底烧瓶，长颈，置于台面；另一只透明玻璃圆底烧瓶，部分被前方烧瓶遮挡",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "圆底烧瓶",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "透明玻璃圆底烧瓶，长颈，置于台面；另一只透明玻璃圆底烧瓶，部分被前方烧瓶遮挡",
+              "inference": ""
+            },
+            {
+              "name": "量筒",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.9,
+              "location": "画面中左后方",
+              "evidence": "高透明玻璃量筒，带刻度，直立放置",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "刻度文字不可辨",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "量筒",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "高透明玻璃量筒，带刻度，直立放置",
+              "inference": ""
+            },
+            {
+              "name": "容量瓶",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.9,
+              "location": "画面中部",
+              "evidence": "细长颈、梨形瓶身、带塞的透明玻璃容量瓶；细长颈、梨形瓶身、带塞的透明玻璃容量瓶，位于前方",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "容量瓶",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "细长颈、梨形瓶身、带塞的透明玻璃容量瓶；细长颈、梨形瓶身、带塞的透明玻璃容量瓶，位于前方",
+              "inference": ""
+            },
+            {
+              "name": "试管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.95,
+              "location": "画面右前方台面",
+              "evidence": "多支带塞透明玻璃试管直立插在试管架中；数支透明玻璃试管横放在台面上",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "试管",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "多支带塞透明玻璃试管直立插在试管架中；数支透明玻璃试管横放在台面上",
+              "inference": ""
+            },
+            {
+              "name": "试管架",
+              "category": "其他仪器",
+              "confidence": 0.9,
+              "location": "画面中后方及右中部",
+              "evidence": "金属或木质框架式试管架，带多排圆孔，用于放置试管",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "试管架",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "金属或木质框架式试管架，带多排圆孔，用于放置试管",
+              "inference": ""
+            },
+            {
+              "name": "未确认试剂",
+              "category": "试剂",
+              "confidence": 0.8,
+              "location": "画面左前方圆底烧瓶",
+              "evidence": "试管内可见红色液体，但无清晰标签；横放试管内可见红色液体，无清晰标签；容量瓶内可见少量液体，无清晰标签；烧瓶内可见少量透明液体，无清晰标签",
+              "source": "vlm_unconfirmed",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "无标签，不能确认试剂名称；试剂名称未经 OCR 标签或登记表确认",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "未确认试剂",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [],
+              "observation": "试管内可见红色液体，但无清晰标签；横放试管内可见红色液体，无清晰标签；容量瓶内可见少量液体，无清晰标签；烧瓶内可见少量透明液体，无清晰标签",
+              "inference": ""
+            }
+          ],
+          "relations": [],
+          "spills": [],
+          "obstructions": [],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [],
+          "reagent_checks": [],
+          "zones": {
+            "round_bottom_flask": "实验台面",
+            "volumetric_flask": "实验台面",
+            "test_tube": "实验台面",
+            "圆底烧瓶": "实验台面",
+            "量筒": "实验台面",
+            "容量瓶": "实验台面",
+            "试管": "实验台面",
+            "试管架": "实验台面"
+          },
+          "scene_zone": "实验台面",
+          "source_image": "9629701.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "9629701.jpg",
+        "findings": [
+          {
+            "risk_type": "reagent_management",
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "matched_rule_ids": [
+              "RR-REAGENT-LABEL-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.49,
+            "status": "uncertain",
+            "evidence": "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
+            "evidence_chain": [
+              {
+                "fact": "容器",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "name": "未确认试剂",
+                  "location": "画面左前方圆底烧瓶"
+                }
+              },
+              {
+                "fact": "逐容器标签预检查",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "label_status": "",
+                  "label_check_complete": false,
+                  "label_text": "",
+                  "ghs_visible": null,
+                  "ocr_complete": null,
+                  "confidence": 0.8
+                }
+              }
+            ],
+            "location": "画面左前方圆底烧瓶",
+            "uncertainty": "需要逐容器 label_precheck，不接受自由文本结论",
+            "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+            "rule_ids": [
+              "RR-REAGENT-LABEL-001"
+            ],
+            "needs_human_review": true,
+            "source_image": "9629701.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "effective": 1,
+    "by_status": {
+      "uncertain": 1
+    },
+    "by_severity": {
+      "uncertain": 1
+    },
+    "high_risk": 0,
+    "needs_human_review": 0,
+    "conflict_count": 0,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 9,
+    "instrument_count": 8,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 1,
+    "process_state_count": 1
+  },
+  "findings": [
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "evidence": "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
+      "location": "画面左前方圆底烧瓶",
+      "time_range": "unknown",
+      "confidence": 0.49,
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "uncertainty": "需要逐容器 label_precheck，不接受自由文本结论；复核认为证据不足：确定性规则状态不允许升级",
+      "status": "uncertain",
+      "source_image": "9629701.jpg",
+      "rule_ids": [
+        "RR-REAGENT-LABEL-001"
+      ],
+      "case_ids": [
+        "case_1795944757710",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "uncertain",
+      "review_verdict": "uncertain",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    }
+  ],
+  "conflicts": [],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "round_bottom_flask",
+      "category": "其他仪器",
+      "confidence": 0.96,
+      "location": "画面(24%,61%)",
+      "evidence": "YOLO 检测到 round_bottom_flask",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        122.4,
+        231.7,
+        481.8,
+        805.3
+      ]
+    },
+    {
+      "name": "试管架",
+      "category": "其他仪器",
+      "confidence": 0.9,
+      "location": "画面中后方及右中部",
+      "evidence": "金属或木质框架式试管架，带多排圆孔，用于放置试管",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "volumetric_flask",
+      "category": "其他仪器",
+      "confidence": 0.665,
+      "location": "画面(50%,62%)",
+      "evidence": "YOLO 检测到 volumetric_flask",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        563.0,
+        266.7,
+        728.7,
+        786.0
+      ]
+    },
+    {
+      "name": "test_tube",
+      "category": "其他仪器",
+      "confidence": 0.324,
+      "location": "画面(59%,36%)",
+      "evidence": "YOLO 检测到 test_tube",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        732.6,
+        134.2,
+        784.5,
+        485.1
+      ]
+    },
+    {
+      "name": "圆底烧瓶",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.95,
+      "location": "画面左侧后方",
+      "evidence": "透明玻璃圆底烧瓶，长颈，置于台面；另一只透明玻璃圆底烧瓶，部分被前方烧瓶遮挡",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "试管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.95,
+      "location": "画面右前方台面",
+      "evidence": "多支带塞透明玻璃试管直立插在试管架中；数支透明玻璃试管横放在台面上",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "容量瓶",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.9,
+      "location": "画面中部",
+      "evidence": "细长颈、梨形瓶身、带塞的透明玻璃容量瓶；细长颈、梨形瓶身、带塞的透明玻璃容量瓶，位于前方",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "量筒",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.9,
+      "location": "画面中左后方",
+      "evidence": "高透明玻璃量筒，带刻度，直立放置",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "刻度文字不可辨",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "未确认试剂",
+      "category": "试剂",
+      "confidence": 0.8,
+      "location": "画面左前方圆底烧瓶",
+      "evidence": "试管内可见红色液体，但无清晰标签；横放试管内可见红色液体，无清晰标签；容量瓶内可见少量液体，无清晰标签；烧瓶内可见少量透明液体，无清晰标签",
+      "source": "vlm_unconfirmed",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "无标签，不能确认试剂名称；试剂名称未经 OCR 标签或登记表确认",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 7 个目标；视觉模型返回 12 项物品；OCR 完成，读取 0 个文本块，确认 0 种试剂",
+  "process_states": [
+    {
+      "phase": "Homo",
+      "confidence": 0.9,
+      "bbox_xyxy": [
+        472.3,
+        442.8,
+        1280.0,
+        853.9
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "9629701.jpg"
+      ],
+      "frames_seen": 1
+    }
+  ],
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "risk_forecast": {
+    "version": "forecast-v1",
+    "probabilities": {
+      "flammable_near_heat": 0.0,
+      "food_or_drink": 0.0093,
+      "ppe_missing": 0.1076,
+      "reagent_management": 0.5817,
+      "spill_or_obstruction": 0.0088
+    },
+    "predicted_risks": [],
+    "rule_confirmed": [],
+    "overall_score": 0.6334,
+    "overall_level": "medium",
+    "top_risks": [
+      {
+        "risk_type": "reagent_management",
+        "probability": 0.5817
+      },
+      {
+        "risk_type": "ppe_missing",
+        "probability": 0.1076
+      },
+      {
+        "risk_type": "food_or_drink",
+        "probability": 0.0093
+      }
+    ],
+    "drivers": [
+      {
+        "risk_type": "reagent_management",
+        "probability": 0.5817,
+        "top_features": [
+          {
+            "feature": "yolo_total",
+            "contribution": 1.386
+          },
+          {
+            "feature": "item_count",
+            "contribution": 0.79
+          },
+          {
+            "feature": "fact_reagent_management_count",
+            "contribution": -0.569
+          },
+          {
+            "feature": "zone_bench",
+            "contribution": -0.528
+          }
+        ]
+      },
+      {
+        "risk_type": "ppe_missing",
+        "probability": 0.1076,
+        "top_features": [
+          {
+            "feature": "zone_bench",
+            "contribution": -0.448
+          },
+          {
+            "feature": "item_count",
+            "contribution": 0.333
+          },
+          {
+            "feature": "yolo_total",
+            "contribution": 0.257
+          },
+          {
+            "feature": "fact_reagent_management_count",
+            "contribution": -0.234
+          }
+        ]
+      },
+      {
+        "risk_type": "food_or_drink",
+        "probability": 0.0093,
+        "top_features": [
+          {
+            "feature": "yolo_total",
+            "contribution": -2.444
+          },
+          {
+            "feature": "fact_spill_or_obstruction_count",
+            "contribution": -0.959
+          },
+          {
+            "feature": "fact_reagent_management_count",
+            "contribution": -0.873
+          },
+          {
+            "feature": "item_count",
+            "contribution": 0.758
+          }
+        ]
+      }
+    ],
+    "recommendations": [
+      "为试剂瓶补齐清晰标签并加盖密封，按危险类别分区存放。"
+    ]
+  },
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 9629701.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "一次 VLM 获取结构化事实，规则候选 1 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 1249,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 1 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 1 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 1
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 1 个",
+      "output_summary": "确认 0 个，不确定 1 个，驳回误报 0 个，无意见分歧",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

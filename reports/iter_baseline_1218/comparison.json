@@ -1,0 +1,114 @@
+{
+  "多 Agent + 工具调用": {
+    "sample_count": 43,
+    "predicted_samples": 43,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "failure_rate": 0.0,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "food_or_drink",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.4444,
+        "recall": 0.8,
+        "f1": 0.5714,
+        "support": 5,
+        "tp": 4,
+        "fp": 5,
+        "fn": 1
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.1429,
+        "recall": 0.6667,
+        "f1": 0.2353,
+        "support": 3,
+        "tp": 2,
+        "fp": 12,
+        "fn": 1
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 4,
+        "tp": 4,
+        "fp": 2,
+        "fn": 0
+      }
+    ],
+    "macro": {
+      "precision": 0.2508,
+      "recall": 0.4933,
+      "f1": 0.3213
+    },
+    "micro": {
+      "precision": 0.3448,
+      "recall": 0.5556,
+      "f1": 0.4255
+    },
+    "totals": {
+      "tp": 10,
+      "fp": 19,
+      "fn": 8
+    },
+    "false_positive_samples": 18,
+    "missed_samples": 8,
+    "false_positive_rate": 0.4186,
+    "false_positive_rate_on_normal": 0.44,
+    "normal_samples": 25,
+    "rejected_findings": 8,
+    "miss_rate": 0.186,
+    "abstain_samples": 7,
+    "abstain_rate": 0.1628,
+    "confusions": [
+      {
+        "pair": "flammable_near_heat -> reagent_management",
+        "count": 2
+      },
+      {
+        "pair": "food_or_drink -> ppe_missing",
+        "count": 2
+      },
+      {
+        "pair": "ppe_missing -> reagent_management",
+        "count": 1
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 16283.8,
+      "avg_model_calls": 2.47,
+      "avg_tool_calls": 0.47,
+      "total_model_calls": 106,
+      "total_tool_calls": 20,
+      "cost_sample_count": 43
+    },
+    "bootstrap": {
+      "macro_f1": 0.3213,
+      "ci_low": 0.1964,
+      "ci_high": 0.4384,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  }
+}

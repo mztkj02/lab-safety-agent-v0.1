@@ -17,6 +17,12 @@
 > - 不自动下载 Qwen/Ollama；本地 Ollama 由用户自行配置。
 > - 真实风险盲测 blind_v1 **未达标**（19 张漏报 42.1%），当前版本仅作试用/教学用途；发布说明见 `reports/release/README_RELEASE.md`。
 
+> ## 队友迭代成果（2026-12-18，已并入模块/证据，核心规则保持当前分支）
+>
+> - `origin/1211noon` 的 v0.13 报告：43 样本 test Macro F1 0.321 → 0.891、FPR 0.440 → 0.080、Miss 0.186 → 0.023。
+> - 本轮已并入 `src/risk_forecast.py`、`src/calibration.py`、`src/evolution_v2.py`、`models/risk_forecast.json`、`scripts/iter_*.py` 与 `reports/iter_*` 证据；`risk_rules.py`/`agents.py` 的核心冲突保留我们这周已验证版本，未盲目覆盖。
+> - 详细报告：`reports/ITERATION_REPORT.md`；评测证据：`reports/iter_*`；策略快照：`versions/strategy_v0.13.json`。
+
 > ## 实验室物品识别（2026-12-10）
 >
 > 在风险分析前增加独立的物品识别步骤：

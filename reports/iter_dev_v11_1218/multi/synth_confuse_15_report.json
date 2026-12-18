@@ -1,0 +1,700 @@
+{
+  "sample_id": "synth_confuse_15",
+  "input_path": "D:\\工科导论项目\\lab-safety-agent-v0.1-1211noon\\data\\synth\\synth_confuse_15.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-18 05:15:11",
+  "duration_ms": 13652,
+  "frame_count": 1,
+  "model_calls": 2,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "DeepSeek-V4.1-Flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "synth_confuse_15.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "muffle_furnace",
+              "category": "其他仪器",
+              "confidence": 0.586,
+              "location": "画面(50%,50%)",
+              "evidence": "YOLO 检测到 muffle_furnace；画面中未见火焰、红热或工作指示",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                47.7,
+                0.0,
+                853.6,
+                1280.0
+              ],
+              "id": "muffle_furnace",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "YOLO 检测到 muffle_furnace；画面中未见火焰、红热或工作指示",
+              "inference": "",
+              "active": false,
+              "hazard_class": "unknown",
+              "identity_source": "yolo",
+              "material": "unknown",
+              "near_heat": false,
+              "touching": false
+            },
+            {
+              "name": "烘箱",
+              "category": "加热与温控",
+              "confidence": 0.86,
+              "location": "画面中部偏左的实验台面上",
+              "evidence": "白色箱体，正面有圆形观察窗和门框，顶部有电源线，外观符合烘箱；面板未见亮灯或加热指示",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "未见清晰型号或名称标签，具体类型可能为干燥箱/烘箱",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "烘箱",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "白色箱体，正面有圆形观察窗和门框，顶部有电源线，外观符合烘箱；面板未见亮灯或加热指示",
+              "inference": "",
+              "active": false,
+              "hazard_class": "unknown",
+              "identity_source": "vlm",
+              "material": "金属",
+              "near_heat": false,
+              "touching": false
+            },
+            {
+              "name": "锥形瓶",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.95,
+              "location": "画面中下部实验台面上，烘箱前方",
+              "evidence": "透明玻璃锥形瓶，细颈、锥形瓶身，瓶口敞开",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "锥形瓶",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "透明玻璃锥形瓶，细颈、锥形瓶身，瓶口敞开",
+              "inference": ""
+            },
+            {
+              "name": "烧杯",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.93,
+              "location": "画面中下部实验台面上，锥形瓶右后方",
+              "evidence": "透明玻璃烧杯，圆柱形杯身，杯口敞开，底部可见绿色反光",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "绿色可能来自底部或背景反光，不能据此判断内容物",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "烧杯",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "透明玻璃烧杯，圆柱形杯身，杯口敞开，底部可见绿色反光",
+              "inference": ""
+            },
+            {
+              "name": "其他仪器",
+              "category": "其他仪器",
+              "confidence": 0.72,
+              "location": "画面右下方实验台面上",
+              "evidence": "白色多层抽屉式设备，正面有多个抽屉和拉手，顶部有电源线，具体用途无法确认；灰色矩形壁挂箱体，带门板和固定螺钉，可能是配电箱或控制箱；白色墙面插座，带圆形插孔；两个纸箱内装有大量白色塑料或纸质小件，形状细长或片状，具体物品无法确认",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "物品无清晰标签，无法确认名称或用途；不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "其他仪器",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "白色多层抽屉式设备，正面有多个抽屉和拉手，顶部有电源线，具体用途无法确认；灰色矩形壁挂箱体，带门板和固定螺钉，可能是配电箱或控制箱；白色墙面插座，带圆形插孔；两个纸箱内装有大量白色塑料或纸质小件，形状细长或片状，具体物品无法确认",
+              "inference": ""
+            },
+            {
+              "id": "纸箱",
+              "kind": "flammable",
+              "name": "纸箱",
+              "category": "易燃与可燃物",
+              "confidence": 0.9,
+              "location": "画面右下方实验台面上，烘箱右侧",
+              "evidence": "两个敞口棕色瓦楞纸箱，内装大量白色细长或片状小件，纸箱紧邻烘箱右侧",
+              "active": false,
+              "hazard_class": "combustible",
+              "identity_source": "vlm",
+              "material": "纸板",
+              "near_heat": true,
+              "touching": true,
+              "source": "vlm",
+              "class_id": "",
+              "bbox": [],
+              "observation": "两个敞口棕色瓦楞纸箱，内装大量白色细长或片状小件，纸箱紧邻烘箱右侧",
+              "inference": ""
+            }
+          ],
+          "relations": [
+            {
+              "left_id": "烘箱",
+              "right_id": "纸箱",
+              "distance_cm": 0,
+              "distance_verified": true,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": true,
+              "directly_adjacent": true,
+              "confidence": 0.82
+            },
+            {
+              "left_id": "烘箱",
+              "right_id": "烧杯",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": false,
+              "confidence": 0.8
+            },
+            {
+              "left_id": "烘箱",
+              "right_id": "锥形瓶",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": false,
+              "confidence": 0.8
+            }
+          ],
+          "spills": [],
+          "obstructions": [],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [],
+          "reagent_checks": [],
+          "zones": {
+            "烘箱": "实验台面",
+            "muffle_furnace": "实验台面",
+            "锥形瓶": "实验台面",
+            "烧杯": "实验台面",
+            "纸箱": "实验台面",
+            "其他仪器": "实验台面及墙面"
+          },
+          "scene_zone": "实验台面",
+          "source_image": "synth_confuse_15.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "synth_confuse_15.jpg",
+        "findings": [
+          {
+            "risk_type": "flammable_near_heat",
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "matched_rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "热源明确未工作，不构成加热附近的火灾风险",
+            "evidence_chain": [
+              {
+                "fact": "热源",
+                "source": "yolo",
+                "value": {
+                  "name": "muffle_furnace",
+                  "active": false
+                }
+              },
+              {
+                "fact": "候选易燃物",
+                "source": "vlm",
+                "value": {
+                  "name": "纸箱",
+                  "kind": "flammable"
+                }
+              },
+              {
+                "fact": "距离与空间关系",
+                "source": "structured_fact",
+                "value": {
+                  "distance_cm": null,
+                  "distance_verified": false,
+                  "same_surface": null,
+                  "protective_barrier": null,
+                  "touching": true,
+                  "directly_adjacent": null
+                }
+              },
+              {
+                "fact": "化学身份",
+                "source": "vlm",
+                "value": {
+                  "name": "纸箱",
+                  "hazard_class": "combustible",
+                  "source": "vlm",
+                  "verified": true
+                }
+              }
+            ],
+            "location": "画面右下方实验台面上，烘箱右侧",
+            "uncertainty": "",
+            "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "synth_confuse_15.jpg"
+          },
+          {
+            "risk_type": "flammable_near_heat",
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "matched_rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "热源明确未工作，不构成加热附近的火灾风险",
+            "evidence_chain": [
+              {
+                "fact": "热源",
+                "source": "vlm",
+                "value": {
+                  "name": "烘箱",
+                  "active": false
+                }
+              },
+              {
+                "fact": "候选易燃物",
+                "source": "vlm",
+                "value": {
+                  "name": "纸箱",
+                  "kind": "flammable"
+                }
+              },
+              {
+                "fact": "距离与空间关系",
+                "source": "structured_fact",
+                "value": {
+                  "distance_cm": 0,
+                  "distance_verified": true,
+                  "same_surface": true,
+                  "protective_barrier": false,
+                  "touching": true,
+                  "directly_adjacent": true
+                }
+              },
+              {
+                "fact": "化学身份",
+                "source": "vlm",
+                "value": {
+                  "name": "纸箱",
+                  "hazard_class": "combustible",
+                  "source": "vlm",
+                  "verified": true
+                }
+              }
+            ],
+            "location": "画面右下方实验台面上，烘箱右侧",
+            "uncertainty": "",
+            "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "synth_confuse_15.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "effective": 0,
+    "by_status": {
+      "rejected": 1
+    },
+    "by_severity": {
+      "uncertain": 1
+    },
+    "high_risk": 0,
+    "needs_human_review": 1,
+    "conflict_count": 1,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 5,
+    "instrument_count": 5,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 0,
+    "process_state_count": 2
+  },
+  "findings": [
+    {
+      "risk_type": "flammable_near_heat",
+      "severity": "uncertain",
+      "evidence": "热源明确未工作，不构成加热附近的火灾风险",
+      "location": "画面右下方实验台面上，烘箱右侧",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "synth_confuse_15.jpg",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "case_ids": [
+        "case_1795944757711",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    }
+  ],
+  "conflicts": [
+    {
+      "risk_type": "flammable_near_heat",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    }
+  ],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "其他仪器",
+      "category": "其他仪器",
+      "confidence": 0.72,
+      "location": "画面右下方实验台面上",
+      "evidence": "白色多层抽屉式设备，正面有多个抽屉和拉手，顶部有电源线，具体用途无法确认；灰色矩形壁挂箱体，带门板和固定螺钉，可能是配电箱或控制箱；白色墙面插座，带圆形插孔；两个纸箱内装有大量白色塑料或纸质小件，形状细长或片状，具体物品无法确认",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "物品无清晰标签，无法确认名称或用途；不在内置词表，按开放词汇保留",
+      "source_images": [
+        "synth_confuse_15.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "muffle_furnace",
+      "category": "其他仪器",
+      "confidence": 0.586,
+      "location": "画面(50%,50%)",
+      "evidence": "YOLO 检测到 muffle_furnace",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "synth_confuse_15.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        47.7,
+        0.0,
+        853.6,
+        1280.0
+      ]
+    },
+    {
+      "name": "烘箱",
+      "category": "加热与温控",
+      "confidence": 0.86,
+      "location": "画面中部偏左的实验台面上",
+      "evidence": "白色箱体，正面有圆形观察窗和门框，顶部有电源线，外观符合烘箱",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "未见清晰型号或名称标签，具体类型可能为干燥箱/烘箱",
+      "source_images": [
+        "synth_confuse_15.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "锥形瓶",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.95,
+      "location": "画面中下部实验台面上，烘箱前方",
+      "evidence": "透明玻璃锥形瓶，细颈、锥形瓶身，瓶口敞开",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "synth_confuse_15.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "烧杯",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.93,
+      "location": "画面中下部实验台面上，锥形瓶右后方",
+      "evidence": "透明玻璃烧杯，圆柱形杯身，杯口敞开，底部可见绿色反光",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "绿色可能来自底部或背景反光，不能据此判断内容物",
+      "source_images": [
+        "synth_confuse_15.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 7 项物品；OCR 完成，读取 0 个文本块，确认 0 种试剂",
+  "process_states": [
+    {
+      "phase": "Homo",
+      "confidence": 0.956,
+      "bbox_xyxy": [
+        1.9,
+        379.5,
+        625.3,
+        1278.6
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "synth_confuse_15.jpg"
+      ],
+      "frames_seen": 1
+    },
+    {
+      "phase": "Empty",
+      "confidence": 0.924,
+      "bbox_xyxy": [
+        3.2,
+        0.1,
+        904.8,
+        369.2
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "synth_confuse_15.jpg"
+      ],
+      "frames_seen": 1
+    }
+  ],
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 synth_confuse_15.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "一次 VLM 获取结构化事实，规则候选 2 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 3460,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 2 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 2 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 2
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 2 个",
+      "output_summary": "确认 0 个，不确定 0 个，驳回误报 2 个，与风险分析 Agent 存在 2 处分歧",
+      "tool_calls": [],
+      "conflicts": [
+        "[冲突] flammable_near_heat：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认",
+        "[冲突] flammable_near_heat：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认"
+      ],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

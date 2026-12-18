@@ -1,0 +1,1041 @@
+{
+  "sample_id": "15831822",
+  "input_path": "D:\\工科导论项目\\lab-safety-agent-v0.1-1211noon\\data\\web_raw\\15831822.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-18 02:01:33",
+  "duration_ms": 17131,
+  "frame_count": 1,
+  "model_calls": 2,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "DeepSeek-V4.1-Flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "15831822.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "biosafety_cabinet",
+              "category": "其他仪器",
+              "confidence": 0.389,
+              "location": "画面(50%,51%)",
+              "evidence": "YOLO 检测到 biosafety_cabinet",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                0.0,
+                40.0,
+                1280.0,
+                827.1
+              ],
+              "id": "biosafety_cabinet",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                0.0,
+                40.0,
+                1280.0,
+                827.1
+              ],
+              "observation": "YOLO 检测到 biosafety_cabinet",
+              "inference": ""
+            },
+            {
+              "name": "移液枪",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.72,
+              "location": "画面中部偏左，操作者右手持握",
+              "evidence": "操作者戴蓝色手套，手持黄色杆状移液器，前端伸入黄色小容器中",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "仅见黄色移液器外观，具体型号与量程不可辨",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "移液枪",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "操作者戴蓝色手套，手持黄色杆状移液器，前端伸入黄色小容器中",
+              "inference": ""
+            },
+            {
+              "name": "试管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.78,
+              "location": "画面中下部白色试管架上",
+              "evidence": "白色多孔试管架上插有多支细长透明管，部分管内呈橙黄色",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "管体较小且部分被手遮挡，无法确认具体规格",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "试管",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "白色多孔试管架上插有多支细长透明管，部分管内呈橙黄色",
+              "inference": ""
+            },
+            {
+              "name": "试管架",
+              "category": "其他仪器",
+              "confidence": 0.85,
+              "location": "画面中下部，操作者双手之间",
+              "evidence": "白色多孔塑料架，插放多支试管",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "试管架",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "白色多孔塑料架，插放多支试管",
+              "inference": ""
+            },
+            {
+              "name": "样品瓶",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.55,
+              "location": "画面中部，操作者左手旁",
+              "evidence": "黄色小容器，移液器前端伸入其中",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "容器较小且被手遮挡，无法确认是样品瓶还是小烧杯",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "样品瓶",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "黄色小容器，移液器前端伸入其中",
+              "inference": ""
+            },
+            {
+              "name": "塑料离心管",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.5,
+              "location": "画面中下部试管架内",
+              "evidence": "架上细长管部分带橙色盖或橙色内容物，外观类似离心管",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "分辨率不足，无法区分试管与离心管",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "塑料离心管",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "架上细长管部分带橙色盖或橙色内容物，外观类似离心管",
+              "inference": ""
+            },
+            {
+              "name": "实验服",
+              "category": "通用工具与耗材",
+              "confidence": 0.95,
+              "location": "画面中央，操作者身穿",
+              "evidence": "白色长袖实验服",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "实验服",
+              "class_id": "",
+              "kind": "通用工具与耗材",
+              "bbox": [],
+              "observation": "白色长袖实验服",
+              "inference": ""
+            },
+            {
+              "name": "实验手套",
+              "category": "通用工具与耗材",
+              "confidence": 0.95,
+              "location": "画面中部，操作者双手",
+              "evidence": "蓝色一次性手套",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "实验手套",
+              "class_id": "",
+              "kind": "通用工具与耗材",
+              "bbox": [],
+              "observation": "蓝色一次性手套",
+              "inference": ""
+            },
+            {
+              "name": "防护面罩",
+              "category": "安全与应急",
+              "confidence": 0.35,
+              "location": "画面中央，操作者面部",
+              "evidence": "白色口罩覆盖口鼻，另有一次性发帽",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "口罩与发帽不在词表内，按防护用品近似归类，具体类型不确定",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "防护面罩",
+              "class_id": "",
+              "kind": "安全与应急",
+              "bbox": [],
+              "observation": "白色口罩覆盖口鼻，另有一次性发帽",
+              "inference": ""
+            },
+            {
+              "name": "其他仪器",
+              "category": "其他仪器",
+              "confidence": 0.45,
+              "location": "画面左前方背景，金属锅状容器下方带孔金属台面",
+              "evidence": "背景中金属锅状容器置于带孔金属台面上，可能为加热或水浴装置；无法确认是否正在工作",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "无法确认是耗材储存桶还是其他容器，内容物不可辨；不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "其他仪器",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "背景中金属锅状容器置于带孔金属台面上，可能为加热或水浴装置；无法确认是否正在工作",
+              "inference": "",
+              "active": false,
+              "hazard_class": "unknown",
+              "identity_source": "vlm",
+              "material": "金属",
+              "near_heat": false,
+              "touching": false
+            },
+            {
+              "name": "未确认试剂",
+              "category": "试剂",
+              "confidence": 0.3,
+              "location": "画面中部黄色小容器内",
+              "evidence": "部分试管内呈橙黄色液体，但无可见标签；移液器伸入的黄色容器内有液体，无可见标签",
+              "source": "vlm_unconfirmed",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "容器被手遮挡且无标签，无法确认试剂；试剂名称未经 OCR 标签或登记表确认",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "未确认试剂",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [],
+              "observation": "部分试管内呈橙黄色液体，但无可见标签；移液器伸入的黄色容器内有液体，无可见标签",
+              "inference": ""
+            }
+          ],
+          "relations": [
+            {
+              "left_id": "其他仪器",
+              "right_id": "未确认试剂",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": false,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": false,
+              "confidence": 0.35
+            }
+          ],
+          "spills": [],
+          "obstructions": [],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [
+            {
+              "person_id": "person_1",
+              "location": "画面中央偏右，操作台前",
+              "visible": true,
+              "face_visible": true,
+              "hands_visible": true,
+              "body_visible": true,
+              "goggles": false,
+              "gloves": true,
+              "coat": true,
+              "confidence": 0.9,
+              "check_type": "ppe",
+              "source": "ppe_precheck"
+            }
+          ],
+          "reagent_checks": [
+            {
+              "item_id": "未确认试剂",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing",
+              "label_check_complete": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": true,
+              "sealed": false,
+              "placement": "workbench",
+              "confidence": 0.55
+            },
+            {
+              "item_id": "样品瓶",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing",
+              "label_check_complete": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": true,
+              "sealed": false,
+              "placement": "workbench",
+              "confidence": 0.55
+            },
+            {
+              "item_id": "试管",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing",
+              "label_check_complete": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": false,
+              "placement": "试管架",
+              "confidence": 0.6
+            },
+            {
+              "item_id": "塑料离心管",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing",
+              "label_check_complete": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": false,
+              "sealed": false,
+              "placement": "试管架",
+              "confidence": 0.5
+            }
+          ],
+          "zones": {
+            "biosafety_cabinet": "background_equipment",
+            "移液枪": "workbench",
+            "试管": "workbench",
+            "试管架": "workbench",
+            "样品瓶": "workbench",
+            "塑料离心管": "workbench",
+            "实验服": "operator",
+            "实验手套": "operator",
+            "防护面罩": "operator",
+            "其他仪器": "background_equipment",
+            "未确认试剂": "workbench"
+          },
+          "scene_zone": "chemistry_lab",
+          "source_image": "15831822.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "15831822.jpg",
+        "findings": [
+          {
+            "risk_type": "flammable_near_heat",
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "matched_rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.0,
+            "status": "rejected",
+            "evidence": "热源明确未工作，不构成加热附近的火灾风险",
+            "evidence_chain": [
+              {
+                "fact": "热源",
+                "source": "vlm",
+                "value": {
+                  "name": "其他仪器",
+                  "active": false
+                }
+              },
+              {
+                "fact": "候选易燃物",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "name": "未确认试剂",
+                  "kind": "试剂"
+                }
+              },
+              {
+                "fact": "距离与空间关系",
+                "source": "structured_fact",
+                "value": {
+                  "distance_cm": null,
+                  "distance_verified": false,
+                  "same_surface": false,
+                  "protective_barrier": false,
+                  "touching": false,
+                  "directly_adjacent": false
+                }
+              },
+              {
+                "fact": "化学身份",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "name": "未确认试剂",
+                  "hazard_class": "",
+                  "source": "vlm_unconfirmed",
+                  "verified": false
+                }
+              }
+            ],
+            "location": "画面中部黄色小容器内",
+            "uncertainty": "",
+            "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "15831822.jpg"
+          },
+          {
+            "risk_type": "ppe_missing",
+            "rule_id": "RR-PPE-MISSING-001",
+            "matched_rule_ids": [
+              "RR-PPE-MISSING-001"
+            ],
+            "severity": "medium",
+            "confidence": 0.9,
+            "status": "confirmed",
+            "evidence": "第 1 人清晰可见，未戴护目镜",
+            "evidence_chain": [
+              {
+                "fact": "逐人 PPE 预检查",
+                "source": "ppe_precheck",
+                "value": {
+                  "source": "ppe_precheck",
+                  "check_type": "ppe",
+                  "visible": true,
+                  "face_visible": true,
+                  "hands_visible": true,
+                  "body_visible": true,
+                  "goggles": false,
+                  "gloves": true,
+                  "coat": true
+                }
+              }
+            ],
+            "location": "画面中央偏右，操作台前",
+            "uncertainty": "",
+            "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
+            "rule_ids": [
+              "RR-PPE-MISSING-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "15831822.jpg"
+          },
+          {
+            "risk_type": "reagent_management",
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "matched_rule_ids": [
+              "RR-REAGENT-LABEL-001",
+              "RR-REAGENT-OPEN-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.49,
+            "status": "uncertain",
+            "evidence": "标签预检查置信度不足，不能确认标签问题；容器开闭预检查置信度不足",
+            "evidence_chain": [
+              {
+                "fact": "容器",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "name": "未确认试剂",
+                  "location": "画面中部黄色小容器内"
+                }
+              },
+              {
+                "fact": "逐容器标签预检查",
+                "source": "label_precheck",
+                "value": {
+                  "label_status": "missing",
+                  "label_check_complete": true,
+                  "label_text": "",
+                  "ghs_visible": false,
+                  "ocr_complete": null,
+                  "confidence": 0.55
+                }
+              },
+              {
+                "fact": "试剂容器状态预检查",
+                "source": "label_precheck",
+                "value": {
+                  "name": "未确认试剂",
+                  "open": true,
+                  "sealed": false,
+                  "confidence": 0.55
+                }
+              },
+              {
+                "fact": "危害类别",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "hazard_class": "",
+                  "verified": false
+                }
+              }
+            ],
+            "location": "画面中部黄色小容器内",
+            "uncertainty": "置信度 0.55 低于阈值；置信度不足",
+            "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+            "rule_ids": [
+              "RR-REAGENT-LABEL-001",
+              "RR-REAGENT-OPEN-001"
+            ],
+            "needs_human_review": true,
+            "source_image": "15831822.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 3,
+    "effective": 2,
+    "by_status": {
+      "confirmed": 1,
+      "uncertain": 1,
+      "rejected": 1
+    },
+    "by_severity": {
+      "medium": 1,
+      "uncertain": 2
+    },
+    "high_risk": 0,
+    "needs_human_review": 1,
+    "conflict_count": 1,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 11,
+    "instrument_count": 10,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 1,
+    "process_state_count": 2
+  },
+  "findings": [
+    {
+      "risk_type": "ppe_missing",
+      "severity": "medium",
+      "evidence": "第 1 人清晰可见，未戴护目镜",
+      "location": "画面中央偏右，操作台前",
+      "time_range": "unknown",
+      "confidence": 0.9,
+      "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
+      "uncertainty": "复核说明：通过阈值复核",
+      "status": "confirmed",
+      "source_image": "15831822.jpg",
+      "rule_ids": [
+        "RR-PPE-MISSING-001"
+      ],
+      "case_ids": [
+        "case_1795943642263",
+        "case_1795943642264"
+      ],
+      "analysis_severity": "medium",
+      "review_verdict": "confirmed",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    },
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "evidence": "标签预检查置信度不足，不能确认标签问题；容器开闭预检查置信度不足",
+      "location": "画面中部黄色小容器内",
+      "time_range": "unknown",
+      "confidence": 0.49,
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "uncertainty": "置信度 0.55 低于阈值；置信度不足；复核认为证据不足：确定性规则状态不允许升级",
+      "status": "uncertain",
+      "source_image": "15831822.jpg",
+      "rule_ids": [
+        "RR-REAGENT-LABEL-001",
+        "RR-REAGENT-OPEN-001"
+      ],
+      "case_ids": [
+        "case_1795944757710",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "uncertain",
+      "review_verdict": "uncertain",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    },
+    {
+      "risk_type": "flammable_near_heat",
+      "severity": "uncertain",
+      "evidence": "热源明确未工作，不构成加热附近的火灾风险",
+      "location": "画面中部黄色小容器内",
+      "time_range": "unknown",
+      "confidence": 0.0,
+      "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+      "uncertainty": "复核判定为误报：确定性规则状态不允许升级",
+      "status": "rejected",
+      "source_image": "15831822.jpg",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "case_ids": [
+        "case_1795944757711",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "needs_human_review": true,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    }
+  ],
+  "conflicts": [
+    {
+      "risk_type": "flammable_near_heat",
+      "analysis_view": "uncertain",
+      "review_verdict": "rejected",
+      "disagreement": "风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级）",
+      "resolution": "采纳复核意见，判定为误报，交人工确认",
+      "needs_human_review": true
+    }
+  ],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "试管架",
+      "category": "其他仪器",
+      "confidence": 0.85,
+      "location": "画面中下部，操作者双手之间",
+      "evidence": "白色多孔塑料架，插放多支试管",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "不在内置词表，按开放词汇保留",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "其他仪器",
+      "category": "其他仪器",
+      "confidence": 0.45,
+      "location": "画面左前方",
+      "evidence": "背景中有一台带竖直立柱、顶部黑色部件和蓝色显示面板的台式设备，前方有金属容器；金属锅状容器置于带孔金属台面上，可能为加热或水浴装置；白色大型柜体或设备，带把手状结构；带蓝色盖的大型半透明塑料桶，内装白色颗粒或条状物",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "无法确认是耗材储存桶还是其他容器，内容物不可辨；不在内置词表，按开放词汇保留",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "biosafety_cabinet",
+      "category": "其他仪器",
+      "confidence": 0.389,
+      "location": "画面(50%,51%)",
+      "evidence": "YOLO 检测到 biosafety_cabinet",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        0.0,
+        40.0,
+        1280.0,
+        827.1
+      ]
+    },
+    {
+      "name": "防护面罩",
+      "category": "安全与应急",
+      "confidence": 0.35,
+      "location": "画面中央，操作者面部",
+      "evidence": "白色口罩覆盖口鼻，另有一次性发帽",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "口罩与发帽不在词表内，按防护用品近似归类，具体类型不确定",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "试管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.78,
+      "location": "画面中下部白色试管架上",
+      "evidence": "白色多孔试管架上插有多支细长透明管，部分管内呈橙黄色",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "管体较小且部分被手遮挡，无法确认具体规格",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "移液枪",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.72,
+      "location": "画面中部偏左，操作者右手持握",
+      "evidence": "操作者戴蓝色手套，手持黄色杆状移液器，前端伸入黄色小容器中",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "仅见黄色移液器外观，具体型号与量程不可辨",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "样品瓶",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.55,
+      "location": "画面中部，操作者左手旁",
+      "evidence": "黄色小容器，移液器前端伸入其中",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "容器较小且被手遮挡，无法确认是样品瓶还是小烧杯",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "塑料离心管",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.5,
+      "location": "画面中下部试管架内",
+      "evidence": "架上细长管部分带橙色盖或橙色内容物，外观类似离心管",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "分辨率不足，无法区分试管与离心管",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "未确认试剂",
+      "category": "试剂",
+      "confidence": 0.3,
+      "location": "画面中部黄色小容器内",
+      "evidence": "部分试管内呈橙黄色液体，但无可见标签；移液器伸入的黄色容器内有液体，无可见标签",
+      "source": "vlm_unconfirmed",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "容器被手遮挡且无标签，无法确认试剂；试剂名称未经 OCR 标签或登记表确认",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "实验手套",
+      "category": "通用工具与耗材",
+      "confidence": 0.95,
+      "location": "画面中部，操作者双手",
+      "evidence": "蓝色一次性手套",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "实验服",
+      "category": "通用工具与耗材",
+      "confidence": 0.95,
+      "location": "画面中央，操作者身穿",
+      "evidence": "白色长袖实验服",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 1 个目标；视觉模型返回 14 项物品；OCR 完成，读取 0 个文本块，确认 0 种试剂",
+  "process_states": [
+    {
+      "phase": "Hetero",
+      "confidence": 0.701,
+      "bbox_xyxy": [
+        0.3,
+        442.4,
+        234.8,
+        851.7
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1
+    },
+    {
+      "phase": "Solid",
+      "confidence": 0.434,
+      "bbox_xyxy": [
+        0.2,
+        450.0,
+        229.1,
+        850.7
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "15831822.jpg"
+      ],
+      "frames_seen": 1
+    }
+  ],
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 15831822.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "一次 VLM 获取结构化事实，规则候选 3 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 5698,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 3 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 3 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 3
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 3
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 1,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 3 个",
+      "output_summary": "确认 1 个，不确定 1 个，驳回误报 1 个，与风险分析 Agent 存在 1 处分歧",
+      "tool_calls": [],
+      "conflicts": [
+        "[冲突] flammable_near_heat：风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报（确定性规则状态不允许升级） → 仲裁：采纳复核意见，标记为误报并交人工确认"
+      ],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}
