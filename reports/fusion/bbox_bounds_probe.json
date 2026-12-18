@@ -1,0 +1,272 @@
+{
+  "schema": "bbox-bounds-probe-v1",
+  "generated_at": "2026-12-19",
+  "scope": "Zero-API check of VLM-sourced items bbox in 189 dev reports; bbox is read as pixels; exceed when any coordinate outside [0,width]x[0,height] or x2>width/y2>height. No image/API/model call beyond Pillow size read.",
+  "groups": {
+    "clean": {
+      "boxes": 258,
+      "exceed": 120
+    },
+    "normal": {
+      "boxes": 68,
+      "exceed": 39
+    },
+    "real_ehs": {
+      "boxes": 36,
+      "exceed": 27
+    }
+  },
+  "by_source": {
+    "vlm": 314,
+    "vlm_unconfirmed": 48
+  },
+  "by_source_group": {
+    "vlm|clean": {
+      "boxes": 228,
+      "exceed": 105
+    },
+    "vlm_unconfirmed|clean": {
+      "boxes": 30,
+      "exceed": 15
+    },
+    "vlm|normal": {
+      "boxes": 63,
+      "exceed": 35
+    },
+    "vlm_unconfirmed|normal": {
+      "boxes": 5,
+      "exceed": 4
+    },
+    "vlm_unconfirmed|real_ehs": {
+      "boxes": 13,
+      "exceed": 7
+    },
+    "vlm|real_ehs": {
+      "boxes": 23,
+      "exceed": 20
+    }
+  },
+  "total_vlm_boxes": 362,
+  "exceed_count": 186,
+  "exceed_ratio": 0.5138,
+  "x_range": [
+    0.0,
+    1920.0
+  ],
+  "y_range": [
+    0.0,
+    1080.0
+  ],
+  "x_quantiles_p50_p90_p99_max": [
+    300.0,
+    550.0,
+    800.0,
+    1920.0
+  ],
+  "y_quantiles_p50_p90_p99_max": [
+    300.0,
+    500.0,
+    600.0,
+    1080.0
+  ],
+  "extreme_examples": [
+    {
+      "sample_id": "commons_006",
+      "image_size": [
+        500,
+        334
+      ],
+      "item": "移液管",
+      "source": "vlm",
+      "bbox_xyxy": [
+        200.0,
+        300.0,
+        250.0,
+        350.0
+      ],
+      "location": "前景中央"
+    },
+    {
+      "sample_id": "commons_006",
+      "image_size": [
+        500,
+        334
+      ],
+      "item": "烧杯",
+      "source": "vlm",
+      "bbox_xyxy": [
+        50.0,
+        400.0,
+        150.0,
+        500.0
+      ],
+      "location": "背景左侧"
+    },
+    {
+      "sample_id": "commons_006",
+      "image_size": [
+        500,
+        334
+      ],
+      "item": "未确认试剂",
+      "source": "vlm_unconfirmed",
+      "bbox_xyxy": [
+        550.0,
+        150.0,
+        600.0,
+        250.0
+      ],
+      "location": "右侧架子"
+    },
+    {
+      "sample_id": "commons_016",
+      "image_size": [
+        500,
+        375
+      ],
+      "item": "烧杯",
+      "source": "vlm",
+      "bbox_xyxy": [
+        50.0,
+        300.0,
+        150.0,
+        400.0
+      ],
+      "location": "左侧桌子"
+    },
+    {
+      "sample_id": "commons_016",
+      "image_size": [
+        500,
+        375
+      ],
+      "item": "锥形瓶",
+      "source": "vlm",
+      "bbox_xyxy": [
+        200.0,
+        350.0,
+        250.0,
+        450.0
+      ],
+      "location": "左侧桌子"
+    },
+    {
+      "sample_id": "commons_016",
+      "image_size": [
+        500,
+        375
+      ],
+      "item": "试管",
+      "source": "vlm",
+      "bbox_xyxy": [
+        300.0,
+        400.0,
+        350.0,
+        500.0
+      ],
+      "location": "左侧桌子"
+    },
+    {
+      "sample_id": "commons_016",
+      "image_size": [
+        500,
+        375
+      ],
+      "item": "分液漏斗",
+      "source": "vlm",
+      "bbox_xyxy": [
+        550.0,
+        100.0,
+        600.0,
+        150.0
+      ],
+      "location": "右侧架子"
+    },
+    {
+      "sample_id": "commons_021",
+      "image_size": [
+        500,
+        285
+      ],
+      "item": "试管架",
+      "source": "vlm",
+      "bbox_xyxy": [
+        180.0,
+        250.0,
+        350.0,
+        400.0
+      ],
+      "location": "中间偏左"
+    },
+    {
+      "sample_id": "commons_021",
+      "image_size": [
+        500,
+        285
+      ],
+      "item": "未确认试剂",
+      "source": "vlm_unconfirmed",
+      "bbox_xyxy": [
+        380.0,
+        220.0,
+        450.0,
+        300.0
+      ],
+      "location": "右上角"
+    },
+    {
+      "sample_id": "commons_021",
+      "image_size": [
+        500,
+        285
+      ],
+      "item": "未确认试剂",
+      "source": "vlm_unconfirmed",
+      "bbox_xyxy": [
+        480.0,
+        320.0,
+        550.0,
+        400.0
+      ],
+      "location": "右下角"
+    },
+    {
+      "sample_id": "commons_021",
+      "image_size": [
+        500,
+        285
+      ],
+      "item": "未确认试剂",
+      "source": "vlm_unconfirmed",
+      "bbox_xyxy": [
+        420.0,
+        360.0,
+        500.0,
+        430.0
+      ],
+      "location": "右下角"
+    },
+    {
+      "sample_id": "commons_021",
+      "image_size": [
+        500,
+        285
+      ],
+      "item": "未确认试剂",
+      "source": "vlm_unconfirmed",
+      "bbox_xyxy": [
+        520.0,
+        370.0,
+        600.0,
+        450.0
+      ],
+      "location": "右下角"
+    }
+  ],
+  "boundaries": [
+    "VLM 输出框被视为像素后统计；若模型使用了未知虚拟画布，此统计说明的是‘按现行像素约定不可用’，不是单一固定缩放证明。",
+    "不能由坐标范围盲推统一缩放（x最大1920,y最大1080但90分位仅550/500；不同图尺寸混杂）。",
+    "这些超界框在 risk_rules/active_evidence 中会被当作无可信几何；修复需上游感知坐标归一/约束或人工核验。",
+    "零API、未跑blind_v1/未改报告/未改默认策略。"
+  ]
+}
