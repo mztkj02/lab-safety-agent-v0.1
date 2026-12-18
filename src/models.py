@@ -61,6 +61,16 @@ class RiskFinding:
     #: 分歧严重到必须人工优先复核（例如分析判高风险、复核却因证据不足降级）
     needs_human_review: bool = False
 
+    # ---- shelf 可见区域快通道审计（仅真正命中该例外时由规则填充；默认空） ----
+    #: 命中的快通道名，例如 shelf_visible_region；空表示非该例外
+    fastpath: str = ""
+    #: 该次快通道的规范化标签检查是否完整（命中的例外为 False）
+    label_check_complete: Optional[bool] = None
+    #: 稳定的人审原因码与提示；仅审计，不改变 confirmed 结论
+    human_review_reason: str = ""
+    human_review_prompt: str = ""
+    evidence_caveat: str = ""
+
     # ---- 视频时间维度（课题要求“视频分析应结合多个时间点的信息”） ----
     #: 在多少帧中被检测到
     frames_seen: int = 0

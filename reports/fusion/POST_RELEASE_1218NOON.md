@@ -15,8 +15,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - Teammate LabScope GUI merge — `65c90c2`; invalid uploads preserve the prior report (`4f4534f`). Media/YOLO image sources are constrained to `reports/uploads`, and event detail survives refresh (`4229046`).
 - LabScope drag/drop and keyboard focus fixes — `81ad30f`; real browser `DragEvent`, focus restoration, invalid-upload retention, 390px overflow checks (`e423f21`). Upload and example-image compatibility review found no product blocker.
 - Media/frame hardening — `4229046` restricts original images to uploads; task-6 additionally rejects frames-root junctions, file symlinks and unsafe frame names while preserving valid frames. File-symlink cases skip locally due to Windows privilege (`task-7` pending privileged validation).
+- shelf fast-path audit fields implemented (task-11): `fastpath`, `label_check_complete=false`, `needs_human_review=true`, stable reason/caveat and `deterministic_rules` audit chain, propagated through RiskFinding/agents/arbitration; decision unchanged on 189 dev reports (only ehs_023 gains audit). Storage sidecar design (task-12) is design-only; shelf retirement remains on hold.
 - blind_v2 human-review inputs: hard-disagreement contact sheet (`2ab038e`), blank review template (`62a32b9`), and prioritized provisional-no miss-review queue (`b28fb32`). These are **not** gold or new blind results.
-- Full regression at last run: **874 passed / 2 skipped / 2 xfailed** (default-off paths; includes forecast serialization fallback regression).
+- Full regression at last run: **898 passed / 2 skipped / 2 xfailed** (default-off paths; includes forecast serialization fallback regression and shelf audit tests).
 
 ## Rollback
 

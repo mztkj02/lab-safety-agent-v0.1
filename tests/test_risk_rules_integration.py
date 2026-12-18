@@ -1097,3 +1097,36 @@ def test_food_followup_empty_output_creates_no_food_finding(tmp_path):
     assert llm.calls == 3
     assert not [row for row in evaluate_risk(output["facts"])
                 if row["risk_type"] == "food_or_drink"]
+
+
+def test_shelf_fastpath_audit_fields_survive_risk_agent_and_review(tmp_path):
+    facts = {
+        "items": [{
+            "id": "bottle", "kind": "reagent_container", "name": "试剂瓶",
+            "confidence": 0.95, "location": "台面", "source": "yolo",
+        }],
+        "reagent_checks": [{
+            "item_id": "bottle", "check_type": "label", "source": "label_precheck",
+            "confidence": 0.95, "label_status": "missing", "label_check_complete": False,
+            "label_region_visible": True, "ghs_visible": False, "label_text": "",
+            "placement": "shelf",
+        }],
+    }
+    row = next(r for r in evaluate_risk(facts) if r["risk_type"] == "reagent_management")
+    finding = analyzed_rule_finding(tmp_path, row=row, facts=facts)
+    assert (finding.status, finding.severity, finding.confidence) == ("confirmed", "medium", 0.95)
+    assert finding.fastpath == "shelf_visible_region"
+    assert finding.label_check_complete is False
+    assert finding.needs_human_review is True
+    assert finding.human_review_reason == "shelf_fastpath_incomplete_label_check"
+    assert finding.evidence_caveat == "visible_region_only_not_full_label_or_storage_mechanism_proof"
+
+    reviewed, _ = EvidenceReviewAgent(CombinedLLM([]), strategy()).run([finding])
+    after = reviewed[0]
+    assert after.status == "confirmed"
+    assert after.fastpath == "shelf_visible_region"
+    assert after.label_check_complete is False
+    assert after.needs_human_review is True
+    assert after.human_review_reason == "shelf_fastpath_incomplete_label_check"
+    assert after.arbitration["input"]["fastpath"] == "shelf_visible_region"
+    assert any(e.get("fact") == "shelf 快通道审计" for e in after.evidence_chain)

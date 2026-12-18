@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from risk_rules import MAX_HEAT_DISTANCE_CM, RISK_TYPES, RULE_CARDS, evaluate_risk, normalize_item_rows
+from risk_rules import MAX_HEAT_DISTANCE_CM, RISK_TYPES, RULE_CARDS, arbitrate_findings, evaluate_risk, normalize_item_rows
 
 
 def item(item_id, kind, name, **kwargs):
@@ -1536,3 +1536,169 @@ def test_new_safety_rules_require_trusted_precheck_source():
     }]}
     finding = only(evaluate_risk(facts), "container_bulging")
     assert finding["status"] == "uncertain"
+
+
+# ---------------------------------------------------------------------------
+# task-11：shelf 可见区域快通道审计字段（只改审计，不改判定）
+# ---------------------------------------------------------------------------
+
+SHELF_AUDIT_FACTS = {"placement": "shelf", "label_check_complete": False}
+
+
+def _shelf_audit_entry(row):
+    entries = [e for e in row["evidence_chain"] if e.get("fact") == "shelf 快通道审计"]
+    assert len(entries) == 1
+    return entries[0]
+
+
+def test_attached_shelf_fastpath_emits_audit_without_changing_decision():
+    facts = reagent_label_facts(**SHELF_AUDIT_FACTS)
+    row = only(evaluate_risk(facts), "reagent_management")
+    assert (row["status"], row["severity"], row["rule_id"]) == (
+        "confirmed", "medium", "RR-REAGENT-LABEL-001")
+    assert row["confidence"] == 0.95
+    assert row["evidence"] == "逐容器预检查确认试剂容器标签缺失/脱落，标签区域可见、无 GHS 反证，且可见区域证据充分"
+    assert row["uncertainty"] == ""
+    assert row["recommendation"] == RULE_CARDS["RR-REAGENT-LABEL-001"]["recommendation"]
+
+    assert row["fastpath"] == "shelf_visible_region"
+    assert row["label_check_complete"] is False
+    assert row["needs_human_review"] is True
+    assert row["human_review_reason"] == "shelf_fastpath_incomplete_label_check"
+    assert row["human_review_prompt"].endswith("此人审标记不改变本次 confirmed。")
+    assert row["evidence_caveat"] == "visible_region_only_not_full_label_or_storage_mechanism_proof"
+
+    assert [e["fact"] for e in row["evidence_chain"]] == ["容器", "逐容器标签预检查", "shelf 快通道审计"]
+    value = _shelf_audit_entry(row)["value"]
+    assert value["fastpath"] == "shelf_visible_region"
+    assert value["label_check_complete"] is False
+    assert value["label_region_visible"] is True
+    assert value["ghs_visible"] is False
+    assert value["label_confidence"] == 0.95
+    assert value["linkage"] == "attached_item"
+    assert value["precheck_item_id"] == "bottle"
+    assert value["linked_item_id"] == "bottle"
+    assert value["review_required"] is True
+    assert value["decision_effect"] == "audit_only"
+
+
+@pytest.mark.parametrize("ocr_complete", [None, False, True])
+def test_shelf_fastpath_audit_does_not_gate_on_ocr_complete(ocr_complete):
+    facts = reagent_label_facts(ocr_complete=ocr_complete, **SHELF_AUDIT_FACTS)
+    row = only(evaluate_risk(facts), "reagent_management")
+    assert row["status"] == "confirmed"
+    assert row["fastpath"] == "shelf_visible_region"
+    assert row["label_check_complete"] is False
+    assert row["needs_human_review"] is True
+
+
+@pytest.mark.parametrize("complete_kwargs", [
+    {"label_check_complete": True},
+    {"label_check_complete": False, "all_sides_checked": True},
+])
+def test_shelf_audit_is_only_added_when_normalized_checked_is_false(complete_kwargs):
+    facts = reagent_label_facts(placement="shelf", **complete_kwargs)
+    row = only(evaluate_risk(facts), "reagent_management")
+    assert row["status"] == "confirmed"
+    assert "fastpath" not in row
+    assert row["needs_human_review"] is False
+    assert not [e for e in row["evidence_chain"] if e.get("fact") == "shelf 快通道审计"]
+
+
+@pytest.mark.parametrize("overrides", [
+    {"placement": "bench"},
+    {"placement": "in_rack"},
+    {"confidence": 0.899},
+    {"label_region_visible": False},
+    {"ghs_visible": True},
+    {"label_text": "Ethanol"},
+    {"label_status": "present"},
+    {"source": "vlm", "check_type": "unknown"},
+])
+def test_shelf_audit_absent_when_exception_is_not_triggered(overrides):
+    kwargs = {"placement": "shelf", "label_check_complete": False, **overrides}
+    rows = evaluate_risk(reagent_label_facts(**kwargs))
+    for row in rows:
+        assert "fastpath" not in row
+        assert "label_check_complete" not in row
+        assert not [e for e in row["evidence_chain"] if e.get("fact") == "shelf 快通道审计"]
+    assert not [row for row in rows if row.get("status") == "confirmed"]
+
+
+def test_orphan_shelf_fastpath_audit_records_orphan_linkage_and_original_id():
+    facts = orphan_reagent_facts(bottle_1={"label_check_complete": False},
+                                 bottle_2={"label_check_complete": False})
+    rows = [r for r in evaluate_risk(facts) if r.get("status") == "confirmed"]
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert row["severity"] == "medium"
+    assert row["fastpath"] == "shelf_visible_region"
+    assert row["label_check_complete"] is False
+    assert row["needs_human_review"] is True
+    assert row["instance_id"] == "bottle_1"
+    value = _shelf_audit_entry(row)["value"]
+    assert value["linkage"] == "orphan_adopted"
+    assert value["precheck_item_id"] == "bottle_1"
+    assert value["linked_item_id"] is None
+    assert value["label_confidence"] == 1.0
+
+
+@pytest.mark.parametrize("overrides", [
+    {"placement": "cabinet"},
+    {"placement": "reagent_shelf"},
+    {"label_region_visible": False},
+    {"confidence": 0.5},
+    {"ghs_visible": True},
+])
+def test_orphan_shelf_audit_absent_when_shelf_exception_not_hit(overrides):
+    facts = orphan_reagent_facts(
+        bottle_1={"label_check_complete": False, **overrides},
+        bottle_2={"label_check_complete": False},
+    )
+    rows = evaluate_risk(facts)
+    assert not [r for r in rows if r.get("status") == "confirmed"]
+    for row in rows:
+        assert "fastpath" not in row
+        assert not [e for e in row["evidence_chain"] if e.get("fact") == "shelf 快通道审计"]
+
+
+def test_shelf_audit_fields_survive_arbitration():
+    facts = reagent_label_facts(**SHELF_AUDIT_FACTS)
+    rows = [r for r in evaluate_risk(facts) if r["risk_type"] == "reagent_management"]
+    decided = arbitrate_findings(rows, [], facts=facts)
+    row = only(decided, "reagent_management")
+    assert row["status"] == "confirmed"
+    assert row["fastpath"] == "shelf_visible_region"
+    assert row["label_check_complete"] is False
+    assert row["needs_human_review"] is True
+    assert row["human_review_reason"] == "shelf_fastpath_incomplete_label_check"
+    assert row["evidence_caveat"] == "visible_region_only_not_full_label_or_storage_mechanism_proof"
+    assert _shelf_audit_entry(row)["value"]["linkage"] == "attached_item"
+
+
+def test_shelf_audit_fields_are_removed_when_fire_downgrades_label_finding():
+    facts = reagent_label_facts(**SHELF_AUDIT_FACTS)
+    facts["items"].append(item("heat", "heat_source", "酒精灯", active=True, location="台面左侧"))
+    facts["items"].append(item("fuel", "reagent_container", "乙醇", hazard_class="flammable",
+                                identity_source="ocr_label", location="台面右侧"))
+    facts["relations"] = [relation()]
+    rows = [r for r in evaluate_risk(facts) if r["risk_type"] == "reagent_management"]
+    assert rows and all(r["status"] != "confirmed" for r in rows)
+    for row in rows:
+        assert "fastpath" not in row
+        assert "label_check_complete" not in row
+        assert row["needs_human_review"] is False
+        assert not [e for e in row["evidence_chain"] if e.get("fact") == "shelf 快通道审计"]
+
+
+def test_shelf_audit_fields_roundtrip_risk_finding():
+    from models import RiskFinding
+
+    row = only(evaluate_risk(reagent_label_facts(**SHELF_AUDIT_FACTS)), "reagent_management")
+    finding = RiskFinding.from_dict(row)
+    assert finding.fastpath == "shelf_visible_region"
+    assert finding.label_check_complete is False
+    assert finding.needs_human_review is True
+    assert finding.human_review_reason == "shelf_fastpath_incomplete_label_check"
+    assert RiskFinding.from_dict(finding.to_dict()).to_dict() == finding.to_dict()

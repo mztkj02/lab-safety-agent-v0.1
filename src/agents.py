@@ -1345,6 +1345,12 @@ def _rule_arbitration_input(item: Dict[str, Any]) -> Dict[str, Any]:
         "recommendation": item.get("recommendation", ""),
         "evidence_chain": item.get("evidence_chain", []),
         "source_image": item.get("source_image", ""),
+        "fastpath": item.get("fastpath", ""),
+        "label_check_complete": item.get("label_check_complete"),
+        "human_review_reason": item.get("human_review_reason", ""),
+        "human_review_prompt": item.get("human_review_prompt", ""),
+        "evidence_caveat": item.get("evidence_caveat", ""),
+        "needs_human_review": item.get("needs_human_review", False),
     })
 
 
@@ -1607,6 +1613,15 @@ class RiskAnalysisAgent:
                 bbox=detection["bbox"],
                 track_id=detection["track_id"],
                 instance_id=detection["instance_id"],
+                fastpath=item.get("fastpath", ""),
+                label_check_complete=item.get("label_check_complete"),
+                human_review_reason=item.get("human_review_reason", ""),
+                human_review_prompt=item.get("human_review_prompt", ""),
+                evidence_caveat=item.get("evidence_caveat", ""),
+                # 仅 shelf 快通道例外本身需要人工优先复核；其它 finding 维持原先默认（避免改变既有语义）。
+                needs_human_review=bool(
+                    item.get("fastpath") == "shelf_visible_region" and item.get("needs_human_review")
+                ),
             )
             finding.rule_id = item.get("rule_id", "")
             finding.evidence_chain = item.get("evidence_chain", [])

@@ -716,6 +716,8 @@ def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]
                     target[key] = row[key]
         label_checks = [row for row in checks if any(key in row for key in label_keys)]
         if label_checks:
+            # 审计溯源：记录该容器对应的原预检行 id（仅用于 shelf 快通道审计，不参与规则判定）。
+            target["_label_precheck_item_id"] = target_id
             spatial_ghs = target.get("ghs_visible") is True
             label_row = max(label_checks, key=lambda row: (
                 row.get("label_check_complete") is True,
@@ -802,6 +804,9 @@ def _adopt_orphan_reagent_checks(
             continue
         pseudo = dict(group[0])
         pseudo["id"] = target_id
+        # 审计溯源：标记这是由孤立预检行升格出的伪容器，并保留原预检 id。
+        pseudo["_orphan_adopted"] = True
+        pseudo["_label_precheck_item_id"] = target_id
         pseudo.setdefault("name", f"容器 {target_id}")
         pseudo["is_reagent"] = True
         pseudo.setdefault("source", source)
@@ -1637,12 +1642,16 @@ def _reagent_rule(
         def add(
             rule_id: str, status: str, severity: str, evidence: str,
             chain: List[Dict[str, Any]], uncertainty: str = "", conf: float = confidence,
+            audit: Optional[Dict[str, Any]] = None,
         ) -> None:
-            candidates.append({
+            candidate = {
                 "rule_id": rule_id, "status": status, "severity": severity,
                 "confidence": conf, "evidence": evidence, "chain": chain,
                 "uncertainty": uncertainty,
-            })
+            }
+            if audit:
+                candidate["audit"] = audit
+            candidates.append(candidate)
 
         def emit_candidates() -> None:
             if not candidates:
@@ -1659,10 +1668,16 @@ def _reagent_rule(
             uncertainty = _join(candidate["uncertainty"] for candidate in candidates if candidate["status"] != "confirmed")
             chain = [entry for candidate in selected_group for entry in candidate["chain"]]
             matched = [candidate["rule_id"] for candidate in candidates]
-            out.append(_make_finding(
+            finding = _make_finding(
                 facts, primary["rule_id"], status, severity, conf, evidence, chain,
                 _location(item), uncertainty, matched, detection=item,
-            ))
+            )
+            # shelf 快通道审计：仅在最终输出的 primary 就是那次“可见区域例外 confirmed”时
+            # 附加顶层审计字段（不改变 status/severity/confidence/evidence）。
+            audit = primary.get("audit")
+            if status == "confirmed" and isinstance(audit, dict):
+                finding.update(audit)
+            out.append(finding)
 
         label_keys = (
             "label_status", "label_check_complete", "label_region_visible",
@@ -1697,7 +1712,10 @@ def _reagent_rule(
                          "ocr_complete": item.get("ocr_complete"), "confidence": label_confidence,
                      })]
 
-            def add_label(status: str, severity: str, evidence: str, uncertainty: str = "") -> None:
+            def add_label(
+                status: str, severity: str, evidence: str, uncertainty: str = "",
+                audit: Optional[Dict[str, Any]] = None,
+            ) -> None:
                 if status == "confirmed" and "未确认" in _norm(item.get("name")):
                     narrow_exempt = (
                         _unconfirmed_label_exemption_enabled()
@@ -1715,8 +1733,12 @@ def _reagent_rule(
                         severity = "uncertain"
                         evidence = "容器试剂身份未确认，不能确认标签管理风险"
                         uncertainty = "需要明确化学试剂身份或危险类别事实"
-                add("RR-REAGENT-LABEL-001", status, severity, evidence, chain,
-                    uncertainty, label_confidence)
+                label_chain = list(chain)
+                if audit and status == "confirmed":
+                    label_chain.append(audit["chain_entry"])
+                add("RR-REAGENT-LABEL-001", status, severity, evidence, label_chain,
+                    uncertainty, label_confidence,
+                    audit=(audit["fields"] if audit and status == "confirmed" else None))
 
             if label_status in {"present", "readable", "clear"} or (not label_status and label_text):
                 pass
@@ -1737,8 +1759,43 @@ def _reagent_rule(
                     add_label("uncertain", "uncertain", "标签区域不可见或未确认，不能据容器整体外观认定无标签",
                               "需要标签区域可见或二次裁剪复核")
                 elif label_region_visible and ghs_visible is False and label_confidence >= 0.9 and item.get("placement") == "shelf":
-                    add_label("confirmed", "medium",
-                               "逐容器预检查确认试剂容器标签缺失/脱落，标签区域可见、无 GHS 反证，且可见区域证据充分")
+                    shelf_evidence = "逐容器预检查确认试剂容器标签缺失/脱落，标签区域可见、无 GHS 反证，且可见区域证据充分"
+                    if not checked:
+                        # 只有“规范化 checked=false”才命中审计例外；checked=true 走普通 confirmed，不加标记。
+                        orphan = bool(item.get("_orphan_adopted"))
+                        linkage = "orphan_adopted" if orphan else "attached_item"
+                        precheck_item_id = str(item.get("_label_precheck_item_id") or item_id)
+                        linked_item_id: Optional[str] = None if orphan else item_id
+                        fastpath_audit = {
+                            "fields": {
+                                "fastpath": "shelf_visible_region",
+                                "label_check_complete": False,
+                                "needs_human_review": True,
+                                "human_review_reason": "shelf_fastpath_incomplete_label_check",
+                                "human_review_prompt": "该 confirmed 使用 shelf 可见区域例外，标签检查不完整。请核对可见标签/GHS 证据、预检行与容器的 attached/orphan 挂接，并检查真实机理是否为分类存放/混放；此人审标记不改变本次 confirmed。",
+                                "evidence_caveat": "visible_region_only_not_full_label_or_storage_mechanism_proof",
+                            },
+                            "chain_entry": {
+                                "fact": "shelf 快通道审计",
+                                "source": "deterministic_rules",
+                                "value": {
+                                    "fastpath": "shelf_visible_region",
+                                    "label_check_complete": False,
+                                    "placement": "shelf",
+                                    "label_region_visible": True,
+                                    "ghs_visible": False,
+                                    "label_confidence": label_confidence,
+                                    "linkage": linkage,
+                                    "precheck_item_id": precheck_item_id,
+                                    "linked_item_id": linked_item_id,
+                                    "review_required": True,
+                                    "decision_effect": "audit_only",
+                                },
+                            },
+                        }
+                        add_label("confirmed", "medium", shelf_evidence, audit=fastpath_audit)
+                    else:
+                        add_label("confirmed", "medium", shelf_evidence)
                 elif checked and ghs_visible is False and (
                     label_region_visible or facts.get("reagent_rechecked") is True
                 ):
@@ -2064,6 +2121,21 @@ def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
                     row.get("uncertainty", ""),
                     "与易燃近热风险合并复核，标签问题不单独升级为 reagent positive",
                 ])
+                # 这里已不再是 confirmed 的 shelf 快通道结论：移除审计字段与审计链，
+                # 避免把“曾经 confirmed 的例外”挂在 uncertain 结果上造成误读。
+                for audit_key in (
+                    "fastpath", "label_check_complete", "human_review_reason",
+                    "human_review_prompt", "evidence_caveat",
+                ):
+                    row.pop(audit_key, None)
+                # 该行由 confirmed 降级而来，原实现 _make_finding 已把它写成 False；恢复原值，
+                # 保证 clean/normal 的既有审计字段完全不变（只移除本次新增的审计载荷）。
+                row["needs_human_review"] = False
+                if isinstance(row.get("evidence_chain"), list):
+                    row["evidence_chain"] = [
+                        entry for entry in row["evidence_chain"]
+                        if not (isinstance(entry, dict) and entry.get("fact") == "shelf 快通道审计")
+                    ]
     findings.extend(flammable_findings)
     findings.extend(_food_rule(facts, items))
     findings.extend(_ppe_rule(facts))
