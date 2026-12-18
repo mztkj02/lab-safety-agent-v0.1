@@ -68,7 +68,8 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "fd.append('sensor_events'" in html
     assert "@media (max-width: 640px)" in html
     assert "prefers-reduced-motion" in html
-    assert 'id="resultBanner" aria-live="polite"' in html
+    assert 'id="resultBanner" aria-live=' not in html
+    assert 'class="banner info" role="status"' in html
     assert "function showResultError" in html
     assert "function resetFileSelection" in html
     assert "setFile(input.files[0]); input.value = ''" in html
@@ -81,8 +82,7 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "文件类型不支持" in html
     assert "bmp / gif / tiff" in html
     assert "mkv / webm" in html
-    assert "imageMimes.has(mime)" in html
-    assert "videoMimes.has(mime)" in html
+    assert r"const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);" in html
 
 
 def test_settings_roundtrip_masks_key(gui_project):

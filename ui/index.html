@@ -277,7 +277,7 @@
     </div>
 
     <div class="panel active" id="panel-result" role="tabpanel" aria-labelledby="tab-result" tabindex="0">
-    <div id="resultBanner" aria-live="polite"></div>
+<div id="resultBanner"></div>
       <div id="risks"><p class="empty">点击左侧「运行分析」开始。</p></div>
     </div>
 
@@ -1309,11 +1309,8 @@ function resetFileSelection() {
 function setFile(file) {
   if (!file) return;
   const name = file.name || '';
-  const mime = (file.type || '').toLowerCase();
-  const imageMimes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/tiff']);
-  const videoMimes = new Set(['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/avi', 'video/webm', 'video/x-matroska']);
-  const isImage = imageMimes.has(mime) || /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
-  const isVideo = videoMimes.has(mime) || /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
+  const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
+  const isVideo = /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
   if (!isImage && !isVideo) {
     resetFileSelection();
     showResultError('文件类型不支持：请选择系统支持的图片或视频格式（jpg / png / webp / gif / bmp / tiff / mp4 / mov / avi / mkv / webm）。');
@@ -1421,10 +1418,10 @@ function renderReport(data) {
     ? `<div class="banner warn"><b>Agent 意见分歧 ${summary.conflict_count} 处</b>：风险分析 Agent 与证据复核 Agent 结论不一致，
         已按保守原则仲裁并记录，详见下方「Agent 意见冲突与仲裁」。</div>` : '';
   if (data.mode === 'mock') {
-    banner.innerHTML = `<div class="banner warn"><b>模拟模式</b>：当前未接入真实视觉模型，
+    banner.innerHTML = `<div class="banner warn" role="status"><b>模拟模式</b>：当前未接入真实视觉模型，
       以下条目仅用于演示系统流程，<b>不能作为识别结论</b>，报告中也已据此标记。</div>` + conflictNote;
   } else {
-    banner.innerHTML = `<div class="banner info">真实模型结果：策略版本 <b>${esc(data.strategy_version)}</b>，
+    banner.innerHTML = `<div class="banner info" role="status">真实模型结果：策略版本 <b>${esc(data.strategy_version)}</b>，
       处理 ${data.frame_count || 1} 帧，模型调用 ${data.model_calls ?? '—'} 次，耗时 ${data.duration_ms ?? '—'} ms。仍须人工复核。</div>`
       + conflictNote;
   }
