@@ -53,6 +53,9 @@ def main():
              "request_reason_codes": Counter(), "request_risk_types": Counter(), "skip_reason_codes": Counter()}
     groups = {}
     per_risk = defaultdict(Counter)
+    nobbx_by_risk_status = Counter()
+    nobbx_by_group = Counter()
+    nobbx_locations = defaultdict(Counter)
     for name, rel, expected in GROUPS:
         files = sorted((ROOT / rel).glob("*_report.json"))
         g = {"expected": expected, "reports": len(files), "samples": 0, "samples_with_requests": 0, "findings": 0,
@@ -84,6 +87,16 @@ def main():
             g["request_reason_codes"].update(r["reason_code"] for r in rf)
             g["request_risk_types"].update(r["risk_type"] for r in rf)
             g["skip_reason_codes"].update(x["reason_code"] for x in skipped)
+            for x in skipped:
+                if x["reason_code"] != "no_reliable_bbox":
+                    continue
+                ref = x["finding_ref"]
+                row = rows[ref["index"]] if ref.get("index", -1) < len(rows) else {}
+                rt = str(ref.get("risk_type") or "?")
+                st = str(row.get("status") or "?")
+                nobbx_by_risk_status[(rt, st)] += 1
+                nobbx_by_group[(name, rt, st)] += 1
+                nobbx_locations[rt][str(row.get("location") or "?")] += 1
             for r in rf:
                 per_risk[r["risk_type"]].update({"requests": 1, "reason_" + r["reason_code"]: 1})
             all_reports.append({"group": name, "sample_id": sid, "image_read": size is not None,
@@ -119,6 +132,13 @@ def main():
         "groups": {k: export(v) for k, v in groups.items()},
         "overall": export(total),
         "by_risk_type": {k: dict(v) for k, v in sorted(per_risk.items())},
+        "no_reliable_bbox_breakdown": {
+            "total": sum(nobbx_by_risk_status.values()),
+            "by_risk_status": {f"{rt}|{st}": n for (rt, st), n in sorted(nobbx_by_risk_status.items(), key=lambda kv: (-kv[1], kv[0]))},
+            "by_group_risk_status": {f"{g}|{rt}|{st}": n for (g, rt, st), n in sorted(nobbx_by_group.items(), key=lambda kv: (-kv[1], kv[0]))},
+            "locations_top10_by_risk": {rt: dict(c.most_common(10)) for rt, c in sorted(nobbx_locations.items())},
+            "note": "no_reliable_bbox means finding had no usable bbox/bbox_xyxy/zone_bbox/numeric zone; location strings like '图片中心' are NOT treated as reliable geometry. Counts are plan-level diagnostics, not recall/FPR.",
+        },
         "samples": all_reports,
         "boundaries": [
             "零 API、零图片裁剪、零 OCR；仅执行纯规划函数 plan_active_evidence。",
@@ -147,6 +167,20 @@ def main():
     for name in ("clean", "normal", "real_ehs"):
         g = groups[name]; sk = g["skip_reason_codes"]
         lines.append(f"| {name} | {g['reports']} | {g['findings']} | {g['samples_with_requests']} | {g['requests']} | {g['requests']/g['samples']*100:.1f} | {g['skipped']} | {sk.get('no_reliable_bbox',0)} | {sk.get('max_requests',0)} | {sk.get('not_triggered',0)} |")
+    nb = results["no_reliable_bbox_breakdown"]
+    lines += ["", "## `no_reliable_bbox` 分布（为什么主动取证还不够）", "", f"合计 **{nb['total']}** 条 finding；按风险类型/状态：", "", "| risk_type | status | 条数 |", "|---|---|---:|"]
+    for key, n in nb["by_risk_status"].items():
+        rt, st = key.split("|", 1)
+        lines.append(f"| {rt} | {st} | {n} |")
+    lines += ["", "按样本组：", "", "| 组 | risk_type | status | 条数 |", "|---|---|---|---:|"]
+    for key, n in nb["by_group_risk_status"].items():
+        part = key.split("|")
+        if len(part) == 3:
+            lines.append(f"| {part[0]} | {part[1]} | {part[2]} | {n} |")
+    lines += ["", "高频 location（仅作诊断，**不当 bbox/zone 使用**）：", ""]
+    for rt, locs in nb["locations_top10_by_risk"].items():
+        items = "、".join(f"{k}×{v}" for k, v in list(locs.items())[:7])
+        lines.append(f"- **{rt}**：{items}")
     lines += ["", "## 结论与边界", "",
               "- 该 dry-run 能回答“有多少不确定项**可定位**且值得定向重问”；不能回答“重问后提升多少召回”。",
               "- 大量 `no_reliable_bbox` 意味着 real 报告的 finding 多数没有可用坐标；接入时靠检测/人员框或明确 zone 才能主动裁剪，不能盲裁。",

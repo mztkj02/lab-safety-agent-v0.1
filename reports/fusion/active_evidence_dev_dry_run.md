@@ -46,6 +46,49 @@
 | normal | 30 | 65 | 2 | 3 | 10.0 | 62 | 12 | 0 | 4 |
 | real_ehs | 19 | 65 | 4 | 6 | 31.6 | 59 | 17 | 5 | 22 |
 
+## `no_reliable_bbox` 分布（为什么主动取证还不够）
+
+合计 **105** 条 finding；按风险类型/状态：
+
+| risk_type | status | 条数 |
+|---|---|---:|
+| ppe_missing | uncertain | 42 |
+| spill_or_obstruction | uncertain | 26 |
+| ppe_missing | confirmed | 14 |
+| reagent_management | uncertain | 10 |
+| spill_or_obstruction | confirmed | 6 |
+| ppe_missing | warning | 3 |
+| reagent_management | confirmed | 3 |
+| flammable_near_heat | uncertain | 1 |
+
+按样本组：
+
+| 组 | risk_type | status | 条数 |
+|---|---|---|---:|
+| clean | ppe_missing | uncertain | 37 |
+| clean | spill_or_obstruction | uncertain | 16 |
+| clean | ppe_missing | confirmed | 6 |
+| clean | spill_or_obstruction | confirmed | 6 |
+| real_ehs | ppe_missing | confirmed | 6 |
+| real_ehs | spill_or_obstruction | uncertain | 6 |
+| clean | reagent_management | uncertain | 5 |
+| normal | ppe_missing | uncertain | 5 |
+| normal | spill_or_obstruction | uncertain | 4 |
+| real_ehs | reagent_management | uncertain | 4 |
+| clean | ppe_missing | warning | 3 |
+| clean | reagent_management | confirmed | 2 |
+| normal | ppe_missing | confirmed | 2 |
+| clean | flammable_near_heat | uncertain | 1 |
+| normal | reagent_management | uncertain | 1 |
+| real_ehs | reagent_management | confirmed | 1 |
+
+高频 location（仅作诊断，**不当 bbox/zone 使用**）：
+
+- **flammable_near_heat**：画面(30%,50%)×1
+- **ppe_missing**：图片中心×7、画面中心×5、实验室中央×4、画面中央×4、图片右侧×2、操作台前×2、左上角×2
+- **reagent_management**：右下角×2、右侧×2、bulging_02.png×1、food_02.png×1、左上角×1、左下角×1、冰箱下层中间×1
+- **spill_or_obstruction**：化学实验室中央×9、右侧冰箱前×2、化学实验室入口处×2、实验室中央×2、右侧×2、central-right×1、厨房台面上×1
+
 ## 结论与边界
 
 - 该 dry-run 能回答“有多少不确定项**可定位**且值得定向重问”；不能回答“重问后提升多少召回”。
