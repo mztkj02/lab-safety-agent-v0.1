@@ -97,6 +97,10 @@ def _zone(value: Any, width: int, height: int) -> Dict[str, Any]:
     location = value.get("location")
     if not isinstance(location, str) or not location.strip():
         raise SidecarError("zone.location must be a non-empty string")
+    if location.strip().casefold() in {
+        "unknown", "unclear", "unspecified", "未知", "不详", "无法确定",
+    }:
+        raise SidecarError("zone.location must identify a visible region")
     bbox = value.get("bbox_xyxy")
     if not isinstance(bbox, list) or len(bbox) != 4:
         raise SidecarError("zone.bbox_xyxy must be a four-number array")
@@ -202,19 +206,34 @@ def load_sidecar(
 def observation_to_fact(
     facts: Mapping[str, Any],
     observations: Optional[Any] = None,
+    *,
+    image_sha256: str,
+    source_image: str,
+    image_size: Sequence[Any],
 ) -> Dict[str, Any]:
-    """Return a deep-copied facts mapping with only storage_observations added.
+    """Return facts with validated storage observations added, never overwriting input.
 
-    ``observation_to_fact(obs)`` is accepted for the single-observation form in
-    the design document; the two-argument form preserves existing input facts.
+    The single-observation shorthand ``observation_to_fact(obs, ...)`` is only
+    accepted when the first argument actually looks like an observation. Calling
+    ``observation_to_fact(facts, None)`` is an error, not an implicit reset.
     """
     if observations is None:
+        if not isinstance(facts, Mapping) or not any(
+            key in facts for key in ("source", "check_type", "zone")
+        ):
+            raise SidecarError("observations is required")
         observations = [facts]
         facts = {}
     if not isinstance(facts, Mapping):
         raise SidecarError("facts must be an object")
     if "storage_observations" in facts:
         raise SidecarError("facts.storage_observations already exists; refusing to overwrite it")
+    expected_sha = _image_sha(image_sha256)
+    if not isinstance(source_image, str) or not source_image:
+        raise SidecarError("source_image must be a non-empty string")
+    if facts.get("source_image") not in (None, source_image):
+        raise SidecarError("facts.source_image does not match source_image")
+    width, height = _image_size(image_size)
     if isinstance(observations, Mapping):
         observations = [observations]
     try:
@@ -222,16 +241,12 @@ def observation_to_fact(
     except TypeError as exc:
         raise SidecarError("observations must be an observation or an iterable of observations") from exc
     normalized: List[Dict[str, Any]] = []
+    seen_ids = set()
     for index, raw in enumerate(rows):
-        if not isinstance(raw, Mapping):
-            raise SidecarError(f"observations[{index}] must be an object")
-        obs = copy.deepcopy(dict(raw))
-        try:
-            for field in TRI_STATE_FIELDS:
-                obs[field] = normalize_tri_state(obs.get(field))
-            obs["subject_instance_ids"] = _subject_ids(obs.get("subject_instance_ids", []))
-        except SidecarError as exc:
-            raise SidecarError(f"observations[{index}]: {exc}") from exc
+        obs = _normalize_observation(raw, expected_sha, source_image, width, height, index)
+        if obs["observation_id"] in seen_ids:
+            raise SidecarError(f"duplicate observation_id: {obs['observation_id']}")
+        seen_ids.add(obs["observation_id"])
         normalized.append(obs)
     result = copy.deepcopy(dict(facts))
     result["storage_observations"] = normalized

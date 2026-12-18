@@ -18,8 +18,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - shelf fast-path audit fields implemented (task-11): `fastpath`, `label_check_complete=false`, `needs_human_review=true`, stable reason/caveat and `deterministic_rules` audit chain, propagated through RiskFinding/agents/arbitration; decision unchanged on 189 dev reports (only ehs_023 gains audit). Storage sidecar design (task-12) is design-only; shelf retirement remains on hold.
 - Shelf audit UI (task-14): only the strict shelf-fastpath triple condition displays the human-review audit block; ordinary findings unchanged. Real browser smoke confirms the audit block and all existing upload/drop/focus behavior.
 - Storage sidecar adapter (task-13): pure-function schema/tri-state/ID validation, additive fact conversion and summary; default shadow/off, no production hook. 43 adapter tests; not a storage cutover.
+- Storage adapter boundary hardening (task-15 follow-up): `observation_to_fact` now requires `image_sha256/source_image/image_size` and reuses `_normalize_observation` for single/list forms, rejects duplicate IDs, explicit-None ambiguity, untrusted source/check_type and unknown zone. 53 sidecar tests; no storage production hook.
 - blind_v2 human-review inputs: hard-disagreement contact sheet (`2ab038e`), blank review template (`62a32b9`), and prioritized provisional-no miss-review queue (`b28fb32`). These are **not** gold or new blind results.
-- Full regression at last run: **943 passed / 2 skipped / 2 xfailed** (default-off paths; includes forecast serialization fallback regression, shelf audit and storage sidecar tests).
+- Full regression at last run: **953 passed / 2 skipped / 2 xfailed** (default-off paths; includes forecast serialization fallback regression, shelf audit and storage sidecar boundary tests).
 
 ## Rollback
 

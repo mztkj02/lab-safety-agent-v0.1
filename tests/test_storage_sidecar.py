@@ -66,6 +66,17 @@ def make_sidecar(observations=None, **overrides):
     return sidecar
 
 
+def to_fact(facts_or_observation, observations=None):
+    """Pass the same image context required by the production adapter."""
+    return observation_to_fact(
+        facts_or_observation,
+        observations,
+        image_sha256=IMAGE_SHA,
+        source_image="frame.jpg",
+        image_size=IMAGE_SIZE,
+    )
+
+
 def write_and_load(tmp_path, sidecar, expected_sha=IMAGE_SHA, image_size=IMAGE_SIZE):
     path = tmp_path / "sidecar.json"
     path.write_text(json.dumps(sidecar, ensure_ascii=False), encoding="utf-8")
@@ -175,7 +186,7 @@ def test_observation_to_fact_only_adds_storage_observations():
     }
     original = copy.deepcopy(facts)
     obs = make_observation(subject_instance_ids=["z", "a"], mixed_storage_observed=None)
-    result = observation_to_fact(facts, [obs])
+    result = to_fact(facts, [obs])
     assert facts == original
     assert result["items"] == facts["items"]
     assert result["reagent_checks"] == facts["reagent_checks"]
@@ -185,14 +196,14 @@ def test_observation_to_fact_only_adds_storage_observations():
 
 
 def test_single_observation_design_form_returns_additive_facts():
-    result = observation_to_fact(make_observation())
+    result = to_fact(make_observation())
     assert set(result) == {"storage_observations"}
     assert len(result["storage_observations"]) == 1
 
 
 def test_existing_storage_observations_are_never_overwritten():
     with pytest.raises(SidecarError, match="refusing to overwrite"):
-        observation_to_fact({"storage_observations": [{"observation_id": "keep"}]}, [])
+        to_fact({"storage_observations": [{"observation_id": "keep"}]}, [])
 
 
 def test_summary_counts_complete_unknown_confirmed_and_rate():
@@ -221,7 +232,7 @@ def test_positive_bagged_and_dense_observations_keep_independent_fields(bagged, 
         bagged_containers_mixed=bagged,
         disordered_accumulation_observed=disordered,
     )
-    stored = observation_to_fact({}, obs)["storage_observations"][0]
+    stored = to_fact({}, obs)["storage_observations"][0]
     assert stored["bagged_containers_mixed"] is bagged
     assert stored["disordered_accumulation_observed"] is disordered
     assert stored["zone"]["bbox_xyxy"] == [120, 300, 520, 610]
@@ -231,7 +242,7 @@ def test_positive_bagged_and_dense_observations_keep_independent_fields(bagged, 
 def test_occlusion_unknown_is_not_turned_into_visible_mixing_or_no_segregation():
     obs = make_observation(mixed_storage_observed=None)
     del obs["segregation_visible"]
-    stored = observation_to_fact({}, obs)["storage_observations"][0]
+    stored = to_fact({}, obs)["storage_observations"][0]
     assert stored["mixed_storage_observed"] == "unknown"
     assert stored["segregation_visible"] == "unknown"
 
@@ -241,7 +252,7 @@ def test_non_reagent_area_remains_false_despite_free_text():
         chemical_reagent_present=False,
         evidence="纸盒、水杯、空玻璃器械和塑料袋；文本提到混放。",
     )
-    stored = observation_to_fact({}, obs)["storage_observations"][0]
+    stored = to_fact({}, obs)["storage_observations"][0]
     assert stored["chemical_reagent_present"] is False
     assert stored["evidence"] == obs["evidence"]
 
@@ -249,7 +260,7 @@ def test_non_reagent_area_remains_false_despite_free_text():
 def test_plastic_bag_text_does_not_fill_missing_storage_evidence():
     obs = make_observation(mixed_storage_observed=None, same_storage_zone=None)
     obs["evidence"] = "只见塑料袋，瓶子数量多，存在溢出风险。"
-    stored = observation_to_fact({}, obs)["storage_observations"][0]
+    stored = to_fact({}, obs)["storage_observations"][0]
     assert stored["mixed_storage_observed"] == "unknown"
     assert stored["same_storage_zone"] == "unknown"
     assert "spill_or_obstruction" not in stored
@@ -285,7 +296,7 @@ def test_example_inventory_is_not_connected_to_unverified_observation():
         inventory_id=None,
         evidence="示例 inventory 提醒不能作为该可见区域的化学身份。",
     )
-    result = observation_to_fact(facts, obs)
+    result = to_fact(facts, obs)
     stored = result["storage_observations"][0]
     assert facts == original
     assert result["inventory"] == original["inventory"]
@@ -297,6 +308,61 @@ def test_example_inventory_is_not_connected_to_unverified_observation():
 
 def test_label_only_facts_are_preserved_with_empty_storage_axis():
     facts = {"reagent_checks": [{"check_type": "label", "label_status": "missing"}]}
-    result = observation_to_fact(facts, [])
+    result = to_fact(facts, [])
     assert result["reagent_checks"] == facts["reagent_checks"]
     assert result["storage_observations"] == []
+
+
+@pytest.mark.parametrize("overrides", [
+    {"source": "vlm"},
+    {"check_type": "label"},
+    {"source_image": "other.jpg"},
+    {"confidence": 1.1},
+])
+def test_fact_adapter_rejects_untrusted_observation(overrides):
+    obs = make_observation(**overrides)
+    with pytest.raises(SidecarError):
+        to_fact({}, obs)
+
+
+def test_fact_adapter_rejects_arbitrary_observation_id():
+    obs = make_observation()
+    obs["observation_id"] = "obs_arbitrary"
+    with pytest.raises(SidecarError, match="deterministic"):
+        to_fact({}, obs)
+
+
+def test_fact_adapter_rejects_duplicate_observation_ids():
+    obs = make_observation()
+    with pytest.raises(SidecarError, match="duplicate observation_id"):
+        to_fact({}, [obs, copy.deepcopy(obs)])
+
+
+def test_fact_adapter_rejects_explicit_none_for_facts_instead_of_resetting():
+    facts = {"source_image": "frame.jpg", "items": [{"id": "keep"}]}
+    with pytest.raises(SidecarError, match="observations is required"):
+        to_fact(facts, None)
+
+
+def test_fact_adapter_rejects_unknown_zone_location():
+    obs = make_observation(zone={"location": "unknown", "bbox_xyxy": [1, 2, 30, 40]})
+    with pytest.raises(SidecarError, match="visible region"):
+        to_fact({}, obs)
+
+
+def test_fact_adapter_rejects_facts_source_image_mismatch():
+    obs = make_observation()
+    with pytest.raises(SidecarError, match="facts.source_image"):
+        to_fact({"source_image": "actual.jpg", "items": []}, obs)
+
+
+def test_fact_adapter_valid_input_is_deep_copied_and_only_adds_storage_axis():
+    obs = make_observation()
+    original_obs = copy.deepcopy(obs)
+    facts = {"source_image": "frame.jpg", "items": [{"id": "keep"}]}
+    original_facts = copy.deepcopy(facts)
+    result = to_fact(facts, [obs])
+    assert facts == original_facts
+    assert obs == original_obs
+    assert result["items"] == facts["items"]
+    assert result["storage_observations"][0]["observation_id"] == obs["observation_id"]
