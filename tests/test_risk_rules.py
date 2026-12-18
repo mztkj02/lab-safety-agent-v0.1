@@ -948,6 +948,123 @@ def test_reagent_label_conflict_present_vs_missing_detached():
         assert "冲突" in finding["uncertainty"]
 
 
+_UNCONFIRMED_LABEL_ENV = "SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION"
+
+
+def _unconfirmed_label_facts(**check_overrides):
+    check = {
+        "item_id": "bottle", "check_type": "label", "source": "label_precheck",
+        "confidence": 0.8, "label_status": "illegible", "label_check_complete": True,
+        "label_region_visible": True, "ghs_visible": False, "label_text": "",
+    }
+    check.update(check_overrides)
+    return {
+        "items": [item(
+            "bottle", "reagent", "未确认试剂", confidence=0.8, source="vlm_unconfirmed",
+            evidence="棕色瓶子，蓝色盖子，白色标签", location="试剂柜",
+        )],
+        "reagent_checks": [check],
+    }
+
+
+def test_unconfirmed_reagent_label_exemption_default_off(monkeypatch):
+    monkeypatch.delenv(_UNCONFIRMED_LABEL_ENV, raising=False)
+    finding = only(evaluate_risk(_unconfirmed_label_facts()), "reagent_management")
+    assert finding["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert finding["status"] == "uncertain"
+    assert "身份未确认" in finding["evidence"]
+
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "0")
+    assert only(evaluate_risk(_unconfirmed_label_facts()), "reagent_management")["status"] == "uncertain"
+
+
+@pytest.mark.parametrize("overrides", [
+    {"label_status": "illegible"},
+    {"label_status": "missing/detached"},
+    {"label_status": "illegible", "label_check_complete": False, "all_sides_checked": True},
+])
+def test_unconfirmed_reagent_label_exemption_on_only_when_all_conditions_met(monkeypatch, overrides):
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
+    finding = only(evaluate_risk(_unconfirmed_label_facts(**overrides)), "reagent_management")
+    assert finding["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert finding["status"] == "confirmed"
+    assert finding["severity"] == "medium"
+
+
+@pytest.mark.parametrize("overrides", [
+    {"source": "manual"},
+    {"source": "vlm", "check_type": "label"},
+    {"source": "vlm", "check_type": "comment"},
+])
+def test_unconfirmed_reagent_label_exemption_requires_trusted_label_precheck(monkeypatch, overrides):
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
+    finding = only(evaluate_risk(_unconfirmed_label_facts(**overrides)), "reagent_management")
+    assert finding["status"] == "uncertain"
+
+
+@pytest.mark.parametrize("overrides", [
+    {"label_check_complete": False},
+    {"label_region_visible": False},
+    {"ghs_visible": True},
+    {"ghs_visible": None},
+    {"confidence": 0.69},
+])
+def test_unconfirmed_reagent_label_exemption_requires_each_completeness_condition(monkeypatch, overrides):
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
+    finding = only(evaluate_risk(_unconfirmed_label_facts(**overrides)), "reagent_management")
+    assert finding["status"] == "uncertain"
+
+
+@pytest.mark.parametrize("evidence", [
+    "烧杯内透明液体，标签模糊",
+    "量筒内透明液体，标签模糊",
+    "洗瓶，标签模糊",
+    "喷雾瓶，标签模糊",
+    "酒精喷壶，标签模糊",
+    "塑料桶，标签模糊",
+])
+def test_unconfirmed_reagent_label_exemption_rejects_weak_or_fuel_like_containers(monkeypatch, evidence):
+    from risk_rules import _fuel_like_container, _reagent_container_evidence
+
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
+    facts = _unconfirmed_label_facts()
+    facts["items"][0]["evidence"] = evidence
+    facts["items"][0]["observation"] = evidence
+    if any(cue in evidence for cue in ("烧杯", "量筒", "洗瓶")):
+        assert _reagent_container_evidence(facts["items"][0]) is False
+    else:
+        assert _reagent_container_evidence(facts["items"][0]) is True
+        assert _fuel_like_container(facts["items"][0]) is True
+    assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
+
+
+def test_unconfirmed_reagent_label_exemption_does_not_touch_open_rule(monkeypatch):
+    # The existing open branch intentionally `continue`s before emitting a finding for
+    # an unconfirmed container; the exemption must leave that behavior byte-for-byte unchanged.
+    facts = _unconfirmed_label_facts(label_check_complete=False)
+    facts["items"][0]["open"] = True
+    monkeypatch.delenv(_UNCONFIRMED_LABEL_ENV, raising=False)
+    off = evaluate_risk(facts)
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
+    on = evaluate_risk(facts)
+    assert on == off
+    assert not any(row["status"] == "confirmed" for row in on)
+
+
+def test_unconfirmed_reagent_label_exemption_does_not_bypass_conflict_gate(monkeypatch):
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
+    facts = _unconfirmed_label_facts(
+        label_status="present", label_text="Ethanol", ghs_visible=True, confidence=0.99,
+    )
+    facts["reagent_checks"].append({
+        **facts["reagent_checks"][0], "label_status": "missing/detached",
+        "label_text": "", "ghs_visible": False, "confidence": 1.0,
+    })
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["status"] == "uncertain"
+    assert "冲突" in finding["uncertainty"]
+
+
 def test_spatial_ghs_blocks_missing_label_confirmation():
     facts = reagent_label_facts()
     facts["items"][0]["bbox_xyxy"] = [10, 10, 100, 100]

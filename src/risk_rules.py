@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import copy
 import math
+import os
 import re
 from collections.abc import Mapping
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -481,6 +482,60 @@ def _looks_like_reagent_container(row: Mapping[str, Any]) -> bool:
     return any(cue in text for cue in cues) or (
         "塑料" in text and "瓶" in text and any(cue in text for cue in ("大", "容量", "溶剂", "试剂", "桶"))
     )
+
+
+_UNCONFIRMED_LABEL_EXEMPTION_ENV = "SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION"
+_REAGENT_STRONG_CUES = (
+    "样品瓶", "试剂瓶", "棕色瓶", "广口瓶", "塑料瓶", "透明瓶", "小瓶", "大瓶",
+    "方瓶", "方桶", "试剂桶", "溶剂桶", "储液桶", "试剂容器", "喷雾瓶", "喷壶",
+    "塑料桶", "桶内", "带盖瓶", "试剂瓶装", "瓶身",
+)
+_REAGENT_WEAK_VESSELS = (
+    "烧杯", "锥形瓶", "试管", "量筒", "圆底烧瓶", "容量瓶", "培养皿", "玻璃装置",
+    "玻璃管", "洗瓶", "烧瓶", "量杯", "比色管", "容器", "连接玻璃", "玻璃部件",
+)
+_FUEL_LIKE_CUES = (
+    "洗瓶", "喷雾瓶", "喷壶", "酒精喷壶", "塑料桶", "塑料大瓶", "带红盖大瓶", "塑料方桶",
+)
+
+
+def _unconfirmed_label_exemption_enabled() -> bool:
+    """Opt-in, default-off safety experiment for an unconfirmed reagent label."""
+    return (os.getenv(_UNCONFIRMED_LABEL_EXEMPTION_ENV) or "").strip().lower() in {"1", "true", "on", "yes"}
+
+
+def _item_text(row: Mapping[str, Any]) -> str:
+    return _norm(" ".join(str(row.get(key) or "") for key in (
+        "evidence", "location", "label_text", "observation", "name",
+    )))
+
+
+def _reagent_container_evidence(row: Mapping[str, Any]) -> bool:
+    """v0.13-compatible evidence gate: ordinary weak vessels are not reagent containers."""
+    evidence = _norm(" ".join(str(row.get(key) or "") for key in (
+        "evidence", "label_text", "observation",
+    )))
+    text = _item_text(row)
+    if not evidence:
+        evidence = _norm(" ".join(str(row.get(key) or "") for key in ("location", "name")))
+    if not evidence:
+        return True
+    if any(cue in evidence for cue in _REAGENT_STRONG_CUES):
+        return True
+    if any(cue in evidence for cue in _REAGENT_WEAK_VESSELS):
+        return False
+    if not _norm(row.get("evidence")):
+        if any(cue in text for cue in _REAGENT_STRONG_CUES):
+            return True
+        if any(cue in text for cue in _REAGENT_WEAK_VESSELS):
+            return False
+        return True
+    return True
+
+
+def _fuel_like_container(row: Mapping[str, Any]) -> bool:
+    text = _item_text(row)
+    return any(cue in text for cue in _FUEL_LIKE_CUES)
 
 
 def _is_food(row: Mapping[str, Any]) -> bool:
@@ -1618,10 +1673,22 @@ def _reagent_rule(
 
             def add_label(status: str, severity: str, evidence: str, uncertainty: str = "") -> None:
                 if status == "confirmed" and "未确认" in _norm(item.get("name")):
-                    status = "uncertain"
-                    severity = "uncertain"
-                    evidence = "容器试剂身份未确认，不能确认标签管理风险"
-                    uncertainty = "需要明确化学试剂身份或危险类别事实"
+                    narrow_exempt = (
+                        _unconfirmed_label_exemption_enabled()
+                        and label_source == "label_precheck"
+                        and label_trusted
+                        and checked
+                        and label_region_visible
+                        and ghs_visible is False
+                        and _enough(label_confidence)
+                        and _reagent_container_evidence(item)
+                        and not _fuel_like_container(item)
+                    )
+                    if not narrow_exempt:
+                        status = "uncertain"
+                        severity = "uncertain"
+                        evidence = "容器试剂身份未确认，不能确认标签管理风险"
+                        uncertainty = "需要明确化学试剂身份或危险类别事实"
                 add("RR-REAGENT-LABEL-001", status, severity, evidence, chain,
                     uncertainty, label_confidence)
 
