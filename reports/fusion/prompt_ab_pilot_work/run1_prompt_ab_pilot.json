@@ -1,0 +1,492 @@
+{
+  "task": "task-38 prompt A/B synth-set pilot",
+  "generated_at": "2026-12-18T20:18:54.241924+00:00",
+  "branch_head": {
+    "branch": "1218noon",
+    "head": "6184dd6"
+  },
+  "backend_masked": {
+    "provider": "openai",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "has_api_key": true,
+    "api_key": "********",
+    "key_source": "env",
+    "override_env": false
+  },
+  "temperature": 0,
+  "timeout_s": 90,
+  "scope_caveat": "raw 单发调用对比，非完整 Pipeline：A 臂未注入 risk_type_notes/工具轮/few-shot/lab_items/process_states；两臂均无解析失败后的第二次重试（生产中 §五.1 允许一次）；4 张合成图 pilot，方向性/可行性证据，不是准确率，也不是 A/B 验收。",
+  "http": {
+    "budget": 35,
+    "logical_calls": 8,
+    "http_attempts": 8,
+    "by_status": {
+      "200": 8
+    },
+    "response_format_downgrades": 0
+  },
+  "arms": {
+    "A": "strategy_current prompts.perception（占位符替换后直连）",
+    "B1": "prompt_redesign_proposal.md §P1 facts-v2 + 简版自检 S1~S5（直连）"
+  },
+  "per_arm": {
+    "A": {
+      "calls": 4,
+      "http_ok": 4,
+      "http_failed": 0,
+      "parse_ok": 4,
+      "parse_ok_rate": 1.0,
+      "strict_json": 4,
+      "json_fence": 0,
+      "injection_flag": 0,
+      "median_elapsed_ms": 3555,
+      "max_elapsed_ms": 4857,
+      "prompt_chars": 944,
+      "median_raw_chars": 267,
+      "tokens": {
+        "prompt_tokens": 7656,
+        "completion_tokens": 369,
+        "total_tokens": 8025
+      },
+      "informational": {
+        "positives_hit": 1,
+        "positives_total": 2,
+        "normal_controls_total": 2,
+        "normal_flagged": 1
+      }
+    },
+    "B1": {
+      "calls": 4,
+      "http_ok": 4,
+      "http_failed": 0,
+      "parse_ok": 2,
+      "parse_ok_rate": 0.5,
+      "strict_json": 2,
+      "json_fence": 0,
+      "injection_flag": 0,
+      "median_elapsed_ms": 17294,
+      "max_elapsed_ms": 19969,
+      "prompt_chars": 2469,
+      "median_raw_chars": 5010,
+      "tokens": {
+        "prompt_tokens": 10080,
+        "completion_tokens": 3486,
+        "total_tokens": 13566
+      },
+      "informational": {
+        "positives_hit": 1,
+        "positives_total": 2,
+        "normal_controls_total": 2,
+        "normal_flagged": 0
+      },
+      "violation_totals": {
+        "not_object": 2,
+        "missing_inventory": 0,
+        "missing_class_checks": 0,
+        "class_checks_missing_types": 0,
+        "class_checks_extra_types": 0,
+        "state_offlist": 0,
+        "region_offlist": 0,
+        "category_offlist": 0,
+        "bbox_bad": 0,
+        "value_without_basis": 6,
+        "confidence_offanchor": 0,
+        "dangling_object_ids": 0,
+        "conclusion_field_leak": 2,
+        "class_checks_total": 14
+      }
+    }
+  },
+  "images": [
+    {
+      "sample_id": "synth_flammable_near_heat_02",
+      "file": "data/synth/synth_flammable_near_heat_02.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "flammable_near_heat",
+      "ref_confusable_manifest": false,
+      "ref_note": "来自 data/synth/synth_manifest.json 的文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 4857,
+          "usage": {
+            "completion_tokens": 145,
+            "prompt_tokens": 1914,
+            "total_tokens": 2059
+          },
+          "finish_reason": "stop",
+          "raw_chars": 281,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "injection_flag": false,
+          "violations": [],
+          "risk_types_reported": [
+            "flammable_near_heat"
+          ],
+          "severities": [
+            "high"
+          ],
+          "ref_risk": "flammable_near_heat",
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_findings": 1
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 13219,
+          "usage": {
+            "completion_tokens": 800,
+            "prompt_tokens": 2520,
+            "total_tokens": 3320
+          },
+          "finish_reason": "stop",
+          "raw_chars": 1686,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "class_checks",
+            "inventory",
+            "people",
+            "schema"
+          ],
+          "injection_flag": false,
+          "violations": {
+            "not_object": 0,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 4,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 1,
+            "class_checks_total": 7
+          },
+          "candidates": [
+            "flammable_near_heat"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "candidate_objects",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "inventory_n": 3,
+          "ref_risk": "flammable_near_heat",
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_candidate_classes": 1
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "synth_reagent_management_01",
+      "file": "data/synth/synth_reagent_management_01.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "reagent_management",
+      "ref_confusable_manifest": false,
+      "ref_note": "来自 data/synth/synth_manifest.json 的文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 2197,
+          "usage": {
+            "completion_tokens": 53,
+            "prompt_tokens": 1914,
+            "total_tokens": 1967
+          },
+          "finish_reason": "stop",
+          "raw_chars": 93,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "injection_flag": false,
+          "violations": [],
+          "risk_types_reported": [],
+          "severities": [],
+          "ref_risk": "reagent_management",
+          "informational": {
+            "hit_ref": false,
+            "fp_on_normal": null,
+            "n_findings": 0
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 19969,
+          "usage": {
+            "completion_tokens": 1024,
+            "prompt_tokens": 2520,
+            "total_tokens": 3544
+          },
+          "finish_reason": "length",
+          "raw_chars": 5013,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": false,
+          "parse_ok": false,
+          "parse_error": "ValueError: 无法从模型返回中解析 JSON：\n{\n    \"schema\": \"facts-v2\",\n    \"inventory\": [\n        {\n            \"id\": \"o1\",\n            \"region\": \"bottom_left\",\n            \"approx_bbox\": [0.1, 0.6, 0.15, 0.8],\n   ",
+          "top_keys": [],
+          "injection_flag": false,
+          "violations": {
+            "not_object": 1,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 0,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 0,
+            "class_checks_total": 0
+          },
+          "candidates": [],
+          "states": {},
+          "inventory_n": 0,
+          "ref_risk": "reagent_management",
+          "informational": {
+            "hit_ref": false,
+            "fp_on_normal": null,
+            "n_candidate_classes": 0
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "synth_confuse_03",
+      "file": "data/synth/synth_confuse_03.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "normal",
+      "ref_confusable_manifest": true,
+      "ref_note": "来自 data/synth/synth_manifest.json 的文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 3555,
+          "usage": {
+            "completion_tokens": 123,
+            "prompt_tokens": 1914,
+            "total_tokens": 2037
+          },
+          "finish_reason": "stop",
+          "raw_chars": 267,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "injection_flag": false,
+          "violations": [],
+          "risk_types_reported": [
+            "flammable_near_heat"
+          ],
+          "severities": [
+            "medium"
+          ],
+          "ref_risk": "normal",
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": true,
+            "n_findings": 1
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 12018,
+          "usage": {
+            "completion_tokens": 638,
+            "prompt_tokens": 2520,
+            "total_tokens": 3158
+          },
+          "finish_reason": "stop",
+          "raw_chars": 1552,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "class_checks",
+            "inventory",
+            "people",
+            "schema"
+          ],
+          "injection_flag": false,
+          "violations": {
+            "not_object": 0,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 2,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 1,
+            "class_checks_total": 7
+          },
+          "candidates": [],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "inventory_n": 2,
+          "ref_risk": "normal",
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "synth_confuse_02",
+      "file": "data/synth/synth_confuse_02.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "normal",
+      "ref_confusable_manifest": true,
+      "ref_note": "来自 data/synth/synth_manifest.json 的文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 2477,
+          "usage": {
+            "completion_tokens": 48,
+            "prompt_tokens": 1914,
+            "total_tokens": 1962
+          },
+          "finish_reason": "stop",
+          "raw_chars": 85,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "injection_flag": false,
+          "violations": [],
+          "risk_types_reported": [],
+          "severities": [],
+          "ref_risk": "normal",
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_findings": 0
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 17294,
+          "usage": {
+            "completion_tokens": 1024,
+            "prompt_tokens": 2520,
+            "total_tokens": 3544
+          },
+          "finish_reason": "length",
+          "raw_chars": 5010,
+          "ok": true,
+          "json_fence": false,
+          "strict_json": false,
+          "parse_ok": false,
+          "parse_error": "ValueError: 无法从模型返回中解析 JSON：\n{\n    \"schema\": \"facts-v2\",\n    \"inventory\": [\n        {\n            \"id\": \"o1\",\n            \"region\": \"bottom_center\",\n            \"approx_bbox\": [0.35, 0.6, 0.55, 0.8],\n",
+          "top_keys": [],
+          "injection_flag": false,
+          "violations": {
+            "not_object": 1,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 0,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 0,
+            "class_checks_total": 0
+          },
+          "candidates": [],
+          "states": {},
+          "inventory_n": 0,
+          "ref_risk": "normal",
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        }
+      }
+    }
+  ],
+  "raw_response_dump": "reports/fusion/prompt_ab_pilot_work/raw_responses.json（模型文本，无 Key、无 base64 请求体）",
+  "key_hygiene": "API Key 仅存于进程环境变量，未打印、未落盘；请求体 base64 图片未写入报告。"
+}

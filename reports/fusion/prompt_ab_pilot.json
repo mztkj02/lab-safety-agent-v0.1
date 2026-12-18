@@ -1,0 +1,792 @@
+{
+  "task": "task-38 prompt A/B synth-set pilot",
+  "generated_at": "2026-12-18T20:23:40.444207+00:00",
+  "branch_head": {
+    "branch": "1218noon",
+    "head": "6184dd6"
+  },
+  "backend_masked": {
+    "provider": "openai",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "has_api_key": true,
+    "api_key": "********",
+    "key_source": "env",
+    "override_env": false
+  },
+  "temperature": 0,
+  "timeout_s": 90,
+  "scope_caveat": "raw 单发调用对比，非完整 Pipeline：A 臂未注入 risk_type_notes/工具轮/few-shot/lab_items/process_states；各臂均不做解析失败后的第二次重试（生产 §五.1 允许一次）；4 张合成图 pilot = 方向性/可行性证据，不是准确率，也不是 A/B 验收，未跑 blind_v1。",
+  "http": {
+    "budget": 35,
+    "logical_calls": 12,
+    "http_attempts": 16,
+    "by_status": {
+      "200": 8,
+      "400": 8
+    },
+    "response_format_downgrades": 8
+  },
+  "arms": {
+    "A": "strategy_current prompts.perception（{scenario}/{risk_types} 替换后直连）",
+    "B1": "prompt_redesign_proposal.md §P1 facts-v2 + 简版自检 S1~S5（服务端默认补全上限）",
+    "B1b": "同 B1 提示词，仅请求体加 max_tokens=4096（诊断截断，不是新提示词）"
+  },
+  "per_arm": {
+    "A": {
+      "calls": 4,
+      "http_ok": 4,
+      "http_failed": 0,
+      "max_tokens_param": 0,
+      "prompt_chars": 944,
+      "parse_ok": 4,
+      "parse_ok_of_all": 1.0,
+      "truncated_length": 0,
+      "strict_json": 4,
+      "json_fence": 0,
+      "injection_flag": 0,
+      "elapsed_ms_median": 2991,
+      "elapsed_ms_max": 4646,
+      "raw_chars_median": 271,
+      "tokens": {
+        "prompt_tokens": 7656,
+        "completion_tokens": 373,
+        "total_tokens": 8029
+      },
+      "informational": {
+        "positives_hit": 1,
+        "positives_total": 2,
+        "normal_controls_total": 2,
+        "normal_flagged": 1
+      }
+    },
+    "B1": {
+      "calls": 4,
+      "http_ok": 4,
+      "http_failed": 0,
+      "max_tokens_param": 0,
+      "prompt_chars": 2469,
+      "parse_ok": 3,
+      "parse_ok_of_all": 0.75,
+      "truncated_length": 1,
+      "strict_json": 3,
+      "json_fence": 0,
+      "injection_flag": 0,
+      "elapsed_ms_median": 20258,
+      "elapsed_ms_max": 21421,
+      "raw_chars_median": 2051,
+      "tokens": {
+        "prompt_tokens": 10080,
+        "completion_tokens": 3444,
+        "total_tokens": 13524
+      },
+      "informational": {
+        "positives_hit": 1,
+        "positives_total": 2,
+        "normal_controls_total": 2,
+        "normal_flagged": 0
+      },
+      "violation_totals": {
+        "not_object": 1,
+        "missing_inventory": 0,
+        "missing_class_checks": 0,
+        "class_checks_missing_types": 0,
+        "class_checks_extra_types": 0,
+        "state_offlist": 0,
+        "region_offlist": 0,
+        "category_offlist": 0,
+        "bbox_bad": 0,
+        "value_without_basis": 19,
+        "confidence_offanchor": 0,
+        "dangling_object_ids": 0,
+        "conclusion_field_leak": 0,
+        "class_checks_total": 21
+      }
+    },
+    "B1b": {
+      "calls": 4,
+      "http_ok": 0,
+      "http_failed": 4,
+      "max_tokens_param": 4096,
+      "prompt_chars": 2469,
+      "parse_ok": 0,
+      "parse_ok_of_all": 0.0,
+      "truncated_length": 0,
+      "strict_json": 0,
+      "json_fence": 0,
+      "injection_flag": 0,
+      "elapsed_ms_median": 1044,
+      "elapsed_ms_max": 2647,
+      "raw_chars_median": null,
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "informational": {
+        "positives_hit": 0,
+        "positives_total": 2,
+        "normal_controls_total": 2,
+        "normal_flagged": 0
+      },
+      "violation_totals": {}
+    }
+  },
+  "images": [
+    {
+      "sample_id": "synth_flammable_near_heat_02",
+      "file": "data/synth/synth_flammable_near_heat_02.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "flammable_near_heat",
+      "ref_confusable_manifest": false,
+      "ref_note": "synth_manifest 文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 4646,
+          "usage": {
+            "completion_tokens": 137,
+            "prompt_tokens": 1914,
+            "total_tokens": 2051
+          },
+          "finish_reason": "stop",
+          "raw_chars": 273,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "flammable_near_heat",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "violations": [],
+          "risk_types_reported": [
+            "flammable_near_heat"
+          ],
+          "severities": [
+            "high"
+          ],
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_findings": 1
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 14153,
+          "usage": {
+            "completion_tokens": 823,
+            "prompt_tokens": 2520,
+            "total_tokens": 3343
+          },
+          "finish_reason": "stop",
+          "raw_chars": 1722,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "flammable_near_heat",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "class_checks",
+            "inventory",
+            "people",
+            "schema"
+          ],
+          "violations": {
+            "not_object": 0,
+            "missing_inventory": false,
+            "missing_class_checks": false,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 4,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": false,
+            "class_checks_total": 7
+          },
+          "candidates": [
+            "flammable_near_heat"
+          ],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "candidate_objects",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "inventory_n": 3,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": true,
+            "fp_on_normal": null,
+            "n_candidate_classes": 1
+          }
+        },
+        "B1b": {
+          "arm": "B1b",
+          "http_attempts": 2,
+          "http_status": 400,
+          "error": "HTTP 400: {\"error\":{\"code\":\"1210\",\"message\":\"max_tokens参数非法：限制数值范围[1,1024]\"}}",
+          "elapsed_ms": 904,
+          "usage": {},
+          "finish_reason": null,
+          "raw_chars": 0,
+          "ok": false,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "flammable_near_heat",
+          "strict_json": false,
+          "parse_ok": false,
+          "top_keys": [],
+          "violations": {
+            "not_object": 1,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 0,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 0,
+            "class_checks_total": 0
+          },
+          "candidates": [],
+          "states": {},
+          "inventory_n": 0,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": false,
+            "fp_on_normal": null,
+            "n_candidate_classes": 0
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "synth_reagent_management_01",
+      "file": "data/synth/synth_reagent_management_01.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "reagent_management",
+      "ref_confusable_manifest": false,
+      "ref_note": "synth_manifest 文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 2292,
+          "usage": {
+            "completion_tokens": 53,
+            "prompt_tokens": 1914,
+            "total_tokens": 1967
+          },
+          "finish_reason": "stop",
+          "raw_chars": 93,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "reagent_management",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "violations": [],
+          "risk_types_reported": [],
+          "severities": [],
+          "informational": {
+            "hit_ref": false,
+            "fp_on_normal": null,
+            "n_findings": 0
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 20258,
+          "usage": {
+            "completion_tokens": 1024,
+            "prompt_tokens": 2520,
+            "total_tokens": 3544
+          },
+          "finish_reason": "length",
+          "raw_chars": 4981,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "reagent_management",
+          "strict_json": false,
+          "parse_ok": false,
+          "parse_error": "ValueError: 无法从模型返回中解析 JSON：\n{\n    \"schema\": \"facts-v2\",\n    \"inventory\": [\n        {\n            \"id\": \"o1\",\n            \"region\": \"bottom_left\",\n            \"approx_bbox\": [0.1, 0.6, 0.15, 0.8],\n   ",
+          "top_keys": [],
+          "violations": {
+            "not_object": 1,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 0,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 0,
+            "class_checks_total": 0
+          },
+          "candidates": [],
+          "states": {},
+          "inventory_n": 0,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": false,
+            "fp_on_normal": null,
+            "n_candidate_classes": 0
+          }
+        },
+        "B1b": {
+          "arm": "B1b",
+          "http_attempts": 2,
+          "http_status": 400,
+          "error": "HTTP 400: {\"error\":{\"code\":\"1210\",\"message\":\"max_tokens参数非法：限制数值范围[1,1024]\"}}",
+          "elapsed_ms": 2647,
+          "usage": {},
+          "finish_reason": null,
+          "raw_chars": 0,
+          "ok": false,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "reagent_management",
+          "strict_json": false,
+          "parse_ok": false,
+          "top_keys": [],
+          "violations": {
+            "not_object": 1,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 0,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 0,
+            "class_checks_total": 0
+          },
+          "candidates": [],
+          "states": {},
+          "inventory_n": 0,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": false,
+            "fp_on_normal": null,
+            "n_candidate_classes": 0
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "synth_confuse_03",
+      "file": "data/synth/synth_confuse_03.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "normal",
+      "ref_confusable_manifest": true,
+      "ref_note": "synth_manifest 文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 2991,
+          "usage": {
+            "completion_tokens": 135,
+            "prompt_tokens": 1914,
+            "total_tokens": 2049
+          },
+          "finish_reason": "stop",
+          "raw_chars": 271,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "violations": [],
+          "risk_types_reported": [
+            "flammable_near_heat"
+          ],
+          "severities": [
+            "medium"
+          ],
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": true,
+            "n_findings": 1
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 15532,
+          "usage": {
+            "completion_tokens": 624,
+            "prompt_tokens": 2520,
+            "total_tokens": 3144
+          },
+          "finish_reason": "stop",
+          "raw_chars": 1524,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "class_checks",
+            "inventory",
+            "people",
+            "schema"
+          ],
+          "violations": {
+            "not_object": 0,
+            "missing_inventory": false,
+            "missing_class_checks": false,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 2,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": false,
+            "class_checks_total": 7
+          },
+          "candidates": [],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "inventory_n": 2,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        },
+        "B1b": {
+          "arm": "B1b",
+          "http_attempts": 2,
+          "http_status": 400,
+          "error": "HTTP 400: {\"error\":{\"code\":\"1210\",\"message\":\"max_tokens参数非法：限制数值范围[1,1024]\"}}",
+          "elapsed_ms": 1044,
+          "usage": {},
+          "finish_reason": null,
+          "raw_chars": 0,
+          "ok": false,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": false,
+          "parse_ok": false,
+          "top_keys": [],
+          "violations": {
+            "not_object": 1,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 0,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 0,
+            "class_checks_total": 0
+          },
+          "candidates": [],
+          "states": {},
+          "inventory_n": 0,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "synth_confuse_02",
+      "file": "data/synth/synth_confuse_02.jpg",
+      "exists": true,
+      "ref_risk_type_manifest": "normal",
+      "ref_confusable_manifest": true,
+      "ref_note": "synth_manifest 文生图自标，仅供粗判，非金标",
+      "arms": {
+        "A": {
+          "arm": "A",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 1912,
+          "usage": {
+            "completion_tokens": 48,
+            "prompt_tokens": 1914,
+            "total_tokens": 1962
+          },
+          "finish_reason": "stop",
+          "raw_chars": 87,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "findings",
+            "scene_description"
+          ],
+          "violations": [],
+          "risk_types_reported": [],
+          "severities": [],
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_findings": 0
+          }
+        },
+        "B1": {
+          "arm": "B1",
+          "http_attempts": 1,
+          "http_status": 200,
+          "error": null,
+          "elapsed_ms": 21421,
+          "usage": {
+            "completion_tokens": 973,
+            "prompt_tokens": 2520,
+            "total_tokens": 3493
+          },
+          "finish_reason": "stop",
+          "raw_chars": 2051,
+          "ok": true,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": true,
+          "parse_ok": true,
+          "top_keys": [
+            "class_checks",
+            "inventory",
+            "people",
+            "schema"
+          ],
+          "violations": {
+            "not_object": 0,
+            "missing_inventory": false,
+            "missing_class_checks": false,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 13,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": false,
+            "class_checks_total": 7
+          },
+          "candidates": [],
+          "states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "inventory_n": 4,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        },
+        "B1b": {
+          "arm": "B1b",
+          "http_attempts": 2,
+          "http_status": 400,
+          "error": "HTTP 400: {\"error\":{\"code\":\"1210\",\"message\":\"max_tokens参数非法：限制数值范围[1,1024]\"}}",
+          "elapsed_ms": 1008,
+          "usage": {},
+          "finish_reason": null,
+          "raw_chars": 0,
+          "ok": false,
+          "json_fence": false,
+          "injection_flag": false,
+          "ref_risk": "normal",
+          "strict_json": false,
+          "parse_ok": false,
+          "top_keys": [],
+          "violations": {
+            "not_object": 1,
+            "missing_inventory": 0,
+            "missing_class_checks": 0,
+            "class_checks_missing_types": 0,
+            "class_checks_extra_types": 0,
+            "state_offlist": 0,
+            "region_offlist": 0,
+            "category_offlist": 0,
+            "bbox_bad": 0,
+            "value_without_basis": 0,
+            "confidence_offanchor": 0,
+            "dangling_object_ids": 0,
+            "conclusion_field_leak": 0,
+            "class_checks_total": 0
+          },
+          "candidates": [],
+          "states": {},
+          "inventory_n": 0,
+          "unable_to_check": [],
+          "informational": {
+            "hit_ref": null,
+            "fp_on_normal": false,
+            "n_candidate_classes": 0
+          }
+        }
+      }
+    }
+  ],
+  "prior_runs_stability": {
+    "run1_prompt_ab_pilot": {
+      "per_arm": {
+        "A": {
+          "parse_ok": 4,
+          "calls": 4,
+          "http_ok": 4,
+          "tokens": 8025
+        },
+        "B1": {
+          "parse_ok": 2,
+          "calls": 4,
+          "http_ok": 4,
+          "tokens": 13566
+        }
+      },
+      "candidates": {
+        "synth_flammable_near_heat_02": {
+          "A": [
+            "flammable_near_heat"
+          ],
+          "B1": [
+            "flammable_near_heat"
+          ]
+        },
+        "synth_reagent_management_01": {
+          "A": [],
+          "B1": []
+        },
+        "synth_confuse_03": {
+          "A": [
+            "flammable_near_heat"
+          ],
+          "B1": []
+        },
+        "synth_confuse_02": {
+          "A": [],
+          "B1": []
+        }
+      }
+    },
+    "run2_prompt_ab_pilot": {
+      "per_arm": {
+        "A": {
+          "parse_ok": 4,
+          "calls": 4,
+          "http_ok": 4,
+          "tokens": 8019
+        },
+        "B1": {
+          "parse_ok": 3,
+          "calls": 4,
+          "http_ok": 4,
+          "tokens": 13524
+        }
+      },
+      "candidates": {
+        "synth_flammable_near_heat_02": {
+          "A": [
+            "flammable_near_heat"
+          ],
+          "B1": [
+            "flammable_near_heat"
+          ]
+        },
+        "synth_reagent_management_01": {
+          "A": [],
+          "B1": []
+        },
+        "synth_confuse_03": {
+          "A": [
+            "flammable_near_heat"
+          ],
+          "B1": []
+        },
+        "synth_confuse_02": {
+          "A": [],
+          "B1": []
+        }
+      }
+    }
+  },
+  "raw_response_dump": "reports/fusion/prompt_ab_pilot_work/raw_responses.json（模型文本，无 Key、无 base64）",
+  "key_hygiene": "API Key 仅存于进程环境/config，未打印、未落盘；请求体 base64 图片未写入任何产物。"
+}

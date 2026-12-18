@@ -1,0 +1,343 @@
+{
+  "A_synth_flammable_near_heat_02": {
+    "raw": "{\"scene_description\":\"在化学实验室的黑色台面上，有一个打开的塑料瓶，里面有一些白色液体溢出；旁边是一个装有黄色液体的玻璃量筒，上面有一根点燃的蜡烛；还有一卷卫生纸和一个透明的盖子。\",\"findings\":[{\"risk_type\":\"flammable_near_heat\",\"severity\":\"high\",\"evidence\":\"点燃的蜡烛位于装有易燃液体的玻璃容器上方\",\"location\":\"台面中央偏右\",\"time_range\":\"unknown\",\"confidence\":1.0,\"uncertainty\":\"\"}]}",
+    "parsed": {
+      "scene_description": "在化学实验室的黑色台面上，有一个打开的塑料瓶，里面有一些白色液体溢出；旁边是一个装有黄色液体的玻璃量筒，上面有一根点燃的蜡烛；还有一卷卫生纸和一个透明的盖子。",
+      "findings": [
+        {
+          "risk_type": "flammable_near_heat",
+          "severity": "high",
+          "evidence": "点燃的蜡烛位于装有易燃液体的玻璃容器上方",
+          "location": "台面中央偏右",
+          "time_range": "unknown",
+          "confidence": 1.0,
+          "uncertainty": ""
+        }
+      ]
+    }
+  },
+  "B1_synth_flammable_near_heat_02": {
+    "raw": "{\"schema\":\"facts-v2\",\"inventory\":[{\"id\":\"o1\",\"region\":\"bottom_left\",\"approx_bbox\":[0.1,0.6,0.3,0.8],\"name\":\"\",\"category\":\"container\",\"attrs\":{\"contains_liquid\":{\"value\":true,\"basis\":\"可见液体残留\"},\"is_active_heat\":{\"value\":false,\"basis\":\"\"},\"material_combustible\":{\"value\":false,\"basis\":\"\"},\"label\":{\"status\":\"absent\",\"text\":\"\",\"ghs\":null},\"in_storage\":{\"value\":null,\"basis\":\"\"}},\"confidence\":0.9},{\"id\":\"o2\",\"region\":\"middle_right\",\"approx_bbox\":[0.4,0.4,0.5,0.6],\"name\":\"\",\"category\":\"glassware\",\"attrs\":{\"contains_liquid\":{\"value\":true,\"basis\":\"可见液体\"},\"is_active_heat\":{\"value\":true,\"basis\":\"有火焰\"},\"material_combustible\":{\"value\":false,\"basis\":\"\"},\"label\":{\"status\":\"unknown\",\"text\":\"\",\"ghs\":null},\"in_storage\":{\"value\":null,\"basis\":\"\"}},\"confidence\":0.9},{\"id\":\"o3\",\"region\":\"top_right\",\"approx_bbox\":[0.6,0.1,0.8,0.3],\"name\":\"\",\"category\":\"paper_textile\",\"attrs\":{\"contains_liquid\":{\"value\":null,\"basis\":\"\"},\"is_active_heat\":{\"value\":false,\"basis\":\"\"},\"material_combustible\":{\"value\":true,\"basis\":\"纸巾\"},\"label\":{\"status\":\"unknown\",\"text\":\"\",\"ghs\":null},\"in_storage\":{\"value\":null,\"basis\":\"\"}},\"confidence\":0.9}],\"people\":[],\"class_checks\":[{\"risk_type\":\"ppe_missing\",\"state\":\"checked_not_found\",\"object_ids\":[]},{\"risk_type\":\"reagent_management\",\"state\":\"checked_not_found\",\"object_ids\":[]},{\"risk_type\":\"flammable_near_heat\",\"state\":\"candidate_objects\",\"object_ids\":[\"o2\"]},{\"risk_type\":\"food_or_drink\",\"state\":\"checked_not_found\",\"object_ids\":[]},{\"risk_type\":\"spill_or_obstruction\",\"state\":\"checked_not_found\",\"object_ids\":[]},{\"risk_type\":\"packaging_damage\",\"state\":\"checked_not_found\",\"object_ids\":[]},{\"risk_type\":\"container_bulging\",\"state\":\"checked_not_found\",\"object_ids\":[]}]}",
+    "parsed": {
+      "schema": "facts-v2",
+      "inventory": [
+        {
+          "id": "o1",
+          "region": "bottom_left",
+          "approx_bbox": [
+            0.1,
+            0.6,
+            0.3,
+            0.8
+          ],
+          "name": "",
+          "category": "container",
+          "attrs": {
+            "contains_liquid": {
+              "value": true,
+              "basis": "可见液体残留"
+            },
+            "is_active_heat": {
+              "value": false,
+              "basis": ""
+            },
+            "material_combustible": {
+              "value": false,
+              "basis": ""
+            },
+            "label": {
+              "status": "absent",
+              "text": "",
+              "ghs": null
+            },
+            "in_storage": {
+              "value": null,
+              "basis": ""
+            }
+          },
+          "confidence": 0.9
+        },
+        {
+          "id": "o2",
+          "region": "middle_right",
+          "approx_bbox": [
+            0.4,
+            0.4,
+            0.5,
+            0.6
+          ],
+          "name": "",
+          "category": "glassware",
+          "attrs": {
+            "contains_liquid": {
+              "value": true,
+              "basis": "可见液体"
+            },
+            "is_active_heat": {
+              "value": true,
+              "basis": "有火焰"
+            },
+            "material_combustible": {
+              "value": false,
+              "basis": ""
+            },
+            "label": {
+              "status": "unknown",
+              "text": "",
+              "ghs": null
+            },
+            "in_storage": {
+              "value": null,
+              "basis": ""
+            }
+          },
+          "confidence": 0.9
+        },
+        {
+          "id": "o3",
+          "region": "top_right",
+          "approx_bbox": [
+            0.6,
+            0.1,
+            0.8,
+            0.3
+          ],
+          "name": "",
+          "category": "paper_textile",
+          "attrs": {
+            "contains_liquid": {
+              "value": null,
+              "basis": ""
+            },
+            "is_active_heat": {
+              "value": false,
+              "basis": ""
+            },
+            "material_combustible": {
+              "value": true,
+              "basis": "纸巾"
+            },
+            "label": {
+              "status": "unknown",
+              "text": "",
+              "ghs": null
+            },
+            "in_storage": {
+              "value": null,
+              "basis": ""
+            }
+          },
+          "confidence": 0.9
+        }
+      ],
+      "people": [],
+      "class_checks": [
+        {
+          "risk_type": "ppe_missing",
+          "state": "checked_not_found",
+          "object_ids": []
+        },
+        {
+          "risk_type": "reagent_management",
+          "state": "checked_not_found",
+          "object_ids": []
+        },
+        {
+          "risk_type": "flammable_near_heat",
+          "state": "candidate_objects",
+          "object_ids": [
+            "o2"
+          ]
+        },
+        {
+          "risk_type": "food_or_drink",
+          "state": "checked_not_found",
+          "object_ids": []
+        },
+        {
+          "risk_type": "spill_or_obstruction",
+          "state": "checked_not_found",
+          "object_ids": []
+        },
+        {
+          "risk_type": "packaging_damage",
+          "state": "checked_not_found",
+          "object_ids": []
+        },
+        {
+          "risk_type": "container_bulging",
+          "state": "checked_not_found",
+          "object_ids": []
+        }
+      ]
+    }
+  },
+  "A_synth_reagent_management_01": {
+    "raw": "{\"scene_description\":\"在化学实验室的白色实验台上，有四个装有透明液体的玻璃瓶和一个装有黄色液体的玻璃瓶，旁边有一个小试管和一支滴管。\",\"findings\":[]}",
+    "parsed": {
+      "scene_description": "在化学实验室的白色实验台上，有四个装有透明液体的玻璃瓶和一个装有黄色液体的玻璃瓶，旁边有一个小试管和一支滴管。",
+      "findings": []
+    }
+  },
+  "B1_synth_reagent_management_01": {
+    "raw": "\n{\n    \"schema\": \"facts-v2\",\n    \"inventory\": [\n        {\n            \"id\": \"o1\",\n            \"region\": \"bottom_left\",\n            \"approx_bbox\": [0.1, 0.6, 0.15, 0.8],\n            \"name\": \"\",\n            \"category\": \"container\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液体\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o2\",\n            \"region\": \"bottom_center\",\n            \"approx_bbox\": [0.35, 0.6, 0.45, 0.8],\n            \"name\": \"\",\n            \"category\": \"container\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液体\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o3\",\n            \"region\": \"bottom_right\",\n            \"approx_bbox\": [0.55, 0.6, 0.65, 0.8],\n            \"name\": \"\",\n            \"category\": \"container\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液体\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o4\",\n            \"region\": \"middle_right\",\n            \"approx_bbox\": [0.75, 0.5, 0.85, 0.7],\n            \"name\": \"\",\n            \"category\": \"container\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液体\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o5\",\n            \"region\": \"top_center\",\n            \"approx_bbox\": [0.5, 0.1, 0.6, 0.3],\n            \"name\": \"\",\n            \"category\": \"glassware\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液体\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o6\",\n            \"region\": \"bottom_left\",\n            \"approx_bbox\": [0.05, 0.8, 0.1, 0.9],\n            \"name\": \"\",\n            \"category\": \"glassware\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                   ",
+    "parsed": null
+  },
+  "A_synth_confuse_03": {
+    "raw": "{\"scene_description\":\"在化学实验室的场景中，可以看到一个电子设备放置在一个塑料覆盖的台面上，旁边有一本打开的笔记本和一些电线。\",\"findings\":[{\"risk_type\":\"flammable_near_heat\",\"severity\":\"medium\",\"evidence\":\"塑料覆盖的台面上有一个带有加热功能的设备，其电源线连接着电源插座。\",\"location\":\"台面中央\",\"time_range\":\"unknown\",\"confidence\":0.7,\"uncertainty\":\"\"}]}",
+    "parsed": {
+      "scene_description": "在化学实验室的场景中，可以看到一个电子设备放置在一个塑料覆盖的台面上，旁边有一本打开的笔记本和一些电线。",
+      "findings": [
+        {
+          "risk_type": "flammable_near_heat",
+          "severity": "medium",
+          "evidence": "塑料覆盖的台面上有一个带有加热功能的设备，其电源线连接着电源插座。",
+          "location": "台面中央",
+          "time_range": "unknown",
+          "confidence": 0.7,
+          "uncertainty": ""
+        }
+      ]
+    }
+  },
+  "B1_synth_confuse_03": {
+    "raw": "{\"schema\":\"facts-v2\",\"inventory\":[{\"id\":\"o1\",\"region\":\"bottom_center\",\"approx_bbox\":[0.35,0.45,0.65,0.75],\"name\":\"\",\"category\":\"equipment\",\"attrs\":{\"contains_liquid\":{\"value\":null,\"basis\":\"\"},\"is_active_heat\":{\"value\":true,\"basis\":\"面板显示 'OFF'\"},\"material_combustible\":{\"value\":false,\"basis\":\"\"},\"label\":{\"status\":\"unknown\",\"text\":\"\",\"ghs\":null},\"in_storage\":{\"value\":null,\"basis\":\"\"}},\"confidence\":0.9},{\"id\":\"o2\",\"region\":\"bottom_right\",\"approx_bbox\":[0.7,0.55,0.85,0.8],\"name\":\"\",\"category\":\"paper_textile\",\"attrs\":{\"contains_liquid\":{\"value\":null,\"basis\":\"\"},\"is_active_heat\":{\"value\":null,\"basis\":\"\"},\"material_combustible\":{\"value\":true,\"basis\":\"\"},\"label\":{\"status\":\"unknown\",\"text\":\"\",\"ghs\":null},\"in_storage\":{\"value\":null,\"basis\":\"\"}},\"confidence\":0.9}],\"people\":[{\"ppe\":{},\"confidence\":0.3}],\"class_checks\":[{\"risk_type\":\"ppe_missing\",\"state\":\"checked_not_found\",\"object_ids\":[]},{\"risk_type\":\"reagent_management\",\"state\":\"checked_not_found\",\"object_ids\":[],\"reason\":\"interior_not_visible\"},{\"risk_type\":\"flammable_near_heat\",\"state\":\"checked_not_found\",\"object_ids\":[],\"reason\":\"interior_not_visible\"},{\"risk_type\":\"food_or_drink\",\"state\":\"checked_not_found\",\"object_ids\":[],\"reason\":\"interior_not_visible\"},{\"risk_type\":\"spill_or_obstruction\",\"state\":\"checked_not_found\",\"object_ids\":[],\"reason\":\"interior_not_visible\"},{\"risk_type\":\"packaging_damage\",\"state\":\"checked_not_found\",\"object_ids\":[],\"reason\":\"interior_not_visible\"},{\"risk_type\":\"container_bulging\",\"state\":\"checked_not_found\",\"object_ids\":[],\"reason\":\"interior_not_visible\"}]}",
+    "parsed": {
+      "schema": "facts-v2",
+      "inventory": [
+        {
+          "id": "o1",
+          "region": "bottom_center",
+          "approx_bbox": [
+            0.35,
+            0.45,
+            0.65,
+            0.75
+          ],
+          "name": "",
+          "category": "equipment",
+          "attrs": {
+            "contains_liquid": {
+              "value": null,
+              "basis": ""
+            },
+            "is_active_heat": {
+              "value": true,
+              "basis": "面板显示 'OFF'"
+            },
+            "material_combustible": {
+              "value": false,
+              "basis": ""
+            },
+            "label": {
+              "status": "unknown",
+              "text": "",
+              "ghs": null
+            },
+            "in_storage": {
+              "value": null,
+              "basis": ""
+            }
+          },
+          "confidence": 0.9
+        },
+        {
+          "id": "o2",
+          "region": "bottom_right",
+          "approx_bbox": [
+            0.7,
+            0.55,
+            0.85,
+            0.8
+          ],
+          "name": "",
+          "category": "paper_textile",
+          "attrs": {
+            "contains_liquid": {
+              "value": null,
+              "basis": ""
+            },
+            "is_active_heat": {
+              "value": null,
+              "basis": ""
+            },
+            "material_combustible": {
+              "value": true,
+              "basis": ""
+            },
+            "label": {
+              "status": "unknown",
+              "text": "",
+              "ghs": null
+            },
+            "in_storage": {
+              "value": null,
+              "basis": ""
+            }
+          },
+          "confidence": 0.9
+        }
+      ],
+      "people": [
+        {
+          "ppe": {},
+          "confidence": 0.3
+        }
+      ],
+      "class_checks": [
+        {
+          "risk_type": "ppe_missing",
+          "state": "checked_not_found",
+          "object_ids": []
+        },
+        {
+          "risk_type": "reagent_management",
+          "state": "checked_not_found",
+          "object_ids": [],
+          "reason": "interior_not_visible"
+        },
+        {
+          "risk_type": "flammable_near_heat",
+          "state": "checked_not_found",
+          "object_ids": [],
+          "reason": "interior_not_visible"
+        },
+        {
+          "risk_type": "food_or_drink",
+          "state": "checked_not_found",
+          "object_ids": [],
+          "reason": "interior_not_visible"
+        },
+        {
+          "risk_type": "spill_or_obstruction",
+          "state": "checked_not_found",
+          "object_ids": [],
+          "reason": "interior_not_visible"
+        },
+        {
+          "risk_type": "packaging_damage",
+          "state": "checked_not_found",
+          "object_ids": [],
+          "reason": "interior_not_visible"
+        },
+        {
+          "risk_type": "container_bulging",
+          "state": "checked_not_found",
+          "object_ids": [],
+          "reason": "interior_not_visible"
+        }
+      ]
+    }
+  },
+  "A_synth_confuse_02": {
+    "raw": "{\"scene_description\":\"在化学实验室的台面上，有一个装有液体的量筒放在红色支架上，旁边是一个密封的塑料瓶和一个培养皿。\",\"findings\":[]}",
+    "parsed": {
+      "scene_description": "在化学实验室的台面上，有一个装有液体的量筒放在红色支架上，旁边是一个密封的塑料瓶和一个培养皿。",
+      "findings": []
+    }
+  },
+  "B1_synth_confuse_02": {
+    "raw": "\n{\n    \"schema\": \"facts-v2\",\n    \"inventory\": [\n        {\n            \"id\": \"o1\",\n            \"region\": \"bottom_center\",\n            \"approx_bbox\": [0.35, 0.6, 0.55, 0.8],\n            \"name\": \"\",\n            \"category\": \"glassware\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液面\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o2\",\n            \"region\": \"bottom_right\",\n            \"approx_bbox\": [0.6, 0.75, 0.65, 0.85],\n            \"name\": \"\",\n            \"category\": \"glassware\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液面\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o3\",\n            \"region\": \"top_left\",\n            \"approx_bbox\": [0.05, 0.15, 0.45, 0.35],\n            \"name\": \"\",\n            \"category\": \"container\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                },\n                \"is_active_heat\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": null,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.5\n        },\n        {\n            \"id\": \"o4\",\n            \"region\": \"middle_right\",\n            \"approx_bbox\": [0.75, 0.85, 0.95, 0.95],\n            \"name\": \"\",\n            \"category\": \"glassware\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液面\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        },\n        {\n            \"id\": \"o5\",\n            \"region\": \"bottom_left\",\n            \"approx_bbox\": [0.1, 0.9, 0.3, 0.95],\n            \"name\": \"\",\n            \"category\": \"glassware\",\n            \"attrs\": {\n                \"contains_liquid\": {\n                    \"value\": true,\n                    \"basis\": \"可见液面\"\n                },\n                \"is_active_heat\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"material_combustible\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                },\n                \"label\": {\n                    \"status\": \"unknown\",\n                    \"text\": \"\",\n                    \"ghs\": null\n                },\n                \"in_storage\": {\n                    \"value\": false,\n                    \"basis\": \"\"\n                }\n            },\n            \"confidence\": 0.9\n        }\n    ],\n    \"people\": [],\n    \"class_checks\": [\n        {\n            \"risk_type\": \"ppe_missing\",\n            \"state\": \"checked_not_found\",\n            \"object_ids\": []\n        },\n        {\n            \"risk_type\": \"reagent_management\",\n            \"state\": \"checked_not_found\",\n            \"object_ids\": []\n        },\n        {\n            \"risk_type\": \"flammable_near_heat\",\n            \"state\": \"checked_not_found",
+    "parsed": null
+  }
+}
