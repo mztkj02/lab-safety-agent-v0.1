@@ -197,3 +197,14 @@ $env:YOLO_CONFIG_DIR="D:\工科导论项目\lab-safety-agent-v0.1-1211noon\Ultra
 **已清理**（2026-12-18 05:35）：`reports/iter_work/`（临时调试与补丁脚本）、中间版本 `iter_v2..v9`、`iter_dev_v2..v9`、`reports/_smoke/`。若需彻底回滚迭代产物，删除上述新增文件与 `reports/iter_*` 即可；策略回滚：基线版本号 `v0.9-rules-fast` 不符合现有 `rollback` 的 `vX.Y` 命名校验，因此已额外保存基线快照 `versions/strategy_v0.9-rules-fast.json`（原 `configs/strategy_current.json` 内容）与 `versions/rules_v0.9-rules-fast.json`；回滚时把这两个文件分别复制回 `configs/strategy_current.json` 与 `rules/lab_safety_rules.json` 即可（或 `python src/main.py rollback --version v0.9` 回到更早的 v0.9，但 v0.9 并非本次基线）。
 
 **C 盘**：本次迭代未向 C 盘写入任何项目文件（`%LOCALAPPDATA%\pip\cache`、`%APPDATA%\Ultralytics`、`~/.cache/{ultralytics,torch,huggingface,rapidocr}` 均 0 文件）；D 盘剩余 72.7 GB。
+
+## 9. GitHub 上传记录（2026-12-18）
+
+- 仓库 `mztkj02/lab-safety-agent-v0.1`，分支 **`1211noon`**（本次迭代的基线分支），非 force 更新。
+- 提交 `949aa5d7c2bab298f9b4c84c07ecee8e47e13ff7`（父提交 `37fe5c41ad`），共 **897 个文件 / 20.49 MiB**（新增 891、修改 6：`README.md`、`configs/strategy_current.json`、`src/agents.py`、`src/models.py`、`src/pipeline.py`、`src/risk_rules.py`）。
+- 上传内容：全部源码、测试、`scripts/iter_*.py`、`models/risk_forecast.json`、`versions/*v0.13*`、`reports/ITERATION_REPORT.md` 与全部 `reports/iter_*` 评测证据（873 个文件）。
+- 未上传：`.env`、`configs/llm_config.json`、`.venv/`、`Ultralytics/`、`__pycache__/`、`reports/sessions/`、`reports/uploads/`、`reports/tool_calls.jsonl`、`reports/review_queue.jsonl` 等本地运行产物；`models/*.pt` 保留远程 LFS 指针（未用本地实体覆盖）。
+- 校验：远程 tree 与本地逐文件 SHA 一致（2035 个 blob，0 mismatch）；远程不存在 `.env` / `llm_config.json`；LFS 指针仍为 `git-lfs` 指针。
+- 上传脚本：`scripts/iter_github_push.py`（`--dry-run` / `--apply` / `--verify`；从 Windows 凭据管理器读取 token，仅内存使用、不落盘、不打印）。
+- 复现：`.\.venv\Scripts\python.exe scripts\iter_github_push.py --dry-run`，确认后 `--apply`，最后 `--verify`。
+
