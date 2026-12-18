@@ -1,17 +1,20 @@
 # DS-B 独立复核：blind_v1 failure_manifest
 
 - 被审文件：`reports/fusion/failure_manifest.json`
-- 被审快照 SHA-256：`e82fa3ecf04b94752cbc91d7f532fca97e0bd2cf1668f8bfc9ed73c76817589c`
+- 初审快照 SHA-256：`e82fa3ecf04b94752cbc91d7f532fca97e0bd2cf1668f8bfc9ed73c76817589c`
+- **最终快照 SHA-256：`18853533ea845c369633d15da63f0b88ba447cb384a0499ce2b4c15eb62809b1`**（DS-A 按本复核更正计数后的版本）
 - 被审快照 generated_at：`2026-12-18T14:03:31+08:00`；复核时 HEAD `5e497a2`（manifest 提交，只新增该 JSON）
 - 复核方式：只读解析已存 labels.csv 与 19 份已存 report JSON；未调用 pipeline/模型/LLM，**未重跑 blind_v1**，未改主代码/条件。清单中“验证 blind”的句子仅为读取已存 facts 的离线诊断。
 
 ## 结论
 
-**桶归类、selection、证据引用、只读边界与不调参口径均通过。** 发现 1 处非阻塞的元数据计数需修正：
+**桶归类、selection、证据引用、只读边界与不调参口径均通过，最终通过。** 初审发现 1 处非阻塞的元数据计数需修正：
 `recommended_fix.dev_only_validation.tests` 写的 “narrow exemption tests 20 passed” 与当前 HEAD 不符；
 `pytest -k unconfirmed_reagent_label_exemption` 实测 **19 passed, 157 deselected**（20 是数周前未含
 open flush 回归前的旧数）。建议改成 19，或写成 “19 narrow-exemption tests + approved open/sealed regressions”。
-其余数字/证据无需改动。本文的通过结论在 DS-A 更正该字符串后保持。
+其余数字/证据无需改动。**DS-A 已更正并回执：最终快照的该字段为
+`pytest -k unconfirmed_reagent_label_exemption`: 19 passed,157 deselected …；最终 diff 仅该 tests 字符串
+（及文件末尾换行）发生变化，JSON 解析正常、failures 仍 8、by_bucket/selection/invariants 未变。最终通过。**
 
 ## 1. selection：独立复算一致
 
@@ -73,8 +76,9 @@ open flush 回归前的旧数）。建议改成 19，或写成 “19 narrow-exem
 
 ## 5. 给 DS-A 的必改小项
 
-1. `recommended_fix.dev_only_validation.tests` 的 “narrow exemption tests 20 passed” 改为 **19 passed**
+1. （已更正）`recommended_fix.dev_only_validation.tests` 的 “narrow exemption tests 20 passed” 改为 **19 passed**
    （当前 HEAD 实测 `-k unconfirmed_reagent_label_exemption` 19 passed, 157 deselected），或写明计数口径。
 
-除此之外，**DS-B 复核通过**。请 DS-A 在该字符串更正后回复确认，即视为双方记录完成。
+DS-A 已按上项更正，最终快照 SHA-256 `18853533…`；其 diff 仅修改 tests 这一字符串与末尾换行，
+failures/summary/invariants 未变。**DS-B 最终复核通过，双方记录完成。**
 复核人：DS-B（2026-12-18）
