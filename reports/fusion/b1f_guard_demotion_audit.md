@@ -72,3 +72,20 @@
 1. guard-in-the-loop：一次回喂自纠（≤1次/样本，硬预算），只问 unsupported 属性对应可见证据，输出仍过 guard；不接主线前先 4 图 pilot。
 2. 在 facts-v2→rule adapter 中显式消费 claimed_/unsupported 并写审计；确保不送 weak 对象（已有排除）。
 3. 合成对照 confuse_02 的语义误报分析：记录候选→A8 队列；由 A4/A5 复核，勿改标签当金标。
+
+## 6. B1f → 增强 guard → A1 适配器 零 API 联调（追加）
+
+对 B1f 8 条真实输出，逐一走 `facts_v2_guard → facts_v2_rule_adapter.run_rule_reentry_shadow(allow_rule_upgrade=False)`：
+
+| 帧 | 候选 | 适配器 outcome | patch_keys | applied |
+|---|---|---||---|
+| flammable_02_r1 | flammable_near_heat | all_candidates_excluded | [] | False |
+| reagent_01_r1 | reagent_management | **rule_candidate_not_adoptable** | items,reagent_checks | False |
+| confuse_03_r1 | — | 无候选（guard human=True） | — | — |
+| confuse_02_r1 | reagent_management | no_rule_candidate | items | False |
+| flammable_02_r2 | flammable_near_heat | all_candidates_excluded | [] | False |
+| reagent_01_r2 | reagent_management | all_candidates_excluded | [] | False |
+| confuse_03_r2 | — | 无候选（guard human=True） | — | — |
+| confuse_02_r2 | reagent_management | no_rule_candidate | items,reagent_checks | False |
+
+→ 8 条里 **applied=0**；即使 reagent r1 已生成 items+reagent_checks、规则也返回候选，但来源为 `second_opinion_vlm` 不在可信预检词表，规则只回 uncertain/不可采纳；桥接器如实回退。**A1 链路能安全走到规则，但现有规则口径下不会产生“合规 confirmed 救回”。** 下一步必须先评审可信来源/规则口径（或由独立 provider 的第二意见 + 人审链），不能绕过信任门。
