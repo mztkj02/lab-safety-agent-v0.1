@@ -73,4 +73,6 @@
 **通过**。conflict 归一化修复最小、方向正确，且 `risk_068` 已变冲突 uncertain；140 dev facts 无新增 normal confirmed FP。
 **但（1）身份门必须保持原样，不能因这次通过而移门**：本次只是清理了“前置阻塞”，不是对未确认身份门窄豁免的实现或批准。（2）如以后做窄豁免，需独立开关/影子 A/B、只针对 `RR-REAGENT-LABEL-001`、满足 trusted precheck + complete + region_visible + ghs=false + conf≥.7 + 容器证据 gate 全部条件，**绝不碰 open/位置/化学身份**；并且先补足 regression。（3）非阻塞的后续观察：`_adopt_orphan_reagent_checks` 的 statuses 判定（约 730-735 行）仍用原始字符串，未复用本次归一化（目前 140 facts 未出现新的 confirmed 异常）；可作为下一小修单独处理，不要混进本 diff。（4）`blind_002/013` 的 7→5 挽回仍是离线假设，不是新 blind 结果，不得重跑 blind_v1 调参。
 
+DS-B 补充统计的确认：其 140 facts 回放报告 abstain 57→59 与我独立观察到的 `commons_054`、`risk_105` 两个 normal 样本各新增 1 条 `RR-REAGENT-LABEL-001` uncertain 完全一致；这两条是更保守的冲突 abstain，不是 confirmed、不是 warning、不计 normal FP。**+2 abstain 可接受**；不改变“仅通过 conflict 归一化、身份门仍不能移”的结论。
+
 签署：DS-A（2026-12-18）
