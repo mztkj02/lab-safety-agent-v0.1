@@ -133,6 +133,25 @@ def _retry_after_seconds(err: "urllib.error.HTTPError") -> float:
     return 0.0
 
 
+def _decode_error_body(raw: bytes, limit: int = 500) -> str:
+    """Decode an HTTP error body defensively (some gateways return GBK/UTF-16).
+
+    Prefer strict UTF-8, then GB18030 (superset of GBK/GB2312), then UTF-16
+    when a BOM is present; never let a decoding error hide the HTTP status.
+    """
+    data = raw or b""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        candidates = ("utf-16", "utf-8-sig", "gb18030")
+    else:
+        candidates = ("utf-8-sig", "gb18030", "utf-16")
+    for encoding in candidates:
+        try:
+            return data.decode(encoding)[:limit]
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return data.decode("utf-8", "ignore")[:limit]
+
+
 JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
 
 #: 校内网关（agi.tongji.edu.cn 解析到 10.67.x.x 内网地址）如果走系统代理，
@@ -546,7 +565,7 @@ class OpenAICompatibleVisionLLM(BaseLLM):
                 self._count_call()  # 只统计真正成功的调用，成本数字才可信
                 return data
             except urllib.error.HTTPError as err:
-                detail = err.read().decode("utf-8", "ignore")[:500]
+                detail = _decode_error_body(err.read())
                 last_err = RuntimeError(f"HTTP {err.code}: {detail}")
                 # 鉴权失败重试没有意义，立刻报错，避免浪费时间。
                 # 403 有两种常见成因，区分开写清楚，否则会误导人去反复改 Key：
