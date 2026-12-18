@@ -26,6 +26,7 @@
     "Streaming fixed2 independent rerun PASS: same video/weights -> 113/120 frames, 9.464 FPS, p50 24.69ms, p95 31.10ms, drop5.8%, events1; original 116 frames/9.711 FPS/p95 29.67; >=1FPS reproduced; same harness caveats (GT PPE, simulated slow, one case) not full chain",
     "Tracked missing storage deps (a69ca1a src/reagent_storage_rules.py + test_reagent_storage_rules.py 38 tests; 5849d92 scripts/storage_additive_shadow.py + reports). Clean worktree at HEAD 5849d92: 1539 passed/3 skipped/2 xfailed exit0; main 1540/2 skip; total 1542 both; tracked-test coverage matches; old baseline needs these fixes; prod deployment rollback not drilled",
     "Tracked Python import closure audit (round689): 356 parsable tracked py -> 0 local imports resolving only to untracked modules; remaining 7 untracked scripts are standalone data-prep/eval utilities not imported by tracked code; clean checkout local import closure closed",
+    "7 provenance scripts referenced by tracked run_manifest.json tracked unchanged in 65c8ece (59,656 bytes, secret hits 0; did not rerun/read blind labels); tracked code+provenance scripts now complete for manifests",
     "next: no prompt API trials; wait user decisions (A1 trust, A3 labels, positive label confirm, provider/budget); write 08:00 hourly summary (~07:50-08:00)"
   ],
   "hard_boundaries": [
