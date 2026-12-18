@@ -1,0 +1,668 @@
+{
+  "schema_version": "1.0",
+  "kind": "blind_v1_failure_manifest",
+  "generated_by": "ds-a",
+  "generated_at": "2026-12-18T14:03:31+08:00",
+  "dataset": {
+    "name": "real_ehs_blind_v1",
+    "frozen": true,
+    "frozen_at": "2026-12-18",
+    "sample_count": 19,
+    "labels_csv": "reports/risk_parallel/real_ehs_blind_v1_labels.csv",
+    "labels_sha256": "917a07fc3331fb85541fd11d90c003ad1583e22d85717815b26ba13225d45507",
+    "metrics_json": "reports/risk_parallel/real_ehs_blind_v1/metrics.json",
+    "metrics_sha256": "3a176dd665435f8080736c28c0d9873b970da0c026c385aca762c11ececf72b2",
+    "reports_dir": "reports/risk_parallel/real_ehs_blind_v1/multi",
+    "run_manifest": "reports/risk_parallel/real_ehs_blind_v1/multi/run_manifest.json",
+    "run_manifest_sha256": "c365bd8efe9ad39a017dde826a6043501c8d124ede8829dfc1c8856192a44da2",
+    "run_git_commit": "1a536f5d948b990a67975c98e2fb3ba78a234021",
+    "run_generated_at": "2026-12-18 10:21:09",
+    "blind_v1_rerun": false,
+    "source_note": "All predictions/facts read from already-saved reports and labels; no pipeline/model/LLM call; no new blind_v1 result.",
+    "analysis_git_head": "7695da81c80a126c8e4bba8945b27eb5cbb39e66"
+  },
+  "metrics_snapshot": {
+    "sample_count": 19,
+    "macro_recall": 0.65,
+    "macro_f1": 0.7333,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "support": 5,
+        "tp": 4,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 14,
+        "tp": 7,
+        "fp": 0,
+        "fn": 7
+      }
+    ],
+    "note": "snapshot from saved metrics.json; unchanged frozen blind_v1 evaluation"
+  },
+  "bucket_definitions": {
+    "无输入": "针对目标风险类型，saved facts 缺少进入规则所需的候选/关键事实（无 reagent容器/检查项，或无 heat_source/关系）。纯规则门控无法修。",
+    "标签可读": "Saved label_precheck 报 present/readable/clear 且有 label_text，现有规则按设计不产生 reagent finding；不隐含有任何安全放宽。",
+    "门控": "Saved trusted/complete label evidence 存在，但被本地证据门降为 uncertain（此处为未确认试剂 identity gate）。",
+    "其他": "不属于上述三类；本 manifest 中无。"
+  },
+  "selection": "All 19 labels from labels_csv joined by sample_id to final report JSON; FN = ground_truth.risk_type not in {finding.risk_type | finding.status=='confirmed'}. This yields 8 unique samples; no other filter.",
+  "summary": {
+    "fn_total": 8,
+    "by_bucket": {
+      "无输入": 3,
+      "标签可读": 3,
+      "门控": 2,
+      "其他": 0
+    },
+    "by_ground_truth": {
+      "reagent_management": 7,
+      "flammable_near_heat": 1
+    },
+    "sample_ids": [
+      "blind_002_nefu_sm_20240914_p03_002",
+      "blind_004_nefu_sm_20240914_p03_007",
+      "blind_005_nefu_sm_20240914_p03_008",
+      "blind_007_nefu_sm_20240914_p04_016",
+      "blind_008_nefu_sm_20240914_p04_021",
+      "blind_012_nefu_sm_20250929_p05_009",
+      "blind_013_nefu_sm_20250929_p05_010",
+      "blind_015_nefu_sm_20250929_p06_023"
+    ]
+  },
+  "invariants": {
+    "failure_count_is_8": true,
+    "unique_sample_ids": true,
+    "all_gt_match_labels_csv": true,
+    "no_target_confirmed": true,
+    "all_source_reports_exist": true,
+    "all_report_hashes_recorded": true
+  },
+  "recommended_fix": {
+    "id": "FIX-UNCONFIRMED-REAGENT-LABEL-EXEMPTION",
+    "title": "默认 off 的未确认试剂标签条件窄豁免（高证据 + 容器 gate；前置 conflict 归一化）",
+    "target_bucket": "门控",
+    "target_failures": [
+      "blind_002_nefu_sm_20240914_p03_002",
+      "blind_013_nefu_sm_20250929_p05_010"
+    ],
+    "minimal_scope": "Only _reagent_rule.add_label 的 confirmed and 未确认 身份门：在 env SAFETY_REAGENT_UNCONFIRMED_LABEL_EXEMPTION=1（缺省 off）且 trusted label_precheck + label_check_complete + label_region_visible + ghs_visible is False + confidence>=0.7 + reagent_container_evidence + not fuel_like_container 全部满足时允许保留 confirmed；不改 open/位置/化学身份/conflict/GHS 分支，不改其它 rule。",
+    "precondition": "先保留已合入的 slash 状态 conflict 归一化（_link_reagent_checks 与 _adopt_orphan_reagent_checks）；risk_068 必须仍 conflict uncertain。",
+    "why_this_one": "Only bucket with deterministic existing inputs; can recover 2 of 8 saved blind FNs in post-hoc offline facts replay (002,013) without any new perception. The other 6 are no_input(3) or label_readable(3) and cannot be safely changed by a rule gate (would need new label/heat-source facts). Rule-level change is tiny and already gated default-off.",
+    "dev_only_validation": {
+      "set": "140 clean synthetic dev final saved facts (reports/risk_parallel/clean_synthetic_dev_eval_final/multi)",
+      "off_equals_baseline_full_findings": true,
+      "on_changed_samples": 0,
+      "normal_confirmed_fp": "7->7",
+      "positive_target_confirmed": "9->9",
+      "warning": "1->1",
+      "abstain": "59->59",
+      "tests": "tests/test_risk_rules.py 176 passed; full pytest 844 passed,2 xfailed (after orphan normalization); narrow exemption tests 20 passed",
+      "dev_caveat": "140 dev has only 1 reagent positive and zero changed on/off; this is a safety/no-regression validation, not a measured recall lift. Any efficacy claim would need a pre-registered fresh dev split; do not use blind_v1 for tuning or acceptance.",
+      "needed_regressions": [
+        "conflict normalization preserves present+missing/detached as conflict",
+        "weak/fuel containers and ghs True/None, incomplete, region invisible, conf<0.7 remain uncertain",
+        "open branch behavior unchanged except the approved open flush fix; open candidate remains uncertain"
+      ]
+    },
+    "blind_v1_post_hoc_disclosure": {
+      "rerun": false,
+      "what": "Using already-saved blind_v1 risk_facts only, evaluate_risk with exemption on changes confirmed 3->8 (new RR-REAGENT-LABEL-001 confirmed on blind_002/010/011/013/016; all GT reagent); full-report-level only blind_002 and blind_013 become newly positive (010/011/016 already had focused confirmed). This is diagnostic after seeing data, not validation and not a basis for further threshold/condition tuning.",
+      "acceptance_rule": "Never tune this exemption or add gates from these blind numbers; parameters/dev conditions are frozen from dev reasoning."
+    }
+  },
+  "failures": [
+    {
+      "sample_id": "blind_002_nefu_sm_20240914_p03_002",
+      "ground_truth": {
+        "risk_type": "reagent_management",
+        "severity": "medium",
+        "evidence": "化学品存放/标签问题",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20240914.pdf",
+        "sha256": "053293534b6484d6b43a4edae2cc63e9cb139010bfc79c0be3ae7f8be35bcad1"
+      },
+      "predicted": {
+        "confirmed_risk_types": [],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [
+          "reagent_management"
+        ],
+        "rejected_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "target_confirmed": false
+      },
+      "failure_bucket": "门控",
+      "failure_bucket_id": "gated",
+      "bucket_reason": "两个未确认试剂 item 的 label_precheck 均 illegible/complete/region_visible/ghs_false/conf .8；target 唯一 finding 是 RR-REAGENT-LABEL-001 uncertain，evidence 明说容器试剂身份未确认，属本地未确认身份门（非标签证据缺失）。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_002_nefu_sm_20240914_p03_002_report.json",
+        "report_sha256": "9078000617d8c8999e0f27582ec786245e52bc3498672d1ca986b1993d454a1d",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_002_nefu_sm_20240914_p03_002_report.md",
+        "target_findings": [
+          {
+            "risk_type": "reagent_management",
+            "status": "uncertain",
+            "severity": "uncertain",
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "confidence": 0.49,
+            "evidence": "容器试剂身份未确认，不能确认标签管理风险",
+            "uncertainty": "需要明确化学试剂身份或危险类别事实；复核认为证据不足：确定性规则状态不允许升级",
+            "matched_rule_ids": null
+          }
+        ],
+        "facts_summary": {
+          "items_count": 8,
+          "item_names": {
+            "未确认试剂": 2,
+            "瓶子1": 1,
+            "瓶子2": 1,
+            "瓶子3": 1,
+            "瓶子4": 1,
+            "瓶子5": 1,
+            "热源": 1
+          },
+          "reagent_checks_count": 2,
+          "reagent_checks": [
+            {
+              "item_id": "inst_da8bf851f3f5a928",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "illegible",
+              "label_text": "",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.8,
+              "placement": "冰箱内部"
+            },
+            {
+              "item_id": "inst_28640bf993ab9667",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "illegible",
+              "label_text": "",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.8,
+              "placement": "冰箱内部"
+            }
+          ],
+          "check_target_names": [
+            "未确认试剂"
+          ],
+          "relations_count": 0,
+          "heat_items": [
+            "热源"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "blind_004_nefu_sm_20240914_p03_007",
+      "ground_truth": {
+        "risk_type": "flammable_near_heat",
+        "severity": "medium",
+        "evidence": "加热设备上放置物品、堵塞通风口",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20240914.pdf",
+        "sha256": "32e17e25de0a58378960162995b7c869709f6c813355fc5906b8d81ec2130246"
+      },
+      "predicted": {
+        "confirmed_risk_types": [],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [
+          "reagent_management"
+        ],
+        "rejected_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "target_confirmed": false
+      },
+      "failure_bucket": "无输入",
+      "failure_bucket_id": "no_input",
+      "bucket_reason": "目标 flammable_near_heat 无 finding；保存 facts 无 _is_heat 项（heat_items=0）、无 relations，白色纸张 material/hazard_class 为空；没有热源/可燃物事实输入。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_004_nefu_sm_20240914_p03_007_report.json",
+        "report_sha256": "646f81a50f7dde35136696e343411de6581f7c5378ad6072029e71ecd7738917",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_004_nefu_sm_20240914_p03_007_report.md",
+        "target_findings": [],
+        "facts_summary": {
+          "items_count": 5,
+          "item_names": {
+            "奈斯勒试剂瓶": 2,
+            "Kemel": 1,
+            "蓝色试管架": 1,
+            "白色纸张": 1
+          },
+          "reagent_checks_count": 2,
+          "reagent_checks": [
+            {
+              "item_id": "inst_d71f7100a630ed36",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "present",
+              "label_text": "Kemel",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.99,
+              "placement": "桌面上"
+            },
+            {
+              "item_id": "inst_d71f7100a630ed36",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "visible",
+              "label_text": "",
+              "label_check_complete": false,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 1.0,
+              "placement": "桌面上"
+            }
+          ],
+          "check_target_names": [
+            "Kemel"
+          ],
+          "relations_count": 0,
+          "heat_items": [],
+          "candidate_paper": {
+            "name": "白色纸张",
+            "kind": "其他仪器",
+            "material": null,
+            "hazard_class": null,
+            "source": "vlm"
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "blind_005_nefu_sm_20240914_p03_008",
+      "ground_truth": {
+        "risk_type": "reagent_management",
+        "severity": "medium",
+        "evidence": "液体容器随地存放",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20240914.pdf",
+        "sha256": "4cfec546b0a55cf7917ee0faade5b82367fe792f0b161ea45db88e67efc70b0d"
+      },
+      "predicted": {
+        "confirmed_risk_types": [],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "rejected_risk_types": [],
+        "target_confirmed": false
+      },
+      "failure_bucket": "无输入",
+      "failure_bucket_id": "no_input",
+      "bucket_reason": "保存 facts 只有 2 个其他仪器（无 reagent item）、0 条 reagent_checks、无 reagent_management finding；没有可进入 _reagent_rule 的试剂容器输入。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_005_nefu_sm_20240914_p03_008_report.json",
+        "report_sha256": "20ec82a12cdc5045edfcfbe1f2618b356ffa0eb835fbb6b11c45adf25c59e5eb",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_005_nefu_sm_20240914_p03_008_report.md",
+        "target_findings": [],
+        "facts_summary": {
+          "items_count": 2,
+          "item_names": {
+            "其他仪器": 2
+          },
+          "reagent_checks_count": 0,
+          "reagent_checks": [],
+          "check_target_names": [],
+          "relations_count": 0,
+          "heat_items": []
+        }
+      }
+    },
+    {
+      "sample_id": "blind_007_nefu_sm_20240914_p04_016",
+      "ground_truth": {
+        "risk_type": "reagent_management",
+        "severity": "medium",
+        "evidence": "试剂瓶标签问题",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20240914.pdf",
+        "sha256": "a3becfc0e13e952d77a4b4d1bf4c555c421a0c136e864629ed03307debd7190d"
+      },
+      "predicted": {
+        "confirmed_risk_types": [],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "rejected_risk_types": [],
+        "target_confirmed": false
+      },
+      "failure_bucket": "标签可读",
+      "failure_bucket_id": "label_readable",
+      "bucket_reason": "保存 facts 有试剂 item 乙醇和 1 条 label_precheck，label_status=readable、label_text=无水乙醇、complete=true；按规则 readable 不产生 reagent finding；没有 confirmed/uncertain reagent_management finding。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_007_nefu_sm_20240914_p04_016_report.json",
+        "report_sha256": "45f486beed65b12c1dea82d73e2bfa52e57e9edd8aeab301aaea16c5c1b0d4e1",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_007_nefu_sm_20240914_p04_016_report.md",
+        "target_findings": [],
+        "facts_summary": {
+          "items_count": 2,
+          "item_names": {
+            "screw_top_glass_bottle": 1,
+            "乙醇": 1
+          },
+          "reagent_checks_count": 1,
+          "reagent_checks": [
+            {
+              "item_id": "inst_a1df7f06e1f76d04",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "readable",
+              "label_text": "无水乙醇",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.99,
+              "placement": "on_box"
+            }
+          ],
+          "check_target_names": [
+            "乙醇"
+          ],
+          "relations_count": 0,
+          "heat_items": []
+        }
+      }
+    },
+    {
+      "sample_id": "blind_008_nefu_sm_20240914_p04_021",
+      "ground_truth": {
+        "risk_type": "reagent_management",
+        "severity": "medium",
+        "evidence": "液体容器无标签",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20240914.pdf",
+        "sha256": "aabcf89b940425fe1e00e407c10543fe63146d13a490f1046e1c4b805fb91d41"
+      },
+      "predicted": {
+        "confirmed_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [],
+        "rejected_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "target_confirmed": false
+      },
+      "failure_bucket": "标签可读",
+      "failure_bucket_id": "label_readable",
+      "bucket_reason": "保存 facts 有 1 个未确认试剂，label_precheck present、label_text=依侬、complete=true；按规则 present 不产生 reagent_management finding；predicted 反而 confirmed 了 spill_or_obstruction。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_008_nefu_sm_20240914_p04_021_report.json",
+        "report_sha256": "eb06e0e85482a983baf2017e81154a687b3d22325a6c5dd3e0f6d72b8aed28f9",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_008_nefu_sm_20240914_p04_021_report.md",
+        "target_findings": [],
+        "facts_summary": {
+          "items_count": 1,
+          "item_names": {
+            "未确认试剂": 1
+          },
+          "reagent_checks_count": 1,
+          "reagent_checks": [
+            {
+              "item_id": "inst_0e91a1c24e611bef",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "present",
+              "label_text": "依侬",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.99,
+              "placement": "container"
+            }
+          ],
+          "check_target_names": [
+            "未确认试剂"
+          ],
+          "relations_count": 0,
+          "heat_items": []
+        }
+      }
+    },
+    {
+      "sample_id": "blind_012_nefu_sm_20250929_p05_009",
+      "ground_truth": {
+        "risk_type": "reagent_management",
+        "severity": "medium",
+        "evidence": "实验台试剂/样品容器问题",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20250929.pdf",
+        "sha256": "7822c1fd6c6004b57f71457c90138af6ad6994c07ef33c9b0f19a944297354df"
+      },
+      "predicted": {
+        "confirmed_risk_types": [
+          "flammable_near_heat",
+          "food_or_drink"
+        ],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [],
+        "rejected_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "target_confirmed": false
+      },
+      "failure_bucket": "标签可读",
+      "failure_bucket_id": "label_readable",
+      "bucket_reason": "保存 facts 有 2 条 label_precheck：一条 unknown(incomplete)，一条 readable（label_text=娃哈哈纯净水；矿泉水，complete=true）；无 reagent_management finding；predicted 为 food_or_drink+flammable_near_heat。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_012_nefu_sm_20250929_p05_009_report.json",
+        "report_sha256": "33370a940186400f5bc23a1e26a567b16abd53f5c6cf44620c411f30a02b5040",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_012_nefu_sm_20250929_p05_009_report.md",
+        "target_findings": [],
+        "facts_summary": {
+          "items_count": 4,
+          "item_names": {
+            "screw_top_glass_bottle": 1,
+            "未确认试剂": 2,
+            "电子天平": 1
+          },
+          "reagent_checks_count": 2,
+          "reagent_checks": [
+            {
+              "item_id": "inst_62b08ea9df05ac05",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "unknown",
+              "label_text": "",
+              "label_check_complete": false,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.725,
+              "placement": "桌上"
+            },
+            {
+              "item_id": "inst_3d8f0a5d2390b536",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": " readable",
+              "label_text": "娃哈哈纯净水；矿泉水",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.99,
+              "placement": "桌上"
+            }
+          ],
+          "check_target_names": [
+            "screw_top_glass_bottle",
+            "未确认试剂"
+          ],
+          "relations_count": 0,
+          "heat_items": []
+        }
+      }
+    },
+    {
+      "sample_id": "blind_013_nefu_sm_20250929_p05_010",
+      "ground_truth": {
+        "risk_type": "reagent_management",
+        "severity": "medium",
+        "evidence": "化学品存储不规范",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20250929.pdf",
+        "sha256": "9a589e2560c39fe0c065e3a9d6158e433843aeccef435863716d92acffd701b5"
+      },
+      "predicted": {
+        "confirmed_risk_types": [],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [
+          "reagent_management"
+        ],
+        "rejected_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "target_confirmed": false
+      },
+      "failure_bucket": "门控",
+      "failure_bucket_id": "gated",
+      "bucket_reason": "未确认试剂 item 的 label_precheck 为 illegible/complete/region_visible/ghs_false/conf .8；target 唯一 finding 是 RR-REAGENT-LABEL-001 uncertain，evidence 明说容器试剂身份未确认，属本地未确认身份门。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_013_nefu_sm_20250929_p05_010_report.json",
+        "report_sha256": "3096d4a0c8d47ac6d07b3945292326b246786f4d00517e8da7e4eda5af770973",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_013_nefu_sm_20250929_p05_010_report.md",
+        "target_findings": [
+          {
+            "risk_type": "reagent_management",
+            "status": "uncertain",
+            "severity": "uncertain",
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "confidence": 0.49,
+            "evidence": "容器试剂身份未确认，不能确认标签管理风险",
+            "uncertainty": "需要明确化学试剂身份或危险类别事实；复核认为证据不足：确定性规则状态不允许升级",
+            "matched_rule_ids": null
+          }
+        ],
+        "facts_summary": {
+          "items_count": 6,
+          "item_names": {
+            "screw_top_glass_bottle": 4,
+            "异丙醇": 1,
+            "未确认试剂": 1
+          },
+          "reagent_checks_count": 2,
+          "reagent_checks": [
+            {
+              "item_id": "inst_26d609b93fc2c59b",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "readable",
+              "label_text": "异丙醇",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.99,
+              "placement": "水平放置"
+            },
+            {
+              "item_id": "inst_cf9a566c59afc93f",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "illegible",
+              "label_text": "",
+              "label_check_complete": true,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.8,
+              "placement": "水平放置"
+            }
+          ],
+          "check_target_names": [
+            "异丙醇",
+            "未确认试剂"
+          ],
+          "relations_count": 2,
+          "heat_items": []
+        }
+      }
+    },
+    {
+      "sample_id": "blind_015_nefu_sm_20250929_p06_023",
+      "ground_truth": {
+        "risk_type": "reagent_management",
+        "severity": "medium",
+        "evidence": "试剂柜/化学品问题",
+        "location": "实验室",
+        "source_url": "https://elab.nefu.edu.cn/sm20250929.pdf",
+        "sha256": "bd155481741df01fb1d444a4123f1ea7e4e93461c577916728de5e94ebb3acdb"
+      },
+      "predicted": {
+        "confirmed_risk_types": [],
+        "warning_risk_types": [],
+        "uncertain_risk_types": [],
+        "rejected_risk_types": [
+          "spill_or_obstruction"
+        ],
+        "target_confirmed": false
+      },
+      "failure_bucket": "无输入",
+      "failure_bucket_id": "no_input",
+      "bucket_reason": "保存 facts 只有 2 个冰箱；2 条 label_precheck 挂在冰箱上且均为 unknown/incomplete；没有 reagent item、没有 reagent_management finding；缺可判定试剂容器输入。",
+      "evidence": {
+        "report_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_015_nefu_sm_20250929_p06_023_report.json",
+        "report_sha256": "4e4de894db3ec879eb3de5aaf95964ed872933763b2d029991fca34edec4a8cf",
+        "report_markdown_path": "reports/risk_parallel/real_ehs_blind_v1/multi/blind_015_nefu_sm_20250929_p06_023_report.md",
+        "target_findings": [],
+        "facts_summary": {
+          "items_count": 2,
+          "item_names": {
+            "冰箱": 2
+          },
+          "reagent_checks_count": 2,
+          "reagent_checks": [
+            {
+              "item_id": "inst_71d4255d417c72a1",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "unknown",
+              "label_text": "",
+              "label_check_complete": false,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.99,
+              "placement": "冰箱门"
+            },
+            {
+              "item_id": "inst_ff651d7cb9ee7eef",
+              "source": "label_precheck",
+              "check_type": "label",
+              "label_status": "unknown",
+              "label_text": "",
+              "label_check_complete": false,
+              "label_region_visible": true,
+              "ghs_visible": false,
+              "confidence": 0.99,
+              "placement": "冰箱门"
+            }
+          ],
+          "check_target_names": [
+            "冰箱"
+          ],
+          "relations_count": 0,
+          "heat_items": []
+        }
+      }
+    }
+  ]
+}
