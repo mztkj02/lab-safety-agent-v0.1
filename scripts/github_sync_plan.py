@@ -25,6 +25,13 @@ BRANCH = "main"
 # 明确不上传的路径前缀/模式。理由写在每一条后面。
 EXCLUDE_PREFIXES = (
     ".git/",
+    ".venv/",
+    "venv/",
+    "env/",
+    "data/",                # 数据集/候选图体积大且含授权争议，走 release 证据索引
+    "models/",              # 权重走 Git LFS/Release，不混入源码同步
+    "tmp_",
+    "configs/llm_config.json", # 可能含明文 API Key
     ".env",                 # 含 API Key，绝不能传
     "__pycache__/",
     ".pytest_cache/",
@@ -54,6 +61,16 @@ EXCLUDE_PREFIXES = (
     "reports/api_test/",
     ".cache/",
 )
+
+ALLOW_PREFIXES = (
+    "src/", "scripts/", "tests/", "app/", "knowledge/", "rules/",
+    "docs/", "plugins/", "web/", "reports/release/",
+)
+ALLOW_ROOT_FILES = {
+    "README.md", "README_RELEASE.md", "VERSION", "pyproject.toml",
+    "requirements.txt", "requirements-streaming.txt", "package.json",
+    ".gitignore", ".env.example",
+}
 
 EXCLUDE_SUFFIXES = (
     ".pyc", ".pyo", ".pyd", ".so", ".dll", ".exe",
@@ -91,6 +108,8 @@ def blob_sha1(path: Path) -> str:
 def is_excluded(rel: str) -> Tuple[bool, str]:
     """返回 (是否排除, 原因)。"""
     name = rel.rsplit("/", 1)[-1]
+    if rel not in ALLOW_ROOT_FILES and not any(rel.startswith(prefix) for prefix in ALLOW_PREFIXES):
+        return True, "不在发布 allowlist"
     if name in ALLOW_NAMES:
         return False, ""
     if rel in EXCLUDE_NAMES or name in EXCLUDE_NAMES:
@@ -134,14 +153,16 @@ def remote_tree(token: str) -> Tuple[Dict[str, str], str]:
 
 def local_files() -> Dict[str, Path]:
     out: Dict[str, Path] = {}
-    for p in PROJECT_ROOT.rglob("*"):
-        if not p.is_file():
-            continue
-        rel = p.relative_to(PROJECT_ROOT).as_posix()
-        excluded, _ = is_excluded(rel)
-        if excluded:
-            continue
-        out[rel] = p
+    for root, dirs, files in os.walk(PROJECT_ROOT):
+        root_path = Path(root)
+        dirs[:] = [d for d in dirs if d not in {".git", ".venv", "venv", "env", "__pycache__", ".pytest_cache", "data", "models"}]
+        for name in files:
+            p = root_path / name
+            rel = p.relative_to(PROJECT_ROOT).as_posix()
+            excluded, _ = is_excluded(rel)
+            if excluded:
+                continue
+            out[rel] = p
     return out
 
 

@@ -1,0 +1,1036 @@
+﻿diff --git a/src/agents.py b/src/agents.py
+index 7e1f5e3..317f8bb 100644
+--- a/src/agents.py
++++ b/src/agents.py
+@@ -15,6 +15,7 @@ import copy
+ import json
+ import math
+ import os
++import re
+ import tempfile
+ import time
+ from pathlib import Path
+@@ -66,6 +67,13 @@ DEFAULT_BASELINE_PROMPT = (
+ )
+ 
+ 
++def _is_generic_heat_id(value: Any) -> bool:
++    text = str(value or "").strip().lower()
++    return text in {"热源", "heat_source", "heating_source", "hot_source"} or re.fullmatch(
++        r"(?:heat_source|heating_source|hot_source|热源)[_-]?\d*", text
++    ) is not None
++
++
+ def _ppe_check_enabled(strategy: dict) -> bool:
+     """PPE 逐人核查开关，默认关。
+ 
+@@ -330,17 +338,23 @@ class PerceptionAgent:
+             "已有物品只有需要补/纠正 kind/category/active/hazard_class/material/near_heat 时才用相同 id 或 name 再写一项，"
+             "不要原样重复整份清单；登记表条目没有画面证据时禁止输出；"
+             "字段 id/kind/name/category/confidence/location/evidence/active/hazard_class/identity_source/material/"
+-            "near_heat/touching；没有对象时输出 []，不要输出空对象；"
++            "near_heat/touching/being_heated/reaction_vessel/open/spilled/stock_container；"
++            "没有对象时输出 []，不要输出空对象；"
+             "食品饮料（包括不锈钢杯子、保温杯、水杯、饮料杯、奶茶杯、咖啡杯、面包等）必须 kind=food/drink/beverage；"
+-            "热源（酒精灯、本生灯、加热板、加热套、电热板、点燃的蜡烛等）必须 kind=heat_source，"
++            "热源（酒精灯、本生灯、加热板、加热套、电热板、烘箱、干燥箱、马弗炉、点燃的蜡烛等）必须 kind=heat_source，"
+             "并用 active=true/false 表示是否正在工作；清单中已有热源也必须补 active；\n"
+             "易燃/可燃物须写明 hazard_class 和 identity_source；易燃液体只有 OCR/登记表/人工已确认，"
+             "或标签文字清晰可读并抄入 label_text 时才写 hazard_class=flammable；"
+-            "纸巾、纸箱、抹布、塑料量筒、塑料洗瓶等明显可燃物靠近热源时，写 kind=combustible、"
+-            "material=plastic/paper/cloth、hazard_class=combustible、identity_source=structured_fact；"
++            "纸巾、滤纸、纸张、纸箱、泡沫、泡棉、抹布、塑料量筒、塑料洗瓶等明显可燃物靠近热源时，写 kind=combustible、"
++            "material=plastic/paper/filter_paper/foam/cloth、hazard_class=combustible、identity_source=structured_fact；"
+             "身份不明写 unknown，不猜试剂名称；\n"
++            "正在被正常加热的反应容器写 being_heated=true、reaction_vessel=true；"
++            "敞口、洒漏或储存容器分别写 open=true、spilled=true、stock_container=true，避免把正常加热误报为独立燃料；\n"
+             "relations: left_id/right_id/distance_cm/distance_verified/same_surface/protective_barrier/touching/"
+-            "directly_adjacent/confidence；距离没有可靠标尺时必须 distance_cm=null、distance_verified=false；"
++            "directly_adjacent/on_heat_source/inside_heat_source/vent_visible/blocks_vent/confidence；"
++            "物品放在加热设备上写 on_heat_source=true，放在设备内部写 inside_heat_source=true；"
++            "清楚看到设备通风口被物品遮挡/堵塞时写 vent_visible=true、blocks_vent=true；"
++            "距离没有可靠标尺时必须 distance_cm=null、distance_verified=false；"
+             "清楚看到接触或紧贴时可写 touching=true 或 directly_adjacent=true，并设 distance_verified=true、distance_cm=0；"
+             "只要同时看到热源和候选易燃/可燃物，必须至少输出一条 relation，即使距离未知也要填 same_surface/protective_barrier/touching；\n"
+             "spills: 最多 4 项，字段 id/kind/location/confidence/liquid_visible/bounded/reflection_only/contained/leaking/"
+@@ -379,6 +393,7 @@ class PerceptionAgent:
+             "只输出上面列出的字段，禁止输出 source_images/frames_seen/bbox/class_id/inference/uncertainty 等额外字段；"
+             "evidence 尽量控制在 40 字内。\n"
+             "返回前逐项核对：人物→ppe_precheck；试剂容器→reagent_checks；热源+可燃物→relations；"
++            "加热设备上/内物品与通风口阻塞→relations 的 on_heat_source/inside_heat_source/vent_visible/blocks_vent；"
+             "液体→spills；通道阻塞→obstructions。只输出 JSON。"
+         )
+         if inventory_text:
+@@ -562,7 +577,7 @@ class PerceptionAgent:
+             facts.get("reagent_checks") or reagent_like or any(
+                 cue in scene + item_text for cue in (
+                     "heat_source", "加热", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰",
+-                    "电热板", "加热板", "加热套",
++                    "电热板", "加热板", "加热套", "烘箱", "干燥箱", "马弗炉", "通风口",
+                 )
+             )
+         ):
+@@ -608,10 +623,16 @@ class PerceptionAgent:
+                 "核对热源与候选易燃/可燃物：热源放 extra_items，kind=heat_source 并填 active；"
+                 "明显可燃物放 extra_items，填 hazard_class/identity_source/material；每对热源与候选物必须在 "
+                 "relations 输出 left_id/right_id/distance_cm/distance_verified/same_surface/protective_barrier/"
+-                "touching/directly_adjacent/confidence。接触或紧贴时 distance_verified=true、distance_cm=0、"
++                "touching/directly_adjacent/on_heat_source/inside_heat_source/vent_visible/blocks_vent/confidence。"
++                "逐个检查烘箱、干燥箱、马弗炉、加热板等设备的内部、顶面和可见通风口："
++                "物品在设备上写 on_heat_source=true，在设备内写 inside_heat_source=true，"
++                "可见通风口被物品遮挡/堵塞写 vent_visible=true、blocks_vent=true；"
++                "纸张、滤纸、纸巾、泡沫、泡棉、抹布、塑料量筒/洗瓶等明显可燃物都要逐项输出。"
++                "接触或紧贴时 distance_verified=true、distance_cm=0、"
+                 "protective_barrier=false；必须沿用已有热源 id，不要新建“热源”；不要猜液体名称；"
++                "正常加热的反应容器必须写 being_heated=true、reaction_vessel=true；敞口/洒漏/储存容器写 open/spilled/stock_container=true；"
+                 "所有 item/relation 必须显式给出 0~1 的 confidence，禁止省略；易燃液体只有可读标签或登记表身份才确认；"
+-                "只要看到火焰、酒精灯、本生灯、加热套或加热板，必须输出对应 heat_source，不能因为已有清单没有而省略。"
++                "只要看到火焰、酒精灯、本生灯、加热套、加热板、烘箱、干燥箱或马弗炉，必须输出对应 heat_source，不能因为已有清单没有而省略。"
+             ),
+             "spill": (
+                 "核对地面/台面是否有真实液体滩或泄漏，输出 spills:[...]，包含 id/kind/location/confidence/"
+@@ -695,7 +716,7 @@ class PerceptionAgent:
+         )
+         return any(cue in text for cue in (
+             "heat_source", "加热与温控", "热源", "加热", "酒精灯", "本生灯", "蜡烛",
+-            "明火", "火焰", "电热板", "加热板", "加热套", "燃烧",
++            "明火", "火焰", "电热板", "加热板", "加热套", "烘箱", "干燥箱", "马弗炉", "通风口", "燃烧",
+         ))
+ 
+     def _inspect_flammable(self, image_path: Path, scenario: str, facts: Dict[str, Any]) -> Dict[str, Any]:
+@@ -710,14 +731,18 @@ class PerceptionAgent:
+             "你只检查实验室里的易燃物近热风险，不看其他风险。必须区分正在被加热的反应容器与旁边独立可燃物。\n"
+             "1) 逐个核对酒精灯、本生灯、蜡烛、明火、加热板、加热套、电热板：清楚看到火焰、指示灯或加热状态才 active=true；"
+             "断电、未点燃、熄灭才 active=false；看不清填 null。\n"
+-            "2) 逐个核对热源旁的纸巾、纸卷、纸张、文件、抹布、塑料量筒、塑料洗瓶、塑料瓶、敞口溶剂容器："
++            "2) 逐个核对热源旁以及加热设备顶面/内部的纸巾、滤纸、纸卷、纸张、文件、泡沫、泡棉、抹布、塑料量筒、塑料洗瓶、塑料瓶、敞口溶剂容器："
+             "明显纸类/塑料/织物写 kind=combustible、hazard_class=combustible、identity_source=structured_fact；"
+             "未知液体不要猜名称，只有可读标签或登记表身份才写 flammable。\n"
+             "3) 每对同时可见的热源与独立可燃物都必须在 relations 输出一条：left_id/right_id/distance_cm/"
+-            "distance_verified/same_surface/protective_barrier/touching/directly_adjacent/confidence。"
++            "distance_verified/same_surface/protective_barrier/touching/directly_adjacent/on_heat_source/"
++            "inside_heat_source/vent_visible/blocks_vent/confidence。"
++            "物品在加热设备上写 on_heat_source=true，在设备内写 inside_heat_source=true；"
++            "清楚看到可见通风口被物品遮挡/堵塞时写 vent_visible=true、blocks_vent=true。"
+             "清楚接触或紧贴填 touching=true 或 directly_adjacent=true、distance_cm=0、distance_verified=true；"
+             "同台面且无隔挡填 same_surface=true、protective_barrier=false。距离未知时 distance_cm=null，禁止省略字段。\n"
+             "4) 沿用已有物品 id；新增物品使用稳定 id，并给 evidence/confidence。所有 item/relation 必须显式给出 0~1 confidence。"
++            "正常加热的反应容器写 being_heated=true、reaction_vessel=true；敞口/洒漏/储存容器写 open/spilled/stock_container=true。"
+             "relations 的每个 left_id/right_id 都必须在 extra_items 有对应物品；使用 heat_source 作为 id 时也必须输出该项。"
+             "正在加热的圆底烧瓶本身不算独立燃料，旁边塑料量筒/洗瓶必须单独输出；重点检查热源左右两侧与正前方。\n"
+             "只输出 JSON：{\"extra_items\":[...],\"relations\":[...]}。没有热源或独立可燃物才输出空数组。\n"
+@@ -734,6 +759,7 @@ class PerceptionAgent:
+                     ))
+                     if not any(cue in text for cue in (
+                         "heat_source", "加热与温控", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰", "加热板", "加热套",
++                        "烘箱", "干燥箱", "马弗炉",
+                     )):
+                         continue
+                     box = row.get("bbox_xyxy") or row.get("bbox")
+@@ -773,7 +799,7 @@ class PerceptionAgent:
+                 }
+                 missing_heat = sorted(
+                     item_id for item_id in referenced - item_ids
+-                    if item_id in {"heat_source", "热源", "heating_source", "hot_source"}
++                    if _is_generic_heat_id(item_id)
+                 )
+                 if missing_heat:
+                     try:
+@@ -796,16 +822,17 @@ class PerceptionAgent:
+                     )
+                     has_heat = any(cue in item_text for cue in (
+                         "heat_source", "热源", "酒精灯", "本生灯", "蜡烛", "明火", "火焰", "加热板", "加热套",
++                        "烘箱", "干燥箱", "马弗炉",
+                     ))
+                     has_fuel = any(cue in item_text for cue in (
+                         "combustible", "可燃", "易燃", "纸巾", "纸卷", "纸张", "文件", "抹布", "毛巾",
+-                        "塑料量筒", "塑料洗瓶", "塑料瓶", "溶剂容器",
++                        "滤纸", "泡沫", "泡棉", "塑料量筒", "塑料洗瓶", "塑料瓶", "溶剂容器",
+                     ))
+                     if has_heat and not has_fuel:
+                         try:
+                             data = self.llm.analyze_images(
+                                 prompt + "\n上一轮只输出了热源，漏掉独立可燃物。重新检查热源左右两侧："
+-                                "纸巾/纸卷/纸张/文件/抹布/塑料量筒/塑料洗瓶/塑料瓶/敞口溶剂容器只要可见就必须输出，"
++                                "纸巾/滤纸/纸卷/纸张/文件/泡沫/泡棉/抹布/塑料量筒/塑料洗瓶/塑料瓶/敞口溶剂容器只要可见就必须输出，"
+                                 "并为每个候选输出与热源的 relation。",
+                                 images, task="perception_flammable_fuel_repair",
+                             )
+@@ -1034,6 +1061,7 @@ class PerceptionAgent:
+             critical_flammable = "flammable" in missing_tasks and any(
+                 cue in scene_text for cue in (
+                     "热源", "加热", "酒精灯", "本生灯", "蜡烛", "明火", "火焰", "加热板", "加热套",
++                    "烘箱", "干燥箱", "马弗炉", "通风口",
+                 )
+             )
+             if ((not high_confidence and not _normalize_requests(result.get("tool_requests")))
+diff --git a/src/risk_rules.py b/src/risk_rules.py
+index 187c12f..2c916cd 100644
+--- a/src/risk_rules.py
++++ b/src/risk_rules.py
+@@ -80,11 +80,14 @@ TRUSTED_PACKAGE_SOURCES = {"package_precheck", "container_precheck", "manual", "
+ TRUSTED_CONTAINER_SOURCES = TRUSTED_PACKAGE_SOURCES
+ HEAT_KINDS = {"heat_source", "heating", "heater", "burner", "hot_plate"}
+ GENERIC_HEAT_IDS = {"热源", "heat_source", "heating_source", "hot_source"}
++GENERIC_FUEL_IDS = {"燃料", "易燃物", "可燃物", "fuel", "flammable", "combustible"}
++DIRECT_HEAT_FIELDS = ("on_heat_source", "inside_heat_source", "vent_visible", "blocks_vent")
+ HEAT_NAMES = {
+     "本生灯", "酒精灯", "加热板", "电热板", "磁力搅拌加热板", "加热套",
+     "电热套", "马弗炉", "烘箱", "真空干燥箱", "蜡烛", "点燃的蜡烛", "燃烧的蜡烛",
+     "明火", "火焰", "燃烧器", "电热炉", "加热炉", "bunsen burner", "alcohol lamp",
+     "hot plate", "heating mantle", "muffle furnace", "oven", "candle", "burner",
++    "干燥箱", "加热设备", "高温设备", "heating equipment",
+ }
+ REAGENT_KINDS = {
+     "reagent", "reagent_container", "chemical", "chemical_container",
+@@ -105,8 +108,11 @@ FOOD_KIND_ALIASES = {
+     "矿泉水": "drink", "可乐": "drink", "牛奶": "drink", "果汁": "drink", "汽水": "drink",
+ }
+ COMBUSTIBLE_HAZARDS = {"flammable", "combustible"}
+-COMBUSTIBLE_KINDS = {"plastic", "paper", "cardboard", "cloth", "wood", "combustible"}
+-COMBUSTIBLE_MATERIALS = {"plastic", "paper", "cardboard", "cloth", "wood", "塑料", "纸", "纸板", "织物", "木"}
++COMBUSTIBLE_KINDS = {"plastic", "paper", "filter_paper", "foam", "cardboard", "cloth", "wood", "combustible"}
++COMBUSTIBLE_MATERIALS = {
++    "plastic", "paper", "filter paper", "filter_paper", "foam", "cardboard", "cloth", "wood",
++    "塑料", "纸", "滤纸", "泡沫", "泡棉", "海绵", "纸板", "织物", "木",
++}
+ SPILL_KINDS = {"spill", "liquid", "liquid_spill", "洒漏", "溢出", "液体泄漏", "液体滩", "积水"}
+ OBSTRUCTION_KINDS = {"obstruction", "obstacle", "障碍物", "阻塞物", "挡道物"}
+ OBSTRUCTION_OBJECT_CUES = (
+@@ -132,15 +138,16 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
+     "RR-FLAMMABLE-HEAT-001": {
+         "risk_type": "flammable_near_heat",
+         "title": "已确认易燃物靠近工作中的热源",
+-        "trigger": "工作中的热源与另一件已确认易燃/可燃物同台面、无有效防火隔挡，可靠距离不超过 50 cm 或清楚看到接触/紧贴。",
++        "trigger": "工作中的热源与另一件已确认易燃/可燃物同台面、无有效防火隔挡，可靠距离不超过 50 cm 或清楚看到接触/紧贴；或明确看到可燃物放在/置于加热设备上或设备内，或加热设备的可见通风口被物品堵塞。",
+         "exclusions": [
+             "热源未工作；距离超过 50 cm；不同台面；有有效防火隔挡。",
+             "未知液体、仅凭颜色/形状/位置猜测的名称、未确认危害类别。",
+             "正在被正常加热的反应容器本身，未同时出现独立燃料、敞口溶剂或洒漏。",
++            "只有 near_heat/位置文字，没有可靠距离、接触/紧贴或直接放置/通风口结构事实。",
+         ],
+         "severity": "high",
+-        "required_facts": ["active", "verified_identity", "hazard_class", "distance_cm",
+-                           "distance_verified", "same_surface", "protective_barrier"],
++        "required_facts": ["active", "verified_identity_or_visible_vent_blockage", "hazard_class_for_combustible",
++                           "distance_or_direct_placement", "same_surface_or_inside_device", "protective_barrier"],
+         "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+     },
+     "RR-FOOD-LAB-001": {
+@@ -267,6 +274,24 @@ def _norm(value: Any) -> str:
+     return str(value or "").strip().lower()
+ 
+ 
++def _contains_material_cue(text: Any, cue: str) -> bool:
++    """材质词命中时排除 not/no/non、不是/非/无 等邻近否定。"""
++    text, cue = _norm(text), _norm(cue)
++    if not text or not cue:
++        return False
++    for match in re.finditer(re.escape(cue), text):
++        prefix = text[max(0, match.start() - 20):match.start()]
++        if re.search(
++            r"(?:not|no|non)(?:[\s_-]+(?:made|of|from|with|paper|foam|cardboard))*[\s_-]*$",
++            prefix,
++        ):
++            continue
++        if re.search(r"(?:不是|并非|非|无|没有|不含)[^，。；！？]{0,8}$", prefix):
++            continue
++        return True
++    return False
++
++
+ def _number(value: Any) -> Optional[float]:
+     if isinstance(value, bool):
+         return None
+@@ -395,6 +420,18 @@ def _alias_hit(text: Any, alias: Any) -> bool:
+     return re.search(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])", text) is not None
+ 
+ 
++def _is_generic_heat_id(value: Any) -> bool:
++    return _norm(value) in GENERIC_HEAT_IDS or re.fullmatch(
++        r"(?:heat_source|heating_source|hot_source|热源)[_-]?\d*", _norm(value)
++    ) is not None
++
++
++def _is_generic_fuel_id(value: Any) -> bool:
++    return _norm(value) in GENERIC_FUEL_IDS or re.fullmatch(
++        r"(?:fuel|flammable|combustible|燃料|易燃物|可燃物)[_-]?\d*", _norm(value)
++    ) is not None
++
++
+ def _is_heat(row: Mapping[str, Any]) -> bool:
+     name_id = _norm(f"{row.get('name') or ''} {row.get('id') or ''}")
+     observation = _norm(f"{row.get('evidence') or ''} {row.get('observation') or ''}")
+@@ -404,7 +441,7 @@ def _is_heat(row: Mapping[str, Any]) -> bool:
+         or _norm(row.get("name")) in HEAT_NAMES
+         or _norm(row.get("id")) in HEAT_NAMES
+         or any(cue in name_id for cue in ("点燃的蜡烛", "燃烧的蜡烛", "明火", "正在燃烧", "燃烧器"))
+-        or any(cue in observation for cue in ("燃烧的火焰", "明火", "正在燃烧"))
++        or any(cue in observation for cue in ("燃烧的火焰", "点燃的火焰", "明火", "正在燃烧"))
+         or ("火焰" in observation and not any(cue in name_id for cue in (
+             "纸", "文件", "抹布", "毛巾", "塑料", "量筒", "洗瓶", "离心管",
+         )))
+@@ -446,18 +483,27 @@ def _is_reagent(row: Mapping[str, Any]) -> bool:
+     )
+ 
+ 
+-def _inherently_combustible(row: Mapping[str, Any]) -> bool:
++def _obvious_combustible_material(row: Mapping[str, Any]) -> bool:
+     name_id = _norm(f"{row.get('name') or ''} {row.get('id') or ''}")
++    material_text = _norm(" ".join(str(row.get(key) or "") for key in ("evidence", "observation")))
+     return (
+-        _norm(row.get("kind")) in COMBUSTIBLE_KINDS
+-        or _norm(row.get("material")) in COMBUSTIBLE_MATERIALS
+-        or any(cue in name_id for cue in (
++        _norm(row.get("material")) in COMBUSTIBLE_MATERIALS
++        or any(_contains_material_cue(name_id, cue) for cue in (
+             "纸巾", "卫生纸", "纸箱", "纸张", "文件", "纸板", "纸盒", "抹布", "毛巾",
+-            "塑料瓶", "塑料量筒", "塑料洗瓶", "塑料离心管", "塑料管",
++            "滤纸", "泡沫", "泡棉", "海绵", "塑料瓶", "塑料量筒", "塑料洗瓶", "塑料离心管", "塑料管",
++            "paper towel", "filter paper", "tissue", "cardboard", "foam",
++        ))
++        or any(_contains_material_cue(material_text, cue) for cue in (
++            "纸质", "纸张", "纸盒", "纸箱", "滤纸", "泡沫", "泡棉", "海绵",
++            "paper", "cardboard", "filter paper", "foam",
+         ))
+     )
+ 
+ 
++def _inherently_combustible(row: Mapping[str, Any]) -> bool:
++    return _norm(row.get("kind")) in COMBUSTIBLE_KINDS or _obvious_combustible_material(row)
++
++
+ def _is_combustible(row: Mapping[str, Any]) -> bool:
+     return (
+         _norm(row.get("hazard_class")) in COMBUSTIBLE_HAZARDS
+@@ -852,9 +898,35 @@ def _identity_map(
+     for item_id in ids:
+         groups.setdefault(find(item_id), []).append(item_id)
+ 
++    directs_by_id = {item_id: _direct_identity(by_id[item_id], inventory) for item_id in ids}
++    # 模型常把同一物品同时输出成具体 id 和 generic fuel id；generic 行有时
++    # 只有关系、没有可信身份。只在名称+位置完全一致时继承具体行身份。
++    for item_id in ids:
++        if not _is_generic_fuel_id(item_id) or directs_by_id[item_id]["verified"]:
++            continue
++        item = by_id[item_id]
++        name, location = _norm(item.get("name")), _norm(item.get("location"))
++        if not name or not location:
++            continue
++        candidates = [
++            other_id for other_id in ids
++            if other_id != item_id
++            and _norm(by_id[other_id].get("name")) == name
++            and _norm(by_id[other_id].get("location")) == location
++            and directs_by_id[other_id]["verified"]
++            and directs_by_id[other_id].get("hazard_class") in COMBUSTIBLE_HAZARDS
++        ]
++        if candidates:
++            best = max((directs_by_id[other_id] for other_id in candidates),
++                       key=lambda identity: identity["confidence"])
++            directs_by_id[item_id] = {
++                **best,
++                "confidence": min(best["confidence"], _confidence(item, 0.0)),
++            }
++
+     result: Dict[str, Dict[str, Any]] = {}
+     for members in groups.values():
+-        directs = {item_id: _direct_identity(by_id[item_id], inventory) for item_id in members}
++        directs = {item_id: directs_by_id[item_id] for item_id in members}
+         verified = [identity for identity in directs.values() if identity["verified"]]
+         if not verified:
+             for item_id in members:
+@@ -905,7 +977,18 @@ def _find_relation(rows: List[Dict[str, Any]], left: str, right: str) -> Optiona
+         b = str(row.get("right_id") or row.get("b") or "")
+         if (a == left and b == right) or (a == right and b == left):
+             matches.append(row)
+-    return max(matches, key=_relation_score) if matches else None
++    if not matches:
++        return None
++    selected = dict(max(matches, key=_relation_score))
++    # 同一对物品可能同时输出 legacy 距离关系和 direct-placement 关系；
++    # 不能因为 legacy 行字段更完整就丢掉 direct 事实。
++    for field in DIRECT_HEAT_FIELDS:
++        if selected.get(field) is not None:
++            continue
++        candidates = [row for row in matches if row.get(field) is not None]
++        if candidates:
++            selected[field] = max(candidates, key=_relation_score)[field]
++    return selected
+ 
+ 
+ def _distance_verified(row: Mapping[str, Any]) -> bool:
+@@ -1191,29 +1274,37 @@ def _flammable_rule(
+     heats = [(idx, item) for idx, item in enumerate(items) if _is_heat(item)]
+     specific_heats = [
+         (idx, item) for idx, item in heats
+-        if _norm(item.get("id")) not in GENERIC_HEAT_IDS
+-        and _norm(item.get("name")) not in GENERIC_HEAT_IDS
++        if not _is_generic_heat_id(item.get("id"))
++        and not _is_generic_heat_id(item.get("name"))
+     ]
+     if specific_heats:
+         merged_heats = []
+         for idx, heat in specific_heats:
+             if _heat_active(heat) is None:
+                 for generic_index, generic in heats:
+-                    if generic_index == idx or _norm(generic.get("id")) not in GENERIC_HEAT_IDS:
++                    if generic_index == idx or not _is_generic_heat_id(generic.get("id")):
+                         continue
+                     same_name = (_norm(heat.get("name")) and _norm(heat.get("name")) == _norm(generic.get("name")))
+                     same_location = (_norm(heat.get("location")) and _norm(heat.get("location")) == _norm(generic.get("location")))
+-                    if same_name or same_location:
++                    if same_name or (not _norm(heat.get("name")) and same_location):
+                         heat = {**heat, "active": _heat_active(generic)}
+                         break
+             merged_heats.append((idx, heat))
+         heats = merged_heats
++    direct_relation_ids = {
++        str(row.get(key) or "")
++        for row in relations if any(row.get(field) is True for field in DIRECT_HEAT_FIELDS)
++        for key in ("left_id", "right_id", "a", "b")
++    }
+     fuels = [
+         (idx, item) for idx, item in enumerate(items)
+         if not _is_heat(item) and (
+             _is_reagent(item) or _is_combustible(item) or _norm(item.get("kind")) in {"liquid", "spill"}
++            or any(item.get(key) is True for key in DIRECT_HEAT_FIELDS)
++            or _item_id(item, idx) in direct_relation_ids
+         )
+     ]
++    inherent_fuels = [(idx, item) for idx, item in fuels if _obvious_combustible_material(item)]
+     for heat_index, heat in heats:
+         heat_id = _item_id(heat, heat_index)
+         active = _heat_active(heat)
+@@ -1222,37 +1313,95 @@ def _flammable_rule(
+             if heat_id == fuel_id:
+                 continue
+             relation = _find_relation(relations, heat_id, fuel_id)
+-            if relation is None and len(heats) == 1:
+-                generic_matches = []
++            if relation is None:
++                generic_heat_matches = []
++                generic_both_matches = []
+                 for row in relations:
+                     a = str(row.get("left_id") or row.get("a") or "")
+                     b = str(row.get("right_id") or row.get("b") or "")
+-                    other = b if a == fuel_id else a if b == fuel_id else ""
+-                    if other in GENERIC_HEAT_IDS:
+-                        generic_matches.append(row)
+-                relation = max(generic_matches, key=_relation_score) if generic_matches else None
++                    if a == fuel_id and _is_generic_heat_id(b):
++                        generic_heat_matches.append((row, b))
++                    elif b == fuel_id and _is_generic_heat_id(a):
++                        generic_heat_matches.append((row, a))
++                    if ((_is_generic_heat_id(a) and _is_generic_fuel_id(b))
++                            or (_is_generic_fuel_id(a) and _is_generic_heat_id(b))):
++                        generic_both_matches.append(row)
++                for row, generic_id in generic_heat_matches:
++                    generic_heat = next(
++                        (item for item in items if _item_id(item) == generic_id), None
++                    )
++                    if generic_heat is None:
++                        continue
++                    same_name = (
++                        _norm(generic_heat.get("name"))
++                        and _norm(generic_heat.get("name")) == _norm(heat.get("name"))
++                    )
++                    same_location = (
++                        _norm(generic_heat.get("location"))
++                        and _norm(generic_heat.get("location")) == _norm(heat.get("location"))
++                    )
++                    if same_name or len(heats) == 1 or (not _norm(heat.get("name")) and same_location):
++                        relation = row
++                        break
++                if (relation is None and len(heats) == 1 and len(fuels) == 1 and generic_both_matches
++                        and len(inherent_fuels) == 1 and inherent_fuels[0][0] == fuel_index):
++                    relation = max(generic_both_matches, key=_relation_score)
+             if relation is None:
+-                if fuel.get("near_heat") is not True:
++                item_direct = any(fuel.get(key) is True for key in DIRECT_HEAT_FIELDS)
++                if fuel.get("near_heat") is not True and not item_direct:
+                     continue
+                 relation = {
+                     key: fuel.get(key) for key in (
+                         "distance_cm", "distance_verified", "same_surface", "protective_barrier",
+-                        "touching", "directly_adjacent", "confidence",
++                        "touching", "directly_adjacent", "confidence", *DIRECT_HEAT_FIELDS,
+                     )
+                 }
+             location = _location(fuel, _location(heat))
++            direct = {
++                key: relation.get(key) if key in relation else fuel.get(key)
++                for key in DIRECT_HEAT_FIELDS
++            }
++            direct_present = any(key in relation or key in fuel for key in DIRECT_HEAT_FIELDS)
++            if any(key in relation for key in DIRECT_HEAT_FIELDS):
++                direct_confidence = _confidence(relation, 0.0)
++                direct_source = _source(relation) or _source(fuel)
++            else:
++                direct_confidence = _confidence(fuel, 0.0)
++                direct_source = _source(fuel)
++            direct_trusted = (
++                direct_present and direct_source in TRUSTED_IDENTITY_SOURCES
++                and _enough(direct_confidence)
++            )
++            on_heat_source = direct["on_heat_source"] is True
++            inside_heat_source = direct["inside_heat_source"] is True
++            vent_blocked = direct["vent_visible"] is True and direct["blocks_vent"] is True
++            inside_heat = inside_heat_source and direct_trusted
++            vent_hazard = vent_blocked and direct_trusted
++            direct_placement = on_heat_source or inside_heat_source or vent_blocked
+             distance = _number(relation.get("distance_cm"))
+             touching = any(relation.get(key) is True for key in ("touching", "directly_adjacent"))
++            direct_conflict = (
++                direct_placement and direct_trusted and distance is not None
++                and distance != 0 and not touching and _distance_verified(relation)
++            )
+             effective_distance = 0 if touching and distance is None else distance
+             distance_verified = _distance_verified(relation) or touching
+             protective_barrier = relation.get("protective_barrier")
++            same_surface = relation.get("same_surface")
++            if direct_placement and direct_trusted and not direct_conflict:
++                effective_distance = 0
++                distance_verified = True
++                if not (inside_heat or vent_hazard) and same_surface is None:
++                    same_surface = True
++                if protective_barrier is None:
++                    protective_barrier = False
+             if touching and protective_barrier is None:
+                 protective_barrier = False
+             pixel_adjacency_gap = None
+             if (
+                 not touching and not _distance_verified(relation)
+                 and distance is None
+-                and relation.get("same_surface") is not False
++                and same_surface is not False
+                 and relation.get("protective_barrier") is not True
+             ):
+                 # 像素级紧邻兜底：关系事实缺少可靠距离，但两侧归一化框几乎贴合时，
+@@ -1270,10 +1419,15 @@ def _flammable_rule(
+                 _fact("距离与空间关系", relation, {
+                     "distance_cm": effective_distance,
+                     "distance_verified": distance_verified,
+-                    "same_surface": relation.get("same_surface"),
++                    "same_surface": same_surface,
+                     "protective_barrier": protective_barrier,
+                     "touching": relation.get("touching"),
+                     "directly_adjacent": relation.get("directly_adjacent"),
++                    "on_heat_source": direct["on_heat_source"],
++                    "inside_heat_source": direct["inside_heat_source"],
++                    "vent_visible": direct["vent_visible"],
++                    "blocks_vent": direct["blocks_vent"],
++                    "direct_placement_trusted": direct_trusted,
+                     "contact_inferred_distance": touching and distance is None,
+                     "pixel_adjacency_gap": pixel_adjacency_gap,
+                 }),
+@@ -1283,10 +1437,12 @@ def _flammable_rule(
+                 "name": identity["name"], "hazard_class": identity["hazard_class"],
+                 "source": identity["source"], "verified": identity["verified"],
+             }))
+-            confidence = min(
+-                _confidence(heat, 0.0), _confidence(fuel, 0.0),
+-                identity["confidence"], _confidence(relation, 1.0),
+-            )
++            confidence_values = [
++                _confidence(heat, 0.0), _confidence(fuel, 0.0), _confidence(relation, 1.0),
++            ]
++            if not vent_hazard:
++                confidence_values.append(identity["confidence"])
++            confidence = min(confidence_values)
+ 
+             def emit(status: str, severity: str, evidence: str, uncertainty: str = "") -> None:
+                 out.append(_make_finding(
+@@ -1301,10 +1457,14 @@ def _flammable_rule(
+                 fuel.get("being_heated") is True
+                 and fuel.get("reaction_vessel") is True
+                 and not any(fuel.get(key) is True for key in ("open", "spilled", "stock_container"))
++                and not vent_hazard
+             ):
+                 emit("rejected", "uncertain", "该容器是正常加热的反应容器，未发现独立燃料或洒漏")
+                 continue
+-            if relation.get("same_surface") is False:
++            if direct_conflict:
++                emit("uncertain", "uncertain", "直接放置/通风口事实与可靠距离矛盾，不能确认", "空间事实冲突")
++                continue
++            if same_surface is False and not (inside_heat or vent_hazard):
+                 emit("rejected", "uncertain", "热源与候选易燃物明确不在同一台面")
+                 continue
+             if relation.get("protective_barrier") is True:
+@@ -1313,11 +1473,12 @@ def _flammable_rule(
+             distance_ok = distance_verified and (
+                 (effective_distance is not None and effective_distance >= 0)
+                 or (effective_distance is None and touching)
+-            )
++            ) or (direct_placement and direct_trusted and not direct_conflict)
+             if distance_ok and effective_distance is not None and effective_distance > MAX_HEAT_DISTANCE_CM:
+                 emit("rejected", "uncertain", f"可靠距离 {effective_distance:g} cm 超过 {MAX_HEAT_DISTANCE_CM:g} cm 阈值")
+                 continue
+-            if identity["verified"] and identity["hazard_class"] and identity["hazard_class"] not in COMBUSTIBLE_HAZARDS:
++            if (not vent_hazard and identity["verified"] and identity["hazard_class"]
++                    and identity["hazard_class"] not in COMBUSTIBLE_HAZARDS):
+                 emit("rejected", "uncertain", f"已确认危害类别为 {identity['hazard_class']}，不是易燃/可燃物")
+                 continue
+ 
+@@ -1325,12 +1486,19 @@ def _flammable_rule(
+             if active is not True:
+                 missing.append("热源是否正在工作未知")
+             if not distance_ok:
+-                missing.append("缺少可靠的非负距离")
+-            if relation.get("same_surface") is not True:
++                missing.append(
++                    "直接放置/通风口事实来源或置信度不足"
++                    if direct_placement and not direct_trusted else "缺少可靠的非负距离"
++                )
++            if same_surface is not True and not (inside_heat or vent_hazard):
+                 missing.append("是否同一台面未知")
+             if protective_barrier is not False:
+                 missing.append("是否存在有效防火隔挡未知")
+-            if not identity["verified"] or identity["hazard_class"] not in COMBUSTIBLE_HAZARDS:
++            if direct["blocks_vent"] is True and direct["vent_visible"] is not True:
++                missing.append("通风口是否可见未知")
++            if not vent_hazard and (
++                not identity["verified"] or identity["hazard_class"] not in COMBUSTIBLE_HAZARDS
++            ):
+                 missing.append(identity["uncertainty"] or "未确认该物品为易燃/可燃物")
+             if not _enough(confidence):
+                 missing.append(f"关键事实置信度 {confidence:.2f} 低于 {MIN_FACT_CONFIDENCE:.2f}")
+@@ -1342,10 +1510,26 @@ def _flammable_rule(
+                              else "直接接触/紧贴")
+             if pixel_adjacency_gap is not None:
+                 distance_text += f"（像素级紧邻，框间隙约 {pixel_adjacency_gap:.0%}）"
++            if vent_hazard:
++                evidence = f"工作中的{heat.get('name') or '热源'}的可见通风口被{fuel.get('name') or '物品'}堵塞"
++            elif inside_heat:
++                evidence = (
++                    f"工作中的{heat.get('name') or '热源'}内放置已确认易燃/可燃物"
++                    f"{identity['name'] or fuel.get('name')}"
++                )
++            elif on_heat_source and direct_trusted:
++                evidence = (
++                    f"工作中的{heat.get('name') or '热源'}上放置已确认易燃/可燃物"
++                    f"{identity['name'] or fuel.get('name')}"
++                )
++            else:
++                evidence = (
++                    f"工作中的{heat.get('name') or '热源'}与已确认易燃/可燃物"
++                    f"{identity['name'] or fuel.get('name')}相距 {distance_text}，同台面且无有效防火隔挡"
++                )
+             emit(
+                 "confirmed", "high",
+-                f"工作中的{heat.get('name') or '热源'}与已确认易燃/可燃物{identity['name'] or fuel.get('name')}"
+-                f"相距 {distance_text}，同台面且无有效防火隔挡",
++                evidence,
+             )
+ 
+     return out
+diff --git a/tests/test_risk_rules.py b/tests/test_risk_rules.py
+index b4fd2b8..bd61397 100644
+--- a/tests/test_risk_rules.py
++++ b/tests/test_risk_rules.py
+@@ -1182,6 +1182,285 @@ def test_orphan_conflicting_label_group_is_not_adopted():
+     assert not [row for row in rows if row["status"] == "confirmed"]
+ 
+ 
++# ---------------------------------------------------------------------------
++# T20: direct placement on/in heating equipment and visible vent blockage
++# ---------------------------------------------------------------------------
++
++def direct_heat_facts(fuel=None, relation=None, heat_active=True):
++    heat = item("heat", "heat_source", "烘箱", active=heat_active,
++                source="structured_fact", location="实验室")
++    fuel = fuel or item(
++        "fuel", "other", "滤纸", material="filter_paper", source="structured_fact",
++        location="烘箱内", evidence="白色滤纸",
++    )
++    relation = relation or {
++        "left_id": "heat", "right_id": "fuel", "inside_heat_source": True,
++        "confidence": 0.95, "source": "structured_fact",
++    }
++    return {"items": [heat, fuel], "relations": [relation]}
++
++
++def test_filter_paper_inside_active_oven_is_confirmed_from_direct_placement():
++    finding = only(evaluate_risk(direct_heat_facts()), "flammable_near_heat")
++    assert finding["status"] == "confirmed"
++    assert finding["severity"] == "high"
++    assert "内放置" in finding["evidence"]
++    spatial = next(row for row in finding["evidence_chain"] if row["fact"] == "距离与空间关系")
++    assert spatial["value"]["inside_heat_source"] is True
++    assert spatial["value"]["distance_cm"] == 0
++
++
++def test_foam_on_active_hot_plate_is_confirmed_from_direct_placement():
++    facts = direct_heat_facts(
++        fuel=item("fuel", "other", "泡沫垫", material="foam", source="structured_fact",
++                  location="加热板上", evidence="白色泡沫"),
++        relation={
++            "left_id": "heat", "right_id": "fuel", "on_heat_source": True,
++            "confidence": 0.95, "source": "structured_fact",
++        },
++    )
++    facts["items"][0]["name"] = "加热板"
++    finding = only(evaluate_risk(facts), "flammable_near_heat")
++    assert finding["status"] == "confirmed"
++    assert "上放置" in finding["evidence"]
++
++
++def test_visible_vent_blockage_confirms_without_combustible_identity():
++    facts = direct_heat_facts(
++        fuel=item("fuel", "other", "金属托盘", source="structured_fact",
++                  location="烘箱侧面", evidence="托盘遮住侧面通风口"),
++        relation={
++            "left_id": "heat", "right_id": "fuel", "vent_visible": True,
++            "blocks_vent": True, "confidence": 0.95, "source": "structured_fact",
++        },
++    )
++    finding = only(evaluate_risk(facts), "flammable_near_heat")
++    assert finding["status"] == "confirmed"
++    assert "通风口" in finding["evidence"]
++
++
++def test_visible_vent_blockage_does_not_require_same_surface():
++    facts = direct_heat_facts(
++        fuel=item("fuel", "other", "托盘", source="structured_fact",
++                  location="烘箱侧面", evidence="托盘遮住通风口"),
++        relation={
++            "left_id": "heat", "right_id": "fuel", "vent_visible": True,
++            "blocks_vent": True, "same_surface": False,
++            "confidence": 0.95, "source": "structured_fact",
++        },
++    )
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
++
++
++def test_vent_blockage_without_visible_vent_stays_uncertain():
++    facts = direct_heat_facts(relation={
++        "left_id": "heat", "right_id": "fuel", "blocks_vent": True,
++        "confidence": 0.95, "source": "structured_fact",
++    })
++    finding = only(evaluate_risk(facts), "flammable_near_heat")
++    assert finding["status"] == "uncertain"
++    assert "通风口" in finding["uncertainty"]
++
++
++def test_untrusted_vent_claim_cannot_bypass_identity_via_valid_distance():
++    facts = direct_heat_facts(
++        fuel=item("fuel", "other", "未知物品", source="vlm", location="烘箱侧面",
++                  evidence="方形物品", confidence=0.99),
++        relation={
++            "left_id": "heat", "right_id": "fuel", "vent_visible": True,
++            "blocks_vent": True, "distance_cm": 10, "distance_verified": True,
++            "same_surface": True, "protective_barrier": False,
++            "confidence": 0.99, "source": "vlm",
++        },
++    )
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "uncertain"
++
++
++@pytest.mark.parametrize("source,confidence", [("vlm", 0.99), ("structured_fact", 0.5)])
++def test_untrusted_or_low_confidence_direct_placement_stays_uncertain(source, confidence):
++    facts = direct_heat_facts(
++        fuel=item("fuel", "other", "滤纸", material="filter_paper", source=source,
++                  location="烘箱内", evidence="白色滤纸", confidence=confidence),
++        relation={
++            "left_id": "heat", "right_id": "fuel", "inside_heat_source": True,
++            "confidence": confidence, "source": source,
++        },
++    )
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "uncertain"
++
++
++def test_direct_placement_respects_inactive_heat():
++    facts = direct_heat_facts(heat_active=False)
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "rejected"
++
++
++def test_normal_heating_reaction_vessel_inside_device_is_rejected():
++    facts = direct_heat_facts(
++        fuel=item("fuel", "reagent_container", "圆底烧瓶", source="structured_fact",
++                  being_heated=True, reaction_vessel=True, sealed=True, open=False,
++                  hazard_class="flammable", identity_source="ocr_label", label_text="Ethanol"),
++    )
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "rejected"
++
++
++def test_direct_placement_conflicting_distance_stays_uncertain():
++    facts = direct_heat_facts(relation={
++        "left_id": "heat", "right_id": "fuel", "inside_heat_source": True,
++        "distance_cm": 30, "distance_verified": True,
++        "confidence": 0.95, "source": "structured_fact",
++    })
++    finding = only(evaluate_risk(facts), "flammable_near_heat")
++    assert finding["status"] == "uncertain"
++    assert "冲突" in finding["uncertainty"]
++
++
++def test_direct_placement_negative_distance_is_a_conflict():
++    facts = direct_heat_facts(relation={
++        "left_id": "heat", "right_id": "fuel", "inside_heat_source": True,
++        "distance_cm": -1, "distance_verified": True,
++        "confidence": 0.95, "source": "structured_fact",
++    })
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "uncertain"
++
++
++def test_unknown_object_on_heater_without_identity_stays_uncertain():
++    facts = direct_heat_facts(
++        fuel=item("fuel", "other", "未知物品", source="structured_fact",
++                  location="加热板上", evidence="方形物品"),
++        relation={
++            "left_id": "heat", "right_id": "fuel", "on_heat_source": True,
++            "confidence": 0.95, "source": "structured_fact",
++        },
++    )
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "uncertain"
++
++
++def test_generic_fuel_identity_inherits_same_name_and_location():
++    facts = {
++        "items": [
++            item("heat", "heat_source", "本生灯", active=True, source="structured_fact", location="左下角"),
++            item("paper", "other", "白色纸巾", source="structured_fact", location="右侧",
++                 evidence="白色纸质材料"),
++            item("flammable", "other", "白色纸巾", source="vlm", location="右侧",
++                 hazard_class="易燃", identity_source="视觉"),
++        ],
++        "relations": [{
++            "left_id": "heat", "right_id": "flammable", "distance_cm": 10,
++            "distance_verified": True, "same_surface": True, "protective_barrier": False,
++            "confidence": 0.95,
++        }],
++    }
++    finding = only(evaluate_risk(facts), "flammable_near_heat")
++    assert finding["status"] == "confirmed"
++    identity = next(row for row in finding["evidence_chain"] if row["fact"] == "化学身份")
++    assert identity["value"]["hazard_class"] == "combustible"
++    assert identity["value"]["source"] == "structured_fact"
++
++
++def test_generic_relation_links_single_heat_and_obvious_paper():
++    facts = {
++        "items": [
++            item("heat", "reagent_container", "未确认试剂", source="structured_fact",
++                 location="左下角", evidence="点燃的火焰"),
++            item("paper", "other", "盒子", source="structured_fact", location="右侧",
++                 evidence="棕色方形纸盒"),
++        ],
++        "relations": [{
++            "left_id": "heat_source_1", "right_id": "flammable_1", "distance_cm": 10,
++            "distance_verified": True, "same_surface": True, "protective_barrier": False,
++            "confidence": 0.95,
++        }],
++    }
++    finding = only(evaluate_risk(facts), "flammable_near_heat")
++    assert finding["status"] == "confirmed"
++    assert "盒子" in finding["evidence"]
++
++
++def test_generic_relation_is_not_adopted_for_multiple_obvious_combustibles():
++    facts = {
++        "items": [
++            item("heat", "heat_source", "酒精灯", active=True, source="structured_fact"),
++            item("paper1", "other", "纸张", source="structured_fact", location="左侧"),
++            item("paper2", "other", "纸盒", source="structured_fact", location="右侧"),
++        ],
++        "relations": [{
++            "left_id": "heat_source_1", "right_id": "flammable_1", "distance_cm": 10,
++            "distance_verified": True, "same_surface": True, "protective_barrier": False,
++            "confidence": 0.95,
++        }],
++    }
++    assert not [row for row in evaluate_risk(facts)
++                if row["risk_type"] == "flammable_near_heat" and row["status"] == "confirmed"]
++
++
++def test_generic_relation_is_not_adopted_when_unknown_liquid_is_also_a_candidate():
++    facts = {
++        "items": [
++            item("heat", "heat_source", "酒精灯", active=True, source="structured_fact"),
++            item("paper", "other", "纸张", source="structured_fact", location="右侧"),
++            item("unknown", "reagent_container", "未确认试剂", source="vlm_unconfirmed",
++                 location="左侧"),
++        ],
++        "relations": [{
++            "left_id": "heat_source_1", "right_id": "flammable_1", "distance_cm": 10,
++            "distance_verified": True, "same_surface": True, "protective_barrier": False,
++            "confidence": 0.95,
++        }],
++    }
++    assert not [row for row in evaluate_risk(facts)
++                if row["risk_type"] == "flammable_near_heat" and row["status"] == "confirmed"]
++
++
++def test_negated_material_word_does_not_mark_tray_combustible():
++    facts = heat_fuel_facts()
++    facts["items"][1] = item(
++        "fuel", "other", "tray", source="structured_fact",
++        evidence="metal tray, not paper", location="热源旁",
++    )
++    assert not [row for row in evaluate_risk(facts)
++                if row["risk_type"] == "flammable_near_heat" and row["status"] == "confirmed"]
++
++
++def test_duplicate_legacy_relation_keeps_direct_placement_fact():
++    facts = direct_heat_facts(
++        fuel=item("fuel", "other", "纸张", source="structured_fact",
++                  location="加热板上", evidence="白色纸张"),
++        relation={
++            "left_id": "heat", "right_id": "fuel", "on_heat_source": True,
++            "confidence": 0.95, "source": "structured_fact",
++        },
++    )
++    facts["relations"].append({
++        "left_id": "heat", "right_id": "fuel", "distance_cm": None,
++        "distance_verified": False, "same_surface": True, "protective_barrier": False,
++        "touching": False, "directly_adjacent": False, "confidence": 0.99,
++    })
++    finding = only(evaluate_risk(facts), "flammable_near_heat")
++    assert finding["status"] == "confirmed"
++    assert "上放置" in finding["evidence"]
++    spatial = next(row for row in finding["evidence_chain"] if row["fact"] == "距离与空间关系")
++    assert spatial["value"]["on_heat_source"] is True
++
++
++def test_direct_placement_ignores_unverified_distance_for_conflict():
++    facts = direct_heat_facts(relation={
++        "left_id": "heat", "right_id": "fuel", "inside_heat_source": True,
++        "distance_cm": 30, "distance_verified": False,
++        "confidence": 0.95,
++    })
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "confirmed"
++
++
++def test_blocks_vent_with_null_visibility_stays_uncertain_even_with_legacy_distance():
++    facts = direct_heat_facts(relation={
++        "left_id": "heat", "right_id": "fuel", "blocks_vent": True,
++        "vent_visible": None, "distance_cm": 10, "distance_verified": True,
++        "same_surface": True, "protective_barrier": False,
++        "confidence": 0.95, "source": "structured_fact",
++    })
++    assert only(evaluate_risk(facts), "flammable_near_heat")["status"] == "uncertain"
++
++
+ def test_adoption_does_not_duplicate_linked_reagent_findings():
+     # 既有挂接路径（check id == item id）行为不变：只有一条 reagent finding。
+     facts = reagent_label_facts()
+diff --git a/tests/test_risk_rules_integration.py b/tests/test_risk_rules_integration.py
+index 846b9af..ddf6600 100644
+--- a/tests/test_risk_rules_integration.py
++++ b/tests/test_risk_rules_integration.py
+@@ -677,6 +677,115 @@ def test_combined_prompt_requires_food_heat_and_path_impact_facts(tmp_path):
+     assert "不要输出 id/name 为空的占位对象" in prompt
+ 
+ 
++def test_combined_prompt_requires_heat_device_placement_and_vent_facts(tmp_path):
++    agent = PerceptionAgent(CombinedLLM([]), strategy(), registry=RegistryStub(), lab_items=base_items())
++    prompt = agent._combined_prompt("chemistry_lab")
++    assert "on_heat_source/inside_heat_source/vent_visible/blocks_vent" in prompt
++    assert "物品放在加热设备上写 on_heat_source=true" in prompt
++    assert "设备内部写 inside_heat_source=true" in prompt
++    assert "通风口被物品遮挡/堵塞" in prompt
++    assert "滤纸" in prompt and "泡沫" in prompt and "泡棉" in prompt
++
++
++def test_combined_prompt_requests_normal_heating_exclusion_facts(tmp_path):
++    agent = PerceptionAgent(CombinedLLM([]), strategy(), registry=RegistryStub(), lab_items=base_items())
++    prompt = agent._combined_prompt("chemistry_lab")
++    assert "being_heated/reaction_vessel/open/spilled/stock_container" in prompt
++    assert "正在被正常加热的反应容器写 being_heated=true、reaction_vessel=true" in prompt
++    assert "避免把正常加热误报为独立燃料" in prompt
++
++
++def test_facts_from_result_preserves_direct_heat_relation_facts(tmp_path):
++    agent = PerceptionAgent(CombinedLLM([]), strategy(), lab_items=[])
++    result = {
++        "extra_items": [
++            {"id": "oven", "kind": "heat_source", "name": "烘箱", "active": True,
++             "confidence": 0.95, "location": "实验室", "source": "structured_fact"},
++            {"id": "paper", "kind": "other", "name": "滤纸", "material": "filter_paper",
++             "confidence": 0.95, "location": "烘箱内", "source": "structured_fact"},
++        ],
++        "relations": [{
++            "left_id": "oven", "right_id": "paper", "inside_heat_source": True,
++            "confidence": 0.95, "source": "structured_fact",
++        }],
++    }
++    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
++    finding = next(row for row in evaluate_risk(facts) if row["risk_type"] == "flammable_near_heat")
++    assert finding["status"] == "confirmed"
++    spatial = next(row for row in finding["evidence_chain"] if row["fact"] == "距离与空间关系")
++    assert spatial["value"]["inside_heat_source"] is True
++
++
++def test_production_fact_path_keeps_normal_heating_exclusion(tmp_path):
++    agent = PerceptionAgent(CombinedLLM([]), strategy(), lab_items=[])
++    result = {
++        "extra_items": [
++            {"id": "oven", "kind": "heat_source", "name": "烘箱", "active": True,
++             "confidence": 0.95, "location": "实验室", "source": "structured_fact"},
++            {"id": "vessel", "kind": "reagent_container", "name": "圆底烧瓶",
++             "being_heated": True, "reaction_vessel": True, "sealed": True, "open": False,
++             "hazard_class": "flammable", "identity_source": "ocr_label", "label_text": "Ethanol",
++             "confidence": 0.95, "location": "烘箱内", "source": "structured_fact"},
++        ],
++        "relations": [{
++            "left_id": "oven", "right_id": "vessel", "inside_heat_source": True,
++            "confidence": 0.95, "source": "structured_fact",
++        }],
++    }
++    facts = agent._facts_from_result(result, tmp_path / "a.jpg", "chemistry_lab")
++    finding = next(row for row in evaluate_risk(facts) if row["risk_type"] == "flammable_near_heat")
++    assert finding["status"] == "rejected"
++    assert "正常加热" in finding["evidence"]
++
++
++def test_flammable_followup_prompt_requests_vents_and_device_interior(tmp_path):
++    llm = CombinedLLM([{"extra_items": [], "relations": []}])
++    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
++    agent._inspect_missing(tmp_path / "a.jpg", "chemistry_lab", {"items": []}, ["flammable"])
++    prompt = llm.prompts[0]
++    assert "设备的内部、顶面和可见通风口" in prompt
++    assert "on_heat_source=true" in prompt
++    assert "inside_heat_source=true" in prompt
++    assert "vent_visible=true、blocks_vent=true" in prompt
++    assert "滤纸" in prompt and "泡沫" in prompt and "泡棉" in prompt
++
++
++def test_flammable_link_repair_accepts_numbered_generic_heat_id(tmp_path):
++    first = {
++        "extra_items": [{
++            "id": "paper", "kind": "combustible", "name": "纸张", "material": "paper",
++            "hazard_class": "combustible", "identity_source": "structured_fact",
++            "confidence": 0.95, "location": "热源旁",
++        }],
++        "relations": [{
++            "left_id": "heat_source_1", "right_id": "paper", "distance_cm": 10,
++            "distance_verified": True, "same_surface": True, "protective_barrier": False,
++            "confidence": 0.95,
++        }],
++    }
++    repaired = {
++        "extra_items": [{
++            "id": "heat_source_1", "kind": "heat_source", "name": "酒精灯", "active": True,
++            "confidence": 0.95, "location": "热源旁",
++        }, {
++            "id": "paper", "kind": "combustible", "name": "纸张", "material": "paper",
++            "hazard_class": "combustible", "identity_source": "structured_fact",
++            "confidence": 0.95, "location": "热源旁",
++        }],
++        "relations": first["relations"],
++    }
++    llm = CombinedLLM([first, repaired])
++    agent = PerceptionAgent(llm, strategy(), registry=RegistryStub(), lab_items=[])
++    image = tmp_path / "a.jpg"
++    image.write_bytes(b"fake")
++
++    data = agent._inspect_flammable(image, "chemistry_lab", {"items": []})
++
++    assert llm.calls == 2
++    assert "heat_source_1" in llm.prompts[1]
++    assert data["extra_items"][0]["id"] == "heat_source_1"
++
++
+ def test_facts_from_result_updates_existing_food_and_drops_empty_placeholders(tmp_path):
+     agent = PerceptionAgent(CombinedLLM([]), strategy(), lab_items=[{
+         "id": "thermos", "kind": "其他仪器", "name": "不锈钢保温杯",

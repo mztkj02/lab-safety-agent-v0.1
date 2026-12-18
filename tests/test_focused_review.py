@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from focused_review import _flammable_storage_hit, _hit, _ppe_status_severity, _trigger_types, enabled
+from focused_review import REAGENT_LIQUID_PROMPT, _flammable_storage_hit, _hit, _ppe_status_severity, _reagent_liquid_hit, _trigger_types, enabled
 from models import RiskFinding
 
 
@@ -196,3 +196,115 @@ def test_reagent_hit_requires_explicit_chemical_identity():
 def test_reagent_hit_accepts_explicit_storage_issue():
     assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": True, "label_status": "present", "storage_issue": True}]}) is True
     assert _hit("reagent_management", {"containers": [{"is_chemical_reagent": False, "label_status": "missing", "storage_issue": True}]}) is False
+
+
+def _reagent_liquid_answer(**changes):
+    row = {
+        "name": "白色塑料桶",
+        "container_type": "bucket",
+        "contains_liquid": True,
+        "in_lab_area": True,
+        "label_visible": False,
+        "label_status": "missing",
+        "is_chemical_reagent": False,
+        "is_food_or_drink": False,
+        "is_empty_glassware": False,
+        "storage_issue": False,
+        "confidence": 0.9,
+        "evidence": "实验区货架上的白色塑料桶有明显液面，桶身未见标签",
+    }
+    row.update(changes)
+    return {"has_unlabeled_liquid_container": True, "containers": [row], "evidence": ""}
+
+
+def test_reagent_liquid_candidate_requires_all_visible_facts():
+    answer = _reagent_liquid_answer()
+    assert _reagent_liquid_hit(answer) is True
+    assert _reagent_liquid_hit(_reagent_liquid_answer(confidence=0.8)) is True
+    assert _hit("reagent_management", answer) is True
+
+
+@pytest.mark.parametrize("change", [
+    {"container_type": "glassware"},
+    {"container_type": "tube"},
+    {"container_type": "other"},
+    {"contains_liquid": False},
+    {"contains_liquid": None},
+    {"in_lab_area": False},
+    {"in_lab_area": None},
+    {"label_visible": True},
+    {"label_visible": None},
+    {"label_status": "present"},
+    {"label_status": "unknown"},
+    {"is_food_or_drink": True},
+    {"is_food_or_drink": None},
+    {"is_empty_glassware": True},
+    {"is_empty_glassware": None},
+    {"confidence": 0.69},
+    {"confidence": 0.79},
+    {"confidence": None},
+    {"confidence": True},
+    {"evidence": ""},
+])
+def test_reagent_liquid_candidate_fails_closed(change):
+    assert _reagent_liquid_hit(_reagent_liquid_answer(**change)) is False
+
+
+def test_reagent_liquid_candidate_rejects_summary_off_and_empty_rows():
+    answer = _reagent_liquid_answer()
+    answer["has_unlabeled_liquid_container"] = False
+    assert _reagent_liquid_hit(answer) is False
+    assert _reagent_liquid_hit({"has_unlabeled_liquid_container": True, "containers": []}) is False
+    assert _reagent_liquid_hit({"has_unlabeled_liquid_container": True, "containers": ["bad", None]}) is False
+
+
+def test_reagent_liquid_valid_row_wins_among_invalid_rows():
+    answer = _reagent_liquid_answer()
+    answer["containers"].insert(0, _reagent_liquid_answer(is_food_or_drink=True)["containers"][0])
+    assert _reagent_liquid_hit(answer) is True
+
+
+def test_reagent_trigger_uses_generic_container_cues():
+    assert "reagent_management" in _trigger_types([], [{"name": "白色塑料容器"}])
+    assert "reagent_management" in _trigger_types([], [{"name": "plastic jug"}])
+    assert "reagent_management" in _trigger_types([], [{"name": "未确认试剂"}])
+    assert "reagent_management" not in _trigger_types([], [{"name": "显微镜"}])
+
+
+def test_reagent_prompt_declares_structured_liquid_gate():
+    for field in ("contains_liquid", "in_lab_area", "label_visible", "is_food_or_drink", "is_empty_glassware", "confidence"):
+        assert field in REAGENT_LIQUID_PROMPT
+
+
+def test_review_image_uses_reagent_row_evidence_and_specific_rule(monkeypatch):
+    import focused_review
+    from llm import OpenAICompatibleVisionLLM
+
+    monkeypatch.setenv("SAFETY_FOCUSED_DS_REVIEW", "triggered")
+    monkeypatch.setattr(focused_review, "_api_key", lambda: "test-key")
+    monkeypatch.setattr(
+        OpenAICompatibleVisionLLM,
+        "analyze_images",
+        lambda self, prompt, images, task: _reagent_liquid_answer(),
+    )
+    findings = focused_review.review_image(Path("unused.jpg"), [], [{"name": "塑料桶"}])
+    assert len(findings) == 1
+    assert findings[0].risk_type == "reagent_management"
+    assert findings[0].rule_id == "FOCUSED-DS-REAGENT-UNLABELED-LIQUID"
+    assert "明显液面" in findings[0].evidence
+
+
+def test_review_image_reagent_fallback_does_not_accept_broad_identity_only(monkeypatch):
+    import focused_review
+    from llm import OpenAICompatibleVisionLLM
+
+    monkeypatch.setenv("SAFETY_FOCUSED_DS_REVIEW", "triggered")
+    monkeypatch.setattr(focused_review, "_api_key", lambda: "test-key")
+
+    def fake(self, prompt, images, task):
+        if task == "focused_reagent_management":
+            return {"containers": [], "evidence": ""}
+        return _reagent_liquid_answer(is_chemical_reagent=True, label_visible=True, label_status="illegible")
+
+    monkeypatch.setattr(OpenAICompatibleVisionLLM, "analyze_images", fake)
+    assert focused_review.review_image(Path("unused.jpg"), [], [{"name": "试剂瓶"}]) == []
