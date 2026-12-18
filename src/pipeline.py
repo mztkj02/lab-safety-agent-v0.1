@@ -256,6 +256,7 @@ class SafetyAnalysisPipeline:
                 from risk_forecast import RiskForecaster
                 forecast_path = Path(__file__).resolve().parents[1] / "models" / "risk_forecast.json"
                 forecast = RiskForecaster.load(forecast_path).forecast(report.to_dict())
+                json.dumps(forecast, ensure_ascii=False, allow_nan=False)
                 report.risk_forecast = forecast
                 report.config["risk_forecast"] = forecast
             except Exception as exc:  # noqa: BLE001 - 可选后处理失败不能影响主报告

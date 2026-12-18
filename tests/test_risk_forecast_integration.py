@@ -202,3 +202,25 @@ def test_forecast_failure_records_error_and_still_saves_report(
     assert saved["risk_forecast"] == {}
     assert saved["findings"] == [f.to_dict() for f in control.findings]
     assert (out / "ppe_demo_report.md").exists()
+
+
+def test_unserializable_forecast_falls_back_without_breaking_report(tmp_path, monkeypatch):
+    """预测返回不可 JSON 序列化值时不污染主报告，原报告仍正常落盘。"""
+    control = _run(tmp_path, "control", simulated=False)
+    monkeypatch.setenv("RISK_FORECAST_ENABLED", "1")
+
+    def bad_forecast(self, report_dict):
+        return {"bad": object()}
+
+    monkeypatch.setattr(risk_forecast.RiskForecaster, "forecast", bad_forecast)
+    report = _run(tmp_path, "bad_json", simulated=False)
+
+    assert report.risk_forecast == {}
+    assert "risk_forecast" not in report.config
+    assert report.config["risk_forecast_error"].startswith("TypeError:")
+    assert report.findings == control.findings
+    saved = _read_report_json(tmp_path / "bad_json")
+    assert saved["risk_forecast"] == {}
+    assert "risk_forecast" not in saved["config"]
+    assert saved["config"]["risk_forecast_error"].startswith("TypeError:")
+    assert (tmp_path / "bad_json" / "ppe_demo_report.md").exists()
