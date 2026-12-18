@@ -1374,7 +1374,9 @@ async function runAnalysis() {
 
   const btn = $('runBtn');
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
   btn.innerHTML = '<span class="spin"></span> 分析中…';
+  $('resultBanner').innerHTML = '<div class="banner info" role="status">正在分析，可能需要几十秒；请勿重复提交。</div>';
 
   const fd = new FormData();
   fd.append('file', state.file);
@@ -1398,6 +1400,7 @@ async function runAnalysis() {
     $('resultBanner').innerHTML = `<div class="banner err" role="alert">分析失败：${esc(err.message)}</div>`;
   } finally {
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = '运行分析';
   }
 }
