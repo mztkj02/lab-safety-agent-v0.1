@@ -27,7 +27,7 @@
 | 主动取证 | `src/active_evidence.py`(17 tests)、dry-run报告 | 不确定/边界驱动+硬预算+无bbox不盲裁；189 dev only30请求/22样本，105 no_reliable_bbox（96无数值框、9超界）→真实几何是瓶颈；仍未接主线/未真实API |
 | A4/A5/A8 | `claim_disagreement.py`(17)、`selective_escalation.py`(24)、`human_triage.py`(16) | A4分歧→不确定不投票；A5纯代码级联+预算/升级率/弃权率熔断；A8 189 dev 437→358候选(81.9%)/默认20不截断；全默认off/未接主线 |
 | A7账本 | `risk_ledger.py`(23 tests by Lead after agent fail) | 两栏证据隔离、过期stale不删、未知不编、冲突只警告、版本/回滚/SQLite持久化；`usable_for_confirmation=False`；未接现场登记 |
-| A3基线 | `a3_container_recall_baseline.py`+json/md、`a3_labeling_template.csv`、`a3_labeling_schema.md` | 真实EHS6+synth4：OCR试剂词0/10；lab_items_yolo真实图容器/热源几乎全漏、热源0/10；内存限制lab仅5/10（旧轮）；不达标；标注模板45行空白**非金标** |
+| A3基线 | `a3_container_recall_baseline.py`+json/md、`a3_labeling_template.csv`、`a3_labeling_schema.md` | 真实EHS6+synth4：OCR试剂词0/10；**lab lane补跑已10/10**（env阈值1.0GB、blocks0）真实图容器仍仅2框（ehs033两flask）、热源0/10；不达标；标注模板45行空白**非金标** |
 | 提示词证据 | A/B1/B1c/B1d/B1e/B1f/B1g/B1h 全部流水+审计；`prompt_perturbation_disagreement.md` | 紧凑B1c/B1d/B1e/B1f在合成4图4/4可解析0截断（峰值277→572）；真dev B1f8/8解析0截断max688但正常4/4候选；B1h正常0/4但正例0/4/28槽全checked_not_found+prompt缺陷；扰动7/8候选翻转 |
 | 其他修复 | `lab_items._normalize_bbox` fail-closed越界框(7 tests)；`llm._decode_error_body` GBK/UTF-16错误体(5 tests)；`team_claim_audit.py`审计 | 1490? 最新全量 **1537 passed /2 skipped/2 xfailed**；团队审计18合规；9历史失败均为上下文/429后由Lead接手 |
 | 早前已交 | 结题PDF(25页)/PPT(15页)；GPT脱敏素材inputs；storage pilot 3真图→3 sidecars/0候选；canary GateA2/2；人工表等 | 全沿用，边界未变 |
