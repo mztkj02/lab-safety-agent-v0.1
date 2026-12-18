@@ -1,15 +1,15 @@
 # 子 Agent 接活/完成协议审计
 
-- 生成时间：2026-12-18T21:36:38+00:00
+- 生成时间：2026-12-18T22:08:40+00:00
 - 来源：`C:\Users\25486\.dsh\profiles\desktop\team-chat.json`（只读）
 - 审计窗口：2026-12-18T18:05:00Z 起（round652 起生效）
-- 消息：选中 54 / 总 183
+- 消息：选中 65 / 总 194
 
 ## 汇总
 
 | 合规 | 不合规 | 缺接活 | 缺完成 | 缺可接活清单 |
 |---:|---:|---:|---:|---:|
-| 14 | 9 | 0 | 9 | 9 |
+| 17 | 9 | 0 | 9 | 9 |
 
 ## 成员明细
 
@@ -18,14 +18,16 @@
 | a3-container-baseline | 1 | 1 | 0 | 1 | ok | — |
 | active-evidence | 1 | 2 | 1 | 1 | ok | — |
 | arch-radical | 1 | 1 | 0 | 1 | ok | — |
+| candidate-gateway | 1 | 1 | 0 | 1 | ok | — |
 | chat-evolution-prep | 1 | 1 | 0 | 1 | ok | — |
+| dev-fpr-shadow | 1 | 2 | 0 | 1 | ok | — |
 | disagreement-grid | 1 | 1 | 0 | 1 | ok | — |
 | escalation-router | 1 | 1 | 0 | 1 | ok | — |
 | facts-adapter | 1 | 1 | 0 | 1 | ok | — |
 | facts-bridge | 1 | 1 | 0 | 1 | ok | — |
 | human-triage | 1 | 1 | 0 | 1 | ok | — |
 | ledger-v0 | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
-| prompt-ab-compact | 4 | 4 | 0 | 4 | ok | — |
+| prompt-ab-compact | 5 | 5 | 0 | 5 | ok | — |
 | prompt-ab-pilot | 1 | 1 | 0 | 1 | ok | — |
 | prompt-redesign | 1 | 1 | 0 | 1 | ok | — |
 | real-vision-canary | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
@@ -38,6 +40,7 @@
 | second-opinion-shadow | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
 | second-opinion-shadow-retry | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
 | storage-precheck-pilot | 1 | 1 | 0 | 1 | ok | — |
+| trust-policy-review | 1 | 1 | 0 | 1 | ok | — |
 
 ## 未归属的 user 署名消息（2 条）
 
