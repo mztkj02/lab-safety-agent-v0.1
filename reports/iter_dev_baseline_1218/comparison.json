@@ -1,0 +1,110 @@
+{
+  "多 Agent + 工具调用": {
+    "sample_count": 41,
+    "predicted_samples": 41,
+    "failed_samples": 0,
+    "failed_sample_ids": [],
+    "failure_rate": 0.0,
+    "per_class": [
+      {
+        "risk_type": "flammable_near_heat",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "food_or_drink",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "risk_type": "ppe_missing",
+        "precision": 0.5455,
+        "recall": 1.0,
+        "f1": 0.7059,
+        "support": 6,
+        "tp": 6,
+        "fp": 5,
+        "fn": 0
+      },
+      {
+        "risk_type": "reagent_management",
+        "precision": 0.1538,
+        "recall": 0.6667,
+        "f1": 0.25,
+        "support": 3,
+        "tp": 2,
+        "fp": 11,
+        "fn": 1
+      },
+      {
+        "risk_type": "spill_or_obstruction",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      }
+    ],
+    "macro": {
+      "precision": 0.3399,
+      "recall": 0.5333,
+      "f1": 0.3912
+    },
+    "micro": {
+      "precision": 0.4074,
+      "recall": 0.6111,
+      "f1": 0.4889
+    },
+    "totals": {
+      "tp": 11,
+      "fp": 16,
+      "fn": 7
+    },
+    "false_positive_samples": 16,
+    "missed_samples": 7,
+    "false_positive_rate": 0.3902,
+    "false_positive_rate_on_normal": 0.5217,
+    "normal_samples": 23,
+    "rejected_findings": 7,
+    "miss_rate": 0.1707,
+    "abstain_samples": 9,
+    "abstain_rate": 0.2195,
+    "confusions": [
+      {
+        "pair": "flammable_near_heat -> reagent_management",
+        "count": 1
+      },
+      {
+        "pair": "food_or_drink -> reagent_management",
+        "count": 1
+      }
+    ],
+    "cost": {
+      "avg_duration_ms": 13041.0,
+      "avg_model_calls": 2.32,
+      "avg_tool_calls": 0.32,
+      "total_model_calls": 95,
+      "total_tool_calls": 13,
+      "cost_sample_count": 41
+    },
+    "bootstrap": {
+      "macro_f1": 0.3912,
+      "ci_low": 0.2632,
+      "ci_high": 0.4985,
+      "n_boot": 500,
+      "seed": 20261129
+    }
+  }
+}

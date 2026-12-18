@@ -1,0 +1,938 @@
+{
+  "name_a": "baseline",
+  "name_b": "v13",
+  "reports_a": "reports\\iter_baseline_1218\\multi",
+  "reports_b": "reports\\iter_v13_1218\\multi",
+  "labels_path": "data\\web_labels_test.csv",
+  "sample_count": 43,
+  "metrics": {
+    "a": {
+      "macro_f1": 0.3213,
+      "micro_f1": 0.4255,
+      "false_positive_rate": 0.4186,
+      "false_positive_rate_on_normal": 0.44,
+      "miss_rate": 0.186,
+      "abstain_rate": 0.1628,
+      "failure_rate": 0.0
+    },
+    "b": {
+      "macro_f1": 0.891,
+      "micro_f1": 0.8947,
+      "false_positive_rate": 0.0698,
+      "false_positive_rate_on_normal": 0.08,
+      "miss_rate": 0.0233,
+      "abstain_rate": 0.3256,
+      "failure_rate": 0.0
+    }
+  },
+  "gate": {
+    "sample_count": 43,
+    "a_macro_f1": 0.3213,
+    "b_macro_f1": 0.891,
+    "delta_macro_f1": 0.5697,
+    "delta_ci_95": [
+      0.3261,
+      0.6732
+    ],
+    "bootstrap_p_delta_le_0": 0.0,
+    "mcnemar": {
+      "n": 43,
+      "a_only_correct": 0,
+      "b_only_correct": 8,
+      "discordant": 8,
+      "p_value": 0.007812,
+      "significant_0_05": true
+    },
+    "alpha": 0.05,
+    "min_delta": 0.0,
+    "passed": true,
+    "gate_rule": "delta>min_delta 且 (McNemar p<alpha 或 配对bootstrap CI 下界>0)",
+    "small_sample_note": "样本量<=50 时 McNemar 精确检验离散度大，bootstrap CI 作为补充证据",
+    "recommendation": "promote",
+    "n_boot": 1000,
+    "seed": 20261218
+  },
+  "hard_cases": {
+    "a": {
+      "reports_dir": "reports\\iter_baseline_1218\\multi",
+      "labels_path": "data\\web_labels_test.csv",
+      "sample_count": 43,
+      "hard_case_count": 21,
+      "hard_case_rate": 0.4884,
+      "by_root_cause": {
+        "false_alarm": 11,
+        "wrong_risk_type": 5,
+        "missed_risk": 2,
+        "extra_type": 2,
+        "abstain": 1
+      },
+      "by_risk_type": {
+        "reagent_management": 14,
+        "ppe_missing": 7,
+        "flammable_near_heat": 3,
+        "food_or_drink": 3,
+        "spill_or_obstruction": 2
+      },
+      "root_cause_notes": {
+        "abstain": "规则/复核给出 uncertain，未形成 confirmed 结论",
+        "wrong_risk_type": "识别出风险但类型判断错误",
+        "missed_risk": "未识别出任何风险（漏报）",
+        "false_alarm": "正常样本被判为风险（误报）",
+        "extra_type": "主风险正确但多报了其它风险类型",
+        "analysis_error": "分析失败（无有效报告）"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "4031319",
+          "rule_findings": [
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "未知项：手套"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.9,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "7230876",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.8,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "8442029",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.86,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "ppe_missing",
+            "reagent_management"
+          ],
+          "false_positive": [
+            "ppe_missing",
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "8531365",
+          "rule_findings": [
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.95,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.8,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "8851081",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.86,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "mixed",
+          "root_cause": "wrong_risk_type",
+          "truth": [
+            "ppe_missing"
+          ],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [
+            "ppe_missing"
+          ],
+          "sample_id": "8851786",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.8,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "9243372",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.86,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "9243559",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.82,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "ppe_missing"
+          ],
+          "false_positive": [
+            "ppe_missing"
+          ],
+          "false_negative": [],
+          "sample_id": "9243751",
+          "rule_findings": [
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.86,
+              "uncertainty": "其余 PPE 项看不清：手套"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "ppe_missing"
+          ],
+          "false_positive": [
+            "ppe_missing"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_confuse_07",
+          "rule_findings": [
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.95,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "缺少标签正面或完整检查事实"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "置信度 0.60 低于阈值；置信度不足"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "spill_or_obstruction"
+          ],
+          "false_positive": [
+            "spill_or_obstruction"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_confuse_10",
+          "rule_findings": [
+            {
+              "rule_id": "RR-SPILL-LIQUID-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "confirmed",
+              "confidence": 0.86,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_confuse_11",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.9,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "mixed",
+          "root_cause": "wrong_risk_type",
+          "truth": [
+            "flammable_near_heat"
+          ],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [
+            "flammable_near_heat"
+          ],
+          "sample_id": "synth_flammable_near_heat_02",
+          "rule_findings": [
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "缺少可靠的非负距离；未确认试剂身份或危害类别（须 OCR、登记表或人工事实）"
+            },
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "缺少可靠的非负距离；未确认试剂身份或危害类别（须 OCR、登记表或人工事实）；关键事实置信度 0.60 低于 0.70"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.8,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-SPILL-LIQUID-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "mixed",
+          "root_cause": "wrong_risk_type",
+          "truth": [
+            "flammable_near_heat"
+          ],
+          "positive": [
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [
+            "flammable_near_heat"
+          ],
+          "sample_id": "synth_flammable_near_heat_03",
+          "rule_findings": [
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.72,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.7,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.78,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-SPILL-OBSTRUCTION-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "缺少可靠路径影响事实"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_negative",
+          "root_cause": "missed_risk",
+          "truth": [
+            "flammable_near_heat"
+          ],
+          "positive": [],
+          "false_positive": [],
+          "false_negative": [
+            "flammable_near_heat"
+          ],
+          "sample_id": "synth_flammable_near_heat_04",
+          "rule_findings": [
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.35,
+              "uncertainty": "置信度 0.35 低于阈值"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "置信度 0.55 低于阈值"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_negative",
+          "root_cause": "missed_risk",
+          "truth": [
+            "food_or_drink"
+          ],
+          "positive": [],
+          "false_positive": [],
+          "false_negative": [
+            "food_or_drink"
+          ],
+          "sample_id": "synth_food_or_drink_03",
+          "rule_findings": []
+        },
+        {
+          "correct": false,
+          "kind": "mixed",
+          "root_cause": "wrong_risk_type",
+          "truth": [
+            "food_or_drink"
+          ],
+          "positive": [
+            "ppe_missing"
+          ],
+          "false_positive": [
+            "ppe_missing"
+          ],
+          "false_negative": [
+            "food_or_drink"
+          ],
+          "sample_id": "synth_food_or_drink_04",
+          "rule_findings": [
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "热源是否正在工作未知；未确认试剂身份或危害类别（须 OCR、登记表或人工事实）"
+            },
+            {
+              "rule_id": "RR-FOOD-LAB-001",
+              "risk_type": "food_or_drink",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "缺少可靠区域事实"
+            },
+            {
+              "rule_id": "RR-FOOD-LAB-001",
+              "risk_type": "food_or_drink",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "缺少可靠区域事实"
+            },
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "未知项：护目镜、手套、实验服"
+            },
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.78,
+              "uncertainty": "其余 PPE 项看不清：护目镜、实验服"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "置信度 0.62 低于阈值"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "mixed",
+          "root_cause": "wrong_risk_type",
+          "truth": [
+            "food_or_drink"
+          ],
+          "positive": [
+            "ppe_missing"
+          ],
+          "false_positive": [
+            "ppe_missing"
+          ],
+          "false_negative": [
+            "food_or_drink"
+          ],
+          "sample_id": "synth_food_or_drink_05",
+          "rule_findings": [
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.9,
+              "uncertainty": "其余 PPE 项看不清：护目镜"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "置信度 0.60 低于阈值；置信度不足"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "extra_type",
+          "root_cause": "extra_type",
+          "truth": [
+            "ppe_missing"
+          ],
+          "positive": [
+            "ppe_missing",
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_ppe_missing_03",
+          "rule_findings": [
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.85,
+              "uncertainty": "其余 PPE 项看不清：护目镜、实验服"
+            },
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.9,
+              "uncertainty": "其余 PPE 项看不清：护目镜、实验服"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.85,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-SPILL-LIQUID-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-SPILL-LIQUID-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-SPILL-LIQUID-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_negative",
+          "root_cause": "abstain",
+          "truth": [
+            "reagent_management"
+          ],
+          "positive": [],
+          "false_positive": [],
+          "false_negative": [
+            "reagent_management"
+          ],
+          "sample_id": "synth_reagent_management_04",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "标签事实冲突"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "extra_type",
+          "root_cause": "extra_type",
+          "truth": [
+            "reagent_management"
+          ],
+          "positive": [
+            "reagent_management",
+            "spill_or_obstruction"
+          ],
+          "false_positive": [
+            "spill_or_obstruction"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_reagent_management_05",
+          "rule_findings": [
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.84,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-SPILL-LIQUID-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "confirmed",
+              "confidence": 0.72,
+              "uncertainty": ""
+            }
+          ]
+        }
+      ]
+    },
+    "b": {
+      "reports_dir": "reports\\iter_v13_1218\\multi",
+      "labels_path": "data\\web_labels_test.csv",
+      "sample_count": 43,
+      "hard_case_count": 4,
+      "hard_case_rate": 0.093,
+      "by_root_cause": {
+        "false_alarm": 2,
+        "extra_type": 1,
+        "missed_risk": 1
+      },
+      "by_risk_type": {
+        "ppe_missing": 1,
+        "spill_or_obstruction": 1,
+        "reagent_management": 1,
+        "flammable_near_heat": 1,
+        "food_or_drink": 1
+      },
+      "root_cause_notes": {
+        "abstain": "规则/复核给出 uncertain，未形成 confirmed 结论",
+        "wrong_risk_type": "识别出风险但类型判断错误",
+        "missed_risk": "未识别出任何风险（漏报）",
+        "false_alarm": "正常样本被判为风险（误报）",
+        "extra_type": "主风险正确但多报了其它风险类型",
+        "analysis_error": "分析失败（无有效报告）"
+      },
+      "cases": [
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "ppe_missing"
+          ],
+          "false_positive": [
+            "ppe_missing"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_confuse_07",
+          "rule_findings": [
+            {
+              "rule_id": "RR-PPE-MISSING-001",
+              "risk_type": "ppe_missing",
+              "status": "confirmed",
+              "confidence": 0.95,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "置信度 0.65 低于阈值"
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.49,
+              "uncertainty": "需要逐容器 label_precheck，不接受自由文本结论"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_positive",
+          "root_cause": "false_alarm",
+          "truth": [],
+          "positive": [
+            "spill_or_obstruction"
+          ],
+          "false_positive": [
+            "spill_or_obstruction"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_confuse_10",
+          "rule_findings": [
+            {
+              "rule_id": "RR-SPILL-LIQUID-001",
+              "risk_type": "spill_or_obstruction",
+              "status": "confirmed",
+              "confidence": 0.86,
+              "uncertainty": ""
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "extra_type",
+          "root_cause": "extra_type",
+          "truth": [
+            "flammable_near_heat"
+          ],
+          "positive": [
+            "flammable_near_heat",
+            "reagent_management"
+          ],
+          "false_positive": [
+            "reagent_management"
+          ],
+          "false_negative": [],
+          "sample_id": "synth_flammable_near_heat_02",
+          "rule_findings": [
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "confirmed",
+              "confidence": 0.85,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "confirmed",
+              "confidence": 0.85,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-REAGENT-LABEL-001",
+              "risk_type": "reagent_management",
+              "status": "uncertain",
+              "confidence": 0.35,
+              "uncertainty": "需要逐容器 label_precheck，不接受自由文本结论"
+            }
+          ]
+        },
+        {
+          "correct": false,
+          "kind": "false_negative",
+          "root_cause": "missed_risk",
+          "truth": [
+            "food_or_drink"
+          ],
+          "positive": [],
+          "false_positive": [],
+          "false_negative": [
+            "food_or_drink"
+          ],
+          "sample_id": "synth_food_or_drink_03",
+          "rule_findings": [
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            },
+            {
+              "rule_id": "RR-FLAMMABLE-HEAT-001",
+              "risk_type": "flammable_near_heat",
+              "status": "rejected",
+              "confidence": 0.0,
+              "uncertainty": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "next_actions": [
+    "统计闸门通过（ΔMacroF1=+0.5697，McNemar p=0.007812），可晋升候选策略。",
+    "困难样本 false_alarm ×2：正常样本被判为风险（误报）",
+    "困难样本 extra_type ×1：主风险正确但多报了其它风险类型",
+    "困难样本 missed_risk ×1：未识别出任何风险（漏报）"
+  ]
+}

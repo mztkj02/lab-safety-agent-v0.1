@@ -1,0 +1,982 @@
+{
+  "sample_id": "synth_flammable_near_heat_02",
+  "input_path": "D:\\工科导论项目\\lab-safety-agent-v0.1-1211noon\\data\\synth\\synth_flammable_near_heat_02.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "multi_agent",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-18 05:18:35",
+  "duration_ms": 12754,
+  "frame_count": 1,
+  "model_calls": 2,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "DeepSeek-V4.1-Flash",
+    "analysis_mode": "multi_agent",
+    "lab_item_recognition": true,
+    "chemical_phase_recognition": true,
+    "deterministic_risk_rules": true,
+    "risk_facts": [
+      {
+        "frame": "synth_flammable_near_heat_02.jpg",
+        "facts": {
+          "items": [
+            {
+              "name": "vessel",
+              "category": "其他仪器",
+              "confidence": 0.536,
+              "location": "画面(50%,60%)",
+              "evidence": "YOLO 检测到 vessel",
+              "source": "yolo",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [
+                301.4,
+                650.2,
+                614.3,
+                898.1
+              ],
+              "id": "vessel",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [
+                301.4,
+                650.2,
+                614.3,
+                898.1
+              ],
+              "observation": "YOLO 检测到 vessel",
+              "inference": ""
+            },
+            {
+              "name": "量筒顶部明火",
+              "category": "热源",
+              "confidence": 0.9,
+              "location": "画面中央偏下，量筒顶部",
+              "evidence": "量筒顶部可见橙黄色火焰，正在燃烧",
+              "source": "visual",
+              "label_text": "100 80 60",
+              "inventory_id": "",
+              "uncertainty": "刻度部分可见，具体量程不完全清晰",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "量筒",
+              "class_id": "",
+              "kind": "heat_source",
+              "bbox": [],
+              "observation": "量筒顶部可见橙黄色火焰，正在燃烧",
+              "inference": "",
+              "active": true,
+              "hazard_class": "unknown",
+              "identity_source": "visual",
+              "material": "unknown",
+              "near_heat": false,
+              "touching": true
+            },
+            {
+              "name": "培养皿",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.85,
+              "location": "画面中央偏下，量筒下方",
+              "evidence": "透明圆形浅皿，量筒置于其中",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "培养皿",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "透明圆形浅皿，量筒置于其中",
+              "inference": ""
+            },
+            {
+              "name": "样品瓶",
+              "category": "玻璃与塑料器皿",
+              "confidence": 0.75,
+              "location": "画面左侧",
+              "evidence": "透明广口瓶，瓶内壁有白色残留物，瓶口敞开",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "无法确认具体瓶型用途",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "样品瓶",
+              "class_id": "",
+              "kind": "玻璃与塑料器皿",
+              "bbox": [],
+              "observation": "透明广口瓶，瓶内壁有白色残留物，瓶口敞开",
+              "inference": ""
+            },
+            {
+              "name": "瓶盖",
+              "category": "其他仪器",
+              "confidence": 0.7,
+              "location": "画面左下，样品瓶前方",
+              "evidence": "半透明塑料圆形盖，置于台面",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "可能为样品瓶盖；不在内置词表，按开放词汇保留",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "瓶盖",
+              "class_id": "",
+              "kind": "其他仪器",
+              "bbox": [],
+              "observation": "半透明塑料圆形盖，置于台面",
+              "inference": ""
+            },
+            {
+              "name": "铁架台",
+              "category": "通用工具与耗材",
+              "confidence": 0.8,
+              "location": "画面右上背景",
+              "evidence": "金属立杆与夹持结构，位于台面后方",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "仅部分可见",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "铁架台",
+              "class_id": "",
+              "kind": "通用工具与耗材",
+              "bbox": [],
+              "observation": "金属立杆与夹持结构，位于台面后方",
+              "inference": ""
+            },
+            {
+              "name": "铁夹",
+              "category": "通用工具与耗材",
+              "confidence": 0.75,
+              "location": "画面右上，铁架台上",
+              "evidence": "黑色金属夹持部件连接在立杆上",
+              "source": "vlm",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "仅部分可见",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "铁夹",
+              "class_id": "",
+              "kind": "通用工具与耗材",
+              "bbox": [],
+              "observation": "黑色金属夹持部件连接在立杆上",
+              "inference": ""
+            },
+            {
+              "name": "未确认试剂",
+              "category": "试剂",
+              "confidence": 0.6,
+              "location": "画面左侧样品瓶内",
+              "evidence": "量筒内有淡黄色透明液体，无清晰标签；瓶内有白色浑浊液体及内壁白色残留，无清晰标签",
+              "source": "vlm_unconfirmed",
+              "label_text": "",
+              "inventory_id": "",
+              "uncertainty": "无标签，不能根据外观推断试剂名称；试剂名称未经 OCR 标签或登记表确认",
+              "source_images": [],
+              "frames_seen": 1,
+              "bbox_xyxy": [],
+              "id": "未确认试剂",
+              "class_id": "",
+              "kind": "试剂",
+              "bbox": [],
+              "observation": "量筒内有淡黄色透明液体，无清晰标签；瓶内有白色浑浊液体及内壁白色残留，无清晰标签",
+              "inference": ""
+            },
+            {
+              "id": "纸巾卷",
+              "kind": "flammable",
+              "name": "纸巾卷",
+              "category": "易燃/可燃物",
+              "confidence": 0.9,
+              "location": "画面右侧，紧邻培养皿与量筒",
+              "evidence": "白色卷状纸巾，位于台面右侧，靠近量筒火焰",
+              "active": false,
+              "hazard_class": "combustible",
+              "identity_source": "visual",
+              "material": "纸",
+              "near_heat": true,
+              "touching": false,
+              "source": "visual",
+              "class_id": "",
+              "bbox": [],
+              "observation": "白色卷状纸巾，位于台面右侧，靠近量筒火焰",
+              "inference": ""
+            }
+          ],
+          "relations": [
+            {
+              "left_id": "量筒",
+              "right_id": "纸巾卷",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": true,
+              "confidence": 0.85
+            },
+            {
+              "left_id": "量筒",
+              "right_id": "培养皿",
+              "distance_cm": 0,
+              "distance_verified": true,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": true,
+              "directly_adjacent": true,
+              "confidence": 0.9
+            },
+            {
+              "left_id": "量筒",
+              "right_id": "样品瓶",
+              "distance_cm": null,
+              "distance_verified": false,
+              "same_surface": true,
+              "protective_barrier": false,
+              "touching": false,
+              "directly_adjacent": false,
+              "confidence": 0.8
+            }
+          ],
+          "spills": [],
+          "obstructions": [],
+          "inventory": [
+            {
+              "item_id": "item_001",
+              "name": "乙醇",
+              "aliases": [
+                "酒精",
+                "ethanol"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "易燃，闪点约 13 ℃，易挥发",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "常配 75% 消毒液；废液单独收集",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_002",
+              "name": "丙酮",
+              "aliases": [
+                "acetone"
+              ],
+              "hazard_class": "flammable",
+              "state": "liquid",
+              "container": "棕色玻璃瓶",
+              "storage": "试剂柜A-1",
+              "hazard": "极易燃，闪点约 -20 ℃，久置可能生成过氧化物",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "与氧化剂严禁同柜",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_003",
+              "name": "高锰酸钾",
+              "aliases": [
+                "potassium permanganate"
+              ],
+              "hazard_class": "oxidizer",
+              "state": "solid",
+              "container": "广口塑料瓶",
+              "storage": "试剂柜B-2",
+              "hazard": "强氧化剂，与有机物/还原剂接触可自燃",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "溶液现配现用",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_004",
+              "name": "盐酸",
+              "aliases": [
+                "hydrochloric acid",
+                "HCl"
+              ],
+              "hazard_class": "acid",
+              "state": "liquid",
+              "container": "耐酸塑料瓶",
+              "storage": "试剂柜B-1",
+              "hazard": "强酸，挥发刺激；与氰化物/硫化物接触释放剧毒气体",
+              "risk_types": [
+                "reagent_management"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "稀释时酸入水，不可反向",
+              "times_updated": 1
+            },
+            {
+              "item_id": "item_005",
+              "name": "甘油",
+              "aliases": [
+                "丙三醇",
+                "glycerol",
+                "glycerin"
+              ],
+              "hazard_class": "organic",
+              "state": "liquid",
+              "container": "塑料瓶",
+              "storage": "试剂柜C",
+              "hazard": "可燃有机物，与高锰酸钾接触会自燃",
+              "risk_types": [
+                "flammable_near_heat"
+              ],
+              "annotated_by": "示例数据",
+              "annotated_at": "2026-11-29 15:52:00",
+              "notes": "",
+              "times_updated": 1
+            }
+          ],
+          "chemical_equalities": [],
+          "ppe_checks": [],
+          "reagent_checks": [
+            {
+              "item_id": "样品瓶",
+              "check_type": "label",
+              "source": "label_precheck",
+              "label_status": "missing",
+              "label_check_complete": true,
+              "ghs_visible": false,
+              "label_text": "",
+              "open": true,
+              "sealed": false,
+              "placement": "实验台面左侧",
+              "confidence": 0.85
+            }
+          ],
+          "zones": {
+            "量筒": "实验台面",
+            "培养皿": "实验台面",
+            "样品瓶": "实验台面",
+            "瓶盖": "实验台面",
+            "纸巾卷": "实验台面",
+            "铁架台": "实验台面背景",
+            "铁夹": "实验台面背景"
+          },
+          "scene_zone": "实验台面",
+          "source_image": "synth_flammable_near_heat_02.jpg"
+        }
+      }
+    ],
+    "rule_findings": [
+      {
+        "frame": "synth_flammable_near_heat_02.jpg",
+        "findings": [
+          {
+            "risk_type": "flammable_near_heat",
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "matched_rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "severity": "high",
+            "confidence": 0.85,
+            "status": "confirmed",
+            "evidence": "工作中的量筒顶部明火与已确认易燃/可燃物纸巾卷相距 直接接触/紧贴，同台面且无有效防火隔挡",
+            "evidence_chain": [
+              {
+                "fact": "热源",
+                "source": "visual",
+                "value": {
+                  "name": "量筒顶部明火",
+                  "active": true
+                }
+              },
+              {
+                "fact": "候选易燃物",
+                "source": "visual",
+                "value": {
+                  "name": "纸巾卷",
+                  "kind": "flammable"
+                }
+              },
+              {
+                "fact": "距离与空间关系",
+                "source": "structured_fact",
+                "value": {
+                  "distance_cm": null,
+                  "distance_verified": false,
+                  "same_surface": true,
+                  "protective_barrier": false,
+                  "touching": false,
+                  "directly_adjacent": true
+                }
+              },
+              {
+                "fact": "化学身份",
+                "source": "visual",
+                "value": {
+                  "name": "纸巾卷",
+                  "hazard_class": "combustible",
+                  "source": "visual",
+                  "verified": true
+                }
+              }
+            ],
+            "location": "画面右侧，紧邻培养皿与量筒",
+            "uncertainty": "",
+            "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "synth_flammable_near_heat_02.jpg"
+          },
+          {
+            "risk_type": "flammable_near_heat",
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "matched_rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.49,
+            "status": "uncertain",
+            "evidence": "具备热源与候选物品的关系线索，但关键事实不足",
+            "evidence_chain": [
+              {
+                "fact": "热源",
+                "source": "visual",
+                "value": {
+                  "name": "量筒顶部明火",
+                  "active": true
+                }
+              },
+              {
+                "fact": "候选易燃物",
+                "source": "vlm",
+                "value": {
+                  "name": "样品瓶",
+                  "kind": "玻璃与塑料器皿"
+                }
+              },
+              {
+                "fact": "距离与空间关系",
+                "source": "structured_fact",
+                "value": {
+                  "distance_cm": null,
+                  "distance_verified": false,
+                  "same_surface": true,
+                  "protective_barrier": false,
+                  "touching": false,
+                  "directly_adjacent": false
+                }
+              },
+              {
+                "fact": "化学身份",
+                "source": "vlm",
+                "value": {
+                  "name": "样品瓶",
+                  "hazard_class": "",
+                  "source": "vlm",
+                  "verified": false
+                }
+              }
+            ],
+            "location": "画面左侧",
+            "uncertainty": "缺少可靠的非负距离；未确认试剂身份或危害类别（须 OCR、登记表或人工事实）",
+            "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "needs_human_review": true,
+            "source_image": "synth_flammable_near_heat_02.jpg"
+          },
+          {
+            "risk_type": "reagent_management",
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "matched_rule_ids": [
+              "RR-REAGENT-LABEL-001",
+              "RR-REAGENT-OPEN-001"
+            ],
+            "severity": "medium",
+            "confidence": 0.85,
+            "status": "confirmed",
+            "evidence": "逐容器预检查确认试剂容器标签缺失/脱落，且检查完整、无 GHS 反证；逐容器预检查确认试剂容器敞口未封",
+            "evidence_chain": [
+              {
+                "fact": "容器",
+                "source": "vlm",
+                "value": {
+                  "name": "样品瓶",
+                  "location": "画面左侧"
+                }
+              },
+              {
+                "fact": "逐容器标签预检查",
+                "source": "label_precheck",
+                "value": {
+                  "label_status": "missing",
+                  "label_check_complete": true,
+                  "label_text": "",
+                  "ghs_visible": false,
+                  "ocr_complete": null,
+                  "confidence": 0.85
+                }
+              },
+              {
+                "fact": "试剂容器状态预检查",
+                "source": "label_precheck",
+                "value": {
+                  "name": "样品瓶",
+                  "open": true,
+                  "sealed": false,
+                  "confidence": 0.85
+                }
+              },
+              {
+                "fact": "危害类别",
+                "source": "vlm",
+                "value": {
+                  "hazard_class": "",
+                  "verified": false
+                }
+              }
+            ],
+            "location": "画面左侧",
+            "uncertainty": "",
+            "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+            "rule_ids": [
+              "RR-REAGENT-LABEL-001",
+              "RR-REAGENT-OPEN-001"
+            ],
+            "needs_human_review": false,
+            "source_image": "synth_flammable_near_heat_02.jpg"
+          },
+          {
+            "risk_type": "reagent_management",
+            "rule_id": "RR-REAGENT-LABEL-001",
+            "matched_rule_ids": [
+              "RR-REAGENT-LABEL-001"
+            ],
+            "severity": "uncertain",
+            "confidence": 0.49,
+            "status": "uncertain",
+            "evidence": "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
+            "evidence_chain": [
+              {
+                "fact": "容器",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "name": "未确认试剂",
+                  "location": "画面左侧样品瓶内"
+                }
+              },
+              {
+                "fact": "逐容器标签预检查",
+                "source": "vlm_unconfirmed",
+                "value": {
+                  "label_status": "",
+                  "label_check_complete": false,
+                  "label_text": "",
+                  "ghs_visible": null,
+                  "ocr_complete": null,
+                  "confidence": 0.6
+                }
+              }
+            ],
+            "location": "画面左侧样品瓶内",
+            "uncertainty": "需要逐容器 label_precheck，不接受自由文本结论",
+            "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+            "rule_ids": [
+              "RR-REAGENT-LABEL-001"
+            ],
+            "needs_human_review": true,
+            "source_image": "synth_flammable_near_heat_02.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "total": 4,
+    "effective": 4,
+    "by_status": {
+      "confirmed": 2,
+      "uncertain": 2
+    },
+    "by_severity": {
+      "high": 1,
+      "medium": 1,
+      "uncertain": 2
+    },
+    "high_risk": 1,
+    "needs_human_review": 0,
+    "conflict_count": 0,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 8,
+    "instrument_count": 7,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 1,
+    "process_state_count": 1
+  },
+  "findings": [
+    {
+      "risk_type": "flammable_near_heat",
+      "severity": "high",
+      "evidence": "工作中的量筒顶部明火与已确认易燃/可燃物纸巾卷相距 直接接触/紧贴，同台面且无有效防火隔挡",
+      "location": "画面右侧，紧邻培养皿与量筒",
+      "time_range": "unknown",
+      "confidence": 0.85,
+      "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+      "uncertainty": "复核说明：通过阈值复核",
+      "status": "confirmed",
+      "source_image": "synth_flammable_near_heat_02.jpg",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "case_ids": [
+        "case_1795944757711",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "high",
+      "review_verdict": "confirmed",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    },
+    {
+      "risk_type": "reagent_management",
+      "severity": "medium",
+      "evidence": "逐容器预检查确认试剂容器标签缺失/脱落，且检查完整、无 GHS 反证；逐容器预检查确认试剂容器敞口未封",
+      "location": "画面左侧",
+      "time_range": "unknown",
+      "confidence": 0.85,
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "uncertainty": "复核说明：通过阈值复核",
+      "status": "confirmed",
+      "source_image": "synth_flammable_near_heat_02.jpg",
+      "rule_ids": [
+        "RR-REAGENT-LABEL-001",
+        "RR-REAGENT-OPEN-001"
+      ],
+      "case_ids": [
+        "case_1795944757710",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "medium",
+      "review_verdict": "confirmed",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    },
+    {
+      "risk_type": "flammable_near_heat",
+      "severity": "uncertain",
+      "evidence": "具备热源与候选物品的关系线索，但关键事实不足",
+      "location": "画面左侧",
+      "time_range": "unknown",
+      "confidence": 0.49,
+      "recommendation": "立即停止加热并移开易燃物，按实验室火灾应急流程处理。",
+      "uncertainty": "缺少可靠的非负距离；未确认试剂身份或危害类别（须 OCR、登记表或人工事实）；复核认为证据不足：确定性规则状态不允许升级",
+      "status": "uncertain",
+      "source_image": "synth_flammable_near_heat_02.jpg",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "case_ids": [
+        "case_1795944757711",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "uncertain",
+      "review_verdict": "uncertain",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    },
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "evidence": "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
+      "location": "画面左侧样品瓶内",
+      "time_range": "unknown",
+      "confidence": 0.49,
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "uncertainty": "需要逐容器 label_precheck，不接受自由文本结论；复核认为证据不足：确定性规则状态不允许升级",
+      "status": "uncertain",
+      "source_image": "synth_flammable_near_heat_02.jpg",
+      "rule_ids": [
+        "RR-REAGENT-LABEL-001"
+      ],
+      "case_ids": [
+        "case_1795944757710",
+        "case_1795944757711"
+      ],
+      "analysis_severity": "uncertain",
+      "review_verdict": "uncertain",
+      "disagreement": "",
+      "needs_human_review": false,
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入"
+    }
+  ],
+  "conflicts": [],
+  "inventory_hits": [],
+  "lab_items": [
+    {
+      "name": "瓶盖",
+      "category": "其他仪器",
+      "confidence": 0.7,
+      "location": "画面左下，样品瓶前方",
+      "evidence": "半透明塑料圆形盖，置于台面",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "可能为样品瓶盖；不在内置词表，按开放词汇保留",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "vessel",
+      "category": "其他仪器",
+      "confidence": 0.536,
+      "location": "画面(50%,60%)",
+      "evidence": "YOLO 检测到 vessel",
+      "source": "yolo",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": [
+        301.4,
+        650.2,
+        614.3,
+        898.1
+      ]
+    },
+    {
+      "name": "量筒",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.9,
+      "location": "画面中央偏下，置于培养皿内",
+      "evidence": "透明玻璃圆筒，筒壁有刻度数字，顶部有火焰",
+      "source": "vlm",
+      "label_text": "100 80 60",
+      "inventory_id": "",
+      "uncertainty": "刻度部分可见，具体量程不完全清晰",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "培养皿",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.85,
+      "location": "画面中央偏下，量筒下方",
+      "evidence": "透明圆形浅皿，量筒置于其中",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "样品瓶",
+      "category": "玻璃与塑料器皿",
+      "confidence": 0.75,
+      "location": "画面左侧",
+      "evidence": "透明广口瓶，瓶内壁有白色残留物，瓶口敞开",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "无法确认具体瓶型用途",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "未确认试剂",
+      "category": "试剂",
+      "confidence": 0.6,
+      "location": "画面左侧样品瓶内",
+      "evidence": "量筒内有淡黄色透明液体，无清晰标签；瓶内有白色浑浊液体及内壁白色残留，无清晰标签",
+      "source": "vlm_unconfirmed",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "无标签，不能根据外观推断试剂名称；试剂名称未经 OCR 标签或登记表确认",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "铁架台",
+      "category": "通用工具与耗材",
+      "confidence": 0.8,
+      "location": "画面右上背景",
+      "evidence": "金属立杆与夹持结构，位于台面后方",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "仅部分可见",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    },
+    {
+      "name": "铁夹",
+      "category": "通用工具与耗材",
+      "confidence": 0.75,
+      "location": "画面右上，铁架台上",
+      "evidence": "黑色金属夹持部件连接在立杆上",
+      "source": "vlm",
+      "label_text": "",
+      "inventory_id": "",
+      "uncertainty": "仅部分可见",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1,
+      "bbox_xyxy": []
+    }
+  ],
+  "lab_items_note": "本地 YOLO 检测到 4 个目标；视觉模型返回 8 项物品；OCR 完成，读取 1 个文本块，确认 0 种试剂",
+  "process_states": [
+    {
+      "phase": "Residue",
+      "confidence": 0.43,
+      "bbox_xyxy": [
+        5.6,
+        0.7,
+        900.4,
+        1251.7
+      ],
+      "source": "heinsight_chemical",
+      "source_images": [
+        "synth_flammable_near_heat_02.jpg"
+      ],
+      "frames_seen": 1
+    }
+  ],
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "traces": [
+    {
+      "agent": "场景感知 Agent",
+      "input_summary": "图片 synth_flammable_near_heat_02.jpg；场景 chemistry_lab；合并预检查",
+      "output_summary": "一次 VLM 获取结构化事实，规则候选 4 个，工具调用 0 次",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 4098,
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "input_summary": "确定性规则候选 4 个；LLM 仅补充处置建议",
+      "output_summary": "保留规则状态与等级 4 个",
+      "tool_calls": [
+        {
+          "tool": "risk_rules.evaluate",
+          "enabled": true,
+          "calls": 1
+        },
+        {
+          "tool": "rules.retrieve",
+          "enabled": true,
+          "calls": 2
+        },
+        {
+          "tool": "memory.retrieve",
+          "enabled": true,
+          "calls": 4
+        }
+      ],
+      "conflicts": [],
+      "duration_ms": 1,
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "input_summary": "待复核风险 4 个",
+      "output_summary": "确认 2 个，不确定 2 个，驳回误报 0 个，无意见分歧",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 0,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

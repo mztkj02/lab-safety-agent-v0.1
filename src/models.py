@@ -114,6 +114,9 @@ class AnalysisReport:
     #: 分析失败记录。任何一帧的模型调用彻底失败都会记在这里——
     #: 失败绝不能被当成「未发现风险」静默吞掉，否则漏报率会被系统性低估。
     analysis_errors: List[str] = field(default_factory=list)
+    #: 风险预测（src/risk_forecast.py）：逐类概率、总体风险分/等级、驱动因素与处置建议。
+    #: 由规则 confirmed 兜底、模型概率做增量排序，供人工复核优先级与预警使用。
+    risk_forecast: Dict[str, Any] = field(default_factory=dict)
     disclaimer: str = (
         "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。"
         "模拟(mock)模式的输出不构成任何真实识别结论。"
@@ -170,6 +173,7 @@ class AnalysisReport:
             "process_states": self.process_states,
             "incompatibility": self.incompatibility,
             "analysis_errors": self.analysis_errors,
+            "risk_forecast": self.risk_forecast,
             "traces": [t.to_dict() for t in self.traces],
             "disclaimer": self.disclaimer,
         }

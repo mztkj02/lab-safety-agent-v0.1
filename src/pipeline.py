@@ -64,7 +64,10 @@ class SafetyAnalysisPipeline:
             "use_review_agent": bool(flags.get("use_review_agent", True)),
             "use_agent_tools": bool(flags.get("use_agent_tools", True)),
             "use_risk_rules": bool(flags.get("use_risk_rules", True)),
+            "use_risk_forecast": bool(flags.get("use_risk_forecast", True)),
         }
+        self._forecaster = None
+        self._forecaster_loaded = False
 
         # 工具调用日志默认写 reports/tool_calls.jsonl；
         # 可用 SAFETY_TOOL_LOG 覆盖，方便测试跑在临时目录、不弄脏仓库。
@@ -209,6 +212,13 @@ class SafetyAnalysisPipeline:
             process_states=merged_process_states,
             incompatibility=scene_warnings + cabinet_warnings,
         )
+        if self.flags.get("use_risk_forecast", True) and not self.llm.is_simulated:
+            try:
+                forecaster = self._load_forecaster()
+                if forecaster is not None:
+                    report.risk_forecast = forecaster.forecast(report.to_dict())
+            except Exception as exc:  # 预测模块失败不能影响主报告落盘
+                report.risk_forecast = {"error": f"risk_forecast unavailable: {exc}"}
         self._save_report(report, output_dir)
         self.tool_logger.record(
             "report.save",
@@ -216,6 +226,23 @@ class SafetyAnalysisPipeline:
             f"落盘 {sample_id}_report.json / .md",
         )
         return report
+
+    def _load_forecaster(self):
+        """延迟加载风险预测模型（models/risk_forecast.json），缺失时返回 None。"""
+        if self._forecaster_loaded:
+            return self._forecaster
+        self._forecaster_loaded = True
+        model_path = self.project_root / "models" / "risk_forecast.json"
+        if not model_path.exists():
+            self._forecaster = None
+            return None
+        try:
+            from risk_forecast import RiskForecaster
+
+            self._forecaster = RiskForecaster.load(model_path)
+        except Exception:
+            self._forecaster = None
+        return self._forecaster
 
     # ------------------------------------------------------------ 单帧处理
     def _detect_process_states(self, image_path: Path) -> List[Dict[str, Any]]:
@@ -731,6 +758,33 @@ class SafetyAnalysisPipeline:
             lines.extend(["", "## 复核驳回的误报"])
             for item in rejected:
                 lines.append(f"- {item.risk_type}：{item.uncertainty}")
+
+        if report.risk_forecast and not report.risk_forecast.get("error"):
+            fc = report.risk_forecast
+            lines.extend(["", "## 风险预测（概率排序 / 复核优先级）", ""])
+            lines.append(
+                "> 由 `src/risk_forecast.py` 生成：逐类风险概率来自规则/事实/视觉特征训练的轻量模型；"
+                "规则引擎已确认的类型按安全底线保留。概率仅用于排序与处置建议，不替代规则与人工复核。"
+            )
+            lines.append("")
+            probs = fc.get("probabilities") or {}
+            if probs:
+                lines.append("| 风险类型 | 模型概率 | 规则确认 |")
+                lines.append("| --- | --- | --- |")
+                confirmed = set(fc.get("rule_confirmed") or [])
+                for rt, p in sorted(probs.items(), key=lambda kv: kv[1], reverse=True):
+                    lines.append(f"| {rt} | {float(p):.2f} | {'是' if rt in confirmed else '否'} |")
+                lines.append("")
+            lines.append(
+                f"- 总体风险分：{fc.get('overall_score')}（{fc.get('overall_level')}）"
+            )
+            top = fc.get("top_risks") or []
+            if top:
+                lines.append("- 重点关注：" + "、".join(
+                    f"{t.get('risk_type')}（{t.get('probability')}）" for t in top
+                ))
+            for rec in fc.get("recommendations") or []:
+                lines.append(f"- 处置建议：{rec}")
 
         if report.conflicts:
             lines.extend(["", "## Agent 意见冲突与仲裁", ""])

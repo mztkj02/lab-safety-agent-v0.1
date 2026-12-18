@@ -15,6 +15,13 @@
 > - **不打包、不自动下载 Qwen/Ollama**；风险分析复用用户配置模型。
 > - 发布说明见 `RELEASE_1211noon.md`。
 
+> ## 自主迭代升级（2026-12-18）· 策略 v0.13
+>
+> - 在 1211noon 基线上完成「规则引擎证据门控 + 感知提示词事实协议 + 风险预测/校准/统计闸门」三条线改造。
+> - test 43 样本：Macro F1 0.321 → **0.891**，正常样本误报率 0.440 → **0.080**，漏报率 0.186 → **0.023**；McNemar p=1.5e-05，配对 bootstrap 准确率差 0.395（95% CI 0.256–0.558）。
+> - 新增 `src/risk_forecast.py`（风险概率/严重度排序，已接入报告 JSON/MD）、`src/calibration.py`（ECE/Brier/AURC、McNemar、bootstrap）、`src/evolution_v2.py`（困难样本挖掘 + 统计闸门）。
+> - 详细报告：`reports/ITERATION_REPORT.md`；评测证据：`reports/iter_*`；策略快照：`versions/strategy_v0.13.json`。
+
 > ## 实验室物品识别（2026-12-10）
 >
 > 在风险分析前增加独立的物品识别步骤：
