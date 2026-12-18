@@ -50,3 +50,10 @@ commons_042→reagent_management。
 - 扩样：正常对照补到 ≥20 张（同 normal30 非盲 dev 池）才能粗估候选率；正例按 7 类各补 2–3 张覆盖 ppe/bulging/packaging。
 - 提示词：若 mismatch 仍高，只改 ev 措辞示范（不动结构与调用参数），并继续逐字存档比对，避免口径漂移。
 - 停止条件：若真实 dev 上出现截断或全帧 needs_human，先修形态再谈扩样；任何 blind_v1 结论需另行授权，本次结果不作验收依据。
+
+
+## 补注（round677/678）：参考标签来源按 `dev_reference_label_provenance_audit.md` 修正
+
+- 4张 normal30 参考：`normal30_secondopinion_labels.csv` 30行全为 `risk_type=normal / evidence=用户确认正常`（用户最终判定 C001-C024/C025-C048 全部正常）→ **用户确认正常**，不是“参考冲突/非金标”；旧 normal30 报告在 commons_006（ppe/food confirmed）、commons_016（spill confirmed×2）是旧管线误报。
+- 4张 real_ehs_clear_verified 正例参考：`real_ehs_clear_verified_labels.csv` 的 notes 均“图内可验证；来源标签待用户确认” → 来源标签、非用户确认/非金标；正例命中只是 informational 方向，不能当真实召回/漏报结论。
+- 因此 B1f 在4张正常对照的4/4 reagent 候选=相对用户确认正常的4个候选级假阳性；B1h正常0/4更贴合但不代表质量提升（正例0/4、28槽全checked_not_found、prompt含缺陷）。
