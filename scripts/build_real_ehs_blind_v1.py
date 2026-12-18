@@ -46,6 +46,8 @@ previous=[]
 for folder in [ROOT/"data/real_ehs_curated",ROOT/"data/real_ehs_upc_2025"]:
  for p in folder.glob("*"):
   if p.suffix.lower() in {".jpg",".jpeg",".png"}: previous.append((p,dhash(p)))
+if OUT.exists():
+    shutil.rmtree(OUT)
 OUT.mkdir(parents=True,exist_ok=True); REPORT.mkdir(parents=True,exist_ok=True)
 rows=[]; excluded=[]
 for i,(source,name,risk,evidence) in enumerate(items,1):
