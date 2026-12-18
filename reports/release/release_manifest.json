@@ -1,0 +1,415 @@
+{
+  "release_id": "week1-20261218",
+  "generated_at": "2026-12-18T04:28:04.336198+00:00",
+  "project_root": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+  "source": {
+    "commit": "a08097ae63db5c4a64e959a1dbc90d4e68318bac",
+    "branch": "1211noon-opt",
+    "dirty": true,
+    "tracked_diff_sha256": "194f3fdd4c99d76eac7179482a196e68e29940deeb962f171fa28e1cc810d3e7",
+    "tracked_diff_patch": "source_changes.patch",
+    "tracked_diff_patch_sha256": "194f3fdd4c99d76eac7179482a196e68e29940deeb962f171fa28e1cc810d3e7",
+    "status_output_file": "source_status.txt",
+    "status_output_sha256": "5b2cb07782e55a012c8a566013e8281f941b29986139f17dcb758bba8887b8bb",
+    "note": "diff hash covers tracked changes only; untracked paths are listed in source_status.txt"
+  },
+  "environment": {
+    "python": "3.12.14 (main, Sep  1 2026, 14:17:39) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "flask": "3.1.3",
+      "opencv-python": "5.1.0.95",
+      "pillow": "12.3.0",
+      "onnxruntime": "1.31.0",
+      "rapidocr-onnxruntime": "1.4.4",
+      "pytest": "9.2.0",
+      "ultralytics": "8.4.226",
+      "supervision": "0.33.2",
+      "trackers": "2.7.1",
+      "torch": "2.15.0"
+    },
+    "torch_version": "2.15.0+cpu",
+    "torch_cuda_build": null,
+    "torch_cuda_available": false
+  },
+  "overall_acceptance_passed": false,
+  "release_decision": "NO-GO",
+  "blind_v1": {
+    "status": "FAIL",
+    "sample_count": 19,
+    "totals": {
+      "tp": 11,
+      "fp": 5,
+      "fn": 8
+    },
+    "sample_miss_rate": 0.4211,
+    "risk_conditional_recall": 0.5789,
+    "macro": {
+      "precision": 0.9,
+      "recall": 0.65,
+      "f1": 0.7333
+    },
+    "micro": {
+      "precision": 0.6875,
+      "recall": 0.5789,
+      "f1": 0.6286
+    },
+    "note": "frozen and run once; do not tune or rerun on blind_v1"
+  },
+  "models": [
+    {
+      "path": "models/lab_items_yolo.pt",
+      "category": "model_weight",
+      "claim": "default 90-class lab-item detector",
+      "status": "present",
+      "bytes": 219953263,
+      "sha256": "6e192bcff74b2af00e0a448d66f451d5e8fb20f3fc5aef3eb5092af9f0687440",
+      "role": "default 90-class lab-item detector"
+    },
+    {
+      "path": "models/chemeq25_yolo11n.pt",
+      "category": "model_weight",
+      "claim": "ChemEq25 25-class equipment expert, opt-in",
+      "status": "present",
+      "bytes": 26646637,
+      "sha256": "9b916806871c14415347b411f0821d18079f5c73b4a61ee0c2f978093a5abef8",
+      "role": "ChemEq25 25-class equipment expert, opt-in"
+    },
+    {
+      "path": "models/yolo11n.pt",
+      "category": "model_weight",
+      "claim": "streaming benchmark person detector",
+      "status": "present",
+      "bytes": 5613764,
+      "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "role": "streaming benchmark person detector"
+    },
+    {
+      "path": "models/heinsight_chemical.pt",
+      "category": "model_weight",
+      "claim": "HeinSight chemical-phase model",
+      "status": "present",
+      "bytes": 52009878,
+      "sha256": "00b0be2dd8eec4aedd5d56da0fa196b95454d420a0df7eae453178ab9fbcc485",
+      "role": "HeinSight chemical-phase model"
+    }
+  ],
+  "configs": [
+    {
+      "path": "models/lab_items_yolo.expert_router.json",
+      "category": "config",
+      "claim": "default expert router",
+      "status": "present",
+      "bytes": 4974,
+      "sha256": "4136d8f2e23e6b2d07e7e1782471eb0fa167068dc1c2dc59e0523a35d5a88a7a",
+      "role": "default expert router"
+    },
+    {
+      "path": "models/lab_items_yolo.expert_router_cpu.json",
+      "category": "config",
+      "claim": "default CPU expert router",
+      "status": "present",
+      "bytes": 3359,
+      "sha256": "d87b514ae91c59f6313987281c80e68ddb03fc357fa78308dd27905fdab02f02",
+      "role": "default CPU expert router"
+    },
+    {
+      "path": "models/lab_items_yolo.expert_router_chemeq25.json",
+      "category": "config",
+      "claim": "ChemEq25 opt-in combined config",
+      "status": "present",
+      "bytes": 3599,
+      "sha256": "4873533a8a345c13cbab97c1cdc2425d8cc71a20b6c7c2fca590a9443fbd003c",
+      "role": "ChemEq25 opt-in combined config"
+    },
+    {
+      "path": "models/lab_items_yolo.thresholds.json",
+      "category": "config",
+      "claim": "runtime per-class thresholds",
+      "status": "present",
+      "bytes": 628,
+      "sha256": "8a24bdb47958ac94d744128ab47b35bdd5235cd192a392eb935d90db3326e3bb",
+      "role": "runtime per-class thresholds"
+    },
+    {
+      "path": "configs/strategy_current.json",
+      "category": "config",
+      "claim": "current strategy; approved=false",
+      "status": "present",
+      "bytes": 29902,
+      "sha256": "87ae67f7a4e11f0212792c682a8ffa5afa57ad5e0db4a8dce46a1e2d91eecaf2",
+      "role": "current strategy; approved=false"
+    },
+    {
+      "path": "configs/tracking.json",
+      "category": "config",
+      "claim": "tracking configuration",
+      "status": "present",
+      "bytes": 2565,
+      "sha256": "341fae23e428f9d15b9730c85d9dbff3fd4351ad5b0c7e87c2d71ce9df802978",
+      "role": "tracking configuration"
+    },
+    {
+      "path": "configs/streaming.json",
+      "category": "config",
+      "claim": "streaming configuration",
+      "status": "present",
+      "bytes": 584,
+      "sha256": "d51f0a1efcca2074ce9ed85e031910fb3fe19499a07bce5ca68ef2797e863db9",
+      "role": "streaming configuration"
+    },
+    {
+      "path": "requirements.txt",
+      "category": "config",
+      "claim": "base dependency declaration",
+      "status": "present",
+      "bytes": 1235,
+      "sha256": "2e087779399a46c000f4a9dfa61748d683c484e0de6959fab1891e1eca3b0e2e",
+      "role": "base dependency declaration"
+    },
+    {
+      "path": "requirements-streaming.txt",
+      "category": "config",
+      "claim": "optional streaming dependency declaration",
+      "status": "present",
+      "bytes": 171,
+      "sha256": "dba3684d5b42b4b43aac6ed7febed076993ce1cf572af6220f6d09b9ecbc2969",
+      "role": "optional streaming dependency declaration"
+    }
+  ],
+  "plugin_files": [
+    {
+      "path": "plugins/dsh-team-chat/index.js",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 7274,
+      "sha256": "ac5a747c90f2f36c54dd23c26f13849e3182a74a110ebb185d674b11ecc4d227",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/client.js",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 11513,
+      "sha256": "2d08342963cf3d4c1e41894c12e1f3f5e727ad16dcd1e0743f94909478082cd4",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/package.json",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 579,
+      "sha256": "8749003007ba82fc948e4eab95f3781e779f8e7f4bae74be1f968b45e9e08f13",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/cordis.patch.yml",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 86,
+      "sha256": "609864087c4447f5104d60e83216ffaff702215dc1c4a916cf38a8ce2b54e7b9",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/icon.svg",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 322,
+      "sha256": "787dcd06aabdc8cc88f7b78e1f051470dd849194f5e33794d15da99df0a39b8a",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/test_broadcast.mjs",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 1456,
+      "sha256": "1c0740a15792c35f01e1c5bcfe14cbc5517b2be82c55dc57926f0662e6517296",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/test_autocomplete.mjs",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 12055,
+      "sha256": "17becacdb2b94626c78db314e9cd0c55506535d2c92669bf1ba1414a38784bf7",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/docs/DETAIL.md",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 1121,
+      "sha256": "c3501720e51963f2bfa317497bde299dec62147dad2e8a4b384843c3f7642dd2",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/locale/zh.json",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 217,
+      "sha256": "c6ed1c0aa9cda6834fba329d69d3385ea0f354e1abc2e48552a4d46f2798b531",
+      "role": "team-chat plugin"
+    },
+    {
+      "path": "plugins/dsh-team-chat/locale/en.json",
+      "category": "plugin_source",
+      "claim": "self-contained DSH team-chat plugin source",
+      "status": "present",
+      "bytes": 240,
+      "sha256": "d90e9926a54e3bc97115f540460c0f03047555b7deaaf64ba4d26b11074330ae",
+      "role": "team-chat plugin"
+    }
+  ],
+  "evidence_manifest": "evidence/manifest.json",
+  "release_files": [
+    {
+      "path": "ACCEPTANCE_SUMMARY.md",
+      "bytes": 6233,
+      "sha256": "72e99689d87d5d6e0936c337fa2ff2a4ade65275fe08b037877246e767aa4962"
+    },
+    {
+      "path": "build_release_manifest.py",
+      "bytes": 15063,
+      "sha256": "64f1de6e3e9f79b5fd69be28935156b20b3f78b6ddd327829dcdc044abca07e2"
+    },
+    {
+      "path": "DELIVERY_CHECKLIST.md",
+      "bytes": 3670,
+      "sha256": "63c5152a09b139801a27daf62b01acb0d662d2ab4155d38496bdaf6f012d0ae6"
+    },
+    {
+      "path": "DEPENDENCIES.md",
+      "bytes": 2456,
+      "sha256": "8788b77d38939743a2d46c8dc29e029c695c3537ca8951d8706bb305e89afa54"
+    },
+    {
+      "path": "environment.json",
+      "bytes": 535,
+      "sha256": "6cd9973d1132fbfe9b57b2983bc24b774822c07cdd4036a4f2c73f22381bf395"
+    },
+    {
+      "path": "evidence/INDEX.md",
+      "bytes": 6240,
+      "sha256": "2a7d83b7984ce97879bffe884385377f01a23e09e1c806dfd42844a20bbd86ff"
+    },
+    {
+      "path": "evidence/manifest.json",
+      "bytes": 11919,
+      "sha256": "32203b4be58cf6292af596feec17ec4930163b3d1822a7987dee556c753991da"
+    },
+    {
+      "path": "evidence/snapshots/acceptance_status.20261218.md",
+      "bytes": 20592,
+      "sha256": "87517125389bf41e44e17f2131a2a7e8024a67e972bbc35b8dc32461bf5d1a99"
+    },
+    {
+      "path": "evidence/snapshots/task_board.20261218.md",
+      "bytes": 17429,
+      "sha256": "1a80d71f1fe6dbd1d7ef41c429c5e8559b32040462eb7aadf05d5f6bdf569c01"
+    },
+    {
+      "path": "GUI_AND_TEAM_CHAT.md",
+      "bytes": 4690,
+      "sha256": "7a1f7351f0ed3289865028b324385294cb4eafc7d8e9ba450f1619e83ea94c9c"
+    },
+    {
+      "path": "images/gui_current_export.png",
+      "bytes": 104215,
+      "sha256": "40a347565d3a4e3a986818651cce7ac17d51de496a045e06d187a14f04733d0f"
+    },
+    {
+      "path": "images/gui_current_inventory.png",
+      "bytes": 145612,
+      "sha256": "b5d9f8ec9530db0050299fcd8ea6c77872df81f7cf5d1ec8014043be7126e617"
+    },
+    {
+      "path": "images/gui_current_overview.png",
+      "bytes": 99824,
+      "sha256": "2c1e32c82f9023b8a16962ab6bcabc30777a3dc27dccd148f2a694dd1b9fa018"
+    },
+    {
+      "path": "images/legacy/ui_analysis_mock.png",
+      "bytes": 156766,
+      "sha256": "d29e99c9377ad50c666f6acba5f18695c8250036ded2f14c2cef84981c1a93a6"
+    },
+    {
+      "path": "images/legacy/ui_inventory_mock.png",
+      "bytes": 143152,
+      "sha256": "bce9c4d995a0662299e406b0c14dd2a4b865ead39f6cd94a51ea248d04242fec"
+    },
+    {
+      "path": "images/legacy/ui_twin_mock.png",
+      "bytes": 181557,
+      "sha256": "e08594a7f28c492f25e330ae6f35460a3dda90d0907223756f8422bb0d984744"
+    },
+    {
+      "path": "MODEL_WEIGHTS_SHA256.txt",
+      "bytes": 367,
+      "sha256": "9a7ee6a75d2cdd4381ec8f28b39da3337a079907267f27a80021eec7dcdd4df9"
+    },
+    {
+      "path": "package_release.py",
+      "bytes": 3555,
+      "sha256": "726862425382c3f99c65b9ea7b1d6fc79694959d58b64a05970665d96973fa68"
+    },
+    {
+      "path": "README_RELEASE.md",
+      "bytes": 8282,
+      "sha256": "57b6eb93962e7449452a53e190f72ac2e67de175f7c52bc4a5eea3b2d173525d"
+    },
+    {
+      "path": "RELEASE_AUDIT.md",
+      "bytes": 14524,
+      "sha256": "dca659e3e854787fc9c2961e358b8ff7ed8a43ef81fa7018cd65c1dbc26895e4"
+    },
+    {
+      "path": "requirements-resolved.txt",
+      "bytes": 2067,
+      "sha256": "25a3967c0f32ac87a1ddf050218b65296ebdd6f9713feb995b8524722e5385ef"
+    },
+    {
+      "path": "ROLLBACK.md",
+      "bytes": 4348,
+      "sha256": "27be322d9a3a6d2cbf2b6ce8cb76eec4d2089521bb9c5515d3045884babb6c47"
+    },
+    {
+      "path": "RUN_COMMANDS.md",
+      "bytes": 4169,
+      "sha256": "56f7274b88814fc4ec290db0ba66f00c5eab212c75db1a1159e4fcef42502978"
+    },
+    {
+      "path": "SEVEN_DAY_SUMMARY.md",
+      "bytes": 1778,
+      "sha256": "eca030dd96b221b3703a8ef2d22aa2155dac31a58150f22ae08d7dae95978883"
+    },
+    {
+      "path": "source_changes.patch",
+      "bytes": 12630594,
+      "sha256": "194f3fdd4c99d76eac7179482a196e68e29940deeb962f171fa28e1cc810d3e7"
+    },
+    {
+      "path": "source_status.txt",
+      "bytes": 54120,
+      "sha256": "5b2cb07782e55a012c8a566013e8281f941b29986139f17dcb758bba8887b8bb"
+    },
+    {
+      "path": "verify_release.py",
+      "bytes": 2472,
+      "sha256": "e528aaa91f99117c801c595b6d1b36530e79104cb73bf60f3ac09b910dd58431"
+    }
+  ],
+  "notes": [
+    "This bundle includes documentation, evidence, screenshots and the self-contained team-chat plugin; core project code and weights are not duplicated.",
+    "Hash verification does not imply safety acceptance.",
+    "The working tree was dirty at packaging time; T11 frozen-build regression remains open."
+  ]
+}
