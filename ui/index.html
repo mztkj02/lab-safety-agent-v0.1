@@ -100,7 +100,7 @@
   .source{position:sticky;top:16px}
   .input-body{display:flex;flex-direction:column;gap:19px;padding:var(--space)}
   .stage{position:relative;height:var(--stage);border-radius:12px}
-  .dropzone{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+  .dropzone{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
     background:#f5fbfa;border:1.5px dashed #82c9be;border-radius:inherit;padding:8px;
     text-align:center;transition:background .15s,border .15s}
   .dropzone:hover,.dropzone.drag{background:#ecfaf6;border-color:var(--blue)}
@@ -112,9 +112,9 @@
   .file-btn{height:36px;min-height:34px;background:white;border:1px solid #99d6cc;box-shadow:0 1px 3px #133f3610;
     border-radius:8px;font-weight:600;color:#007e6c}
   .dropzone:hover .file-btn{border-color:var(--blue)}
-  #preview{height:100%;display:none;overflow:hidden;border-radius:inherit;background:#152431}
+  #preview{position:absolute;inset:0;z-index:1;height:100%;display:none;overflow:hidden;border-radius:inherit;background:#152431}
   #preview img,#preview video{display:block;width:100%;height:100%;object-fit:contain}
-  #fileBar{position:absolute;inset:8px 8px auto;display:flex;align-items:center;gap:5px;pointer-events:none}
+  #fileBar{position:absolute;inset:8px 8px auto;z-index:2;display:flex;align-items:center;gap:5px;pointer-events:none}
   #fileName,#fileBar button{padding:0 9px;height:29px;color:white;background:#102532c7;font-size:12px;line-height:29px;border-radius:6px}
   #fileName{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #fileBar button{pointer-events:auto;padding:0 7px}
@@ -474,7 +474,7 @@
       <button class="ghost" id="latestBtn"><svg aria-hidden="true" class="ico"><use href="#ic-history"/></svg><span>最近分析</span></button>
       <button class="ghost" id="returnBtn" data-go="result" hidden><svg aria-hidden="true" class="ico"><use href="#ic-back"/></svg> 返回分析</button>
     </div>
-    <div id="panel-result" role="tabpanel" aria-labelledby="tab-result" class="panel active" tabindex="0">
+    <div id="panel-result" role="tabpanel" aria-labelledby="tab-result" aria-hidden="false" class="panel active" tabindex="0">
       <section class="card source">
         <div class="card-head"><h2><svg aria-hidden="true" class="ico"><use href="#ic-media"/></svg> 分析素材</h2>
           <button id="advancedBtn" class="text-btn" aria-haspopup="dialog"><svg aria-hidden="true" class="ico"><use href="#ic-sliders"/></svg> 高级设置<span id="optionsMark" hidden></span></button>
@@ -598,12 +598,12 @@
         </div>
       </section>
     </div>
-        <div class="panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" tabindex="0">
+        <div class="panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" aria-hidden="true" tabindex="-1" hidden>
 
       <div id="traces"><p class="empty">暂无执行记录。</p></div>
     </div>
 
-    <div class="panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory" tabindex="0">
+    <div class="panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory" aria-hidden="true" tabindex="-1" hidden>
       <p class="hint">按名称或别名匹配试剂。登记信息会用于提示词和相容性检查。</p>
       <div class="row">
         <div style="flex:1; min-width:150px;">
@@ -658,7 +658,7 @@
       <div id="invList" style="margin-top:12px;"></div>
     </div>
 
-    <div class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabindex="0">
+    <div class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" aria-hidden="true" tabindex="-1" hidden>
       <p class="hint">确认、驳回和处置操作均会记录复核人和时间，原始报告保留。</p>
       <div class="row" style="margin-top:0;">
         <div style="flex:1;min-width:140px;">
@@ -685,7 +685,7 @@
       <p class="hint" id="eventSummary" aria-live="polite" style="margin-top:12px;">正在读取事件库…</p>
       <div id="eventList"></div>
 
-      <section class="event-detail" id="eventDetail" style="display:none;" aria-label="事件详情与复核">
+      <section class="event-detail" id="eventDetail" style="display:none;" aria-label="事件详情与复核" tabindex="-1">
         <h3>事件详情</h3>
         <div id="eventDetailBody"></div>
         <form id="eventReviewForm" style="margin-top:14px;">
@@ -717,7 +717,7 @@
       </section>
     </div>
 
-    <div class="panel" id="panel-bbox" role="tabpanel" aria-labelledby="tab-bbox" tabindex="0">
+    <div class="panel" id="panel-bbox" role="tabpanel" aria-labelledby="tab-bbox" aria-hidden="true" tabindex="-1" hidden>
       <p class="hint">在画面上拖动鼠标框选目标。视频需先选择一帧，提交后的坐标按原图保存，确认后生效。</p>
       <div id="bboxReportInfo" class="banner info">请先运行一次分析，再打开此页。</div>
       <div class="field" id="bboxFrameField" style="display:none;">
@@ -756,7 +756,7 @@
       <div id="bboxResult" aria-live="polite"></div>
     </div>
 
-    <div class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" tabindex="0">
+    <div class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" aria-hidden="true" tabindex="-1" hidden>
       <div id="casePill"></div>
       <div class="field">
         <label>要纠正的风险类型</label>
@@ -792,12 +792,12 @@
       <div id="fbResult"></div>
     </div>
 
-    <div class="panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" tabindex="0">
+    <div class="panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" aria-hidden="true" tabindex="-1" hidden>
 
       <div id="versions"></div>
     </div>
 
-    <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0">
+    <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true" tabindex="-1" hidden>
       <p class="hint">API Key 仅保存在本机。环境变量优先于此处保存的设置。</p>
       <div class="field" style="margin-top:0;">
         <label for="setProvider">服务商预设</label>
@@ -826,7 +826,7 @@
       </div>
     </div>
 
-    <div class="panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" tabindex="0">
+    <div class="panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" aria-hidden="true" tabindex="-1" hidden>
       <div class="row" style="margin:0 0 12px;">
         <button class="ghost" id="dlMd">下载 Markdown 报告</button>
         <button class="ghost" id="dlJson">下载 JSON 结果</button>
@@ -1141,13 +1141,13 @@ function bindWorkspace() {
   const stage=document.querySelector('.stage');
   stage.addEventListener('dragover',e=>{
     e.preventDefault();
-    if (!e.target.closest('#dropzone') && !$('fileInput').disabled) stage.classList.add('drag');
+    if (!$('fileInput').disabled) stage.classList.add('drag');
   });
   stage.addEventListener('dragleave',e=>{if(!stage.contains(e.relatedTarget))stage.classList.remove('drag')});
   stage.addEventListener('drop',e=>{
     e.preventDefault();
     stage.classList.remove('drag');
-    if(!e.target.closest('#dropzone') && !$('fileInput').disabled) setFile(e.dataTransfer.files[0]);
+    if(!$('fileInput').disabled && e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
   });
   setNav(false);
 }
@@ -1368,7 +1368,13 @@ function selectTab(tab) {
     t.setAttribute('aria-selected', String(active));
     t.tabIndex = active ? 0 : -1;
   });
-  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab.dataset.panel));
+  document.querySelectorAll('.panel').forEach(p => {
+    const active = p.id === 'panel-' + tab.dataset.panel;
+    p.classList.toggle('active', active);
+    p.hidden = !active;
+    p.setAttribute('aria-hidden', String(!active));
+    p.tabIndex = active ? 0 : -1;
+  });
   switchPage(tab);
   if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
   if (tab.dataset.panel === 'settings' && state.live) loadSettings();
@@ -1394,8 +1400,14 @@ const trackingEventLabel = value => TRACKING_EVENT_LABELS[value] || value || '�
 
 let eventListRequest = 0;
 let eventDetailRequest = 0;
+let eventDetailOpener = null;
+let eventDetailOpenerId = '';
 
-function closeEventDetail() {
+function closeEventDetail(restoreFocus = true) {
+  const opener = eventDetailOpener;
+  const openerId = eventDetailOpenerId;
+  eventDetailOpener = null;
+  eventDetailOpenerId = '';
   eventDetailRequest++;
   state.selectedEvent = null;
   $('eventDetail').style.display = 'none';
@@ -1406,6 +1418,11 @@ function closeEventDetail() {
   $('eventResolution').value = '';
   $('eventResolution').required = false;
   $('eventResolutionField').style.display = 'none';
+  if (restoreFocus) {
+    const target = opener?.isConnected ? opener : [...document.querySelectorAll('[data-event-open]')]
+      .find(button => button.dataset.eventOpen === openerId);
+    if (target) target.focus();
+  }
 }
 
 async function loadEvents() {
@@ -1466,7 +1483,10 @@ function renderEvents() {
 }
 
 async function openEvent(eventId) {
-  closeEventDetail();
+  const opener = document.activeElement;
+  closeEventDetail(false);
+  eventDetailOpener = opener?.matches('[data-event-open]') ? opener : null;
+  eventDetailOpenerId = eventId;
   const request = eventDetailRequest;
   try {
     const data = await api('/api/events/' + encodeURIComponent(eventId));
@@ -1474,6 +1494,7 @@ async function openEvent(eventId) {
     state.selectedEvent = data.event;
     $('eventDetail').style.display = 'block';
     renderEventDetail();
+    $('eventDetail').focus({preventScroll: true});
     $('eventDetail').scrollIntoView({
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start',
@@ -1827,10 +1848,6 @@ function bindEvents() {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
   });
   input.addEventListener('change', () => { setFile(input.files[0]); input.value = ''; });
-  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
-  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
-  dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
-
   $('runBtn').addEventListener('click', runAnalysis);
   $('invAdd').addEventListener('click', submitInventory);
   $('refreshEvents').addEventListener('click', loadEvents);
@@ -1916,7 +1933,8 @@ function resetFileSelection() {
   $('preview').innerHTML = '';
   $('fileInput').value = '';
   $('dzHint').textContent = hint;
-  $('dropzone').hidden=false;
+  $('dropzone').tabIndex=0;
+  $('dropzone').removeAttribute('aria-hidden');
   $('fileBar').hidden=true;
   $('fileName').textContent='';
   $('sampleGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
@@ -1949,7 +1967,8 @@ function setFile(file) {
 function showMedia(file,isVideo) {
   const name=file.name;
   state.file=file;
-  $('dropzone').hidden=true;
+  $('dropzone').tabIndex=-1;
+  $('dropzone').setAttribute('aria-hidden','true');
   $('fileBar').hidden=false;
   $('fileName').textContent=name;
   $('sampleGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(name===b.dataset.sample+'.png')));

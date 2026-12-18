@@ -195,3 +195,49 @@ def test_event_refresh_keeps_open_detail_and_review_message():
     assert "state.selectedEvent && !state.events.some" in load_events
     assert "当前事件已不在当前筛选结果中，仍为你保留详情" in load_events
     assert "复核结果已保存。" in html
+
+
+def test_stage_is_the_only_drop_handler_and_dropzone_stays_mounted():
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    assert ".dropzone{position:absolute;inset:0;z-index:0;" in html
+    assert "#preview{position:absolute;inset:0;z-index:1;" in html
+    assert "#fileBar{position:absolute;inset:8px 8px auto;z-index:2;" in html
+    assert html.count("stage.addEventListener('drop'") == 1
+    assert "dz.addEventListener('drop'" not in html
+    assert "$('dropzone').hidden" not in html
+    stage_drop = re.search(r"stage\.addEventListener\('drop',e=>\{(.*?)\n  \}\);", html, re.S).group(1)
+    assert "e.preventDefault()" in stage_drop
+    assert "!$('fileInput').disabled && e.dataTransfer.files.length" in stage_drop
+    assert stage_drop.count("setFile(e.dataTransfer.files[0])") == 1
+    assert "e.target.closest('#dropzone')" not in stage_drop
+
+
+def test_tabpanels_synchronize_visibility_and_focusability():
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    select_tab = re.search(r"function selectTab\(tab\) \{(.*?)\n\}\n\n/\* ---------------- 事件", html, re.S).group(1)
+    assert "p.hidden = !active" in select_tab
+    assert "p.setAttribute('aria-hidden', String(!active))" in select_tab
+    assert "p.tabIndex = active ? 0 : -1" in select_tab
+    assert "t.tabIndex = active ? 0 : -1" in select_tab
+    assert 'id="panel-result" role="tabpanel" aria-labelledby="tab-result" aria-hidden="false" class="panel active" tabindex="0"' in html
+    inactive_panels = re.findall(r'<div class="panel" id="panel-(?!result)[^"]+"[^>]+>', html)
+    assert inactive_panels
+    for panel in inactive_panels:
+        assert 'aria-hidden="true"' in panel
+        assert 'tabindex="-1"' in panel
+        assert " hidden>" in panel
+
+
+def test_event_detail_receives_focus_and_close_restores_opener():
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    assert 'id="eventDetail" style="display:none;" aria-label="事件详情与复核" tabindex="-1"' in html
+    open_event = re.search(r"async function openEvent\(eventId\) \{(.*?)\n\}\n\nfunction renderEventDetail", html, re.S).group(1)
+    close_event = re.search(r"function closeEventDetail\(restoreFocus = true\) \{(.*?)\n\}\n\nasync function loadEvents", html, re.S).group(1)
+    assert "closeEventDetail(false)" in open_event
+    assert "eventDetailOpener = opener?.matches('[data-event-open]') ? opener : null" in open_event
+    assert "eventDetailOpenerId = eventId" in open_event
+    assert "$('eventDetail').focus({preventScroll: true})" in open_event
+    assert "$('eventDetail').scrollIntoView" in open_event
+    assert "opener?.isConnected" in close_event
+    assert ".find(button => button.dataset.eventOpen === openerId)" in close_event
+    assert "if (target) target.focus()" in close_event
