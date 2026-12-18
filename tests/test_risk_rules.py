@@ -1117,6 +1117,33 @@ def test_unconfirmed_reagent_label_exemption_does_not_bypass_conflict_gate(monke
     assert "冲突" in finding["uncertainty"]
 
 
+def test_orphan_adoption_does_not_treat_slash_positive_as_negative():
+    from risk_rules import _adopt_orphan_reagent_checks
+
+    rows = [
+        {"item_id": "bottle_1", "source": "label_precheck", "check_type": "label",
+         "label_status": "present/readable", "label_text": "Ethanol", "confidence": 0.9,
+         "placement": "shelf"},
+        {"item_id": "bottle_1", "source": "label_precheck", "check_type": "label",
+         "label_status": "missing/detached", "label_text": "", "ghs_visible": False,
+         "confidence": 1.0, "placement": "shelf"},
+    ]
+    assert _adopt_orphan_reagent_checks([], rows) == []
+
+
+def test_orphan_adoption_still_accepts_negative_slash_status():
+    from risk_rules import _adopt_orphan_reagent_checks
+
+    rows = [
+        {"item_id": "bottle_1", "source": "label_precheck", "check_type": "label",
+         "label_status": "missing/detached", "label_text": "", "ghs_visible": False,
+         "confidence": 1.0, "placement": "shelf"},
+    ]
+    out = _adopt_orphan_reagent_checks([], rows)
+    assert len(out) == 1 and out[0]["id"] == "bottle_1"
+    assert out[0]["label_status"] == "missing/detached"
+
+
 def test_spatial_ghs_blocks_missing_label_confirmation():
     facts = reagent_label_facts()
     facts["items"][0]["bbox_xyxy"] = [10, 10, 100, 100]

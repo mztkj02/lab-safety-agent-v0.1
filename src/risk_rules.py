@@ -782,7 +782,13 @@ def _adopt_orphan_reagent_checks(
     for target_id, group in grouped.items():
         if target_id in by_id:
             continue
-        statuses = {_norm(row.get("label_status")) for row in group}
+        statuses = {
+            {
+                "present/readable": "present", "readable/present": "present",
+                "missing/detached": "missing", "detached/missing": "missing",
+            }.get(_norm(row.get("label_status")), _norm(row.get("label_status")))
+            for row in group
+        }
         if not (statuses & {"missing", "detached", "illegible", "unreadable",
                            "missing/detached", "detached/missing"}):
             continue
