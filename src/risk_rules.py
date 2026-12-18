@@ -1638,6 +1638,26 @@ def _reagent_rule(
                 "uncertainty": uncertainty,
             })
 
+        def emit_candidates() -> None:
+            if not candidates:
+                return
+            confirmed = [candidate for candidate in candidates if candidate["status"] == "confirmed"]
+            uncertain = [candidate for candidate in candidates if candidate["status"] == "uncertain"]
+            rejected = [candidate for candidate in candidates if candidate["status"] == "rejected"]
+            selected_group = confirmed or uncertain or rejected
+            primary = max(selected_group, key=lambda candidate: SEVERITY_RANK[candidate["severity"]])
+            status = primary["status"]
+            severity = primary["severity"] if status == "confirmed" else "uncertain"
+            conf = min(candidate["confidence"] for candidate in selected_group)
+            evidence = _join(candidate["evidence"] for candidate in selected_group)
+            uncertainty = _join(candidate["uncertainty"] for candidate in candidates if candidate["status"] != "confirmed")
+            chain = [entry for candidate in selected_group for entry in candidate["chain"]]
+            matched = [candidate["rule_id"] for candidate in candidates]
+            out.append(_make_finding(
+                facts, primary["rule_id"], status, severity, conf, evidence, chain,
+                _location(item), uncertainty, matched, detection=item,
+            ))
+
         label_keys = (
             "label_status", "label_check_complete", "label_region_visible",
             "all_sides_checked", "label_text", "ghs_visible", "ocr_complete",
@@ -1755,6 +1775,7 @@ def _reagent_rule(
                 add("RR-REAGENT-OPEN-001", "uncertain", "uncertain",
                     "容器试剂身份未确认，不能确认敞口风险", chain,
                     "需要明确化学试剂身份", state_confidence)
+                emit_candidates()
                 continue
             hazard = identity["hazard_class"]
             severity = "high" if hazard in ACUTE_HAZARDS and item.get("near_people") is True else "medium"
@@ -1822,24 +1843,7 @@ def _reagent_rule(
                 add("RR-REAGENT-COSTORAGE-001", "confirmed", "medium",
                     "试剂与食品饮料明确同柜混放", chain, conf=conf)
 
-        if not candidates:
-            continue
-        confirmed = [candidate for candidate in candidates if candidate["status"] == "confirmed"]
-        uncertain = [candidate for candidate in candidates if candidate["status"] == "uncertain"]
-        rejected = [candidate for candidate in candidates if candidate["status"] == "rejected"]
-        selected_group = confirmed or uncertain or rejected
-        primary = max(selected_group, key=lambda candidate: SEVERITY_RANK[candidate["severity"]])
-        status = primary["status"]
-        severity = primary["severity"] if status == "confirmed" else "uncertain"
-        conf = min(candidate["confidence"] for candidate in selected_group)
-        evidence = _join(candidate["evidence"] for candidate in selected_group)
-        uncertainty = _join(candidate["uncertainty"] for candidate in candidates if candidate["status"] != "confirmed")
-        chain = [entry for candidate in selected_group for entry in candidate["chain"]]
-        matched = [candidate["rule_id"] for candidate in candidates]
-        out.append(_make_finding(
-            facts, primary["rule_id"], status, severity, conf, evidence, chain,
-            _location(item), uncertainty, matched, detection=item,
-        ))
+        emit_candidates()
     return out
 
 

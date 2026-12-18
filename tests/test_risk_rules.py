@@ -1038,17 +1038,69 @@ def test_unconfirmed_reagent_label_exemption_rejects_weak_or_fuel_like_container
     assert only(evaluate_risk(facts), "reagent_management")["status"] == "uncertain"
 
 
-def test_unconfirmed_reagent_label_exemption_does_not_touch_open_rule(monkeypatch):
-    # The existing open branch intentionally `continue`s before emitting a finding for
-    # an unconfirmed container; the exemption must leave that behavior byte-for-byte unchanged.
-    facts = _unconfirmed_label_facts(label_check_complete=False)
-    facts["items"][0]["open"] = True
+@pytest.mark.parametrize("state_fields", [
+    {"open": True},
+    {"sealed": False},
+    {"container_state": "open"},
+])
+def test_unconfirmed_open_reagent_is_uncertain_not_swallowed(monkeypatch, state_fields):
     monkeypatch.delenv(_UNCONFIRMED_LABEL_ENV, raising=False)
-    off = evaluate_risk(facts)
+    facts = _unconfirmed_label_facts(label_status="present", label_text="")
+    facts["items"][0].update(state_fields)
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["rule_id"] == "RR-REAGENT-OPEN-001"
+    assert finding["status"] == "uncertain"
+    assert finding["matched_rule_ids"] == ["RR-REAGENT-OPEN-001"]
+    assert "身份未确认" in finding["evidence"]
+
+
+@pytest.mark.parametrize("overrides", [
+    {"label_check_complete": False},
+    {"label_region_visible": False},
+    {"ghs_visible": True},
+    {"confidence": 0.69},
+])
+def test_unconfirmed_open_reagent_stays_uncertain_when_narrow_exemption_conditions_fail(
+    monkeypatch, overrides,
+):
     monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
-    on = evaluate_risk(facts)
-    assert on == off
-    assert not any(row["status"] == "confirmed" for row in on)
+    facts = _unconfirmed_label_facts(**overrides)
+    facts["items"][0]["open"] = True
+    findings = evaluate_risk(facts)
+    assert not any(row["status"] == "confirmed" for row in findings)
+    finding = only(findings, "reagent_management")
+    assert finding["status"] == "uncertain"
+    assert "RR-REAGENT-OPEN-001" in finding["matched_rule_ids"]
+
+
+def test_unconfirmed_open_reagent_emits_narrow_exempt_confirmed_label_when_conditions_met(monkeypatch):
+    facts = _unconfirmed_label_facts()
+    facts["items"][0]["open"] = True
+
+    monkeypatch.delenv(_UNCONFIRMED_LABEL_ENV, raising=False)
+    off = only(evaluate_risk(facts), "reagent_management")
+    assert off["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert off["status"] == "uncertain"
+    assert set(off["matched_rule_ids"]) == {"RR-REAGENT-LABEL-001", "RR-REAGENT-OPEN-001"}
+
+    monkeypatch.setenv(_UNCONFIRMED_LABEL_ENV, "1")
+    on = only(evaluate_risk(facts), "reagent_management")
+    assert on["rule_id"] == "RR-REAGENT-LABEL-001"
+    assert on["status"] == "confirmed"
+    assert set(on["matched_rule_ids"]) == {"RR-REAGENT-LABEL-001", "RR-REAGENT-OPEN-001"}
+
+
+def test_unconfirmed_open_reagent_does_not_expand_placement_or_storage(monkeypatch):
+    monkeypatch.delenv(_UNCONFIRMED_LABEL_ENV, raising=False)
+    facts = _unconfirmed_label_facts(label_status="present", label_text="")
+    facts["items"][0].update(
+        open=True, on_floor=True, in_aisle=True, placement="aisle", storage="柜A",
+    )
+    facts["items"].append(item("food", "drink", "饮料", storage="柜A", confidence=0.95, evidence="饮料"))
+    finding = only(evaluate_risk(facts), "reagent_management")
+    assert finding["rule_id"] == "RR-REAGENT-OPEN-001"
+    assert finding["status"] == "uncertain"
+    assert finding["matched_rule_ids"] == ["RR-REAGENT-OPEN-001"]
 
 
 def test_unconfirmed_reagent_label_exemption_does_not_bypass_conflict_gate(monkeypatch):
