@@ -46,8 +46,8 @@ def main() -> None:
             changed_meta.append(name)
 
     if not args.check and changed_meta:
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
-                                 encoding="utf-8")
+        # Write canonical LF bytes even on Windows (avoid re-introducing CRLF into manifest).
+        manifest_path.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
 
     print("换行改为 LF:", changed_files or "无")
     print("manifest 刷新:", changed_meta or "无")
