@@ -12,6 +12,7 @@
 人工复核时能看到系统「原本想报、后来自己压下去」的理由。
 """
 
+import copy
 from typing import Dict, List, Tuple
 
 HEAT = ("加热", "酒精灯", "电热套", "加热板", "电炉", "回流", "蒸馏")
@@ -65,14 +66,15 @@ def match_rule(risk_type: str, evidence: str) -> str:
     return ""
 
 
-DEFAULT_RULES = ("R1", "R2", "R4", "R5")
+#: 只默认启用经验证可减少误报的 R1/R2；R3（误伤真阳性）与 R4/R5 需显式开启。
+DEFAULT_RULES = ("R1", "R2")
 
 
 def apply_rules(findings: List, enabled=DEFAULT_RULES) -> Tuple[List, Dict[str, int]]:
     """把命中规则的结论降级为 uncertain，返回 (findings, 各规则命中次数)。
 
     `enabled` 可按编号启用：R3（试剂推断词）会误伤真阳性（dev 上 1 TP 被降），
-    默认不开；R1 在 dev 上只命中误报，R2 用来压「反光当洒漏」。
+    R4/R5 为实验性规则，均需显式开启；默认只启用 R1/R2。
     """
     enabled = tuple(enabled)
     counts: Dict[str, int] = {}
@@ -82,9 +84,42 @@ def apply_rules(findings: List, enabled=DEFAULT_RULES) -> Tuple[List, Dict[str, 
         if not rule or rule not in enabled:
             continue
         counts[rule] = counts.get(rule, 0) + 1
+        note = f"证据规则降级（{rule}）：{RULE_DESCRIPTIONS[rule]}"
+        before = {
+            "status": getattr(finding, "status", ""),
+            "severity": getattr(finding, "severity", ""),
+            "confidence": getattr(finding, "confidence", None),
+            "review_verdict": getattr(finding, "review_verdict", ""),
+            "rule_status": getattr(finding, "rule_status", ""),
+        }
+        # 证据规则是仲裁后的终裁步骤，不能只改顶层字段而不留审计。
+        audit = copy.deepcopy(getattr(finding, "arbitration", {}) or {})
+        if "input" not in audit:
+            snapshot = finding.to_dict() if hasattr(finding, "to_dict") else {}
+            snapshot.pop("arbitration", None)
+            audit["input"] = snapshot
+        audit["review_opinion"] = {
+            "verdict": "uncertain",
+            "reason": note,
+            "source": f"evidence_rule:{rule}",
+        }
+        audit["selected_source"] = f"evidence_rule:{rule}"
+        audit["reason"] = note
+        audit["post_arbitration"] = {
+            "source": f"evidence_rule:{rule}",
+            "before": before,
+            "after": {"status": "uncertain", "severity": "uncertain"},
+        }
+        finding.arbitration = audit
         finding.status = "uncertain"
         finding.severity = "uncertain"
         finding.review_verdict = "rule_downgraded"
-        note = f"证据规则降级（{rule}）：{RULE_DESCRIPTIONS[rule]}"
+        if str(getattr(finding, "rule_status", "") or ""):
+            finding.rule_status = "uncertain"
+        try:
+            finding.confidence = min(float(getattr(finding, "confidence", 0.0) or 0.0), 0.49)
+        except (TypeError, ValueError):
+            finding.confidence = 0.0
+        finding.needs_human_review = True
         finding.uncertainty = (finding.uncertainty + "；" + note).strip("；")
     return findings, counts

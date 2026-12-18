@@ -292,6 +292,19 @@ def test_review_image_uses_reagent_row_evidence_and_specific_rule(monkeypatch):
     assert findings[0].risk_type == "reagent_management"
     assert findings[0].rule_id == "FOCUSED-DS-REAGENT-UNLABELED-LIQUID"
     assert "明显液面" in findings[0].evidence
+    # focused 是未经规则/统一仲裁的第二意见：不得直接 confirmed。
+    assert findings[0].status == "uncertain"
+    assert findings[0].severity == "uncertain"
+    assert findings[0].needs_human_review is True
+    assert findings[0].review_verdict == "second_opinion"
+    assert findings[0].rule_status == "second_opinion"
+    audit = findings[0].arbitration
+    assert audit["selected_source"] == "focused_second_opinion"
+    assert audit["review_opinion"]["verdict"] == "uncertain"
+    assert audit["independent_verified"] is False
+    assert audit["input"]["status"] == "candidate"
+    assert audit["input"]["rule_id"] == "FOCUSED-DS-REAGENT-UNLABELED-LIQUID"
+    assert "不得直接 confirmed" in audit["reason"] or "未经规则/统一仲裁" in audit["reason"]
 
 
 def test_review_image_reagent_fallback_does_not_accept_broad_identity_only(monkeypatch):

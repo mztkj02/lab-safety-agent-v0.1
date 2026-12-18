@@ -1,6 +1,7 @@
 """Focused DeepSeek second opinion for ambiguous lab-risk findings."""
 from __future__ import annotations
 
+import copy
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -280,25 +281,58 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
             ), "")
         if not evidence.strip():
             continue
-        status, severity = "confirmed", "high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium"
+        candidate_status, candidate_severity = "confirmed", "high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium"
         rule_id = f"FOCUSED-DS-{risk_type.upper()}"
         if risk_type == "reagent_management" and _reagent_liquid_hit(answer):
             rule_id = "FOCUSED-DS-REAGENT-UNLABELED-LIQUID"
         if risk_type == "ppe_missing":
             evidence = "；".join(str(row.get("evidence") or "") for row in answer.get("people") or [] if row.get("evidence")) or evidence
-            status, severity = _ppe_status_severity(answer)
+            candidate_status, candidate_severity = _ppe_status_severity(answer)
+        chain = [{
+            "fact": "Focused 第二意见复核",
+            "source": "focused_review",
+            "value": {
+                "answer": answer,
+                "provider": "commandcode" if "commandcode" in (getattr(llm, "base_url", "") or "") else "custom",
+                "model": getattr(llm, "model", "") or "",
+                "base_url": getattr(llm, "base_url", "") or "",
+            },
+        }]
+        # focused 是未经风险规则/统一仲裁的第二意见：禁止直接写 confirmed。
+        # 保留候选等级供人审，但最终状态只能 uncertain + 优先人工复核。
+        audit = {
+            "input": {
+                "risk_type": risk_type, "rule_id": rule_id, "status": "candidate",
+                "severity": candidate_severity, "confidence": 0.85,
+                "evidence": f"Focused DeepSeek 复核：{evidence}",
+                "evidence_chain": copy.deepcopy(chain), "source_image": image_path.name,
+            },
+            "review_opinion": {
+                "verdict": "uncertain",
+                "reason": "focused_review 仅作第二意见，未经过风险规则与统一仲裁，不得直接 confirmed",
+                "source": "focused_review",
+            },
+            "selected_source": "focused_second_opinion",
+            "reason": "focused 第二意见命中，但未经规则/统一仲裁，降为 uncertain 并转人工复核",
+            "independent_verified": False,
+        }
         additions.append(RiskFinding(
             risk_type=risk_type,
-            severity=severity,
+            severity="uncertain",
             evidence=f"Focused DeepSeek 复核：{evidence}",
             location=image_path.name,
-            confidence=0.85 if status == "confirmed" else 0.6,
+            confidence=0.85 if candidate_status == "confirmed" else 0.6,
             recommendation="按对应风险类型复核现场并处置。",
-            status=status,
+            status="uncertain",
             source_image=image_path.name,
             rule_ids=[rule_id],
             rule_id=rule_id,
-            evidence_chain=[{"fact": "Focused DeepSeek 复核", "source": "commandcode", "value": answer}],
-            review_verdict=status,
+            rule_status="second_opinion",
+            evidence_chain=chain,
+            review_verdict="second_opinion",
+            analysis_severity=candidate_severity,
+            needs_human_review=True,
+            uncertainty="focused_review 第二意见未经确定性规则与统一仲裁，仅作人工复核候选，不作为 confirmed 风险。",
+            arbitration=audit,
         ))
     return additions

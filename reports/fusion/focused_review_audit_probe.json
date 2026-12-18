@@ -1,0 +1,1508 @@
+{
+  "meta": {
+    "audit_base_head": "466a2cf",
+    "observed_head_at_run": "8aaca00",
+    "branch": "1218noon",
+    "probe": "reports/fusion/focused_review_audit_probe.py",
+    "synthetic_fixture": true,
+    "network_calls": 0,
+    "dotenv_loaded": false
+  },
+  "config": {
+    "agents.review.evidence_rules_raw": [
+      "R1",
+      "R2"
+    ],
+    "agents.review.evidence_rules_type": "list",
+    "focused_review.enabled_without_env": false,
+    "env_present_at_start": {
+      "SAFETY_FOCUSED_DS_REVIEW": false,
+      "SAFETY_FOCUSED_DS_INCLUDE_NEW": false,
+      "SAFETY_RECHECK": false,
+      "SAFETY_PPE_ZOOM": false
+    }
+  },
+  "evidence_rules_direct": {
+    "match_rule_R1_text": "R1",
+    "match_rule_R2_text": "R2",
+    "module_DEFAULT_RULES": [
+      "R1",
+      "R2"
+    ],
+    "pipeline_fallback_rules": [
+      "R1",
+      "R2"
+    ],
+    "pipeline_call_with_current_config_equivalent": {
+      "enabled": [],
+      "counts": {},
+      "status": [
+        "confirmed",
+        "confirmed"
+      ],
+      "severity": [
+        "high",
+        "high"
+      ],
+      "review_verdict": [
+        "confirmed",
+        "confirmed"
+      ],
+      "rule_status_after": [
+        "confirmed",
+        "confirmed"
+      ],
+      "uncertainty": [
+        "",
+        ""
+      ]
+    },
+    "pipeline_call_with_R1_R2_enabled": {
+      "enabled": [
+        "R1",
+        "R2"
+      ],
+      "counts": {
+        "R1": 1,
+        "R2": 1
+      },
+      "status": [
+        "uncertain",
+        "uncertain"
+      ],
+      "severity": [
+        "uncertain",
+        "uncertain"
+      ],
+      "review_verdict": [
+        "rule_downgraded",
+        "rule_downgraded"
+      ],
+      "rule_status_after": [
+        "uncertain",
+        "uncertain"
+      ],
+      "uncertainty": [
+        "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+        "证据规则降级（R2）：证据是台面水渍/反光等弱迹象（无液流、倾倒、破碎等硬证据）"
+      ]
+    },
+    "direct_apply_rules_default": {
+      "enabled": [
+        "R1",
+        "R2"
+      ],
+      "counts": {
+        "R1": 1,
+        "R2": 1
+      },
+      "status": [
+        "uncertain",
+        "uncertain"
+      ],
+      "severity": [
+        "uncertain",
+        "uncertain"
+      ],
+      "review_verdict": [
+        "rule_downgraded",
+        "rule_downgraded"
+      ],
+      "rule_status_after": [
+        "uncertain",
+        "uncertain"
+      ],
+      "uncertainty": [
+        "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+        "证据规则降级（R2）：证据是台面水渍/反光等弱迹象（无液流、倾倒、破碎等硬证据）"
+      ]
+    }
+  },
+  "arbitration_writeback_direct": {
+    "before": {
+      "risk_type": "flammable_near_heat",
+      "severity": "high",
+      "status": "confirmed",
+      "confidence": 0.9,
+      "rule_id": "RR-FLAMMABLE-HEAT-001",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "rule_status": "confirmed",
+      "review_verdict": "",
+      "needs_human_review": false,
+      "disagreement": "",
+      "analysis_severity": "",
+      "arbitration": {
+        "reason": "仅一侧规则候选，保留规则状态并附审核意见",
+        "selected_source": "local",
+        "local_status": "confirmed",
+        "cloud_status": null,
+        "local_opinion": {
+          "risk_type": "flammable_near_heat",
+          "location": "通风橱",
+          "verdict": "approve",
+          "reason": "合成 fixture：确认"
+        },
+        "cloud_opinion": {},
+        "local_evidence_chain": [
+          {
+            "fact": "heat_active",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "combustible_near_heat",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "distance_cm",
+            "source": "facts",
+            "value": 10
+          }
+        ],
+        "cloud_evidence_chain": []
+      },
+      "rule_facts": {},
+      "evidence": "酒精灯火焰直接加热烧杯中的液体",
+      "evidence_chain": [
+        {
+          "fact": "heat_active",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "combustible_near_heat",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "distance_cm",
+          "source": "facts",
+          "value": 10
+        }
+      ],
+      "human_review_reason": "",
+      "human_review_prompt": ""
+    },
+    "after": {
+      "risk_type": "flammable_near_heat",
+      "severity": "uncertain",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "rule_id": "RR-FLAMMABLE-HEAT-001",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "rule_status": "uncertain",
+      "review_verdict": "rule_downgraded",
+      "needs_human_review": true,
+      "disagreement": "",
+      "analysis_severity": "",
+      "arbitration": {
+        "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+        "selected_source": "evidence_rule:R1",
+        "local_status": "confirmed",
+        "cloud_status": null,
+        "local_opinion": {
+          "risk_type": "flammable_near_heat",
+          "location": "通风橱",
+          "verdict": "approve",
+          "reason": "合成 fixture：确认"
+        },
+        "cloud_opinion": {},
+        "local_evidence_chain": [
+          {
+            "fact": "heat_active",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "combustible_near_heat",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "distance_cm",
+            "source": "facts",
+            "value": 10
+          }
+        ],
+        "cloud_evidence_chain": [],
+        "input": {
+          "risk_type": "flammable_near_heat",
+          "severity": "high",
+          "evidence": "酒精灯火焰直接加热烧杯中的液体",
+          "location": "通风橱",
+          "time_range": "unknown",
+          "confidence": 0.9,
+          "recommendation": "移走可燃物或加装隔板。",
+          "uncertainty": "",
+          "status": "confirmed",
+          "source_image": "probe.jpg",
+          "rule_ids": [
+            "RR-FLAMMABLE-HEAT-001"
+          ],
+          "case_ids": [],
+          "rule_id": "RR-FLAMMABLE-HEAT-001",
+          "evidence_chain": [
+            {
+              "fact": "heat_active",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "combustible_near_heat",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "distance_cm",
+              "source": "facts",
+              "value": 10
+            }
+          ],
+          "rule_status": "confirmed",
+          "rule_facts": {},
+          "bbox": [],
+          "track_id": "",
+          "instance_id": "",
+          "analysis_severity": "",
+          "review_verdict": "",
+          "disagreement": "",
+          "needs_human_review": false,
+          "fastpath": "",
+          "label_check_complete": null,
+          "human_review_reason": "",
+          "human_review_prompt": "",
+          "evidence_caveat": "",
+          "frames_seen": 0,
+          "frames_total": 0,
+          "persistence": 0.0,
+          "temporal_note": "",
+          "fusion": {}
+        },
+        "review_opinion": {
+          "verdict": "uncertain",
+          "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+          "source": "evidence_rule:R1"
+        },
+        "post_arbitration": {
+          "source": "evidence_rule:R1",
+          "before": {
+            "status": "confirmed",
+            "severity": "high",
+            "confidence": 0.9,
+            "review_verdict": "",
+            "rule_status": "confirmed"
+          },
+          "after": {
+            "status": "uncertain",
+            "severity": "uncertain"
+          }
+        }
+      },
+      "rule_facts": {},
+      "evidence": "酒精灯火焰直接加热烧杯中的液体",
+      "evidence_chain": [
+        {
+          "fact": "heat_active",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "combustible_near_heat",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "distance_cm",
+          "source": "facts",
+          "value": 10
+        }
+      ],
+      "human_review_reason": "",
+      "human_review_prompt": ""
+    },
+    "counts": {
+      "R1": 1
+    },
+    "arbitration_unchanged": false,
+    "rule_status_before": "confirmed",
+    "rule_status_after": "uncertain"
+  },
+  "evidence_review_agent_writeback_direct": {
+    "before": {
+      "risk_type": "flammable_near_heat",
+      "severity": "high",
+      "status": "confirmed",
+      "confidence": 0.9,
+      "rule_id": "RR-FLAMMABLE-HEAT-001",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "rule_status": "confirmed",
+      "review_verdict": "confirmed",
+      "needs_human_review": false,
+      "disagreement": "",
+      "analysis_severity": "high",
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "flammable_near_heat",
+          "rule_id": "RR-FLAMMABLE-HEAT-001",
+          "matched_rule_ids": [
+            "RR-FLAMMABLE-HEAT-001"
+          ],
+          "status": "confirmed",
+          "severity": "high",
+          "confidence": 0.9,
+          "evidence": "酒精灯火焰直接加热烧杯中的液体",
+          "location": "通风橱",
+          "uncertainty": "",
+          "recommendation": "",
+          "evidence_chain": [
+            {
+              "fact": "heat_active",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "combustible_near_heat",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "distance_cm",
+              "source": "facts",
+              "value": 10
+            }
+          ],
+          "source_image": "",
+          "fastpath": "",
+          "label_check_complete": null,
+          "human_review_reason": "",
+          "human_review_prompt": "",
+          "evidence_caveat": "",
+          "needs_human_review": false
+        },
+        "review_opinion": {
+          "verdict": "confirmed",
+          "reason": "通过阈值复核",
+          "source": "deterministic"
+        },
+        "selected_source": "rules",
+        "reason": "复核未改变规则结论，调度保留确定性规则状态与等级"
+      },
+      "rule_facts": {},
+      "evidence": "酒精灯火焰直接加热烧杯中的液体",
+      "evidence_chain": [
+        {
+          "fact": "heat_active",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "combustible_near_heat",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "distance_cm",
+          "source": "facts",
+          "value": 10
+        }
+      ],
+      "human_review_reason": "",
+      "human_review_prompt": ""
+    },
+    "after": {
+      "risk_type": "flammable_near_heat",
+      "severity": "uncertain",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "rule_id": "RR-FLAMMABLE-HEAT-001",
+      "rule_ids": [
+        "RR-FLAMMABLE-HEAT-001"
+      ],
+      "rule_status": "uncertain",
+      "review_verdict": "rule_downgraded",
+      "needs_human_review": true,
+      "disagreement": "",
+      "analysis_severity": "high",
+      "arbitration": {
+        "input": {
+          "source": "deterministic_rules",
+          "risk_type": "flammable_near_heat",
+          "rule_id": "RR-FLAMMABLE-HEAT-001",
+          "matched_rule_ids": [
+            "RR-FLAMMABLE-HEAT-001"
+          ],
+          "status": "confirmed",
+          "severity": "high",
+          "confidence": 0.9,
+          "evidence": "酒精灯火焰直接加热烧杯中的液体",
+          "location": "通风橱",
+          "uncertainty": "",
+          "recommendation": "",
+          "evidence_chain": [
+            {
+              "fact": "heat_active",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "combustible_near_heat",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "distance_cm",
+              "source": "facts",
+              "value": 10
+            }
+          ],
+          "source_image": "",
+          "fastpath": "",
+          "label_check_complete": null,
+          "human_review_reason": "",
+          "human_review_prompt": "",
+          "evidence_caveat": "",
+          "needs_human_review": false
+        },
+        "review_opinion": {
+          "verdict": "uncertain",
+          "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+          "source": "evidence_rule:R1"
+        },
+        "selected_source": "evidence_rule:R1",
+        "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+        "post_arbitration": {
+          "source": "evidence_rule:R1",
+          "before": {
+            "status": "confirmed",
+            "severity": "high",
+            "confidence": 0.9,
+            "review_verdict": "confirmed",
+            "rule_status": "confirmed"
+          },
+          "after": {
+            "status": "uncertain",
+            "severity": "uncertain"
+          }
+        }
+      },
+      "rule_facts": {},
+      "evidence": "酒精灯火焰直接加热烧杯中的液体",
+      "evidence_chain": [
+        {
+          "fact": "heat_active",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "combustible_near_heat",
+          "source": "facts",
+          "value": true
+        },
+        {
+          "fact": "distance_cm",
+          "source": "facts",
+          "value": 10
+        }
+      ],
+      "human_review_reason": "",
+      "human_review_prompt": ""
+    },
+    "counts": {
+      "R1": 1
+    },
+    "arbitration_unchanged": false,
+    "rule_status_before": "confirmed",
+    "rule_status_after": "uncertain"
+  },
+  "pipeline_focused_default_config": {
+    "strategy_evidence_rules": [
+      "R1",
+      "R2"
+    ],
+    "events": [
+      {
+        "stage": "arbitrate_findings",
+        "local_arg_count": 1,
+        "cloud_arg_count": 0,
+        "output_count": 1,
+        "output_rule_ids": [
+          "RR-FLAMMABLE-HEAT-001"
+        ],
+        "output_status": [
+          "uncertain"
+        ]
+      },
+      {
+        "stage": "apply_rules",
+        "enabled_arg": [
+          "R1",
+          "R2"
+        ],
+        "counts": {},
+        "before": [
+          {
+            "risk_type": "flammable_near_heat",
+            "status": "uncertain",
+            "arbitration": {
+              "reason": "仅一侧规则候选，保留规则状态并附审核意见",
+              "selected_source": "local",
+              "local_status": "confirmed",
+              "cloud_status": null,
+              "local_opinion": {
+                "risk_type": "flammable_near_heat",
+                "location": "通风橱",
+                "verdict": "uncertain",
+                "reason": "合成 fixture 审核意见"
+              },
+              "cloud_opinion": {},
+              "local_evidence_chain": [
+                {
+                  "fact": "heat_active",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "combustible_near_heat",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "distance_cm",
+                  "source": "facts",
+                  "value": 10
+                }
+              ],
+              "cloud_evidence_chain": []
+            }
+          }
+        ],
+        "after": [
+          {
+            "risk_type": "flammable_near_heat",
+            "status": "uncertain",
+            "review_verdict": "",
+            "arbitration": {
+              "reason": "仅一侧规则候选，保留规则状态并附审核意见",
+              "selected_source": "local",
+              "local_status": "confirmed",
+              "cloud_status": null,
+              "local_opinion": {
+                "risk_type": "flammable_near_heat",
+                "location": "通风橱",
+                "verdict": "uncertain",
+                "reason": "合成 fixture 审核意见"
+              },
+              "cloud_opinion": {},
+              "local_evidence_chain": [
+                {
+                  "fact": "heat_active",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "combustible_near_heat",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "distance_cm",
+                  "source": "facts",
+                  "value": 10
+                }
+              ],
+              "cloud_evidence_chain": []
+            }
+          }
+        ]
+      },
+      {
+        "stage": "focused_review.review_image:enter",
+        "input_count": 1,
+        "input_statuses": [
+          "uncertain"
+        ],
+        "input_rule_ids": [
+          "RR-FLAMMABLE-HEAT-001"
+        ]
+      },
+      {
+        "stage": "focused_review.review_image:return",
+        "added_count": 1,
+        "added_status": [
+          "uncertain"
+        ],
+        "added_rule_ids": [
+          "FOCUSED-DS-FLAMMABLE_NEAR_HEAT"
+        ]
+      }
+    ],
+    "focused_model_calls": [
+      {
+        "task": "focused_flammable_near_heat",
+        "model": "deepseek/deepseek-v4.1-flash",
+        "base_url": "https://api.commandcode.ai/provider/v1"
+      }
+    ],
+    "rule_counts_accumulated": {},
+    "frame_rule_findings_snapshot": [
+      {
+        "frame": "probe_focused_audit.jpg",
+        "findings": [
+          {
+            "risk_type": "flammable_near_heat",
+            "severity": "uncertain",
+            "evidence": "实验台上的本生灯火焰旁约10cm处有纸巾，未见防火隔板",
+            "location": "通风橱",
+            "confidence": 0.49,
+            "recommendation": "移走可燃物或加装隔板。",
+            "status": "uncertain",
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "matched_rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "evidence_chain": [
+              {
+                "fact": "heat_active",
+                "source": "facts",
+                "value": true
+              },
+              {
+                "fact": "combustible_near_heat",
+                "source": "facts",
+                "value": true
+              },
+              {
+                "fact": "distance_cm",
+                "source": "facts",
+                "value": 10
+              }
+            ],
+            "rule_status": "confirmed",
+            "rule_facts": {},
+            "arbitration": {
+              "reason": "仅一侧规则候选，保留规则状态并附审核意见",
+              "selected_source": "local",
+              "local_status": "confirmed",
+              "cloud_status": null,
+              "local_opinion": {
+                "risk_type": "flammable_near_heat",
+                "location": "通风橱",
+                "verdict": "uncertain",
+                "reason": "合成 fixture 审核意见"
+              },
+              "cloud_opinion": {},
+              "local_evidence_chain": [
+                {
+                  "fact": "heat_active",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "combustible_near_heat",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "distance_cm",
+                  "source": "facts",
+                  "value": 10
+                }
+              ],
+              "cloud_evidence_chain": []
+            }
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "risk_type": "flammable_near_heat",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "confidence": 0.49,
+        "rule_id": "RR-FLAMMABLE-HEAT-001",
+        "rule_ids": [
+          "RR-FLAMMABLE-HEAT-001"
+        ],
+        "rule_status": "uncertain",
+        "review_verdict": "",
+        "needs_human_review": false,
+        "disagreement": "",
+        "analysis_severity": "",
+        "arbitration": {
+          "reason": "仅一侧规则候选，保留规则状态并附审核意见",
+          "selected_source": "local",
+          "local_status": "confirmed",
+          "cloud_status": null,
+          "local_opinion": {
+            "risk_type": "flammable_near_heat",
+            "location": "通风橱",
+            "verdict": "uncertain",
+            "reason": "合成 fixture 审核意见"
+          },
+          "cloud_opinion": {},
+          "local_evidence_chain": [
+            {
+              "fact": "heat_active",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "combustible_near_heat",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "distance_cm",
+              "source": "facts",
+              "value": 10
+            }
+          ],
+          "cloud_evidence_chain": []
+        },
+        "rule_facts": {},
+        "evidence": "实验台上的本生灯火焰旁约10cm处有纸巾，未见防火隔板",
+        "evidence_chain": [
+          {
+            "fact": "heat_active",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "combustible_near_heat",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "distance_cm",
+            "source": "facts",
+            "value": 10
+          }
+        ],
+        "human_review_reason": "",
+        "human_review_prompt": ""
+      },
+      {
+        "risk_type": "flammable_near_heat",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "confidence": 0.85,
+        "rule_id": "FOCUSED-DS-FLAMMABLE_NEAR_HEAT",
+        "rule_ids": [
+          "FOCUSED-DS-FLAMMABLE_NEAR_HEAT"
+        ],
+        "rule_status": "second_opinion",
+        "review_verdict": "second_opinion",
+        "needs_human_review": true,
+        "disagreement": "",
+        "analysis_severity": "high",
+        "arbitration": {
+          "input": {
+            "risk_type": "flammable_near_heat",
+            "rule_id": "FOCUSED-DS-FLAMMABLE_NEAR_HEAT",
+            "status": "candidate",
+            "severity": "high",
+            "confidence": 0.85,
+            "evidence": "Focused DeepSeek 复核：实验台上的本生灯火焰旁约10cm处有纸巾，未见防火隔板",
+            "evidence_chain": [
+              {
+                "fact": "Focused 第二意见复核",
+                "source": "focused_review",
+                "value": {
+                  "answer": {
+                    "has_heat_source": true,
+                    "has_combustible_near_heat": true,
+                    "pairs": [
+                      {
+                        "heat": "本生灯",
+                        "heat_active": true,
+                        "fuel": "纸巾",
+                        "is_combustible": true,
+                        "same_surface": true,
+                        "distance_cm": 10,
+                        "distance_verified": true,
+                        "touching": false,
+                        "protective_barrier": false,
+                        "confidence": 0.9,
+                        "evidence": "本生灯火焰旁约10cm有纸巾，无隔板"
+                      }
+                    ],
+                    "evidence": "实验台上的本生灯火焰旁约10cm处有纸巾，未见防火隔板"
+                  },
+                  "provider": "commandcode",
+                  "model": "deepseek/deepseek-v4.1-flash",
+                  "base_url": "https://api.commandcode.ai/provider/v1"
+                }
+              }
+            ],
+            "source_image": "probe_focused_audit.jpg"
+          },
+          "review_opinion": {
+            "verdict": "uncertain",
+            "reason": "focused_review 仅作第二意见，未经过风险规则与统一仲裁，不得直接 confirmed",
+            "source": "focused_review"
+          },
+          "selected_source": "focused_second_opinion",
+          "reason": "focused 第二意见命中，但未经规则/统一仲裁，降为 uncertain 并转人工复核",
+          "independent_verified": false
+        },
+        "rule_facts": {},
+        "evidence": "Focused DeepSeek 复核：实验台上的本生灯火焰旁约10cm处有纸巾，未见防火隔板",
+        "evidence_chain": [
+          {
+            "fact": "Focused 第二意见复核",
+            "source": "focused_review",
+            "value": {
+              "answer": {
+                "has_heat_source": true,
+                "has_combustible_near_heat": true,
+                "pairs": [
+                  {
+                    "heat": "本生灯",
+                    "heat_active": true,
+                    "fuel": "纸巾",
+                    "is_combustible": true,
+                    "same_surface": true,
+                    "distance_cm": 10,
+                    "distance_verified": true,
+                    "touching": false,
+                    "protective_barrier": false,
+                    "confidence": 0.9,
+                    "evidence": "本生灯火焰旁约10cm有纸巾，无隔板"
+                  }
+                ],
+                "evidence": "实验台上的本生灯火焰旁约10cm处有纸巾，未见防火隔板"
+              },
+              "provider": "commandcode",
+              "model": "deepseek/deepseek-v4.1-flash",
+              "base_url": "https://api.commandcode.ai/provider/v1"
+            }
+          }
+        ],
+        "human_review_reason": "",
+        "human_review_prompt": ""
+      }
+    ],
+    "num_findings": 2,
+    "traces": [
+      "感知 Agent",
+      "风险分析 Agent",
+      "证据复核 Agent",
+      "调度 Agent"
+    ]
+  },
+  "pipeline_R1_R2_enabled_in_memory": {
+    "strategy_evidence_rules": [
+      "R1",
+      "R2"
+    ],
+    "events": [
+      {
+        "stage": "arbitrate_findings",
+        "local_arg_count": 1,
+        "cloud_arg_count": 0,
+        "output_count": 1,
+        "output_rule_ids": [
+          "RR-FLAMMABLE-HEAT-001"
+        ],
+        "output_status": [
+          "confirmed"
+        ]
+      },
+      {
+        "stage": "apply_rules",
+        "enabled_arg": [
+          "R1",
+          "R2"
+        ],
+        "counts": {
+          "R1": 1
+        },
+        "before": [
+          {
+            "risk_type": "flammable_near_heat",
+            "status": "confirmed",
+            "arbitration": {
+              "reason": "仅一侧规则候选，保留规则状态并附审核意见",
+              "selected_source": "local",
+              "local_status": "confirmed",
+              "cloud_status": null,
+              "local_opinion": {
+                "risk_type": "flammable_near_heat",
+                "location": "通风橱",
+                "verdict": "approve",
+                "reason": "合成 fixture 审核意见"
+              },
+              "cloud_opinion": {},
+              "local_evidence_chain": [
+                {
+                  "fact": "heat_active",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "combustible_near_heat",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "distance_cm",
+                  "source": "facts",
+                  "value": 10
+                }
+              ],
+              "cloud_evidence_chain": []
+            }
+          }
+        ],
+        "after": [
+          {
+            "risk_type": "flammable_near_heat",
+            "status": "uncertain",
+            "review_verdict": "rule_downgraded",
+            "arbitration": {
+              "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+              "selected_source": "evidence_rule:R1",
+              "local_status": "confirmed",
+              "cloud_status": null,
+              "local_opinion": {
+                "risk_type": "flammable_near_heat",
+                "location": "通风橱",
+                "verdict": "approve",
+                "reason": "合成 fixture 审核意见"
+              },
+              "cloud_opinion": {},
+              "local_evidence_chain": [
+                {
+                  "fact": "heat_active",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "combustible_near_heat",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "distance_cm",
+                  "source": "facts",
+                  "value": 10
+                }
+              ],
+              "cloud_evidence_chain": [],
+              "input": {
+                "risk_type": "flammable_near_heat",
+                "severity": "high",
+                "evidence": "酒精灯火焰直接加热烧杯中的液体",
+                "location": "通风橱",
+                "time_range": "unknown",
+                "confidence": 0.9,
+                "recommendation": "移走可燃物或加装隔板。",
+                "uncertainty": "",
+                "status": "confirmed",
+                "source_image": "probe_focused_audit.jpg",
+                "rule_ids": [
+                  "RR-FLAMMABLE-HEAT-001"
+                ],
+                "case_ids": [],
+                "rule_id": "RR-FLAMMABLE-HEAT-001",
+                "evidence_chain": [
+                  {
+                    "fact": "heat_active",
+                    "source": "facts",
+                    "value": true
+                  },
+                  {
+                    "fact": "combustible_near_heat",
+                    "source": "facts",
+                    "value": true
+                  },
+                  {
+                    "fact": "distance_cm",
+                    "source": "facts",
+                    "value": 10
+                  }
+                ],
+                "rule_status": "confirmed",
+                "rule_facts": {},
+                "bbox": [],
+                "track_id": "",
+                "instance_id": "",
+                "analysis_severity": "",
+                "review_verdict": "",
+                "disagreement": "",
+                "needs_human_review": false,
+                "fastpath": "",
+                "label_check_complete": null,
+                "human_review_reason": "",
+                "human_review_prompt": "",
+                "evidence_caveat": "",
+                "frames_seen": 0,
+                "frames_total": 0,
+                "persistence": 0.0,
+                "temporal_note": "",
+                "fusion": {}
+              },
+              "review_opinion": {
+                "verdict": "uncertain",
+                "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+                "source": "evidence_rule:R1"
+              },
+              "post_arbitration": {
+                "source": "evidence_rule:R1",
+                "before": {
+                  "status": "confirmed",
+                  "severity": "high",
+                  "confidence": 0.9,
+                  "review_verdict": "",
+                  "rule_status": "confirmed"
+                },
+                "after": {
+                  "status": "uncertain",
+                  "severity": "uncertain"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "stage": "focused_review.review_image:enter",
+        "input_count": 1,
+        "input_statuses": [
+          "uncertain"
+        ],
+        "input_rule_ids": [
+          "RR-FLAMMABLE-HEAT-001"
+        ]
+      },
+      {
+        "stage": "focused_review.review_image:return",
+        "added_count": 1,
+        "added_status": [
+          "uncertain"
+        ],
+        "added_rule_ids": [
+          "FOCUSED-DS-FLAMMABLE_NEAR_HEAT"
+        ]
+      }
+    ],
+    "focused_model_calls": [
+      {
+        "task": "focused_flammable_near_heat",
+        "model": "deepseek/deepseek-v4.1-flash",
+        "base_url": "https://api.commandcode.ai/provider/v1"
+      }
+    ],
+    "rule_counts_accumulated": {
+      "R1": 1
+    },
+    "frame_rule_findings_snapshot": [
+      {
+        "frame": "probe_focused_audit.jpg",
+        "findings": [
+          {
+            "risk_type": "flammable_near_heat",
+            "severity": "uncertain",
+            "evidence": "酒精灯火焰直接加热烧杯中的液体",
+            "location": "通风橱",
+            "confidence": 0.49,
+            "recommendation": "移走可燃物或加装隔板。",
+            "status": "uncertain",
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "matched_rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "evidence_chain": [
+              {
+                "fact": "heat_active",
+                "source": "facts",
+                "value": true
+              },
+              {
+                "fact": "combustible_near_heat",
+                "source": "facts",
+                "value": true
+              },
+              {
+                "fact": "distance_cm",
+                "source": "facts",
+                "value": 10
+              }
+            ],
+            "rule_status": "uncertain",
+            "rule_facts": {},
+            "arbitration": {
+              "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+              "selected_source": "evidence_rule:R1",
+              "local_status": "confirmed",
+              "cloud_status": null,
+              "local_opinion": {
+                "risk_type": "flammable_near_heat",
+                "location": "通风橱",
+                "verdict": "approve",
+                "reason": "合成 fixture 审核意见"
+              },
+              "cloud_opinion": {},
+              "local_evidence_chain": [
+                {
+                  "fact": "heat_active",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "combustible_near_heat",
+                  "source": "facts",
+                  "value": true
+                },
+                {
+                  "fact": "distance_cm",
+                  "source": "facts",
+                  "value": 10
+                }
+              ],
+              "cloud_evidence_chain": [],
+              "input": {
+                "risk_type": "flammable_near_heat",
+                "severity": "high",
+                "evidence": "酒精灯火焰直接加热烧杯中的液体",
+                "location": "通风橱",
+                "time_range": "unknown",
+                "confidence": 0.9,
+                "recommendation": "移走可燃物或加装隔板。",
+                "uncertainty": "",
+                "status": "confirmed",
+                "source_image": "probe_focused_audit.jpg",
+                "rule_ids": [
+                  "RR-FLAMMABLE-HEAT-001"
+                ],
+                "case_ids": [],
+                "rule_id": "RR-FLAMMABLE-HEAT-001",
+                "evidence_chain": [
+                  {
+                    "fact": "heat_active",
+                    "source": "facts",
+                    "value": true
+                  },
+                  {
+                    "fact": "combustible_near_heat",
+                    "source": "facts",
+                    "value": true
+                  },
+                  {
+                    "fact": "distance_cm",
+                    "source": "facts",
+                    "value": 10
+                  }
+                ],
+                "rule_status": "confirmed",
+                "rule_facts": {},
+                "bbox": [],
+                "track_id": "",
+                "instance_id": "",
+                "analysis_severity": "",
+                "review_verdict": "",
+                "disagreement": "",
+                "needs_human_review": false,
+                "fastpath": "",
+                "label_check_complete": null,
+                "human_review_reason": "",
+                "human_review_prompt": "",
+                "evidence_caveat": "",
+                "frames_seen": 0,
+                "frames_total": 0,
+                "persistence": 0.0,
+                "temporal_note": "",
+                "fusion": {}
+              },
+              "review_opinion": {
+                "verdict": "uncertain",
+                "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+                "source": "evidence_rule:R1"
+              },
+              "post_arbitration": {
+                "source": "evidence_rule:R1",
+                "before": {
+                  "status": "confirmed",
+                  "severity": "high",
+                  "confidence": 0.9,
+                  "review_verdict": "",
+                  "rule_status": "confirmed"
+                },
+                "after": {
+                  "status": "uncertain",
+                  "severity": "uncertain"
+                }
+              }
+            },
+            "review_verdict": "rule_downgraded",
+            "uncertainty": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+            "needs_human_review": true
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "risk_type": "flammable_near_heat",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "confidence": 0.49,
+        "rule_id": "RR-FLAMMABLE-HEAT-001",
+        "rule_ids": [
+          "RR-FLAMMABLE-HEAT-001"
+        ],
+        "rule_status": "uncertain",
+        "review_verdict": "rule_downgraded",
+        "needs_human_review": true,
+        "disagreement": "",
+        "analysis_severity": "",
+        "arbitration": {
+          "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+          "selected_source": "evidence_rule:R1",
+          "local_status": "confirmed",
+          "cloud_status": null,
+          "local_opinion": {
+            "risk_type": "flammable_near_heat",
+            "location": "通风橱",
+            "verdict": "approve",
+            "reason": "合成 fixture 审核意见"
+          },
+          "cloud_opinion": {},
+          "local_evidence_chain": [
+            {
+              "fact": "heat_active",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "combustible_near_heat",
+              "source": "facts",
+              "value": true
+            },
+            {
+              "fact": "distance_cm",
+              "source": "facts",
+              "value": 10
+            }
+          ],
+          "cloud_evidence_chain": [],
+          "input": {
+            "risk_type": "flammable_near_heat",
+            "severity": "high",
+            "evidence": "酒精灯火焰直接加热烧杯中的液体",
+            "location": "通风橱",
+            "time_range": "unknown",
+            "confidence": 0.9,
+            "recommendation": "移走可燃物或加装隔板。",
+            "uncertainty": "",
+            "status": "confirmed",
+            "source_image": "probe_focused_audit.jpg",
+            "rule_ids": [
+              "RR-FLAMMABLE-HEAT-001"
+            ],
+            "case_ids": [],
+            "rule_id": "RR-FLAMMABLE-HEAT-001",
+            "evidence_chain": [
+              {
+                "fact": "heat_active",
+                "source": "facts",
+                "value": true
+              },
+              {
+                "fact": "combustible_near_heat",
+                "source": "facts",
+                "value": true
+              },
+              {
+                "fact": "distance_cm",
+                "source": "facts",
+                "value": 10
+              }
+            ],
+            "rule_status": "confirmed",
+            "rule_facts": {},
+            "bbox": [],
+            "track_id": "",
+            "instance_id": "",
+            "analysis_severity": "",
+            "review_verdict": "",
+            "disagreement": "",
+            "needs_human_review": false,
+            "fastpath": "",
+            "label_check_complete": null,
+            "human_review_reason": "",
+            "human_review_prompt": "",
+            "evidence_caveat": "",
+            "frames_seen": 0,
+            "frames_total": 0,
+            "persistence": 0.0,
+            "temporal_note": "",
+            "fusion": {}
+          },
+          "review_opinion": {
+            "verdict": "uncertain",
+            "reason": "证据规则降级（R1）：证据描述的是规范加热操作（加热设备+反应容器，未见周围易燃物）",
+            "source": "evidence_rule:R1"
+          },
+          "post_arbitration": {
+            "source": "evidence_rule:R1",
+            "before": {
+              "status": "confirmed",
+              "severity": "high",
+              "confidence": 0.9,
+              "review_verdict": "",
+              "rule_status": "confirmed"
+            },
+            "after": {
+              "status": "uncertain",
+              "severity": "uncertain"
+            }
+          }
+        },
+        "rule_facts": {},
+        "evidence": "酒精灯火焰直接加热烧杯中的液体",
+        "evidence_chain": [
+          {
+            "fact": "heat_active",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "combustible_near_heat",
+            "source": "facts",
+            "value": true
+          },
+          {
+            "fact": "distance_cm",
+            "source": "facts",
+            "value": 10
+          }
+        ],
+        "human_review_reason": "",
+        "human_review_prompt": ""
+      },
+      {
+        "risk_type": "flammable_near_heat",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "confidence": 0.85,
+        "rule_id": "FOCUSED-DS-FLAMMABLE_NEAR_HEAT",
+        "rule_ids": [
+          "FOCUSED-DS-FLAMMABLE_NEAR_HEAT"
+        ],
+        "rule_status": "second_opinion",
+        "review_verdict": "second_opinion",
+        "needs_human_review": true,
+        "disagreement": "",
+        "analysis_severity": "high",
+        "arbitration": {
+          "input": {
+            "risk_type": "flammable_near_heat",
+            "rule_id": "FOCUSED-DS-FLAMMABLE_NEAR_HEAT",
+            "status": "candidate",
+            "severity": "high",
+            "confidence": 0.85,
+            "evidence": "Focused DeepSeek 复核：酒精灯火焰直接加热烧杯中的液体",
+            "evidence_chain": [
+              {
+                "fact": "Focused 第二意见复核",
+                "source": "focused_review",
+                "value": {
+                  "answer": {
+                    "has_heat_source": true,
+                    "has_combustible_near_heat": true,
+                    "pairs": [
+                      {
+                        "heat": "本生灯",
+                        "heat_active": true,
+                        "fuel": "纸巾",
+                        "is_combustible": true,
+                        "same_surface": true,
+                        "distance_cm": 10,
+                        "distance_verified": true,
+                        "touching": false,
+                        "protective_barrier": false,
+                        "confidence": 0.9,
+                        "evidence": "本生灯火焰旁约10cm有纸巾，无隔板"
+                      }
+                    ],
+                    "evidence": "酒精灯火焰直接加热烧杯中的液体"
+                  },
+                  "provider": "commandcode",
+                  "model": "deepseek/deepseek-v4.1-flash",
+                  "base_url": "https://api.commandcode.ai/provider/v1"
+                }
+              }
+            ],
+            "source_image": "probe_focused_audit.jpg"
+          },
+          "review_opinion": {
+            "verdict": "uncertain",
+            "reason": "focused_review 仅作第二意见，未经过风险规则与统一仲裁，不得直接 confirmed",
+            "source": "focused_review"
+          },
+          "selected_source": "focused_second_opinion",
+          "reason": "focused 第二意见命中，但未经规则/统一仲裁，降为 uncertain 并转人工复核",
+          "independent_verified": false
+        },
+        "rule_facts": {},
+        "evidence": "Focused DeepSeek 复核：酒精灯火焰直接加热烧杯中的液体",
+        "evidence_chain": [
+          {
+            "fact": "Focused 第二意见复核",
+            "source": "focused_review",
+            "value": {
+              "answer": {
+                "has_heat_source": true,
+                "has_combustible_near_heat": true,
+                "pairs": [
+                  {
+                    "heat": "本生灯",
+                    "heat_active": true,
+                    "fuel": "纸巾",
+                    "is_combustible": true,
+                    "same_surface": true,
+                    "distance_cm": 10,
+                    "distance_verified": true,
+                    "touching": false,
+                    "protective_barrier": false,
+                    "confidence": 0.9,
+                    "evidence": "本生灯火焰旁约10cm有纸巾，无隔板"
+                  }
+                ],
+                "evidence": "酒精灯火焰直接加热烧杯中的液体"
+              },
+              "provider": "commandcode",
+              "model": "deepseek/deepseek-v4.1-flash",
+              "base_url": "https://api.commandcode.ai/provider/v1"
+            }
+          }
+        ],
+        "human_review_reason": "",
+        "human_review_prompt": ""
+      }
+    ],
+    "num_findings": 2,
+    "traces": [
+      "感知 Agent",
+      "风险分析 Agent",
+      "证据复核 Agent",
+      "调度 Agent"
+    ]
+  }
+}

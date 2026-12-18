@@ -1,5 +1,6 @@
 """分析主流程：输入 -> 预处理 -> 多 Agent 协作（含自主工具调用）-> 时间融合 -> 报告落盘。"""
 
+import copy
 import json
 import os
 import time
@@ -380,11 +381,11 @@ class SafetyAnalysisPipeline:
             if self._frame_rule_findings:
                 self._frame_rule_findings[-1]["findings"] = final_rows
 
-        from evidence_rules import apply_rules
+        from evidence_rules import DEFAULT_RULES, apply_rules
 
-        # 确定性证据规则默认开启：把「规范操作/推断」类结论降级为 uncertain。
+        # 确定性证据规则默认只启用已验证的 R1/R2：把「规范操作/推断」类结论降级为 uncertain。
         # dev 4 份重复跑上误报 0.073→0.024，test 4 份上 0.070→0.047，F1 仅 -0.03。
-        enabled_rules = ("R1", "R2")
+        enabled_rules = DEFAULT_RULES
         try:
             configured = (self.strategy.get("agents", {}).get("review", {})
                           .get("evidence_rules"))
@@ -399,6 +400,24 @@ class SafetyAnalysisPipeline:
             self.rule_counts = getattr(self, "rule_counts", {})
             for rule, n in rule_counts.items():
                 self.rule_counts[rule] = self.rule_counts.get(rule, 0) + n
+            # 证据规则是仲裁后的降级：同步规则快照，避免 config.rule_findings 仍宣称 confirmed。
+            if self._frame_rule_findings:
+                snapshots = self._frame_rule_findings[-1].get("findings") or []
+                for finding in reviewed:
+                    if getattr(finding, "review_verdict", "") != "rule_downgraded":
+                        continue
+                    for row in snapshots:
+                        if (
+                            isinstance(row, dict)
+                            and row.get("rule_id") == getattr(finding, "rule_id", "")
+                            and row.get("risk_type") == getattr(finding, "risk_type", "")
+                            and row.get("evidence") == getattr(finding, "evidence", "")
+                        ):
+                            for field in (
+                                "status", "severity", "confidence", "review_verdict",
+                                "uncertainty", "needs_human_review", "rule_status", "arbitration",
+                            ):
+                                row[field] = copy.deepcopy(getattr(finding, field, None))
 
         import os
 

@@ -1,0 +1,1270 @@
+{
+  "meta": {
+    "purpose": "Isolated settings smoke probe; no real model API calls, no real config writes.",
+    "branch": "1218noon",
+    "head": "466a2cff177bee53aa04c28a49a9776fb050ccef",
+    "cleared_env_names_on_entry": [],
+    "fake_keys_are_not_real_credentials": true,
+    "urlopen_replaced_by_fake": true
+  },
+  "invariants": {
+    "clean_env_defaults": {
+      "ok": true,
+      "detail": {
+        "provider": "openai",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4o-mini",
+        "image_format": "data_uri",
+        "has_api_key": false,
+        "api_key": "",
+        "key_source": "config"
+      }
+    },
+    "save_custom_status_200_and_no_key_in_response": {
+      "ok": true,
+      "detail": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      }
+    },
+    "save_custom_response_masks_key": {
+      "ok": true,
+      "detail": {
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-1",
+        "image_format": "base64",
+        "has_api_key": true,
+        "api_key": "********",
+        "key_source": "config"
+      }
+    },
+    "save_custom_all_fields_persisted_to_disk_as_submitted": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-1",
+        "image_format": "base64",
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ],
+        "api_key_is_literal_mask": false
+      }
+    },
+    "load_llm_settings_returns_saved_key_for_server_use": {
+      "ok": true,
+      "detail": {
+        "public": {
+          "provider": "custom",
+          "base_url": "https://api.custom.invalid/v1",
+          "model": "custom-vlm-1",
+          "image_format": "base64",
+          "has_api_key": true,
+          "api_key": "********",
+          "key_source": "config"
+        },
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ]
+      }
+    },
+    "describe_backend_reports_api_mode_without_key": {
+      "ok": true,
+      "detail": {
+        "has_api_key": true,
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-1",
+        "image_format": "base64",
+        "mode": "api"
+      }
+    },
+    "get_settings_never_echoes_key_and_masks_it": {
+      "ok": true,
+      "detail": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      }
+    },
+    "api_status_does_not_echo_key": {
+      "ok": true,
+      "detail": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      }
+    },
+    "blank_key_same_base_keeps_existing_key": {
+      "ok": true,
+      "detail": {
+        "saved": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://api.custom.invalid/v1",
+          "model": "custom-vlm-2",
+          "image_format": "data_uri",
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "A"
+          ],
+          "api_key_is_literal_mask": false
+        },
+        "loaded": {
+          "public": {
+            "provider": "custom",
+            "base_url": "https://api.custom.invalid/v1",
+            "model": "custom-vlm-2",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "config"
+          },
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "A"
+          ]
+        }
+      }
+    },
+    "mask_key_same_base_keeps_existing_key_never_saves_literal_mask": {
+      "ok": true,
+      "detail": {
+        "saved": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://api.custom.invalid/v1",
+          "model": "custom-vlm-3",
+          "image_format": "base64",
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "A"
+          ],
+          "api_key_is_literal_mask": false
+        },
+        "loaded": {
+          "public": {
+            "provider": "custom",
+            "base_url": "https://api.custom.invalid/v1",
+            "model": "custom-vlm-3",
+            "image_format": "base64",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "config"
+          },
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "A"
+          ]
+        }
+      }
+    },
+    "change_base_blank_key_rejected_and_saved_config_unchanged": {
+      "ok": true,
+      "detail": {
+        "response": {
+          "status": 400,
+          "leaks": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "ENV": false
+          },
+          "body_redacted": "{\"error\":\"\\u66f4\\u6362\\u63a5\\u53e3\\u5730\\u5740\\u65f6\\u5fc5\\u987b\\u91cd\\u65b0\\u8f93\\u5165 API Key\",\"ok\":false}\n",
+          "ok": false,
+          "error": "更换接口地址时必须重新输入 API Key"
+        },
+        "before": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://api.custom.invalid/v1",
+          "model": "custom-vlm-3",
+          "image_format": "base64",
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "A"
+          ],
+          "api_key_is_literal_mask": false
+        },
+        "after": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://api.custom.invalid/v1",
+          "model": "custom-vlm-3",
+          "image_format": "base64",
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "A"
+          ],
+          "api_key_is_literal_mask": false
+        }
+      }
+    },
+    "change_base_with_new_key_saves_new_base_and_replaces_key": {
+      "ok": true,
+      "detail": {
+        "saved": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://api.third.invalid/v1",
+          "model": "third-model",
+          "image_format": "data_uri",
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "B"
+          ],
+          "api_key_is_literal_mask": false
+        },
+        "loaded": {
+          "public": {
+            "provider": "custom",
+            "base_url": "https://api.third.invalid/v1",
+            "model": "third-model",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "config"
+          },
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "B"
+          ]
+        }
+      }
+    },
+    "conn_fixture_saved": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "provider": "custom",
+        "base_url": "https://saved.example.invalid/v1",
+        "model": "saved-model",
+        "image_format": "base64",
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ],
+        "api_key_is_literal_mask": false
+      }
+    },
+    "connection_test_uses_submitted_base_model_and_key": {
+      "ok": true,
+      "detail": {
+        "call": {
+          "url": "https://submitted.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": true,
+          "auth_matches_saved_key": false,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "submitted-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        },
+        "response": {
+          "status": 200,
+          "leaks": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "ENV": false
+          },
+          "body_redacted": "{\"message\":\"\\u8fde\\u63a5\\u6210\\u529f\\uff1asubmitted-model\",\"ok\":true}\n",
+          "ok": true,
+          "message": "连接成功：submitted-model"
+        }
+      }
+    },
+    "connection_test_response_has_no_key_and_does_not_persist": {
+      "ok": true,
+      "detail": {
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        }
+      }
+    },
+    "connection_test_without_any_key_is_clear_400_and_no_network_call": {
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff1a\\u8bf7\\u5148\\u586b\\u5199 API Key\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败：请先填写 API Key"
+      }
+    },
+    "connection_test_masks_key_in_network_exception_text": {
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff1asimulated reset while using ********\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败：simulated reset while using ********"
+      }
+    },
+    "connection_test_http_error_does_not_echo_key": {
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff08HTTP 401\\uff09\\uff0c\\u8bf7\\u68c0\\u67e5\\u5730\\u5740\\u3001\\u6a21\\u578b\\u548c Key\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败（HTTP 401），请检查地址、模型和 Key"
+      }
+    },
+    "connection_test_ignores_temperature_env_and_stays_at_0": {
+      "ok": true,
+      "detail": [
+        {
+          "url": "https://submitted.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": true,
+          "auth_matches_saved_key": false,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "submitted-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ]
+    },
+    "runtime_fixture_saved_base64": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "provider": "custom",
+        "base_url": "https://runtime.example.invalid/v1",
+        "model": "runtime-vlm-1",
+        "image_format": "base64",
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ],
+        "api_key_is_literal_mask": false
+      }
+    },
+    "runtime_client_reads_saved_base_model_key_image_format": {
+      "ok": true,
+      "detail": {
+        "url": "https://runtime.example.invalid/v1/chat/completions",
+        "http_method": "POST",
+        "timeout": 120,
+        "authorization_present": true,
+        "authorization_scheme": "Bearer",
+        "auth_matches_submitted_key": true,
+        "auth_matches_saved_key": false,
+        "auth_matches_env_key": false,
+        "auth_matches_any_probe_secret": true,
+        "body_model": "runtime-vlm-1",
+        "body_max_tokens": null,
+        "body_temperature": 0.0,
+        "body_response_format": {
+          "type": "json_object"
+        },
+        "body_roles": [
+          "user"
+        ],
+        "image_parts": [
+          {
+            "has_data_uri_prefix": false,
+            "equals_expected_raw_base64": true,
+            "url_length": 52
+          }
+        ]
+      }
+    },
+    "gap_fixture_saved": {
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-1",
+        "image_format": "base64",
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ],
+        "api_key_is_literal_mask": false
+      }
+    },
+    "contrast_blank_key_changed_base_test_rejected_with_no_call": {
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff1a\\u66f4\\u6362\\u63a5\\u53e3\\u5730\\u5740\\u65f6\\u5fc5\\u987b\\u91cd\\u65b0\\u8f93\\u5165 API Key\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败：更换接口地址时必须重新输入 API Key"
+      }
+    }
+  },
+  "observations": {
+    "clean_env_initial_get_settings": {
+      "status": 200,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"\",\"base_url\":\"https://api.openai.com/v1\",\"has_api_key\":false,\"image_format\":\"data_uri\",\"key_source\":\"config\",\"model\":\"gpt-4o-mini\",\"provider\":\"openai\"}}\n",
+      "ok": true,
+      "settings": {
+        "provider": "openai",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4o-mini",
+        "image_format": "data_uri",
+        "has_api_key": false,
+        "api_key": "",
+        "key_source": "config"
+      }
+    },
+    "save_custom_response": {
+      "status": 200,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://api.custom.invalid/v1\",\"has_api_key\":true,\"image_format\":\"base64\",\"key_source\":\"config\",\"model\":\"custom-vlm-1\",\"provider\":\"custom\"}}\n",
+      "ok": true,
+      "settings": {
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-1",
+        "image_format": "base64",
+        "has_api_key": true,
+        "api_key": "********",
+        "key_source": "config"
+      }
+    },
+    "load_after_save": {
+      "public": {
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-1",
+        "image_format": "base64",
+        "has_api_key": true,
+        "api_key": "********",
+        "key_source": "config"
+      },
+      "api_key_nonempty": true,
+      "api_key_matches": [
+        "A"
+      ]
+    },
+    "describe_backend_after_save": {
+      "has_api_key": true,
+      "base_url": "https://api.custom.invalid/v1",
+      "model": "custom-vlm-1",
+      "image_format": "base64",
+      "mode": "api"
+    },
+    "get_settings_after_save": {
+      "status": 200,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://api.custom.invalid/v1\",\"has_api_key\":true,\"image_format\":\"base64\",\"key_source\":\"config\",\"model\":\"custom-vlm-1\",\"provider\":\"custom\"}}\n",
+      "ok": true,
+      "settings": {
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-1",
+        "image_format": "base64",
+        "has_api_key": true,
+        "api_key": "********",
+        "key_source": "config"
+      }
+    },
+    "api_status_after_save": {
+      "status": 200,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "backend": {
+        "base_url": "https://api.custom.invalid/v1",
+        "has_api_key": true,
+        "image_format": "base64",
+        "mode": "api",
+        "model": "custom-vlm-1"
+      }
+    },
+    "save_blank_key_same_base": {
+      "status": 200,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://api.custom.invalid/v1\",\"has_api_key\":true,\"image_format\":\"data_uri\",\"key_source\":\"config\",\"model\":\"custom-vlm-2\",\"provider\":\"custom\"}}\n",
+      "ok": true,
+      "settings": {
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-2",
+        "image_format": "data_uri",
+        "has_api_key": true,
+        "api_key": "********",
+        "key_source": "config"
+      }
+    },
+    "save_mask_key_same_base": {
+      "status": 200,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://api.custom.invalid/v1\",\"has_api_key\":true,\"image_format\":\"base64\",\"key_source\":\"config\",\"model\":\"custom-vlm-3\",\"provider\":\"custom\"}}\n",
+      "ok": true,
+      "settings": {
+        "provider": "custom",
+        "base_url": "https://api.custom.invalid/v1",
+        "model": "custom-vlm-3",
+        "image_format": "base64",
+        "has_api_key": true,
+        "api_key": "********",
+        "key_source": "config"
+      }
+    },
+    "change_base_blank_key_rejected": {
+      "status": 400,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "body_redacted": "{\"error\":\"\\u66f4\\u6362\\u63a5\\u53e3\\u5730\\u5740\\u65f6\\u5fc5\\u987b\\u91cd\\u65b0\\u8f93\\u5165 API Key\",\"ok\":false}\n",
+      "ok": false,
+      "error": "更换接口地址时必须重新输入 API Key"
+    },
+    "change_base_with_new_key": {
+      "status": 200,
+      "leaks": {
+        "A": false,
+        "B": false,
+        "C": false,
+        "ENV": false
+      },
+      "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://api.third.invalid/v1\",\"has_api_key\":true,\"image_format\":\"data_uri\",\"key_source\":\"config\",\"model\":\"third-model\",\"provider\":\"custom\"}}\n",
+      "ok": true,
+      "settings": {
+        "provider": "custom",
+        "base_url": "https://api.third.invalid/v1",
+        "model": "third-model",
+        "image_format": "data_uri",
+        "has_api_key": true,
+        "api_key": "********",
+        "key_source": "config"
+      }
+    },
+    "connection_test_with_new_submitted_settings": {
+      "response": {
+        "status": 200,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"message\":\"\\u8fde\\u63a5\\u6210\\u529f\\uff1asubmitted-model\",\"ok\":true}\n",
+        "ok": true,
+        "message": "连接成功：submitted-model"
+      },
+      "captured_calls": [
+        {
+          "url": "https://submitted.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": true,
+          "auth_matches_saved_key": false,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "submitted-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ],
+      "saved_before": {
+        "exists": true,
+        "provider": "custom",
+        "base_url": "https://saved.example.invalid/v1",
+        "model": "saved-model",
+        "image_format": "base64",
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ],
+        "api_key_is_literal_mask": false
+      },
+      "saved_after": {
+        "exists": true,
+        "provider": "custom",
+        "base_url": "https://saved.example.invalid/v1",
+        "model": "saved-model",
+        "image_format": "base64",
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ],
+        "api_key_is_literal_mask": false
+      }
+    },
+    "connection_test_blank_key_same_base_with_saved_key": {
+      "response": {
+        "status": 200,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"message\":\"\\u8fde\\u63a5\\u6210\\u529f\\uff1asaved-model\",\"ok\":true}\n",
+        "ok": true,
+        "message": "连接成功：saved-model"
+      },
+      "captured_calls": [
+        {
+          "url": "https://saved.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": false,
+          "auth_matches_saved_key": true,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "saved-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ]
+    },
+    "connection_test_mask_key_same_base_with_saved_key": {
+      "response": {
+        "status": 200,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"message\":\"\\u8fde\\u63a5\\u6210\\u529f\\uff1asaved-model-2\",\"ok\":true}\n",
+        "ok": true,
+        "message": "连接成功：saved-model-2"
+      },
+      "captured_calls": [
+        {
+          "url": "https://saved.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": false,
+          "auth_matches_saved_key": true,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "saved-model-2",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ]
+    },
+    "connection_test_no_key_fresh_project": {
+      "response": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff1a\\u8bf7\\u5148\\u586b\\u5199 API Key\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败：请先填写 API Key"
+      },
+      "captured_calls": []
+    },
+    "connection_test_oserror_message_containing_key": {
+      "response": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff1asimulated reset while using ********\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败：simulated reset while using ********"
+      },
+      "captured_calls": [
+        {
+          "url": "https://submitted.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": true,
+          "auth_matches_saved_key": false,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "submitted-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ]
+    },
+    "connection_test_http_401_body_contains_key": {
+      "response": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff08HTTP 401\\uff09\\uff0c\\u8bf7\\u68c0\\u67e5\\u5730\\u5740\\u3001\\u6a21\\u578b\\u548c Key\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败（HTTP 401），请检查地址、模型和 Key"
+      },
+      "captured_calls": [
+        {
+          "url": "https://submitted.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": true,
+          "auth_matches_saved_key": false,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "submitted-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ]
+    },
+    "connection_test_with_temperature_env_0_6": {
+      "response": {
+        "status": 200,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"message\":\"\\u8fde\\u63a5\\u6210\\u529f\\uff1asubmitted-model\",\"ok\":true}\n",
+        "ok": true,
+        "message": "连接成功：submitted-model"
+      },
+      "captured_calls": [
+        {
+          "url": "https://submitted.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": true,
+          "auth_matches_saved_key": false,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "submitted-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ]
+    },
+    "runtime_client_from_saved_config": {
+      "client_base_url": "https://runtime.example.invalid/v1",
+      "client_model": "runtime-vlm-1",
+      "client_image_format": "base64",
+      "client_api_key_matches": [
+        "A"
+      ],
+      "client_has_api_key": true,
+      "parsed_response": {
+        "scene_description": "ok",
+        "findings": []
+      },
+      "captured_calls": [
+        {
+          "url": "https://runtime.example.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 120,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": true,
+          "auth_matches_saved_key": false,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "runtime-vlm-1",
+          "body_max_tokens": null,
+          "body_temperature": 0.0,
+          "body_response_format": {
+            "type": "json_object"
+          },
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [
+            {
+              "has_data_uri_prefix": false,
+              "equals_expected_raw_base64": true,
+              "url_length": 52
+            }
+          ]
+        }
+      ]
+    },
+    "gap_mask_key_with_changed_base_save": {
+      "response": {
+        "status": 200,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://api.moved.invalid/v1\",\"has_api_key\":true,\"image_format\":\"data_uri\",\"key_source\":\"config\",\"model\":\"moved-model\",\"provider\":\"custom\"}}\n",
+        "ok": true,
+        "settings": {
+          "provider": "custom",
+          "base_url": "https://api.moved.invalid/v1",
+          "model": "moved-model",
+          "image_format": "data_uri",
+          "has_api_key": true,
+          "api_key": "********",
+          "key_source": "config"
+        }
+      },
+      "saved_after": {
+        "exists": true,
+        "provider": "custom",
+        "base_url": "https://api.moved.invalid/v1",
+        "model": "moved-model",
+        "image_format": "data_uri",
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ],
+        "api_key_is_literal_mask": false
+      },
+      "loaded_after": {
+        "public": {
+          "provider": "custom",
+          "base_url": "https://api.moved.invalid/v1",
+          "model": "moved-model",
+          "image_format": "data_uri",
+          "has_api_key": true,
+          "api_key": "********",
+          "key_source": "config"
+        },
+        "api_key_nonempty": true,
+        "api_key_matches": [
+          "A"
+        ]
+      },
+      "expected_by_guard_intent": "400 更换接口地址时必须重新输入 API Key; saved config unchanged",
+      "guard_bypassed_old_key_rebound_to_new_base": true
+    },
+    "gap_mask_key_with_changed_base_connection_test": {
+      "response": {
+        "status": 200,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"message\":\"\\u8fde\\u63a5\\u6210\\u529f\\uff1aconn-new-model\",\"ok\":true}\n",
+        "ok": true,
+        "message": "连接成功：conn-new-model"
+      },
+      "captured_calls": [
+        {
+          "url": "https://api.conn-new.invalid/v1/chat/completions",
+          "http_method": "POST",
+          "timeout": 15,
+          "authorization_present": true,
+          "authorization_scheme": "Bearer",
+          "auth_matches_submitted_key": false,
+          "auth_matches_saved_key": true,
+          "auth_matches_env_key": false,
+          "auth_matches_any_probe_secret": true,
+          "body_model": "conn-new-model",
+          "body_max_tokens": 1,
+          "body_temperature": 0,
+          "body_response_format": null,
+          "body_roles": [
+            "user"
+          ],
+          "image_parts": [],
+          "body_messages": [
+            {
+              "role": "user",
+              "content": "Reply OK"
+            }
+          ]
+        }
+      ],
+      "guard_bypassed_old_key_sent_to_new_base": true,
+      "expected_by_guard_intent": "400 连接失败：更换接口地址时必须重新输入 API Key; no request"
+    },
+    "contrast_blank_key_with_changed_base_connection_test": {
+      "response": {
+        "status": 400,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"error\":\"\\u8fde\\u63a5\\u5931\\u8d25\\uff1a\\u66f4\\u6362\\u63a5\\u53e3\\u5730\\u5740\\u65f6\\u5fc5\\u987b\\u91cd\\u65b0\\u8f93\\u5165 API Key\",\"ok\":false}\n",
+        "ok": false,
+        "error": "连接失败：更换接口地址时必须重新输入 API Key"
+      },
+      "captured_calls": []
+    },
+    "env_overlay_notes": {
+      "initial_get": {
+        "status": 200,
+        "leaks": {
+          "A": false,
+          "B": false,
+          "C": false,
+          "ENV": false
+        },
+        "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://env-base.example.invalid/v1\",\"has_api_key\":true,\"image_format\":\"data_uri\",\"key_source\":\"env\",\"model\":\"env-model\",\"provider\":\"openai\"}}\n",
+        "ok": true,
+        "settings": {
+          "provider": "openai",
+          "base_url": "https://env-base.example.invalid/v1",
+          "model": "env-model",
+          "image_format": "data_uri",
+          "has_api_key": true,
+          "api_key": "********",
+          "key_source": "env"
+        }
+      },
+      "save_with_explicit_new_key": {
+        "response": {
+          "status": 200,
+          "leaks": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "ENV": false
+          },
+          "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://env-base.example.invalid/v1\",\"has_api_key\":true,\"image_format\":\"data_uri\",\"key_source\":\"env\",\"model\":\"env-model\",\"provider\":\"custom\"}}\n",
+          "ok": true,
+          "settings": {
+            "provider": "custom",
+            "base_url": "https://env-base.example.invalid/v1",
+            "model": "env-model",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "env"
+          }
+        },
+        "saved": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://env-base.example.invalid/v1",
+          "model": "saved-model-x",
+          "image_format": "base64",
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "A"
+          ],
+          "api_key_is_literal_mask": false
+        },
+        "loaded": {
+          "public": {
+            "provider": "custom",
+            "base_url": "https://env-base.example.invalid/v1",
+            "model": "env-model",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "env"
+          },
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "ENV"
+          ]
+        }
+      },
+      "save_with_blank_key_while_env_active": {
+        "response": {
+          "status": 200,
+          "leaks": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "ENV": false
+          },
+          "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://env-base.example.invalid/v1\",\"has_api_key\":true,\"image_format\":\"data_uri\",\"key_source\":\"env\",\"model\":\"env-model\",\"provider\":\"custom\"}}\n",
+          "ok": true,
+          "settings": {
+            "provider": "custom",
+            "base_url": "https://env-base.example.invalid/v1",
+            "model": "env-model",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "env"
+          }
+        },
+        "saved": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://env-base.example.invalid/v1",
+          "model": "saved-model-y",
+          "image_format": "data_uri",
+          "api_key_nonempty": false,
+          "api_key_matches": [],
+          "api_key_is_literal_mask": false
+        },
+        "loaded": {
+          "public": {
+            "provider": "custom",
+            "base_url": "https://env-base.example.invalid/v1",
+            "model": "env-model",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "env"
+          },
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "ENV"
+          ]
+        }
+      },
+      "save_with_literal_mask_while_env_active": {
+        "response": {
+          "status": 200,
+          "leaks": {
+            "A": false,
+            "B": false,
+            "C": false,
+            "ENV": false
+          },
+          "body_redacted": "{\"ok\":true,\"settings\":{\"api_key\":\"********\",\"base_url\":\"https://env-base.example.invalid/v1\",\"has_api_key\":true,\"image_format\":\"data_uri\",\"key_source\":\"env\",\"model\":\"env-model\",\"provider\":\"custom\"}}\n",
+          "ok": true,
+          "settings": {
+            "provider": "custom",
+            "base_url": "https://env-base.example.invalid/v1",
+            "model": "env-model",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "env"
+          }
+        },
+        "saved": {
+          "exists": true,
+          "provider": "custom",
+          "base_url": "https://env-base.example.invalid/v1",
+          "model": "saved-model-z",
+          "image_format": "base64",
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "ENV"
+          ],
+          "api_key_is_literal_mask": false
+        },
+        "loaded": {
+          "public": {
+            "provider": "custom",
+            "base_url": "https://env-base.example.invalid/v1",
+            "model": "env-model",
+            "image_format": "data_uri",
+            "has_api_key": true,
+            "api_key": "********",
+            "key_source": "env"
+          },
+          "api_key_nonempty": true,
+          "api_key_matches": [
+            "ENV"
+          ]
+        }
+      }
+    },
+    "kimi_preset_static": {
+      "provider_options_in_ui": [
+        "openai",
+        "zhipu",
+        "custom"
+      ],
+      "preset_handler_keys_in_ui": [
+        "openai",
+        "zhipu"
+      ],
+      "has_kimi_or_moonshot_preset": false,
+      "kimi_or_moonshot_mentions_in_settings_path": {
+        "app/server.py": 0,
+        "src/llm.py": 0,
+        "ui/index.html": 0,
+        "configs/llm_config.example.json": 0,
+        ".env.example": 0,
+        "tests/test_gui.py": 0,
+        "tests/test_server_api.py": 0
+      },
+      "provider_name_used_in_llm_request_path": false,
+      "connection_test_payload_hardcodes_temperature_0": true,
+      "connection_test_payload_hardcodes_max_tokens_1": true,
+      "kimi_scripts_using_direct_api_env": [
+        "audit_kimi_suggestion_duplicates.py",
+        "kimi_blind_v2_adjudicate.py",
+        "kimi_focused_prompt_probe.py",
+        "kimi_k31_hard25_probe.py",
+        "kimi_no_input_probe.py",
+        "kimi_prescreen_safety.py"
+      ]
+    }
+  },
+  "all_invariants_passed": true,
+  "failed_invariants": []
+}
