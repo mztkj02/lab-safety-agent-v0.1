@@ -201,7 +201,7 @@ $env:YOLO_CONFIG_DIR="D:\工科导论项目\lab-safety-agent-v0.1-1211noon\Ultra
 ## 9. GitHub 上传记录（2026-12-18）
 
 - 仓库 `mztkj02/lab-safety-agent-v0.1`，分支 **`1211noon`**（本次迭代的基线分支），非 force 更新。
-- 提交 `949aa5d7c2bab298f9b4c84c07ecee8e47e13ff7`（父提交 `37fe5c41ad`），共 **897 个文件 / 20.49 MiB**（新增 891、修改 6：`README.md`、`configs/strategy_current.json`、`src/agents.py`、`src/models.py`、`src/pipeline.py`、`src/risk_rules.py`）。
+- 提交 `949aa5d7c2bab298f9b4c84c07ecee8e47e13ff7`（父提交 `37fe5c41ad`），共 **897 个文件 / 20.49 MiB**（新增 891、修改 6：`README.md`、`configs/strategy_current.json`、`src/agents.py`、`src/models.py`、`src/pipeline.py`、`src/risk_rules.py`）；其后 `4bd1cb57e9` 仅补充本节与 README 的说明（最终 head 以远程 `1211noon` 分支为准）。
 - 上传内容：全部源码、测试、`scripts/iter_*.py`、`models/risk_forecast.json`、`versions/*v0.13*`、`reports/ITERATION_REPORT.md` 与全部 `reports/iter_*` 评测证据（873 个文件）。
 - 未上传：`.env`、`configs/llm_config.json`、`.venv/`、`Ultralytics/`、`__pycache__/`、`reports/sessions/`、`reports/uploads/`、`reports/tool_calls.jsonl`、`reports/review_queue.jsonl` 等本地运行产物；`models/*.pt` 保留远程 LFS 指针（未用本地实体覆盖）。
 - 校验：远程 tree 与本地逐文件 SHA 一致（2035 个 blob，0 mismatch）；远程不存在 `.env` / `llm_config.json`；LFS 指针仍为 `git-lfs` 指针。
