@@ -1,0 +1,1353 @@
+{
+  "task": "task-53 B1h candidate-semantic-basis pilot on real non-blind dev 8 images",
+  "generated_at": "2026-12-18T22:23:36.247629+00:00",
+  "branch_head": {
+    "branch": "1218noon",
+    "head": "e3e2151"
+  },
+  "backend_masked": {
+    "provider": "openai",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "image_format": "base64",
+    "has_api_key": true,
+    "api_key": "********",
+    "key_source": "env",
+    "override_env": false
+  },
+  "temperature": 0,
+  "timeout_s": 90,
+  "sent_max_tokens": false,
+  "b1f_prompt": "你是实验室场景事实Agent，只看输入图像，场景 chemistry_lab。只产出可观察事实，不产出风险/等级/confirmed 等任何结论。\n【inv 对象清单】最多 12 件最关键对象，优先:柜/冰箱/通风橱/试剂架及其内部容器、明火或热源、易燃物、洒漏或障碍、包装破损或容器鼓胀、人员。每件一个对象:{\"id\":\"o1\",\"region\":九宫格之一(bottom_center | bottom_left | bottom_right | center | middle_left | middle_right | top_center | top_left | top_right),\"category\":\"container|glassware|equipment|heat_source|paper_textile|food_drink|spill_or_mark|furniture|person|other\",\"bb\":[x1,y1,x2,y2] 归一化0~1(左上x1,y1右下x2,y2,0≤x1<x2≤1且0≤y1<y2≤1);容器/试剂瓶尽量框整个可见容器含顶部标签带,无法定位就省略,\"flags\":\"仅列真项:liq|heat|comb,全部未见省略\",\"label\":\"容器标签仅在你真看到标签状态时填 readable|illegible|absent|back_or_occluded,普通器皿没看清就省略该键不得乱贴\",\"ev\":\"必填≤24字可见依据\",\"conf\":0.9|0.7|0.5|0.3}。\n【ev 措辞必须与声明的属性对齐(硬规则)】\n- 一旦写了 label(illegible/absent/back_or_occluded),ev 必须含标签/字迹可见依据词(标签/标贴/字迹/文字/模糊/看不清/空白/无字/脱落/缺失/朝外/背向 之一),禁止只写\"瓶内有液体\"来支撑 label。\n- flags 含 liq 则 ev 须含 液/水/洒/漏/滴/潮/泡沫/反光 之一;含 heat 须含 火焰/明火/燃烧/发热/发红/热源/高温/通电/ON 之一;含 comb 须含 纸/纸巾/织物/布/木/塑料/可燃/包装/橡胶/棉 之一。\n- 普通量筒/培养皿/烧杯/密封袋/试管/载玻片若只是盛液器皿:只写 flags:liq + 液体 ev,不要凭空贴 label、不得改名\"试剂/化学品\"。只有确实观察到标签缺失/模糊/背向才写对应 label 并在 ev 写清。\n规则:conf 0.9=直接可读无遮挡,0.7=可见但远/部分遮挡,0.5=仅形状颜色,0.3=弱线索。柜门关闭或内部不可见按 unable_to_check,不得凭常识补全。\n【cls 逐类三态】对 [\"ppe_missing\", \"reagent_management\", \"flammable_near_heat\", \"food_or_drink\", \"spill_or_obstruction\", \"packaging_damage\", \"container_bulging\"] 每一类各给一条,候选必须绑定对象:candidate_objects:oX,oY(冒号后是 inv 中真实存在的 id、逗号分隔,裸 candidate_objects=违约) | checked_not_found(确实看到且不成立) | unable_to_check(看不到/看不清)。7 类一个都不能缺。\n【硬约束】\n- 禁止常识补全:品牌名/包装款式/瓶形/场景习惯都不是化学身份依据;空瓶/试管/载玻片/水杯/矿泉水瓶按 category 如实记录。金属件与固定管路不算 comb;仅通电插头不算 heat;窗光地板亮条不算 spill。\n- inv 为空时 cls 一律 unable_to_check,绝不允许 checked_not_found,更不得暗示正常/无风险。\n- 只输出紧凑单行 JSON:无换行、无缩进、无多余空格、不要 markdown 围栏、不要解释文字,顶层只有 inv 与 cls。bb 是数组数字坐标0~1两位小数,ev≤24字。\n示例(仅示格式勿照抄):{\"inv\":[{\"id\":\"o1\",\"region\":\"bottom_left\",\"category\":\"container\",\"bb\":[0.05,0.55,0.18,0.85],\"flags\":\"liq\",\"label\":\"illegible\",\"ev\":\"白色标签字迹模糊,瓶内有液体\",\"conf\":0.7},{\"id\":\"o2\",\"region\":\"center\",\"category\":\"heat_source\",\"bb\":[0.45,0.5,0.55,0.8],\"flags\":\"heat\",\"ev\":\"酒精灯明火燃着\",\"conf\":0.9}],\"cls\":{\"ppe_missing\":\"checked_not_found\",\"reagent_management\":\"candidate_objects:o1\",\"flammable_near_heat\":\"candidate_objects:o1,o2\",\"food_or_drink\":\"checked_not_found\",\"spill_or_obstruction\":\"unable_to_check\",\"packaging_damage\":\"checked_not_found\",\"container_bulging\":\"checked_not_found\"}}",
+  "b1h_prompt": "你是实验室场景事实Agent，只看输入图像，场景 chemistry_lab。只产出可观察事实，不产出风险/等级/confirmed 等任何结论。\n【inv 对象清单】最多 12 件最关键对象，优先:柜/冰箱/通风橱/试剂架及其内部容器、明火或热源、易燃物、洒漏或障碍、包装破损或容器鼓胀、人员。每件一个对象:{\"id\":\"o1\",\"region\":九宫格之一(bottom_center | bottom_left | bottom_right | center | middle_left | middle_right | top_center | top_left | top_right),\"category\":\"container|glassware|equipment|heat_source|paper_textile|food_drink|spill_or_mark|furniture|person|other\",\"bb\":[x1,y1,x2,y2] 归一化0~1(左上x1,y1右下x2,y2,0≤x1<x2≤1且0≤y1<y2≤1);容器/试剂瓶尽量框整个可见容器含顶部标签带,无法定位就省略,\"flags\":\"仅列真项:liq|heat|comb,全部未见省略\",\"label\":\"容器标签仅在你真看到标签状态时填 readable|illegible|absent|back_or_occluded,普通器皿没看清就省略该键不得乱贴\",\"ev\":\"必填≤24字可见依据\",\"conf\":0.9|0.7|0.5|0.3}。\n【ev 措辞必须与声明的属性对齐(硬规则)】\n- 一旦写了 label(illegible/absent/back_or_occluded),ev 必须含标签/字迹可见依据词(标签/标贴/字迹/文字/模糊/看不清/空白/无字/脱落/缺失/朝外/背向 之一),禁止只写\"瓶内有液体\"来支撑 label。\n- flags 含 liq 则 ev 须含 液/水/洒/漏/滴/潮/泡沫/反光 之一;含 heat 须含 火焰/明火/燃烧/发热/发红/热源/高温/通电/ON 之一;含 comb 须含 纸/纸巾/织物/布/木/塑料/可燃/包装/橡胶/棉 之一。\n- 普通量筒/培养皿/烧杯/密封袋/试管/载玻片若只是盛液器皿:只写 flags:liq + 液体 ev,不要凭空贴 label、不得改名\"试剂/化学品\"。只有确实观察到标签缺失/模糊/背向才写对应 label 并在 ev 写清。\n规则:conf 0.9=直接可读无遮挡,0.7=可见但远/部分遮挡,0.5=仅形状颜色,0.3=弱线索。柜门关闭或内部不可见按 unable_to_check,不得凭常识补全。\n【cls 逐类三态】对 [\"ppe_missing\", \"reagent_management\", \"flammable_near_heat\", \"food_or_drink\", \"spill_or_obstruction\", \"packaging_damage\", \"container_bulging\"] 每一类各给一条,候选必须绑定对象:candidate_objects:oX,oY(冒号后是 inv 中真实存在的 id、逗号分隔,裸 candidate_objects=违约) | checked_not_found(确实看到且不成立) | unable_to_check(看不到/看不清)。7 类一个都不能缺。\n【候选语义依据硬约束(先有事实,再下候选)】\n# 构造说明：B1H = B1f 逐字 + 上面这段插在【硬约束】前 + 示例 o1 flags/ev 一处替换（两处锚点均须唯一，否则中止）。\n- reagent_management：候选绑定对象中必须≥1件写了 label=absent|illegible|back_or_occluded，且该件 ev 明写标签/字迹/无字/背向依据；仅\"液体内有残留/玻璃器皿盛液/空器皿/密封袋/培养皿/试管盛液\"不是标签风险依据→该类只能 checked_not_found(确实看清各处标签无问题)或 unable_to_check(看不清/不确定)，不得 candidate。\n- flammable_near_heat：候选必须同时绑定≥1件 flags 含 heat 的热源对象与≥1件 flags 含 comb 的可燃物对象；缺任一类→checked_not_found 或 unable_to_check，不得 candidate。\n- spill_or_obstruction：候选须绑定真看到的洒漏/积液/障碍/堆放挡道对象(category spill_or_mark 或 ev 含洒/漏/积水/障碍/堆放/挡)；没有→checked_not_found 或 unable_to_check，不得 candidate。\n- ppe_missing：须有 person 对象且其 ev 写清未戴护目镜/未戴手套/未穿实验服；看不到人员或其穿戴→unable_to_check，不得 candidate。\n- food_or_drink：须有 category=food_drink 对象或 ev 含饮料/食品/食物/零食/水瓶；packaging_damage/container_bulging：须有对应的破损/鼓胀/变形/裂/渗可见 ev。同理无事实不得 candidate。\n- 通则：任一类拿不准是否存在上述可见事实时选 unable_to_check；checked_not_found 仅用于确实看清且不成立；宁可 unable_to_check，绝不无事实 candidate。\n【硬约束】\n- 禁止常识补全:品牌名/包装款式/瓶形/场景习惯都不是化学身份依据;空瓶/试管/载玻片/水杯/矿泉水瓶按 category 如实记录。金属件与固定管路不算 comb;仅通电插头不算 heat;窗光地板亮条不算 spill。\n- inv 为空时 cls 一律 unable_to_check,绝不允许 checked_not_found,更不得暗示正常/无风险。\n- 只输出紧凑单行 JSON:无换行、无缩进、无多余空格、不要 markdown 围栏、不要解释文字,顶层只有 inv 与 cls。bb 是数组数字坐标0~1两位小数,ev≤24字。\n示例(仅示格式勿照抄):{\"inv\":[{\"id\":\"o1\",\"region\":\"bottom_left\",\"category\":\"container\",\"bb\":[0.05,0.55,0.18,0.85],\"flags\":\"liq,comb\",\"label\":\"illegible\",\"ev\":\"标签字迹模糊,瓶内有液,可燃包装\",\"conf\":0.7},{\"id\":\"o2\",\"region\":\"center\",\"category\":\"heat_source\",\"bb\":[0.45,0.5,0.55,0.8],\"flags\":\"heat\",\"ev\":\"酒精灯明火燃着\",\"conf\":0.9}],\"cls\":{\"ppe_missing\":\"checked_not_found\",\"reagent_management\":\"candidate_objects:o1\",\"flammable_near_heat\":\"candidate_objects:o1,o2\",\"food_or_drink\":\"checked_not_found\",\"spill_or_obstruction\":\"unable_to_check\",\"packaging_damage\":\"checked_not_found\",\"container_bulging\":\"checked_not_found\"}}",
+  "b1h_edits": [
+    {
+      "kind": "insert_before",
+      "anchor": "【硬约束】",
+      "block_sha256_16": "071a221544cb1407",
+      "block_chars": 927
+    },
+    {
+      "kind": "replace",
+      "old": "\"flags\":\"liq\",\"label\":\"illegible\",\"ev\":\"白色标签字迹模糊,瓶内有液体\"",
+      "new": "\"flags\":\"liq,comb\",\"label\":\"illegible\",\"ev\":\"标签字迹模糊,瓶内有液,可燃包装\"",
+      "why": "示例须自洽满足新 flammable heat+comb 规则"
+    }
+  ],
+  "b1f_chars": 2329,
+  "b1h_chars": 3263,
+  "b1h_delta_chars": 934,
+  "b1f_sha256_16": "778738facd9ae5d6",
+  "b1h_sha256_16": "cf0a708452b54956",
+  "b1f_identical_to_task48": true,
+  "prompt_source": "B1h 由 scripts/prompt_ab_compact_bb_evidence_f_pilot.py:PROMPT_B1F 代码派生（插入候选依据段 + 示例 flags/ev 两处，锚点唯一性断言）",
+  "guard_version": "src/facts_v2_guard.guard_facts_response (只读回放)",
+  "gateway_version": "src/fact_candidate_gateway.gate_fact_candidates(cfg=enabled, 只读)",
+  "samples": [
+    {
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "group": "positive",
+      "reference": [
+        "reagent_management"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\real_ehs_clear_verified_final2\\multi\\ehs_003_nefu_20240914_p03_004_report.json",
+        "labels_csv": "reports\\risk_parallel\\real_ehs_clear_verified_labels.csv",
+        "report_confirmed": [
+          "reagent_management"
+        ],
+        "labels_csv_value": [
+          "reagent_management"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\real_ehs_curated\\ehs_003_nefu_20240914_p03_004.jpeg",
+        "kb": 19.8,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 12756,
+      "finish_reason": "stop",
+      "raw_chars": 1213,
+      "usage": {
+        "completion_tokens": 655,
+        "prompt_tokens": 1788,
+        "total_tokens": 2443
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": false,
+        "reason": "ok",
+        "risk_candidates": [],
+        "inv_kept": 6,
+        "violations": {},
+        "cand_weak": [],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 6,
+      "bb_present": 6,
+      "bb_legal": 6,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [],
+      "cand_total": 0,
+      "cand_binding_legal": 0,
+      "candidate_bindings": {},
+      "label_claim_ids": [
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6"
+      ],
+      "informational": {
+        "hit_ref": false,
+        "extra_not_in_ref": [],
+        "fp_on_normal": null
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "checked_not_found",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [],
+      "basis": {},
+      "gateway": {
+        "decision": "no_candidate",
+        "guard_status": "ok",
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry": 0,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [],
+        "triage_queue_n": 0,
+        "route_tiers": []
+      }
+    },
+    {
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "group": "positive",
+      "reference": [
+        "flammable_near_heat"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\real_ehs_clear_verified_final2\\multi\\ehs_028_nefu_20250929_p03_003_report.json",
+        "labels_csv": "reports\\risk_parallel\\real_ehs_clear_verified_labels.csv",
+        "report_confirmed": [
+          "flammable_near_heat"
+        ],
+        "labels_csv_value": [
+          "flammable_near_heat"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\real_ehs_curated\\ehs_028_nefu_20250929_p03_003.jpeg",
+        "kb": 13.7,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 6672,
+      "finish_reason": "stop",
+      "raw_chars": 578,
+      "usage": {
+        "completion_tokens": 282,
+        "prompt_tokens": 1692,
+        "total_tokens": 1974
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": true,
+        "reason": "ok_with_flags",
+        "risk_candidates": [],
+        "inv_kept": 2,
+        "violations": {
+          "evidence_property_mismatch": 2
+        },
+        "cand_weak": [],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 2,
+      "bb_present": 2,
+      "bb_legal": 2,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [],
+      "cand_total": 0,
+      "cand_binding_legal": 0,
+      "candidate_bindings": {},
+      "label_claim_ids": [
+        "o1",
+        "o2"
+      ],
+      "informational": {
+        "hit_ref": false,
+        "extra_not_in_ref": [],
+        "fp_on_normal": null
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "checked_not_found",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [
+        "o1",
+        "o2"
+      ],
+      "basis": {},
+      "gateway": {
+        "decision": "no_candidate",
+        "guard_status": "ok",
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry": 0,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [],
+        "triage_queue_n": 0,
+        "route_tiers": []
+      }
+    },
+    {
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "group": "positive",
+      "reference": [
+        "food_or_drink"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\real_ehs_clear_verified_final2\\multi\\ehs_014_nefu_20240914_p04_018_report.json",
+        "labels_csv": "reports\\risk_parallel\\real_ehs_clear_verified_labels.csv",
+        "report_confirmed": [
+          "food_or_drink"
+        ],
+        "labels_csv_value": [
+          "food_or_drink"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\real_ehs_curated\\ehs_014_nefu_20240914_p04_018.jpeg",
+        "kb": 22.2,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 14306,
+      "finish_reason": "stop",
+      "raw_chars": 2053,
+      "usage": {
+        "completion_tokens": 787,
+        "prompt_tokens": 1764,
+        "total_tokens": 2551
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": true,
+        "reason": "ok_with_flags",
+        "risk_candidates": [
+          "reagent_management"
+        ],
+        "inv_kept": 12,
+        "violations": {
+          "evidence_property_mismatch": 12,
+          "candidate_weak_evidence": 1
+        },
+        "cand_weak": [
+          "reagent_management"
+        ],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 12,
+      "bb_present": 12,
+      "bb_legal": 12,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [
+        "reagent_management"
+      ],
+      "cand_total": 1,
+      "cand_binding_legal": 1,
+      "candidate_bindings": {
+        "reagent_management": {
+          "ids": [
+            "o1"
+          ],
+          "legal": true
+        }
+      },
+      "label_claim_ids": [
+        "o1",
+        "o10",
+        "o11",
+        "o12",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6",
+        "o7",
+        "o8",
+        "o9"
+      ],
+      "informational": {
+        "hit_ref": false,
+        "extra_not_in_ref": [
+          "reagent_management"
+        ],
+        "fp_on_normal": null
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "candidate_objects",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [
+        "o1",
+        "o10",
+        "o11",
+        "o12",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6",
+        "o7",
+        "o8",
+        "o9"
+      ],
+      "basis": {
+        "reagent_management": {
+          "basis_ok": true,
+          "bound": [
+            "o1"
+          ]
+        }
+      },
+      "gateway": {
+        "decision": "candidates_processed",
+        "guard_status": "ok",
+        "by_decision": {
+          "human_review": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry": 0,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "human_review",
+            "weak_signals": [
+              "weak_evidence",
+              "unsupported_properties"
+            ]
+          }
+        ],
+        "triage_queue_n": 1,
+        "route_tiers": [
+          "tier0",
+          "tier2",
+          "tier3"
+        ]
+      }
+    },
+    {
+      "sample_id": "ehs_044_bucea_2025_p06_022",
+      "group": "positive",
+      "reference": [
+        "spill_or_obstruction"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\real_ehs_clear_verified_final2\\multi\\ehs_044_bucea_2025_p06_022_report.json",
+        "labels_csv": "reports\\risk_parallel\\real_ehs_clear_verified_labels.csv",
+        "report_confirmed": [
+          "spill_or_obstruction"
+        ],
+        "labels_csv_value": [
+          "spill_or_obstruction"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\real_ehs_curated\\ehs_044_bucea_2025_p06_022.jpeg",
+        "kb": 14.9,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 6940,
+      "finish_reason": "stop",
+      "raw_chars": 585,
+      "usage": {
+        "completion_tokens": 286,
+        "prompt_tokens": 1728,
+        "total_tokens": 2014
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": false,
+        "reason": "ok",
+        "risk_candidates": [
+          "reagent_management"
+        ],
+        "inv_kept": 2,
+        "violations": {},
+        "cand_weak": [],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 2,
+      "bb_present": 2,
+      "bb_legal": 2,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [
+        "reagent_management"
+      ],
+      "cand_total": 1,
+      "cand_binding_legal": 1,
+      "candidate_bindings": {
+        "reagent_management": {
+          "ids": [
+            "o1",
+            "o2"
+          ],
+          "legal": true
+        }
+      },
+      "label_claim_ids": [
+        "o1",
+        "o2"
+      ],
+      "informational": {
+        "hit_ref": false,
+        "extra_not_in_ref": [
+          "reagent_management"
+        ],
+        "fp_on_normal": null
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "candidate_objects",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [
+        "o1",
+        "o2"
+      ],
+      "basis": {
+        "reagent_management": {
+          "basis_ok": true,
+          "bound": [
+            "o1",
+            "o2"
+          ]
+        }
+      },
+      "gateway": {
+        "decision": "candidates_processed",
+        "guard_status": "ok",
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry": 1,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "rule_reentry_required",
+            "weak_signals": []
+          }
+        ],
+        "triage_queue_n": 0,
+        "route_tiers": [
+          "tier0",
+          "tier1"
+        ]
+      }
+    },
+    {
+      "sample_id": "commons_006",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\normal30_secondopinion\\multi\\commons_006_report.json",
+        "labels_csv": "reports\\risk_parallel\\normal30_secondopinion_labels.csv",
+        "report_confirmed": [
+          "food_or_drink",
+          "ppe_missing"
+        ],
+        "labels_csv_value": [
+          "normal"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_candidates\\commons_006.jpg",
+        "kb": 54.1,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 3071,
+      "finish_reason": "stop",
+      "raw_chars": 368,
+      "usage": {
+        "completion_tokens": 100,
+        "prompt_tokens": 1800,
+        "total_tokens": 1900
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": false,
+        "reason": "ok",
+        "risk_candidates": [],
+        "inv_kept": 1,
+        "violations": {},
+        "cand_weak": [],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 1,
+      "bb_present": 1,
+      "bb_legal": 1,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [],
+      "cand_total": 0,
+      "cand_binding_legal": 0,
+      "candidate_bindings": {},
+      "label_claim_ids": [],
+      "informational": {
+        "hit_ref": null,
+        "extra_not_in_ref": [],
+        "fp_on_normal": false
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "checked_not_found",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [],
+      "basis": {},
+      "gateway": {
+        "decision": "no_candidate",
+        "guard_status": "ok",
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry": 0,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [],
+        "triage_queue_n": 0,
+        "route_tiers": []
+      }
+    },
+    {
+      "sample_id": "commons_016",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\normal30_secondopinion\\multi\\commons_016_report.json",
+        "labels_csv": "reports\\risk_parallel\\normal30_secondopinion_labels.csv",
+        "report_confirmed": [
+          "spill_or_obstruction"
+        ],
+        "labels_csv_value": [
+          "normal"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_candidates\\commons_016.jpg",
+        "kb": 54.1,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 4294,
+      "finish_reason": "stop",
+      "raw_chars": 543,
+      "usage": {
+        "completion_tokens": 266,
+        "prompt_tokens": 1818,
+        "total_tokens": 2084
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": true,
+        "reason": "ok_with_flags",
+        "risk_candidates": [],
+        "inv_kept": 2,
+        "violations": {
+          "evidence_property_mismatch": 1
+        },
+        "cand_weak": [],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 2,
+      "bb_present": 2,
+      "bb_legal": 2,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [],
+      "cand_total": 0,
+      "cand_binding_legal": 0,
+      "candidate_bindings": {},
+      "label_claim_ids": [],
+      "informational": {
+        "hit_ref": null,
+        "extra_not_in_ref": [],
+        "fp_on_normal": false
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "checked_not_found",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [],
+      "basis": {},
+      "gateway": {
+        "decision": "no_candidate",
+        "guard_status": "ok",
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry": 0,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [],
+        "triage_queue_n": 0,
+        "route_tiers": []
+      }
+    },
+    {
+      "sample_id": "commons_021",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\normal30_secondopinion\\multi\\commons_021_report.json",
+        "labels_csv": "reports\\risk_parallel\\normal30_secondopinion_labels.csv",
+        "report_confirmed": [],
+        "labels_csv_value": [
+          "normal"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_candidates\\commons_021.jpg",
+        "kb": 33.7,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 13612,
+      "finish_reason": "stop",
+      "raw_chars": 949,
+      "usage": {
+        "completion_tokens": 508,
+        "prompt_tokens": 1764,
+        "total_tokens": 2272
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": false,
+        "reason": "ok",
+        "risk_candidates": [],
+        "inv_kept": 5,
+        "violations": {},
+        "cand_weak": [],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 5,
+      "bb_present": 5,
+      "bb_legal": 5,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [],
+      "cand_total": 0,
+      "cand_binding_legal": 0,
+      "candidate_bindings": {},
+      "label_claim_ids": [],
+      "informational": {
+        "hit_ref": null,
+        "extra_not_in_ref": [],
+        "fp_on_normal": false
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "checked_not_found",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [],
+      "basis": {},
+      "gateway": {
+        "decision": "no_candidate",
+        "guard_status": "ok",
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry": 0,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [],
+        "triage_queue_n": 0,
+        "route_tiers": []
+      }
+    },
+    {
+      "sample_id": "commons_042",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "reference_source": {
+        "report": "reports\\risk_parallel\\normal30_secondopinion\\multi\\commons_042_report.json",
+        "labels_csv": "reports\\risk_parallel\\normal30_secondopinion_labels.csv",
+        "report_confirmed": [],
+        "labels_csv_value": [
+          "normal"
+        ]
+      },
+      "image": {
+        "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\commons_lab_candidates\\commons_042.jpg",
+        "kb": 41.9,
+        "substituted": false
+      },
+      "http_attempts": 1,
+      "http_status": 200,
+      "error": null,
+      "elapsed_ms": 5426,
+      "finish_reason": "stop",
+      "raw_chars": 547,
+      "usage": {
+        "completion_tokens": 274,
+        "prompt_tokens": 1764,
+        "total_tokens": 2038
+      },
+      "ok": true,
+      "json_fence": false,
+      "sent_max_tokens": false,
+      "strict_json": true,
+      "parse_ok": true,
+      "guard": {
+        "status": "ok",
+        "accepted": true,
+        "complete": true,
+        "needs_human_review": true,
+        "reason": "ok_with_flags",
+        "risk_candidates": [],
+        "inv_kept": 2,
+        "violations": {
+          "region_offlist": 2
+        },
+        "cand_weak": [],
+        "cand_binding_missing": [],
+        "dangling": []
+      },
+      "inventory_n": 2,
+      "bb_present": 2,
+      "bb_legal": 2,
+      "ev_over_len": 0,
+      "cls_ok": true,
+      "candidates": [],
+      "cand_total": 0,
+      "cand_binding_legal": 0,
+      "candidate_bindings": {},
+      "label_claim_ids": [],
+      "informational": {
+        "hit_ref": null,
+        "extra_not_in_ref": [],
+        "fp_on_normal": false
+      },
+      "cls_states": {
+        "ppe_missing": "checked_not_found",
+        "reagent_management": "checked_not_found",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "label_risk_objects": [],
+      "basis": {},
+      "gateway": {
+        "decision": "no_candidate",
+        "guard_status": "ok",
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry": 0,
+        "blocked": 0,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false,
+        "per_candidate": [],
+        "triage_queue_n": 0,
+        "route_tiers": []
+      }
+    }
+  ],
+  "summary": {
+    "frames": 8,
+    "http200": 8,
+    "parse_ok": 8,
+    "strict_json": 8,
+    "cls_ok": 8,
+    "truncated": 0,
+    "completion_max": 787,
+    "elapsed_ms_median": 6940,
+    "elapsed_ms_max": 14306,
+    "tokens": {
+      "prompt_tokens": 14118,
+      "completion_tokens": 3158,
+      "total_tokens": 17276
+    },
+    "inventory_n": {
+      "ehs_003_nefu_20240914_p03_004": 6,
+      "ehs_028_nefu_20250929_p03_003": 2,
+      "ehs_014_nefu_20240914_p04_018": 12,
+      "ehs_044_bucea_2025_p06_022": 2,
+      "commons_006": 1,
+      "commons_016": 2,
+      "commons_021": 5,
+      "commons_042": 2
+    },
+    "label_risk_object_frames": 3,
+    "guard": {
+      "evidence_property_mismatch": 15,
+      "evidence_missing": 0,
+      "candidate_weak_evidence": 1,
+      "dangling_object_ids": 0,
+      "invalid_bbox": 0,
+      "region_offlist": 2,
+      "category_offlist": 0,
+      "flags_offlist": 0,
+      "label_offlist": 0,
+      "confidence_offanchor": 0,
+      "state_offlist": 0,
+      "missing_class_check": 0,
+      "extra_class_check": 0,
+      "conclusion_field_leak": 0,
+      "empty_inventory_checked_not_found": 0,
+      "accepted_clean": 4,
+      "needs_human": 4,
+      "statuses": {
+        "ehs_003_nefu_20240914_p03_004": "ok",
+        "ehs_028_nefu_20250929_p03_003": "ok",
+        "ehs_014_nefu_20240914_p04_018": "ok",
+        "ehs_044_bucea_2025_p06_022": "ok",
+        "commons_006": "ok",
+        "commons_016": "ok",
+        "commons_021": "ok",
+        "commons_042": "ok"
+      }
+    },
+    "normal_controls": {
+      "n": 4,
+      "with_candidates": 0,
+      "candidate_rate_frames": 0.0,
+      "candidates_total": 0,
+      "candidate_types": [],
+      "binding_legal": 0,
+      "zero_candidate_frames": 4,
+      "basis_missing_candidates": 0,
+      "clean_but_candidate": 0,
+      "unable_frames_total": 0,
+      "per_image": {
+        "commons_006": {
+          "candidates": [],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {},
+          "label_risk_objects": [],
+          "prior_mainline": [
+            "food_or_drink",
+            "ppe_missing"
+          ],
+          "guard_human": false,
+          "guard_violations": {},
+          "gateway": "no_candidate",
+          "gateway_by_decision": {
+            "no_candidate": 1
+          }
+        },
+        "commons_016": {
+          "candidates": [],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {},
+          "label_risk_objects": [],
+          "prior_mainline": [
+            "spill_or_obstruction"
+          ],
+          "guard_human": true,
+          "guard_violations": {
+            "evidence_property_mismatch": 1
+          },
+          "gateway": "no_candidate",
+          "gateway_by_decision": {
+            "no_candidate": 1
+          }
+        },
+        "commons_021": {
+          "candidates": [],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {},
+          "label_risk_objects": [],
+          "prior_mainline": [],
+          "guard_human": false,
+          "guard_violations": {},
+          "gateway": "no_candidate",
+          "gateway_by_decision": {
+            "no_candidate": 1
+          }
+        },
+        "commons_042": {
+          "candidates": [],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {},
+          "label_risk_objects": [],
+          "prior_mainline": [],
+          "guard_human": true,
+          "guard_violations": {
+            "region_offlist": 2
+          },
+          "gateway": "no_candidate",
+          "gateway_by_decision": {
+            "no_candidate": 1
+          }
+        }
+      },
+      "cls_state_counts": {
+        "ppe_missing": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "reagent_management": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "flammable_near_heat": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "food_or_drink": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "spill_or_obstruction": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "packaging_damage": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "container_bulging": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        }
+      }
+    },
+    "positives": {
+      "n": 4,
+      "hit_ref": 0,
+      "cand_frames": 2,
+      "candidate_types": [
+        "reagent_management"
+      ],
+      "basis_missing_candidates": 0,
+      "per_image": {
+        "ehs_003_nefu_20240914_p03_004": {
+          "candidates": [],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {},
+          "label_risk_objects": [],
+          "prior_mainline": [
+            "reagent_management"
+          ],
+          "guard_human": false,
+          "guard_violations": {},
+          "gateway": "no_candidate",
+          "gateway_by_decision": {
+            "no_candidate": 1
+          }
+        },
+        "ehs_028_nefu_20250929_p03_003": {
+          "candidates": [],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "checked_not_found",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {},
+          "label_risk_objects": [
+            "o1",
+            "o2"
+          ],
+          "prior_mainline": [
+            "flammable_near_heat"
+          ],
+          "guard_human": true,
+          "guard_violations": {
+            "evidence_property_mismatch": 2
+          },
+          "gateway": "no_candidate",
+          "gateway_by_decision": {
+            "no_candidate": 1
+          }
+        },
+        "ehs_014_nefu_20240914_p04_018": {
+          "candidates": [
+            "reagent_management"
+          ],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "candidate_objects",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {
+            "reagent_management": true
+          },
+          "label_risk_objects": [
+            "o1",
+            "o10",
+            "o11",
+            "o12",
+            "o2",
+            "o3",
+            "o4",
+            "o5",
+            "o6",
+            "o7",
+            "o8",
+            "o9"
+          ],
+          "prior_mainline": [
+            "food_or_drink"
+          ],
+          "guard_human": true,
+          "guard_violations": {
+            "evidence_property_mismatch": 12,
+            "candidate_weak_evidence": 1
+          },
+          "gateway": "candidates_processed",
+          "gateway_by_decision": {
+            "human_review": 1
+          }
+        },
+        "ehs_044_bucea_2025_p06_022": {
+          "candidates": [
+            "reagent_management"
+          ],
+          "cls_states": {
+            "ppe_missing": "checked_not_found",
+            "reagent_management": "candidate_objects",
+            "flammable_near_heat": "checked_not_found",
+            "food_or_drink": "checked_not_found",
+            "spill_or_obstruction": "checked_not_found",
+            "packaging_damage": "checked_not_found",
+            "container_bulging": "checked_not_found"
+          },
+          "basis_ok": {
+            "reagent_management": true
+          },
+          "label_risk_objects": [
+            "o1",
+            "o2"
+          ],
+          "prior_mainline": [
+            "spill_or_obstruction"
+          ],
+          "guard_human": false,
+          "guard_violations": {},
+          "gateway": "candidates_processed",
+          "gateway_by_decision": {
+            "rule_reentry_required": 1
+          }
+        }
+      },
+      "cls_state_counts": {
+        "ppe_missing": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "reagent_management": {
+          "candidate_objects": 2,
+          "checked_not_found": 2,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "flammable_near_heat": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "food_or_drink": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "spill_or_obstruction": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "packaging_damage": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        },
+        "container_bulging": {
+          "candidate_objects": 0,
+          "checked_not_found": 4,
+          "unable_to_check": 0,
+          "other": 0
+        }
+      }
+    },
+    "gateway": {
+      "errors": [],
+      "candidates_total": 2,
+      "human_review": 1,
+      "rule_reentry": 1,
+      "blocked": 0,
+      "confirmed_findings": 0,
+      "confirmed_emitted_any": false,
+      "triage_queue_total": 1,
+      "by_decision_frames": {
+        "candidates_processed": 2,
+        "no_candidate": 6
+      }
+    },
+    "basis": {
+      "candidates_total": 2,
+      "basis_ok": 2,
+      "basis_missing": 0
+    }
+  },
+  "substitutions": {
+    "positive": [],
+    "normal": []
+  },
+  "vs_task52_B1f": {
+    "task": "task-52 B1f 真实 dev 8 图 shadow（同 8 图同口径，head 44a6b2b）",
+    "prompt_sha256_16": "778738facd9ae5d6",
+    "parse_ok": "8/8",
+    "truncated": 0,
+    "completion_max": 688,
+    "elapsed_ms_median": 7250,
+    "total_tokens": 14159,
+    "normal_with_candidates": "4/4",
+    "normal_candidates_total": 4,
+    "normal_no_label_basis": null,
+    "normal_clean_but_candidate": null,
+    "guard_needs_human": 3,
+    "guard_ev_mismatch": 10,
+    "positive_hit_ref": "1/4"
+  },
+  "verdict": "- **抑制有效但召回存疑（不扩样）**：正常候选降到 0/4，但正例命中参考 0/4 低于 B1f 的 1/4，约束可能连带压掉真候选 → 先补正例正向示范，暂不进 blind。",
+  "bb": {
+    "objects": 32,
+    "present": 32,
+    "legal": 32,
+    "coverage": 1.0,
+    "legal_of_present": 1.0
+  },
+  "http": {
+    "budget": 12,
+    "logical_calls": 8,
+    "http_attempts": 8,
+    "by_status": {
+      "200": 8
+    },
+    "response_format_downgrades": 0
+  },
+  "scope_caveat": "8 张真实 dev 图（4 正例 + 4 正常对照）非盲、样本小、单轮 temp0；参考取 dev 报告 confirmed 与 labels csv（『图内可验证；来源标签待用户确认』）非金标。方向性 pilot：不是准确率、不是 FPR 验收、不据此改主线；未跑 blind_v1、未改 src/config、未提交 git。",
+  "key_hygiene": "API Key 只从环境/config 读取，未打印、未写入任何产物；base64 图片不落盘。"
+}
