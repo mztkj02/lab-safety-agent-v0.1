@@ -70,6 +70,8 @@ def test_gui_has_settings_controls_and_mobile_layout():
     assert "prefers-reduced-motion" in html
     assert 'id="resultBanner" aria-live="polite"' in html
     assert "function showResultError" in html
+    assert "function resetFileSelection" in html
+    assert "setFile(input.files[0]); input.value = ''" in html
     assert "64 * 1024 * 1024" in html
     assert "文件类型不支持" in html
 
