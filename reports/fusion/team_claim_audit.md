@@ -1,15 +1,15 @@
 # 子 Agent 接活/完成协议审计
 
-- 生成时间：2026-12-18T20:53:21+00:00
+- 生成时间：2026-12-18T21:08:22+00:00
 - 来源：`C:\Users\25486\.dsh\profiles\desktop\team-chat.json`（只读）
 - 审计窗口：2026-12-18T18:05:00Z 起（round652 起生效）
-- 消息：选中 42 / 总 171
+- 消息：选中 46 / 总 175
 
 ## 汇总
 
 | 合规 | 不合规 | 缺接活 | 缺完成 | 缺可接活清单 |
 |---:|---:|---:|---:|---:|
-| 9 | 11 | 0 | 11 | 11 |
+| 12 | 8 | 0 | 8 | 8 |
 
 ## 成员明细
 
@@ -18,10 +18,10 @@
 | active-evidence | 1 | 2 | 1 | 1 | ok | — |
 | arch-radical | 1 | 1 | 0 | 1 | ok | — |
 | chat-evolution-prep | 1 | 1 | 0 | 1 | ok | — |
-| disagreement-grid | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
-| escalation-router | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
+| disagreement-grid | 1 | 1 | 0 | 1 | ok | — |
+| escalation-router | 1 | 1 | 0 | 1 | ok | — |
 | facts-bridge | 1 | 1 | 0 | 1 | ok | — |
-| human-triage | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
+| human-triage | 1 | 1 | 0 | 1 | ok | — |
 | prompt-ab-compact | 3 | 3 | 0 | 3 | ok | — |
 | prompt-ab-pilot | 1 | 1 | 0 | 1 | ok | — |
 | prompt-redesign | 1 | 1 | 0 | 1 | ok | — |
