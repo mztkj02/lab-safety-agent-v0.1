@@ -3,293 +3,608 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>实验室危险场景识别与自进化 Agent</title>
+<title>场景分析 · LabScope</title>
+<link rel="icon" href="data:,">
 <style>
-  :root {
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --blue: #2563eb;
-    --blue-soft: #eff6ff;
-    --red: #dc2626;
-    --red-soft: #fee2e2;
-    --amber: #b45309;
-    --amber-soft: #fef3c7;
-    --green: #15803d;
-    --green-soft: #dcfce7;
-    --purple: #6d28d9;
-    --purple-soft: #ede9fe;
-    --gray-soft: #f1f5f9;
-    --radius: 14px;
+  :root{
+    --bg:#f4f7f9; --text:#17273a; --muted:#617286; --line:#e0e7ed;
+    --blue:#008574; --blue-soft:#e6f7f3; --deep:#036b60; --card:#fff;
+    --red:#bc423f; --red-soft:#fff0ef; --amber:#99560a; --amber-soft:#fff7e7;
+    --green:#087969; --green-soft:#e3f8ed; --purple:#6453b9; --purple-soft:#efedff;
+    --gray-soft:#f2f5f8; --nav:224px; --pad:clamp(22px,2.7vw,48px);
+    --small:13px; --space:22px; --header:66px; --stage:clamp(207px,25vh,277px);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.6; color:var(--text); background:var(--bg);
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-    font-size: 14px; line-height: 1.6;
+  *{box-sizing:border-box}
+  body,h1,h2,h3,p,dl{margin:0}
+  button,select,textarea,input{font:inherit;color:inherit}
+  button,select,summary{cursor:pointer}
+  button,.file-btn{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:0;
+    background:none;padding:0;white-space:nowrap;transition:background .16s,color .16s,border-color .16s,box-shadow .16s}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  [hidden]{display:none!important}
+  .ico{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .icon-only{width:32px;height:32px;border-radius:7px;color:var(--muted)}
+  .text-btn{font-size:var(--small);color:var(--muted);padding:4px 0}
+  button:is(.text-btn,.icon-only):hover{color:var(--blue)}
+  .icon-only:hover{background:var(--gray-soft)}
+  .text-btn .ico,.ghost .ico,.secondary .ico,.file-btn .ico{width:16px;height:16px}
+  .primary,.secondary,.ghost,.file-btn{border-radius:9px;font-weight:600;padding:0 16px;height:40px;font-size:var(--small)}
+  .primary{background:var(--blue);color:white;border:1px solid #007f6d;box-shadow:0 2px 4px #065e5112}
+  .primary:hover:not(:disabled){background:var(--deep);box-shadow:0 3px 8px #0c625428}
+  .secondary{background:var(--blue-soft);color:var(--deep)}
+  .ghost{background:white;color:#415267;border:1px solid #dbe3e9;box-shadow:0 1px 2px #23395208;font-weight:500}
+  .ghost:hover:not(:disabled),.secondary:hover:not(:disabled){background:#f0faf8;border-color:#8dd4c9;color:var(--deep)}
+  :focus-visible{outline:3px solid #3bafac;outline-offset:3px}
+  .panel:focus{outline:none}
+  #sidebar{position:fixed;inset:0 auto 0 0;z-index:10;width:var(--nav);border-right:1px solid var(--line);
+    background:white;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+  .identity,.topbar{height:var(--header);display:flex;align-items:center;flex:none;background:white}
+  .identity{height:calc(var(--header) + 16px);gap:11px;padding:6px 24px 0}
+  .logo{width:37px;flex:none}
+  .brandname{font-size:23px;line-height:1.17;letter-spacing:-.8px;font-weight:730;color:#102d36}
+  .brandname span{display:block;font-weight:500;letter-spacing:.6px;font-size:11px;color:var(--muted);margin-top:4px}
+  .tabs{padding:0 14px;display:flex;flex-direction:column;flex:1;gap:4px}
+  .group-title{font-size:12px;color:#7a899b;padding:23px 14px 6px;font-weight:500;letter-spacing:.4px}
+  .tab{position:relative;min-height:44px;flex:none;width:100%;padding:0 14px;justify-content:flex-start;gap:13px;
+    border-radius:9px;color:#45576b;font-size:14px;letter-spacing:.1px}
+  .tab:hover{background:#f4f7f9}
+  .tab.active{color:#007869;background:#e3f5f1;font-weight:650}
+  .tab.active .ico{stroke-width:2.1}
+  .tab .count{margin-left:auto;padding:1px 7px;background:#f0f3f7;color:#657487;font-size:11px;border-radius:6px}
+  .nav-bottom{margin-top:auto;padding-top:26px}
+  .connection{margin:12px 18px 0;border-top:1px solid var(--line);padding:19px 6px 23px;display:flex;align-items:center;gap:11px}
+  .connection-icon{display:grid;place-items:center;position:relative;width:35px;height:35px;flex:none;border-radius:10px;background:var(--gray-soft);color:#627487}
+  .connection-icon:after{position:absolute;bottom:1px;right:0;content:"";width:8px;height:8px;background:#a6b0bc;border:2px solid white;border-radius:50%}
+  body.online .connection-icon:after{background:#18b389}
+  #serverStatus{font-weight:600;font-size:13px}
+  #versionPill{display:block;margin-top:1px;font-size:11px;color:var(--muted)}
+  #closeNav,#shade{display:none}
+  .shell{margin-left:var(--nav)}
+  .topbar{border-bottom:1px solid var(--line);padding:0 var(--pad);gap:12px;font-size:13px;color:var(--muted)}
+  #navToggle{margin-left:-7px}
+  .divider{height:17px;width:1px;background:var(--line);margin:0 5px}
+  .crumb-chevron{display:flex;color:#9ba7b4}
+  .crumb-chevron .ico{width:14px}
+  .page-name{color:#344457;font-weight:500}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:15px}
+  .top-actions .ico{width:17px;height:17px}
+  .pill,#progress{display:inline-flex;align-items:center;justify-content:center;border-radius:100px;gap:7px;background:#f0f4f7;color:#5f7186;
+    font-weight:500;font-size:12px;line-height:1.4;padding:6px 12px}
+  .pill:before,#progress:before{content:"";width:6px;height:6px;border-radius:50%;background:#93a2b3}
+  .pill.mock,.pill.offline,#progress.mock{background:#fff5e4;color:#a45c03}
+  .pill.mock:before,.pill.offline:before,#progress.mock:before{background:#ed9a21}
+  .pill.live,#progress.ready,#progress.done{background:var(--blue-soft);color:var(--deep)}
+  .pill.live:before,#progress.ready:before,#progress.done:before{background:#0bac91}
+  #progress.failed{background:var(--red-soft);color:var(--red)}
+  #progress.failed:before{background:var(--red)}
+  .pill:hover{box-shadow:0 0 0 2px var(--line)}
+  main{max-width:1480px;margin:0 auto;padding:clamp(23px,3.5vh,40px) var(--pad) 0}
+  .page-head,.card-head,.between,.dialog-head,.dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .page-head{margin-bottom:clamp(19px,2.7vh,30px)}
+  h1{letter-spacing:-.6px;font-size:clamp(25px,2.1vw,32px);line-height:1.35;font-weight:680}
+  #pageSub{font-size:14px;color:var(--muted);margin-top:6px}
+  #latestBtn,#returnBtn{height:37px;align-self:center}
+  .card,.panel:not(#panel-result){background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 3px 7px #223f5704,0 1px 2px #223f5704}
+  .panel{display:none;min-width:0}
+  .panel.active{display:block}
+  #panel-result.active{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:clamp(16px,1.7vw,28px);align-items:start}
+  .panel:not(#panel-result){padding:clamp(20px,2.5vw,36px)}
+  .card-head{height:62px;padding:0 var(--space);border-bottom:1px solid #e9eef2;flex:none}
+  h2{font-size:17px;line-height:1.45;display:flex;gap:10px;align-items:center;font-weight:650;letter-spacing:.1px}
+  h2 .ico{color:var(--blue);height:20px;width:20px;stroke-width:2}
+  #optionsMark{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+  .source,.results{min-width:0;display:flex;flex-direction:column}
+  .source{position:sticky;top:16px}
+  .input-body{display:flex;flex-direction:column;gap:19px;padding:var(--space)}
+  .stage{position:relative;height:var(--stage);border-radius:12px}
+  .dropzone{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+    background:#f5fbfa;border:1.5px dashed #82c9be;border-radius:inherit;padding:8px;
+    text-align:center;transition:background .15s,border .15s}
+  .dropzone:hover,.dropzone.drag{background:#ecfaf6;border-color:var(--blue)}
+  .folder{height:clamp(67px,8.5vh,98px);margin-bottom:7px;transition:transform .2s}
+  .dropzone:hover .folder{transform:translateY(-3px)}
+  .dropzone strong{font-weight:600;font-size:15px}
+  #dzFormat{color:var(--muted);font-size:12px;margin:5px 0 15px}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .file-btn{height:36px;min-height:34px;background:white;border:1px solid #99d6cc;box-shadow:0 1px 3px #133f3610;
+    border-radius:8px;font-weight:600;color:#007e6c}
+  .dropzone:hover .file-btn{border-color:var(--blue)}
+  #preview{height:100%;display:none;overflow:hidden;border-radius:inherit;background:#152431}
+  #preview img,#preview video{display:block;width:100%;height:100%;object-fit:contain}
+  #fileBar{position:absolute;inset:8px 8px auto;display:flex;align-items:center;gap:5px;pointer-events:none}
+  #fileName,#fileBar button{padding:0 9px;height:29px;color:white;background:#102532c7;font-size:12px;line-height:29px;border-radius:6px}
+  #fileName{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #fileBar button{pointer-events:auto;padding:0 7px}
+  #fileBar button:hover{background:#0a7d70}
+  #fileBar .ico{width:15px;height:15px}
+  .between{min-height:22px;margin-bottom:10px}
+  .between b,.scenario-field label{font-weight:600;font-size:14px}
+  #swapSamples{font-size:12px;gap:5px;padding:0}
+  #swapSamples .ico{width:14px;height:14px}
+  .sample-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .sample{height:clamp(76px,9.5vh,110px);position:relative;overflow:hidden;background:#d4e3ea;border-radius:9px;
+    isolation:isolate;color:white;text-shadow:0 1px 3px #0a223b55;align-items:end;font-size:12px;
+    font-weight:500;padding:0 4px 7px;letter-spacing:.4px}
+  .sample:after{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(0deg,#061828c7,transparent 64%)}
+  .sample img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .24s}
+  .sample[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:2px}
+  .sample:hover img{transform:scale(1.06)}
+  .select-shell{position:relative;margin-top:8px}
+  .select-shell .ico{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;width:17px;color:var(--muted)}
+  .select-shell .ico:first-child{left:13px}
+  .select-shell .ico:last-child{right:13px}
+  #scenario{appearance:none;padding:0 34px 0 40px;height:43px;font-size:14px}
+  #runBtn{height:46px;width:100%;font-size:15px;letter-spacing:.5px;gap:9px}
+  #runBtn .ico{width:16px;height:16px;fill:currentColor;stroke-width:1.3}
+  .results{align-self:stretch}
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:var(--space);margin-bottom:0;
+    padding:19px 0;border-radius:12px;background:#f7f9fb}
+  .metric{display:flex;gap:clamp(8px,1vw,15px);justify-content:center;align-items:center;line-height:1.3;color:var(--muted);font-size:12px}
+  .metric+.metric{border-left:1px solid #e2e9f0}
+  .metric-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px}
+  .metric-icon .ico{height:19px;width:19px}
+  .risk-ico{background:#fff0e2;color:#db7d29}
+  .calls-ico{background:#e9efff;color:#527adc}
+  .time-ico{background:#ddf5f0;color:#079582}
+  .metric b{color:var(--text);margin-top:6px;display:block;font-size:20px;line-height:1.14;font-weight:630;font-variant-numeric:tabular-nums}
+  .metric b small{font-weight:400;font-size:12px;margin-left:3px;color:var(--muted)}
+  .result-body{padding:0 var(--space);display:flex;flex-direction:column;flex:1;min-width:0}
+  #resultBanner:not(:empty){margin-top:17px}
+  .waiting{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;flex:1;min-height:265px;padding:16px 0 31px}
+  .scanner{width:clamp(175px,16vw,245px);max-width:95%;margin-bottom:18px}
+  .waiting strong{font-size:16px;font-weight:600;color:#34485c}
+  .waiting span{font-size:13px;color:#718196;margin-top:7px}
+  .busy .beam{animation:scan 1.8s ease-in-out infinite alternate}
+  @keyframes scan{from{transform:translateY(-29px)}to{transform:translateY(32px)}}
+  #demoNotice,.result-links{display:flex;align-items:center;gap:9px;margin:var(--space);margin-top:14px}
+  #demoNotice{padding:12px 15px;margin-top:0;background:#f5f8fb;color:#607389;font-size:12.5px;border-radius:9px}
+  #demoNotice>.ico{width:16px;height:16px;color:#7892a8}
+  #demoNotice button{margin-left:auto;color:var(--blue);font-size:12.5px;gap:2px}
+  #demoNotice button .ico{height:14px;width:14px}
+  .result-links{justify-content:flex-end}
+  footer{display:flex;align-items:center;justify-content:center;gap:6px;padding:20px 0;color:#6b7e90;font-size:12px;text-align:center}
+  footer .ico{width:15px;height:15px}
+
+  .field{margin:17px 0}
+  .field label,.bbox-grid label{display:block;color:#43566d;font-size:13px;font-weight:600;margin-bottom:7px}
+  input:not([type=checkbox]),select,textarea{width:100%;min-width:0;max-width:100%;padding:9px 12px;border:1px solid #d8e2e9;
+    border-radius:8px;background:white;outline:none;color:var(--text);transition:border-color .15s,box-shadow .15s}
+  input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #00857416}
+  ::placeholder{color:#8593a5}
+  textarea{min-height:88px;resize:vertical}
+  .row{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin-top:16px}
+  .row>div,.risk,.trace>div{min-width:0}
+  .hint,.empty{color:var(--muted);font-size:13.5px;line-height:1.85}
+  .hint{margin:0 0 20px}
+  .empty{padding:32px 15px;text-align:center;background:#f7fafb;border-radius:10px;margin:15px 0}
+  .kv dd,.risk dd,.trace,.ver,.banner{overflow-wrap:anywhere}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:6px;margin:13px 0;font-size:13px}
+  .kv dt,.risk dt{color:var(--muted)}
+  .kv dd,.risk dd{margin:0}
+  .banner{padding:12px 14px;border-radius:9px;line-height:1.75;font-size:13px;margin:10px 0}
+  .banner:first-child{margin-top:0}
+  .banner.info{background:#eef7fa;color:#275e68}
+  .banner.warn{background:var(--amber-soft);color:#8c5211}
+  .banner.err{background:var(--red-soft);color:var(--red)}
+  .table-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  .table-wrap table{min-width:520px;width:100%;border-collapse:collapse;font-size:13px}
+  .table-wrap th,.table-wrap td{padding:11px 13px!important;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+  .table-wrap tr:last-child td{border:0}
+  .table-wrap th{font-weight:600;white-space:nowrap;background:#f6f9fb;color:var(--muted)}
+  .table-wrap tr:hover td{background:#f9fbfc}
+  .event-table{min-width:780px!important}
+  .event-table button,.ver button{height:33px;padding:0 10px}
+  .event-detail{margin-top:23px;padding-top:18px;border-top:1px solid var(--line)}
+  .event-detail h3{font-size:16px;margin-bottom:12px}
+  .event-detail:focus{outline:none}
+  #bboxEditor:has(img:not([src])){display:none}
+  .bbox-editor{position:relative;max-width:760px;margin:16px auto;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#192738;line-height:0}
+  #bboxImage{width:100%;display:block;touch-action: none;user-select:none;cursor:crosshair}
+  #bboxSelection{display:none;position:absolute;pointer-events:none;border:2px solid #ffe366;background:#ffe36648;box-shadow:0 0 0 1px #1c263b66}
+  .bbox-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .bbox-grid label{font-variant-numeric:tabular-nums}
+  .risk{padding:16px 18px;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+  .risk h3{font-size:15px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:11px}
+  .risk dl{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px 10px;font-size:13px;line-height:1.7}
+  .risk:has(.badge.high){border-left:3px solid #eb7067}
+  .risk:has(.badge.medium){border-left:3px solid #eda450}
+  .risk:has(.badge.low){border-left:3px solid #55bea1}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--gray-soft);color:#4b5e76}
+  .badge.high{background:var(--red-soft);color:var(--red)}
+  .badge.medium,.badge.pending{background:var(--amber-soft);color:var(--amber)}
+  .badge.low,.badge.confirmed,.badge.resolved{background:var(--green-soft);color:var(--green)}
+  .badge.uncertain{background:var(--purple-soft);color:var(--purple)}
+  .badge.rejected{text-decoration:line-through}
+  .trace{position:relative;display:flex;gap:17px;padding:4px 0 22px;line-height:1.85}
+  .trace:not(:last-child):before{content:"";position:absolute;top:20px;bottom:-11px;left:5px;width:1px;background:#b7e4da}
+  .dot{background:var(--blue);height:11px;width:11px;border-radius:50%;margin-top:8px;box-shadow:0 0 0 4px var(--blue-soft);flex:none}
+  .trace b{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+  .trace span,.trace .conflict{font-size:13px;color:var(--muted)}
+  .trace .conflict{color:#256b60;background:#eef9f7;padding:5px 10px;border-radius:6px;margin-top:5px}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:12px;
+    background:#f7fafb;font:13px/1.85 Consolas,"Microsoft YaHei",monospace;color:#324b5f}
+  #versions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr))}
+  .ver{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:62px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px}
+  .ver.cur{order:-1;border-color:#8ed4c7;background:#f4fcfa;color:var(--deep);font-weight:600}
+  ol.changes{padding-left:20px;font-size:13px}
+  .spin{border:2px solid currentColor;border-top-color:transparent;border-radius:50%;width:15px;height:15px;animation:r .7s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  .switch,.field label.switch{padding:7px 0;display:flex;align-items:center;gap:9px;font-weight:400;margin:0;font-size:13.5px;color:var(--text)}
+  .switch input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+  .switch small{color:var(--muted);margin-left:auto}
+  #panel-settings,#panel-feedback{max-width:860px}
+  .env{border-top:1px solid var(--line);padding-top:20px;margin-top:22px}
+  .env h3,.dialog-body h3{font-size:15px;font-weight:600}
+  .env .hint{margin:0;font-size:13px}
+  #panel-settings .row,#panel-events .row{align-items:flex-end}
+  #panel-feedback #casePill{font-size:13px;color:var(--deep);margin-bottom:15px}
+  dialog{margin:auto;width:min(530px,93vw);max-height:90dvh;padding:0;border:none;border-radius:16px;color:var(--text);box-shadow:0 18px 65px #0f2a3d2e}
+  dialog[open]{display:flex;flex-direction:column}
+  dialog::backdrop{background:#10263766;backdrop-filter:blur(3px)}
+  body:has(dialog[open]){overflow:hidden}
+  .dialog-head,.dialog-foot{padding:16px 23px;border-bottom:1px solid var(--line)}
+  .dialog-foot{border:0;border-top:1px solid var(--line);justify-content:flex-end}
+  .dialog-body{padding:21px 24px;overflow:auto;font-size:13.5px}
+  .dialog-body h3:not(:first-child){margin-top:18px}
+  .dialog-body p{margin:6px 0;color:var(--muted)}
+  .dialog-body .field:last-child{margin:0}
+  #sensorEvents{min-height:82px;font:12.5px/1.6 Consolas,monospace}
+  #advanced small{font-size:11.5px}
+  #advanced .hint{font-size:12px}
+  .report-label{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:13px 0 3px}
+  .dialog-body>.field:first-child{margin-top:0}
+  .trace .conflict.attention{color:var(--amber);background:var(--amber-soft)}
+  .compat-list{margin:10px 0;display:grid;gap:10px}
+  .compat-item{border-top:1px solid var(--line);padding-top:10px;font-size:13px;overflow-wrap:anywhere}
+  .compat-item p{margin:6px 0}
+  .compat-item .badge{margin-left:8px}
+  .compat-item p:last-child{color:#405367}
+  #risks .table-wrap table{min-width:0}
+  #risks .table-wrap td,#risks .table-wrap th{padding:8px 6px!important;white-space:normal!important}
+  #risks .table-wrap table tr{vertical-align:top}
+  .stage.drag{outline:3px dashed var(--blue);outline-offset:3px}
+  .risk details{font-size:12.5px;color:var(--muted);margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+  .risk details dl{margin-top:8px}
+  .risk summary{color:#546a7e}
+  #fileName{max-width:calc(100% - 75px)}
+  #preview .empty{margin:0;background:none;color:white;padding-top:76px}
+  .page-head>div{flex:1}
+  @media (min-width: 1001px){
+    .collapsed{--nav:74px}
+    .collapsed .identity,.collapsed .tab,.collapsed .connection{justify-content:center;padding-left:0;padding-right:0}
+    .collapsed .tab span,.collapsed .connection div,.collapsed .brandname{display:none}
+    .collapsed .group-title{font-size:0;padding:10px 0 5px}
+    .collapsed .group-title:not(:first-child){border-top:1px solid var(--line);margin-top:12px}
+    .collapsed .tab:hover:after{content:attr(aria-label);font-size:11px;position:absolute;bottom:-9px;background:white;padding:0 2px}
   }
-  header {
-    padding: 22px 32px 18px; background: linear-gradient(135deg, #eef4ff, #ffffff);
-    border-bottom: 1px solid var(--line);
+  @media (max-height: 835px) and (min-width: 761px){
+    :root{--header:56px;--space:18px;--stage:clamp(186px,26vh,215px)}
+    .identity{height:70px}
+    .tab{min-height:40px}
+    .group-title{padding-top:17px}
+    .nav-bottom{padding-top:12px}
+    .connection{padding:15px 5px}
+    main{padding-top:20px}
+    h1{font-size:25px}
+    .page-head{margin-bottom:18px}
+    #pageSub{margin-top:4px;font-size:13px}
+    .card-head{height:55px}
+    .input-body{gap:15px}
+    .folder{height:61px;margin-bottom:4px}
+    #dzFormat{margin:3px 0 12px}
+    .sample{height:clamp(65px,9.7vh,80px)}
+    .between{margin-bottom:8px}
+    .select-shell{margin-top:6px}
+    #scenario{height:40px}
+    #runBtn{height:43px}
+    .metrics{padding:16px 0}
+    footer{padding:14px 0}
   }
-  header h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.2px; }
-  header p { margin: 0; color: var(--muted); font-size: 13px; }
-  .statusbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: var(--gray-soft); color: #334155; border: 1px solid var(--line);
+  @media (max-width: 1200px){
+    :root{--nav:190px;--pad:20px;--space:17px}
+    .identity{padding-left:16px;gap:8px}
+    .brandname{font-size:21px}
+    .tabs{padding:0 11px}
+    .metric-icon{height:30px;width:30px}
+    .metric-icon .ico{width:16px;height:16px}
+    #demoNotice{padding:10px}
+    .connection{margin-left:10px;margin-right:10px}
+    #versionPill{font-size:10px}
+    .sample-grid{gap:8px}
+    .metric{gap:7px}
+    .metric b{font-size:18px}
   }
-  .pill.live { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
-  .pill.mock { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
-  .pill.offline { background: var(--purple-soft); color: var(--purple); border-color: #ddd6fe; }
-  main { display: grid; grid-template-columns: 360px 1fr; gap: 18px; padding: 18px 32px 40px; align-items: start; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 18px; box-shadow: 0 6px 20px rgba(15, 23, 42, .045);
+  @media (max-width: 1000px){
+    :root{--nav:228px;--header:55px;--pad:18px}
+    .shell{margin-left:0}
+    #sidebar{visibility:hidden;transform:translateX(-105%)}
+    .nav-open #sidebar{visibility:visible;transform:translateX(0);box-shadow:6px 0 25px #10243522}
+    .nav-open{overflow:hidden}
+    #closeNav{display:inline-flex;margin-left:auto}
+    #shade{display:block;background:#0b1f3566;position:fixed;inset:0;z-index:8}
+    #panel-result.active{gap:13px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .connection{margin:12px 18px 0}
+    .top-actions{gap:10px}
+    .risk{padding:12px}
+    .metric-icon{display:none}
+    .metric{text-align:center}
+    #demoNotice{font-size:12px;gap:5px}
+    #demoNotice>.ico{display:none}
+    .source{position:static}
   }
-  .card + .card { margin-top: 16px; }
-  .card h2 { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
-  .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
-  .dropzone {
-    border: 2px dashed #cbd5e1; border-radius: 12px; padding: 24px 16px; text-align: center;
-    color: var(--muted); background: #f8fafc; cursor: pointer; transition: .15s;
+  @media (max-width: 760px){
+    :root{--stage:218px;--pad:16px}
+    .topbar{gap:6px}
+    .page-head{margin-bottom:16px}
+    .page-head>div{min-width:0}
+    .page-head #pageSub{font-size:13px;margin-right:-106px}
+    #latestBtn,#returnBtn{margin-top:1px;height:33px;align-self:flex-start;padding:0 11px}
+    #panel-result.active{grid-template-columns:minmax(0,1fr);gap:16px}
+    .source{position:static}
+    .input-body{gap:16px}
+    .sample{height:clamp(72px,18vw,106px)}
+    .metric-icon{display:grid}
+    .metric{text-align:left}
+    .card-head{height:55px}
+    .waiting{min-height:230px}
+    .scanner{width:145px;margin-bottom:12px}
+    footer{text-align:left;align-items:start}
+    footer .ico{margin-top:3px}
+    .row{gap:12px}
+    #results{scroll-margin-top:12px}
+    .results .banner{font-size:13px}
+    .sample-grid{gap:10px}
+    h2{font-size:16px}
+    .tab{min-height:40px}
+    .group-title{padding-top:15px}
   }
-  .dropzone:hover, .dropzone.drag { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
-  .dropzone:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .table-wrap:focus-visible {
-    outline: 3px solid #93c5fd; outline-offset: 2px;
+  @media (max-width: 640px){
+    :root{--pad:13px;--space:15px}
+    .topbar .crumb,.crumb-chevron,#help span{display:none}
+    .topbar{padding:0 17px}
+    .top-actions{gap:8px}
+    .pill{font-size:12px;padding:6px 10px}
+    .page-name{font-weight:600}
+    .input-body{gap:14px}
+    .card,.panel:not(#panel-result){border-radius:13px}
+    .panel:not(#panel-result){padding:16px}
+    .bbox-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kv,.risk dl{grid-template-columns:70px minmax(0,1fr)}
+    input:not([type=checkbox]),select,textarea{font-size:16px}
+    .switch small{display:none}
+    .metrics{padding:14px 0}
+    .metric-icon{display:none}
+    .metric{text-align:center}
+    .dialog-body{padding:16px}
+    .result-links{justify-content:space-between}
+    .result-links button{padding:0 11px}
+    .risk h3{font-size:14px}
+    .sample{font-size:12px}
+    #demoNotice{flex-wrap:wrap}
+    #reportText{padding:13px}
+    .ver{padding:8px;flex-wrap:wrap}
+    .nav-bottom{padding-top:12px}
   }
-  .dropzone strong { display: block; color: var(--text); margin-bottom: 6px; font-size: 14px; }
-  .dropzone.drag strong { color: var(--blue); }
-  #preview { margin-top: 12px; display: none; }
-  #preview img, #preview video { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
-  .field { margin-top: 12px; }
-  .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-  select, input[type=text], input[type=number], input[type=datetime-local], textarea {
-    width: 100%; max-width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
-    font: inherit; background: #fff; color: var(--text);
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   }
-  .row > div, .card, .panel, .risk { min-width: 0; }
-  .kv dd, .risk dd { overflow-wrap: anywhere; }
-  .table-wrap { max-width: 100%; overflow-x: auto; }
-  .table-wrap table { min-width: 520px; }
-  textarea { min-height: 92px; resize: vertical; }
-  .switch { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
-  .switch input { width: 15px; height: 15px; accent-color: var(--blue); }
-  .switch small { color: var(--muted); }
-  .sensor-fields { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #f8fafc; }
-  .sensor-fields summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: #334155; }
-  .sensor-fields textarea { min-height: 76px; font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
-  button {
-    border: 0; border-radius: 9px; padding: 9px 14px; cursor: pointer;
-    font-weight: 600; font-size: 13.5px; font-family: inherit; transition: .15s;
-  }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  .primary { background: var(--blue); color: #fff; width: 100%; margin-top: 14px; padding: 11px; }
-  .primary:hover:not(:disabled) { background: #1d4ed8; }
-  .secondary { background: var(--blue-soft); color: #1e40af; }
-  .secondary:hover:not(:disabled) { background: #dbeafe; }
-  .ghost { background: var(--gray-soft); color: #334155; border: 1px solid var(--line); }
-  .ghost:hover:not(:disabled) { background: #e2e8f0; }
-  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-  .metric { padding: 11px; border-radius: 11px; background: #f8fafc; border: 1px solid var(--line); text-align: center; }
-  .metric b { display: block; font-size: 20px; line-height: 1.2; }
-  .metric span { color: var(--muted); font-size: 11.5px; }
-  .banner {
-    padding: 11px 14px; border-radius: 11px; font-size: 13px; margin-bottom: 14px;
-    display: flex; gap: 9px; align-items: flex-start;
-  }
-  .banner.warn { background: var(--amber-soft); border: 1px solid #fde68a; color: #78350f; }
-  .banner.info { background: var(--blue-soft); border: 1px solid #bfdbfe; color: #1e3a8a; }
-  .banner.err { background: var(--red-soft); border: 1px solid #fecaca; color: #7f1d1d; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
-  .tab { background: var(--gray-soft); color: #334155; border: 1px solid var(--line); padding: 7px 13px; }
-  .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  .badge {
-    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
-    font-size: 11.5px; font-weight: 700; white-space: nowrap;
-  }
-  .high { background: var(--red-soft); color: var(--red); }
-  .medium { background: var(--amber-soft); color: var(--amber); }
-  .low { background: var(--green-soft); color: var(--green); }
-  .uncertain { background: var(--purple-soft); color: var(--purple); }
-  .simulated { background: var(--gray-soft); color: #475569; border: 1px dashed #cbd5e1; }
-  .rejected { background: var(--gray-soft); color: #64748b; text-decoration: line-through; }
-  .pending, .resolved { background: var(--blue-soft); color: #1e40af; }
-  .event-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  .event-table th, .event-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  .event-table th { color: var(--muted); font-weight: 600; white-space: nowrap; }
-  .event-table td { overflow-wrap: anywhere; }
-  .event-table button { min-height: 36px; padding: 6px 10px; }
-  .event-detail { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .event-detail h3 { margin: 0 0 10px; font-size: 15px; }
-  .bbox-editor {
-    position: relative; width: 100%; max-width: 760px; margin: 12px auto 0; overflow: hidden;
-    border: 1px solid var(--line); border-radius: 11px; background: #0f172a; line-height: 0;
-  }
-  #bboxImage { width: 100%; height: auto; display: block; touch-action: none; user-select: none; cursor: crosshair; }
-  #bboxSelection {
-    display: none; position: absolute; border: 2px solid #60a5fa; background: rgba(37, 99, 235, .18);
-    box-shadow: 0 0 0 1px rgba(15, 23, 42, .55); pointer-events: none;
-  }
-  .bbox-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-  .bbox-grid label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
-  .risk { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 11px; background: #fff; }
-  .risk h3 { margin: 0 0 9px; font-size: 14.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .risk dl { margin: 0; display: grid; grid-template-columns: 78px 1fr; gap: 4px 10px; font-size: 13px; }
-  .risk dt { color: var(--muted); }
-  .risk dd { margin: 0; }
-  .trace { display: flex; gap: 11px; padding: 11px 0; border-bottom: 1px dashed var(--line); }
-  .trace:last-child { border-bottom: 0; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); margin-top: 7px; flex: none; }
-  .trace b { display: block; font-size: 13.5px; }
-  .trace span { color: var(--muted); font-size: 12.5px; }
-  .trace .conflict { color: var(--amber); font-size: 12.5px; }
-  pre {
-    white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #e2e8f0;
-    padding: 14px; border-radius: 11px; font-size: 12.5px; max-height: 460px; overflow: auto;
-    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
-  }
-  .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; font-size: 13px; margin: 10px 0; }
-  .kv dt { color: var(--muted); }
-  .kv dd { margin: 0; }
-  ol.changes { margin: 8px 0 0; padding-left: 20px; font-size: 13px; }
-  ol.changes li { margin-bottom: 4px; }
-  .ver { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px;
-         border: 1px solid var(--line); border-radius: 9px; margin-top: 8px; font-size: 13px; }
-  .ver.cur { border-color: var(--blue); background: var(--blue-soft); }
-  .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid #fff;
-          border-top-color: transparent; border-radius: 50%; animation: r .7s linear infinite; }
-  @keyframes r { to { transform: rotate(360deg); } }
-  footer { padding: 0 32px 28px; color: var(--muted); font-size: 12.5px; }
-  @media (max-width: 1000px) {
-    main { grid-template-columns: 1fr; padding: 14px; }
-    header, footer { padding-left: 14px; padding-right: 14px; }
-  }
-  @media (max-width: 640px) {
-    body { font-size: 15px; }
-    .card { padding: 14px; }
-    .tabs { gap: 5px; }
-    .tab { flex: 1 1 calc(50% - 5px); min-height: 44px; padding: 8px; }
-    .bbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .event-table { min-width: 680px; }
-    .kv, .risk dl { grid-template-columns: 88px 1fr; }
-    button { min-height: 44px; }
-    select, input[type=text], input[type=number], input[type=datetime-local], textarea { font-size: 16px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  }
+
 </style>
 </head>
-<body>
-<header>
-  <h1>实验室危险场景识别与自进化 Agent</h1>
-  <p>三 Agent 协作 → 工具调用 → 证据复核 → 人工纠错 → 策略自进化，形成完整闭环。</p>
-  <div class="statusbar">
-    <span class="pill" id="modePill">检查运行环境…</span>
-    <span class="pill" id="versionPill">策略版本 —</span>
-    <span class="pill" id="casePill">纠错案例 0</span>
-    <span class="pill" id="eventPill">事件 0</span>
+<body data-page="result">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="ic-scan" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18M7 8h10M7 16h10"/></symbol>
+  <symbol id="ic-route" viewBox="0 0 24 24"><path d="M8 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM21 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8 5h8.5a3.5 3.5 0 1 1 0 7h-9a3.5 3.5 0 1 0 0 7H16"/></symbol>
+  <symbol id="ic-report" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8L14 2ZM14 2v6h6M8 12h8M8 16h5"/></symbol>
+  <symbol id="ic-events" viewBox="0 0 24 24"><path d="M9 5H6a2 2 0 0 0-2 2v13q0 2 2 2h12q2 0 2-2V7q0-2-2-2h-3M9 3h6v4H9zM8 14l3 3 5-6"/></symbol>
+  <symbol id="ic-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v7L4 19q-1 2 1 2h14q2 0 1-2l-6-9V3M7 15q3-1.5 5 0t5 0"/></symbol>
+  <symbol id="ic-bbox" viewBox="0 0 24 24"><path d="M6 4h12M20 6v12M18 20H6M4 18V6M2 2h4v4H2ZM18 2h4v4h-4ZM2 18h4v4H2ZM18 18h4v4h-4Z"/></symbol>
+  <symbol id="ic-feedback" viewBox="0 0 24 24"><path d="M10 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5M17 3a2.8 2.8 0 0 1 4 4l-9 9-5 1 1-5 9-9ZM15 5l4 4"/></symbol>
+  <symbol id="ic-versions" viewBox="0 0 24 24"><path d="M8.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm0 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM21 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM6 7.5v9M18.5 8.5c0 7-10 3-12 8"/></symbol>
+  <symbol id="ic-settings" viewBox="0 0 24 24"><path d="M10 2.5h4l.7 2.2 2 .9 2.3-1.1 2.5 3.8-1.8 1.9.2 2.8 1.8 1.8-2.4 4-2.5-.9-2.1 1.3-.5 2.3H9.8l-.5-2.3-2.1-1.3-2.5.9-2.4-4 1.8-1.8.2-2.8-1.8-1.9L5 4.5l2.3 1.1 2-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="ic-server" viewBox="0 0 24 24"><path d="M4 3h16q2 0 2 2v4q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM4 14h16q2 0 2 2v3q0 2-2 2H4q-2 0-2-2v-3q0-2 2-2ZM6 7h1M6 17.5h1"/></symbol>
+  <symbol id="ic-sidebar" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16"/></symbol>
+  <symbol id="ic-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="ic-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="ic-help" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14M12 17v.1"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.5v.1"/></symbol>
+  <symbol id="ic-media" viewBox="0 0 24 24"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 5-6 4 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z"/></symbol>
+  <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></symbol>
+  <symbol id="ic-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7m-2-7V5m0 6h6m3-4v5l3 2"/></symbol>
+  <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 15V3M6 9l6-6 6 6"/></symbol>
+  <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 15-4l3 3V4m0 5h-5M21 14a9 9 0 0 1-15 4l-3-3v5m0-5h5"/></symbol>
+  <symbol id="ic-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="ic-warning" viewBox="0 0 24 24"><path d="M10.2 4a2 2 0 0 1 3.6 0l8.1 14q1.5 3-2 3H4.1q-3.5 0-2-3ZM12 9v4m0 4v.1"/></symbol>
+  <symbol id="ic-cpu" viewBox="0 0 24 24"><path d="M6 5h12q1 0 1 1v12q0 1-1 1H6q-1 0-1-1V6q0-1 1-1ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M6 4.5q0-2 2-1l12 7q2 1.5 0 3l-12 7q-2 1-2-1Z"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6L12 2Zm-4 10 3 3 5-6"/></symbol>
+</defs></svg>
+<button type="button" id="shade" aria-label="收起导航" tabindex="-1" hidden></button>
+<aside id="sidebar" aria-label="功能导航">
+  <div class="identity">
+    <svg class="logo" viewBox="0 0 40 44" aria-hidden="true">
+      <path fill="#078F80" d="M20 1 38 8v13c0 10-9 17-18 22C11 38 2 31 2 21V8Z"/>
+      <path d="M16 10h8M17 10v8l-6.4 10.4Q9 31 12.8 31h14.4q3.8 0 2.2-2.6L23 18v-8" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M14.1 23.5Q18 21 21 23.3t5 .3L30 30H10Z" fill="#a2f5dc"/><circle cx="20" cy="20.5" r="1.2" fill="white"/>
+    </svg>
+    <div class="brandname">LabScope<span>实验室安全分析系统</span></div>
+    <button id="closeNav" class="icon-only" aria-label="关闭导航"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button>
   </div>
-</header>
-
-<main>
-  <div>
-    <section class="card">
-      <h2>1. 输入</h2>
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择图片或视频" aria-describedby="dzFormat dzHint">
-        <strong>点击选择，或把图片 / 视频拖到这里</strong>
-        <span id="dzFormat">支持 jpg / png / webp / bmp / gif / tiff / mp4 / mov / avi / mkv / webm</span><br>
-        <span id="dzHint" aria-live="polite">未选择文件</span>
-      </div>
-      <input type="file" id="fileInput" accept="image/*,video/*" aria-label="选择图片或视频文件" style="display:none" />
-      <div id="preview"></div>
-
-      <div class="field">
-        <label for="scenario">场景</label>
-        <select id="scenario">
-          <option value="chemistry_lab">高校化学 / 材料实验室（推荐）</option>
-          <option value="materials_lab">材料制备与表征实验室</option>
-          <option value="biology_lab">生物实验室</option>
-          <option value="machine_shop">金工实习车间</option>
-        </select>
-      </div>
-
-      <details class="sensor-fields">
-        <summary>传感器事件与观测时间（可选）</summary>
-        <div class="field">
-          <label for="observedAt">观测时间</label>
-          <input id="observedAt" type="datetime-local" step="1" />
-          <p class="hint" style="margin:6px 0 0;">留空时依次使用图片元数据、文件 mtime；填写后按该时间融合传感器事件。</p>
-        </div>
-        <div class="field">
-          <label for="sensorEvents">传感器事件 JSON</label>
-          <textarea id="sensorEvents" placeholder='[{"sensor_id":"gas-1","type":"gas_detector","value":"alarm","unit":"status","timestamp":"2026-12-11T15:00:00+08:00","zone":"fume_hood","severity":"high","source":"manual","quality":0.95}]'></textarea>
-          <p class="hint" style="margin:6px 0 0;">留空读取 reports/sensor_events.json；显式传入的数组优先，不会写入服务器文件。</p>
-        </div>
-      </details>
-
-      <div class="field">
-        <label>消融实验开关（用于对比评测）</label>
-        <label class="switch"><input type="checkbox" id="noRules" /> 关闭规则检索 <small>预期：漏报上升</small></label>
-        <label class="switch"><input type="checkbox" id="noMemory" /> 关闭案例记忆 <small>预期：同类错误重复出现</small></label>
-        <label class="switch"><input type="checkbox" id="noReview" /> 关闭证据复核 Agent <small>预期：误报显著上升</small></label>
-        <label class="switch"><input type="checkbox" id="noAgentTools" /> 关闭 Agent 自主工具调用 <small>预期：证据薄弱处判断变差</small></label>
-      </div>
-
-      <button class="primary" id="runBtn">运行分析</button>
-
-      <div class="metrics">
-        <div class="metric"><b id="mRisk">0</b><span>风险条目</span></div>
-        <div class="metric"><b id="mCalls">0</b><span>模型调用</span></div>
-        <div class="metric"><b id="mMs">—</b><span>耗时 (ms)</span></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>运行环境</h2>
-      <dl class="kv" id="envKv">
-        <dt>模式</dt><dd>—</dd>
-        <dt>接口地址</dt><dd>—</dd>
-        <dt>模型</dt><dd>—</dd>
-      </dl>
-      <p class="hint" id="envTip">若显示“模拟模式”，说明未配置 API Key，结果仅供演示流程。</p>
-    </section>
+  <div class="tabs" role="tablist" aria-label="功能页面" aria-orientation="vertical">
+    <div class="group-title">分析工作台</div>
+    <button class="tab active" aria-label="场景分析" title="场景分析" role="tab" aria-selected="true" aria-controls="panel-result" id="tab-result" data-panel="result" tabindex="0"><svg aria-hidden="true" class="ico"><use href="#ic-scan"/></svg><span>场景分析</span></button>
+    <button class="tab" aria-label="Agent 过程" title="Agent 过程" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg><span>Agent 过程</span></button>
+    <button class="tab" aria-label="分析报告" title="分析报告" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report" data-panel="report" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg><span>分析报告</span></button>
+    <div class="group-title">安全管理</div>
+    <button class="tab" aria-label="事件复核" title="事件复核" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-panel="events" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg><span>事件复核</span><span class="count" id="eventPill" hidden></span></button>
+    <button class="tab" aria-label="试剂登记" title="试剂登记" role="tab" aria-selected="false" aria-controls="panel-inventory" id="tab-inventory" data-panel="inventory" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-flask"/></svg><span>试剂登记</span></button>
+    <div class="group-title">模型优化</div>
+    <button class="tab" aria-label="框选纠错" title="框选纠错" role="tab" aria-selected="false" aria-controls="panel-bbox" id="tab-bbox" data-panel="bbox" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-bbox"/></svg><span>框选纠错</span></button>
+    <button class="tab" aria-label="纠错反馈" title="纠错反馈" role="tab" aria-selected="false" aria-controls="panel-feedback" id="tab-feedback" data-panel="feedback" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-feedback"/></svg><span>纠错反馈</span></button>
+    <button class="tab" aria-label="策略版本" title="策略版本" role="tab" aria-selected="false" aria-controls="panel-versions" id="tab-versions" data-panel="versions" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-versions"/></svg><span>策略版本</span></button>
+    <div class="nav-bottom"><button class="tab" aria-label="模型设置" title="模型设置" role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-panel="settings" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-settings"/></svg><span>模型设置</span></button></div>
   </div>
-
-  <section class="card">
-    <div class="tabs" role="tablist" aria-label="分析结果页面">
-      <button class="tab active" role="tab" aria-selected="true" aria-controls="panel-result" id="tab-result" data-panel="result">识别结果</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1">Agent 过程</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-inventory" id="tab-inventory" data-panel="inventory" tabindex="-1">试剂登记表</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-panel="events" tabindex="-1">事件与人工复核</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-bbox" id="tab-bbox" data-panel="bbox" tabindex="-1">YOLO 框选纠错</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-feedback" id="tab-feedback" data-panel="feedback" tabindex="-1">人工纠错与自进化</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-versions" id="tab-versions" data-panel="versions" tabindex="-1">策略版本</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-panel="settings" tabindex="-1">模型设置</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report" data-panel="report" tabindex="-1">报告导出</button>
+  <div class="connection">
+    <span class="connection-icon"><svg aria-hidden="true" class="ico"><use href="#ic-server"/></svg></span>
+    <div><b id="serverStatus">正在连接</b><span id="versionPill">策略版本 —</span></div>
+  </div>
+</aside>
+<div class="shell">
+  <header class="topbar">
+    <button type="button" id="navToggle" class="icon-only" aria-label="切换导航" aria-controls="sidebar" aria-expanded="true"><svg aria-hidden="true" class="ico"><use href="#ic-sidebar"/></svg></button>
+    <span class="divider"></span>
+    <span class="crumb" id="category">分析工作台</span>
+    <span class="crumb-chevron"><svg aria-hidden="true" class="ico"><use href="#ic-right"/></svg></span>
+    <span class="page-name" id="crumbName">场景分析</span>
+    <div class="top-actions">
+      <button type="button" id="modePill" class="pill" data-go="settings" title="查看模型设置">检查运行环境…</button>
+      <span class="divider"></span>
+      <button type="button" id="help" class="text-btn" aria-label="使用帮助"><svg aria-hidden="true" class="ico"><use href="#ic-help"/></svg><span>使用帮助</span></button>
     </div>
-
-    <div class="panel active" id="panel-result" role="tabpanel" aria-labelledby="tab-result" tabindex="0">
-<div id="resultBanner"></div>
-      <div id="risks"><p class="empty">点击左侧「运行分析」开始。</p></div>
+  </header>
+  <main>
+    <div class="page-head">
+      <div><h1 id="pageTitle">场景分析</h1><p id="pageSub">上传图片或视频，查看风险证据和处理建议。</p></div>
+      <button class="ghost" id="latestBtn"><svg aria-hidden="true" class="ico"><use href="#ic-history"/></svg><span>最近分析</span></button>
+      <button class="ghost" id="returnBtn" data-go="result" hidden><svg aria-hidden="true" class="ico"><use href="#ic-back"/></svg> 返回分析</button>
     </div>
+    <div id="panel-result" role="tabpanel" aria-labelledby="tab-result" class="panel active" tabindex="0">
+      <section class="card source">
+        <div class="card-head"><h2><svg aria-hidden="true" class="ico"><use href="#ic-media"/></svg> 分析素材</h2>
+          <button id="advancedBtn" class="text-btn" aria-haspopup="dialog"><svg aria-hidden="true" class="ico"><use href="#ic-sliders"/></svg> 高级设置<span id="optionsMark" hidden></span></button>
+        </div>
+        <div class="input-body">
+          <div class="stage">
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="选择图片或视频" aria-describedby="dzFormat dzHint">
+              <svg class="folder" viewBox="0 0 144 96" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="back" x2="1" y2="1"><stop stop-color="#22bdaa"/><stop offset="1" stop-color="#008a7f"/></linearGradient>
+    <linearGradient id="flap" x2=".2" y2="1"><stop stop-color="#85ecda"/><stop offset=".5" stop-color="#49d1bb"/><stop offset="1" stop-color="#16ad98"/></linearGradient>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#daf9f5"/></linearGradient>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#d1fff8"/><stop offset="1" stop-color="#43b9aa"/></linearGradient>
+    <radialGradient id="drop"><stop stop-color="#0c766e" stop-opacity=".22"/><stop offset="1" stop-color="#0c766e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="72" cy="84" rx="54" ry="8" fill="url(#drop)"/>
+  <g transform="rotate(-4 72 48)">
+    <path d="M27 28q0-7 7-7h20q5 0 8 4l5 6h42q7 0 7 7v36q0 7-7 7H36q-7 0-7-7Z" fill="url(#back)"/>
+    <g transform="rotate(-9 65 42)">
+      <rect x="41" y="24" width="57" height="42" rx="5" fill="#cafff5" stroke="#70dbcd"/>
+      <path d="M46 29h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(13 81 40)">
+      <rect x="54" y="13" width="56" height="48" rx="6" fill="url(#paper)" stroke="#9ce4da"/>
+      <rect x="59" y="18" width="46" height="34" rx="3" fill="#dbf4f8"/>
+      <circle cx="94" cy="26" r="4.6" fill="#ffca69"/>
+      <path d="M59 42 72 29q1-1 3 .3L89 44l7-6 9 6v8H59Z" fill="#5abbb7"/>
+      <path d="m74 49 14-13q2-2 4 0l13 9v8H74Z" fill="#8adeca"/>
+    </g>
+    <path d="M27 42q-2-5 4-5h22q4 0 8 4l3 3h50q6 0 5 6l-5 25q-1 7-8 7H40q-7 0-8-7Z" fill="url(#flap)" stroke="url(#fade)" stroke-width="1.5"/>
+    <path d="M61 60h22M65 66h14" stroke="white" opacity=".8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M18 38v8m-4-4h8m101-24v9m-4.5-4.5h9" stroke="#70d2c3" stroke-linecap="round" stroke-width="2.4"/>
+  <circle cx="33" cy="12" r="2.7" fill="#adebde"/><circle cx="129" cy="63" r="3" fill="#88dfd2"/>
+</svg>
 
-    <div class="panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" tabindex="0">
-      <p class="hint">这里展示每个 Agent 的输入摘要、输出摘要、工具调用与冲突/降级记录 —— 报告中“Agent 协作机制”章节可直接引用。</p>
+              <strong>拖拽图片或视频到此处</strong>
+              <span id="dzFormat" title="图片 jpg / png / webp / bmp / gif / tiff，视频 mp4 / mov / avi / mkv / webm">支持 JPG、PNG、MP4 等格式，须小于 64 MB</span>
+              <span class="file-btn"><svg aria-hidden="true" class="ico"><use href="#ic-upload"/></svg> 选择文件</span>
+            </div>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,.mp4,.mov,.avi,.mkv,.webm" aria-label="选择图片或视频文件" hidden>
+            <span id="dzHint" aria-live="polite" class="visually-hidden">未选择文件</span>
+            <div id="preview"></div>
+            <div id="fileBar" hidden>
+              <span id="fileName"></span>
+              <button id="replaceFile" title="更换文件" aria-label="更换文件"><svg aria-hidden="true" class="ico"><use href="#ic-refresh"/></svg></button>
+              <button id="removeFile" title="移除素材" aria-label="移除素材"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button>
+            </div>
+          </div>
+          <div class="examples">
+            <div class="between"><b>试用样例</b><button class="text-btn" id="swapSamples"><svg aria-hidden="true" class="ico"><use href="#ic-refresh"/></svg> 换一组</button></div>
+            <div class="sample-grid" id="sampleGrid"></div>
+          </div>
+          <div class="scenario-field">
+            <label for="scenario">分析场景</label>
+            <div class="select-shell"><svg aria-hidden="true" class="ico"><use href="#ic-flask"/></svg>
+              <select id="scenario">
+                <option value="chemistry_lab">高校化学 / 材料实验室</option>
+                <option value="materials_lab">材料制备与表征实验室</option>
+                <option value="biology_lab">生物实验室</option>
+                <option value="machine_shop">金工实习车间</option>
+              </select>
+              <svg aria-hidden="true" class="ico"><use href="#ic-down"/></svg>
+            </div>
+          </div>
+          <button class="primary" id="runBtn"><svg aria-hidden="true" class="ico"><use href="#ic-play"/></svg> 运行分析</button>
+        </div>
+      </section>
+      <section class="card results" id="results" aria-label="分析结果">
+        <div class="card-head"><h2><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg> 分析结果</h2><span id="progress" role="status">等待分析</span></div>
+        <div class="metrics">
+          <div class="metric"><span class="metric-icon risk-ico"><svg aria-hidden="true" class="ico"><use href="#ic-warning"/></svg></span><div><span>风险条目</span><b id="mRisk">—</b></div></div>
+          <div class="metric"><span class="metric-icon calls-ico"><svg aria-hidden="true" class="ico"><use href="#ic-cpu"/></svg></span><div><span>模型调用</span><b id="mCalls">—</b></div></div>
+          <div class="metric"><span class="metric-icon time-ico"><svg aria-hidden="true" class="ico"><use href="#ic-clock"/></svg></span><div><span>分析耗时</span><b id="mMs">—</b></div></div>
+        </div>
+        <div class="result-body">
+          <div id="resultBanner"></div>
+          <div class="waiting" id="waiting">
+
+<svg class="scanner" viewBox="0 0 260 176" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="glass" x1="0" x2=".85" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e6f5fa"/></linearGradient>
+    <linearGradient id="liquid" x2="1" y2=".8"><stop stop-color="#b8f4e6"/><stop offset="1" stop-color="#61d4c2"/></linearGradient>
+    <linearGradient id="laser"><stop stop-color="#00b395" stop-opacity="0"/><stop offset=".28" stop-color="#00b395"/><stop offset=".72" stop-color="#00b395"/><stop offset="1" stop-color="#00b395" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sheet" x2="0" y2="1"><stop stop-color="#6ee3ce" stop-opacity="0"/><stop offset="1" stop-color="#6ee3ce" stop-opacity=".28"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#e2f7f6"/><stop offset="1" stop-color="#f3fbfa" stop-opacity=".1"/></radialGradient>
+    <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle r=".95" cx="1" cy="1" fill="#d2e7e8"/></pattern>
+  </defs>
+  <ellipse cx="130" cy="88" rx="130" ry="86" fill="url(#halo)"/>
+  <circle cx="130" cy="89" r="79" fill="url(#grid)"/>
+  <ellipse cx="130" cy="146" rx="65" ry="8" fill="#c0e8e6" opacity=".35"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M83 35H69q-6 0-6 6v14m114-20h14q6 0 6 6v14M63 120v14q0 6 6 6h14m94 0h14q6 0 6-6v-14" stroke="#7acbc3" stroke-width="3.2"/>
+    <g stroke="#93bbca" stroke-width="2">
+      <path d="M116 49v28l-25 43q-7 13 7 13h64q14 0 7-13l-25-43V49" fill="url(#glass)"/>
+      <rect x="110" y="41" width="40" height="10" rx="5" fill="#f6fbfe"/>
+      <path d="M122 56v18m26 8h-7m13 10h-14M160 102h-7" opacity=".74"/>
+    </g>
+    <path d="M108 101q11-6 23-1t20 0l13 22q3 6-4 6h-60q-7 0-4-6Z" fill="url(#liquid)"/>
+    <path d="M108 101q11-6 23-1t20 0" stroke="#54cbb8" stroke-width="1.8"/>
+    <circle cx="118" cy="111" r="3.4" fill="#fff" opacity=".9"/><circle cx="134" cy="118" r="4" fill="#fff" opacity=".7"/>
+    <circle cx="127" cy="88" r="4" stroke="#80d3c5" stroke-width="2"/>
+    <circle cx="130" cy="26" r="4.3" fill="#ccf4e8" stroke="#78cebd" stroke-width="1.6"/>
+    <circle cx="141" cy="12" r="3.4" fill="#b1e7e1"/><circle cx="119" cy="15" r="1.9" fill="#8cdace"/>
+    <path d="M42 64v10m-5-5h10M219 105v8m-4-4h8M170 61h8m-4-4v8" stroke="#abd6db" stroke-width="2.3"/>
+    <circle cx="38" cy="118" r="3.3" stroke="#c7dfe6" stroke-width="2"/>
+    <circle cx="224" cy="48" r="3" fill="#a4e6d9"/>
+    <g class="beam"><path fill="url(#sheet)" d="M64 55h132v32H64Z"/><path d="M47 87h166" stroke="url(#laser)" stroke-width="2.2"/></g>
+  </g>
+</svg>
+
+            <strong id="emptyTitle">暂无分析结果</strong>
+            <span id="emptyText">选择素材并运行分析，结果将在这里显示</span>
+          </div>
+          <div id="risks"></div>
+        </div>
+        <div id="demoNotice" hidden><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg><span id="demoText">当前为模拟模式，结果仅供流程演示。</span><button class="text-btn" data-go="settings">配置模型 <svg aria-hidden="true" class="ico"><use href="#ic-right"/></svg></button></div>
+        <div class="result-links" id="resultLinks" hidden>
+          <button class="ghost" data-go="trace"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg> Agent 过程</button>
+          <button class="secondary" data-go="report"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg> 查看报告</button>
+        </div>
+      </section>
+    </div>
+        <div class="panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" tabindex="0">
+
       <div id="traces"><p class="empty">暂无执行记录。</p></div>
     </div>
 
     <div class="panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory" tabindex="0">
-      <p class="hint">识别不出的试剂在这里人工登记一次，之后一直记得：按名称/别名匹配，不按位置；
-        登记表会注入识别提示词，并用于下面的相容性检查。只增不自动删。</p>
+      <p class="hint">按名称或别名匹配试剂。登记信息会用于提示词和相容性检查。</p>
       <div class="row">
         <div style="flex:1; min-width:150px;">
           <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">名称（必填）</label>
@@ -344,7 +659,7 @@
     </div>
 
     <div class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabindex="0">
-      <p class="hint">每次分析的发现会进入 SQLite 事件库。确认、驳回和处置都会留下复核人与记录；旧报告首次打开时自动补录。</p>
+      <p class="hint">确认、驳回和处置操作均会记录复核人和时间，原始报告保留。</p>
       <div class="row" style="margin-top:0;">
         <div style="flex:1;min-width:140px;">
           <label for="eventStatus" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">事件状态</label>
@@ -403,7 +718,7 @@
     </div>
 
     <div class="panel" id="panel-bbox" role="tabpanel" aria-labelledby="tab-bbox" tabindex="0">
-      <p class="hint">在当前报告的源图片上拖动框选；视频先选一个已抽取帧。坐标会换算成原图像素，再写入现有 YOLO 纠错记录，确认后才会生效。</p>
+      <p class="hint">在画面上拖动鼠标框选目标。视频需先选择一帧，提交后的坐标按原图保存，确认后生效。</p>
       <div id="bboxReportInfo" class="banner info">请先运行一次分析，再打开此页。</div>
       <div class="field" id="bboxFrameField" style="display:none;">
         <label for="bboxFrame">视频抽帧</label>
@@ -442,7 +757,7 @@
     </div>
 
     <div class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" tabindex="0">
-      <p class="hint">把系统判错的条目改对，系统会把它沉淀成案例记忆，并据此生成一份<b>有实质差异</b>的新策略草案。</p>
+      <div id="casePill"></div>
       <div class="field">
         <label>要纠正的风险类型</label>
         <select id="fbOriginal"></select>
@@ -451,39 +766,39 @@
         <div style="flex:1; min-width:180px;">
           <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">正确的风险类型</label>
           <select id="fbCorrect">
-            <option value="normal">normal（实际正常，属误报）</option>
-            <option value="ppe_missing">ppe_missing</option>
-            <option value="reagent_management">reagent_management</option>
-            <option value="flammable_near_heat">flammable_near_heat</option>
-            <option value="food_or_drink">food_or_drink</option>
-            <option value="spill_or_obstruction">spill_or_obstruction</option>
+            <option value="normal">实际正常（误报）</option>
+            <option value="ppe_missing">个人防护缺失</option>
+            <option value="reagent_management">试剂管理异常</option>
+            <option value="flammable_near_heat">热源附近易燃物</option>
+            <option value="food_or_drink">实验区饮食</option>
+            <option value="spill_or_obstruction">洒漏或通道阻塞</option>
           </select>
         </div>
         <div style="flex:1; min-width:140px;">
           <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">正确等级</label>
           <select id="fbSeverity">
-            <option value="low">low</option>
-            <option value="medium">medium</option>
-            <option value="high">high</option>
-            <option value="uncertain">uncertain</option>
+            <option value="low">低风险</option>
+            <option value="medium">中风险</option>
+            <option value="high">高风险</option>
+            <option value="uncertain">不确定</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label>纠错说明（必填，将作为进化依据写入策略 change_log）</label>
-        <textarea id="fbNote">画面中是水杯放置在实验台边缘，不是未佩戴护目镜。请把这类样本记为 food_or_drink，并避免把透明容器误判为 PPE 缺失。</textarea>
+        <label>纠错说明（必填，将写入策略变更记录）</label>
+        <textarea id="fbNote" placeholder="请描述画面证据、系统判断与正确结论的差异。" required></textarea>
       </div>
       <button class="secondary" id="fbBtn">提交纠错并生成策略草案</button>
       <div id="fbResult"></div>
     </div>
 
     <div class="panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" tabindex="0">
-      <p class="hint">策略版本可晋升、可回退。评测变差时回退到旧版本，是自进化闭环的一部分。</p>
+
       <div id="versions"></div>
     </div>
 
     <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0">
-      <p class="hint">支持 OpenAI 兼容接口。环境变量优先级高于此处保存的配置；API Key 仅保存在本机，不在页面回显明文。</p>
+      <p class="hint">API Key 仅保存在本机。环境变量优先于此处保存的设置。</p>
       <div class="field" style="margin-top:0;">
         <label for="setProvider">服务商预设</label>
         <select id="setProvider">
@@ -501,6 +816,14 @@
       </div>
       <div class="row"><button class="secondary" id="saveSettings">保存设置</button><button class="ghost" id="testSettings">测试连接</button></div>
       <div id="settingsMsg" aria-live="polite"></div>
+      <div class="env"><h3>运行环境</h3>
+      <dl class="kv" id="envKv">
+        <dt>模式</dt><dd>—</dd>
+        <dt>接口地址</dt><dd>—</dd>
+        <dt>模型</dt><dd>—</dd>
+      </dl>
+      <p class="hint" id="envTip">若显示“模拟模式”，说明未配置 API Key，结果仅供演示流程。</p>
+      </div>
     </div>
 
     <div class="panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" tabindex="0">
@@ -512,13 +835,51 @@
       <div id="twinBox"></div>
       <pre id="reportText">暂无报告。</pre>
     </div>
-  </section>
-</main>
 
-<footer>
-  免责声明：本系统用于教学与辅助分析，识别结果必须人工复核；“未识别到风险”不等于“场景安全”。
-  模拟模式输出不构成任何真实识别结论。
-</footer>
+    <footer><svg aria-hidden="true" class="ico"><use href="#ic-shield"/></svg> <span>本系统仅用于教学与辅助分析，结果须经人工复核。未识别到风险不代表场景安全。</span></footer>
+  </main>
+</div>
+<dialog id="advanced" aria-labelledby="advTitle">
+  <div class="dialog-head"><h2 id="advTitle"><svg aria-hidden="true" class="ico"><use href="#ic-sliders"/></svg> 高级设置</h2><button class="icon-only" data-close aria-label="关闭设置"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
+  <div class="dialog-body">
+            <div class="field">
+          <label for="observedAt">观测时间</label>
+          <input id="observedAt" type="datetime-local" step="1" />
+          <p class="hint" style="margin:6px 0 0;">可手动指定素材的拍摄时间，与传感器记录对齐。留空时读取图片元数据或文件修改时间。</p>
+        </div>
+        <div class="field">
+          <label for="sensorEvents">传感器事件 JSON</label>
+          <textarea id="sensorEvents" placeholder='粘贴 JSON 数组，例如 [{"sensor_id":"gas-1","type":"gas_detector","value":"alarm","timestamp":"2026-12-11T15:00:00+08:00"}]'></textarea>
+          <p class="hint" style="margin:6px 0 0;">只用于本次分析。留空时读取 reports/sensor_events.json。</p>
+        </div>
+<h3>消融实验</h3>
+<p class="hint">仅在对比评测时勾选要关闭的功能，默认全部开启。</p>
+<div class="field">
+        <label class="switch"><input type="checkbox" id="noRules" /> 关闭规则检索 <small>预期：漏报上升</small></label>
+        <label class="switch"><input type="checkbox" id="noMemory" /> 关闭案例记忆 <small>预期：同类错误重复出现</small></label>
+        <label class="switch"><input type="checkbox" id="noReview" /> 关闭证据复核 Agent <small>预期：误报显著上升</small></label>
+        <label class="switch"><input type="checkbox" id="noAgentTools" /> 关闭 Agent 自主工具调用 <small>预期：证据薄弱处判断变差</small></label>
+      </div>
+
+
+  </div>
+  <div class="dialog-foot"><button class="ghost" id="defaults">恢复默认</button><button class="primary" data-close>完成</button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="dialog-head"><h2 id="guideTitle"><svg aria-hidden="true" class="ico"><use href="#ic-help"/></svg> 使用帮助</h2><button class="icon-only" data-close aria-label="关闭帮助"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
+  <div class="dialog-body">
+    <h3>1. 选择素材</h3>
+    <p>点击样例，或拖入一张图片或一段短视频。文件须小于 64 MB。</p>
+    <p>图片支持 JPG、PNG、WEBP、BMP、GIF 和 TIFF。视频支持 MP4、MOV、AVI、MKV 和 WEBM，视频分析需要本机安装 OpenCV。</p>
+    <h3>2. 运行分析</h3>
+    <p>选择场景，点击“运行分析”。需要关联传感器数据或对比不同策略时，打开“高级设置”。</p>
+    <p class="banner warn">模拟模式根据文件名演示流程，不能判断画面是否存在风险。使用云端模型时，素材会发送至配置的服务商。</p>
+    <h3>3. 复核与导出</h3>
+    <p>在“Agent 过程”查看调用记录，在“事件复核”确认或驳回条目。“分析报告”支持下载 Markdown 和 JSON。</p>
+    <p>点击“最近分析”可恢复最近一份本地报告。试用样例来自项目自带的合成图片。</p>
+  </div>
+  <div class="dialog-foot"><button class="primary" data-close>知道了</button></div>
+</dialog>
 
 <script>
 const state = {
@@ -529,7 +890,7 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 const RISK_LABELS = {
-  ppe_missing: 'PPE 缺失',
+  ppe_missing: '个人防护缺失',
   reagent_management: '试剂管理异常',
   flammable_near_heat: '热源附近易燃物',
   food_or_drink: '实验区饮食',
@@ -587,8 +948,215 @@ async function api(url, options = {}) {
   return data;
 }
 
+/* 导航、输入和运行状态 */
+const pages = {
+  result: ['分析工作台', $('pageSub').textContent],
+  trace: ['分析工作台', '按执行顺序查看各个 Agent 的判断、工具调用与分歧。'],
+  report: ['分析工作台', '预览分析报告，导出 Markdown 或 JSON，也可以生成示意推演。'],
+  events: ['安全管理', '筛选历史事件，复核原始判断并记录现场处置。'],
+  inventory: ['安全管理', '登记试剂的名称、危害类别和存放位置，查看相容性提醒。'],
+  bbox: ['模型优化', '在原图或视频帧中框选目标，提交需要修正的 YOLO 标签。'],
+  feedback: ['模型优化', '纠正风险判断，生成可供团队审核的新策略草案。'],
+  versions: ['模型优化', '查看现行策略和历史版本，确认后可切换或回退。'],
+  settings: ['系统设置', '配置视觉模型接口，查看当前运行环境。']
+};
+const examples = [
+  ['ppe_coat_02', '个人防护'], ['reagent_02', '试剂管理'], ['flammable_01', '热源操作'],
+  ['spill_02', '液体洒漏'], ['food_03', '实验区饮食'], ['obstruction_01', '通道障碍']
+];
+const narrow = matchMedia('(max-width: 1000px)');
+const mobile = matchMedia('(max-width: 760px)');
+const idleRun = $('runBtn').innerHTML;
+const hint = $('dzHint').textContent;
+let sampleGroup = 0;
+function showSamples() {
+  $('sampleGrid').innerHTML = examples.slice(sampleGroup, sampleGroup + 3).map(([name,title]) =>
+    `<button type="button" class="sample" data-sample="${name}" aria-pressed="${name+'.png' === state.file?.name}" title="选用${title}样例">
+       <img alt="" src="examples/${name}.png">${title}
+     </button>`).join('');
+}
+function lockInput(locked) {
+  $('latestBtn').disabled = locked || !state.live;
+  for (const id of ['scenario','fileInput','swapSamples','replaceFile','removeFile','advancedBtn','runBtn']) $(id).disabled=locked;
+  $('sampleGrid').querySelectorAll('button').forEach(b=>b.disabled=locked);
+  $('dropzone').setAttribute('aria-disabled',String(locked));
+  $('dropzone').inert=locked;
+}
+async function useSample(button) {
+  if ($('runBtn').disabled) return;
+  lockInput(true);
+  try {
+    const img = button.querySelector('img');
+    const response = await fetch(img.src);
+    if (!response.ok) throw new Error();
+    const blob = await response.blob();
+    setFile(new File([blob],button.dataset.sample+'.png',{type:'image/png'}));
+  } catch {
+    showResultError('样例加载失败，请确认项目服务已启动，或选择本地图片。');
+  } finally { lockInput(false); }
+}
+function setNav(open) {
+  document.body.classList.toggle('nav-open',narrow.matches && open);
+  $('shade').hidden = !open || !narrow.matches;
+  $('navToggle').setAttribute('aria-expanded',String(narrow.matches ? open : !document.body.classList.contains('collapsed')));
+  document.querySelector('.shell').inert = narrow.matches && open;
+  if (open && narrow.matches) $('closeNav').focus();
+}
+function switchPage(tab) {
+  const page = tab.dataset.panel;
+  if (document.body.dataset.page !== page) window.scrollTo(0,0);
+  document.body.dataset.page=page;
+  $('category').textContent=pages[page][0];
+  $('pageSub').textContent=pages[page][1];
+  $('pageTitle').textContent = $('crumbName').textContent = tab.getAttribute('aria-label');
+  document.title = $('pageTitle').textContent + ' · LabScope';
+  $('latestBtn').hidden = page !== 'result';
+  $('returnBtn').hidden = page === 'result';
+  if (narrow.matches) setNav(false);
+}
+function setStatus(title, kind = '') {
+  $('progress').className=kind;
+  $('progress').textContent=title;
+}
+function setWaiting(title, text) {
+  $('waiting').hidden = false;
+  $('emptyTitle').textContent=title;
+  $('emptyText').textContent=text;
+}
+function focusResult(){
+  if(mobile.matches) $('results').scrollIntoView({block:'start'});
+}
+function clearReport() {
+  state.report=null;
+  state.bboxLoadToken++;
+  for (const id of ['resultBanner','risks','twinBox','fbResult','bboxResult','fbOriginal']) $(id).replaceChildren();
+  $('traces').innerHTML='<p class="empty">请先在“场景分析”中运行一次分析。</p>';
+  $('reportText').textContent='暂无报告。请先运行分析，或在“场景分析”中打开最近分析。';
+  $('fbNote').value='';
+  $('resultLinks').hidden=true;
+  $('demoNotice').hidden=state.real === true;
+  for (const id of ['mRisk','mCalls','mMs']) $(id).textContent='—';
+  for (const id of ['dlMd','dlJson','twinBtn','fbBtn']) $(id).disabled=true;
+  if(state.file){
+    setStatus('素材就绪','ready');
+    setWaiting('素材已就绪','确认分析场景后，点击“运行分析”');
+  }else{
+    setStatus('等待分析');
+    setWaiting('暂无分析结果','选择素材并运行分析，结果将在这里显示');
+  }
+}
+function beginAnalysis(){
+  clearReport();
+  lockInput(true);
+  $('results').classList.add('busy');
+  setStatus('分析中','ready');
+  setWaiting('正在分析素材','分析结束后会自动显示结果');
+  focusResult();
+}
+function finishReport(data){
+  $('waiting').hidden=true;
+  $('demoNotice').hidden=true;
+  $('resultLinks').hidden=false;
+  for(const id of ['dlMd','dlJson','twinBtn','fbBtn']) $(id).disabled=false;
+  $('twinBtn').disabled=!state.live;
+  $('fbBtn').disabled=!state.live;
+  $('twinBox').replaceChildren();
+  $('fbResult').replaceChildren();
+  $('fbNote').value='';
+  setStatus(data.mode === 'mock' ? '模拟结果' : '已完成',data.mode === 'mock' ? 'mock' : 'done');
+  const ms=Number(data.duration_ms);
+  if(Number.isFinite(ms)) $('mMs').innerHTML=ms>=1000 ? (ms/1000).toFixed(1)+'<small>秒</small>' : ms+'<small>ms</small>';
+  const label=document.createElement('div');
+  label.className='report-label';
+  label.textContent='样本 ' + data.sample_id + (data.generated_at?'  ·  '+data.generated_at:'');
+  $('resultBanner').prepend(label);
+}
+function openReport(data) {
+  resetFileSelection();
+  if ([...$('scenario').options].some(o=>o.value===data.scenario)) $('scenario').value=data.scenario;
+  state.report=data;
+  renderReport(data);
+  restoreImage(data);
+}
+async function restoreImage(data) {
+  // 视频报告可能只保留了抽帧，不能将其中一帧作为原视频再次提交。
+  const name=String(data.input_path||'').split(/[\\/]/).pop();
+  if(!/\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name)) return;
+  try {
+    const path='/api/report/'+encodeURIComponent(data.sample_id)+'/media?'+bboxReportParams().toString();
+    const res=await fetch(path);
+    if(!res.ok) throw new Error();
+    const blob=await res.blob();
+    if(state.report!==data || state.file) return;
+    showMedia(new File([blob],name,{type:blob.type}),false);
+  } catch {
+    if(state.report===data) $('resultBanner').insertAdjacentHTML('beforeend','<div class="banner info">原图已不可用，以下为历史报告。</div>');
+  }
+}
+async function restoreLatest() {
+  if($('runBtn').disabled) return;
+  lockInput(true);
+  try {
+    const data = await api('/api/latest');
+    if(!data.sample_id) throw new Error('本机暂无分析记录。');
+    openReport(data);
+    focusResult();
+  }catch(err){
+    $('resultBanner').innerHTML=`<div class="banner info" role="status">${esc(err.message)}。可选择一张样例运行分析。</div>`;
+    focusResult();
+  }finally{lockInput(false)}
+}
+function bindWorkspace() {
+  showSamples();
+  clearReport();
+  $('navToggle').addEventListener('click',()=>{
+    if (narrow.matches) setNav(true);
+    else {document.body.classList.toggle('collapsed');setNav(false)}
+  });
+  for(const id of ['shade','closeNav']) $(id).addEventListener('click',()=>{setNav(false);$('navToggle').focus()});
+  narrow.addEventListener('change',()=>setNav(false));
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && document.body.classList.contains('nav-open')){setNav(false);$('navToggle').focus()}
+  });
+  document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>selectTab($('tab-'+button.dataset.go))));
+  $('help').addEventListener('click',()=>$('guide').showModal());
+  $('advancedBtn').addEventListener('click',()=>$('advanced').showModal());
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+  $('defaults').addEventListener('click',()=>{
+    $('sensorEvents').value=$('observedAt').value='';
+    $('advanced').querySelectorAll('input[type=checkbox]').forEach(box=>box.checked=false);
+  });
+  $('advanced').addEventListener('close',()=>{
+    $('optionsMark').hidden = !($('sensorEvents').value.trim() || $('observedAt').value || $('advanced').querySelector(':checked'));
+  });
+  $('latestBtn').addEventListener('click',restoreLatest);
+  $('swapSamples').addEventListener('click',()=>{sampleGroup=sampleGroup?0:3;showSamples()});
+  $('sampleGrid').addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(button) useSample(button);
+  });
+  $('removeFile').addEventListener('click',()=>{resetFileSelection();$('dropzone').focus()});
+  $('replaceFile').addEventListener('click',()=>$('fileInput').click());
+  $('scenario').addEventListener('change',()=>{if(state.report) clearReport()});
+  const stage=document.querySelector('.stage');
+  stage.addEventListener('dragover',e=>{
+    e.preventDefault();
+    if (!e.target.closest('#dropzone') && !$('fileInput').disabled) stage.classList.add('drag');
+  });
+  stage.addEventListener('dragleave',e=>{if(!stage.contains(e.relatedTarget))stage.classList.remove('drag')});
+  stage.addEventListener('drop',e=>{
+    e.preventDefault();
+    stage.classList.remove('drag');
+    if(!e.target.closest('#dropzone') && !$('fileInput').disabled) setFile(e.dataTransfer.files[0]);
+  });
+  setNav(false);
+}
+
 /* ---------------- 启动 ---------------- */
 async function boot() {
+  bindWorkspace();
+  bindEvents();
+  lockInput(true);
   try {
     const res = await fetch('/api/status');
     if (!res.ok) throw new Error('bad status');
@@ -612,7 +1180,7 @@ async function boot() {
     state.live = false;
     renderEnv({ mode: 'offline', base_url: '—', model: '—' }, false);
   }
-  bindEvents();
+  lockInput(false);
 
   // 带 ?latest=1 打开时自动恢复最近一次分析结果：刷新页面不用重跑，
   // 演示现场断网/重开浏览器也能接着讲。
@@ -621,7 +1189,7 @@ async function boot() {
       const res = await fetch('/api/latest');
       if (res.ok) {
         const data = await res.json();
-        if (data && data.sample_id) { state.report = data; renderReport(data); }
+        if (data && data.sample_id) { openReport(data); }
       }
     } catch (e) { /* 没有历史结果就算了 */ }
   }
@@ -630,6 +1198,13 @@ async function boot() {
 
 function renderEnv(backend, live) {
   const pill = $('modePill');
+  state.real=live && backend.mode==='api';
+  document.body.classList.toggle('online',live);
+  $('serverStatus').textContent=live?'本地服务在线':'本地服务离线';
+  $('demoNotice').hidden=state.real || !!state.report;
+  $('demoText').textContent=live ? '当前为模拟模式，结果仅供流程演示。' : '离线模式仅展示固定样例，无法识别上传内容。';
+  $('demoNotice').querySelector('button').hidden=!live;
+  for(const id of ['saveSettings','testSettings','invAdd','refreshEvents']) $(id).disabled=!live;
   if (!live) {
     pill.className = 'pill offline';
     pill.textContent = '离线演示模式';
@@ -639,11 +1214,11 @@ function renderEnv(backend, live) {
   }
   if (backend.mode === 'api') {
     pill.className = 'pill live';
-    pill.textContent = '真实模型 API';
-    $('envTip').textContent = '已接入真实多模态模型，分析结果可用于实验记录。';
+    pill.textContent = '模型 API';
+    $('envTip').textContent = '已配置模型接口。请测试连接，并对分析结果进行人工复核。';
   } else {
     pill.className = 'pill mock';
-    pill.textContent = '模拟模式（无 API Key）';
+    pill.textContent = '模拟模式';
     $('envTip').textContent = '未配置 API Key，结果仅为流程演示。可在「模型设置」填写后使用真实分析。';
   }
   $('envKv').innerHTML =
@@ -672,7 +1247,7 @@ function renderSettings(s) {
   $('setApiKey').value = '';
   $('setApiKey').placeholder = s.has_api_key ? '已配置 Key（留空保留）' : '请输入 API Key';
   $('setImageFormat').value = s.image_format || 'data_uri';
-  $('settingsMsg').innerHTML = `<div class="banner info">当前 Key 来源：${s.key_source === 'env' ? '环境变量（优先，GUI 修改不会覆盖它）' : '本地配置文件'}。</div>`;
+  $('settingsMsg').innerHTML = !s.has_api_key ? '' : `<div class="banner info">当前 Key 来源：${s.key_source === 'env' ? '环境变量（优先，GUI 修改不会覆盖它）' : '本地配置文件'}。</div>`;
 }
 
 function readSettings() {
@@ -794,6 +1369,7 @@ function selectTab(tab) {
     t.tabIndex = active ? 0 : -1;
   });
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab.dataset.panel));
+  switchPage(tab);
   if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
   if (tab.dataset.panel === 'settings' && state.live) loadSettings();
   if (tab.dataset.panel === 'events' && state.live) loadEvents();
@@ -816,20 +1392,51 @@ const sensorKindLabel = value => SENSOR_KIND_LABELS[value] || value || '未知�
 const sensorZoneLabel = value => SENSOR_ZONE_LABELS[value] || value || '未知区域';
 const trackingEventLabel = value => TRACKING_EVENT_LABELS[value] || value || '未知跟踪事件';
 
+let eventListRequest = 0;
+let eventDetailRequest = 0;
+
+function closeEventDetail() {
+  eventDetailRequest++;
+  state.selectedEvent = null;
+  $('eventDetail').style.display = 'none';
+  $('eventDetailBody').replaceChildren();
+  $('eventReviewMsg').replaceChildren();
+  $('eventAction').value = 'confirm';
+  $('eventNote').value = '';
+  $('eventResolution').value = '';
+  $('eventResolution').required = false;
+  $('eventResolutionField').style.display = 'none';
+}
+
 async function loadEvents() {
   if (!state.live) return;
+  const request = ++eventListRequest;
   $('eventSummary').textContent = '正在读取事件库…';
   const params = new URLSearchParams();
   if ($('eventStatus').value) params.set('status', $('eventStatus').value);
   if ($('eventSearch').value.trim()) params.set('q', $('eventSearch').value.trim());
-  const endpoint = $('eventQueueOnly').checked ? '/api/events/review-queue' : '/api/events';
+  const queueOnly = $('eventQueueOnly').checked;
+  // 专用队列端点只支持 limit。组合筛选由通用事件接口在数据库中完成。
+  const queueEndpoint = queueOnly && !params.size;
+  if (queueOnly && !queueEndpoint) params.set('review_queue', 'true');
+  const endpoint = queueEndpoint ? '/api/events/review-queue' : '/api/events';
   try {
     const data = await api(endpoint + (params.toString() ? '?' + params.toString() : ''));
+    if (request !== eventListRequest) return;
     state.events = data.events || [];
-    $('eventSummary').textContent = `共 ${data.count ?? state.events.length} 条事件，待复核队列 ${data.queue_count ?? '—'} 条。`;
-    setPill('eventPill', `事件 ${data.count ?? state.events.length}`);
+    if (!state.events.some(event => event.event_id === state.selectedEvent?.event_id)) closeEventDetail();
+    const countShown = data.count ?? state.events.length;
+    const queueCount = data.queue_count ?? (queueEndpoint ? countShown : '—');
+    $('eventSummary').textContent = `显示 ${countShown} 条事件，待复核队列 ${queueCount} 条。`;
+    if (!params.size && !queueOnly) {
+      const count=data.count ?? state.events.length;
+      $('eventPill').hidden=!count;
+      setPill('eventPill',String(count));
+    }
     renderEvents();
   } catch (err) {
+    if (request !== eventListRequest) return;
+    closeEventDetail();
     $('eventSummary').textContent = '';
     $('eventList').innerHTML = `<div class="banner err" role="alert">事件读取失败：${esc(err.message)}</div>`;
   }
@@ -859,20 +1466,20 @@ function renderEvents() {
 }
 
 async function openEvent(eventId) {
+  closeEventDetail();
+  const request = eventDetailRequest;
   try {
     const data = await api('/api/events/' + encodeURIComponent(eventId));
+    if (request !== eventDetailRequest || !state.events.some(event => event.event_id === eventId)) return;
     state.selectedEvent = data.event;
     $('eventDetail').style.display = 'block';
-    $('eventNote').value = '';
-    $('eventResolution').value = '';
-    $('eventReviewMsg').innerHTML = '';
     renderEventDetail();
     $('eventDetail').scrollIntoView({
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start',
     });
   } catch (err) {
-    $('eventReviewMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+    if (request === eventDetailRequest) $('eventSummary').textContent = '无法打开事件：' + err.message;
   }
 }
 
@@ -929,16 +1536,14 @@ async function loadEventReport() {
 
 async function openEventReport() {
   try {
-    state.report = await loadEventReport();
-    renderReport(state.report);
+    openReport(await loadEventReport());
     selectTab($('tab-result'));
   } catch (err) { alert(err.message); }
 }
 
 async function openEventBbox() {
   try {
-    state.report = await loadEventReport();
-    renderReport(state.report);
+    openReport(await loadEventReport());
     selectTab($('tab-bbox'));
   } catch (err) { alert(err.message); }
 }
@@ -947,6 +1552,7 @@ async function submitEventReview(e) {
   e.preventDefault();
   const event = state.selectedEvent;
   if (!event) return;
+  const request = eventDetailRequest;
   const reviewer = $('eventReviewer').value.trim();
   const action = $('eventAction').value;
   const resolution = $('eventResolution').value.trim();
@@ -959,11 +1565,14 @@ async function submitEventReview(e) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reviewer, review_note: $('eventNote').value.trim(), resolution }),
     });
-    state.selectedEvent = data.event;
-    renderEventDetail();
-    $('eventReviewMsg').innerHTML = '<div class="banner info" role="status">复核结果已保存。</div>';
+    if (request === eventDetailRequest) {
+      state.selectedEvent = data.event;
+      renderEventDetail();
+      $('eventReviewMsg').innerHTML = '<div class="banner info" role="status">复核结果已保存。</div>';
+    }
     await loadEvents();
   } catch (err) {
+    if (request !== eventDetailRequest) return;
     $('eventReviewMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
   } finally { button.disabled = false; }
 }
@@ -1202,8 +1811,8 @@ function bindEvents() {
   document.querySelectorAll('.tab').forEach((tab, index, tabs) => {
     tab.addEventListener('click', () => selectTab(tab));
     tab.addEventListener('keydown', e => {
-      const next = e.key === 'ArrowRight' ? (index + 1) % tabs.length
-        : e.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length : null;
+      const next = ['ArrowRight','ArrowDown'].includes(e.key) ? (index + 1) % tabs.length
+        : ['ArrowLeft','ArrowUp'].includes(e.key) ? (index - 1 + tabs.length) % tabs.length : null;
       if (next === null) return;
       e.preventDefault();
       selectTab(tabs[next]);
@@ -1246,11 +1855,13 @@ function bindEvents() {
   $('testSettings').addEventListener('click', () => saveSettings(true));
   $('setProvider').addEventListener('change', () => {
     const presets = {
-      openai: ['https://api.openai.com/v1', 'gpt-4o-mini'],
-      zhipu: ['https://open.bigmodel.cn/api/paas/v4', 'glm-4v-flash'],
+      openai: ['https://api.openai.com/v1', 'gpt-4o-mini', 'data_uri'],
+      zhipu: ['https://open.bigmodel.cn/api/paas/v4', 'glm-4v-flash', 'base64'],
     };
     const preset = presets[$('setProvider').value];
-    if (preset) { $('setBaseUrl').value = preset[0]; $('setModel').value = preset[1]; }
+    if (preset) {
+      [$('setBaseUrl').value, $('setModel').value, $('setImageFormat').value] = preset;
+    }
   });
 }
 
@@ -1304,12 +1915,18 @@ function resetFileSelection() {
   $('preview').style.display = 'none';
   $('preview').innerHTML = '';
   $('fileInput').value = '';
-  $('dzHint').textContent = '未选择文件';
+  $('dzHint').textContent = hint;
+  $('dropzone').hidden=false;
+  $('fileBar').hidden=true;
+  $('fileName').textContent='';
+  $('sampleGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  clearReport();
 }
 
 function setFile(file) {
   if (!file) return;
   const name = file.name || '';
+  // 后端按文件后缀筛选，MIME 不能让不支持的后缀通过。
   const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
   const isVideo = /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
   if (!isImage && !isVideo) {
@@ -1317,26 +1934,48 @@ function setFile(file) {
     showResultError('文件类型不支持：请选择系统支持的图片或视频格式（jpg / png / webp / gif / bmp / tiff / mp4 / mov / avi / mkv / webm）。');
     return;
   }
-  if (file.size > 64 * 1024 * 1024) {
+  if (!file.size) {
     resetFileSelection();
-    showResultError('文件超过 64 MB 上限，请先压缩或截取片段后再上传。');
+    showResultError('所选文件为空，请重新选择图片或视频。');
     return;
   }
-  state.file = file;
-  $('dzHint').textContent = '已选择：' + name + '  (' + (file.size / 1024).toFixed(0) + ' KB)';
+  // Flask 的上限包含 multipart 表单字段和文件头。
+  if (file.size >= 64 * 1024 * 1024) {
+    resetFileSelection();
+    showResultError('文件须小于 64 MB，请先压缩或截取片段后再上传。');
+    return;
+  }
+  showMedia(file,isVideo);
+  clearReport();
+}
+
+function showMedia(file,isVideo) {
+  const name=file.name;
+  state.file=file;
+  $('dropzone').hidden=true;
+  $('fileBar').hidden=false;
+  $('fileName').textContent=name;
+  $('sampleGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(name===b.dataset.sample+'.png')));
+  $('dzHint').textContent = '已选择：' + name + '  (' + Math.ceil(file.size / 1024) + ' KB)';
   if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
   const url = URL.createObjectURL(file);
   state.previewUrl = url;
   const box = $('preview');
   box.style.display = 'block';
-  box.innerHTML = file.type.startsWith('video')
+  box.innerHTML = isVideo
     ? `<video src="${url}" controls></video>`
     : `<img src="${url}" alt="预览" />`;
+  box.firstElementChild.onerror=()=>{
+    if (state.previewUrl===url) box.innerHTML='<p class="empty">当前浏览器无法预览此格式，仍可提交分析。</p>';
+  };
 }
 
 /* ---------------- 运行分析 ---------------- */
 function showResultError(message) {
+  if (state.report) clearReport();
+  setStatus('检查输入','failed');
   selectTab($('tab-result'));
+  focusResult();
   $('resultBanner').innerHTML = `<div class="banner err" role="alert">${esc(message)}</div>`;
 }
 
@@ -1348,14 +1987,14 @@ function normalizeObservedAt(value) {
 }
 
 async function runAnalysis() {
-  if (!state.live) { runOfflineDemo(); return; }
+  if ($('runBtn').disabled) return;
+  if (!state.live) { runOfflineDemo(); focusResult(); return; }
   if (!state.file) { showResultError('请先选择一张图片或一段视频'); return; }
   let observedAt = '';
   try {
     observedAt = normalizeObservedAt($('observedAt').value);
   } catch (err) {
-    selectTab($('tab-result'));
-    $('resultBanner').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+    showResultError(err.message);
     return;
   }
   const sensorRaw = $('sensorEvents').value.trim();
@@ -1367,12 +2006,12 @@ async function runAnalysis() {
         throw new Error('必须是 JSON 对象数组');
       }
     } catch (err) {
-      selectTab($('tab-result'));
-      $('resultBanner').innerHTML = `<div class="banner err" role="alert">传感器事件 JSON 无效：${esc(err.message)}</div>`;
+      showResultError('传感器事件 JSON 无效：' + err.message);
       return;
     }
   }
 
+  beginAnalysis();
   const btn = $('runBtn');
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
@@ -1395,6 +2034,7 @@ async function runAnalysis() {
     state.report = data;
     renderReport(data);
     selectTab($('tab-result'));
+    focusResult();
     refreshVersions();
     loadEvents();
   } catch (err) {
@@ -1403,7 +2043,13 @@ async function runAnalysis() {
   } finally {
     btn.disabled = false;
     btn.removeAttribute('aria-busy');
-    btn.textContent = '运行分析';
+    btn.innerHTML = idleRun;
+    $('results').classList.remove('busy');
+    lockInput(false);
+    if(!state.report) {
+      setStatus('分析失败','failed');
+      setWaiting('还没有生成结果','请检查提示后重试');
+    }
   }
 }
 
@@ -1419,8 +2065,7 @@ function renderReport(data) {
     ? `<div class="banner warn"><b>Agent 意见分歧 ${summary.conflict_count} 处</b>：风险分析 Agent 与证据复核 Agent 结论不一致，
         已按保守原则仲裁并记录，详见下方「Agent 意见冲突与仲裁」。</div>` : '';
   if (data.mode === 'mock') {
-    banner.innerHTML = `<div class="banner warn" role="status"><b>模拟模式</b>：当前未接入真实视觉模型，
-      以下条目仅用于演示系统流程，<b>不能作为识别结论</b>，报告中也已据此标记。</div>` + conflictNote;
+    banner.innerHTML = `<div class="banner warn" role="status">${data.strategy_version==='offline'?'当前显示固定样例':'当前按文件名模拟分析'}，<b>不能作为真实识别结论。</b></div>` + conflictNote;
   } else {
     banner.innerHTML = `<div class="banner info" role="status">真实模型结果：策略版本 <b>${esc(data.strategy_version)}</b>，
       处理 ${data.frame_count || 1} 帧，模型调用 ${data.model_calls ?? '—'} 次，耗时 ${data.duration_ms ?? '—'} ms。仍须人工复核。</div>`
@@ -1457,21 +2102,16 @@ function renderReport(data) {
     const hitChips = hits.map(h =>
       `<span class="badge">${esc(h.name)}·${esc(HAZARD_LABELS[h.hazard_class] || h.hazard_class)}</span>`).join(' ');
     const rows = compat.map(w => `
-      <tr>
-        <td style="padding:4px 6px;white-space:nowrap;">${esc(w.items.join(' + '))}</td>
-        <td style="padding:4px 6px;white-space:nowrap;">${w.severity === 'high' ? '高风险' : w.severity === 'medium' ? '中风险' : '提示'}${w.same_storage ? '（同柜）' : ''}</td>
-        <td style="padding:4px 6px;">${esc(w.consequence)}</td>
-        <td style="padding:4px 6px;">${esc(w.advice || '')}</td>
-      </tr>`).join('');
-    html += `<div class="risk" style="border-color:#fecaca;background:#fef2f2;">
+      <div class="compat-item">
+        <b>${esc(w.items.join(' + '))}</b>
+        <span class="badge ${w.severity === 'high' ? 'high' : 'medium'}">${w.severity === 'high' ? '高风险' : w.severity === 'medium' ? '中风险' : '提示'}${w.same_storage ? '（同柜）' : ''}</span>
+        <p>${esc(w.consequence)}</p>
+        ${w.advice ? `<p>建议　${esc(w.advice)}</p>` : ''}
+      </div>`).join('');
+    html += `<div class="risk">
       <h3>试剂登记表与相容性提醒</h3>
       ${hitChips ? `<p style="margin:4px 0;">登记表命中：${hitChips}</p>` : ''}
-      ${compat.length ? `<div class="table-wrap" role="region" aria-label="试剂相容性提醒" tabindex="0">
-        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-          <tr style="color:var(--muted);text-align:left;">
-            <th style="padding:4px 6px;">组合</th><th style="padding:4px 6px;">级别</th>
-            <th style="padding:4px 6px;">可能的后果</th><th style="padding:4px 6px;">建议</th></tr>
-        ${rows}</table></div>` : '<p class="empty">登记表里没有发现已知的不相容组合（不代表绝对安全）。</p>'}
+      ${compat.length ? `<div class="compat-list" role="region" aria-label="试剂相容性提醒">${rows}</div>` : '<p class="empty">登记表里没有发现已知的不相容组合（不代表绝对安全）。</p>'}
       <p style="margin:8px 0 0;font-size:12px;color:var(--muted);">
         基于人工登记的试剂属性与通用相容性表，属于规则提示，不能替代 SDS 与现场评估；
         标「同柜」的是登记表级提醒，与本次画面无关。</p>
@@ -1489,8 +2129,8 @@ function renderReport(data) {
         <span>输入：${esc(t.input_summary)}</span><br/>
         <span>输出：${esc(t.output_summary)}</span>
         ${(t.tool_calls || []).filter(c => c.tool && c.enabled === undefined).map(c =>
-          `<div class="conflict">↳ 工具调用 ${esc(c.tool)}：${c.ok ? '成功' : '失败'}${c.summary ? '（' + esc(c.summary) + '）' : ''}</div>`).join('')}
-        ${(t.conflicts || []).map(c => `<div class="conflict">↳ ${esc(c)}</div>`).join('')}
+          `<div class="conflict ${c.ok ? '' : 'attention'}">↳ 工具调用 ${esc(c.tool)}：${c.ok ? '成功' : '失败'}${c.summary ? '（' + esc(c.summary) + '）' : ''}</div>`).join('')}
+        ${(t.conflicts || []).map(c => `<div class="conflict attention">↳ ${esc(c)}</div>`).join('')}
       </div></div>`).join('')
     : '<p class="empty">暂无执行记录。</p>';
 
@@ -1499,6 +2139,7 @@ function renderReport(data) {
   ).join('') || '<option value="">无风险条目可纠正</option>';
 
   $('reportText').textContent = buildMarkdown(data);
+  finishReport(data);
 }
 
 function renderSensorFusion(fusion) {
@@ -1559,17 +2200,21 @@ function renderRisk(f, i) {
     <h3>${i + 1}. ${esc(RISK_LABELS[f.risk_type] || f.risk_type)}
       <span class="badge ${sevCls}">${esc(SEV_LABELS[sev] || sev)}</span>
       <span class="badge ${stCls}">${esc(STATUS_LABELS[st] || st)}</span>
-      ${f.needs_human_review ? '<span class="badge high">⚠ 需人工优先复核</span>' : ''}</h3>
+      ${f.needs_human_review ? '<span class="badge high">优先复核</span>' : ''}</h3>
     <dl>
-      <dt>置信度</dt><dd>${(f.confidence ?? 0).toFixed(2)}</dd>
+      <dt>置信度</dt><dd>${f.confidence != null && Number.isFinite(+f.confidence) ? Math.round(+f.confidence*100)+'%' : '—'}</dd>
       <dt>位置</dt><dd>${esc(f.location)}${f.time_range && f.time_range !== 'unknown' ? ' · ' + esc(f.time_range) : ''}</dd>
       ${f.temporal_note ? `<dt>时间维度</dt><dd>${esc(f.temporal_note)}</dd>` : ''}
       <dt>证据</dt><dd>${esc(f.evidence)}</dd>
       <dt>建议</dt><dd>${esc(f.recommendation)}</dd>
-      <dt>不确定性</dt><dd>${esc(f.uncertainty || '无')}</dd>
+      ${f.uncertainty && st!=='simulated' ? `<dt>不确定性</dt><dd>${esc(f.uncertainty)}</dd>` : ''}
       ${f.disagreement ? `<dt>Agent 分歧</dt><dd>${esc(f.disagreement)}</dd>` : ''}
-      <dt>依据</dt><dd>规则 ${esc((f.rule_ids || []).join('、') || '无')}；案例 ${esc((f.case_ids || []).join('、') || '无')}</dd>
     </dl>
+    <details><summary>规则与案例依据</summary><dl>
+      <dt>规则</dt><dd>${esc((f.rule_ids || []).join('、') || '无')}</dd>
+      <dt>案例</dt><dd>${esc((f.case_ids || []).join('、') || '无')}</dd>
+      ${st==='simulated' && f.uncertainty ? `<dt>模拟说明</dt><dd>${esc(f.uncertainty)}</dd>` : ''}
+    </dl></details>
   </div>`;
 }
 
@@ -1604,6 +2249,7 @@ async function submitFeedback() {
   }
   if (!state.report) { $('fbResult').innerHTML = '<div class="banner err">请先运行一次分析。</div>'; return; }
 
+  if (!$('fbNote').value.trim()) { $('fbNote').focus(); $('fbResult').textContent='请填写纠错说明。'; return; }
   const btn = $('fbBtn');
   btn.disabled = true; btn.textContent = '生成中…';
   try {
