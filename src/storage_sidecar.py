@@ -21,6 +21,19 @@ TRI_STATE_FIELDS = (
     "zone_visibility_sufficient",
 )
 
+OBSERVATION_FIELDS = frozenset({
+    "observation_id", "source", "check_type", "source_image", "frame_id", "zone",
+    "subject_instance_ids", *TRI_STATE_FIELDS, "per_container_labels", "evidence",
+    "uncertainty", "confidence", "identity_verified", "hazard_class", "inventory_id",
+    "candidate_conclusion",
+})
+
+UNKNOWN_LOCATIONS = frozenset({
+    "unknown", "unclear", "unspecified", "n/a", "na", "n.a.", "not available",
+    "not_applicable", "无法确定", "无法判断", "看不清", "不可见", "未知", "不详",
+    "未知区域", "未知位置", "未知地点",
+})
+
 
 class SidecarError(ValueError):
     """A sidecar is not safe to use as structured reasoning input."""
@@ -33,6 +46,25 @@ def normalize_tri_state(value: Any = None) -> Union[bool, str]:
     if type(value) is bool:
         return value
     raise SidecarError("tri-state value must be true, false, null, or 'unknown'")
+
+
+def _source_image(value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise SidecarError("source_image must be a non-empty string")
+    return value.strip()
+
+
+def _bbox_number(value: Any) -> Union[int, float]:
+    if type(value) not in (int, float) or not math.isfinite(value):
+        raise SidecarError("zone.bbox_xyxy must contain only finite numbers")
+    rounded = round(float(value), 6)
+    return int(rounded) if rounded.is_integer() else rounded
+
+
+def _reject_unknown_observation_fields(obs: Mapping[str, Any]) -> None:
+    unknown = sorted(set(obs) - OBSERVATION_FIELDS)
+    if unknown:
+        raise SidecarError(f"unsupported observation fields: {unknown}")
 
 
 def _image_sha(value: Any, field: str = "image_sha256") -> str:
@@ -61,7 +93,10 @@ def observation_id(
         "image_sha256": _image_sha(image_sha256),
         "source": "storage_precheck",
         "check_type": "storage",
-        "zone": anchor,
+        "zone": {
+            "location": anchor["location"],
+            "bbox_xyxy": [_bbox_number(value) for value in anchor["bbox_xyxy"]],
+        },
         "subject_instance_ids": sorted(subject_instance_ids),
     }
     canonical = json.dumps(
@@ -97,19 +132,21 @@ def _zone(value: Any, width: int, height: int) -> Dict[str, Any]:
     location = value.get("location")
     if not isinstance(location, str) or not location.strip():
         raise SidecarError("zone.location must be a non-empty string")
-    if location.strip().casefold() in {
-        "unknown", "unclear", "unspecified", "未知", "不详", "无法确定",
-    }:
+    normalized_location = location.strip().casefold()
+    if (
+        normalized_location in UNKNOWN_LOCATIONS
+        or normalized_location.startswith("unknown")
+        or "未知" in normalized_location
+    ):
         raise SidecarError("zone.location must identify a visible region")
     bbox = value.get("bbox_xyxy")
     if not isinstance(bbox, list) or len(bbox) != 4:
         raise SidecarError("zone.bbox_xyxy must be a four-number array")
-    if any(type(number) not in (int, float) or not math.isfinite(number) for number in bbox):
-        raise SidecarError("zone.bbox_xyxy must contain only finite numbers")
+    bbox = [_bbox_number(number) for number in bbox]
     x1, y1, x2, y2 = bbox
     if not (0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height):
         raise SidecarError("zone.bbox_xyxy is outside the image or has invalid corners")
-    return {"location": location, "bbox_xyxy": copy.deepcopy(bbox)}
+    return {"location": location.strip(), "bbox_xyxy": bbox}
 
 
 def _normalize_observation(
@@ -124,11 +161,13 @@ def _normalize_observation(
         raise SidecarError(f"observations[{index}] must be an object")
     obs = copy.deepcopy(dict(raw))
     try:
+        _reject_unknown_observation_fields(obs)
         if obs.get("source") != "storage_precheck":
             raise SidecarError("source must be 'storage_precheck'")
         if obs.get("check_type") != "storage":
             raise SidecarError("check_type must be 'storage'")
-        if obs.get("source_image") != source_image:
+        obs["source_image"] = _source_image(obs.get("source_image"))
+        if obs["source_image"] != source_image:
             raise SidecarError("observation source_image does not match the sidecar")
         frame_id = obs.get("frame_id")
         if frame_id is not None and not isinstance(frame_id, str):
@@ -182,9 +221,7 @@ def load_sidecar(
         raise SidecarError("image_sha256 does not match the expected image")
     if data.get("sidecar_id") != "ssc_" + image_sha256[:16]:
         raise SidecarError("sidecar_id does not match image_sha256")
-    source_image = data.get("source_image")
-    if not isinstance(source_image, str) or not source_image:
-        raise SidecarError("source_image must be a non-empty string")
+    source_image = _source_image(data.get("source_image"))
     width = _positive_int(data.get("image_width"), "image_width")
     height = _positive_int(data.get("image_height"), "image_height")
     if (width, height) != _image_size(image_size):
@@ -229,8 +266,7 @@ def observation_to_fact(
     if "storage_observations" in facts:
         raise SidecarError("facts.storage_observations already exists; refusing to overwrite it")
     expected_sha = _image_sha(image_sha256)
-    if not isinstance(source_image, str) or not source_image:
-        raise SidecarError("source_image must be a non-empty string")
+    source_image = _source_image(source_image)
     if facts.get("source_image") not in (None, source_image):
         raise SidecarError("facts.source_image does not match source_image")
     width, height = _image_size(image_size)

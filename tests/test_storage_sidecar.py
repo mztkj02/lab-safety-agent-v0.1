@@ -366,3 +366,42 @@ def test_fact_adapter_valid_input_is_deep_copied_and_only_adds_storage_axis():
     assert obs == original_obs
     assert result["items"] == facts["items"]
     assert result["storage_observations"][0]["observation_id"] == obs["observation_id"]
+
+
+@pytest.mark.parametrize("location", ["unknown area", "未知区域", "N/A", "看不清"])
+def test_semantically_unknown_location_is_rejected(location):
+    obs = make_observation(zone={"location": location, "bbox_xyxy": [1, 2, 30, 40]})
+    with pytest.raises(SidecarError, match="visible region"):
+        to_fact({}, obs)
+
+
+def test_blank_source_image_is_rejected():
+    obs = make_observation(source_image=" ")
+    with pytest.raises(SidecarError, match="source_image"):
+        to_fact({}, obs)
+
+
+def test_source_image_is_stripped_before_binding():
+    obs = make_observation(source_image=" frame.jpg ")
+    result = to_fact({}, obs)
+    assert result["storage_observations"][0]["source_image"] == "frame.jpg"
+
+
+def test_integer_and_float_bbox_have_same_deterministic_id():
+    integer_zone = {"location": "下层", "bbox_xyxy": [120, 300, 520, 610]}
+    float_zone = {"location": "下层", "bbox_xyxy": [120.0, 300.0, 520.0, 610.0]}
+    assert observation_id(IMAGE_SHA, integer_zone, []) == observation_id(IMAGE_SHA, float_zone, [])
+
+
+def test_duplicate_observation_with_int_and_float_bbox_is_rejected():
+    first = make_observation()
+    second = make_observation(zone={"location": "下层中部", "bbox_xyxy": [120.0, 300.0, 520.0, 610.0]})
+    with pytest.raises(SidecarError, match="duplicate observation_id"):
+        to_fact({}, [first, second])
+
+
+@pytest.mark.parametrize("field", ["spill_or_obstruction", "status", "unexpected_flag"])
+def test_unknown_observation_fields_are_rejected(field):
+    obs = make_observation(**{field: True})
+    with pytest.raises(SidecarError, match="unsupported observation fields"):
+        to_fact({}, obs)
