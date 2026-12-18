@@ -1,0 +1,89 @@
+{
+  "schema_version": "geometry-enrichment-dev-dry-run-v1",
+  "generated_at": "2026-12-19",
+  "scope": "Zero-API re-plan over 189 dev reports; enrich only by exact instance_id -> facts.items bbox_xyxy/bbox; no text-location guessing; no LLM/OCR; not recall/FPR.",
+  "config": {
+    "enabled": true
+  },
+  "overall": {
+    "samples": 189,
+    "enriched": 0,
+    "requests_before": 30,
+    "requests_after": 30,
+    "extra_requests": 0,
+    "samples_before": 22,
+    "samples_after": 22,
+    "skipped_no_bbox_before": 105,
+    "skipped_no_bbox_after": 105,
+    "max_requests_after": 9,
+    "enriched_by_risk": {},
+    "extra_by_risk": {},
+    "no_bbox_category": {
+      "no_numeric_bbox": 96,
+      "numeric_but_out_of_bounds": 9
+    }
+  },
+  "groups": {
+    "clean": {
+      "samples": 140,
+      "enriched": 0,
+      "requests_before": 21,
+      "requests_after": 21,
+      "extra_requests": 0,
+      "samples_before": 16,
+      "samples_after": 16,
+      "skipped_no_bbox_before": 76,
+      "skipped_no_bbox_after": 76,
+      "max_requests_after": 4,
+      "enriched_by_risk": {},
+      "extra_by_risk": {},
+      "no_bbox_category": {
+        "no_numeric_bbox": 72,
+        "numeric_but_out_of_bounds": 4
+      }
+    },
+    "normal": {
+      "samples": 30,
+      "enriched": 0,
+      "requests_before": 3,
+      "requests_after": 3,
+      "extra_requests": 0,
+      "samples_before": 2,
+      "samples_after": 2,
+      "skipped_no_bbox_before": 12,
+      "skipped_no_bbox_after": 12,
+      "max_requests_after": 0,
+      "enriched_by_risk": {},
+      "extra_by_risk": {},
+      "no_bbox_category": {
+        "no_numeric_bbox": 11,
+        "numeric_but_out_of_bounds": 1
+      }
+    },
+    "real_ehs": {
+      "samples": 19,
+      "enriched": 0,
+      "requests_before": 6,
+      "requests_after": 6,
+      "extra_requests": 0,
+      "samples_before": 4,
+      "samples_after": 4,
+      "skipped_no_bbox_before": 17,
+      "skipped_no_bbox_after": 17,
+      "max_requests_after": 5,
+      "enriched_by_risk": {},
+      "extra_by_risk": {},
+      "no_bbox_category": {
+        "numeric_but_out_of_bounds": 4,
+        "no_numeric_bbox": 13
+      }
+    }
+  },
+  "samples_with_impact": [],
+  "boundaries": [
+    "只按 instance_id 精确匹配 facts.items 的数值 bbox；不按 location/name 猜框，不修改原报告。",
+    "9 条可补框只覆盖 reagent finding；其余 96 条 no_reliable_bbox 的源 facts 确实没有 person/spill/obstruction 的 bbox。",
+    "请求数变化是规划量，不是实际取证收益；无模型调用、无 ΔTP/ΔFPR。",
+    "blind_v1 不重跑不调参；shelf HOLD；整体 NO-GO。"
+  ]
+}
