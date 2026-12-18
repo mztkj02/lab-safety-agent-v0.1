@@ -21,3 +21,10 @@
 python -c "import json,collections; d=json.load(open('reports/chemeq25_v3/manifest.json',encoding='utf-8')); ..."
 Get-ChildItem data/chemeq25_v3_clean/test/images | Measure-Object
 ```
+
+
+## 追加（round692）：dHash近重复独立复算与 nodup目录一致性
+
+- 按 tracked `scripts/audit_chemeq25_near_duplicates.py` 同算法（PIL LANCZOS灰度17×16水平梯度位；对train+valid全量算Hamming，脚本 `scripts/chemeq25_dhash_recheck.py`，结果 `reports/fusion/chemeq25_dhash_recheck.json`；不覆盖旧审计）：**test 445张**中 min dHash ≤2=12、≤5=**49**、≤8=86、≤16=162；**排除≤5后保留396张；396个文件名集合与 `data/chemeq25_v3_clean_test_nodup/images` 目录完全相等（nodup_equals_keep_gt5=true）**。
+- 与旧 `reports/chemeq25_v3/near_duplicate_audit.json` 计数一致（{2:12,5:49,8:86,16:162}；旧test_images445/examples49）；耗时约7-9s。
+- 结合 round683 nodup396独立复算 mAP@50 **0.98625**、round691 跨split精确重复0/目录3179-893-445一致 → **ChemEq25 25类检测子目标的“独立test + 近重复排除后仍高”证据链完整（manifest+精确SHA+dHash+独立复算）**；仍只是子目标，不是90类总体/端到端验收，整体NO-GO。
