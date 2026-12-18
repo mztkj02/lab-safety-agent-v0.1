@@ -30,3 +30,11 @@ cd D:\XHHinfo\tmp\rollback; <venv-python> -m pytest -q
 git worktree remove --force D:\XHHinfo\tmp\rollback
 git ls-files --eol -- dataset/experience.json dataset/manifest.json
 ```
+
+
+## 追加（round687）：EOL/manifest 修复后，干净 worktree 已在当前 HEAD 全绿
+
+- 修复：运行仓内既有 `scripts/normalize_dataset_eol.py`，把 `dataset/experience.json`、`experience_prompt.md` 归一为 canonical LF；更新 `dataset/manifest.json` 的 bytes/sha（experience.json 86025 / sha 6d3675ab7f7dd462；experience_prompt.md 14514 / sha 8b45c7492f522369）；脚本写 manifest 改为二进制 LF，`--check` 幂等返回无变更。提交 `1218noon @ 470780b`（git diff 实质只改 manifest + 脚本；主树完整 pytest **1540 passed/2 skipped/2 xfailed**）。
+- 重新用干净 worktree 检出 `470780b` 跑全量（同一 venv；完成后已移除临时 worktree）：**1501 passed / 3 skipped / 2 xfailed，exit 0** → 干净检出不再有 manifest 失败，**当前 HEAD 起可回滚点构建/测试全绿**。
+- 与主树1540差39例：主树有**未被git跟踪的既有测试** `tests/test_reagent_storage_rules.py`（及 untracked `src/reagent_storage_rules.py`，夜间前遗留）；干净 worktree 没有这些文件所以少了39个用例，不是失败；若要让干净回滚包含它们需另评估后纳入版本控制（夜间未擅自 add）。3 skipped vs主树2：干净检出多一个平台/数据相关skip，不是失败。
+- 结论更新：**旧基线3221176的干净检出仍有1 failed（历史问题）；当前 HEAD 470780b 起干净检出全绿（tracked tests 1501 passed）**。可回滚能力：当前HEAD->干净worktree PASS；回滚到3221176需先带这个EOL/manifest修复或接受1失败；生产级回滚演练仍只到“干净检出+全量测试”层，未做线上部署切换演练。
