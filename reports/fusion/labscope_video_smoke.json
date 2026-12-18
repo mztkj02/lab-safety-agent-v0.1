@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "page": "file:///D:/XHHinfo/projects/lab-safety-agent-v0.1/ui/index.html",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "branch": "1218noon",
+    "head": "e423f21a1e207ebcfabb9e8ea2e28d44265d95bb",
+    "executedAt": "2026-12-18T10:12:39.717Z"
+  },
+  "calls": [
+    {
+      "name": "direct-video.mp4",
+      "type": "video/mp4"
+    },
+    {
+      "name": "dropped-video.mp4",
+      "type": "video/mp4"
+    },
+    {
+      "name": "replacement.png",
+      "type": "image/png"
+    }
+  ],
+  "directSetFile": {
+    "stateFileName": "direct-video.mp4",
+    "stateFileType": "video/mp4",
+    "stateFileMatches": true,
+    "previewTag": "video",
+    "fileBarHidden": false,
+    "dropzoneTabIndex": -1,
+    "callCount": 1,
+    "passed": true
+  },
+  "videoDrop": {
+    "stateFileName": "dropped-video.mp4",
+    "stateFileType": "video/mp4",
+    "stateFileMatches": true,
+    "previewTag": "video",
+    "fileBarHidden": false,
+    "dropzoneTabIndex": -1,
+    "callCount": 1,
+    "defaultPrevented": true,
+    "passed": true
+  },
+  "reset": {
+    "fileCleared": true,
+    "previewUrlCleared": true,
+    "fileInputCleared": true,
+    "previewCleared": true,
+    "dropzoneTabIndex": 0,
+    "dropzoneAriaHidden": null,
+    "dropzoneFocused": true,
+    "fileBarHidden": true,
+    "fileNameCleared": true,
+    "passed": true
+  },
+  "pngAfterReset": {
+    "stateFileName": "replacement.png",
+    "stateFileType": "image/png",
+    "stateFileMatches": true,
+    "previewTag": "img",
+    "fileBarHidden": false,
+    "dropzoneTabIndex": -1,
+    "callCount": 1,
+    "passed": true
+  },
+  "passed": true,
+  "crossConfirmation": {
+    "agent": "server-api-negative",
+    "status": "confirmed",
+    "uiVideoDrop": "视频 setFile/drop、reset/PNG 替换的真实浏览器行为验证通过",
+    "serverApiNegative": "上传路径兼容仍成立",
+    "serverEvidence": "项目 venv 指定三套件 51 passed/5.70s；../、反斜杠、盘符绝对、UNC 文件名均只保存到 reports/uploads/<时间戳>，无目录外文件",
+    "scopeNote": "server-api-negative 独立发现 frames 根 junction 可越界，属报告抽帧边界，不影响视频/示例/上传三链路上传兼容互认"
+  }
+}
