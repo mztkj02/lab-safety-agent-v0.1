@@ -16,6 +16,7 @@ for path in (ROOT / "app", ROOT / "src"):
 pytest.importorskip("flask")
 from server import create_app  # noqa: E402
 from llm import load_llm_settings, public_llm_settings, validate_llm_settings  # noqa: E402
+from models import RiskFinding  # noqa: E402
 
 
 @pytest.fixture()
@@ -186,6 +187,49 @@ def test_gui_script_has_balanced_braces():
     # 仅作快速结构检查；浏览器回归会真正执行这段脚本。
     assert script.count("{") == script.count("}")
     assert script.count("(") == script.count(")")
+
+
+def test_shelf_audit_prompt_is_visible_but_limited_to_fastpath_findings():
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    render_risk = re.search(r"function renderRisk\(f, i\) \{(.*?)\n\}\n\nfunction buildMarkdown", html, re.S).group(1)
+    assert "const shelfAudit = f.fastpath === 'shelf_visible_region' && f.label_check_complete === false && f.needs_human_review === true;" in render_risk
+    assert '${shelfAudit ? `<details class="banner warn shelf-audit" open>' in render_risk
+    assert "证据详情 · Shelf 快通道审计与人审提示" in render_risk
+    assert "标签检查不完整，需人工复核，不改变本次 confirmed。" in render_risk
+    for field in ("fastpath", "label_check_complete", "needs_human_review",
+                  "human_review_reason", "human_review_prompt", "evidence_caveat"):
+        assert field in render_risk
+    for value in ("${esc(f.fastpath)}", "${esc(f.human_review_reason || '—')}",
+                  "${esc(f.human_review_prompt || '—')}", "${esc(f.evidence_caveat || '—')}"):
+        assert value in render_risk
+    assert '<span class="badge ${stCls}">${esc(STATUS_LABELS[st] || st)}</span>' in render_risk
+    # 普通 finding 即使需要人审，也不会进入 shelf 专属审计块或获得额外标签。
+    assert "${f.needs_human_review && f.fastpath" not in render_risk
+    assert render_risk.count('class="banner warn shelf-audit"') == 1
+
+
+def test_shelf_audit_fields_are_available_in_risk_finding_dict():
+    audit = {
+        "fastpath": "shelf_visible_region",
+        "label_check_complete": False,
+        "needs_human_review": True,
+        "human_review_reason": "shelf_fastpath_incomplete_label_check",
+        "human_review_prompt": "请核对可见标签/GHS 证据；不改变本次 confirmed。",
+        "evidence_caveat": "visible_region_only_not_full_label_or_storage_mechanism_proof",
+    }
+    row = RiskFinding(risk_type="reagent_management", status="confirmed", **audit).to_dict()
+    restored = RiskFinding.from_dict(row).to_dict()
+    for key, value in audit.items():
+        assert row[key] == value
+        assert restored[key] == value
+
+    ordinary = RiskFinding(risk_type="ppe_missing", status="confirmed").to_dict()
+    assert ordinary["fastpath"] == ""
+    assert ordinary["label_check_complete"] is None
+    assert ordinary["needs_human_review"] is False
+    assert ordinary["human_review_reason"] == ""
+    assert ordinary["human_review_prompt"] == ""
+    assert ordinary["evidence_caveat"] == ""
 
 
 def test_event_refresh_keeps_open_detail_and_review_message():

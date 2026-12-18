@@ -2211,6 +2211,7 @@ function renderRisk(f, i) {
   const st = f.status || 'candidate';
   const sevCls = ['high', 'medium', 'low'].includes(sev) ? sev : 'uncertain';
   const stCls = ['confirmed', 'uncertain', 'rejected', 'simulated'].includes(st) ? st : 'uncertain';
+  const shelfAudit = f.fastpath === 'shelf_visible_region' && f.label_check_complete === false && f.needs_human_review === true;
   return `<div class="risk">
     <h3>${i + 1}. ${esc(RISK_LABELS[f.risk_type] || f.risk_type)}
       <span class="badge ${sevCls}">${esc(SEV_LABELS[sev] || sev)}</span>
@@ -2225,6 +2226,18 @@ function renderRisk(f, i) {
       ${f.uncertainty && st!=='simulated' ? `<dt>不确定性</dt><dd>${esc(f.uncertainty)}</dd>` : ''}
       ${f.disagreement ? `<dt>Agent 分歧</dt><dd>${esc(f.disagreement)}</dd>` : ''}
     </dl>
+    ${shelfAudit ? `<details class="banner warn shelf-audit" open>
+      <summary>证据详情 · Shelf 快通道审计与人审提示</summary>
+      <p><b>标签检查不完整，需人工复核，不改变本次 confirmed。</b></p>
+      <dl>
+        <dt>快通道 fastpath</dt><dd>${esc(f.fastpath)}</dd>
+        <dt>标签检查 label_check_complete</dt><dd>false</dd>
+        <dt>人审标记 needs_human_review</dt><dd>true</dd>
+        <dt>人审原因 human_review_reason</dt><dd>${esc(f.human_review_reason || '—')}</dd>
+        <dt>人审提示 human_review_prompt</dt><dd>${esc(f.human_review_prompt || '—')}</dd>
+        <dt>证据限制 evidence_caveat</dt><dd>${esc(f.evidence_caveat || '—')}</dd>
+      </dl>
+    </details>` : ''}
     <details><summary>规则与案例依据</summary><dl>
       <dt>规则</dt><dd>${esc((f.rule_ids || []).join('、') || '无')}</dd>
       <dt>案例</dt><dd>${esc((f.case_ids || []).join('、') || '无')}</dd>

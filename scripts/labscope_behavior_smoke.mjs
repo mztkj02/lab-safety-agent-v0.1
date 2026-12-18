@@ -47,6 +47,10 @@ const expression = `(async()=>{
  fireDrop(document.getElementById('replaceFile'),'filebar-drop.png');
  out.fileBarDropCalls=dropCalls.slice();
  out.dropExactlyOnce=out.previewDropCalls.length===1 && out.fileBarDropCalls.length===2 && state.file?.name==='filebar-drop.png';
+ const shelfHtml=renderRisk({risk_type:'reagent_management',severity:'medium',status:'confirmed',confidence:1,location:'下层中部',evidence:'shelf smoke',recommendation:'review',rule_ids:['RR-REAGENT-LABEL-001'],fastpath:'shelf_visible_region',label_check_complete:false,needs_human_review:true,human_review_reason:'shelf_fastpath_incomplete_label_check',human_review_prompt:'标签检查不完整，请人工复核。',evidence_caveat:'visible_region_only_not_full_label_or_storage_mechanism_proof'},0);
+ const normalHtml=renderRisk({risk_type:'reagent_management',severity:'medium',status:'confirmed',confidence:1,location:'下层中部',evidence:'normal smoke',recommendation:'review',rule_ids:['RR-REAGENT-LABEL-001']},0);
+ out.shelfAuditShown=['shelf_visible_region','label_check_complete','shelf_fastpath_incomplete_label_check','visible_region_only_not_full_label_or_storage_mechanism_proof','标签检查不完整'].every(text=>shelfHtml.includes(text));
+ out.normalFindingHasNoShelfAudit=!['shelf_visible_region','shelf_fastpath_incomplete_label_check','visible_region_only_not_full_label_or_storage_mechanism_proof'].some(text=>normalHtml.includes(text));
  const event={event_id:'evt-smoke',report_id:'r1',sample_id:'lab-photo',risk_type:'ppe_missing',severity:'high',status:'pending',finding:{status:'confirmed',severity:'high',evidence:'smoke',recommendation:'review'},reviews:[]};
  state.events=[event];
  api=async()=>({event});
@@ -66,4 +70,4 @@ const value=r.result?.result?.value;
 console.log(JSON.stringify(value,null,2));
 fs.writeFileSync(root+'/reports/fusion/labscope_behavior_smoke.json',JSON.stringify(value,null,2));
 ws.close(); proc.kill();
-if(!value?.validAccepted || !value?.invalidKeepsPrior || !value?.invalidVisible || !value?.activePanelFocusable || !value?.detailFocused || !value?.openerFocusRestored || !value?.dropExactlyOnce || value.viewport.sw!==390) process.exitCode=1;
+if(!value?.validAccepted || !value?.invalidKeepsPrior || !value?.invalidVisible || !value?.activePanelFocusable || !value?.detailFocused || !value?.openerFocusRestored || !value?.dropExactlyOnce || !value?.shelfAuditShown || !value?.normalFindingHasNoShelfAudit || value.viewport.sw!==390) process.exitCode=1;
