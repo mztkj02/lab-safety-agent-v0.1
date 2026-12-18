@@ -1424,10 +1424,11 @@ async function loadEvents() {
     const data = await api(endpoint + (params.toString() ? '?' + params.toString() : ''));
     if (request !== eventListRequest) return;
     state.events = data.events || [];
-    if (!state.events.some(event => event.event_id === state.selectedEvent?.event_id)) closeEventDetail();
+    const detailOutsideFilter = state.selectedEvent && !state.events.some(event => event.event_id === state.selectedEvent.event_id);
     const countShown = data.count ?? state.events.length;
     const queueCount = data.queue_count ?? (queueEndpoint ? countShown : '—');
-    $('eventSummary').textContent = `显示 ${countShown} 条事件，待复核队列 ${queueCount} 条。`;
+    $('eventSummary').textContent = `显示 ${countShown} 条事件，待复核队列 ${queueCount} 条。` +
+      (detailOutsideFilter ? ' 当前事件已不在当前筛选结果中，仍为你保留详情。' : '');
     if (!params.size && !queueOnly) {
       const count=data.count ?? state.events.length;
       $('eventPill').hidden=!count;
@@ -1436,7 +1437,6 @@ async function loadEvents() {
     renderEvents();
   } catch (err) {
     if (request !== eventListRequest) return;
-    closeEventDetail();
     $('eventSummary').textContent = '';
     $('eventList').innerHTML = `<div class="banner err" role="alert">事件读取失败：${esc(err.message)}</div>`;
   }

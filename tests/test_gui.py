@@ -186,3 +186,12 @@ def test_gui_script_has_balanced_braces():
     # 仅作快速结构检查；浏览器回归会真正执行这段脚本。
     assert script.count("{") == script.count("}")
     assert script.count("(") == script.count(")")
+
+
+def test_event_refresh_keeps_open_detail_and_review_message():
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    load_events = re.search(r"async function loadEvents\(\) \{(.*?)\n\}\n\nfunction renderEvents", html, re.S).group(1)
+    assert "closeEventDetail()" not in load_events
+    assert "state.selectedEvent && !state.events.some" in load_events
+    assert "当前事件已不在当前筛选结果中，仍为你保留详情" in load_events
+    assert "复核结果已保存。" in html

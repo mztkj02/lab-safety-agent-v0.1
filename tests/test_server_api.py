@@ -114,6 +114,89 @@ def test_report_md_404_when_only_json_exists(tmp_path):
     assert client.get("/api/report/s1?format=md").status_code == 404
 
 
+def _write_png(path: Path):
+    from PIL import Image
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (2, 2), "white").save(path)
+
+
+def _write_media_report(root: Path, input_path):
+    session = _write_report(root, "s1", [])
+    report_path = session / "s1_report.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["input_path"] = str(input_path)
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    return session
+
+
+def _request_report_source(client, endpoint: str, frame: str = ""):
+    if endpoint == "media":
+        query = f"?frame={frame}" if frame else ""
+        return client.get(f"/api/report/s1/media{query}")
+    payload = {
+        "sample_id": "s1",
+        "bbox": [0, 0, 1, 1],
+        "original_label": "normal",
+        "corrected_label": "ppe_missing",
+    }
+    if frame:
+        payload["frame"] = frame
+    return client.post("/api/yolo/corrections", json=payload)
+
+
+@pytest.mark.parametrize("endpoint", ["media", "correction"])
+def test_report_image_source_allows_uploads(tmp_path, endpoint):
+    root = _make_project(tmp_path)
+    source = root / "reports" / "uploads" / "20261218" / "ok.png"
+    _write_png(source)
+    _write_media_report(root, source)
+    client = create_app(root).test_client()
+
+    res = _request_report_source(client, endpoint)
+
+    assert res.status_code == 200
+    if endpoint == "media":
+        assert res.data == source.read_bytes()
+
+
+@pytest.mark.parametrize("endpoint", ["media", "correction"])
+@pytest.mark.parametrize("path_kind", ["absolute", "parent_escape", "outside_relative"])
+def test_report_image_source_rejects_outside_uploads(tmp_path, endpoint, path_kind):
+    root = _make_project(tmp_path)
+    outside = root / "data" / "outside.png"
+    _write_png(outside)
+    input_path = {
+        "absolute": str(outside),
+        "parent_escape": "reports/uploads/../../data/outside.png",
+        "outside_relative": "data/outside.png",
+    }[path_kind]
+    _write_media_report(root, input_path)
+    client = create_app(root).test_client()
+
+    res = _request_report_source(client, endpoint)
+
+    assert res.status_code == (404 if endpoint == "media" else 400)
+    assert str(outside) not in res.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("endpoint", ["media", "correction"])
+def test_report_frame_does_not_use_input_path_boundary(tmp_path, endpoint):
+    root = _make_project(tmp_path)
+    outside = root / "data" / "outside.png"
+    _write_png(outside)
+    session = _write_media_report(root, outside)
+    frame = session / "frames" / "frame_001.png"
+    _write_png(frame)
+    client = create_app(root).test_client()
+
+    res = _request_report_source(client, endpoint, frame.name)
+
+    assert res.status_code == 200
+    if endpoint == "media":
+        assert res.data == frame.read_bytes()
+
+
 def test_twin_endpoint_builds_animation(tmp_path):
     root = _make_project(tmp_path)
     _write_report(root, "s2", [{

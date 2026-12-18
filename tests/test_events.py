@@ -473,7 +473,9 @@ def test_analyze_assigns_unique_report_ids_and_indexes_events(api_project, monke
 def test_yolo_bbox_correction_uses_report_source_and_requires_approval(api_project):
     from PIL import Image
 
-    source = api_project / "source.png"
+    uploads = api_project / "reports" / "uploads" / "sample_source"
+    uploads.mkdir(parents=True)
+    source = uploads / "source.png"
     Image.new("RGB", (100, 80), "white").save(source)
     _write_report(api_project, "20261211_sample", _report(
         report_id="20261211_sample", findings=[]).__ior__({"input_path": str(source)}))

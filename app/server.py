@@ -87,6 +87,25 @@ def resolve_labels_path(project_root: Path) -> Path | None:
     return None
 
 
+def _resolve_report_image_source(report: Dict[str, Any], project_root: Path) -> Path | None:
+    """报告原图只能来自上传目录，解析后的路径也不能越界。"""
+    try:
+        source = Path(str(report.get("input_path") or "")).expanduser()
+        if not source.is_absolute():
+            source = project_root / source
+        source = source.resolve()
+        uploads_root = (project_root / "reports" / "uploads").resolve()
+        if (
+            not source.is_relative_to(uploads_root)
+            or source.suffix.lower() not in IMAGE_SUFFIXES
+            or not source.is_file()
+        ):
+            return None
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return source
+
+
 def create_app(project_root: Path | None = None) -> Flask:
     project_root = Path(project_root or PROJECT_ROOT_DEFAULT).resolve()
     app = Flask(__name__, static_folder=None)
@@ -483,9 +502,9 @@ def create_app(project_root: Path | None = None) -> Flask:
             if source.parent != frames_dir or source.suffix.lower() not in IMAGE_SUFFIXES:
                 return jsonify({"ok": False, "error": "非法视频帧"}), 400
         else:
-            source = Path(str(report.get("input_path") or "")).expanduser()
-            if not source.is_absolute():
-                source = project_root / source
+            source = _resolve_report_image_source(report, project_root)
+            if source is None:
+                return jsonify({"ok": False, "error": "当前报告没有可框选的图片；视频请先选择抽帧"}), 400
         if source.suffix.lower() not in IMAGE_SUFFIXES or not source.is_file():
             return jsonify({"ok": False, "error": "当前报告没有可框选的图片；视频请先选择抽帧"}), 400
 
@@ -579,10 +598,8 @@ def create_app(project_root: Path | None = None) -> Flask:
             except ValueError as err:
                 return jsonify({"ok": False, "error": str(err)}), 400
             return send_from_directory(report_path.parent / "frames", frame)
-        source = Path(str(report.get("input_path") or "")).expanduser()
-        if not source.is_absolute():
-            source = project_root / source
-        if source.suffix.lower() not in IMAGE_SUFFIXES or not source.is_file():
+        source = _resolve_report_image_source(report, project_root)
+        if source is None:
             return jsonify({"ok": False, "error": "该报告没有图片源文件；视频请选择抽帧"}), 404
         return send_file(source)
 
