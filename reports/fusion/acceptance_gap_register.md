@@ -99,3 +99,5 @@
 - **16:50 热源切块**：YW l full TP1/10；2×2 TP2/10（#06/#43 hotplate）零热源FP0 med1.38s；3×3 TP0 FP1 med3.14s→仍<5/10，热源零样本/prompt/切块路线全停，需人工热源框/专项微调。
 
 - **17:00 lab_items/chemeq25切块热源**：均TP0/10、零热源FP0（30.7s/6.2s）→热源零样本/切块路线全停；只等人工热源/active框+微调。
+
+- **17:20 用户语音最终澄清**：A3计数#14=3,#19=1,#28=2,#42=4,#18=2,#41=4(漏1),#45=5,#34=3 → **新容器GT240**；0097按no-label partial（hard25改partial/spill/evidence二审）；快照v2.1（conflicts0,human no26/partial8/yes9,detail7,is_gold=false）；旧v2.0保留；4个CommandCode同事task66-69跑新GT重算/审计/sheet04/架构简报。

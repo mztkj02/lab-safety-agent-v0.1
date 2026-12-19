@@ -296,3 +296,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 ## 16:45 第二批V2 bbox小表已发用户
 - 已发 `a3_bbox_mini_sheet_03.png`（#18 2框/旧GT3；#34 3框/GT3≈多宫格图；#41 4框/GT3；#45 5框/GT2），要求按每编号回“是/不是容器”+漏几个，不用描述物体；首轮4问仍待回。
+
+
+## 17:04–17:20 用户语音澄清落盘：#18/#41/#45计数、#14/#19/#28/#42确认、0097=v2.1、下一批图、swarm重启
+- 用户语音原话转写已记 `a3_bbox_user_replies.md`/`a3_labeling_user_replies.md`。最终A3容器计数更新：**#14 4→3（保温杯算容器；1,2,4确认，3袋不算）、#19 2→1（两框只算一个塑料罐；1/2号待定）、#28 3→2（两罐子）、#42 5→4（4框全对）、#18 3→2（两框都是）、#41 3→4（1,2,4容器；2不是袋子、3窗户不算；另算漏1个）、#45 2→5（五框全对）、#34=3不变**；新容器GT合计 **240**（旧241）；#19 object框号仍待用户定；#41 missing1计入GT4；A3计数CSV已改并逐项注notes。
+- **#0097用户最终按no-label partial**：human_review_hard25 0097改为partial、risk_type=spill_or_obstruction、evidence=“生物安全柜工作面有棕色残留和杂物（用户微信按no-label二审）”，覆盖早间hard25=no（first/second/kimi只读列保留）；no_label行保持partial。冲突裁决日志 `human_reply_log.md`。
+- 新内部快照 **v2.1** `reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r2/`（旧v2.0保留）：147行、human no26/partial8/yes9、merged yes96/partial25/no26、conflicts0、detail_missing7、source授权147 pending、is_gold=false/blind_metric_eligible=false；生成脚本已加--snapshot-id/--version。
+- 已发/生成：#45放大带框图 `a3_bbox_45_review.png`（用户要求；17:10已发）；#19/#41补充图 `a3_bbox_19_41_review.png`（已发）。
+- 用户要求继续自动化/swarm：已创建task66–69并拉起4个Command Code同事（A3新GT240重算、人工记录/v2.1只读审计、sheet04预生成、其他架构测试简报）；goal resumed active（rev39）。

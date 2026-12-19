@@ -59,3 +59,8 @@
 - 已生成 `reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override/`：147行 snapshot_labels.csv + snapshot_manifest.json + AUTHORIZATION_DECISION.md + README + SHA256SUMS。
 - 口径：**internal snapshot only, is_gold=false, blind_metric_eligible=false, public_release_allowed=false**；人工覆盖43/147（human状态 no26/partial7/yes9/conflict_pending1）；provisional-only104；0097=conflict_pending（hard25=no vs no_label=partial，待用户一句确认）；7条yes/partial缺human detail；source authorization 147/147仍 pending_permission。
 - **不生成协议 frozen_labels.csv/freeze_manifest.json**（严格条件未满足）；不运行任何模型。
+
+## 2026-12-19 17:10 +08:00 · 用户语音裁决 bv2_0097（澄清冲突）
+- 语音转写原文：“然后0097的话，按no label partial.”
+- 裁决：**0097 final=partial，按no_label/二审**；human_risk_type=spill_or_obstruction；human_evidence_visual=“生物安全柜工作面有棕色残留和杂物（用户微信按no-label二审）”；覆盖早间hard25=no（只读列first=yes/second=partial/kimi=no保留未改）；reviewer=user-wechat；时间2026-12-19 17:10 +08:00。
+- hard25状态计数：yes4/no15/partial6；no-label不变；冲突conflict_pending已清零（人工表）；旧内部快照v2.0保留，将出新版本内部快照。

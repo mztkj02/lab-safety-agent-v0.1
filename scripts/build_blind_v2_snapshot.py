@@ -51,9 +51,14 @@ def read_csv(path: Path):
 
 
 def main():
+    global OUT_DIR, SNAP_ID
     ap = argparse.ArgumentParser()
+    ap.add_argument("--snapshot-id", default=SNAP_ID, help="new versioned snapshot directory name (append-only)")
+    ap.add_argument("--version", default="2026-12-19.1", help="manifest version label")
     ap.add_argument("--force", action="store_true", help="overwrite this exact snapshot dir only")
     args = ap.parse_args()
+    SNAP_ID = args.snapshot_id
+    OUT_DIR = SNAP_ROOT / SNAP_ID
     if OUT_DIR.exists() and not args.force:
         raise SystemExit(f"snapshot exists (append-only rule): {OUT_DIR}")
     if OUT_DIR.exists() and args.force:
@@ -144,7 +149,7 @@ def main():
     human_status_counts = Counter(r["merged_visual_status"] for r in human_rows)
     inputs_meta = [file_meta(rel) for rel in SOURCES if (ROOT / rel).exists()]
     manifest = {
-        "snapshot_id": "blind_v2_" + SNAP_ID, "version": "2026-12-19.1", "created_at": now,
+        "snapshot_id": "blind_v2_" + SNAP_ID, "version": args.version, "created_at": now,
         "snapshot_type": "internal_versioned_provisional_human_override_snapshot",
         "is_gold": False, "blind_metric_eligible": False, "public_release_allowed": False, "protocol_frozen_labels": False,
         "protocol_version_reference": "v1.0", "dataset": "real_ehs_blind_v2",
