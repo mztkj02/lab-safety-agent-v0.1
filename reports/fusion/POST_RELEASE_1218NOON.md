@@ -409,3 +409,12 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
   * 置信阈值0.5–0.7对normal30无减少（27/28槽max_conf≥.7）；0.8/0.9把正例压到1/4不可接受。gateway已有`candidate_basis_missing:reagent_label_risk_fact` 9/22正常reagent槽与R1抑制9槽一致，但硬过滤会误杀shadow ehs_003(readable)→2/4帧ref-hit0，跨模型不稳健。压力门`label_observed+ppe_cue`：10/28帧/12槽但会丢absent-label reagent及无“未戴/未穿”证据ppe，不部署。
   * 建议：**R1（可+C_cap1）作为下一轮预注册shadow-only主假设**；先扩独立normal至60–100张、补ppe正例与absent-label reagent正例到20–30，再验证；当前小样本post-hoc/dev reference非金标、非验收、不改default。
 - **bbox小表06**（`a3_bbox_mini_sheet_06.png/.md` + `make_bbox_sheet06_r744.py`）：按Lead决定13框：#17≈(6框/GT10≈)、#05(3/unknown)、#06(2/unknown)、#12(2/unknown)；排除确认12图+sheet05待回4图；#17框1/6近重复IoU.4913、框5窄13.8px；#05框2/3局部重叠IoU.1767；已审核并**发用户**（可选；#05/#06/#12请从0标）。
+
+
+## 19:15–19:30 7类风险端到端能力/缺口矩阵（task-80；risk-matrix-r744）
+- `risk_type_capability_matrix_r744.md/.json`（49KB/35KB）：7类（ppe_missing, reagent_management, flammable_near_heat, food_or_drink, spill_or_obstruction, packaging_damage, container_bulging）均**无端到端漏报<10%达标证据、无独立盲金标、无一类可自动确认；整体NO-GO**。
+- 容器仅定位enabler（非风险验收）：融合最新最高F1 prio full>tiles3x3>V2 iou.4 cut none all 206/42/39 P83.06 R84.08 F1.8357 anyhit24零GT1/1；零GT0最佳 supp V2+tiles3x3 iou.4 cut.3 tile_only 194/27/51 P87.78 R79.18 F1.8326 anyhit23零GT0 Go3 PASS；R≥70&P≥90&零GT0=0类；769配置同dev搜索易过拟合需独立holdout；post-hoc/场景计数/无bbox GT/非验收。
+- 热源P0第一：GT10/8正例/35零热源，active仅#08/#43；lab_items0/10、chemeq0/10、YW-l1/10、YW-l2x2 2/10、低阈值@.05 TP5但FP4图5框、VLM auto-true0；无人工热源框。
+- A4正常FP：normal30 22/30帧/28槽(reagent22,ppe4,spill2)；confirmed0设计不变式；R1 reagent_label_nonempty 22→14帧/28→19槽且Pos-A4 4/4帧7/7槽hit3/4不变（post-hoc小dev假设需预注册新独立集normal≥60–100+正例≥20–30）；G_reagent_basis_missing杀shadow ehs_003不稳健；F_reagent_cue 15帧/20槽；不能宣称FPR改善。
+- 其余5类：PPE仅流式ppe1事件smoke+A4候选；spill/food normal30 2槽/0槽、流式0事件、A4来源命中1/1(非金标)；packaging_damage/container_bulging normal30 0候选无实测仅规则/schema；均无per-risk人工标签/召回/FPR。人工GT覆盖：risk_types_gt空45/45；容器37行GT245；热源43行GT10；对象GTv1 12图36/40确认missing15 precision90.00% recall70.59%（计数级非IoU）。自主影子pipeline 43tests 48帧 auto13/human27/abstain3/none5 confirmed0 errors0。
+- 4天优先级：P0①热源人工框+≥30正例/30–45框+专项微调 ②对象框扩至40–60图/120–200框+多seed微调（human-only/pseudo学生均负；不采用）③快慢双路+证据账本（双路原型快路10.04–10.05FPS/0drop、慢路21/21覆盖100%、p50 +8–16ms；整链r724 9.24–9.35FPS/drop≈7%）；P1 A4语义FP门+预注册正例/正常测试+其他风险数据；P2 blind_v2授权/104 provisional复核/双标/冻结gold+rollout/rollback。空位已开task88回滚/全量回归/证据链审计。

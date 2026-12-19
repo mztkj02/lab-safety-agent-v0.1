@@ -1,0 +1,360 @@
+{
+  "schema": "risk-type-capability-matrix-r744-v1",
+  "task": "task-80",
+  "agent": "risk-matrix-r744",
+  "generated_at": "2026-12-19T19:15:00+08:00",
+  "updated_at": "2026-12-19T19:20:00+08:00",
+  "amendments": ["task-78 v2_tiled_fusion_probe_r744 纳入容器最佳数字", "task-72 a4_normal_candidate_policy_r743 细节补充"],
+  "scope": "只读盘点 + 新报告；零API/零模型推理/零训练；未改数据/默认/blind；仅写 risk_type_capability_matrix_r744.md/.json；无 git commit/push",
+  "overall_status": "NO-GO",
+  "headline": "7类风险无一有端到端漏报<10%的达标证据；无独立盲金标；无任何一类可自动确认。仅容器proposal有较强GT245 post-hoc dev数字（不是风险成立）；热源有直接人工计数GT10但零样本最高2/10；其余5类主要是A4候选/规则卡/Task smoke，无per-risk人工正负例、召回或FPR。",
+  "in_flight_not_included": [
+    "task-81 对象级IoU评估（object-iou-r744）",
+    "task-82 容器微调第二轮（container-surpilot2）",
+    "task-83 热源专项训练pilot（heat-specialist）",
+    "task-84 PPE/HB1204数据+模型pilot（ppe-pilot）"
+  ],
+  "a3_label_coverage": {
+    "source": "reports/fusion/a3_labeling_filled.csv",
+    "rows": 45,
+    "risk_types_gt_nonempty": 0,
+    "container_count_gt_numeric_rows": 37,
+    "container_gt_current": 245,
+    "container_positive_images": 26,
+    "container_zero_gt_images": 11,
+    "heat_source_count_gt_numeric_rows": 43,
+    "heat_gt": 10,
+    "heat_positive_images": 8,
+    "heat_zero_images": 35,
+    "active_heat_true_rows": ["#08", "#43"],
+    "active_heat_sources": 4,
+    "label_region_visible_for_containers": {"some": 20, "none": 15, "all": 8, "blank": 2},
+    "annotation_status": {"single_user_wechat": 22, "partial_user_wechat": 8, "bbox_reconciled_user_wechat": 8, "approx_user_wechat": 7},
+    "limits": "单标/部分≈、非盲dev、场景计数粗评；不是bbox IoU/mAP；不是7类风险标签；不是验收；旧GT241/GT240已作废，当前GT245"
+  },
+  "a3_object_gt_v1": {
+    "source": "reports/fusion/a3_object_gt_v1.md/.json",
+    "images": 12,
+    "proposals": 40,
+    "confirmed": 36,
+    "rejected": 4,
+    "unclear": 0,
+    "missing_unboxed": 15,
+    "gt_total": 51,
+    "precision": 0.9,
+    "recall": 0.7059,
+    "limits": "特选12图非随机；计数级，不是bbox IoU/紧致度；missing无框计FN；非独立/非验收；不能外推全量validity≥80%"
+  },
+  "container_gt245_best_numbers": {
+    "source": "reports/fusion/a3_reconciled_eval_gt245_r743.md + reports/fusion/v2_tiled_fusion_probe_r744.md（task-78 融合）",
+    "metric": "场景计数粗评 post-hoc dev GT245；非bbox IoU/mAP/验收",
+    "coco_s_640": {"tp": 118, "fp": 1, "fn": 127, "p": 0.9916, "r": 0.4816, "f1": 0.6484},
+    "v2_bbox_proposals": {"tp": 158, "fp": 12, "fn": 87, "p": 0.9294, "r": 0.6449, "f1": 0.7614},
+    "tiled_union_full_2x2": {"tp": 163, "fp": 30, "fn": 82, "p": 0.8446, "r": 0.6653, "f1": 0.7443},
+    "tiled_union_full_3x3": {"tp": 188, "fp": 38, "fn": 57, "p": 0.8319, "r": 0.7673, "f1": 0.7983},
+    "tiled_union_tiles_2x2_3x3": {"tp": 191, "fp": 85, "fn": 54, "p": 0.692, "r": 0.7796, "f1": 0.7332},
+    "ms_640_960_1280": {"tp": 156, "fp": 5, "fn": 89, "p": 0.9689, "r": 0.6367, "f1": 0.7685},
+    "zero_gt_fp": "COCO-s/V2/ms/full+2x2 均为0图0框；full+3x3为1图1框；tiles2x2+3x3为1图1框",
+    "fusion_search": {"configs": 769, "equivalence_classes": 121, "go3_pass_classes": 100, "zero_gt0_and_r70_classes": 57, "zero_gt0_and_p90_classes": 10, "zero_gt0_and_r70_and_p90_classes": 0, "dod": "R≥70 & P≥90 & 零GT0 = 0 类（未找到）"},
+    "fusion_best_f1_allow_zero_gt_le1": {"id": "prio::full>tiles3x3>V2::iou=0.4::cut=none::scope=all", "tp": 206, "fp": 42, "fn": 39, "p": 0.8306, "r": 0.8408, "f1": 0.8357, "anyhit": "24/26", "zero_gt": "1/1", "zero_gt_image": "#38", "go3": "PASS", "missed": ["#40", "#43"]},
+    "fusion_zero_gt0_best_f1": {"id": "supp::V2+tiles3x3::iou=0.4::cut=0.3::scope=tile_only", "tp": 194, "fp": 27, "fn": 51, "p": 0.8778, "r": 0.7918, "f1": 0.8326, "anyhit": "23/26", "zero_gt": "0/0", "go3": "PASS", "delta_vs_v2": "TP+36/FP+15/FN−36, P−5.16pp, R+14.69pp, F1+0.0712, anyhit同23, zeroGT0/0→0/0", "missed": ["#10", "#40", "#43"]},
+    "fusion_zero_gt0_high_p": {"id": "supp::V2+tiles3x3::iou=0.4::cut=0.3::scope=all", "tp": 187, "fp": 23, "fn": 58, "p": 0.8905, "r": 0.7633, "f1": 0.822, "anyhit": "21/26", "zero_gt": "0/0", "go3": "PASS"},
+    "fusion_zero_gt0_nearest_p90": {"id": "sym::full+tiles3x3::iou=0.4::cut=0.3", "tp": 170, "fp": 17, "fn": 75, "p": 0.9091, "r": 0.6939, "f1": 0.787, "anyhit": "19/26", "zero_gt": "0/0", "go3": "FAIL", "reason": "R<70 且 4-10桶46.27%<50"},
+    "fusion_max_recall": {"id": "prio::V2>tiles2x2>tiles3x3::iou=0.6::cut=none::scope=all", "tp": 213, "fp": 110, "fn": 32, "p": 0.6594, "r": 0.8694, "f1": 0.75, "anyhit": "25/26", "zero_gt": "1/1"},
+    "caveat": "post-hoc非盲dev；单标/≈；无bbox validity；旧GT240/241不可混用；task-78 769配置/121等价类在同一GT245 dev搜索（post-hoc，非预注册，易过拟合），需独立holdout重评；Go3仅容器三项子门槛非整体验收"
+  },
+  "container_supervised_pilot": {
+    "source": "reports/fusion/container_supervised_pilot.md",
+    "human_only_best": {"mAP50": 0.0499, "p": 0.0276, "r": 0.7, "fp": 493},
+    "human_plus_pseudo_best": {"mAP50": 0.5441, "p": 0.4286, "r": 0.45, "fp": 12},
+    "coco_s_baseline": {"mAP50": 0.8942, "p": 0.9231, "r": 0.6},
+    "yolo11n_baseline": {"mAP50": 0.8186, "p": 1.0, "r": 0.65},
+    "verdict": "负结果；单seed、val4图20确认框、best同val选；不得当候选/改进/可部署",
+    "data_split": {"train": "7图/16确认框", "val": "4图/20确认框", "excluded": "#37"}
+  },
+  "a4_evidence": {
+    "dev8": {
+      "source": "reports/fusion/a4_independent_vision_dev_probe.md",
+      "positives": 4,
+      "normals": 4,
+      "reference_hit": "3/4（来源标签，非用户确认金标）",
+      "hits": ["ehs_003 reagent_management", "ehs_014 food_or_drink", "ehs_044 spill_or_obstruction"],
+      "miss": "ehs_028 参考 flammable_near_heat，实际返回 reagent_management",
+      "normal_candidates": "4/4帧", "caveat": "非盲dev；正例是来源标签；不是召回/准确率"
+    },
+    "normal30": {
+      "source": "reports/fusion/a4_normal30_independent_probe.md",
+      "executed": 30, "http_ok": 28, "parse_ok": 28,
+      "candidate_frames": 22, "slots": 28,
+      "slots_by_type": {"reagent_management": 22, "ppe_missing": 4, "spill_or_obstruction": 2},
+      "gateway": {"rule": 16, "human_review": 12, "confirmed": 0},
+      "tokens": 122432, "median_ms": 39100,
+      "caveat": "用户确认正常dev图上的候选；不是线上FPR；22/30为执行帧口径，22/28为有效帧口径=78.6%"
+    },
+    "clean_v2": {
+      "source": "reports/fusion/prompt_clean_v2_postmortem.md",
+      "normal_images": 4,
+      "baseline_candidate_frames": "4/4",
+      "clean_v2_candidate_frames": "2/4",
+      "slots": "6→4",
+      "truly_cleared": "0/4（021/042为unable弃权，006/016仍候选）",
+      "stopped": "预注册stop_no_expansion；不扩正例、不再prompt-only",
+      "root_cause": "4槽中3槽仅由conf0.5对象支撑；006 ppe conf0.9可见事实 vs 用户normal定义冲突"
+    },
+    "normal_candidate_policy": {
+      "source": "reports/fusion/a4_normal_candidate_policy_r743.md",
+      "normal30_valid_frames": 28,
+      "slots_max_conf_ge_07": "27/28",
+      "conf_threshold_05_07": "normal30候选帧22→22不变",
+      "conf_threshold_08_09": "normal30压到12/11帧，但A4正例4→1、shadow正例3→1（不可接受）",
+      "best_conservative_gate": "F_reagent_label_nonempty：normal30 22→14帧、28→19槽；A4正例4/4帧、7/7槽、ref-hit3/4不变；GLM shadow正例3/4帧、3/3槽、ref-hit1/4不变",
+      "conservative_gate_cap1": "normal30 14帧/14槽；A4正例4/4帧（7→4槽）、ref-hit3/4不变",
+      "soft_gate_alternative": "F_reagent_cue（证据含标签/标贴/字迹/字样/文字）：normal30 22→15帧、28→20槽；双正例候选帧/槽/ref-hit全不变",
+      "rejected_gates": "G_reagent_basis_missing 虽 normal30 14帧/19槽但杀 shadow ehs_003(readable)→shadow 2/4、ref0，不稳健；F_reagent_illegible、F_reagent_not_liq、F_drop_spill/F_only_reagent、G_any_basis_missing 均杀正例；A/E 0.8/0.9杀正例",
+      "strong_gate_hypothesis": "F_reagent_label_observed+F_ppe_cue：normal30 22→10帧、28→12槽；丢label=absent试剂候选与无明确未戴/未穿ppe候选（0个ppe正例，召回未验）",
+      "caveat": "post-hoc非盲小dev；不是FPR/召回/验收；仅可进入下一轮预注册shadow测试；需新独立集建议 normal≥60–100 + 正例≥20–30（覆盖ppe/无标签reagent）预注册；抑制需shadow-only并记录reason，不静默no_candidate"
+    }
+  },
+  "streaming_evidence": {
+    "source": "reports/fusion/streaming_coco_s_shadow_r723/r724.md + streaming_tiled2x2_shadow_r728.md",
+    "videos": "3段项目真实视频(spill/food/ppe)各90帧",
+    "coco_s_640": {"fps": "9.24–9.35", "processed": "251/270", "dropped": 19, "drop_pct": "~7.0%", "validation": "all true", "passed": true, "events": "ppe 1; food 0; spill 0"},
+    "nano": {"fps": "8.72–9.50", "processed": "248/270", "dropped": 22},
+    "coco_s_960": {"fps": "5.31–5.82", "drop_pct": "41.1–45.6%"},
+    "tiled_full_2x2": {"fps": "2.66–2.78", "drop_pct": "71.1–72.2%", "validation": "all true", "passed": true, "events": "ppe 2; spill 0"},
+    "caveat": "sensor provider unavailable；slow VLM/OCR/chemical为模拟sleep；不测检测精度；事件数不是准确率；3×90帧短run；非验收/不改默认"
+  },
+  "dual_path_evidence": {
+    "source": "reports/fusion/dual_path_async_prototype.md",
+    "videos": "3段项目真实视频各120帧/10fps/12s",
+    "fast_only_fps": "10.04–10.05",
+    "dual_async_fast_fps": "10.04–10.05",
+    "fast_processed": "120/120; drop 0",
+    "slow": "触发/提交/完成各21/21/21；timeout0；覆盖100%；detect p50 318.79/335.42/328.52ms；排队p50 1.58/2.01/2.19ms",
+    "burst": "提交60/完成35/被覆盖丢25/覆盖58.3%；快路120/120 drop0 10.03FPS",
+    "timeout": "提交21/完成0/超时21/回退21/覆盖0%；快路120/120 drop0 10.04FPS",
+    "p50_cost": "dual_async全程detect p50约57–59ms，较fast-only +8–16ms（+17–38%）",
+    "evidence_records": 119,
+    "caveat": "原型/影子基准；非默认runtime；快路只含读帧+检测（无tracker/rules/gateway/VLM/传感器）；单次run/12s短素材；自定阈值；非精度/验收；不能与r724整链9.3FPS直接对比"
+  },
+  "guard_rule_evidence": {
+    "rule_evaluator": "41 synthetic + active_evidence 17 = 58 tests pass；default off/shadow；A2真实2/2 facts、changed=False；不支持其他risk_type真实structured facts；不是安全指标",
+    "gateway": "244 adversarial +27 gateway=271 tests pass；关联10文件387 pass；A4 union 8帧13候选=human11/reentry2、confirmed0；20/20 confirmed0、输入未改",
+    "guard_abstention_replay": "clean v2 4R/0H→1R/3H；021/042→no_candidate_with_abstention；A4 IND 7R/6H→3R/10H；normal30候选帧22→22、rule16→15、human12→13、1 abstention；20/20 confirmed0",
+    "a2_pilot": "2/2 executed, 2/2 facts_patch, audit=adopt, changed=False; 1596 tokens; ehs_044 liquid=false obstruction=true blocks_path=unknown",
+    "a1_d_ocr": "44 crop only 1/44 readable; 0 new facts; 43/44 no text",
+    "auto_shadow": "autonomous_risk_shadow: 43 tests passed; 50 records→48 frames; frame auto_candidate13/human_review27/no_candidate_with_abstention3/no_candidate5; candidates 52=auto21/human31; clean_v2 auto0/human2/abst2; normal30 auto11/human11/abst1/none5; confirmed0; auto_confirm_allowed violations0; errors0; failed/skipped 2 HTTP400; shadow-only, not default, auto_candidate≠confirmation; auto+abstention 2 frames pending policy"
+  },
+  "blind_evidence": {
+    "blind_v1": "冻结FAIL：19图 TP11/FP5/FN8，漏报42.11%，条件召回57.89%，弃权26.32%；不可重跑/调参",
+    "blind_v2": "147行内部快照；human no26/partial8/yes9；merged yes96/partial25/no26；104 provisional-only；source授权147 pending；is_gold=false；blind_metric_eligible=false；未冻结/未运行；不得当盲测金标",
+    "frozen_gold_rows": 0
+  },
+  "risks": [
+    {
+      "risk_type": "ppe_missing",
+      "candidate_sources": ["lab_items 90类（v13 PPE：gloves44框/29图、goggles46/34、lab_coat75/33、face_shield10、respirator24；v10 ChemistEye 671框/566图；仅数据覆盖非真实EHS评估）", "COCO代理/person", "streaming video_ppe_persist smoke", "A4 VLM ppe候选"],
+      "rules_guards": ["RR-PPE-MISSING-001", "guard/gateway→rule_reentry_required/human_review", "confirmed_findings=0", "A2 evaluator ppe_checks白名单但无真实ppe试点"],
+      "human_evidence": "无per-risk人工正负例（A3 risk_types_gt 0/45）；仅normal30用户确认正常与A4候选作反向；blind_v2 provisional；无PPE正例视频金标",
+      "best_numbers": "streaming ppe视频1事件（nano/COCO-s均1；project_ground_truth_events=true；非准确率）；A4 normal30 ppe候选4帧/4槽（用户确认正常图）；clean v2 2/4候选帧含ppe(006/016)；无recall/precision",
+      "capability_level": "L0 仅原型（候选可展示）",
+      "auto_confirm": false,
+      "gaps": "缺真实EHS PPE正/负例人工标签；无正例召回/正常图误报测量；风险定义未定（006 ppe conf0.9 vs normal）；HB1204只条件候选/需批准",
+      "priority": "P1"
+    },
+    {
+      "risk_type": "reagent_management",
+      "candidate_sources": ["容器proposal族（COCO-s@640/V2/tiled union/多尺度/lab_items/YW后验）仅定位容器，不等于试剂管理风险", "A4 VLM reagent候选（normal30 22帧/22槽）", "A1-D crop→OCR原型（44裁图1可读/0新事实）"],
+      "rules_guards": ["RR-REAGENT-LABEL-001", "RR-REAGENT-OPEN-001", "RR-REAGENT-COSTORAGE-001", "RR-REAGENT-PLACEMENT-001", "A2 active-evidence→rule evaluator 58 tests，off/shadow；A2 2/2真facts changed=False", "guard/gateway/union候选→人审/规则重入；confirmed0"],
+      "human_evidence": "无per-risk人工标签；容器GT245与对象GT v1(12图)是容器计数/身份，不是试剂风险；label_region仅可见性线索(some20/none15/all8/空2)；A4 dev8来源标签命中3/4跨类合计（reagent命中ehs_003，非金标）",
+      "best_numbers": "A3 GT245 post-hoc dev容器计数（含task-78 V2×切块融合）：全体最高F1 prio::full>tiles3x3>V2::iou=0.4::cut=none::all=206/42/39，P83.06/R84.08/F1.8357，anyhit24，零GT1/1；零GT0最佳 supp::V2+tiles3x3::iou=0.4::cut=0.3::tile_only=194/27/51，P87.78/R79.18/F1.8326，anyhit23，零GT0/0，Go3 PASS；零GT0偏P scope=all=187/23/58，P89.05/R76.33/F1.8220；最接近P≥90 sym::full+tiles3x3::iou=0.4::cut=0.3=170/17/75 P90.91/R69.39/F1.7870但R<70&4-10桶46.27<50 Go3 FAIL；R≥70&P≥90&零GT0=0类。基线：COCO-s@640 R48.16/P99.16/F1.6484；V2 R64.49/P92.94/F1.7614；full+3x3 R76.73/P83.19/F1.7983；tiles2x2+3x3 R77.96/P69.20；full+2x2 R66.53/P84.46；ms R63.67/P96.89。非试剂风险准确率。A4 normal30 reagent22帧/22槽（用户确认正常）；clean v2 2/4候选帧（006/016仍reagent；021/042 unable）；0/4核清",
+      "capability_level": "L1 候选可演示（shadow，弱）",
+      "auto_confirm": false,
+      "gaps": "容器proposal≠试剂管理；正常图reagent候选高(22/30帧)；标签模糊vs分辨率风险定义/证据门未定；无per-risk human GT/独立test",
+      "priority": "P0"
+    },
+    {
+      "risk_type": "flammable_near_heat",
+      "candidate_sources": ["lab_items 90类（v13 heat_core 260框/195图：alcohol_lamp218/153；hot_plate14/heating_mantle12/bunsen2/muffle10/oven2/water_bath1/vacuum_oven1）", "chemeq25 Spirit_Lamp242框/242图", "YW v2 s/m/l prompt/低阈值/切块", "VLM裁切复核", "heat_review_sheet_r743 11个YW-l候选（非GT）"],
+      "rules_guards": ["RR-FLAMMABLE-HEAT-001", "guard/gateway", "VLM只人审路由；auto-true0", "A2无真实热源structured facts试点"],
+      "human_evidence": "heat_source_count_gt 43行数值，GT10（8正例图/35零热源图）；active_heat_visible=true仅#08/#43（4热源）；无人工热源bbox/active对象标注；r743工作表8图/GT10已备/已发待回填",
+      "best_numbers": "高置信：lab_items0/10、chemeq25 0/10、YW-l 1/10；YW-l 2x2 TP2/10（零热源FP0）、3x3 0/10+1FP；低阈值@0.05 TP5/10 R50%但零热源FP4图5框；@0.10 TP3/10 FP1图；@0.02 TP7/10但FP9图12框；VLM复核11候选true0/false6/unclear5→人审路由4/10、auto-true0、零热源FP0。全部<5/10高精度线或靠低阈值换召回",
+      "capability_level": "L0 仅原型（人审分诊）",
+      "auto_confirm": false,
+      "gaps": "无人工热源框/active GT（仅8图10计数，active仅2图）；真实域热源数据稀少（rare 42框/42图；alcohol_lamp占84%）；零样本/prompt/低阈值/切块全NO-GO；VLM不能auto-true",
+      "priority": "P0"
+    },
+    {
+      "risk_type": "food_or_drink",
+      "candidate_sources": ["90类无food类/无可用food框；无专用检测器", "A4 VLM候选", "streaming video_food_transient（事件smoke）"],
+      "rules_guards": ["RR-FOOD-LAB-001", "guard/gateway", "A2仅通用facts，无真实food试点", "无自动确认"],
+      "human_evidence": "无per-risk人工标签（A3 0/45）；A4 dev8 ehs_014 food_or_drink为来源标签命中（非金标）；无独立人工正负例",
+      "best_numbers": "A4 dev8 4正例来源标签合计命中3/4（含ehs_014 food；non-gold）；streaming food视频90帧0事件（nano/COCO-s；非准确率）；A4 normal30 0 food槽；无recall/precision",
+      "capability_level": "L0 仅原型",
+      "auto_confirm": false,
+      "gaps": "无food定义/风险边界；90类无food框需新建真实EHS标注；无正例视频事件/独立test；A4仅1来源标签示例",
+      "priority": "P1"
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "candidate_sources": ["90类无spill/obstruction类；legacy detect labels 35 spill框但图像缺失/未验证", "无专用检测器", "A4 VLM spill候选", "A2 facts-only原型", "streaming video_spill_persist"],
+      "rules_guards": ["RR-SPILL-LIQUID-001", "RR-SPILL-OBSTRUCTION-001", "A2 rule evaluator compact spill分支（41合成测试；off/shadow）", "A2真实2/2 crops facts changed=False（ehs_044 liquid=false obstruction=true blocks_path=unknown）", "guard/gateway仅候选"],
+      "human_evidence": "无per-risk人工标签（A3 0/45）；A4 dev8 ehs_044 spill来源标签命中（1/1来源标签；ehs_003/ehs_014另有多余spill候选）；A4 normal30 spill2帧/2槽（commons_011/016）；无独立人工正负例",
+      "best_numbers": "A4 dev8 ehs_044来源标签命中（non-gold）；A4 normal30 spill2/30帧（用户确认正常）；streaming spill视频90帧0事件（nano/COCO-s；非准确率）；A2 2/2 executed、facts_patch/adopt、changed=False；无recall/precision",
+      "capability_level": "L0 仅原型",
+      "auto_confirm": false,
+      "gaps": "无真实spill/obstruction数据与人工标签（legacy不可用）；A2 facts不能自证、规则仅合成；无正例视频事件；A1-D OCR 1/44可读0新事实",
+      "priority": "P1"
+    },
+    {
+      "risk_type": "packaging_damage",
+      "candidate_sources": ["无专用检测器/数据盒", "A4 VLM候选schema", "A1-D标签OCR 1/44可读/0新事实（无包装收益证据）"],
+      "rules_guards": ["RR-PACKAGE-DAMAGE-001", "guard/gateway", "无真实structured facts；rule evaluator仅合成测试"],
+      "human_evidence": "无per-risk人工标签（A3 0/45）；A4 dev8 4个正例来源标签中无packaging；normal30 0候选；blind_v2仅provisional",
+      "best_numbers": "无实测：normal30 0/30帧；A4 dev8无该类正例；无recall/precision；仅41合成规则测试通过（非安全指标）",
+      "capability_level": "L0 仅原型（接口/规则卡，未实测）",
+      "auto_confirm": false,
+      "gaps": "风险定义/边界不明（破损/受潮/标签?）；无正负例数据/标注；无模型/候选实测",
+      "priority": "P2"
+    },
+    {
+      "risk_type": "container_bulging",
+      "candidate_sources": ["无鼓胀专用检测器/数据", "容器proposal族（COCO-s/V2/tiled）仅定位容器，不能判鼓胀", "A4 VLM候选schema", "无正例实测"],
+      "rules_guards": ["RR-CONTAINER-BULGING-001", "guard/gateway", "无真实facts；rule evaluator仅合成测试"],
+      "human_evidence": "无per-risk人工标签（A3 0/45）；容器GT245+对象GT v1(12图)仅定位/计数不是鼓胀GT；A4 dev8 4正例来源标签无container_bulging；normal30 0候选",
+      "best_numbers": "容器对象GT v1：12图40提案→确认36/拒绝4，missing15，precision36/40=90.00%，recall36/51=70.59%（计数级非bbox IoU）；鼓胀风险本身0实测；normal30 0/30候选；无recall/precision",
+      "capability_level": "L0 仅原型（仅定位enabler，无鼓胀判别）",
+      "auto_confirm": false,
+      "gaps": "鼓胀定义/视觉线索；无鼓胀正负例人工标注/数据；容器定位≠鼓胀；对象框紧致度/IoU未标",
+      "priority": "P2"
+    }
+  ],
+  "action_plan_4day": {
+    "P0": [
+      {
+        "id": "P0-1",
+        "title": "热源人工框 + 热源专项微调（flammable_near_heat）",
+        "when": "D1–D3",
+        "do": ["用heat_review_sheet_r743（8正例/GT10/active#08#43/11候选非GT）回收人工热源/active框", "补≥30热源正例图/30–45框与零热源hard negatives", "组装v13 heat_core260框 + ChemEq25 Spirit_Lamp242框(去重/核对泄漏) + 人工验收的rare-heat增广 + 批准后的ISFire-4 flame(独立类)", "训练/消融热源专项（固定seed/早停，同预算对比v13/YW-l）；held-out A3热源dev评估TP/10、FP、active heat、mAP50(有人工框)"],
+        "gate": "目标>5/10且零热源FP可控；否则如实NO-GO，不降阈值/prompt-only刷dev"
+      },
+      {
+        "id": "P0-2",
+        "title": "对象框扩容 + 容器多seed微调（容器proposal/reagent enabler）",
+        "when": "D1–D3",
+        "do": ["扩人工bbox批次（目标约40–60图/120–200确认框；含4–10桶与零GT图；按图holdout；补框紧致度/IoU或边界复核）", "≥3 seeds容器微调/消融（可COCO预训练初始化），对比COCO-s@640/V2/切块；报告val mAP50 P/R/F1 FP框数与GT245计数"],
+        "gate": "不把伪框蒸馏、单seed human-only .0499、human+pseudo .5441当候选；若多seed仍不能超COCO-s .8942或FP不可控→停止微调保留COCO-s/V2 shadow并说明需更多标注"
+      },
+      {
+        "id": "P0-3",
+        "title": "快慢双路异步 + 证据账本",
+        "when": "D1–D4",
+        "do": ["冻结快路COCO-s@640 + 异步高精度慢路(tiled union/V2)为shadow", "接每帧证据账本：快路框/类别/帧号/PTS、慢路job provenance(frame/pts/trigger/tile/原图坐标/NMS)、同帧快路fallback、timeout/失败/覆盖丢弃、耗时", "更多/更长真实视频、回归测试、负载/优先级隔离、rollback flag", "feature flag默认off；shadow→canary→rollback演练计划"],
+        "gate": "不宣称生产SLA/完整真实链≥1FPS，除非sensor/OCR/VLM整链接入并实测；快路只含读帧+检测"
+      }
+    ],
+    "P1": [
+      {
+        "id": "P1-1",
+        "title": "A4 FP语义门 + 预注册测试（reagent/ppe/spill正常图高候选）",
+        "when": "D1–D4",
+        "do": ["请用户澄清风险语义：普通教学/实验是否要求护目镜/手套？500px看不清标签vs真实模糊/缺失？把看不清→unable与可见违规→规则重入分开", "确认4张dev正例来源标签（非金标）", "实现语义FP门shadow（低置信/仅形状颜色、对象尺寸/距离、label不可辨来自分辨率、证据与属性不符、用户normal定义冲突、正常消费abstention）", "预注册测试（正例+正常图、固定集/阈值/stop规则）；报告候选帧/槽、人审负载、正例来源命中/损失；不声称FPR降低"],
+        "existing_leads": ["F_reagent_label_nonempty：normal30 22→14帧、28→19槽；A4正例4/4帧7/7槽ref-hit3/4不变", "F_reagent_label_nonempty+C_cap1：normal30 14帧/14槽；正例4/4帧7→4槽ref-hit3/4不变", "更强F_reagent_label_observed+F_ppe_cue：normal30 22→10帧/28→12槽但丢label=absent试剂候选与ppe cue（0 ppe正例，召回未验）——仅假设", "置信阈值门不可行：0.5–0.7无效(22→22)；0.8/0.9杀正例(4→1, shadow3→1)"],
+        "forbidden": ["再prompt-only扩样/同4图刷分（clean v2已stop_no_expansion）", "把guard置信门单独宣称治FP（normal30回放22→22）", "把post-hoc dev门控当FPR/验收"]
+      },
+      {
+        "id": "P1-2",
+        "title": "其他风险类型数据（ppe/spill/food/packaging/container_bulging）",
+        "when": "D1–D4",
+        "do": ["PPE：定义缺护目镜/手套/实验服；v13 199框/130图、v10 671框/566图；外部HB1204 CC BY4.0 256MB/3089图仅条件候选（需用户/许可批准、核查域差）", "spill/obstruction：90类无框、legacy 35 spill框图缺失/未验证不可用；需新建真实EHS标注/正例视频", "food_or_drink：90类无food，需定义与标注", "packaging_damage/container_bulging：先定义（破损/受潮/标签？鼓胀视觉线索）再小样本标注；容器框只作定位起点", "每类极小预注册pilot（10–30图/视频），只测候选可发现+人工核验一致性，不当召回/FPR"],
+        "note": "task-84 PPE/HB1204 pilot在快照时进行中，未纳入本表；属工地域pilot不等于实验室真实EHS验证"
+      }
+    ],
+    "P2": [
+      {
+        "id": "P2-1",
+        "title": "blind_v2授权 + 104 provisional复核 + 双标/仲裁 + 冻结金标",
+        "when": "D1启动、D3–D4检查",
+        "do": ["D1启动source授权（147 pending）", "逐条复核104 provisional-only（缺human type/evidence补录；冲突如0097按no-label partial落盘）", "独立样本双标+仲裁+QC", "仅全部满足后生成版本化frozen labels/manifest；冻结前禁止用blind_v2选模/调参/评测；blind_v1不重跑/调参"],
+        "if_not_done": "4天内若无法授权/冻結，最终只能报dev证据与NO-GO，不能报盲测"
+      },
+      {
+        "id": "P2-2",
+        "title": "上线/回滚/部署（仅Go之后）",
+        "when": "D4起准备",
+        "do": ["feature flag默认off + shadow→canary→rollback演练；保留旧配置/权重/回退脚本", "灰度监控：候选量、人审队列、confirmed=0、延迟/丢帧/超时", "human-in-the-loop路由，绝不自动confirmed；接A7审计账本原型", "验收仍需独立clean test mAP50/准确率≥90%与端到端漏报<10%盲测；当前均未具备"],
+        "gate": "不解决热源≤2/10、对象框/validity、A4正常FP、blind金标，任何部署只能shadow/人审辅助，不是无人值守安全员"
+      }
+    ],
+    "day_plan": {
+      "D1": "P0热源框回收+数据组装；对象框扩容启动/协议；双路原型冻结shadow+证据schema；P1用户澄清风险语义+4正例来源确认+A4错误分类+其他风险盘点；P2 blind_v2授权/104复核启动；冻结dev test划分",
+      "D2": "P0热源专项微调v1+消融；容器多seed微调v1；双路多视频/证据链接线；P1 A4语义FP门原型；PPE/Spill/Food标注方案+pilot；packaging/bulging定义；P2双标/仲裁排期",
+      "D3": "P0热源迭代/止损；容器v2/基线对比；双路负载/timeout/回退；P1 A4预注册测试；其他风险pilot；P2 blind_v2冻结检查；rollback flag/测试",
+      "D4": "P0汇总dev证据与NO-GO/条件Go；P1门/其他风险证据汇总（非验收）；P2 blind_v2未冻结→不报盲测；Go/NO-GO评审；shadow→canary→rollback演练计划（不做上线）"
+    }
+  },
+  "can_claim": [
+    "容器proposal方向有可复现进展（GT245 post-hoc非盲dev场景计数；task-78 V2×切块融合769配置/121等价类）：最高F1 prio::full>tiles3x3>V2::iou=0.4::cut=none::all 206/42/39 P83.06/R84.08/F1.8357 anyhit24 零GT1/1；零GT0最佳 supp::V2+tiles3x3::iou=0.4::cut=0.3::tile_only 194/27/51 P87.78/R79.18/F1.8326 anyhit23 零GT0/0 Go3 PASS；零GT0偏P scope=all 187/23/58 P89.05/R76.33/F1.8220；sym::full+tiles3x3::iou=0.4::cut=0.3 170/17/75 P90.91/R69.39/零GT0但R<70&桶46.27<50 Go3 FAIL；最高R 213/110/32 P65.94/R86.94/零GT1；R≥70&P≥90&零GT0=0类；基线COCO-s@640 R48.16/P99.16、V2 R64.49/P92.94、full+2x2 R66.53/P84.46、full+3x3 R76.73/P83.19；仅子项、非验收、无bbox IoU/validity、同dev搜索需独立holdout",
+    "对象级人工框12图起点：40提案→36确认/4拒绝/missing15；precision90.00%/recall70.59%（计数级非IoU）",
+    "热源直接人工GT=10（8正例/35零热源，active#08#43）；零样本/高置信最高2/10，只能人审分诊",
+    "A4有真实分歧信号；normal30暴露22/30正常图候选、clean v2 2/4 normal候选帧（0/4真正核清）；是正常图语义FP高的负面证据，不是FPR/准确率",
+    "护栏回归：244+27=271 gateway测试、41+17=58 rule测试；union 13候选=human11/reentry2 confirmed0；guard低置信/unable/分歧升人审；20/20 confirmed0；normal30候选帧22→22（未治高置信FP）",
+    "流式COCO-s@640 3×90帧全链影子9.24–9.35FPS、251/270、drop≈7.0%、validation/passed；双路原型快路10.04–10.05FPS/120帧/drop0、慢路21/21覆盖100%、timeout回退正确；均原型/影子非精度非验收",
+    "容器微调负结果：单seed human-only mAP50 .0499（P2.76/R70/FP493）远低COCO-s基线.8942；human+pseudo .5441仍低",
+    "A4语义门线索（post-hoc dev）：F_reagent_label_nonempty normal30 22→14帧/28→19槽，正例4/4帧/7/7槽/ref-hit3/4不变；置信阈值0.5–0.7无效、0.8/0.9杀正例",
+    "自主影子pipeline可跑：43 tests；48帧回放auto_candidate13/human27/abstain3/none5；confirmed0/errors0；auto_candidate≠确认"
+  ],
+  "cannot_claim": [
+    "整体或任一风险类型达Go/通过验收/可上线/可自动确认；无L2，全部confirmed_findings=0是设计不变式",
+    "端到端风险条件漏报<10%达标：无独立盲金标；blind_v1冻结FAIL漏报42.11%；blind_v2未授权/未冻结/未运行",
+    "A4 FPR降低/召回提升/漏报<10%：normal30是用户确认正常dev上候选（22/30帧），非线上FPR；dev8命中3/4是来源标签待确认非金标；clean v2 4/4→2/4中2帧为unable弃权、0/4核清、按预注册停止",
+    "confirmed=0等于无误报：是gateway不变式；normal30 28槽→rule16/human12/confirmed0但正常图大量候选；guard只升级低置信",
+    "A3 GT245容器数字或task-78融合探针当mAP/bbox IoU/准确率/独立test/验收；旧GT240/241混用；769配置/121等价类是在同一GT245 dev上post-hoc搜索、非预注册、易过拟合，且R≥70&P≥90&零GT0=0类；Go3 PASS仅容器三子门槛非整体验收；对象GT v1只12图计数级特选非随机，不能称全量validity≥80%；7行≈/单标/非盲dev是限制",
+    "热源低阈值TP5/10、TP7/10可用：@0.05 FP4图5框、@0.02 FP9图12框；VLM auto-true0；高置信仅0–2/10",
+    "容器学生human-only mAP50.0499/human+pseudo.5441当改进或候选；V2伪框蒸馏F1.698<基线.711当收益（旧GT241未重算）",
+    "streaming_coco_s_shadow/dual_path_async_prototype FPS当完整真实链实时性/验收：sensor unavailable、slow模拟、短视频单次run；双路快路只读帧+检测，p50+8–16ms(+17–38%)，不能对齐r724整链9.3FPS；原型阈值非SLA；事件smoke非精度",
+    "90类/ChemEq25源域指标当真实EHS泛化：ChemEq25 25类mAP50.9859仅域内子目标；真实EHS容器旧GT241口径R2.49%（未r741重算）/热源0/10；v13 PPE 199框/130图、heat_core260框/195图仅数据盘点",
+    "blind_v2 147行provisional快照当盲测金标/结论（is_gold=false/blind_metric_eligible=false/授权147pending/104provisional-only）；blind_v1不重跑/调参",
+    "规则58测试/gateway271测试/20·20confirmed0/A2 2/2facts changed=False/A1-D 1/44可读0新事实当安全指标或收益",
+    "packaging_damage/container_bulging编造任何recall/precision/FPR：normal30 0候选、无正例、无人工标签，只能写未测/仅规则卡与接口",
+    "autonomous_risk_shadow的auto_candidate13帧/21候选当自动确认或准确率：shadow路由标签、confirmed0、未接默认、不写finding；normal30仍有11auto+11human非clean；43 tests非安全指标",
+    "F_reagent_label_nonempty等语义门回放的22→14帧/28→19槽当FPR降低/验收：post-hoc非盲小dev（normal30=28有效帧、正例来源标签仅4帧）；强门22→10丢label=absent与ppe cue、0ppe正例；需预注册"
+  ],
+  "evidence_index": [
+    "reports/fusion/round731_status_brief.md",
+    "reports/fusion/acceptance_gap_register.md",
+    "reports/fusion/alternative_architectures_tests_summary.md",
+    "reports/fusion/a3_reconciled_eval_gt245_r743.md",
+    "reports/fusion/a3_reconciled_eval_gt245_r743.json",
+    "reports/fusion/v2_tiled_fusion_probe_r744.md",
+    "reports/fusion/v2_tiled_fusion_probe_r744.json",
+    "reports/fusion/a3_object_gt_v1.md",
+    "reports/fusion/a3_object_gt_v1.json",
+    "reports/fusion/a3_labeling_filled.csv",
+    "reports/fusion/container_supervised_pilot.md",
+    "reports/fusion/container_supervised_pilot.json",
+    "reports/fusion/heat_review_sheet_r743.md",
+    "reports/fusion/heat_review_sheet_r743.json",
+    "reports/fusion/a4_independent_vision_dev_probe.md",
+    "reports/fusion/a4_normal30_independent_probe.md",
+    "reports/fusion/a4_normal_candidate_policy_r743.md",
+    "reports/fusion/a4_normal_candidate_policy_r743.json",
+    "reports/fusion/prompt_clean_v2_postmortem.md",
+    "reports/fusion/a4_union_adversarial_review.md",
+    "reports/fusion/guard_abstention_confidence_replay.md",
+    "reports/fusion/a2_rule_evaluator_prototype.md",
+    "reports/fusion/autonomous_risk_shadow.md",
+    "reports/fusion/streaming_coco_s_shadow_r723.md",
+    "reports/fusion/streaming_coco_s_shadow_r724.md",
+    "reports/fusion/streaming_coco_s_shadow_r724.json",
+    "reports/fusion/streaming_tiled2x2_shadow_r728.md",
+    "reports/fusion/dual_path_async_prototype.md",
+    "reports/fusion/dual_path_async_prototype.json",
+    "reports/fusion/data_scout_r743.md",
+    "reports/fusion/data_scout_r743.json"
+  ],
+  "written_files": [
+    "reports/fusion/risk_type_capability_matrix_r744.md",
+    "reports/fusion/risk_type_capability_matrix_r744.json"
+  ]
+}
