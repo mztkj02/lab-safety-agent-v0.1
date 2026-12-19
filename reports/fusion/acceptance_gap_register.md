@@ -119,3 +119,5 @@
 - **19:10 双路异步原型**：3真视频快路10.04FPS/0丢帧（并发p50 57–59ms，+8–16ms）；慢路每1s+场景变化21/21完成、覆盖100%、p50319–335ms；burst丢25 latest-wins；timeout21/21回退；证据119条；原型/非默认/无accuracy/非验收。
 
 - **19:05 数据侦察**：本地90类数据在D:\XHHinfo\datasets\lab-yolo\unified_v*；v13 heat_core仅260框/195图（alcohol_lamp218，无flame）；ChemEq25有3055框被弃可回加（alcohol_lamp+133）；ISFire-4 CC BY4.0 157MB 7370图11010框可下；rabahdev零样本不可靠；Roboflow被挡；Top5行动见data_scout_r743.md。已开task83热源专项训练pilot。
+
+- **19:15 自主影子pipeline**：43 tests passed；回放48帧 auto13/human27/abstain3/none5；候选52；confirmed0/违规0/errors0；2帧auto+abstention待策略；shadow-only/非默认/非验收。

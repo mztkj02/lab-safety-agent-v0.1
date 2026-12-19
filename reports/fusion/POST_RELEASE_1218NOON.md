@@ -388,3 +388,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **热源真实缺口**：v13 heat_core仅260框/195图：alcohol_lamp218、bunsen2、heating_mantle12、hot_plate14、muffle10、oven2、water_bath1、vacuum_oven1；无flame；augmentation_candidates accept356图1876框基本容器，热源仅alcohol_lamp1框。容器族36类21,233框（vessel泛类8,730=37.7%）；重点应放真实EHS45+21人工框。
 - **开放可下**：ISFire-4 Zenodo23597694 CC BY4.0 157.4MB 7,370图/11,010框（YOLO,indoor fire/smoke 4类；HEAD200）；Vertex-Test/FireSmoke Apache2.0 ~1.1GB；HB1204/PPE_Detection CC BY4.0 256MB 3,089图 Gloves/Goggles/NO-*；LabPics CC0 7.17GB masks低优先；rabahdev fire-smoke-yolov8n AGPL 6.2MB已下并验证{0:smoke,1:fire}，零样本45 curated→6图检出、21 UPC→3图报fire含0.75 clutter/0.595 bottle_no_label无GT疑似误报→不可靠。Roboflow化学装置/玻璃器皿/PPE数据集Cloudflare403/API401需账号（chem-apparatus 1356图CC BY4.0等仅候选）。spill/food无可用框。
 - Top5 4天：①ChemEq25回加/过采样v13丢弃clean子集（零下载）；②ISFire-4→新flame类；③42张rare-heat 4–6×人工审核增广+硬负例+heat_review人工框；④HB1204 PPE Gloves/Goggles/NO-*；⑤Vertex-Test FireSmoke二源+rabahdev仅内部试探。空位已开task83热源专项训练pilot（先本地heat_core+ChemEq25回加）。
+
+
+## 19:05–19:15 端到端自主影子pipeline（task-76；autonomy-shadow2）
+- 4新文件：`src/autonomous_risk_shadow.py`（纯函数orchestrator，shadow-only，deepcopy入参，白名单候选+证据/审计，fail-closed，confirmed恒false）、`tests/test_autonomous_risk_shadow.py`（**43 passed**）、`scripts/autonomous_risk_shadow_demo.py`（零API回放，stdout JSON不写盘）、`reports/fusion/autonomous_risk_shadow.md`。
+- 回放4个raw：记录50→处理**48帧**（跳过a4_normal30 HTTP400 commons054/055）；帧级 **auto_candidate13 / human_review_required27 / no_candidate_with_abstention3 / no_candidate5**；候选52（auto21/human31）；数据集：clean_v2 4帧(0/2/2/0)、a4_normal30 28(11/11/1/5)、a4_dev8(0/8/0/0)、dev_prompt8(2/6/0/0)。**confirmed_findings合计0、auto_confirm_allowed违规0、errors0、fail_closed_frames0**。
+- 回放发现待决策：9帧带abstention class；其中2帧按优先级为auto_candidate但同时带弃权类（commons005 ppe_missing、commons035 container_bulging）→生产化前定策略；1帧gate no_candidate_guard_flagged(ehs044)保守转人审。shadow-only/非默认/非验收；下一步接双路结果/人审/账本。
