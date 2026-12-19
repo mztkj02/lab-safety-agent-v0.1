@@ -123,3 +123,6 @@
 - **19:15 自主影子pipeline**：43 tests passed；回放48帧 auto13/human27/abstain3/none5；候选52；confirmed0/违规0/errors0；2帧auto+abstention待策略；shadow-only/非默认/非验收。
 
 - **19:25 V2×切块融合**：GT245零GT0最佳 V2+tiles3x3(tile_only,iou.4,cut.3) 194/27/51 P87.78/R79.18/F1.8326 Go3PASS; 最高F1 full>tiles3x3>V2(.4,all) 206/42/39 P83.06/R84.08/F1.8357零GT1；R≥70&P≥90&零GT0未达；post-hoc/场景计数/非验收；task85固化+稳健性。
+
+- **19:15 A4 FP门控**：R1 reagent_label非空：normal30候选帧22→14(−8)、槽28→19；Pos-A4帧4/4槽7/7hit3/4与Pos-shadow3/4槽3/3hit1/4不变；R1+C_cap1→14帧14槽；门控建议预注册shadow-only，小样本非验收。
+- **19:15 sheet06**：13框(#17≈6/GT10,#05 3,#06 2,#12 2 unknown)；已审发用户。

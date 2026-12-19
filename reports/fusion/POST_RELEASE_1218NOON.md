@@ -401,3 +401,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
   * **零GT0最佳：`supp::V2+tiles3x3::iou=0.4::cut=0.3::scope=tile_only` → TP194/FP27/FN51 P87.78% / R79.18% / F1.8326；零GT0；容器Go3 PASS**（GT245）。比V2(P92.94/R64.49)、full+3x3(R76.73/P83.19)、full+2x2(R66.53/P84.46)更均衡。
   * **最高F1：`prio::full>tiles3x3>V2::iou=0.4::cut=none::scope=all` → 206/42/39 P83.06% / R84.08% / F1.8357；零GT1/1**。
   * R≥70且P≥90且零GT0未找到；全部post-hoc dev、场景计数粗评(TP=min(gt,pred))、无bbox IoU/mAP、非验收。**仍非默认**；已开task85固化proposal池+稳健性审计。
+
+
+## 19:00–19:15 A4 normal30 FP策略诊断（task-72；a4-fp-policy2）+ sheet06预生成（task-79；sheet06-r744）
+- **A4 FP门控**（`a4_normal_candidate_policy_r743.py/.json/.md`；51门；零API；post-hoc）：
+  * 现状normal30 28有效帧：22候选帧/28槽（reagent22/ppe4/spill2）。**R1 `F_reagent_label_nonempty`（reagent候选→绑定对象至少1个记录label状态非空）**：normal30候选帧**22→14（−8）**、槽28→19（−9）；Pos-A4（4来源参考帧）帧4/4、槽7/7、ref-hit3/4**不变**；Pos-shadow帧3/4、槽3/3、ref-hit1/4**不变**。R1+C_cap1：normal14帧/14槽；Pos-A4槽4/7；shadow不变。软证据词门F_reagent_cue：15帧/20槽；仅C_cap1：22帧/22槽（不降帧）。
+  * 置信阈值0.5–0.7对normal30无减少（27/28槽max_conf≥.7）；0.8/0.9把正例压到1/4不可接受。gateway已有`candidate_basis_missing:reagent_label_risk_fact` 9/22正常reagent槽与R1抑制9槽一致，但硬过滤会误杀shadow ehs_003(readable)→2/4帧ref-hit0，跨模型不稳健。压力门`label_observed+ppe_cue`：10/28帧/12槽但会丢absent-label reagent及无“未戴/未穿”证据ppe，不部署。
+  * 建议：**R1（可+C_cap1）作为下一轮预注册shadow-only主假设**；先扩独立normal至60–100张、补ppe正例与absent-label reagent正例到20–30，再验证；当前小样本post-hoc/dev reference非金标、非验收、不改default。
+- **bbox小表06**（`a3_bbox_mini_sheet_06.png/.md` + `make_bbox_sheet06_r744.py`）：按Lead决定13框：#17≈(6框/GT10≈)、#05(3/unknown)、#06(2/unknown)、#12(2/unknown)；排除确认12图+sheet05待回4图；#17框1/6近重复IoU.4913、框5窄13.8px；#05框2/3局部重叠IoU.1767；已审核并**发用户**（可选；#05/#06/#12请从0标）。
