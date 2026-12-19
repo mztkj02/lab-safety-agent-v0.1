@@ -222,3 +222,5 @@
 - **03:05 r760收口**：clean@beb613c 2251 passed/3skip/2xf；r5/r6/r7 SHA6/6；progress_scorecard_r760（六步~48%，硬验收~20–25%）；NO-GO。
 
 - **03:20 用户r761决定**：pure_obstruction观察不计risk；扩7扩展类杂物除外；normal30四帧按新口径risk；blind_v2走Kimi事实+3模型共识金标流程；用户愿人工确认10框；goal resumed；3裁判+3本地任务运行中。
+
+- **03:20 10框确认图**：A1–A10单张PNG已发用户；2000×3680；PNG无AI建议；映射/裁剪/框位校验通过；等用户回复后新版本记录。

@@ -1,0 +1,851 @@
+{
+  "schema": "missing-lowconf-review-sheet-r761.v1",
+  "task": "task-138",
+  "title": "10 low/unclear missing-box human confirmation sheet (A1–A10) — r761",
+  "generated_at": "2026-12-20 03:11 +08:00",
+  "purpose": "User is willing to manually confirm the 10 low/unclear AI-estimated missing boxes (user_decisions_r761 decision 5). This sheet prepares ONE contact-sheet PNG + manifest; it does not answer on the user's behalf and does not modify GT/v3.",
+  "status": "awaiting_user_reply_not_answered",
+  "human_confirmation_pending": true,
+  "purpose_zh": {
+    "ask": "请确认：这些框是不是独立容器？",
+    "reply_options": [
+      "保留",
+      "删除",
+      "调整"
+    ],
+    "reply_template": "A1__；A2__；A3__；A4__；A5__；A6__；A7__；A8__；A9__；A10__（填 留/删/调；调请写新坐标 x1,y1,x2,y2，原图像素）",
+    "scope_note": "只是候选框确认，不是风险验收；回复仅用于候选框人工确认，不直接改 GT。"
+  },
+  "png_contains_ai_second_pass_reference": false,
+  "png_legend_texts": {
+    "title": "请确认：这些框是不是独立容器？",
+    "warning": "只是候选框确认，不是风险验收",
+    "reply_line": "回复：保留 / 删除 / 调整（A1留…）；调整请写新坐标 x1,y1,x2,y2（原图像素）",
+    "legend": "亮绿框 = 待确认的原始AI候选框（仅作定位，不代表已确认）",
+    "footer_reply_format": "回复格式：A1__；A2__；…；A10__（填 留 / 删 / 调）· 调整请写新坐标 x1,y1,x2,y2（原图像素）"
+  },
+  "drawing_rules": {
+    "layout": "2 columns x 5 rows, row-major A1..A10",
+    "highlight": "original AI box boundary in bright neon green (#00FF66) with dark halo; not expanded or shrunk",
+    "labels": "A1..A10 green badge in each cell header + contact_index + original box id AI-M# + original confidence/certainty",
+    "no_ai_advice_in_png": true,
+    "crop": "padded crop centred on box; pad=max(48px, ceil(0.45*longer box side)); min crop side 200px where image permits; clipped to original image"
+  },
+  "inputs": {
+    "v3_boxes": "reports/fusion/a3_object_gt_v3_ai_boxes.json",
+    "second_pass_review": "reports/fusion/kimi_missing_bbox_lowconf_review_r755.json",
+    "originals": "data/real_ehs_curated/<image>"
+  },
+  "outputs": {
+    "png": "reports/fusion/missing_lowconf_review_sheet_r761.png",
+    "md": "reports/fusion/missing_lowconf_review_sheet_r761.md",
+    "json": "reports/fusion/missing_lowconf_review_sheet_r761.json",
+    "script": "scripts/make_missing_lowconf_review_sheet_r761.py"
+  },
+  "totals": {
+    "boxes": 10,
+    "reviewed_boxes": 10,
+    "images": 6
+  },
+  "boxes": [
+    {
+      "a_id": "A1",
+      "contact_index": "#41",
+      "box_id": "AI-M1",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_041_nefu_20250429_p05_017.jpeg",
+      "original_dimensions": {
+        "width": 195,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        5,
+        187,
+        70,
+        237
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        0,
+        112,
+        195,
+        312
+      ],
+      "crop_wh": [
+        195,
+        200
+      ],
+      "crop_margins_px_original": {
+        "left": 5,
+        "top": 75,
+        "right": 125,
+        "bottom": 75
+      },
+      "crop_pinned_to_image_edge": [
+        "left",
+        "right"
+      ],
+      "display_scale": 2.8,
+      "display_rect_xywh": [
+        233,
+        280,
+        546,
+        560
+      ],
+      "box_display_xyxy": [
+        247,
+        490,
+        429,
+        630
+      ],
+      "box_margins_px_final": {
+        "left": 14,
+        "top": 210,
+        "right": 349,
+        "bottom": 209
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A2",
+      "contact_index": "#37",
+      "box_id": "AI-M3",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "original_dimensions": {
+        "width": 394,
+        "height": 257
+      },
+      "original_bbox_xyxy": [
+        122,
+        82,
+        142,
+        112
+      ],
+      "original_confidence": "med",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        32,
+        0,
+        232,
+        200
+      ],
+      "crop_wh": [
+        200,
+        200
+      ],
+      "crop_margins_px_original": {
+        "left": 90,
+        "top": 82,
+        "right": 90,
+        "bottom": 88
+      },
+      "crop_pinned_to_image_edge": [
+        "top"
+      ],
+      "display_scale": 2.8,
+      "display_rect_xywh": [
+        1214,
+        280,
+        560,
+        560
+      ],
+      "box_display_xyxy": [
+        1466,
+        510,
+        1522,
+        594
+      ],
+      "box_margins_px_final": {
+        "left": 252,
+        "top": 230,
+        "right": 251,
+        "bottom": 245
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A3",
+      "contact_index": "#37",
+      "box_id": "AI-M4",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "original_dimensions": {
+        "width": 394,
+        "height": 257
+      },
+      "original_bbox_xyxy": [
+        90,
+        109,
+        239,
+        170
+      ],
+      "original_confidence": "med",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        22,
+        40,
+        307,
+        240
+      ],
+      "crop_wh": [
+        285,
+        200
+      ],
+      "crop_margins_px_original": {
+        "left": 68,
+        "top": 69,
+        "right": 68,
+        "bottom": 70
+      },
+      "crop_pinned_to_image_edge": [],
+      "display_scale": 2.8,
+      "display_rect_xywh": [
+        107,
+        946,
+        798,
+        560
+      ],
+      "box_display_xyxy": [
+        297,
+        1139,
+        715,
+        1310
+      ],
+      "box_margins_px_final": {
+        "left": 190,
+        "top": 193,
+        "right": 189,
+        "bottom": 195
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A4",
+      "contact_index": "#40",
+      "box_id": "AI-M1",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_040_nefu_20250429_p04_009.jpeg",
+      "original_dimensions": {
+        "width": 616,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        391,
+        190,
+        429,
+        222
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        310,
+        106,
+        510,
+        306
+      ],
+      "crop_wh": [
+        200,
+        200
+      ],
+      "crop_margins_px_original": {
+        "left": 81,
+        "top": 84,
+        "right": 81,
+        "bottom": 84
+      },
+      "crop_pinned_to_image_edge": [],
+      "display_scale": 2.8,
+      "display_rect_xywh": [
+        1214,
+        946,
+        560,
+        560
+      ],
+      "box_display_xyxy": [
+        1441,
+        1181,
+        1547,
+        1271
+      ],
+      "box_margins_px_final": {
+        "left": 227,
+        "top": 235,
+        "right": 226,
+        "bottom": 234
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A5",
+      "contact_index": "#40",
+      "box_id": "AI-M2",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_040_nefu_20250429_p04_009.jpeg",
+      "original_dimensions": {
+        "width": 616,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        433,
+        190,
+        480,
+        221
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        356,
+        106,
+        556,
+        306
+      ],
+      "crop_wh": [
+        200,
+        200
+      ],
+      "crop_margins_px_original": {
+        "left": 77,
+        "top": 84,
+        "right": 76,
+        "bottom": 85
+      },
+      "crop_pinned_to_image_edge": [],
+      "display_scale": 2.8,
+      "display_rect_xywh": [
+        226,
+        1612,
+        560,
+        560
+      ],
+      "box_display_xyxy": [
+        442,
+        1847,
+        573,
+        1934
+      ],
+      "box_margins_px_final": {
+        "left": 216,
+        "top": 235,
+        "right": 212,
+        "bottom": 237
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A6",
+      "contact_index": "#01",
+      "box_id": "AI-M4",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_001_nefu_20240914_p03_000.jpeg",
+      "original_dimensions": {
+        "width": 260,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        143,
+        188,
+        183,
+        298
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        60,
+        137,
+        260,
+        347
+      ],
+      "crop_wh": [
+        200,
+        210
+      ],
+      "crop_margins_px_original": {
+        "left": 83,
+        "top": 51,
+        "right": 77,
+        "bottom": 49
+      },
+      "crop_pinned_to_image_edge": [
+        "right",
+        "bottom"
+      ],
+      "display_scale": 2.666667,
+      "display_rect_xywh": [
+        1227,
+        1612,
+        533,
+        560
+      ],
+      "box_display_xyxy": [
+        1448,
+        1748,
+        1555,
+        2041
+      ],
+      "box_margins_px_final": {
+        "left": 221,
+        "top": 136,
+        "right": 204,
+        "bottom": 130
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A7",
+      "contact_index": "#01",
+      "box_id": "AI-M6",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_001_nefu_20240914_p03_000.jpeg",
+      "original_dimensions": {
+        "width": 260,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        190,
+        184,
+        228,
+        319
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        60,
+        90,
+        260,
+        347
+      ],
+      "crop_wh": [
+        200,
+        257
+      ],
+      "crop_margins_px_original": {
+        "left": 130,
+        "top": 94,
+        "right": 32,
+        "bottom": 28
+      },
+      "crop_pinned_to_image_edge": [
+        "right",
+        "bottom"
+      ],
+      "display_scale": 2.178988,
+      "display_rect_xywh": [
+        288,
+        2278,
+        436,
+        560
+      ],
+      "box_display_xyxy": [
+        571,
+        2483,
+        654,
+        2777
+      ],
+      "box_margins_px_final": {
+        "left": 283,
+        "top": 205,
+        "right": 69,
+        "bottom": 60
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A8",
+      "contact_index": "#39",
+      "box_id": "AI-M5",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "original_dimensions": {
+        "width": 260,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        134,
+        150,
+        165,
+        183
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        50,
+        66,
+        250,
+        266
+      ],
+      "crop_wh": [
+        200,
+        200
+      ],
+      "crop_margins_px_original": {
+        "left": 84,
+        "top": 84,
+        "right": 85,
+        "bottom": 83
+      },
+      "crop_pinned_to_image_edge": [],
+      "display_scale": 2.8,
+      "display_rect_xywh": [
+        1214,
+        2278,
+        560,
+        560
+      ],
+      "box_display_xyxy": [
+        1449,
+        2513,
+        1536,
+        2606
+      ],
+      "box_margins_px_final": {
+        "left": 235,
+        "top": 235,
+        "right": 237,
+        "bottom": 231
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A9",
+      "contact_index": "#17",
+      "box_id": "AI-M1",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_017_nefu_20250708_p03_001.jpeg",
+      "original_dimensions": {
+        "width": 462,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        181,
+        163,
+        204,
+        269
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        92,
+        115,
+        292,
+        317
+      ],
+      "crop_wh": [
+        200,
+        202
+      ],
+      "crop_margins_px_original": {
+        "left": 89,
+        "top": 48,
+        "right": 88,
+        "bottom": 48
+      },
+      "crop_pinned_to_image_edge": [],
+      "display_scale": 2.772277,
+      "display_rect_xywh": [
+        229,
+        2944,
+        554,
+        560
+      ],
+      "box_display_xyxy": [
+        476,
+        3077,
+        539,
+        3371
+      ],
+      "box_margins_px_final": {
+        "left": 247,
+        "top": 133,
+        "right": 243,
+        "bottom": 132
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    },
+    {
+      "a_id": "A10",
+      "contact_index": "#17",
+      "box_id": "AI-M5",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_017_nefu_20250708_p03_001.jpeg",
+      "original_dimensions": {
+        "width": 462,
+        "height": 347
+      },
+      "original_bbox_xyxy": [
+        336,
+        0,
+        360,
+        45
+      ],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "crop_xyxy": [
+        248,
+        0,
+        448,
+        200
+      ],
+      "crop_wh": [
+        200,
+        200
+      ],
+      "crop_margins_px_original": {
+        "left": 88,
+        "top": 0,
+        "right": 88,
+        "bottom": 155
+      },
+      "crop_pinned_to_image_edge": [
+        "top"
+      ],
+      "display_scale": 2.8,
+      "display_rect_xywh": [
+        1214,
+        2944,
+        560,
+        560
+      ],
+      "box_display_xyxy": [
+        1460,
+        2944,
+        1528,
+        3070
+      ],
+      "box_margins_px_final": {
+        "left": 246,
+        "top": 0,
+        "right": 245,
+        "bottom": 433
+      },
+      "origin": "ai_estimated_not_human_gt",
+      "is_ai_estimate_not_human_gt": true
+    }
+  ],
+  "ai_second_pass_reference": {
+    "separate_from_png": true,
+    "not_drawn_in_png": true,
+    "not_human_gt": true,
+    "not_acceptance": true,
+    "source_file": "reports/fusion/kimi_missing_bbox_lowconf_review_r755.json",
+    "reviewer": "kimi-k3.1-pro",
+    "review_round": "r755",
+    "review_date": "2026-12-20",
+    "warning": "Kimi K3.1 Pro same-model second-pass visual review recommendations, for Lead reference only. Not user answers, not human gold, not acceptance; reviewed_confidence for remove is confidence in removal, not positive-container confidence. Do not auto-apply to GT/v3.",
+    "decision_counts": {
+      "keep": 1,
+      "adjust": 1,
+      "remove": 6,
+      "uncertain": 2
+    },
+    "by_A": {
+      "A1": {
+        "contact_index": "#41",
+        "box_id": "AI-M1",
+        "review_decision": "remove",
+        "review_decision_zh": "建议删除",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "high",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "4x clean/boxed crop shows a broad crumpled transparent flexible sheet with many irregular folds. No stable rim, neck, shoulder, base or cup wall is visible; the orange round object sits just to the right and is not part of this candidate.",
+        "reason": "The region is part of the large transparent bag/wrapper on the lower-left table, not a visually supported independent rigid or semi-rigid container. The historical reported missing count is not visual proof."
+      },
+      "A2": {
+        "contact_index": "#37",
+        "box_id": "AI-M3",
+        "review_decision": "remove",
+        "review_decision_zh": "建议删除",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "high",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "The boxed 4x crop falls on the large jug's front-left transparent wall, dark/green printed mark and red-white lower band. Those features continue outside M3 into AI-M1; no separate tiny cap, neck or base appears.",
+        "reason": "This is a duplicate/local patch of AI-M1, the large red-cap jug, rather than a separate bottle. The small red/blue objects farther left are outside the proposed box and do not rescue its boundaries."
+      },
+      "A3": {
+        "contact_index": "#37",
+        "box_id": "AI-M4",
+        "review_decision": "keep",
+        "review_decision_zh": "建议保留",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "med",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "A separate foreground shallow transparent green-rimmed dish/bowl is visible, with a continuous elliptical rim, concave interior and near side wall. Its rear rim passes in front of the jug and yellow-liquid bottle.",
+        "reason": "The physical object is real and not a duplicate of AI-M1/AI-M2, but its very shallow plate/dish form leaves target-container taxonomy unresolved. Keep only as a weak candidate pending a human scope decision; the box includes some surrounding table/shadow but is not adjusted without a tighter unambiguous boundary."
+      },
+      "A4": {
+        "contact_index": "#40",
+        "box_id": "AI-M1",
+        "review_decision": "remove",
+        "review_decision_zh": "建议删除",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "high",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "Same-image context crop shows M1 inside confirmed C1=[392.2,164.5,439.2,258.8], over the upper portion of the left gold gift box/tin. The dark/red patches connect to the top contents/lid area and transparent bag reflections; there is no second complete rear box outline.",
+        "reason": "Likely a duplicate of the upper part of C1 plus packaging/contents, not an additional small box or tin. IoU with C1 is 0.2634 and the visual continuity supports removal rather than a second object."
+      },
+      "A5": {
+        "contact_index": "#40",
+        "box_id": "AI-M2",
+        "review_decision": "remove",
+        "review_decision_zh": "建议删除",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "high",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "M2 lies inside confirmed C2=[433.4,164.5,493.6,251.7], across the right gold box's upper rim and dark top object. Its horizontal edge is the same gold box rim, while red marks and pale vertical lines belong to printed/transparent packaging.",
+        "reason": "No independent rear container boundary is visible; this duplicates C2's top/lid/contents and bag reflections. IoU with C2 is 0.2745. The transparent outer gift bag is not counted."
+      },
+      "A6": {
+        "contact_index": "#01",
+        "box_id": "AI-M4",
+        "review_decision": "uncertain",
+        "review_decision_zh": "不确定/待定",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "low",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "The 4x and context crops show a narrow dark vertical form between AI-M3 and the clear AI-M5 bottle, with bag folds crossing it. A separate cap/shoulder/base cannot be traced continuously; the lower pale area may be a rear label or the left edge of M5's label.",
+        "reason": "A partly occluded rear bottle remains possible, but the visible edges can also be explained by M3/M5 boundaries and transparent-bag reflection. Overlap with M3 is 0.1639 and with M5 is 0.1553; retain as unresolved, not as a positive box."
+      },
+      "A7": {
+        "contact_index": "#01",
+        "box_id": "AI-M6",
+        "review_decision": "remove",
+        "review_decision_zh": "建议删除",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "high",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "The boxed/context crop shows the left part of M6 covering the same clear bottle and white label already enclosed by AI-M5=[169,211,211,322]. The right part is transparent bag wall and the pale cabinet side; no second cap, neck or independent base is visible.",
+        "reason": "This is predominantly M5's right side plus packaging/cabinet edges, not another bottle. M5/M6 IoU is 0.3014 and the visual evidence supports duplicate removal."
+      },
+      "A8": {
+        "contact_index": "#39",
+        "box_id": "AI-M5",
+        "review_decision": "uncertain",
+        "review_decision_zh": "不确定/待定",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "low",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "Behind confirmed blue cup C5 and immediately left of metal pot AI-M4 are translucent horizontal/vertical highlights and several narrow upright rods. The proposed box has no complete independent mouth, side walls and base; some highlights continue into M4 or the support apparatus.",
+        "reason": "A small glass container behind C5 is plausible, but a stand, utensils, M4's left rim and reflections are competing explanations. It overlaps C5 by IoU 0.1067 and M4 by 0.1315; independence and container status remain unresolved."
+      },
+      "A9": {
+        "contact_index": "#17",
+        "box_id": "AI-M1",
+        "review_decision": "adjust",
+        "review_decision_zh": "建议调整",
+        "reviewed_bbox_xyxy": [
+          180,
+          177,
+          207,
+          270
+        ],
+        "reviewed_confidence": "med",
+        "reviewed_container_certainty": "yes",
+        "evidence": "The 4x/context crop shows a smaller white cap and transparent neck/body immediately left of the taller confirmed C1 bottle. Two distinct caps and two vertically separated bottle silhouettes are visible; the smaller bottle's lower body disappears into the red outer packaging.",
+        "reason": "This supports a separate narrow bottle rather than only C1's reflection. The original top at y=163 includes the taller neighboring cap/background, so move the top to y=177 and slightly widen the visible-body estimate; the occluded bottom remains approximate. C1 overlap is expected from occlusion, not proof of duplication."
+      },
+      "A10": {
+        "contact_index": "#17",
+        "box_id": "AI-M5",
+        "review_decision": "remove",
+        "review_decision_zh": "建议删除",
+        "reviewed_bbox_xyxy": null,
+        "reviewed_confidence": "high",
+        "reviewed_container_certainty": "unclear",
+        "evidence": "The 4x crop contains the rear shelf's dark horizontal gap, pale equipment/shelf edges and the upper-left centrifuge housing. No coherent transparent bottle/jar rim, neck, side walls or base is visible inside the proposed box.",
+        "reason": "The candidate is unsupported and likely misread shelf/test-tube-rack/centrifuge structures as a container. Remove rather than estimating an invisible object at the image boundary."
+      }
+    }
+  },
+  "verification": {
+    "reopened_ok": true,
+    "png_size": [
+      2000,
+      3680
+    ],
+    "png_bytes": 3192980,
+    "png_mode": "RGB",
+    "under_100MB": true,
+    "width_le_2000": true,
+    "per_cell": [
+      {
+        "a_id": "A1",
+        "box_outline_green_px_in_2px_band": 1980,
+        "badge_green_px": 3207
+      },
+      {
+        "a_id": "A2",
+        "box_outline_green_px_in_2px_band": 888,
+        "badge_green_px": 3100
+      },
+      {
+        "a_id": "A3",
+        "box_outline_green_px_in_2px_band": 3582,
+        "badge_green_px": 3099
+      },
+      {
+        "a_id": "A4",
+        "box_outline_green_px_in_2px_band": 1224,
+        "badge_green_px": 3105
+      },
+      {
+        "a_id": "A5",
+        "box_outline_green_px_in_2px_band": 1356,
+        "badge_green_px": 3098
+      },
+      {
+        "a_id": "A6",
+        "box_outline_green_px_in_2px_band": 2448,
+        "badge_green_px": 3044
+      },
+      {
+        "a_id": "A7",
+        "box_outline_green_px_in_2px_band": 2310,
+        "badge_green_px": 3132
+      },
+      {
+        "a_id": "A8",
+        "box_outline_green_px_in_2px_band": 1128,
+        "badge_green_px": 3025
+      },
+      {
+        "a_id": "A9",
+        "box_outline_green_px_in_2px_band": 2190,
+        "badge_green_px": 3036
+      },
+      {
+        "a_id": "A10",
+        "box_outline_green_px_in_2px_band": 1212,
+        "badge_green_px": 2877
+      }
+    ]
+  },
+  "verification_notes": {
+    "script_assertions": [
+      "v3 flagged needs-review boxes == fixed A1..A10 mapping, count 10",
+      "r755 reviews image/bbox/confidence/certainty equal v3 per_image missing_boxes_ai",
+      "original image dimensions equal v3 per_image width/height",
+      "every box wholly inside its crop; crop inside original image",
+      "final box wholly inside displayed crop area; non-pinned final margins >= 6px",
+      "bright green outline pixel hit test per box; green badge pixel test per cell",
+      "all drawn header/legend/footer text fits; forbidden AI-advice words absent from drawn text"
+    ],
+    "read_image_check": "done by agent after script run (see MD section 5); final PNG visually inspected"
+  },
+  "boundaries": [
+    "This sheet is candidate-box confirmation only, NOT risk acceptance.",
+    "All 10 boxes are AI-estimated missing boxes, NOT human GT.",
+    "The script only prepares the sheet; it does not answer for the user.",
+    "AI second-pass advice is separate from the PNG and from the primary mapping; not applied to GT/v3.",
+    "No GT/v3/CSV/default/blind/gold files modified; no git commit/push."
+  ]
+}

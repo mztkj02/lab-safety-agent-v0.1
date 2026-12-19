@@ -734,3 +734,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 执行口径 `user_decisions_r761.md`：新增pure_obstruction观察类不计risk；扩7扩展风险类（power_strip_or_plug/cable_management/chemical_container_storage/oil_container_storage/dirty_floor/gas_cylinder_label_wear/open_liquid_container），杂物clutter除外；normal30 006/035/044/046按新口径risk并保留历史；blind_v2 104走Kimi事实→3不同模型（Qwen3.8-Flash/MiniMax-M4/GLM-5.4）→两票一致交第三个复判→一致金标/否则人审；用户愿意人工确认10 low/unclear框。
 - 已整理 `kimi_facts_blindv2_104_r761.json`（104条Kimi视觉事实：首轮+43条二轮证据，去掉Kimi verdict/risk_types/provisional标签），作为3裁判独立输入；3裁判任务已开。
 - 并行任务：extended_hazard_policy_r761（扩展口径+≥15 tests）、a4_normal30_policy_labels_r761（四帧改risk+指标）、missing_lowconf_review_sheet_r761（A1–A10人工确认单图）。
+
+
+## 03:05–03:20 10个low/unclear missing框人工确认图（task-138；missingbox-sheet-r761）
+- `missing_lowconf_review_sheet_r761.png`（2000×3680，2列×5行，3.05MB；已发用户微信）+ `.md/.json` + `scripts/make_missing_lowconf_review_sheet_r761.py`。
+- A1–A10固定映射：#41 AI-M1= A1；#37 AI-M3=A2、AI-M4=A3；#40 AI-M1=A4、AI-M2=A5；#01 AI-M4=A6、AI-M6=A7；#39 AI-M5=A8；#17 AI-M1=A9、AI-M5=A10；每格原图crop放大+绿原框+编号+contact/box_id+原conf；PNG**不含AI二轮建议**（r755参考只在MD/JSON单独字段，未应用）；read_image目检可读/框对齐；10/10框在crop内；不改GT/v3。
+- 等用户回复 A1留/删/调… → Lead另起新版本记录（保留历史、不直接改v3）。
