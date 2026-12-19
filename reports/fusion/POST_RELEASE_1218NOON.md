@@ -847,3 +847,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **batch2最终：gold47/50；人审3**（commons_095、commons_112全不同；risk_164第三票分歧）；gold状态 yes15/partial24/no8；in-scope40/out-of-scope7。
 - **两批总账r771**：阳性73→**gold68（in-scope47：yes19/partial25/no3；out-of-scope21）；人审5；pending0**。in-scope yes类型：PPE15、试剂3、热源1。`expansion_consensus_status_r771.json/.md`、`data/real_ehs_expansion_r766/independent_candidates_r771.csv`。
 - 独立test候选种子：**47 in-scope gold +5人审**（此前9）；仍来自高危主题首筛阳性（非随机）、偏PPE/试剂；尚未冻结holdout；非验收；无独立mAP/漏报证据。旧r769/r770保留。
+
+
+## 08:00–08:20 扩展池605/605筛完 + 独立holdout冻结r772
+- 剩余13张（fume hood lab9+biosafety4）Lead读contact sheet：yes0/partial1（risk_210 biosafety cabinet操作疑似缺实验服/护目镜，低置信）/no12；扩展阳性0。
+- **605/605全部首筛完成：yes34/partial40/no531 → 阳性74**（batch1 23+batch2 50+risk_210 1）；`expansion_audit_remaining13_r772.json/.md`、`expansion_audit_all605_summary_r772.json`。
+- **独立test候选holdout冻结**：`data/real_ehs_independent_holdout_r772/` **53张**（47 in-scope共识金标yes19/partial25/no3 +5人审 +1 pending risk_210）；manifest.json/csv+hash+README；**禁止训练/微调/调参**；非验收就绪。
+- 总账r772：gold68（in-scope47/out-of-scope21）；人审5（risk_066,risk_104,commons_095,commons_112,risk_164）；pending1（risk_210）；`expansion_consensus_status_r772.json/.md`、`data/real_ehs_expansion_r766/independent_candidates_r772.csv`。
+- 仍：47 in-scope gold来自高危主题首筛阳性（非随机、偏PPE/试剂）；6条未决（5人审+1pending）；无模型在holdout盲测；非人工双标；来源授权pending；无独立mAP/漏报证据；NO-GO。
