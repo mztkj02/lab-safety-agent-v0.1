@@ -674,3 +674,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `kimi_missing_bbox_lowconf_review_r755.json/.md`：10/10候选看原图+4x裁剪+邻框关系；**keep1**（#37 AI-M4 浅盘/碗实体存在但容器口径仍unclear）、**adjust1**（#17 AI-M1→[180,177,207,270], med/yes）、**remove6**（#41 M1；#37 M3；#40 M1/M2；#01 M6；#17 M5；理由：软包装袋/大壶局部重复/confirmed金盒顶部重复/瓶侧重复/架体设备误检）、**uncertain2**（#01 M4、#39 M5）。
 - 复核后confidence high6/med2/low2；certainty yes1/unclear9（仅#17 AI-M1为yes；remove的high表示删除建议置信，不是正样本置信）。
 - **影响（仅AI二轮建议，不自动改）**：v3的32个AI missing框中6个可能过计→若采纳AI建议missing32→26、总框85→79（GT243/对象GT v2/CSV/v3均未改）；#37碗是否容器、#01 M4/#39 M5仍unclear；仍需人工/独立复核。仍AI二次复核非人工金标/非验收；不改GT/v3/CSV/default/blind/gold。
+
+
+## 01:50–02:10 Kimi盲审 blind_v2 human43 vs 用户人工标签（task-129/130；kimicode-human43-blind-a/b-r756）
+- `kimi_blindv2_human43_review_r756_partA/B.json/.md`：43张human-labeled blind_v2图（A22+B21），只给ID清单+图像+用户7口径；reviewer声明未读snapshot/labels/r6/r7；逐张read_image。Kimi盲审：A yes3/partial2/no17；B yes3/partial3/no15；合计yes6/partial5/no32；risk类型 reagent8/spill3（含partial）。
+- 对照r5 human43：**状态一致26/43=60.5%，Cohen's κ=0.21（弱）**；混淆human no→Kimi no21/partial3/yes2；human partial→no5/partial2/yes1；human yes9→Kimi yes3/no6。二值human yes vs Kimi yes：TP3/FP3/FN6/P.50/R.333/F1.40。
+- **关键拆解**：human yes9中**5条是`other`（不在7类）**：0011/0012/0029/0030/0144；7类内human yes仅4条：0107(heat)、0118(spill)、0126(reagent)、0138(reagent)；Kimi命中2条（0126/0138），**漏0107/0118**；另有Kimi判yes但human非yes 3条：0027(human no→reagent)、0041(partial→reagent)、0094(no→reagent)；Kimi还把human yes other的0011判为reagent。7类内scope（n38）人yes vs Kimi yes：TP2/FP3/FN2/TN31 P.40/R.50/F1.444。
+- **结论**：Kimi是有效AI复核/初筛/补标线索，但**不能替代人工gold/验收**（一致率60.5%、κ.21；漏heat/spill）；先前“Kimi可替用户过目”应收窄为“AI复核+保留人审”。分歧部分来自口径（human yes other不在7类）与human标签可能早于r746细化；需用户裁决历史human标签/是否重标；不覆盖human/不改gold。报告 `kimi_blindv2_human43_blind_vs_human_r756.json/.md`。

@@ -202,3 +202,5 @@
 - **01:55 容器pilot v4**：human12+UPC21 AI弱框100（32图136框）→val Kimi5；mAP50 .2216/P.4806/R.2941；vs v3 .3473/P.1121/R.5882：mAP更低、P↑R↓；诊断负/混合不采用；非验收。
 
 - **02:00 低置信missing框二轮**：10框 keep1/adjust1/remove6/uncertain2；AI提示missing32中6个可能过计→若采纳missing26/框79；#17 M1调整med/yes；不自动改GT/CSV/v3；非人工/非验收。
+
+- **02:10 Kimi盲审vs human43**：状态一致26/43=60.5%，κ=.21；human yes9→Kimi yes3/no6；human yes含5条other不在7类；7类内human yes仅4条Kimi中2（漏heat0107/spill0118）；Kimi在human no/partial多报reagent3条；→Kimi不能替代人工gold，仅AI复核/初筛；不改human/gold。
