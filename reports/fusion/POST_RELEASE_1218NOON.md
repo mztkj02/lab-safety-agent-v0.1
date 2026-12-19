@@ -774,3 +774,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **A3容器GT 243→235**：`a3_labeling_filled.csv` 备份 `a3_labeling_filled_r763_backup.csv`(原243)；仅改6行container_count_gt/status：#41 4→3、#37 4→3、#40 4→2、#01 8→7、#39 12→11、#17 10→8；37数值行sum235；45行14列不变。
 - **对象GT v4 `a3_object_gt_v4.json/.md`**：17图；确认独立容器**55**=原确认53(human36+Kimi17)+用户确认AI框A3/A6 2（bbox仍Kimi AI估计，非人画框）；未复核AI缺框22；用户否决8；**总77**。旧对象GT85/v3/GT243保留历史；未改Kimi/AI bbox坐标。
 - `scripts/a3_object_gt_v4_user_boxes_r764.py`（Lead补：objgt-v4-r764爆上下文未落盘）；GT235指标重算另开gt235-eval-r764。
+
+
+## 04:05–04:20 GT235场景指标重算（r764；Lead补，gt235-eval爆）
+- `scripts/a3_reconciled_eval_gt235_r764.py` + `a3_reconciled_eval_gt235_r764.json/.md`；复用旧GT243保存的逐图预测重建（无推理/训练）；17方法；每方法TP+FN=235核验。
+- 关键：**tiled full+3x3 TP188/FP38/FN47 P83.19% R80.00% F1.8156**（核心F1最优；ΔTP0/FP0/FN-8）；**V2 157/13/78 P92.35% R66.81% F1.7753**（一例TP→FP，Δ-1/+1/-7）；ms640+960+1280 156/5/79 P96.89 R66.38；tiled 2x2+3x3 191/85/44 R81.28；COCO-s640 118/1/117 P99.16 R50.21；COCO nano 87/0/148 R37.02；fused extra 193/28/42 P87.33 R82.13 F1.8465（extra非核心）。
+- 仍post-hoc dev/无bbox mAP/无独立test/非验收；GT243旧报告保留；硬验收NO-GO不变。
+- `wakeup_requests_r765.md`：醒来待填清单（R1更多真实图/独立test+许可；R2 Batch B 22框+热源框；R3 H1/H2人审；R5来源授权；R6共识金标内部评测确认）。

@@ -238,3 +238,5 @@
 - **04:00 扩展口径套UPC21**：22次扩展风险观察/12图；pure obstruction3观察不计risk；杂物8排除；unmapped0；非验收。
 
 - **04:05 r764用户低置信框裁定**：keep A3(#37)/A6(#01)；remove8；A3容器GT243→235；对象GT v4=55确认+22AI=77；旧243/85/v3保留；非验收。
+
+- **04:20 GT235**：tiled full+3x3 P83.19/R80.00/F1.8156核心最优；V2 157/13/78 P92.35/R66.81；ms P96.89/R66.38；COCO-s640 R50.21；fused extra F1.8465；无独立test/非验收；wakeup_requests_r765已备。

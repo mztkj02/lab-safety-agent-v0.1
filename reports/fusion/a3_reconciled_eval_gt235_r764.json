@@ -1,0 +1,3742 @@
+{
+  "schema": "a3-reconciled-eval-gt235-r764-v1",
+  "round": "r764",
+  "generated_at": "2026-12-20T04:10:00+08:00",
+  "title": "A3容器场景计数评测 GT235（用户r764 A1–A10人工确认后；r764）",
+  "protection": {
+    "old_gt243_report": "reports/fusion/a3_reconciled_eval_gt243_r748.json",
+    "old_gt243_unchanged": true,
+    "gt235_source": "reports/fusion/a3_labeling_filled.csv (updated r764)",
+    "gt_v4": "reports/fusion/a3_object_gt_v4.json"
+  },
+  "inputs": {
+    "gt243_report": "reports\\fusion\\a3_reconciled_eval_gt243_r748.json",
+    "gt243_report_sha256": "fc11a0497a7fc0d3807e5e24033f1b8a06616615b249e49d8b49f245c8998fcc",
+    "csv_sha256": "67aafd5b5c58cdb3b2d1c49d8d402116cca4453bcdb2139dcbe061a06b058e29",
+    "object_gt_v4_sha256": "345fce0ef927e6d6d78438318bbab07a4916679881f4c1577a16533a546e670d",
+    "predictions_source": "rebuilt via a3_reconciled_eval_gt243_r748.build_predictions from saved boxes/pred counts; no inference"
+  },
+  "scope": {
+    "images": 37,
+    "gt235": 235,
+    "gt243": 243,
+    "delta": -8,
+    "changed_images": [
+      {
+        "contact_index": "#01",
+        "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+        "gt243": 8,
+        "gt235": 7,
+        "delta": -1
+      },
+      {
+        "contact_index": "#17",
+        "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+        "gt243": 10,
+        "gt235": 8,
+        "delta": -2
+      },
+      {
+        "contact_index": "#37",
+        "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+        "gt243": 4,
+        "gt235": 3,
+        "delta": -1
+      },
+      {
+        "contact_index": "#39",
+        "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+        "gt243": 12,
+        "gt235": 11,
+        "delta": -1
+      },
+      {
+        "contact_index": "#40",
+        "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+        "gt243": 4,
+        "gt235": 2,
+        "delta": -2
+      },
+      {
+        "contact_index": "#41",
+        "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+        "gt243": 4,
+        "gt235": 3,
+        "delta": -1
+      }
+    ],
+    "metric": "scene-count TP=min(gt,pred), FP=max(0,pred-gt), FN=max(0,gt-pred)",
+    "post_hoc_dev": true,
+    "independent_test": false,
+    "bbox_mAP": false,
+    "acceptance": false
+  },
+  "headlines": {
+    "gt243_previous_sum": 243,
+    "gt235_current_sum": 235,
+    "gt_delta": -8,
+    "changed_images": [
+      "#01",
+      "#17",
+      "#37",
+      "#39",
+      "#40",
+      "#41"
+    ],
+    "best_f1_required_core": "tiled.union.full+tiles3x3",
+    "best_f1_unique_core": "tiled.union.full+tiles3x3",
+    "best_recall_required_core": "tiled.union.tiles2x2+tiles3x3",
+    "best_recall_unique_core": "tiled.union.tiles2x2+tiles3x3",
+    "best_precision_unique_core": "lanes.yolo11n_coco_proxy_container",
+    "best_f1_overall_including_fused_extra": "probe.fused_r744_v2+tiles3x3",
+    "best_f1_required_core_name": "tiled union full+tiles3x3",
+    "best_f1_required_core_values": {
+      "gt": 235,
+      "tp": 188,
+      "fp": 38,
+      "fn": 47,
+      "pred": 226,
+      "p": 0.8319,
+      "r": 0.8,
+      "f1": 0.8156
+    },
+    "best_f1_unique_core_name": "tiled union full+tiles3x3",
+    "best_f1_unique_core_values": {
+      "gt": 235,
+      "tp": 188,
+      "fp": 38,
+      "fn": 47,
+      "pred": 226,
+      "p": 0.8319,
+      "r": 0.8,
+      "f1": 0.8156
+    },
+    "best_recall_required_core_name": "tiled union tiles2x2+tiles3x3",
+    "best_recall_required_core_values": {
+      "gt": 235,
+      "tp": 191,
+      "fp": 85,
+      "fn": 44,
+      "pred": 276,
+      "p": 0.692,
+      "r": 0.8128,
+      "f1": 0.7476
+    },
+    "best_recall_unique_core_name": "tiled union tiles2x2+tiles3x3",
+    "best_recall_unique_core_values": {
+      "gt": 235,
+      "tp": 191,
+      "fp": 85,
+      "fn": 44,
+      "pred": 276,
+      "p": 0.692,
+      "r": 0.8128,
+      "f1": 0.7476
+    },
+    "best_f1_overall_including_fused_extra_name": "fused V2+tiles3x3",
+    "best_f1_overall_including_fused_extra_values": {
+      "gt": 235,
+      "tp": 193,
+      "fp": 28,
+      "fn": 42,
+      "pred": 221,
+      "p": 0.8733,
+      "r": 0.8213,
+      "f1": 0.8465
+    }
+  },
+  "changed_images": [
+    {
+      "contact_index": "#01",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "gt243": 8,
+      "gt235": 7,
+      "delta": -1
+    },
+    {
+      "contact_index": "#17",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "gt243": 10,
+      "gt235": 8,
+      "delta": -2
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "gt243": 4,
+      "gt235": 3,
+      "delta": -1
+    },
+    {
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "gt243": 12,
+      "gt235": 11,
+      "delta": -1
+    },
+    {
+      "contact_index": "#40",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "gt243": 4,
+      "gt235": 2,
+      "delta": -2
+    },
+    {
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "gt243": 4,
+      "gt235": 3,
+      "delta": -1
+    }
+  ],
+  "methods": [
+    {
+      "id": "lanes.lab_items_yolo_container",
+      "family": "labeled_lanes",
+      "family_label": "标注 lane（43图）",
+      "name": "lab_items_yolo（container 组）",
+      "source_file": "a3_labeled_lanes_43.json",
+      "pred_basis": "groups.container（容器组计数）",
+      "note": "自训90+类实验室物品模型；默认conf；post-hoc dev。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 14,
+      "gt235_current_tp_fp_fn": [
+        12,
+        2,
+        223
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 14,
+          "tp": 12,
+          "fp": 2,
+          "fn": 223,
+          "precision": 0.8571,
+          "recall": 0.0511,
+          "f1": 0.0964,
+          "anyhit": 5,
+          "anyhit_pos_images": 5,
+          "positive_images": 26,
+          "zfp_img": 2,
+          "zfp_box": 2,
+          "zero_gt_fp_images": 2,
+          "zero_gt_fp_count": 2
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        12,
+        2,
+        231
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.0017000000000000001,
+        "f1": 0.0030000000000000027,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 0,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            7
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 0,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            10
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 0,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            12
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            11
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 12,
+        "fp": 2,
+        "fn": 223,
+        "pred": 14,
+        "p": 0.8571,
+        "r": 0.0511,
+        "f1": 0.0964
+      }
+    },
+    {
+      "id": "lanes.yolo11n_coco_proxy_container",
+      "family": "labeled_lanes",
+      "family_label": "标注 lane（43图）",
+      "name": "yolo11n COCO proxy（bottle/cup/wine glass）",
+      "source_file": "a3_labeled_lanes_43.json",
+      "pred_basis": "groups.proxy_container（COCO nano proxy 容器计数）",
+      "note": "COCO nano proxy（非 lab_items 自训模型）；GT241旧 TP86/FP1；GT240/245 TP87/FP0。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 87,
+      "gt235_current_tp_fp_fn": [
+        87,
+        0,
+        148
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 87,
+          "tp": 87,
+          "fp": 0,
+          "fn": 148,
+          "precision": 1.0,
+          "recall": 0.3702,
+          "f1": 0.5404,
+          "anyhit": 17,
+          "anyhit_pos_images": 17,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        87,
+        0,
+        156
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.012199999999999989,
+        "f1": 0.0131,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            7
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 87,
+        "fp": 0,
+        "fn": 148,
+        "pred": 87,
+        "p": 1.0,
+        "r": 0.3702,
+        "f1": 0.5404
+      }
+    },
+    {
+      "id": "coco_s.imgsz.640",
+      "family": "coco_s_imgsz",
+      "family_label": "COCO-s imgsz 敏感性",
+      "name": "COCO-s @640（单模型单尺度）",
+      "source_file": "a3_coco_s_imgsz_probe.json",
+      "pred_basis": "len(per_image_boxes)==per_image_pred；跨类NMS0.5；conf0.25",
+      "note": "COCO proxy bottle/cup/wine glass；无新推理。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 119,
+      "gt235_current_tp_fp_fn": [
+        118,
+        1,
+        117
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 119,
+          "tp": 118,
+          "fp": 1,
+          "fn": 117,
+          "precision": 0.9916,
+          "recall": 0.5021,
+          "f1": 0.6667,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        118,
+        1,
+        125
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.016500000000000015,
+        "f1": 0.014799999999999924,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 4,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 118,
+        "fp": 1,
+        "fn": 117,
+        "pred": 119,
+        "p": 0.9916,
+        "r": 0.5021,
+        "f1": 0.6667
+      }
+    },
+    {
+      "id": "coco_s.imgsz.960",
+      "family": "coco_s_imgsz",
+      "family_label": "COCO-s imgsz 敏感性",
+      "name": "COCO-s @960（单模型单尺度）",
+      "source_file": "a3_coco_s_imgsz_probe.json",
+      "pred_basis": "len(per_image_boxes)==per_image_pred；跨类NMS0.5；conf0.25",
+      "note": "COCO proxy bottle/cup/wine glass；无新推理。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 139,
+      "gt235_current_tp_fp_fn": [
+        137,
+        2,
+        98
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 139,
+          "tp": 137,
+          "fp": 2,
+          "fn": 98,
+          "precision": 0.9856,
+          "recall": 0.583,
+          "f1": 0.7326,
+          "anyhit": 18,
+          "anyhit_pos_images": 18,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        137,
+        2,
+        106
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.019199999999999995,
+        "f1": 0.01529999999999998,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 2,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 2,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            10
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            9
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 137,
+        "fp": 2,
+        "fn": 98,
+        "pred": 139,
+        "p": 0.9856,
+        "r": 0.583,
+        "f1": 0.7326
+      }
+    },
+    {
+      "id": "coco_s.imgsz.1280",
+      "family": "coco_s_imgsz",
+      "family_label": "COCO-s imgsz 敏感性",
+      "name": "COCO-s @1280（单模型单尺度）",
+      "source_file": "a3_coco_s_imgsz_probe.json",
+      "pred_basis": "len(per_image_boxes)==per_image_pred；跨类NMS0.5；conf0.25",
+      "note": "COCO proxy bottle/cup/wine glass；无新推理。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 128,
+      "gt235_current_tp_fp_fn": [
+        125,
+        3,
+        110
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 128,
+          "tp": 125,
+          "fp": 3,
+          "fn": 110,
+          "precision": 0.9766,
+          "recall": 0.5319,
+          "f1": 0.6887,
+          "anyhit": 16,
+          "anyhit_pos_images": 16,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        125,
+        3,
+        118
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.01750000000000007,
+        "f1": 0.014799999999999924,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 1,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            7
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 1,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            11
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            10
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 125,
+        "fp": 3,
+        "fn": 110,
+        "pred": 128,
+        "p": 0.9766,
+        "r": 0.5319,
+        "f1": 0.6887
+      }
+    },
+    {
+      "id": "v2.bbox_proposals",
+      "family": "bbox_proposals_v2",
+      "family_label": "V2 框池",
+      "name": "V2 bbox proposals（n_after_nms）",
+      "source_file": "a3_bbox_proposals_v2.json",
+      "pred_basis": "per_image[].n_after_nms；跨源跨类NMS0.5；37个数值GT行",
+      "note": "COCO n/s/m/l + YW-l/m 的V2框池；GT241旧 TP151/FP19；GT240 153/17；GT245 158/12。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 170,
+      "gt235_current_tp_fp_fn": [
+        157,
+        13,
+        78
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 170,
+          "tp": 157,
+          "fp": 13,
+          "fn": 78,
+          "precision": 0.9235,
+          "recall": 0.6681,
+          "f1": 0.7753,
+          "anyhit": 23,
+          "anyhit_pos_images": 23,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        158,
+        12,
+        85
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": -1,
+        "fp": 1,
+        "fn": -7,
+        "pred": 0,
+        "precision": -0.005900000000000016,
+        "recall": 0.017900000000000027,
+        "f1": 0.010199999999999987,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 6,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            6,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            6,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 7,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            7,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            7,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 4,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            0
+          ],
+          "new_tp_fp_fn": [
+            3,
+            1,
+            0
+          ],
+          "delta_tp_fp_fn": [
+            -1,
+            1,
+            0
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 157,
+        "fp": 13,
+        "fn": 78,
+        "pred": 170,
+        "p": 0.9235,
+        "r": 0.6681,
+        "f1": 0.7753
+      }
+    },
+    {
+      "id": "tiled.full",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled full",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "len(per_image_boxes)；切块overlap10%回映 + 跨类NMS0.5",
+      "note": "tiled full 与 COCO-s@640 逐图预测相同（重复项，不另计独立方法）。",
+      "duplicate_of": "coco_s.imgsz.640",
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 119,
+      "gt235_current_tp_fp_fn": [
+        118,
+        1,
+        117
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 119,
+          "tp": 118,
+          "fp": 1,
+          "fn": 117,
+          "precision": 0.9916,
+          "recall": 0.5021,
+          "f1": 0.6667,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        118,
+        1,
+        125
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.016500000000000015,
+        "f1": 0.014799999999999924,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 4,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 118,
+        "fp": 1,
+        "fn": 117,
+        "pred": 119,
+        "p": 0.9916,
+        "r": 0.5021,
+        "f1": 0.6667
+      }
+    },
+    {
+      "id": "tiled.tiles2x2",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled tiles2x2",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "len(per_image_boxes)；切块overlap10%回映 + 跨类NMS0.5",
+      "note": "",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 175,
+      "gt235_current_tp_fp_fn": [
+        149,
+        26,
+        86
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 175,
+          "tp": 149,
+          "fp": 26,
+          "fn": 86,
+          "precision": 0.8514,
+          "recall": 0.634,
+          "f1": 0.7268,
+          "anyhit": 20,
+          "anyhit_pos_images": 20,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        149,
+        26,
+        94
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.02080000000000004,
+        "f1": 0.013900000000000023,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            7
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 2,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            10
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            9
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            0
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 149,
+        "fp": 26,
+        "fn": 86,
+        "pred": 175,
+        "p": 0.8514,
+        "r": 0.634,
+        "f1": 0.7268
+      }
+    },
+    {
+      "id": "tiled.tiles3x3",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled tiles3x3",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "len(per_image_boxes)；切块overlap10%回映 + 跨类NMS0.5",
+      "note": "",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 194,
+      "gt235_current_tp_fp_fn": [
+        161,
+        33,
+        74
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 194,
+          "tp": 161,
+          "fp": 33,
+          "fn": 74,
+          "precision": 0.8299,
+          "recall": 0.6851,
+          "f1": 0.7506,
+          "anyhit": 21,
+          "anyhit_pos_images": 21,
+          "positive_images": 26,
+          "zfp_img": 1,
+          "zfp_box": 1,
+          "zero_gt_fp_images": 1,
+          "zero_gt_fp_count": 1
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        161,
+        33,
+        82
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.022500000000000075,
+        "f1": 0.013800000000000034,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 1,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            7
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            6
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 2,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 161,
+        "fp": 33,
+        "fn": 74,
+        "pred": 194,
+        "p": 0.8299,
+        "r": 0.6851,
+        "f1": 0.7506
+      }
+    },
+    {
+      "id": "tiled.union.full+tiles2x2",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled union full+tiles2x2",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "两 config per_image_boxes 拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "从保存逐图框重建：raw 294 -> kept 193；旧GT241聚合精确复现校验见 r743。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 193,
+      "gt235_current_tp_fp_fn": [
+        163,
+        30,
+        72
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 193,
+          "tp": 163,
+          "fp": 30,
+          "fn": 72,
+          "precision": 0.8446,
+          "recall": 0.6936,
+          "f1": 0.7617,
+          "anyhit": 21,
+          "anyhit_pos_images": 21,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        163,
+        30,
+        80
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.022800000000000042,
+        "f1": 0.014000000000000012,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 5,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            0
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 163,
+        "fp": 30,
+        "fn": 72,
+        "pred": 193,
+        "p": 0.8446,
+        "r": 0.6936,
+        "f1": 0.7617
+      }
+    },
+    {
+      "id": "tiled.union.full+tiles3x3",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled union full+tiles3x3",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "两 config per_image_boxes 拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "从保存逐图框重建：raw 313 -> kept 226；旧GT241聚合精确复现校验见 r743。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 226,
+      "gt235_current_tp_fp_fn": [
+        188,
+        38,
+        47
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 226,
+          "tp": 188,
+          "fp": 38,
+          "fn": 47,
+          "precision": 0.8319,
+          "recall": 0.8,
+          "f1": 0.8156,
+          "anyhit": 21,
+          "anyhit_pos_images": 21,
+          "positive_images": 26,
+          "zfp_img": 1,
+          "zfp_box": 1,
+          "zero_gt_fp_images": 1,
+          "zero_gt_fp_count": 1
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        188,
+        38,
+        55
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.02629999999999999,
+        "f1": 0.013900000000000023,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 3,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 5,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 5,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            7
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            6
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 3,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            1
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            0
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 188,
+        "fp": 38,
+        "fn": 47,
+        "pred": 226,
+        "p": 0.8319,
+        "r": 0.8,
+        "f1": 0.8156
+      }
+    },
+    {
+      "id": "tiled.union.tiles2x2+tiles3x3",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled union tiles2x2+tiles3x3",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "两 config per_image_boxes 拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "从保存逐图框重建：raw 369 -> kept 276；旧GT241聚合精确复现校验见 r743。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 276,
+      "gt235_current_tp_fp_fn": [
+        191,
+        85,
+        44
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 276,
+          "tp": 191,
+          "fp": 85,
+          "fn": 44,
+          "precision": 0.692,
+          "recall": 0.8128,
+          "f1": 0.7476,
+          "anyhit": 23,
+          "anyhit_pos_images": 23,
+          "positive_images": 26,
+          "zfp_img": 1,
+          "zfp_box": 1,
+          "zero_gt_fp_images": 1,
+          "zero_gt_fp_count": 1
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        191,
+        85,
+        52
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.026799999999999935,
+        "f1": 0.011600000000000055,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 3,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 4,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 4,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            7
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            0
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 191,
+        "fp": 85,
+        "fn": 44,
+        "pred": 276,
+        "p": 0.692,
+        "r": 0.8128,
+        "f1": 0.7476
+      }
+    },
+    {
+      "id": "ms.640+960",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 640+960",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 258 -> kept 148；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 148,
+      "gt235_current_tp_fp_fn": [
+        146,
+        2,
+        89
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 148,
+          "tp": 146,
+          "fp": 2,
+          "fn": 89,
+          "precision": 0.9865,
+          "recall": 0.6213,
+          "f1": 0.7624,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        146,
+        2,
+        97
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.020499999999999963,
+        "f1": 0.015599999999999947,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 4,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 146,
+        "fp": 2,
+        "fn": 89,
+        "pred": 148,
+        "p": 0.9865,
+        "r": 0.6213,
+        "f1": 0.7624
+      }
+    },
+    {
+      "id": "ms.640+1280",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 640+1280",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 247 -> kept 149；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 149,
+      "gt235_current_tp_fp_fn": [
+        146,
+        3,
+        89
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 149,
+          "tp": 146,
+          "fp": 3,
+          "fn": 89,
+          "precision": 0.9799,
+          "recall": 0.6213,
+          "f1": 0.7604,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        146,
+        3,
+        97
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.020499999999999963,
+        "f1": 0.015499999999999958,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 4,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 146,
+        "fp": 3,
+        "fn": 89,
+        "pred": 149,
+        "p": 0.9799,
+        "r": 0.6213,
+        "f1": 0.7604
+      }
+    },
+    {
+      "id": "ms.960+1280",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 960+1280",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 267 -> kept 155；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 155,
+      "gt235_current_tp_fp_fn": [
+        150,
+        5,
+        85
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 155,
+          "tp": 150,
+          "fp": 5,
+          "fn": 85,
+          "precision": 0.9677,
+          "recall": 0.6383,
+          "f1": 0.7692,
+          "anyhit": 18,
+          "anyhit_pos_images": 18,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        150,
+        5,
+        93
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.02100000000000002,
+        "f1": 0.01539999999999997,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 2,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 2,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            10
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            9
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 150,
+        "fp": 5,
+        "fn": 85,
+        "pred": 155,
+        "p": 0.9677,
+        "r": 0.6383,
+        "f1": 0.7692
+      }
+    },
+    {
+      "id": "ms.640+960+1280",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 640+960+1280",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 386 -> kept 161；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 161,
+      "gt235_current_tp_fp_fn": [
+        156,
+        5,
+        79
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 161,
+          "tp": 156,
+          "fp": 5,
+          "fn": 79,
+          "precision": 0.9689,
+          "recall": 0.6638,
+          "f1": 0.7879,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        156,
+        5,
+        87
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": 0,
+        "fp": 0,
+        "fn": -8,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.02179999999999993,
+        "f1": 0.015600000000000058,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 2,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 4,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 3,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 2,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            1
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 156,
+        "fp": 5,
+        "fn": 79,
+        "pred": 161,
+        "p": 0.9689,
+        "r": 0.6638,
+        "f1": 0.7879
+      }
+    },
+    {
+      "id": "probe.fused_r744_v2+tiles3x3",
+      "family": "fused_candidate_pool_extra",
+      "family_label": "额外 fused 候选池（非必需项）",
+      "name": "fused V2+tiles3x3",
+      "source_file": "a3_bbox_proposals_fused_r744.json",
+      "pred_basis": "len(per_image[].boxes)；V2 + tiles3x3 去重合并保存池",
+      "note": "post-hoc dev 候选池，非默认/非验收/非盲测；单独标 extra，不计入 required core 排名。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": true,
+      "pred_total": 221,
+      "gt235_current_tp_fp_fn": [
+        193,
+        28,
+        42
+      ],
+      "metrics": {
+        "gt235_current": {
+          "images": 37,
+          "gt": 235,
+          "pred": 221,
+          "tp": 193,
+          "fp": 28,
+          "fn": 42,
+          "precision": 0.8733,
+          "recall": 0.8213,
+          "f1": 0.8465,
+          "anyhit": 23,
+          "anyhit_pos_images": 23,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt243_tp_fp_fn": [
+        194,
+        27,
+        49
+      ],
+      "delta_gt243_to_gt235": {
+        "gt": -8,
+        "tp": -1,
+        "fp": 1,
+        "fn": -7,
+        "pred": 0,
+        "precision": -0.0045000000000000595,
+        "recall": 0.02290000000000003,
+        "f1": 0.010299999999999976,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "pred": 3,
+          "gt243": 8,
+          "gt235": 7,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+          "pred": 6,
+          "gt243": 10,
+          "gt235": 8,
+          "old_tp_fp_fn": [
+            6,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            6,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+          "pred": 1,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+          "pred": 7,
+          "gt243": 12,
+          "gt235": 11,
+          "old_tp_fp_fn": [
+            7,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            7,
+            0,
+            4
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#40",
+          "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+          "pred": 0,
+          "gt243": 4,
+          "gt235": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta_tp_fp_fn": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#41",
+          "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+          "pred": 4,
+          "gt243": 4,
+          "gt235": 3,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            0
+          ],
+          "new_tp_fp_fn": [
+            3,
+            1,
+            0
+          ],
+          "delta_tp_fp_fn": [
+            -1,
+            1,
+            0
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#37",
+        "#39",
+        "#40",
+        "#41"
+      ],
+      "gd": {
+        "gt": 235,
+        "tp": 193,
+        "fp": 28,
+        "fn": 42,
+        "pred": 221,
+        "p": 0.8733,
+        "r": 0.8213,
+        "f1": 0.8465
+      }
+    }
+  ],
+  "checks": [
+    "GT235 sum = 235 = 235; 37 numeric rows; old GT243 sum=243; delta=-8.",
+    "Changed six rows only: #01 8->7; #17 10->8; #37 4->3; #39 12->11; #40 4->2; #41 4->3.",
+    "Each method: TP+FN=235 and TP+FP=pred; 17 methods (16 required incl duplicates + 1 fused extra).",
+    "Predictions unchanged; rebuilt from saved per-image boxes/pred counts; no new inference/training.",
+    "Old GT243 report/JSON untouched; this report is post-hoc dev scene-count only; not bbox mAP/independent test/acceptance."
+  ],
+  "limitations": [
+    "Post-hoc dev scene-count only; no bbox mAP; no independent test; not acceptance.",
+    "GT235 includes 53 confirmed proposals + 2 user-confirmed AI bbox + 22 unreviewed AI estimates for object GT; container count GT235 is user-corrected after A1-A10 review of low-confidence missing boxes.",
+    "Predictions from existing fine-tuned/COCO proxies/tiled proposals; no new model training; old GT243 report preserved."
+  ]
+}
