@@ -1,3 +1,5 @@
+> **历史首轮(4图12框)已过时，勿用于最终结论**：见 `a3_bbox_human_eval_first8.md/json`（8图26框，确认23/拒3，precision88.46%，proposal recall95.83% selected mini-pilot，非Go/非验收）。
+
 # V2 bbox小表首轮人工回复统计（待澄清；非验收/非gold）
 
 - 用户原话逐字记录在 `a3_bbox_user_replies.md`；映射顺序#14/#19/#28/#42；本统计含**暂定假设**：保温杯按容器计（#14 1,2,4），#19两框unclear不算确认/拒绝。

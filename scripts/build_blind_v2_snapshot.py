@@ -168,8 +168,8 @@ def main():
         "limitations": [
             "This is an internal frozen snapshot, NOT protocol v1.0 frozen_labels/freeze_manifest gold set.",
             "Only 43/147 rows have human_visual_status (hard25 25 + no-label22, 4 overlap -> unique43); 104 rows remain provisional model labels, never human-reviewed.",
-            "human_risk_type/human_evidence_visual are missing for 7 yes/partial human rows; snapshot uses provisional fallback marked *_origin=provisional_fallback; do NOT treat as human-confirmed.",
-            "bv2_0097 has conflicting human statuses (hard25=no vs no_label=partial) -> merged_visual_status=conflict_pending; excluded from merged counts; needs one-line user confirmation.",
+            (f"human detail missing for {len(detail_missing)} yes/partial human rows; snapshot uses provisional fallback marked *_origin=provisional_fallback where human fields are missing; do NOT treat fallback as human-confirmed." if detail_missing else "human detail missing: 0; all 17 human yes/partial rows now have human_risk_type and human_evidence_visual (7 filled by user 2026-12-19 round742)."),
+            (f"{len(conflicts)} human-status conflicts pending: {[c['sample_id'] for c in conflicts]}; conflict_pending rows excluded from merged counts." if conflicts else "human-status conflicts: 0; bv2_0097 was resolved by the user to the no_label second-pass value (partial / spill_or_obstruction); historical v2.0/v2.1 snapshots are retained unchanged for audit."),
             "147/147 source authorization_status remain pending_permission (public official page, no open license); user WeChat instruction only authorizes internal snapshot, not external redistribution.",
             "Snapshots are append-only; any correction must create a new version directory and preserve old hashes. No model run performed on this snapshot."
         ],
@@ -185,16 +185,16 @@ def main():
         "- 用户微信原文：“nolabel再發給我一次，buildv2可以先凍結”",
         "- 解释：授权 Lead 先生成 **内部版本化快照**（冻结当前 provisional + 人工覆盖状态），便于后续审计/补齐；**不是** 147 条 source image 的版权/公开授权，**不是**协议 v1.0 的 gold frozen_labels。",
         "- 来源授权状态仍：147/147 `public_official_page_no_open_license_pending_permission`；不得对外再分发。",
-        "- 未产生 `frozen_labels.csv`/`freeze_manifest.json`（协议严格冻结条件未满足：人工覆盖43/147、7条yes/partial缺human type/evidence、0097冲突pending、104条provisional无人审）。",
-        "- 如需升级为协议金标：用户先确认 0097；补 7 条 human detail；对104 provisional 的 yes/partial做人工核查或明确接受模型标签为非gold；补齐授权/双标/仲裁审计；然后新建更高版本目录冻结，旧版保留。",
+        f"- 未产生 `frozen_labels.csv`/`freeze_manifest.json`（协议严格冻结条件仍未满足：人工覆盖43/147、104条provisional无人审、来源授权147 pending、双标/仲裁/独立holdout未完成；截至本版本 human_detail_missing={len(detail_missing)}、human-status conflicts={len(conflicts)}）。",
+        f"- 本版本状态（version {args.version}）：人工43/147；human_detail_missing={len(detail_missing)}；conflicts={len(conflicts)}；0097已按用户终局no_label partial；其余yes/partial的human type+evidence均已齐（若>0见manifest）；104 provisional仍需人工核查或明确接受为非gold；补齐授权/双标/仲裁后才能升级协议金标；旧版保留不可变。",
     ]) + "\n", encoding="utf-8")
     (OUT_DIR / "README.md").write_text("\n".join([
         "# blind_v2 内部冻结快照 " + SNAP_ID,
         "",
         f"- 生成：{now}；147行；`is_gold=false`、`blind_metric_eligible=false`、`public_release_allowed=false`。",
         "- 用途：版本化留存“当前 provisional+人工覆盖”状态；不是最终盲测金标，不得用于最终准确率/验收结论。",
-        "- 行数：147；人工覆盖43（hard25 25 + no-label 22，去重43）；provisional-only104；0097 conflict_pending。",
-        "- 人工状态：见 snapshot_manifest.counts；缺失 human type/evidence 的 7 行见 human_detail_missing（保留空 human 字段，不冒充）。",
+        f"- 行数：147；人工覆盖43（hard25 25 + no-label 22，去重43）；provisional-only104；human-status conflicts={len(conflicts)}（0097已裁：no_label partial）。",
+        f"- 人工状态：见 snapshot_manifest.counts；human_detail_missing={len(detail_missing)}（如>0见human_detail_missing，保留空human字段不冒充；本版若为0表示17条yes/partial均已有human type+evidence）。",
         "- 来源授权：147 pending_permission；用户微信仅授权内部快照，不授权对外/再分发。",
         "- 文件：snapshot_labels.csv, snapshot_manifest.json, AUTHORIZATION_DECISION.md, README.md, SHA256SUMS.txt。",
         "- 不可变：旧版本只增不改；修改请新建版本目录。未运行任何模型。",

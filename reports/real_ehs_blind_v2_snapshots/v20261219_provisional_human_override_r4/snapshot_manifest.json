@@ -1,0 +1,120 @@
+{
+  "snapshot_id": "blind_v2_v20261219_provisional_human_override_r4",
+  "version": "2026-12-19.4",
+  "created_at": "2026-12-19T17:40:58+08:00",
+  "snapshot_type": "internal_versioned_provisional_human_override_snapshot",
+  "is_gold": false,
+  "blind_metric_eligible": false,
+  "public_release_allowed": false,
+  "protocol_frozen_labels": false,
+  "protocol_version_reference": "v1.0",
+  "dataset": "real_ehs_blind_v2",
+  "owner_instruction": {
+    "user_quote": "nolabel再發給我一次，buildv2可以先凍結",
+    "recorded_at": "2026-12-19T17:40:58+08:00",
+    "channel": "wechat",
+    "scope": "internal versioned snapshot only; does NOT constitute source-image license clearance or protocol gold freeze",
+    "note": "captured as direct user instruction; exact WeChat UI timestamp not available"
+  },
+  "counts": {
+    "candidates": 147,
+    "human_unique": 43,
+    "provisional_only": 104,
+    "human_status_counts": {
+      "no": 26,
+      "partial": 8,
+      "yes": 9
+    },
+    "merged_status_counts": {
+      "no": 26,
+      "yes": 96,
+      "partial": 25
+    },
+    "human_detail_missing": 0,
+    "conflicts": 0,
+    "provisional_status_counts": {
+      "no": 22,
+      "yes": 89,
+      "partial": 36
+    },
+    "source_authorization_counts": {
+      "public_official_page_no_open_license_pending_permission": 147
+    }
+  },
+  "conflicts_pending": [],
+  "human_detail_missing": [],
+  "detail_missing_ids": [],
+  "inputs": [
+    {
+      "path": "reports/real_ehs_blind_v2_candidates/manifest.json",
+      "bytes": 252468,
+      "sha256": "987dc5cc2701ea91faba14101cceb838d849ca2233485e161e5e48ee317721ad",
+      "mtime_iso": "2026-12-18T10:46:34+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_candidates/first_pass_labels.csv",
+      "bytes": 135901,
+      "sha256": "d5c8e1e943cf30c5874edb364c94c8a6c8016f89fdbc319f13b0e13e9e6cc08e",
+      "mtime_iso": "2026-12-18T10:46:34+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_adjudication/second_pass_labels.csv",
+      "bytes": 52645,
+      "sha256": "08303e0cfbc08b0a842c72782d58338933e91f2573f8a520b602d5e9f325baf5",
+      "mtime_iso": "2026-12-18T10:59:52+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_adjudication/kimi_third_pass.jsonl",
+      "bytes": 56832,
+      "sha256": "f19522367e84ef36d2ba90ff420be2dbed73a63c309e08d68d402fcb213a072f",
+      "mtime_iso": "2026-12-18T13:38:05+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_adjudication/provisional_labels_third_pass.csv",
+      "bytes": 71234,
+      "sha256": "9539ab02b387b95279ec06ee50e1abdc59da2ca05e3bede1e64233153031be3b",
+      "mtime_iso": "2026-12-18T13:40:26+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_adjudication/kimi_hard_disagreements.csv",
+      "bytes": 6321,
+      "sha256": "de3a050c24647fc309082c14d36aa620bdb0f2a75ac0cffb2d4b1d9a9ce62d9a",
+      "mtime_iso": "2026-12-18T13:40:26+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_adjudication/human_review_hard25.csv",
+      "bytes": 5609,
+      "sha256": "70b408b69115be515b6a61218550a46b3fa58a6c8c765fa8a795e7d28c88205c",
+      "mtime_iso": "2026-12-19T17:27:14+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_adjudication/no_label_human_review.csv",
+      "bytes": 13890,
+      "sha256": "9b8fc000d7027c00c4c0030e0f809bd3dbbe9883470734224227a318d5dc77ff",
+      "mtime_iso": "2026-12-19T17:27:14+08:00"
+    },
+    {
+      "path": "reports/real_ehs_blind_v2_adjudication/human_reply_log.md",
+      "bytes": 8113,
+      "sha256": "f1e8431ba5ec9506b946afc15c5afbbbbe105a0f0ae19fdf34665a3135554cc6",
+      "mtime_iso": "2026-12-19T17:27:14+08:00"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "reports\\real_ehs_blind_v2_snapshots\\v20261219_provisional_human_override_r4\\snapshot_labels.csv",
+      "bytes": 86752,
+      "sha256": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9"
+    }
+  ],
+  "limitations": [
+    "This is an internal frozen snapshot, NOT protocol v1.0 frozen_labels/freeze_manifest gold set.",
+    "Only 43/147 rows have human_visual_status (hard25 25 + no-label22, 4 overlap -> unique43); 104 rows remain provisional model labels, never human-reviewed.",
+    "human detail missing: 0; all 17 human yes/partial rows now have human_risk_type and human_evidence_visual (7 filled by user 2026-12-19 round742).",
+    "human-status conflicts: 0; bv2_0097 was resolved by the user to the no_label second-pass value (partial / spill_or_obstruction); historical v2.0/v2.1 snapshots are retained unchanged for audit.",
+    "147/147 source authorization_status remain pending_permission (public official page, no open license); user WeChat instruction only authorizes internal snapshot, not external redistribution.",
+    "Snapshots are append-only; any correction must create a new version directory and preserve old hashes. No model run performed on this snapshot."
+  ],
+  "model_run_count": 0,
+  "files_snapshot_dir": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4"
+}
