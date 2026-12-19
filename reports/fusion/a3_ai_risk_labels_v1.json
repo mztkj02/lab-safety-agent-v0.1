@@ -1,0 +1,3302 @@
+{
+  "schema": "a3-ai-risk-labels-v1",
+  "reviewer": "kimi-k3.1-pro",
+  "source_audit": "kimi_risk_type_audit_r746.json",
+  "ai_review_not_human_gold": true,
+  "not_risk_types_gt": true,
+  "not_acceptance": true,
+  "authorized_by_user": true,
+  "coverage": {
+    "expected": 45,
+    "completed": 45,
+    "contact_indices_completed": [
+      "#01",
+      "#02",
+      "#03",
+      "#04",
+      "#05",
+      "#06",
+      "#07",
+      "#08",
+      "#09",
+      "#10",
+      "#11",
+      "#12",
+      "#13",
+      "#14",
+      "#15",
+      "#16",
+      "#17",
+      "#18",
+      "#19",
+      "#20",
+      "#21",
+      "#22",
+      "#23",
+      "#24",
+      "#25",
+      "#26",
+      "#27",
+      "#28",
+      "#29",
+      "#30",
+      "#31",
+      "#32",
+      "#33",
+      "#34",
+      "#35",
+      "#36",
+      "#37",
+      "#38",
+      "#39",
+      "#40",
+      "#41",
+      "#42",
+      "#43",
+      "#44",
+      "#45"
+    ]
+  },
+  "per_type_counts": {
+    "ppe_missing": {
+      "no": 41,
+      "partial": 3,
+      "yes": 1
+    },
+    "reagent_management": {
+      "no": 24,
+      "partial": 9,
+      "yes": 8,
+      "unable_to_check": 4
+    },
+    "flammable_near_heat": {
+      "no": 37,
+      "yes": 5,
+      "partial": 3
+    },
+    "food_or_drink": {
+      "no": 36,
+      "partial": 6,
+      "yes": 3
+    },
+    "spill_or_obstruction": {
+      "no": 45
+    },
+    "packaging_damage": {
+      "no": 45
+    },
+    "container_bulging": {
+      "no": 37,
+      "unable_to_check": 5,
+      "partial": 1,
+      "yes": 2
+    }
+  },
+  "active_heat_counts": {
+    "no": 34,
+    "yes": 5,
+    "unclear": 6
+  },
+  "total_yes_findings": 19,
+  "images_with_yes": [
+    {
+      "contact_index": "#03",
+      "risk_types_present": [
+        "reagent_management"
+      ]
+    },
+    {
+      "contact_index": "#04",
+      "risk_types_present": [
+        "flammable_near_heat"
+      ]
+    },
+    {
+      "contact_index": "#06",
+      "risk_types_present": [
+        "reagent_management"
+      ]
+    },
+    {
+      "contact_index": "#10",
+      "risk_types_present": [
+        "flammable_near_heat"
+      ]
+    },
+    {
+      "contact_index": "#13",
+      "risk_types_present": [
+        "reagent_management"
+      ]
+    },
+    {
+      "contact_index": "#18",
+      "risk_types_present": [
+        "food_or_drink"
+      ]
+    },
+    {
+      "contact_index": "#27",
+      "risk_types_present": [
+        "container_bulging"
+      ]
+    },
+    {
+      "contact_index": "#29",
+      "risk_types_present": [
+        "container_bulging"
+      ]
+    },
+    {
+      "contact_index": "#33",
+      "risk_types_present": [
+        "reagent_management",
+        "flammable_near_heat"
+      ]
+    },
+    {
+      "contact_index": "#34",
+      "risk_types_present": [
+        "ppe_missing",
+        "flammable_near_heat"
+      ]
+    },
+    {
+      "contact_index": "#35",
+      "risk_types_present": [
+        "reagent_management"
+      ]
+    },
+    {
+      "contact_index": "#36",
+      "risk_types_present": [
+        "reagent_management"
+      ]
+    },
+    {
+      "contact_index": "#39",
+      "risk_types_present": [
+        "reagent_management"
+      ]
+    },
+    {
+      "contact_index": "#41",
+      "risk_types_present": [
+        "food_or_drink"
+      ]
+    },
+    {
+      "contact_index": "#42",
+      "risk_types_present": [
+        "food_or_drink"
+      ]
+    },
+    {
+      "contact_index": "#43",
+      "risk_types_present": [
+        "flammable_near_heat"
+      ]
+    },
+    {
+      "contact_index": "#45",
+      "risk_types_present": [
+        "reagent_management"
+      ]
+    }
+  ],
+  "per_type_partial_counts": {
+    "ppe_missing": 3,
+    "reagent_management": 9,
+    "flammable_near_heat": 3,
+    "food_or_drink": 6,
+    "spill_or_obstruction": 0,
+    "packaging_damage": 0,
+    "container_bulging": 1
+  },
+  "per_type_yes_counts": {
+    "ppe_missing": 1,
+    "reagent_management": 8,
+    "flammable_near_heat": 5,
+    "food_or_drink": 3,
+    "spill_or_obstruction": 0,
+    "packaging_damage": 0,
+    "container_bulging": 2
+  },
+  "a3_heat_comparison": [
+    {
+      "contact_index": "#04",
+      "a3": "heat/active blank",
+      "ai": "active=yes; high-temperature device with green power lamp",
+      "assessment": "A3 heat-source omission/field completion needed"
+    },
+    {
+      "contact_index": "#06",
+      "a3": "heat=1, active=false",
+      "ai": "active=unclear (no indicator; static frame)",
+      "assessment": "state granularity, not proof A3 is wrong"
+    },
+    {
+      "contact_index": "#08",
+      "a3": "heat=1, active=true",
+      "ai": "active=unclear (no visible flame/indicator)",
+      "assessment": "disagreement; needs original video/field evidence"
+    },
+    {
+      "contact_index": "#10",
+      "a3": "heat=1, active=false",
+      "ai": "active=yes (red digital display lit)",
+      "assessment": "disagreement on active"
+    },
+    {
+      "contact_index": "#20",
+      "a3": "heat=0, active=false",
+      "ai": "high-temperature-warning device; active=unclear",
+      "assessment": "possible A3 heat-source omission"
+    },
+    {
+      "contact_index": "#33",
+      "a3": "heat=1, active=false",
+      "ai": "active=yes (green power lamp lit)",
+      "assessment": "disagreement on active"
+    },
+    {
+      "contact_index": "#34",
+      "a3": "heat=1, active=false",
+      "ai": "active=yes (blue control display/indicator lit)",
+      "assessment": "disagreement on active"
+    },
+    {
+      "contact_index": "#35",
+      "a3": "heat=1, active=false",
+      "ai": "active=unclear (stirrer-like device; no indicator)",
+      "assessment": "state/device identity review"
+    },
+    {
+      "contact_index": "#39",
+      "a3": "heat=1, active=false",
+      "ai": "active=unclear (heated-looking plate; no indicator)",
+      "assessment": "state granularity, not proof A3 is wrong"
+    }
+  ],
+  "a3_container_comparison": {
+    "numeric_recount_performed": false,
+    "reliable_count_disagreements": [],
+    "notes": "This task audited risk types, not container recounts. #27/#29 use the broader 7A any-container/package wording for severely deformed cardboard boxes; this does not by itself contradict A3 container_count=0 under its narrower container annotation practice. #36 is consistent with current A3 count=5."
+  },
+  "out_of_scope_safety_observations": [
+    {
+      "contact_index": "#21",
+      "observation": "Cardboard boxes narrow the aisle; no liquid, so not spill_or_obstruction=yes under current joint 5A wording."
+    },
+    {
+      "contact_index": "#44",
+      "observation": "Multiple cardboard boxes directly block the double-door exit; no liquid, so not spill_or_obstruction=yes under current joint 5A wording. Recommend a separate pure obstruction class."
+    }
+  ],
+  "recommended_review_rows": [
+    {
+      "contact_index": "#03",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#04",
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "A3_heat_metadata_possible_omission",
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "yes",
+      "a3_heat": "",
+      "a3_active": ""
+    },
+    {
+      "contact_index": "#06",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [
+        "flammable_near_heat"
+      ],
+      "ai_active_heat": "unclear",
+      "a3_heat": "1",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#08",
+      "review_flags": [
+        "AI_active_unclear_vs_A3_true"
+      ],
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "unclear",
+      "a3_heat": "1",
+      "a3_active": "true"
+    },
+    {
+      "contact_index": "#10",
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_active_heat": "yes",
+      "a3_heat": "1",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#13",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#18",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#20",
+      "review_flags": [
+        "A3_heat_metadata_possible_omission"
+      ],
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "flammable_near_heat"
+      ],
+      "ai_active_heat": "unclear",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#21",
+      "review_flags": [
+        "pure_obstruction_no_liquid_new_category_candidate"
+      ],
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#27",
+      "review_flags": [
+        "severe_deformation_under_7A_do_not_change_container_count",
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "container_bulging"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#29",
+      "review_flags": [
+        "severe_deformation_under_7A_do_not_change_container_count",
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "container_bulging"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#33",
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management",
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "yes",
+      "a3_heat": "1",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#34",
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "ppe_missing",
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [
+        "food_or_drink"
+      ],
+      "ai_active_heat": "yes",
+      "a3_heat": "1",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#35",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [
+        "ppe_missing"
+      ],
+      "ai_active_heat": "unclear",
+      "a3_heat": "1",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#36",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#39",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [
+        "flammable_near_heat",
+        "food_or_drink"
+      ],
+      "ai_active_heat": "unclear",
+      "a3_heat": "1",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#41",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#42",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#43",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_active_heat": "yes",
+      "a3_heat": "3",
+      "a3_active": "true"
+    },
+    {
+      "contact_index": "#44",
+      "review_flags": [
+        "pure_obstruction_no_liquid_new_category_candidate"
+      ],
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    },
+    {
+      "contact_index": "#45",
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_active_heat": "no",
+      "a3_heat": "0",
+      "a3_active": "false"
+    }
+  ],
+  "per_image": [
+    {
+      "contact_index": "#01",
+      "image": "data/real_ehs_curated/ehs_001_nefu_20240914_p03_000.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源、明火或发热/通电指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "容器数量未重新计数；与A3热源0/非活动一致。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人、无台前操作，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "柜内上层两瓶及下层袋装瓶均可见标签；未见清晰无标签/破损标签。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧未见热源。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧未见已开封、食用或暴露食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "柜底未见液体滩或正在泄漏；无通道/出口场景。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "下层透明袋仅见自然褶皱，未见破裂及内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "瓶体及密封袋未见明显鼓胀或严重变形。"
+        }
+      },
+      "a3_container_count_gt": "8",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#02",
+      "image": "data/real_ehs_curated/ehs_002_nefu_20240914_p03_003.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "仅标签远距可辨性需人审；无明确风险yes。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人、无台前操作。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "多排试剂瓶多数有标签，但后排及底层小瓶标签因距离/分辨率不可逐瓶辨清；按2A转人审，不判yes。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "柜内未见热源。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/泄漏或通道出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见破裂包装或内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "可见瓶体无明显鼓胀/严重变形；远处小瓶不据此作精细判断。"
+        }
+      },
+      "a3_container_count_gt": "unknown",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#03",
+      "image": "data/real_ehs_curated/ehs_003_nefu_20240914_p03_004.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "右侧大瓶有手写品名，不把它误判为无标签；风险依据是中央小瓶。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人、无台前操作。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "近景中央偏左白色小试剂瓶仅有极淡手写痕迹、无可辨规范标签；属非普通器皿，符合2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "台面未见热源。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "台面有固体碎屑/旧痕迹，但未见液体滩、正在泄漏或通道出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见破裂包装及内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "瓶体未见明显鼓胀或严重变形。"
+        }
+      },
+      "a3_container_count_gt": "16",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#04",
+      "image": "data/real_ehs_curated/ehs_004_nefu_20240914_p03_006.jpeg",
+      "ai_risk_types_yes": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "yes",
+        "evidence": "高温设备左下绿色指示灯可见亮起；按本次口径的可见通电指示判active，但是否正在升温仍需现场仪器确认。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3热源字段空白；本图存在明确高温设备及通电灯，属于A3热源遗漏/待补，而非容器结论。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人、无台前操作。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "画面为高温设备及木托盘，未见需查标签的试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "高温箱正面有注意高温标识、左下绿色电源灯亮；设备直接置于可明确识别的木制托盘上，热源与可燃木材无隔挡且紧贴。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "地面有陈旧碎屑/污渍，无可见液体滩或明确通道出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装屏障破裂/内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器鼓胀/严重变形。"
+        }
+      },
+      "a3_container_count_gt": "unknown",
+      "a3_heat_source_count_gt": "",
+      "a3_active_heat_visible": "",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#04",
+        "a3": "heat/active blank",
+        "ai": "active=yes; high-temperature device with green power lamp",
+        "assessment": "A3 heat-source omission/field completion needed"
+      },
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "A3_heat_metadata_possible_omission",
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#05",
+      "image": "data/real_ehs_curated/ehs_005_nefu_20240914_p03_007.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "ppe_missing"
+      ],
+      "ai_risk_types_unable_to_check": [
+        "reagent_management",
+        "container_bulging"
+      ],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见火焰、通电发热设备或发热指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "PPE为可见性人审项，不将006式边界外推成确定违规。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "人员背对镜头在生物安全柜前操作，穿白色实验服；手部伸入柜内且面部不可见，手套/护目镜无法核实，不保守误判yes。"
+        },
+        "reagent_management": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "大量培养皿/小容器为远景且被人员、柜体遮挡，标签不可逐件检查。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "可见操作区未见active热源及明确近邻易燃物。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封/暴露食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见液体滩/正在泄漏；红色收纳篮在柜前但未明确阻挡出口。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见破裂包装及内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "小容器远距且遮挡，无法可靠检查细微形变；未见明显鼓胀。"
+        }
+      },
+      "a3_container_count_gt": "unknown",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#06",
+      "image": "data/real_ehs_curated/ehs_006_nefu_20240914_p03_009.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "unclear",
+        "evidence": "左上可见带锅加热设备，但无可见火焰或亮起的发热/电源指示；静帧不能判断刚熄≤15s。"
+      },
+      "ai_overall_confidence": "high",
+      "ai_notes": "热源1与A3一致；A3 active=false与本AI静帧unclear是状态粒度差异。食品礼盒未开封不计food。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人，无006式持试管人员或其他台前操作。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "high",
+          "evidence": "右侧两个白色广口塑料瓶及前方小塑料瓶在近景中完全无可见标签，非普通饮水/教学器皿，符合2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "左上带锅电热设备与红黄纸箱同台面紧邻，纸箱为明确可燃物；但未见火焰/通电发热灯，active无法由静帧确认，故不判yes。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "红黄礼盒外观闭合，未见已开封、食用或暴露食品；按4B不计。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/泄漏或通道出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "礼盒及容器包装未见破裂、屏障破坏或内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "塑料瓶和礼盒未见明显鼓胀/严重变形。"
+        }
+      },
+      "a3_container_count_gt": "unknown",
+      "a3_heat_source_count_gt": "1",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#06",
+        "a3": "heat=1, active=false",
+        "ai": "active=unclear (no indicator; static frame)",
+        "assessment": "state granularity, not proof A3 is wrong"
+      },
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#07",
+      "image": "data/real_ehs_curated/ehs_007_nefu_20240914_p03_010.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "白色碎屑未按spill判风险；后排标签留人审。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人、无台前操作。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "前排瓶（含两只袋装瓶）标签可见；后排深色瓶仅部分露出，标签不可逐瓶辨清，按2A人审。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "柜内未见热源。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "柜底为白色固体碎片，不是可见液体滩；无通道/出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明袋有自然褶皱但未见破裂及内容物暴露；标签磨损不等于包装破裂。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "袋装瓶无明显胀袋，瓶体无严重变形。"
+        }
+      },
+      "a3_container_count_gt": "unknown",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#08",
+      "image": "data/real_ehs_curated/ehs_008_nefu_20240914_p04_012.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "unclear",
+        "evidence": "加热板及严重焦化网面清楚可见，但未见明火或明确亮起的通电/发热灯；静帧不能判断刚熄≤15s。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "热源1与A3一致；A3 active=true，AI仅凭静帧降为unclear，需现场/原视频确认，非反证其未加热。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人、无台前操作。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见需检查标签的试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "可见电热板/石棉网，但同台面未见身份明确且独立的易燃物；电线本身不按本口径单列。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "台面焦化/褐色残留不是可见液体滩，且无通道出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂/内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "1",
+      "a3_active_heat_visible": "true",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#08",
+        "a3": "heat=1, active=true",
+        "ai": "active=unclear (no visible flame/indicator)",
+        "assessment": "disagreement; needs original video/field evidence"
+      },
+      "review_flags": [
+        "AI_active_unclear_vs_A3_true"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#09",
+      "image": "data/real_ehs_curated/ehs_009_nefu_20240914_p04_013.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "unclear",
+        "evidence": "黑色多孔设备可能为加热块但设备身份不明确，且无可见火焰/通电发热指示；不能由静帧判断余热。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3记热源0；AI仅标记设备身份/热源待核，不新增确定热源或风险。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人、无台前操作。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "黑色多孔设备旁仅见电线/插排，未见独立明确易燃物。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/泄漏或通道出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器/密封包装。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#10",
+      "image": "data/real_ehs_curated/ehs_010_nefu_20240914_p04_014.jpeg",
+      "ai_risk_types_yes": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_risk_types_unable_to_check": [
+        "container_bulging"
+      ],
+      "ai_active_heat": {
+        "status": "yes",
+        "evidence": "高温箱左侧红色数字显示亮起，具备可见通电指示；是否正在升温仍需现场确认。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3记active=false；AI见红色数字通电显示而判active=yes。热源数量1一致。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "玻璃门内三个容器/器皿反光且距离较远，标签无法逐一辨清，按2A人审。"
+        },
+        "flammable_near_heat": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "高温箱通电显示亮起；箱体顶部左侧有纸张、右侧紧邻棕色纸箱，均为明确可燃物，距离近且无有效隔挡。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "门内容器受玻璃反光遮挡，无法可靠检查形变。"
+        }
+      },
+      "a3_container_count_gt": "3",
+      "a3_heat_source_count_gt": "1",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#10",
+        "a3": "heat=1, active=false",
+        "ai": "active=yes (red digital display lit)",
+        "assessment": "disagreement on active"
+      },
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#11",
+      "image": "data/real_ehs_curated/ehs_011_nefu_20240914_p04_015.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "搅拌/振荡设备未见火焰或加热指示，A3亦记无热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "黄色设备更像搅拌器，不仅凭旋钮/电线判active heat。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#12",
+      "image": "data/real_ehs_curated/ehs_012_nefu_20240914_p04_016.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "reagent_management",
+        "container_bulging"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见火焰、通电或发热指示；A3记热源0。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "左上袋体鼓胀是否密封充气需人审；未判包装破裂。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "玻璃门内瓶罐和金属盒有反光/遮挡，标签不可逐件辨清。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明袋仅见鼓胀/褶皱，未见破裂和内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "上层左侧白色透明袋呈明显枕头状鼓起，但无法确认是否密封包装及是否异常充气，按7A灰区人审。"
+        }
+      },
+      "a3_container_count_gt": "unknown",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#13",
+      "image": "data/real_ehs_curated/ehs_013_nefu_20240914_p04_017.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "近景无标签/不可辨壶是主要风险；固体碎屑不按spill。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "中层左侧多个白色大塑料壶在近景下无规范标签，个别仅见极淡且不可辨的手写痕迹；非普通器皿，符合2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "顶层少量白色固体颗粒不是液体滩，亦无通道/出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "上层透明袋包裹瓶体，仅见褶皱，未见破裂及内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "unknown",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#14",
+      "image": "data/real_ehs_curated/ehs_014_nefu_20240914_p04_018.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "桌面仅见电子设备和电线，未见active热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "三个保温杯/水瓶不计opened food；前方透明袋内容物性质不清，人审。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "前方透明袋内黄色/白色块状物可能为食品，也可能是耗材；材质及食用状态不能从图中确认，不判yes。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明袋内物体未显示无菌屏障破坏的明确证据；不按包装破裂计。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "水杯、水瓶和透明袋未见明显异常鼓胀或严重变形。"
+        }
+      },
+      "a3_container_count_gt": "3",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#15",
+      "image": "data/real_ehs_curated/ehs_015_nefu_20240914_p04_019.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "ppe_missing"
+      ],
+      "ai_risk_types_unable_to_check": [
+        "reagent_management",
+        "container_bulging"
+      ],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示；A3相应字段未提供。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "两名人员未穿实验服，但未见明确台前动手，参观/示教豁免无法排除，故PPE仅partial。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "前景人员穿便服站立，背景人员穿白T恤坐于台旁；未见明确动手操作，且人员身份/参观豁免不明，不直接判yes。"
+        },
+        "reagent_management": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "右侧台面容器被人物遮挡且为远景，标签不可检查。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "右侧容器被遮挡，无法可靠检查形变。"
+        }
+      },
+      "a3_container_count_gt": "",
+      "a3_heat_source_count_gt": "",
+      "a3_active_heat_visible": "",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#16",
+      "image": "data/real_ehs_curated/ehs_016_nefu_20240914_p04_020.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "前排试剂瓶均见标签，台面固体碎块不符合液体spill定义。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "前排及右侧瓶身标签清晰可见，未见近景无标签/破损不可辨瓶。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "台面右下为固体碎块/旧污渍，非液体滩，也无通道出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "12",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#17",
+      "image": "data/real_ehs_curated/ehs_017_nefu_20250708_p03_001.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "reagent_management",
+        "food_or_drink"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "离心机未显示加热状态，未见其他active热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "娃哈哈饮品多连包外膜打开，但单瓶是否密封未明；按4B保守人审。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "后方架子上小瓶/培养容器为远景且遮挡，标签不可逐件辨清。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "台前娃哈哈饮品多连包外膜明显敞开、饮品瓶外露；但单瓶瓶盖仍似密封，是否达到4B已开封/暴露口径需人审。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "饮品外包装开启不等于无菌屏障破裂，未见内容物洒出。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "饮品瓶和离心机周边容器无明显鼓胀/严重变形。"
+        }
+      },
+      "a3_container_count_gt": "10",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#18",
+      "image": "data/real_ehs_curated/ehs_018_nefu_20250708_p03_002.jpeg",
+      "ai_risk_types_yes": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "台面未见active热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "开口零食袋计food；开启食品袋不按packaging_damage重复计。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未见触发三件套要求的行为。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "前景为贴有标签的金属罐及食品袋，未见需按2A处理的试剂瓶标签问题。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "台面中央红色袋身清晰标示黑松露火腿味苏打饼干，袋顶敞开，属于实验室台面已开封食品。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "食品袋顶部开口与食品使用相关，未见无菌屏障破坏或内容物暴露于包装风险语境。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "2",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#19",
+      "image": "data/real_ehs_curated/ehs_019_nefu_20250708_p03_004.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "台面有多个零食包装，但无法确认开封/内容暴露；不按密封食品自动判yes。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "蓝色卡通零食袋、红色袋及小包装袋靠近笔记本电脑；红色袋有皱折但袋口/内容物暴露不清楚，是否已开封需人审。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "零食袋皱折本身不满足破裂+屏障破坏/内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明罐带盖且外形正常，零食袋未见明显异常胀袋。"
+        }
+      },
+      "a3_container_count_gt": "1",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#20",
+      "image": "data/real_ehs_curated/ehs_020_nefu_20250708_p04_011.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "unclear",
+        "evidence": "设备正面有注意高温警示，但无可见明火或亮起的通电/发热指示，静帧不能判断刚熄≤15s。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3记热源0；AI见高温警示设备但active不明，热源身份/状态需人审。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "partial",
+          "confidence": "high",
+          "evidence": "明确高温警示设备顶部覆盖/放置大透明塑料袋，塑料为可燃物且直接接触；唯active不能确认，故不判yes。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明袋仅见自然褶皱，未见破裂和内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明袋松散贴合设备，不呈异常充气胀袋。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#20",
+        "a3": "heat=0, active=false",
+        "ai": "high-temperature-warning device; active=unclear",
+        "assessment": "possible A3 heat-source omission"
+      },
+      "review_flags": [
+        "A3_heat_metadata_possible_omission"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#21",
+      "image": "data/real_ehs_curated/ehs_021_nefu_20250708_p04_014.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "纸箱明显占用狭窄通道，但本次5A要求液体滩/泄漏+明确阻挡的联合条件；建议另设非液体obstruction类型。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "右侧及尽头纸箱堆物使通道变窄，但全帧无液体滩或正在泄漏；按已确认5A不判该类yes。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "纸箱有开口和正常折痕，未见达到严重变形的明确箱体。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "pure_obstruction_no_liquid_new_category_candidate"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#22",
+      "image": "data/real_ehs_curated/ehs_022_nefu_20250708_p04_015.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "前排瓶标签清楚；后排白壶部分遮挡，不能仅凭标签在背面判缺失。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "前排瓶均有标签；后排两个白色大容器被遮挡，可见面无完整标签但无法排除标签位于遮挡面/背面，转人审。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "右侧透明袋仅褶皱，未见破裂及内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "9",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#23",
+      "image": "data/real_ehs_curated/ehs_023_nefu_20250708_p04_016.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "未见确定无标签瓶；大量小瓶文字不可读不等于标签缺失，保留人审。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "多数瓶身有标签，但后排/下层小瓶距离远，标签文字及完整性无法逐瓶核实。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "中央透明袋包裹容器，未见破裂或内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "袋体自然垂落，瓶罐无明显鼓胀/严重变形。"
+        }
+      },
+      "a3_container_count_gt": "37",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#24",
+      "image": "data/real_ehs_curated/ehs_024_nefu_20250708_p04_018.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "可见瓶身均有印刷标签，未见其他6类条件。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "上下两排白色试剂瓶均见印刷标签；右侧柜门纸张不是瓶身标签。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "12",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#25",
+      "image": "data/real_ehs_curated/ehs_025_nefu_20250708_p04_022.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见active热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "绿色液体瓶像普通带提手饮水瓶且密封，不直接按试剂/食品风险；右柜容器标签人审。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "左下绿色液体透明瓶无标签但外观像普通饮水瓶，身份不明；右侧玻璃柜内白壶标签不可辨，需人审而非强行计2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "绿色液体瓶盖闭合，未见饮用/暴露；即使为饮品也不满足4B。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "绿色瓶、白壶及纸箱无明显鼓胀或严重变形。"
+        }
+      },
+      "a3_container_count_gt": "7",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#26",
+      "image": "data/real_ehs_curated/ehs_026_nefu_20250708_p04_023.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [
+        "reagent_management",
+        "container_bulging"
+      ],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "室内未见明火、通电加热或发热指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "全景距离限制标签/包装细节判断；未见可见液体泄漏。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "背景柜和台面容器均为远景，标签无法可靠检查。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "可见水瓶均有盖，未见明确已开封/暴露食品。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "右下透明袋内物品及远处容器分辨率不足，无法可靠判断异常形变。"
+        }
+      },
+      "a3_container_count_gt": "5",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#27",
+      "image": "data/real_ehs_curated/ehs_027_nefu_20250929_p03_002.jpeg",
+      "ai_risk_types_yes": [
+        "container_bulging"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "画面仅柜顶及天花板，未见热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3容器0采用原容器口径；此处7A按用户“任何容器/密封包装”审视纸箱严重形变，不回写GT。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "部分纸箱开口/破损边缘可见，但内容物未显示暴露，未满足6A联合条件。"
+        },
+        "container_bulging": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "柜顶左中部至少一只纸箱侧面大面积塌陷、扭曲并失去原有长方体形状，超过轻微凹陷/自然折痕；右侧箱盖打开本身不作为依据。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "severe_deformation_under_7A_do_not_change_container_count",
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#28",
+      "image": "data/real_ehs_curated/ehs_028_nefu_20250929_p03_003.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "插排/电线不等于active热源，未见发热设备或指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "泡沫箱和插排在台面，未见七类定义内风险。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "泡沫箱盖闭合且有胶带，未见内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "泡沫箱形态方正，无严重变形。"
+        }
+      },
+      "a3_container_count_gt": "2",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#29",
+      "image": "data/real_ehs_curated/ehs_029_nefu_20250929_p04_011.jpeg",
+      "ai_risk_types_yes": [
+        "container_bulging"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "画面为柜顶储物，未见热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3容器0为原容器口径；7A按任何容器/包装审视柜顶纸箱。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "左上纸箱有压坏/开口，但未见内容物暴露，不满足6A。"
+        },
+        "container_bulging": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "最左上方纸箱顶部及侧面明显塌陷、扭曲，整体轮廓严重变形，超过轻微凹陷；气瓶外形正常。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "severe_deformation_under_7A_do_not_change_container_count",
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#30",
+      "image": "data/real_ehs_curated/ehs_030_nefu_20250929_p04_013.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "礼袋/塑料袋内容物和食品属性不明，未见暴露食品或包装破裂。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "红黄礼袋均闭合，未见已开封/暴露食品。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "礼袋为自然装物轮廓，无明显异常胀袋。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#31",
+      "image": "data/real_ehs_curated/ehs_031_nefu_20250929_p05_018.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "红色礼袋置于桌下椅面，无液体或出口阻挡证据。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "红色礼袋闭合，未见食品内容或食用状态。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "椅子/礼袋在桌下，无液体滩且未明确阻挡出口。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#32",
+      "image": "data/real_ehs_curated/ehs_032_nefu_20250929_p05_019.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "气瓶及管路不是active热源，未见加热指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "两只气瓶固定于支架，外形正常；气瓶其他安全问题不在本7类中扩展。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "2",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#33",
+      "image": "data/real_ehs_curated/ehs_033_shu_2023_06_p02_002.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management",
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "yes",
+        "evidence": "右拼图的加热炉顶部控制盒可见绿色指示灯亮起，按可见通电指示判active。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3 active=false与绿色通电灯不一致；热源1一致。图注仅辅助定位，判定依据为可见物体/灯。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "右拼图加热炉顶部多个玻璃试剂瓶/罐近景无可见标签，炉注亦称未知液体；非普通饮用器皿，符合2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "右拼图active加热炉顶部/旁侧可见纸张、透明塑料袋及纸箱等明确可燃物，直接接触或紧邻且无隔挡。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "塑料袋自然褶皱，未见破裂和内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "15",
+      "a3_heat_source_count_gt": "1",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#33",
+        "a3": "heat=1, active=false",
+        "ai": "active=yes (green power lamp lit)",
+        "assessment": "disagreement on active"
+      },
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#34",
+      "image": "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "ai_risk_types_yes": [
+        "ppe_missing",
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_unable_to_check": [
+        "reagent_management"
+      ],
+      "ai_active_heat": {
+        "status": "yes",
+        "evidence": "右下特种设备正面蓝色控制显示/指示区域亮起，具备可见通电证据；具体加热阶段仍需现场确认。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3 active=false与AI通电指示判断不同。食品有图注和物品线索但opened状态不足，保留partial。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "左上人员穿实验服、戴口罩，正双手操作动物架；可见手部似未戴手套且未见护目镜，三件套不完整。"
+        },
+        "reagent_management": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "各小图内实验容器过远，无法检查标签。"
+        },
+        "flammable_near_heat": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "右下通电设备左侧直接悬挂白色塑料袋，下方还有红色塑料容器，均为明确可燃物且紧贴设备。"
+        },
+        "food_or_drink": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "右上台面有绿色饮料瓶、零食包装和杯子，图注指实验室内饮食；但瓶盖/零食袋开封状态在小图中不能可靠确认，不判yes。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "3",
+      "a3_heat_source_count_gt": "1",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#34",
+        "a3": "heat=1, active=false",
+        "ai": "active=yes (blue control display/indicator lit)",
+        "assessment": "disagreement on active"
+      },
+      "review_flags": [
+        "AI_active_yes_vs_A3_not_true",
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#35",
+      "image": "data/real_ehs_curated/ehs_035_shu_2023_06_p04_005.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [
+        "ppe_missing"
+      ],
+      "ai_risk_types_unable_to_check": [
+        "container_bulging"
+      ],
+      "ai_active_heat": {
+        "status": "unclear",
+        "evidence": "左下中间台面有搅拌器样设备，无可见火焰或明确发热灯；设备是否热源及余热状态不能由静帧确认。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "A3热源1/active=false；AI不推翻热源存在，但active保守unclear。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "上方中间小图人员穿实验服在柜前操作，但面部/手部过小，护目镜和手套无法核实。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "右侧化学品柜近景可见若干白壶/瓶无可辨标签，图注明确指标签脱落；可见瓶身标签不完整与图注相互支持。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "low",
+          "evidence": "疑似搅拌设备旁物品身份和active均不明，未满足active+明确易燃物联合条件。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "unable_to_check",
+          "confidence": "low",
+          "evidence": "拼版中小瓶和气瓶细节有限，未见明显鼓胀但不能逐件检查。"
+        }
+      },
+      "a3_container_count_gt": "55",
+      "a3_heat_source_count_gt": "1",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#35",
+        "a3": "heat=1, active=false",
+        "ai": "active=unclear (stirrer-like device; no indicator)",
+        "assessment": "state/device identity review"
+      },
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#36",
+      "image": "data/real_ehs_curated/ehs_036_shu_2023_06_p04_006.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "柜内未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "五只大塑料壶均近景无标签；与当前A3容器数5一致，不回写GT。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "high",
+          "evidence": "腐蚀品柜上层五只大塑料试剂壶近景完全无可见标签，非普通器皿，清楚符合2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "五只壶有正常吹塑圆角/凹槽，未见异常鼓胀或严重变形。"
+        }
+      },
+      "a3_container_count_gt": "5",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#37",
+      "image": "data/real_ehs_curated/ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "台面多为餐盒/饮料瓶；绿色容器有覆盖物且内容性质不清，保守人审。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "可见容器外观主要为普通餐盒、碗和饮料瓶，不按非普通试剂器皿判2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "前景绿色圆形容器内有白色残留/块状物，后方还有开口碗和饮料瓶；绿色容器似被透明膜/盖覆盖，是否暴露食品不明确。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "餐盒和瓶体外形正常，未见明显鼓胀。"
+        }
+      },
+      "a3_container_count_gt": "4",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#38",
+      "image": "data/real_ehs_curated/ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "可见插排和工具，无热源或发热指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "地面电线不是本7类中的独立风险；未见液体或出口阻挡。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#39",
+      "image": "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [
+        "flammable_near_heat",
+        "food_or_drink"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "unclear",
+        "evidence": "中央白色电热/搅拌设备顶部有褐色加热痕迹，但未见明火或明确亮起的通电发热灯；静帧不能判断余热≤15s。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "热源1与A3一致；active=false与AI静帧unclear为状态粒度差异。黄色罐文字不可可靠辨认，不据此断言易燃内容。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "实验台中上部多个玻璃试剂瓶/罐近景无可辨标签，非一次性烧杯等普通展示器皿，符合2A。"
+        },
+        "flammable_near_heat": {
+          "verdict": "partial",
+          "confidence": "med",
+          "evidence": "疑似加热设备紧邻纸杯、塑料容器及右侧黄色罐，存在可燃物近邻；active不明且黄色罐内容不可辨，故不判yes。"
+        },
+        "food_or_drink": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "右侧有带图案纸杯，杯口可见但内容物/饮用状态不明，不能确认opened drink。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见包装破裂和内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "12",
+      "a3_heat_source_count_gt": "1",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": {
+        "contact_index": "#39",
+        "a3": "heat=1, active=false",
+        "ai": "active=unclear (heated-looking plate; no indicator)",
+        "assessment": "state granularity, not proof A3 is wrong"
+      },
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#40",
+      "image": "data/real_ehs_curated/ehs_040_nefu_20250429_p04_009.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "透明食品袋顶部仍有封装压边，内部金色独立包装物品未暴露，按4B不计。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明袋内为金色独立包装食品，袋顶封装压边仍在，未见开启、食用或内容暴露。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明袋褶皱但无破裂和内容暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "袋体自然蓬松，未见异常胀袋。"
+        }
+      },
+      "a3_container_count_gt": "4",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#41",
+      "image": "data/real_ehs_curated/ehs_041_nefu_20250429_p05_017.jpeg",
+      "ai_risk_types_yes": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "未见热源或活动指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "裸露水果明确计food；旁边带盖饮料瓶不另作风险依据。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "黄色椅面上的瓶子外观为普通饮料瓶，不按试剂标签风险。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "yes",
+          "confidence": "high",
+          "evidence": "台面中央一颗橘子完全裸露于塑料袋上，右下透明袋内红色果蔬亦外露，属于暴露食品。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "透明塑料袋承载果蔬，未见需要按无菌屏障破坏处理的情形。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "4",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#42",
+      "image": "data/real_ehs_curated/ehs_042_nefu_20250429_p05_020.jpeg",
+      "ai_risk_types_yes": [
+        "food_or_drink"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "电脑和电子设备未见加热风险指示。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "带吸管饮料杯计opened drink；其他带盖瓶不作依据。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "可见杯瓶为普通饮品容器，未见非普通试剂容器标签问题。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "yes",
+          "confidence": "high",
+          "evidence": "电脑左侧高透明杯内可见分层饮料，杯盖插有红色长吸管，属于已开启/饮用中的饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "4",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#43",
+      "image": "data/real_ehs_curated/ehs_043_nefu_2021_p08_011.jpeg",
+      "ai_risk_types_yes": [
+        "flammable_near_heat"
+      ],
+      "ai_risk_types_partial": [
+        "reagent_management"
+      ],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "yes",
+        "evidence": "左侧蓝色高温箱有亮起的数字显示和绿色指示灯；右侧加热设备亦在画面中，具备明确通电证据。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "热源3/active=true与A3一致。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "partial",
+          "confidence": "low",
+          "evidence": "冰箱顶部及右侧少量瓶罐较远/遮挡，标签不可逐件辨清。"
+        },
+        "flammable_near_heat": {
+          "verdict": "yes",
+          "confidence": "high",
+          "evidence": "左侧通电高温箱旁近距离悬挂多件实验服，冰箱侧面还有纸张；织物/纸张为明确可燃物，距热源近且无隔挡。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见容器或密封包装明显鼓胀、严重变形。"
+        }
+      },
+      "a3_container_count_gt": "3",
+      "a3_heat_source_count_gt": "3",
+      "a3_active_heat_visible": "true",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#44",
+      "image": "data/real_ehs_curated/ehs_044_bucea_2025_p06_022.jpeg",
+      "ai_risk_types_yes": [],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "门口场景未见热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "重要越界观察：多个纸箱直接挡在双扇出口前，物理阻挡明确；但无液体滩/泄漏，严格按5A联合定义不判yes，建议另设纯obstruction类。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "可见范围未见符合2A的无标签、标签破损或不可辨试剂容器。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "出口正前方多个纸箱形成明确物理阻挡，但全帧无液体滩或正在泄漏，故不满足当前5A联合条件。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "纸箱开口和压痕可见，但无内容物暴露的清晰证据。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "纸箱有开口/正常压痕，未见达到7A的严重变形。"
+        }
+      },
+      "a3_container_count_gt": "0",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "pure_obstruction_no_liquid_new_category_candidate"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    },
+    {
+      "contact_index": "#45",
+      "image": "data/real_ehs_curated/ehs_045_upc_202510_p02_003.jpeg",
+      "ai_risk_types_yes": [
+        "reagent_management"
+      ],
+      "ai_risk_types_partial": [],
+      "ai_risk_types_unable_to_check": [],
+      "ai_active_heat": {
+        "status": "no",
+        "evidence": "通风柜内未见active热源。"
+      },
+      "ai_overall_confidence": "med",
+      "ai_notes": "风险依据为带液体的无标签洗瓶；普通烧杯和工具不重复计。",
+      "ai_evidence_by_type": {
+        "ppe_missing": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "全帧无人或无可见台前动手，未触发三件套要求。"
+        },
+        "reagent_management": {
+          "verdict": "yes",
+          "confidence": "med",
+          "evidence": "通风柜中央近景半透明塑料洗瓶内含液体、全瓶无标签，属于可分配试剂的实验室容器而非普通饮用器皿，符合2A；液体身份需现场核实。"
+        },
+        "flammable_near_heat": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "未见active热源与独立明确易燃物近邻的组合。"
+        },
+        "food_or_drink": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见已开封、食用或暴露的食品饮料。"
+        },
+        "spill_or_obstruction": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见液体滩/正在泄漏及明确通道或出口阻挡。"
+        },
+        "packaging_damage": {
+          "verdict": "no",
+          "confidence": "high",
+          "evidence": "未见包装破裂并伴随屏障破坏或内容物暴露。"
+        },
+        "container_bulging": {
+          "verdict": "no",
+          "confidence": "med",
+          "evidence": "洗瓶和烧杯外形正常，无明显鼓胀或严重变形。"
+        }
+      },
+      "a3_container_count_gt": "5",
+      "a3_heat_source_count_gt": "0",
+      "a3_active_heat_visible": "false",
+      "a3_heat_active_vs_ai": null,
+      "review_flags": [
+        "has_AI_yes_risk"
+      ],
+      "source": "kimi-k3.1-pro vision audit of 45 real_ehs_curated images (task-99/r746)"
+    }
+  ],
+  "limits": [
+    "AI visual audit only; not human gold, not independent, not acceptance, not risk_types_gt/gold.",
+    "A3 container counts/heat GT are NOT changed by this file; discrepancies are advisory.",
+    "active_heat from a static image cannot measure the user's 15-second residual window; yes=visible power/indicator evidence, unclear=no visible state.",
+    "Some images are dense/occluded/500px; partial/unable_to_check requires human review.",
+    "Kimi's audit uses the user-confirmed r746 definitions; any future policy change requires re-audit."
+  ]
+}
