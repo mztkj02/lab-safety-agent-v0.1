@@ -47,3 +47,15 @@
 1. 用户继续回 #16–#45（推荐文字格式同前）；我们逐条原话录入并保留日志；不确定/未提供不代猜。
 2. 标注足够后，补跑 A3 baseline 的 `lab_items_yolo`/COCO代理/OCR 在所有已标图（零 API、本地权重；注意内存）→ 才有真实分母的容器/热源召回；不要拿当前1张当结论。
 3. 若要把 #04/#06/“很多”纳入分母，请用户确认；否则保持unknown并在评估时跳过。
+
+
+## Round709补跑：13张含数值标签图的三lane与真实部分评估（零API，不改阈值）
+
+- 脚本 `scripts/a3_labeled_lane_eval.py`（复用原基线 lane 默认conf；`A3_MIN_AVAIL_GB=1.0`，blocks=0；avail start1.80GB）：对 **#01–#03、#05–#14 共13张**（容器或热源至少有数值标签的图；#04/#15无数值/未参与）补跑 `lab_items_yolo` / `yolo11n COCO proxy` / RapidOCR。输出 `a3_labeled_lanes_13.json`、`a3_labeled_scene_eval_15.json/.md`。
+- **容器7个数值标签**（#01/#03/#08/#09/#10/#11/#14；#05/#02/#07/#12/#13为unknown不计；#04/#15空）：
+  - `lab_items_yolo`：**TP3 / FP0 / FN28 → Precision1.0，Recall 0.0968 (9.68%)，F1 0.1765**。逐图：ehs001 gt8 pred0（FN8）；ehs003 gt16 pred3（TP3/FN13）；ehs008 gt0 pred0；ehs009 gt0 pred0；ehs010 gt3 pred0（FN3）；ehs011 gt0 pred0；ehs014 gt4 pred0（FN4）。
+  - `yolo11n COCO proxy`：**TP18 / FP0 / FN13 → Precision1.0，Recall 0.5806 (58.06%)，F1 0.7347**。逐图：ehs001 gt8 pred2（TP2/FN6）；ehs003 gt16 pred13（TP13/FN3）；ehs008/009/011 gt0 pred0；ehs010 gt3 pred0（FN3）；ehs014 gt4 pred3（TP3/FN1）。
+  - RapidOCR等其它lane：见JSON/其文本结果（试剂关键词未新增有效；非容器主指标）。
+- **热源13个数值标签**（#01/#02/#03/#05/#06/#07/#08/#09/#10/#11/#12/#13/#14；用户gt正例3张：ehs006/ehs008/ehs010各1个）：`lab_items_yolo` **TP0 / FP0 / FN3 → Recall 0.0**（3个热源正例全漏）；其余10张gt0 pred0；`COCO proxy`仅为容器代理不能作热源预测（未计热源）；**active heat：用户#08标true、#06/#10标false、其余false；基线无active输出→未评测**。
+- **口径**：这是用户微信确认数值标签（#01–#15非盲dev初标、未双标/未仲裁）上的**金额/场景计数级**coarse评估（TP=min(pred,gt)），**不是bbox IoU/定位准确率，也不是全45张/整体A3验收**；`unknown`不计入精确分母。数值显示：`lab_items_yolo`只有9.68%场景计数召回，COCO代理58.06%，热源0%；只能说明现有本地检测器在这批真实EHS图上远不够。
+- 之前仅基于旧A3基线10张的“容器仅ehs001 n1”部分结果已被本13张补跑覆盖；旧 `a3_container_recall_eval_partial.json`保留作历史，引用请用新 `a3_labeled_scene_eval_15.json`。未调阈值/未训练/未碰blind_v1。
