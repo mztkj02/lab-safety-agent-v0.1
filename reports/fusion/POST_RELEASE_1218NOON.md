@@ -597,3 +597,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `src/autonomous_risk_orchestrator.py`（57KB）+ `tests/test_autonomous_risk_orchestrator.py` **43 passed**（Lead独立复跑0.25s；相关批233 passed）+ `reports/fusion/autonomous_risk_orchestrator_r750.md`：ShadowRiskOrchestrator(policy=None, window_s=None, debounce_frames=2) 输入**已结构化逐帧记录**（timestamp/frame_id/camera_id/track_id/candidates+gate字段/evidence + optional heat_observation）；每(camera,track) HeatActivityState→flammable候选补齐/冲突保守human；policy gate→每候选risk/human/suppressed；帧级human>risk>suppressed>no_candidate；连续risk≥debounce_frames→alert_candidate_after_debounce（仅待人工确认告警候选，不是confirmed）；human_review_queue；append-only哈希链账本(prev_hash+sha256 canonical, verify_ledger/tamper检测, rollback_to仅截账本)；fail-closed；confirmed_findings恒0/auto_confirm_allowed=false/auto_confirm=false/wired_default=false；policy override15→30测试；无输入mutation。
 - 限制：输入为结构化候选非原始像素；检测/证据抽取未接；未接默认/runtime/存储；合成测试非真实视频/非验收；单轨候选/无跨轨融合；无自动处置。下一步接Kimi/A4结构化证据+真实视频回放+人审接口。
 - **快照r5提交后复验**（`blind_v2_snapshot_lf_canonical_r750.md/.json` rev2）：Lead提交a9286f3后全新clean worktree直接检出含r5提交→git status r5 0行、7文件i/lf w/lf attr/text eol=lf、SHA6/6、147行/计数同r4；旧快照0改动；报告addendum已提交。
+
+
+## 00:40–00:55 KimiCode normal30 28候选槽结构化gate字段（task-117；kimicode-normal30fields-r751）
+- `kimi_normal30_structured_fields_r751.json/.md`：normal30 28槽/22帧；22张原图均read_image+5张放大；每槽original_bound_evidence、structured_fields、逐字段evidence/confidence、verdict、r747对照；字段值134、null16（label_state11/ordinary_glassware3/present_ppe1/scene_mode1；12槽含null）。
+- **槽级 risk4/human_review7/no_risk17；帧级 risk4/human6/no12**；risk帧=commons_006/035/044/046；与r747槽级**28/28一致、0冲突**。关键修正：046不是完全空白标签而是浅淡不可辨字迹→illegible（仍risk）；035实际戴gloves，PPE风险=缺lab_coat+goggles。
+- **Lead独立重放**：28槽structured_fields直接喂`risk_policy_gate.evaluate_candidate`→**risk_candidate4/human_review7/suppressed17，28/28一致、0 mismatch**，policy hash b3a9d448…；无mutation。
+- 006/035/044/046 risk仍与原用户normal_confirmed口径冲突，**不覆盖用户标签**、单列待裁决；AI同dev post-hoc复核非gold/非FPR召回验收；未改A4/标签/default/blind。
+- 至此48槽结构化证据齐全：dev20槽（task-113：risk2/human9/no9）+normal30 28槽（risk4/human7/no17）；orchestrator回放同事已通知并入。

@@ -180,3 +180,5 @@
 - **00:55 blind_v2 104合并**：Kimi yes12/partial43/no49；provisional yes87→Kimi yes11/partial35/no41；一致19/104(18.3%)；临时模型标签极松不可当gold；Kimi yes类型reagent8/food2/heat1/spill1；非人工/非验收/未改snapshot。
 
 - **00:45 orchestrator v2**：src/autonomous_risk_orchestrator.py+tests 43 passed；接policy gate+15s热状态+防抖告警候选+人审队列+哈希链账本；结构化输入/非默认/不自动确认/非验收；相关批233 passed。快照r5提交后clean复验6/6。
+
+- **00:55 normal30结构化字段**：28槽/22帧 risk4/human7/no17（帧risk4/human6/no12）；null16；r747一致28/28；gate重放28/28 0 mismatch；046=illegible非blank仍risk；035戴手套缺白大褂/护目镜；4冲突不覆盖用户标签；48槽结构化证据齐。
