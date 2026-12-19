@@ -1,31 +1,35 @@
-# 最终验收 Gap Register（2026-12-19 07:00 快照）
+# 最终验收 Gap Register（2026-12-19 12:45 快照）
 
 > 对照目标：干净独立 test 的 YOLO mAP@50/准确率 ≥90%；端到端风险条件漏报率 <10%；监控流 ≥1 FPS；证据链、可回滚；不用训练集/旧泄漏指标充数。  
-> 结论：**整体 NO-GO**。以下为证据口径与剩余缺口，**不是新实验**。
+> 结论：**整体 NO-GO**。以下为截至 12:45 的证据口径/缺口，**不把子目标或 pilot 当验收**。
+> 用户已批准：A1 B+D立即/A gated/C禁止、独立视觉provider用中转站便宜模型、干净prompt v2（仍需确认正例来源标签）；A3由用户人工标（#01–#15已回）；GPT版evolution报告之后让GPT做。
 
 | 验收项 | 当前证据（最新） | 状态 | 缺口 / 不能宣称 | 下一步 |
 |---|---|---|---|---|
-| **YOLO mAP@50 / 准确率 ≥90%（干净独立 test）** | ChemEq25 25类独立 test mAP@50 **0.9859**（P/R .949/.963；train3179/val893/test445）；**round683 Lead 只读复算复现**：445图 mAP@50 **0.98585** / P .9493 / R .9635 / mAP50-95 .68554；nodup396图 .98625（P .9491/R .9621）；旧90类 lab_yolo_final .9161 是旧划分、`release/RUN_COMMANDS.md` 明确不可当当前独立结果；真实EHS域 `lab_items_yolo.pt` 在6张dev实测容器仅2框、热源0/10（A3 10/10补跑结果不变）；`reports/lab_yolo_progress.md` 提到 mAP@50≈0.796（旧进展，不可当独立）。 | **子目标PASS / 总目标未达** | 25类化学器材≠90类总体；无干净独立的真实EHS风险对象检测指标；真实域漏检严重；旧90类指标不可用/防泄漏；不能拿训练集/旧泄漏指标充数 | 用真实EHS标注容器/热源GT（A3模板45张→100-200张）；再决定数据微调/开放词表；独立test冻结后再验，禁止用blind_v1调参 |
-| **端到端风险条件漏报率 <10%** | blind_v1 冻结 FAIL：19张 TP11/FP5/FN8、漏报 **42.11%**、条件召回57.89%、弃权26.32%；旧TP里9/11来自 focused 直出，`50eb060`后按构造会掉（推断、未重跑）；当前HEAD无新盲测；dev clear19 曾0漏报但小样本/非盲/已迭代；normal30 FPR 13.33% 非独立。 | **FAIL** | 没有达标证据；blind_v1不可重跑/调参；blind_v2 147条临时标签非金标、授权pending未冻结；当前VLM提示路线真实dev正例命中0-1/4且正常对照候选0/4~4/4，不稳定；不能宣称漏报<10%或召回提升 | 等用户完成 blind_v2 人工（0027+12P2）并授权双标冻结；A1信任口径（B+D+A）评审；真实EHS补采/标注；dev shadow先量化，不碰blind_v1 |
-| **监控流 ≥1 FPS** | streaming benchmark_real_yolo_realtime_fixed2：116帧、**9.711 FPS**、p95 29.67ms、drop3.3%、event_count1（PPE），使用 yolo11n + benchmark GT PPE；慢路径VLM/OCR/化学相为 simulated sleeps；传感器融合unavailable/CUDA不可用；combined expert CPU 5.39 / CUDA39.75 FPS（另测）；**Lead round684 同视频/同权重只读重跑：113/120帧处理、9.464 FPS、p95 31.10ms、drop5.8%、events1、validation PASS → ≥1FPS可复现**（原116帧9.711/p9529.67/drop3.3%，CPU实时抖动差2-6%）；真实云API端到端 blind_v1 均63.37s/样本、本夜真dev提示调用中位7.2s/图（不含完整管线）。 | **仅benchmark PASS / 完整真实链未证** | 单案例、GT PPE、模拟慢路径；不是完整真实风险链/不是ChemEq25 combined；真实云API链路分钟级；不能拿harness FPS当完整系统实时性 | 先冻结完整真实链的端到端评测与延迟预算；A5级联/本地检测也许降本；需真实视频事件集（trackID） |
-| **证据链（可追溯/可审计）** | guard 事实匹配+清空无依据属性（16 tests）；candidate gateway 语义依据/类别一致/永不confirmed（22 tests）；A1 adapter/trust review；second_opinion 只降/不升；post_arbitration审计；A7账本两栏隔离/过期；A3评估器空标注no_labels；全量1540 passed。 | **原型/局部改善，未接主线** | 无新端到端盲测证据；A1 trust gate未决议；新模块全部默认off/未接线；合成/dev pilot非验收；`ev_missing`/mismatch/bb定位不足；B1f/g semantic FP unresolved；keyword cues非语义证明 | 用guard+gateway+A5/A8/A4只读shadow；用户拍板A1;人审/人审回流；不要直接进confirmed |
-| **可回滚** | 全部改动在 `1218noon` 线性提交并 push；夜间审计3221176..HEAD 79文件：configs/blind_v1/v2/models/.env/主流程0改；新模块默认off；A7版本回滚测试；git revert可回滚；round686临时worktree检出3221176：1378 passed/1 failed（EOL/manifest问题）；round687修EOL/manifest（470780b）；round688把tracked storage pilot依赖的untracked `reagent_storage_rules.py`/测试/`storage_additive_shadow.py`等原样入库（a69ca1a/5849d92）；**当前HEAD干净worktree检出5849d92：1539 passed/3 skipped/2 xfailed exit0（主树1540/2skip，总收集都是1542；干净检出多1skip）** | **部分/有基础；当前HEAD干净检出PASS（tracked tests覆盖一致）；生产切换/线上回滚仍待** | 未做运行态完整回滚演练；新模块未接线所以无线上回滚对象；A7仅原型无真实登记库；A3标注/账本等无版本发布包；旧基线3221176干净检出有1 failed（EOL/manifest）已在HEAD 470780b修复、storage依赖已在HEAD 5849d92补齐；仍未做线上部署切换/回滚演练；更早的untracked脚本/报告不在tracked tests依赖闭包内 | 保留提交链与审计；接线前做feature flag+shadow→canary→rollback drill；不覆盖已有报告/权重 |
-| **数据/授权闸门** | blind_v2：人工回填 hard25 24/25（0027未判）、top10 10/10、12 P2待；authorization pending_permission、is_gold=false；A3 45张真实dev模板/联系表已备但0人工标签；shelf HOLD；189份 storage observations仍0；真实storage pilot 3真图→3 sidecar/0候选；GPT版PDF/PPT等GPT恢复。 | **BLOCKED（需用户/外部）** | 无金标、无授权、无独立视觉provider资源、无人审预算、无真实容器标注；shelf不可退役；GPT未恢复；storage pilot非验收 | 用户醒后拍板：0027/12P2、授权、A3人工标注、A1 trust、独立provider、人审预算；GPT恢复再做evolution PDF/PPT（不用别模型冒充） |
+| **YOLO mAP@50 / 准确率 ≥90%（干净独立 test）** | ChemEq25 25类独立 test mAP@50 **0.9859**（P/R .949/.963；train3179/val893/test445）；**Lead独立复算复现**：445图 mAP@50 **0.98585** / P .9493 / R .9635 / mAP50-95 .68554；nodup396图 .98625；manifest 4517唯一SHA/跨split精确重复0；dHash≤5=49/445、保留396与nodup目录完全一致；旧90类 .9161旧划分不可用。**真实EHS A3人工标注部分评估（#01–#15，n小）**：容器7个数值标签 → `lab_items_yolo` **TP3/FP0/FN28 / P1.0 / R9.68% / F1 .1765**（仅ehs003 3/16；ehs0010/8、ehs0100/3、ehs0140/4）；COCO代理 **TP18/FP0/FN13 / P1.0 / R58.06% / F1 .7347**（ehs0012/8、ehs00313/16、ehs0143/4）；**热源13个数值标签（3正例）lab TP0/FP0/FN3 → R0%**；active heat基线无输出未评测（用户#08 true，#06/#10 false）。 | **25类子目标PASS / 真实域总目标未达** | 25类化学器材≠90类总体；真实EHS上lab_items容器召回仅9.68%、热源0%；COCO代理只是proxy；n=7/13非盲dev单标初标，非全45/A3验收、非bbox IoU；旧90类/训练集/旧泄漏不可用 | 用户继续标#16–#45；在更多已标图补跑并扩大分母；真实EHS标注足够后考虑域微调/开放词表；独立test冻结后再验，禁止用blind_v1调参 |
+| **端到端风险条件漏报率 <10%** | blind_v1 冻结 FAIL：19张 TP11/FP5/FN8、**漏报42.11%**、条件召回57.89%、弃权26.32%；旧TP约9/11来自focused直出（推断未重跑）；当前HEAD无新盲测。**A4真实独立视觉**（Command Code DeepSeek V4.1 Flash；同8非盲dev/同B1f提示词）：8/8 HTTP200/parse/0截断，median33.96s/38,628 tokens；**正常4/4仍有候选（4个用户确认正常上的FP）**，正例命中来源标签3/4（GLM B1f1/4；来源标签非金标），13候选→gateway human6/reentry7、confirmed0；union开启→human11/reentry2、独立独有6/6候选全进人审、confirmed0；**A1-D真实OCR** 44个A4候选crop仅1个可读（且VLM本来已判可读），**0新增可读/无新事实**；**A2真实2 crop**：2/2出facts但facts-only/evaluator=None、finding不变；commons016试剂裁剪仍答标签不可辨（未解决正常FP），ehs044纸箱裁剪答无液体/阻塞通道不能判。 | **FAIL / 未证** | 没有达标证据；blind_v1不可重跑/调参；blind_v2 147临时标签非金标、授权pending未冻结；A4/A2/A1-D小pilot只证明链路/边界，未证明真实漏报<10%或FPR下降；提示词API未继续扩量；不能宣称召回提升 | 等blind_v2人工（0027+12P2）与授权；A1 B+D/A gated小步验证；A2需先接可信事实/规则重算+专门评价；clean v2需确认4张正例来源标签/新预算；不碰blind_v1 |
+| **监控流 ≥1 FPS** | streaming benchmark_real_yolo_realtime_fixed2：116帧、**9.711 FPS**、p95 29.67ms、drop3.3%、events1（PPE），yolo11n+benchmark GT PPE；慢路径VLM/OCR/化学相 simulated sleeps、传感器融合unavailable；**Lead round684同视频/同权重只读重跑：113/120帧、9.464 FPS、p95 31.10ms、drop5.8%、events1、validation PASS → ≥1FPS复现**；真实云API端到端blind_v1均63.37s/样本；本夜A4独立视觉真dev单次中位34s/图。 | **仅benchmark PASS / 完整真实链未证** | 单案例、GT PPE、模拟慢路径、非ChemEq25 combined、传感器融合不可用；真实云API链路分钟级；不能拿harness FPS当完整系统实时性 | 冻结完整真实链路端到端/延迟预算；A5/本地检测降本；需真实视频事件集（trackID） |
+| **证据链（可追溯/可审计）** | guard 16 tests；candidate gateway **27 tests**（语义依据/类别一致性/永不confirmed + round706默认off的a4_candidate_union）；A1 adapter/bridge/trust review；A1-D crop_ocr_reentry **13 tests**（默认shadow、空OCR不当缺失、fail-closed）；A4独立真视觉pilot+第二意见gateway回放/union；A2 active evidence真实pilot（v2 per-risk facts schema）；A7账本23 tests、A5/A8/A4原型；全量 **1559 passed/2 skipped/2 xfailed**；当前HEAD干净worktree实测 **1558 passed/3 skipped/2 xfailed exit0**。 | **原型/局部改善，未接主线** | 无新端到端盲测证据；A1/A2/A4新模块默认off/未接线；A4独立模型正常FP仍4/4；A2 facts-only无finding改变、预算与schema曾修正；A1-D真实OCR几乎无料；合成/dev pilot非验收；kw cues非语义证明 | 用guard+gateway(union default-off)+A5/A8/A4 shadow；按用户批准B+D/A gated做小步，不直接confirmed；clean v2需正例来源确认；人审回流 |
+| **可回滚** | 全部改动 `1218noon` 线性提交push；夜间安全审计3221176..5d1d99b 79文件：configs/blind_v1/v2/models/.env/主流程0改；**EOL/manifest修复**：主树1540 pass、干净worktree历史上1 failed修好；**补tracked依赖**（reagent_storage_rules/tests、storage_additive_shadow/报告、7个run_manifest引用脚本）原样入库；**clean worktree HEAD d5ecb3b（含A4 union代码）1558 passed/3 skipped/2 xfailed exit0**；最新A2 v2/A3 lane eval仅scripts/reports，无src/tests改动；主树1559 passed。 | **当前HEAD干净检出PASS；旧基线/生产切换仍待** | 未做线上部署/feature-flag切换/回滚演练；新模块未接线无线上回滚对象；旧3221176需带EOL/依赖修复；更早untracked GUI/数据/报告未入库（不在tracked tests依赖内）；A7仅原型无真实登记库 | 接线前feature flag+shadow→canary→rollback drill；不覆盖已有报告/权重；继续记录干净worktree结果 |
+| **数据/授权闸门** | 用户已授权A1/独立provider/clean v2；**A3人工标注#01–#15已回**（#16–#45空白）；#01–#15中数值容器7行/unknown7/空1；unknown含“非常多/很多”用户补充≈屏幕10+估计、#04仅一器材待定、#06“4？”待确认、#15“人無遮擋”仅notes；原始回复留档、单标未双标/未仲裁、非盲dev、非金标。blind_v2 hard25 **24/25**（0027未判）、no-label **10/22**（12P2待），授权pending未冻结；shelf HOLD；189 storage observations仍0；GPT版等GPT恢复。 | **部分开放（A3标注中）；blind_v2/GPT仍待** | A3仅15/45且多个unknown/估计不能进精确分母；blind_v2无授权/未完成；GPT未恢复；shelf不可退役；storage pilot非验收；真实EHS/GPT数据缺口 | 用户继续#16–#45/补#04/#06/#15与估计；blind_v2 0027+12P2/授权；A3补跑后扩分母；GPT恢复再做evolution PDF/PPT（不用别模型冒充） |
 
-## 已通过且可以对外说的子目标（仅这些）
+## 已通过/可对外说的子目标（仅这些）
 
-- ChemEq25 25类检测器独立test mAP@50 **0.9859**（仅检测器子目标，非整体安全验收；高IoU定位弱0.6856）。
-- Streaming benchmark harness fixed2 **9.711 FPS**/p95 29.67ms（单案例、GT PPE、慢路径模拟，非完整链）。
-- 本夜工程回归：**1540 passed / 2 skipped / 2 xfailed**（skip=Windows symlink权限；仅工程回归，不是安全指标）。
-- 真实视觉 Canary Gate A 2/2 PASS（2张合成、链路健康，不是准确率）。
-- storage pilot：3张真实EHS图→3条有效sidecar/3 obs，shadow候选0，未签名manifest，非验收；189仍0、shelf HOLD。
+- ChemEq25 25类检测器独立test mAP@50 **0.9859**（独立复算+划分/dHash证据；仅检测器子目标，高IoU定位弱0.6856）。
+- Streaming benchmark harness fixed2 **9.711 FPS**/p95 29.67ms（独立重跑9.464 FPS/31.10ms，≥1FPS可复现；单案例、GT PPE、慢路径模拟，非完整链）。
+- 工程回归：**1559 passed / 2 skipped / 2 xfailed**（主树；干净worktree1558/3skip/2xf exit0；仅工程回归，不是安全指标）。
+- 用户确认normal30标签下B1f正常候选4/4=4个候选级FP（这是负面发现，不是通过）。
+- A3真实人工部分指标：容器lab_items R9.68%、COCO代理R58.06%、热源lab R0%（n=7/13、单标非盲dev初标，部分/非验收）。
+- 真实视觉 Canary Gate A 2/2 PASS（合成链路）；storage pilot 3真图→3 sidecar/0候选非验收；shelf HOLD。
 
 ## 不可对外说
 
-整体验收通过；90类检测达标；真实漏报<10%；当前策略已批准；真实FPR下降；A1已能confirmed；B1f/B1h提升召回；视频事件验收；shelf/storage替换达标；GPT版材料已完成。
+整体验收通过；90类检测达标；真实漏报<10%；当前策略已批准；真实FPR下降；A1已能confirmed；B1f/B1h提升召回；换独立模型解决FP/召回；A4 union/ A2/A1-D 已验证收益；视频事件验收；shelf/storage替换达标；GPT版材料已完成。
 
-## 最早可推进的三件事（需用户/条件）
+## 最早可推进（按优先级，用户已授权部分）
 
-1. 用户拍板 A1 信任口径（报告 `a1_trust_gate_policy_review.md`：推荐 B+D 立即/小步 + A gated；C禁止）并给独立视觉 provider/人审预算。
-2. 用户/标注者填 blind_v2 剩余项与 A3 标注（模板+3联系表已备）；之后才能有真实分母，才可跑 dev/冻结盲测。
-3. GPT恢复后完成 evolution_gpt PDF/PPT；否则保持 pending，不冒充。
+1. **A3**：用户继续#16–#45；每批用 `scripts/a3_labeled_lane_eval.py` 补跑本地lane并更新真实分母；对“非常多/很多≈10+估计”先保持unknown，若要精确召回需确切数或另约下限口径。
+2. **A1 B+D/A gated**：D原型+真实OCR负结果已记（44 crop仅1可读且已知）；继续D需标签专用高倍zoom/高清源，否则停在原型；B=uncertain→A5/A8人审零规则改动可shadow；A需独立provider gated；C禁止。
+3. **A2/A4小步**：A4真实独立模型正常FP仍4/4，只证明独立分歧/union把人审队列补齐；A2 facts-only、v2 schema/usage已修但无finding改变；下一步若要收益需接可信facts规则重算+预注册小dev，不扩量不切默认。
+4. **clean v2 prompt**：需用户确认4张dev正例来源标签（非金标）+新预算，否则保持停放。
+5. **blind_v2/GPT**：0027+12P2/授权冻结后再做blind_v2；GPT恢复后再做evolution PDF/PPT（素材已有，别模型不冒充）。
