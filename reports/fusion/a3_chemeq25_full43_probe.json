@@ -1,0 +1,7700 @@
+{
+ "schema": "a3-chemeq25-full43-probe-v1",
+ "task": "task-65 chemeq25 43-image container/heat probe + lab_items union Go line",
+ "generated_at": "2026-12-19T06:15:00+00:00",
+ "author": "chemeq25-full43",
+ "scope": "A3 numeric-label real-EHS dev subset (43 images: 37 container numeric, 43 heat numeric); zero API; scene count-level coarse eval; non-blind dev; NOT bbox mAP / object-level acceptance",
+ "protection": {
+  "blind_v1_touched": false,
+  "blind_v2_touched": false,
+  "cloud_api_called": false,
+  "src_or_weights_modified": false,
+  "threshold_tuned": false,
+  "trained": false,
+  "defaults_changed": false,
+  "read_only_inference": true,
+  "writes": [
+   "scripts/a3_chemeq25_full43_probe.py",
+   "reports/fusion/a3_chemeq25_full43_probe.json",
+   "reports/fusion/a3_chemeq25_full43_probe.md"
+  ]
+ },
+ "config": {
+  "weights": "models/chemeq25_yolo11n.pt",
+  "conf": 0.25,
+  "imgsz": 640,
+  "device": "cpu",
+  "ultralytics_call": "model.predict(path, imgsz=640, conf=0.25, device='cpu', verbose=False, save=False)",
+  "other_ultralytics_defaults_not_overridden": {
+   "iou": 0.7,
+   "max_det": 300,
+   "agnostic_nms": false
+  },
+  "no_threshold_tuning": true
+ },
+ "blocks": [],
+ "notes": [],
+ "selection": {
+  "labels_csv": "reports/fusion/a3_labeling_filled.csv",
+  "rule": "container_count_gt numeric OR heat_source_count_gt numeric, image exists (same as a3_labeled_lane_eval.py)",
+  "label_rows_total": 45,
+  "selected_images": 43,
+  "container_numeric_images": 37,
+  "container_gt_total": 241,
+  "container_approx_images": 7,
+  "heat_numeric_images": 43,
+  "heat_gt_total": 10,
+  "heat_approx_images": 7,
+  "excluded_rows": [
+   {
+    "contact_index": "#04",
+    "image_id": "ehs_004_nefu_20240914_p03_006",
+    "container_raw": "unknown",
+    "heat_raw": "",
+    "annotation_status": "partial_user_wechat"
+   },
+   {
+    "contact_index": "#15",
+    "image_id": "ehs_015_nefu_20240914_p04_019",
+    "container_raw": "",
+    "heat_raw": "",
+    "annotation_status": "partial_user_wechat"
+   }
+  ],
+  "images": [
+   {
+    "name": "ehs_001_nefu_20240914_p03_000.jpeg",
+    "contact_index": "#01",
+    "container_gt": 8,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_002_nefu_20240914_p03_003.jpeg",
+    "contact_index": "#02",
+    "container_gt": null,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "partial_user_wechat"
+   },
+   {
+    "name": "ehs_003_nefu_20240914_p03_004.jpeg",
+    "contact_index": "#03",
+    "container_gt": 16,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_005_nefu_20240914_p03_007.jpeg",
+    "contact_index": "#05",
+    "container_gt": null,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "partial_user_wechat"
+   },
+   {
+    "name": "ehs_006_nefu_20240914_p03_009.jpeg",
+    "contact_index": "#06",
+    "container_gt": null,
+    "heat_gt": 1,
+    "approx": false,
+    "annotation_status": "partial_user_wechat"
+   },
+   {
+    "name": "ehs_007_nefu_20240914_p03_010.jpeg",
+    "contact_index": "#07",
+    "container_gt": null,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "partial_user_wechat"
+   },
+   {
+    "name": "ehs_008_nefu_20240914_p04_012.jpeg",
+    "contact_index": "#08",
+    "container_gt": 0,
+    "heat_gt": 1,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_009_nefu_20240914_p04_013.jpeg",
+    "contact_index": "#09",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_010_nefu_20240914_p04_014.jpeg",
+    "contact_index": "#10",
+    "container_gt": 3,
+    "heat_gt": 1,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_011_nefu_20240914_p04_015.jpeg",
+    "contact_index": "#11",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_012_nefu_20240914_p04_016.jpeg",
+    "contact_index": "#12",
+    "container_gt": null,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "partial_user_wechat"
+   },
+   {
+    "name": "ehs_013_nefu_20240914_p04_017.jpeg",
+    "contact_index": "#13",
+    "container_gt": null,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "partial_user_wechat"
+   },
+   {
+    "name": "ehs_014_nefu_20240914_p04_018.jpeg",
+    "contact_index": "#14",
+    "container_gt": 4,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_016_nefu_20240914_p04_020.jpeg",
+    "contact_index": "#16",
+    "container_gt": 12,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_017_nefu_20250708_p03_001.jpeg",
+    "contact_index": "#17",
+    "container_gt": 10,
+    "heat_gt": 0,
+    "approx": true,
+    "annotation_status": "approx_user_wechat"
+   },
+   {
+    "name": "ehs_018_nefu_20250708_p03_002.jpeg",
+    "contact_index": "#18",
+    "container_gt": 3,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_019_nefu_20250708_p03_004.jpeg",
+    "contact_index": "#19",
+    "container_gt": 2,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_020_nefu_20250708_p04_011.jpeg",
+    "contact_index": "#20",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_021_nefu_20250708_p04_014.jpeg",
+    "contact_index": "#21",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_022_nefu_20250708_p04_015.jpeg",
+    "contact_index": "#22",
+    "container_gt": 9,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_023_nefu_20250708_p04_016.jpeg",
+    "contact_index": "#23",
+    "container_gt": 37,
+    "heat_gt": 0,
+    "approx": true,
+    "annotation_status": "approx_user_wechat"
+   },
+   {
+    "name": "ehs_024_nefu_20250708_p04_018.jpeg",
+    "contact_index": "#24",
+    "container_gt": 12,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_025_nefu_20250708_p04_022.jpeg",
+    "contact_index": "#25",
+    "container_gt": 2,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_026_nefu_20250708_p04_023.jpeg",
+    "contact_index": "#26",
+    "container_gt": 5,
+    "heat_gt": 0,
+    "approx": true,
+    "annotation_status": "approx_user_wechat"
+   },
+   {
+    "name": "ehs_027_nefu_20250929_p03_002.jpeg",
+    "contact_index": "#27",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_028_nefu_20250929_p03_003.jpeg",
+    "contact_index": "#28",
+    "container_gt": 3,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_029_nefu_20250929_p04_011.jpeg",
+    "contact_index": "#29",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_030_nefu_20250929_p04_013.jpeg",
+    "contact_index": "#30",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_031_nefu_20250929_p05_018.jpeg",
+    "contact_index": "#31",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_032_nefu_20250929_p05_019.jpeg",
+    "contact_index": "#32",
+    "container_gt": 2,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_033_shu_2023_06_p02_002.jpeg",
+    "contact_index": "#33",
+    "container_gt": 15,
+    "heat_gt": 1,
+    "approx": true,
+    "annotation_status": "approx_user_wechat"
+   },
+   {
+    "name": "ehs_034_shu_2023_06_p03_003.jpeg",
+    "contact_index": "#34",
+    "container_gt": 3,
+    "heat_gt": 1,
+    "approx": true,
+    "annotation_status": "approx_user_wechat"
+   },
+   {
+    "name": "ehs_035_shu_2023_06_p04_005.jpeg",
+    "contact_index": "#35",
+    "container_gt": 55,
+    "heat_gt": 1,
+    "approx": true,
+    "annotation_status": "approx_user_wechat"
+   },
+   {
+    "name": "ehs_036_shu_2023_06_p04_006.jpeg",
+    "contact_index": "#36",
+    "container_gt": 7,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+    "contact_index": "#37",
+    "container_gt": 4,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+    "contact_index": "#38",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_039_nefu_20250429_p03_001.jpeg",
+    "contact_index": "#39",
+    "container_gt": 12,
+    "heat_gt": 1,
+    "approx": true,
+    "annotation_status": "approx_user_wechat"
+   },
+   {
+    "name": "ehs_040_nefu_20250429_p04_009.jpeg",
+    "contact_index": "#40",
+    "container_gt": 4,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_041_nefu_20250429_p05_017.jpeg",
+    "contact_index": "#41",
+    "container_gt": 3,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_042_nefu_20250429_p05_020.jpeg",
+    "contact_index": "#42",
+    "container_gt": 5,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_043_nefu_2021_p08_011.jpeg",
+    "contact_index": "#43",
+    "container_gt": 3,
+    "heat_gt": 3,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_044_bucea_2025_p06_022.jpeg",
+    "contact_index": "#44",
+    "container_gt": 0,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   },
+   {
+    "name": "ehs_045_upc_202510_p02_003.jpeg",
+    "contact_index": "#45",
+    "container_gt": 2,
+    "heat_gt": 0,
+    "approx": false,
+    "annotation_status": "single_user_wechat"
+   }
+  ]
+ },
+ "lab_items_source": {
+  "file": "reports/fusion/a3_labeled_lanes_43.json",
+  "lane": "lab_items_yolo",
+  "lane_weights_note": "lab_items_yolo.pt",
+  "lane_task_label": "round712 A3 user-labeled scene-count lane run (#01-#45 filled; 43 numeric images; 7 approx container rows)",
+  "images_in_lane": 43,
+  "joined": 43,
+  "groups_vs_dets_consistent": true,
+  "has_bbox_coordinates": false,
+  "note": "lab lane dets only carry {cls, conf, group}; no bbox -> cannot deduplicate against chemeq25 boxes.",
+  "lab_container_pred_by_image": {
+   "ehs_001_nefu_20240914_p03_000.jpeg": 0,
+   "ehs_002_nefu_20240914_p03_003.jpeg": 0,
+   "ehs_003_nefu_20240914_p03_004.jpeg": 3,
+   "ehs_005_nefu_20240914_p03_007.jpeg": 0,
+   "ehs_006_nefu_20240914_p03_009.jpeg": 0,
+   "ehs_007_nefu_20240914_p03_010.jpeg": 0,
+   "ehs_008_nefu_20240914_p04_012.jpeg": 0,
+   "ehs_009_nefu_20240914_p04_013.jpeg": 0,
+   "ehs_010_nefu_20240914_p04_014.jpeg": 0,
+   "ehs_011_nefu_20240914_p04_015.jpeg": 0,
+   "ehs_012_nefu_20240914_p04_016.jpeg": 0,
+   "ehs_013_nefu_20240914_p04_017.jpeg": 0,
+   "ehs_014_nefu_20240914_p04_018.jpeg": 0,
+   "ehs_016_nefu_20240914_p04_020.jpeg": 0,
+   "ehs_017_nefu_20250708_p03_001.jpeg": 0,
+   "ehs_018_nefu_20250708_p03_002.jpeg": 0,
+   "ehs_019_nefu_20250708_p03_004.jpeg": 0,
+   "ehs_020_nefu_20250708_p04_011.jpeg": 1,
+   "ehs_021_nefu_20250708_p04_014.jpeg": 0,
+   "ehs_022_nefu_20250708_p04_015.jpeg": 0,
+   "ehs_023_nefu_20250708_p04_016.jpeg": 0,
+   "ehs_024_nefu_20250708_p04_018.jpeg": 0,
+   "ehs_025_nefu_20250708_p04_022.jpeg": 0,
+   "ehs_026_nefu_20250708_p04_023.jpeg": 0,
+   "ehs_027_nefu_20250929_p03_002.jpeg": 0,
+   "ehs_028_nefu_20250929_p03_003.jpeg": 1,
+   "ehs_029_nefu_20250929_p04_011.jpeg": 0,
+   "ehs_030_nefu_20250929_p04_013.jpeg": 0,
+   "ehs_031_nefu_20250929_p05_018.jpeg": 0,
+   "ehs_032_nefu_20250929_p05_019.jpeg": 0,
+   "ehs_033_shu_2023_06_p02_002.jpeg": 2,
+   "ehs_034_shu_2023_06_p03_003.jpeg": 0,
+   "ehs_035_shu_2023_06_p04_005.jpeg": 4,
+   "ehs_036_shu_2023_06_p04_006.jpeg": 0,
+   "ehs_037_upc_mechatronic_2025_p02_008.jpeg": 0,
+   "ehs_038_upc_mechatronic_2025_p03_014.jpeg": 1,
+   "ehs_039_nefu_20250429_p03_001.jpeg": 0,
+   "ehs_040_nefu_20250429_p04_009.jpeg": 0,
+   "ehs_041_nefu_20250429_p05_017.jpeg": 0,
+   "ehs_042_nefu_20250429_p05_020.jpeg": 0,
+   "ehs_043_nefu_2021_p08_011.jpeg": 0,
+   "ehs_044_bucea_2025_p06_022.jpeg": 0,
+   "ehs_045_upc_202510_p02_003.jpeg": 2
+  },
+  "lab_heat_pred_by_image": {
+   "ehs_001_nefu_20240914_p03_000.jpeg": 0,
+   "ehs_002_nefu_20240914_p03_003.jpeg": 0,
+   "ehs_003_nefu_20240914_p03_004.jpeg": 0,
+   "ehs_005_nefu_20240914_p03_007.jpeg": 0,
+   "ehs_006_nefu_20240914_p03_009.jpeg": 0,
+   "ehs_007_nefu_20240914_p03_010.jpeg": 0,
+   "ehs_008_nefu_20240914_p04_012.jpeg": 0,
+   "ehs_009_nefu_20240914_p04_013.jpeg": 0,
+   "ehs_010_nefu_20240914_p04_014.jpeg": 0,
+   "ehs_011_nefu_20240914_p04_015.jpeg": 0,
+   "ehs_012_nefu_20240914_p04_016.jpeg": 0,
+   "ehs_013_nefu_20240914_p04_017.jpeg": 0,
+   "ehs_014_nefu_20240914_p04_018.jpeg": 0,
+   "ehs_016_nefu_20240914_p04_020.jpeg": 0,
+   "ehs_017_nefu_20250708_p03_001.jpeg": 0,
+   "ehs_018_nefu_20250708_p03_002.jpeg": 0,
+   "ehs_019_nefu_20250708_p03_004.jpeg": 0,
+   "ehs_020_nefu_20250708_p04_011.jpeg": 0,
+   "ehs_021_nefu_20250708_p04_014.jpeg": 0,
+   "ehs_022_nefu_20250708_p04_015.jpeg": 0,
+   "ehs_023_nefu_20250708_p04_016.jpeg": 0,
+   "ehs_024_nefu_20250708_p04_018.jpeg": 0,
+   "ehs_025_nefu_20250708_p04_022.jpeg": 0,
+   "ehs_026_nefu_20250708_p04_023.jpeg": 0,
+   "ehs_027_nefu_20250929_p03_002.jpeg": 0,
+   "ehs_028_nefu_20250929_p03_003.jpeg": 0,
+   "ehs_029_nefu_20250929_p04_011.jpeg": 0,
+   "ehs_030_nefu_20250929_p04_013.jpeg": 0,
+   "ehs_031_nefu_20250929_p05_018.jpeg": 0,
+   "ehs_032_nefu_20250929_p05_019.jpeg": 0,
+   "ehs_033_shu_2023_06_p02_002.jpeg": 0,
+   "ehs_034_shu_2023_06_p03_003.jpeg": 0,
+   "ehs_035_shu_2023_06_p04_005.jpeg": 0,
+   "ehs_036_shu_2023_06_p04_006.jpeg": 0,
+   "ehs_037_upc_mechatronic_2025_p02_008.jpeg": 0,
+   "ehs_038_upc_mechatronic_2025_p03_014.jpeg": 0,
+   "ehs_039_nefu_20250429_p03_001.jpeg": 0,
+   "ehs_040_nefu_20250429_p04_009.jpeg": 0,
+   "ehs_041_nefu_20250429_p05_017.jpeg": 0,
+   "ehs_042_nefu_20250429_p05_020.jpeg": 0,
+   "ehs_043_nefu_2021_p08_011.jpeg": 0,
+   "ehs_044_bucea_2025_p06_022.jpeg": 0,
+   "ehs_045_upc_202510_p02_003.jpeg": 0
+  },
+  "lab_other_pred_by_image": {
+   "ehs_001_nefu_20240914_p03_000.jpeg": 0,
+   "ehs_002_nefu_20240914_p03_003.jpeg": 0,
+   "ehs_003_nefu_20240914_p03_004.jpeg": 0,
+   "ehs_005_nefu_20240914_p03_007.jpeg": 0,
+   "ehs_006_nefu_20240914_p03_009.jpeg": 0,
+   "ehs_007_nefu_20240914_p03_010.jpeg": 0,
+   "ehs_008_nefu_20240914_p04_012.jpeg": 0,
+   "ehs_009_nefu_20240914_p04_013.jpeg": 0,
+   "ehs_010_nefu_20240914_p04_014.jpeg": 0,
+   "ehs_011_nefu_20240914_p04_015.jpeg": 0,
+   "ehs_012_nefu_20240914_p04_016.jpeg": 0,
+   "ehs_013_nefu_20240914_p04_017.jpeg": 0,
+   "ehs_014_nefu_20240914_p04_018.jpeg": 0,
+   "ehs_016_nefu_20240914_p04_020.jpeg": 0,
+   "ehs_017_nefu_20250708_p03_001.jpeg": 0,
+   "ehs_018_nefu_20250708_p03_002.jpeg": 0,
+   "ehs_019_nefu_20250708_p03_004.jpeg": 0,
+   "ehs_020_nefu_20250708_p04_011.jpeg": 0,
+   "ehs_021_nefu_20250708_p04_014.jpeg": 0,
+   "ehs_022_nefu_20250708_p04_015.jpeg": 0,
+   "ehs_023_nefu_20250708_p04_016.jpeg": 0,
+   "ehs_024_nefu_20250708_p04_018.jpeg": 0,
+   "ehs_025_nefu_20250708_p04_022.jpeg": 1,
+   "ehs_026_nefu_20250708_p04_023.jpeg": 0,
+   "ehs_027_nefu_20250929_p03_002.jpeg": 1,
+   "ehs_028_nefu_20250929_p03_003.jpeg": 0,
+   "ehs_029_nefu_20250929_p04_011.jpeg": 0,
+   "ehs_030_nefu_20250929_p04_013.jpeg": 0,
+   "ehs_031_nefu_20250929_p05_018.jpeg": 1,
+   "ehs_032_nefu_20250929_p05_019.jpeg": 0,
+   "ehs_033_shu_2023_06_p02_002.jpeg": 0,
+   "ehs_034_shu_2023_06_p03_003.jpeg": 0,
+   "ehs_035_shu_2023_06_p04_005.jpeg": 0,
+   "ehs_036_shu_2023_06_p04_006.jpeg": 0,
+   "ehs_037_upc_mechatronic_2025_p02_008.jpeg": 0,
+   "ehs_038_upc_mechatronic_2025_p03_014.jpeg": 0,
+   "ehs_039_nefu_20250429_p03_001.jpeg": 0,
+   "ehs_040_nefu_20250429_p04_009.jpeg": 0,
+   "ehs_041_nefu_20250429_p05_017.jpeg": 0,
+   "ehs_042_nefu_20250429_p05_020.jpeg": 0,
+   "ehs_043_nefu_2021_p08_011.jpeg": 0,
+   "ehs_044_bucea_2025_p06_022.jpeg": 0,
+   "ehs_045_upc_202510_p02_003.jpeg": 0
+  }
+ },
+ "env": {
+  "python": "3.12.14",
+  "torch": "2.15.0+cpu",
+  "ultralytics": "8.4.226"
+ },
+ "model": {
+  "weights": "models/chemeq25_yolo11n.pt",
+  "size_bytes": 26646637,
+  "sha256": "9b916806871c14415347b411f0821d18079f5c73b4a61ee0c2f978093a5abef8",
+  "avail_gb_start": 3.15,
+  "load_s": 0.09,
+  "load_rss_mb": 275.8,
+  "task": "detect",
+  "nc": 25,
+  "names": {
+   "0": "beaker",
+   "1": "buchner_funnel",
+   "2": "burette_stand",
+   "3": "calorimeter",
+   "4": "conical_flask",
+   "5": "funnel",
+   "6": "glass_rod",
+   "7": "measuring_cylinder",
+   "8": "mechanical_balance",
+   "9": "nessler_reagent_bottle",
+   "10": "pipette",
+   "11": "mortar_pestle",
+   "12": "precision_balance",
+   "13": "reagent_bottle",
+   "14": "round_bottom_flask",
+   "15": "round_bottom_flask_2_neck",
+   "16": "round_bottom_flask_3_neck",
+   "17": "separatory_funnel",
+   "18": "alcohol_lamp",
+   "19": "test_tube_holder",
+   "20": "test_tube",
+   "21": "volumetric_flask",
+   "22": "volumetric_pipette",
+   "23": "wash_bottle",
+   "24": "weighing_bottle"
+  },
+  "names_match_expected": true,
+  "inference_total_s": 2.02,
+  "images_inferred": 43,
+  "images_requested": 43,
+  "avail_gb_end": 2.93,
+  "rss_mb_end": 510.6
+ },
+ "mapping": {
+  "source": "model.names loaded from models/chemeq25_yolo11n.pt (actual, verified at run time)",
+  "container_classes": [
+   "beaker",
+   "buchner_funnel",
+   "conical_flask",
+   "funnel",
+   "measuring_cylinder",
+   "nessler_reagent_bottle",
+   "pipette",
+   "reagent_bottle",
+   "round_bottom_flask",
+   "round_bottom_flask_2_neck",
+   "round_bottom_flask_3_neck",
+   "separatory_funnel",
+   "test_tube",
+   "volumetric_flask",
+   "volumetric_pipette",
+   "wash_bottle",
+   "weighing_bottle"
+  ],
+  "heat_classes": [
+   "alcohol_lamp"
+  ],
+  "excluded_classes": {
+   "burette_stand": "stand/holder (explicitly excluded)",
+   "calorimeter": "measuring instrument, not a container and not a heat source (see sensitivity: calorimeter_as_heat)",
+   "glass_rod": "tool/stirring rod, not a container",
+   "mechanical_balance": "balance/instrument (explicitly excluded)",
+   "mortar_pestle": "grinding tool, not a container",
+   "precision_balance": "balance/instrument (explicitly excluded)",
+   "test_tube_holder": "rack/holder, not a container (holder exclusion analogue of funnel rack)"
+  },
+  "notes": [
+   "No literal 'Spirit_Lamp' class exists in this model; the only heating class is 'alcohol_lamp' (id 18).",
+   "Container group includes pipette & volumetric_pipette and funnels (funnel/buchner_funnel) per task-65 pre-registration; post-hoc sensitivity excluding them is reported separately and is not used for Go/No-Go.",
+   "Excluded: balances (mechanical_balance, precision_balance), stands/holders (burette_stand, test_tube_holder), measuring instrument calorimeter, tool class glass_rod, mortar_pestle. The model has no laptop class."
+  ]
+ },
+ "per_image_inference": [
+  {
+   "name": "ehs_001_nefu_20240914_p03_000.jpeg",
+   "contact_index": "#01",
+   "container_gt": 8,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 1,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.91,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": [
+    {
+     "cls_id": 20,
+     "cls": "test_tube",
+     "conf": 0.3424,
+     "bbox_xyxy": [
+      0.0,
+      63.42,
+      255.88,
+      347.0
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_002_nefu_20240914_p03_003.jpeg",
+   "contact_index": "#02",
+   "container_gt": null,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.04,
+   "orig_shape": [
+    326,
+    435
+   ],
+   "dets": [
+    {
+     "cls_id": 19,
+     "cls": "test_tube_holder",
+     "conf": 0.3082,
+     "bbox_xyxy": [
+      23.94,
+      234.29,
+      374.29,
+      322.34
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_003_nefu_20240914_p03_004.jpeg",
+   "contact_index": "#03",
+   "container_gt": 16,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 1,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.04,
+   "orig_shape": [
+    347,
+    462
+   ],
+   "dets": [
+    {
+     "cls_id": 24,
+     "cls": "weighing_bottle",
+     "conf": 0.5534,
+     "bbox_xyxy": [
+      13.5,
+      123.88,
+      116.88,
+      286.92
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_005_nefu_20240914_p03_007.jpeg",
+   "contact_index": "#05",
+   "container_gt": null,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    462
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_006_nefu_20240914_p03_009.jpeg",
+   "contact_index": "#06",
+   "container_gt": null,
+   "heat_gt": 1,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 1,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    462
+   ],
+   "dets": [
+    {
+     "cls_id": 9,
+     "cls": "nessler_reagent_bottle",
+     "conf": 0.3041,
+     "bbox_xyxy": [
+      180.14,
+      63.45,
+      410.83,
+      309.44
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_007_nefu_20240914_p03_010.jpeg",
+   "contact_index": "#07",
+   "container_gt": null,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    462
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_008_nefu_20240914_p04_012.jpeg",
+   "contact_index": "#08",
+   "container_gt": 0,
+   "heat_gt": 1,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_009_nefu_20240914_p04_013.jpeg",
+   "contact_index": "#09",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_010_nefu_20240914_p04_014.jpeg",
+   "contact_index": "#10",
+   "container_gt": 3,
+   "heat_gt": 1,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": [
+    {
+     "cls_id": 12,
+     "cls": "precision_balance",
+     "conf": 0.4597,
+     "bbox_xyxy": [
+      0.0,
+      136.91,
+      260.0,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_011_nefu_20240914_p04_015.jpeg",
+   "contact_index": "#11",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": [
+    {
+     "cls_id": 12,
+     "cls": "precision_balance",
+     "conf": 0.2999,
+     "bbox_xyxy": [
+      0.0,
+      122.79,
+      260.0,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_012_nefu_20240914_p04_016.jpeg",
+   "contact_index": "#12",
+   "container_gt": null,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 2,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 2,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": [
+    {
+     "cls_id": 12,
+     "cls": "precision_balance",
+     "conf": 0.6729,
+     "bbox_xyxy": [
+      0.0,
+      127.29,
+      254.92,
+      346.92
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    },
+    {
+     "cls_id": 2,
+     "cls": "burette_stand",
+     "conf": 0.3448,
+     "bbox_xyxy": [
+      0.44,
+      31.26,
+      228.6,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_013_nefu_20240914_p04_017.jpeg",
+   "contact_index": "#13",
+   "container_gt": null,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_014_nefu_20240914_p04_018.jpeg",
+   "contact_index": "#14",
+   "container_gt": 4,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.04,
+   "orig_shape": [
+    347,
+    421
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_016_nefu_20240914_p04_020.jpeg",
+   "contact_index": "#16",
+   "container_gt": 12,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 3,
+   "n_container": 2,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    434
+   ],
+   "dets": [
+    {
+     "cls_id": 9,
+     "cls": "nessler_reagent_bottle",
+     "conf": 0.434,
+     "bbox_xyxy": [
+      52.22,
+      88.65,
+      159.84,
+      283.48
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    },
+    {
+     "cls_id": 6,
+     "cls": "glass_rod",
+     "conf": 0.3315,
+     "bbox_xyxy": [
+      209.53,
+      318.33,
+      433.66,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    },
+    {
+     "cls_id": 9,
+     "cls": "nessler_reagent_bottle",
+     "conf": 0.2962,
+     "bbox_xyxy": [
+      129.56,
+      86.42,
+      280.0,
+      327.57
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_017_nefu_20250708_p03_001.jpeg",
+   "contact_index": "#17",
+   "container_gt": 10,
+   "heat_gt": 0,
+   "approx": true,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    462
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_018_nefu_20250708_p03_002.jpeg",
+   "contact_index": "#18",
+   "container_gt": 3,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.03,
+   "orig_shape": [
+    347,
+    616
+   ],
+   "dets": [
+    {
+     "cls_id": 19,
+     "cls": "test_tube_holder",
+     "conf": 0.5911,
+     "bbox_xyxy": [
+      0.0,
+      125.68,
+      197.43,
+      245.73
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_019_nefu_20250708_p03_004.jpeg",
+   "contact_index": "#19",
+   "container_gt": 2,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.03,
+   "orig_shape": [
+    347,
+    195
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_020_nefu_20250708_p04_011.jpeg",
+   "contact_index": "#20",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 1,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    195
+   ],
+   "dets": [
+    {
+     "cls_id": 13,
+     "cls": "reagent_bottle",
+     "conf": 0.6481,
+     "bbox_xyxy": [
+      32.07,
+      4.56,
+      195.0,
+      210.71
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_021_nefu_20250708_p04_014.jpeg",
+   "contact_index": "#21",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    195
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_022_nefu_20250708_p04_015.jpeg",
+   "contact_index": "#22",
+   "container_gt": 9,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.03,
+   "orig_shape": [
+    347,
+    554
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_023_nefu_20250708_p04_016.jpeg",
+   "contact_index": "#23",
+   "container_gt": 37,
+   "heat_gt": 0,
+   "approx": true,
+   "n_all": 2,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 2,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    596
+   ],
+   "dets": [
+    {
+     "cls_id": 2,
+     "cls": "burette_stand",
+     "conf": 0.3726,
+     "bbox_xyxy": [
+      1.56,
+      0.0,
+      433.1,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    },
+    {
+     "cls_id": 12,
+     "cls": "precision_balance",
+     "conf": 0.2773,
+     "bbox_xyxy": [
+      0.0,
+      27.8,
+      106.49,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_024_nefu_20250708_p04_018.jpeg",
+   "contact_index": "#24",
+   "container_gt": 12,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    591
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_025_nefu_20250708_p04_022.jpeg",
+   "contact_index": "#25",
+   "container_gt": 2,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    582
+   ],
+   "dets": [
+    {
+     "cls_id": 2,
+     "cls": "burette_stand",
+     "conf": 0.4098,
+     "bbox_xyxy": [
+      197.3,
+      0.46,
+      582.0,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_026_nefu_20250708_p04_023.jpeg",
+   "contact_index": "#26",
+   "container_gt": 5,
+   "heat_gt": 0,
+   "approx": true,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    616
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_027_nefu_20250929_p03_002.jpeg",
+   "contact_index": "#27",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.03,
+   "orig_shape": [
+    403,
+    537
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_028_nefu_20250929_p03_003.jpeg",
+   "contact_index": "#28",
+   "container_gt": 3,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_029_nefu_20250929_p04_011.jpeg",
+   "contact_index": "#29",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    403,
+    537
+   ],
+   "dets": [
+    {
+     "cls_id": 2,
+     "cls": "burette_stand",
+     "conf": 0.2822,
+     "bbox_xyxy": [
+      198.0,
+      148.18,
+      537.0,
+      402.77
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_030_nefu_20250929_p04_013.jpeg",
+   "contact_index": "#30",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": [
+    {
+     "cls_id": 2,
+     "cls": "burette_stand",
+     "conf": 0.4635,
+     "bbox_xyxy": [
+      41.58,
+      67.3,
+      260.0,
+      309.7
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_031_nefu_20250929_p05_018.jpeg",
+   "contact_index": "#31",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.03,
+   "orig_shape": [
+    403,
+    537
+   ],
+   "dets": [
+    {
+     "cls_id": 12,
+     "cls": "precision_balance",
+     "conf": 0.4856,
+     "bbox_xyxy": [
+      130.96,
+      0.13,
+      452.35,
+      62.08
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_032_nefu_20250929_p05_019.jpeg",
+   "contact_index": "#32",
+   "container_gt": 2,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    403,
+    302
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_033_shu_2023_06_p02_002.jpeg",
+   "contact_index": "#33",
+   "container_gt": 15,
+   "heat_gt": 1,
+   "approx": true,
+   "n_all": 1,
+   "n_container": 1,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.03,
+   "orig_shape": [
+    450,
+    1076
+   ],
+   "dets": [
+    {
+     "cls_id": 17,
+     "cls": "separatory_funnel",
+     "conf": 0.5287,
+     "bbox_xyxy": [
+      399.15,
+      41.88,
+      588.2,
+      370.08
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_034_shu_2023_06_p03_003.jpeg",
+   "contact_index": "#34",
+   "container_gt": 3,
+   "heat_gt": 1,
+   "approx": true,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.03,
+   "orig_shape": [
+    474,
+    951
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_035_shu_2023_06_p04_005.jpeg",
+   "contact_index": "#35",
+   "container_gt": 55,
+   "heat_gt": 1,
+   "approx": true,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.03,
+   "orig_shape": [
+    474,
+    873
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_036_shu_2023_06_p04_006.jpeg",
+   "contact_index": "#36",
+   "container_gt": 7,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    520,
+    693
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+   "contact_index": "#37",
+   "container_gt": 4,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 2,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 2,
+   "time_s": 0.04,
+   "orig_shape": [
+    257,
+    394
+   ],
+   "dets": [
+    {
+     "cls_id": 19,
+     "cls": "test_tube_holder",
+     "conf": 0.5398,
+     "bbox_xyxy": [
+      37.88,
+      126.04,
+      385.73,
+      257.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    },
+    {
+     "cls_id": 19,
+     "cls": "test_tube_holder",
+     "conf": 0.34,
+     "bbox_xyxy": [
+      5.63,
+      159.89,
+      297.41,
+      257.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+   "contact_index": "#38",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 1,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.04,
+   "orig_shape": [
+    388,
+    350
+   ],
+   "dets": [
+    {
+     "cls_id": 20,
+     "cls": "test_tube",
+     "conf": 0.3887,
+     "bbox_xyxy": [
+      22.91,
+      253.82,
+      129.36,
+      325.39
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_039_nefu_20250429_p03_001.jpeg",
+   "contact_index": "#39",
+   "container_gt": 12,
+   "heat_gt": 1,
+   "approx": true,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.03,
+   "orig_shape": [
+    347,
+    260
+   ],
+   "dets": [
+    {
+     "cls_id": 12,
+     "cls": "precision_balance",
+     "conf": 0.3951,
+     "bbox_xyxy": [
+      6.93,
+      121.35,
+      250.02,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_040_nefu_20250429_p04_009.jpeg",
+   "contact_index": "#40",
+   "container_gt": 4,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    616
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_041_nefu_20250429_p05_017.jpeg",
+   "contact_index": "#41",
+   "container_gt": 3,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 2,
+   "n_container": 1,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    195
+   ],
+   "dets": [
+    {
+     "cls_id": 2,
+     "cls": "burette_stand",
+     "conf": 0.456,
+     "bbox_xyxy": [
+      0.0,
+      0.43,
+      190.45,
+      169.89
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    },
+    {
+     "cls_id": 4,
+     "cls": "conical_flask",
+     "conf": 0.2591,
+     "bbox_xyxy": [
+      0.0,
+      22.98,
+      186.73,
+      334.31
+     ],
+     "group": "container",
+     "is_container": true,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_042_nefu_20250429_p05_020.jpeg",
+   "contact_index": "#42",
+   "container_gt": 5,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 1,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 1,
+   "time_s": 0.02,
+   "orig_shape": [
+    347,
+    444
+   ],
+   "dets": [
+    {
+     "cls_id": 2,
+     "cls": "burette_stand",
+     "conf": 0.2861,
+     "bbox_xyxy": [
+      97.46,
+      60.96,
+      444.0,
+      347.0
+     ],
+     "group": "other",
+     "is_container": false,
+     "is_heat": false
+    }
+   ]
+  },
+  {
+   "name": "ehs_043_nefu_2021_p08_011.jpeg",
+   "contact_index": "#43",
+   "container_gt": 3,
+   "heat_gt": 3,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    338,
+    415
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_044_bucea_2025_p06_022.jpeg",
+   "contact_index": "#44",
+   "container_gt": 0,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.03,
+   "orig_shape": [
+    434,
+    263
+   ],
+   "dets": []
+  },
+  {
+   "name": "ehs_045_upc_202510_p02_003.jpeg",
+   "contact_index": "#45",
+   "container_gt": 2,
+   "heat_gt": 0,
+   "approx": false,
+   "n_all": 0,
+   "n_container": 0,
+   "n_heat": 0,
+   "n_other": 0,
+   "time_s": 0.02,
+   "orig_shape": [
+    411,
+    308
+   ],
+   "dets": []
+  }
+ ],
+ "metrics": {
+  "chemeq25_container": {
+   "images_evaluated": 37,
+   "gt_total": 241,
+   "pred_total": 8,
+   "tp": 6,
+   "fp": 2,
+   "fn": 235,
+   "precision": 0.75,
+   "recall": 0.0249,
+   "f1": 0.0482,
+   "positive_images": 26,
+   "any_hit_images": 5,
+   "any_hit_rate": 0.1923,
+   "any_tp_images": 5,
+   "zero_gt_images": 11,
+   "zero_gt_fp_images": 2,
+   "zero_gt_fp_count": 2,
+   "zero_gt_fp_image_names": [
+    "ehs_020_nefu_20250708_p04_011.jpeg",
+    "ehs_038_upc_mechatronic_2025_p03_014.jpeg"
+   ],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 8,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 16,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 15
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 12,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 10,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 1,
+     "tp": 0,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 9,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 9
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 37,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 37
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 15,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 14
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 55,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 55
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 7,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 1,
+     "tp": 0,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    }
+   ]
+  },
+  "lab_items_container_recomputed": {
+   "images_evaluated": 37,
+   "gt_total": 241,
+   "pred_total": 14,
+   "tp": 12,
+   "fp": 2,
+   "fn": 229,
+   "precision": 0.8571,
+   "recall": 0.0498,
+   "f1": 0.0941,
+   "positive_images": 26,
+   "any_hit_images": 5,
+   "any_hit_rate": 0.1923,
+   "any_tp_images": 5,
+   "zero_gt_images": 11,
+   "zero_gt_fp_images": 2,
+   "zero_gt_fp_count": 2,
+   "zero_gt_fp_image_names": [
+    "ehs_020_nefu_20250708_p04_011.jpeg",
+    "ehs_038_upc_mechatronic_2025_p03_014.jpeg"
+   ],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 8,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 8
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 16,
+     "pred": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 13
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 10,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 1,
+     "tp": 0,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 9,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 9
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 37,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 37
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 15,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 13
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 55,
+     "pred": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 51
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 7,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 1,
+     "tp": 0,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 2,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "union_container_optimistic": {
+   "images_evaluated": 37,
+   "gt_total": 241,
+   "pred_total": 18,
+   "tp": 18,
+   "fp": 0,
+   "fn": 223,
+   "precision": 1.0,
+   "recall": 0.0747,
+   "f1": 0.139,
+   "positive_images": 26,
+   "any_hit_images": 8,
+   "any_hit_rate": 0.3077,
+   "any_tp_images": 8,
+   "zero_gt_images": 11,
+   "zero_gt_fp_images": 0,
+   "zero_gt_fp_count": 0,
+   "zero_gt_fp_image_names": [],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 8,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 16,
+     "pred": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 12,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 10,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 9,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 9
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 37,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 37
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 15,
+     "pred": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 55,
+     "pred": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 51
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 7,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 2,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "union_container_conservative": {
+   "images_evaluated": 37,
+   "gt_total": 241,
+   "pred_total": 18,
+   "tp": 16,
+   "fp": 2,
+   "fn": 225,
+   "precision": 0.8889,
+   "recall": 0.0664,
+   "f1": 0.1236,
+   "positive_images": 26,
+   "any_hit_images": 8,
+   "any_hit_rate": 0.3077,
+   "any_tp_images": 8,
+   "zero_gt_images": 11,
+   "zero_gt_fp_images": 2,
+   "zero_gt_fp_count": 2,
+   "zero_gt_fp_image_names": [
+    "ehs_020_nefu_20250708_p04_011.jpeg",
+    "ehs_038_upc_mechatronic_2025_p03_014.jpeg"
+   ],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 8,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 16,
+     "pred": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 13
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 12,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 10,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 1,
+     "tp": 0,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 9,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 9
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 37,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 37
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 15,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 13
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 55,
+     "pred": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 51
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 7,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 1,
+     "tp": 0,
+     "fp": 1,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 2,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "union_container_raw_sum_diagnostic": {
+   "images_evaluated": 37,
+   "gt_total": 241,
+   "pred_total": 22,
+   "tp": 18,
+   "fp": 4,
+   "fn": 223,
+   "precision": 0.8182,
+   "recall": 0.0747,
+   "f1": 0.1369,
+   "positive_images": 26,
+   "any_hit_images": 8,
+   "any_hit_rate": 0.3077,
+   "any_tp_images": 8,
+   "zero_gt_images": 11,
+   "zero_gt_fp_images": 2,
+   "zero_gt_fp_count": 4,
+   "zero_gt_fp_image_names": [
+    "ehs_020_nefu_20250708_p04_011.jpeg",
+    "ehs_038_upc_mechatronic_2025_p03_014.jpeg"
+   ],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 8,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 16,
+     "pred": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 12,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 10,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 10
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 2,
+     "tp": 0,
+     "fp": 2,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 9,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 9
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 37,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 37
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 2,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 15,
+     "pred": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 55,
+     "pred": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 51
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 7,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 7
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 2,
+     "tp": 0,
+     "fp": 2,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 12,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 12
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 4,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 3,
+     "pred": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 5,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 2,
+     "pred": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "chemeq25_heat": {
+   "images_evaluated": 43,
+   "gt_total": 10,
+   "pred_total": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 10,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null,
+   "positive_images": 8,
+   "any_hit_images": 0,
+   "any_hit_rate": 0.0,
+   "any_tp_images": 0,
+   "zero_gt_images": 35,
+   "zero_gt_fp_images": 0,
+   "zero_gt_fp_count": 0,
+   "zero_gt_fp_image_names": [],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_002_nefu_20240914_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_007_nefu_20240914_p03_010.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_012_nefu_20240914_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_013_nefu_20240914_p04_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "lab_items_heat_recomputed": {
+   "images_evaluated": 43,
+   "gt_total": 10,
+   "pred_total": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 10,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null,
+   "positive_images": 8,
+   "any_hit_images": 0,
+   "any_hit_rate": 0.0,
+   "any_tp_images": 0,
+   "zero_gt_images": 35,
+   "zero_gt_fp_images": 0,
+   "zero_gt_fp_count": 0,
+   "zero_gt_fp_image_names": [],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_002_nefu_20240914_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_007_nefu_20240914_p03_010.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_012_nefu_20240914_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_013_nefu_20240914_p04_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "union_heat_optimistic": {
+   "images_evaluated": 43,
+   "gt_total": 10,
+   "pred_total": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 10,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null,
+   "positive_images": 8,
+   "any_hit_images": 0,
+   "any_hit_rate": 0.0,
+   "any_tp_images": 0,
+   "zero_gt_images": 35,
+   "zero_gt_fp_images": 0,
+   "zero_gt_fp_count": 0,
+   "zero_gt_fp_image_names": [],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_002_nefu_20240914_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_007_nefu_20240914_p03_010.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_012_nefu_20240914_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_013_nefu_20240914_p04_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "union_heat_conservative": {
+   "images_evaluated": 43,
+   "gt_total": 10,
+   "pred_total": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 10,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null,
+   "positive_images": 8,
+   "any_hit_images": 0,
+   "any_hit_rate": 0.0,
+   "any_tp_images": 0,
+   "zero_gt_images": 35,
+   "zero_gt_fp_images": 0,
+   "zero_gt_fp_count": 0,
+   "zero_gt_fp_image_names": [],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_002_nefu_20240914_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_007_nefu_20240914_p03_010.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_012_nefu_20240914_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_013_nefu_20240914_p04_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  },
+  "union_heat_raw_sum_diagnostic": {
+   "images_evaluated": 43,
+   "gt_total": 10,
+   "pred_total": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 10,
+   "precision": null,
+   "recall": 0.0,
+   "f1": null,
+   "positive_images": 8,
+   "any_hit_images": 0,
+   "any_hit_rate": 0.0,
+   "any_tp_images": 0,
+   "zero_gt_images": 35,
+   "zero_gt_fp_images": 0,
+   "zero_gt_fp_count": 0,
+   "zero_gt_fp_image_names": [],
+   "per_image": [
+    {
+     "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_002_nefu_20240914_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_007_nefu_20240914_p03_010.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_012_nefu_20240914_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_013_nefu_20240914_p04_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+     "gt": 1,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1
+    },
+    {
+     "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_043_nefu_2021_p08_011.jpeg",
+     "gt": 3,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3
+    },
+    {
+     "image": "ehs_044_bucea_2025_p06_022.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    },
+    {
+     "image": "ehs_045_upc_202510_p02_003.jpeg",
+     "gt": 0,
+     "pred": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0
+    }
+   ]
+  }
+ },
+ "lab_baseline_crosscheck": {
+  "file": "reports/fusion/a3_labeled_scene_eval_45.json",
+  "available": true,
+  "matches": true,
+  "details": [
+   {
+    "saved_lane": "lab_items_yolo_container",
+    "recomputed_lane": "lab_items_container_recomputed",
+    "equal": true,
+    "compare": {
+     "images_evaluated": {
+      "saved": 37,
+      "recomputed": 37,
+      "equal": true
+     },
+     "tp": {
+      "saved": 12,
+      "recomputed": 12,
+      "equal": true
+     },
+     "fp": {
+      "saved": 2,
+      "recomputed": 2,
+      "equal": true
+     },
+     "fn": {
+      "saved": 229,
+      "recomputed": 229,
+      "equal": true
+     },
+     "precision": {
+      "saved": 0.8571,
+      "recomputed": 0.8571,
+      "equal": true
+     },
+     "recall": {
+      "saved": 0.0498,
+      "recomputed": 0.0498,
+      "equal": true
+     },
+     "f1": {
+      "saved": 0.0941,
+      "recomputed": 0.0941,
+      "equal": true
+     }
+    }
+   },
+   {
+    "saved_lane": "lab_items_yolo_heat",
+    "recomputed_lane": "lab_items_heat_recomputed",
+    "equal": true,
+    "compare": {
+     "images_evaluated": {
+      "saved": 43,
+      "recomputed": 43,
+      "equal": true
+     },
+     "tp": {
+      "saved": 0,
+      "recomputed": 0,
+      "equal": true
+     },
+     "fp": {
+      "saved": 0,
+      "recomputed": 0,
+      "equal": true
+     },
+     "fn": {
+      "saved": 10,
+      "recomputed": 10,
+      "equal": true
+     },
+     "precision": {
+      "saved": 0.0,
+      "recomputed": null,
+      "equal": true,
+      "note": "both undefined (saved writes 0.0 nominally; recomputed uses null)"
+     },
+     "recall": {
+      "saved": 0.0,
+      "recomputed": 0.0,
+      "equal": true
+     },
+     "f1": {
+      "saved": 0.0,
+      "recomputed": null,
+      "equal": true,
+      "note": "both undefined (saved writes 0.0 nominally; recomputed uses null)"
+     }
+    }
+   }
+  ]
+ },
+ "buckets_container": {
+  "bucket_definition": "by container_count_gt: 0; 1-3; 4-10; >10 (same as a3_full45_error_analysis.md)",
+  "chemeq25_container": [
+   {
+    "bucket": "0",
+    "bucket_label": "0",
+    "images": 11,
+    "gt_total": 0,
+    "pred_total": 2,
+    "tp": 0,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "positive_images": 0,
+    "any_hit_images": 0,
+    "any_hit_rate": null,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 2,
+    "zero_gt_fp_count": 2
+   },
+   {
+    "bucket": "1-3",
+    "bucket_label": "1–3",
+    "images": 10,
+    "gt_total": 26,
+    "pred_total": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 25,
+    "precision": 1.0,
+    "recall": 0.0385,
+    "f1": 0.0741,
+    "positive_images": 10,
+    "any_hit_images": 1,
+    "any_hit_rate": 0.1,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": "4-10",
+    "bucket_label": "4–10",
+    "images": 9,
+    "gt_total": 56,
+    "pred_total": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 55,
+    "precision": 1.0,
+    "recall": 0.0179,
+    "f1": 0.0352,
+    "positive_images": 9,
+    "any_hit_images": 1,
+    "any_hit_rate": 0.1111,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": ">10",
+    "bucket_label": ">10",
+    "images": 7,
+    "gt_total": 159,
+    "pred_total": 4,
+    "tp": 4,
+    "fp": 0,
+    "fn": 155,
+    "precision": 1.0,
+    "recall": 0.0252,
+    "f1": 0.0492,
+    "positive_images": 7,
+    "any_hit_images": 3,
+    "any_hit_rate": 0.4286,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   }
+  ],
+  "lab_items_container_recomputed": [
+   {
+    "bucket": "0",
+    "bucket_label": "0",
+    "images": 11,
+    "gt_total": 0,
+    "pred_total": 2,
+    "tp": 0,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "positive_images": 0,
+    "any_hit_images": 0,
+    "any_hit_rate": null,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 2,
+    "zero_gt_fp_count": 2
+   },
+   {
+    "bucket": "1-3",
+    "bucket_label": "1–3",
+    "images": 10,
+    "gt_total": 26,
+    "pred_total": 3,
+    "tp": 3,
+    "fp": 0,
+    "fn": 23,
+    "precision": 1.0,
+    "recall": 0.1154,
+    "f1": 0.2069,
+    "positive_images": 10,
+    "any_hit_images": 2,
+    "any_hit_rate": 0.2,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": "4-10",
+    "bucket_label": "4–10",
+    "images": 9,
+    "gt_total": 56,
+    "pred_total": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 56,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null,
+    "positive_images": 9,
+    "any_hit_images": 0,
+    "any_hit_rate": 0.0,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": ">10",
+    "bucket_label": ">10",
+    "images": 7,
+    "gt_total": 159,
+    "pred_total": 9,
+    "tp": 9,
+    "fp": 0,
+    "fn": 150,
+    "precision": 1.0,
+    "recall": 0.0566,
+    "f1": 0.1071,
+    "positive_images": 7,
+    "any_hit_images": 3,
+    "any_hit_rate": 0.4286,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   }
+  ],
+  "union_container_conservative": [
+   {
+    "bucket": "0",
+    "bucket_label": "0",
+    "images": 11,
+    "gt_total": 0,
+    "pred_total": 2,
+    "tp": 0,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "positive_images": 0,
+    "any_hit_images": 0,
+    "any_hit_rate": null,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 2,
+    "zero_gt_fp_count": 2
+   },
+   {
+    "bucket": "1-3",
+    "bucket_label": "1–3",
+    "images": 10,
+    "gt_total": 26,
+    "pred_total": 4,
+    "tp": 4,
+    "fp": 0,
+    "fn": 22,
+    "precision": 1.0,
+    "recall": 0.1538,
+    "f1": 0.2666,
+    "positive_images": 10,
+    "any_hit_images": 3,
+    "any_hit_rate": 0.3,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": "4-10",
+    "bucket_label": "4–10",
+    "images": 9,
+    "gt_total": 56,
+    "pred_total": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 55,
+    "precision": 1.0,
+    "recall": 0.0179,
+    "f1": 0.0352,
+    "positive_images": 9,
+    "any_hit_images": 1,
+    "any_hit_rate": 0.1111,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": ">10",
+    "bucket_label": ">10",
+    "images": 7,
+    "gt_total": 159,
+    "pred_total": 11,
+    "tp": 11,
+    "fp": 0,
+    "fn": 148,
+    "precision": 1.0,
+    "recall": 0.0692,
+    "f1": 0.1294,
+    "positive_images": 7,
+    "any_hit_images": 4,
+    "any_hit_rate": 0.5714,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   }
+  ],
+  "union_container_optimistic": [
+   {
+    "bucket": "0",
+    "bucket_label": "0",
+    "images": 11,
+    "gt_total": 0,
+    "pred_total": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "positive_images": 0,
+    "any_hit_images": 0,
+    "any_hit_rate": null,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": "1-3",
+    "bucket_label": "1–3",
+    "images": 10,
+    "gt_total": 26,
+    "pred_total": 4,
+    "tp": 4,
+    "fp": 0,
+    "fn": 22,
+    "precision": 1.0,
+    "recall": 0.1538,
+    "f1": 0.2666,
+    "positive_images": 10,
+    "any_hit_images": 3,
+    "any_hit_rate": 0.3,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": "4-10",
+    "bucket_label": "4–10",
+    "images": 9,
+    "gt_total": 56,
+    "pred_total": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 55,
+    "precision": 1.0,
+    "recall": 0.0179,
+    "f1": 0.0352,
+    "positive_images": 9,
+    "any_hit_images": 1,
+    "any_hit_rate": 0.1111,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   {
+    "bucket": ">10",
+    "bucket_label": ">10",
+    "images": 7,
+    "gt_total": 159,
+    "pred_total": 13,
+    "tp": 13,
+    "fp": 0,
+    "fn": 146,
+    "precision": 1.0,
+    "recall": 0.0818,
+    "f1": 0.1512,
+    "positive_images": 7,
+    "any_hit_images": 4,
+    "any_hit_rate": 0.5714,
+    "zero_gt_images": 0,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   }
+  ]
+ },
+ "union_per_image": [
+  {
+   "name": "ehs_001_nefu_20240914_p03_000.jpeg",
+   "contact_index": "#01",
+   "approx": false,
+   "container_gt": 8,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 1,
+   "raw_sum": 1,
+   "optimistic_pred": 1,
+   "conservative_pred": 1,
+   "lab_tp": 0,
+   "optimistic_tp": 1,
+   "conservative_tp": 1,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 7,
+   "conservative_fn": 7,
+   "chemeq_new_anyhit": true,
+   "optimistic_tp_gain_vs_lab": true,
+   "conservative_tp_gain_vs_lab": true,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "test_tube:0.3424"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_002_nefu_20240914_p03_003.jpeg",
+   "contact_index": "#02",
+   "approx": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "test_tube_holder:0.3082"
+   ]
+  },
+  {
+   "name": "ehs_003_nefu_20240914_p03_004.jpeg",
+   "contact_index": "#03",
+   "approx": false,
+   "container_gt": 16,
+   "lab_container_pred": 3,
+   "chemeq_container_pred": 1,
+   "raw_sum": 4,
+   "optimistic_pred": 4,
+   "conservative_pred": 3,
+   "lab_tp": 3,
+   "optimistic_tp": 4,
+   "conservative_tp": 3,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 12,
+   "conservative_fn": 13,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": true,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "weighing_bottle:0.5534"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_005_nefu_20240914_p03_007.jpeg",
+   "contact_index": "#05",
+   "approx": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_006_nefu_20240914_p03_009.jpeg",
+   "contact_index": "#06",
+   "approx": false,
+   "heat_gt": 1,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "nessler_reagent_bottle:0.3041"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_007_nefu_20240914_p03_010.jpeg",
+   "contact_index": "#07",
+   "approx": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_008_nefu_20240914_p04_012.jpeg",
+   "contact_index": "#08",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 1,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_009_nefu_20240914_p04_013.jpeg",
+   "contact_index": "#09",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_010_nefu_20240914_p04_014.jpeg",
+   "contact_index": "#10",
+   "approx": false,
+   "container_gt": 3,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 3,
+   "conservative_fn": 3,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 1,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "precision_balance:0.4597"
+   ]
+  },
+  {
+   "name": "ehs_011_nefu_20240914_p04_015.jpeg",
+   "contact_index": "#11",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "precision_balance:0.2999"
+   ]
+  },
+  {
+   "name": "ehs_012_nefu_20240914_p04_016.jpeg",
+   "contact_index": "#12",
+   "approx": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "precision_balance:0.6729",
+    "burette_stand:0.3448"
+   ]
+  },
+  {
+   "name": "ehs_013_nefu_20240914_p04_017.jpeg",
+   "contact_index": "#13",
+   "approx": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_014_nefu_20240914_p04_018.jpeg",
+   "contact_index": "#14",
+   "approx": false,
+   "container_gt": 4,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 4,
+   "conservative_fn": 4,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_016_nefu_20240914_p04_020.jpeg",
+   "contact_index": "#16",
+   "approx": false,
+   "container_gt": 12,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 2,
+   "raw_sum": 2,
+   "optimistic_pred": 2,
+   "conservative_pred": 2,
+   "lab_tp": 0,
+   "optimistic_tp": 2,
+   "conservative_tp": 2,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 10,
+   "conservative_fn": 10,
+   "chemeq_new_anyhit": true,
+   "optimistic_tp_gain_vs_lab": true,
+   "conservative_tp_gain_vs_lab": true,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "nessler_reagent_bottle:0.434",
+    "nessler_reagent_bottle:0.2962"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "glass_rod:0.3315"
+   ]
+  },
+  {
+   "name": "ehs_017_nefu_20250708_p03_001.jpeg",
+   "contact_index": "#17",
+   "approx": true,
+   "container_gt": 10,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 10,
+   "conservative_fn": 10,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_018_nefu_20250708_p03_002.jpeg",
+   "contact_index": "#18",
+   "approx": false,
+   "container_gt": 3,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 3,
+   "conservative_fn": 3,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "test_tube_holder:0.5911"
+   ]
+  },
+  {
+   "name": "ehs_019_nefu_20250708_p03_004.jpeg",
+   "contact_index": "#19",
+   "approx": false,
+   "container_gt": 2,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 2,
+   "conservative_fn": 2,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_020_nefu_20250708_p04_011.jpeg",
+   "contact_index": "#20",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 1,
+   "chemeq_container_pred": 1,
+   "raw_sum": 2,
+   "optimistic_pred": 0,
+   "conservative_pred": 1,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 1,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "reagent_bottle:0.6481"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_021_nefu_20250708_p04_014.jpeg",
+   "contact_index": "#21",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_022_nefu_20250708_p04_015.jpeg",
+   "contact_index": "#22",
+   "approx": false,
+   "container_gt": 9,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 9,
+   "conservative_fn": 9,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_023_nefu_20250708_p04_016.jpeg",
+   "contact_index": "#23",
+   "approx": true,
+   "container_gt": 37,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 37,
+   "conservative_fn": 37,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "burette_stand:0.3726",
+    "precision_balance:0.2773"
+   ]
+  },
+  {
+   "name": "ehs_024_nefu_20250708_p04_018.jpeg",
+   "contact_index": "#24",
+   "approx": false,
+   "container_gt": 12,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 12,
+   "conservative_fn": 12,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_025_nefu_20250708_p04_022.jpeg",
+   "contact_index": "#25",
+   "approx": false,
+   "container_gt": 2,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 2,
+   "conservative_fn": 2,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "burette_stand:0.4098"
+   ]
+  },
+  {
+   "name": "ehs_026_nefu_20250708_p04_023.jpeg",
+   "contact_index": "#26",
+   "approx": true,
+   "container_gt": 5,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 5,
+   "conservative_fn": 5,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_027_nefu_20250929_p03_002.jpeg",
+   "contact_index": "#27",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_028_nefu_20250929_p03_003.jpeg",
+   "contact_index": "#28",
+   "approx": false,
+   "container_gt": 3,
+   "lab_container_pred": 1,
+   "chemeq_container_pred": 0,
+   "raw_sum": 1,
+   "optimistic_pred": 1,
+   "conservative_pred": 1,
+   "lab_tp": 1,
+   "optimistic_tp": 1,
+   "conservative_tp": 1,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 2,
+   "conservative_fn": 2,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_029_nefu_20250929_p04_011.jpeg",
+   "contact_index": "#29",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "burette_stand:0.2822"
+   ]
+  },
+  {
+   "name": "ehs_030_nefu_20250929_p04_013.jpeg",
+   "contact_index": "#30",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "burette_stand:0.4635"
+   ]
+  },
+  {
+   "name": "ehs_031_nefu_20250929_p05_018.jpeg",
+   "contact_index": "#31",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "precision_balance:0.4856"
+   ]
+  },
+  {
+   "name": "ehs_032_nefu_20250929_p05_019.jpeg",
+   "contact_index": "#32",
+   "approx": false,
+   "container_gt": 2,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 2,
+   "conservative_fn": 2,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_033_shu_2023_06_p02_002.jpeg",
+   "contact_index": "#33",
+   "approx": true,
+   "container_gt": 15,
+   "lab_container_pred": 2,
+   "chemeq_container_pred": 1,
+   "raw_sum": 3,
+   "optimistic_pred": 3,
+   "conservative_pred": 2,
+   "lab_tp": 2,
+   "optimistic_tp": 3,
+   "conservative_tp": 2,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 12,
+   "conservative_fn": 13,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": true,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 1,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "separatory_funnel:0.5287"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_034_shu_2023_06_p03_003.jpeg",
+   "contact_index": "#34",
+   "approx": true,
+   "container_gt": 3,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 3,
+   "conservative_fn": 3,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 1,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_035_shu_2023_06_p04_005.jpeg",
+   "contact_index": "#35",
+   "approx": true,
+   "container_gt": 55,
+   "lab_container_pred": 4,
+   "chemeq_container_pred": 0,
+   "raw_sum": 4,
+   "optimistic_pred": 4,
+   "conservative_pred": 4,
+   "lab_tp": 4,
+   "optimistic_tp": 4,
+   "conservative_tp": 4,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 51,
+   "conservative_fn": 51,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 1,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_036_shu_2023_06_p04_006.jpeg",
+   "contact_index": "#36",
+   "approx": false,
+   "container_gt": 7,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 7,
+   "conservative_fn": 7,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+   "contact_index": "#37",
+   "approx": false,
+   "container_gt": 4,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 4,
+   "conservative_fn": 4,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "test_tube_holder:0.5398",
+    "test_tube_holder:0.34"
+   ]
+  },
+  {
+   "name": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+   "contact_index": "#38",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 1,
+   "chemeq_container_pred": 1,
+   "raw_sum": 2,
+   "optimistic_pred": 0,
+   "conservative_pred": 1,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 1,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "test_tube:0.3887"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_039_nefu_20250429_p03_001.jpeg",
+   "contact_index": "#39",
+   "approx": true,
+   "container_gt": 12,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 12,
+   "conservative_fn": 12,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 1,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "precision_balance:0.3951"
+   ]
+  },
+  {
+   "name": "ehs_040_nefu_20250429_p04_009.jpeg",
+   "contact_index": "#40",
+   "approx": false,
+   "container_gt": 4,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 4,
+   "conservative_fn": 4,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_041_nefu_20250429_p05_017.jpeg",
+   "contact_index": "#41",
+   "approx": false,
+   "container_gt": 3,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 1,
+   "raw_sum": 1,
+   "optimistic_pred": 1,
+   "conservative_pred": 1,
+   "lab_tp": 0,
+   "optimistic_tp": 1,
+   "conservative_tp": 1,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 2,
+   "conservative_fn": 2,
+   "chemeq_new_anyhit": true,
+   "optimistic_tp_gain_vs_lab": true,
+   "conservative_tp_gain_vs_lab": true,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [
+    "conical_flask:0.2591"
+   ],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "burette_stand:0.456"
+   ]
+  },
+  {
+   "name": "ehs_042_nefu_20250429_p05_020.jpeg",
+   "contact_index": "#42",
+   "approx": false,
+   "container_gt": 5,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 5,
+   "conservative_fn": 5,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": [
+    "burette_stand:0.2861"
+   ]
+  },
+  {
+   "name": "ehs_043_nefu_2021_p08_011.jpeg",
+   "contact_index": "#43",
+   "approx": false,
+   "container_gt": 3,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 3,
+   "conservative_fn": 3,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 3,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_044_bucea_2025_p06_022.jpeg",
+   "contact_index": "#44",
+   "approx": false,
+   "container_gt": 0,
+   "lab_container_pred": 0,
+   "chemeq_container_pred": 0,
+   "raw_sum": 0,
+   "optimistic_pred": 0,
+   "conservative_pred": 0,
+   "lab_tp": 0,
+   "optimistic_tp": 0,
+   "conservative_tp": 0,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  },
+  {
+   "name": "ehs_045_upc_202510_p02_003.jpeg",
+   "contact_index": "#45",
+   "approx": false,
+   "container_gt": 2,
+   "lab_container_pred": 2,
+   "chemeq_container_pred": 0,
+   "raw_sum": 2,
+   "optimistic_pred": 2,
+   "conservative_pred": 2,
+   "lab_tp": 2,
+   "optimistic_tp": 2,
+   "conservative_tp": 2,
+   "optimistic_fp": 0,
+   "conservative_fp": 0,
+   "optimistic_fn": 0,
+   "conservative_fn": 0,
+   "chemeq_new_anyhit": false,
+   "optimistic_tp_gain_vs_lab": false,
+   "conservative_tp_gain_vs_lab": false,
+   "heat_gt": 0,
+   "lab_heat_pred": 0,
+   "chemeq_heat_pred": 0,
+   "union_heat_optimistic_pred": 0,
+   "union_heat_conservative_pred": 0,
+   "chemeq_container_dets": [],
+   "chemeq_heat_dets": [],
+   "chemeq_other_dets": []
+  }
+ ],
+ "raw_class_histogram": [
+  {
+   "cls_id": 0,
+   "cls": "beaker",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 1,
+   "cls": "buchner_funnel",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 2,
+   "cls": "burette_stand",
+   "group": "other",
+   "included": false,
+   "n_dets": 7,
+   "n_images": 7,
+   "mean_conf": 0.3736,
+   "max_conf": 0.4635
+  },
+  {
+   "cls_id": 3,
+   "cls": "calorimeter",
+   "group": "other",
+   "included": false,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 4,
+   "cls": "conical_flask",
+   "group": "container",
+   "included": true,
+   "n_dets": 1,
+   "n_images": 1,
+   "mean_conf": 0.2591,
+   "max_conf": 0.2591
+  },
+  {
+   "cls_id": 5,
+   "cls": "funnel",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 6,
+   "cls": "glass_rod",
+   "group": "other",
+   "included": false,
+   "n_dets": 1,
+   "n_images": 1,
+   "mean_conf": 0.3315,
+   "max_conf": 0.3315
+  },
+  {
+   "cls_id": 7,
+   "cls": "measuring_cylinder",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 8,
+   "cls": "mechanical_balance",
+   "group": "other",
+   "included": false,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 9,
+   "cls": "nessler_reagent_bottle",
+   "group": "container",
+   "included": true,
+   "n_dets": 3,
+   "n_images": 2,
+   "mean_conf": 0.3448,
+   "max_conf": 0.434
+  },
+  {
+   "cls_id": 10,
+   "cls": "pipette",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 11,
+   "cls": "mortar_pestle",
+   "group": "other",
+   "included": false,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 12,
+   "cls": "precision_balance",
+   "group": "other",
+   "included": false,
+   "n_dets": 6,
+   "n_images": 6,
+   "mean_conf": 0.4318,
+   "max_conf": 0.6729
+  },
+  {
+   "cls_id": 13,
+   "cls": "reagent_bottle",
+   "group": "container",
+   "included": true,
+   "n_dets": 1,
+   "n_images": 1,
+   "mean_conf": 0.6481,
+   "max_conf": 0.6481
+  },
+  {
+   "cls_id": 14,
+   "cls": "round_bottom_flask",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 15,
+   "cls": "round_bottom_flask_2_neck",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 16,
+   "cls": "round_bottom_flask_3_neck",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 17,
+   "cls": "separatory_funnel",
+   "group": "container",
+   "included": true,
+   "n_dets": 1,
+   "n_images": 1,
+   "mean_conf": 0.5287,
+   "max_conf": 0.5287
+  },
+  {
+   "cls_id": 18,
+   "cls": "alcohol_lamp",
+   "group": "heat",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 19,
+   "cls": "test_tube_holder",
+   "group": "other",
+   "included": false,
+   "n_dets": 4,
+   "n_images": 3,
+   "mean_conf": 0.4448,
+   "max_conf": 0.5911
+  },
+  {
+   "cls_id": 20,
+   "cls": "test_tube",
+   "group": "container",
+   "included": true,
+   "n_dets": 2,
+   "n_images": 2,
+   "mean_conf": 0.3655,
+   "max_conf": 0.3887
+  },
+  {
+   "cls_id": 21,
+   "cls": "volumetric_flask",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 22,
+   "cls": "volumetric_pipette",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 23,
+   "cls": "wash_bottle",
+   "group": "container",
+   "included": true,
+   "n_dets": 0,
+   "n_images": 0,
+   "mean_conf": null,
+   "max_conf": null
+  },
+  {
+   "cls_id": 24,
+   "cls": "weighing_bottle",
+   "group": "container",
+   "included": true,
+   "n_dets": 1,
+   "n_images": 1,
+   "mean_conf": 0.5534,
+   "max_conf": 0.5534
+  }
+ ],
+ "error_analysis": {
+  "chemeq_raw_dets_total": 27,
+  "chemeq_images_with_any_det": 21,
+  "chemeq_container_dets_total": 9,
+  "chemeq_container_images_with_det": [
+   "ehs_001_nefu_20240914_p03_000.jpeg",
+   "ehs_003_nefu_20240914_p03_004.jpeg",
+   "ehs_006_nefu_20240914_p03_009.jpeg",
+   "ehs_016_nefu_20240914_p04_020.jpeg",
+   "ehs_020_nefu_20250708_p04_011.jpeg",
+   "ehs_033_shu_2023_06_p02_002.jpeg",
+   "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+   "ehs_041_nefu_20250429_p05_017.jpeg"
+  ],
+  "chemeq_heat_dets_total": 0,
+  "chemeq_other_dets_total": 18,
+  "chemeq_other_classes_fired": [
+   "burette_stand",
+   "glass_rod",
+   "precision_balance",
+   "test_tube_holder"
+  ],
+  "chemeq_zero_gt_fp_images": [
+   "ehs_020_nefu_20250708_p04_011.jpeg",
+   "ehs_038_upc_mechatronic_2025_p03_014.jpeg"
+  ],
+  "chemeq_zero_gt_fp_count": 2,
+  "new_zero_gt_fp_images_vs_lab": [],
+  "union_conservative_zero_gt_fp_images": [
+   "ehs_020_nefu_20250708_p04_011.jpeg",
+   "ehs_038_upc_mechatronic_2025_p03_014.jpeg"
+  ],
+  "gtpos_images_with_any_chemeq_container_pred": [
+   "ehs_001_nefu_20240914_p03_000.jpeg",
+   "ehs_003_nefu_20240914_p03_004.jpeg",
+   "ehs_016_nefu_20240914_p04_020.jpeg",
+   "ehs_033_shu_2023_06_p02_002.jpeg",
+   "ehs_041_nefu_20250429_p05_017.jpeg"
+  ],
+  "gtpos_images_with_any_lab_container_pred": [
+   "ehs_003_nefu_20240914_p03_004.jpeg",
+   "ehs_028_nefu_20250929_p03_003.jpeg",
+   "ehs_033_shu_2023_06_p02_002.jpeg",
+   "ehs_035_shu_2023_06_p04_005.jpeg",
+   "ehs_045_upc_202510_p02_003.jpeg"
+  ],
+  "gtpos_images_chemeq_missed_all": [
+   "ehs_010_nefu_20240914_p04_014.jpeg",
+   "ehs_014_nefu_20240914_p04_018.jpeg",
+   "ehs_017_nefu_20250708_p03_001.jpeg",
+   "ehs_018_nefu_20250708_p03_002.jpeg",
+   "ehs_019_nefu_20250708_p03_004.jpeg",
+   "ehs_022_nefu_20250708_p04_015.jpeg",
+   "ehs_023_nefu_20250708_p04_016.jpeg",
+   "ehs_024_nefu_20250708_p04_018.jpeg",
+   "ehs_025_nefu_20250708_p04_022.jpeg",
+   "ehs_026_nefu_20250708_p04_023.jpeg",
+   "ehs_028_nefu_20250929_p03_003.jpeg",
+   "ehs_032_nefu_20250929_p05_019.jpeg",
+   "ehs_034_shu_2023_06_p03_003.jpeg",
+   "ehs_035_shu_2023_06_p04_005.jpeg",
+   "ehs_036_shu_2023_06_p04_006.jpeg",
+   "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+   "ehs_039_nefu_20250429_p03_001.jpeg",
+   "ehs_040_nefu_20250429_p04_009.jpeg",
+   "ehs_042_nefu_20250429_p05_020.jpeg",
+   "ehs_043_nefu_2021_p08_011.jpeg",
+   "ehs_045_upc_202510_p02_003.jpeg"
+  ],
+  "new_positive_images_anyhit_lab0_chem_gt0": [
+   "ehs_001_nefu_20240914_p03_000.jpeg",
+   "ehs_016_nefu_20240914_p04_020.jpeg",
+   "ehs_041_nefu_20250429_p05_017.jpeg"
+  ],
+  "new_positive_images_tp_gain_optimistic": [
+   "ehs_001_nefu_20240914_p03_000.jpeg",
+   "ehs_003_nefu_20240914_p03_004.jpeg",
+   "ehs_016_nefu_20240914_p04_020.jpeg",
+   "ehs_033_shu_2023_06_p02_002.jpeg",
+   "ehs_041_nefu_20250429_p05_017.jpeg"
+  ],
+  "new_positive_images_tp_gain_conservative": [
+   "ehs_001_nefu_20240914_p03_000.jpeg",
+   "ehs_016_nefu_20240914_p04_020.jpeg",
+   "ehs_041_nefu_20250429_p05_017.jpeg"
+  ],
+  "top_chemeq_fn_images": [
+   {
+    "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+    "contact_index": "#35",
+    "gt": 55,
+    "chemeq_pred": 0,
+    "chemeq_fn": 55
+   },
+   {
+    "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+    "contact_index": "#23",
+    "gt": 37,
+    "chemeq_pred": 0,
+    "chemeq_fn": 37
+   },
+   {
+    "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+    "contact_index": "#03",
+    "gt": 16,
+    "chemeq_pred": 1,
+    "chemeq_fn": 15
+   },
+   {
+    "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+    "contact_index": "#33",
+    "gt": 15,
+    "chemeq_pred": 1,
+    "chemeq_fn": 14
+   },
+   {
+    "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+    "contact_index": "#24",
+    "gt": 12,
+    "chemeq_pred": 0,
+    "chemeq_fn": 12
+   },
+   {
+    "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+    "contact_index": "#39",
+    "gt": 12,
+    "chemeq_pred": 0,
+    "chemeq_fn": 12
+   },
+   {
+    "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+    "contact_index": "#16",
+    "gt": 12,
+    "chemeq_pred": 2,
+    "chemeq_fn": 10
+   },
+   {
+    "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+    "contact_index": "#17",
+    "gt": 10,
+    "chemeq_pred": 0,
+    "chemeq_fn": 10
+   },
+   {
+    "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+    "contact_index": "#22",
+    "gt": 9,
+    "chemeq_pred": 0,
+    "chemeq_fn": 9
+   },
+   {
+    "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+    "contact_index": "#01",
+    "gt": 8,
+    "chemeq_pred": 1,
+    "chemeq_fn": 7
+   },
+   {
+    "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+    "contact_index": "#36",
+    "gt": 7,
+    "chemeq_pred": 0,
+    "chemeq_fn": 7
+   },
+   {
+    "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+    "contact_index": "#26",
+    "gt": 5,
+    "chemeq_pred": 0,
+    "chemeq_fn": 5
+   }
+  ],
+  "heat_positive_images": [
+   "ehs_006_nefu_20240914_p03_009.jpeg",
+   "ehs_008_nefu_20240914_p04_012.jpeg",
+   "ehs_010_nefu_20240914_p04_014.jpeg",
+   "ehs_033_shu_2023_06_p02_002.jpeg",
+   "ehs_034_shu_2023_06_p03_003.jpeg",
+   "ehs_035_shu_2023_06_p04_005.jpeg",
+   "ehs_039_nefu_20250429_p03_001.jpeg",
+   "ehs_043_nefu_2021_p08_011.jpeg"
+  ],
+  "heat_images_hit_by_chemeq": [],
+  "heat_zero_gt_images_with_chemeq_heat_pred": []
+ },
+ "sensitivity_posthoc": {
+  "mapping_variants": {
+   "primary_pre_registered": {
+    "container_classes": [
+     "beaker",
+     "buchner_funnel",
+     "conical_flask",
+     "funnel",
+     "measuring_cylinder",
+     "nessler_reagent_bottle",
+     "pipette",
+     "reagent_bottle",
+     "round_bottom_flask",
+     "round_bottom_flask_2_neck",
+     "round_bottom_flask_3_neck",
+     "separatory_funnel",
+     "test_tube",
+     "volumetric_flask",
+     "volumetric_pipette",
+     "wash_bottle",
+     "weighing_bottle"
+    ],
+    "chemeq_container": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 8,
+     "tp": 6,
+     "fp": 2,
+     "fn": 235,
+     "precision": 0.75,
+     "recall": 0.0249,
+     "f1": 0.0482,
+     "positive_images": 26,
+     "any_hit_images": 5,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 2,
+     "zero_gt_fp_count": 2
+    },
+    "union_container_optimistic": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 18,
+     "tp": 18,
+     "fp": 0,
+     "fn": 223,
+     "precision": 1.0,
+     "recall": 0.0747,
+     "f1": 0.139,
+     "positive_images": 26,
+     "any_hit_images": 8,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 0,
+     "zero_gt_fp_count": 0
+    },
+    "union_container_conservative": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 18,
+     "tp": 16,
+     "fp": 2,
+     "fn": 225,
+     "precision": 0.8889,
+     "recall": 0.0664,
+     "f1": 0.1236,
+     "positive_images": 26,
+     "any_hit_images": 8,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 2,
+     "zero_gt_fp_count": 2
+    }
+   },
+   "exclude_pipettes": {
+    "container_classes": [
+     "beaker",
+     "buchner_funnel",
+     "conical_flask",
+     "funnel",
+     "measuring_cylinder",
+     "nessler_reagent_bottle",
+     "reagent_bottle",
+     "round_bottom_flask",
+     "round_bottom_flask_2_neck",
+     "round_bottom_flask_3_neck",
+     "separatory_funnel",
+     "test_tube",
+     "volumetric_flask",
+     "wash_bottle",
+     "weighing_bottle"
+    ],
+    "chemeq_container": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 8,
+     "tp": 6,
+     "fp": 2,
+     "fn": 235,
+     "precision": 0.75,
+     "recall": 0.0249,
+     "f1": 0.0482,
+     "positive_images": 26,
+     "any_hit_images": 5,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 2,
+     "zero_gt_fp_count": 2
+    },
+    "union_container_optimistic": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 18,
+     "tp": 18,
+     "fp": 0,
+     "fn": 223,
+     "precision": 1.0,
+     "recall": 0.0747,
+     "f1": 0.139,
+     "positive_images": 26,
+     "any_hit_images": 8,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 0,
+     "zero_gt_fp_count": 0
+    },
+    "union_container_conservative": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 18,
+     "tp": 16,
+     "fp": 2,
+     "fn": 225,
+     "precision": 0.8889,
+     "recall": 0.0664,
+     "f1": 0.1236,
+     "positive_images": 26,
+     "any_hit_images": 8,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 2,
+     "zero_gt_fp_count": 2
+    }
+   },
+   "exclude_funnels_and_pipettes": {
+    "container_classes": [
+     "beaker",
+     "conical_flask",
+     "measuring_cylinder",
+     "nessler_reagent_bottle",
+     "reagent_bottle",
+     "round_bottom_flask",
+     "round_bottom_flask_2_neck",
+     "round_bottom_flask_3_neck",
+     "separatory_funnel",
+     "test_tube",
+     "volumetric_flask",
+     "wash_bottle",
+     "weighing_bottle"
+    ],
+    "chemeq_container": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 8,
+     "tp": 6,
+     "fp": 2,
+     "fn": 235,
+     "precision": 0.75,
+     "recall": 0.0249,
+     "f1": 0.0482,
+     "positive_images": 26,
+     "any_hit_images": 5,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 2,
+     "zero_gt_fp_count": 2
+    },
+    "union_container_optimistic": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 18,
+     "tp": 18,
+     "fp": 0,
+     "fn": 223,
+     "precision": 1.0,
+     "recall": 0.0747,
+     "f1": 0.139,
+     "positive_images": 26,
+     "any_hit_images": 8,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 0,
+     "zero_gt_fp_count": 0
+    },
+    "union_container_conservative": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 18,
+     "tp": 16,
+     "fp": 2,
+     "fn": 225,
+     "precision": 0.8889,
+     "recall": 0.0664,
+     "f1": 0.1236,
+     "positive_images": 26,
+     "any_hit_images": 8,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 2,
+     "zero_gt_fp_count": 2
+    }
+   },
+   "primary_alcohol_lamp_only": {
+    "heat_classes": [
+     "alcohol_lamp"
+    ],
+    "chemeq_heat": {
+     "images_evaluated": 43,
+     "gt_total": 10,
+     "pred_total": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 10,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null,
+     "positive_images": 8,
+     "any_hit_images": 0,
+     "zero_gt_images": 35,
+     "zero_gt_fp_images": 0,
+     "zero_gt_fp_count": 0
+    }
+   },
+   "alcohol_lamp_plus_calorimeter": {
+    "heat_classes": [
+     "alcohol_lamp",
+     "calorimeter"
+    ],
+    "chemeq_heat": {
+     "images_evaluated": 43,
+     "gt_total": 10,
+     "pred_total": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 10,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null,
+     "positive_images": 8,
+     "any_hit_images": 0,
+     "zero_gt_images": 35,
+     "zero_gt_fp_images": 0,
+     "zero_gt_fp_count": 0
+    }
+   },
+   "extreme_all_25_classes_as_container_diagnostic": {
+    "container_classes": [
+     "beaker",
+     "buchner_funnel",
+     "conical_flask",
+     "funnel",
+     "measuring_cylinder",
+     "nessler_reagent_bottle",
+     "pipette",
+     "reagent_bottle",
+     "round_bottom_flask",
+     "round_bottom_flask_2_neck",
+     "round_bottom_flask_3_neck",
+     "separatory_funnel",
+     "test_tube",
+     "volumetric_flask",
+     "volumetric_pipette",
+     "wash_bottle",
+     "weighing_bottle",
+     "alcohol_lamp",
+     "burette_stand",
+     "calorimeter",
+     "glass_rod",
+     "mechanical_balance",
+     "mortar_pestle",
+     "precision_balance",
+     "test_tube_holder"
+    ],
+    "note": "NOT a legitimate mapping (includes balances/stands/holders/tools); extreme bound only",
+    "chemeq_container": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 23,
+     "tp": 17,
+     "fp": 6,
+     "fn": 224,
+     "precision": 0.7391,
+     "recall": 0.0705,
+     "f1": 0.1287,
+     "positive_images": 26,
+     "any_hit_images": 12,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 6,
+     "zero_gt_fp_count": 6
+    },
+    "union_container_optimistic": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 29,
+     "tp": 29,
+     "fp": 0,
+     "fn": 212,
+     "precision": 1.0,
+     "recall": 0.1203,
+     "f1": 0.2148,
+     "positive_images": 26,
+     "any_hit_images": 15,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 0,
+     "zero_gt_fp_count": 0
+    },
+    "union_container_conservative": {
+     "images_evaluated": 37,
+     "gt_total": 241,
+     "pred_total": 33,
+     "tp": 27,
+     "fp": 6,
+     "fn": 214,
+     "precision": 0.8182,
+     "recall": 0.112,
+     "f1": 0.197,
+     "positive_images": 26,
+     "any_hit_images": 15,
+     "zero_gt_images": 11,
+     "zero_gt_fp_images": 6,
+     "zero_gt_fp_count": 6
+    }
+   }
+  },
+  "exact_only_excluding_approx": {
+   "chemeq25_container": {
+    "images_evaluated": 30,
+    "gt_total": 104,
+    "pred_total": 7,
+    "tp": 5,
+    "fp": 2,
+    "fn": 99,
+    "precision": 0.7143,
+    "recall": 0.0481,
+    "f1": 0.0901,
+    "positive_images": 19,
+    "any_hit_images": 4,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 2,
+    "zero_gt_fp_count": 2
+   },
+   "lab_items_container_recomputed": {
+    "images_evaluated": 30,
+    "gt_total": 104,
+    "pred_total": 8,
+    "tp": 6,
+    "fp": 2,
+    "fn": 98,
+    "precision": 0.75,
+    "recall": 0.0577,
+    "f1": 0.1072,
+    "positive_images": 19,
+    "any_hit_images": 3,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 2,
+    "zero_gt_fp_count": 2
+   },
+   "union_container_optimistic": {
+    "images_evaluated": 30,
+    "gt_total": 104,
+    "pred_total": 11,
+    "tp": 11,
+    "fp": 0,
+    "fn": 93,
+    "precision": 1.0,
+    "recall": 0.1058,
+    "f1": 0.1914,
+    "positive_images": 19,
+    "any_hit_images": 6,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_count": 0
+   },
+   "union_container_conservative": {
+    "images_evaluated": 30,
+    "gt_total": 104,
+    "pred_total": 12,
+    "tp": 10,
+    "fp": 2,
+    "fn": 94,
+    "precision": 0.8333,
+    "recall": 0.0962,
+    "f1": 0.1725,
+    "positive_images": 19,
+    "any_hit_images": 6,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 2,
+    "zero_gt_fp_count": 2
+   },
+   "n_images_exact": 30,
+   "gt_total_exact": 104,
+   "n_images_approx": 7,
+   "gt_total_approx": 137,
+   "approx_image_names": [
+    "ehs_017_nefu_20250708_p03_001.jpeg",
+    "ehs_023_nefu_20250708_p04_016.jpeg",
+    "ehs_026_nefu_20250708_p04_023.jpeg",
+    "ehs_033_shu_2023_06_p02_002.jpeg",
+    "ehs_034_shu_2023_06_p03_003.jpeg",
+    "ehs_035_shu_2023_06_p04_005.jpeg",
+    "ehs_039_nefu_20250429_p03_001.jpeg"
+   ]
+  }
+ },
+ "go_line": {
+  "pre_registered": true,
+  "rule_text": "联合容器 R≥15% 且新增≥3 张正例图，零GT FP≤1；否则关闭/转域微调。",
+  "operationalization": {
+   "union_recall": "micro R = TP/(TP+FN) with TP=min(pred,gt) on 37 container-numeric images (GT=241). Primary decision uses CONSERVATIVE union p_cons=max(lab_pred, chemeq_pred); optimistic p_opt=min(gt, lab_pred+chemeq_pred) is also reported. If only optimistic clears 15% while conservative does not, decision is NO-GO (bound-sensitive, unconfirmed).",
+   "new_positive_images": "GT container-positive images where lab_items had 0 container predictions and chemeq25 has ≥1 container prediction (image-level any-hit newly added by chemeq). Also reported: images where pessimistic/optimistic union TP exceeds lab TP (count gains).",
+   "zero_gt_fp": "Primary admission check applies to the new chemeq25 lane on the 11 zero-container-GT images: (a) number of zero-GT images with any chemeq25 container prediction ≤1 AND (b) total chemeq25 FP boxes on zero-GT images ≤1. Also reported separately: new zero-GT FP images vs lab, and union-conservative zero-GT FP images/boxes (which already include lab's 2 baseline zero-GT FPs #20/#38). Alternative decision if zero-GT FP≤1 is required of the union total is reported as decision_if_union_total_zero_gt_fp_required."
+  },
+  "checks": {
+   "union_container_recall_conservative_ge_0.15": false,
+   "union_container_recall_optimistic_ge_0.15": false,
+   "new_positive_images_anyhit_ge_3": true,
+   "new_positive_images_tp_gain_conservative_ge_3": true,
+   "new_positive_images_tp_gain_optimistic_ge_3": true,
+   "chemeq_zero_gt_fp_images_le_1": false,
+   "chemeq_zero_gt_fp_count_le_1": false,
+   "new_zero_gt_fp_images_le_1": true,
+   "union_conservative_zero_gt_fp_images_le_1": false,
+   "union_conservative_zero_gt_fp_count_le_1": false
+  },
+  "primary_checks": [
+   "union_container_recall_conservative_ge_0.15",
+   "new_positive_images_anyhit_ge_3",
+   "chemeq_zero_gt_fp_images_le_1",
+   "chemeq_zero_gt_fp_count_le_1"
+  ],
+  "primary_checks_pass": false,
+  "union_total_zero_gt_fp_checks": [
+   "union_container_recall_conservative_ge_0.15",
+   "new_positive_images_anyhit_ge_3",
+   "union_conservative_zero_gt_fp_images_le_1",
+   "union_conservative_zero_gt_fp_count_le_1"
+  ],
+  "union_total_zero_gt_fp_checks_pass": false,
+  "decision": "NO-GO",
+  "decision_if_union_total_zero_gt_fp_required": "NO-GO",
+  "route": "按预注册关闭 chemeq25 作为 A3 容器/热源直推 lane 并转真实 EHS 域微调/对象级标注；不作为默认、不进入验收。"
+ },
+ "limits": [
+  "仅场景计数粗评：逐图 TP=min(pred,gt)、FP=max(pred-gt,0)、FN=max(gt-pred,0)，再 micro 求和。没有对象级 GT 框，未算 bbox IoU/mAP/AP，不评估定位或重复框质量；计数可“算术相等”而不是同一对象。不是验收。",
+  "非盲 A3 dev 子集：用户微信单标数值（single_user_wechat / approx_user_wechat），7 行容器为≈近似估计（#17,#23,#26,#33,#34,#35,#39）；无双标/仲裁；blind_v1/blind_v2 未读未碰。不是泛化估计、不是盲测验收。",
+  "联合严禁假去重：lab_items lane JSON 只有 {cls,conf,group}、没有 bbox 坐标；chemeq25 有 bbox 但没有对象级 GT 或跨 lane 框匹配。乐观 p_opt=min(gt, lab+chemeq) 假设零重叠且 chemeq 命中全为真（FP=0 是构造结果）；保守 p_cons=max(lab, chemeq) 假设最大重叠。真实 distinct 数未知，仅在这两个启发式界之间；原始和只作诊断。",
+  "热源：仅 8 张正例图上的 10 个 GT（35 张零热源图），单一加热类 alcohol_lamp；active_heat_visible 未评测；无温度/是否在加热状态推断；零GT零误报对特异性证据很弱。",
+  "选集：容器 unknown 行 #02/#04/#05/#06/#07/#12/#13 不进容器指标（其中 6 行仍进热源评估）；#04/#15 无数值标签整行排除。容器 GT=241 覆盖 37 图；热源 GT=10 覆盖 43 图。",
+  "标签只是 dev 标；chemeq25 为 25 类合成域 ChemEq25 检测器；上表类别映射精确且运行时校验，但未审计其训练数据语义/合成到真实域差距。post-hoc 敏感性仅诊断，不用于 Go 判据、非调参。",
+  "零 API、只读本地推理；未调阈值、未训练、未改默认、未碰 blind、未 git commit/push。"
+ ]
+}

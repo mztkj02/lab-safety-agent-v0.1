@@ -1,0 +1,1309 @@
+{
+  "schema": "a3-openvocab-world-probe-v1",
+  "generated_at": "2026-12-19T06:14:44+00:00",
+  "task": "task-64 A3 open-vocab YOLO-World v2 small zero-shot pilot",
+  "scope": "43 numeric-label realEHS dev images (37 container/43 heat; 7 approx container rows included); non-blind dev, scene-count coarse only, NOT bbox mAP/acceptance; no training, no threshold tuning, no blind_v1/v2, no default change.",
+  "weight": {
+    "path": "D:\\XHHinfo\\tmp\\yolov8s-worldv2.pt",
+    "source_url": "https://gh-proxy.com/https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8s-worldv2.pt",
+    "bytes": 25923032,
+    "sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+    "model": "YOLOWorld yolov8s-worldv2.pt",
+    "ultralytics": "8.4.226"
+  },
+  "config": {
+    "classes": [
+      "reagent bottle",
+      "glass bottle",
+      "chemical bottle",
+      "beaker",
+      "flask",
+      "test tube",
+      "graduated cylinder",
+      "alcohol lamp",
+      "hot plate",
+      "heating mantle",
+      "bunsen burner"
+    ],
+    "container_classes": [
+      "reagent bottle",
+      "glass bottle",
+      "chemical bottle",
+      "beaker",
+      "flask",
+      "test tube",
+      "graduated cylinder"
+    ],
+    "heat_classes": [
+      "alcohol lamp",
+      "hot plate",
+      "heating mantle",
+      "bunsen burner"
+    ],
+    "conf": 0.25,
+    "imgsz": 640,
+    "device": "cpu",
+    "iou_ultralytics": 0.7,
+    "cross_class_nms_iou": 0.5,
+    "max_det": 300
+  },
+  "load_seconds": 0.03,
+  "inference_seconds_total": 2.59,
+  "metrics": {
+    "container": {
+      "images_evaluated": 37,
+      "gt_total": 241,
+      "pred_total": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 240,
+      "precision": 1.0,
+      "recall": 0.0041,
+      "f1": 0.0083,
+      "positive_images": 26,
+      "any_hit_images": 1,
+      "zero_gt_fp_images": 0,
+      "zero_gt_fp_count": 0
+    },
+    "heat": {
+      "images_evaluated": 43,
+      "gt_total": 10,
+      "pred_total": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333,
+      "positive_images": 8,
+      "any_hit_images": 2,
+      "zero_gt_fp_images": 0,
+      "zero_gt_fp_count": 0
+    }
+  },
+  "buckets_container": [
+    {
+      "bucket": "0-0",
+      "images": 11,
+      "gt": 0.0,
+      "pred": 0,
+      "tp": 0,
+      "recall": null
+    },
+    {
+      "bucket": "1-3",
+      "images": 10,
+      "gt": 26.0,
+      "pred": 0,
+      "tp": 0,
+      "recall": 0.0
+    },
+    {
+      "bucket": "4-10",
+      "images": 9,
+      "gt": 56.0,
+      "pred": 0,
+      "tp": 0,
+      "recall": 0.0
+    },
+    {
+      "bucket": "11-+",
+      "images": 7,
+      "gt": 159.0,
+      "pred": 1,
+      "tp": 1,
+      "recall": 0.0063
+    }
+  ],
+  "raw_class_counts": {
+    "hot plate": 1,
+    "glass bottle": 2,
+    "alcohol lamp": 1
+  },
+  "per_image": [
+    {
+      "contact_index": "#01",
+      "image_id": "ehs_001_nefu_20240914_p03_000",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "gt_container": 8.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 8.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 8
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#02",
+      "image_id": "ehs_002_nefu_20240914_p03_003",
+      "image": "ehs_002_nefu_20240914_p03_003.jpeg",
+      "gt_container": null,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#03",
+      "image_id": "ehs_003_nefu_20240914_p03_004",
+      "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+      "gt_container": 16.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 16.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 16
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#05",
+      "image_id": "ehs_005_nefu_20240914_p03_007",
+      "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+      "gt_container": null,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#06",
+      "image_id": "ehs_006_nefu_20240914_p03_009",
+      "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+      "gt_container": null,
+      "gt_heat": 1.0,
+      "approx_container": false,
+      "detections_raw_n": 1,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 1,
+      "dets_container": [],
+      "dets_heat": [
+        {
+          "cls": "hot plate",
+          "cls_id": 8,
+          "conf": 0.3101,
+          "xyxy": [
+            91.6,
+            61.4,
+            185.4,
+            92.2
+          ],
+          "group": "heat"
+        }
+      ],
+      "gt_key_heat": 1.0,
+      "heat": {
+        "pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#07",
+      "image_id": "ehs_007_nefu_20240914_p03_010",
+      "image": "ehs_007_nefu_20240914_p03_010.jpeg",
+      "gt_container": null,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 1,
+      "detections_container_nms_n": 1,
+      "detections_heat_nms_n": 0,
+      "dets_container": [
+        {
+          "cls": "glass bottle",
+          "cls_id": 1,
+          "conf": 0.3256,
+          "xyxy": [
+            374.2,
+            51.4,
+            457.6,
+            207.4
+          ],
+          "group": "container"
+        }
+      ],
+      "dets_heat": [],
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#08",
+      "image_id": "ehs_008_nefu_20240914_p04_012",
+      "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 1.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 1.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    {
+      "contact_index": "#09",
+      "image_id": "ehs_009_nefu_20240914_p04_013",
+      "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#10",
+      "image_id": "ehs_010_nefu_20240914_p04_014",
+      "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+      "gt_container": 3.0,
+      "gt_heat": 1.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 3.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "gt_key_heat": 1.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    {
+      "contact_index": "#11",
+      "image_id": "ehs_011_nefu_20240914_p04_015",
+      "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#12",
+      "image_id": "ehs_012_nefu_20240914_p04_016",
+      "image": "ehs_012_nefu_20240914_p04_016.jpeg",
+      "gt_container": null,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#13",
+      "image_id": "ehs_013_nefu_20240914_p04_017",
+      "image": "ehs_013_nefu_20240914_p04_017.jpeg",
+      "gt_container": null,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#14",
+      "image_id": "ehs_014_nefu_20240914_p04_018",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "gt_container": 4.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 4.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#16",
+      "image_id": "ehs_016_nefu_20240914_p04_020",
+      "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+      "gt_container": 12.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 12.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 12
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#17",
+      "image_id": "ehs_017_nefu_20250708_p03_001",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "gt_container": 10.0,
+      "gt_heat": 0.0,
+      "approx_container": true,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 10.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#18",
+      "image_id": "ehs_018_nefu_20250708_p03_002",
+      "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+      "gt_container": 3.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 3.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#19",
+      "image_id": "ehs_019_nefu_20250708_p03_004",
+      "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+      "gt_container": 2.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 2.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#20",
+      "image_id": "ehs_020_nefu_20250708_p04_011",
+      "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#21",
+      "image_id": "ehs_021_nefu_20250708_p04_014",
+      "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#22",
+      "image_id": "ehs_022_nefu_20250708_p04_015",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "gt_container": 9.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 9.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 9
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#23",
+      "image_id": "ehs_023_nefu_20250708_p04_016",
+      "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+      "gt_container": 37.0,
+      "gt_heat": 0.0,
+      "approx_container": true,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 37.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 37
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#24",
+      "image_id": "ehs_024_nefu_20250708_p04_018",
+      "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+      "gt_container": 12.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 12.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 12
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#25",
+      "image_id": "ehs_025_nefu_20250708_p04_022",
+      "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+      "gt_container": 2.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 2.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#26",
+      "image_id": "ehs_026_nefu_20250708_p04_023",
+      "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+      "gt_container": 5.0,
+      "gt_heat": 0.0,
+      "approx_container": true,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 5.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#27",
+      "image_id": "ehs_027_nefu_20250929_p03_002",
+      "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#28",
+      "image_id": "ehs_028_nefu_20250929_p03_003",
+      "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+      "gt_container": 3.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 3.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#29",
+      "image_id": "ehs_029_nefu_20250929_p04_011",
+      "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#30",
+      "image_id": "ehs_030_nefu_20250929_p04_013",
+      "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#31",
+      "image_id": "ehs_031_nefu_20250929_p05_018",
+      "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#32",
+      "image_id": "ehs_032_nefu_20250929_p05_019",
+      "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+      "gt_container": 2.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 2.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#33",
+      "image_id": "ehs_033_shu_2023_06_p02_002",
+      "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+      "gt_container": 15.0,
+      "gt_heat": 1.0,
+      "approx_container": true,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 15.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 15
+      },
+      "gt_key_heat": 1.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    {
+      "contact_index": "#34",
+      "image_id": "ehs_034_shu_2023_06_p03_003",
+      "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+      "gt_container": 3.0,
+      "gt_heat": 1.0,
+      "approx_container": true,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 3.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "gt_key_heat": 1.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    {
+      "contact_index": "#35",
+      "image_id": "ehs_035_shu_2023_06_p04_005",
+      "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+      "gt_container": 55.0,
+      "gt_heat": 1.0,
+      "approx_container": true,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 55.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 55
+      },
+      "gt_key_heat": 1.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1
+      }
+    },
+    {
+      "contact_index": "#36",
+      "image_id": "ehs_036_shu_2023_06_p04_006",
+      "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+      "gt_container": 7.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 7.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#37",
+      "image_id": "ehs_037_upc_mechatronic_2025_p02_008",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "gt_container": 4.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 4.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#38",
+      "image_id": "ehs_038_upc_mechatronic_2025_p03_014",
+      "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#39",
+      "image_id": "ehs_039_nefu_20250429_p03_001",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "gt_container": 12.0,
+      "gt_heat": 1.0,
+      "approx_container": true,
+      "detections_raw_n": 2,
+      "detections_container_nms_n": 1,
+      "detections_heat_nms_n": 1,
+      "dets_container": [
+        {
+          "cls": "glass bottle",
+          "cls_id": 1,
+          "conf": 0.5485,
+          "xyxy": [
+            126.4,
+            242.2,
+            158.0,
+            298.1
+          ],
+          "group": "container"
+        }
+      ],
+      "dets_heat": [
+        {
+          "cls": "alcohol lamp",
+          "cls_id": 7,
+          "conf": 0.2592,
+          "xyxy": [
+            34.6,
+            0.0,
+            89.1,
+            44.3
+          ],
+          "group": "heat"
+        }
+      ],
+      "gt_key_container": 12.0,
+      "container": {
+        "pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 11
+      },
+      "gt_key_heat": 1.0,
+      "heat": {
+        "pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#40",
+      "image_id": "ehs_040_nefu_20250429_p04_009",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "gt_container": 4.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 4.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#41",
+      "image_id": "ehs_041_nefu_20250429_p05_017",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "gt_container": 3.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 3.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#42",
+      "image_id": "ehs_042_nefu_20250429_p05_020",
+      "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+      "gt_container": 5.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 5.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#43",
+      "image_id": "ehs_043_nefu_2021_p08_011",
+      "image": "ehs_043_nefu_2021_p08_011.jpeg",
+      "gt_container": 3.0,
+      "gt_heat": 3.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 3.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      "gt_key_heat": 3.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      }
+    },
+    {
+      "contact_index": "#44",
+      "image_id": "ehs_044_bucea_2025_p06_022",
+      "image": "ehs_044_bucea_2025_p06_022.jpeg",
+      "gt_container": 0.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 0.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    {
+      "contact_index": "#45",
+      "image_id": "ehs_045_upc_202510_p02_003",
+      "image": "ehs_045_upc_202510_p02_003.jpeg",
+      "gt_container": 2.0,
+      "gt_heat": 0.0,
+      "approx_container": false,
+      "detections_raw_n": 0,
+      "detections_container_nms_n": 0,
+      "detections_heat_nms_n": 0,
+      "dets_container": [],
+      "dets_heat": [],
+      "gt_key_container": 2.0,
+      "container": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2
+      },
+      "gt_key_heat": 0.0,
+      "heat": {
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  ],
+  "go_checks": {
+    "container_recall>=0.60": false,
+    "bucket_4_10_recall>=0.50": false,
+    "heat_hits>=5_of_10": false,
+    "zero_gt_container_fp<=1": true,
+    "sampled_box_validity>=0.80": null
+  },
+  "go_decision": "NO-GO",
+  "limits": [
+    "Open-vocab prompt/class wording and model size sensitive; only yolov8s-worldv2 small tested; default conf0.25 no tuning; single run CPU.",
+    "Scene-count coarse eval (TP=min(pred,gt)); no object-level GT boxes; no bbox IoU/mAP; 7 approximate container GT rows; non-blind dev single-label; not acceptance.",
+    "No training; weights downloaded locally via gh-proxy; no model-service API; no blind_v1/v2; no defaults changed."
+  ]
+}
