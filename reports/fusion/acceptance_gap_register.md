@@ -44,3 +44,6 @@
 - **blind_v2内部快照**：严格协议gold frozen0行合格；已封版本化内部快照 v20261219_provisional_human_override（147行、非金标、源授权147 pending、human43/147、104 provisional-only、7 human detail missing、0097 conflict_pending；is_gold=false/blind_metric_eligible=false）；不生成协议frozen_labels/freeze_manifest。**0097冲突仍待用户一句确认**（hard25=no vs no_label=partial）。
 - **swarm新工具/修复**：A4 gateway bug4项已修（字符串false配置/空second/非法risk_candidates/幂等enforce；244 adversarial tests+27 gateway=271 pass；A4回放totals不变、union13候选=human11/reentry2、confirmed0）；guard置信门+abstention回放26 tests/20帧：clean v2候选槽4R/0H→1R/3H、021/042→no_candidate_with_abstention、A4 IND 7R/6H→3R/10H、006 ppe highconf仍reentry、confirmed0不变；A2 rule evaluator41 tests shadow-only；A3微信录入CLI48 tests；clean-v2 postmortem维持stop_no_expansion。
 - **回归/回滚**：主树1918 passed/2 skipped/2 xfailed；干净worktree HEAD b5dcab7 1917 passed/3 skipped/2 xfailed exit0；当前仅A4 normal30 script/reports追加（无src/tests变更）。整体**仍NO-GO**。
+
+
+- **14:25 零样本二路补充**：chemeq25全43容器单lane R2.49%（联合乐观7.47/保守6.64%），YOLO-World预注册prompt容器R0.41%/热源20%；均NO-GO。Post-hoc通用bottle/glassware prompt可把YW容器拉到R26.56%（TP64/FN177，anyhit18/26），联合乐观53.9%/保守38.2%仍<60% Go线；属于dev标签选prompt的post-hoc诊断，不可当验收/收益。下一步真实EHS对象级bbox+域微调。

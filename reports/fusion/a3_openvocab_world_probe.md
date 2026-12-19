@@ -74,3 +74,113 @@
 | #43 | ehs_043_nefu_2021_p08_011.jpeg | 3.0 | 0 | 3.0 | 0 |
 | #44 | ehs_044_bucea_2025_p06_022.jpeg | 0.0 | 0 | 0.0 | 0 |
 | #45 | ehs_045_upc_202510_p02_003.jpeg | 2.0 | 0 | 0.0 | 0 |
+
+## Post-hoc prompt敏感性诊断（仅诊断，不替换预注册NO-GO）
+
+```json
+{
+  "broad_bottle": {
+    "classes": [
+      "bottle",
+      "jar",
+      "vial",
+      "glass bottle",
+      "plastic bottle",
+      "beaker",
+      "flask",
+      "test tube",
+      "cylinder",
+      "alcohol lamp",
+      "hot plate",
+      "burner",
+      "flame"
+    ],
+    "raw": {
+      "bottle": 89,
+      "hot plate": 1,
+      "jar": 1,
+      "alcohol lamp": 1
+    },
+    "container_tp": 60,
+    "container_neg_pred": 62,
+    "heat_tp": 2,
+    "heat_pred": 2,
+    "anyhit_container_images": 18,
+    "anyhit_heat_images": 2
+  },
+  "lab_terms": {
+    "classes": [
+      "laboratory glassware",
+      "chemical container",
+      "reagent container",
+      "storage bottle",
+      "bottle",
+      "jar",
+      "beaker",
+      "flask",
+      "alcohol lamp",
+      "hot plate"
+    ],
+    "raw": {
+      "storage bottle": 39,
+      "bottle": 76,
+      "hot plate": 1,
+      "jar": 1,
+      "alcohol lamp": 1
+    },
+    "container_tp": 73,
+    "container_neg_pred": 83,
+    "heat_tp": 2,
+    "heat_pred": 2,
+    "anyhit_container_images": 19,
+    "anyhit_heat_images": 2
+  },
+  "short_11": {
+    "classes": [
+      "bottle",
+      "glass bottle",
+      "reagent bottle",
+      "beaker",
+      "flask",
+      "test tube",
+      "cylinder",
+      "alcohol lamp",
+      "hot plate",
+      "heating mantle",
+      "burner"
+    ],
+    "raw": {
+      "bottle": 88,
+      "hot plate": 1,
+      "alcohol lamp": 1
+    },
+    "container_tp": 59,
+    "container_neg_pred": 61,
+    "heat_tp": 2,
+    "heat_pred": 2,
+    "anyhit_container_images": 18,
+    "anyhit_heat_images": 2
+  }
+}
+```
+
+## Post-hoc联合诊断（不替换预注册NO-GO）
+
+- YOLO-World lab_terms容器 NMS：R26.56%，anyhit18/26。与既有lab_items、COCO proxy的每图预测做**乐观/保守联合**（COCO无bbox不能跨模型去重）：
+
+```json
+{
+  "union_optimistic": {
+    "tp": 130,
+    "gt": 241,
+    "recall": 0.5394
+  },
+  "union_conservative": {
+    "tp": 92,
+    "gt": 241,
+    "recall": 0.3817
+  }
+}
+```
+
+- 乐观=min(gt,lab+coco+yw)（严重高估上限），保守=min(gt,max(lab,coco,yw))；两界均远低于Go线60%容器召回；热源仍2/10。仅post-hoc诊断；继续不作默认/不验收。

@@ -1305,5 +1305,89 @@
     "Open-vocab prompt/class wording and model size sensitive; only yolov8s-worldv2 small tested; default conf0.25 no tuning; single run CPU.",
     "Scene-count coarse eval (TP=min(pred,gt)); no object-level GT boxes; no bbox IoU/mAP; 7 approximate container GT rows; non-blind dev single-label; not acceptance.",
     "No training; weights downloaded locally via gh-proxy; no model-service API; no blind_v1/v2; no defaults changed."
-  ]
+  ],
+  "prompt_sensitivity_posthoc": {
+    "broad_bottle": {
+      "classes": [
+        "bottle",
+        "jar",
+        "vial",
+        "glass bottle",
+        "plastic bottle",
+        "beaker",
+        "flask",
+        "test tube",
+        "cylinder",
+        "alcohol lamp",
+        "hot plate",
+        "burner",
+        "flame"
+      ],
+      "raw": {
+        "bottle": 89,
+        "hot plate": 1,
+        "jar": 1,
+        "alcohol lamp": 1
+      },
+      "container_tp": 60,
+      "container_neg_pred": 62,
+      "heat_tp": 2,
+      "heat_pred": 2,
+      "anyhit_container_images": 18,
+      "anyhit_heat_images": 2
+    },
+    "lab_terms": {
+      "classes": [
+        "laboratory glassware",
+        "chemical container",
+        "reagent container",
+        "storage bottle",
+        "bottle",
+        "jar",
+        "beaker",
+        "flask",
+        "alcohol lamp",
+        "hot plate"
+      ],
+      "raw": {
+        "storage bottle": 39,
+        "bottle": 76,
+        "hot plate": 1,
+        "jar": 1,
+        "alcohol lamp": 1
+      },
+      "container_tp": 73,
+      "container_neg_pred": 83,
+      "heat_tp": 2,
+      "heat_pred": 2,
+      "anyhit_container_images": 19,
+      "anyhit_heat_images": 2
+    },
+    "short_11": {
+      "classes": [
+        "bottle",
+        "glass bottle",
+        "reagent bottle",
+        "beaker",
+        "flask",
+        "test tube",
+        "cylinder",
+        "alcohol lamp",
+        "hot plate",
+        "heating mantle",
+        "burner"
+      ],
+      "raw": {
+        "bottle": 88,
+        "hot plate": 1,
+        "alcohol lamp": 1
+      },
+      "container_tp": 59,
+      "container_neg_pred": 61,
+      "heat_tp": 2,
+      "heat_pred": 2,
+      "anyhit_container_images": 18,
+      "anyhit_heat_images": 2
+    }
+  }
 }
