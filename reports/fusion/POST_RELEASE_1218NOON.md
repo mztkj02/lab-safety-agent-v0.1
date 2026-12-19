@@ -524,3 +524,7 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **policy gate × A4**（`scripts/policy_gate_on_a4_r748.py` + `policy_gate_on_a4_r748.json/.md`；shadow Only；文本规则启发映射，缺字段留空→human）：
   * normal30 28槽（22帧）→**risk_candidate4/human_review8/suppressed16**；frame-level: risk_candidate4/human_review8/suppressed10? (see json)；与Kimi normal30参考22候选帧**一致20/22=90.91%**：Kimi any_true_risk4→gate risk_candidate4全中；Kimi误报12→gate suppressed10+human_review2（067/071保守人审）；Kimi human_review6→gate human_review6。按类型：PPE 4→1risk/3suppressed；reagent22→3risk/8human/11suppressed；spill2→2suppressed。
   * 其他tags（无Kimi对照）：pos_a4 7槽→0 risk/6 human/1 suppressed；norm_a4 6→0/3/3；pos_sh3→0/3/0；norm_sh4→1/1/2。**pos_a4正例参考几乎全落人审→映射字段缺失/过保守，不能当召回gate，不可部署**；需结构化证据提取/预注册独立测试。non-default/非验收/非FPR/非召回证据。
+
+
+### 21:50 修正：adapter agg frames_by_decision按tag过滤
+- 之前`frames_by_decision`跨tag混算(37帧)；已修脚本重跑。normal30 22候选帧 frame-level：按json `gate_by_tag.normal30.frames_by_decision`（risk/human/suppressed）；slots risk4/human8/suppressed16与Kimi一致20/22不变。

@@ -174,13 +174,13 @@ def main():
             "confirmed_findings": res.get("confirmed_findings", 0),
         })
 
-    def agg(rows):
+    def agg(tag, rows):
         return {
             "slots": len(rows),
             "slots_by_decision": dict(Counter(r["gate_decision"] for r in rows)),
             "slots_by_risk_type": {rt: dict(Counter(r["gate_decision"] for r in rows if r["risk_type"] == rt)) for rt in sorted(set(r["risk_type"] for r in rows))},
             "candidate_frames": len(set(r["sample_id"] for r in rows)),
-            "frames_by_decision": dict(Counter(fr["gate_frame_decision"] for fr in frames.values())),
+            "frames_by_decision": dict(Counter(fr["gate_frame_decision"] for fr in frames.values() if fr["tag"] == tag)),
             "frames_by_risk_type": {rt: dict(Counter(r["gate_decision"] for r in rows if r["risk_type"] == rt)) for rt in sorted(set(r["risk_type"] for r in rows))},
         }
 
@@ -223,7 +223,7 @@ def main():
     exact = sum(v for (k, g), v in confusion.items() if k == g)
     summary = {
         "baseline_all_A4_candidates_tags": dict(Counter(r["tag"] for r in out_rows)),
-        "gate_by_tag": {tag: agg(rows) for tag, rows in by_tag.items()},
+        "gate_by_tag": {tag: agg(tag, rows) for tag, rows in by_tag.items()},
         "normal30_kimi_reference": {
             "kimi_summary": kimi.get("summary", {}).get("candidate_frame_policy_verdicts"),
             "compared_frames": len(compare_ids),
