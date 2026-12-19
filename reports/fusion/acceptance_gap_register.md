@@ -85,3 +85,5 @@
 - **17:55 学生阈值诊断**：conf0.6最佳F1.698(P77.1/R63.8/零GT1/3)<COCO-s基线.711(P100/R55.2/零GT0)；0.7 P85.7/R51.7/F1.645/零GT0；post-hoc留出选阈；学生仍拒绝、蒸馏无明确收益。
 
 - **18:10 上采样重审**：unclear10→true1/false1/unclear8；合并24框true13/false3/unclear8；清晰16框valid81.25%，全体24框54.17%→仍不能宣称validity≥80%；需用户bbox确认。
+
+- **18:30 bbox录入工具**：13 tests通过；支持是/不是/重复/不确定/范围/全部/漏N个；unspecified/invalid/conflicts/unparsed→needs_review；漏报计数一致性校验；dry-run默认；全量1931 passed/2skip/2xf；等用户回复直接apply。

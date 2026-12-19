@@ -251,3 +251,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 对24框预审中unclear10框做2.5×Lanczos上采样（JPEG）同prompt重问CommandCode V4.1 Flash：10/10 ok parse；新结果true1(#16 b8)、false1(#41 b2粉红塑料袋)、unclear8。
 - 合并24框：**true13 / false3 / unclear8** → 清晰可判16框valid **13/16=81.25%**（≥80%）；**全体24框valid 13/24=54.17%**（8仍低清unclear）。→仍**不能宣称“validity≥80%”全eligible**；AI预审≠人审；必须用户bbox确认V2小表。V2容器计数Go三子项保持，heat/validity/独立验证未达→整体NO-GO；不训练/不改默认。
 - 产物 `v2_bbox_upscale_followup.py` + `v2_bbox_semantic_upscale_followup.json/.md` + work/upscaled（10 jpg）；原 `v2_bbox_semantic_ai_audit`不变（无人工金标）。
+
+
+## 18:10–18:30 对象级bbox人工确认自动录入工具（round733）
+- 新增 `scripts/record_bbox_confirmations.py` + `tests/test_record_bbox_confirmations.py` **13 passed** + `a3_bbox_confirmation_tool.md`：解析微信式编号回复（1、2是/1-3是/不是/重复/不确定/全部是/漏N个），只记明确人工确认；未提及提案列unspecified、越界invalid、冲突conflicts、无法解析unparsed→needs_review；漏报数量与之前GT容器数一致性校验（相等complete/不等count_mismatch）；默认dry-run、--apply写 `a3_bbox_human_confirmations.json`、已有#需--overwrite；不改提案/GT/训练/默认。
+- dry-run真实提案样例：#19“1、2是”→confirmed[1,2]；#28“1、2是，漏1个”→complete（2+1=3）；#42“1,2,3是,4不是,漏1个”→3+1≠5 flagged needs_review；未apply任何示例。测试13+全量回归 **1931 passed / 2 skipped / 2 xfailed**（新增13 tests；50.37s）。
+- 等用户V2 bbox小表回复后直接 `--text/--text-file --apply` 落人工确认记录，再进入对象级GT/微调；仍非gold/非验收。
