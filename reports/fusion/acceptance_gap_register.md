@@ -87,3 +87,5 @@
 - **18:10 上采样重审**：unclear10→true1/false1/unclear8；合并24框true13/false3/unclear8；清晰16框valid81.25%，全体24框54.17%→仍不能宣称validity≥80%；需用户bbox确认。
 
 - **18:30 bbox录入工具**：13 tests通过；支持是/不是/重复/不确定/范围/全部/漏N个；unspecified/invalid/conflicts/unparsed→needs_review；漏报计数一致性校验；dry-run默认；全量1931 passed/2skip/2xf；等用户回复直接apply。
+
+- **18:45 COCO-s多尺度并集**：640+960 R59.34/P96.62/零GT0；640+960+1280 R63.07/P94.41/F1.7562/零GT0/buckets46.2/33.9/76.1（4–10桶<50）；延迟~3×估554ms检测→离线高精度候选；仓内无真实EHS对象bbox可复用→等人工框。

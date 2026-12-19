@@ -257,3 +257,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 新增 `scripts/record_bbox_confirmations.py` + `tests/test_record_bbox_confirmations.py` **13 passed** + `a3_bbox_confirmation_tool.md`：解析微信式编号回复（1、2是/1-3是/不是/重复/不确定/全部是/漏N个），只记明确人工确认；未提及提案列unspecified、越界invalid、冲突conflicts、无法解析unparsed→needs_review；漏报数量与之前GT容器数一致性校验（相等complete/不等count_mismatch）；默认dry-run、--apply写 `a3_bbox_human_confirmations.json`、已有#需--overwrite；不改提案/GT/训练/默认。
 - dry-run真实提案样例：#19“1、2是”→confirmed[1,2]；#28“1、2是，漏1个”→complete（2+1=3）；#42“1,2,3是,4不是,漏1个”→3+1≠5 flagged needs_review；未apply任何示例。测试13+全量回归 **1931 passed / 2 skipped / 2 xfailed**（新增13 tests；50.37s）。
 - 等用户V2 bbox小表回复后直接 `--text/--text-file --apply` 落人工确认记录，再进入对象级GT/微调；仍非gold/非验收。
+
+
+## 18:30–18:45 COCO-s单模型多尺度框并集（离线）+ 真实EHS对象框资产盘点
+- 仓内真实EHS资产盘点：`data/real_ehs_curated`45图、`real_ehs_upc_2025`21、`blind_v2`147候选、`blind_v1`19（禁跑）；**无真实EHS对象级bbox标注可复用**（仅scene计数labels/无框）；因此对象GT仍必须来自人工bbox确认。
+- 用已有COCO-s@640/960/1280逐图框离线NMS0.5并集（无新推理；post-hoc dev，非验收）：640+960 TP143/FP5/FN98 P96.62%/R59.34%/F1.7352 anyhit19/zeroGT0；960+1280 R60.58/P94.19/F1.7374/zeroGT0；**640+960+1280 TP152/FP9/FN89 P94.41%/R63.07%/F1.7562/anyhit19/零GT0，buckets46.15/33.93/76.10**。
+- 结论：多尺度单模型并集R63.07/P94.41优于切块full+2x2(P83.4)且0误出，但4–10桶33.9<50、检测延迟~3×（估~554ms→1.8FPS检测only）→仅离线高精度候选，不作流式默认；@640仍操作最佳。报告 `a3_coco_s_multiscale_union_probe.md/json`。
