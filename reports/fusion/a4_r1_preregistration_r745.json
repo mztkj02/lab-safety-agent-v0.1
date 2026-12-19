@@ -1,0 +1,1052 @@
+{
+  "schema": "a4-r1-prereg-eval-v1",
+  "generated_at": "2026-12-19T12:06:38Z",
+  "mode": {
+    "dry_run": true,
+    "label": "POST_HOC_DRY_RUN_NOT_VALIDATION"
+  },
+  "study": {
+    "title": "A4 R1 reagent-label-basis gate preregistered validation (r745)",
+    "protocol": "reports/fusion/a4_r1_preregistration_r745.md",
+    "gate_definition_file": "scripts/a4_normal_candidate_policy_r743.py",
+    "gate_definition_sha256": "9d4bb3f24c712da62bdb51f08ade2d679945e18d072dc154ea79f6d4630a558d",
+    "evaluator_sha256": "7b3de244b5cda9039460db3132a279d94b252ba3b038828f9c21e297e1fad40f",
+    "baseline": "D_existing: facts_v2_guard -> fact_candidate_gateway(enabled) -> abstention_confidence_gate(min_candidate_confidence=0.7)",
+    "arms": {
+      "baseline": "D_existing (guard->gateway->confidence>=0.7)",
+      "r1": "R1 F_reagent_label_nonempty",
+      "r1_cap1": "R1 + C_cap1"
+    },
+    "risk_types": [
+      "ppe_missing",
+      "reagent_management",
+      "flammable_near_heat",
+      "food_or_drink",
+      "spill_or_obstruction",
+      "packaging_damage",
+      "container_bulging"
+    ],
+    "confidence_threshold": 0.7,
+    "r1_rule": "reagent_management candidate kept iff >=1 bound object label != '' (recorded label state illegible/readable/absent); other risk types unchanged",
+    "r1_cap1_rule": "R1 then at most one candidate per frame: highest max_confidence, ties keep earlier order",
+    "independence_rule": "No frame in normal30/dev8; normal and positive IDs disjoint; one-time lock before unblinding; dev data is dry-run only"
+  },
+  "inputs": {
+    "normal": {
+      "path": "reports\\fusion\\a4_normal_candidate_policy_r743.json",
+      "sha256": "c11b4ad75323a8e785d188e9230528a42ffdd3e21dad106cd1a0ea5d6d4c0f8c",
+      "input_kind": "json",
+      "shape": "r743_policy_json[tag=normal30]",
+      "rows_in_file": 28,
+      "attempted": 28,
+      "valid_frames": 28,
+      "unavailable": [],
+      "duplicates": []
+    },
+    "positive": {
+      "path": "reports\\fusion\\a4_normal_candidate_policy_r743.json",
+      "sha256": "c11b4ad75323a8e785d188e9230528a42ffdd3e21dad106cd1a0ea5d6d4c0f8c",
+      "input_kind": "json",
+      "shape": "r743_policy_json[tag=pos_a4]",
+      "rows_in_file": 4,
+      "attempted": 4,
+      "valid_frames": 4,
+      "unavailable": [],
+      "unreferenced_rows": [],
+      "duplicates": []
+    },
+    "positive_refs": {
+      "path": null,
+      "sha256": null,
+      "source": null,
+      "n_reference_ids": 0,
+      "reference_ids": []
+    }
+  },
+  "thresholds": {
+    "normal_frame_relative_reduction_min": 0.3,
+    "normal_slot_relative_reduction_min_h1": 0.2,
+    "normal_slot_relative_reduction_min_h2": 0.4,
+    "positive_refhit_frame_drop_max_pp": 5.0,
+    "positive_refhit_slot_drop_max_pp": 5.0,
+    "positive_anycandidate_frame_drop_max_pp": 5.0,
+    "positive_miskill_rate_increase_max_pp": 5.0,
+    "unavailable_rate_max": 0.1,
+    "baseline_normal_candidate_frame_rate_min": 0.3,
+    "baseline_positive_refhit_rate_min": 0.5,
+    "alpha_one_sided": 0.05
+  },
+  "thresholds_note": {
+    "normal_frame_relative_reduction": "1 - candidate_frame_rate_arm / candidate_frame_rate_baseline",
+    "normal_slot_relative_reduction": "1 - slots_per_frame_arm / slots_per_frame_baseline",
+    "positive_refhit_frame_drop_pp": "100 * (refhit_frame_rate_baseline - refhit_frame_rate_arm)",
+    "positive_refhit_slot_drop_pp": "100 * (refhit_slots_per_frame_baseline - refhit_slots_per_frame_arm)",
+    "positive_anycandidate_frame_drop_pp": "100 * (anycandidate_frame_rate_baseline - anycandidate_frame_rate_arm)",
+    "positive_miskill_rate_increase_pp": "100 * killed_frames / baseline_candidate_positive_frames (baseline = 0)",
+    "p_one_sided_greater": "Exact McNemar upper-tail P(X >= n10 | Bin(n10+n01, 0.5)): reduction evidence for normal; harm evidence for positives when n10=baseline-only positive"
+  },
+  "validity_gates": {
+    "gates": {
+      "not_dry_run": {
+        "pass": false,
+        "detail": "post-hoc dry-run is never validation"
+      },
+      "sample_size_normal_ge_60": {
+        "pass": false,
+        "observed": 28,
+        "minimum": 60
+      },
+      "sample_size_positive_ge_20": {
+        "pass": false,
+        "observed": 4,
+        "minimum": 20
+      },
+      "positive_reference_complete": {
+        "pass": true,
+        "unreferenced_rows": 0,
+        "sample_ids": []
+      },
+      "positive_coverage": {
+        "pass": false,
+        "required_min_counts": {
+          "ppe": 3,
+          "absent_label_reagent": 3,
+          "spill": 3
+        },
+        "observed_counts": {},
+        "rows_missing_coverage_tags": [
+          "ehs_003_nefu_20240914_p03_004",
+          "ehs_028_nefu_20250929_p03_003",
+          "ehs_014_nefu_20240914_p04_018",
+          "ehs_044_bucea_2025_p06_022"
+        ],
+        "n_rows_missing_coverage_tags": 4
+      },
+      "no_normal_positive_overlap": {
+        "pass": true,
+        "overlap_sample_ids": []
+      },
+      "no_duplicate_sample_ids": {
+        "pass": true,
+        "normal_duplicates": [],
+        "positive_duplicates": []
+      },
+      "unavailable_rate_normal_le_10pct": {
+        "pass": true,
+        "attempted": 28,
+        "unavailable": 0,
+        "rate": 0.0,
+        "unavailable_detail": []
+      },
+      "unavailable_rate_positive_le_10pct": {
+        "pass": true,
+        "attempted": 4,
+        "unavailable": 0,
+        "rate": 0.0,
+        "unavailable_detail": []
+      },
+      "baseline_assay_sensitivity_normal_candidate_frame_rate_ge_30pct": {
+        "pass": true,
+        "observed": 0.785714,
+        "minimum": 0.3
+      },
+      "baseline_assay_sensitivity_positive_refhit_rate_ge_50pct": {
+        "pass": true,
+        "observed": 0.75,
+        "minimum": 0.5
+      }
+    },
+    "all_pass": false,
+    "failed_gates": [
+      "not_dry_run",
+      "sample_size_normal_ge_60",
+      "sample_size_positive_ge_20",
+      "positive_coverage"
+    ]
+  },
+  "normal": {
+    "attempted": 28,
+    "valid_frames": 28,
+    "unavailable": [],
+    "arms": {
+      "baseline": {
+        "valid_frames": 28,
+        "candidate_frames": 22,
+        "candidate_frame_rate": {
+          "count": 22,
+          "n": 28,
+          "rate": 0.785714,
+          "wilson95": [
+            0.604614,
+            0.897875
+          ],
+          "clopper_pearson95": [
+            0.590469,
+            0.917039
+          ]
+        },
+        "candidate_slots": 28,
+        "slots_per_frame": 1.0,
+        "slots_per_100_frames": 100.0
+      },
+      "r1": {
+        "valid_frames": 28,
+        "candidate_frames": 14,
+        "candidate_frame_rate": {
+          "count": 14,
+          "n": 28,
+          "rate": 0.5,
+          "wilson95": [
+            0.326331,
+            0.673669
+          ],
+          "clopper_pearson95": [
+            0.306471,
+            0.693529
+          ]
+        },
+        "candidate_slots": 19,
+        "slots_per_frame": 0.678571,
+        "slots_per_100_frames": 67.857143
+      },
+      "r1_cap1": {
+        "valid_frames": 28,
+        "candidate_frames": 14,
+        "candidate_frame_rate": {
+          "count": 14,
+          "n": 28,
+          "rate": 0.5,
+          "wilson95": [
+            0.326331,
+            0.673669
+          ],
+          "clopper_pearson95": [
+            0.306471,
+            0.693529
+          ]
+        },
+        "candidate_slots": 14,
+        "slots_per_frame": 0.5,
+        "slots_per_100_frames": 50.0
+      }
+    },
+    "comparisons": {
+      "r1": {
+        "arm": "r1",
+        "candidate_frame_rate_baseline": 0.785714,
+        "candidate_frame_rate_arm": 0.5,
+        "candidate_frame_rate_diff": -0.285714,
+        "candidate_frame_relative_reduction": 0.363636,
+        "candidate_frame_relative_reduction_pct": 36.3636,
+        "candidate_frame_mcnemar": {
+          "n11": 14,
+          "n10_base1_arm0": 8,
+          "n01_base0_arm1": 0,
+          "n00": 6,
+          "discordant": 8,
+          "p_one_sided_greater": 0.00390625,
+          "p_one_sided_less": 1.0,
+          "p_two_sided_exact": 0.0078125
+        },
+        "candidate_slots_baseline": 28,
+        "candidate_slots_arm": 19,
+        "slots_per_frame_baseline": 1.0,
+        "slots_per_frame_arm": 0.678571,
+        "slots_per_frame_diff": -0.321429,
+        "slots_per_100_frames_baseline": 100.0,
+        "slots_per_100_frames_arm": 67.857143,
+        "slots_per_100_frames_diff": -32.142857,
+        "slot_relative_reduction": 0.321429,
+        "slot_relative_reduction_pct": 32.1429
+      },
+      "r1_cap1": {
+        "arm": "r1_cap1",
+        "candidate_frame_rate_baseline": 0.785714,
+        "candidate_frame_rate_arm": 0.5,
+        "candidate_frame_rate_diff": -0.285714,
+        "candidate_frame_relative_reduction": 0.363636,
+        "candidate_frame_relative_reduction_pct": 36.3636,
+        "candidate_frame_mcnemar": {
+          "n11": 14,
+          "n10_base1_arm0": 8,
+          "n01_base0_arm1": 0,
+          "n00": 6,
+          "discordant": 8,
+          "p_one_sided_greater": 0.00390625,
+          "p_one_sided_less": 1.0,
+          "p_two_sided_exact": 0.0078125
+        },
+        "candidate_slots_baseline": 28,
+        "candidate_slots_arm": 14,
+        "slots_per_frame_baseline": 1.0,
+        "slots_per_frame_arm": 0.5,
+        "slots_per_frame_diff": -0.5,
+        "slots_per_100_frames_baseline": 100.0,
+        "slots_per_100_frames_arm": 50.0,
+        "slots_per_100_frames_diff": -50.0,
+        "slot_relative_reduction": 0.5,
+        "slot_relative_reduction_pct": 50.0
+      }
+    },
+    "bootstrap": {
+      "arms": {
+        "baseline": {
+          "candidate_frame_rate": {
+            "ci95": [
+              0.607143,
+              0.928571
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "slots_per_frame": {
+            "ci95": [
+              0.714286,
+              1.285714
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        },
+        "r1": {
+          "candidate_frame_rate": {
+            "ci95": [
+              0.321429,
+              0.678571
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "slots_per_frame": {
+            "ci95": [
+              0.392857,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        },
+        "r1_cap1": {
+          "candidate_frame_rate": {
+            "ci95": [
+              0.321429,
+              0.678571
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "slots_per_frame": {
+            "ci95": [
+              0.321429,
+              0.678571
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        }
+      },
+      "comparisons": {
+        "r1": {
+          "candidate_frame_rate_diff": {
+            "ci95": [
+              -0.464286,
+              -0.142857
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "candidate_frame_rel_reduction": {
+            "ci95": [
+              0.166667,
+              0.576923
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "slots_per_frame_diff": {
+            "ci95": [
+              -0.5,
+              -0.142857
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "slot_relative_reduction": {
+            "ci95": [
+              0.157854,
+              0.521739
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        },
+        "r1_cap1": {
+          "candidate_frame_rate_diff": {
+            "ci95": [
+              -0.464286,
+              -0.142857
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "candidate_frame_rel_reduction": {
+            "ci95": [
+              0.166667,
+              0.576923
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "slots_per_frame_diff": {
+            "ci95": [
+              -0.75,
+              -0.285714
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "slot_relative_reduction": {
+            "ci95": [
+              0.333333,
+              0.655172
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        }
+      }
+    },
+    "bootstrap_method": "paired frame-level percentile bootstrap (2.5th/97.5th), same resample indices for all arms",
+    "bootstrap_seed": 20261219,
+    "bootstrap_n": 5000
+  },
+  "positive": {
+    "attempted": 4,
+    "valid_frames": 4,
+    "unavailable": [],
+    "unreferenced_rows": [],
+    "reference_labels": {
+      "ehs_003_nefu_20240914_p03_004": [
+        "reagent_management"
+      ],
+      "ehs_028_nefu_20250929_p03_003": [
+        "flammable_near_heat"
+      ],
+      "ehs_014_nefu_20240914_p04_018": [
+        "food_or_drink"
+      ],
+      "ehs_044_bucea_2025_p06_022": [
+        "spill_or_obstruction"
+      ]
+    },
+    "coverage_counts": {},
+    "arms": {
+      "baseline": {
+        "valid_frames": 4,
+        "candidate_frames": 4,
+        "candidate_frame_rate": {
+          "count": 4,
+          "n": 4,
+          "rate": 1.0,
+          "wilson95": [
+            0.510109,
+            1.0
+          ],
+          "clopper_pearson95": [
+            0.397635,
+            1.0
+          ]
+        },
+        "candidate_slots": 7,
+        "candidate_slots_per_frame": 1.75,
+        "refhit_frames": 3,
+        "refhit_frame_rate": {
+          "count": 3,
+          "n": 4,
+          "rate": 0.75,
+          "wilson95": [
+            0.300642,
+            0.954413
+          ],
+          "clopper_pearson95": [
+            0.19412,
+            0.993691
+          ]
+        },
+        "refhit_slots": 3,
+        "refhit_slots_per_frame": 0.75,
+        "refhit_slots_per_100_frames": 75.0,
+        "killed_frames": 0,
+        "baseline_candidate_frames": 4,
+        "mis_kill_rate": 0.0,
+        "baseline_mis_kill_rate": 0.0
+      },
+      "r1": {
+        "valid_frames": 4,
+        "candidate_frames": 4,
+        "candidate_frame_rate": {
+          "count": 4,
+          "n": 4,
+          "rate": 1.0,
+          "wilson95": [
+            0.510109,
+            1.0
+          ],
+          "clopper_pearson95": [
+            0.397635,
+            1.0
+          ]
+        },
+        "candidate_slots": 7,
+        "candidate_slots_per_frame": 1.75,
+        "refhit_frames": 3,
+        "refhit_frame_rate": {
+          "count": 3,
+          "n": 4,
+          "rate": 0.75,
+          "wilson95": [
+            0.300642,
+            0.954413
+          ],
+          "clopper_pearson95": [
+            0.19412,
+            0.993691
+          ]
+        },
+        "refhit_slots": 3,
+        "refhit_slots_per_frame": 0.75,
+        "refhit_slots_per_100_frames": 75.0,
+        "killed_frames": 0,
+        "baseline_candidate_frames": 4,
+        "mis_kill_rate": 0.0,
+        "baseline_mis_kill_rate": 0.0
+      },
+      "r1_cap1": {
+        "valid_frames": 4,
+        "candidate_frames": 4,
+        "candidate_frame_rate": {
+          "count": 4,
+          "n": 4,
+          "rate": 1.0,
+          "wilson95": [
+            0.510109,
+            1.0
+          ],
+          "clopper_pearson95": [
+            0.397635,
+            1.0
+          ]
+        },
+        "candidate_slots": 4,
+        "candidate_slots_per_frame": 1.0,
+        "refhit_frames": 3,
+        "refhit_frame_rate": {
+          "count": 3,
+          "n": 4,
+          "rate": 0.75,
+          "wilson95": [
+            0.300642,
+            0.954413
+          ],
+          "clopper_pearson95": [
+            0.19412,
+            0.993691
+          ]
+        },
+        "refhit_slots": 3,
+        "refhit_slots_per_frame": 0.75,
+        "refhit_slots_per_100_frames": 75.0,
+        "killed_frames": 0,
+        "baseline_candidate_frames": 4,
+        "mis_kill_rate": 0.0,
+        "baseline_mis_kill_rate": 0.0
+      }
+    },
+    "comparisons": {
+      "r1": {
+        "arm": "r1",
+        "refhit_frames_baseline": 3,
+        "refhit_frames_arm": 3,
+        "refhit_frame_rate_baseline": 0.75,
+        "refhit_frame_rate_arm": 0.75,
+        "refhit_frame_rate_diff": 0.0,
+        "refhit_frame_drop_pp": 0.0,
+        "refhit_frame_relative_drop": 0.0,
+        "refhit_frame_mcnemar": {
+          "n11": 3,
+          "n10_base1_arm0": 0,
+          "n01_base0_arm1": 0,
+          "n00": 1,
+          "discordant": 0,
+          "p_one_sided_greater": 1.0,
+          "p_one_sided_less": 1.0,
+          "p_two_sided_exact": 1.0
+        },
+        "refhit_slots_baseline": 3,
+        "refhit_slots_arm": 3,
+        "refhit_slots_per_frame_baseline": 0.75,
+        "refhit_slots_per_frame_arm": 0.75,
+        "refhit_slots_per_frame_diff": 0.0,
+        "refhit_slots_per_100_frames_baseline": 75.0,
+        "refhit_slots_per_100_frames_arm": 75.0,
+        "refhit_slot_drop_pp": 0.0,
+        "refhit_slot_relative_drop": 0.0,
+        "anycandidate_frames_baseline": 4,
+        "anycandidate_frames_arm": 4,
+        "anycandidate_frame_rate_baseline": 1.0,
+        "anycandidate_frame_rate_arm": 1.0,
+        "anycandidate_frame_rate_diff": 0.0,
+        "anycandidate_frame_drop_pp": 0.0,
+        "anycandidate_frame_mcnemar": {
+          "n11": 4,
+          "n10_base1_arm0": 0,
+          "n01_base0_arm1": 0,
+          "n00": 0,
+          "discordant": 0,
+          "p_one_sided_greater": 1.0,
+          "p_one_sided_less": 1.0,
+          "p_two_sided_exact": 1.0
+        },
+        "candidate_slots_baseline": 7,
+        "candidate_slots_arm": 7,
+        "candidate_slot_retention": 1.0,
+        "killed_frames": 0,
+        "baseline_candidate_frames": 4,
+        "mis_kill_rate_baseline": 0.0,
+        "mis_kill_rate_arm": 0.0,
+        "mis_kill_rate_increase_pp": 0.0
+      },
+      "r1_cap1": {
+        "arm": "r1_cap1",
+        "refhit_frames_baseline": 3,
+        "refhit_frames_arm": 3,
+        "refhit_frame_rate_baseline": 0.75,
+        "refhit_frame_rate_arm": 0.75,
+        "refhit_frame_rate_diff": 0.0,
+        "refhit_frame_drop_pp": 0.0,
+        "refhit_frame_relative_drop": 0.0,
+        "refhit_frame_mcnemar": {
+          "n11": 3,
+          "n10_base1_arm0": 0,
+          "n01_base0_arm1": 0,
+          "n00": 1,
+          "discordant": 0,
+          "p_one_sided_greater": 1.0,
+          "p_one_sided_less": 1.0,
+          "p_two_sided_exact": 1.0
+        },
+        "refhit_slots_baseline": 3,
+        "refhit_slots_arm": 3,
+        "refhit_slots_per_frame_baseline": 0.75,
+        "refhit_slots_per_frame_arm": 0.75,
+        "refhit_slots_per_frame_diff": 0.0,
+        "refhit_slots_per_100_frames_baseline": 75.0,
+        "refhit_slots_per_100_frames_arm": 75.0,
+        "refhit_slot_drop_pp": 0.0,
+        "refhit_slot_relative_drop": 0.0,
+        "anycandidate_frames_baseline": 4,
+        "anycandidate_frames_arm": 4,
+        "anycandidate_frame_rate_baseline": 1.0,
+        "anycandidate_frame_rate_arm": 1.0,
+        "anycandidate_frame_rate_diff": 0.0,
+        "anycandidate_frame_drop_pp": 0.0,
+        "anycandidate_frame_mcnemar": {
+          "n11": 4,
+          "n10_base1_arm0": 0,
+          "n01_base0_arm1": 0,
+          "n00": 0,
+          "discordant": 0,
+          "p_one_sided_greater": 1.0,
+          "p_one_sided_less": 1.0,
+          "p_two_sided_exact": 1.0
+        },
+        "candidate_slots_baseline": 7,
+        "candidate_slots_arm": 4,
+        "candidate_slot_retention": 0.571429,
+        "killed_frames": 0,
+        "baseline_candidate_frames": 4,
+        "mis_kill_rate_baseline": 0.0,
+        "mis_kill_rate_arm": 0.0,
+        "mis_kill_rate_increase_pp": 0.0
+      }
+    },
+    "bootstrap": {
+      "arms": {
+        "baseline": {
+          "candidate_frame_rate": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_frame_rate": {
+            "ci95": [
+              0.25,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_slots_per_frame": {
+            "ci95": [
+              0.25,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "candidate_slots_per_frame": {
+            "ci95": [
+              1.0,
+              2.5
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "mis_kill_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        },
+        "r1": {
+          "candidate_frame_rate": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_frame_rate": {
+            "ci95": [
+              0.25,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_slots_per_frame": {
+            "ci95": [
+              0.25,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "candidate_slots_per_frame": {
+            "ci95": [
+              1.0,
+              2.5
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "mis_kill_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        },
+        "r1_cap1": {
+          "candidate_frame_rate": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_frame_rate": {
+            "ci95": [
+              0.25,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_slots_per_frame": {
+            "ci95": [
+              0.25,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "candidate_slots_per_frame": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "mis_kill_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        }
+      },
+      "comparisons": {
+        "r1": {
+          "refhit_frame_drop_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_slot_drop_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "anycandidate_frame_drop_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "mis_kill_rate_increase_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_frame_rate_diff": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        },
+        "r1_cap1": {
+          "refhit_frame_drop_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_slot_drop_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "anycandidate_frame_drop_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "mis_kill_rate_increase_pp": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          },
+          "refhit_frame_rate_diff": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_resamples": 5000,
+            "requested_resamples": 5000
+          }
+        }
+      }
+    },
+    "bootstrap_method": "paired frame-level percentile bootstrap (2.5th/97.5th), same resample indices for all arms",
+    "bootstrap_seed": 20261219,
+    "bootstrap_n": 5000
+  },
+  "criteria": {
+    "H1_primary_R1_vs_baseline": {
+      "arm": "r1",
+      "verdict": "NOT_VALIDATED",
+      "reason": "validity/data gates failed: not_dry_run, sample_size_normal_ge_60, sample_size_positive_ge_20, positive_coverage",
+      "criteria_met_descriptively": true,
+      "checks": {
+        "normal_candidate_frame_relative_reduction_ge_30pct": {
+          "pass": true,
+          "observed": 0.363636,
+          "threshold": 0.3
+        },
+        "normal_frame_reduction_mcnemar_one_sided_p_lt_0.05": {
+          "pass": true,
+          "observed": 0.00390625,
+          "threshold": 0.05
+        },
+        "normal_slot_relative_reduction_ge_20pct": {
+          "pass": true,
+          "observed": 0.321429,
+          "threshold": 0.2
+        },
+        "positive_refhit_frame_drop_le_5pp": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        },
+        "positive_refhit_frame_harm_mcnemar_one_sided_p_gt_0.05": {
+          "pass": true,
+          "observed": 1.0,
+          "threshold": 0.05
+        },
+        "positive_refhit_slot_drop_le_5pp_per_100_positive_frames": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        },
+        "positive_anycandidate_frame_drop_le_5pp": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        },
+        "positive_anycandidate_frame_harm_mcnemar_one_sided_p_gt_0.05": {
+          "pass": true,
+          "observed": 1.0,
+          "threshold": 0.05
+        },
+        "positive_miskill_rate_increase_le_5pp": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        }
+      },
+      "n_checks": 9,
+      "all_effect_and_guard_checks_pass": true,
+      "failed_checks": []
+    },
+    "H2_secondary_R1_C_cap1_vs_baseline": {
+      "arm": "r1_cap1",
+      "verdict": "NOT_VALIDATED",
+      "reason": "validity/data gates failed: not_dry_run, sample_size_normal_ge_60, sample_size_positive_ge_20, positive_coverage",
+      "criteria_met_descriptively": true,
+      "checks": {
+        "normal_candidate_frame_relative_reduction_ge_30pct": {
+          "pass": true,
+          "observed": 0.363636,
+          "threshold": 0.3
+        },
+        "normal_frame_reduction_mcnemar_one_sided_p_lt_0.05": {
+          "pass": true,
+          "observed": 0.00390625,
+          "threshold": 0.05
+        },
+        "normal_slot_relative_reduction_ge_40pct": {
+          "pass": true,
+          "observed": 0.5,
+          "threshold": 0.4
+        },
+        "positive_refhit_frame_drop_le_5pp": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        },
+        "positive_refhit_frame_harm_mcnemar_one_sided_p_gt_0.05": {
+          "pass": true,
+          "observed": 1.0,
+          "threshold": 0.05
+        },
+        "positive_refhit_slot_drop_le_5pp_per_100_positive_frames": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        },
+        "positive_anycandidate_frame_drop_le_5pp": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        },
+        "positive_anycandidate_frame_harm_mcnemar_one_sided_p_gt_0.05": {
+          "pass": true,
+          "observed": 1.0,
+          "threshold": 0.05
+        },
+        "positive_miskill_rate_increase_le_5pp": {
+          "pass": true,
+          "observed": 0.0,
+          "threshold": 5.0
+        }
+      },
+      "n_checks": 9,
+      "all_effect_and_guard_checks_pass": true,
+      "failed_checks": []
+    }
+  },
+  "verdict": "NOT_VALIDATED",
+  "verdict_reason": "validity/data gates failed: not_dry_run, sample_size_normal_ge_60, sample_size_positive_ge_20, positive_coverage",
+  "multiplicity": {
+    "primary": "H1 R1 vs baseline, one-sided alpha=0.05 on normal-frame exact McNemar; positive guard must also hold",
+    "secondary": "H2 R1+C_cap1 vs baseline; interpreted confirmatorily only if H1 PASS (hierarchical gatekeeping); no alpha split; otherwise NOT_TESTED/exploratory",
+    "other_metrics": "slot rates, bootstrap CIs, guardrail rates are descriptive / co-primary criteria but no additional significance tests; no other gates tested"
+  },
+  "limitations": [
+    "Offline candidate gate only: frame decisions, rule_reentry/human_review routing and abstention states after removal are NOT re-derived; human-review burden is proxied by surviving candidate slots; unable/abstain is measured at the system guard/HTTP level (pre-gate) and unchanged by the offline gate.",
+    "Positive guard is a harm screen, not formal non-inferiority: with 20-30 positives a 5pp margin cannot be 'proven'; exact CI for 0/30 loss has upper bound ~11.6% (two-sided 95% CP). PASS means no observed ref-hit drop >5pp and nonsignificant exact McNemar harm.",
+    "Bootstrap CIs are paired percentile intervals, descriptive; exact McNemar p-values are primary. No optional stopping; one locked analysis.",
+    "Current dry-run uses post-hoc dev data (normal30, pos4) selected/analysed before registration; it is NOT validation and cannot PASS."
+  ],
+  "preregistration_update_r745": {
+    "updated_at": "2026-12-19 evening Asia/Shanghai (after user 7-rule decision, via Lead)",
+    "status": "PROTOCOL_SUPERSEDED_FOR_R1",
+    "r1_status": "DEPRECATED_REQUIRES_REDESIGN",
+    "applies_to_current_user_policy": false,
+    "evidence_scope": "historical post-hoc R1 dry-run only; not validation; not applicable to user 2A",
+    "user_seven_rules_all_user_adjustable": {
+      "1A": "PPE: 台前动手要求白大褂+护目镜+手套三件套（短时进入/参观/仅办公/示教豁免）；006式（白大褂+持试管、未戴护目镜/手套）判正常",
+      "2A": "试剂标签：只算近看可见的标签缺失/脱落/破损/字迹不可辨 + 非普通器皿/教学展示；远距/柜内看不清→human_review，不算违规；补充：柜内清晰可见的无标签瓶也算",
+      "3B": "明火/近热源：刚熄仍烫也算 active（用户补充：刚熄≤15s）；基础口径：仅 active 热源 + 独立且身份明确易燃物 + 同台面≤50cm/无隔挡才算，仅热源/未知液体不算风险",
+      "4B": "食品饮料：只算已开封/正在食用/暴露的；补充：试剂柜内食品归 reagent_management（不归 food_or_drink）",
+      "5A": "洒漏/阻挡：只算可见液体滩/正在泄漏（反光/阴影/纹理/接液盘内除外）+ 明确阻挡通道/出口；陈旧干渍、生物安全柜棕色残留只人审不算",
+      "6A": "包装破损：只算包装破裂 + 无菌屏障破坏或内容物暴露；压皱/陈旧/仅标签坏不算，外盒破内包装完好不算；补充：胀袋归 container_bulging",
+      "7A": "鼓包：任何容器/密封包装明显鼓胀或严重变形都算；轻微凹陷、软包装自然褶皱不算；看不清→人审；commons_035式（auto+abstention并存）整帧降人审"
+    },
+    "conflict_with_r1": [
+      "2A requires near-view visible label missing/detached/damaged/illegible (non-ordinary glassware/teaching display; incl. clearly visible in-cabinet unlabeled bottle) to be retained/enter rules; R1 keeps reagent candidates only when recorded label state is non-empty, otherwise removes them: opposite direction for absent/illegible/unrecorded label candidates.",
+      "R1 by recorded non-empty label cannot encode 2A near-view vs far/cabinet-blurry human_review, ordinary glassware/teaching display exclusions, or 4B/6A/7A ownership rules."
+    ],
+    "v2_reagent_gate_draft": {
+      "status": "DRAFT_ONLY_NOT_IMPLEMENTED_NOT_SCORED_NOT_FINAL_PREREGISTRATION",
+      "keep_candidate_and_enter_rules": "near-view visible label missing/detached/damaged/illegible AND not ordinary glassware/teaching display; includes clearly visible in-cabinet unlabeled bottle",
+      "human_review": "label state not visible: far distance, in-cabinet blurry/reflection/occluded; unable_to_check; not risk and not normal; no auto-suppress",
+      "no_label_risk": "readable/complete label, ordinary glassware, teaching display: do not trigger reagent label risk; follow other rules/normal; not R1-style suppression",
+      "ownership_updates": "reagent-cabinet food -> reagent_management (4B); swollen intact package -> container_bulging (6A); other risk types per 1A/3B/5A/6A/7A",
+      "implementation_notes": "retain candidate + machine-readable routing reasons + audit counts; no silent frame-to-no_candidate; no default/config change without user approval",
+      "data_requirements_unchanged": "independent normal >=60-100; independent positives >=20-30; fresh not normal30/dev8; blinded/independently adjudicated; one-time lock; coverage strata redesigned for v2 and frozen before data: near-view label defect incl. in-cabinet clearly visible unlabeled; label-not-visible human_review; readable/ordinary/teaching display controls; ppe per 1A/006; spill per 5A; packaging_damage per 6A; container_bulging incl. swollen bag per 6A/7A; reagent-cabinet food; flammable near heat incl. just-extinguished <=15s per 3B"
+    },
+    "evaluator_note": "scripts/a4_r1_prereg_eval.py and the evaluator fields of this JSON remain the historical R1/R1+C_cap1 dry-run; do NOT use them to evaluate 2A/v2 or to claim R1 validated/accepted/deployable.",
+    "original_script_output_sha256": "3f4d8371cb72f41f57df16dbcf46a63157fe4c77019009810044416eba056f21",
+    "annotation_note": "This top-level block was appended after the dry-run as a protocol-status annotation; all evaluator fields (verdict, validity_gates, criteria, arms, bootstrap, hashes, etc.) above are unchanged and remain NOT_VALIDATED / post-hoc historical R1."
+  }
+}
