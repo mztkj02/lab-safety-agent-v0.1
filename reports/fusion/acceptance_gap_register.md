@@ -77,3 +77,5 @@
 - **17:00 V2框AI预审**：24框 true12/false2/unclear10；清晰14框valid85.7%，全体valid50%；unclear41.7%→不能宣称validity≥80%，需用户人工bbox确认（V2表）；AI预审非金标/非验收；整体NO-GO。
 
 - **17:15 切块COCO-s**：2×2 R61.41/P84.57/零GT0；3×3 R66.8/P82.99/零GT1；union full+2x2 R66.8/P83.42/零GT0/buckets57.69/50/74.21→容器Go三子项满足（单模型）；union full+3x3 R76.76/P81.86/零GT1但延迟估650ms检测only；切块高精度但不宜流式默认，操作最佳仍@640；post-hoc dev/非验收。
+
+- **17:35 切块全链影子**：full+2×2 spill/ppe fps2.66/2.78≥1、validation/passed、事件2，但processed25/26/90、drop72/71%→仅离线/低采样/异步高精度候选（R66.8/P83.4/零GT0），不能流式默认；@640仍操作最佳。

@@ -220,3 +220,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - full@640：R48.13%/P97.48/F1.6444/anyhit19/零GT0，median68.8ms。**tiles2×2：TP148/FP27/FN93 P84.57%/R61.41%/F1.7115/anyhit20/零GT0，buckets46.15/41.07/71.07，median285ms/p95379ms**。**tiles3×3：TP161/FP33/FN80 P82.99%/R66.8%/F1.7402/anyhit21/零GT1图1框，buckets42.31/35.71/81.76，median603ms/p95697ms**。
 - **union full+2×2：TP161/FP32/FN80 → P83.42%/R66.8%/F1.7419/anyhit21/26，零GT0/0，buckets57.69/50.0/74.21 → 容器Go三项满足！**单模型+切块（无多模型ensemble），延迟估~354ms(2.8FPS检测) → 离线/异步或慢路径高精度候选。**union full+3×3：TP185/FP41/FN56 P81.86%/R76.76%/F1.7923/anyhit21/26，零GT1图1框，buckets57.69/50.0/89.31，延迟估~650ms(1.5FPS检测only) → 离线高精度候选**。
 - 结论：切块是单模型提召回的大杠杆（R48→61/67/77%）；高精度选项延迟较高，不宜默认快流；**流式默认操作最佳仍COCO-s@640（9.3FPS/drop~6%/R48.1）**；切块可作异步/低采样/慢路径。validity仍需bbox确认；post-hoc dev非验收。报告 `a3_coco_s_tiled_probe.md/.json`（含各config逐图框/union重建）。
+
+
+## 17:15–17:35 切块COCO-s (full+2×2) 全链影子 — 精度最高但掉帧72%
+- `scripts/benchmark_streaming_tiled.py` 只包装detector（不改主benchmark/default）：每帧全图+4 tiles(重叠10%)→回映+NMS0.5→同链ByteTrack/rules/fusion/slow；2真实视频90帧real-time。
+- spill：processed25/90、drop65(72.2%)、fps2.66、p50489.3/p95572.3ms；ppe：processed26、drop64(71.1%)、fps2.78、p50486.4/p95555.3ms；均validation全true、benchmark_passed、ppe事件2。
+- 结论：**≥1FPS/validation过，但drop71–72%严重**；full+2×2 dev R66.8/P83.42/零GT0 → 只作**离线/低采样/异步高精度候选或慢路径**，不能流式默认；@640(9.3FPS/drop~6%/R48.1)仍是操作最佳、@960(5.3–5.8FPS/drop41–46%/R56.0)折中。均非验收/不改默认。报告 `streaming_tiled2x2_shadow_r728.md/json` + benchmark dirs/logs。
