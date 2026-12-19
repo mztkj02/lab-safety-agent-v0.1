@@ -326,3 +326,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 ## 18:00 arch-tests-brief 终版：GT240 reconciled纳入架构简报
 - `alternative_architectures_tests_summary.md`已从旧GT241初稿更新为GT240 reconciled值（V2 R63.75/P90.00；切块full+2x2 R67.08/P83.42/零GT0；full+3x3 R77.50/P82.30/F1.7983/零GT1；COCO-s640 R49.17/P99.16；COCO-s960 R57.08/P98.56；多尺度64.17但4-10桶36.67<50）；未重算的chemeq/YW m,l/预注册s/COCO m,l/蒸馏学生逐项标旧GT241历史；纳入8图bbox人工小评估与blind_v2 v2.2/0097口径。整体仍NO-GO；提交该更新版。
+
+
+## 18:00–18:10 切块COCO-s batch vs顺序延迟小试（round742）
+- 10代表性A3图；COCO-s@640 CPU；full+4tiles(重叠10%)：顺序5次predict mean250.5ms/median248.5/p95292.9→3.99FPS检测；batch(list5) mean312.7/median307/p95333.7→3.2FPS（更慢）；full单图54ms→18.5FPS。
+- 结论：batch不救tiled延迟，保持顺序/离线；全链tiled full+2x2 2.7FPS/drop72%仍主要全链+调度开销；仅异步/离线高精度。报告 `a3_tiled_batch_latency_probe.*`。
