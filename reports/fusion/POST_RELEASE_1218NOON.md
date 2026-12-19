@@ -631,3 +631,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `scripts/container_pilot_v3_r752.py` + `container_pilot_v3_r752.json/.md`：单进程CPU threads4/workers0/batch2/imgsz512/yolo11n init/AdamW lr0.001/epochs≤20 patience5；启动前RAM1.68GB free（≥1.0阈值）；实际跑11 epochs（早停；结果csv），22.6s；RAM end1.91GB。
 - 数据：train=human_only_12图**人工确认框36**；val=Kimi-reviewed 5图（#32,#40,#01,#39,#17）**Kimi AI复核确认框17**（AI复核接受V2提案；循环/非随机/非人工GT/非独立）。
 - **结果（val 5图17框）：mAP50 0.3473 / mAP50-95 0.1662 / P 0.1121 / R 0.5882**（高召回低精确；最终epoch掉到mAP50 .1678；best权重tmp runs/v3_n512_b2/weights/best.pt）；**诊断性负结果，不采用/不改默认/阈值/blind**；与旧pilot2（val20 human框、COCO-s .8942）不可直接比较，本轮无同val baseline；非验收，需更多人工对象框+独立test。
+
+
+## 00:55–01:20 Kimi盲评43张partial二轮+104合并；orchestrator补丁44 tests；回归r752
+- **Kimi partial二轮**（task-121；kimicode-blindv2-partial-r752）：43/43首轮partial原图+3x放大（0068另4x裁剪）→**二轮yes5/partial9/no29**（解决34：partial→yes5/→no29；仍partial9）。二轮yes：bv2_0013、0022、0047、0090、0142；仍partial：0018、0037、0038、0050、0068、0100、0101、0115、0123。`kimi_blindv2_partial_secondpass_r752.json/.md`。
+- **二轮合并** `kimi_blindv2_secondpass_combined_r752.json/.md`：104张最终AI标签 **yes17 / partial9 / no78**（首轮yes12+二轮5；首轮no49+二轮29；partial9仍留）；最终yes类型 reagent12/food2/spill2/heat1；active heat no100/yes1/unclear3；仍Kimi AI非人工gold/非验收/不改r6/授权/gold；r6首轮快照保持不动（未建r7）；9仍partial+冲突需人工仲裁。
+- **orchestrator post-commit补丁**（orchestrator-v2-r750后续改动）：verify_ledger接受EvidenceLedger对象、EntryLedger __getitem__/__iter__、window override整数归一、candidates别名、verify()/ingest_frame()别名、+1测试；Lead复跑 **44 passed**；`autonomous_risk_orchestrator_r750.md`同步更新。
+- **回归r752**（task-123；regression-r752；HEAD 59f454b）：工作树全量 **2222 passed/2 skipped/2 xfailed/0 failed**（32.77s；含orchestrator工作树44 vs clean43——补丁提交前快照）；clean HEAD **2220 passed/3 skipped/2 xfailed/0 failed**（30.92s；差1新测试+1 ignored yolo skip）；r6 SHA6/6、r5 6/6、旧r1–r4各4/4（合计28/28）；r6 147行×44列 flags全false；旧快照git diff0；回滚旧稳定点有效，43d7a48 smoke73 passed、collect1935；replay脚本clean HEAD exit0且输出与提交一致48/48槽、37/37帧；三个临时worktree已移除。报告 `regression_audit_r752.md/.json`。测试通过≠模型精度/验收。

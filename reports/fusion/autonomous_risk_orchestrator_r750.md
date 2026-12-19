@@ -1,6 +1,6 @@
 # 端到端 Shadow 风险编排器 v2（orchestrator r750 / task-110）
 
-- 模块：`src/autonomous_risk_orchestrator.py`；测试：`tests/test_autonomous_risk_orchestrator.py` **43 passed**（`pytest -q`，0.37s）；同批相关回归（orchestrator + risk_policy_gate + heat_activity_state + autonomous_risk_shadow + risk_policy_profile）**233 passed**。
+- 模块：`src/autonomous_risk_orchestrator.py`；测试：`tests/test_autonomous_risk_orchestrator.py` **44 passed**（`pytest -q`，0.41s）；同批相关回归（orchestrator + risk_policy_gate + heat_activity_state + autonomous_risk_shadow + risk_policy_profile）**234 passed**（0.84s）。
 - 配置：只读 `config/risk_policy_r746.json`（默认 `policy_hash=b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e`，`window_s=15.0`/`window_source="policy"`）；零 API；不写默认/blind/旧数据；未 git commit。
 - **Shadow 原型；未接默认 pipeline / runtime / 存储；不产生 confirmed finding，不自动确认；不是验收或真实视频准确率证明。** 本文件仅新增 r750 三份产物。
 
@@ -195,9 +195,9 @@ structured frame record
 
 fail-closed 帧同样入账（`fail_closed:true`、`error`、`gate_decision:None` 占位；`heat_state` 保持原值，`timestamp_s` 非法时为 `None`），并计入 `consecutive_risk_frames=0`。正常 `no_candidate` 帧不视为异常、不计 fail_closed。
 
-## 8. 测试（43 项，全合成数据）
+## 8. 测试（44 项，全合成数据）
 
-命令：`.venv\Scripts\python.exe -m pytest tests/test_autonomous_risk_orchestrator.py -q` → **43 passed in 0.37s**。覆盖（≥task-110 要求 12 项）：
+命令：`.venv\Scripts\python.exe -m pytest tests/test_autonomous_risk_orchestrator.py -q` → **44 passed in 0.41s**。覆盖（≥task-110 要求 12 项）：
 
 1. no candidate（`candidates:[]`/缺省/仅热观测）；
 2. PPE 缺 gloves → `risk_candidate`，证据摘要/sha256/原因/policy_hash；
@@ -220,9 +220,9 @@ fail-closed 帧同样入账（`fail_closed:true`、`error`、`gate_decision:None
 19. 确定性：同输入重放两次（orchestrate 与逐帧）结果/账本/哈希完全一致；`ts_ms` 与等价 `timestamp_s` 产出完全一致；
 20. 候选显式 heat 与轨道状态冲突两个方向（state inactive + cand active → gate_decision=risk 被 override human；state active + cand inactive → gate_decision=suppressed 被 override human）；部分显式字段（仅 `residual_heat=True`）从投影补齐 heat_active/age → risk；无轨道状态时显式 heat 候选按自身字段评估且不冲突；非 flammable 候选不合并 heat；
 21. 账本 `rollback_to` 前缀成功/越界/类型错误/篡改前缀拒绝/回滚后重追加链连续；
-22. 模块仅导入 shadow 三组件 + 标准库、无文件写入、无 `wired_into_default_pipeline: True`。
+22. 模块仅导入 shadow 三组件 + 标准库、无文件写入、无 `wired_into_default_pipeline: True`；便捷别名 `ingest_frame`/`verify`、`verify_ledger(orch.ledger)`、`ledger[i]`/`len(ledger)`/迭代、帧结果 `candidates` 别名与 `candidate_results` 一致。
 
-相关回归一并通过：`tests/test_risk_policy_gate.py`、`tests/test_heat_activity_state.py`、`tests/test_autonomous_risk_shadow.py`、`tests/test_risk_policy_profile.py` + 本测试 = **233 passed**（0.82s）。
+相关回归一并通过：`tests/test_risk_policy_gate.py`、`tests/test_heat_activity_state.py`、`tests/test_autonomous_risk_shadow.py`、`tests/test_risk_policy_profile.py` + 本测试 = **234 passed**（0.84s）。
 
 ## 9. 限制（明确边界）
 

@@ -758,6 +758,7 @@ def test_policy_override_window_15_to_30_changes_residual_decision():
     o_explicit = ShadowRiskOrchestrator(window_s=30)
     assert o_explicit.window_s == 30.0 and o_explicit.window_source == "explicit_override"
     assert o_explicit.policy_hash != default_o.policy_hash
+    assert o_explicit.policy_hash == effective_policy_hash(policy30)
     out_exp = o_explicit.process_frames(copy.deepcopy(p15))
     assert [r["frame_decision"] for r in out_exp] == [RISK, RISK]
     assert any("residual_heat_within_30s" in x for x in out_exp[1]["candidate_results"][0]["reasons"])
@@ -1006,6 +1007,17 @@ def test_heat_fields_only_merged_for_flammable_near_heat():
 # --------------------------------------------------------------------------- #
 # 10. wiring / scope guard
 # --------------------------------------------------------------------------- #
+def test_convenience_aliases_accept_ledger_and_ingest_frame():
+    orch = ShadowRiskOrchestrator()
+    r = orch.ingest_frame(frame(0.0, [ppe_risk()], fid="alias"))
+    assert r["frame_decision"] == RISK
+    assert r["candidates"] == r["candidate_results"]
+    assert verify_ledger(orch.ledger)["ok"] is True
+    assert orch.verify()["ok"] is True
+    assert orch.ledger[0]["index"] == 0
+    assert len(list(orch.ledger)) == 1
+
+
 def test_module_imports_only_shadow_components_and_stdlib():
     src = Path(oro.__file__).read_text(encoding="utf-8")
     tree = ast.parse(src)

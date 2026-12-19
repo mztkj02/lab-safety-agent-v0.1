@@ -229,6 +229,8 @@ def verify_ledger(entries: Any) -> dict[str, Any]:
     """Pure verifier for a ledger (list of entries or exported JSON). Never raises."""
     errors: list[dict[str, Any]] = []
     first_bad: int | None = None
+    if isinstance(entries, EvidenceLedger):  # accept the ledger object as a convenience
+        entries = entries.entries
     if not isinstance(entries, (list, tuple)):
         return {
             "ok": False,
@@ -352,6 +354,13 @@ class EvidenceLedger:
 
     def __len__(self) -> int:
         return len(self._entries)
+
+    def __getitem__(self, index: int) -> dict[str, Any]:
+        """Live entry by index (treat as read-only; tampering is detected by verify())."""
+        return self._entries[index]
+
+    def __iter__(self):
+        return iter(self._entries)
 
     # -- write operations ---------------------------------------------------- #
     def append(self, record: Mapping[str, Any]) -> dict[str, Any]:
@@ -579,7 +588,8 @@ class ShadowRiskOrchestrator:
         # gate agree on the same window. The caller's policy object is never mutated;
         # policy_hash reflects the effective internal profile actually used.
         if window_override is not None:
-            self._policy["rules"]["flammable_near_heat"]["params"]["residual_heat_active_window_s"] = window_override
+            window_value: int | float = int(window_override) if float(window_override).is_integer() else window_override
+            self._policy["rules"]["flammable_near_heat"]["params"]["residual_heat_active_window_s"] = window_value
             validate_policy(self._policy)
         self.policy_hash: str = effective_policy_hash(self._policy)
 
@@ -938,6 +948,7 @@ class ShadowRiskOrchestrator:
             "reasons": list(reasons),
             "n_candidates": len(candidate_results),
             "candidate_results": copy.deepcopy(candidate_results),
+            "candidates": copy.deepcopy(candidate_results),
             "heat_state": _json_safe(heat_state) if heat_state is not None else None,
             "debounce": dict(debounce),
             "alert_candidate_after_debounce": alert,
@@ -1136,6 +1147,14 @@ class ShadowRiskOrchestrator:
         return [self.process_frame(record) for record in records]
 
     # -- optional ledger-level rollback -------------------------------------- #
+    def verify(self) -> dict[str, Any]:
+        """Alias for verify_ledger() (ledger integrity check)."""
+        return self._ledger.verify()
+
+    def ingest_frame(self, record: Any) -> dict[str, Any]:
+        """Alias for process_frame()."""
+        return self.process_frame(record)
+
     def rollback_to(self, record_index: int) -> dict[str, Any]:
         """Ledger-level prefix truncation (optional). Runtime state is NOT rewound.
 
