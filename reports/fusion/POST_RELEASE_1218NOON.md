@@ -528,3 +528,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 ### 21:50 修正：adapter agg frames_by_decision按tag过滤
 - 之前`frames_by_decision`跨tag混算(37帧)；已修脚本重跑。normal30 22候选帧 frame-level：按json `gate_by_tag.normal30.frames_by_decision`（risk/human/suppressed）；slots risk4/human8/suppressed16与Kimi一致20/22不变。
+
+
+## 21:50–22:00 KimiCode missing bbox定位A：human12图 missing13（task-106；kimicode-missbbox-human-r749）
+- `kimi_missing_bboxes_human12_r749.json/.md` + `kimi_missing_bbox_overlay_human12_r749.png`（1640×1300，2×2；read_image原图+overlay目检；13框原图边界内/非退化/无重复）：**AI弱标签非人工GT/非bbox验收**，不硬改GT。
+- #41：M1 [5,187,70,237] low/unclear（左下白桌皱缩透明物，可能软包装非杯/容器；missing1未像素独立确认）；#37：M1红盖大透明壶[117,53,217,137] high/yes、M2小黄液瓶[218,79,254,140] high/yes、M3极小小瓶[122,82,142,112] med/unclear、M4前景宽浅绿边玻璃碗碟[90,109,239,170] med/unclear（4数依赖小瓶与碗碟容器口径）；#36：M1左端[32,0,202,301]、M2左中[190,71,311,297]、M3中央[304,62,480,293]、M4右中带柄[472,83,598,289]均high/yes（5只壶视觉强，旧总7偏高2）；#22：M1后排左蓝盖白瓶[118,54,181,140] med/yes、M2中白罗纹盖[248,69,316,158] high/yes、M3右带柄大透明壶[318,68,410,184] high/yes、M4最右红盖透明瓶[386,93,432,176] med/yes（下缘估计；5确认+4后排=9）。共13框=8 high/4 med/1 low；3 unclear容器属性。用于训练/更强用途需人工或独立复核；下一步Kimi5图missing19（B路）在跑。

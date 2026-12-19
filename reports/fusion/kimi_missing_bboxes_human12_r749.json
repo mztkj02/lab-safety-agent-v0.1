@@ -1,0 +1,192 @@
+{
+  "schema": "kimi-missing-bboxes-human12-r749-v1",
+  "reviewer": "kimi-k3.1-pro",
+  "ai_estimated_not_human_gt": true,
+  "ai_weak_labels": true,
+  "coordinate_space": "original-image pixels, xyxy, zero-based; x2/y2 exclusive-style extents",
+  "source_references": [
+    "reports/fusion/a3_bbox_human_confirmations.json",
+    "reports/fusion/a3_object_gt_v2.json",
+    "reports/fusion/kimi_vision_review_missing_r746.json",
+    "reports/fusion/a3_missing_bbox_sheet_01.png"
+  ],
+  "original_images_viewed_with_read_image": true,
+  "per_image": [
+    {
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "width": 195,
+      "height": 347,
+      "confirmed_count": 3,
+      "missing_reported": 1,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "Crumpled transparent object; possible crushed clear cup/bottle, but flexible plastic packaging is at least as plausible",
+          "type": "unclear transparent flexible object / possible crushed cup",
+          "bbox_xyxy": [5, 187, 70, 237],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "Lower-left white table, below the yellow chair and immediately left of the small orange round object. No reliable rim, neck or stem is visible; this is the reported-missing candidate location, not a visually confirmed container."
+        }
+      ],
+      "notes": "The single reported missing object cannot be localized confidently. M1 preserves the most plausible separate candidate while explicitly flagging that it may be a bag/wrapper rather than a container. Do not treat the reported count as visual proof."
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "width": 394,
+      "height": 257,
+      "confirmed_count": 0,
+      "missing_reported": 4,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "Large clear plastic storage/water jug with red cap and red-white lower band",
+          "type": "large transparent plastic jug",
+          "bbox_xyxy": [117, 53, 217, 137],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Center-left of the table behind the green-rimmed shallow dish; cap, transparent body and lower band are visible."
+        },
+        {
+          "id": "M2",
+          "description": "Small upright clear bottle containing yellow liquid with a green/yellow label",
+          "type": "small liquid bottle",
+          "bbox_xyxy": [218, 79, 254, 140],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Center of the table immediately right of the large jug; independent cap, body and base are visible."
+        },
+        {
+          "id": "M3",
+          "description": "Tiny upright bottle-like object at the large jug's front-left edge",
+          "type": "tiny partly occluded bottle-like object",
+          "bbox_xyxy": [122, 82, 142, 112],
+          "confidence": "med",
+          "container_certainty": "unclear",
+          "evidence": "Center-left, at the left edge of the large jug. It appears spatially separate, but its 20 x 30 pixel extent and occlusion make its exact boundaries and container status uncertain."
+        },
+        {
+          "id": "M4",
+          "description": "Wide shallow transparent bowl/dish with a green rim",
+          "type": "shallow glass bowl or dish",
+          "bbox_xyxy": [90, 109, 239, 170],
+          "confidence": "med",
+          "container_certainty": "unclear",
+          "evidence": "Foreground center-left directly in front of the large jug. Object boundary is visible, but whether a shallow dish belongs to the target container taxonomy is unresolved."
+        }
+      ],
+      "notes": "Four plausible locations reconcile the reported count only if the shallow green-rimmed bowl/dish is in scope and the tiny bottle-like object is accepted. If either is excluded, missing_reported=4 is over-complete relative to the visually supported target set. The previously rejected back-right object is not revived here."
+    },
+    {
+      "contact_index": "#36",
+      "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+      "width": 693,
+      "height": 520,
+      "confirmed_count": 1,
+      "missing_reported": 4,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "Leftmost large white rectangular plastic jerrycan with top neck/cap",
+          "type": "large plastic jerrycan",
+          "bbox_xyxy": [32, 0, 202, 301],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Top shelf far left; full visible body and top neck, with the cap/neck touching the upper image boundary."
+        },
+        {
+          "id": "M2",
+          "description": "Second large white rectangular plastic jerrycan",
+          "type": "large plastic jerrycan",
+          "bbox_xyxy": [190, 71, 311, 297],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Top shelf left-center, immediately right of and slightly behind the leftmost jug; separate cap and vertical side edges are visible."
+        },
+        {
+          "id": "M3",
+          "description": "Broad white plastic jug with rounded shoulder",
+          "type": "broad plastic jug",
+          "bbox_xyxy": [304, 62, 480, 293],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Top shelf center; broad rounded shoulder and lower body are distinct from the rectangular jerrycans on both sides."
+        },
+        {
+          "id": "M4",
+          "description": "Translucent plastic jerrycan with visible molded top handle",
+          "type": "handled translucent jerrycan",
+          "bbox_xyxy": [472, 83, 598, 289],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Top shelf right-center, immediately left of the confirmed narrow far-right jug; its handle and main body are separately visible despite overlap."
+        }
+      ],
+      "notes": "Five distinct large jugs are visible in total: these four missing plus the confirmed far-right narrow jug. The historical user total of seven appears two too high; molded ribs, handles and occluded edges are not extra containers. Current missing_reported=4 is visually supported."
+    },
+    {
+      "contact_index": "#22",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "width": 554,
+      "height": 347,
+      "confirmed_count": 5,
+      "missing_reported": 4,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "Partly occluded rear white bottle/jar with dark-blue cap",
+          "type": "rear white bottle/jar",
+          "bbox_xyxy": [118, 54, 181, 140],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "Back-left directly behind the confirmed left blue-cap bottle; separate rear cap and partial shoulder/body are visible, but the lower boundary is occluded."
+        },
+        {
+          "id": "M2",
+          "description": "Tall rear white plastic jar/bottle with pale ribbed screw cap",
+          "type": "rear white screw-cap jar/bottle",
+          "bbox_xyxy": [248, 69, 316, 158],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Back-center behind the gap between the orange-label bottle and central blue-gray bottle; ribbed cap and upper white body are distinct."
+        },
+        {
+          "id": "M3",
+          "description": "Large translucent rear jug with molded top handle",
+          "type": "large rear handled transparent jug",
+          "bbox_xyxy": [318, 68, 410, 184],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "Back-right behind the confirmed black/red-cap white bottles; handle opening, cap area and translucent body identify a separate jug."
+        },
+        {
+          "id": "M4",
+          "description": "Partly occluded clear bottle with small red cap",
+          "type": "rear red-cap transparent bottle",
+          "bbox_xyxy": [386, 93, 432, 176],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "Rear far-right just right of the large handled jug and behind the confirmed red-cap white bottle; red cap and transparent partial body are visible, with substantial occlusion."
+        }
+      ],
+      "notes": "The five confirmed front bottles plus these four partly occluded rear containers support total nine. Rear boxes estimate full object extents from visible caps, shoulders and bodies; lower edges are approximate. Prior green candidates 1-9 are local duplicates of confirmed front bottles, not these missing objects."
+    }
+  ],
+  "summary": {
+    "total_missing_bboxes": 13,
+    "per_image_missing": {"#41": 1, "#37": 4, "#36": 4, "#22": 4},
+    "high_confidence": 8,
+    "med_confidence": 4,
+    "low_confidence": 1,
+    "container_certainty_unclear": 3,
+    "visual_count_caveats": [
+      "#41 missing1 is report-dependent and its only plausible candidate may be flexible packaging.",
+      "#37 missing4 depends on accepting a tiny occluded bottle-like object and counting a shallow dish as a container.",
+      "#36 visibly supports five total jugs, not the historical seven.",
+      "#22 rear-object lower boundaries are approximate because of occlusion."
+    ]
+  },
+  "usage_caveat": "AI-estimated weak boxes, not human GT and not bbox acceptance. A human or independent reviewer must verify them before training, evaluation, GT reconciliation or other stronger use."
+}
