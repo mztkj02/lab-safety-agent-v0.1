@@ -248,3 +248,5 @@
 - **05:55 扩展池r766**：605唯一开放许可未用真实EHS候选（lab339/incident118/risk148；PD/CC/CC0；与已用重叠0）；未标注非独立test；下一步AI筛+holdout。
 
 - **06:05 pilot v6**：train45/val25；mAP50 .306/mAP50-95 .1863/P.077/R.577；不采用非验收。
+
+- **06:20 扩展池Kimi首筛**：199图；core7 yes17/partial6；扩展观察24图；阳性23待共识；非gold。

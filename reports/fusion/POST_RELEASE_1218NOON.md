@@ -815,3 +815,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 行动：下一步从605中选高相关候选做Kimi首筛+独立test holdout；用户无需找图，仅授权内部研究/公开前核对条款。
 
 - **06:05 容器pilot v6**：对象GT v5全70确认框；train human12 45框、val Kimi5 25框；mAP50 **.306**/mAP50-95 .1863/P.077/R.577；vs v5 .3513/.1791/.127/.611（mAP50↓、mAP50-95↑）→仍小样本非独立非验收，不采用。
+
+- **06:20 Kimi扩展池首筛**：199/199（incident118+risk高危81；剩余406未筛）；**core7 yes17/partial6/no176**（yes类型 ppe7/food2/heat1/reagent7；partial ppe3/reagent3）；safety_relevant119；active yes22/unclear9；扩展观察24图（open_liquid13、chemical_storage10、dirty_floor4、cable1、gas_label1）；**core7阳性23图**待3模型共识。仅Kimi单次AI首筛，非gold；incident多为清理/表演场景/试剂含产品图，需共识/人审。
