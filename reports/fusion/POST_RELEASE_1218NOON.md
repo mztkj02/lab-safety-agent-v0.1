@@ -353,3 +353,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 ## 18:40–18:50 热源/active人工框标注表完成并发用户（task-75；round744）
 - `heat_review_sheet_r743.png/.md/.json` + `scripts/make_heat_review_sheet_r743.py`：8张A3热源正例图（#06,#08,#10,#33,#34,#35,#39,#43；GT热源10；active仅#08/#43），单张1640×2778 2列×4行；绿框=YW-l候选(非GT，conf≥0.03，11候选：#06 2,#08 0,#10 1,#33 1,#34 0,#35 3,#39 2,#43 2；below-threshold14条只记录未画)；#08/#34模型0框→请用户直接描述方位+物名。候选含hot plate .539(#06)、.39(#43)、alcohol lamp .133(#33)、.168(#39)等；lab_items/chemeq25 tiles均0。表md含8行回复模板：`#图号：热源1=候选/方位+物名；active=是/否；总数=N`。已发用户（可选/热源专项），未训练/未调阈值/未改默认/未改CSV。
+
+
+## 18:40–18:55 人工确认框监督微调pilot：负结果，不采用（task-71；round744）
+- val人工框：#25(7)+#22(5)+#45(5)+#14(3)=**20框/4图**（#22另报漏4未标框不计FN单列）；train=7图16框（#36仅确认box1）；#37排除；12图终局确认36+漏15=51。
+- 训练：COCO-s初始化YOLO11s单类container；40ep/640/batch8/seed0/CPU；human-only151s，human+pseudo426s；权重/数据D:\XHHinfo	mp\container_supervised_r743。
+- 结果（贪心IoU≥.5；P/R/F1 conf≥.25）：COCO-s@640基线 TP12/FP1(0dup)/FN8 P.9231 R.60 F1.7273 **mAP50.8942**；YOLO11n基线 TP13/FP0/FN7 P1.0 R.65 F1.7879 mAP50.8186；**human-only学生 TP14/FP493(7dup)/FN6 P.0276 R.70 F1.0531 mAP50.0499（严重过检507框/4图；阈值扫描最佳F1.0825@.70；last塌缩0）**；**human+pseudo学生 TP9/FP12/FN11 P.4286 R.45 F1.439 mAP50.5441**；均远低基线。
+- 结论：**小样本human-only/pseudo微调不敌COCO-s基线，负结果不采用；不改默认/权重/阈值/pipeline/blind**。需更多独立人工确认图+补漏框+多seed/独立test再谈。文件 `container_supervised_pilot.py/.json/.md`。
