@@ -1,0 +1,620 @@
+{
+  "schema": "heat-lowconf-vlm-verifier-pilot-v1",
+  "generated_at": "2026-12-19T06:51:00+00:00",
+  "task": "round719 low-conf heat candidate -> independent VLM crop verification pilot",
+  "scope": "43 A3 heat-numeric realEHS dev images; YW l H4 conf>=0.05 NMS0.5 -> candidates; VLM DeepSeek V4.1 Flash crop-only; post-hoc dev; no default/acceptance/blind.",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "candidate_generation": {
+    "weight": "D:/XHHinfo/tmp/yolov8l-worldv2.pt sha256 276b618c...",
+    "prompts": [
+      "alcohol lamp",
+      "alcohol burner",
+      "spirit lamp",
+      "burner",
+      "hot plate",
+      "heating mantle",
+      "heating plate",
+      "water bath",
+      "bunsen burner",
+      "flame"
+    ],
+    "conf": 0.05,
+    "nms_iou": 0.5,
+    "candidate_count": 11
+  },
+  "candidates": [
+    {
+      "candidate_id": "c06_b1",
+      "contact_index": "#06",
+      "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+      "candidate_cls": "hot plate",
+      "candidate_conf": 0.3555,
+      "det_xyxy": [
+        88.9,
+        24.5,
+        196.2,
+        76.5
+      ],
+      "crop_box_xyxy": [
+        56,
+        9,
+        228,
+        91
+      ],
+      "crop_size": [
+        172,
+        82
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c06_b1.jpg",
+      "gt_heat_count": 1,
+      "is_zero_heat_image": false,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 389,
+        "completion_tokens": 1277,
+        "total_tokens": 1666,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1224
+        }
+      },
+      "vlm_elapsed_ms": 18813,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\":\"unclear\",\"heat_type\":\"疑似电炉/电磁炉 (suspected electric stove)\",\"evidence_visible\":\"锅底有黑色扁平炉具，但无火焰、发光或蒸汽\",\"confidence\":0.85}",
+      "vlm_parsed": {
+        "heat_source_visible": "unclear",
+        "heat_type": "疑似电炉/电磁炉 (suspected electric stove)",
+        "evidence_visible": "锅底有黑色扁平炉具，但无火焰、发光或蒸汽",
+        "confidence": 0.85
+      },
+      "verdict": "unclear"
+    },
+    {
+      "candidate_id": "c10_b1",
+      "contact_index": "#10",
+      "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+      "candidate_cls": "heating mantle",
+      "candidate_conf": 0.0528,
+      "det_xyxy": [
+        23.1,
+        135.4,
+        221.5,
+        321.9
+      ],
+      "crop_box_xyxy": [
+        0,
+        80,
+        260,
+        347
+      ],
+      "crop_size": [
+        260,
+        267
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c10_b1.jpg",
+      "gt_heat_count": 1,
+      "is_zero_heat_image": false,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 405,
+        "completion_tokens": 348,
+        "total_tokens": 753,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 302
+        }
+      },
+      "vlm_elapsed_ms": 9077,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\":\"unclear\",\"heat_type\":\"不可见/not visible\",\"evidence_visible\":\"白色箱体带玻璃门，内部模糊，未见明火或加热装置\",\"confidence\":0.72}",
+      "vlm_parsed": {
+        "heat_source_visible": "unclear",
+        "heat_type": "不可见/not visible",
+        "evidence_visible": "白色箱体带玻璃门，内部模糊，未见明火或加热装置",
+        "confidence": 0.72
+      },
+      "verdict": "unclear"
+    },
+    {
+      "candidate_id": "c14_b1",
+      "contact_index": "#14",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "candidate_cls": "alcohol lamp",
+      "candidate_conf": 0.134,
+      "det_xyxy": [
+        116.9,
+        97.4,
+        148.8,
+        179.7
+      ],
+      "crop_box_xyxy": [
+        107,
+        73,
+        157,
+        203
+      ],
+      "crop_size": [
+        50,
+        130
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c14_b1.jpg",
+      "gt_heat_count": 0,
+      "is_zero_heat_image": true,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 419,
+        "completion_tokens": 170,
+        "total_tokens": 589,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 122
+        }
+      },
+      "vlm_elapsed_ms": 5605,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\": false, \"heat_type\": \"无/None\", \"evidence_visible\": \"仅见黑色圆柱装置置于透明杯上，无火焰或加热元件\", \"confidence\": 0.72}",
+      "vlm_parsed": {
+        "heat_source_visible": false,
+        "heat_type": "无/None",
+        "evidence_visible": "仅见黑色圆柱装置置于透明杯上，无火焰或加热元件",
+        "confidence": 0.72
+      },
+      "verdict": "false"
+    },
+    {
+      "candidate_id": "c14_b2",
+      "contact_index": "#14",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "candidate_cls": "alcohol lamp",
+      "candidate_conf": 0.0537,
+      "det_xyxy": [
+        156.9,
+        131.8,
+        213.5,
+        224.0
+      ],
+      "crop_box_xyxy": [
+        140,
+        104,
+        229,
+        251
+      ],
+      "crop_size": [
+        89,
+        147
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c14_b2.jpg",
+      "gt_heat_count": 0,
+      "is_zero_heat_image": true,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 413,
+        "completion_tokens": 136,
+        "total_tokens": 549,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 94
+        }
+      },
+      "vlm_elapsed_ms": 3556,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\": false, \"heat_type\": \"无\", \"evidence_visible\": \"仅见带提手的白色容器，无加热装置\", \"confidence\": 0.85}",
+      "vlm_parsed": {
+        "heat_source_visible": false,
+        "heat_type": "无",
+        "evidence_visible": "仅见带提手的白色容器，无加热装置",
+        "confidence": 0.85
+      },
+      "verdict": "false"
+    },
+    {
+      "candidate_id": "c26_b1",
+      "contact_index": "#26",
+      "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+      "candidate_cls": "hot plate",
+      "candidate_conf": 0.0952,
+      "det_xyxy": [
+        353.5,
+        195.3,
+        423.1,
+        222.7
+      ],
+      "crop_box_xyxy": [
+        333,
+        187,
+        443,
+        230
+      ],
+      "crop_size": [
+        110,
+        43
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c26_b1.jpg",
+      "gt_heat_count": 0,
+      "is_zero_heat_image": true,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 407,
+        "completion_tokens": 69,
+        "total_tokens": 476,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 23
+        }
+      },
+      "vlm_elapsed_ms": 3117,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\": false, \"heat_type\": \"无\", \"evidence_visible\": \"画面中仅见一把蒲扇放在桌面上，无任何加热装置\", \"confidence\": 0.95}",
+      "vlm_parsed": {
+        "heat_source_visible": false,
+        "heat_type": "无",
+        "evidence_visible": "画面中仅见一把蒲扇放在桌面上，无任何加热装置",
+        "confidence": 0.95
+      },
+      "verdict": "false"
+    },
+    {
+      "candidate_id": "c28_b1",
+      "contact_index": "#28",
+      "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+      "candidate_cls": "hot plate",
+      "candidate_conf": 0.0919,
+      "det_xyxy": [
+        2.1,
+        98.6,
+        201.0,
+        323.4
+      ],
+      "crop_box_xyxy": [
+        0,
+        31,
+        260,
+        347
+      ],
+      "crop_size": [
+        260,
+        316
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c28_b1.jpg",
+      "gt_heat_count": 0,
+      "is_zero_heat_image": true,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 404,
+        "completion_tokens": 212,
+        "total_tokens": 616,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 155
+        }
+      },
+      "vlm_elapsed_ms": 6590,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\": false, \"heat_type\": \"无/无可见热源\", \"evidence_visible\": \"仅见白色泡沫箱、金属小盒及插头线缆，无明火或加热装置\", \"confidence\": 0.85}",
+      "vlm_parsed": {
+        "heat_source_visible": false,
+        "heat_type": "无/无可见热源",
+        "evidence_visible": "仅见白色泡沫箱、金属小盒及插头线缆，无明火或加热装置",
+        "confidence": 0.85
+      },
+      "verdict": "false"
+    },
+    {
+      "candidate_id": "c33_b1",
+      "contact_index": "#33",
+      "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+      "candidate_cls": "alcohol lamp",
+      "candidate_conf": 0.1333,
+      "det_xyxy": [
+        41.1,
+        35.3,
+        112.6,
+        115.0
+      ],
+      "crop_box_xyxy": [
+        20,
+        12,
+        133,
+        138
+      ],
+      "crop_size": [
+        113,
+        126
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c33_b1.jpg",
+      "gt_heat_count": 1,
+      "is_zero_heat_image": false,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 405,
+        "completion_tokens": 188,
+        "total_tokens": 593,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 144
+        }
+      },
+      "vlm_elapsed_ms": 5433,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\":false,\"heat_type\":\"无/None\",\"evidence_visible\":\"仅见仪器载物台、立柱与屏幕，无明火或加热装置\",\"confidence\":0.82}",
+      "vlm_parsed": {
+        "heat_source_visible": false,
+        "heat_type": "无/None",
+        "evidence_visible": "仅见仪器载物台、立柱与屏幕，无明火或加热装置",
+        "confidence": 0.82
+      },
+      "verdict": "false"
+    },
+    {
+      "candidate_id": "c39_b1",
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "candidate_cls": "hot plate",
+      "candidate_conf": 0.1682,
+      "det_xyxy": [
+        60.3,
+        199.5,
+        132.1,
+        241.2
+      ],
+      "crop_box_xyxy": [
+        39,
+        187,
+        153,
+        253
+      ],
+      "crop_size": [
+        114,
+        66
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c39_b1.jpg",
+      "gt_heat_count": 1,
+      "is_zero_heat_image": false,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 389,
+        "completion_tokens": 327,
+        "total_tokens": 716,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 281
+        }
+      },
+      "vlm_elapsed_ms": 6495,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\":\"unclear\",\"heat_type\":\"疑似加热套/电炉 possible heating mantle\",\"evidence_visible\":\"白色圆柱装置带黑电线，无明火或红光\",\"confidence\":0.5}",
+      "vlm_parsed": {
+        "heat_source_visible": "unclear",
+        "heat_type": "疑似加热套/电炉 possible heating mantle",
+        "evidence_visible": "白色圆柱装置带黑电线，无明火或红光",
+        "confidence": 0.5
+      },
+      "verdict": "unclear"
+    },
+    {
+      "candidate_id": "c39_b2",
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "candidate_cls": "alcohol lamp",
+      "candidate_conf": 0.0814,
+      "det_xyxy": [
+        34.7,
+        0.1,
+        89.0,
+        44.4
+      ],
+      "crop_box_xyxy": [
+        18,
+        0,
+        105,
+        57
+      ],
+      "crop_size": [
+        87,
+        57
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c39_b2.jpg",
+      "gt_heat_count": 1,
+      "is_zero_heat_image": false,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 396,
+        "completion_tokens": 284,
+        "total_tokens": 680,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 234
+        }
+      },
+      "vlm_elapsed_ms": 7130,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\":\"unclear\",\"heat_type\":\"红色灯罩状装置/可能加热灯\",\"evidence_visible\":\"画面中央仅见红色罩状物，无明火或发热元件可见\",\"confidence\":0.55}",
+      "vlm_parsed": {
+        "heat_source_visible": "unclear",
+        "heat_type": "红色灯罩状装置/可能加热灯",
+        "evidence_visible": "画面中央仅见红色罩状物，无明火或发热元件可见",
+        "confidence": 0.55
+      },
+      "verdict": "unclear"
+    },
+    {
+      "candidate_id": "c43_b1",
+      "contact_index": "#43",
+      "image": "ehs_043_nefu_2021_p08_011.jpeg",
+      "candidate_cls": "alcohol lamp",
+      "candidate_conf": 0.0907,
+      "det_xyxy": [
+        248.3,
+        64.4,
+        299.4,
+        192.2
+      ],
+      "crop_box_xyxy": [
+        233,
+        26,
+        314,
+        230
+      ],
+      "crop_size": [
+        81,
+        204
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c43_b1.jpg",
+      "gt_heat_count": 3,
+      "is_zero_heat_image": false,
+      "active_heat_visible": "true",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 419,
+        "completion_tokens": 230,
+        "total_tokens": 649,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 180
+        }
+      },
+      "vlm_elapsed_ms": 5553,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\":\"unclear\",\"heat_type\":\"unclear/无法判断\",\"evidence_visible\":\"画面模糊，仅见支架、蓝色部件与深色器皿，未见火焰或加热装置\",\"confidence\":0.6}",
+      "vlm_parsed": {
+        "heat_source_visible": "unclear",
+        "heat_type": "unclear/无法判断",
+        "evidence_visible": "画面模糊，仅见支架、蓝色部件与深色器皿，未见火焰或加热装置",
+        "confidence": 0.6
+      },
+      "verdict": "unclear"
+    },
+    {
+      "candidate_id": "c45_b1",
+      "contact_index": "#45",
+      "image": "ehs_045_upc_202510_p02_003.jpeg",
+      "candidate_cls": "bunsen burner",
+      "candidate_conf": 0.0618,
+      "det_xyxy": [
+        121.7,
+        282.4,
+        254.5,
+        359.9
+      ],
+      "crop_box_xyxy": [
+        82,
+        259,
+        293,
+        382
+      ],
+      "crop_size": [
+        211,
+        123
+      ],
+      "crop_path": "reports\\fusion\\heat_lowconf_vlm_verifier_work\\crops\\c45_b1.jpg",
+      "gt_heat_count": 0,
+      "is_zero_heat_image": true,
+      "active_heat_visible": "false",
+      "vlm_ok": true,
+      "vlm_status": 200,
+      "vlm_finish_reason": "stop",
+      "vlm_usage": {
+        "prompt_tokens": 389,
+        "completion_tokens": 108,
+        "total_tokens": 497,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 59
+        }
+      },
+      "vlm_elapsed_ms": 3343,
+      "vlm_error": null,
+      "vlm_raw": "{\"heat_source_visible\": false, \"heat_type\": \"无\", \"evidence_visible\": \"仅见金属台面、白色瓶、镊子和药匙，无加热装置\", \"confidence\": 0.95}",
+      "vlm_parsed": {
+        "heat_source_visible": false,
+        "heat_type": "无",
+        "evidence_visible": "仅见金属台面、白色瓶、镊子和药匙，无加热装置",
+        "confidence": 0.95
+      },
+      "verdict": "false"
+    }
+  ],
+  "summary": {
+    "candidates": 11,
+    "vlm_ok": 11,
+    "parse_ok": 11,
+    "verdict_counts": {
+      "true": 0,
+      "false": 6,
+      "unclear": 5,
+      "parse_fail": 0
+    },
+    "raw_candidate": {
+      "pos_images_hit": 5,
+      "pos_images_total": 8,
+      "zero_heat_fp_images": 4
+    },
+    "auto_true_only": {
+      "pos_images_hit": 0,
+      "pos_images_total": 8,
+      "zero_heat_fp_images": 0
+    },
+    "auto_true_or_unclear_human": {
+      "pos_images_hit": 4,
+      "pos_images_total": 8,
+      "zero_heat_fp_images": 0
+    },
+    "tokens": {
+      "prompt": 4435,
+      "completion": 3349,
+      "total": 7784
+    },
+    "latency_ms_median": 5605
+  }
+}

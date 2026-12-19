@@ -59,3 +59,5 @@
 - **15:00 容器proposal V2**：COCO n/s/m/l+YW l/m框，NMS0.5 TP151/FP19/FN90 P88.82/R62.66/F1.7348，零GT FP0框，buckets65.38/50.0/66.67 → 容器Go三项首次满足；但heat仍0–1/10、bbox validity未验证、post-hoc dev非验收；整体仍NO-GO；已发V2 bbox小表#14/#19/#28/#42。
 
 - **15:10 热源低阈值**：YW l conf0.05 TP5/10 R50%但零热源FP4图5框；0.10 TP3/10 FP1图1框；低阈值信号有(#06/#10/#33/#35/#39/#43)但高召回伴随误报→不能直接改默认，需安全门/人审或专项标注。
+
+- **15:20 热源低候选→VLM裁切复核**：11候选全parse；true0/false6/unclear5；全部零热源FP(5框)被VLM false清掉，但正例#33也false；人审路由召回4/10、零热源FP0；auto_true0；<5/10 Go线→仅shadow/人审分诊，不改默认。

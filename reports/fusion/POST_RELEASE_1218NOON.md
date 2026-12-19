@@ -168,3 +168,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 8热源正例图 conf0.01诊断：lab_items heat 11类全无框；chemeq only #39 alcohol_lamp0.022；YW l H4 10热源词有信号（#06 hot plate0.355、#33 alcohol lamp0.133、#39 hot plate0.168/alcohol lamp0.081、#43 alcohol lamp0.091、#10 heating mantle0.053、#35 alcohol lamp0.048；#08/#34近0）。
 - 全43图离线阈值扫描（conf0.01缓存，跨类NMS0.5；GT10/8正例）：**0.02 TP7/10 R70% anyhit7/8 pred25 zeroHeatFP9图12框**；0.03 TP6/10 R60% zeroHeatFP5/6；**0.05 TP5/10 R50% anyhit5/8 pred11 zeroHeatFP4/5**；0.08 TP4/10 zeroHeatFP3/3；**0.10 TP3/10 R30% anyhit3/8 pred4 zeroHeatFP1/1**；0.15 TP2/10 FP0；0.25 TP1/10 FP0。
 - 说明：低阈值确有热源信号，但高召回伴随大量零热源误报；0.10精度高但R30%。仅post-hoc dev、非验收/未改默认；下一步只能做“低阈值候选→安全门/人审/第二意见复核”试点或热源专项标注/微调。报告 `a3_openvocab_heat_lowconf_sweep.md/.json` + `a3_heat_lowconf_diagnostic.json`。
+
+
+## 15:10–15:20 热源低阈值候选 → 独立VLM裁切复核 pilot（Command Code；非盲dev）
+- 候选：YW l H4 conf0.05/跨类NMS0.5 on 43图 → 11框（5正例图：#06/#10/#33/#39×2/#43；4零热源图5框：#14×2/#26/#28/#45）。扩边30%裁切，VLM `deepseek/deepseek-v4.1-flash` 只看裁切、不告诉检测器类别，输出 heat_source_visible true/false/unclear。
+- 结果：**11/11调用ok、11/11 parse、0截断；true0/false6/unclear5；tokens7,784；中位5.6s/图**。**false6 =全部5个零热源误报框 + 正例#33**；unclear5=#06/#10/#39×2/#43（全部正例图）。原始候选5/10→**auto_true_or_unclear(人审路由)4/10，零热源FP4→0图0框；auto_true=0**。
+- 结论：VLM安全门能清掉全部零热源误报，但也误杀1个正例且无法自动确认任何热源；候选/人审召回4/10<热源Go线5/10，auto0。只作shadow/人审分诊可行性证据，**不改默认/不当验收**；active heat user true仅#08/#43，本轮仅#43 unclear命中、#08未命中→active heat仍不可靠。报告 `heat_lowconf_vlm_verifier_pilot.md/.json` + work/crops/raw；零API以外的模型服务调用已记录，Key未写。
