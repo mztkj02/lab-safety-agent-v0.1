@@ -394,3 +394,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 4新文件：`src/autonomous_risk_shadow.py`（纯函数orchestrator，shadow-only，deepcopy入参，白名单候选+证据/审计，fail-closed，confirmed恒false）、`tests/test_autonomous_risk_shadow.py`（**43 passed**）、`scripts/autonomous_risk_shadow_demo.py`（零API回放，stdout JSON不写盘）、`reports/fusion/autonomous_risk_shadow.md`。
 - 回放4个raw：记录50→处理**48帧**（跳过a4_normal30 HTTP400 commons054/055）；帧级 **auto_candidate13 / human_review_required27 / no_candidate_with_abstention3 / no_candidate5**；候选52（auto21/human31）；数据集：clean_v2 4帧(0/2/2/0)、a4_normal30 28(11/11/1/5)、a4_dev8(0/8/0/0)、dev_prompt8(2/6/0/0)。**confirmed_findings合计0、auto_confirm_allowed违规0、errors0、fail_closed_frames0**。
 - 回放发现待决策：9帧带abstention class；其中2帧按优先级为auto_candidate但同时带弃权类（commons005 ppe_missing、commons035 container_bulging）→生产化前定策略；1帧gate no_candidate_guard_flagged(ehs044)保守转人审。shadow-only/非默认/非验收；下一步接双路结果/人审/账本。
+
+
+## 19:10–19:25 V2×切块融合探针（task-78；GT245；零API）
+- `scripts/v2_tiled_fusion_probe_r744.py` + `v2_tiled_fusion_probe_r744.json/.md`：
+  * **零GT0最佳：`supp::V2+tiles3x3::iou=0.4::cut=0.3::scope=tile_only` → TP194/FP27/FN51 P87.78% / R79.18% / F1.8326；零GT0；容器Go3 PASS**（GT245）。比V2(P92.94/R64.49)、full+3x3(R76.73/P83.19)、full+2x2(R66.53/P84.46)更均衡。
+  * **最高F1：`prio::full>tiles3x3>V2::iou=0.4::cut=none::scope=all` → 206/42/39 P83.06% / R84.08% / F1.8357；零GT1/1**。
+  * R≥70且P≥90且零GT0未找到；全部post-hoc dev、场景计数粗评(TP=min(gt,pred))、无bbox IoU/mAP、非验收。**仍非默认**；已开task85固化proposal池+稳健性审计。
