@@ -184,3 +184,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 ## 15:30–15:40 V2并行推理小试 — 并行不救FPS，固定离线/异步
 - 同进程ThreadPool 5模型并行（torch4线程/模型；10图）：**mean1152.5ms/median963.9/p951484.5 → 0.868FPS**；同条件下顺序 mean899.2ms/median893.4/p95978.9 →1.112FPS。并行更慢（CPU线程超订/竞争），顺序/并行都只有~1.1FPS检测only无全链余量→V2固定离线/异步proposal，不可作≥1FPS流式默认/验收；全流式未测。报告 `a3_v2_parallel_fps_benchmark.md/.json` + script `a3_v2_parallel_fps_benchmark.py`。
+
+
+## 15:40–15:55 轻量容器ensemble（COCO-s+YW-s）— 首个兼顾FPS的容器候选
+- 同37容器GT图（post-hoc dev）、conf.25/imgsz640/CPU、NMS0.5：**COCO-s单lane R48.13%/P97.48/F1.6444/anyhit19/26/零GT0，延迟78.9ms→12.7FPS**；**COCO n+s R52.28%/P97.67/F1.6811/零GT0/anyhit19，估计124.5ms→8.0FPS**；**COCO n+s+YW-s(lab_terms) R54.36%/P94.24/F1.6895/anyhit19/零GT1图1框，估计219.6ms→4.55FPS**；YW-s单lane R26.56%。
+- 对比V2（R62.66但1.1FPS检测only）低~8pp，但**检测延迟足以支持流式**，远优于现流式COCO nano代理R35.68；仍<60% R/4–10桶42.86<50% Go线、零GT1/1、无bbox GT/post-hoc dev →非验收。下一步建议：把COCO n+s(或+YW-s)作为**流式影子容器lane**跑现有streaming benchmark验证全链≥1FPS，再决定是否替换/并行；不改默认前先影子。报告 `a3_lightweight_ensemble_probe.md` + json。无src/tests/default变更。

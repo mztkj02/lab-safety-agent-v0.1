@@ -65,3 +65,5 @@
 - **15:30 V2 ensemble FPS**：测10图检测only顺序 mean903ms(1.11FPS)/median857/p95934；COCO4 mean544ms(1.84)；单YWl359/s79/n46ms。V2仅检测刚过1FPS无余量，加全链大概率<1FPS→仅离线/异步proposal，不可作流式默认/验收；流式需轻量模型/并行验证。
 
 - **15:40 V2并行小试**：ThreadPool5模型mean1152.5ms/0.868FPS，慢于顺序4线程899.2ms/1.112FPS；并行不救FPS→V2固定离线/异步proposal；全流式未测、不可当≥1FPS验收。
+
+- **15:55 轻量容器ensemble**：COCO-s R48.13/12.7FPS；COCO n+s R52.28/P97.67/零GT0/估8FPS；+YW-s R54.36/P94.24/零GT1图1框/估4.55FPS；<60%Go/4–10桶42.9%；但首次兼顾FPS（检测only）且远好于nano35.68→可作流式影子候选，全链FPS待测。
