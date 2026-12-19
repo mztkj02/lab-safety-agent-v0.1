@@ -63,3 +63,5 @@
 - **15:20 热源低候选→VLM裁切复核**：11候选全parse；true0/false6/unclear5；全部零热源FP(5框)被VLM false清掉，但正例#33也false；人审路由召回4/10、零热源FP0；auto_true0；<5/10 Go线→仅shadow/人审分诊，不改默认。
 
 - **15:30 V2 ensemble FPS**：测10图检测only顺序 mean903ms(1.11FPS)/median857/p95934；COCO4 mean544ms(1.84)；单YWl359/s79/n46ms。V2仅检测刚过1FPS无余量，加全链大概率<1FPS→仅离线/异步proposal，不可作流式默认/验收；流式需轻量模型/并行验证。
+
+- **15:40 V2并行小试**：ThreadPool5模型mean1152.5ms/0.868FPS，慢于顺序4线程899.2ms/1.112FPS；并行不救FPS→V2固定离线/异步proposal；全流式未测、不可当≥1FPS验收。

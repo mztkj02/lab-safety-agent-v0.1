@@ -180,3 +180,7 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 10张代表性A3图(#01–#10)；ultralytics CPU conf0.25/imgsz640；模型预加载后纯predict；顺序；不含解码/guard/gateway/rules/IO；非完整流式基准。
 - 单模型：COCO n mean45.6ms(21.9FPS)、s 78.9ms(12.7)、m 180.6ms(5.5)、l 238.5ms(4.2)、YW l 359.2ms(2.8)；**V2池(n+s+m+l+YW l)顺序 mean903ms/median857/p95934 → 1.11 FPS（检测only）**；COCO四模型 mean543.6ms=1.84FPS。
 - **结论**：V2检测单独仅勉强≥1FPS、无余量；加取图/解码/guard/gateway/规则/视频IO大概率<1FPS → **V2只能离线/异步proposal或按需复核，不能作≥1FPS监控流默认/不能宣称流式验收**。流式主线仍用轻量单模型（既有streaming证据9.46FPS独立旧测，不在本轮重跑）；若继续，需测并行/降模型组合或只把V2用于异步triage。报告 `a3_v2_ensemble_fps_benchmark.md/.json`。
+
+
+## 15:30–15:40 V2并行推理小试 — 并行不救FPS，固定离线/异步
+- 同进程ThreadPool 5模型并行（torch4线程/模型；10图）：**mean1152.5ms/median963.9/p951484.5 → 0.868FPS**；同条件下顺序 mean899.2ms/median893.4/p95978.9 →1.112FPS。并行更慢（CPU线程超订/竞争），顺序/并行都只有~1.1FPS检测only无全链余量→V2固定离线/异步proposal，不可作≥1FPS流式默认/验收；全流式未测。报告 `a3_v2_parallel_fps_benchmark.md/.json` + script `a3_v2_parallel_fps_benchmark.py`。
