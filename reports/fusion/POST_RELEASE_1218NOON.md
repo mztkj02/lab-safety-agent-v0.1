@@ -292,3 +292,7 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 43热源GT10；conf.25/imgsz640/CPU；tiles2×2 overlap10%回映+NMS0.5；post-hoc dev/非验收。
 - `lab_items_yolo` 2×2切块：TP0/10、零热源FP0，30.7s；`chemeq25` alcohol_lamp 2×2切块：TP0/10、零热源FP0，6.2s。均0框。
 - 结论：**热源全部零样本/切块/低阈值/复核路线均失败（最高2/10）→只等人工热源/active heat框+专项微调**，不再做零样本热源。报告 `a3_heat_tiled_existing_models_probe.md/json`。
+
+
+## 16:45 第二批V2 bbox小表已发用户
+- 已发 `a3_bbox_mini_sheet_03.png`（#18 2框/旧GT3；#34 3框/GT3≈多宫格图；#41 4框/GT3；#45 5框/GT2），要求按每编号回“是/不是容器”+漏几个，不用描述物体；首轮4问仍待回。
