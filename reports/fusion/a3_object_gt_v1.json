@@ -1,0 +1,1413 @@
+{
+  "schema": "a3-object-gt-v1-r743",
+  "round": "r743",
+  "version": "a3-object-gt-v1",
+  "generated_at": "2026-12-19T10:45:39+00:00",
+  "title": "A3 对象级人工 GT v1：12 张人工确认图（40 个提案框 → 36 确认 / 4 拒绝 / 0 unclear；missing 15；#36 终局漏6已解决）",
+  "protection": {
+    "cloud_api_called": false,
+    "model_inference_called": false,
+    "training_or_finetune_called": false,
+    "existing_inputs_modified": false,
+    "csv_modified": false,
+    "blind_v1_v2_touched": false,
+    "default_changed": false,
+    "git_commit_or_push": false,
+    "only_outputs": [
+      "scripts/a3_object_gt_r743.py",
+      "reports/fusion/a3_object_gt_v1.json",
+      "reports/fusion/a3_object_gt_v1.md"
+    ]
+  },
+  "scope": {
+    "gt_version": "a3-object-gt-v1",
+    "images": 12,
+    "selection": "human-reviewed mini-pilot: first8 (#14,#19,#28,#42,#18,#34,#41,#45) + sheet04 (#25,#37,#36,#22); selected/non-random, post-hoc dev only",
+    "object_unit": "container proposal box (V2 box id) + human-reported missing count",
+    "image_gt_old_source": "GT241 old container counts (a3_labeled_lanes_43.json; confirmations gt_container_previous; V2 gtC)",
+    "image_gt_new_source": "final user WeChat confirmations (a3_bbox_human_confirmations.json) — all 12 resolved by gt_container_updated; #36 final resolved_with_missing6: confirmed1 + missing_reported6 = GT7 (same as old GT7; CSV unchanged)",
+    "gt245_context": "A3 final container GT245 = GT240 + #25 2→7 (+5); #36 confirmed1 + missing6 = GT7. These 12 images sum to 51; other 25 numeric images unchanged at 194 (51+194=245).",
+    "not": "NOT blind; NOT Go validity acceptance; NOT bbox IoU/mAP; NOT mAP; NOT whole-45/37-image object GT; no per-box tightness/IoU scoring done; selected subset only.",
+    "confirmed_meaning": "human accepted the proposal box as a container instance (box identity); not an independent IoU/tightness measurement",
+    "missing_meaning": "human-reported containers without a proposal box; count only, no bbox coordinates, cannot be matched to predictions"
+  },
+  "summary": {
+    "images": 12,
+    "proposal_boxes": 40,
+    "confirmed_boxes": 36,
+    "rejected_boxes": 4,
+    "unclear_boxes": 0,
+    "unspecified_boxes": 0,
+    "missing_reported_total": 15,
+    "confirmed_plus_missing": 51,
+    "precision_confirmed_over_proposed": 0.9,
+    "precision_pct": 90.0,
+    "old_gt_total": 47,
+    "new_gt_total": 51,
+    "new_gt_total_primary": 51,
+    "delta_gt": 4,
+    "delta_gt_primary": 4,
+    "recall_confirmed_over_gt": 0.7059,
+    "recall_primary_confirmed_over_gt": 0.7059,
+    "recall_pct": 70.59,
+    "recall_pct_primary": 70.59,
+    "unexplained_gap": 0,
+    "unexplained_gap_primary": 0,
+    "pending_images": [],
+    "resolved_images": 12,
+    "resolved_with_missing6_images": [
+      "#36"
+    ],
+    "gt_coverage_confirmed_plus_missing_over_gt": 1.0,
+    "gt_coverage_pct": 100.0
+  },
+  "by_sheet": {
+    "first8": {
+      "images": 8,
+      "proposal_boxes": 26,
+      "confirmed_boxes": 23,
+      "rejected_boxes": 3,
+      "unclear_boxes": 0,
+      "unspecified_boxes": 0,
+      "missing_reported_total": 1,
+      "confirmed_plus_missing": 24,
+      "precision_confirmed_over_proposed": 0.8846,
+      "precision_pct": 88.46,
+      "old_gt_total": 25,
+      "new_gt_total": 24,
+      "new_gt_total_primary": 24,
+      "delta_gt": -1,
+      "delta_gt_primary": -1,
+      "recall_confirmed_over_gt": 0.9583,
+      "recall_primary_confirmed_over_gt": 0.9583,
+      "recall_pct": 95.83,
+      "recall_pct_primary": 95.83,
+      "unexplained_gap": 0,
+      "unexplained_gap_primary": 0
+    },
+    "sheet04": {
+      "images": 4,
+      "proposal_boxes": 14,
+      "confirmed_boxes": 13,
+      "rejected_boxes": 1,
+      "unclear_boxes": 0,
+      "unspecified_boxes": 0,
+      "missing_reported_total": 14,
+      "confirmed_plus_missing": 27,
+      "precision_confirmed_over_proposed": 0.9286,
+      "precision_pct": 92.86,
+      "old_gt_total": 22,
+      "new_gt_total": 27,
+      "new_gt_total_primary": 27,
+      "delta_gt": 5,
+      "delta_gt_primary": 5,
+      "recall_confirmed_over_gt": 0.4815,
+      "recall_primary_confirmed_over_gt": 0.4815,
+      "recall_pct": 48.15,
+      "recall_pct_primary": 48.15,
+      "unexplained_gap": 0,
+      "unexplained_gap_primary": 0
+    }
+  },
+  "pending": [],
+  "resolved_36": {
+    "contact_index": "#36",
+    "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+    "final_user_answer": "漏6个",
+    "status": "resolved_with_missing6",
+    "old_gt": 7,
+    "new_gt": 7,
+    "delta_gt": 0,
+    "confirmed_ids": [
+      1
+    ],
+    "rejected_ids": [],
+    "missing_reported": 6,
+    "confirmed_plus_missing": 7,
+    "implied_container_count": 7,
+    "recall_confirmed_over_gt": 0.1429,
+    "note": "用户最终确认漏6 → #36 confirmed1 + missing_reported6 = GT7（与旧GT7一致）；不再 pending；CSV/GT245 均保持 7。",
+    "rejected_alternative_if_gt1_had_been_confirmed": {
+      "assumption": "historical counterfactual only: if #36 had been 漏0 -> GT=1",
+      "gt": 1,
+      "note": "NOT adopted. Earlier sheet04 reply 「1是；漏0」 implied GT=1; final user answer 「漏6个」 resolves #36 to confirmed1+missing6=GT7. GT239 is not used."
+    }
+  },
+  "images": [
+    {
+      "contact_index": "#14",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source_reply": "WeChat user reply 2026-12-19 16:30 approx",
+      "confirmation_status": "resolved_gt_updated",
+      "old_gt": 4,
+      "new_gt": 3,
+      "delta_gt": -1,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated",
+      "implied_container_count": 3,
+      "proposal_boxes": 4,
+      "confirmed_ids": [
+        1,
+        2,
+        4
+      ],
+      "rejected_ids": [
+        3
+      ],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 3,
+      "rejected": 1,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": null,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 3,
+      "gt_gap": 0,
+      "precision": 0.75,
+      "precision_pct": 75.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            117.2,
+            97.3,
+            148.9,
+            178.7
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.6637,
+          "user_decision": "confirmed",
+          "user_object_type": "保温杯"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            363.6,
+            160.0,
+            421.0,
+            263.1
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.6631,
+          "user_decision": "confirmed",
+          "user_object_type": "保温杯"
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            156.7,
+            130.4,
+            212.9,
+            224.0
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.3446,
+          "user_decision": "confirmed",
+          "user_object_type": "保温杯"
+        }
+      ],
+      "rejected_boxes": [
+        {
+          "box_id": 3,
+          "xyxy": [
+            230.1,
+            0.5,
+            301.5,
+            139.5
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "conf": 0.4705,
+          "user_decision": "rejected",
+          "user_object_type": "袋子",
+          "rejection_note": "用户：3号是袋子，不算容器（1、2、4 是保温杯，算容器）"
+        }
+      ],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {
+        "1": "保温杯",
+        "2": "保温杯",
+        "3": "袋子",
+        "4": "保温杯"
+      },
+      "assumption": "1、2、4保温杯按容器计（待用户确认）；3袋子不算容器",
+      "notes": "用户语音：保温杯应算容器（1,2,4），3是袋子不算；GT4→3。",
+      "raw_reply_segment": "第一张图中，1、2、4是保温杯，3的话应该是一个袋子吧"
+    },
+    {
+      "contact_index": "#19",
+      "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source_reply": "WeChat user reply 2026-12-19 16:30 approx",
+      "confirmation_status": "resolved_gt_updated",
+      "old_gt": 2,
+      "new_gt": 1,
+      "delta_gt": -1,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated",
+      "implied_container_count": 1,
+      "proposal_boxes": 2,
+      "confirmed_ids": [
+        2
+      ],
+      "rejected_ids": [
+        1
+      ],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 1,
+      "rejected": 1,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": null,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 1,
+      "gt_gap": 0,
+      "precision": 0.5,
+      "precision_pct": 50.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 2,
+          "xyxy": [
+            3.2,
+            0.0,
+            59.8,
+            53.8
+          ],
+          "cls": "bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.2789,
+          "user_decision": "confirmed",
+          "user_object_type": "塑料罐（容器）"
+        }
+      ],
+      "rejected_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            54.7,
+            0.0,
+            194.9,
+            101.1
+          ],
+          "cls": "bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.6513,
+          "user_decision": "rejected",
+          "user_object_type": "非容器（用户最终：不算）",
+          "rejection_note": "用户最终确认：1号不算容器（唯一塑料罐=2号）"
+        }
+      ],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {
+        "1": "非容器（用户最终：不算）",
+        "2": "塑料罐（容器）"
+      },
+      "assumption": "用户17:22最终确认：唯一塑料罐=2号（容器），1号不算；GT2→1。",
+      "notes": "用户微信最终确认：唯一塑料罐是2号；2号=容器、1号不算；GT2→1。",
+      "raw_reply_segment": "第二张图中，我不确定这东西它到底算不算容器"
+    },
+    {
+      "contact_index": "#28",
+      "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source_reply": "WeChat user reply 2026-12-19 16:30 approx",
+      "confirmation_status": "resolved_gt_updated",
+      "old_gt": 3,
+      "new_gt": 2,
+      "delta_gt": -1,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated",
+      "implied_container_count": 2,
+      "proposal_boxes": 2,
+      "confirmed_ids": [
+        1,
+        2
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 2,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": null,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 2,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            21.8,
+            0.0,
+            44.6,
+            37.5
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.7106,
+          "user_decision": "confirmed",
+          "user_object_type": "罐子"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            42.9,
+            0.0,
+            65.7,
+            35.5
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.6696,
+          "user_decision": "confirmed",
+          "user_object_type": "罐子"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {
+        "1": "罐子",
+        "2": "罐子"
+      },
+      "assumption": "确实是两个罐子→两框按容器确认；未说漏报",
+      "notes": "用户语音：改GT2；两框都对。",
+      "raw_reply_segment": "第三张图确实它确实是两个罐子"
+    },
+    {
+      "contact_index": "#42",
+      "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source_reply": "WeChat user reply 2026-12-19 16:30 approx",
+      "confirmation_status": "resolved_gt_updated",
+      "old_gt": 5,
+      "new_gt": 4,
+      "delta_gt": -1,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated",
+      "implied_container_count": 4,
+      "proposal_boxes": 4,
+      "confirmed_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 4,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": null,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 4,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            236.2,
+            130.7,
+            271.6,
+            231.6
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.5582,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            202.8,
+            96.8,
+            233.0,
+            143.1
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "conf": 0.5145,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            259.6,
+            106.2,
+            286.5,
+            202.7
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.4428,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            374.6,
+            99.5,
+            389.2,
+            147.1
+          ],
+          "cls": "bottle",
+          "sources": [
+            "l:broad_bottle"
+          ],
+          "conf": 0.2571,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": "你标的也是对的→4个提案框均认为正确；未说漏报",
+      "notes": "用户语音：4框都对，改GT4。",
+      "raw_reply_segment": "第四张图你标的也是对的"
+    },
+    {
+      "contact_index": "#18",
+      "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 17:10 +08:00",
+      "reply_batch": "V2 mini sheet 03 (#18/#34/#41/#45)",
+      "source_reply": null,
+      "confirmation_status": "resolved_gt_updated",
+      "old_gt": 3,
+      "new_gt": 2,
+      "delta_gt": -1,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated",
+      "implied_container_count": 2,
+      "proposal_boxes": 2,
+      "confirmed_ids": [
+        1,
+        2
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 2,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": null,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 2,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            288.1,
+            183.1,
+            361.3,
+            292.7
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "conf": 0.7868,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            298.7,
+            47.8,
+            331.0,
+            97.5
+          ],
+          "cls": "bottle",
+          "sources": [
+            "l:broad_bottle"
+          ],
+          "conf": 0.6752,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "用户语音补充：18两框都是容器，改GT2。",
+      "raw_reply_segment": null
+    },
+    {
+      "contact_index": "#34",
+      "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 17:10 +08:00",
+      "reply_batch": "V2 mini sheet 03 (#18/#34/#41/#45)",
+      "source_reply": null,
+      "confirmation_status": "resolved_matches_gt",
+      "old_gt": 3,
+      "new_gt": 3,
+      "delta_gt": 0,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_matches_gt",
+      "implied_container_count": 3,
+      "proposal_boxes": 3,
+      "confirmed_ids": [
+        1,
+        2,
+        3
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 3,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": null,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 3,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            711.7,
+            103.9,
+            728.5,
+            142.9
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.508,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            749.2,
+            111.5,
+            764.2,
+            145.8
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.3533,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            632.3,
+            98.0,
+            664.0,
+            131.3
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_s"
+          ],
+          "conf": 0.3353,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "用户语音：34里面1、2、3都是容器；与GT3一致。",
+      "raw_reply_segment": null
+    },
+    {
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 17:10 +08:00",
+      "reply_batch": "V2 mini sheet 03 (#18/#34/#41/#45)",
+      "source_reply": null,
+      "confirmation_status": "resolved_gt_updated_with_missing1",
+      "old_gt": 3,
+      "new_gt": 4,
+      "delta_gt": 1,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated_with_missing1",
+      "implied_container_count": 4,
+      "proposal_boxes": 4,
+      "confirmed_ids": [
+        1,
+        2,
+        4
+      ],
+      "rejected_ids": [
+        3
+      ],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 3,
+      "rejected": 1,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": 1,
+      "missing_reported": 1,
+      "confirmed_plus_missing": 4,
+      "gt_gap": 0,
+      "precision": 0.75,
+      "precision_pct": 75.0,
+      "recall": 0.75,
+      "recall_pct": 75.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            66.0,
+            99.4,
+            102.9,
+            158.6
+          ],
+          "cls": "bottle",
+          "sources": [
+            "m:broad_bottle"
+          ],
+          "conf": 0.7439,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            94.9,
+            107.2,
+            127.5,
+            146.1
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.4336,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            136.0,
+            202.7,
+            177.2,
+            238.2
+          ],
+          "cls": "bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.2959,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [
+        {
+          "box_id": 3,
+          "xyxy": [
+            121.3,
+            0.0,
+            164.6,
+            55.3
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "conf": 0.3126,
+          "user_decision": "rejected",
+          "rejection_note": "用户：3号是窗户，不算容器"
+        }
+      ],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "用户语音补充：2号也是容器（不是袋子）、3号是窗户不算、1和4算容器；另算漏1个→GT4（confirmed3+missing1）。",
+      "raw_reply_segment": null
+    },
+    {
+      "contact_index": "#45",
+      "image": "ehs_045_upc_202510_p02_003.jpeg",
+      "sheet": "first8",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 17:10 +08:00",
+      "reply_batch": "V2 mini sheet 03 (#18/#34/#41/#45)",
+      "source_reply": null,
+      "confirmation_status": "resolved_gt_updated",
+      "old_gt": 2,
+      "new_gt": 5,
+      "delta_gt": 3,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated",
+      "implied_container_count": 5,
+      "proposal_boxes": 5,
+      "confirmed_ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 5,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": null,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 5,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            193.8,
+            193.4,
+            258.6,
+            276.6
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "conf": 0.8468,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            0.0,
+            200.5,
+            28.2,
+            292.7
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.7631,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            162.4,
+            151.4,
+            209.4,
+            219.8
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "conf": 0.7194,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            105.7,
+            156.6,
+            184.7,
+            312.6
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "conf": 0.6514,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            223.4,
+            170.8,
+            273.5,
+            241.2
+          ],
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.5331,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "用户语音补充：45五框全对，改GT5。",
+      "raw_reply_segment": null
+    },
+    {
+      "contact_index": "#25",
+      "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+      "sheet": "sheet04",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 18:04 +08:00",
+      "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
+      "source_reply": null,
+      "confirmation_status": "resolved_gt_updated",
+      "old_gt": 2,
+      "new_gt": 7,
+      "delta_gt": 5,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_gt_updated",
+      "implied_container_count": 7,
+      "proposal_boxes": 7,
+      "confirmed_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 7,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": 0,
+      "missing_reported": 0,
+      "confirmed_plus_missing": 7,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 1.0,
+      "recall_pct": 100.0,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            148.4,
+            225.0,
+            184.8,
+            318.7
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "conf": 0.8004,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            358.7,
+            141.6,
+            388.5,
+            195.9
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "conf": 0.5879,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            280.2,
+            252.0,
+            294.2,
+            304.2
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "conf": 0.5622,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            477.9,
+            213.0,
+            503.1,
+            253.5
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "conf": 0.5575,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            460.5,
+            223.8,
+            484.2,
+            257.1
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "conf": 0.3441,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 6,
+          "xyxy": [
+            369.8,
+            238.0,
+            391.5,
+            270.0
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "conf": 0.3185,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 7,
+          "xyxy": [
+            360.8,
+            72.4,
+            377.2,
+            114.5
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.308,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "GT2→7; all7 boxes containers; no missing",
+      "raw_reply_segment": "#25：1是、2是、3是、4是、5是、6是、7是；漏0。"
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "sheet": "sheet04",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 18:04 +08:00",
+      "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
+      "source_reply": null,
+      "confirmation_status": "resolved_matches_gt",
+      "old_gt": 4,
+      "new_gt": 4,
+      "delta_gt": 0,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_matches_gt",
+      "implied_container_count": 4,
+      "proposal_boxes": 1,
+      "confirmed_ids": [],
+      "rejected_ids": [
+        1
+      ],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 0,
+      "rejected": 1,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": 4,
+      "missing_reported": 4,
+      "confirmed_plus_missing": 4,
+      "gt_gap": 0,
+      "precision": 0.0,
+      "precision_pct": 0.0,
+      "recall": 0.0,
+      "recall_pct": 0.0,
+      "confirmed_boxes": [],
+      "rejected_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            266.8,
+            55.5,
+            314.3,
+            108.4
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.2565,
+          "user_decision": "rejected",
+          "rejection_note": "用户：#37 1不是（漏4）"
+        }
+      ],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "box1 rejected; missing4; 0+4=GT4 consistent; GT4 unchanged",
+      "raw_reply_segment": "#37：1不是；漏4。"
+    },
+    {
+      "contact_index": "#36",
+      "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+      "sheet": "sheet04",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 18:04 +08:00",
+      "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
+      "source_reply": null,
+      "confirmation_status": "resolved_with_missing6",
+      "old_gt": 7,
+      "new_gt": 7,
+      "delta_gt": 0,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": true,
+      "new_gt_status": "resolved_with_missing6",
+      "implied_container_count": 7,
+      "proposal_boxes": 1,
+      "confirmed_ids": [
+        1
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 1,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": 6,
+      "missing_reported": 6,
+      "confirmed_plus_missing": 7,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 0.1429,
+      "recall_pct": 14.29,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            573.5,
+            105.7,
+            631.4,
+            282.6
+          ],
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "conf": 0.3203,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "用户微信终局：漏6个；#36确认1号+漏6=GT7（旧7一致），A3计数不改。",
+      "raw_reply_segment": "#36：1是；漏0。"
+    },
+    {
+      "contact_index": "#22",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "sheet": "sheet04",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 18:04 +08:00",
+      "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
+      "source_reply": null,
+      "confirmation_status": "resolved_matches_gt",
+      "old_gt": 9,
+      "new_gt": 9,
+      "delta_gt": 0,
+      "pending": false,
+      "resolved": true,
+      "resolved_with_missing6": false,
+      "new_gt_status": "resolved_matches_gt",
+      "implied_container_count": 9,
+      "proposal_boxes": 5,
+      "confirmed_ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "confirmed": 5,
+      "rejected": 0,
+      "unclear": 0,
+      "unspecified": 0,
+      "missing_reported_raw": 4,
+      "missing_reported": 4,
+      "confirmed_plus_missing": 9,
+      "gt_gap": 0,
+      "precision": 1.0,
+      "precision_pct": 100.0,
+      "recall": 0.5556,
+      "recall_pct": 55.56,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            156.9,
+            78.4,
+            244.6,
+            247.6
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "conf": 0.8553,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            220.4,
+            112.3,
+            313.8,
+            260.2
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_m"
+          ],
+          "conf": 0.8045,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            80.5,
+            73.1,
+            175.7,
+            235.8
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "conf": 0.7754,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            294.0,
+            130.8,
+            371.1,
+            266.4
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "conf": 0.6726,
+          "user_decision": "confirmed"
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            366.4,
+            134.0,
+            450.0,
+            274.6
+          ],
+          "cls": "bottle",
+          "sources": [
+            "coco"
+          ],
+          "conf": 0.3368,
+          "user_decision": "confirmed"
+        }
+      ],
+      "rejected_boxes": [],
+      "unclear_boxes": [],
+      "unspecified_boxes": [],
+      "user_object_types": {},
+      "assumption": null,
+      "notes": "all5 boxes containers; missing4; 5+4=GT9 consistent; GT9 unchanged",
+      "raw_reply_segment": "#22：1是、2是、3是、4是、5是；漏4。"
+    }
+  ],
+  "definitions": {
+    "proposal_boxes": "V2 proposal count (per_image[].proposals; == n_after_nms; == proposal_ids)",
+    "confirmed_boxes": "sum of confirmed_ids across the 12 images; includes #36 box1 (confirmed; #36 final confirmed1 + missing_reported6 = GT7)",
+    "rejected_boxes": "sum of rejected_ids",
+    "unclear_boxes": "sum of unclear_ids (0 on all images)",
+    "precision": "confirmed_boxes / proposal_boxes = 36 / 40 = 0.9000 (90.00%); object-proposal precision on this selected subset; #36 box1 is confirmed; excluding #36: 35/39 = 89.74%",
+    "recall": "confirmed_boxes / GT_total = 36 / 51 = 0.7059 (70.59%); missing_reported units (15) have no boxes and are counted as FN at count level (not bbox IoU)",
+    "explained_gt_units": "confirmed_boxes + missing_reported_total = 36 + 15 = 51 = GT_total; coverage 51/51 = 100%; unexplained gap 0",
+    "missing_total": "missing_reported total = 15: #41 1, #37 4, #36 6, #22 4; other images 0",
+    "final_36": "#36 FINAL: confirmed_ids [1], rejected [], missing_reported 6, implied_container_count 7, gt_container_updated 7, status resolved_with_missing6; old GT/CSV 7; confirmed1 + missing6 = GT7; no pending. Earlier 「1是；漏0」 reply implied GT=1 is a rejected counterfactual only (would have made 12-image GT45 and A3 GT239, −6); NOT used.",
+    "recall_interpretation": "36 confirmed proposal boxes / 51 human-count GT = 70.59%; 15 missing objects have no proposal boxes, contributing to the 51−36 gap (count-level FN); this is not bbox IoU recall/mAP."
+  },
+  "consistency_checks": [
+    "12 images = confirmations.records keys exactly (first8 8 + sheet04 4).",
+    "V2 proposals for each image: len(proposals)==n_after_nms==len(proposal_ids); box_id set equals proposal_ids.",
+    "confirmed/rejected/unclear/unspecified ids are disjoint and exactly partition each image's proposal boxes.",
+    "old_gt == confirmation gt_container_previous == V2 gtC == a3_labeled_lanes_43.json container_gt for all 12.",
+    "For every image (12/12): new_gt == gt_container_updated == implied_container_count == confirmed + missing_reported.",
+    "#36 final (resolved_with_missing6): confirmed 1 + missing_reported 6 = GT7 = old GT7 = CSV value; no pending. Earlier 「漏0」 implied GT=1 is a rejected counterfactual only.",
+    "missing_reported total = 15 (#41 1, #37 4, #36 6, #22 4); confirmed 36 + missing 15 = GT 51 = new_gt_total; zero unexplained gap.",
+    "CSV numeric rows: 37, sum 245; all 37 numeric values equal GT245 (GT240 + #25 2→7); 12-image CSV sum 51.",
+    "GT241 check: old GT241 sum 241 = 12-image old 47 + other 25 images 194; other 25 unchanged in GT245 (194); 245 = 51 + 194.",
+    "Proposal boxes: first8 26 + sheet04 14 = 40; decisions: confirmed 36 + rejected 4 + unclear 0 + unspecified 0 = 40.",
+    "Precision = 36/40 = 0.9000 (90.00%); rejection rate 4/40 = 10.00%; unclear rate 0/40.",
+    "Recall = confirmed 36 / GT 51 = 0.7059 (70.59%); missing units 15 have no boxes and are counted as FN at count level (not bbox IoU)."
+  ],
+  "inputs": [
+    {
+      "file": "reports/fusion/a3_bbox_human_confirmations.json",
+      "bytes": 13950,
+      "sha256": "4a1db4c7b644974cd24c9c793f3662a6f50c0af0f529d5490de1ca241cfcd4bb"
+    },
+    {
+      "file": "reports/fusion/a3_bbox_proposals_v2.json",
+      "bytes": 272731,
+      "sha256": "ff158080934610cd6411dcf40936e2d95726e6852f5fdb1a37e5aaceb44494a6"
+    },
+    {
+      "file": "reports/fusion/a3_labeled_lanes_43.json",
+      "bytes": 63300,
+      "sha256": "a114df36d828e73b9c3167b7e5b288607e1dfb8d36a63455e8309b9e68b1cfa5"
+    },
+    {
+      "file": "reports/fusion/a3_labeling_filled.csv",
+      "bytes": 12684,
+      "sha256": "4adbb0e640ab4973696882629d1cf86dfc56b945e7adaf8a82c6a60af393ce46"
+    }
+  ],
+  "limitations": [
+    "post-hoc dev；非盲；未接触 blind_v1/v2；不能作为 Go/验收证据。",
+    "非随机小样本：12/37 数值 GT 图（first8 + sheet04）；不是全体 real-EHS 对象级 GT。",
+    "确认仅针对 V2 提案框的容器身份（是/不是容器）；未做独立 bbox 紧致度/IoU 标注，不产出 bbox IoU/mAP。",
+    "missing_reported 只有计数、无坐标（#41 1、#37 4、#36 6、#22 4；合计 15）；计数指标中只进入 GT 的分母（对应 FN），不能与预测框匹配，也不产生 bbox IoU/mAP。",
+    "precision 36/40 是这 12 张选定图上的对象提案精确率（含 #36 box1 的确认）；不外推到 37/43/45 图，也不是整体 validity 验收。",
+    "recall 以人工计数 GT 为分母：confirmed 36 / GT 51 = 70.59%；missing 15 个无框容器计为 FN（计数级），不是框匹配 recall。",
+    "#36 已终局（非 pending）：用户最终确认「漏6」→ confirmed1 + missing_reported6 = GT7，与旧 GT7/CSV 一致；A3 总 GT245 不变、missing 9→15。此前若 GT=1 的反事实（GT239）已被排除，不采用。",
+    "首轮回复（first pass）中 #14/#28/#42/#19 的待澄清假设已被最终确认取代；本 GT v1 只采用最终状态。"
+  ],
+  "reproduce": {
+    "command": ".venv\\Scripts\\python.exe scripts\\a3_object_gt_r743.py",
+    "outputs": [
+      "reports/fusion/a3_object_gt_v1.json",
+      "reports/fusion/a3_object_gt_v1.md"
+    ],
+    "runtime": "pure local JSON/CSV processing; no torch, no model, no network"
+  }
+}

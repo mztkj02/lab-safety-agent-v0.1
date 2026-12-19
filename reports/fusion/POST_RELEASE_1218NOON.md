@@ -360,3 +360,23 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 训练：COCO-s初始化YOLO11s单类container；40ep/640/batch8/seed0/CPU；human-only151s，human+pseudo426s；权重/数据D:\XHHinfo	mp\container_supervised_r743。
 - 结果（贪心IoU≥.5；P/R/F1 conf≥.25）：COCO-s@640基线 TP12/FP1(0dup)/FN8 P.9231 R.60 F1.7273 **mAP50.8942**；YOLO11n基线 TP13/FP0/FN7 P1.0 R.65 F1.7879 mAP50.8186；**human-only学生 TP14/FP493(7dup)/FN6 P.0276 R.70 F1.0531 mAP50.0499（严重过检507框/4图；阈值扫描最佳F1.0825@.70；last塌缩0）**；**human+pseudo学生 TP9/FP12/FN11 P.4286 R.45 F1.439 mAP50.5441**；均远低基线。
 - 结论：**小样本human-only/pseudo微调不敌COCO-s基线，负结果不采用；不改默认/权重/阈值/pipeline/blind**。需更多独立人工确认图+补漏框+多seed/独立test再谈。文件 `container_supervised_pilot.py/.json/.md`。
+
+
+## 18:55–19:05 对象级人工GT v1 + GT245最新场景指标（task-70；round744）
+- `a3_object_gt_v1.json/.md` + `a3_object_gt_r743.py`：12图（8+sheet04）40提案→**确认36/拒绝4/unclear0**；missing 15（#41 1,#37 4,#36 6,#22 4）；**GT合计51**；precision **36/40=90.0%**；proposal框 recall **36/51=70.59%**（无框missing计FN；无bbox IoU）；#36终局confirmed1+missing6=GT7；#25 GT7；#22 GT9；#37 GT4。仍特选非随机/无IoU/非验收。
+- **GT245最新场景计数**（`a3_reconciled_eval_gt245_r743.*`；旧GT240/241全部作废）：仅#25 2→7（+5）；26方法/21独立；anyhit与零GT FP不变。
+  * 最高F1：tiled.union.full+tiles3x3 **TP188/FP38/FN57 P83.19% R76.73% F1.7983**（零GT1）。
+  * 最高R：tiled.union.tiles2x2+tiles3x3 R77.96%/P69.20%/F1.7332（191/85/54；零GT1）。
+  * **V2框池：TP158/FP12/FN87 P92.94% / R64.49% / F1.7614**（anyhit?零GT0；较GT240 F1+1.51pp）。
+  * 切块full+2×2：TP163/FP30/FN82 P84.46%/R66.53%/F1.7443/零GT0；full+3×3 above。
+  * COCO-s@640：TP118/FP1/FN127 P99.16% / R48.16% / F1.6484；@960 137/2/108 F1.7135；@1280 125/3/120 F1.6702；多尺度640+960+1280 156/5/89 P96.89%/R63.67%/F1.7685；lab_items R4.90%；COCO nano P100%/R35.51%。
+  * 容器三门槛仍过：V2、tiled full+2x2、full+3x3、tiles2x2+3x3；heat/validity/独立test未过→非验收。
+- 空出1slot已开task81对象级IoU评估（GT框36 vs 各模型框；非独立，V2循环自证；missing无坐标）。
+
+
+## 19:00–19:10 快慢双路异步原型实测（task-73；round744）
+- `scripts/dual_path_async_prototype.py` + `dual_path_async_prototype.json/.md`（原型/影子基准；非默认runtime；无accuracy声称）：3段真视频（spill/ppe/food各12s·120帧·10fps，按源PTS实时喂帧；COCO-s@640 CPU）。
+- 快路：fast-only与dual-async均**120/120处理、0丢帧、FPS 10.036–10.047**；dual_async三视频≥1FPS/≥90%baseline/不低处理/不增丢率=true。诚实代价：detect p50基线42–49ms→双路57–59ms（+8–16ms/+17–38%并发代价；仍<100ms帧间隔、不丢帧）；原型快路只读帧+检测，与r724整链9.3FPS/drop~6%口径不同。
+- 慢路（worker：full+2×2切块COCO-s顺序；每1.0s+场景变化触发）：三视频各**提交21/completed21/dropped0/timeout0/failed0/槽忙拒0；源时间覆盖100%（12/12 tick±0.5s；union窗口100%；max gap1.0s）**；慢detect p50 318.79/335.42/328.52ms；排队p50 1.58–2.19ms。隔离：快路10线程HIGH，慢路独立spawn进程内专用线程8线程BELOW_NORMAL；快路仅非阻塞发布latest-only共享槽(memcpy≤1.01ms)；join只在快路结束后，730–824ms不计入fast FPS；slow_worker_alive_at_fast_end=true。
+- burst（interval0.2s,spill）：提交60/completed35/**latest-wins覆盖丢25**/coverage58.33%；快路120/120/0drop/10.026FPS。timeout注入(budget.08s)：提交21/timeout21/completed0/**回退21**/coverage0%；快路120/120/0drop/10.035FPS。证据链slow_evidence共119条（常规63+burst35+timeout21带fallback；frame/pts/触发/scene_diff/各tile检出与耗时/原图框+source_tile provenance/union NMS50/worker时间；invariants全true）。
+- 限制：原型/影子；COCO-s proxy无accuracy/验收；快路不含tracking/rules/gateway/传感器/慢VLM；3段12s短素材单run同机共享；timeout在tile间非抢占；coverage为调度时间覆盖非风险召回。
