@@ -763,3 +763,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **03:45 全量回归（r761后）**：`pytest -q` **2361 passed, 2 skipped, 2 xfailed, 0 failed**（33.89s）。
 
 - **03:55 r761 clean验证**：clean worktree@e0f523d全量 **2360 passed/3 skipped/2 xfailed**（33.26s；工作树2361/2skip差ignored yolo模型1skip）；r5/r6/r7/r761 SHA均6/6。
+
+- **04:00 扩展口径套UPC21**：extended_hazard_on_upc21_r763.json/md；原out-of-scope 33次观察→扩展风险22次/12图（插排5/线缆7/化学品桶6/油桶1/地面1/气瓶标签1/敞口液体1）；pure_obstruction观察3次不计risk；杂物8次excluded；未映射0；仅映射非新gate/非验收。

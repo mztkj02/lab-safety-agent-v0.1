@@ -1,0 +1,392 @@
+{
+  "schema": "extended-hazard-on-upc21-r763-v1",
+  "source_audit": "kimi_upc2025_risk_audit_r752.json",
+  "policy": "config/extended_hazards_r761.json",
+  "note": "Mapping of existing Kimi UPC21 out-of-scope hazard observations to r761 extended policy categories; NOT new gate decisions/structured fields; AI audit only, not human GT/acceptance.",
+  "mapping": {
+    "extended_risk_categories": [
+      "cable_management",
+      "chemical_container_storage",
+      "dirty_floor",
+      "gas_cylinder_label_wear",
+      "oil_container_storage",
+      "open_liquid_container",
+      "power_strip_or_plug"
+    ],
+    "pure_obstruction": "passage_obstruction -> pure_obstruction observation-only/non-risk (user r761 item1)",
+    "excluded": {
+      "clutter_or_housekeeping": "excluded per user r761 item2"
+    }
+  },
+  "out_of_scope_hazard_counts_raw": {
+    "chemical_container_storage": 6,
+    "power_strip_or_plug": 5,
+    "cable_management": 7,
+    "clutter_or_housekeeping": 8,
+    "passage_obstruction": 3,
+    "open_liquid_container": 1,
+    "gas_cylinder_label_wear": 1,
+    "oil_container_storage": 1,
+    "dirty_floor": 1
+  },
+  "mapped_counts": {
+    "extended_risk_occurrences": 22,
+    "pure_obstruction_observation_occurrences": 3,
+    "excluded_clutter_occurrences": 8,
+    "unmapped": {}
+  },
+  "images_with_extended_risk_hazard": [
+    "01",
+    "02",
+    "05",
+    "07",
+    "08",
+    "11",
+    "12",
+    "13",
+    "15",
+    "18",
+    "19",
+    "20"
+  ],
+  "images_with_pure_obstruction_observation": [
+    "03",
+    "12",
+    "16"
+  ],
+  "images_with_excluded_clutter": [
+    "03",
+    "05",
+    "10",
+    "14",
+    "15",
+    "16",
+    "18",
+    "19"
+  ],
+  "per_image": [
+    {
+      "image": "01",
+      "source_filename": "01_chem_not_classified.png",
+      "mapped_hazards": [
+        {
+          "hazard": "chemical_container_storage",
+          "mapped_category": "chemical_container_storage",
+          "mapping_class": "extended_risk",
+          "evidence": "多瓶深色螺口试剂瓶散放在落地开口纸箱内，后方还有大型塑料桶。"
+        }
+      ]
+    },
+    {
+      "image": "02",
+      "source_filename": "02_power_strip.png",
+      "mapped_hazards": [
+        {
+          "hazard": "power_strip_or_plug",
+          "mapped_category": "power_strip_or_plug",
+          "mapping_class": "extended_risk",
+          "evidence": "两个插排集中在设备旁，多个插头/适配器占用，插排间距很小。"
+        },
+        {
+          "hazard": "cable_management",
+          "mapped_category": "cable_management",
+          "mapping_class": "extended_risk",
+          "evidence": "多根黑色电线在插排、桌架及地面之间缠绕。"
+        }
+      ]
+    },
+    {
+      "image": "03",
+      "source_filename": "03_clutter.png",
+      "mapped_hazards": [
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "工作台上下及台前地面堆有纸箱、袋装物、瓶罐和工具。"
+        },
+        {
+          "hazard": "passage_obstruction",
+          "mapped_category": "pure_obstruction",
+          "mapping_class": "pure_obstruction_observation_non_risk",
+          "evidence": "多个纸箱和白色泡沫箱占用台前地面，压缩可通行空间。"
+        }
+      ]
+    },
+    {
+      "image": "04",
+      "source_filename": "04_open_reagent.png",
+      "mapped_hazards": []
+    },
+    {
+      "image": "05",
+      "source_filename": "05_power_strip.png",
+      "mapped_hazards": [
+        {
+          "hazard": "power_strip_or_plug",
+          "mapped_category": "power_strip_or_plug",
+          "mapping_class": "extended_risk",
+          "evidence": "插排直接放在地面并接有多个插头。"
+        },
+        {
+          "hazard": "cable_management",
+          "mapped_category": "cable_management",
+          "mapping_class": "extended_risk",
+          "evidence": "电线沿地面和设备周围散乱布置。"
+        },
+        {
+          "hazard": "chemical_container_storage",
+          "mapped_category": "chemical_container_storage",
+          "mapping_class": "extended_risk",
+          "evidence": "大型白色桶和纸箱内瓶罐置于设备旁地面。"
+        },
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "纸箱、桶、设备及线缆集中堆放。"
+        }
+      ]
+    },
+    {
+      "image": "06",
+      "source_filename": "06_food.png",
+      "mapped_hazards": []
+    },
+    {
+      "image": "07",
+      "source_filename": "07_waste_reagent.png",
+      "mapped_hazards": [
+        {
+          "hazard": "chemical_container_storage",
+          "mapped_category": "chemical_container_storage",
+          "mapping_class": "extended_risk",
+          "evidence": "多个大型塑料桶、提桶和敞口桶集中在水槽与泵设备旁地面。"
+        },
+        {
+          "hazard": "open_liquid_container",
+          "mapped_category": "open_liquid_container",
+          "mapping_class": "extended_risk",
+          "evidence": "中央灰色敞口桶内可见大量浅色液体，前方还有敞口浅色桶。"
+        }
+      ]
+    },
+    {
+      "image": "08",
+      "source_filename": "08_power_strip.png",
+      "mapped_hazards": [
+        {
+          "hazard": "power_strip_or_plug",
+          "mapped_category": "power_strip_or_plug",
+          "mapping_class": "extended_risk",
+          "evidence": "桌下地面的白色插排接有多个插头。"
+        },
+        {
+          "hazard": "cable_management",
+          "mapped_category": "cable_management",
+          "mapping_class": "extended_risk",
+          "evidence": "大量黑白电线从桌下垂落并在地面缠绕。"
+        }
+      ]
+    },
+    {
+      "image": "09",
+      "source_filename": "09_liquid_no_label.png",
+      "mapped_hazards": []
+    },
+    {
+      "image": "10",
+      "source_filename": "10_bottle_no_name.png",
+      "mapped_hazards": [
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "货架各层混放瓶罐、纸盒、线缆、仪器和袋装物，底层也有多瓶液体。"
+        }
+      ]
+    },
+    {
+      "image": "11",
+      "source_filename": "11_gas_cylinder.png",
+      "mapped_hazards": [
+        {
+          "hazard": "gas_cylinder_label_wear",
+          "mapped_category": "gas_cylinder_label_wear",
+          "mapping_class": "extended_risk",
+          "evidence": "绿色气瓶中部纸签及瓶身涂字明显磨损，黑色气瓶有白色手写字；无法据此核对完整介质信息。"
+        }
+      ]
+    },
+    {
+      "image": "12",
+      "source_filename": "12_passage_blocked.png",
+      "mapped_hazards": [
+        {
+          "hazard": "cable_management",
+          "mapped_category": "cable_management",
+          "mapping_class": "extended_risk",
+          "evidence": "黑色粗电缆/软管盘绕在狭窄地面通道内。"
+        },
+        {
+          "hazard": "passage_obstruction",
+          "mapped_category": "pure_obstruction",
+          "mapping_class": "pure_obstruction_observation_non_risk",
+          "evidence": "电缆、设备和蓝色容器占用墙角通道，明显压缩通行空间。"
+        }
+      ]
+    },
+    {
+      "image": "13",
+      "source_filename": "13_power_strip.png",
+      "mapped_hazards": [
+        {
+          "hazard": "power_strip_or_plug",
+          "mapped_category": "power_strip_or_plug",
+          "mapping_class": "extended_risk",
+          "evidence": "实验台左下方地面可见插排及插头。"
+        },
+        {
+          "hazard": "cable_management",
+          "mapped_category": "cable_management",
+          "mapping_class": "extended_risk",
+          "evidence": "多根线缆沿桌下和地面松散布设。"
+        }
+      ]
+    },
+    {
+      "image": "14",
+      "source_filename": "14_messy_desk.png",
+      "mapped_hazards": [
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "实验台面散布纸张、工具、瓶罐和小型设备，工作区较杂乱。"
+        }
+      ]
+    },
+    {
+      "image": "15",
+      "source_filename": "15_too_much_oil.png",
+      "mapped_hazards": [
+        {
+          "hazard": "chemical_container_storage",
+          "mapped_category": "chemical_container_storage",
+          "mapping_class": "extended_risk",
+          "evidence": "货架和地面密集堆放大量蓝、灰、绿色塑料桶及方形油桶。"
+        },
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "容器与纸箱、设备混放，货架及地面空间占用明显。"
+        },
+        {
+          "hazard": "oil_container_storage",
+          "mapped_category": "oil_container_storage",
+          "mapping_class": "extended_risk",
+          "evidence": "大量形似油品/液体物料桶集中存放，具体油品种类和储量无法由图确认。"
+        }
+      ]
+    },
+    {
+      "image": "16",
+      "source_filename": "16_clutter.png",
+      "mapped_hazards": [
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "椅子、金属架、黑色设备箱和其他器材集中堆放在室内。"
+        },
+        {
+          "hazard": "passage_obstruction",
+          "mapped_category": "pure_obstruction",
+          "mapping_class": "pure_obstruction_observation_non_risk",
+          "evidence": "设备箱和椅子占用器材间地面，局部通行空间狭窄。"
+        }
+      ]
+    },
+    {
+      "image": "17",
+      "source_filename": "17_no_inventory.png",
+      "mapped_hazards": []
+    },
+    {
+      "image": "18",
+      "source_filename": "18_dirty_floor.png",
+      "mapped_hazards": [
+        {
+          "hazard": "cable_management",
+          "mapped_category": "cable_management",
+          "mapping_class": "extended_risk",
+          "evidence": "多根电线从工作台垂落并横跨地面。"
+        },
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "一排大型塑料桶沿台边地面摆放，台面上工具和杂物较多。"
+        },
+        {
+          "hazard": "dirty_floor",
+          "mapped_category": "dirty_floor",
+          "mapping_class": "extended_risk",
+          "evidence": "地面可见灰污和使用痕迹，但未见明确液体滩。"
+        },
+        {
+          "hazard": "chemical_container_storage",
+          "mapped_category": "chemical_container_storage",
+          "mapping_class": "extended_risk",
+          "evidence": "多个大型半透明物料桶沿工作台在地面成排存放。"
+        }
+      ]
+    },
+    {
+      "image": "19",
+      "source_filename": "19_bottle_no_label.png",
+      "mapped_hazards": [
+        {
+          "hazard": "chemical_container_storage",
+          "mapped_category": "chemical_container_storage",
+          "mapping_class": "extended_risk",
+          "evidence": "多个大型塑料物料桶存放在实验台下方和旁边地面。"
+        },
+        {
+          "hazard": "clutter_or_housekeeping",
+          "mapped_category": "clutter_or_housekeeping",
+          "mapping_class": "excluded_clutter",
+          "evidence": "台面和台旁堆放纸箱、塑料箱、手套及瓶罐。"
+        }
+      ]
+    },
+    {
+      "image": "20",
+      "source_filename": "20_strip_desk.png",
+      "mapped_hazards": [
+        {
+          "hazard": "power_strip_or_plug",
+          "mapped_category": "power_strip_or_plug",
+          "mapping_class": "extended_risk",
+          "evidence": "蓝色插排放置在设备下方地面并接有插头。"
+        },
+        {
+          "hazard": "cable_management",
+          "mapped_category": "cable_management",
+          "mapping_class": "extended_risk",
+          "evidence": "黑白电线在设备背面和插排周围缠绕，地面有灰尘/碎屑。"
+        }
+      ]
+    },
+    {
+      "image": "21",
+      "source_filename": "21_bottle_no_label.png",
+      "mapped_hazards": []
+    }
+  ],
+  "limits": [
+    "Only maps existing Kimi audit observations; no new gate evaluations; evidence spans multiple hazards per image.",
+    "AI audit labels not human gold; no accuracy/acceptance claim; clutter excluded per user; pure obstruction non-risk per user."
+  ]
+}

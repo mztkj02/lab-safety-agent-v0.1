@@ -234,3 +234,5 @@
 - **03:45 全量回归**：2361 passed/2 skip/2 xfail；r761扩展口径等无回归。
 
 - **03:55 clean验证**：2360 passed/3skip/2xf；r5/r6/r7/r761 SHA6/6。
+
+- **04:00 扩展口径套UPC21**：22次扩展风险观察/12图；pure obstruction3观察不计risk；杂物8排除；unmapped0；非验收。
