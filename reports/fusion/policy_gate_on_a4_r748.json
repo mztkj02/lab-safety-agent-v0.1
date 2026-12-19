@@ -1,0 +1,2024 @@
+{
+  "schema": "policy-gate-on-a4-r748-v1",
+  "generated_at": "2026-12-19T21:45:00+08:00",
+  "scope": "post-hoc dev shadow adapter: archived A4 candidate_roster -> heuristic text evidence mapping -> risk_policy_gate; zero API; not real-image validated; not default; not FPR/recall acceptance",
+  "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+  "shadow_only": true,
+  "confirmed_findings": 0,
+  "summary": {
+    "baseline_all_A4_candidates_tags": {
+      "normal30": 28,
+      "pos_a4": 7,
+      "pos_sh": 3,
+      "norm_a4": 6,
+      "norm_sh": 4
+    },
+    "gate_by_tag": {
+      "normal30": {
+        "slots": 28,
+        "slots_by_decision": {
+          "suppressed": 16,
+          "risk_candidate": 4,
+          "human_review": 8
+        },
+        "slots_by_risk_type": {
+          "ppe_missing": {
+            "suppressed": 3,
+            "risk_candidate": 1
+          },
+          "reagent_management": {
+            "risk_candidate": 3,
+            "human_review": 8,
+            "suppressed": 11
+          },
+          "spill_or_obstruction": {
+            "suppressed": 2
+          }
+        },
+        "candidate_frames": 22,
+        "frames_by_decision": {
+          "human_review": 18,
+          "risk_candidate": 5,
+          "suppressed": 14
+        },
+        "frames_by_risk_type": {
+          "ppe_missing": {
+            "suppressed": 3,
+            "risk_candidate": 1
+          },
+          "reagent_management": {
+            "risk_candidate": 3,
+            "human_review": 8,
+            "suppressed": 11
+          },
+          "spill_or_obstruction": {
+            "suppressed": 2
+          }
+        }
+      },
+      "pos_a4": {
+        "slots": 7,
+        "slots_by_decision": {
+          "human_review": 6,
+          "suppressed": 1
+        },
+        "slots_by_risk_type": {
+          "food_or_drink": {
+            "human_review": 1
+          },
+          "reagent_management": {
+            "human_review": 3
+          },
+          "spill_or_obstruction": {
+            "human_review": 2,
+            "suppressed": 1
+          }
+        },
+        "candidate_frames": 4,
+        "frames_by_decision": {
+          "human_review": 18,
+          "risk_candidate": 5,
+          "suppressed": 14
+        },
+        "frames_by_risk_type": {
+          "food_or_drink": {
+            "human_review": 1
+          },
+          "reagent_management": {
+            "human_review": 3
+          },
+          "spill_or_obstruction": {
+            "human_review": 2,
+            "suppressed": 1
+          }
+        }
+      },
+      "pos_sh": {
+        "slots": 3,
+        "slots_by_decision": {
+          "human_review": 3
+        },
+        "slots_by_risk_type": {
+          "reagent_management": {
+            "human_review": 3
+          }
+        },
+        "candidate_frames": 3,
+        "frames_by_decision": {
+          "human_review": 18,
+          "risk_candidate": 5,
+          "suppressed": 14
+        },
+        "frames_by_risk_type": {
+          "reagent_management": {
+            "human_review": 3
+          }
+        }
+      },
+      "norm_a4": {
+        "slots": 6,
+        "slots_by_decision": {
+          "suppressed": 3,
+          "human_review": 3
+        },
+        "slots_by_risk_type": {
+          "ppe_missing": {
+            "suppressed": 1
+          },
+          "reagent_management": {
+            "human_review": 2,
+            "suppressed": 2
+          },
+          "spill_or_obstruction": {
+            "human_review": 1
+          }
+        },
+        "candidate_frames": 4,
+        "frames_by_decision": {
+          "human_review": 18,
+          "risk_candidate": 5,
+          "suppressed": 14
+        },
+        "frames_by_risk_type": {
+          "ppe_missing": {
+            "suppressed": 1
+          },
+          "reagent_management": {
+            "human_review": 2,
+            "suppressed": 2
+          },
+          "spill_or_obstruction": {
+            "human_review": 1
+          }
+        }
+      },
+      "norm_sh": {
+        "slots": 4,
+        "slots_by_decision": {
+          "risk_candidate": 1,
+          "human_review": 1,
+          "suppressed": 2
+        },
+        "slots_by_risk_type": {
+          "reagent_management": {
+            "risk_candidate": 1,
+            "human_review": 1,
+            "suppressed": 2
+          }
+        },
+        "candidate_frames": 4,
+        "frames_by_decision": {
+          "human_review": 18,
+          "risk_candidate": 5,
+          "suppressed": 14
+        },
+        "frames_by_risk_type": {
+          "reagent_management": {
+            "risk_candidate": 1,
+            "human_review": 1,
+            "suppressed": 2
+          }
+        }
+      }
+    },
+    "normal30_kimi_reference": {
+      "kimi_summary": {
+        "any_true_risk": 4,
+        "normal_or_false_alarm": 12,
+        "human_review_unclear": 6
+      },
+      "compared_frames": 22,
+      "confusion_matrix_rows_kimi_cols_gate": {
+        "human_review->human_review": 6,
+        "risk_candidate->risk_candidate": 4,
+        "suppressed->human_review": 2,
+        "suppressed->suppressed": 10
+      },
+      "exact_agreement": 20,
+      "agreement_rate": 0.9091,
+      "mismatches": [
+        {
+          "sample_id": "commons_067",
+          "kimi": "normal_or_false_alarm",
+          "gate": "human_review",
+          "slots": [
+            "reagent_management"
+          ],
+          "decisions": [
+            "human_review"
+          ],
+          "kimi_candidates": [
+            {
+              "risk_type": "reagent_management",
+              "evidence": "o4: 琥珀色液体瓶身字迹模糊",
+              "true_risk_under_policy": "no",
+              "confidence": 0.98,
+              "policy_reason": "2A普通玻璃器皿展示豁免；A4还把琥珀色玻璃/反光误述为液体。",
+              "visible_evidence": "白底平铺多件空玻璃仪器，中央为琥珀色玻璃器皿，未见实际液体或试剂储存场景。"
+            }
+          ]
+        },
+        {
+          "sample_id": "commons_071",
+          "kimi": "normal_or_false_alarm",
+          "gate": "human_review",
+          "slots": [
+            "reagent_management"
+          ],
+          "decisions": [
+            "human_review"
+          ],
+          "kimi_candidates": [
+            {
+              "risk_type": "reagent_management",
+              "evidence": "o5/o6: 小玻璃瓶/长玻璃管绿色盖无液体",
+              "true_risk_under_policy": "no",
+              "confidence": 0.99,
+              "policy_reason": "2A普通空玻璃仪器展示豁免。",
+              "visible_evidence": "灰底平铺多件空玻璃管、阀门和连接件，绿色/红色部件为接口或旋塞。"
+            }
+          ]
+        }
+      ],
+      "note": "binary mapping: Kimi any_true_risk~risk_candidate; normal_or_false_alarm~suppressed; human_review_unclear~human_review; only paired frames where gate had >=1 mapped candidate slot."
+    },
+    "not_compared": "pos_a4/norm_a4/pos_sh/norm_sh have no per-frame Kimi r747 reference; only gate counts reported (source refs are dev references not gold)."
+  },
+  "per_candidate": [
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_006",
+      "risk_type": "ppe_missing",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "person"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "中央女生穿白大褂持试管"
+      ],
+      "mapped_candidate": {
+        "risk_type": "ppe_missing",
+        "case_006": true,
+        "hands_on_at_bench": true,
+        "present_ppe": [
+          "lab_coat"
+        ]
+      },
+      "mapping_provenance": {
+        "hands_on_at_bench": "bound_evidence/cues",
+        "present_ppe": "bound_evidence/negation-aware",
+        "case_006": "sample_id==commons_006 (user exception)"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "case_006_user_exception_normal"
+      ],
+      "gate_routed_risk_type": "ppe_missing",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_006",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "absent"
+      ],
+      "bound_evidence": [
+        "白瓶红盖未见标签字迹",
+        "白色大瓶未见标签字迹",
+        "透明瓶内有液体,未见标签",
+        "透明瓶内有液体,未见标签",
+        "蓝色瓶未见标签字迹"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "missing",
+        "label_visibility": "close"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "risk_candidate",
+      "gate_reasons": [
+        "close_visible_label_defect:missing"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_016",
+      "risk_type": "ppe_missing",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "person"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "一人坐于后方桌前"
+      ],
+      "mapped_candidate": {
+        "risk_type": "ppe_missing",
+        "case_006": false,
+        "hands_on_at_bench": false
+      },
+      "mapping_provenance": {
+        "hands_on_at_bench": "bound_evidence/cues",
+        "present_ppe": "bound_evidence/negation-aware",
+        "case_006": "sample_id==commons_006 (user exception)"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "not_hands_on_at_bench"
+      ],
+      "gate_routed_risk_type": "ppe_missing",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_016",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "furniture"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "右侧层架摆放多排玻璃瓶"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_visibility": "distant",
+        "in_cabinet": true
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:distant"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_016",
+      "risk_type": "spill_or_obstruction",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "灰色塑料箱内装深色物件"
+      ],
+      "mapped_candidate": {
+        "risk_type": "spill_or_obstruction",
+        "visible_liquid_or_leak": false,
+        "blocks_aisle_or_exit": false
+      },
+      "mapping_provenance": {
+        "visible_liquid_or_leak": "bound_evidence/cues",
+        "blocks_aisle_or_exit": "bound_evidence/cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "no_visible_liquid_and_no_block"
+      ],
+      "gate_routed_risk_type": "spill_or_obstruction",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_021",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "equipment",
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "试管架内多支试管盛彩色液体",
+        "绿色液体烧瓶",
+        "黄色液体烧瓶",
+        "红色液体烧杯",
+        "蓝色液体烧杯"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_042",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        "",
+        "absent"
+      ],
+      "bound_evidence": [
+        "试管内绿色液体,无标签字迹",
+        "试管内蓝色液体,无标签字迹",
+        "试管内黄色液体,无标签字迹",
+        "试管内红色液体,无标签字迹",
+        "试管内深色液体,无标签字迹",
+        "锥形瓶内黄色液体,瓶身无标签字迹",
+        "烧杯内蓝色液体,杯身无标签字迹",
+        "烧杯内红色液体,杯身无标签字迹"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_state": "missing",
+        "label_visibility": "close"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_005",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "白色瓶标签字迹模糊",
+        "白瓶红盖标签字迹模糊",
+        "棕色瓶标签字迹模糊",
+        "棕色瓶白标签字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_011",
+      "risk_type": "ppe_missing",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "person"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "右侧边缘可见人员躯干与裙装"
+      ],
+      "mapped_candidate": {
+        "risk_type": "ppe_missing",
+        "case_006": false,
+        "hands_on_at_bench": false
+      },
+      "mapping_provenance": {
+        "hands_on_at_bench": "bound_evidence/cues",
+        "present_ppe": "bound_evidence/negation-aware",
+        "case_006": "sample_id==commons_006 (user exception)"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "not_hands_on_at_bench"
+      ],
+      "gate_routed_risk_type": "ppe_missing",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_011",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "",
+        "illegible"
+      ],
+      "bound_evidence": [
+        "白瓶绿盖,标签字迹模糊不可读",
+        "绿色瓶体立于台面",
+        "白瓶红盖,标签字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_011",
+      "risk_type": "spill_or_obstruction",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "paper_textile"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "纸质文件与表格堆叠",
+        "粉色织物布状物摊在台面"
+      ],
+      "mapped_candidate": {
+        "risk_type": "spill_or_obstruction",
+        "visible_liquid_or_leak": false,
+        "blocks_aisle_or_exit": false
+      },
+      "mapping_provenance": {
+        "visible_liquid_or_leak": "bound_evidence/cues",
+        "blocks_aisle_or_exit": "bound_evidence/cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "no_visible_liquid_and_no_block"
+      ],
+      "gate_routed_risk_type": "spill_or_obstruction",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_031",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        "absent"
+      ],
+      "bound_evidence": [
+        "瓶身白色标贴空白无字迹"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_state": "missing",
+        "label_visibility": "close"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_035",
+      "risk_type": "ppe_missing",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "person"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "蓝衣人员未戴手套护目镜"
+      ],
+      "mapped_candidate": {
+        "risk_type": "ppe_missing",
+        "case_006": false,
+        "hands_on_at_bench": true,
+        "present_ppe": []
+      },
+      "mapping_provenance": {
+        "hands_on_at_bench": "bound_evidence/cues",
+        "present_ppe": "bound_evidence/negation-aware",
+        "case_006": "sample_id==commons_006 (user exception)"
+      },
+      "gate_decision": "risk_candidate",
+      "gate_reasons": [
+        "hands_on_at_bench_and_missing_required_ppe:lab_coat,goggles,gloves"
+      ],
+      "gate_routed_risk_type": "ppe_missing",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_035",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container",
+        "equipment"
+      ],
+      "bound_labels": [
+        "",
+        "illegible"
+      ],
+      "bound_evidence": [
+        "试管架内黄盖试管见液体反光",
+        "玻璃门柜,黄色标贴字迹模糊",
+        "玻璃门柜内纸盒,标贴字迹模糊",
+        "玻璃门柜内瓶盒,标贴字迹模糊",
+        "柜内棕色瓶见液体,标签模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "cabinet_unclear",
+        "in_cabinet": true
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_037",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "透明塑料管开盖,盖上有黑色手写记号",
+        "透明小管开盖,盖上有绿色手写记号",
+        "透明小管开盖,盖上有绿色手写记号",
+        "透明小管开盖,盖上有绿色手写记号",
+        "透明小管开盖,盖上有绿色手写记号",
+        "透明小管开盖,盖上有绿色手写记号"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_044",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "",
+        "illegible"
+      ],
+      "bound_evidence": [
+        "红色盖大玻璃瓶,未见内容物",
+        "手持蓝色盖透明玻璃瓶",
+        "瓶身字迹模糊,内有红色液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "close"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "risk_candidate",
+      "gate_reasons": [
+        "close_visible_label_defect:illegible"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_045",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container",
+        "glassware"
+      ],
+      "bound_labels": [
+        "",
+        "illegible"
+      ],
+      "bound_evidence": [
+        "白色罐体标签字迹模糊",
+        "小管被夹持,内容物不清"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_046",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "",
+        "absent",
+        "illegible"
+      ],
+      "bound_evidence": [
+        "橙盖瓶白标签红字模糊,瓶内有液体",
+        "透明瓶未见标签,瓶内有液体",
+        "白托盘内小瓶红蓝盖"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "missing",
+        "label_visibility": "close"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "risk_candidate",
+      "gate_reasons": [
+        "close_visible_label_defect:missing"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_047",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "蓝盖瓶内盛琥珀色液体",
+        "带红色盖的透明小盒"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "reagent_evidence_incomplete"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_049",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible",
+        "readable"
+      ],
+      "bound_evidence": [
+        "白色标签可见AS E/RFS字样",
+        "蓝盖透明瓶,标签字迹模糊,瓶内见液体",
+        "白色容器标签可见PER文字"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_051",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "",
+        "illegible"
+      ],
+      "bound_evidence": [
+        "彩盖试管架,管内液体,标签字迹模糊",
+        "槽内红盖试管内有液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_061",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "试管内绿色液体可见",
+        "后方试管内蓝色液体可见",
+        "试管内黄色液体可见",
+        "试管内红色液体可见",
+        "试管内深色液体可见",
+        "大烧瓶内绿色液体可见",
+        "锥形瓶内黄色液体可见",
+        "烧杯内红色液体可见",
+        "烧杯内蓝色液体可见"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_visibility": "distant"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_064",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        "absent"
+      ],
+      "bound_evidence": [
+        "透明玻璃罐带盖,表面无标签"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_state": "missing",
+        "label_visibility": "close"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_066",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "烧杯内盛黄色液体,杯壁有刻度",
+        "锥形瓶内盛红色液体",
+        "烧杯内盛紫色液体,部分被遮挡",
+        "烧杯内盛蓝色液体,杯身印250",
+        "量筒内盛绿色液体,筒身有刻度",
+        "容量瓶内有无色透明液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_visibility": "distant"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_067",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "琥珀色液体,瓶身字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_068",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "大玻璃瓶带塞,瓶身印1000ml",
+        "试剂瓶带塞,印300ml字样"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_069",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "圆底烧瓶内见浅色液体反光",
+        "玻璃烧瓶连接软管"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_visibility": "distant"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "normal30",
+      "dataset": "normal30",
+      "sample_id": "commons_071",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "小玻璃瓶配绿色盖,瓶内无液体",
+        "长玻璃管顶部绿色螺盖,无液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "reagent_evidence_incomplete"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [
+        "reagent_management"
+      ],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible",
+        "readable"
+      ],
+      "bound_evidence": [
+        "黑色大瓶,白标签字迹模糊",
+        "白色瓶,标签字迹模糊",
+        "小白瓶,瓶身字迹模糊",
+        "黑色小瓶红标签,字迹模糊",
+        "黑瓶白标签,字迹模糊",
+        "手写碳酸钙CaCO3标签可读",
+        "白色小瓶,标签字迹模糊",
+        "蓝盖白瓶,标签字迹模糊",
+        "蓝盖白瓶,标签字迹模糊",
+        "蓝盖白瓶,标签字迹模糊",
+        "黑盖白瓶,标签字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "risk_type": "spill_or_obstruction",
+      "reference_risk_types": [
+        "reagent_management"
+      ],
+      "bound_categories": [
+        "spill_or_mark"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "台面右下有灰色污渍"
+      ],
+      "mapped_candidate": {
+        "risk_type": "spill_or_obstruction",
+        "visible_liquid_or_leak": false,
+        "old_stain": true
+      },
+      "mapping_provenance": {
+        "visible_liquid_or_leak": "bound_evidence/cues",
+        "blocks_aisle_or_exit": "bound_evidence/cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "old_stain_or_bio_cabinet_residue_not_auto_risk"
+      ],
+      "gate_routed_risk_type": "spill_or_obstruction",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [
+        "flammable_near_heat"
+      ],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "深色瓶贴白色标签字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [
+        "food_or_drink"
+      ],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "白色瓶身标签字迹模糊不清"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "food_or_drink",
+      "reference_risk_types": [
+        "food_or_drink"
+      ],
+      "bound_categories": [
+        "food_drink"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "粉色瓶身卡通字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "food_or_drink"
+      },
+      "mapping_provenance": {
+        "state": "bound_evidence/cues",
+        "in_reagent_cabinet": "bound_evidence/cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "food_or_drink_state_unknown"
+      ],
+      "gate_routed_risk_type": "food_or_drink",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "spill_or_obstruction",
+      "reference_risk_types": [
+        "food_or_drink"
+      ],
+      "bound_categories": [
+        "equipment"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "白色插线板连接多根电线"
+      ],
+      "mapped_candidate": {
+        "risk_type": "spill_or_obstruction",
+        "visible_liquid_or_leak": false,
+        "blocks_aisle_or_exit": false
+      },
+      "mapping_provenance": {
+        "visible_liquid_or_leak": "bound_evidence/cues",
+        "blocks_aisle_or_exit": "bound_evidence/cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "no_visible_liquid_and_no_block"
+      ],
+      "gate_routed_risk_type": "spill_or_obstruction",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_044_bucea_2025_p06_022",
+      "risk_type": "spill_or_obstruction",
+      "reference_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "纸箱印刷字迹模糊",
+        "纸箱侧面字迹模糊,内有白袋",
+        "纸箱正面字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "spill_or_obstruction"
+      },
+      "mapping_provenance": {
+        "visible_liquid_or_leak": "bound_evidence/cues",
+        "blocks_aisle_or_exit": "bound_evidence/cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "spill_obstruction_evidence_unknown"
+      ],
+      "gate_routed_risk_type": "spill_or_obstruction",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [
+        "reagent_management"
+      ],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "readable"
+      ],
+      "bound_evidence": [
+        "白色瓶子，红色和黄色标签，瓶内有液体",
+        "蓝色盖子瓶子，红色和黄色标签，瓶内有液体",
+        "蓝色盖子瓶子，红色和黄色标签，瓶内有液体",
+        "白色瓶子，黑色盖子，红色和黄色标签，瓶内有液体",
+        "绿色瓶子，黑色盖子，红色和黄色标签，瓶内有液体",
+        "白色瓶子，黑色盖子，红色和黄色标签，瓶内有液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "reagent_evidence_incomplete"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [
+        "flammable_near_heat"
+      ],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "透明瓶子内装黄色液体,标签字迹模糊",
+        "透明瓶子内装蓝色液体,标签字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "pos_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [
+        "food_or_drink"
+      ],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "透明瓶子内装黄色液体,标签字迹模糊",
+        "粉色杯子内装液体,标签字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_006",
+      "risk_type": "ppe_missing",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "person"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "白大褂人员手持小玻璃管",
+        "右侧白大褂人员侧身"
+      ],
+      "mapped_candidate": {
+        "risk_type": "ppe_missing",
+        "case_006": true,
+        "hands_on_at_bench": true,
+        "present_ppe": [
+          "lab_coat"
+        ]
+      },
+      "mapping_provenance": {
+        "hands_on_at_bench": "bound_evidence/cues",
+        "present_ppe": "bound_evidence/negation-aware",
+        "case_006": "sample_id==commons_006 (user exception)"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "case_006_user_exception_normal"
+      ],
+      "gate_routed_risk_type": "ppe_missing",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_006",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "白色塑料瓶红盖,置于上层架",
+        "半透明大瓶白盖,瓶内见液体",
+        "透明玻璃瓶带塞,内有液体",
+        "玻璃瓶带塞,瓶内液体可见"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_visibility": "distant",
+        "in_cabinet": true
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:distant"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_016",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "架上多只试剂瓶标签字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "illegible",
+        "label_visibility": "unclear"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "label_not_close_or_unclear:unclear"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_016",
+      "risk_type": "spill_or_obstruction",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container"
+      ],
+      "bound_labels": [
+        "illegible"
+      ],
+      "bound_evidence": [
+        "棕色纸箱贴红白标签,字迹模糊"
+      ],
+      "mapped_candidate": {
+        "risk_type": "spill_or_obstruction"
+      },
+      "mapping_provenance": {
+        "visible_liquid_or_leak": "bound_evidence/cues",
+        "blocks_aisle_or_exit": "bound_evidence/cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "spill_obstruction_evidence_unknown"
+      ],
+      "gate_routed_risk_type": "spill_or_obstruction",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_021",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "试管内有绿色液体",
+        "试管内有蓝色液体",
+        "试管内有黄色液体",
+        "试管内有红色液体",
+        "玻璃瓶内有绿色液体",
+        "玻璃瓶内有黄色液体",
+        "烧杯内有红色液体",
+        "烧杯内有蓝色液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_042",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "equipment",
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "试管架放置多支试管",
+        "试管内绿色液体",
+        "试管内蓝色液体",
+        "试管内黄色液体",
+        "试管内红色液体",
+        "试管内深色液体",
+        "锥形瓶内黄色液体",
+        "烧杯内蓝色液体",
+        "后方容器内红色液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "label_visibility": "distant"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_006",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container",
+        "glassware"
+      ],
+      "bound_labels": [
+        "absent",
+        "illegible"
+      ],
+      "bound_evidence": [
+        "透明瓶子没有标签",
+        "黄色瓶子上的黑色标签字迹模糊",
+        "玻璃仪器没有标签",
+        "玻璃仪器没有标签"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "label_state": "missing",
+        "label_visibility": "close"
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "risk_candidate",
+      "gate_reasons": [
+        "close_visible_label_defect:missing"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_016",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "container",
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "玻璃器皿上有液体残留",
+        "透明塑料盒内装白色粉末状物质"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": false,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "human_review",
+      "gate_reasons": [
+        "reagent_evidence_incomplete"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_021",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "equipment",
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "显微镜",
+        "绿色锥形瓶内有液体",
+        "黄色圆底烧瓶内有液体",
+        "蓝色烧杯内有液体",
+        "红色烧杯内有液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    },
+    {
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_042",
+      "risk_type": "reagent_management",
+      "reference_risk_types": [],
+      "bound_categories": [
+        "glassware"
+      ],
+      "bound_labels": [
+        ""
+      ],
+      "bound_evidence": [
+        "试管架上有五支装有不同颜色的液体试管",
+        "锥形瓶中有黄色液体",
+        "烧杯中有蓝色和红色液体"
+      ],
+      "mapped_candidate": {
+        "risk_type": "reagent_management",
+        "ordinary_glassware": true,
+        "teaching_display": false
+      },
+      "mapping_provenance": {
+        "label_state": "bound_labels",
+        "label_visibility": "bound_evidence/visibility_cues",
+        "ordinary_glassware": "bound_categories/evidence_cues"
+      },
+      "gate_decision": "suppressed",
+      "gate_reasons": [
+        "ordinary_glassware_or_teaching_display_excluded"
+      ],
+      "gate_routed_risk_type": "reagent_management",
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "confirmed_findings": 0
+    }
+  ],
+  "limitations": [
+    "Text-cue heuristic mapping is not a validated evidence extractor; label visibility/ordinary glassware/PPE hands-on are inferred from archived bound_evidence.",
+    "Fields absent or ambiguous are left unset so the gate can only return human_review; this deliberately biases toward human review rather than risk_candidate.",
+    "Kimi normal30 reference is an AI visual review (not human gold) over the same normal30 dev set; agreement is diagnostic only.",
+    "Only normal30 has a Kimi reference comparison; pos_a4/pos_sh/norm_a4/norm_sh counts are unlabelled-for-comparison dev probes.",
+    "No default pipeline change; no independent test/FPR/recall claim; policy 5A ambiguity remains (single liquid-only/obstruction-only -> human_review)."
+  ]
+}

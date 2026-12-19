@@ -158,3 +158,5 @@
 - **21:25 热源第二轮negative**：内部val mAP50 max.846但A3 conf≥.10全零预测；低阈值.01 TP6/10却FP85/zeroheatFP22图；无工作点；不采用。**policy gate**：src/risk_policy_gate.py+tests 57 passed；7类可调/shadow-only/confirmed0/fail-closed；5A歧义单条件→human；非验收。
 
 - **21:45 AI风险标签v1**：45图结构化（Kimi AI非金标）；yes19/active yes5 unclear6 no34；建议复核active差异#08/#10/#33/#34、#04/#20热源线索、#21/#44纯阻挡、#27/#29变形；不改CSV/gold。
+
+- **21:50 GT243+objGTv2**：17图58提案→接受53/拒4/重复1/missing32/GT85；P92.98%(剔重)/R62.35%；GT243场景：V2 P92.94/R65.02/F1.7651；full+3x3 R77.37/F1.8017；2x2+3x3 R78.60；COCO-s640 R48.56；fused extra R79.84/F1.8362(extra)；门槛集合不变；旧GT245/241作废。**policy gate A4**：normal30 28槽→4 risk/8 human/16 suppressed；与Kimi 22候选帧一致20/22；pos_a4 7槽0 risk/6human→过保守；非验收。
