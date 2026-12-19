@@ -681,3 +681,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 对照r5 human43：**状态一致26/43=60.5%，Cohen's κ=0.21（弱）**；混淆human no→Kimi no21/partial3/yes2；human partial→no5/partial2/yes1；human yes9→Kimi yes3/no6。二值human yes vs Kimi yes：TP3/FP3/FN6/P.50/R.333/F1.40。
 - **关键拆解**：human yes9中**5条是`other`（不在7类）**：0011/0012/0029/0030/0144；7类内human yes仅4条：0107(heat)、0118(spill)、0126(reagent)、0138(reagent)；Kimi命中2条（0126/0138），**漏0107/0118**；另有Kimi判yes但human非yes 3条：0027(human no→reagent)、0041(partial→reagent)、0094(no→reagent)；Kimi还把human yes other的0011判为reagent。7类内scope（n38）人yes vs Kimi yes：TP2/FP3/FN2/TN31 P.40/R.50/F1.444。
 - **结论**：Kimi是有效AI复核/初筛/补标线索，但**不能替代人工gold/验收**（一致率60.5%、κ.21；漏heat/spill）；先前“Kimi可替用户过目”应收窄为“AI复核+保留人审”。分歧部分来自口径（human yes other不在7类）与human标签可能早于r746细化；需用户裁决历史human标签/是否重标；不覆盖human/不改gold。报告 `kimi_blindv2_human43_blind_vs_human_r756.json/.md`。
+
+- 02:10 待决策清单已更新：Kimi盲审vs human43仅60.5%一致/κ.21→Kimi不能替代人工gold，只能AI复核/初筛；human标签含other/out-of-scope需用户裁决。

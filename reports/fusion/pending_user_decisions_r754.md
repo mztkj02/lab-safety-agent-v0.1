@@ -57,3 +57,11 @@
 - Kimi二次复核10个low/unclear missing框（r755）：keep1（#37 AI-M4，容器口径仍unclear）、adjust1（#17 AI-M1→[180,177,207,270] med/yes）、**remove6**（#41 M1；#37 M3；#40 M1/M2；#01 M6；#17 M5）、uncertain2（#01 M4；#39 M5）。
 - 意味着原AI missing32中**6个可能过计**；若采纳AI二轮建议：missing32→26、AI框85→79；#37浅盘/碗是否属于容器仍需你/人工判断；#01 M4、#39 M5仍unclear。
 - **未自动改GT243/对象GT v2/CSV/v3**；对象GT v3仍是AI弱标注候选，不是人工GT/验收。人工复核时建议优先看这10框（尤其remove6与#37 M4/#17 M1）。
+
+
+## H. 重要更新（02:10）：Kimi盲审 vs 43条human标签 —— Kimi不能替代人工gold
+- 刚做盲审对照：把blind_v2中43张**你人工已标**的图，仅给Kimi ID+图像+用户7条口径（不看标签），Kimi盲审A/B：yes6/partial5/no32。
+- 对照r5 human43：**状态一致仅26/43=60.5%，Cohen's κ=0.21（弱）**。混淆：human no→Kimi no21/partial3/yes2；human partial→no5/partial2/yes1；human yes9→Kimi yes3/**no6**。
+- **口径拆分**：human yes9中5条是`other`（0011/0012/0029/0030/0144，不在7类）；7类内human yes仅4条（0107 heat、0118 spill、0126 reagent、0138 reagent）；Kimi命中2条（0126/0138），**漏0107 heat、0118 spill**；Kimi还在human no/partial上多报3条reagent（0027/0041/0094）。
+- **结论（修正D项前提）**：Kimi是有效的**AI复核/初筛/补标线索**，但**不能替代人工gold/验收**；“Kimi可靠就不用你过目”应收窄为“Kimi做AI复核，人工复核仍需保留”。human标签可能早于r746口径（含other/out-of-scope），需你裁决是否重标；目前不覆盖human、不改gold、不用于验收。
+- 因此D项选项建议：① 保留Kimi AI复核作内部初筛/人审优先队列；② 关键gold仍需你/授权人工双标+仲裁+来源授权；③ 不要用Kimi标签冒充human GT或验收。详见 `kimi_blindv2_human43_blind_vs_human_r756.md`。
