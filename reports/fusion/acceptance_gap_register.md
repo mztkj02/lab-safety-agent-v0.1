@@ -33,3 +33,14 @@
 3. **A2/A4小步**：A4真实独立模型正常FP仍4/4，只证明独立分歧/union把人审队列补齐；A2 facts-only、v2 schema/usage已修但无finding改变；下一步若要收益需接可信facts规则重算+预注册小dev，不扩量不切默认。
 4. **clean v2 prompt**：需用户确认4张dev正例来源标签（非金标）+新预算，否则保持停放。
 5. **blind_v2/GPT**：0027+12P2/授权冻结后再做blind_v2；GPT恢复后再做evolution PDF/PPT（素材已有，别模型不冒充）。
+
+
+---
+
+## 13:50 增量更新（覆盖 12:45 快照中的旧数；以本段为准）
+
+- **A3 45/45人工标注完成**：#01–#15 + #16–#45；7行≈近似标approx_user_wechat；容器数值37行、热源数值43行；旧13图数字（R9.68%/58.06%/热源0-of3）已被**全量43图**取代：**容器GT=241（TP12+FN229；2个FP在gt0图，不在GT内；旧243已修正）**；`lab_items` TP12/FP2/FN229 P.8571/**R4.98%**/F1.0941；COCO proxy TP86/FP1/FN155 P.9885/**R35.68%**/F1.5244；`lab_items`热源 **TP0/FN10/R0%**（10正例全漏）；active heat未评测（#08/#43 true共4个）。全量CI addendum：lab cluster bootstrap95 [1.42,8.76]%；COCO [21.30,55.15]%；热源two-sided CP95 [0,30.85%]；排除7≈后lab5.77%(6/104)、COCO49.04%(51/104)、热源0%(0/6)。仍单标非盲dev、场景计数粗评、非bbox mAP/非验收；错误分析建议真实EHS对象级bbox+域微调/热源专项/open-vocab，不继续降阈值。
+- **A4独立视觉normal30扩大**：30/30执行、28 parse（2 HTTP400失败→abstain不混正常）、0截断；**22/30正常图出候选（28槽：reagent22/ppe4/spill2）**；gateway rule16/human12、confirmed0；tokens122,432、中位39.1s；正常仅用户确认正常dev、非盲非金标，不能算FPR/验收。
+- **blind_v2内部快照**：严格协议gold frozen0行合格；已封版本化内部快照 v20261219_provisional_human_override（147行、非金标、源授权147 pending、human43/147、104 provisional-only、7 human detail missing、0097 conflict_pending；is_gold=false/blind_metric_eligible=false）；不生成协议frozen_labels/freeze_manifest。**0097冲突仍待用户一句确认**（hard25=no vs no_label=partial）。
+- **swarm新工具/修复**：A4 gateway bug4项已修（字符串false配置/空second/非法risk_candidates/幂等enforce；244 adversarial tests+27 gateway=271 pass；A4回放totals不变、union13候选=human11/reentry2、confirmed0）；guard置信门+abstention回放26 tests/20帧：clean v2候选槽4R/0H→1R/3H、021/042→no_candidate_with_abstention、A4 IND 7R/6H→3R/10H、006 ppe highconf仍reentry、confirmed0不变；A2 rule evaluator41 tests shadow-only；A3微信录入CLI48 tests；clean-v2 postmortem维持stop_no_expansion。
+- **回归/回滚**：主树1918 passed/2 skipped/2 xfailed；干净worktree HEAD b5dcab7 1917 passed/3 skipped/2 xfailed exit0；当前仅A4 normal30 script/reports追加（无src/tests变更）。整体**仍NO-GO**。

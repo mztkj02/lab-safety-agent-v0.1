@@ -1,31 +1,42 @@
 # 子 Agent 接活/完成协议审计
 
-- 生成时间：2026-12-18T22:39:58+00:00
+- 生成时间：2026-12-19T05:52:14+00:00
 - 来源：`C:\Users\25486\.dsh\profiles\desktop\team-chat.json`（只读）
 - 审计窗口：2026-12-18T18:05:00Z 起（round652 起生效）
-- 消息：选中 68 / 总 197
+- 消息：选中 89 / 总 218
 
 ## 汇总
 
 | 合规 | 不合规 | 缺接活 | 缺完成 | 缺可接活清单 |
 |---:|---:|---:|---:|---:|
-| 18 | 9 | 0 | 9 | 9 |
+| 26 | 12 | 0 | 12 | 12 |
 
 ## 成员明细
 
 | 成员 | 接活 | 完成 | 进展 | 可接活清单 | 状态 | 缺失 |
 |---|---:|---:|---:|---:|---|---|
+| a2-rule-evaluator | 1 | 0 | 1 | 0 | claimed_not_completed | completion, handoff_list |
+| a2-rule-evaluator2 | 1 | 1 | 0 | 1 | ok | — |
+| a3-a4-stats-ci | 1 | 1 | 0 | 1 | ok | — |
 | a3-container-baseline | 1 | 1 | 0 | 1 | ok | — |
+| a3-error-analysis | 1 | 1 | 0 | 1 | ok | — |
+| a3-label-ingest | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
+| a3-label-ingest2 | 1 | 1 | 0 | 1 | ok | — |
+| a4-normal30-probe | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
+| a4-union-review | 1 | 1 | 0 | 2 | ok | — |
 | active-evidence | 1 | 2 | 1 | 1 | ok | — |
 | arch-radical | 1 | 1 | 0 | 1 | ok | — |
+| blindv2-readiness | 1 | 1 | 0 | 1 | ok | — |
 | candidate-gateway | 1 | 1 | 0 | 1 | ok | — |
 | chat-evolution-prep | 1 | 1 | 0 | 1 | ok | — |
+| clean-v2-postmortem | 1 | 1 | 0 | 1 | ok | — |
 | dev-b1h-pilot | 1 | 1 | 0 | 1 | ok | — |
 | dev-fpr-shadow | 1 | 2 | 0 | 1 | ok | — |
 | disagreement-grid | 1 | 1 | 0 | 1 | ok | — |
 | escalation-router | 1 | 1 | 0 | 1 | ok | — |
 | facts-adapter | 1 | 1 | 0 | 1 | ok | — |
 | facts-bridge | 1 | 1 | 0 | 1 | ok | — |
+| guard-abstention-conf | 1 | 1 | 0 | 1 | ok | — |
 | human-triage | 1 | 1 | 0 | 1 | ok | — |
 | ledger-v0 | 1 | 0 | 0 | 0 | claimed_not_completed | completion, handoff_list |
 | prompt-ab-compact | 5 | 5 | 0 | 5 | ok | — |
