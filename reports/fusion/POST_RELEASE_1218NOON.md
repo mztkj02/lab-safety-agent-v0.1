@@ -720,3 +720,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - mock告警：tick31 reminder；tick121 reminder+escalation→status escalated；ack125→acknowledged；resolve130→resolved；tick200无事件；notifications_sent3（2 reminder+1 escalation，均mock_only）；confirmed0/auto False；manager audit verify True。
 - 持久化：append_run ledger4/queue1；二次append幂等；新store实例verify_ledger True（n4）、audit verify True；queue→in_review→closed（reviewer human-A；confirmed仍False/不自动确认）；rollback_to(1)→kept2+backup、verify True；store audit True。
 - 仅**组件接线/证据链闭环**：合成重复帧非真实视频/非准确率；mock非真实送达/无值班；同dev Kimi AI非gold；未接默认/非验收。下一步真实视频候选+真实通知/值班演练+人审UI+独立验收。
+
+- **02:45 全量回归（e2e后）**：`pytest -q` **2252 passed, 2 skipped, 2 xfailed, 0 failed**（31.86s）。

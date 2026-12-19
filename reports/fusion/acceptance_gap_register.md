@@ -216,3 +216,5 @@
 - **02:50 全量回归**：2248 passed/2 skip/2 xfail；新alert/store无回归。
 
 - **03:00 shadow e2e回放**：4帧risk3+human1→alert(ALERT-0001)提醒/升级→ack/resolve；store持久化4条/queue1→closed；新实例verify、audit、rollback全部通过；mock/合成重复/非验收。
+
+- **02:45 全量回归**：2252 passed/2 skip/2 xfail；e2e闭环4 tests通过。
