@@ -53,3 +53,5 @@
 - **14:40 框级ensemble**：COCO+lab_items+YW(l)跨源NMS后容器TP114/FP13/FN127 P.898/R47.3%/F1.62，anyhit22/26；仍<Go60%及4–10桶50%；为当前最佳容器proposal（无bbox GT验证，非验收）；已发4图带框mini表请用户确认对象框。
 
 - **14:40 热源零样本专项**：YW l 4组热源prompt均TP1/10（仅#06 hot plate）、anyhit1/8、零热源FP0；<5/10 Go线→停止；热源需专项标注/微调。
+
+- **14:45 NMS敏感性**：框级ensemble IoU0.3→0.8 R45.6→50.6%（0.8时P89.1/F1.6455/anyhit22/26/buckets61.5/50.0/49.1，零GT2图2框）；0.8仍<60%Go且post-hoc，主0.5不变，不改默认。

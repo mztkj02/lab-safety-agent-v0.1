@@ -50,6 +50,8 @@ def main():
            "scope": "43 A3 numeric-label realEHS dev images; post-hoc box-level ensemble; scene-count coarse only; no bbox GT; NOT acceptance; no API/blind/default/training.", "weights": {"coco": "models/yolo11n.pt", "lab_items": "models/lab_items_yolo.pt", "yw": "D:/XHHinfo/tmp/yolov8l-worldv2.pt"},
            "config": {"conf": 0.25, "imgsz": 640, "device": "cpu", "merge_nms_iou": 0.5, "yw_prompt_set": "lab_terms"}, "load_s": load_s, "per_image": [], "metrics": {}, "buckets": []}
     all_metrics = {}
+    raw_store = {}
+    sweep_thresholds = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
     for r, p, co, he in sel:
         boxes = []
         for src, model in (("coco", mc), ("lab_items", lc)):
@@ -67,7 +69,8 @@ def main():
         for i, c in enumerate(sorted(clusters, key=lambda z: (-z["rep"]["conf"], z["rep"]["xyxy"][1], z["rep"]["xyxy"][0])), 1):
             members = c["members"]; bysrc = Counter(m["source"] for m in members); bycls = Counter(m["cls"] for m in members)
             props.append({"box_id": i, "xyxy": c["rep"]["xyxy"], "conf": c["rep"]["conf"], "cls": c["rep"]["cls"], "sources": sorted(bysrc), "n_members": len(members), "member_classes": dict(bycls)})
-        detail = {"contact_index": r["contact_index"], "image": p.name, "width": int(r["width"]), "height": int(r["height"]), "gtC": int(r["container_count_gt"]) if co else None, "gtH": int(r["heat_source_count_gt"]) if he else None, "approx": r.get("annotation_status") == "approx_user_wechat", "raw_boxes_by_source": dict(Counter(b["source"] for b in boxes)), "n_after_nms": len(props), "proposals": props}
+        raw_store[p.name] = boxes
+        detail = {"contact_index": r["contact_index"], "image": p.name, "width": int(r["width"]), "height": int(r["height"]), "gtC": int(r["container_count_gt"]) if co else None, "gtH": int(r["heat_source_count_gt"]) if he else None, "approx": r.get("annotation_status") == "approx_user_wechat", "raw_boxes_by_source": dict(Counter(b["source"] for b in boxes)), "n_after_nms": len(props), "proposals": props, "raw_boxes": boxes}
         out["per_image"].append(detail)
         if co:
             gt = int(r["container_count_gt"]); pred = len(props); all_metrics[r["contact_index"]] = (gt, pred)
@@ -78,6 +81,24 @@ def main():
     for lo, hi in [(0, 0), (1, 3), (4, 10), (11, 10**9)]:
         g = [x for x in crows if lo <= x["gtC"] <= hi]; gtp = sum(min(x["gtC"], x["n_after_nms"]) for x in g); ggt = sum(x["gtC"] for x in g); gpred = sum(x["n_after_nms"] for x in g)
         out["buckets"].append({"bucket": f"{lo}-{hi if hi < 10**8 else '+'}", "images": len(g), "gt": ggt, "pred": gpred, "tp": gtp, "recall": round(gtp / ggt, 4) if ggt else None})
+    # post-hoc NMS threshold sensitivity (primary remains 0.5 above)
+    sweep = {}
+    for thr in sweep_thresholds:
+        rows_t = []
+        for x in out["per_image"]:
+            if x["gtC"] is None:
+                continue
+            n = len(cluster_nms(raw_store[x["image"]], thr))
+            rows_t.append((x["gtC"], n))
+        stp = sum(min(g, n) for g, n in rows_t); sfp = sum(max(0, n - g) for g, n in rows_t); sfn = sum(max(0, g - n) for g, n in rows_t)
+        sgt = sum(g for g, _ in rows_t); spred = sum(n for _, n in rows_t)
+        sb = []
+        for lo, hi in [(0, 0), (1, 3), (4, 10), (11, 10**9)]:
+            g = [(gg, nn) for gg, nn in rows_t if lo <= gg <= hi]
+            gt2 = sum(gg for gg, _ in g); tp2 = sum(min(gg, nn) for gg, nn in g)
+            sb.append({"bucket": f"{lo}-{hi if hi < 10**8 else '+'}", "gt": gt2, "tp": tp2, "recall": round(tp2 / gt2, 4) if gt2 else None})
+        sweep[str(thr)] = {"pred": spred, "tp": stp, "fp": sfp, "fn": sfn, "precision": round(stp / spred, 4) if spred else None, "recall": round(stp / sgt, 4), "f1": round(2 * stp / (2 * stp + sfp + sfn), 4) if stp else None, "anyhit_pos_images": sum(1 for gg, nn in rows_t if gg > 0 and nn > 0), "zero_gt_fp_images": sum(1 for gg, nn in rows_t if gg == 0 and nn > 0), "zero_gt_fp_count": sum(nn for gg, nn in rows_t if gg == 0), "buckets": sb}
+    out["nms_threshold_sensitivity_posthoc"] = sweep
     # select mini-sheet shortlist: small gt 2..5, prop count not huge, prefer higher min(prec-ish)
     short = []
     for x in crows:
@@ -92,6 +113,11 @@ def main():
           "", "## 人审bbox小联系表候选（gt 2–5且NMS提案≤12）", "| # | image | 你标GT容器 | NMS框数 | 可能覆盖TP上限 | ≈近似 |", "|---|---|---:|---:|---:|---|"]
     for s in short: md.append(f"| {s['contact_index']} | {s['image'][:38]} | {s['gtC']} | {s['n_props']} | {s['hit_possible']} | {'Y' if s['approx'] else ''} |")
     md += ["", "完整每图编号框/坐标/来源在 `a3_bbox_proposals.json`；下一步生成带框联系表发用户确认框是否为容器，得到对象级GT框后用于微调/评估。", "- 边界：非盲dev；无对象级GT，故只给计数级/覆盖上限；7≈GT；未跑blind_v1/v2；未改默认/权重/阈值。"]
+    md += ["", "## Post-hoc NMS阈值敏感性（仅诊断，主结果仍0.5）", "", "| IoU | pred | TP | FP | FN | P | R | F1 | anyhit | 零GT图/框 | 1–3桶 | 4–10桶 | >10桶 |", "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|"]
+    for thr, s in sweep.items():
+        b1 = s["buckets"][1]["recall"]; b2 = s["buckets"][2]["recall"]; b3 = s["buckets"][3]["recall"]
+        md.append(f"| {thr} | {s['pred']} | {s['tp']} | {s['fp']} | {s['fn']} | {s['precision']} | {s['recall']*100:.2f}% | {s['f1']} | {s['anyhit_pos_images']}/26 | {s['zero_gt_fp_images']}图/{s['zero_gt_fp_count']}框 | {b1*100:.1f}% | {b2*100:.1f}% | {b3*100:.1f}% |")
+    md += ["- 阈值高→保留更多重叠框→TP上升但FP也升；低→合并更多→FP降TP可能降。任何单点均只是post-hoc dev诊断，按Go线（R≥60%、4–10≥50%）判断后决定是否继续，不据此改默认/不宣称验收。"]
     (F / "a3_bbox_proposals.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("metrics", out["metrics"]["container"]); print("buckets", out["buckets"]); print("shortlist", short)
 

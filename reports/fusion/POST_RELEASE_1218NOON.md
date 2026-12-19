@@ -150,3 +150,7 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 只保留热源prompt（4组：broad alcohol lamp/spirit lamp/burner/flame/fire/hot plate/heating mantle；specific lit alcohol lamp/blue flame/…；lab alcohol burner/heating plate/water bath…；objects 10词）；l模型 conf0.25/imgsz640/CPU/跨类NMS0.5；43热源数值图GT10/8正例。
 - 4组均 **TP1/10、anyhit1/8、pred仅1（#06 hot plate conf0.29–0.34）、零热源FP0/35**；#08/#10/#33/#34/#35/#39/#43全部0框（#43 3热源全漏）。**远<Go线5/10→停止热源零样本prompt路线**；不能当active heat/温控风险证据。
 - 报告 `a3_openvocab_heat_prompts_probe.md/.json`。下一步热源专项标注/微调；未碰blind/默认/训练。
+
+
+## 14:40–14:45 框级ensemble NMS阈值敏感性（post-hoc，不改主0.5）
+- 原始框已入库 `a3_bbox_proposals.json`（含每图raw_boxes/三源）；NMS IoU阈值扫描：0.3 R45.64%、0.4 46.47%、**0.5主 47.30%**、0.6 48.13%、0.7 48.96%、**0.8 50.62%**（P89.05/F1.6455/anyhit22/26，buckets 61.5/50.0/49.1，零GT2图2框）；0.8仍<容器R60% Go线；高阈值保留更多重叠框（可能同物重复），且无bbox GT验证，不能据此改默认/宣称验收。主结果0.5不变；下一步仍需对象级bbox GT/微调。
