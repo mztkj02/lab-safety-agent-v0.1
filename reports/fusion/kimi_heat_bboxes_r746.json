@@ -1,0 +1,252 @@
+{
+  "reviewer": "kimi-k3.1-pro",
+  "authorized_by_user": true,
+  "ai_estimated_not_human_gt": true,
+  "review_type": "AI visual weak-label bbox review; not human GT, not acceptance",
+  "coordinate_convention": "Integer original-image pixel bbox_xyxy=[x1,y1,x2,y2], origin at the whole original image upper-left. Multi-panel composites use whole-original coordinates, not sub-panel-local coordinates.",
+  "bbox_basis": "AI visual estimate from read_image inspection of each original and enlarged crops; boxes target the visible heat-source device body. Clutter or a vessel on a heater may intersect a rectangle but is not counted as another source.",
+  "inputs_viewed": {
+    "contact_sheet": "reports/fusion/heat_review_sheet_r743.png",
+    "original_images": [
+      "data/real_ehs_curated/ehs_006_nefu_20240914_p03_009.jpeg",
+      "data/real_ehs_curated/ehs_008_nefu_20240914_p04_012.jpeg",
+      "data/real_ehs_curated/ehs_010_nefu_20240914_p04_014.jpeg",
+      "data/real_ehs_curated/ehs_033_shu_2023_06_p02_002.jpeg",
+      "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "data/real_ehs_curated/ehs_035_shu_2023_06_p04_005.jpeg",
+      "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "data/real_ehs_curated/ehs_043_nefu_2021_p08_011.jpeg"
+    ]
+  },
+  "overlay": "reports/fusion/kimi_heat_bbox_overlay_r746.png",
+  "per_image": [
+    {
+      "contact_index": "#06",
+      "image": "data/real_ehs_curated/ehs_006_nefu_20240914_p03_009.jpeg",
+      "width": 462,
+      "height": 347,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "electric hot plate / electric stove",
+          "description": "Left-top black electric hot-plate base beneath the lidded metal pot; pot and base are one heating apparatus, not two sources.",
+          "bbox_xyxy": [84, 51, 191, 96],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [107, 45],
+          "confidence": "high",
+          "active": "no",
+          "evidence": "No visible flame, red-hot surface, illuminated indicator/display, or steam.",
+          "panel": "single image; left-top",
+          "notes": "Box tightly covers the visible stove/hot-plate body and occluded heating surface below the pot; the pot lid above the box is not a separate heat source."
+        }
+      ],
+      "heat_total": 1
+    },
+    {
+      "contact_index": "#08",
+      "image": "data/real_ehs_curated/ehs_008_nefu_20240914_p04_012.jpeg",
+      "width": 260,
+      "height": 347,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "square electric stove / hot plate with metal-mesh tray",
+          "description": "Central square white electric stove with green knob panel and metal-mesh/wire-gauze tray.",
+          "bbox_xyxy": [52, 67, 203, 228],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [151, 161],
+          "confidence": "high",
+          "active": "unclear",
+          "evidence": "Dark heat damage shows prior heating, but no current flame, glow, steam, or unambiguous illuminated indicator is visible.",
+          "panel": "single image; central",
+          "notes": "Box includes mesh tray, stove body, control panel, and feet; active remains unclear despite original scene-level active=true."
+        }
+      ],
+      "heat_total": 1
+    },
+    {
+      "contact_index": "#10",
+      "image": "data/real_ehs_curated/ehs_010_nefu_20240914_p04_014.jpeg",
+      "width": 260,
+      "height": 347,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "oven / drying cabinet",
+          "description": "Large white glass-door electric drying oven/incubator below the separate microwave-like device.",
+          "bbox_xyxy": [23, 135, 222, 322],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [199, 187],
+          "confidence": "high",
+          "active": "no",
+          "evidence": "Closed glass door; no illuminated display, heating indicator, steam, or other current-heating evidence visible.",
+          "panel": "single image; center-bottom",
+          "notes": "Whole white oven body is boxed; upper microwave-like appliance is excluded."
+        }
+      ],
+      "heat_total": 1
+    },
+    {
+      "contact_index": "#33",
+      "image": "data/real_ehs_curated/ehs_033_shu_2023_06_p02_002.jpeg",
+      "width": 1076,
+      "height": 450,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "box heating furnace / resistance furnace",
+          "description": "Box resistance furnace in the right panel, with upper control housing and lower furnace body; clutter rests on top.",
+          "bbox_xyxy": [798, 24, 1035, 360],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [237, 336],
+          "confidence": "high",
+          "active": "no",
+          "evidence": "No red-hot chamber, flame, steam, or clearly illuminated operating display; green button alone does not prove heating.",
+          "panel": "right panel of three-panel composite; whole-original coordinates",
+          "notes": "Rectangle covers the combined control/furnace body to the panel edge; glassware and other top clutter inside the rectangle are not separate sources."
+        }
+      ],
+      "heat_total": 1
+    },
+    {
+      "contact_index": "#34",
+      "image": "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "width": 951,
+      "height": 474,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "pressure steam sterilizer / autoclave",
+          "description": "Stainless-steel vertical pressure steam sterilizer with blue control panel in the bottom-right panel.",
+          "bbox_xyxy": [624, 306, 730, 431],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [106, 125],
+          "confidence": "med",
+          "active": "no",
+          "evidence": "No steam or unambiguous active heating/run indication is visible.",
+          "panel": "bottom-right panel of four-panel composite; whole-original coordinates",
+          "notes": "Box follows the metal lid, body, and base/feet; small appliance class and low-resolution edges make the bbox medium-confidence."
+        }
+      ],
+      "heat_total": 1
+    },
+    {
+      "contact_index": "#35",
+      "image": "data/real_ehs_curated/ehs_035_shu_2023_06_p04_005.jpeg",
+      "width": 873,
+      "height": 474,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "round hot plate / heating magnetic stirrer (tentative)",
+          "description": "Foreground round white-based hot-plate/heating-stirrer-like device with a bottle on its circular top.",
+          "bbox_xyxy": [201, 374, 269, 431],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [68, 57],
+          "confidence": "low",
+          "active": "no",
+          "evidence": "No flame, red glow, steam, or readable illuminated display; the circular top alone is not active evidence.",
+          "panel": "left two-by-two panel group, bottom-right sub-panel; whole-original coordinates",
+          "notes": "Shaky/weak label: an ordinary magnetic stirrer cannot be excluded at this resolution. Box covers circular top and base, not the upright bottle."
+        }
+      ],
+      "heat_total": 1
+    },
+    {
+      "contact_index": "#39",
+      "image": "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "width": 260,
+      "height": 347,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "heating mantle / round electric heater",
+          "description": "White cylindrical heating mantle/round heater on a white base in the middle-lower workbench area.",
+          "bbox_xyxy": [62, 187, 132, 241],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [70, 54],
+          "confidence": "med",
+          "active": "no",
+          "evidence": "No flame, red-hot element, steam, or illuminated indicator visible.",
+          "panel": "single image; middle-bottom",
+          "notes": "Box includes the white cylinder and its visible base; exact mantle-versus-round-hotplate subtype remains uncertain."
+        }
+      ],
+      "heat_total": 1
+    },
+    {
+      "contact_index": "#43",
+      "image": "data/real_ehs_curated/ehs_043_nefu_2021_p08_011.jpeg",
+      "width": 415,
+      "height": 338,
+      "heat_sources": [
+        {
+          "heat_index": 1,
+          "type": "blue oven / drying cabinet",
+          "description": "Left blue electric constant-temperature oven with glass observation window and left control strip.",
+          "bbox_xyxy": [44, 130, 164, 284],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [120, 154],
+          "confidence": "high",
+          "active": "yes",
+          "evidence": "Blue/green illuminated numeric/control indicators are visible on the left control panel.",
+          "panel": "single image; left-center",
+          "notes": "Box covers oven body and attached control strip; supporting cabinet below is excluded."
+        },
+        {
+          "heat_index": 2,
+          "type": "left station of dual-station heating device",
+          "description": "Left circular well and corresponding left control half of the right white dual-station heating mantle/water-bath-like unit.",
+          "bbox_xyxy": [324, 190, 375, 338],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [51, 148],
+          "confidence": "med",
+          "active": "unclear",
+          "evidence": "Left well and controls are visible, but an independent illuminated/active indicator for this station cannot be resolved.",
+          "panel": "single image; right-bottom dual unit, left station",
+          "notes": "Station is part of a shared housing. The two station boxes intentionally overlap slightly at the center seam; the unit subtype needs human confirmation."
+        },
+        {
+          "heat_index": 3,
+          "type": "right station of dual-station heating device",
+          "description": "Right circular well and corresponding right control half of the right white dual-station heating mantle/water-bath-like unit.",
+          "bbox_xyxy": [369, 190, 415, 338],
+          "bbox_xyxy_estimated": true,
+          "target_size_px": [46, 148],
+          "confidence": "med",
+          "active": "yes",
+          "evidence": "Red numeric/indicator area is visible on the right lower front panel, supporting powered/heating operation.",
+          "panel": "single image; right-bottom dual unit, right station",
+          "notes": "Right side and bottom are image-truncated. Station is part of a shared housing; slight overlap with heat_index=2 is intentional."
+        }
+      ],
+      "heat_total": 3
+    }
+  ],
+  "summary": {
+    "images_reviewed": 8,
+    "heat_total": 10,
+    "counts_by_image": {
+      "#06": 1,
+      "#08": 1,
+      "#10": 1,
+      "#33": 1,
+      "#34": 1,
+      "#35": 1,
+      "#39": 1,
+      "#43": 3
+    },
+    "all_bboxes_within_image_bounds": true,
+    "all_bboxes_non_degenerate": true,
+    "minimum_bbox_width_px": 46,
+    "minimum_bbox_height_px": 45,
+    "confidence_counts": {
+      "high": 5,
+      "med": 4,
+      "low": 1
+    },
+    "overlay_visual_check": "Enlarged crops were inspected with read_image before finalizing coordinates; final 2-column by 4-row overlay renders every bbox on its original image.",
+    "usage": "AI-estimated weak labels for heat-source review/training candidates only; NOT human GT, NOT acceptance evidence.",
+    "changes_to_csv_defaults_blind_or_training": "none"
+  }
+}

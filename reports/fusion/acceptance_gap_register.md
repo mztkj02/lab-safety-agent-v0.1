@@ -146,3 +146,5 @@
 - **20:30 用户7条口径**：1A+006正常+可调；2A+柜内清晰无标瓶算；3B+15s；4B+试剂柜食品→reagent_management；5A；6A+胀袋→container_bulging；7A；全用户可调。R1 reagent_label_nonempty与2A冲突→deprecated/改v2；task97 policy profile。**Kimi热源复核**：逐图总数=GT10；6真热源未被旧候选；#08 active unclear vs GT true；#43左烘箱/右工位yes左工位unclear；AI非金标。
 
 - **20:45 Kimi bbox复核**：87框/12图/original read；#32/#40/#01/#39/#17 AI匹配旧GT→confirmations ai_reviewed；#05/#06/#12/#26/#16/#24/#03低置信/歧义不改GT。**A4预注册addendum**：R1与2A冲突→DEPRECATED/redesign v2；dry-run历史 NOT_VALIDATED；task91完成。
+
+- **20:50 Kimi热源bbox弱标签**：8图10热源原图bbox（含#08[52,67,203,228] high active unclear;#43三源H1/H2/H3；#35 low）；AI弱标签非人工GT；不改CSV/不训练；可用于热源对象级评测（防A3评测泄漏）。XQC-SWARM经查为3.8KB prompt技能包（1commit/无license/非框架）不建议作底座。
