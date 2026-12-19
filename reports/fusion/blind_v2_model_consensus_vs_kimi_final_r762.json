@@ -1,0 +1,69 @@
+{
+  "schema": "blind-v2-model-consensus-vs-kimi-final-r762-v1",
+  "n": 104,
+  "kimi_final_status_counts": {
+    "yes": 17,
+    "partial": 9,
+    "no": 78
+  },
+  "consensus_gold_status_counts": {
+    "yes": 15,
+    "partial": 14,
+    "no": 73,
+    "human_review": 2
+  },
+  "status_confusion_kimi_rows_gold_cols": {
+    "yes": {
+      "yes": 15,
+      "human_review": 2
+    },
+    "partial": {
+      "partial": 9
+    },
+    "no": {
+      "no": 73,
+      "partial": 5
+    }
+  },
+  "status_agreement": {
+    "agree": 97,
+    "n": 104,
+    "rate": 0.9327
+  },
+  "gold_yes_all_in_kimi_yes": true,
+  "both_yes_type_exact": "15/15",
+  "kimi_yes_to_human_review": [
+    {
+      "sample_id": "bv2_0091",
+      "gold_outcome": "human_review_all_three_different"
+    },
+    {
+      "sample_id": "bv2_0142",
+      "gold_outcome": "human_review_all_three_different"
+    }
+  ],
+  "kimi_partial_to_gold_partial_ids": [
+    "bv2_0018",
+    "bv2_0020",
+    "bv2_0021",
+    "bv2_0037",
+    "bv2_0038",
+    "bv2_0040",
+    "bv2_0050",
+    "bv2_0053",
+    "bv2_0068",
+    "bv2_0100",
+    "bv2_0101",
+    "bv2_0115",
+    "bv2_0120",
+    "bv2_0123"
+  ],
+  "kimi_no_to_gold_partial_count": 5,
+  "interpretation": [
+    "Consensus gold largely confirms Kimi final AI labels (97/104 status agreement; all 15 gold yes were Kimi yes with same types).",
+    "But facts came from Kimi visual review; judges are AI models, not independent human evidence. The procedure validates consistency but is not independent human gold/acceptance.",
+    "2 Kimi yes (bv2_0091,bv2_0142) become human review due three judges all different.",
+    "5 Kimi no become gold partial (old-stain/gray?); 14 gold partial remain gray.",
+    "Source authorization pending; snapshot overall is_gold=false; not acceptance/independent test."
+  ]
+}
