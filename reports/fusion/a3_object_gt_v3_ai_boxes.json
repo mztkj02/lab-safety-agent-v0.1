@@ -1,0 +1,3365 @@
+{
+  "schema": "a3-object-gt-v3-ai-weak-boxes-v1",
+  "round": "r750",
+  "generated_at": "2026-12-20T00:30:00+08:00",
+  "status": "ai_weak_label_annotation_candidate_only",
+  "title": "对象GT v3 AI弱标注版：53确认框 + 32 AI估计missing框 = 85框/17图",
+  "protection": "AI weak labels, not human GT; do not use for independent test/mAP/acceptance; do not overwrite v2/CSV/gold.",
+  "sources": [
+    "a3_object_gt_v2.json",
+    "kimi_missing_bboxes_human12_r749.json",
+    "kimi_missing_bboxes_kimi5_r749.json"
+  ],
+  "summary": {
+    "images": 17,
+    "confirmed_boxes": 53,
+    "ai_estimated_missing_boxes": 32,
+    "total_boxes_all": 85,
+    "gt_object_total": 85,
+    "composition": {
+      "human_wechat_confirmed": 36,
+      "other_confirmed_provenance": {
+        "kimi_ai_reviewed": 17
+      },
+      "ai_estimated_human12_route": 13,
+      "ai_estimated_kimi5_route": 19
+    },
+    "ai_estimated_confidence": {
+      "low": 8,
+      "high": 13,
+      "med": 11
+    },
+    "ai_container_certainty": {
+      "unclear": 10,
+      "yes": 22
+    },
+    "quality_tiers": {
+      "confirmed": 53,
+      "ai_needs_human_review": 10,
+      "ai_high_yes": 13,
+      "ai_med_yes": 9
+    },
+    "needs_human_or_independent_review_count": 10,
+    "needs_review_ids": [
+      {
+        "contact_index": "#41",
+        "box_id": "AI-M1",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#37",
+        "box_id": "AI-M3",
+        "confidence": "med",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#37",
+        "box_id": "AI-M4",
+        "confidence": "med",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#40",
+        "box_id": "AI-M1",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#40",
+        "box_id": "AI-M2",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#01",
+        "box_id": "AI-M4",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#01",
+        "box_id": "AI-M6",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#39",
+        "box_id": "AI-M5",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#17",
+        "box_id": "AI-M1",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      },
+      {
+        "contact_index": "#17",
+        "box_id": "AI-M5",
+        "confidence": "low",
+        "container_certainty": "unclear"
+      }
+    ],
+    "count_matches_expected_all": true,
+    "count_mismatch_images": [],
+    "overlap_pairs_iou_gt_0.05": [
+      {
+        "contact_index": "#42",
+        "a": 1,
+        "b": 3,
+        "iou": 0.1629,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#41",
+        "a": 1,
+        "b": 2,
+        "iou": 0.0991,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#45",
+        "a": 1,
+        "b": 5,
+        "iou": 0.2325,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#45",
+        "a": 3,
+        "b": 4,
+        "iou": 0.0997,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#45",
+        "a": 1,
+        "b": 3,
+        "iou": 0.0503,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#25",
+        "a": 4,
+        "b": 5,
+        "iou": 0.1153,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#37",
+        "a": "AI-M1",
+        "b": "AI-M4",
+        "iou": 0.1906,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#37",
+        "a": "AI-M1",
+        "b": "AI-M3",
+        "iou": 0.0714,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#37",
+        "a": "AI-M2",
+        "b": "AI-M4",
+        "iou": 0.0612,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#22",
+        "a": 3,
+        "b": "AI-M1",
+        "iou": 0.2264,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": 2,
+        "b": "AI-M2",
+        "iou": 0.1784,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": "AI-M3",
+        "b": "AI-M4",
+        "iou": 0.1594,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#22",
+        "a": 4,
+        "b": "AI-M3",
+        "iou": 0.1544,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": 5,
+        "b": "AI-M4",
+        "iou": 0.1416,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": 1,
+        "b": 2,
+        "iou": 0.129,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": 2,
+        "b": 4,
+        "iou": 0.118,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": 1,
+        "b": 3,
+        "iou": 0.1081,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": 5,
+        "b": "AI-M3",
+        "iou": 0.1077,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#22",
+        "a": 1,
+        "b": "AI-M1",
+        "iou": 0.0791,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#36",
+        "a": 1,
+        "b": "AI-M4",
+        "iou": 0.136,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#32",
+        "a": 1,
+        "b": "AI-M1",
+        "iou": 0.0758,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#40",
+        "a": 2,
+        "b": "AI-M2",
+        "iou": 0.2745,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#40",
+        "a": 1,
+        "b": "AI-M1",
+        "iou": 0.2634,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#40",
+        "a": 1,
+        "b": 2,
+        "iou": 0.0551,
+        "kind": "confirmed+confirmed"
+      },
+      {
+        "contact_index": "#01",
+        "a": "AI-M5",
+        "b": "AI-M6",
+        "iou": 0.3014,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#01",
+        "a": "AI-M3",
+        "b": "AI-M4",
+        "iou": 0.1639,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#01",
+        "a": "AI-M2",
+        "b": "AI-M3",
+        "iou": 0.1619,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#01",
+        "a": "AI-M4",
+        "b": "AI-M5",
+        "iou": 0.1553,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#01",
+        "a": "AI-M1",
+        "b": "AI-M2",
+        "iou": 0.0577,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#39",
+        "a": "AI-M4",
+        "b": "AI-M5",
+        "iou": 0.1315,
+        "kind": "ai_estimated_missing+ai_estimated_missing"
+      },
+      {
+        "contact_index": "#39",
+        "a": 5,
+        "b": "AI-M5",
+        "iou": 0.1067,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#39",
+        "a": 6,
+        "b": "AI-M3",
+        "iou": 0.0752,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#17",
+        "a": 1,
+        "b": "AI-M1",
+        "iou": 0.1761,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#17",
+        "a": 4,
+        "b": "AI-M3",
+        "iou": 0.1001,
+        "kind": "ai_estimated_missing+confirmed"
+      },
+      {
+        "contact_index": "#17",
+        "a": 4,
+        "b": "AI-M2",
+        "iou": 0.0584,
+        "kind": "ai_estimated_missing+confirmed"
+      }
+    ],
+    "confirmed_only": {
+      "images": 17,
+      "boxes": 53,
+      "note": "53 confirmed (36 human_wechat + 17 Kimi-AI-reviewed); still not a clean independent test; V2-proposal acceptance circular"
+    },
+    "ai_box_complete": {
+      "images": 17,
+      "boxes": 85,
+      "note": "85 boxes = 53 confirmed + 32 Kimi AI estimates; weak labels only; NOT human GT, NOT acceptance/test"
+    },
+    "not_human_gt": true,
+    "ai_weak_labels": true,
+    "not_acceptance": true,
+    "evaluation_ready": false
+  },
+  "use_guidance": {
+    "confirmed_only": "17 imgs / 53 boxes (36 human-confirmed +17 Kimi-AI-reviewed). Still small, non-random, V2-proposal circular; dev-only.",
+    "ai_box_complete": "17 imgs / 85 boxes including 32 Kimi-estimated missing boxes; weak pretraining/candidate generation only; not independent test/mAP/acceptance.",
+    "must_review": "All AI-estimated missing boxes require human or independent visual confirmation; especially low/unclear tier.",
+    "forbidden": "Do not describe 85 boxes as human GT; do not use for independent mAP>=90%/miss<10% acceptance; do not write into gold/blind."
+  },
+  "caveats": [
+    "32 missing boxes are Kimi K3.1 Pro AI estimates (not human-drawn/confirmed); some are low confidence or container-certainty unclear.",
+    "Kimi-visual-review missing counts themselves are uncertain (#41 missing1 unconfirmed; #37 M3/M4 taxonomy; #40 two low/unclear; #01 M4/M6; #39 M5; #17 M1/M5).",
+    "Confirmed 53 includes 17 Kimi-AI-reviewed accepted V2 proposals; V2-proposal acceptance circular for V2 evaluation; not a random sample.",
+    "Overlap diagnostics are informational only; overlapping boxes are not auto-merged/dropped.",
+    "No independent-test/mAP/acceptance; object GT v2 and A3 CSV untouched."
+  ],
+  "summary_by_image": [
+    {
+      "contact_index": "#14",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "confirmed": 3,
+      "missing_ai": 0,
+      "total": 3,
+      "expected_gt": 3
+    },
+    {
+      "contact_index": "#19",
+      "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+      "confirmed": 1,
+      "missing_ai": 0,
+      "total": 1,
+      "expected_gt": 1
+    },
+    {
+      "contact_index": "#28",
+      "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+      "confirmed": 2,
+      "missing_ai": 0,
+      "total": 2,
+      "expected_gt": 2
+    },
+    {
+      "contact_index": "#42",
+      "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+      "confirmed": 4,
+      "missing_ai": 0,
+      "total": 4,
+      "expected_gt": 4
+    },
+    {
+      "contact_index": "#18",
+      "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+      "confirmed": 2,
+      "missing_ai": 0,
+      "total": 2,
+      "expected_gt": 2
+    },
+    {
+      "contact_index": "#34",
+      "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+      "confirmed": 3,
+      "missing_ai": 0,
+      "total": 3,
+      "expected_gt": 3
+    },
+    {
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "confirmed": 3,
+      "missing_ai": 1,
+      "total": 4,
+      "expected_gt": 4
+    },
+    {
+      "contact_index": "#45",
+      "image": "ehs_045_upc_202510_p02_003.jpeg",
+      "confirmed": 5,
+      "missing_ai": 0,
+      "total": 5,
+      "expected_gt": 5
+    },
+    {
+      "contact_index": "#25",
+      "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+      "confirmed": 7,
+      "missing_ai": 0,
+      "total": 7,
+      "expected_gt": 7
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "confirmed": 0,
+      "missing_ai": 4,
+      "total": 4,
+      "expected_gt": 4
+    },
+    {
+      "contact_index": "#22",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "confirmed": 5,
+      "missing_ai": 4,
+      "total": 9,
+      "expected_gt": 9
+    },
+    {
+      "contact_index": "#36",
+      "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+      "confirmed": 1,
+      "missing_ai": 4,
+      "total": 5,
+      "expected_gt": 5
+    },
+    {
+      "contact_index": "#32",
+      "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+      "confirmed": 1,
+      "missing_ai": 1,
+      "total": 2,
+      "expected_gt": 2
+    },
+    {
+      "contact_index": "#40",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "confirmed": 2,
+      "missing_ai": 2,
+      "total": 4,
+      "expected_gt": 4
+    },
+    {
+      "contact_index": "#01",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "confirmed": 2,
+      "missing_ai": 6,
+      "total": 8,
+      "expected_gt": 8
+    },
+    {
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "confirmed": 7,
+      "missing_ai": 5,
+      "total": 12,
+      "expected_gt": 12
+    },
+    {
+      "contact_index": "#17",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "confirmed": 5,
+      "missing_ai": 5,
+      "total": 10,
+      "expected_gt": 10
+    }
+  ],
+  "needs_human_review_boxes": [
+    {
+      "box_id": "AI-M1",
+      "ai_id": "M1",
+      "xyxy": [
+        5.0,
+        187.0,
+        70.0,
+        237.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "human12",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "Crumpled transparent object; possible crushed clear cup/bottle, but flexible plastic packaging is at least as plausible",
+      "type": "unclear transparent flexible object / possible crushed cup",
+      "evidence": "Lower-left white table, below the yellow chair and immediately left of the small orange round object. No reliable rim, neck or stem is visible; this is the reported-missing candidate location, not a visually confirmed container.",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M3",
+      "ai_id": "M3",
+      "xyxy": [
+        122.0,
+        82.0,
+        142.0,
+        112.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "human12",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "med",
+      "container_certainty": "unclear",
+      "description": "Tiny upright bottle-like object at the large jug's front-left edge",
+      "type": "tiny partly occluded bottle-like object",
+      "evidence": "Center-left, at the left edge of the large jug. It appears spatially separate, but its 20 x 30 pixel extent and occlusion make its exact boundaries and container status uncertain.",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M4",
+      "ai_id": "M4",
+      "xyxy": [
+        90.0,
+        109.0,
+        239.0,
+        170.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "human12",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "med",
+      "container_certainty": "unclear",
+      "description": "Wide shallow transparent bowl/dish with a green rim",
+      "type": "shallow glass bowl or dish",
+      "evidence": "Foreground center-left directly in front of the large jug. Object boundary is visible, but whether a shallow dish belongs to the target container taxonomy is unresolved.",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M1",
+      "ai_id": "M1",
+      "xyxy": [
+        391.0,
+        190.0,
+        429.0,
+        222.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "kimi5",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "礼品袋内中后方左侧、部分遮挡的暗红/金色小盒罐状物体",
+      "type": "small_box_or_tin",
+      "evidence": "袋内左后、已确认左下金盒上沿之后；可见暗红色弧形/硬质片状轮廓，但透明袋反光，且与前盒盖子投影相接，不能排除包装或同盒局部。",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M2",
+      "ai_id": "M2",
+      "xyxy": [
+        433.0,
+        190.0,
+        480.0,
+        221.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "kimi5",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "礼品袋内中后方右侧、部分遮挡的深色/金色小盒罐状物体",
+      "type": "small_box_or_tin",
+      "evidence": "袋内右后、已确认右下金盒上沿之后；可见独立暗红/深色块状轮廓和水平边缘，遮挡严重，可能与前盒盖或软包装相连。",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M4",
+      "ai_id": "M4",
+      "xyxy": [
+        143.0,
+        188.0,
+        183.0,
+        298.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "kimi5",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "下层中右侧被遮挡的瓶状容器",
+      "type": "occluded_bottle",
+      "evidence": "下层中右、两个透明袋交界；有窄深色瓶状竖条和袋内硬边，但可见面积小，可能与相邻瓶的反光/边缘混合。",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M6",
+      "ai_id": "M6",
+      "xyxy": [
+        190.0,
+        184.0,
+        228.0,
+        319.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "kimi5",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "下层右前/右后交界透明袋内的另一瓶状容器",
+      "type": "clear_bottle_uncertain",
+      "evidence": "下层最右后；M5右后方另有透明袋包裹的长条硬边/瓶状轮廓，但反光强，可能与M5袋壁或瓶身边缘重复。",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M5",
+      "ai_id": "M5",
+      "xyxy": [
+        134.0,
+        150.0,
+        165.0,
+        183.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "kimi5",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "中部蓝色杯后方的另一透明玻璃容器",
+      "type": "clear_glass_container",
+      "evidence": "蓝杯C5正后方；可见透明口沿/竖壁和玻璃反光，和金属锅左缘及支架相接，独立边界不完整。",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M1",
+      "ai_id": "M1",
+      "xyxy": [
+        181.0,
+        163.0,
+        204.0,
+        269.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "kimi5",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "中央袋内已确认1号左侧的窄透明瓶",
+      "type": "narrow_clear_bottle",
+      "evidence": "袋内最左、C1左缘旁；可见窄白色顶部和透明侧壁，但大部分被前方盒子/C1遮挡，可能是相邻袋壁或同一瓶的反光边。",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    },
+    {
+      "box_id": "AI-M5",
+      "ai_id": "M5",
+      "xyxy": [
+        336.0,
+        0.0,
+        360.0,
+        45.0
+      ],
+      "source": "ai_estimated_missing",
+      "origin": "ai_estimated_not_human_gt",
+      "source_route": "kimi5",
+      "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+      "decision": "ai_estimated_missing",
+      "confidence": "low",
+      "container_certainty": "unclear",
+      "description": "后方上层架子右侧的透明瓶/罐状物体",
+      "type": "upper_shelf_bottle_or_jar",
+      "evidence": "上缘后架右侧、离心机左上方；可见高大透明硬质轮廓和竖直侧壁，但被架条/前景支撑遮挡，可能为玻璃瓶罐，也可能与试管架组相连。",
+      "quality_tier": "ai_needs_human_review",
+      "needs_human_or_independent_review": true
+    }
+  ],
+  "per_image": [
+    {
+      "contact_index": "#14",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_014_nefu_20240914_p04_018.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 3,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 3,
+      "expected_gt": 3,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            117.2,
+            97.3,
+            148.9,
+            178.7
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.6637,
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": "保温杯",
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            363.6,
+            160.0,
+            421.0,
+            263.1
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.6631,
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": "保温杯",
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            156.7,
+            130.4,
+            212.9,
+            224.0
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.3446,
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": "保温杯",
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [],
+      "notes": "用户语音：保温杯应算容器（1,2,4），3是袋子不算；GT4→3。",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#19",
+      "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_019_nefu_20250708_p03_004.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 1,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 1,
+      "expected_gt": 1,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 2,
+          "xyxy": [
+            3.2,
+            0.0,
+            59.8,
+            53.8
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.2789,
+          "cls": "bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": "塑料罐（容器）",
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [],
+      "notes": "用户微信最终确认：唯一塑料罐是2号；2号=容器、1号不算；GT2→1。",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#28",
+      "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_028_nefu_20250929_p03_003.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 2,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 2,
+      "expected_gt": 2,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            21.8,
+            0.0,
+            44.6,
+            37.5
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.7106,
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": "罐子",
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            42.9,
+            0.0,
+            65.7,
+            35.5
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.6696,
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": "罐子",
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [],
+      "notes": "用户语音：改GT2；两框都对。",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#42",
+      "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_042_nefu_20250429_p05_020.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 4,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 4,
+      "expected_gt": 4,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            236.2,
+            130.7,
+            271.6,
+            231.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.5582,
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            202.8,
+            96.8,
+            233.0,
+            143.1
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.5145,
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            259.6,
+            106.2,
+            286.5,
+            202.7
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.4428,
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            3
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            374.6,
+            99.5,
+            389.2,
+            147.1
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.2571,
+          "cls": "bottle",
+          "sources": [
+            "l:broad_bottle"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 1,
+          "b": 3,
+          "iou": 0.1629,
+          "kind": "confirmed+confirmed"
+        }
+      ],
+      "notes": "用户语音：4框都对，改GT4。",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#18",
+      "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_018_nefu_20250708_p03_002.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 2,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 2,
+      "expected_gt": 2,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            288.1,
+            183.1,
+            361.3,
+            292.7
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.7868,
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            298.7,
+            47.8,
+            331.0,
+            97.5
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.6752,
+          "cls": "bottle",
+          "sources": [
+            "l:broad_bottle"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [],
+      "notes": "用户语音补充：18两框都是容器，改GT2。",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#34",
+      "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 3,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 3,
+      "expected_gt": 3,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            711.7,
+            103.9,
+            728.5,
+            142.9
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.508,
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            749.2,
+            111.5,
+            764.2,
+            145.8
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.3533,
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            632.3,
+            98.0,
+            664.0,
+            131.3
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.3353,
+          "cls": "cup",
+          "sources": [
+            "coco_s"
+          ],
+          "v2_box_ids": [
+            3
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [],
+      "notes": "用户语音：34里面1、2、3都是容器；与GT3一致。",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_041_nefu_20250429_p05_017.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 3,
+      "missing_reported": 1,
+      "ai_estimated_missing_count": 1,
+      "all_boxes_count": 4,
+      "expected_gt": 4,
+      "count_matches_expected": true,
+      "missing_route": "human12",
+      "width": 195,
+      "height": 347,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            66.0,
+            99.4,
+            102.9,
+            158.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.7439,
+          "cls": "bottle",
+          "sources": [
+            "m:broad_bottle"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            94.9,
+            107.2,
+            127.5,
+            146.1
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.4336,
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            136.0,
+            202.7,
+            177.2,
+            238.2
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.2959,
+          "cls": "bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            5.0,
+            187.0,
+            70.0,
+            237.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "Crumpled transparent object; possible crushed clear cup/bottle, but flexible plastic packaging is at least as plausible",
+          "type": "unclear transparent flexible object / possible crushed cup",
+          "evidence": "Lower-left white table, below the yellow chair and immediately left of the small orange round object. No reliable rim, neck or stem is visible; this is the reported-missing candidate location, not a visually confirmed container.",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 1,
+          "b": 2,
+          "iou": 0.0991,
+          "kind": "confirmed+confirmed"
+        }
+      ],
+      "notes": "用户语音补充：2号也是容器（不是袋子）、3号是窗户不算、1和4算容器；另算漏1个→GT4（confirmed3+missing1）。；Kimi视觉复核(置信.38低)：绿1 unclear(像皱缩软塑料包装，不能确认酒杯/容器)；仅3确定；总数4仅沿用用户旧报告→旧GT4/missing1不变，候选unclear。",
+      "ai_missing_notes": "The single reported missing object cannot be localized confidently. M1 preserves the most plausible separate candidate while explicitly flagging that it may be a bag/wrapper rather than a container. Do not treat the reported count as visual proof."
+    },
+    {
+      "contact_index": "#45",
+      "image": "ehs_045_upc_202510_p02_003.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_045_upc_202510_p02_003.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 5,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 5,
+      "expected_gt": 5,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            193.8,
+            193.4,
+            258.6,
+            276.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.8468,
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            0.0,
+            200.5,
+            28.2,
+            292.7
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.7631,
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            162.4,
+            151.4,
+            209.4,
+            219.8
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.7194,
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            3
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            105.7,
+            156.6,
+            184.7,
+            312.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.6514,
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            223.4,
+            170.8,
+            273.5,
+            241.2
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.5331,
+          "cls": "cup",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            5
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 1,
+          "b": 5,
+          "iou": 0.2325,
+          "kind": "confirmed+confirmed"
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "iou": 0.0997,
+          "kind": "confirmed+confirmed"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "iou": 0.0503,
+          "kind": "confirmed+confirmed"
+        }
+      ],
+      "notes": "用户语音补充：45五框全对，改GT5。",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#25",
+      "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_025_nefu_20250708_p04_022.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 7,
+      "missing_reported": 0,
+      "ai_estimated_missing_count": 0,
+      "all_boxes_count": 7,
+      "expected_gt": 7,
+      "count_matches_expected": true,
+      "missing_route": null,
+      "width": null,
+      "height": null,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            148.4,
+            225.0,
+            184.8,
+            318.7
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.8004,
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            358.7,
+            141.6,
+            388.5,
+            195.9
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.5879,
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            280.2,
+            252.0,
+            294.2,
+            304.2
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.5622,
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "v2_box_ids": [
+            3
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            477.9,
+            213.0,
+            503.1,
+            253.5
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.5575,
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            460.5,
+            223.8,
+            484.2,
+            257.1
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.3441,
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "v2_box_ids": [
+            5
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 6,
+          "xyxy": [
+            369.8,
+            238.0,
+            391.5,
+            270.0
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.3185,
+          "cls": "storage bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "v2_box_ids": [
+            6
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 7,
+          "xyxy": [
+            360.8,
+            72.4,
+            377.2,
+            114.5
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.308,
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            7
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 4,
+          "b": 5,
+          "iou": 0.1153,
+          "kind": "confirmed+confirmed"
+        }
+      ],
+      "notes": "GT2→7; all7 boxes containers; no missing",
+      "ai_missing_notes": ""
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 0,
+      "missing_reported": 4,
+      "ai_estimated_missing_count": 4,
+      "all_boxes_count": 4,
+      "expected_gt": 4,
+      "count_matches_expected": true,
+      "missing_route": "human12",
+      "width": 394,
+      "height": 257,
+      "confirmed_boxes": [],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            117.0,
+            53.0,
+            217.0,
+            137.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Large clear plastic storage/water jug with red cap and red-white lower band",
+          "type": "large transparent plastic jug",
+          "evidence": "Center-left of the table behind the green-rimmed shallow dish; cap, transparent body and lower band are visible.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M2",
+          "ai_id": "M2",
+          "xyxy": [
+            218.0,
+            79.0,
+            254.0,
+            140.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Small upright clear bottle containing yellow liquid with a green/yellow label",
+          "type": "small liquid bottle",
+          "evidence": "Center of the table immediately right of the large jug; independent cap, body and base are visible.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M3",
+          "ai_id": "M3",
+          "xyxy": [
+            122.0,
+            82.0,
+            142.0,
+            112.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "unclear",
+          "description": "Tiny upright bottle-like object at the large jug's front-left edge",
+          "type": "tiny partly occluded bottle-like object",
+          "evidence": "Center-left, at the left edge of the large jug. It appears spatially separate, but its 20 x 30 pixel extent and occlusion make its exact boundaries and container status uncertain.",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        },
+        {
+          "box_id": "AI-M4",
+          "ai_id": "M4",
+          "xyxy": [
+            90.0,
+            109.0,
+            239.0,
+            170.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "unclear",
+          "description": "Wide shallow transparent bowl/dish with a green rim",
+          "type": "shallow glass bowl or dish",
+          "evidence": "Foreground center-left directly in front of the large jug. Object boundary is visible, but whether a shallow dish belongs to the target container taxonomy is unresolved.",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": "AI-M1",
+          "b": "AI-M4",
+          "iou": 0.1906,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": "AI-M1",
+          "b": "AI-M3",
+          "iou": 0.0714,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": "AI-M2",
+          "b": "AI-M4",
+          "iou": 0.0612,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        }
+      ],
+      "notes": "box1 rejected; missing4; 0+4=GT4 consistent; GT4 unchanged；Kimi视觉复核(置信.52低)：接受绿1独立小瓶；可能漏=中左大红盖透明壶/中央黄色液体瓶/前景绿边浅玻璃碗碟(碗碟是否容器存疑)；建议总数4但置信低→旧GT4/missing4不变。",
+      "ai_missing_notes": "Four plausible locations reconcile the reported count only if the shallow green-rimmed bowl/dish is in scope and the tiny bottle-like object is accepted. If either is excluded, missing_reported=4 is over-complete relative to the visually supported target set. The previously rejected back-right object is not revived here."
+    },
+    {
+      "contact_index": "#22",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_022_nefu_20250708_p04_015.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 5,
+      "missing_reported": 4,
+      "ai_estimated_missing_count": 4,
+      "all_boxes_count": 9,
+      "expected_gt": 9,
+      "count_matches_expected": true,
+      "missing_route": "human12",
+      "width": 554,
+      "height": 347,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            156.9,
+            78.4,
+            244.6,
+            247.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.8553,
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            220.4,
+            112.3,
+            313.8,
+            260.2
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.8045,
+          "cls": "bottle",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            80.5,
+            73.1,
+            175.7,
+            235.8
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.7754,
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "v2_box_ids": [
+            3
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            294.0,
+            130.8,
+            371.1,
+            266.4
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.6726,
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            366.4,
+            134.0,
+            450.0,
+            274.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.3368,
+          "cls": "bottle",
+          "sources": [
+            "coco"
+          ],
+          "v2_box_ids": [
+            5
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            118.0,
+            54.0,
+            181.0,
+            140.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "Partly occluded rear white bottle/jar with dark-blue cap",
+          "type": "rear white bottle/jar",
+          "evidence": "Back-left directly behind the confirmed left blue-cap bottle; separate rear cap and partial shoulder/body are visible, but the lower boundary is occluded.",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M2",
+          "ai_id": "M2",
+          "xyxy": [
+            248.0,
+            69.0,
+            316.0,
+            158.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Tall rear white plastic jar/bottle with pale ribbed screw cap",
+          "type": "rear white screw-cap jar/bottle",
+          "evidence": "Back-center behind the gap between the orange-label bottle and central blue-gray bottle; ribbed cap and upper white body are distinct.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M3",
+          "ai_id": "M3",
+          "xyxy": [
+            318.0,
+            68.0,
+            410.0,
+            184.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Large translucent rear jug with molded top handle",
+          "type": "large rear handled transparent jug",
+          "evidence": "Back-right behind the confirmed black/red-cap white bottles; handle opening, cap area and translucent body identify a separate jug.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M4",
+          "ai_id": "M4",
+          "xyxy": [
+            386.0,
+            93.0,
+            432.0,
+            176.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "Partly occluded clear bottle with small red cap",
+          "type": "rear red-cap transparent bottle",
+          "evidence": "Rear far-right just right of the large handled jug and behind the confirmed red-cap white bottle; red cap and transparent partial body are visible, with substantial occlusion.",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 3,
+          "b": "AI-M1",
+          "iou": 0.2264,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 2,
+          "b": "AI-M2",
+          "iou": 0.1784,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": "AI-M3",
+          "b": "AI-M4",
+          "iou": 0.1594,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": 4,
+          "b": "AI-M3",
+          "iou": 0.1544,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 5,
+          "b": "AI-M4",
+          "iou": 0.1416,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "iou": 0.129,
+          "kind": "confirmed+confirmed"
+        },
+        {
+          "a": 2,
+          "b": 4,
+          "iou": 0.118,
+          "kind": "confirmed+confirmed"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "iou": 0.1081,
+          "kind": "confirmed+confirmed"
+        },
+        {
+          "a": 5,
+          "b": "AI-M3",
+          "iou": 0.1077,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 1,
+          "b": "AI-M1",
+          "iou": 0.0791,
+          "kind": "ai_estimated_missing+confirmed"
+        }
+      ],
+      "notes": "all5 boxes containers; missing4; 5+4=GT9 consistent; GT9 unchanged；Kimi视觉复核(置信.90)：绿1-9均为已确认瓶局部重复，非独立新对象；实际缺4后排(左蓝盖白瓶/中白罗纹盖瓶/右带柄大透明壶/最右红盖透明瓶)；建议总数9，与旧GT9一致；未改GT。",
+      "ai_missing_notes": "The five confirmed front bottles plus these four partly occluded rear containers support total nine. Rear boxes estimate full object extents from visible caps, shoulders and bodies; lower edges are approximate. Prior green candidates 1-9 are local duplicates of confirmed front bottles, not these missing objects."
+    },
+    {
+      "contact_index": "#36",
+      "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_036_shu_2023_06_p04_006.jpeg",
+      "provenance_group": "human_only_12",
+      "confirmed_count": 1,
+      "missing_reported": 4,
+      "ai_estimated_missing_count": 4,
+      "all_boxes_count": 5,
+      "expected_gt": 5,
+      "count_matches_expected": true,
+      "missing_route": "human12",
+      "width": 693,
+      "height": 520,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            573.5,
+            105.7,
+            631.4,
+            282.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "human_wechat",
+          "decision": "confirmed",
+          "conf": 0.3203,
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            32.0,
+            0.0,
+            202.0,
+            301.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Leftmost large white rectangular plastic jerrycan with top neck/cap",
+          "type": "large plastic jerrycan",
+          "evidence": "Top shelf far left; full visible body and top neck, with the cap/neck touching the upper image boundary.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M2",
+          "ai_id": "M2",
+          "xyxy": [
+            190.0,
+            71.0,
+            311.0,
+            297.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Second large white rectangular plastic jerrycan",
+          "type": "large plastic jerrycan",
+          "evidence": "Top shelf left-center, immediately right of and slightly behind the leftmost jug; separate cap and vertical side edges are visible.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M3",
+          "ai_id": "M3",
+          "xyxy": [
+            304.0,
+            62.0,
+            480.0,
+            293.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Broad white plastic jug with rounded shoulder",
+          "type": "broad plastic jug",
+          "evidence": "Top shelf center; broad rounded shoulder and lower body are distinct from the rectangular jerrycans on both sides.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M4",
+          "ai_id": "M4",
+          "xyxy": [
+            472.0,
+            83.0,
+            598.0,
+            289.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "human12",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "Translucent plastic jerrycan with visible molded top handle",
+          "type": "handled translucent jerrycan",
+          "evidence": "Top shelf right-center, immediately left of the confirmed narrow far-right jug; its handle and main body are separately visible despite overlap.",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 1,
+          "b": "AI-M4",
+          "iou": 0.136,
+          "kind": "ai_estimated_missing+confirmed"
+        }
+      ],
+      "notes": "用户早前报漏6(旧GT7)；2026-12-19 20:30 Kimi K3.1 Pro视觉复核(置信0.96)可见5只大塑料壶→user-delegated AI复核采纳 #36 GT7→5、missing6→4（confirmed1最右+漏4左/左中/中/右中）；旧用户记录保留history_before_kimi；AI复核非人工金标。",
+      "ai_missing_notes": "Five distinct large jugs are visible in total: these four missing plus the confirmed far-right narrow jug. The historical user total of seven appears two too high; molded ribs, handles and occluded edges are not extra containers. Current missing_reported=4 is visually supported."
+    },
+    {
+      "contact_index": "#32",
+      "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_032_nefu_20250929_p05_019.jpeg",
+      "provenance_group": "kimi_reviewed_5",
+      "confirmed_count": 1,
+      "missing_reported": 1,
+      "ai_estimated_missing_count": 1,
+      "all_boxes_count": 2,
+      "expected_gt": 2,
+      "count_matches_expected": true,
+      "missing_route": "kimi5",
+      "width": 302,
+      "height": 403,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            88.1,
+            72.5,
+            160.0,
+            401.1
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.2599,
+          "cls": "bottle",
+          "sources": [
+            "m:broad_bottle"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            150.0,
+            68.0,
+            219.0,
+            401.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "右侧与已确认黑色氮气瓶并排的灰色气体钢瓶",
+          "type": "gas_cylinder",
+          "evidence": "原图右中部；独立阀门/压力表位于顶部，灰色圆柱瓶身一直延伸到底部支架，和左侧黑瓶是前后并排的两个压力容器。",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 1,
+          "b": "AI-M1",
+          "iou": 0.0758,
+          "kind": "ai_estimated_missing+confirmed"
+        }
+      ],
+      "notes": "sheet05/06/07候选记录(补建); Kimi视觉复核见ai_review；2026-12-19 20:26 +08:00 Kimi K3.1 Pro视觉复核(置信high)：确认[1] / 漏1 / 独立总数2，与旧GT一致；重复组[]（同物体只计一次）；AI复核非人工金标；未改A3容器计数。",
+      "ai_missing_notes": "已确认C1=[88.1,72.5,160.0,401.1]为左侧黑色氮气瓶；M1右瓶与其局部投影重叠但不是重复物体。"
+    },
+    {
+      "contact_index": "#40",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_040_nefu_20250429_p04_009.jpeg",
+      "provenance_group": "kimi_reviewed_5",
+      "confirmed_count": 2,
+      "missing_reported": 2,
+      "ai_estimated_missing_count": 2,
+      "all_boxes_count": 4,
+      "expected_gt": 4,
+      "count_matches_expected": true,
+      "missing_route": "kimi5",
+      "width": 616,
+      "height": 347,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            392.2,
+            164.5,
+            439.2,
+            258.8
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.5975,
+          "cls": "bottle",
+          "sources": [
+            "tiled:tiles2x2"
+          ],
+          "v2_box_ids": [],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            433.4,
+            164.5,
+            493.6,
+            251.7
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.3652,
+          "cls": "bottle",
+          "sources": [
+            "tiled:tiles2x2"
+          ],
+          "v2_box_ids": [],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            391.0,
+            190.0,
+            429.0,
+            222.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "礼品袋内中后方左侧、部分遮挡的暗红/金色小盒罐状物体",
+          "type": "small_box_or_tin",
+          "evidence": "袋内左后、已确认左下金盒上沿之后；可见暗红色弧形/硬质片状轮廓，但透明袋反光，且与前盒盖子投影相接，不能排除包装或同盒局部。",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        },
+        {
+          "box_id": "AI-M2",
+          "ai_id": "M2",
+          "xyxy": [
+            433.0,
+            190.0,
+            480.0,
+            221.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "礼品袋内中后方右侧、部分遮挡的深色/金色小盒罐状物体",
+          "type": "small_box_or_tin",
+          "evidence": "袋内右后、已确认右下金盒上沿之后；可见独立暗红/深色块状轮廓和水平边缘，遮挡严重，可能与前盒盖或软包装相连。",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 2,
+          "b": "AI-M2",
+          "iou": 0.2745,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 1,
+          "b": "AI-M1",
+          "iou": 0.2634,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "iou": 0.0551,
+          "kind": "confirmed+confirmed"
+        }
+      ],
+      "notes": "sheet05/06/07候选记录(补建); Kimi视觉复核见ai_review；2026-12-19 20:26 +08:00 Kimi K3.1 Pro视觉复核(置信med)：确认[1, 2] / 漏2 / 独立总数4，与旧GT一致；重复组[]（同物体只计一次）；AI复核非人工金标；未改A3容器计数。",
+      "ai_missing_notes": "沿用r746报告的2个后方小盒罐作定位，但本次放大后认为两者均为低置信弱框；透明外袋不计。若硬质盒罐不在容器口径内，本图missing应下调。"
+    },
+    {
+      "contact_index": "#01",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_001_nefu_20240914_p03_000.jpeg",
+      "provenance_group": "kimi_reviewed_5",
+      "confirmed_count": 2,
+      "missing_reported": 6,
+      "ai_estimated_missing_count": 6,
+      "all_boxes_count": 8,
+      "expected_gt": 8,
+      "count_matches_expected": true,
+      "missing_route": "kimi5",
+      "width": 260,
+      "height": 347,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            64.68,
+            22.85,
+            125.3,
+            147.99
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.9132,
+          "cls": "bottle",
+          "sources": [
+            "coco_s",
+            "tiled:full",
+            "tiled:tiles2x2"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            136.25,
+            35.31,
+            193.15,
+            151.42
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.912,
+          "cls": "bottle",
+          "sources": [
+            "coco_s",
+            "tiled:full",
+            "tiled:tiles2x2"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            48.0,
+            183.0,
+            92.0,
+            289.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "下层左后透明袋中的深色瓶",
+          "type": "dark_bottle",
+          "evidence": "下层最左后方；长条深色瓶身位于透明袋内，与左前白标签瓶有明显前后分界，袋壁反光使下缘为估计。",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M2",
+          "ai_id": "M2",
+          "xyxy": [
+            84.0,
+            220.0,
+            137.0,
+            323.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "下层左前带白色标签的深色瓶",
+          "type": "dark_labeled_bottle",
+          "evidence": "下层左前；黑色瓶盖/瓶肩、白色标签和深色下部瓶身连续可见，是最清楚的下层瓶。",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M3",
+          "ai_id": "M3",
+          "xyxy": [
+            112.0,
+            183.0,
+            157.0,
+            273.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "下层中部偏后透明袋中的深色瓶",
+          "type": "dark_bottle",
+          "evidence": "下层中后、左前瓶后方；可见独立深色圆柱/瓶肩轮廓，下部被左前瓶和塑料袋遮挡。",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M4",
+          "ai_id": "M4",
+          "xyxy": [
+            143.0,
+            188.0,
+            183.0,
+            298.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "下层中右侧被遮挡的瓶状容器",
+          "type": "occluded_bottle",
+          "evidence": "下层中右、两个透明袋交界；有窄深色瓶状竖条和袋内硬边，但可见面积小，可能与相邻瓶的反光/边缘混合。",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        },
+        {
+          "box_id": "AI-M5",
+          "ai_id": "M5",
+          "xyxy": [
+            169.0,
+            211.0,
+            211.0,
+            322.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "下层右侧高透明瓶",
+          "type": "clear_bottle",
+          "evidence": "下层右前；黑色瓶盖、透明宽瓶身、白色标签区域和底部均可见。",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M6",
+          "ai_id": "M6",
+          "xyxy": [
+            190.0,
+            184.0,
+            228.0,
+            319.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "下层右前/右后交界透明袋内的另一瓶状容器",
+          "type": "clear_bottle_uncertain",
+          "evidence": "下层最右后；M5右后方另有透明袋包裹的长条硬边/瓶状轮廓，但反光强，可能与M5袋壁或瓶身边缘重复。",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": "AI-M5",
+          "b": "AI-M6",
+          "iou": 0.3014,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": "AI-M3",
+          "b": "AI-M4",
+          "iou": 0.1639,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": "AI-M2",
+          "b": "AI-M3",
+          "iou": 0.1619,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": "AI-M4",
+          "b": "AI-M5",
+          "iou": 0.1553,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": "AI-M1",
+          "b": "AI-M2",
+          "iou": 0.0577,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        }
+      ],
+      "notes": "sheet05/06/07候选记录(补建); Kimi视觉复核见ai_review；2026-12-19 20:26 +08:00 Kimi K3.1 Pro视觉复核(置信med)：确认[1, 2] / 漏6 / 独立总数8，与旧GT一致；重复组[]（同物体只计一次）；AI复核非人工金标；未改A3容器计数。",
+      "ai_missing_notes": "上层已确认C1=[64.68,22.85,125.3,147.99]、C2=[136.25,35.31,193.15,151.42]。下层保留r746的6个位置；M4/M6边界和独立性弱，尤其M6需独立复核，非6个人工确认框。"
+    },
+    {
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "provenance_group": "kimi_reviewed_5",
+      "confirmed_count": 7,
+      "missing_reported": 5,
+      "ai_estimated_missing_count": 5,
+      "all_boxes_count": 12,
+      "expected_gt": 12,
+      "count_matches_expected": true,
+      "missing_route": "kimi5",
+      "width": 260,
+      "height": 347,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            186.2,
+            190.6,
+            226.2,
+            290.7
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.8519,
+          "cls": "bottle",
+          "sources": [
+            "coco",
+            "tiled:full",
+            "tiled:tiles2x2"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            126.6,
+            242.3,
+            155.9,
+            297.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.7828,
+          "cls": "bottle",
+          "sources": [
+            "coco_m",
+            "tiled:full",
+            "tiled:tiles2x2"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            94.4,
+            228.1,
+            118.0,
+            260.6
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.5615,
+          "cls": "cup",
+          "sources": [
+            "coco_m",
+            "tiled:full"
+          ],
+          "v2_box_ids": [
+            3
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            127.9,
+            0.0,
+            144.8,
+            28.0
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.469,
+          "cls": "storage bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            131.4,
+            174.9,
+            154.9,
+            206.1
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.4119,
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            5
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 6,
+          "xyxy": [
+            47.0,
+            154.5,
+            60.8,
+            178.2
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.3897,
+          "cls": "bottle",
+          "sources": [
+            "l:broad_bottle"
+          ],
+          "v2_box_ids": [
+            6
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 7,
+          "xyxy": [
+            156.9,
+            223.5,
+            183.3,
+            271.0
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.3095,
+          "cls": "bottle",
+          "sources": [
+            "m:lab_terms"
+          ],
+          "v2_box_ids": [
+            7
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            177.0,
+            67.0,
+            207.0,
+            135.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "后方右侧架子上的高大白色试剂瓶",
+          "type": "white_reagent_bottle",
+          "evidence": "原图后右高台面；白色宽肩瓶身和浅色顶盖完整，位于后方蓝色容器右侧、前方纸盒上方。",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M2",
+          "ai_id": "M2",
+          "xyxy": [
+            119.0,
+            84.0,
+            163.0,
+            122.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "后方中左带蓝色盖/蓝色内容物的大透明方瓶或罐",
+          "type": "clear_square_bottle_or_jar",
+          "evidence": "后方中左高台面；蓝色顶部/内容区域外有透明矩形侧壁和底边，和右侧白瓶分离。",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M3",
+          "ai_id": "M3",
+          "xyxy": [
+            50.0,
+            115.0,
+            99.0,
+            183.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "左侧后方玻璃仪器旁的大透明烧杯",
+          "type": "large_clear_beaker",
+          "evidence": "左后下层台面；可见大透明容器的斜口沿/侧壁和宽底，邻近已确认小玻璃杯C6但尺寸和位置不同。",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M4",
+          "ai_id": "M4",
+          "xyxy": [
+            151.0,
+            155.0,
+            201.0,
+            202.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "中右后方金属开口锅/罐状容器",
+          "type": "open_metal_pot",
+          "evidence": "蓝杯右后、黄色高瓶左后；可见椭圆金属口沿、内腔和圆形侧壁，不是平面托盘。",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M5",
+          "ai_id": "M5",
+          "xyxy": [
+            134.0,
+            150.0,
+            165.0,
+            183.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "中部蓝色杯后方的另一透明玻璃容器",
+          "type": "clear_glass_container",
+          "evidence": "蓝杯C5正后方；可见透明口沿/竖壁和玻璃反光，和金属锅左缘及支架相接，独立边界不完整。",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": "AI-M4",
+          "b": "AI-M5",
+          "iou": 0.1315,
+          "kind": "ai_estimated_missing+ai_estimated_missing"
+        },
+        {
+          "a": 5,
+          "b": "AI-M5",
+          "iou": 0.1067,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 6,
+          "b": "AI-M3",
+          "iou": 0.0752,
+          "kind": "ai_estimated_missing+confirmed"
+        }
+      ],
+      "notes": "sheet05/06/07候选记录(补建); Kimi视觉复核见ai_review；2026-12-19 20:26 +08:00 Kimi K3.1 Pro视觉复核(置信med)：确认[1, 2, 3, 4, 5, 6, 7] / 漏5 / 独立总数12，与旧GT一致；重复组[]（同物体只计一次）；AI复核非人工金标；未改A3容器计数。",
+      "ai_missing_notes": "7个已确认框取自a3_object_gt_v2；密集遮挡下M5最弱，M3/M4下缘为估计。未把支架、仪器外壳和纸箱补计为容器。"
+    },
+    {
+      "contact_index": "#17",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_017_nefu_20250708_p03_001.jpeg",
+      "provenance_group": "kimi_reviewed_5",
+      "confirmed_count": 5,
+      "missing_reported": 5,
+      "ai_estimated_missing_count": 5,
+      "all_boxes_count": 10,
+      "expected_gt": 10,
+      "count_matches_expected": true,
+      "missing_route": "kimi5",
+      "width": 462,
+      "height": 347,
+      "confirmed_boxes": [
+        {
+          "box_id": 1,
+          "xyxy": [
+            191.9,
+            187.1,
+            229.3,
+            298.9
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.7662,
+          "cls": "bottle",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            1
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 2,
+          "xyxy": [
+            197.3,
+            94.8,
+            226.7,
+            140.8
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.5597,
+          "cls": "bottle",
+          "sources": [
+            "coco_l"
+          ],
+          "v2_box_ids": [
+            2
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 3,
+          "xyxy": [
+            151.4,
+            114.0,
+            180.2,
+            150.2
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.5286,
+          "cls": "cup",
+          "sources": [
+            "coco_m"
+          ],
+          "v2_box_ids": [
+            3
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 4,
+          "xyxy": [
+            252.9,
+            160.3,
+            289.4,
+            243.3
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.416,
+          "cls": "bottle",
+          "sources": [
+            "coco_s"
+          ],
+          "v2_box_ids": [
+            4
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": 5,
+          "xyxy": [
+            448.2,
+            118.9,
+            462.0,
+            157.8
+          ],
+          "source": "confirmed",
+          "origin": "confirmed_human_or_kimi_ai_reviewed",
+          "provenance": "kimi_ai_reviewed",
+          "decision": "confirmed",
+          "conf": 0.3603,
+          "cls": "bottle",
+          "sources": [
+            "yw_l"
+          ],
+          "v2_box_ids": [
+            5
+          ],
+          "user_object_type": null,
+          "ai_update": null,
+          "quality_tier": "confirmed",
+          "needs_human_or_independent_review": false
+        }
+      ],
+      "missing_boxes_ai": [
+        {
+          "box_id": "AI-M1",
+          "ai_id": "M1",
+          "xyxy": [
+            181.0,
+            163.0,
+            204.0,
+            269.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "中央袋内已确认1号左侧的窄透明瓶",
+          "type": "narrow_clear_bottle",
+          "evidence": "袋内最左、C1左缘旁；可见窄白色顶部和透明侧壁，但大部分被前方盒子/C1遮挡，可能是相邻袋壁或同一瓶的反光边。",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        },
+        {
+          "box_id": "AI-M2",
+          "ai_id": "M2",
+          "xyxy": [
+            227.0,
+            174.0,
+            258.0,
+            283.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "中央袋内中部被遮挡的透明瓶",
+          "type": "occluded_clear_bottle",
+          "evidence": "C1与C4之间；有独立灰蓝色瓶盖/瓶肩和透明长瓶身，右侧受C4遮挡，下缘没入外包装。",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M3",
+          "ai_id": "M3",
+          "xyxy": [
+            281.0,
+            166.0,
+            317.0,
+            280.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "high",
+          "container_certainty": "yes",
+          "description": "中央袋内右侧橙色/黄色瓶",
+          "type": "orange_yellow_bottle",
+          "evidence": "袋内最右、C4右侧；长条透明瓶身内橙黄/红色内容区域连续，独立外轮廓清楚，下部被包装袋遮住。",
+          "quality_tier": "ai_high_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M4",
+          "ai_id": "M4",
+          "xyxy": [
+            120.0,
+            118.0,
+            151.0,
+            165.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "med",
+          "container_certainty": "yes",
+          "description": "后方左侧台面上的透明瓶罐/玻璃容器",
+          "type": "rear_clear_bottle_or_jar",
+          "evidence": "后方左台、白色开口杯C3左侧；可见透明矩形/圆柱侧壁和顶部硬边，与周围塑料袋及杯体有位置分界。",
+          "quality_tier": "ai_med_yes",
+          "needs_human_or_independent_review": false
+        },
+        {
+          "box_id": "AI-M5",
+          "ai_id": "M5",
+          "xyxy": [
+            336.0,
+            0.0,
+            360.0,
+            45.0
+          ],
+          "source": "ai_estimated_missing",
+          "origin": "ai_estimated_not_human_gt",
+          "source_route": "kimi5",
+          "provenance": "kimi_k3.1_pro_ai_estimate_not_human_gt",
+          "decision": "ai_estimated_missing",
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "description": "后方上层架子右侧的透明瓶/罐状物体",
+          "type": "upper_shelf_bottle_or_jar",
+          "evidence": "上缘后架右侧、离心机左上方；可见高大透明硬质轮廓和竖直侧壁，但被架条/前景支撑遮挡，可能为玻璃瓶罐，也可能与试管架组相连。",
+          "quality_tier": "ai_needs_human_review",
+          "needs_human_or_independent_review": true
+        }
+      ],
+      "overlaps_iou_gt_0.05": [
+        {
+          "a": 1,
+          "b": "AI-M1",
+          "iou": 0.1761,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 4,
+          "b": "AI-M3",
+          "iou": 0.1001,
+          "kind": "ai_estimated_missing+confirmed"
+        },
+        {
+          "a": 4,
+          "b": "AI-M2",
+          "iou": 0.0584,
+          "kind": "ai_estimated_missing+confirmed"
+        }
+      ],
+      "notes": "sheet05/06/07候选记录(补建); Kimi视觉复核见ai_review；2026-12-19 20:26 +08:00 Kimi K3.1 Pro视觉复核(置信med)：确认[1, 2, 3, 4, 5] / 漏5 / 独立总数10，与旧GT一致；重复组[{'ids': [1, 6], 'reason': '1号为整瓶，6号为同瓶上半部；同一物理容器只计一次。'}]（同物体只计一次）；AI复核非人工金标；未改A3容器计数。",
+      "ai_missing_notes": "已确认独立容器为C1-C5；原候选box6=[192.9,184.0,228.7,246.0]是C1上半部，未作为confirmed独立数也未在missing重复计。M1/M5为低置信定位，M2/M3下缘受外包装遮挡。"
+    }
+  ]
+}

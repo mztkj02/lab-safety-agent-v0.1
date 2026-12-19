@@ -170,3 +170,5 @@
 - **22:15 回归审计**：工作树2178passed/2skip/2xf；clean2177/3skip/2xf；新增247tests全过；回滚/旧commit/快照保留；快照SHA在clean checkout 12/16因CRLF/LF不匹配→需canonical v2.4或ERRATA。tests pass≠验收。
 
 - **22:35 Kimi结构化A4字段**：20槽/15帧；risk2/human9/no_risk9；93字段全证据、13null；Lead重放gate 20/20一致，pos_a4 1risk/4human/2no_risk；结构化证据解决映射瓶颈但pos_a4仅1/4自动risk、纯阻挡仍human；非gold/非验收。
+
+- **00:35 对象GT v3 AI弱框**：17图53确认+32 AI估计missing=85；AI high13/med11/low8；yes22/unclear10；10个需复核；35个IoU>0.05重叠对；仅弱监督/非人工GT/非验收；v2/CSV未改。

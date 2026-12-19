@@ -559,3 +559,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 视觉参考：**risk 2 / human_review 9 / no_risk 9**；pos_a4 7槽=risk1/human4/no_risk2（ehs003 reagent近景柜内多瓶illegible→risk；ehs014 food闭合→no_risk；ehs014桌面插线板spill→no_risk；ehs003旧干渍/ehs028远距/ehs014试剂身份不清/ehs044纯纸箱挡门→human）；norm_a4 no_risk5/human1；pos_sh risk1/human2；norm_sh no_risk2/human2。
 - **Lead独立重放**：20槽structured_fields直接喂`risk_policy_gate.evaluate_candidate`→**risk_candidate2/human_review9/suppressed9，与Kimi视觉参考20/20一致、0 mismatch**；无输入mutation；policy hash b3a9d448…（agent offline crosscheck同20/20）。
 - 对比启发式adapter（pos_a4 0risk/6human/1suppress）→结构化证据后pos_a4 risk1/human4/no_risk2，说明瓶颈是证据字段非gate逻辑；但4个pos_a4参考帧仅ehs003 reagent自动risk，其余3帧落human（未误杀/未自动升级；纯阻挡#ehs044仍human→5A歧义/新类）；同dev post-hoc AI复核非gold/非FPR召回验收/非盲测。
+
+
+## 00:20–00:35 对象GT v3 AI弱标注版（task-111；Lead补做，objgt-v3-r750上下文爆无文件）
+- `scripts/a3_object_gt_v3_ai_boxes.py` + `a3_object_gt_v3_ai_boxes.json/.md`：合并 `a3_object_gt_v2.json` + Kimi两路missing bbox。
+- **17图；53确认框（human-WeChat36 + Kimi AI-reviewed确认17）+ 32 Kimi AI估计missing框 = 85框**；逐图合计=GT85全部一致；v2/CSV/GT243未改。
+- AI估计框质量：high13/med11/low8；container_certainty yes22/unclear10；**需人工/独立复核10个**（low或unclear）：#41 AI-M1、#37 AI-M3/M4、#40 AI-M1/M2、#01 AI-M4/M6、#39 AI-M5、#17 AI-M1/M5。质量层：confirmed53 / ai_high_yes13 / ai_med_yes9 / ai_needs_human_review10。
+- 重叠诊断IoU>0.05共35对（仅提示，不自动合并/删除；含confirmed-confirmed与AI-confirmed投影重叠如#22 AI-M1 vs 确认3 IoU.226、#36 AI-M4 vs 确认1 .136；可能前后遮挡/重复需复核）。
+- 用法：confirmed_only=17图/53框（仍含Kimi确认17、V2提案接受循环、非随机，仅dev）；ai_box_complete=17图/85框**仅弱预训练/候选生成/补标候选**；**禁止称人工GT、禁止独立test/mAP≥90%/漏报<10%验收**；32 AI框需人工或独立复核，尤其10个low/unclear；不改gold/blind/source auth/非验收。
