@@ -156,3 +156,5 @@
 - **21:05 Kimi normal30口径复核**：22候选帧→真风险4(006,035,044,046)/误报12/人审6；槽yes4/no17/unclear7；4真风险与原normal_confirmed冲突→不覆盖，待裁决；推荐v2近景标签/远距人审/教学展示排除/PPE三件套/spill AND/禁用纯置信门；AI非gold/非验收。
 
 - **21:25 热源第二轮negative**：内部val mAP50 max.846但A3 conf≥.10全零预测；低阈值.01 TP6/10却FP85/zeroheatFP22图；无工作点；不采用。**policy gate**：src/risk_policy_gate.py+tests 57 passed；7类可调/shadow-only/confirmed0/fail-closed；5A歧义单条件→human；非验收。
+
+- **21:45 AI风险标签v1**：45图结构化（Kimi AI非金标）；yes19/active yes5 unclear6 no34；建议复核active差异#08/#10/#33/#34、#04/#20热源线索、#21/#44纯阻挡、#27/#29变形；不改CSV/gold。
