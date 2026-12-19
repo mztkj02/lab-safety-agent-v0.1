@@ -473,3 +473,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 ## 20:28 Kimi missing复核落盘修复
 - #36按Kimi高置信.96采纳GT7→5/missing4；A3 GT合计**243**；首次CSV写失败（多余reviewer列+先清空）已从f433aec^恢复45行并正确更新；确认JSON已在前commit。AI复核非人工金标；用户授权。
+
+
+## 20:30–20:45 KimiCode bbox05/06/07复核（task-94）+ A4预注册addendum（task-91）
+- **Kimi bbox复核**（`kimi_vision_review_bbox_r746.md/json`；实际read_image 3联系表+12原图；87框yes/no/unclear=87/0/0、去重76独立、10重复组、漏约70含下限）：高/中置信且与旧GT一致并写入confirmations为`ai_reviewed_kimi_match`：**#32（1号氮钢瓶yes high，漏右灰钢瓶→总2）、#40（2金色硬盒med，漏2→4）、#01（2白瓶high，漏6→8）、#39（7框全yes med，漏≈5→≈12）、#17（6框yes但1/6同瓶重复→独立5，漏≈5→≈10）**；A3容器计数不变（仍GT243；旧240/241/245历史）。
+  * 未采纳/低置信/歧义仅记notes不改GT：#05（≥33 low）、#06（总4保守med，旧unknown不改）、#12（≥12 low）、#26（≈14 low）、#16（独立10 vs GT12 med）、#24（AI20 vs GT12 med，含底缘3截断瓶+门后4金盖瓶口径）、#03（独立15 vs GT16，差额无法定位，不凑数）。AI复核非人工金标；用户授权可靠结果不必发用户。
+- **A4预注册更新版**（`a4_r1_preregistration_r745.md/.json`；a4-prereg2-r745；task91已完成）：§0-A记录用户7条口径；**R1 `F_reagent_label_nonempty` 与2A冲突→DEPRECATED/REQUIRES REDESIGN**；原H1/H2/dry-run仅历史post-hoc对照（normal30 22/28帧28槽→R1 14/28帧19槽；Pos-A4 4/4帧、ref-hit3/4不变；Pos-shadow3/4帧、1/4refhit不变；McNemar p=.00390625；verdict NOT_VALIDATED；failed gates not_dry_run/sample sizes/coverage）；v2 reagent gate草案（近看label缺失/脱落/破损/不可辨且非普通器皿/教学展示→保留候选/进规则；柜内清晰无标签瓶也算；远距/柜内模糊→human_review不算风险不自动抑制）；独立数据仍需normal≥60–100/positive≥20–30、coverage按v2重设冻结；脚本仅base/baseline别名最小补丁；非验收。
