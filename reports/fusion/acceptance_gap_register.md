@@ -51,3 +51,5 @@
 - **14:35 大模型零样本扩试**：YW v2-m/l lab_terms容器R29.46%/35.27%（热源0/1 of10）；与COCO+lab联合l保守41.08%/乐观58.09%（无框去重）仍<60% Go线→关闭零样本直推；下一步真实EHS对象bbox+域微调。
 
 - **14:40 框级ensemble**：COCO+lab_items+YW(l)跨源NMS后容器TP114/FP13/FN127 P.898/R47.3%/F1.62，anyhit22/26；仍<Go60%及4–10桶50%；为当前最佳容器proposal（无bbox GT验证，非验收）；已发4图带框mini表请用户确认对象框。
+
+- **14:40 热源零样本专项**：YW l 4组热源prompt均TP1/10（仅#06 hot plate）、anyhit1/8、零热源FP0；<5/10 Go线→停止；热源需专项标注/微调。

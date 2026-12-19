@@ -144,3 +144,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 14:40 框级容器proposal ensemble + 对象级bbox人审小表（Lead本地零API）
 - 三模型框并集：COCO代理(yolo11n bottle/cup/wine glass) + lab_items容器组 + YOLO-World v2 large lab_terms；conf0.25/imgsz640/CPU；跨源贪心NMS IoU0.5。容器37图：pred127，**TP114/FP13/FN127 → P89.8%/R47.3%/F1.6196**，anyhit22/26；零GT 2图2框；桶 1–3=57.7%、4–10=46.4%、>10=45.9%。首次超过单lane（COCO35.68%、YW l35.27%、lab4.98%），但**仍<Go线R60%/4–10桶50%**；无bbox GT、FP为pred-gt差、可能含重复框→非mAP/非验收；不调阈值/不训练/不碰blind。
 - 生成 `a3_bbox_proposals.json/.md`（逐图框坐标/来源/编号）与 `a3_bbox_mini_sheet_01.png`（2×2：#19 gt2/2框、#28 gt3/3框、#41 gt3/2框、#45 gt2/4框；黄框编号），**已发用户确认哪些编号是容器/不是或重复/漏几个**；`a3_bbox_mini_sheet_01.md`记录映射+待用户回复。未确认前不当对象级GT/不用于训练。
+
+
+## 14:35–14:40 热源开放词表专项（YOLO-World l）— 零样本热源停
+- 只保留热源prompt（4组：broad alcohol lamp/spirit lamp/burner/flame/fire/hot plate/heating mantle；specific lit alcohol lamp/blue flame/…；lab alcohol burner/heating plate/water bath…；objects 10词）；l模型 conf0.25/imgsz640/CPU/跨类NMS0.5；43热源数值图GT10/8正例。
+- 4组均 **TP1/10、anyhit1/8、pred仅1（#06 hot plate conf0.29–0.34）、零热源FP0/35**；#08/#10/#33/#34/#35/#39/#43全部0框（#43 3热源全漏）。**远<Go线5/10→停止热源零样本prompt路线**；不能当active heat/温控风险证据。
+- 报告 `a3_openvocab_heat_prompts_probe.md/.json`。下一步热源专项标注/微调；未碰blind/默认/训练。
