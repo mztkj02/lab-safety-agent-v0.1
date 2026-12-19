@@ -855,3 +855,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **独立test候选holdout冻结**：`data/real_ehs_independent_holdout_r772/` **53张**（47 in-scope共识金标yes19/partial25/no3 +5人审 +1 pending risk_210）；manifest.json/csv+hash+README；**禁止训练/微调/调参**；非验收就绪。
 - 总账r772：gold68（in-scope47/out-of-scope21）；人审5（risk_066,risk_104,commons_095,commons_112,risk_164）；pending1（risk_210）；`expansion_consensus_status_r772.json/.md`、`data/real_ehs_expansion_r766/independent_candidates_r772.csv`。
 - 仍：47 in-scope gold来自高危主题首筛阳性（非随机、偏PPE/试剂）；6条未决（5人审+1pending）；无模型在holdout盲测；非人工双标；来源授权pending；无独立mAP/漏报证据；NO-GO。
+
+- **08:30 扩展6条人工裁决图**：`expansion_human_review_6_r773.png`（1800×2038；Q1=risk_066、Q2=risk_104、Q3=commons_095、Q4=commons_112、Q5=risk_164、Q6=risk_210）+md/json+脚本；已发用户微信，等Q1–Q6回复后补齐扩展共识/holdout（53→53全标签）。read_image目检通过。

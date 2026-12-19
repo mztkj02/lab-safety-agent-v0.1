@@ -1,0 +1,62 @@
+{
+  "schema": "expansion-human-review-6-r773-v1",
+  "generated_at": "2026-12-20T08:30:00+08:00",
+  "n": 6,
+  "items": [
+    {
+      "code": "Q1",
+      "sample_id": "risk_066",
+      "image": "data/commons_lab_risk_candidates/risk_066.jpg",
+      "license": "CC BY-SA 4.0",
+      "facts": "Kimi visual evidence: A capped amber Rhodamine B reagent bottle is shown close-up. The main chemical name remains readable, but the paper label is extensively stained, abraded, and torn along its lower edge. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "disagreement": "Qwen partial[reagent]；DeepSeek partial[reagent]；GLM yes[reagent]。争点：标签严重污损/撕裂但主名称仍可读，“破损”是否独立算yes。",
+      "user_verdict": null
+    },
+    {
+      "code": "Q2",
+      "sample_id": "risk_104",
+      "image": "data/commons_lab_risk_candidates/risk_104.jpg",
+      "license": "CC BY-SA 4.0",
+      "facts": "Kimi visual evidence: Three students wear white lab coats and clear eye protection during a practical chemistry session. The student holding a test tube and another student handling glassware have bare hands, so gloves are missing during hands-on work. | active_heat_observation=no | topic_query=safety goggles laboratory | pool_group=risk_topic",
+      "disagreement": "Qwen yes[ppe]；DeepSeek yes[ppe]；GLM partial[ppe]。争点：白大褂+护目镜、裸手操作玻璃器皿，是否属006式豁免。",
+      "user_verdict": null
+    },
+    {
+      "code": "Q3",
+      "sample_id": "commons_095",
+      "image": "data/commons_lab_candidates/commons_095.jpg",
+      "license": "Public domain",
+      "facts": "First-screen visual evidence: Two people in white work coats handle a bottle and bench apparatus with bare hands, and no eye protection is visible. Glassware and large clear vessels occupy the benches and overhead shelf. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "disagreement": "Qwen no[]；DeepSeek yes[ppe]；GLM partial[ppe]。争点：白大褂+裸手、无护目镜，动手操作；是否算PPE缺失。",
+      "user_verdict": null
+    },
+    {
+      "code": "Q4",
+      "sample_id": "commons_112",
+      "image": "data/commons_lab_candidates/commons_112.jpg",
+      "license": "Public domain",
+      "facts": "First-screen visual evidence: A person in a lab coat handles a glass vessel among many flasks using bare hands. No eye protection is visible while the person works at the crowded bench. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "disagreement": "Qwen no[]；DeepSeek yes[ppe]；GLM partial[ppe]。争点：白大褂+裸手操作烧瓶，无护目镜；是否算PPE缺失。",
+      "user_verdict": null
+    },
+    {
+      "code": "Q5",
+      "sample_id": "risk_164",
+      "image": "data/commons_lab_risk_candidates/risk_164.jpg",
+      "license": "CC BY 2.0",
+      "facts": "First-screen visual evidence: A person in white lab coat and blue gloves uses a pipette over test tubes/rack; no goggles visible; hands-on lab work. | active_heat_observation=no | topic_query=gloves laboratory | source_group=risk_ppe_lead_topup",
+      "disagreement": "DeepSeek partial[ppe]；GLM partial[ppe]；Qwen第三票 yes[ppe]。争点：白大褂+手套移液、无护目镜；是否算PPE缺失/是否006式例外。",
+      "user_verdict": null
+    },
+    {
+      "code": "Q6",
+      "sample_id": "risk_210",
+      "image": "data/commons_lab_risk_candidates/risk_210.jpg",
+      "license": "CC BY 4.0",
+      "facts": "Lead contact-sheet first screen: A person in blue long-sleeve top and gloves works with pipette/tubes inside a biosafety cabinet; no goggles/hair cover visible; whether blue top is a lab coat/lab teaching context unclear.",
+      "disagreement": "仅Lead首筛partial[ppe]（低置信）；尚未三裁判。争点：生物安全柜内操作，蓝长袖+手套，是否缺实验服/护目镜；是否教学实验场景。",
+      "user_verdict": null
+    }
+  ],
+  "reply_template": "Q1: partial 试剂; Q2: yes 仅PPE; Q3: no; Q4: partial 仅PPE; Q5: yes 仅PPE; Q6: partial 仅PPE"
+}
