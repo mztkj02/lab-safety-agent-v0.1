@@ -830,3 +830,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **batch2合计：core7 yes17 / partial33 / no343 → 阳性50图**；类型 reagent25、ppe23、heat3；扩展观察 open_liquid20、chem_storage13、cable12、gas_label3、dirty_floor1；active yes13；safety_relevant90。
 - 5组Kimi Code正常；risk_ppe/incubator中途Kimi 429，剩余27图（PPE14+inc13）由Lead读contact sheet补筛（协议注明低置信；PPE partial3=risk_154/163/164；inc13全no；305/306火焰训练out-of-scope）。`expansion_screen_protocol_r769.md`、`expansion_audit_*_r769*`、`expansion_audit_summary_r769.json/.md`。
 - 累计：605池已筛 **592/605**；阳性共73图（batch1 23 + batch2 50）；剩13未筛（fume hood lab9+biosafety4）。下一步：batch2 50阳性送3模型共识→扩展金标/人审；in-scope增量待算。仅AI首筛非gold/非验收。
+
+- **07:05–07:20 batch2 50阳性·3裁判**：Qwen yes7/partial25/no18（agent报错但JSON50完整）；DeepSeek yes18/partial23/no9；GLM-5.4 yes13/partial31/no6（原50爆→保留前10+part2 20+part3 20合并；part2尾多余}由Lead修复）。预合并：全同30、DS+GLM12、Qwen+DS4、Qwen+GLM2、全不同2（commons_095,commons_112→人审）；剩48第三复判已开（Qwen12/DS2/GLM17+17）。

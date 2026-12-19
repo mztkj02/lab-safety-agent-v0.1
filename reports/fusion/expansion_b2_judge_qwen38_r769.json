@@ -1,0 +1,488 @@
+{
+  "schema": "expansion-b2-judge-qwen38-r769-v1",
+  "reviewer": "Qwen3.8-Flash",
+  "role": "expansion_b2_judge_1",
+  "generated_at": "2026-12-20T07:05:00+08:00",
+  "facts_source": "expansion_b2_facts50_r769",
+  "labels_not_viewed": true,
+  "user_authorized": true,
+  "not_gold_yet": true,
+  "basis": "text-only judgment on facts_text per expansion_judge_protocol_r769 + risk_definition_user_confirmed_r746 (core7)",
+  "n": 50,
+  "per_image": [
+    {
+      "sample_id": "commons_005",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["事实称开放货架/台面上大量试剂瓶“Several labels are visible, but others are small, turned away, or obscured by the crowded arrangement”。", "拥挤堆放导致部分标签不可辨，但未达“近看清晰缺失/破损”，按2A远距/看不清→人审。"],
+      "notes": "动手实验场景在scope内；无热源、无人身防护信息可判。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_010",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": ["事实明确为“black-and-white historical photograph”，标签“not legible at this distance”，燃烧器“do not appear active”。", "历史老照片按协议scope判no并标out_of_scope。"],
+      "notes": "无任何active条件。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_011",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["台面被“Papers, books, electronic equipment, and loose cables”覆盖，后方瓶标“too small or distant to read”。", "标签远距不可辨→人审(partial)；散落线缆属纯阻挡、无可见液体，按5A不构成core7。"],
+      "notes": "白大褂人员仅在远处俯身操作，动手细节不足，不判ppe。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_072",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": ["事实称“A bare hand holds a long thin NMR sample tube... No glove is worn; the tight crop does not show a laboratory coat or eye protection”。", "裸手动手，但裁切过紧无法确认是否有实验服；若有实验服则按006式正常，故只能人审。"],
+      "notes": "关键判据（实验服是否存在）不可得，保守partial。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_085",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": ["事实为“glass display cabinet contains numerous vintage reagent bottles... no leak or breakage is evident”，属陈列展示。", "陈列柜/老藏品非教学动手场景，标签透过玻璃“difficult to read”也不满足近看清晰缺失。"],
+      "notes": "按scope判no并标out_of_scope。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_087",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": ["“Vintage reagent bottles... in a display cabinet... no active use or visible leak is shown”。", "陈列柜藏品，非动手实验场景；标签aged/faint不构成近看清晰缺失。"],
+      "notes": "out_of_scope：博物馆/陈列展示。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_088",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": ["“Some labels are legible while others are small, faded, or turned away; the containers appear intact and no spill is visible”。", "玻璃架上的老藏品陈列，无active使用，按scope排除。"],
+      "notes": "out_of_scope：陈列展示；容器完好。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_245",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“Shelves are densely filled with bottles and jars, many bearing small labels... markings are not readable at this resolution”。", "密集化学品储存属在scope场景，但标签分辨率不足、未见“清晰缺失”，按2A人审→partial。"],
+      "notes": "公共版权老照片存疑，但事实描述为储存场景本身。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_089",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": ["事实明确为“historical laboratory engraving”，且瓶标“too small or distant to assess”。", "历史插画按协议scope判no并标out_of_scope。"],
+      "notes": "雕版画非真实实验场景。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_092",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“A person in a white coat holds up a test tube”＝006式（白大褂+持试管、无护目镜/手套），按r746正常，不判ppe_missing。", "后排瓶标“cannot be read at this distance”，远距看不清→人审partial。"],
+      "notes": "PPE项因006豁免排除；仅reagent候选待审。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_093",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": ["“uses both bare hands to adjust a component on powered bench equipment... face is close to the apparatus and no eye protection is visible”。", "白大褂在场，但操作对象为通电设备且面部贴近，超出006式“白大褂+持试管”豁免范围→按三件套缺护目镜/手套但仅人审。"],
+      "notes": "灰区：豁免边界待用户裁定。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_095",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“Two people in white work coats handle a bottle and bench apparatus with bare hands, and no eye protection is visible”。", "白大褂在场、仅缺护目镜/手套、操作瓶与器皿＝006式，按r746正常。"],
+      "notes": "非危化清理/工业场景，scope内；无热源记录。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_099",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": ["“A person in a shirt leans over a metal vessel and adjusts its top with bare hands. No lab coat, gloves or eye protection are visible while the person works close to the apparatus”。", "动手操作且三件套全缺（无实验服，006豁免不适用）→ppe_missing成立。"],
+      "notes": "事实未提示为历史插画/陈列；按facts判。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_100",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a lab coat manipulates a long thin glass tube... only ordinary eyeglasses are visible rather than sealed safety eyewear”。", "白大褂在场、裸手操作玻璃器皿＝006式豁免（缺护目镜/手套为正常）。"],
+      "notes": "普通眼镜不等同护目镜，但按用户口径不判missing；可调参数提示。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_101",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": ["“A smiling person holds a large crocodile skin above a table crowded with other skins”，动作为标本展示而非化学动手。", "背景瓶标“too distant or faded to assess”，远距不可辨按2A→人审partial。"],
+      "notes": "标本/示教展示场景偏scope外，故标out_of_scope。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_108",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“A row of amber reagent bottles with pale, apparently blank or unreadable labels sits on the shelf directly behind the instrument”。", "“apparently blank or unreadable”含不确定，非确证的近看清晰缺失→partial人审；人员处理的是仪器打印件，非动手化学品。"],
+      "notes": "PPE不判（示教/办公性动作）；reagent为核心待审项。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_109",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a lab coat uses both bare hands to adjust a stopcock on a large glass separation apparatus... no safety goggles are visible”。", "白大褂在场、仅缺护目镜与手套、操作玻璃器皿＝006式正常。"],
+      "notes": " unprotected eyes close to glassware 属可讨论灰区，按用户口径不判。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_112",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a lab coat handles a glass vessel among many flasks using bare hands. No eye protection is visible”。", "同006式：实验服在场，裸手/无护目镜不判missing。"],
+      "notes": "台面拥挤但无spill/标签事实。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_115",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": ["“A person in a suit leans close to glass apparatus and adjusts it with bare hands. No lab coat, gloves or eye protection are visible”。", "穿西装无实验服、裸手动手操作，三件套全缺→ppe_missing成立。"],
+      "notes": "同台面琥珀瓶，无标签与热源事实，不额外判。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_308",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": ["“A person wearing goggles and blue gloves adds liquid to a burette... wears a purple knitted top and apron-like garment rather than a lab coat, leaving the forearms uncovered”。", "护目镜与手套齐备但缺实验服（围裙不等同实验服，前臂裸露），三件套缺一→判ppe_missing。"],
+      "notes": "围裙可否替代实验服为用户可调项，此处按r746字面从严。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_311",
+      "visual_status": "yes",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“Several front-facing labels are blank, partly obscured or not legible, while the bottles appear to be standing in the hood as stored stock”。", "正面朝向镜头的试剂瓶标签可见为空白/不可辨，属近看可判定的缺失，且为储存试剂而非普通器皿/教学陈列→reagent_management成立。"],
+      "notes": "试剂长期存于通风橱另属管理规范问题。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_312",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": ["“A person in a blue short-sleeved shirt leans into a hood and works with both arms inside; ordinary eyeglasses are visible and no lab coat is worn”。", "橱内动手操作但无实验服、无手套、仅普通眼镜→三件套缺实验服，006豁免不适用→ppe_missing成立。"],
+      "notes": "“Large waste bins and chairs occupy the floor between the hood and wooden door”为通道阻挡，但无可见液体，按5A纯阻挡不计core7。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_314",
+      "visual_status": "partial",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“The hood interior and glass apparatus are heavily blackened, with soot and debris across the work surface and damaged lining around the opening”。", "属灾后/待清理现场，无人在场动手；heat_observation=unclear，且瓶标“obscured by the damage and resolution”→仅整帧人审。"],
+      "notes": "core7无对应类别（烧毁残留非active热源/非可见液体滩），标out_of_scope。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_317",
+      "visual_status": "partial",
+      "risk_types": ["flammable_near_heat", "reagent_management"],
+      "confidence": "low",
+      "reasons": ["“An amber reagent bottle with an unreadable label stands on the same crowded bench close to the apparatus, but the displays and actual heating state cannot be read”。", "热源通电状态不可读（active未证）→flammable仅partial；标签不可辨属近看但内容物不明→reagent partial。"],
+      "notes": "3B需active+独立明确易燃物，二者均未证实。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_321",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": ["“Most containers are small in the wide view and their labels cannot be assessed reliably”。", "远景不可辨→按2A人审partial；橱内拥挤、含foil-covered items属管理观察项。"],
+      "notes": "无热源、无人员事实。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_323",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": ["“hazard panels visible but fine contents text not reliably readable”→标签并非缺失，仅细字不可读→partial。", "“Multiple uncovered beakers, including a large beaker with clear liquid”为敞口器皿内试剂，非食品/饮料，不构成food_or_drink，也不在core7其他类。"],
+      "notes": "敞口试剂容器暴露属另一类隐患，建议新增类别或整帧人审。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_324",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": ["“The hood is marked as a hazardous-waste satellite accumulation area... small cups or containers sit along the lower rear surface; their contents and label details are not readable”。", "该区域已有明确标识（管理到位），容器内容与标签不可辨→仅人审partial。"],
+      "notes": "危废暂存区本身属合规设置，非core7风险。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_326",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": ["“The amber bottles appear to be standing as stock inside the hood, but their labels are too distant or obscured to read”。", "远距不可读→2A人审partial；试剂当库存放于通风橱属管理规范观察项。"],
+      "notes": "无人、无热源。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_331",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": ["“A Bunsen burner produces a clearly visible blue flame... Two glass reagent bottles labeled H2SO4 and HCl stand on the same worktop immediately to the right, with no intervening barrier”。", "active明火成立，但邻瓶标签明确为硫酸/盐酸（腐蚀品，非易燃物），不满足3B“独立明确易燃物”要件→core7不成立。"],
+      "notes": "腐蚀品紧邻明火是真实隐患但core7无对应类，建议整帧人审或新增类别；此为关键边界判定。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_334",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": ["“A person wearing goggles and blue gloves handles a small flask and apparatus inside a hood. The person's knitted short-sleeved top and apron leave the forearms uncovered, with no lab coat visible”。", "护目镜+手套齐备但无实验服（围裙/针织衫替代，前臂裸露）→三件套缺实验服→ppe_missing。"],
+      "notes": "与commons_308同型；围裙替代性为用户可调项。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_335",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“The bottle labels are too small or turned away to assess their contents and condition”。", "柜内标签不可辨→按2A“柜内看不清”→partial人审；“a large flexible duct in the same compartment”是共柜隐患但非core7。", "人员穿实验服开柜，非006式化学动手，不判ppe。"],
+      "notes": "软管与试剂同格存放建议随整帧人审确认。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_141",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": ["“An empty laboratory... The bottles are too distant to determine whether labels are present or legible”。", "无人动手（空实验室），标签存在性不可定→按远距规则仅partial。"],
+      "notes": "场景无活动，倾向低优先级人审。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_345",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“An FPLC system has multiple clear blue-capped bottles on top and beside the instrument. Their labels are absent from view or too small to verify”。", "“absent from view”是朝向/分辨率限制而非确证缺失→2A人审partial。"],
+      "notes": "仪器随行缓冲液瓶常以色标管理，实际风险偏低。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_353",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": ["“An empty HPLC room... Bottle labels are too distant or obscured to verify”。", "无人场景+远距/柜内不可辨→仅partial人审，不构成确证缺失。"],
+      "notes": "含墙柜内瓶子，按“柜内看不清→partial”。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_355",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a lab coat sits at a computer among rows of chromatography instruments”＝办公/数据处理，非动手实验，按口径豁免。", "“numerous loose cables hang down the left side and toward the floor”为纯阻挡、无可见液体→按5A不算core7。"],
+      "notes": "仪器顶置瓶子无标签事实描述，不额外判。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_356",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a lab coat and safety goggles uses a bare hand at the top of a chromatography column... other bare hand rests beside uncapped flasks”＝实验服+护目镜在场，仅缺手套。", "006式豁免涵盖无手套的器皿操作→不判ppe_missing。"],
+      "notes": "uncapped flasks属敞口容器观察项，core7无对应。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_357",
+      "visual_status": "yes",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“At least one front bottle has no label visible from this angle, while writing on other bottles is not legible”。", "仪器前排近距试剂瓶无可见标签+其余字迹不可辨，且为在用化学品而非普通器皿/教学陈列→reagent_management成立。"],
+      "notes": "角度限制使置信为med而非high。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_045",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": ["“人员戴手套打开大型低温容器的黑色顶盖并操作内部物件。可见前臂裸露，面部未入镜，因此无法确认护目镜情况”。", "手套在场、前臂裸露提示实验服覆盖不足，但护目镜不可见亦不可证无→证据不全→partial。"],
+      "notes": "低温容器操作本身要求面部防护；裁切导致无法定论。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_047",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": ["“戴手套人员正抬起台式设备盖子，另一只手处理装有玻璃器皿的托盘。可见前臂裸露，面部未入镜，无法确认眼部防护”。", "同045：手套有、护目镜不可判、前臂裸露→partial人审。"],
+      "notes": "搬动玻璃器皿托盘有破损风险，但core7无对应类。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_110",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a lab coat pours liquid between glass vessels with bare hands. Ordinary eyeglasses are worn rather than visibly sealed safety goggles”。", "实验服在场，倾倒玻璃器皿液体属器皿操作，仅缺护目镜/手套→006式正常。"],
+      "notes": "倾倒动作风险高于持试管，若用户收紧豁免可复议；当前按r746字面判no。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_111",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“Two people in lab coats manipulate glassware at a crowded bench with bare hands. No safety goggles are visible on either person”。", "两人均有实验服、操作玻璃器皿，仅缺护目镜与手套→006式豁免→不判ppe_missing。"],
+      "notes": "台面拥挤无液体/标签事实。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_124",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a disposable gown, hair cover, and blue gloves holds a white mouse aloft during a demonstration. No protective eyewear is visible on the handler or the closely watching students”。", "示教演示按r746豁免，围观学生属visitor同样豁免；操作者已有 gown+手套。"],
+      "notes": "若用户取消示教豁免则需复议；动物操作本身不在core7。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_136",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "low",
+      "reasons": ["“The seated foreground worker appears to handle a small item without clearly visible gloves or protective eyewear, but the hands are small in the frame”。", "手套/护目镜“appears... not clearly visible”属证据不足，且工人穿蓝色工作服→partial。"],
+      "notes": "首筛置信即low，维持人审而非定案。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_167",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "low",
+      "reasons": ["“Two people in gowns, masks, and hair covers sit at a lit cabinet... The person on the right is manipulating a small item, with no visible eye protection and limited detail at the hand”。", "长袍在场、缺护目镜本可依006豁免，但手部细节不清致手套状态不明→partial。"],
+      "notes": "生物安全柜操作，口罩不等同护目镜；证据分辨率不足。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_170",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in a blue coat and teal gloves actively uses a pipette with a tube inside a cabinet. Her visible eye area is uncovered, with no goggles or safety glasses”。", "实验服+手套在场，仅缺护目镜→006式豁免涵盖→不判ppe_missing。"],
+      "notes": "生物安全柜无眼防护在实际规范中常被要求，属用户可调口径外。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_177",
+      "visual_status": "partial",
+      "risk_types": ["flammable_near_heat"],
+      "confidence": "med",
+      "reasons": ["“A small open flame burns in a metal lamp at the center of the cabinet work surface. Numerous disposable-looking plastic Petri dishes, several uncovered, are arranged immediately around the flame”。", "active明火成立且无隔挡；但周边为一次性塑料皿（普通可燃物而非“独立明确易燃物”），距离亦未实测→按协议3B→partial。"],
+      "notes": "若用户把塑料耗材视为易燃物，可升级为yes。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_293",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": ["“Numerous labels are small, discolored, or not legible behind the glass, and a plastic bag lies on the bottom shelf”。", "玻璃门柜内标签不可辨＝“柜内看不清”→partial；老化藏品柜亦偏scope边缘。"],
+      "notes": "非明确“缺失”而是变色/不可读，且隔玻璃观察。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_154",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“Hands in blue gloves and white lab coat adjust a microscope; no eye protection visible”＝实验服+手套在场，仅缺护目镜→006式豁免。", "显微镜操作非化学品动手，且topup_by_lead=true为Lead低分辨率contact sheet证据，按协议保守处理。"],
+      "notes": "topup证据低置信，进一步支持不判risk。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_163",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "low",
+      "reasons": ["“A man in white lab coat and blue gloves reaches up to overhead tubing/equipment in a lab; no eye protection visible while working at height”。", "实验服+手套在场，按006式本可豁免；但操作对象（高处管路/可能的液体 transfer）不明，且topup_by_lead=true证据低置信→保守partial。"],
+      "notes": "若确认为简单设备调节则应改判no。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_164",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": ["“A person in white lab coat and blue gloves uses a pipette over test tubes/rack; no goggles visible; hands-on lab work”。", "实验服+手套齐备、仅缺护目镜→006式豁免→不判ppe_missing；topup证据亦提示保守。"],
+      "notes": "属典型“006式”构图（白大褂+试管操作）。",
+      "out_of_scope": false
+    }
+  ],
+  "summary": {
+    "reviewed": 50,
+    "status_counts": { "yes": 7, "partial": 25, "no": 18 },
+    "risk_type_counts": {
+      "ppe_missing": 12,
+      "reagent_management": 18,
+      "flammable_near_heat": 2,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    },
+    "yes_only_risk_type_counts": {
+      "ppe_missing": 5,
+      "reagent_management": 2,
+      "flammable_near_heat": 0
+    },
+    "out_of_scope_count": 7,
+    "out_of_scope_ids": ["commons_010", "commons_085", "commons_087", "commons_088", "commons_089", "commons_101", "commons_314"],
+    "confidence_counts": { "high": 6, "med": 27, "low": 17 },
+    "yes_ids": ["commons_099", "commons_115", "commons_308", "commons_311", "commons_312", "commons_334", "commons_357"],
+    "ai_only": true,
+    "notes": "文本判定（未读图）；严格套用r746：006式豁免（有实验服、仅缺护目镜/手套）使多数首筛PPE阳性降为no；纯阻挡（线缆/垃圾桶椅）与灾后/陈列场景不计core7；commons_331明火但邻瓶为H2SO4/HCl非易燃物，按3B要件判no并提请新增“腐蚀品近明火”类；risk_154/163/164因topup_by_lead保守处理。"
+  }
+}

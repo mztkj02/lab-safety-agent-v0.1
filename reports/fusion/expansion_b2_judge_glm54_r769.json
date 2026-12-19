@@ -1,0 +1,114 @@
+{
+  "schema": "expansion-b2-judge-r769-v1",
+  "reviewer": "GLM-5.4",
+  "role": "expansion_b2_judge_3",
+  "facts_source": "expansion_b2_facts50_r769",
+  "protocol_source": "expansion_judge_protocol_r769 + risk_definition_user_confirmed_r746",
+  "labels_not_viewed": true,
+  "user_authorized": true,
+  "not_gold_yet": true,
+  "ai_only": true,
+  "generated_at": "2026-12-20T07:20:00+08:00",
+  "judge_policy": {
+    "ppe": "动手操作（倾倒/移液/调旋塞/处理试剂瓶/贴近装置）且三件套缺>=2 -> yes；仅缺1件 -> partial（规则边缘，006式宽松口径提示用户可调）；006式（白大褂+被动持试管，无护目镜/手套）-> 正常不计；示教/参观/非动手 -> 不计。",
+    "reagent": "近看明确空白/缺失/不可辨且非普通器皿/展陈 -> yes；远距/柜内/遮挡/分辨率受限 -> partial；教学展陈/历史照片 -> out_of_scope。",
+    "heat": "需active热源 + 独立明确易燃物同台<=50cm；腐蚀性/非易燃试剂不计；普通可燃物（纸/塑料皿）或距离未实测或active不明 -> partial。",
+    "spill": "需可见液体滩/正在泄漏 + 明确阻挡；线缆/杂物/桶椅纯阻挡不计core7（notes提示人审）。",
+    "topup": "topup_by_lead=true 的Lead低分辨率补充事实一律保守partial并降置信。"
+  },
+  "disclosure": "判定过程中团队聊天室自动推送了裁判2/3的[完成]摘要（仅计数/边界项，未读其文件）；本裁判逐条仅依据facts+protocol+r746独立套用上述规则，未采纳其逐图结论；差异项（yes/partial划分、flammable计数）可在会审时对照。",
+  "n": 10,
+  "per_image": [
+    {
+      "sample_id": "commons_005",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "开放架与台面上多只试剂瓶，部分标签可见、其余因体积小/背向/拥挤遮挡无法确认（facts）。属远距/拥挤看不清，按口径判partial，不判明确缺失。",
+      "notes": "无热源、无人员；拥挤摆放本身非core7。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_010",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": "黑白历史照片，瓶签在此距离不可辨，加热器未见工作（facts）。历史老照片按scope判no并标out_of_scope。",
+      "notes": "不用于core7正样本。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_011",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "中央台面被纸张/设备/线缆覆盖，后方台面瓶子标签过小或过远不可读（facts）。线缆杂乱非液体滩，不计spill；标签远距不可辨 -> reagent partial。",
+      "notes": "远端白衣人员俯身，无法判PPE。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_072",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "low",
+      "reasons": "裸手持NMR样品管、未戴手套；紧裁切未入镜实验服与护目镜（facts）。接近006式被动持管，但无法确认白大褂，属规则边缘。",
+      "notes": "疑似器皿特写/产品静物；建议人审。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_085",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": "玻璃展柜内陈年试剂瓶与大型玻璃仪器，标签黄化/部分遮挡，无泄漏破裂（facts）。属展陈/教学展示而非在用试剂，reagent口径明确排除。",
+      "notes": "scope外。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_087",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": "展柜内陈年试剂瓶与大玻璃容器，标签老化/部分隐藏，无在用或泄漏迹象（facts）。展陈场景，scope外。",
+      "notes": "同085。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_088",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": "玻璃架上带塞陈年试剂瓶与大器皿，部分标签可读、其余小/褪色/背向，容器完整无溢洒（facts）。展陈静物，scope外。",
+      "notes": "scope外。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_245",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "架子密布瓶罐，多数带小标签；侧台下两只大容器标记在该分辨率不可读（facts）。远距不可辨 -> partial。",
+      "notes": "无热源无人员。",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_089",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "high",
+      "reasons": "历史实验室版画，架上瓶签过小/过远无法评估（facts）。历史插画 -> no，out_of_scope。",
+      "notes": "scope外。",
+      "out_of_scope": true
+    },
+    {
+      "sample_id": "commons_092",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "白衣人员举起试管，符合006式（白大褂+持试管、无护目镜/手套）判正常，不计ppe；后方架上瓶子标签远距不可读 -> reagent partial。",
+      "notes": "PPE按006豁免。",
+      "out_of_scope": false
+    }
+  ],
+  "summary": {"reviewed": 10, "status": "in_progress_B1"}
+}

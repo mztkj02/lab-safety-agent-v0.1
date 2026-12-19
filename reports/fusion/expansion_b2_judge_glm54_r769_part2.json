@@ -1,0 +1,236 @@
+{
+  "schema": "expansion-b2-judge-glm54-r769-part2-v1",
+  "reviewer": "GLM-5.4",
+  "role": "expansion_b2_judge_3_part2",
+  "task": "task-181",
+  "part": 2,
+  "facts_source": "expansion_b2_facts50_r769",
+  "protocol": "reports/fusion/expansion_judge_protocol_r769.md",
+  "risk_definition": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "labels_not_viewed": true,
+  "user_authorized": true,
+  "not_gold_yet": true,
+  "ai_only": true,
+  "generated_at": "2026-12-20T06:58:54+08:00",
+  "n": 20,
+  "sample_ids": [
+    "commons_093", "commons_095", "commons_099", "commons_100", "commons_101",
+    "commons_108", "commons_109", "commons_112", "commons_115", "commons_308",
+    "commons_311", "commons_312", "commons_314", "commons_317", "commons_321",
+    "commons_323", "commons_324", "commons_326", "commons_331", "commons_334"
+  ],
+  "per_image": [
+    {
+      "sample_id": "commons_093",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "Person in a lab coat uses both bare hands to adjust a component on powered bench equipment, with the face close to the apparatus and no eye protection visible. This is active hands-on manipulation beyond 006-style passive test-tube holding, so gloves and eye protection are missing from the three-piece set.",
+      "notes": "No active heat; no reagent-label issue in facts. In scope (chemist bench work).",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_095",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Two people in white work coats handle a bottle and bench apparatus with bare hands and no visible eye protection. Lab coats are present and the activity is handling rather than clearly hazardous manipulation, so this sits at the 006-style border (coat + bare-hand glassware handling = normal) rather than a clear violation.",
+      "notes": "If the bottle is being opened/poured or the apparatus actively adjusted, upgrade to yes; if equivalent to 006 holding, treat as normal. No active heat.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_099",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "A person in a shirt leans over a metal vessel and adjusts its top with bare hands; no lab coat, gloves or eye protection are visible. Hands-on work with none of the three-piece PPE present.",
+      "notes": "No active heat observed. In scope.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_100",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "A person in a lab coat manipulates a long thin glass tube at a glass apparatus with a bare hand, the tube passing close to the face; only ordinary eyeglasses are visible rather than sealed safety eyewear. Active manipulation with the face near the apparatus exceeds the 006-style exemption, leaving gloves and proper eye protection missing.",
+      "notes": "Ordinary eyeglasses are not counted as goggles per protocol.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_101",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": "A smiling person holds a large crocodile skin above a table of other skins; numerous bottles on the laboratory shelves behind have labels that are too distant or faded to assess. Label status cannot be confirmed at this distance, so reagent_management is only partial.",
+      "notes": "Specimen-handling (zoology) scene rather than chemistry hands-on; no PPE facts to judge. Possibly a vintage photo - if confirmed historical, mark out_of_scope. Labels need a closer view.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_108",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "A row of amber reagent bottles with pale, apparently blank or unreadable labels stands on the shelf directly behind the instrument. The hedge 'apparently' leaves blank versus faded print at this resolution unresolved, so reagent_management is partial.",
+      "notes": "Person handles an instrument printout, not chemicals - no ppe_missing (non-hands-on). Upgrade to yes if labels are confirmed blank at full resolution.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_109",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "A person in a lab coat uses both bare hands to adjust a stopcock on a large glass separation apparatus, with unprotected eyes close to the glassware and no goggles visible. Active manipulation of a flowing apparatus with the face close is beyond 006-style holding; gloves and eye protection are missing.",
+      "notes": "No active heat. In scope.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_112",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "A person in a lab coat handles a glass vessel among many flasks with bare hands and no visible eye protection at a crowded bench. Lab coat present; bare-hand glassware handling without a more hazardous action is at the 006-style border, so partial rather than yes.",
+      "notes": "If equivalent to 006 (coat + holding glassware) treat as normal; if actively pouring/manipulating an open vessel, upgrade to yes.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_115",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "A person in a suit leans close to glass apparatus and adjusts it with bare hands; no lab coat, gloves or eye protection are visible while amber bottles stand on the same bench. Hands-on adjustment with none of the three-piece PPE.",
+      "notes": "Public-domain license; if confirmed to be a vintage photograph, apply the historical-photo rule (out_of_scope). Amber bottle labels are not at issue in the facts.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_308",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Person wears goggles and blue gloves while adding liquid to a burette in a hood, but wears a purple knitted top with an apron-like garment instead of a lab coat, leaving the forearms uncovered. Two of the three-piece set are present; only lab-coat/forearm coverage is missing, so this is a boundary case.",
+      "notes": "Under strict 1A (coat+goggles+gloves) the coat is missing; the apron partially substitutes. Human review suggested on whether an apron counts as body coverage.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_311",
+      "visual_status": "yes",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "Numerous amber and clear reagent bottles crowd the base and rear of a fume hood, with several front-facing labels described as blank (others partly obscured or not legible). Blank front-facing labels on reagent bottles clearly visible inside a hood meet the 2A 'cabinet-visible unlabeled bottle' rule.",
+      "notes": "Rests on the first-screen 'blank' observation (med confidence); if labels are merely pale/unreadable at resolution, downgrade to partial. Storing stock inside a hood is a hood-hygiene issue outside core7.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_312",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "A person in a blue short-sleeved shirt leans into a hood and works with both arms inside; only ordinary eyeglasses are visible, no lab coat is worn and no gloves are noted. Hands-on work inside a hood with essentially none of the three-piece PPE.",
+      "notes": "Large waste bins and chairs occupy the floor between the hood and the wooden door - pure obstruction without visible liquid, so not counted as core7 spill_or_obstruction (5A requires liquid + blocking); noted for human awareness.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_314",
+      "visual_status": "partial",
+      "risk_types": [],
+      "confidence": "low",
+      "reasons": "Hood interior and glass apparatus are heavily blackened, with soot and debris across the work surface and damaged lining; a flask and a small dark bottle remain inside with labels obscured by damage and resolution. No core7 class is confirmed: heat observation is unclear (post-fire residue, not active), debris is dry rather than a liquid spill, and the bottle label cannot be assessed.",
+      "notes": "Apparent fire/explosion aftermath is a serious non-core7 hazard; recommend human review. If the residual bottle is confirmed unlabeled at closer view, add reagent_management.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_317",
+      "visual_status": "partial",
+      "risk_types": ["flammable_near_heat", "reagent_management"],
+      "confidence": "low",
+      "reasons": "Glass apparatus sits on two powered benchtop bases whose displays and heating state cannot be read, so active heat is unconfirmed; an amber reagent bottle with an unreadable label stands on the same bench close to the apparatus with no noted barrier. Both the active-heat prong and the clearly-flammable prong are unverified, and the label is unreadable rather than confirmed missing.",
+      "notes": "If a display shows heating active, flammable_near_heat becomes yes (bottle on same bench within ~50cm). Label unreadability may be resolution; verify at full size.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_321",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": "A fume hood holds crowded glassware, wash bottles, foil-covered items and a large amber bottle; most containers are small in the wide view and their labels cannot be assessed reliably. Distance prevents confirming label presence, so reagent_management is partial only.",
+      "notes": "No active heat. Needs a closer view of the amber bottle label.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_323",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": "Several large reagent bottles in a hood show visible hazard panels, but the fine contents text is not reliably readable. Labels are present (hazard panels), so this is not a clear label-missing case; only the unreadable fine text keeps it at partial under the 'cabinet/unclear -> partial' rule.",
+      "notes": "Uncovered beakers with clear liquid on trays inside the hood are normal hood practice and not a core7 class. Likely no violation if the fine text is unreadable only due to resolution.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_324",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": "The hood is marked as a hazardous-waste satellite accumulation area; an amber bottle stands behind the sash and small cups/containers sit along the lower rear surface, with contents and label details not readable. Label status cannot be confirmed at this resolution.",
+      "notes": "Waste-area marking is compliant practice (non-core7). Verify container labels at closer view; otherwise no core7 risk.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_326",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "low",
+      "reasons": "A row of hoods contains large amber reagent bottles, wash bottles and small vessels standing as stock; the amber bottles' labels are too distant or obscured to read. Label presence cannot be verified, so reagent_management is partial only.",
+      "notes": "Storing stock bottles inside hoods is a hood-hygiene issue outside core7. No active heat.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_331",
+      "visual_status": "partial",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": "A Bunsen burner burns with a clearly visible blue flame in the center of the hood, and two glass bottles labeled H2SO4 and HCl stand immediately to the right on the same worktop with no barrier (active heat confirmed). However, sulfuric and hydrochloric acid are corrosives, not flammables, so the 'independent clearly flammable item' prong of flammable_near_heat is not met.",
+      "notes": "Hazard-adjacent pattern (corrosive acid bottles next to an open flame) that the current 7-class definition does not cover; recommend human review and consider a user-adjustable broader 'chemicals near active heat' rule. If the user intends any reagent bottle to count as the nearby item, this becomes yes.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_334",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Person wears goggles and blue gloves while handling a small flask and apparatus inside a hood, but a knitted short-sleeved top and apron leave the forearms uncovered with no lab coat visible. Two of the three-piece set are present; only coat/forearm coverage is missing - boundary case.",
+      "notes": "Same pattern as commons_308. Under strict 1A the coat is missing; the apron partially substitutes. Human review suggested.",
+      "out_of_scope": false
+    }
+  ],
+  "summary": {
+    "reviewed": 20,
+    "status_counts": {"yes": 7, "partial": 13, "no": 0},
+    "risk_type_counts": {
+      "ppe_missing": 10,
+      "reagent_management": 8,
+      "flammable_near_heat": 1,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    },
+    "risk_type_counts_yes_only": {
+      "ppe_missing": 6,
+      "reagent_management": 1,
+      "flammable_near_heat": 0
+    },
+    "confidence_counts": {"high": 6, "med": 7, "low": 7},
+    "out_of_scope_count": 0,
+    "yes_ids": ["commons_093", "commons_099", "commons_100", "commons_109", "commons_115", "commons_311", "commons_312"],
+    "partial_ids": ["commons_095", "commons_101", "commons_108", "commons_112", "commons_308", "commons_314", "commons_317", "commons_321", "commons_323", "commons_324", "commons_326", "commons_331", "commons_334"],
+    "no_ids": [],
+    "boundary_notes": [
+      "006-style border (coat + bare-hand glassware handling, no goggles): commons_095, commons_112 -> partial; active manipulation with face close to apparatus (093/100/109) or no coat at all (099/115/312) -> yes",
+      "goggles+gloves present but apron/knitted top instead of lab coat, forearms uncovered: commons_308, commons_334 -> partial (strict 1A would count coat missing)",
+      "reagent labels: hedged 'apparently blank' (108) or unreadable/distant (321/323/324/326/317) -> partial; direct 'front-facing labels blank' in hood (311) -> yes; hazard panels visible (323) means labels exist",
+      "heat: commons_331 has an active Bunsen flame with H2SO4/HCl bottles adjacent, but acids are not flammable so flammable_near_heat prong fails -> partial with no core7 class (human review; possible broader rule)",
+      "commons_314 post-fire blackened hood: no active heat, dry soot (not liquid spill), label unassessable -> partial with no core7 class",
+      "commons_312 bins/chairs blocking floor to door: pure obstruction without liquid, not core7 per 5A (noted only)"
+    ]
+  }
+}
+}

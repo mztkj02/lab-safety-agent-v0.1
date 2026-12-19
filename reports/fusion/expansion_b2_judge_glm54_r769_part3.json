@@ -1,0 +1,216 @@
+{
+  "schema": "expansion-b2-judge-r769-v1",
+  "reviewer": "GLM-5.4",
+  "role": "expansion_b2_judge_3_part3",
+  "task_id": "task-182",
+  "facts_source": "expansion_b2_facts50_r769",
+  "labels_not_viewed": true,
+  "user_authorized": true,
+  "not_gold_yet": true,
+  "generated_at": "2026-12-20T07:01:08+08:00",
+  "progress": "incremental: 5/20 written",
+  "n": 20,
+  "sample_ids": ["commons_335", "commons_141", "commons_345", "commons_353", "commons_355", "commons_356", "commons_357", "commons_045", "commons_047", "risk_110", "risk_111", "risk_124", "risk_136", "commons_167", "commons_170", "commons_177", "commons_293", "risk_154", "risk_163", "risk_164"],
+  "conventions": {
+    "visual_status": "yes = core7 risk confirmed from facts; partial = evidence present but unverifiable / policy edge, needs human review; no = no core7 risk under r746.",
+    "risk_types_on_partial": "partial rows list the candidate type that human review should check.",
+    "topup_by_lead": "facts from Lead contact-sheet thumbnails; judged conservatively (partial) and noted.",
+    "ppe": "three-piece coat+goggles+gloves for hands-on bench work; 006-style (coat + static held test tube, no goggles/gloves) treated as normal; active pouring/manipulating goes beyond 006; demonstration/visitor exempt; seated/non-hands-on not judged.",
+    "reagent": "clearly missing/damaged/illegible label at near view = yes; distant/cabinet/angle-unverifiable = partial."
+  },
+  "per_image": [
+    {
+      "sample_id": "commons_335",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "Person in lab coat only crouches to open a lower cabinet beneath a hood (retrieval, not hands-on chemical manipulation), so no PPE judgment. The bottles inside the compartment have labels too small or turned away to assess, which under 2A is the cabinet-interior 'cannot see clearly -> human review' case, not a confirmed missing label.",
+      "notes": "active_heat=no. Partial is for human review of cabinet bottles at full resolution; no other core7 evidence.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_141",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "Empty laboratory (no people), so no PPE assessment. Several small bottles are too distant to determine whether labels are present or legible; distant/unverifiable labels go to human review under 2A rather than a definite risk.",
+      "notes": "No heat, food, spill, packaging or bulging evidence.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_345",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "FPLC system with multiple clear blue-capped bottles on top and beside it; labels are absent from view or too small to verify. Not a confirmed absent label, so partial for human review per 2A.",
+      "notes": "No people; no other core7 evidence.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_353",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "Empty HPLC room; bottles on a shelf and inside a wall cabinet have labels too distant or obscured to verify. Cabinet/distance-unreadable labels -> human review (2A).",
+      "notes": "No people; no other core7 evidence.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_355",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "Person in lab coat sits at a computer (non-hands-on), so no ppe_missing. Several bottles sit atop chromatography instruments with no label verifiable at room scale -> partial reagent review. The loose cables hanging toward the floor are pure obstruction without liquid, which is outside the user's 5A spill_or_obstruction (requires liquid spill + blockage).",
+      "notes": "Cables are a trip hazard outside core7; flagged only in case the user wants obstruction-only added. Bottle labels not described in facts.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_356",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "Person in lab coat and safety goggles uses a bare hand on a chromatography column holding green liquid, with the other bare hand beside uncapped flasks and test tubes. Hands-on liquid-handling work without gloves violates the three-piece rule.",
+      "notes": "Coat and goggles present; only gloves missing. Uncapped flasks/tubes are not a core7 category.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_357",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "Small bottles stand in front of GC/LC instruments; at least one front bottle shows no label from this angle and other writing is illegible. 'Not visible from this angle' may be a turned label rather than an absent one, so partial for human review per 2A.",
+      "notes": "No people; no other core7 evidence.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_045",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Gloved person opens a large low-temperature container and handles items inside (hands-on work) with bare forearms visible, indicating no lab-coat sleeve. Gloves present, coat missing; goggles unverifiable because the face is out of frame.",
+      "notes": "Face out of frame. If the user treats cropped/non-assessable frames as partial rather than counting the bare-forearm coat absence, downgrade to partial. Practical concern is bare forearms during cryogenic handling.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_047",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Gloved person lifts a benchtop equipment lid and handles a tray of glassware with bare forearms visible, i.e. no lab-coat sleeve during hands-on work. Gloves present, coat missing; eye protection unverifiable (face out of frame).",
+      "notes": "Same crop caveat as commons_045; downgrade to partial if cropped frames are not counted.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_110",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Person in lab coat pours liquid between glass vessels with bare hands while wearing ordinary eyeglasses rather than sealed safety goggles. Active liquid transfer without gloves or sealed eye protection goes beyond the 006-style static 'coat + holding a test tube' exemption.",
+      "notes": "006 boundary: if the user widens the 006 exemption to any coated person pouring/handling glassware, this becomes no.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_111",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "Two people in lab coats manipulate glassware at a crowded bench with bare hands and no safety goggles on either. Active bench work missing two of the three PPE items.",
+      "notes": "006 boundary applies in principle, but 'manipulate glassware at a bench' is active work rather than a statically held test tube.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_124",
+      "visual_status": "no",
+      "risk_types": [],
+      "confidence": "med",
+      "reasons": "Handler in disposable gown, hair cover and blue gloves holds a mouse aloft during a demonstration; no eyewear on handler or on the watching students. Demonstration (示教) and audience (参观) are exempt under r746, so no ppe_missing.",
+      "notes": "Only goggles are absent; if the user removes the demonstration exemption for the handler, this would be ppe_missing.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_136",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "low",
+      "reasons": "Workers in blue gowns and hair covers operate benches of analytical instruments; the seated foreground worker appears to handle a small item without clearly visible gloves or protective eyewear, but the hands are small in the frame. Hands-on work with unverifiable gloves/eye protection -> partial for human review.",
+      "notes": "Gowns present; low resolution of hands/face limits confirmation.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_167",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Two people in gowns, masks and hair covers sit at a lit biosafety cabinet; the right person manipulates a small item with no visible eye protection and limited detail at the hand. Hands-on cabinet work lacking visible goggles, but glove status is unverifiable -> partial pending full-resolution review.",
+      "notes": "If goggles are confirmed absent at full resolution, this is ppe_missing (yes).",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_170",
+      "visual_status": "yes",
+      "risk_types": ["ppe_missing"],
+      "confidence": "high",
+      "reasons": "Person in blue coat and teal gloves actively pipettes with a tube inside a cabinet while the eye area is uncovered, with no goggles or safety glasses. Hands-on pipetting missing eye protection.",
+      "notes": "Coat and gloves present; only goggles missing.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_177",
+      "visual_status": "partial",
+      "risk_types": ["flammable_near_heat"],
+      "confidence": "med",
+      "reasons": "A small open flame burns in a metal lamp at the center of the cabinet work surface with numerous plastic Petri dishes, several uncovered, immediately around it (active_heat=yes). Plastic dishes are ordinary consumables rather than an explicit flammable reagent (no alcohol/solvent bottle described), so per protocol this is partial rather than confirmed flammable_near_heat.",
+      "notes": "Flame lamp in a biosafety cabinet is standard aseptic practice; user may exclude. If an alcohol/solvent container is present at full resolution -> yes.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "commons_293",
+      "visual_status": "partial",
+      "risk_types": ["reagent_management"],
+      "confidence": "med",
+      "reasons": "Glass-front cabinet densely packed with aging reagent bottles of varied sizes and colors; labels are small, discolored or illegible behind the glass. Not clearly readable as absent labels -> partial for human review (2A); the plastic bag on the bottom shelf is not a core7 item.",
+      "notes": "No people. If this is a vintage/display collection rather than working stock, mark out_of_scope.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_154",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "low",
+      "reasons": "Blue gloves and white lab coat visible while adjusting a microscope; no eye protection visible, but the evidence comes from a low-resolution contact sheet. Microscope adjustment is instrument hands-on work at the policy edge (not chemical handling), so conservative partial.",
+      "notes": "topup_by_lead=true; confirm face/eye protection at full resolution. User may consider microscopy exempt from the goggles requirement.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_163",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "low",
+      "reasons": "Man in white lab coat and blue gloves reaches up to overhead tubing/equipment in a lab; no eye protection visible while working at height. Hands-on with lab equipment, but the evidence is from a contact sheet and the face may be turned away -> partial.",
+      "notes": "topup_by_lead=true; confirm at full resolution.",
+      "out_of_scope": false
+    },
+    {
+      "sample_id": "risk_164",
+      "visual_status": "partial",
+      "risk_types": ["ppe_missing"],
+      "confidence": "med",
+      "reasons": "Person in white lab coat and blue gloves pipettes over a test-tube rack with no goggles visible, the same pattern confirmed at high confidence for commons_170. The evidence is from a contact sheet, so conservative partial pending full-resolution confirmation.",
+      "notes": "topup_by_lead=true; if confirmed, yes ppe_missing (goggles only missing).",
+      "out_of_scope": false
+    }
+  ],
+  "progress": "complete: 20/20",
+  "summary": {
+    "reviewed": 20,
+    "status_counts": {"yes": 6, "partial": 13, "no": 1},
+    "risk_type_counts_incl_partial": {"ppe_missing": 11, "reagent_management": 7, "flammable_near_heat": 1, "food_or_drink": 0, "spill_or_obstruction": 0, "packaging_damage": 0, "container_bulging": 0},
+    "risk_type_counts_yes_only": {"ppe_missing": 6},
+    "confidence_counts": {"high": 3, "med": 14, "low": 3},
+    "out_of_scope_count": 0,
+    "topup_by_lead_items": {"risk_154": "partial", "risk_163": "partial", "risk_164": "partial"},
+    "yes_ids": ["commons_356", "commons_045", "commons_047", "risk_110", "risk_111", "commons_170"],
+    "no_ids": ["risk_124"],
+    "notes": "Independent judgment from facts only (no labels/first-screen verdicts/other judges viewed). Conventions: partial rows carry the candidate risk type for human review; topup (contact-sheet) items judged conservatively as partial. Boundary flags for user: 006-style exemption vs active pouring (risk_110/risk_111), demonstration exemption (risk_124), cropped frames with bare forearms (commons_045/047), plastic dishes vs explicit flammables near flame (commons_177), cables as obstruction-only outside core7 (commons_355). AI-only, not gold."
+  }
+}
