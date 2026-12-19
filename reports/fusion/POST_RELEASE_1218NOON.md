@@ -663,3 +663,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 01:30–01:50 KimiCode UPC21图 容器+热源bbox弱标注（task-126；kimicode-upc-objbox-r754）
 - `kimi_upc2025_container_heat_bboxes_r754.json/.md` + 3 overlay png（1–9/10–18/19–21）：21/21 PNG（实际JPEG字节；tmp转真PNG读取，未改源图）read_image；**177容器 + 6热源 = 183对象**；confidence high47/med101/low35；certainty yes105/unclear78；0张零对象、17张零热源；热源位于05(low/unclear烤箱候选)、06(H1 med yes,H2/H3 high yes)、10(H1 med yes)、13(H1 med yes)。
 - 含密集图备注（01 9容器箱内、03 16容器杂物密集低置信等）；bbox全在边界内/非退化；overlay已目检。**AI弱标签，非人工GT/非bbox验收**；未改A3/object GT/data/default/blind/gold；只可弱监督/候选/复核；unclear78/low35需人工；不用于独立test/验收。
+
+
+## 01:40–01:55 容器微调pilot v4（human12 + UPC21 AI弱框 → Kimi5 val；诊断；Lead）
+- `scripts/container_pilot_v4_r755.py` + `container_pilot_v4_r755.json/.md`：同v3配置 yolo11n/AdamW lr0.001/batch2/imgsz512/workers0/threads4；train=human_only_12人工36框 + real_ehs_upc_2025 Kimi容器框（certainty=yes & confidence high/med）100框/20图 → **32图136框**；val=Kimi5 17框（同v3，AI复核/V2循环非独立）；RAM start3.66→end3.28GB；elapsed25.6s，7 epochs早停。
+- **结果：mAP50 0.2216 / mAP50-95 0.1389 / P 0.4806 / R 0.2941**；对比v3（human12 only：mAP50 .3473/P.1121/R.5882）→ **mAP50更低、P大幅提高、R大幅下降**（F1约.365 vs v3约.188）；混入UPC AI弱框致更保守、偏精确但召回掉，mAP更差，**诊断性负结果/不稳健，不采用/不改默认**；需要更多真实人工EHS对象框+独立验证。

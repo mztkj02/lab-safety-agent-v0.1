@@ -198,3 +198,5 @@
 - **01:40 commons未审30**：均匀抽30张，yes1(commons_312 PPE缺白大褂)/partial0/no29；out-of-scope线缆1/杂物1；AI非gold/非验收；commons正样本稀少。
 
 - **01:50 UPC21对象bbox**：177容器+6热源=183；high47/med101/low35；yes105/unclear78；热源05/06/10/13；AI弱标签非人工GT/非验收；可扩弱监督池但多unclear。
+
+- **01:55 容器pilot v4**：human12+UPC21 AI弱框100（32图136框）→val Kimi5；mAP50 .2216/P.4806/R.2941；vs v3 .3473/P.1121/R.5882：mAP更低、P↑R↓；诊断负/混合不采用；非验收。

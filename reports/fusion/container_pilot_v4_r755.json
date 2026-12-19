@@ -1,0 +1,55 @@
+{
+  "schema": "container-pilot-v4-r755-v1",
+  "generated_at": "2026-12-20T01:45:00+08:00",
+  "status": "completed_diagnostic_only",
+  "adopted": false,
+  "default_change": false,
+  "acceptance": false,
+  "ram_free_gb_start": 3.66,
+  "data": {
+    "train_images": 32,
+    "train_boxes": 136,
+    "val_images": 5,
+    "val_boxes": 17,
+    "human_train_images": 12,
+    "human_train_boxes": 36,
+    "upc_ai_weak_images": 20,
+    "upc_ai_weak_boxes": 100,
+    "val_source": "Kimi5 Kimi-AI-reviewed confirmed boxes (17; same as v3; circular/non-independent)"
+  },
+  "config": {
+    "model": "models/yolo11n.pt",
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "epochs": 20,
+    "patience": 5,
+    "batch": 2,
+    "imgsz": 512,
+    "device": "cpu",
+    "workers": 0,
+    "threads": 4,
+    "seed": 0,
+    "deterministic": true,
+    "amp": false,
+    "close_mosaic": 5
+  },
+  "elapsed_s": 25.6,
+  "best_weights": "D:\\XHHinfo\\tmp\\container_pilot_v4_r755\\runs\\v4_n512_b2\\weights\\best.pt",
+  "epochs_completed": 7,
+  "metrics": {
+    "map50": 0.2216,
+    "map": 0.1389,
+    "precision": 0.4806,
+    "recall": 0.2941,
+    "val_boxes": 17,
+    "val_images": 5
+  },
+  "verdict": "DIAGNOSTIC_ONLY_NOT_ACCEPTANCE",
+  "limits": [
+    "Train adds UPC21 Kimi AI weak boxes (100 high/med yes containers) to human12 36 boxes; train boxes AI weak may contain errors/domain shift.",
+    "Val Kimi5 17 boxes AI-reviewed V2 accepted; circular/non-random; not human gold/independent/acceptance.",
+    "Single config; compare v3 (human12 only) mAP50 .3473/P.1121/R.5882 on same val; no adoption.",
+    "Need human real-EHS object boxes + independent test for mAP>=90% acceptance."
+  ],
+  "ram_free_gb_end": 3.28
+}
