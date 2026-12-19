@@ -459,3 +459,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 20:00–20:10 ISFire-4数据预备（task-87；isfire-r745）+ 无人值守上线/回滚/值班runbook（task-92；rollout-runbook-r745）
 - **ISFire-4预备**（`scripts/isfire_prep_r744.py`+`isfire_prep_r744.md/.json`）：Zenodo23597694 CC BY4.0（zip内无LICENSE，需署名）；实测minimal包**5,004图/7,511框**（不是描述7,370图/11,010框；需完整版另取HF shahriar-5/ISFire-4）；SHA256 f4dc0e5c.../MD5 b4ea85...与meta一致；全部640×640；4类 black smoke/blue fire/white-gray smoke/yellow-orange fire；split train3094图4802框、valid1262/1734、test648/975；zip/解压一致；泄漏/重复审计（与A3/heat_core；跨split近邻风险）已写；**未训练、未改默认/blind、非验收**；建议作为flame/smoke补充分子，域差距大，需A3热源框评测。
 - **无人值守runbook**（`unattended_rollout_runbook_r745.md/.json`，计划草案未上线/未批准/非验收）：当前唯一可推荐**Phase0 shadow默认关闭**；Phase1 canary需先补齐独立证据+值班/回滚演练；Phase2 limited autonomous当前**0/7类合格**；Phase3无资格。包括分阶段入口/出口、停止/回滚阈值、架构快慢双路+证据账本、回滚配置/模型/数据/代码+演练、on-call告警分级/人审SLA/升级/降级（worker timeout fallback/latest-wins/sensor unavailable）、P0-P2映射、法律/隐私/许可caveat；明确所有阈值SLA均为待审批建议初值，无用户承诺被推断。
+
+
+## 20:10–20:20 sheet07预生成（task-93；sheet07-r745）+ Kimi视觉复核启动
+- `scripts/make_bbox_sheet07_r745.py`+`a3_bbox_mini_sheet_07.png/.md`：V2f融合池#26(11框/GT5≈)、#16(17/GT12)、#24(17/GT12)、#03(17/GT16)共62框=52 V2+10 tile-only；其中8个tile-only完全落在V2框内、1个大部分重叠、仅1个独立零重叠(#24框17底缘.3052)→不等于10个新容器；框太多未发用户（作为后续难例/Kimi复核池）。
+- 用户授权：**Kimi K3.1 Pro识别图像强；需要识别的可交它复核，能出可靠结果不用发用户**。已建task94-96并首次spawn（route前缀重复报错，立即改model=`kimi-k3.1-pro`重试）：kimi-bbox-r746(bbox小表05/06)、kimi-heat-r746(8图热源/active/总数)、kimi-missing-r746(missing15候选真伪/重复/漏报方位)。要求必须read_image看图，不确定写unclear，输出标`kimi-k3.1-pro` AI复核；非人工金标；高置信一致才采纳，冲突/不确定仍报告。
