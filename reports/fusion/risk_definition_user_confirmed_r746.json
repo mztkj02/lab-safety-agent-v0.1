@@ -1,0 +1,71 @@
+{
+  "schema": "risk-definition-user-confirmed-v1",
+  "recorded_at": "2026-12-19 20:16 +08:00",
+  "confirmed_by": "user-wechat",
+  "raw_message": "1.A，006正常，但是这个口径要允许用户自己调节，之后六条也是\n2.A，算\n3.B，时间限制15s\n4.B， management\n5.A\n6. A，归 container\n7.A",
+  "global_requirement": "所有7类风险口径/阈值/例外均可由用户自行调节（config-driven; 用户明确：1的口径要允许用户自己调节，之后六条也是）",
+  "all_user_tunable": true,
+  "decisions": {
+    "1_ppe_missing": {
+      "option": "A",
+      "definition": "台前动手=白大褂+护目镜+手套三件套；参观/办公/示教豁免",
+      "user_extra": "006式（白大褂+持试管、无护目镜/手套）算正常，不算风险",
+      "user_tunable": true,
+      "notes": "A/B选项只是初始值；用户可自行调三件套范围/豁免/006类边界"
+    },
+    "2_reagent_management": {
+      "option": "A",
+      "definition": "只算近看可见的标签缺失/破损/不可辨 + 非普通器皿/教学展示；远距/柜内看不清→人审",
+      "user_extra": "柜内清晰可见的无标签瓶：算",
+      "user_tunable": true,
+      "notes": "标签缺失/破损/不可辨在近看清晰可见时属风险；远距/柜内看不清只能人审；无标签但柜内清晰可辨也算"
+    },
+    "3_flammable_near_heat": {
+      "option": "B",
+      "definition": "active含刚熄仍烫；用户时间限制15s：熄灭/停止加热/最后可见发热指示后≤15s仍按active；超过15s不再仅以余热判active（仍可按可见发热证据/人审判定）",
+      "params": {
+        "residual_heat_active_window_s": 15
+      },
+      "user_tunable": true,
+      "assumption_pending": "近热源仍需active热源+独立且身份明确易燃物+同台面≤50cm/无隔挡；50cm接近阈值是原提案默认值，用户未单独改→可调默认",
+      "notes": "B仅改变active定义（刚熄仍烫≤15s算active）"
+    },
+    "4_food_or_drink": {
+      "option": "B",
+      "definition": "只算已开封/食用/暴露的食品饮料；密封水瓶/未开封零食不算",
+      "user_extra": "食品在试剂柜→归 reagent_management（management）",
+      "params": {
+        "food_in_reagent_cabinet_risk_type": "reagent_management"
+      },
+      "user_tunable": true,
+      "unresolved_gray": "空包装/仅食品包装未明确→默认人审，不自动判风险"
+    },
+    "5_spill_or_obstruction": {
+      "option": "A",
+      "definition": "只算可见液体滩/正在泄漏 + 明确阻挡通道/出口；陈旧干渍、生物安全柜棕色残留→只人审",
+      "user_tunable": true
+    },
+    "6_packaging_damage": {
+      "option": "A",
+      "definition": "只算包装破裂 + 无菌屏障破坏或内容物暴露；压皱/陈旧/仅标签坏/外盒破内包装完好不算",
+      "user_extra": "胀袋归 container_bulging（不是packaging_damage）",
+      "params": {
+        "puffy_bag_risk_type": "container_bulging"
+      },
+      "user_tunable": true
+    },
+    "7_container_bulging": {
+      "option": "A",
+      "definition": "任何容器/密封包装明显鼓胀或严重变形都算；轻微凹陷/自然褶皱不算",
+      "user_tunable": true,
+      "unresolved_gray": "commons_035式auto候选+同时abstention是否整帧降人审未明确→默认保守整帧人审（待用户调节）"
+    }
+  },
+  "implications": {
+    "a4_r1_gate": "R1 F_reagent_label_nonempty（要求label非空才保留reagent）与2A冲突：近看label absent/illegible应算风险，R1作废/需改写为v2；远距/柜内label不可见→human_review",
+    "heat_gate": "active阈值新增residual_heat_active_window_s=15（用户可调）；须加active事件衰减窗口；仅检测到静止热源不算active",
+    "food": "试剂柜内食品归reagent_management；已开封/暴露才food_or_drink",
+    "packaging": "胀袋→container_bulging；packaging仅破裂+屏障破坏/内容露出"
+  },
+  "status": "recorded_user_confirmed_policy_not_acceptance"
+}

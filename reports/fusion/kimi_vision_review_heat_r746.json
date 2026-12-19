@@ -1,0 +1,247 @@
+{
+  "reviewer": "kimi-k3.1-pro",
+  "authorized_by_user": true,
+  "review_type": "AI visual review; not human gold",
+  "inputs_viewed": {
+    "contact_sheet": "reports/fusion/heat_review_sheet_r743.png",
+    "original_images_viewed": [
+      "data/real_ehs_curated/ehs_006_nefu_20240914_p03_009.jpeg",
+      "data/real_ehs_curated/ehs_008_nefu_20240914_p04_012.jpeg",
+      "data/real_ehs_curated/ehs_010_nefu_20240914_p04_014.jpeg",
+      "data/real_ehs_curated/ehs_033_shu_2023_06_p02_002.jpeg",
+      "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "data/real_ehs_curated/ehs_035_shu_2023_06_p04_005.jpeg",
+      "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "data/real_ehs_curated/ehs_043_nefu_2021_p08_011.jpeg"
+    ]
+  },
+  "bbox_note": "bbox_xyxy values are approximate original-image pixel coordinates unless bbox_basis says candidate_box; they are visual-review estimates, not new GT boxes.",
+  "per_image": [
+    {
+      "contact_index": "#06",
+      "image": "ehs_006_nefu_20240914_p03_009",
+      "gt_count": 1,
+      "active_expected": false,
+      "heat_sources": [
+        {
+          "candidate_id": 2,
+          "description": "左上黑色电热板/电炉，带盖金属锅置于其上；候选①主要覆盖锅具，候选②更贴近炉体底座，二者指向同一套装置。",
+          "position": "左上",
+          "bbox_xyxy": [86, 45, 197, 96],
+          "bbox_basis": "visual_estimate",
+          "type": "hot plate / electric stove",
+          "active": "no",
+          "evidence": "未见明火、红热、点亮指示灯、数显或蒸汽；右侧离心机未计入热源。",
+          "confidence": "high"
+        }
+      ],
+      "heat_total": 1,
+      "missed_heat": [],
+      "overall_confidence": "high",
+      "notes": "热源数与原GT一致。①②不是两个热源，而是锅具/炉体的重叠候选；以②作为热源代表。"
+    },
+    {
+      "contact_index": "#08",
+      "image": "ehs_008_nefu_20240914_p04_012",
+      "gt_count": 1,
+      "active_expected": true,
+      "heat_sources": [
+        {
+          "candidate_id": null,
+          "description": "中央方形电热板/电炉，绿色前面板带旋钮，顶部放金属网/石棉网托盘；托盘中央有明显焦黑受热痕迹。",
+          "position": "中央偏上",
+          "bbox_xyxy": [54, 65, 201, 223],
+          "bbox_basis": "visual_estimate",
+          "type": "hot plate / electric stove with wire-gauze tray",
+          "active": "unclear",
+          "evidence": "焦黑痕迹支持曾受热，但当前帧未见明火、红热、可辨认的点亮指示/数显或蒸汽，不能仅凭焦痕确认正在加热。",
+          "confidence": "high"
+        }
+      ],
+      "heat_total": 1,
+      "missed_heat": ["中央偏上的方形电热板/电炉（无候选框）"],
+      "overall_confidence": "med",
+      "notes": "热源类别与数量较明确，与原GT=1一致；active与原GT=true存在可见证据分歧，本AI复核只能判unclear，不能据此推翻人工GT。"
+    },
+    {
+      "contact_index": "#10",
+      "image": "ehs_010_nefu_20240914_p04_014",
+      "gt_count": 1,
+      "active_expected": false,
+      "heat_sources": [
+        {
+          "candidate_id": 1,
+          "description": "下方大型白色带玻璃门电热箱，外形和控制面板更符合电热鼓风干燥箱/烘箱（或培养箱），不是加热套；上方微波炉样设备未另计。",
+          "position": "中央至下方",
+          "bbox_xyxy": [23.1, 135.4, 221.5, 321.9],
+          "bbox_basis": "candidate_box",
+          "type": "oven / drying oven",
+          "active": "no",
+          "evidence": "玻璃门关闭，未见点亮数显、红色加热指示、蒸汽或其他正在加热证据。",
+          "confidence": "high"
+        }
+      ],
+      "heat_total": 1,
+      "missed_heat": [],
+      "overall_confidence": "high",
+      "notes": "候选①框住真实热源，但模型类别heating mantle不准确；应改为烘箱/干燥箱类。总数与原GT一致。"
+    },
+    {
+      "contact_index": "#33",
+      "image": "ehs_033_shu_2023_06_p02_002",
+      "gt_count": 1,
+      "active_expected": false,
+      "heat_sources": [
+        {
+          "candidate_id": null,
+          "description": "三联图右侧的箱式加热炉/电阻炉，顶部控制箱带旋钮，下方为炉膛/箱体，顶部堆放玻璃器皿等杂物；图下文字也明确写作“加热炉上放置杂物”。",
+          "position": "右侧分图中央",
+          "bbox_xyxy": [798, 18, 1035, 360],
+          "bbox_basis": "visual_estimate",
+          "type": "muffle furnace / box resistance furnace",
+          "active": "no",
+          "evidence": "未见红热、明火、蒸汽或明确点亮数显；顶部绿色圆形部件更像按钮/开关，不能据此认定正在加热。",
+          "confidence": "high"
+        }
+      ],
+      "heat_total": 1,
+      "missed_heat": ["右侧分图的箱式加热炉/电阻炉"],
+      "overall_confidence": "high",
+      "notes": "候选①位于左侧分图电脑/设备边缘，不是酒精灯，也不是热源；真实热源被漏框。总数与原GT一致。"
+    },
+    {
+      "contact_index": "#34",
+      "image": "ehs_034_shu_2023_06_p03_003",
+      "gt_count": 1,
+      "active_expected": false,
+      "heat_sources": [
+        {
+          "candidate_id": null,
+          "description": "四联图右下的不锈钢立式压力蒸汽灭菌器/高压灭菌锅，带蓝色控制面板和金属桶身；图下文字提示特种设备登记与定检问题。",
+          "position": "右下分图中央",
+          "bbox_xyxy": [624, 286, 729, 422],
+          "bbox_basis": "visual_estimate",
+          "type": "pressure steam sterilizer / autoclave (heat-generating equipment)",
+          "active": "no",
+          "evidence": "未见蒸汽、红色加热指示或明确运行数显；其余分图的实验台、储物架和普通仪器未见更清晰热源。",
+          "confidence": "med"
+        }
+      ],
+      "heat_total": 1,
+      "missed_heat": ["右下分图的不锈钢压力蒸汽灭菌器/高压灭菌锅"],
+      "overall_confidence": "med",
+      "notes": "这是灭菌设备而非题目示例中的常规加热器，但工作时以电热产生蒸汽，故计为一个可见热源；总数与原GT一致，无候选框。"
+    },
+    {
+      "contact_index": "#35",
+      "image": "ehs_035_shu_2023_06_p04_005",
+      "gt_count": 1,
+      "active_expected": false,
+      "heat_sources": [
+        {
+          "candidate_id": null,
+          "description": "左下区域右侧分图前景的圆形白色电热板/加热磁力搅拌器样设备，圆盘台面、白色底座并接有电线；小图中无法完全排除普通磁力搅拌器。",
+          "position": "左下区域右侧分图前景",
+          "bbox_xyxy": [201, 366, 269, 435],
+          "bbox_basis": "visual_estimate",
+          "type": "round hot plate / heating magnetic stirrer (uncertain)",
+          "active": "no",
+          "evidence": "未见明火、红热、蒸汽或可辨认点亮数显；圆盘本身不能作为active证据。",
+          "confidence": "low"
+        }
+      ],
+      "heat_total": 1,
+      "missed_heat": ["左下区域右侧分图前景的圆形白色电热板/加热搅拌器样设备（类别不确定）"],
+      "overall_confidence": "low",
+      "notes": "候选①②均落在右下气瓶/减压阀区域，不是酒精灯；候选③是左下实验台上的微小杂物，不像电热板。真实热源位置与类别需人工放大确认；总数暂与原GT=1一致，但此图是本次最不确定项。"
+    },
+    {
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001",
+      "gt_count": 1,
+      "active_expected": false,
+      "heat_sources": [
+        {
+          "candidate_id": 1,
+          "description": "实验台中部偏左的白色圆柱形加热装置，顶部为圆形加热面/加热腔，连接电源线；更像加热套或圆形电热板。",
+          "position": "中下偏左",
+          "bbox_xyxy": [60.3, 199.5, 132.1, 241.2],
+          "bbox_basis": "candidate_box",
+          "type": "heating mantle / round electric heater",
+          "active": "no",
+          "evidence": "未见明火、红热、蒸汽或点亮指示；上方红色灯罩是普通照明灯具外观，不计作酒精灯或本生灯。",
+          "confidence": "med"
+        }
+      ],
+      "heat_total": 1,
+      "missed_heat": [],
+      "overall_confidence": "med",
+      "notes": "候选①对应真实热源，具体是加热套还是圆形电热板受分辨率限制；候选②为红色照明灯，非热源。总数与原GT一致。"
+    },
+    {
+      "contact_index": "#43",
+      "image": "ehs_043_nefu_2021_p08_011",
+      "gt_count": 3,
+      "active_expected": true,
+      "heat_sources": [
+        {
+          "candidate_id": null,
+          "description": "左侧蓝色电热恒温箱/烘箱，带玻璃观察窗和左侧控制面板。",
+          "position": "左中",
+          "bbox_xyxy": [35, 130, 166, 288],
+          "bbox_basis": "visual_estimate",
+          "type": "oven / incubator",
+          "active": "yes",
+          "evidence": "左侧控制面板可见亮起的蓝绿色数显/指示区，支持设备通电运行；未见明火或蒸汽。",
+          "confidence": "high"
+        },
+        {
+          "candidate_id": null,
+          "description": "右侧白色双工位加热装置的左加热位，顶部为左侧黑色圆形加热孔/容器位；装置可能是双联电热套或双孔水浴，单图不足以定类。",
+          "position": "右下装置左工位",
+          "bbox_xyxy": [316, 184, 375, 338],
+          "bbox_basis": "visual_estimate",
+          "type": "left well of dual heating mantle / water bath unit",
+          "active": "unclear",
+          "evidence": "可见加热工位和下方控制区，但左工位自身是否有独立点亮指示无法从当前分辨率确认。",
+          "confidence": "med"
+        },
+        {
+          "candidate_id": 1,
+          "description": "右侧白色双工位加热装置的右加热位，顶部为右侧黑色圆形加热孔/容器位；候选①覆盖其右下控制区而非整个工位。",
+          "position": "右下装置右工位",
+          "bbox_xyxy": [362, 184, 415, 338],
+          "bbox_basis": "visual_estimate",
+          "type": "right well of dual heating mantle / water bath unit",
+          "active": "yes",
+          "evidence": "右下前面板可见红色数显/指示区域，支持该侧通电或加热；无明火可见。",
+          "confidence": "med"
+        }
+      ],
+      "heat_total": 3,
+      "missed_heat": ["左中蓝色电热恒温箱/烘箱", "右下双工位装置的左加热位"],
+      "overall_confidence": "med",
+      "notes": "总数3与原GT一致：左烘箱1个+右侧双工位加热装置2个。候选②是冰箱旁管路/气瓶阀组与纸张区域，不是酒精灯。右装置究竟为双联电热套还是双孔水浴、以及左工位active需人工确认。"
+    }
+  ],
+  "summary": {
+    "images_reviewed": 8,
+    "visual_heat_total": 10,
+    "original_gt_heat_total": 10,
+    "count_agreement": "8/8 images match the original counts, with #35 and the exact dual-unit typing in #43 uncertain",
+    "active_disagreements_or_uncertainties": [
+      "#08: original active=true, but current visual evidence only supports unclear (old heat damage, no current flame/glow/display/steam)",
+      "#43: image-level active=true is supported by illuminated controls; left oven=yes, right-unit right well=yes, right-unit left well=unclear"
+    ],
+    "candidate_findings": {
+      "clear_or_partial_source_matches": ["#06 candidate 2 (candidate 1 overlaps same apparatus)", "#10 candidate 1 but wrong class", "#39 candidate 1", "#43 candidate 1 partial coverage of right heating well"],
+      "rejected_candidates": ["#33 candidate 1", "#35 candidates 1,2,3", "#39 candidate 2", "#43 candidate 2"],
+      "heat_sources_without_a_corresponding_candidate": 6,
+      "note": "Candidate comparisons are review observations, not recomputed detector metrics or new GT."
+    },
+    "overall_confidence": "med",
+    "main_uncertainties": ["#35 exact object and heat-source type", "#34 autoclave included as heat-generating equipment", "#43 dual heating unit subtype and per-well active state", "#08 current active state"],
+    "not_human_gold": true,
+    "changes_to_data_thresholds_defaults_or_blind": "none"
+  }
+}

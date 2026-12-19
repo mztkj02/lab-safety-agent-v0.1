@@ -142,3 +142,5 @@
 - **20:10 ISFire预备**：实测minimal 5004图/7511框（非描述7370/11010）；4类火/烟，CC BY4.0；split3094/1262/648；未训练。**runbook**：当前仅Phase0 shadow；canary需补证据/演练；Phase2 0/7类合格。
 
 - **20:20 sheet07**：V2f融合#26(11/GT5≈),#16(17/12),#24(17/12),#03(17/16)=62框(52V2+10tile-only)；8新建全在V2框内→非10新对象；未发用户。**Kimi K3.1 Pro视觉复核**已被用户授权：3任务bbox05/06、热源8图、missing15；AI复核非人工金标。
+
+- **20:30 用户7条口径**：1A+006正常+可调；2A+柜内清晰无标瓶算；3B+15s；4B+试剂柜食品→reagent_management；5A；6A+胀袋→container_bulging；7A；全用户可调。R1 reagent_label_nonempty与2A冲突→deprecated/改v2；task97 policy profile。**Kimi热源复核**：逐图总数=GT10；6真热源未被旧候选；#08 active unclear vs GT true；#43左烘箱/右工位yes左工位unclear；AI非金标。
