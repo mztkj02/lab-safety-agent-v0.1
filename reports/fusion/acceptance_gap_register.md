@@ -244,3 +244,5 @@
 - **04:30 pilot v5**：train37/val18；mAP50 .3513/P.127/R.6111；vs v3微升；非独立非验收不采用。
 
 - **05:35 r766/r767**：Batch B 15留7删→GT228、对象GT v5=70全确认（AI未复核0）；热源9（T9+T10合并，#43 2；active未再确认）；GT228核心F1 .8238/V2 R68.86；H1 partial试剂/H2 no→gold_label147/147（human45+共识102）；内部评测可用/source auth pending；NO-GO。
+
+- **05:55 扩展池r766**：605唯一开放许可未用真实EHS候选（lab339/incident118/risk148；PD/CC/CC0；与已用重叠0）；未标注非独立test；下一步AI筛+holdout。

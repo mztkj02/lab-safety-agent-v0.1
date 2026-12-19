@@ -806,3 +806,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **热源GT v2** `a3_heat_gt_v2_human_r766.json/.md`：用户“这十个全部是热源；T9+T10同一仪器拆开合并”→**8图9热源**（#43 T8+merged T9+T10 union [324,190,415,338]；#43 3→2；CSV heat总10→9）；T1–T8确认；bbox仍Kimi估计；**active用户未答→沿用旧CSV（仅#08/#43 true），flag未确认，待用户确认**。
 - **H1/H2用户裁决**：H1=bv2_0091 **partial / reagent_management**（临时锥形瓶/烧杯配置完无标签；类型Lead据语境推断）；H2=bv2_0142 **no / []**（桶内未知仅警告）。新快照 `v20261220_gold_r766`：**147/147 gold_label**（human_wechat45=原43+H1/H2；模型共识102）；gold_status yes24/partial23/no100；人审0；用户r766“4.可以”→**internal_eval_eligible=True/internal_blind_metric_eligible=True**；但is_gold=false/external_acceptance=false/public=false/source auth147pending；旧r761未改(SHA保持)；报告 `blind_v2_gold_after_human_r766.json/.md`。
 - **数据收集**：两路数据scout（Wikimedia/Openverse）超时无落盘；Lead将自行写Wikimedia API采集脚本。
+
+
+## 05:35–05:55 数据扩展pool（用户r766“你搜集数据能力不是比我厉害吗”）
+- 两路子agent数据scout（Wikimedia/Openverse）超时无落盘；Wikimedia API 429/搜索too busy；Openverse卡住→改用**本地已有但未用的开放许可Commons候选池**（reports/commons_lab_*/metadata.json，含title/page/license/artist/query）。
+- `scripts/build_expansion_pool_r766.py` + `data/real_ehs_expansion_r766/manifest.csv|json` + `reports/fusion/real_ehs_expansion_r766.json/.md`：**605张唯一开放许可未用真实EHS候选**（lab_general339/incident118/risk_topic148）；许可 PD205、CC BY-SA4.0 143、CC BY2.0 67、CC BY4.0 53、CC BY-SA3.0 49、CC0 37…；全部open；与已用池hash重叠0；池内重复53剔除；许可不合规3剔除。主题：chemical splash/spill/acid/mercury/fire/containers open、Bunsen/reagent bottle/chemical storage/hazardous waste/PPE/fume hood/gas cylinder/autoclave/glassware等。
+- 边界：**尚未风险标注/人工复核**，非gold/非独立test；需AI筛+模型共识/人工确认，按来源/主题留出独立holdout且不进训练；开放许可≠可任意再发布（核对署名/SA）；非验收；旧数据未动。
+- 行动：下一步从605中选高相关候选做Kimi首筛+独立test holdout；用户无需找图，仅授权内部研究/公开前核对条款。
