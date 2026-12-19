@@ -1,0 +1,1665 @@
+{
+  "schema": "heat-active-review-sheet-r743-v1",
+  "generated_at": "2026-12-19T18:39:51+08:00",
+  "generated_by": "scripts/make_heat_review_sheet_r743.py",
+  "status": "draft_for_lead_review_not_sent_to_user",
+  "scope": {
+    "note": "all 8 A3 images whose original heat_source_count_gt > 0, in CSV order; original GT values are copied from a3_labeling_filled.csv and are NOT changed by this worksheet",
+    "n_images": 8,
+    "order": [
+      "#06",
+      "#08",
+      "#10",
+      "#33",
+      "#34",
+      "#35",
+      "#39",
+      "#43"
+    ],
+    "orig_gt_heat_total": 10,
+    "orig_active_true": [
+      "#08",
+      "#43"
+    ],
+    "orig_active_false": [
+      "#06",
+      "#10",
+      "#33",
+      "#34",
+      "#35",
+      "#39"
+    ],
+    "gt_source_csv": "reports/fusion/a3_labeling_filled.csv",
+    "csv_columns_read": [
+      "contact_index",
+      "image_id",
+      "image_path",
+      "width",
+      "height",
+      "heat_source_count_gt",
+      "active_heat_visible",
+      "annotation_status",
+      "notes"
+    ],
+    "not_changed": [
+      "a3_labeling_filled.csv",
+      "any existing JSON/PNG",
+      "defaults",
+      "blind",
+      "thresholds"
+    ]
+  },
+  "candidate_policy": {
+    "model": "YOLOWorld yolov8l-worldv2 (YW-l), heat prompts",
+    "prompt_classes_from_tiled_probe": [
+      "alcohol lamp",
+      "alcohol burner",
+      "spirit lamp",
+      "burner",
+      "hot plate",
+      "heating mantle",
+      "heating plate",
+      "water bath",
+      "bunsen burner",
+      "flame"
+    ],
+    "not_gt": "every green numbered box is a model candidate, NOT ground truth; candidates may be wrong or missing",
+    "display_conf_min": 0.03,
+    "conf_min_note": "0.03 is only the sheet display cutoff (includes every >=0.05 hit); NOT an acceptance/tuning threshold",
+    "xyxy_sources": [
+      {
+        "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+        "field": "rows[].yw[]",
+        "label": "全图",
+        "desc": "YW-l 全图 (diagnostic conf0.01; full-frame detections)"
+      },
+      {
+        "file": "reports/fusion/a3_yw_l_heat_tiled_probe.json",
+        "field": "per_image_boxes.full",
+        "label": "全图",
+        "desc": "YW-l 全图 (tiled probe; conf>=0.25)"
+      },
+      {
+        "file": "reports/fusion/a3_yw_l_heat_tiled_probe.json",
+        "field": "per_image_boxes.tiles2x2",
+        "label": "2×2瓦片",
+        "desc": "YW-l 2×2 tiles, 10% overlap (tiled probe; conf>=0.25)"
+      },
+      {
+        "file": "reports/fusion/a3_yw_l_heat_tiled_probe.json",
+        "field": "per_image_boxes.tiles3x3",
+        "label": "3×3瓦片",
+        "desc": "YW-l 3×3 tiles, 10% overlap (tiled probe; conf>=0.25)"
+      }
+    ],
+    "dedupe": "class-agnostic IoU >= 0.5 boxes from different views are merged into one numbered candidate; representative = highest-confidence hit; numbering = descending representative conf",
+    "below_threshold": "hits with conf < 0.03 are listed in JSON/md as below_threshold_hits and are NOT drawn",
+    "sweep_not_used_for_boxes": "a3_openvocab_heat_lowconf_sweep.json has class/conf hits but no xyxy; cross-check only",
+    "existing_models_probe": "a3_heat_tiled_existing_models_probe.json lab_items_tiles2x2 & chemeq25_tiles2x2: 0 boxes on all 8 images; not drawn"
+  },
+  "sheet": {
+    "png": "reports/fusion/heat_review_sheet_r743.png",
+    "width": 1640,
+    "height": 2778,
+    "png_bytes": 3114366,
+    "layout": "single PNG: 58px top legend band + 2 columns x 4 rows of 820x680 cells (= two 2x2 half-sheets stacked; row1 #06/#08, row2 #10/#33 | row3 #34/#35, row4 #39/#43)",
+    "reading_order": [
+      "#06",
+      "#08",
+      "#10",
+      "#33",
+      "#34",
+      "#35",
+      "#39",
+      "#43"
+    ],
+    "cell_size": [
+      820,
+      680
+    ],
+    "header_height": 88,
+    "image_max": [
+      804,
+      552
+    ],
+    "colors": {
+      "green": "#00FF9D = model candidate box + number (non-GT, 候选(非GT))",
+      "amber": "#FFD166 = warning/legend text",
+      "navy": "#112233 = cell header"
+    },
+    "legend_band_lines": [
+      "热源 / active（是否正在加热）人工框标注表（r743 · 8张均为原GT热源正例；原GT热源合计=10，active 仅 #08、#43=true）",
+      "绿框+数字 = YW-l 模型候选(非GT，可能错/漏，不是答案)；请按图号回复：热源位置（候选号，或方位如“左上/中下”+物名，可多框）+ active + 总数"
+    ],
+    "clean_original_note": "no extra clean-original files written (scope allows only the script + these 3 outputs); every cell embeds the enlarged original image with only the green candidate boxes/labels overlaid; originals stay read-only at image_path (JSON images[].image_path)",
+    "no_candidate_cells": [
+      "#08",
+      "#34"
+    ],
+    "cells_with_candidates": [
+      "#06",
+      "#10",
+      "#33",
+      "#35",
+      "#39",
+      "#43"
+    ]
+  },
+  "crosschecks": {
+    "csv_vs_diagnostic": {
+      "image_match": true,
+      "gt_match": true,
+      "active_match": true
+    },
+    "diagnostic_vs_sweep_full_frame": {
+      "thresholds_checked": [
+        "0.02",
+        "0.03",
+        "0.04",
+        "0.05",
+        "0.06",
+        "0.08",
+        "0.1",
+        "0.15",
+        "0.2",
+        "0.25"
+      ],
+      "all_match": true,
+      "note": "a3_openvocab_heat_lowconf_sweep.json rows carry class/conf only (no xyxy). For every threshold 0.02..0.25 the per-image hit multiset equals a3_heat_lowconf_diagnostic.json rows[].yw[] filtered at that threshold; therefore diagnostic yw[] is used as the full-frame xyxy source and the sweep is used only as a cross-check (not as a box source)."
+    },
+    "tiled_probe_at_or_above_display_threshold": {
+      "file": "reports/fusion/a3_yw_l_heat_tiled_probe.json",
+      "configs_checked": [
+        "full",
+        "tiles2x2",
+        "tiles3x3"
+      ],
+      "conf_min": 0.03,
+      "per_image": [
+        {
+          "contact_index": "#06",
+          "n_at_or_above_0.03": 2,
+          "hits": [
+            {
+              "source": "yw_l_tiledprobe_full",
+              "cfg": "full",
+              "cls": "hot plate",
+              "conf": 0.356,
+              "xyxy": [
+                88.9,
+                24.5,
+                196.2,
+                76.5
+              ]
+            },
+            {
+              "source": "yw_l_tiles2x2",
+              "cfg": "tiles2x2",
+              "cls": "hot plate",
+              "conf": 0.539,
+              "xyxy": [
+                93.2,
+                24.5,
+                196.1,
+                75.6
+              ]
+            }
+          ]
+        },
+        {
+          "contact_index": "#08",
+          "n_at_or_above_0.03": 0,
+          "hits": []
+        },
+        {
+          "contact_index": "#10",
+          "n_at_or_above_0.03": 0,
+          "hits": []
+        },
+        {
+          "contact_index": "#33",
+          "n_at_or_above_0.03": 0,
+          "hits": []
+        },
+        {
+          "contact_index": "#34",
+          "n_at_or_above_0.03": 0,
+          "hits": []
+        },
+        {
+          "contact_index": "#35",
+          "n_at_or_above_0.03": 0,
+          "hits": []
+        },
+        {
+          "contact_index": "#39",
+          "n_at_or_above_0.03": 0,
+          "hits": []
+        },
+        {
+          "contact_index": "#43",
+          "n_at_or_above_0.03": 1,
+          "hits": [
+            {
+              "source": "yw_l_tiles2x2",
+              "cfg": "tiles2x2",
+              "cls": "hot plate",
+              "conf": 0.39,
+              "xyxy": [
+                366.7,
+                257.7,
+                415.0,
+                291.4
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "only #06 (full 0.356 + tiles2x2 0.539, same object, merged) and #43 (tiles2x2 0.39) have tiled-probe hits >= 0.03; tiles3x3 has none for the 8"
+    },
+    "existing_models_tiled_probe": {
+      "file": "reports/fusion/a3_heat_tiled_existing_models_probe.json",
+      "configs_checked": [
+        "lab_items_tiles2x2",
+        "chemeq25_tiles2x2"
+      ],
+      "boxes_for_these_8": 0,
+      "per_image_all_empty": true,
+      "per_image": {
+        "#06": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        },
+        "#08": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        },
+        "#10": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        },
+        "#33": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        },
+        "#34": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        },
+        "#35": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        },
+        "#39": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        },
+        "#43": {
+          "lab_items_tiles2x2": [],
+          "chemeq25_tiles2x2": []
+        }
+      }
+    },
+    "tiled_probe_reported_metrics_from_source_file": {
+      "full": {
+        "metrics": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 9,
+          "gt": 10,
+          "pred": 1,
+          "precision": 1.0,
+          "recall": 0.1,
+          "f1": 0.1818,
+          "anyhit": "1/8",
+          "zero_heat_fp_images": "0/35",
+          "zero_heat_fp_boxes": 0
+        },
+        "latency": {
+          "median_ms": 337.8,
+          "mean_ms": 340.5,
+          "p95_ms": 435.9
+        },
+        "total_s": 14.8
+      },
+      "tiles2x2": {
+        "metrics": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 8,
+          "gt": 10,
+          "pred": 2,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333,
+          "anyhit": "2/8",
+          "zero_heat_fp_images": "0/35",
+          "zero_heat_fp_boxes": 0
+        },
+        "latency": {
+          "median_ms": 1376.7,
+          "mean_ms": 1351.7,
+          "p95_ms": 1682.9
+        },
+        "total_s": 58.2
+      },
+      "tiles3x3": {
+        "metrics": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 10,
+          "gt": 10,
+          "pred": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": null,
+          "anyhit": "0/8",
+          "zero_heat_fp_images": "1/35",
+          "zero_heat_fp_boxes": 1
+        },
+        "latency": {
+          "median_ms": 3135.2,
+          "mean_ms": 3080.9,
+          "p95_ms": 3575.7
+        },
+        "total_s": 132.6
+      }
+    },
+    "bounds": {
+      "all_candidate_xyxy_inside_original": true,
+      "all_drawn_pixel_boxes_non_degenerate": true
+    },
+    "layout_assertions": {
+      "all_text_width_assertions_passed": true,
+      "all_cell_bounds_assertions_passed": true,
+      "all_candidate_px_boxes_inside_image_rect": true
+    },
+    "sheet_reopen_check": {
+      "format": "PNG",
+      "size": [
+        1640,
+        2778
+      ],
+      "bytes": 3114366
+    },
+    "note": "this script asserts the above while building; see stdout summary"
+  },
+  "user_reply_guide": {
+    "format": "#图号：热源1=____；热源2=____…；active=是/否；总数=N",
+    "prefilled": "active 与 总数 是原GT（用户此前所报，来自 CSV）；若仍正确不用改，若需改请直接改",
+    "what_to_fill": "每张图请指出真实热源位置：候选编号（如 候选①）或方位+物名（如 左中，电炉）；可多框；能直接在图上画框更好",
+    "position_words": [
+      "左上",
+      "上中",
+      "右上",
+      "左中",
+      "中央",
+      "右中",
+      "左下",
+      "中下",
+      "右下"
+    ],
+    "rules": [
+      "候选框是模型候选(非GT)，可能错、也可能漏；不要因为绿框存在就默认它是真热源",
+      "若候选都不对/少了：直接说'候选①②不对；热源1=…；漏N个在…'即可",
+      "#43 原GT热源=3，请分别给出热源1/2/3；其余7张原GT热源=1",
+      "#08、#43 原GT active=true（正在加热），其余6张=false；如看错请直接改 active",
+      "看不清/不确定的项写'不确定'即可，不猜"
+    ],
+    "examples": {
+      "confirm_candidate": "#06：热源1=候选①；active=否；总数=1",
+      "describe_position": "#08：热源1=左中，白色方形电炉；active=是；总数=1",
+      "candidate_wrong_or_missing": "#35：候选①②③都不对；热源1=左上，电热套；漏0；active=否；总数=1"
+    },
+    "template_lines": [
+      "#06：热源1=____（候选①/②或方位+物名）；active=否；总数=1",
+      "#08：热源1=____（方位+物名）；active=是；总数=1",
+      "#10：热源1=____（候选①或方位+物名）；active=否；总数=1",
+      "#33：热源1=____（候选①或方位+物名）；active=否；总数=1",
+      "#34：热源1=____（方位+物名）；active=否；总数=1",
+      "#35：热源1=____（候选①/②/③或方位+物名）；active=否；总数=1",
+      "#39：热源1=____（候选①/②或方位+物名）；active=否；总数=1",
+      "#43：热源1=____；热源2=____；热源3=____（候选①②或方位+物名）；active=是；总数=3"
+    ],
+    "template_note": "copy this block, replace ____; numbers filled in are original GT (edit if needed)",
+    "examples_note": "examples are format illustrations only, NOT new GT; the describe_position example's object wording is illustrative, not a verified label"
+  },
+  "images": [
+    {
+      "order": 1,
+      "slot": "R1C1",
+      "half": "上半张（第1-2行）",
+      "half_slot": "TL",
+      "contact_index": "#06",
+      "image_id": "ehs_006_nefu_20240914_p03_009",
+      "image_path": "data/real_ehs_curated/ehs_006_nefu_20240914_p03_009.jpeg",
+      "orig_size": [
+        462,
+        347
+      ],
+      "orig_gt_heat_count": 1,
+      "orig_active_heat_visible": "false",
+      "annotation_status": "partial_user_wechat",
+      "csv_notes": "用户原话：4（？） 1 否 some；container_count_gt记unknown（用户标不确定）",
+      "cell_rect": [
+        0,
+        58,
+        820,
+        680
+      ],
+      "header_rect": [
+        1,
+        59,
+        818,
+        146
+      ],
+      "image_rect": [
+        43,
+        152,
+        734,
+        552
+      ],
+      "scale": 1.590778,
+      "header_lines": [
+        "#06  ehs_006_nefu_20240914_p03_009   原GT热源=1   active=false",
+        "绿框+编号 = YW-l 模型候选(非GT，可能错/漏，非答案)",
+        "① hot plate .539[2×2瓦片+全图]   ② hot plate .033[全图]"
+      ],
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "no": 1,
+          "cls": "hot plate",
+          "conf": 0.539,
+          "xyxy": [
+            93.2,
+            24.5,
+            196.1,
+            75.6
+          ],
+          "source": "yw_l_tiles2x2",
+          "source_label": "2×2瓦片",
+          "source_labels": [
+            "2×2瓦片",
+            "全图"
+          ],
+          "sources": [
+            "yw_l_tiles2x2",
+            "yw_l_tiledprobe_full",
+            "yw_l_full"
+          ],
+          "n_hits_merged": 3,
+          "all_hits": [
+            {
+              "source": "yw_l_tiles2x2",
+              "source_label": "2×2瓦片",
+              "file": "reports/fusion/a3_yw_l_heat_tiled_probe.json",
+              "field": "per_image_boxes.tiles2x2",
+              "cls": "hot plate",
+              "conf": 0.539,
+              "xyxy": [
+                93.2,
+                24.5,
+                196.1,
+                75.6
+              ]
+            },
+            {
+              "source": "yw_l_tiledprobe_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_yw_l_heat_tiled_probe.json",
+              "field": "per_image_boxes.full",
+              "cls": "hot plate",
+              "conf": 0.356,
+              "xyxy": [
+                88.9,
+                24.5,
+                196.2,
+                76.5
+              ]
+            },
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "hot plate",
+              "conf": 0.3555,
+              "xyxy": [
+                88.9,
+                24.5,
+                196.2,
+                76.5
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            191,
+            190,
+            354,
+            272
+          ]
+        },
+        {
+          "no": 2,
+          "cls": "hot plate",
+          "conf": 0.0333,
+          "xyxy": [
+            91.0,
+            64.4,
+            189.2,
+            93.1
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "hot plate",
+              "conf": 0.0333,
+              "xyxy": [
+                91.0,
+                64.4,
+                189.2,
+                93.1
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            187,
+            254,
+            343,
+            300
+          ]
+        }
+      ],
+      "below_threshold_hits": [
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "alcohol lamp",
+          "conf": 0.013,
+          "xyxy": [
+            87.0,
+            0.1,
+            196.5,
+            91.2
+          ]
+        }
+      ],
+      "below_threshold_max_conf": 0.013,
+      "sweep_hits": {
+        "0.03": [
+          [
+            "hot plate",
+            0.3555
+          ],
+          [
+            "hot plate",
+            0.0333
+          ]
+        ],
+        "0.05": [
+          [
+            "hot plate",
+            0.3555
+          ]
+        ]
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#06：热源1=____（候选①/②或方位+物名）；active=否；总数=1",
+      "bottom_line": "回复模板：#06：热源1=____（候选①/②或方位+物名）；active=否；总数=1",
+      "detail_block_bottom": 732
+    },
+    {
+      "order": 2,
+      "slot": "R1C2",
+      "half": "上半张（第1-2行）",
+      "half_slot": "TR",
+      "contact_index": "#08",
+      "image_id": "ehs_008_nefu_20240914_p04_012",
+      "image_path": "data/real_ehs_curated/ehs_008_nefu_20240914_p04_012.jpeg",
+      "orig_size": [
+        260,
+        347
+      ],
+      "orig_gt_heat_count": 1,
+      "orig_active_heat_visible": "true",
+      "annotation_status": "single_user_wechat",
+      "csv_notes": "用户原话：0 1 是 all",
+      "cell_rect": [
+        820,
+        58,
+        820,
+        680
+      ],
+      "header_rect": [
+        821,
+        59,
+        1638,
+        146
+      ],
+      "image_rect": [
+        1023,
+        152,
+        413,
+        552
+      ],
+      "scale": 1.590778,
+      "header_lines": [
+        "#08  ehs_008_nefu_20240914_p04_012   原GT热源=1   active=true",
+        "本格无绿框：YW-l 无 ≥0.03 模型候选(非GT)（全图最高 0.011，低分框未画）",
+        "请直接指出真实热源：方位（如左上/中下）+物名，可多框；能画框更好"
+      ],
+      "candidate_count": 0,
+      "candidates": [],
+      "below_threshold_hits": [
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "hot plate",
+          "conf": 0.0112,
+          "xyxy": [
+            0.0,
+            139.2,
+            40.7,
+            262.1
+          ]
+        }
+      ],
+      "below_threshold_max_conf": 0.0112,
+      "sweep_hits": {
+        "0.03": [],
+        "0.05": []
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#08：热源1=____（方位+物名）；active=是；总数=1",
+      "bottom_line": "回复模板：#08：热源1=____（方位+物名）；active=是；总数=1",
+      "detail_block_bottom": 732
+    },
+    {
+      "order": 3,
+      "slot": "R2C1",
+      "half": "上半张（第1-2行）",
+      "half_slot": "BL",
+      "contact_index": "#10",
+      "image_id": "ehs_010_nefu_20240914_p04_014",
+      "image_path": "data/real_ehs_curated/ehs_010_nefu_20240914_p04_014.jpeg",
+      "orig_size": [
+        260,
+        347
+      ],
+      "orig_gt_heat_count": 1,
+      "orig_active_heat_visible": "false",
+      "annotation_status": "single_user_wechat",
+      "csv_notes": "用户原话：3 1 否 all",
+      "cell_rect": [
+        0,
+        738,
+        820,
+        680
+      ],
+      "header_rect": [
+        1,
+        739,
+        818,
+        826
+      ],
+      "image_rect": [
+        203,
+        832,
+        413,
+        552
+      ],
+      "scale": 1.590778,
+      "header_lines": [
+        "#10  ehs_010_nefu_20240914_p04_014   原GT热源=1   active=false",
+        "绿框+编号 = YW-l 模型候选(非GT，可能错/漏，非答案)",
+        "① heating mantle .053[全图]"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "no": 1,
+          "cls": "heating mantle",
+          "conf": 0.0528,
+          "xyxy": [
+            23.1,
+            135.4,
+            221.5,
+            321.9
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "heating mantle",
+              "conf": 0.0528,
+              "xyxy": [
+                23.1,
+                135.4,
+                221.5,
+                321.9
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            239,
+            1047,
+            555,
+            1344
+          ]
+        }
+      ],
+      "below_threshold_hits": [
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "hot plate",
+          "conf": 0.0227,
+          "xyxy": [
+            43.5,
+            78.2,
+            141.4,
+            139.4
+          ]
+        }
+      ],
+      "below_threshold_max_conf": 0.0227,
+      "sweep_hits": {
+        "0.03": [
+          [
+            "heating mantle",
+            0.0528
+          ]
+        ],
+        "0.05": [
+          [
+            "heating mantle",
+            0.0528
+          ]
+        ]
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#10：热源1=____（候选①或方位+物名）；active=否；总数=1",
+      "bottom_line": "回复模板：#10：热源1=____（候选①或方位+物名）；active=否；总数=1",
+      "detail_block_bottom": 1412
+    },
+    {
+      "order": 4,
+      "slot": "R2C2",
+      "half": "上半张（第1-2行）",
+      "half_slot": "BR",
+      "contact_index": "#33",
+      "image_id": "ehs_033_shu_2023_06_p02_002",
+      "image_path": "data/real_ehs_curated/ehs_033_shu_2023_06_p02_002.jpeg",
+      "orig_size": [
+        1076,
+        450
+      ],
+      "orig_gt_heat_count": 1,
+      "orig_active_heat_visible": "false",
+      "annotation_status": "approx_user_wechat",
+      "csv_notes": "用户原话：#33 ≈15 1 否 部分可見；container_count_gt 按用户≈估计值录入（近似、非精确）",
+      "cell_rect": [
+        820,
+        738,
+        820,
+        680
+      ],
+      "header_rect": [
+        821,
+        739,
+        1638,
+        826
+      ],
+      "image_rect": [
+        828,
+        832,
+        804,
+        336
+      ],
+      "scale": 0.747212,
+      "header_lines": [
+        "#33  ehs_033_shu_2023_06_p02_002   原GT热源=1   active=false",
+        "绿框+编号 = YW-l 模型候选(非GT，可能错/漏，非答案)",
+        "① alcohol lamp .133[全图]"
+      ],
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "no": 1,
+          "cls": "alcohol lamp",
+          "conf": 0.1333,
+          "xyxy": [
+            41.1,
+            35.3,
+            112.6,
+            115.0
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "alcohol lamp",
+              "conf": 0.1333,
+              "xyxy": [
+                41.1,
+                35.3,
+                112.6,
+                115.0
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            858,
+            858,
+            912,
+            917
+          ]
+        }
+      ],
+      "below_threshold_hits": [],
+      "below_threshold_max_conf": null,
+      "sweep_hits": {
+        "0.03": [
+          [
+            "alcohol lamp",
+            0.1333
+          ]
+        ],
+        "0.05": [
+          [
+            "alcohol lamp",
+            0.1333
+          ]
+        ]
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#33：热源1=____（候选①或方位+物名）；active=否；总数=1",
+      "bottom_line": "回复模板：#33：热源1=____（候选①或方位+物名）；active=否；总数=1",
+      "detail_block_bottom": 1270
+    },
+    {
+      "order": 5,
+      "slot": "R3C1",
+      "half": "下半张（第3-4行）",
+      "half_slot": "TL",
+      "contact_index": "#34",
+      "image_id": "ehs_034_shu_2023_06_p03_003",
+      "image_path": "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "orig_size": [
+        951,
+        474
+      ],
+      "orig_gt_heat_count": 1,
+      "orig_active_heat_visible": "false",
+      "annotation_status": "approx_user_wechat",
+      "csv_notes": "用户原话：#34 ≈3 1 否 全不可見；container_count_gt 按用户≈估计值录入（近似、非精确）；2026-12-19 17:41 +08:00 bbox确认1、2、3都是容器（GT3）；annotation_status仍approx_user_wechat为保守原≈口径，非新分歧",
+      "cell_rect": [
+        0,
+        1418,
+        820,
+        680
+      ],
+      "header_rect": [
+        1,
+        1419,
+        818,
+        1506
+      ],
+      "image_rect": [
+        8,
+        1512,
+        804,
+        400
+      ],
+      "scale": 0.845426,
+      "header_lines": [
+        "#34  ehs_034_shu_2023_06_p03_003   原GT热源=1   active=false",
+        "本格无绿框：YW-l 无 ≥0.03 模型候选(非GT)（全图最高 0.025，低分框未画）",
+        "请直接指出真实热源：方位（如左上/中下）+物名，可多框；能画框更好"
+      ],
+      "candidate_count": 0,
+      "candidates": [],
+      "below_threshold_hits": [
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "hot plate",
+          "conf": 0.0254,
+          "xyxy": [
+            769.9,
+            98.3,
+            797.1,
+            139.1
+          ]
+        },
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "heating plate",
+          "conf": 0.0214,
+          "xyxy": [
+            768.0,
+            134.7,
+            796.4,
+            156.7
+          ]
+        },
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "hot plate",
+          "conf": 0.017,
+          "xyxy": [
+            767.7,
+            134.4,
+            797.1,
+            157.6
+          ]
+        },
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "alcohol lamp",
+          "conf": 0.015,
+          "xyxy": [
+            626.9,
+            35.9,
+            640.6,
+            58.5
+          ]
+        },
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "hot plate",
+          "conf": 0.0113,
+          "xyxy": [
+            78.1,
+            240.1,
+            138.1,
+            278.7
+          ]
+        },
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "hot plate",
+          "conf": 0.0111,
+          "xyxy": [
+            630.9,
+            298.6,
+            738.0,
+            355.2
+          ]
+        }
+      ],
+      "below_threshold_max_conf": 0.0254,
+      "sweep_hits": {
+        "0.03": [],
+        "0.05": []
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#34：热源1=____（方位+物名）；active=否；总数=1",
+      "bottom_line": "回复模板：#34：热源1=____（方位+物名）；active=否；总数=1",
+      "detail_block_bottom": 1990
+    },
+    {
+      "order": 6,
+      "slot": "R3C2",
+      "half": "下半张（第3-4行）",
+      "half_slot": "TR",
+      "contact_index": "#35",
+      "image_id": "ehs_035_shu_2023_06_p04_005",
+      "image_path": "data/real_ehs_curated/ehs_035_shu_2023_06_p04_005.jpeg",
+      "orig_size": [
+        873,
+        474
+      ],
+      "orig_gt_heat_count": 1,
+      "orig_active_heat_visible": "false",
+      "annotation_status": "approx_user_wechat",
+      "csv_notes": "用户原话：#35 ≈55 1 否 部分可見；container_count_gt 按用户≈估计值录入（近似、非精确）",
+      "cell_rect": [
+        820,
+        1418,
+        820,
+        680
+      ],
+      "header_rect": [
+        821,
+        1419,
+        1638,
+        1506
+      ],
+      "image_rect": [
+        828,
+        1512,
+        804,
+        436
+      ],
+      "scale": 0.920962,
+      "header_lines": [
+        "#35  ehs_035_shu_2023_06_p04_005   原GT热源=1   active=false",
+        "绿框+编号 = YW-l 模型候选(非GT，可能错/漏，非答案)",
+        "① alcohol lamp .048[全图]   ② alcohol lamp .039[全图]   ③ hot plate .031[全图]"
+      ],
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "no": 1,
+          "cls": "alcohol lamp",
+          "conf": 0.0484,
+          "xyxy": [
+            708.9,
+            277.4,
+            779.9,
+            442.5
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "alcohol lamp",
+              "conf": 0.0484,
+              "xyxy": [
+                708.9,
+                277.4,
+                779.9,
+                442.5
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            1480,
+            1767,
+            1546,
+            1919
+          ]
+        },
+        {
+          "no": 2,
+          "cls": "alcohol lamp",
+          "conf": 0.0388,
+          "xyxy": [
+            680.6,
+            281.5,
+            703.6,
+            316.9
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "alcohol lamp",
+              "conf": 0.0388,
+              "xyxy": [
+                680.6,
+                281.5,
+                703.6,
+                316.9
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            1454,
+            1771,
+            1475,
+            1803
+          ]
+        },
+        {
+          "no": 3,
+          "cls": "hot plate",
+          "conf": 0.031,
+          "xyxy": [
+            132.7,
+            372.6,
+            163.8,
+            383.1
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "hot plate",
+              "conf": 0.031,
+              "xyxy": [
+                132.7,
+                372.6,
+                163.8,
+                383.1
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            950,
+            1855,
+            978,
+            1864
+          ]
+        }
+      ],
+      "below_threshold_hits": [
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "alcohol lamp",
+          "conf": 0.018,
+          "xyxy": [
+            310.6,
+            92.6,
+            332.8,
+            137.2
+          ]
+        },
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "alcohol lamp",
+          "conf": 0.0152,
+          "xyxy": [
+            732.9,
+            277.4,
+            762.3,
+            311.6
+          ]
+        },
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "hot plate",
+          "conf": 0.015,
+          "xyxy": [
+            192.4,
+            348.5,
+            238.4,
+            373.0
+          ]
+        }
+      ],
+      "below_threshold_max_conf": 0.018,
+      "sweep_hits": {
+        "0.03": [
+          [
+            "alcohol lamp",
+            0.0484
+          ],
+          [
+            "alcohol lamp",
+            0.0388
+          ],
+          [
+            "hot plate",
+            0.031
+          ]
+        ],
+        "0.05": []
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#35：热源1=____（候选①/②/③或方位+物名）；active=否；总数=1",
+      "bottom_line": "回复模板：#35：热源1=____（候选①/②/③或方位+物名）；active=否；总数=1",
+      "detail_block_bottom": 2094
+    },
+    {
+      "order": 7,
+      "slot": "R4C1",
+      "half": "下半张（第3-4行）",
+      "half_slot": "BL",
+      "contact_index": "#39",
+      "image_id": "ehs_039_nefu_20250429_p03_001",
+      "image_path": "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "orig_size": [
+        260,
+        347
+      ],
+      "orig_gt_heat_count": 1,
+      "orig_active_heat_visible": "false",
+      "annotation_status": "approx_user_wechat",
+      "csv_notes": "用户原话：#39 ≈12 1 否 部分可見；container_count_gt 按用户≈估计值录入（近似、非精确）",
+      "cell_rect": [
+        0,
+        2098,
+        820,
+        680
+      ],
+      "header_rect": [
+        1,
+        2099,
+        818,
+        2186
+      ],
+      "image_rect": [
+        203,
+        2192,
+        413,
+        552
+      ],
+      "scale": 1.590778,
+      "header_lines": [
+        "#39  ehs_039_nefu_20250429_p03_001   原GT热源=1   active=false",
+        "绿框+编号 = YW-l 模型候选(非GT，可能错/漏，非答案)",
+        "① hot plate .168[全图]   ② alcohol lamp .081[全图]"
+      ],
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "no": 1,
+          "cls": "hot plate",
+          "conf": 0.1682,
+          "xyxy": [
+            60.3,
+            199.5,
+            132.1,
+            241.2
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "hot plate",
+              "conf": 0.1682,
+              "xyxy": [
+                60.3,
+                199.5,
+                132.1,
+                241.2
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            298,
+            2509,
+            413,
+            2575
+          ]
+        },
+        {
+          "no": 2,
+          "cls": "alcohol lamp",
+          "conf": 0.0814,
+          "xyxy": [
+            34.7,
+            0.1,
+            89.0,
+            44.4
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "alcohol lamp",
+              "conf": 0.0814,
+              "xyxy": [
+                34.7,
+                0.1,
+                89.0,
+                44.4
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            258,
+            2192,
+            344,
+            2262
+          ]
+        }
+      ],
+      "below_threshold_hits": [
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "alcohol lamp",
+          "conf": 0.0191,
+          "xyxy": [
+            38.7,
+            98.1,
+            56.0,
+            128.6
+          ]
+        }
+      ],
+      "below_threshold_max_conf": 0.0191,
+      "sweep_hits": {
+        "0.03": [
+          [
+            "hot plate",
+            0.1682
+          ],
+          [
+            "alcohol lamp",
+            0.0814
+          ]
+        ],
+        "0.05": [
+          [
+            "hot plate",
+            0.1682
+          ],
+          [
+            "alcohol lamp",
+            0.0814
+          ]
+        ]
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#39：热源1=____（候选①/②或方位+物名）；active=否；总数=1",
+      "bottom_line": "回复模板：#39：热源1=____（候选①/②或方位+物名）；active=否；总数=1",
+      "detail_block_bottom": 2772
+    },
+    {
+      "order": 8,
+      "slot": "R4C2",
+      "half": "下半张（第3-4行）",
+      "half_slot": "BR",
+      "contact_index": "#43",
+      "image_id": "ehs_043_nefu_2021_p08_011",
+      "image_path": "data/real_ehs_curated/ehs_043_nefu_2021_p08_011.jpeg",
+      "orig_size": [
+        415,
+        338
+      ],
+      "orig_gt_heat_count": 3,
+      "orig_active_heat_visible": "true",
+      "annotation_status": "single_user_wechat",
+      "csv_notes": "用户原话：#43 3 3 是 部分可見",
+      "cell_rect": [
+        820,
+        2098,
+        820,
+        680
+      ],
+      "header_rect": [
+        821,
+        2099,
+        1638,
+        2186
+      ],
+      "image_rect": [
+        891,
+        2192,
+        677,
+        552
+      ],
+      "scale": 1.633136,
+      "header_lines": [
+        "#43  ehs_043_nefu_2021_p08_011   原GT热源=3   active=true",
+        "绿框+编号 = YW-l 模型候选(非GT，可能错/漏，非答案)",
+        "① hot plate .390[2×2瓦片]   ② alcohol lamp .091[全图]"
+      ],
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "no": 1,
+          "cls": "hot plate",
+          "conf": 0.39,
+          "xyxy": [
+            366.7,
+            257.7,
+            415.0,
+            291.4
+          ],
+          "source": "yw_l_tiles2x2",
+          "source_label": "2×2瓦片",
+          "source_labels": [
+            "2×2瓦片"
+          ],
+          "sources": [
+            "yw_l_tiles2x2"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_tiles2x2",
+              "source_label": "2×2瓦片",
+              "file": "reports/fusion/a3_yw_l_heat_tiled_probe.json",
+              "field": "per_image_boxes.tiles2x2",
+              "cls": "hot plate",
+              "conf": 0.39,
+              "xyxy": [
+                366.7,
+                257.7,
+                415.0,
+                291.4
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            1489,
+            2612,
+            1567,
+            2667
+          ]
+        },
+        {
+          "no": 2,
+          "cls": "alcohol lamp",
+          "conf": 0.0907,
+          "xyxy": [
+            248.3,
+            64.4,
+            299.4,
+            192.2
+          ],
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "source_labels": [
+            "全图"
+          ],
+          "sources": [
+            "yw_l_full"
+          ],
+          "n_hits_merged": 1,
+          "all_hits": [
+            {
+              "source": "yw_l_full",
+              "source_label": "全图",
+              "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+              "field": "rows[].yw[]",
+              "cls": "alcohol lamp",
+              "conf": 0.0907,
+              "xyxy": [
+                248.3,
+                64.4,
+                299.4,
+                192.2
+              ]
+            }
+          ],
+          "sheet_px_rect": [
+            1296,
+            2297,
+            1379,
+            2505
+          ]
+        }
+      ],
+      "below_threshold_hits": [
+        {
+          "source": "yw_l_full",
+          "source_label": "全图",
+          "file": "reports/fusion/a3_heat_lowconf_diagnostic.json",
+          "field": "rows[].yw[]",
+          "cls": "alcohol lamp",
+          "conf": 0.0118,
+          "xyxy": [
+            248.9,
+            65.3,
+            303.4,
+            337.1
+          ]
+        }
+      ],
+      "below_threshold_max_conf": 0.0118,
+      "sweep_hits": {
+        "0.03": [
+          [
+            "alcohol lamp",
+            0.0907
+          ]
+        ],
+        "0.05": [
+          [
+            "alcohol lamp",
+            0.0907
+          ]
+        ]
+      },
+      "existing_models_tiled_probe": {
+        "lab_items_tiles2x2": [],
+        "chemeq25_tiles2x2": []
+      },
+      "reply_template": "#43：热源1=____；热源2=____；热源3=____（候选①②或方位+物名）；active=是；总数=3",
+      "bottom_line": "回复模板：#43：热源1=____；热源2=____；热源3=____（候选①②或方位+物名）；active=是；总数=3",
+      "detail_block_bottom": 2772
+    }
+  ],
+  "handoff": {
+    "script": "scripts/make_heat_review_sheet_r743.py",
+    "deliverables": [
+      "reports/fusion/heat_review_sheet_r743.png",
+      "reports/fusion/heat_review_sheet_r743.md",
+      "reports/fusion/heat_review_sheet_r743.json"
+    ],
+    "wrote_only_these_files": true,
+    "not_sent_to_user": true,
+    "next": "Lead review -> send PNG + short reply guide/template to user -> user fills candidate numbers / positions / active / counts -> convert replies into heat bbox GT / active audit (later, not in this task)."
+  }
+}
