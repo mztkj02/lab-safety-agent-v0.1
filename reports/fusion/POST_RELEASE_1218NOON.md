@@ -703,3 +703,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `src/alert_escalation.py` + `tests/test_alert_escalation.py` **13 passed** + `reports/fusion/alert_escalation_r758.md`；零网络/零真实微信（RecordingNotifier内存mock）。
 - 去重key(camera,track,risk_type)；pending_ack→reminded(30s)→escalated(120s)→acknowledged→resolved（resolve需先ack）；max_reminders/间隔可配；resolved后重现新alert；时钟回退fail-closed；sender失败重试(默认3)+失败审计；哈希链审计verify/tamper检测；永不自动确认/confirmed0/auto_false；非alert/畸形帧安全。
 - 仅原型：mock非真实送达/无真实值班表/SLA阈值未验证/未接默认或持久化；下一步接正式通知渠道+值班演练+evidence store。
+
+
+## 02:25–02:50 证据账本+人审队列持久化原型（task-134；evidence-store-r758爆→Lead补做）
+- `src/shadow_evidence_store.py` + `tests/test_shadow_evidence_store.py` **13 passed** + `reports/fusion/shadow_evidence_store_r758.md`。
+- 本地JSONL：ledger.jsonl（orchestrator条目校验/幂等/verify/tamper/删行重排检测）、human_review_queue.jsonl（pending_human_review归一pending保留original_status）、human_review_events.jsonl（人工pending/in_review/closed事件append-only）、store_audit.jsonl哈希链、quarantine/、rollback_backups/。
+- torn tail→隔离+重写有效prefix+verify；中段损坏fail-closed；rollback_to prefix+完整备份+审计；append_run/append_frame_result/export/mark状态；mark必须reviewer且仅允许三状态；confirmed恒False/不自动确认；审计链verify/tamper。
+- 仅本地单写者原型；未接默认/真实存储/多机/加密；非验收。

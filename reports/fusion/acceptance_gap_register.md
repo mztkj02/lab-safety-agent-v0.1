@@ -210,3 +210,5 @@
 - **02:20 双路soak36s×3**：8 runs快路10.01–10.015FPS/0drop；normal slow61/61覆盖100% p50~297–305ms；burst 180→122+58superseded覆盖67.8%、fast无退化；timeout 61全超时+回退覆盖0、fast保持；原型/非验收/非24h。
 
 - **02:45 告警升级原型**：src/alert_escalation.py+tests 13 passed；去重/30s提醒/120s升级/ack/resolve/mock sender/审计链/时钟fail-closed；mock非真实送达/无真实值班/SLA未验证/未接默认。
+
+- **02:50 证据账本持久化**：src/shadow_evidence_store.py+tests 13 passed；JSONL账本/队列/事件/审计、幂等、tamper、torn tail隔离、rollback备份；人工状态仅记录不自动确认；本地单写者非验收。
