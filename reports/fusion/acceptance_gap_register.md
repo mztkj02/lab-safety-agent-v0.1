@@ -196,3 +196,5 @@
 - **01:30 AI二轮快照r7**：147×62；r6原44列不变；final AI yes17/partial9/no78；merged_v7 yes26/partial17/no104；flags false/源授权pending/非gold；r6/r5未改。**回归刷新**：工作树2222/2skip/2xf、clean2221/3skip/2xf；回放/回滚/SHA全过；tests≠验收。
 
 - **01:40 commons未审30**：均匀抽30张，yes1(commons_312 PPE缺白大褂)/partial0/no29；out-of-scope线缆1/杂物1；AI非gold/非验收；commons正样本稀少。
+
+- **01:50 UPC21对象bbox**：177容器+6热源=183；high47/med101/low35；yes105/unclear78；热源05/06/10/13；AI弱标签非人工GT/非验收；可扩弱监督池但多unclear。

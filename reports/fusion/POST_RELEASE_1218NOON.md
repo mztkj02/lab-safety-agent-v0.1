@@ -658,3 +658,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `kimi_commons_unused30_risk_audit_r754.json/.md`：排除normal30 30张后，从341图未审池均匀抽30张（`unused[::10][:30]`；30/30 read_image；5张PNG伪jpg经tmp副本；commons_312另读裁剪）。
 - **yes1 / partial0 / no29**；唯一yes `commons_312`（生物安全柜前动手：蓝色短袖polo无白大褂，眼镜+蓝手套可见→PPE缺lab_coat，高置信；注意“眼镜”是否等同护目镜需人审确认）；ppe_missing=1，其余6类0；out-of-scope：cables1(commons_292)、clutter1(commons_312)；active heat unclear2(commons_184,231；无独立明确易燃物，未判flammable_near_heat)。
 - 仍AI复核非人工金标/非gold/非验收/非独立test；不改数据/default/blind/gold；仅扩AI风险标签池（多为正常commons图→说明common池正样本稀少）。
+
+
+## 01:30–01:50 KimiCode UPC21图 容器+热源bbox弱标注（task-126；kimicode-upc-objbox-r754）
+- `kimi_upc2025_container_heat_bboxes_r754.json/.md` + 3 overlay png（1–9/10–18/19–21）：21/21 PNG（实际JPEG字节；tmp转真PNG读取，未改源图）read_image；**177容器 + 6热源 = 183对象**；confidence high47/med101/low35；certainty yes105/unclear78；0张零对象、17张零热源；热源位于05(low/unclear烤箱候选)、06(H1 med yes,H2/H3 high yes)、10(H1 med yes)、13(H1 med yes)。
+- 含密集图备注（01 9容器箱内、03 16容器杂物密集低置信等）；bbox全在边界内/非退化；overlay已目检。**AI弱标签，非人工GT/非bbox验收**；未改A3/object GT/data/default/blind/gold；只可弱监督/候选/复核；unclear78/low35需人工；不用于独立test/验收。
