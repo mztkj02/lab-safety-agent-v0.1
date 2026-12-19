@@ -164,3 +164,5 @@
 - **22:00 Kimi human12 missing bbox**：13框=8high/4med/1low，3 unclear；#41 M1 unclear软包装；#37 M1/M2 yes high+M3/M4 unclear；#36 4大壶high/yes（5只壶强）；#22 4后排队med/high yes；AI弱标签非人工GT/非bbox验收，不改GT。
 
 - **22:05 Kimi5 missing bbox**：19框 high5/med7/low7；容器yes12/unclear7；#32 M1 high/yes；#40两框low/unclear；#01 4yes/2unclear；#39 4yes/1unclear；#17 3yes/2unclear；两路32missing均有AI估计，但弱标签/多unclear，非人工GT；不改GT。
+
+- **22:15 热活动15s状态机**：src/heat_activity_state.py+tests 17 passed；3B active含刚熄≤15s、>15s inactive、重激活重置、unknown/时间倒退fail-closed；policy窗口15可调30实测；to_gate_fields与policy gate集成(余热→risk/超窗→suppressed/unknown→human)；单轨shadow非验收。
