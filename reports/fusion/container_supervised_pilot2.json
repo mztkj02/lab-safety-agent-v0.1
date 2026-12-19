@@ -1,0 +1,5411 @@
+{
+  "schema": "container-supervised-pilot2-report-v1",
+  "task": "task-82",
+  "generated_at": "2026-12-19T19:24:48+08:00",
+  "scope": "Pilot round 2 only: single-class container YOLO11s student fine-tune from coco_yolo11s.pt on CPU, tiled teacher pseudo + human train, same 4-image/20-box human val as round 1; NOT acceptance / NOT blind / NOT independent / NOT a default change; weights+data in D:\\XHHinfo\\tmp\\container_supervised_r744.",
+  "status": "negative",
+  "status_detail": "below_baseline_but_mAP50_above_prior_student_pseudo_with_worse_precision_F1_FP",
+  "verdict": "负结果：最佳学生 A_best mAP50=0.5719，远低于较强 COCO-s 基线 0.8942（Δ-0.3223）；mAP50 虽略高于上轮学生最佳 0.5441（+0.0278），但精确率/F1/FP 不如上轮 human+pseudo（P 0.4286 vs 0.2917；F1 0.4390 vs 0.4118；FP 12 vs 34），不能视为整体改进；P/R/F1=0.2917/0.7000/0.4118、FP=34（重复 2，4 图共 48 框；COCO-s P 0.9231/FP 1），仍明显过检/未达基线，不采用该学生权重，不改默认/阈值/pipeline/blind。另：optimizer=auto 忽略请求的 lr0，A/B 实际同为 AdamW lr=0.002 的重复跑，lr0=0.001 vs 0.01 对比并未真正执行（见 §2）。",
+  "candidate": false,
+  "acceptance": false,
+  "default_change": false,
+  "blind": false,
+  "best_student_key": "A_best",
+  "inputs": {
+    "confirmations": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_bbox_human_confirmations.json",
+      "bytes": 13950,
+      "sha256": "4a1db4c7b644974cd24c9c793f3662a6f50c0af0f529d5490de1ca241cfcd4bb"
+    },
+    "confirmations_updated_at": "2026-12-19 18:24 +08:00",
+    "proposals_v2": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_bbox_proposals_v2.json",
+      "bytes": 272731,
+      "sha256": "ff158080934610cd6411dcf40936e2d95726e6852f5fdb1a37e5aaceb44494a6"
+    },
+    "tiled_probe": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_coco_s_tiled_probe.json",
+      "bytes": 135053,
+      "sha256": "09d19d80288f4544a3235bdcf4c20dbe144ee57452e9c4eb7b08a18834d0a145"
+    },
+    "csv": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+      "bytes": 12684,
+      "sha256": "4adbb0e640ab4973696882629d1cf86dfc56b945e7adaf8a82c6a60af393ce46"
+    },
+    "coco_s_init": {
+      "path": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+      "bytes": 19313732,
+      "sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5"
+    },
+    "coco_n_baseline": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+      "bytes": 5613764,
+      "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+    }
+  },
+  "prior_round_reference": {
+    "coco_s": {
+      "tp": 12,
+      "fp": 1,
+      "fn": 8,
+      "precision": 0.9231,
+      "recall": 0.6,
+      "f1": 0.7273,
+      "mAP50": 0.8942
+    },
+    "yolo11n": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 7,
+      "precision": 1.0,
+      "recall": 0.65,
+      "f1": 0.7879,
+      "mAP50": 0.8186
+    },
+    "student_human_only_best": {
+      "mAP50": 0.0499,
+      "precision": 0.0276,
+      "recall": 0.7,
+      "f1": 0.0531,
+      "fp": 493
+    },
+    "student_human_pseudo_best": {
+      "mAP50": 0.5441,
+      "precision": 0.4286,
+      "recall": 0.45,
+      "f1": 0.439,
+      "fp": 12,
+      "tp": 9,
+      "fn": 11
+    },
+    "baseline_max_mAP50": 0.8942,
+    "prior_student_best_mAP50": 0.5441,
+    "val": {
+      "images": 4,
+      "gt_boxes": 20,
+      "gt_confirmed_boxes_gt": 20,
+      "missing_unboxed_reported": 4
+    }
+  },
+  "dataset": {
+    "dir": "D:\\XHHinfo\\tmp\\container_supervised_r744\\dataset_tiled_pseudo",
+    "yaml": "D:\\XHHinfo\\tmp\\container_supervised_r744\\dataset_tiled_pseudo\\data.yaml",
+    "train_images": 29,
+    "train_boxes": 169,
+    "val_images": 4,
+    "val_boxes": 20,
+    "label_roundtrip_ok": true,
+    "source_counts": {
+      "human_confirmed": 7,
+      "tiled_teacher_pseudo": 11,
+      "confirmed_background_gt0_teacher0": 11
+    },
+    "sources": {
+      "val_human_confirmed": {
+        "images": 4,
+        "boxes": 20,
+        "label_source": "human_confirmed_val",
+        "in_val_gt": true
+      },
+      "train_human_confirmed": {
+        "images": 7,
+        "boxes": 16,
+        "label_source": "human_confirmed",
+        "in_val_gt": false,
+        "note": "teacher pseudo boxes replaced by human-confirmed boxes on these 7 images; #36 only box_id 1"
+      },
+      "train_tiled_teacher_pseudo": {
+        "images": 11,
+        "boxes": 153,
+        "label_source": "tiled_teacher_pseudo",
+        "in_val_gt": false,
+        "pseudo_box_count": 153,
+        "pseudo_images": [
+          "#01",
+          "#03",
+          "#16",
+          "#17",
+          "#23",
+          "#24",
+          "#26",
+          "#33",
+          "#35",
+          "#39",
+          "#40"
+        ],
+        "note": "COCO-s full+tiles2x2 union, conf>=0.25, class-agnostic NMS IoU 0.5; PSEUDO only, never human GT, never val"
+      },
+      "train_confirmed_background_gt0_teacher0": {
+        "images": 11,
+        "boxes": 0,
+        "label_source": "confirmed_background_gt0_teacher0",
+        "in_val_gt": false,
+        "background_images": [
+          "#08",
+          "#09",
+          "#11",
+          "#20",
+          "#21",
+          "#27",
+          "#29",
+          "#30",
+          "#31",
+          "#38",
+          "#44"
+        ],
+        "note": "current CSV container_count_gt=0 (confirmed zero) numeric images; tiled teacher union also has 0 boxes -> empty-label background negatives"
+      },
+      "excluded": {
+        "images": 1,
+        "items": [
+          {
+            "contact_index": "#37",
+            "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+            "reason": "0 confirmed boxes; 4 missing reported; proposal rejected; never used in train or val"
+          }
+        ]
+      },
+      "dropped_positive_numeric_without_teacher_boxes": [
+        {
+          "contact_index": "#10",
+          "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+          "csv_container_count_gt": 3,
+          "teacher_union_boxes": 0,
+          "reason": "human numeric count>0 but tiled teacher union has 0 boxes; not used as empty-label background (would be false negative)"
+        },
+        {
+          "contact_index": "#32",
+          "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+          "csv_container_count_gt": 2,
+          "teacher_union_boxes": 0,
+          "reason": "human numeric count>0 but tiled teacher union has 0 boxes; not used as empty-label background (would be false negative)"
+        },
+        {
+          "contact_index": "#43",
+          "image": "ehs_043_nefu_2021_p08_011.jpeg",
+          "csv_container_count_gt": 3,
+          "teacher_union_boxes": 0,
+          "reason": "human numeric count>0 but tiled teacher union has 0 boxes; not used as empty-label background (would be false negative)"
+        }
+      ],
+      "unknown_gt_images": [
+        {
+          "contact_index": "#02",
+          "image": "ehs_002_nefu_20240914_p03_003.jpeg",
+          "container_count_gt_raw": "unknown",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        },
+        {
+          "contact_index": "#04",
+          "image": "ehs_004_nefu_20240914_p03_006.jpeg",
+          "container_count_gt_raw": "unknown",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        },
+        {
+          "contact_index": "#05",
+          "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+          "container_count_gt_raw": "unknown",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        },
+        {
+          "contact_index": "#06",
+          "image": "ehs_006_nefu_20240914_p03_009.jpeg",
+          "container_count_gt_raw": "unknown",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        },
+        {
+          "contact_index": "#07",
+          "image": "ehs_007_nefu_20240914_p03_010.jpeg",
+          "container_count_gt_raw": "unknown",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        },
+        {
+          "contact_index": "#12",
+          "image": "ehs_012_nefu_20240914_p04_016.jpeg",
+          "container_count_gt_raw": "unknown",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        },
+        {
+          "contact_index": "#13",
+          "image": "ehs_013_nefu_20240914_p04_017.jpeg",
+          "container_count_gt_raw": "unknown",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        },
+        {
+          "contact_index": "#15",
+          "image": "ehs_015_nefu_20240914_p04_019.jpeg",
+          "container_count_gt_raw": "",
+          "annotation_status": "partial_user_wechat",
+          "in_tiled_probe_per_image": false,
+          "used_in_train": false,
+          "reason": "unknown GT; no per_image_boxes in a3_coco_s_tiled_probe.json -> no pseudo boxes available; not fabricated"
+        }
+      ]
+    },
+    "teacher_meta": {
+      "tiling_config": {
+        "imgsz": 640,
+        "conf": 0.25,
+        "tile_overlap": 0.1,
+        "nms_iou": 0.5,
+        "classes": "COCO_PROXY bottle/cup/wine glass",
+        "tiles2x2": [
+          [
+            "x=0..0.6W",
+            "y=0..0.6H"
+          ],
+          [
+            "x=.4W..W",
+            "y=0..0.6H"
+          ],
+          [
+            "x=0..0.6W",
+            "y=.4H..H"
+          ],
+          [
+            "x=.4W..W",
+            "y=.4H..H"
+          ]
+        ],
+        "note": "post-hoc dev; no bbox GT; not acceptance; no default/training"
+      },
+      "probe_note": "post-hoc dev tiled COCO-s container proxy; conf.25 imgsz640; tile overlap10%; map back + cross-class NMS0.5; no bbox GT; not acceptance; no default/training",
+      "probe_union_full_tiles2x2_metrics": {
+        "tp": 161,
+        "fp": 32,
+        "fn": 80,
+        "pred": 193,
+        "precision": 0.8342,
+        "recall": 0.668,
+        "f1": 0.7419,
+        "anyhit": 21,
+        "zfp_img": 0,
+        "zfp_box": 0,
+        "buckets": [
+          null,
+          0.5769,
+          0.5,
+          0.7421
+        ]
+      },
+      "full_total": 119,
+      "tiles2x2_total": 175,
+      "union_total": 193,
+      "recomputed_union_total_check": true
+    },
+    "pseudo_cap": {
+      "min": 300,
+      "max": 600,
+      "note": "task suggestion 'maybe 300-600 boxes' is an upper-range guidance; only 153 union pseudo boxes exist across unconfirmed positive numeric images with teacher detections; not padded/duplicated"
+    },
+    "csv_summary": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+      "rows": 45,
+      "numeric_rows": 37,
+      "unknown_rows": 8,
+      "numeric_with_gt0": 11,
+      "numeric_with_gt_positive": 26
+    },
+    "per_image_train": [
+      {
+        "contact_index": "#18",
+        "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "boxes": 2,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#19",
+        "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "boxes": 1,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#28",
+        "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "boxes": 2,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#34",
+        "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "boxes": 3,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#36",
+        "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "boxes": 1,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#41",
+        "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "boxes": 3,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#42",
+        "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "boxes": 4,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#01",
+        "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 2,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#03",
+        "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 19,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#08",
+        "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#09",
+        "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#11",
+        "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#16",
+        "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 20,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#17",
+        "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 5,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#20",
+        "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#21",
+        "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#23",
+        "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 39,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#24",
+        "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 19,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#26",
+        "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 4,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#27",
+        "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#29",
+        "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#30",
+        "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#31",
+        "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#33",
+        "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 17,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#35",
+        "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 23,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#38",
+        "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#39",
+        "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 3,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#40",
+        "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "boxes": 2,
+        "pseudo": true
+      },
+      {
+        "contact_index": "#44",
+        "image": "ehs_044_bucea_2025_p06_022.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "boxes": 0,
+        "pseudo": false
+      }
+    ],
+    "per_image_val": [
+      {
+        "contact_index": "#14",
+        "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "boxes": 3,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#22",
+        "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "boxes": 5,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#25",
+        "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "boxes": 7,
+        "pseudo": false
+      },
+      {
+        "contact_index": "#45",
+        "image": "ehs_045_upc_202510_p02_003.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "boxes": 5,
+        "pseudo": false
+      }
+    ],
+    "account": [
+      {
+        "contact_index": "#14",
+        "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "teacher_full_boxes": 3,
+        "teacher_tiles2x2_boxes": 4,
+        "teacher_union_boxes": 5,
+        "used_boxes": 3,
+        "csv_container_count_gt": 3,
+        "notes": "val GT = human-confirmed boxes only; pseudo teacher never enters val"
+      },
+      {
+        "contact_index": "#22",
+        "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "teacher_full_boxes": 4,
+        "teacher_tiles2x2_boxes": 6,
+        "teacher_union_boxes": 9,
+        "used_boxes": 5,
+        "csv_container_count_gt": 9,
+        "notes": "val GT = human-confirmed boxes only; pseudo teacher never enters val"
+      },
+      {
+        "contact_index": "#25",
+        "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "teacher_full_boxes": 2,
+        "teacher_tiles2x2_boxes": 3,
+        "teacher_union_boxes": 4,
+        "used_boxes": 7,
+        "csv_container_count_gt": 7,
+        "notes": "val GT = human-confirmed boxes only; pseudo teacher never enters val"
+      },
+      {
+        "contact_index": "#45",
+        "image": "ehs_045_upc_202510_p02_003.jpeg",
+        "split": "val",
+        "label_source": "human_confirmed_val",
+        "teacher_full_boxes": 4,
+        "teacher_tiles2x2_boxes": 5,
+        "teacher_union_boxes": 7,
+        "used_boxes": 5,
+        "csv_container_count_gt": 5,
+        "notes": "val GT = human-confirmed boxes only; pseudo teacher never enters val"
+      },
+      {
+        "contact_index": "#18",
+        "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "teacher_full_boxes": 2,
+        "teacher_tiles2x2_boxes": 5,
+        "teacher_union_boxes": 5,
+        "used_boxes": 2,
+        "csv_container_count_gt": 2,
+        "notes": "human-confirmed train image: teacher pseudo boxes fully replaced by confirmed boxes"
+      },
+      {
+        "contact_index": "#19",
+        "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 1,
+        "teacher_union_boxes": 1,
+        "used_boxes": 1,
+        "csv_container_count_gt": 1,
+        "notes": "human-confirmed train image: teacher pseudo boxes fully replaced by confirmed boxes"
+      },
+      {
+        "contact_index": "#28",
+        "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "teacher_full_boxes": 2,
+        "teacher_tiles2x2_boxes": 3,
+        "teacher_union_boxes": 3,
+        "used_boxes": 2,
+        "csv_container_count_gt": 2,
+        "notes": "human-confirmed train image: teacher pseudo boxes fully replaced by confirmed boxes"
+      },
+      {
+        "contact_index": "#34",
+        "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "teacher_full_boxes": 2,
+        "teacher_tiles2x2_boxes": 1,
+        "teacher_union_boxes": 2,
+        "used_boxes": 3,
+        "csv_container_count_gt": 3,
+        "notes": "human-confirmed train image: teacher pseudo boxes fully replaced by confirmed boxes"
+      },
+      {
+        "contact_index": "#36",
+        "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 1,
+        "csv_container_count_gt": 7,
+        "notes": "human-confirmed train image: teacher pseudo boxes fully replaced by confirmed boxes; #36 only confirmed box_id 1 (missing6 unboxed not labelled)"
+      },
+      {
+        "contact_index": "#41",
+        "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "teacher_full_boxes": 2,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 2,
+        "used_boxes": 3,
+        "csv_container_count_gt": 4,
+        "notes": "human-confirmed train image: teacher pseudo boxes fully replaced by confirmed boxes"
+      },
+      {
+        "contact_index": "#42",
+        "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+        "split": "train",
+        "label_source": "human_confirmed",
+        "teacher_full_boxes": 1,
+        "teacher_tiles2x2_boxes": 2,
+        "teacher_union_boxes": 2,
+        "used_boxes": 4,
+        "csv_container_count_gt": 4,
+        "notes": "human-confirmed train image: teacher pseudo boxes fully replaced by confirmed boxes"
+      },
+      {
+        "contact_index": "#01",
+        "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 2,
+        "teacher_tiles2x2_boxes": 2,
+        "teacher_union_boxes": 2,
+        "used_boxes": 2,
+        "csv_container_count_gt": 8,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#03",
+        "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 13,
+        "teacher_tiles2x2_boxes": 19,
+        "teacher_union_boxes": 19,
+        "used_boxes": 19,
+        "csv_container_count_gt": 16,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#08",
+        "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#09",
+        "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#11",
+        "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#16",
+        "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 9,
+        "teacher_tiles2x2_boxes": 19,
+        "teacher_union_boxes": 20,
+        "used_boxes": 20,
+        "csv_container_count_gt": 12,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#17",
+        "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 4,
+        "teacher_tiles2x2_boxes": 3,
+        "teacher_union_boxes": 5,
+        "used_boxes": 5,
+        "csv_container_count_gt": 10,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#20",
+        "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#21",
+        "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#23",
+        "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 26,
+        "teacher_tiles2x2_boxes": 39,
+        "teacher_union_boxes": 39,
+        "used_boxes": 39,
+        "csv_container_count_gt": 37,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#24",
+        "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 13,
+        "teacher_tiles2x2_boxes": 19,
+        "teacher_union_boxes": 19,
+        "used_boxes": 19,
+        "csv_container_count_gt": 12,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#26",
+        "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 3,
+        "teacher_tiles2x2_boxes": 4,
+        "teacher_union_boxes": 4,
+        "used_boxes": 4,
+        "csv_container_count_gt": 5,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#27",
+        "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#29",
+        "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#30",
+        "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#31",
+        "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#33",
+        "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 11,
+        "teacher_tiles2x2_boxes": 17,
+        "teacher_union_boxes": 17,
+        "used_boxes": 17,
+        "csv_container_count_gt": 15,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#35",
+        "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 13,
+        "teacher_tiles2x2_boxes": 19,
+        "teacher_union_boxes": 23,
+        "used_boxes": 23,
+        "csv_container_count_gt": 55,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#38",
+        "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      },
+      {
+        "contact_index": "#39",
+        "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 3,
+        "teacher_tiles2x2_boxes": 2,
+        "teacher_union_boxes": 3,
+        "used_boxes": 3,
+        "csv_container_count_gt": 12,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#40",
+        "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+        "split": "train",
+        "label_source": "tiled_teacher_pseudo",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 2,
+        "teacher_union_boxes": 2,
+        "used_boxes": 2,
+        "csv_container_count_gt": 4,
+        "notes": "unconfirmed numeric-GT>0 image: full+tiles2x2 COCO-s union pseudo boxes (conf>=0.25, NMS0.5); NOT human GT"
+      },
+      {
+        "contact_index": "#44",
+        "image": "ehs_044_bucea_2025_p06_022.jpeg",
+        "split": "train",
+        "label_source": "confirmed_background_gt0_teacher0",
+        "teacher_full_boxes": 0,
+        "teacher_tiles2x2_boxes": 0,
+        "teacher_union_boxes": 0,
+        "used_boxes": 0,
+        "csv_container_count_gt": 0,
+        "notes": "numeric container_count_gt=0 and tiled teacher union empty -> empty-label background negative"
+      }
+    ],
+    "note": "val GT = human-confirmed boxes only (20 boxes / 4 images); pseudo teacher never enters val. Human-confirmed train images use human confirmed boxes and drop teacher pseudo. Unconfirmed numeric-GT>0 images with teacher boxes use the tiled union as pseudo. Numeric-GT=0 images with empty teacher union are empty-label background negatives."
+  },
+  "configs": {
+    "A": {
+      "label": "A: tiled-pseudo+human (requested lr0=0.001; optimizer=auto -> AdamW lr=0.002)",
+      "lr0": 0.001,
+      "epochs": 30,
+      "imgsz": 640,
+      "batch": 8,
+      "seed": 0,
+      "deterministic": true,
+      "device": "cpu",
+      "workers": 0,
+      "amp": false,
+      "cache": false,
+      "patience": 100,
+      "plots": false,
+      "torch_num_threads": 12,
+      "run_name": "student2_A_tiled_human_lr1e-3_e30"
+    },
+    "B": {
+      "label": "B: tiled-pseudo+human (requested lr0=0.01; optimizer=auto -> AdamW lr=0.002; duplicate of A)",
+      "lr0": 0.01,
+      "epochs": 30,
+      "imgsz": 640,
+      "batch": 8,
+      "seed": 0,
+      "deterministic": true,
+      "device": "cpu",
+      "workers": 0,
+      "amp": false,
+      "cache": false,
+      "patience": 100,
+      "plots": false,
+      "torch_num_threads": 12,
+      "run_name": "student2_B_tiled_human_lr1e-2_e30"
+    }
+  },
+  "optimizer_auto_override": {
+    "detected": true,
+    "summary": "Ultralytics optimizer='auto' 显式忽略请求的 lr0：请求 A lr0=0.001 / B lr0=0.01，实际两次都选中 AdamW(lr=0.002)；A/B 是同一有效配置的重复跑，不是学习率对比。",
+    "requested_lr0": {
+      "A": 0.001,
+      "B": 0.01
+    },
+    "actual_optimizer": "AdamW",
+    "actual_lr0": 0.002,
+    "why": "Ultralytics build_optimizer: if optimizer=='auto': 'ignoring lr0=...' ; nc=1 -> lr_fit=round(0.002*5/(4+nc),6)=0.002; AdamW is chosen when iterations<=10000 (here ~120 iterations). Trainer log line recorded in log_evidence; results.csv lr/pg0 rises from 0.25*lr0=0.0005 during warmup to a max ~0.001802.",
+    "log_evidence": {
+      "A": {
+        "log": "D:\\XHHinfo\\tmp\\container_supervised_r744\\train_A.log",
+        "actual_optimizer_line": "optimizer: AdamW(lr=0.002, momentum=0.9) with parameter groups 81 weight(decay=0.0), 88 weight(decay=0.0005), 87 bias(decay=0.0)"
+      },
+      "B": {
+        "log": "D:\\XHHinfo\\tmp\\container_supervised_r744\\train_B.log",
+        "actual_optimizer_line": "optimizer: AdamW(lr=0.002, momentum=0.9) with parameter groups 81 weight(decay=0.0), 88 weight(decay=0.0005), 87 bias(decay=0.0)"
+      }
+    },
+    "results_csv_lr_curves": {
+      "A": {
+        "column": "lr/pg0",
+        "first": 0.0005,
+        "max": 0.001802,
+        "final": 8.6e-05,
+        "n": 30
+      },
+      "B": {
+        "column": "lr/pg0",
+        "first": 0.0005,
+        "max": 0.001802,
+        "final": 8.6e-05,
+        "n": 30
+      }
+    },
+    "self_reported_curve_A_equals_B": true,
+    "independent_val_metrics_A_equals_B": true,
+    "effective_distinct_configs": 1,
+    "consequence": "A/B 只能视为同一配置的两次运行（权重 sha256 不同但所有自报/独立指标逐项相同）；不能当作 lr0=0.001 vs 0.01 的超参比较，也不能当作独立重复实验估计方差。上轮同样使用默认 optimizer=auto（args.yaml 记录 optimizer:auto），故本轮有效优化器与上轮一致；但本轮 30 epochs 且数据扩为 29 图/169 框，仍非单变量对比。"
+  },
+  "training": {
+    "A": {
+      "config_key": "A",
+      "name": "student2_A_tiled_human_lr1e-3_e30",
+      "label": "A: tiled-pseudo+human, lr0=0.001",
+      "lr0": 0.001,
+      "init_weights": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+      "dataset_yaml": "D:\\XHHinfo\\tmp\\container_supervised_r744\\dataset_tiled_pseudo\\data.yaml",
+      "epochs": 30,
+      "imgsz": 640,
+      "batch": 8,
+      "device": "cpu",
+      "workers": 0,
+      "seed": 0,
+      "deterministic": true,
+      "amp": false,
+      "patience": 100,
+      "plots": false,
+      "cache": false,
+      "torch_num_threads": 12,
+      "started_at": "2026-12-19T19:04:42+08:00",
+      "error": null,
+      "train_seconds": 695.54,
+      "save_dir": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30",
+      "finished_at": "2026-12-19T19:16:17+08:00",
+      "results_csv": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\results.csv",
+      "args_yaml": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\args.yaml",
+      "best_pt": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\weights\\best.pt",
+      "best_exists": true,
+      "best_bytes": 19175130,
+      "best_sha256": "d24c169a18e4111862358c0e6f1e9a4255ea01ac88319802ce01cd8228bc0308",
+      "last_pt": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\weights\\last.pt",
+      "last_exists": true,
+      "last_bytes": 19175130,
+      "last_sha256": "3853d679b0ac7c0ede76baf7965b0b559bbf8994f921f407d6f5618985ef8dde",
+      "results_history": {
+        "rows": 30,
+        "series": [
+          {
+            "epoch": 1.0,
+            "time": 23.0797,
+            "metrics/precision(B)": 0.38107,
+            "metrics/recall(B)": 0.6,
+            "metrics/mAP50(B)": 0.51484,
+            "metrics/mAP50-95(B)": 0.29956,
+            "fitness_proxy": 0.321088
+          },
+          {
+            "epoch": 2.0,
+            "time": 44.5222,
+            "metrics/precision(B)": 0.29226,
+            "metrics/recall(B)": 0.65,
+            "metrics/mAP50(B)": 0.54754,
+            "metrics/mAP50-95(B)": 0.20534,
+            "fitness_proxy": 0.23956
+          },
+          {
+            "epoch": 3.0,
+            "time": 63.8873,
+            "metrics/precision(B)": 0.29226,
+            "metrics/recall(B)": 0.65,
+            "metrics/mAP50(B)": 0.54754,
+            "metrics/mAP50-95(B)": 0.20534,
+            "fitness_proxy": 0.23956
+          },
+          {
+            "epoch": 4.0,
+            "time": 83.8972,
+            "metrics/precision(B)": 0.18794,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08082,
+            "metrics/mAP50-95(B)": 0.02199,
+            "fitness_proxy": 0.027873
+          },
+          {
+            "epoch": 5.0,
+            "time": 103.248,
+            "metrics/precision(B)": 0.18794,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08082,
+            "metrics/mAP50-95(B)": 0.02199,
+            "fitness_proxy": 0.027873
+          },
+          {
+            "epoch": 6.0,
+            "time": 122.651,
+            "metrics/precision(B)": 0.03787,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.01256,
+            "metrics/mAP50-95(B)": 0.00325,
+            "fitness_proxy": 0.004181
+          },
+          {
+            "epoch": 7.0,
+            "time": 141.452,
+            "metrics/precision(B)": 0.03787,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.01256,
+            "metrics/mAP50-95(B)": 0.00325,
+            "fitness_proxy": 0.004181
+          },
+          {
+            "epoch": 8.0,
+            "time": 160.717,
+            "metrics/precision(B)": 0.00867,
+            "metrics/recall(B)": 0.3,
+            "metrics/mAP50(B)": 0.00465,
+            "metrics/mAP50-95(B)": 0.0017,
+            "fitness_proxy": 0.001995
+          },
+          {
+            "epoch": 9.0,
+            "time": 180.172,
+            "metrics/precision(B)": 0.00867,
+            "metrics/recall(B)": 0.3,
+            "metrics/mAP50(B)": 0.00465,
+            "metrics/mAP50-95(B)": 0.0017,
+            "fitness_proxy": 0.001995
+          },
+          {
+            "epoch": 10.0,
+            "time": 200.676,
+            "metrics/precision(B)": 0.00259,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00198,
+            "metrics/mAP50-95(B)": 0.0004,
+            "fitness_proxy": 0.000558
+          },
+          {
+            "epoch": 11.0,
+            "time": 221.234,
+            "metrics/precision(B)": 0.00259,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00198,
+            "metrics/mAP50-95(B)": 0.0004,
+            "fitness_proxy": 0.000558
+          },
+          {
+            "epoch": 12.0,
+            "time": 242.023,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 13.0,
+            "time": 261.968,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 14.0,
+            "time": 281.166,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 15.0,
+            "time": 300.762,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 16.0,
+            "time": 322.167,
+            "metrics/precision(B)": 0.00315,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00019,
+            "metrics/mAP50-95(B)": 7e-05,
+            "fitness_proxy": 8.2e-05
+          },
+          {
+            "epoch": 17.0,
+            "time": 342.179,
+            "metrics/precision(B)": 0.00315,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00019,
+            "metrics/mAP50-95(B)": 7e-05,
+            "fitness_proxy": 8.2e-05
+          },
+          {
+            "epoch": 18.0,
+            "time": 362.676,
+            "metrics/precision(B)": 0.00178,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.0007,
+            "metrics/mAP50-95(B)": 0.00022,
+            "fitness_proxy": 0.000268
+          },
+          {
+            "epoch": 19.0,
+            "time": 381.734,
+            "metrics/precision(B)": 0.00178,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.0007,
+            "metrics/mAP50-95(B)": 0.00022,
+            "fitness_proxy": 0.000268
+          },
+          {
+            "epoch": 20.0,
+            "time": 400.839,
+            "metrics/precision(B)": 0.00417,
+            "metrics/recall(B)": 0.25,
+            "metrics/mAP50(B)": 0.00135,
+            "metrics/mAP50-95(B)": 0.00042,
+            "fitness_proxy": 0.000513
+          },
+          {
+            "epoch": 21.0,
+            "time": 420.098,
+            "metrics/precision(B)": 0.00417,
+            "metrics/recall(B)": 0.25,
+            "metrics/mAP50(B)": 0.00135,
+            "metrics/mAP50-95(B)": 0.00042,
+            "fitness_proxy": 0.000513
+          },
+          {
+            "epoch": 22.0,
+            "time": 440.78,
+            "metrics/precision(B)": 0.0075,
+            "metrics/recall(B)": 0.45,
+            "metrics/mAP50(B)": 0.01439,
+            "metrics/mAP50-95(B)": 0.00622,
+            "fitness_proxy": 0.007037
+          },
+          {
+            "epoch": 23.0,
+            "time": 464.967,
+            "metrics/precision(B)": 0.0075,
+            "metrics/recall(B)": 0.45,
+            "metrics/mAP50(B)": 0.01439,
+            "metrics/mAP50-95(B)": 0.00622,
+            "fitness_proxy": 0.007037
+          },
+          {
+            "epoch": 24.0,
+            "time": 512.925,
+            "metrics/precision(B)": 0.07803,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08346,
+            "metrics/mAP50-95(B)": 0.05148,
+            "fitness_proxy": 0.054678
+          },
+          {
+            "epoch": 25.0,
+            "time": 544.728,
+            "metrics/precision(B)": 0.07803,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08346,
+            "metrics/mAP50-95(B)": 0.05148,
+            "fitness_proxy": 0.054678
+          },
+          {
+            "epoch": 26.0,
+            "time": 565.788,
+            "metrics/precision(B)": 1.0,
+            "metrics/recall(B)": 0.13117,
+            "metrics/mAP50(B)": 0.21736,
+            "metrics/mAP50-95(B)": 0.08968,
+            "fitness_proxy": 0.102448
+          },
+          {
+            "epoch": 27.0,
+            "time": 593.939,
+            "metrics/precision(B)": 1.0,
+            "metrics/recall(B)": 0.13117,
+            "metrics/mAP50(B)": 0.21736,
+            "metrics/mAP50-95(B)": 0.08968,
+            "fitness_proxy": 0.102448
+          },
+          {
+            "epoch": 28.0,
+            "time": 639.654,
+            "metrics/precision(B)": 0.81813,
+            "metrics/recall(B)": 0.2272,
+            "metrics/mAP50(B)": 0.41316,
+            "metrics/mAP50-95(B)": 0.221,
+            "fitness_proxy": 0.240216
+          },
+          {
+            "epoch": 29.0,
+            "time": 663.641,
+            "metrics/precision(B)": 0.81813,
+            "metrics/recall(B)": 0.2272,
+            "metrics/mAP50(B)": 0.41316,
+            "metrics/mAP50-95(B)": 0.221,
+            "fitness_proxy": 0.240216
+          },
+          {
+            "epoch": 30.0,
+            "time": 682.407,
+            "metrics/precision(B)": 0.73884,
+            "metrics/recall(B)": 0.35,
+            "metrics/mAP50(B)": 0.49479,
+            "metrics/mAP50-95(B)": 0.27271,
+            "fitness_proxy": 0.294918
+          }
+        ],
+        "final_row": {
+          "epoch": 30.0,
+          "time": 682.407,
+          "metrics/precision(B)": 0.73884,
+          "metrics/recall(B)": 0.35,
+          "metrics/mAP50(B)": 0.49479,
+          "metrics/mAP50-95(B)": 0.27271,
+          "fitness_proxy": 0.294918
+        },
+        "best_proxy_row": {
+          "epoch": 1.0,
+          "time": 23.0797,
+          "metrics/precision(B)": 0.38107,
+          "metrics/recall(B)": 0.6,
+          "metrics/mAP50(B)": 0.51484,
+          "metrics/mAP50-95(B)": 0.29956,
+          "fitness_proxy": 0.321088
+        },
+        "best_proxy_epochs": [
+          1
+        ],
+        "fitness_proxy_definition": "0.1*mAP50 + 0.9*mAP50-95 on Ultralytics' own val (proxy only; results.csv has no fitness column)",
+        "note": "Ultralytics self-reported val metrics use its own conf/NMS protocol, not this report's object-level metrics; use only as a training-dynamics diagnostic."
+      },
+      "args_yaml_values": {
+        "lr0": "0.001",
+        "lrf": "0.01",
+        "optimizer": "auto",
+        "mosaic": "1.0",
+        "close_mosaic": "10",
+        "epochs": "30",
+        "imgsz": "640",
+        "batch": "8",
+        "seed": "0"
+      }
+    },
+    "B": {
+      "config_key": "B",
+      "name": "student2_B_tiled_human_lr1e-2_e30",
+      "label": "B: tiled-pseudo+human, lr0=0.01 (default)",
+      "lr0": 0.01,
+      "init_weights": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+      "dataset_yaml": "D:\\XHHinfo\\tmp\\container_supervised_r744\\dataset_tiled_pseudo\\data.yaml",
+      "epochs": 30,
+      "imgsz": 640,
+      "batch": 8,
+      "device": "cpu",
+      "workers": 0,
+      "seed": 0,
+      "deterministic": true,
+      "amp": false,
+      "patience": 100,
+      "plots": false,
+      "cache": false,
+      "torch_num_threads": 12,
+      "started_at": "2026-12-19T19:04:42+08:00",
+      "error": null,
+      "train_seconds": 691.75,
+      "save_dir": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30",
+      "finished_at": "2026-12-19T19:16:14+08:00",
+      "results_csv": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\results.csv",
+      "args_yaml": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\args.yaml",
+      "best_pt": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\weights\\best.pt",
+      "best_exists": true,
+      "best_bytes": 19175130,
+      "best_sha256": "8ba8fec75fac4cb48c80ca9965ea89f5363db21743499bdf800a3230650db17d",
+      "last_pt": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\weights\\last.pt",
+      "last_exists": true,
+      "last_bytes": 19175130,
+      "last_sha256": "4d3c805de284ee222e9ba02c92e2c9d629cb4d06a56a4984ac671ac064f39c99",
+      "results_history": {
+        "rows": 30,
+        "series": [
+          {
+            "epoch": 1.0,
+            "time": 20.0696,
+            "metrics/precision(B)": 0.38107,
+            "metrics/recall(B)": 0.6,
+            "metrics/mAP50(B)": 0.51484,
+            "metrics/mAP50-95(B)": 0.29956,
+            "fitness_proxy": 0.321088
+          },
+          {
+            "epoch": 2.0,
+            "time": 43.8253,
+            "metrics/precision(B)": 0.29226,
+            "metrics/recall(B)": 0.65,
+            "metrics/mAP50(B)": 0.54754,
+            "metrics/mAP50-95(B)": 0.20534,
+            "fitness_proxy": 0.23956
+          },
+          {
+            "epoch": 3.0,
+            "time": 63.2371,
+            "metrics/precision(B)": 0.29226,
+            "metrics/recall(B)": 0.65,
+            "metrics/mAP50(B)": 0.54754,
+            "metrics/mAP50-95(B)": 0.20534,
+            "fitness_proxy": 0.23956
+          },
+          {
+            "epoch": 4.0,
+            "time": 83.8078,
+            "metrics/precision(B)": 0.18794,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08082,
+            "metrics/mAP50-95(B)": 0.02199,
+            "fitness_proxy": 0.027873
+          },
+          {
+            "epoch": 5.0,
+            "time": 103.247,
+            "metrics/precision(B)": 0.18794,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08082,
+            "metrics/mAP50-95(B)": 0.02199,
+            "fitness_proxy": 0.027873
+          },
+          {
+            "epoch": 6.0,
+            "time": 122.496,
+            "metrics/precision(B)": 0.03787,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.01256,
+            "metrics/mAP50-95(B)": 0.00325,
+            "fitness_proxy": 0.004181
+          },
+          {
+            "epoch": 7.0,
+            "time": 141.848,
+            "metrics/precision(B)": 0.03787,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.01256,
+            "metrics/mAP50-95(B)": 0.00325,
+            "fitness_proxy": 0.004181
+          },
+          {
+            "epoch": 8.0,
+            "time": 160.372,
+            "metrics/precision(B)": 0.00867,
+            "metrics/recall(B)": 0.3,
+            "metrics/mAP50(B)": 0.00465,
+            "metrics/mAP50-95(B)": 0.0017,
+            "fitness_proxy": 0.001995
+          },
+          {
+            "epoch": 9.0,
+            "time": 179.549,
+            "metrics/precision(B)": 0.00867,
+            "metrics/recall(B)": 0.3,
+            "metrics/mAP50(B)": 0.00465,
+            "metrics/mAP50-95(B)": 0.0017,
+            "fitness_proxy": 0.001995
+          },
+          {
+            "epoch": 10.0,
+            "time": 200.06,
+            "metrics/precision(B)": 0.00259,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00198,
+            "metrics/mAP50-95(B)": 0.0004,
+            "fitness_proxy": 0.000558
+          },
+          {
+            "epoch": 11.0,
+            "time": 220.547,
+            "metrics/precision(B)": 0.00259,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00198,
+            "metrics/mAP50-95(B)": 0.0004,
+            "fitness_proxy": 0.000558
+          },
+          {
+            "epoch": 12.0,
+            "time": 241.251,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 13.0,
+            "time": 261.602,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 14.0,
+            "time": 280.963,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 15.0,
+            "time": 300.284,
+            "metrics/precision(B)": 0.0,
+            "metrics/recall(B)": 0.0,
+            "metrics/mAP50(B)": 0.0,
+            "metrics/mAP50-95(B)": 0.0,
+            "fitness_proxy": 0.0
+          },
+          {
+            "epoch": 16.0,
+            "time": 321.188,
+            "metrics/precision(B)": 0.00315,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00019,
+            "metrics/mAP50-95(B)": 7e-05,
+            "fitness_proxy": 8.2e-05
+          },
+          {
+            "epoch": 17.0,
+            "time": 341.617,
+            "metrics/precision(B)": 0.00315,
+            "metrics/recall(B)": 0.05,
+            "metrics/mAP50(B)": 0.00019,
+            "metrics/mAP50-95(B)": 7e-05,
+            "fitness_proxy": 8.2e-05
+          },
+          {
+            "epoch": 18.0,
+            "time": 361.835,
+            "metrics/precision(B)": 0.00178,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.0007,
+            "metrics/mAP50-95(B)": 0.00022,
+            "fitness_proxy": 0.000268
+          },
+          {
+            "epoch": 19.0,
+            "time": 381.371,
+            "metrics/precision(B)": 0.00178,
+            "metrics/recall(B)": 0.1,
+            "metrics/mAP50(B)": 0.0007,
+            "metrics/mAP50-95(B)": 0.00022,
+            "fitness_proxy": 0.000268
+          },
+          {
+            "epoch": 20.0,
+            "time": 400.379,
+            "metrics/precision(B)": 0.00417,
+            "metrics/recall(B)": 0.25,
+            "metrics/mAP50(B)": 0.00135,
+            "metrics/mAP50-95(B)": 0.00042,
+            "fitness_proxy": 0.000513
+          },
+          {
+            "epoch": 21.0,
+            "time": 420.041,
+            "metrics/precision(B)": 0.00417,
+            "metrics/recall(B)": 0.25,
+            "metrics/mAP50(B)": 0.00135,
+            "metrics/mAP50-95(B)": 0.00042,
+            "fitness_proxy": 0.000513
+          },
+          {
+            "epoch": 22.0,
+            "time": 440.066,
+            "metrics/precision(B)": 0.0075,
+            "metrics/recall(B)": 0.45,
+            "metrics/mAP50(B)": 0.01439,
+            "metrics/mAP50-95(B)": 0.00622,
+            "fitness_proxy": 0.007037
+          },
+          {
+            "epoch": 23.0,
+            "time": 462.995,
+            "metrics/precision(B)": 0.0075,
+            "metrics/recall(B)": 0.45,
+            "metrics/mAP50(B)": 0.01439,
+            "metrics/mAP50-95(B)": 0.00622,
+            "fitness_proxy": 0.007037
+          },
+          {
+            "epoch": 24.0,
+            "time": 501.813,
+            "metrics/precision(B)": 0.07803,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08346,
+            "metrics/mAP50-95(B)": 0.05148,
+            "fitness_proxy": 0.054678
+          },
+          {
+            "epoch": 25.0,
+            "time": 543.876,
+            "metrics/precision(B)": 0.07803,
+            "metrics/recall(B)": 0.15,
+            "metrics/mAP50(B)": 0.08346,
+            "metrics/mAP50-95(B)": 0.05148,
+            "fitness_proxy": 0.054678
+          },
+          {
+            "epoch": 26.0,
+            "time": 564.861,
+            "metrics/precision(B)": 1.0,
+            "metrics/recall(B)": 0.13117,
+            "metrics/mAP50(B)": 0.21736,
+            "metrics/mAP50-95(B)": 0.08968,
+            "fitness_proxy": 0.102448
+          },
+          {
+            "epoch": 27.0,
+            "time": 585.341,
+            "metrics/precision(B)": 1.0,
+            "metrics/recall(B)": 0.13117,
+            "metrics/mAP50(B)": 0.21736,
+            "metrics/mAP50-95(B)": 0.08968,
+            "fitness_proxy": 0.102448
+          },
+          {
+            "epoch": 28.0,
+            "time": 628.213,
+            "metrics/precision(B)": 0.81813,
+            "metrics/recall(B)": 0.2272,
+            "metrics/mAP50(B)": 0.41316,
+            "metrics/mAP50-95(B)": 0.221,
+            "fitness_proxy": 0.240216
+          },
+          {
+            "epoch": 29.0,
+            "time": 662.61,
+            "metrics/precision(B)": 0.81813,
+            "metrics/recall(B)": 0.2272,
+            "metrics/mAP50(B)": 0.41316,
+            "metrics/mAP50-95(B)": 0.221,
+            "fitness_proxy": 0.240216
+          },
+          {
+            "epoch": 30.0,
+            "time": 684.111,
+            "metrics/precision(B)": 0.73884,
+            "metrics/recall(B)": 0.35,
+            "metrics/mAP50(B)": 0.49479,
+            "metrics/mAP50-95(B)": 0.27271,
+            "fitness_proxy": 0.294918
+          }
+        ],
+        "final_row": {
+          "epoch": 30.0,
+          "time": 684.111,
+          "metrics/precision(B)": 0.73884,
+          "metrics/recall(B)": 0.35,
+          "metrics/mAP50(B)": 0.49479,
+          "metrics/mAP50-95(B)": 0.27271,
+          "fitness_proxy": 0.294918
+        },
+        "best_proxy_row": {
+          "epoch": 1.0,
+          "time": 20.0696,
+          "metrics/precision(B)": 0.38107,
+          "metrics/recall(B)": 0.6,
+          "metrics/mAP50(B)": 0.51484,
+          "metrics/mAP50-95(B)": 0.29956,
+          "fitness_proxy": 0.321088
+        },
+        "best_proxy_epochs": [
+          1
+        ],
+        "fitness_proxy_definition": "0.1*mAP50 + 0.9*mAP50-95 on Ultralytics' own val (proxy only; results.csv has no fitness column)",
+        "note": "Ultralytics self-reported val metrics use its own conf/NMS protocol, not this report's object-level metrics; use only as a training-dynamics diagnostic."
+      },
+      "args_yaml_values": {
+        "lr0": "0.01",
+        "lrf": "0.01",
+        "optimizer": "auto",
+        "mosaic": "1.0",
+        "close_mosaic": "10",
+        "epochs": "30",
+        "imgsz": "640",
+        "batch": "8",
+        "seed": "0"
+      }
+    }
+  },
+  "evaluation_protocol": {
+    "val_ids": [
+      "#25",
+      "#22",
+      "#45",
+      "#14"
+    ],
+    "val_images": 4,
+    "val_gt_boxes": 20,
+    "val_missing_unboxed_reported": 4,
+    "missing_unboxed_note": "human reported missing unboxed containers are ignored in P/R/AP; #22 only (4); sensitivity recall reported separately",
+    "iou_match": 0.5,
+    "iou_nms": 0.5,
+    "conf_floor": 0.01,
+    "conf_op": 0.25,
+    "imgsz": 640,
+    "max_det": 300,
+    "baseline_proxy_classes": [
+      "bottle",
+      "cup",
+      "wine glass"
+    ],
+    "ap": "single class AP50: 101-point interpolated over post-NMS detections at conf>=0.01, sorted by confidence; per-image greedy matching at IoU>=0.5",
+    "threshold_sweep": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ],
+    "best_pt_note": "Ultralytics best.pt is selected by fitness on the SAME human val (optimistic); last.pt also reported."
+  },
+  "results": {
+    "coco_s": {
+      "operating_threshold": 0.25,
+      "ap_floor": 0.01,
+      "iou_threshold": 0.5,
+      "images": 4,
+      "gt_boxes": 20,
+      "pred_boxes": 13,
+      "tp": 12,
+      "fp": 1,
+      "fn": 8,
+      "duplicate_fps": 0,
+      "precision": 0.9231,
+      "recall": 0.6,
+      "f1": 0.7273,
+      "ap50": 0.8942,
+      "mAP50": 0.8942,
+      "ap50_allpoint": 0.8931,
+      "missing_unboxed_reported": 4,
+      "sensitivity_recall_if_reported_missing_all_fn": 0.5,
+      "per_image": [
+        {
+          "contact_index": "#14",
+          "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+          "gt_confirmed_boxes": 3,
+          "gt_box_ids": [
+            1,
+            2,
+            4
+          ],
+          "pred_boxes": 3,
+          "tp": 2,
+          "fp": 1,
+          "fn": 1,
+          "duplicate_fps": 0,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.39797,
+              "iou": 0.9717,
+              "pred_xyxy": [
+                116.55,
+                97.36,
+                148.8,
+                179.07
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.32973,
+              "iou": 0.6479,
+              "pred_xyxy": [
+                363.54,
+                104.73,
+                420.83,
+                262.91
+              ],
+              "pred_cls": "bottle"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.47046,
+              "pred_xyxy": [
+                230.12,
+                0.49,
+                301.46,
+                139.47
+              ],
+              "pred_cls": "bottle",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": [
+            4
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.8553,
+              "iou": 0.9994,
+              "pred_xyxy": [
+                156.93,
+                78.39,
+                244.6,
+                247.56
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.77709,
+              "iou": 0.9848,
+              "pred_xyxy": [
+                221.32,
+                112.34,
+                313.57,
+                260.6
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 3,
+              "pred_conf": 0.77538,
+              "iou": 0.9991,
+              "pred_xyxy": [
+                80.53,
+                73.06,
+                175.67,
+                235.79
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.67261,
+              "iou": 0.9992,
+              "pred_xyxy": [
+                294.0,
+                130.76,
+                371.07,
+                266.38
+              ],
+              "pred_cls": "bottle"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            5
+          ]
+        },
+        {
+          "contact_index": "#25",
+          "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+          "gt_confirmed_boxes": 7,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pred_boxes": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 5,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2857,
+          "f1": 0.4444,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.73072,
+              "iou": 0.97,
+              "pred_xyxy": [
+                147.88,
+                226.13,
+                184.72,
+                318.9
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.48238,
+              "iou": 0.9355,
+              "pred_xyxy": [
+                359.27,
+                140.51,
+                388.02,
+                195.27
+              ],
+              "pred_cls": "bottle"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "contact_index": "#45",
+          "image": "ehs_045_upc_202510_p02_003.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.66455,
+              "iou": 0.9582,
+              "pred_xyxy": [
+                194.01,
+                193.49,
+                259.74,
+                274.85
+              ],
+              "pred_cls": "cup"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.65144,
+              "iou": 0.999,
+              "pred_xyxy": [
+                105.72,
+                156.58,
+                184.66,
+                312.61
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.47736,
+              "iou": 0.9651,
+              "pred_xyxy": [
+                0.08,
+                201.01,
+                28.03,
+                290.79
+              ],
+              "pred_cls": "cup"
+            },
+            {
+              "gt_box_id": 3,
+              "pred_conf": 0.29085,
+              "iou": 0.9849,
+              "pred_xyxy": [
+                162.48,
+                150.92,
+                209.43,
+                220.21
+              ],
+              "pred_cls": "cup"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            5
+          ]
+        }
+      ],
+      "conf001_pred_boxes": 55,
+      "conf001_tp": 19,
+      "conf001_fp": 36,
+      "threshold_sweep": {
+        "0.05": {
+          "conf_threshold": 0.05,
+          "pred_boxes": 28,
+          "tp": 19,
+          "fp": 9,
+          "fn": 1,
+          "duplicate_fps": 0,
+          "precision": 0.6786,
+          "recall": 0.95,
+          "f1": 0.7917
+        },
+        "0.10": {
+          "conf_threshold": 0.1,
+          "pred_boxes": 22,
+          "tp": 18,
+          "fp": 4,
+          "fn": 2,
+          "duplicate_fps": 0,
+          "precision": 0.8182,
+          "recall": 0.9,
+          "f1": 0.8571
+        },
+        "0.15": {
+          "conf_threshold": 0.15,
+          "pred_boxes": 16,
+          "tp": 14,
+          "fp": 2,
+          "fn": 6,
+          "duplicate_fps": 0,
+          "precision": 0.875,
+          "recall": 0.7,
+          "f1": 0.7778
+        },
+        "0.20": {
+          "conf_threshold": 0.2,
+          "pred_boxes": 14,
+          "tp": 13,
+          "fp": 1,
+          "fn": 7,
+          "duplicate_fps": 0,
+          "precision": 0.9286,
+          "recall": 0.65,
+          "f1": 0.7647
+        },
+        "0.25": {
+          "conf_threshold": 0.25,
+          "pred_boxes": 13,
+          "tp": 12,
+          "fp": 1,
+          "fn": 8,
+          "duplicate_fps": 0,
+          "precision": 0.9231,
+          "recall": 0.6,
+          "f1": 0.7273
+        },
+        "0.30": {
+          "conf_threshold": 0.3,
+          "pred_boxes": 12,
+          "tp": 11,
+          "fp": 1,
+          "fn": 9,
+          "duplicate_fps": 0,
+          "precision": 0.9167,
+          "recall": 0.55,
+          "f1": 0.6875
+        },
+        "0.35": {
+          "conf_threshold": 0.35,
+          "pred_boxes": 11,
+          "tp": 10,
+          "fp": 1,
+          "fn": 10,
+          "duplicate_fps": 0,
+          "precision": 0.9091,
+          "recall": 0.5,
+          "f1": 0.6452
+        },
+        "0.40": {
+          "conf_threshold": 0.4,
+          "pred_boxes": 10,
+          "tp": 9,
+          "fp": 1,
+          "fn": 11,
+          "duplicate_fps": 0,
+          "precision": 0.9,
+          "recall": 0.45,
+          "f1": 0.6
+        },
+        "0.50": {
+          "conf_threshold": 0.5,
+          "pred_boxes": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 13,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.35,
+          "f1": 0.5185
+        },
+        "0.60": {
+          "conf_threshold": 0.6,
+          "pred_boxes": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 13,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.35,
+          "f1": 0.5185
+        },
+        "0.70": {
+          "conf_threshold": 0.7,
+          "pred_boxes": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 16,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333
+        }
+      },
+      "weights": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+      "weights_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+      "proxy_classes": [
+        "bottle",
+        "cup",
+        "wine glass"
+      ],
+      "predict_info": {
+        "predict_seconds": 2.28,
+        "conf_floor": 0.01,
+        "imgsz": 640,
+        "max_det": 300,
+        "nms_iou": 0.5,
+        "nms": "class-agnostic greedy; conf desc",
+        "class_counts_raw": {
+          "bottle": 42,
+          "cup": 17
+        }
+      }
+    },
+    "yolo11n": {
+      "operating_threshold": 0.25,
+      "ap_floor": 0.01,
+      "iou_threshold": 0.5,
+      "images": 4,
+      "gt_boxes": 20,
+      "pred_boxes": 13,
+      "tp": 13,
+      "fp": 0,
+      "fn": 7,
+      "duplicate_fps": 0,
+      "precision": 1.0,
+      "recall": 0.65,
+      "f1": 0.7879,
+      "ap50": 0.8186,
+      "mAP50": 0.8186,
+      "ap50_allpoint": 0.8168,
+      "missing_unboxed_reported": 4,
+      "sensitivity_recall_if_reported_missing_all_fn": 0.5417,
+      "per_image": [
+        {
+          "contact_index": "#14",
+          "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+          "gt_confirmed_boxes": 3,
+          "gt_box_ids": [
+            1,
+            2,
+            4
+          ],
+          "pred_boxes": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "matches": [
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.50657,
+              "iou": 0.6478,
+              "pred_xyxy": [
+                364.5,
+                105.94,
+                420.93,
+                263.33
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.33893,
+              "iou": 0.9703,
+              "pred_xyxy": [
+                156.13,
+                131.92,
+                212.79,
+                223.82
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.25952,
+              "iou": 0.943,
+              "pred_xyxy": [
+                115.68,
+                97.19,
+                149.13,
+                178.99
+              ],
+              "pred_cls": "cup"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": []
+        },
+        {
+          "contact_index": "#22",
+          "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 5,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.78776,
+              "iou": 0.9498,
+              "pred_xyxy": [
+                158.73,
+                77.74,
+                243.55,
+                250.14
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.68848,
+              "iou": 0.9728,
+              "pred_xyxy": [
+                221.09,
+                111.94,
+                313.48,
+                262.36
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.66521,
+              "iou": 0.9747,
+              "pred_xyxy": [
+                293.78,
+                129.41,
+                370.67,
+                267.37
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 3,
+              "pred_conf": 0.63051,
+              "iou": 0.8952,
+              "pred_xyxy": [
+                82.48,
+                61.75,
+                177.01,
+                237.57
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 5,
+              "pred_conf": 0.33675,
+              "iou": 0.999,
+              "pred_xyxy": [
+                366.43,
+                133.99,
+                449.96,
+                274.61
+              ],
+              "pred_cls": "bottle"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": []
+        },
+        {
+          "contact_index": "#25",
+          "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+          "gt_confirmed_boxes": 7,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pred_boxes": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 5,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2857,
+          "f1": 0.4444,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.78152,
+              "iou": 0.9432,
+              "pred_xyxy": [
+                147.72,
+                227.6,
+                185.25,
+                318.76
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.38968,
+              "iou": 0.8956,
+              "pred_xyxy": [
+                359.34,
+                137.12,
+                388.72,
+                196.11
+              ],
+              "pred_cls": "bottle"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "contact_index": "#45",
+          "image": "ehs_045_upc_202510_p02_003.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "matches": [
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.61203,
+              "iou": 0.9376,
+              "pred_xyxy": [
+                0.0,
+                200.68,
+                27.9,
+                288.06
+              ],
+              "pred_cls": "cup"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.60431,
+              "iou": 0.9684,
+              "pred_xyxy": [
+                105.92,
+                154.94,
+                183.53,
+                313.24
+              ],
+              "pred_cls": "bottle"
+            },
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.4803,
+              "iou": 0.9652,
+              "pred_xyxy": [
+                192.84,
+                194.05,
+                259.46,
+                276.61
+              ],
+              "pred_cls": "cup"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            3,
+            5
+          ]
+        }
+      ],
+      "conf001_pred_boxes": 66,
+      "conf001_tp": 18,
+      "conf001_fp": 48,
+      "threshold_sweep": {
+        "0.05": {
+          "conf_threshold": 0.05,
+          "pred_boxes": 29,
+          "tp": 17,
+          "fp": 12,
+          "fn": 3,
+          "duplicate_fps": 0,
+          "precision": 0.5862,
+          "recall": 0.85,
+          "f1": 0.6939
+        },
+        "0.10": {
+          "conf_threshold": 0.1,
+          "pred_boxes": 18,
+          "tp": 14,
+          "fp": 4,
+          "fn": 6,
+          "duplicate_fps": 0,
+          "precision": 0.7778,
+          "recall": 0.7,
+          "f1": 0.7368
+        },
+        "0.15": {
+          "conf_threshold": 0.15,
+          "pred_boxes": 16,
+          "tp": 14,
+          "fp": 2,
+          "fn": 6,
+          "duplicate_fps": 0,
+          "precision": 0.875,
+          "recall": 0.7,
+          "f1": 0.7778
+        },
+        "0.20": {
+          "conf_threshold": 0.2,
+          "pred_boxes": 14,
+          "tp": 13,
+          "fp": 1,
+          "fn": 7,
+          "duplicate_fps": 0,
+          "precision": 0.9286,
+          "recall": 0.65,
+          "f1": 0.7647
+        },
+        "0.25": {
+          "conf_threshold": 0.25,
+          "pred_boxes": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 7,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.65,
+          "f1": 0.7879
+        },
+        "0.30": {
+          "conf_threshold": 0.3,
+          "pred_boxes": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 8,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75
+        },
+        "0.35": {
+          "conf_threshold": 0.35,
+          "pred_boxes": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 10,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667
+        },
+        "0.40": {
+          "conf_threshold": 0.4,
+          "pred_boxes": 9,
+          "tp": 9,
+          "fp": 0,
+          "fn": 11,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.45,
+          "f1": 0.6207
+        },
+        "0.50": {
+          "conf_threshold": 0.5,
+          "pred_boxes": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 12,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714
+        },
+        "0.60": {
+          "conf_threshold": 0.6,
+          "pred_boxes": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 13,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.35,
+          "f1": 0.5185
+        },
+        "0.70": {
+          "conf_threshold": 0.7,
+          "pred_boxes": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 18,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.1,
+          "f1": 0.1818
+        }
+      },
+      "weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+      "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "proxy_classes": [
+        "bottle",
+        "cup",
+        "wine glass"
+      ],
+      "predict_info": {
+        "predict_seconds": 0.9,
+        "conf_floor": 0.01,
+        "imgsz": 640,
+        "max_det": 300,
+        "nms_iou": 0.5,
+        "nms": "class-agnostic greedy; conf desc",
+        "class_counts_raw": {
+          "bottle": 53,
+          "cup": 18,
+          "wine glass": 1
+        }
+      }
+    },
+    "A_best": {
+      "operating_threshold": 0.25,
+      "ap_floor": 0.01,
+      "iou_threshold": 0.5,
+      "images": 4,
+      "gt_boxes": 20,
+      "pred_boxes": 48,
+      "tp": 14,
+      "fp": 34,
+      "fn": 6,
+      "duplicate_fps": 2,
+      "precision": 0.2917,
+      "recall": 0.7,
+      "f1": 0.4118,
+      "ap50": 0.5719,
+      "mAP50": 0.5719,
+      "ap50_allpoint": 0.5676,
+      "missing_unboxed_reported": 4,
+      "sensitivity_recall_if_reported_missing_all_fn": 0.5833,
+      "per_image": [
+        {
+          "contact_index": "#14",
+          "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+          "gt_confirmed_boxes": 3,
+          "gt_box_ids": [
+            1,
+            2,
+            4
+          ],
+          "pred_boxes": 12,
+          "tp": 3,
+          "fp": 9,
+          "fn": 0,
+          "duplicate_fps": 1,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "matches": [
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.99029,
+              "iou": 0.6511,
+              "pred_xyxy": [
+                364.59,
+                107.98,
+                420.36,
+                263.32
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.67135,
+              "iou": 0.5183,
+              "pred_xyxy": [
+                121.17,
+                129.19,
+                148.34,
+                179.26
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.35727,
+              "iou": 0.8717,
+              "pred_xyxy": [
+                161.1,
+                134.4,
+                212.54,
+                224.53
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.47757,
+              "pred_xyxy": [
+                221.04,
+                1.6,
+                296.98,
+                138.93
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.42752,
+              "pred_xyxy": [
+                117.68,
+                96.68,
+                147.19,
+                143.15
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.5207,
+              "duplicate_of_matched_gt": true
+            },
+            {
+              "pred_conf": 0.41963,
+              "pred_xyxy": [
+                269.75,
+                87.5,
+                291.46,
+                135.68
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.39378,
+              "pred_xyxy": [
+                183.87,
+                98.68,
+                223.22,
+                134.97
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0202,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.38317,
+              "pred_xyxy": [
+                244.92,
+                93.47,
+                291.33,
+                139.24
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.37388,
+              "pred_xyxy": [
+                0.22,
+                190.53,
+                39.57,
+                229.26
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.31508,
+              "pred_xyxy": [
+                217.38,
+                1.74,
+                375.11,
+                141.62
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.28248,
+              "pred_xyxy": [
+                343.58,
+                97.7,
+                356.66,
+                127.07
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.26571,
+              "pred_xyxy": [
+                359.9,
+                114.45,
+                378.25,
+                138.7
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": []
+        },
+        {
+          "contact_index": "#22",
+          "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 8,
+          "tp": 4,
+          "fp": 4,
+          "fn": 1,
+          "duplicate_fps": 1,
+          "precision": 0.5,
+          "recall": 0.8,
+          "f1": 0.6154,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.99655,
+              "iou": 0.8819,
+              "pred_xyxy": [
+                162.94,
+                77.8,
+                241.81,
+                250.71
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 3,
+              "pred_conf": 0.95761,
+              "iou": 0.8602,
+              "pred_xyxy": [
+                86.06,
+                75.95,
+                170.37,
+                237.92
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.78901,
+              "iou": 0.8205,
+              "pred_xyxy": [
+                232.41,
+                114.2,
+                310.58,
+                259.19
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.41553,
+              "iou": 0.9417,
+              "pred_xyxy": [
+                295.12,
+                131.75,
+                369.37,
+                268.58
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.70626,
+              "pred_xyxy": [
+                173.78,
+                100.48,
+                309.82,
+                265.11
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.5754,
+              "duplicate_of_matched_gt": true
+            },
+            {
+              "pred_conf": 0.35091,
+              "pred_xyxy": [
+                228.11,
+                56.83,
+                259.68,
+                149.83
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0761,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.33546,
+              "pred_xyxy": [
+                30.64,
+                5.75,
+                547.56,
+                333.24
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0915,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.25101,
+              "pred_xyxy": [
+                390.03,
+                81.46,
+                418.54,
+                104.71
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": [
+            5
+          ]
+        },
+        {
+          "contact_index": "#25",
+          "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+          "gt_confirmed_boxes": 7,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pred_boxes": 23,
+          "tp": 6,
+          "fp": 17,
+          "fn": 1,
+          "duplicate_fps": 0,
+          "precision": 0.2609,
+          "recall": 0.8571,
+          "f1": 0.4,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.62138,
+              "iou": 0.9465,
+              "pred_xyxy": [
+                148.11,
+                226.23,
+                184.64,
+                321.52
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.6027,
+              "iou": 0.6653,
+              "pred_xyxy": [
+                359.32,
+                122.52,
+                387.81,
+                201.64
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 5,
+              "pred_conf": 0.55523,
+              "iou": 0.7168,
+              "pred_xyxy": [
+                459.82,
+                214.4,
+                483.77,
+                258.94
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.55164,
+              "iou": 0.8741,
+              "pred_xyxy": [
+                478.88,
+                212.9,
+                503.59,
+                256.71
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 3,
+              "pred_conf": 0.5046,
+              "iou": 0.9345,
+              "pred_xyxy": [
+                280.2,
+                249.41,
+                294.21,
+                305.23
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 6,
+              "pred_conf": 0.30293,
+              "iou": 0.7565,
+              "pred_xyxy": [
+                370.48,
+                231.02,
+                390.94,
+                271.38
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.79718,
+              "pred_xyxy": [
+                192.79,
+                227.59,
+                258.71,
+                311.03
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.74216,
+              "pred_xyxy": [
+                369.57,
+                201.23,
+                393.25,
+                272.88
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.4093,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.57192,
+              "pred_xyxy": [
+                353.88,
+                198.47,
+                372.64,
+                273.91
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.045,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.45964,
+              "pred_xyxy": [
+                381.15,
+                198.58,
+                402.86,
+                267.03
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.1598,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.45182,
+              "pred_xyxy": [
+                561.55,
+                136.25,
+                581.64,
+                245.09
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.41333,
+              "pred_xyxy": [
+                374.21,
+                55.21,
+                403.4,
+                117.1
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0531,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.40214,
+              "pred_xyxy": [
+                544.45,
+                146.68,
+                570.69,
+                245.97
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.38925,
+              "pred_xyxy": [
+                385.31,
+                117.62,
+                405.83,
+                203.43
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.054,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.3776,
+              "pred_xyxy": [
+                423.52,
+                29.21,
+                581.69,
+                342.11
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0206,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.35686,
+              "pred_xyxy": [
+                444.97,
+                53.1,
+                523.14,
+                309.37
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0509,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.34453,
+              "pred_xyxy": [
+                536.58,
+                81.47,
+                582.0,
+                329.17
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.33268,
+              "pred_xyxy": [
+                354.52,
+                196.52,
+                366.56,
+                254.65
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.31595,
+              "pred_xyxy": [
+                101.91,
+                258.81,
+                120.93,
+                325.03
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.29499,
+              "pred_xyxy": [
+                241.45,
+                240.79,
+                283.6,
+                315.22
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0481,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.27887,
+              "pred_xyxy": [
+                287.26,
+                320.77,
+                306.2,
+                347.0
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.27865,
+              "pred_xyxy": [
+                542.18,
+                188.95,
+                566.72,
+                245.64
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.27277,
+              "pred_xyxy": [
+                558.59,
+                186.28,
+                575.18,
+                244.02
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": [
+            7
+          ]
+        },
+        {
+          "contact_index": "#45",
+          "image": "ehs_045_upc_202510_p02_003.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 5,
+          "tp": 1,
+          "fp": 4,
+          "fn": 4,
+          "duplicate_fps": 0,
+          "precision": 0.2,
+          "recall": 0.2,
+          "f1": 0.2,
+          "matches": [
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.99971,
+              "iou": 0.9173,
+              "pred_xyxy": [
+                106.72,
+                162.18,
+                183.2,
+                315.45
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.41071,
+              "pred_xyxy": [
+                104.3,
+                132.52,
+                303.43,
+                312.16
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.3432,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.38181,
+              "pred_xyxy": [
+                1.53,
+                308.65,
+                68.13,
+                410.96
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.35106,
+              "pred_xyxy": [
+                5.54,
+                53.8,
+                21.89,
+                92.43
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.32331,
+              "pred_xyxy": [
+                16.35,
+                145.74,
+                27.97,
+                168.58
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": [
+            1,
+            2,
+            3,
+            5
+          ]
+        }
+      ],
+      "conf001_pred_boxes": 1181,
+      "conf001_tp": 20,
+      "conf001_fp": 1161,
+      "threshold_sweep": {
+        "0.05": {
+          "conf_threshold": 0.05,
+          "pred_boxes": 275,
+          "tp": 19,
+          "fp": 256,
+          "fn": 1,
+          "duplicate_fps": 2,
+          "precision": 0.0691,
+          "recall": 0.95,
+          "f1": 0.1288
+        },
+        "0.10": {
+          "conf_threshold": 0.1,
+          "pred_boxes": 139,
+          "tp": 17,
+          "fp": 122,
+          "fn": 3,
+          "duplicate_fps": 2,
+          "precision": 0.1223,
+          "recall": 0.85,
+          "f1": 0.2138
+        },
+        "0.15": {
+          "conf_threshold": 0.15,
+          "pred_boxes": 88,
+          "tp": 16,
+          "fp": 72,
+          "fn": 4,
+          "duplicate_fps": 2,
+          "precision": 0.1818,
+          "recall": 0.8,
+          "f1": 0.2963
+        },
+        "0.20": {
+          "conf_threshold": 0.2,
+          "pred_boxes": 63,
+          "tp": 14,
+          "fp": 49,
+          "fn": 6,
+          "duplicate_fps": 2,
+          "precision": 0.2222,
+          "recall": 0.7,
+          "f1": 0.3373
+        },
+        "0.25": {
+          "conf_threshold": 0.25,
+          "pred_boxes": 48,
+          "tp": 14,
+          "fp": 34,
+          "fn": 6,
+          "duplicate_fps": 2,
+          "precision": 0.2917,
+          "recall": 0.7,
+          "f1": 0.4118
+        },
+        "0.30": {
+          "conf_threshold": 0.3,
+          "pred_boxes": 41,
+          "tp": 14,
+          "fp": 27,
+          "fn": 6,
+          "duplicate_fps": 2,
+          "precision": 0.3415,
+          "recall": 0.7,
+          "f1": 0.459
+        },
+        "0.35": {
+          "conf_threshold": 0.35,
+          "pred_boxes": 34,
+          "tp": 13,
+          "fp": 21,
+          "fn": 7,
+          "duplicate_fps": 2,
+          "precision": 0.3824,
+          "recall": 0.65,
+          "f1": 0.4815
+        },
+        "0.40": {
+          "conf_threshold": 0.4,
+          "pred_boxes": 24,
+          "tp": 12,
+          "fp": 12,
+          "fn": 8,
+          "duplicate_fps": 2,
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1": 0.5455
+        },
+        "0.50": {
+          "conf_threshold": 0.5,
+          "pred_boxes": 15,
+          "tp": 11,
+          "fp": 4,
+          "fn": 9,
+          "duplicate_fps": 1,
+          "precision": 0.7333,
+          "recall": 0.55,
+          "f1": 0.6286
+        },
+        "0.60": {
+          "conf_threshold": 0.6,
+          "pred_boxes": 11,
+          "tp": 8,
+          "fp": 3,
+          "fn": 12,
+          "duplicate_fps": 1,
+          "precision": 0.7273,
+          "recall": 0.4,
+          "f1": 0.5161
+        },
+        "0.70": {
+          "conf_threshold": 0.7,
+          "pred_boxes": 8,
+          "tp": 5,
+          "fp": 3,
+          "fn": 15,
+          "duplicate_fps": 1,
+          "precision": 0.625,
+          "recall": 0.25,
+          "f1": 0.3571
+        }
+      },
+      "weights": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\weights\\best.pt",
+      "weights_sha256": "d24c169a18e4111862358c0e6f1e9a4255ea01ac88319802ce01cd8228bc0308",
+      "proxy_classes": null,
+      "predict_info": {
+        "predict_seconds": 0.68,
+        "conf_floor": 0.01,
+        "imgsz": 640,
+        "max_det": 300,
+        "nms_iou": 0.5,
+        "nms": "class-agnostic greedy; conf desc",
+        "class_counts_raw": {
+          "container": 1200
+        }
+      }
+    },
+    "A_last": {
+      "operating_threshold": 0.25,
+      "ap_floor": 0.01,
+      "iou_threshold": 0.5,
+      "images": 4,
+      "gt_boxes": 20,
+      "pred_boxes": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 16,
+      "duplicate_fps": 0,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333,
+      "ap50": 0.5535,
+      "mAP50": 0.5535,
+      "ap50_allpoint": 0.549,
+      "missing_unboxed_reported": 4,
+      "sensitivity_recall_if_reported_missing_all_fn": 0.1667,
+      "per_image": [
+        {
+          "contact_index": "#14",
+          "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+          "gt_confirmed_boxes": 3,
+          "gt_box_ids": [
+            1,
+            2,
+            4
+          ],
+          "pred_boxes": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.29592,
+              "iou": 0.5116,
+              "pred_xyxy": [
+                116.8,
+                97.69,
+                146.57,
+                142.95
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            2,
+            4
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333,
+          "matches": [
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.29808,
+              "iou": 0.8035,
+              "pred_xyxy": [
+                224.6,
+                132.75,
+                312.52,
+                258.99
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "contact_index": "#25",
+          "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+          "gt_confirmed_boxes": 7,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pred_boxes": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 5,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2857,
+          "f1": 0.4444,
+          "matches": [
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.36157,
+              "iou": 0.8148,
+              "pred_xyxy": [
+                480.86,
+                213.31,
+                502.72,
+                251.35
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.30337,
+              "iou": 0.8034,
+              "pred_xyxy": [
+                146.84,
+                235.59,
+                185.61,
+                315.02
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            2,
+            3,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "contact_index": "#45",
+          "image": "ehs_045_upc_202510_p02_003.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "matches": [],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "conf001_pred_boxes": 164,
+      "conf001_tp": 16,
+      "conf001_fp": 148,
+      "threshold_sweep": {
+        "0.05": {
+          "conf_threshold": 0.05,
+          "pred_boxes": 17,
+          "tp": 10,
+          "fp": 7,
+          "fn": 10,
+          "duplicate_fps": 0,
+          "precision": 0.5882,
+          "recall": 0.5,
+          "f1": 0.5405
+        },
+        "0.10": {
+          "conf_threshold": 0.1,
+          "pred_boxes": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 12,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714
+        },
+        "0.15": {
+          "conf_threshold": 0.15,
+          "pred_boxes": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 14,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.3,
+          "f1": 0.4615
+        },
+        "0.20": {
+          "conf_threshold": 0.2,
+          "pred_boxes": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 16,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333
+        },
+        "0.25": {
+          "conf_threshold": 0.25,
+          "pred_boxes": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 16,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333
+        },
+        "0.30": {
+          "conf_threshold": 0.3,
+          "pred_boxes": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 18,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.1,
+          "f1": 0.1818
+        },
+        "0.35": {
+          "conf_threshold": 0.35,
+          "pred_boxes": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 19,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.05,
+          "f1": 0.0952
+        },
+        "0.40": {
+          "conf_threshold": 0.4,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "0.50": {
+          "conf_threshold": 0.5,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "0.60": {
+          "conf_threshold": 0.6,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "0.70": {
+          "conf_threshold": 0.7,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "weights": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\weights\\last.pt",
+      "weights_sha256": "3853d679b0ac7c0ede76baf7965b0b559bbf8994f921f407d6f5618985ef8dde",
+      "proxy_classes": null,
+      "predict_info": {
+        "predict_seconds": 0.57,
+        "conf_floor": 0.01,
+        "imgsz": 640,
+        "max_det": 300,
+        "nms_iou": 0.5,
+        "nms": "class-agnostic greedy; conf desc",
+        "class_counts_raw": {
+          "container": 169
+        }
+      }
+    },
+    "B_best": {
+      "operating_threshold": 0.25,
+      "ap_floor": 0.01,
+      "iou_threshold": 0.5,
+      "images": 4,
+      "gt_boxes": 20,
+      "pred_boxes": 48,
+      "tp": 14,
+      "fp": 34,
+      "fn": 6,
+      "duplicate_fps": 2,
+      "precision": 0.2917,
+      "recall": 0.7,
+      "f1": 0.4118,
+      "ap50": 0.5719,
+      "mAP50": 0.5719,
+      "ap50_allpoint": 0.5676,
+      "missing_unboxed_reported": 4,
+      "sensitivity_recall_if_reported_missing_all_fn": 0.5833,
+      "per_image": [
+        {
+          "contact_index": "#14",
+          "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+          "gt_confirmed_boxes": 3,
+          "gt_box_ids": [
+            1,
+            2,
+            4
+          ],
+          "pred_boxes": 12,
+          "tp": 3,
+          "fp": 9,
+          "fn": 0,
+          "duplicate_fps": 1,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "matches": [
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.99029,
+              "iou": 0.6511,
+              "pred_xyxy": [
+                364.59,
+                107.98,
+                420.36,
+                263.32
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.67135,
+              "iou": 0.5183,
+              "pred_xyxy": [
+                121.17,
+                129.19,
+                148.34,
+                179.26
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.35727,
+              "iou": 0.8717,
+              "pred_xyxy": [
+                161.1,
+                134.4,
+                212.54,
+                224.53
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.47757,
+              "pred_xyxy": [
+                221.04,
+                1.6,
+                296.98,
+                138.93
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.42752,
+              "pred_xyxy": [
+                117.68,
+                96.68,
+                147.19,
+                143.15
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.5207,
+              "duplicate_of_matched_gt": true
+            },
+            {
+              "pred_conf": 0.41963,
+              "pred_xyxy": [
+                269.75,
+                87.5,
+                291.46,
+                135.68
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.39378,
+              "pred_xyxy": [
+                183.87,
+                98.68,
+                223.22,
+                134.97
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0202,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.38317,
+              "pred_xyxy": [
+                244.92,
+                93.47,
+                291.33,
+                139.24
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.37388,
+              "pred_xyxy": [
+                0.22,
+                190.53,
+                39.57,
+                229.26
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.31508,
+              "pred_xyxy": [
+                217.38,
+                1.74,
+                375.11,
+                141.62
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.28248,
+              "pred_xyxy": [
+                343.58,
+                97.7,
+                356.66,
+                127.07
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.26571,
+              "pred_xyxy": [
+                359.9,
+                114.45,
+                378.25,
+                138.7
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": []
+        },
+        {
+          "contact_index": "#22",
+          "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 8,
+          "tp": 4,
+          "fp": 4,
+          "fn": 1,
+          "duplicate_fps": 1,
+          "precision": 0.5,
+          "recall": 0.8,
+          "f1": 0.6154,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.99655,
+              "iou": 0.8819,
+              "pred_xyxy": [
+                162.94,
+                77.8,
+                241.81,
+                250.71
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 3,
+              "pred_conf": 0.95761,
+              "iou": 0.8602,
+              "pred_xyxy": [
+                86.06,
+                75.95,
+                170.37,
+                237.92
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.78901,
+              "iou": 0.8205,
+              "pred_xyxy": [
+                232.41,
+                114.2,
+                310.58,
+                259.19
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.41553,
+              "iou": 0.9417,
+              "pred_xyxy": [
+                295.12,
+                131.75,
+                369.37,
+                268.58
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.70626,
+              "pred_xyxy": [
+                173.78,
+                100.48,
+                309.82,
+                265.11
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.5754,
+              "duplicate_of_matched_gt": true
+            },
+            {
+              "pred_conf": 0.35091,
+              "pred_xyxy": [
+                228.11,
+                56.83,
+                259.68,
+                149.83
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0761,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.33546,
+              "pred_xyxy": [
+                30.64,
+                5.75,
+                547.56,
+                333.24
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0915,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.25101,
+              "pred_xyxy": [
+                390.03,
+                81.46,
+                418.54,
+                104.71
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": [
+            5
+          ]
+        },
+        {
+          "contact_index": "#25",
+          "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+          "gt_confirmed_boxes": 7,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pred_boxes": 23,
+          "tp": 6,
+          "fp": 17,
+          "fn": 1,
+          "duplicate_fps": 0,
+          "precision": 0.2609,
+          "recall": 0.8571,
+          "f1": 0.4,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.62138,
+              "iou": 0.9465,
+              "pred_xyxy": [
+                148.11,
+                226.23,
+                184.64,
+                321.52
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.6027,
+              "iou": 0.6653,
+              "pred_xyxy": [
+                359.32,
+                122.52,
+                387.81,
+                201.64
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 5,
+              "pred_conf": 0.55523,
+              "iou": 0.7168,
+              "pred_xyxy": [
+                459.82,
+                214.4,
+                483.77,
+                258.94
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.55164,
+              "iou": 0.8741,
+              "pred_xyxy": [
+                478.88,
+                212.9,
+                503.59,
+                256.71
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 3,
+              "pred_conf": 0.5046,
+              "iou": 0.9345,
+              "pred_xyxy": [
+                280.2,
+                249.41,
+                294.21,
+                305.23
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 6,
+              "pred_conf": 0.30293,
+              "iou": 0.7565,
+              "pred_xyxy": [
+                370.48,
+                231.02,
+                390.94,
+                271.38
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.79718,
+              "pred_xyxy": [
+                192.79,
+                227.59,
+                258.71,
+                311.03
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.74216,
+              "pred_xyxy": [
+                369.57,
+                201.23,
+                393.25,
+                272.88
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.4093,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.57192,
+              "pred_xyxy": [
+                353.88,
+                198.47,
+                372.64,
+                273.91
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.045,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.45964,
+              "pred_xyxy": [
+                381.15,
+                198.58,
+                402.86,
+                267.03
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.1598,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.45182,
+              "pred_xyxy": [
+                561.55,
+                136.25,
+                581.64,
+                245.09
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.41333,
+              "pred_xyxy": [
+                374.21,
+                55.21,
+                403.4,
+                117.1
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0531,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.40214,
+              "pred_xyxy": [
+                544.45,
+                146.68,
+                570.69,
+                245.97
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.38925,
+              "pred_xyxy": [
+                385.31,
+                117.62,
+                405.83,
+                203.43
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.054,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.3776,
+              "pred_xyxy": [
+                423.52,
+                29.21,
+                581.69,
+                342.11
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0206,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.35686,
+              "pred_xyxy": [
+                444.97,
+                53.1,
+                523.14,
+                309.37
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0509,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.34453,
+              "pred_xyxy": [
+                536.58,
+                81.47,
+                582.0,
+                329.17
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.33268,
+              "pred_xyxy": [
+                354.52,
+                196.52,
+                366.56,
+                254.65
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.31595,
+              "pred_xyxy": [
+                101.91,
+                258.81,
+                120.93,
+                325.03
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.29499,
+              "pred_xyxy": [
+                241.45,
+                240.79,
+                283.6,
+                315.22
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0481,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.27887,
+              "pred_xyxy": [
+                287.26,
+                320.77,
+                306.2,
+                347.0
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.27865,
+              "pred_xyxy": [
+                542.18,
+                188.95,
+                566.72,
+                245.64
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.27277,
+              "pred_xyxy": [
+                558.59,
+                186.28,
+                575.18,
+                244.02
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": [
+            7
+          ]
+        },
+        {
+          "contact_index": "#45",
+          "image": "ehs_045_upc_202510_p02_003.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 5,
+          "tp": 1,
+          "fp": 4,
+          "fn": 4,
+          "duplicate_fps": 0,
+          "precision": 0.2,
+          "recall": 0.2,
+          "f1": 0.2,
+          "matches": [
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.99971,
+              "iou": 0.9173,
+              "pred_xyxy": [
+                106.72,
+                162.18,
+                183.2,
+                315.45
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [
+            {
+              "pred_conf": 0.41071,
+              "pred_xyxy": [
+                104.3,
+                132.52,
+                303.43,
+                312.16
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.3432,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.38181,
+              "pred_xyxy": [
+                1.53,
+                308.65,
+                68.13,
+                410.96
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.35106,
+              "pred_xyxy": [
+                5.54,
+                53.8,
+                21.89,
+                92.43
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            },
+            {
+              "pred_conf": 0.32331,
+              "pred_xyxy": [
+                16.35,
+                145.74,
+                27.97,
+                168.58
+              ],
+              "pred_cls": "container",
+              "max_iou_any_gt": 0.0,
+              "duplicate_of_matched_gt": false
+            }
+          ],
+          "unmatched_gt_box_ids": [
+            1,
+            2,
+            3,
+            5
+          ]
+        }
+      ],
+      "conf001_pred_boxes": 1181,
+      "conf001_tp": 20,
+      "conf001_fp": 1161,
+      "threshold_sweep": {
+        "0.05": {
+          "conf_threshold": 0.05,
+          "pred_boxes": 275,
+          "tp": 19,
+          "fp": 256,
+          "fn": 1,
+          "duplicate_fps": 2,
+          "precision": 0.0691,
+          "recall": 0.95,
+          "f1": 0.1288
+        },
+        "0.10": {
+          "conf_threshold": 0.1,
+          "pred_boxes": 139,
+          "tp": 17,
+          "fp": 122,
+          "fn": 3,
+          "duplicate_fps": 2,
+          "precision": 0.1223,
+          "recall": 0.85,
+          "f1": 0.2138
+        },
+        "0.15": {
+          "conf_threshold": 0.15,
+          "pred_boxes": 88,
+          "tp": 16,
+          "fp": 72,
+          "fn": 4,
+          "duplicate_fps": 2,
+          "precision": 0.1818,
+          "recall": 0.8,
+          "f1": 0.2963
+        },
+        "0.20": {
+          "conf_threshold": 0.2,
+          "pred_boxes": 63,
+          "tp": 14,
+          "fp": 49,
+          "fn": 6,
+          "duplicate_fps": 2,
+          "precision": 0.2222,
+          "recall": 0.7,
+          "f1": 0.3373
+        },
+        "0.25": {
+          "conf_threshold": 0.25,
+          "pred_boxes": 48,
+          "tp": 14,
+          "fp": 34,
+          "fn": 6,
+          "duplicate_fps": 2,
+          "precision": 0.2917,
+          "recall": 0.7,
+          "f1": 0.4118
+        },
+        "0.30": {
+          "conf_threshold": 0.3,
+          "pred_boxes": 41,
+          "tp": 14,
+          "fp": 27,
+          "fn": 6,
+          "duplicate_fps": 2,
+          "precision": 0.3415,
+          "recall": 0.7,
+          "f1": 0.459
+        },
+        "0.35": {
+          "conf_threshold": 0.35,
+          "pred_boxes": 34,
+          "tp": 13,
+          "fp": 21,
+          "fn": 7,
+          "duplicate_fps": 2,
+          "precision": 0.3824,
+          "recall": 0.65,
+          "f1": 0.4815
+        },
+        "0.40": {
+          "conf_threshold": 0.4,
+          "pred_boxes": 24,
+          "tp": 12,
+          "fp": 12,
+          "fn": 8,
+          "duplicate_fps": 2,
+          "precision": 0.5,
+          "recall": 0.6,
+          "f1": 0.5455
+        },
+        "0.50": {
+          "conf_threshold": 0.5,
+          "pred_boxes": 15,
+          "tp": 11,
+          "fp": 4,
+          "fn": 9,
+          "duplicate_fps": 1,
+          "precision": 0.7333,
+          "recall": 0.55,
+          "f1": 0.6286
+        },
+        "0.60": {
+          "conf_threshold": 0.6,
+          "pred_boxes": 11,
+          "tp": 8,
+          "fp": 3,
+          "fn": 12,
+          "duplicate_fps": 1,
+          "precision": 0.7273,
+          "recall": 0.4,
+          "f1": 0.5161
+        },
+        "0.70": {
+          "conf_threshold": 0.7,
+          "pred_boxes": 8,
+          "tp": 5,
+          "fp": 3,
+          "fn": 15,
+          "duplicate_fps": 1,
+          "precision": 0.625,
+          "recall": 0.25,
+          "f1": 0.3571
+        }
+      },
+      "weights": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\weights\\best.pt",
+      "weights_sha256": "8ba8fec75fac4cb48c80ca9965ea89f5363db21743499bdf800a3230650db17d",
+      "proxy_classes": null,
+      "predict_info": {
+        "predict_seconds": 0.72,
+        "conf_floor": 0.01,
+        "imgsz": 640,
+        "max_det": 300,
+        "nms_iou": 0.5,
+        "nms": "class-agnostic greedy; conf desc",
+        "class_counts_raw": {
+          "container": 1200
+        }
+      }
+    },
+    "B_last": {
+      "operating_threshold": 0.25,
+      "ap_floor": 0.01,
+      "iou_threshold": 0.5,
+      "images": 4,
+      "gt_boxes": 20,
+      "pred_boxes": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 16,
+      "duplicate_fps": 0,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333,
+      "ap50": 0.5535,
+      "mAP50": 0.5535,
+      "ap50_allpoint": 0.549,
+      "missing_unboxed_reported": 4,
+      "sensitivity_recall_if_reported_missing_all_fn": 0.1667,
+      "per_image": [
+        {
+          "contact_index": "#14",
+          "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+          "gt_confirmed_boxes": 3,
+          "gt_box_ids": [
+            1,
+            2,
+            4
+          ],
+          "pred_boxes": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "matches": [
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.29592,
+              "iou": 0.5116,
+              "pred_xyxy": [
+                116.8,
+                97.69,
+                146.57,
+                142.95
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            2,
+            4
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333,
+          "matches": [
+            {
+              "gt_box_id": 2,
+              "pred_conf": 0.29808,
+              "iou": 0.8035,
+              "pred_xyxy": [
+                224.6,
+                132.75,
+                312.52,
+                258.99
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "contact_index": "#25",
+          "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+          "gt_confirmed_boxes": 7,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pred_boxes": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 5,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2857,
+          "f1": 0.4444,
+          "matches": [
+            {
+              "gt_box_id": 4,
+              "pred_conf": 0.36157,
+              "iou": 0.8148,
+              "pred_xyxy": [
+                480.86,
+                213.31,
+                502.72,
+                251.35
+              ],
+              "pred_cls": "container"
+            },
+            {
+              "gt_box_id": 1,
+              "pred_conf": 0.30337,
+              "iou": 0.8034,
+              "pred_xyxy": [
+                146.84,
+                235.59,
+                185.61,
+                315.02
+              ],
+              "pred_cls": "container"
+            }
+          ],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            2,
+            3,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "contact_index": "#45",
+          "image": "ehs_045_upc_202510_p02_003.jpeg",
+          "gt_confirmed_boxes": 5,
+          "gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "matches": [],
+          "false_positives": [],
+          "unmatched_gt_box_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "conf001_pred_boxes": 164,
+      "conf001_tp": 16,
+      "conf001_fp": 148,
+      "threshold_sweep": {
+        "0.05": {
+          "conf_threshold": 0.05,
+          "pred_boxes": 17,
+          "tp": 10,
+          "fp": 7,
+          "fn": 10,
+          "duplicate_fps": 0,
+          "precision": 0.5882,
+          "recall": 0.5,
+          "f1": 0.5405
+        },
+        "0.10": {
+          "conf_threshold": 0.1,
+          "pred_boxes": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 12,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714
+        },
+        "0.15": {
+          "conf_threshold": 0.15,
+          "pred_boxes": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 14,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.3,
+          "f1": 0.4615
+        },
+        "0.20": {
+          "conf_threshold": 0.2,
+          "pred_boxes": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 16,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333
+        },
+        "0.25": {
+          "conf_threshold": 0.25,
+          "pred_boxes": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 16,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333
+        },
+        "0.30": {
+          "conf_threshold": 0.3,
+          "pred_boxes": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 18,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.1,
+          "f1": 0.1818
+        },
+        "0.35": {
+          "conf_threshold": 0.35,
+          "pred_boxes": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 19,
+          "duplicate_fps": 0,
+          "precision": 1.0,
+          "recall": 0.05,
+          "f1": 0.0952
+        },
+        "0.40": {
+          "conf_threshold": 0.4,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "0.50": {
+          "conf_threshold": 0.5,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "0.60": {
+          "conf_threshold": 0.6,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "0.70": {
+          "conf_threshold": 0.7,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 20,
+          "duplicate_fps": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "weights": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\weights\\last.pt",
+      "weights_sha256": "4d3c805de284ee222e9ba02c92e2c9d629cb4d06a56a4984ac671ac064f39c99",
+      "proxy_classes": null,
+      "predict_info": {
+        "predict_seconds": 0.99,
+        "conf_floor": 0.01,
+        "imgsz": 640,
+        "max_det": 300,
+        "nms_iou": 0.5,
+        "nms": "class-agnostic greedy; conf desc",
+        "class_counts_raw": {
+          "container": 169
+        }
+      }
+    }
+  },
+  "baseline_consistency_with_prior_round": {
+    "coco_s": {
+      "reference": {
+        "tp": 12,
+        "fp": 1,
+        "fn": 8,
+        "precision": 0.9231,
+        "recall": 0.6,
+        "f1": 0.7273,
+        "mAP50": 0.8942
+      },
+      "recomputed": {
+        "tp": 12,
+        "fp": 1,
+        "fn": 8,
+        "precision": 0.9231,
+        "recall": 0.6,
+        "f1": 0.7273,
+        "mAP50": 0.8942
+      },
+      "abs_diffs": {
+        "tp": 0.0,
+        "fp": 0.0,
+        "fn": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "mAP50": 0.0
+      },
+      "matches_prior_reference": true
+    },
+    "yolo11n": {
+      "reference": {
+        "tp": 13,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.65,
+        "f1": 0.7879,
+        "mAP50": 0.8186
+      },
+      "recomputed": {
+        "tp": 13,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.65,
+        "f1": 0.7879,
+        "mAP50": 0.8186
+      },
+      "abs_diffs": {
+        "tp": 0.0,
+        "fp": 0.0,
+        "fn": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "mAP50": 0.0
+      },
+      "matches_prior_reference": true
+    }
+  },
+  "comparison": {
+    "baseline_max_mAP50": 0.8942,
+    "baseline_coco_s_precision": 0.9231,
+    "baseline_coco_s_fp": 1,
+    "prior_student_best_mAP50": 0.5441,
+    "best_student_key": "A_best",
+    "students": [
+      {
+        "key": "A_best",
+        "label": null,
+        "mAP50": 0.5719,
+        "precision": 0.2917,
+        "recall": 0.7,
+        "f1": 0.4118,
+        "tp": 14,
+        "fp": 34,
+        "fn": 6,
+        "duplicate_fps": 2,
+        "pred_boxes": 48,
+        "conf001_pred_boxes": 1181,
+        "delta_mAP50_vs_baseline_max": -0.3223,
+        "delta_precision_vs_coco_s": -0.6314,
+        "delta_recall_vs_coco_s": 0.1,
+        "delta_f1_vs_coco_s": -0.3155,
+        "delta_mAP50_vs_prior_student_pseudo": 0.0278
+      },
+      {
+        "key": "A_last",
+        "label": null,
+        "mAP50": 0.5535,
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1": 0.3333,
+        "tp": 4,
+        "fp": 0,
+        "fn": 16,
+        "duplicate_fps": 0,
+        "pred_boxes": 4,
+        "conf001_pred_boxes": 164,
+        "delta_mAP50_vs_baseline_max": -0.3407,
+        "delta_precision_vs_coco_s": 0.0769,
+        "delta_recall_vs_coco_s": -0.4,
+        "delta_f1_vs_coco_s": -0.394,
+        "delta_mAP50_vs_prior_student_pseudo": 0.0094
+      },
+      {
+        "key": "B_best",
+        "label": null,
+        "mAP50": 0.5719,
+        "precision": 0.2917,
+        "recall": 0.7,
+        "f1": 0.4118,
+        "tp": 14,
+        "fp": 34,
+        "fn": 6,
+        "duplicate_fps": 2,
+        "pred_boxes": 48,
+        "conf001_pred_boxes": 1181,
+        "delta_mAP50_vs_baseline_max": -0.3223,
+        "delta_precision_vs_coco_s": -0.6314,
+        "delta_recall_vs_coco_s": 0.1,
+        "delta_f1_vs_coco_s": -0.3155,
+        "delta_mAP50_vs_prior_student_pseudo": 0.0278
+      },
+      {
+        "key": "B_last",
+        "label": null,
+        "mAP50": 0.5535,
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1": 0.3333,
+        "tp": 4,
+        "fp": 0,
+        "fn": 16,
+        "duplicate_fps": 0,
+        "pred_boxes": 4,
+        "conf001_pred_boxes": 164,
+        "delta_mAP50_vs_baseline_max": -0.3407,
+        "delta_precision_vs_coco_s": 0.0769,
+        "delta_recall_vs_coco_s": -0.4,
+        "delta_f1_vs_coco_s": -0.394,
+        "delta_mAP50_vs_prior_student_pseudo": 0.0094
+      }
+    ],
+    "effective_distinct_configs": 1,
+    "duplicate_runs_note": "A_best==B_best and A_last==B_last on all independent metrics; self-reported per-epoch curves identical. A/B are duplicate runs of the same effective recipe (optimizer=auto -> AdamW lr=0.002), NOT two lr configs. No lr0 sensitivity conclusion is possible.",
+    "deltas_best_vs_coco_s": {
+      "mAP50": -0.3223,
+      "precision": -0.6314,
+      "recall": 0.1,
+      "f1": -0.3155,
+      "fp": 33
+    },
+    "deltas_best_vs_prior_student_human_pseudo": {
+      "mAP50": 0.0278,
+      "precision": -0.1369,
+      "recall": 0.25,
+      "f1": -0.0272,
+      "fp": 22
+    },
+    "verdict_rule": "candidate only if best student mAP50 > max(baselines, prior .8942) AND op-point precision >= COCO-s .9231 AND FP <= COCO-s 1; otherwise negative/mixed. Even a candidate is NOT acceptance and implies no default/threshold/blind change."
+  },
+  "overdetection": {
+    "A_best": {
+      "op_conf": 0.25,
+      "pred_boxes": 48,
+      "fp": 34,
+      "duplicate_fps": 2,
+      "tp": 14,
+      "precision": 0.2917,
+      "conf001_pred_boxes": 1181,
+      "conf001_fp": 1161,
+      "per_image_pred_boxes": {
+        "#14": 12,
+        "#22": 8,
+        "#25": 23,
+        "#45": 5
+      },
+      "per_image_fp": {
+        "#14": 9,
+        "#22": 4,
+        "#25": 17,
+        "#45": 4
+      },
+      "best_f1_sweep_point": {
+        "conf": 0.5,
+        "tp": 11,
+        "fp": 4,
+        "fn": 9,
+        "precision": 0.7333,
+        "recall": 0.55,
+        "f1": 0.6286,
+        "pred_boxes": 15
+      }
+    },
+    "A_last": {
+      "op_conf": 0.25,
+      "pred_boxes": 4,
+      "fp": 0,
+      "duplicate_fps": 0,
+      "tp": 4,
+      "precision": 1.0,
+      "conf001_pred_boxes": 164,
+      "conf001_fp": 148,
+      "per_image_pred_boxes": {
+        "#14": 1,
+        "#22": 1,
+        "#25": 2,
+        "#45": 0
+      },
+      "per_image_fp": {
+        "#14": 0,
+        "#22": 0,
+        "#25": 0,
+        "#45": 0
+      },
+      "best_f1_sweep_point": {
+        "conf": 0.1,
+        "tp": 8,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "pred_boxes": 8
+      }
+    },
+    "B_best": {
+      "op_conf": 0.25,
+      "pred_boxes": 48,
+      "fp": 34,
+      "duplicate_fps": 2,
+      "tp": 14,
+      "precision": 0.2917,
+      "conf001_pred_boxes": 1181,
+      "conf001_fp": 1161,
+      "per_image_pred_boxes": {
+        "#14": 12,
+        "#22": 8,
+        "#25": 23,
+        "#45": 5
+      },
+      "per_image_fp": {
+        "#14": 9,
+        "#22": 4,
+        "#25": 17,
+        "#45": 4
+      },
+      "best_f1_sweep_point": {
+        "conf": 0.5,
+        "tp": 11,
+        "fp": 4,
+        "fn": 9,
+        "precision": 0.7333,
+        "recall": 0.55,
+        "f1": 0.6286,
+        "pred_boxes": 15
+      }
+    },
+    "B_last": {
+      "op_conf": 0.25,
+      "pred_boxes": 4,
+      "fp": 0,
+      "duplicate_fps": 0,
+      "tp": 4,
+      "precision": 1.0,
+      "conf001_pred_boxes": 164,
+      "conf001_fp": 148,
+      "per_image_pred_boxes": {
+        "#14": 1,
+        "#22": 1,
+        "#25": 2,
+        "#45": 0
+      },
+      "per_image_fp": {
+        "#14": 0,
+        "#22": 0,
+        "#25": 0,
+        "#45": 0
+      },
+      "best_f1_sweep_point": {
+        "conf": 0.1,
+        "tp": 8,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "pred_boxes": 8
+      }
+    },
+    "coco_s": {
+      "op_conf": 0.25,
+      "pred_boxes": 13,
+      "fp": 1,
+      "duplicate_fps": 0,
+      "tp": 12,
+      "precision": 0.9231,
+      "conf001_pred_boxes": 55,
+      "conf001_fp": 36,
+      "per_image_pred_boxes": {
+        "#14": 3,
+        "#22": 4,
+        "#25": 2,
+        "#45": 4
+      },
+      "per_image_fp": {
+        "#14": 1,
+        "#22": 0,
+        "#25": 0,
+        "#45": 0
+      },
+      "best_f1_sweep_point": {
+        "conf": 0.1,
+        "tp": 18,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.8182,
+        "recall": 0.9,
+        "f1": 0.8571,
+        "pred_boxes": 22
+      }
+    },
+    "yolo11n": {
+      "op_conf": 0.25,
+      "pred_boxes": 13,
+      "fp": 0,
+      "duplicate_fps": 0,
+      "tp": 13,
+      "precision": 1.0,
+      "conf001_pred_boxes": 66,
+      "conf001_fp": 48,
+      "per_image_pred_boxes": {
+        "#14": 3,
+        "#22": 5,
+        "#25": 2,
+        "#45": 3
+      },
+      "per_image_fp": {
+        "#14": 0,
+        "#22": 0,
+        "#25": 0,
+        "#45": 0
+      },
+      "best_f1_sweep_point": {
+        "conf": 0.25,
+        "tp": 13,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.65,
+        "f1": 0.7879,
+        "pred_boxes": 13
+      }
+    }
+  },
+  "limitations": [
+    "Pilot round 2 only; same small, selected, post-hoc human val as round 1: 4 images / 20 confirmed boxes (#25=7,#22=5,#45=5,#14=3). No independent or blind test; no independence claim.",
+    "Val images are the richest human-confirmed images (selection bias); baselines are COCO pretrained and not tuned on val, but student best.pt is selected by Ultralytics fitness on the SAME human val labels -> optimistic checkpoint selection. last.pt is reported to expose this.",
+    "Pseudo labels come from COCO-s full+tiles2x2 union on unconfirmed numeric-GT>0 images (11 images / 153 boxes), conf>=0.25 / NMS0.5; they are noisy teacher predictions, never human GT. Only 37 numeric images exist in the tiled probe (union 193 boxes total across all 37; 153 remain after excluding val/human/#37); the suggested 300-600 pseudo-box range is an upper guidance, not padded/duplicated.",
+    "New in round 2: 11 numeric-GT=0 images with 0 teacher boxes are used as empty-label background negatives. This extra negative-only set is a protocol change vs round 1 and could affect FP/precision independent of the teacher hypothesis.",
+    "Positive-GT numeric images with 0 teacher boxes (#10,#32,#43) were not used as background; unknown-GT images (#02,#04,#05,#06,#07,#12,#13,#15) have no per_image_boxes in the tiled probe and were not fabricated. #37 excluded; #36 only confirmed box_id 1 (missing6 unboxed not labelled).",
+    "Human-reported missing unboxed containers (#22: 4 in val; #41: 1, #36: 6 in train) are ignored in P/R/AP and not labelled; real unboxed containers predicted by a student count as FP, so precision/recall on annotated boxes are noisy and likely pessimistic for #22.",
+    "IMPORTANT optimizer caveat: Ultralytics optimizer='auto' explicitly ignored the requested lr0 (A requested 0.001, B requested 0.01); with nc=1 it chose AdamW lr0=0.002 for both. The trainer logs state 'ignoring lr0=...' and results.csv lr/pg0 peaks at 0.001802 (warmup from 0.00025*0.002... i.e. 0.0005). A and B have identical self-reported per-epoch curves and identical independent metrics; weight sha256 differ but they are duplicate runs of ONE effective config, not an lr0 sweep. Effective distinct configs = 1; the lower-lr hypothesis was NOT actually tested. Round 1 also used default optimizer=auto, so actual optimizer family matches round 1.",
+    "Single seed (0), single split, 30 epochs CPU, one effective config (A/B duplicates): no variance estimate; no multi-seed or cross-validation.",
+    "COCO baselines restricted to proxy classes {bottle, cup, wine glass}; other container-like COCO classes are ignored. Student is single-class container.",
+    "mAP50 here is AP50 on 20 boxes (n tiny), NOT COCO val mAP; not comparable to published mAP.",
+    "All weights/datasets live in D:\\XHHinfo\\tmp\\container_supervised_r744 (outside repo); no default/threshold/pipeline/blind change; no git commit."
+  ],
+  "recommendations": [
+    "Do not adopt this student; do not change defaults/thresholds/pipeline/blind. Negative result stands under the pre-stated rule (mAP50 must exceed the stronger baseline without worse precision/FP).",
+    "Do NOT claim the tiled-pseudo direction is validated: mAP50 only edged above round-1 human+pseudo by +0.0278 (0.5719 vs 0.5441) while precision/F1 were worse (0.2917 vs 0.4286; 0.4118 vs 0.439) and FP higher (34 vs 12); it remains far below COCO-s 0.8942/P 0.9231/FP 1. Treat as negative / not an overall improvement.",
+    "Fix the optimizer for any follow-up: optimizer='auto' ignored requested lr0 and made A/B duplicates (both AdamW lr=0.002). Pin optimizer explicitly (e.g. optimizer='AdamW', lr0=0.001 vs optimizer='SGD', lr0=0.01 or another explicit pair) and verify results.csv lr/pg0 before interpreting any lr contrast.",
+    "If continuing research-only: expand independent human-confirmed images (not selected for rich boxes), label missing unboxed boxes, ablate the 11 zero-GT background negatives, try multi-seed and a true held-out test before any candidate claim. per-image FP: A_best = #14 9, #22 4, #25 17, #45 4 FP at conf>=0.25 (48 boxes total across 4 images); best F1 point is conf=0.5 -> TP11/FP4/FN9, P .7333/R .55/F1 .6286, still below COCO-s best F1 .8571 and YOLO11n .7879."
+  ],
+  "files": {
+    "script": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\scripts\\container_supervised_pilot2.py",
+    "report_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\container_supervised_pilot2.json",
+    "report_md": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\container_supervised_pilot2.md",
+    "tmp_root": "D:\\XHHinfo\\tmp\\container_supervised_r744",
+    "dataset": "D:\\XHHinfo\\tmp\\container_supervised_r744\\dataset_tiled_pseudo",
+    "runs": {
+      "A": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30",
+      "B": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30"
+    },
+    "train_logs": {
+      "A": "D:\\XHHinfo\\tmp\\container_supervised_r744\\train_A.log",
+      "B": "D:\\XHHinfo\\tmp\\container_supervised_r744\\train_B.log"
+    },
+    "weights": {
+      "coco_s": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+      "yolo11n": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+      "A_best": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\weights\\best.pt",
+      "A_last": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_A_tiled_human_lr1e-3_e30\\weights\\last.pt",
+      "B_best": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\weights\\best.pt",
+      "B_last": "D:\\XHHinfo\\tmp\\container_supervised_r744\\runs\\student2_B_tiled_human_lr1e-2_e30\\weights\\last.pt"
+    }
+  }
+}

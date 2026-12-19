@@ -427,3 +427,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **R@51 sensitivity**（把15个无坐标missing当FN）：非V2最高 tiled_union_full_2x2 24/51=47.1%，coco_s_640 39.2%，V2上限70.6%。
 - 可检出性：7/36框被12/12法全命中；11/36框0/12命中（storage bottle6,cup3,bottle2；V2 conf .257–.5575含#25b4 .5575/#45b5 .5331/#42b2 .5145）；4框仅切块系命中（#14b4,#19b2,#22b5 2x2系；#42b3 3x3系）；#36仅V2命中b1；#22 640 4/5、full+2x2 5/5；#42 640 1/4、960 0/4；#41 640/960 1/3、1280 0/3。非V2 94FP中重复仅2、命中拒绝框16、近邻GT[.25,.5)36、其它40。
 - **边界**：tiny n=36、12图人工选定非随机、GT框=人工接受的V2提案坐标未重画→V2循环自证/其他模型同源参考框比较、missing15无坐标、无独立/blind、单类AP非mAP；post-hoc dev，**不得宣称独立mAP≥90/Go/验收/自动确认**。已开task89定位15个missing容器候选表（#41/#37/#36/#22）并补满8/8。
+
+
+## 19:35–19:45 容器微调第二轮（切块教师伪框+人工框；task-82）— 仍负结果
+- `scripts/container_supervised_pilot2.py` + `container_supervised_pilot2.json/.md`（不采用/不改默认；权重/数据tmp/container_supervised_r744）。
+- 同val人工20框/4图(#25,#22,#45,#14；#22 missing4灵敏度.5833)：COCO-s基线12/1/8 P.9231/R.60/F1.7273 mAP50.8942；YOLO11n基线13/0/7 P1.0/R.65/F1.7879 mAP50.8186；**A best.pt TP14/FP34(2dup)/FN6 P.2917/R.70/F1.4118 mAP50.5719**（预测48框；last.pt 4/0/16 P1.0/R.20/F1.3333 mAP.5535）；B与A逐项同。vs COCO-s ΔmAP50−.3223/ΔP−.6314/FP+33明显过检；vs上轮human+pseudo(.5441/P.4286/F1.439/FP12) mAP+0.0278但P/F1更差/FP更多→不构成整体改进。阈值扫描最佳F1仅.6286@.5，仍<COCO-s最佳.8571。
+- train29图/169框：人工7图16框(覆盖教师)+切块教师伪框11图153框(full+2x2 union conf≥.25 NMS.5，与probe pred193一致)+11张gt=0且教师0框背景负例；#37排除；unknownGT8图不造假。2并行CPU run各30ep/640/batch8/seed0；A 695.5s、B691.7s。
+- **口径坑**：Ultralytics optimizer='auto'忽略请求lr0；A/B实际均AdamW lr=.002（nc=1），两条曲线/指标全同→A≡B同配置重复，不是lr对比（有效独立配置1）。上轮亦auto同族；下轮须显式optimizer+核results.csv lr。
+- 结论：**negative不采用**；小样本human/pseudo微调仍不敌COCO-s；继续扩独立人工确认图+补missing框+多seed/显式optimizer消融。空位已开task90风险口径提案并spawn。
