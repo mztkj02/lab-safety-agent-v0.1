@@ -1,0 +1,328 @@
+{
+  "reviewer": "kimi-k3.1-pro",
+  "user_authorized": true,
+  "ai_visual_review_not_human_gold": true,
+  "not_acceptance": true,
+  "not_gold": true,
+  "source_pool": "data/real_ehs_upc_2025",
+  "review_state": "complete",
+  "review_method": "逐一read_image查看21张全图，并对01/04/06/07/09/10/15/17/18/19/21查看4倍放大图；源文件虽为.png扩展名但字节格式为JPEG，故仅在tmp目录生成内容等价的可读PNG副本，未改源文件。",
+  "risk_definition": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "images": [
+    {
+      "image": "01",
+      "source_filename": "01_chem_not_classified.png",
+      "ai_visual_status": "yes",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "chemical_container_storage", "evidence": "多瓶深色螺口试剂瓶散放在落地开口纸箱内，后方还有大型塑料桶。"}
+      ],
+      "confidence": "med",
+      "evidence": "近景纸箱内至少5个深色螺口瓶的朝向画面瓶身未见内容标签，仅个别瓶侧有局部纸签；后方大型塑料桶也未见可辨内容标签。",
+      "notes": "文件名提示未分类，但分类/台账本身无法由画面确认；yes依据是近景可见标签缺失，而非文件名。纸箱破损不视为无菌屏障破坏，故不列packaging_damage。"
+    },
+    {
+      "image": "02",
+      "source_filename": "02_power_strip.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "power_strip_or_plug", "evidence": "两个插排集中在设备旁，多个插头/适配器占用，插排间距很小。"},
+        {"hazard": "cable_management", "evidence": "多根黑色电线在插排、桌架及地面之间缠绕。"}
+      ],
+      "confidence": "high",
+      "evidence": "画面主要是插排、插头和电线，无人员操作、明确试剂标签缺陷、液体泄漏或其他6类目标事件。",
+      "notes": "与power_strip文件名一致，但插排/电线问题不在用户7类内；未见独立明确易燃物与active热源组合。"
+    },
+    {
+      "image": "03",
+      "source_filename": "03_clutter.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "clutter_or_housekeeping", "evidence": "工作台上下及台前地面堆有纸箱、袋装物、瓶罐和工具。"},
+        {"hazard": "passage_obstruction", "evidence": "多个纸箱和白色泡沫箱占用台前地面，压缩可通行空间。"}
+      ],
+      "confidence": "med",
+      "evidence": "可见的是杂物与地面阻挡；未见液体滩或正在泄漏，远处瓶罐标签不可可靠判读。",
+      "notes": "与clutter文件名一致。纯阻挡且无可见液体，按5A保守不判spill_or_obstruction；远处瓶罐不凭文件名升级为reagent_management。"
+    },
+    {
+      "image": "04",
+      "source_filename": "04_open_reagent.png",
+      "ai_visual_status": "yes",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "unclear",
+      "ai_out_of_scope_hazards": [],
+      "confidence": "med",
+      "evidence": "后方中央、玻璃锅盖右上方的小透明螺口瓶盛有透明液体，近景瓶身无可见内容标签，属于可辨识的小型试剂瓶而非普通烧杯/教学展示。",
+      "notes": "文件名提示open_reagent，但瓶盖是否开启并非判定依据；yes依据为可见标签缺失。左侧带玻璃盖设备有电源线，但无可见运行/发热指示，active heat为unclear，未构成flammable_near_heat。"
+    },
+    {
+      "image": "05",
+      "source_filename": "05_power_strip.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "power_strip_or_plug", "evidence": "插排直接放在地面并接有多个插头。"},
+        {"hazard": "cable_management", "evidence": "电线沿地面和设备周围散乱布置。"},
+        {"hazard": "chemical_container_storage", "evidence": "大型白色桶和纸箱内瓶罐置于设备旁地面。"},
+        {"hazard": "clutter_or_housekeeping", "evidence": "纸箱、桶、设备及线缆集中堆放。"}
+      ],
+      "confidence": "high",
+      "evidence": "可见落地插排、线缆和容器堆放；未见液体泄漏、明显容器鼓胀或其他7类事件。",
+      "notes": "与power_strip文件名一致，均按out-of-scope观察记录。"
+    },
+    {
+      "image": "06",
+      "source_filename": "06_food.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "unclear",
+      "ai_out_of_scope_hazards": [],
+      "confidence": "med",
+      "evidence": "左前方两瓶带商品标签的饮用水均可见瓶盖封闭；台面另有电热水壶和包装物品，但没有清楚可见的已开封、食用中或暴露食品。",
+      "notes": "文件名提示food，但密封饮品按用户规则不算food_or_drink。电热水壶未见通电/加热指示，故active heat为unclear；没有独立明确易燃物近active热源的证据。"
+    },
+    {
+      "image": "07",
+      "source_filename": "07_waste_reagent.png",
+      "ai_visual_status": "partial",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "chemical_container_storage", "evidence": "多个大型塑料桶、提桶和敞口桶集中在水槽与泵设备旁地面。"},
+        {"hazard": "open_liquid_container", "evidence": "中央灰色敞口桶内可见大量浅色液体，前方还有敞口浅色桶。"}
+      ],
+      "confidence": "low",
+      "evidence": "左侧大型半透明桶和多个提桶未见可辨内容标签，灰桶仅有小条标识且不可读；但无法仅凭画面确认桶内是化学废液还是普通用水。",
+      "notes": "与waste_reagent线索部分一致；因内容物身份不确定而partial，不直接yes。液体在桶内，不是地面液体滩，故不列spill_or_obstruction。"
+    },
+    {
+      "image": "08",
+      "source_filename": "08_power_strip.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "power_strip_or_plug", "evidence": "桌下地面的白色插排接有多个插头。"},
+        {"hazard": "cable_management", "evidence": "大量黑白电线从桌下垂落并在地面缠绕。"}
+      ],
+      "confidence": "high",
+      "evidence": "画面显示桌下插排和散乱电线，未见用户7类目标风险。",
+      "notes": "与power_strip文件名一致；属于out-of-scope电气/线缆观察。"
+    },
+    {
+      "image": "09",
+      "source_filename": "09_liquid_no_label.png",
+      "ai_visual_status": "yes",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [],
+      "confidence": "high",
+      "evidence": "台面近景至少5个带红色螺旋盖的透明液体储存瓶，瓶身均未见内容标签；瓶内液体和瓶体轮廓清楚，不是普通空玻璃器皿。",
+      "notes": "与liquid_no_label文件名一致；yes由可见无标签液体储存瓶支持。"
+    },
+    {
+      "image": "10",
+      "source_filename": "10_bottle_no_name.png",
+      "ai_visual_status": "partial",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "clutter_or_housekeeping", "evidence": "货架各层混放瓶罐、纸盒、线缆、仪器和袋装物，底层也有多瓶液体。"}
+      ],
+      "confidence": "low",
+      "evidence": "顶层中央有透明液体瓶未见明显标签，底层也有红盖液体容器；但原始分辨率低、瓶体较小，部分棕瓶已有白色标签，无法稳定确认所有可疑瓶的标签状态。",
+      "notes": "与bottle_no_name线索部分一致；因距离/清晰度限制列partial，未把看不清等同缺失。"
+    },
+    {
+      "image": "11",
+      "source_filename": "11_gas_cylinder.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "gas_cylinder_label_wear", "evidence": "绿色气瓶中部纸签及瓶身涂字明显磨损，黑色气瓶有白色手写字；无法据此核对完整介质信息。"}
+      ],
+      "confidence": "high",
+      "evidence": "两只气瓶均位于独立蓝色固定架内并带阀门/压力表，无明显鼓胀、泄漏或用户7类事件。",
+      "notes": "与gas_cylinder物体线索一致；气瓶管理不属于这7类，不能因文件名直接判reagent_management。"
+    },
+    {
+      "image": "12",
+      "source_filename": "12_passage_blocked.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "cable_management", "evidence": "黑色粗电缆/软管盘绕在狭窄地面通道内。"},
+        {"hazard": "passage_obstruction", "evidence": "电缆、设备和蓝色容器占用墙角通道，明显压缩通行空间。"}
+      ],
+      "confidence": "high",
+      "evidence": "可见明确通道受阻和绊倒风险，但地面未见液体滩或正在泄漏。",
+      "notes": "与passage_blocked文件名一致；按用户5A，纯阻挡无液体保守不判spill_or_obstruction，也不把no改成partial。"
+    },
+    {
+      "image": "13",
+      "source_filename": "13_power_strip.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "power_strip_or_plug", "evidence": "实验台左下方地面可见插排及插头。"},
+        {"hazard": "cable_management", "evidence": "多根线缆沿桌下和地面松散布设。"}
+      ],
+      "confidence": "high",
+      "evidence": "主要为实验台、桌下插排和电线；未见液体泄漏、标签近景缺陷或其他7类风险。",
+      "notes": "与power_strip文件名一致，问题仅作out-of-scope记录。"
+    },
+    {
+      "image": "14",
+      "source_filename": "14_messy_desk.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "clutter_or_housekeeping", "evidence": "实验台面散布纸张、工具、瓶罐和小型设备，工作区较杂乱。"}
+      ],
+      "confidence": "med",
+      "evidence": "没有近景清晰的无标签试剂瓶、泄漏液体、开封食品或明显变形容器；远处瓶罐标签不具备可靠判读条件。",
+      "notes": "与messy_desk文件名一致；杂乱为out-of-scope，远距瓶罐不自动判reagent_management。"
+    },
+    {
+      "image": "15",
+      "source_filename": "15_too_much_oil.png",
+      "ai_visual_status": "yes",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "chemical_container_storage", "evidence": "货架和地面密集堆放大量蓝、灰、绿色塑料桶及方形油桶。"},
+        {"hazard": "clutter_or_housekeeping", "evidence": "容器与纸箱、设备混放，货架及地面空间占用明显。"},
+        {"hazard": "oil_container_storage", "evidence": "大量形似油品/液体物料桶集中存放，具体油品种类和储量无法由图确认。"}
+      ],
+      "confidence": "med",
+      "evidence": "多排大型液体物料桶在近中景可见，朝向镜头的桶身普遍没有可辨内容/危险信息标签；这些是物料储存桶而非普通教学器皿。",
+      "notes": "与too_much_oil的容器堆积线索一致，但yes依据是可见标签管理缺陷，不把数量多本身纳入7类。未见active热源。"
+    },
+    {
+      "image": "16",
+      "source_filename": "16_clutter.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "clutter_or_housekeeping", "evidence": "椅子、金属架、黑色设备箱和其他器材集中堆放在室内。"},
+        {"hazard": "passage_obstruction", "evidence": "设备箱和椅子占用器材间地面，局部通行空间狭窄。"}
+      ],
+      "confidence": "high",
+      "evidence": "可见设备和家具堆放，无液体滩、人员台前操作或其他7类事件。",
+      "notes": "与clutter文件名一致；纯阻挡无液体不判spill_or_obstruction。"
+    },
+    {
+      "image": "17",
+      "source_filename": "17_no_inventory.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [],
+      "confidence": "med",
+      "evidence": "玻璃柜内顶层和底层的棕瓶均能看到白色标签；柜内另有纸箱和杂物。玻璃反光较强，但未见清晰可见的无标签试剂瓶。",
+      "notes": "no_inventory涉及台账/清单，不能由单张照片证实或否定；柜内看不清部分不判yes。现有可见标签不支持reagent_management，故no而非因文件名猜测。"
+    },
+    {
+      "image": "18",
+      "source_filename": "18_dirty_floor.png",
+      "ai_visual_status": "yes",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "cable_management", "evidence": "多根电线从工作台垂落并横跨地面。"},
+        {"hazard": "clutter_or_housekeeping", "evidence": "一排大型塑料桶沿台边地面摆放，台面上工具和杂物较多。"},
+        {"hazard": "dirty_floor", "evidence": "地面可见灰污和使用痕迹，但未见明确液体滩。"},
+        {"hazard": "chemical_container_storage", "evidence": "多个大型半透明物料桶沿工作台在地面成排存放。"}
+      ],
+      "confidence": "med",
+      "evidence": "前景和台边多个大型半透明螺盖物料桶的可见桶身没有内容标签，仅桶盖附近有零星蓝色小标记，无法识别内容物。",
+      "notes": "文件名提示dirty_floor，但yes来自近中景无标签物料桶，不是脏地面本身；未见液体泄漏，故不列spill_or_obstruction。"
+    },
+    {
+      "image": "19",
+      "source_filename": "19_bottle_no_label.png",
+      "ai_visual_status": "yes",
+      "ai_risk_types": ["reagent_management"],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "chemical_container_storage", "evidence": "多个大型塑料物料桶存放在实验台下方和旁边地面。"},
+        {"hazard": "clutter_or_housekeeping", "evidence": "台面和台旁堆放纸箱、塑料箱、手套及瓶罐。"}
+      ],
+      "confidence": "high",
+      "evidence": "台下及前景至少4个大型白色/半透明螺盖物料桶近景清楚，朝向画面的桶身完全未见内容标签；不是普通玻璃器皿。",
+      "notes": "与bottle_no_label文件名一致；标签缺失有直接视觉证据。塑料桶形状正常，无container_bulging。"
+    },
+    {
+      "image": "20",
+      "source_filename": "20_strip_desk.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [
+        {"hazard": "power_strip_or_plug", "evidence": "蓝色插排放置在设备下方地面并接有插头。"},
+        {"hazard": "cable_management", "evidence": "黑白电线在设备背面和插排周围缠绕，地面有灰尘/碎屑。"}
+      ],
+      "confidence": "high",
+      "evidence": "可见落地插排和散乱线缆，无用户7类目标事件。",
+      "notes": "与strip_desk文件名一致；仅记录out-of-scope电气和线缆隐患。"
+    },
+    {
+      "image": "21",
+      "source_filename": "21_bottle_no_label.png",
+      "ai_visual_status": "no",
+      "ai_risk_types": [],
+      "ai_active_heat": "no",
+      "ai_out_of_scope_hazards": [],
+      "confidence": "high",
+      "evidence": "两瓶透明液体均带完整绿色商品标签和封闭白色瓶盖，可见为包装饮用水；没有开封/食用/暴露状态，也没有试剂标签缺失。",
+      "notes": "与bottle_no_label文件名冲突：原图清楚显示商品标签。密封饮品按用户规则不算food_or_drink，不能仅凭实验室场景或文件名判风险。"
+    }
+  ],
+  "summary": {
+    "total_images": 21,
+    "status_counts": {"yes": 6, "partial": 2, "no": 13},
+    "risk_type_counts": {
+      "ppe_missing": 0,
+      "reagent_management": 8,
+      "flammable_near_heat": 0,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    },
+    "risk_type_counts_note": "按ai_risk_types计数，包含yes和partial；reagent_management为6张yes加2张partial，其余类别均为0。",
+    "out_of_scope_hazard_counts": {
+      "power_strip_or_plug": 5,
+      "cable_management": 7,
+      "clutter_or_housekeeping": 8,
+      "chemical_container_storage": 6,
+      "passage_obstruction": 3,
+      "open_liquid_container": 1,
+      "gas_cylinder_label_wear": 1,
+      "oil_container_storage": 1,
+      "dirty_floor": 1
+    },
+    "out_of_scope_count_note": "每类计数为出现该观察的图片数，同一图片可计多个hazard；不计入用户7类风险。",
+    "active_heat_counts": {"yes": 0, "no": 19, "unclear": 2},
+    "filename_consistency": "多数物体线索一致；21与bottle_no_label明确冲突，06虽出现饮品但均密封不构成风险，12为纯阻挡无液体故7类为no，17的台账缺失无法由单图确认。"
+  },
+  "limitations": [
+    "AI视觉复核不是人工金标，也不是验收结果；partial和低分辨率项目需人工复核。",
+    "源文件名仅作一致性提示，不是标签或判定依据；所有判定均以read_image可见内容为基础。",
+    "out_of_scope_hazards仅为可见EHS隐患观察，不属于用户7类，不代表完整安全检查。",
+    "单张静态图不能确认化学品实际身份、台账、气味、温度、余热15秒窗口或被遮挡面的标签。",
+    "未修改gold、默认配置、blind数据或源数据，未执行git commit/push。"
+  ]
+}

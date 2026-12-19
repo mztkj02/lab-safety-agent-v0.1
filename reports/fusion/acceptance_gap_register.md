@@ -190,3 +190,5 @@
 - **01:15 容器pilot v3**：train human12 36框/val Kimi5 17框；11 epochs 22.6s低内存；mAP50 .3473/P.1121/R.5882（高召回低精确）；诊断负结果不采用；非独立/非人工GT/非验收。
 
 - **01:20 Kimi partial二轮**：43→yes5/partial9/no29；104最终AI yes17/partial9/no78；非gold/非验收/不改r6。**orchestrator**44 tests。**回归r752**：工作树2222/2skip/2xf、clean2220/3skip/2xf；r6/r5/旧快照SHA全过；回滚/回放通过；tests≠验收。
+
+- **01:25 UPC21 Kimi审计**：yes6/partial2/no13；仅reagent8（6yes+2partial）；out-of-scope杂物8/线缆7/物料桶6/插排5/通道阻挡3等；7类口径未覆盖大量通用EHS隐患；AI非gold；文件名非标签。

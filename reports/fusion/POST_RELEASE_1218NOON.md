@@ -638,3 +638,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **二轮合并** `kimi_blindv2_secondpass_combined_r752.json/.md`：104张最终AI标签 **yes17 / partial9 / no78**（首轮yes12+二轮5；首轮no49+二轮29；partial9仍留）；最终yes类型 reagent12/food2/spill2/heat1；active heat no100/yes1/unclear3；仍Kimi AI非人工gold/非验收/不改r6/授权/gold；r6首轮快照保持不动（未建r7）；9仍partial+冲突需人工仲裁。
 - **orchestrator post-commit补丁**（orchestrator-v2-r750后续改动）：verify_ledger接受EvidenceLedger对象、EntryLedger __getitem__/__iter__、window override整数归一、candidates别名、verify()/ingest_frame()别名、+1测试；Lead复跑 **44 passed**；`autonomous_risk_orchestrator_r750.md`同步更新。
 - **回归r752**（task-123；regression-r752；HEAD 59f454b）：工作树全量 **2222 passed/2 skipped/2 xfailed/0 failed**（32.77s；含orchestrator工作树44 vs clean43——补丁提交前快照）；clean HEAD **2220 passed/3 skipped/2 xfailed/0 failed**（30.92s；差1新测试+1 ignored yolo skip）；r6 SHA6/6、r5 6/6、旧r1–r4各4/4（合计28/28）；r6 147行×44列 flags全false；旧快照git diff0；回滚旧稳定点有效，43d7a48 smoke73 passed、collect1935；replay脚本clean HEAD exit0且输出与提交一致48/48槽、37/37帧；三个临时worktree已移除。报告 `regression_audit_r752.md/.json`。测试通过≠模型精度/验收。
+
+
+## 01:10–01:25 KimiCode审计 real_ehs_upc_2025 21图（task-125；kimicode-upc-audit-r752）
+- `kimi_upc2025_risk_audit_r752.json/.md`：21/21 PNG read_image（11张放大）；**yes6 / partial2 / no13**；yes IDs 01,04,09,15,18,19；7类中仅 `reagent_management`命中8（6 yes +2 partial，含yes/partial计数），其余6类0；active heat unclear2(04,06)/no19。
+- **out-of-scope 隐患**（不计入用户7类）：杂物/内务8、线缆管理7、物料/化学品桶存放6、插排/插头5、通道阻挡3、敞口液体1、气瓶标签磨损1、油桶存放1、地面脏1（按图片数，可多选）。边界：12纯阻挡无液体→7类no；06均密封饮品→no；21实际有商品标签且密封→与文件名bottle_no_label冲突→no；17台账缺失单图不可确认。
+- **启示**：UPC池很多通用EHS隐患（插排/线缆/杂物/油污/地面）不在用户7类口径内→规则/数据需明确是否扩类或仅人审；本轮AI复核非人工金标/非gold/非验收；不改数据/default/blind；仅扩AI风险线索池（非独立test）。
