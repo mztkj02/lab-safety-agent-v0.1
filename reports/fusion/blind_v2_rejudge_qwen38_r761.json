@@ -1,0 +1,47 @@
+{
+  "schema": "blind-v2-rejudge-qwen38-r761-v1",
+  "reviewer": "Qwen3.8-Flash",
+  "role": "third_model_rejudge_qwen_single",
+  "user_authorized": true,
+  "labels_not_viewed": true,
+  "generated_at": "2026-12-20T03:20:00+08:00",
+  "task_id": "task-147",
+  "decision_ref": "r761 decision #4 (third-model re-judgment of agreeing pair)",
+  "rules_source": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "input": "D:\\XHHinfo\\tmp\\blindv2_rejudge_r761\\qwen_input.json",
+  "independence_note": "Judged from facts_text against the user-confirmed core7 rules; pair_conclusion used only as a post-hoc comparison target, not as input evidence.",
+  "per_image": [
+    {
+      "sample_id": "bv2_0015",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": 0.72,
+      "reason": "事实只给出：不锈钢蒸馏水设备紧邻水池与管路，地面主要为涂层磨损/剥落与旧污，且明确未见液体滩、未见正在泄漏；热观察为 no。按 r746 5A，spill_or_obstruction 需要可见液体滩/正在泄漏，或明确阻挡通道/出口——两者都不成立；涂层磨损与旧污属陈旧干渍类，5A 规定不计为风险。设备紧邻水池/管路属正常安装布局，非通道阻挡（纯阻挡亦不算 core7）。无可判定易燃物与同台面主动热源（heat=no），3B 不适用；无容器鼓胀、包装破裂、试剂标签近看缺失、饮食、PPE 相关事实，其余 core7 类均无证据。故 visual_status=no，risk_types 空。",
+      "notes": "唯一灰区：若把“地面旧污/涂层剥落”视为可能被误读为干涸溅洒的残留，则按 5A“陈旧干渍→只人审”应给 partial 而非 no；但本条观察已明确排除液体滩与正在泄漏，且磨损/剥落被归因于地面涂层老化，因此判 no。设备是否为产水/蒸馏装置涉及高温或电气，但事实未提供任何热源 active 或易燃物信息，不外推。视觉证据为第三方（Kimi）转述文本，无原图可核，置信度因此限制在 0.72。",
+      "core7_check": {
+        "ppe_missing": "无人员/PPE 事实 → 不适用",
+        "reagent_management": "无试剂瓶/标签近看事实 → 不适用",
+        "flammable_near_heat": "heat_observation=no，无独立易燃物 → 不成立",
+        "food_or_drink": "无食品/饮料事实 → 不适用",
+        "spill_or_obstruction": "无液体滩、无正在泄漏、无通道/出口阻挡 → 不成立（陈旧磨损/旧污按 5A 不计风险）",
+        "packaging_damage": "无包装事实 → 不适用",
+        "container_bulging": "无容器鼓胀/变形事实 → 不适用"
+      },
+      "pair_for_reference": {
+        "pair_models": ["deepseek", "glm"],
+        "pair_conclusion": { "visual_status": "no", "risk_types": [] }
+      }
+    }
+  ],
+  "summary": {
+    "n": 1,
+    "agrees_with_pair": 1,
+    "disagrees_with_pair": 0,
+    "visual_status_counts": { "yes": 0, "partial": 0, "no": 1 },
+    "risk_types_counts": {},
+    "mean_confidence": 0.72,
+    "gate_suggestion": "两票一致 + 第三模型复判一致 → 满足 r761 决策#4 的金标条件；唯‘旧污→人审’灰区已记入 notes，若人审抽查可按 partial 复核。",
+    "boundaries": "未读取 snapshot、其他 judge 输出、复核文件或标签；仅写本任务的 .json/.md 两个文件；未改动数据/gold；未执行 git 操作。"
+  }
+}
