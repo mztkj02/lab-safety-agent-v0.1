@@ -311,3 +311,14 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 新内部快照 **v2.2** `reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r3/`：147行；human no26/partial8/yes9；merged yes96/partial25/no26；conflicts0；**detail_missing0**；source授权147 pending；is_gold=false/blind_metric_eligible=false；旧v2.0/v2.1保留。
 - #19最终确认塑料罐=2号：confirmed[2]/rejected[1]/GT1；8图bbox确认闭环（#14=3/#19=1/#28=2/#42=4/#18=2/#34=3/#41=4含missing1/#45=5；容器GT合计240）。**8图人工bbox小评估**：26提案框confirm23/reject3/unclear0 → precision **23/26=88.46%**；GT合计24/8图（含#41 missing1）→ proposal框recall **23/24=95.83%**；#41漏的1无框计FN。报告 `a3_bbox_human_eval_first8.md/json`。**限制：8图为特选短名单非随机、n小、非mAP/非独立test→不能宣称Go validity/验收；但为人工框pilot正向证据。**
 - bbox审计同事已收最新终局更新继续核对v2.2/两表/确认JSON；其他swarm同事在跑新GT240重算、sheet04、架构简报。
+
+
+## 17:40–18:00 A3新GT240 reconciled重算 + sheet04 + 架构简报 + v2.3审计修正
+- **a3-reconcile-eval**（task66）完成 `a3_reconciled_eval_r741.py/.json/.md`：新容器GT **240**（旧241，7图改动：14 4→3,18 3→2,19 2→1,28 3→2,41 3→4,42 5→4,45 2→5；37数值行/26正图/11零GT图不变）。**所有旧GT241容器数字作废，以该表为准；仍post-hoc dev场景计数粗评、无bbox GT/非验收**。
+  - **V2 bbox proposals：TP153/FP17/FN87 → P90.00%/R63.75%/F1.7463，anyhit23/26，零GT0/0；桶66.67/55.0/66.67**（容器三门槛过；旧62.66）。
+  - **切块full+2×2：TP161/FP32/FN79 → P83.42%/R67.08%/F1.7436/anyhit21/零GT0；桶57.14/51.67/74.21**；**full+3×3：TP186/FP40/FN54 → P82.30%/R77.50%/F1.7983/anyhit21/零GT1图1框；桶57.14/53.33/89.31**；tiles2×2+3×3 union R78.75/P68.48/零GT1。
+  - COCO-s@640：TP118/FP1/FN122 → **P99.16%/R49.17%/F1.6574**/anyhit19/零GT0；@960 R57.08%/P98.56/F1.7230/零GT0；COCO nano R36.25/P100；多尺度640+960+1280 **R64.17%/P95.65/F1.7681/零GT0**但4–10桶36.67<50；多尺度960+1280 R61.67/P95.48/零GT0。
+  - 静态关：容器三门槛通过：V2、tiled full+2x2、full+3x3、tiles2x2+3x3、V2等；热源/validity/独立test仍不满足→非验收。
+- **next-bbox-sheet**（task68）完成 `a3_bbox_mini_sheet_04.png/.md` + `scripts/make_bbox_sheet04_r741.py`：#25(7框/GT2),#37(1/4),#36(1/7),#22(5/9)，全非≈/14框/≤8；已审核并**已发用户（可选下一批）**。
+- **arch-tests-brief**（task69）完成 `alternative_architectures_tests_summary.md`（24KB）：归纳A4/A4-union、guard gate、A2、A1-D、开放词表/COCO/切块/蒸馏/热源/流式全链；明确标注旧GT241口径+新GT240 reconciled取代。
+- **bbox-audit-r741**（task67）完成 `bbox_reply_audit_r741.md`：数据层PASS；文档FAIL（r3旧文案）→新建v2.3(r4) corrected（`v20261219_provisional_human_override_r4`；human_detail_missing0/conflicts0/source auth pending/is_gold=false；旧版保留）+ `ERRATA_v2.2_v2.3.md`；清理confirmations旧字段/首轮历史标记/#19终局notes/#34注释；提交`ee1ea00`。
