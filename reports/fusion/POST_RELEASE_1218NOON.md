@@ -207,3 +207,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 16:25–16:45 COCO-s imgsz敏感性 + @960全链影子
 - 单模型COCO-s 37GT图：**640 R48.13/P97.48 zeroGT0 median74.1ms；960 TP135/FP4/FN106 R56.02%/P97.12/F1.7105/zeroGT0/anyhit18，median189.2 mean191.5ms→5.22FPS检测；1280 R51.04%（反降）**。桶960：42.3/28.6/67.9（>10桶大升）。轻量并集：s960+COCO-n640 2模型 R59.75/P95.36/zeroGT0/anyhit19；+YW-s640(lab) R61.83/P93.13/zeroGT1图1框/buckets46.2/41.1/71.7；4–10桶仍<50、post-hoc无bbox验证。
 - **COCO-s@960全链真实视频（2视频，90帧real-time）**：spill processed49/drop41=45.6%/fps5.31/p50306.7ms；ppe processed53/drop37=41.1%/fps5.82/p50306.1ms；均validation全true、benchmark_passed、ppe事件1。→仍≥1FPS但**掉帧41–46%**远差于@640（84–85帧/约6%/9.3FPS）；→**960仅离线/低采样/异步高精度候选**（R56.0/P97.1/零GT0），**流式操作最佳仍COCO-s@640**（R48.1,drops~6%,9.3FPS）；两者均非Go/非验收/不改默认。报告 `a3_coco_s_imgsz_probe.md/json`、`streaming_coco_s960_shadow_r725.md` + benchmark目录/logs。
+
+
+## 16:45–17:00 V2 proposal框语义 AI 预审（24框；非人工金标）
+- 固定seed20261219从V2容器proposal池（37GT图170框）抽24框；裁切+黄框；CommandCode deepseek-v4.1-flash只看图判is_lab_container；**AI预审≠人工validity/非验收**。24/24调用/parse、tokens17,765、中位7.8s。
+- 结果 **true12 / false2 / unclear10**：清晰可判14框中valid12/14=**85.7%**（≥80%但n仅14）；**全体24框valid仅50%**（unclear10/24=41.7%，密集小瓶低清为主）。false例：#19 b1（卡通玻璃罐→AI判非实验容器）、#42 b2（保温壶/水壶→false）。
+- 结论：**不能宣称“sampled box validity≥80%”**（严格eligible分母不足/unclear多）；AI预审只提示清晰框大多正确，仍必须用户bbox确认（V2小表#14/#19/#28/#42）才能定对象级GT。V2容器计数Go三子项保持，但heat/validity/独立验证未达→整体NO-GO；不训练/不改默认/不宣称mAP。报告 `v2_bbox_semantic_ai_audit.md/.json` + work/crops（24框）。

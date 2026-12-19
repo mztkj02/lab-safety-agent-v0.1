@@ -73,3 +73,5 @@
 - **16:25 3视频全链影子复验**：food/ppe + spill：nano8.72–9.50FPS处理248/270掉22；COCO-s9.24–9.35FPS处理251/270掉19；均validation全true/passed，ppe各1事件；COCO-s流式容器候选（A3 R48.13 vs nano35.68），仍非验收/未改默认。
 
 - **16:45 COCO-s@960**：A3 R56.02/P97.12/零GT0（+COCO-n640 R59.75；+YW-s R61.83但4–10桶41.1/零GT1）；全链2视频fps5.31/5.82但drop41–46%（processed49/53），validation/passed；流式操作最佳仍@640（9.3FPS/drop~6%/R48.1）；960只离线/异步高精度候选；不改默认/非验收。
+
+- **17:00 V2框AI预审**：24框 true12/false2/unclear10；清晰14框valid85.7%，全体valid50%；unclear41.7%→不能宣称validity≥80%，需用户人工bbox确认（V2表）；AI预审非金标/非验收；整体NO-GO。
