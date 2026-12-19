@@ -186,3 +186,5 @@
 - **01:05 orchestrator回放**：48槽/37帧；槽risk6/human16/suppressed26=参考48/48；帧同优先级37/37；保守混合帧落human（any-risk参考dev2/变1，normal4→3）；queue16/alerts0/ledger37 verify True；非验收。**riskbbox**：19/19 findings、45对象（PPE1/reagent24/heat14/food4/bulging2），AI弱标签非人工GT，5 overlay。
 
 - **01:10 blind_v2 AI候选快照r6**：147行×44列；原r5 28列不变；human43原样；Kimi AI104 yes12/partial43/no49；merged_v6 yes21/partial51/no75；冲突85/104；全flags False/源授权147pending/非gold/非验收/不改r5。
+
+- **01:15 容器pilot v3**：train human12 36框/val Kimi5 17框；11 epochs 22.6s低内存；mAP50 .3473/P.1121/R.5882（高召回低精确）；诊断负结果不采用；非独立/非人工GT/非验收。

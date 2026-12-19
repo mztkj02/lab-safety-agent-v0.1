@@ -625,3 +625,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 43 human行原标签/证据/来源不动，human_reviewed=True；104 provisional-only行新增 `kimi_ai_visual_status`等（Kimi AI：yes12/partial43/no49；yes-only类型 reagent8/food2/heat1/spill1；active heat yes1/unclear3/no100），human_reviewed=False；merged_v6：yes21/partial51/no75；origin human_wechat43/kimi_ai_visual_review104。
 - provisional vs Kimi AI状态一致19/104、**冲突85/104**（原provisional列保留；kimi_ai_provisional_status_conflict标记；未人工仲裁）。
 - **仍非gold/非验收**：is_gold/evaluation_eligible/freeze_eligible/blind_metric_eligible全False；source authorization147/147 pending；public_release_allowed=false/protocol_frozen_labels=false/model_run_count=0；无frozen_labels/freeze_manifest；104仍未人工复核；不替代r5；不能用于盲测指标/验收/称人工gold。用途：内部工程测试/人审优先队列（partial43+冲突85）/AI证据审计/差异分析。
+
+
+## 01:00–01:15 容器微调pilot v3（task-122；container-pilot-v3-r752爆上下文只留probe→Lead低内存补跑）
+- `scripts/container_pilot_v3_r752.py` + `container_pilot_v3_r752.json/.md`：单进程CPU threads4/workers0/batch2/imgsz512/yolo11n init/AdamW lr0.001/epochs≤20 patience5；启动前RAM1.68GB free（≥1.0阈值）；实际跑11 epochs（早停；结果csv），22.6s；RAM end1.91GB。
+- 数据：train=human_only_12图**人工确认框36**；val=Kimi-reviewed 5图（#32,#40,#01,#39,#17）**Kimi AI复核确认框17**（AI复核接受V2提案；循环/非随机/非人工GT/非独立）。
+- **结果（val 5图17框）：mAP50 0.3473 / mAP50-95 0.1662 / P 0.1121 / R 0.5882**（高召回低精确；最终epoch掉到mAP50 .1678；best权重tmp runs/v3_n512_b2/weights/best.pt）；**诊断性负结果，不采用/不改默认/阈值/blind**；与旧pilot2（val20 human框、COCO-s .8942）不可直接比较，本轮无同val baseline；非验收，需更多人工对象框+独立test。

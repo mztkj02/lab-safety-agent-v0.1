@@ -1,0 +1,84 @@
+{
+  "schema": "container-pilot-v3-r752-v1",
+  "generated_at": "2026-12-20T01:05:00+08:00",
+  "status": "completed_diagnostic_only",
+  "adopted": false,
+  "default_change": false,
+  "acceptance": false,
+  "ram_free_gb_start": 1.68,
+  "data": {
+    "train_images": 12,
+    "train_boxes": 36,
+    "train_ids": [
+      "#14",
+      "#19",
+      "#28",
+      "#42",
+      "#18",
+      "#34",
+      "#41",
+      "#45",
+      "#25",
+      "#37",
+      "#22",
+      "#36"
+    ],
+    "val_images": 5,
+    "val_boxes": 17,
+    "val_ids": [
+      "#32",
+      "#40",
+      "#01",
+      "#39",
+      "#17"
+    ],
+    "train_source": "human_only_12 confirmed_boxes only (human-wechat)",
+    "val_source": "kimi_reviewed_5 confirmed_boxes (Kimi AI-reviewed; V2 proposals circular; not independent/human gold)"
+  },
+  "config": {
+    "model": "models/yolo11n.pt",
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "epochs": 20,
+    "patience": 5,
+    "batch": 2,
+    "imgsz": 512,
+    "device": "cpu",
+    "workers": 0,
+    "threads": 4,
+    "seed": 0,
+    "deterministic": true,
+    "amp": false,
+    "close_mosaic": 5
+  },
+  "elapsed_s": 22.6,
+  "best_weights": "D:\\XHHinfo\\tmp\\container_pilot_v3_r752\\runs\\v3_n512_b2\\weights\\best.pt",
+  "epochs_completed": 11,
+  "metrics": {
+    "map50": 0.3473,
+    "map": 0.1662,
+    "precision": 0.1121,
+    "recall": 0.5882,
+    "val_boxes": 17,
+    "val_images": 5
+  },
+  "val_predictions_debug": {
+    "ap50": [
+      0.3473
+    ],
+    "p": [
+      0.1121
+    ],
+    "r": [
+      0.5882
+    ]
+  },
+  "verdict": "DIAGNOSTIC_ONLY_NOT_ACCEPTANCE",
+  "limits": [
+    "Train 12 imgs/36 boxes only; val 5 imgs/17 boxes Kimi-AI-reviewed V2 accepted proposals; circular/non-random; not human gold; not independent; not acceptance.",
+    "Single config; no baseline rerun on same val.",
+    "Do not adopt weights/default; requires much larger human object GT + independent test."
+  ],
+  "ram_free_gb_end": 1.91,
+  "epochs_note": "count from results.csv rows (ultralytics train result object had no epoch attr)"
+}
