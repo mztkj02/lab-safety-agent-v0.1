@@ -34,3 +34,9 @@
 
 - `pytest tests/test_crop_ocr_reentry.py -q`：**13 passed**。
 - 全量回归见 `POST_RELEASE_1218NOON.md`（应 1540→1553 passed）。
+
+
+## 追补（round704）：真实 RapidOCR crop 可行性首测
+
+- 用A4独立模型8张非盲dev的44个risk-bound对象裁图跑真实 RapidOCR：**仅1/44可读**（ehs003 o6，75×119px：碳酸 0.987 / CaC 0.839），其余43/44无通过≥0.70的可读行；总55s（~1.25s/crop）。
+- 唯一可读对象VLM本来就标 `label=readable`（手写碳酸钙CaCO3可读），**无“VLM不可读→OCR可读”的新反证**；43无字中也没有产生新事实。→ D当前在A4候选框上**没有真实OCR原料/收益证据**；如继续需标签专用高倍zoom crop/更高清图；不扩不接默认。详见 `a1_d_real_ocr_crop_probe.md`。
