@@ -435,3 +435,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - train29图/169框：人工7图16框(覆盖教师)+切块教师伪框11图153框(full+2x2 union conf≥.25 NMS.5，与probe pred193一致)+11张gt=0且教师0框背景负例；#37排除；unknownGT8图不造假。2并行CPU run各30ep/640/batch8/seed0；A 695.5s、B691.7s。
 - **口径坑**：Ultralytics optimizer='auto'忽略请求lr0；A/B实际均AdamW lr=.002（nc=1），两条曲线/指标全同→A≡B同配置重复，不是lr对比（有效独立配置1）。上轮亦auto同族；下轮须显式optimizer+核results.csv lr。
 - 结论：**negative不采用**；小样本human/pseudo微调仍不敌COCO-s；继续扩独立人工确认图+补missing框+多seed/显式optimizer消融。空位已开task90风险口径提案并spawn。
+
+
+## 19:25–19:35 融合池固化+稳健性（task-85；fusion-robust-r744）与回滚/回归审计（task-88；rollback-audit-r744）
+- **task-85** `scripts/build_fused_bbox_proposals_r744.py`, `scripts/fusion_robustness_r744.py`, `reports/fusion/a3_bbox_proposals_fused_r744.json`, `fusion_robustness_r744.json/.md`：最佳零GT0配置固化37图**221框**（V2 170+tiles3x3新增51），逐图pred/指标与探针一致：**TP194/FP27/FN51 P87.78%/R79.18%/F1.8326/zeroGT0/anyhit23**；比V2-only ΔTP+36/ΔFP+15/ΔFN−36/ΔF1+.0712；比full+3x3 ΔTP+6/ΔFP−11/ΔF1+.0384。Bootstrap B2000 seed0 95%CI：P[78.67,95.03]%、R[67.02,90.68]%、F1[.7506,.8896]；对V2 ΔR+13.53pp CI[+2.22,+24.63] P>0=.9985；ΔF1+.0648 CI[-.0285,+.1760] P>0=.8585（不显著优于V2）；对full+3x3 ΔF1 CI跨0；对full+2x2 ΔF1+.0886 CI[+.0207,+.1633]更明确。**仅下一轮候选池/待独立holdout；post-hoc/场景计数/非验收/不改默认**。
+- **task-88** `rollback_regression_audit_r744.md/.json`：工作树全量pytest **1974 passed/2 skipped/2 xfailed（exit0，95.3s）**；HEAD clean worktree **1973 passed/3 skipped/2 xfailed（exit0，94.6s）**；差1条为clean无models/yolo11n.pt导致skip，非代码问题。回滚：旧commit b5dcab7/e0f8757/43d7a48有效，临时worktree实际回退b5dcab7成功smoke 26 passed，文件级restore往返成功。工作树352 tracked modified全部在reports/，349仅行尾，3份fusion报告有内容变化（需Lead复核）；关键未提交产物已陆续提交。**测试通过≠模型精度/验收**。

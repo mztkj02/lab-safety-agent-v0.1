@@ -1,0 +1,435 @@
+{
+  "task_id": "task-88",
+  "agent": "rollback-audit-r744",
+  "audited_at": "2026-12-19T19:12:00+08:00/2026-12-19T19:30:00+08:00",
+  "repo": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+  "branch": "1218noon",
+  "report": "reports/fusion/rollback_regression_audit_r744.md",
+  "anchor_head": {
+    "short": "7aaa46c",
+    "full": "7aaa46c5102916def75991059cb94493e8ffac66",
+    "note": "HEAD for both full pytest runs, rollback drills, and snapshots through 19:23:50 +08:00."
+  },
+  "head_at_report_time": {
+    "short": "e59e306",
+    "full": "e59e3063a2e07ff64b0c4f3f1f71d5a2b3c5d6e7_NOT_VERIFIED_FULL",
+    "verified_short_only": true,
+    "note": "HEAD advanced during the audit; full SHA was not captured for e59e306/40d238f, only short hashes verified via git rev-parse --short and git log. Re-run git rev-parse HEAD before using."
+  },
+  "commits_during_audit": [
+    {
+      "short": "40d238f",
+      "time": "2026-12-19 19:24:30 +0800",
+      "subject": "Add object-level IoU/AP evaluation against 36 human-confirmed boxes (non-independent)",
+      "files": [
+        "M reports/fusion/POST_RELEASE_1218NOON.md",
+        "A reports/fusion/a3_object_iou_eval_r744.json",
+        "A reports/fusion/a3_object_iou_eval_r744.md",
+        "M reports/fusion/acceptance_gap_register.md",
+        "M reports/fusion/night_shift_state.json",
+        "A scripts/a3_object_iou_eval_r744.py"
+      ]
+    },
+    {
+      "short": "e59e306",
+      "time": "2026-12-19 19:28:42 +0800",
+      "subject": "Add round-2 container fine-tune pilot: still negative, not adopted; document auto-lr pitfall",
+      "files": [
+        "M reports/fusion/POST_RELEASE_1218NOON.md",
+        "M reports/fusion/acceptance_gap_register.md",
+        "A reports/fusion/container_supervised_pilot2.json",
+        "A reports/fusion/container_supervised_pilot2.md",
+        "M reports/fusion/night_shift_state.json",
+        "A scripts/container_supervised_pilot2.py"
+      ]
+    }
+  ],
+  "src_tests_diff_7aaa46c_to_e59e306": {
+    "file_count": 0,
+    "note": "Both later commits touch only reports/fusion/* and scripts/*; src/ and tests/ are byte-identical to anchor tested at 7aaa46c. Full pytest was not re-run at e59e306."
+  },
+  "working_tree_pytest": {
+    "command": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\.venv\\Scripts\\python.exe -m pytest -q",
+    "cwd": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+    "start": "2026-12-19T19:12:01.1254720+08:00",
+    "end": "2026-12-19T19:13:40.2476831+08:00",
+    "wall_seconds": 99.2,
+    "pytest_seconds": 95.33,
+    "exit_code": 0,
+    "passed": 1974,
+    "skipped": 2,
+    "xfailed": 2,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 3,
+    "total_outcomes": 1978,
+    "first_traceback": null,
+    "skips_note": "Expanded only in clean-worktree -rs rerun: 2 WinError 1314 symlink-privilege skips at tests/test_server_api.py:246 (same 2 attributed to working tree after yolo test passed there).",
+    "warnings_note": "3 lines of NumPy trapz DeprecationWarning at src/calibration.py:134 triggered by tests/test_iter_forecast_evolution.py; not failures.",
+    "logs": [
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\working_pytest.log",
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\working_pytest_utf8.log",
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\working_pytest.meta"
+    ]
+  },
+  "clean_worktree_pytest": {
+    "worktree_path": "D:\\XHHinfo\\tmp\\rollback_audit_r744_wt",
+    "worktree_head": "7aaa46c",
+    "worktree_add_exit": 0,
+    "worktree_initial_status_lines": 0,
+    "test_files": 78,
+    "command": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\.venv\\Scripts\\python.exe -m pytest -q",
+    "cwd": "D:\\XHHinfo\\tmp\\rollback_audit_r744_wt",
+    "start": "2026-12-19T19:12:43.7288047+08:00",
+    "end": "2026-12-19T19:14:21.2849418+08:00",
+    "wall_seconds": 97.6,
+    "pytest_seconds": 94.55,
+    "exit_code": 0,
+    "passed": 1973,
+    "skipped": 3,
+    "xfailed": 2,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 3,
+    "total_outcomes": 1978,
+    "first_traceback": null,
+    "rs_rerun": {
+      "command": "pytest -q -rs",
+      "start": "2026-12-19T19:14:54.8712198+08:00",
+      "end": "2026-12-19T19:16:13.6823178+08:00",
+      "wall_seconds": 78.9,
+      "pytest_seconds": 75.85,
+      "exit_code": 0,
+      "passed": 1973,
+      "skipped": 3,
+      "xfailed": 2,
+      "failed": 0,
+      "errors": 0,
+      "warnings": 3,
+      "skip_reasons": [
+        "1 x tests/test_benchmark_streaming.py:37: local yolo11n.pt is unavailable",
+        "2 x tests/test_server_api.py:246: symlink creation WinError 1314 (client lacks required privilege)"
+      ]
+    },
+    "difference_vs_working": "Exactly 1 test moved passed->skipped in clean: tests/test_benchmark_streaming.py::test_default_weights_prefer_person_capable_yolo, because models/yolo11n.pt is ignored by .gitignore:88 (models/*.pt) and absent from HEAD. Targeted main-tree run: tests/test_benchmark_streaming.py 5 passed in 2.58s.",
+    "missing_asset": {
+      "path": "models/yolo11n.pt",
+      "bytes": 5613764,
+      "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "ignored_by": ".gitignore:88 models/*.pt"
+    },
+    "venv_note": "Used main repo .venv because the detached worktree has no .venv; dependency environment not independently rebuilt.",
+    "worktree_removed": true,
+    "worktree_removal_verified": "Resolved path matched, one matching worktree list entry, dirty=0; git worktree remove exit 0; Test-Path false; worktree list returned to main + existing lab-v013-core.",
+    "logs": [
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\clean_wt_pytest.log",
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\clean_wt_pytest_utf8.log",
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\clean_wt_pytest.meta",
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\clean_wt_pytest_rs.log",
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\clean_wt_pytest_rs_utf8.log",
+      "D:\\XHHinfo\\tmp\\rollback_audit_r744\\clean_wt_pytest_rs.meta"
+    ]
+  },
+  "targeted_tests": {
+    "autonomy_shadow": {
+      "actual_files": "src/autonomous_risk_shadow.py (not autonomy_risk_shadow.py), tests/test_autonomous_risk_shadow.py",
+      "introduced_by": "8f56dd3",
+      "commands": "pytest -q tests/test_autonomous_risk_shadow.py (main tree)",
+      "result": "43 passed in 2.44s, exit 0",
+      "note": "21 def test_ definitions parametrized to 43 cases; src blob fdc53771211f..., tests blob 08580d560744... at 7aaa46c.",
+      "head_blobs": {
+        "src_autonomous_risk_shadow": "fdc53771211fecf4ac288aeaac1fa7e6afe7ad5b",
+        "tests_test_autonomous_risk_shadow": "08580d56074422c712e933c8156b89ddd7551403"
+      }
+    },
+    "benchmark_streaming_main": {
+      "command": "pytest -q -rs tests/test_benchmark_streaming.py (main tree)",
+      "result": "5 passed in 2.58s, exit 0"
+    }
+  },
+  "git_status": {
+    "initial_snapshot": {
+      "time": "2026-12-19 19:12:09 +0800",
+      "head": "7aaa46c",
+      "total_lines": 960,
+      "untracked": 608,
+      "modified": 352,
+      "staged": 0,
+      "by_top_level_untracked": {"reports": 585, "data": 18, "scripts": 3, "tmp_ds_lowap_a": 1, "tmp_chemist_eye_5": 1},
+      "file": "D:\\XHHinfo\\tmp\\rollback_audit_r744\\git_status_short.txt"
+    },
+    "snapshot_192350": {
+      "time": "2026-12-19 19:23:50 +0800",
+      "head": "7aaa46c",
+      "total_lines": 967,
+      "untracked": 615,
+      "modified": 352,
+      "staged": 0,
+      "by_top_level_untracked": {"reports": 589, "data": 18, "scripts": 6, "tmp_ds_lowap_a": 1, "tmp_chemist_eye_5": 1},
+      "delta_vs_initial_added": [
+        "?? reports/fusion/a3_bbox_proposals_fused_r744.json",
+        "?? reports/fusion/container_supervised_pilot2.json",
+        "?? reports/fusion/container_supervised_pilot2.md",
+        "?? reports/fusion/fusion_robustness_r744.json",
+        "?? scripts/build_fused_bbox_proposals_r744.py",
+        "?? scripts/fusion_robustness_r744.py",
+        "?? scripts/ppe_data_pilot_r744.py"
+      ],
+      "file": "D:\\XHHinfo\\tmp\\rollback_audit_r744\\git_status_short_final.txt"
+    },
+    "snapshot_192910_report_time": {
+      "time": "2026-12-19 19:29:10 +0800",
+      "head": "e59e306",
+      "total_lines": 963,
+      "untracked": 611,
+      "modified": 352,
+      "staged": 0,
+      "by_top_level_untracked": {"reports": 585, "data": 18, "scripts": 5, "tmp_ds_lowap_a": 1, "tmp_chemist_eye_5": 1},
+      "note": "Before writing this JSON; adding it makes untracked 612 / total 964. Workspace still live; recheck before commit."
+    },
+    "untracked_top2_at_1912": [
+      {"path": "reports/targeted_data", "count": 249},
+      {"path": "reports/risk_parallel", "count": 115},
+      {"path": "reports/commons_lab_candidates", "count": 30},
+      {"path": "reports/chemeq25_v3", "count": 24},
+      {"path": "reports/data_integrity", "count": 20},
+      {"path": "reports/rfdetr_ab", "count": 19},
+      {"path": "reports/fusion", "count": 15},
+      {"path": "reports/flammable_recall", "count": 14},
+      {"path": "reports/commons_lab_risk_candidates", "count": 11},
+      {"path": "reports/streaming", "count": 10}
+    ],
+    "tracked_modified": {
+      "count": 352,
+      "all_under": "reports/",
+      "src_tests_scripts_tracked_modified": 0,
+      "full_diff_shortstat": "352 files changed, 160153 insertions(+), 160157 deletions(-)",
+      "ignore_whitespace_and_cr_shortstat": "3 files changed, 12 insertions(+), 16 deletions(-)",
+      "line_ending_only_count": 349,
+      "real_content_changes": [
+        {
+          "path": "reports/fusion/labscope_video_smoke.json",
+          "summary": "crossConfirmation downgraded from status=confirmed (server-api-negative receipt, 51 passed/5.70s, upload compatibility, frames junction boundary note) to status=pending; executedAt changed."
+        },
+        {
+          "path": "reports/fusion/labscope_video_smoke.md",
+          "summary": "Confirmed server-api-negative receipt/boundary text removed; replaced with 'awaiting receipt'. Likely evidence regression/older workspace overwrite; Lead must decide."
+        },
+        {
+          "path": "reports/fusion/shelf_audit_ui.md",
+          "summary": "Verification section updated to 14 GUI tests passed, node --check passed, historical full run 900 passed/2 skipped/2 xfailed, browser recheck, git diff --check; follow-up list adjusted. Documentation update."
+        }
+      ],
+      "by_dir": {
+        "reports/iter_dev_baseline_1218": 46,
+        "reports/iter_v10_1218": 44,
+        "reports/iter_v11_1218": 44,
+        "reports/iter_v12_1218": 44,
+        "reports/iter_v13_1218": 44,
+        "reports/iter_dev_v11_1218": 42,
+        "reports/iter_dev_v13_1218": 42,
+        "reports/iter_baseline_1218": 38,
+        "reports/iter_visual_probe": 4,
+        "reports/fusion": 3,
+        "reports/iter_evolution_v2": 1
+      }
+    },
+    "untracked_data_lines_18": [
+      "data/augmentation_candidates/images/",
+      "data/augmentation_candidates/labels/",
+      "data/chemeq25/",
+      "data/chemeq25_clean/",
+      "data/chemeq25_v3_clean/",
+      "data/chemeq25_v3_clean_test_nodup/",
+      "data/commons_lab_candidates/",
+      "data/commons_lab_incident_candidates/",
+      "data/commons_lab_risk_candidates/",
+      "data/ctg2/",
+      "data/real_ehs_blind_v2_candidates/",
+      "data/synthetic_risk_round2/flammable_04.png",
+      "data/synthetic_risk_round2/flammable_05.png",
+      "data/synthetic_risk_round2/flammable_06.png",
+      "data/synthetic_risk_round2/flammable_neg_01.png",
+      "data/synthetic_risk_round2/flammable_neg_02.png",
+      "data/synthetic_risk_round2/flammable_neg_03.png",
+      "data/targeted_candidates/"
+    ]
+  },
+  "key_untracked_files_snapshot_192350": {
+    "count": 25,
+    "breakdown": {"reports/fusion": 19, "scripts": 6, "tests": 0, "src": 0},
+    "note": "Historical snapshot. Object-iou trio was committed in 40d238f and container trio in e59e306 afterwards; see live_addendum. Full 25-row hashes are in D:\\XHHinfo\\tmp\\rollback_audit_r744\\key_untracked_files_final.json.",
+    "object_iou_trio_sha256_matched_handoff": {
+      "scripts/a3_object_iou_eval_r744.py": {"bytes": 93985, "sha256": "8da0af5f8b8a52b902cd75092493df4564de90af3e90d2470b595c57abba07fa"},
+      "reports/fusion/a3_object_iou_eval_r744.json": {"bytes": 833478, "sha256": "e0ce4ad66524cd2c7f09c39b26b3ebd39495771c1caacfa51de487db6b1186a6"},
+      "reports/fusion/a3_object_iou_eval_r744.md": {"bytes": 35008, "sha256": "fe89b0b7a835cb131a206441cc27b7854db69e94a5cdfa02d6a367ce90b77908"}
+    },
+    "container_trio_final_after_handoff": {
+      "scripts/container_supervised_pilot2.py": {"bytes": 86527, "sha256": "287d7321069ad90b", "full_sha256_not_captured": true, "note": "full sha only prefix captured; use handoff for full"},
+      "reports/fusion/container_supervised_pilot2.json": {"bytes": 161268, "sha256": "93cfa9fac3963ad6", "full_sha256_not_captured": true},
+      "reports/fusion/container_supervised_pilot2.md": {"bytes": 24609, "sha256": "2d35d6589cfe1de5", "full_sha256_not_captured": true},
+      "note": "At 19:23:50 snapshot old untracked versions were script 85913B/4675eeac..., json 161267B/3676844..., md 24253B/e879571...; finalized versions match container-surpilot2 handoff and were committed in e59e306. heat_specialist_pilot_r744.py measured 73384B/9e4150be... at 19:26:56 and still untracked."
+    }
+  },
+  "key_untracked_files_live_at_192910": {
+    "reports/fusion": [
+      "reports/fusion/a3_bbox_proposals_fused_r744.json",
+      "reports/fusion/bbox_reply_audit_r741.md",
+      "reports/fusion/fusion_robustness_r744.json",
+      "reports/fusion/gui_usability_behavior_stdout.log",
+      "reports/fusion/gui_usability_mobile_probe.json",
+      "reports/fusion/gui_usability_mobile_probe.mjs",
+      "reports/fusion/gui_usability_mobile_probe_stdout.log",
+      "reports/fusion/gui_usability_mobile_shot.mjs",
+      "reports/fusion/gui_usability_mobile_stdout.log",
+      "reports/fusion/gui_usability_probe.py",
+      "reports/fusion/gui_usability_pytest.log",
+      "reports/fusion/gui_usability_result_390.png",
+      "reports/fusion/gui_usability_settings_390.png",
+      "reports/fusion/gui_usability_settings_probe.json",
+      "reports/fusion/gui_usability_video_stdout.log",
+      "reports/fusion/rollback_regression_audit_r744.md"
+    ],
+    "scripts": [
+      "scripts/build_fused_bbox_proposals_r744.py",
+      "scripts/fusion_robustness_r744.py",
+      "scripts/heat_specialist_pilot_r744.py",
+      "scripts/ppe_data_pilot_r744.py",
+      "scripts/record_heat_annotations.py"
+    ],
+    "note": "At 19:29:10 HEAD e59e306. Also reports/fusion/rollback_regression_audit_r744.json added after. Workspace live; recheck."
+  },
+  "rollback": {
+    "anchor_head": "7aaa46c",
+    "commit_object_types": {
+      "b5dcab7": "commit", "e0f8757": "commit", "43d7a48": "commit", "7aaa46c": "commit",
+      "2f6ca0e": "commit", "32709d7": "commit", "8f56dd3": "commit"
+    },
+    "commit_info": {
+      "b5dcab7": {"full": "b5dcab76d22e9aa06e54c9a12840e8d43a66a4dc", "time": "2026-12-19 13:44:02 +0800", "subject": "Add guard confidence and abstention reporting replay prototype with tests"},
+      "e0f8757": {"full": "e0f87573131be68868d1b586778129481ebd1eb5", "time": "2026-12-19 15:37:59 +0800", "subject": "Add distilled student confidence sweep: best F1 still below COCO-s baseline"},
+      "43d7a48": {"full": "43d7a48aaf5f03950e036bedafa136414642661b", "time": "2026-12-19 18:52:53 +0800", "subject": "Add object-level human GT v1, GT245 eval, and dual-path async prototype results"}
+    },
+    "record_bbox_confirmations_e0f8757": {
+      "present": false,
+      "error": "fatal: path 'scripts/record_bbox_confirmations.py' exists on disk, but not in 'e0f8757'",
+      "added_by": "54f5870 (2026-12-19 15:55:48 +0800, Add bbox confirmation reply parser with 13 tests and tool doc)",
+      "added_by_is_ancestor_of_head": true,
+      "head_blob": "a813ad5cca51d55efa09e9049f7caaa712fdf940",
+      "size_bytes": 10929,
+      "worktree_git_hash_object": "a813ad5cca51d55efa09e9049f7caaa712fdf940",
+      "conclusion": "ABSENT at e0f8757 is expected history; file is present at HEAD and committed, not lost."
+    },
+    "historical_blobs": [
+      {"rev_path": "b5dcab7:scripts/a3_conf_sweep_probe.py", "blob": "7e165de1754097704671dcc2d69ffdb5e6bc0fe7", "size": 5723},
+      {"rev_path": "e0f8757:scripts/a3_conf_sweep_probe.py", "blob": "7e165de1754097704671dcc2d69ffdb5e6bc0fe7", "size": 5723},
+      {"rev_path": "e0f8757:scripts/a3_bbox_proposals_ensemble.py", "blob_prefix": "c808608e8e", "size": 11137},
+      {"rev_path": "43d7a48:scripts/a3_object_gt_r743.py", "blob_prefix": "17852d8362", "size": 31515},
+      {"rev_path": "43d7a48:scripts/a3_reconciled_eval_gt245_r743.py", "blob_prefix": "78172ef7c0", "size": 141443},
+      {"rev_path": "7aaa46c:scripts/record_bbox_confirmations.py", "blob": "a813ad5cca51d55efa09e9049f7caaa712fdf940", "size": 10929},
+      {"rev_path": "7aaa46c:src/autonomous_risk_shadow.py", "blob": "fdc53771211fecf4ac288aeaac1fa7e6afe7ad5b"},
+      {"rev_path": "7aaa46c:tests/test_autonomous_risk_shadow.py", "blob": "08580d56074422c712e933c8156b89ddd7551403"}
+    ],
+    "delta_counts": {
+      "b5dcab7_to_7aaa46c_scripts_src_tests": {"A": 28, "M": 1},
+      "e0f8757_to_7aaa46c_scripts_src_tests": {"A": 17, "M": 1},
+      "only_common_modified_file": "scripts/build_blind_v2_snapshot.py"
+    },
+    "file_restore_drill": {
+      "worktree": "D:\\XHHinfo\\tmp\\rollback_audit_r744_wt",
+      "file": "scripts/build_blind_v2_snapshot.py",
+      "b5dcab7_blob": "486f416055dc8c72a6d8ae6948884e2ed56dbbf1",
+      "e0f8757_blob": "486f416055dc8c72a6d8ae6948884e2ed56dbbf1",
+      "head_blob": "d0147fcdb6759c266a4d5ab273a1ac652da06cff",
+      "command_restore": "git -C <wt> restore --source=b5dcab7 --worktree -- scripts/build_blind_v2_snapshot.py",
+      "restore_exit": 0,
+      "after_restore_blob": "486f416055dc8c72a6d8ae6948884e2ed56dbbf1",
+      "status_after_restore": " M scripts/build_blind_v2_snapshot.py",
+      "diff_after_restore": "1 file changed, 7 insertions(+), 12 deletions(-)",
+      "command_restore_back": "git -C <wt> restore --worktree -- scripts/build_blind_v2_snapshot.py",
+      "restore_back_exit": 0,
+      "after_back_blob": "d0147fcdb6759c266a4d5ab273a1ac652da06cff",
+      "status_count_after_back": 0,
+      "also_restored": "scripts/a3_conf_sweep_probe.py from b5dcab7 -> hash 7e165de175..., identical to HEAD; restore-back clean."
+    },
+    "full_tree_rollback_drill": {
+      "worktree": "D:\\XHHinfo\\tmp\\rollback_audit_r744_wt",
+      "command": "git -C <wt> checkout --detach b5dcab7",
+      "exit": 0,
+      "head_after": "b5dcab7",
+      "status_clean": true,
+      "build_blind_v2_snapshot_hash_on_disk": "486f416055dc8c72a6d8ae6948884e2ed56dbbf1",
+      "smoke_test": "pytest -q tests/test_abstention_confidence_gate.py at b5dcab7",
+      "smoke_result": "26 passed in 1.93s, exit 0",
+      "return_command": "git -C <wt> checkout --detach 7aaa46c",
+      "return_exit": 0,
+      "return_status_clean": true,
+      "limitations": "Only 26-test smoke at b5dcab7; no full regression at old commit; config/service/data/weight/acceptance rollback not executed."
+    },
+    "rollback_docs_reviewed": [
+      "reports/release/ROLLBACK.md",
+      "reports/release_next/ROLLBACK.md"
+    ],
+    "documented_archives_verified": {
+      "tags": ["v0.1.0-week1-20261218", "candidate-v0.13"],
+      "week1_tag_commit": "6e26ab237406e95cb5f152fc282ea5f69ce75a48",
+      "week1_tag_summary": "6e26ab2 2026-12-18 12:28:13 +0800 Build verified week-1 release package",
+      "release_next_patch_exists": {"path": "reports/release_next/incremental_6e26ab2_to_b0ac939.patch", "bytes": 12506935},
+      "release_patch_exists": {"path": "reports/release/source_changes.patch", "bytes": 12630594},
+      "applied": false,
+      "note": "Docs are for older frozen release; old patches not guaranteed to apply to/against current HEAD 7aaa46c/e59e306. Not applied; main tree untouched."
+    }
+  },
+  "snapshots": {
+    "root": "reports/real_ehs_blind_v2_snapshots",
+    "sha_verification": {"checked": 16, "ok": 16, "mismatch": 0, "missing": 0},
+    "tracked_files_count": 21,
+    "git_status_clean": true,
+    "errata": "ERRATA_v2.2_v2.3.md: r3 data/hash correct but README/AUTHORIZATION_DECISION/manifest limitations stale; r4 corrected docs generated append-only, r3 untouched; old v2.0/v2.1/r2/r3 retained; r3 and r4 snapshot_labels.csv share same SHA; internal non-gold provisional snapshot (is_gold=false, source pending, etc.).",
+    "dirs": [
+      {
+        "dir": "v20261219_provisional_human_override",
+        "label": "v2.0",
+        "manifest_version": "2026-12-19.1",
+        "files_verified_ok": 4,
+        "snapshot_labels_csv_sha256": "2b70cf50c72af8c745c14c6db4107e9bba466da4fbcfa1f85de636c1dbaa46d8",
+        "snapshot_manifest_json_sha256": "ab42f63ca926d6411c293c32980b680ed14a7e7047c27eeb4889aa846725378d"
+      },
+      {
+        "dir": "v20261219_provisional_human_override_r2",
+        "label": "v2.1",
+        "manifest_version": "2026-12-19.2",
+        "files_verified_ok": 4,
+        "snapshot_labels_csv_sha256": "4ba57811821561a304af96b3649958f967701e00fd9a7e9dd11937cd68e05c3c",
+        "snapshot_manifest_json_sha256": "c39b97f048c25319ea9f0f41f425ed6b99f2e540618ed3fe7c0fa9138ec1a39f"
+      },
+      {
+        "dir": "v20261219_provisional_human_override_r3",
+        "label": "v2.2",
+        "manifest_version": "2026-12-19.3",
+        "files_verified_ok": 4,
+        "snapshot_labels_csv_sha256": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9",
+        "snapshot_manifest_json_sha256": "948b3a7467d5d6f2a518ee6f46db76e5c7f7a37c2803160f820346356f41f872"
+      },
+      {
+        "dir": "v20261219_provisional_human_override_r4",
+        "label": "v2.3 corrected",
+        "manifest_version": "2026-12-19.4",
+        "files_verified_ok": 4,
+        "snapshot_labels_csv_sha256": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9",
+        "snapshot_manifest_json_sha256": "d3373c63e7420a4b54ba83c20fe439b2dc705799837deab18eed8602968e2014"
+      }
+    ]
+  },
+  "limitations": [
+    "Tests passing proves functional behavior of existing test-covered code only; it does NOT prove model accuracy, precision/recall/F1/AP, generalization, independent/blind validation, or acceptance. Overall acceptance remains NO-GO per release docs.",
+    "Clean worktree uses main .venv and lacks ignored models/yolo11n.pt and untracked data/evidence; exact 1974-pass parity needs local weights; clean run at anchor HEAD 7aaa46c was 1973 passed/3 skipped.",
+    "Workspace is live: HEAD advanced 7aaa46c -> 40d238f -> e59e306 during audit; untracked counts drifted 608 -> 615 -> 611; hashes of in-flight files changed. All counts/hashes are timestamped snapshots; recheck before commit.",
+    "349 of 352 tracked modified files are line-ending-only; only 3 fusion reports have real content changes, one of which (labscope_video_smoke.json/md) downgrades confirmed cross-confirmation to pending and must be reviewed by Lead.",
+    "No pytest failures; first traceback is N/A. 2 xfailed are expected; 2 symlink tests skip due to Windows WinError 1314 privilege limitation (pre-existing environment, not a code failure); 1 extra skip in clean due to missing local yolo11n.pt.",
+    "Rollback drill only smoke-tested 26 tests at b5dcab7, not full old-commit regression; did not execute config/policy/weight/acceptance/service rollback or apply old patches; untracked files/data must be preserved separately.",
+    "Full pytest not re-run at e59e306; later commits only add/update reports/fusion and scripts with zero src/ or tests/ diff, so code/test outcomes are unchanged by tree identity.",
+    "Team handoffs during audit: object-iou trio hashes matched our measurement; container trio finalized after 19:23:50 snapshot and was committed in e59e306; heat specialist still in progress at report time."
+  ],
+  "temp_artifacts": "D:\\XHHinfo\\tmp\\rollback_audit_r744\\ (logs, meta, status snapshots, key_untracked_files*.json); worktree D:\\XHHinfo\\tmp\\rollback_audit_r744_wt removed."
+}

@@ -1,0 +1,3953 @@
+{
+  "schema": "a3_bbox_proposals_fused_r744.v1",
+  "generated_at_utc": "2026-12-19T11:15:05+00:00",
+  "title": "Fused V2 + tiles3x3 proposal pool under GT245 (best zero-GT-FP probe config)",
+  "scope": "post-hoc dev candidate proposal pool ONLY for the next round / independent validation; NOT acceptance, NOT a default change, NOT blind/test evidence; existing per-image boxes only, no model inference; no bbox GT, no IoU-matched object-level precision/AP/mAP; scene-count coarse proxy TP=min(gt,pred) only.",
+  "status": "next_round_candidate_pool_only_not_acceptance",
+  "config": {
+    "id": "supp::V2+tiles3x3::iou=0.4::cut=0.3::scope=tile_only",
+    "mode": "supplement",
+    "tile_pool_sources": [
+      "tiles3x3"
+    ],
+    "fused_sources": [
+      "V2",
+      "tiles3x3"
+    ],
+    "iou": 0.4,
+    "cutoff": 0.3,
+    "cutoff_scope": "tile_only",
+    "semantics": "all V2 boxes kept unconditionally (scope=tile_only does not filter V2); tiles3x3 boxes with conf>=0.3 pooled and deduped by conf-desc greedy NMS (cross-class, suppress iff IoU>0.4); tile box added iff IoU<=0.4 to every V2 box"
+  },
+  "source_box_id_note": "V2: original box_id in a3_bbox_proposals_v2.json. tiled3x3: 1-based index in the original per-image tiles3x3 box list (a3_coco_s_tiled_probe.json summary.configs.tiles3x3.per_image_boxes[image]).",
+  "inputs": {
+    "a3_labeling_filled.csv": "4adbb0e640ab4973696882629d1cf86dfc56b945e7adaf8a82c6a60af393ce46",
+    "a3_bbox_proposals_v2.json": "ff158080934610cd6411dcf40936e2d95726e6852f5fdb1a37e5aaceb44494a6",
+    "a3_coco_s_tiled_probe.json": "09d19d80288f4544a3235bdcf4c20dbe144ee57452e9c4eb7b08a18834d0a145",
+    "v2_tiled_fusion_probe_r744.py": "d9f32ba7fbc39d465a08c815f7c5af9d5953291e4839b88aa902dddd6509455e",
+    "v2_tiled_fusion_probe_r744.json": "b921e59dcb512342f209f309daf51e2a7b085761d67b4e02c94be5707763b944"
+  },
+  "script": {
+    "path": "scripts/build_fused_bbox_proposals_r744.py",
+    "sha256": "8cdedfa6a3f9360d72f974b3545b4c1dc73b9fb131a7eaa7da3ca4f5074b122d"
+  },
+  "summary": {
+    "n_images": 37,
+    "gt_total": 245,
+    "pred_total": 221,
+    "total_boxes": 221,
+    "tp": 194,
+    "fp": 27,
+    "fn": 51,
+    "precision": 0.877828,
+    "recall": 0.791837,
+    "f1": 0.832618,
+    "anyhit": 23,
+    "positive_images": 26,
+    "zero_gt_images": 11,
+    "zero_gt_fp_images": 0,
+    "zero_gt_fp_boxes": 0,
+    "source_counts": {
+      "V2": 170,
+      "tiles3x3": 51
+    },
+    "buckets": [
+      {
+        "bucket": "0",
+        "images": 11,
+        "gt": 0,
+        "pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "recall": null,
+        "precision": null
+      },
+      {
+        "bucket": "1-3",
+        "images": 8,
+        "gt": 19,
+        "pred": 15,
+        "tp": 12,
+        "fp": 3,
+        "fn": 7,
+        "recall": 0.631578947368421,
+        "precision": 0.8
+      },
+      {
+        "bucket": "4-10",
+        "images": 11,
+        "gt": 67,
+        "pred": 51,
+        "tp": 45,
+        "fp": 6,
+        "fn": 22,
+        "recall": 0.6716417910447762,
+        "precision": 0.8823529411764706
+      },
+      {
+        "bucket": ">10",
+        "images": 7,
+        "gt": 159,
+        "pred": 155,
+        "tp": 137,
+        "fp": 18,
+        "fn": 22,
+        "recall": 0.8616352201257862,
+        "precision": 0.8838709677419355
+      }
+    ],
+    "go3_container_subitems": {
+      "R_ge_60": true,
+      "bucket_4_10_R_ge_50": true,
+      "zero_gt_boxes_le_1": true,
+      "pass": true
+    },
+    "go3_note": "container subitems only; not a Go/acceptance decision."
+  },
+  "validation": {
+    "all_match": true,
+    "checks": [
+      {
+        "name": "n_images",
+        "expected": 37,
+        "actual": 37,
+        "ok": true
+      },
+      {
+        "name": "gt_total",
+        "expected": 245,
+        "actual": 245,
+        "ok": true
+      },
+      {
+        "name": "pred_total",
+        "expected": 221,
+        "actual": 221,
+        "ok": true
+      },
+      {
+        "name": "tp",
+        "expected": 194,
+        "actual": 194,
+        "ok": true
+      },
+      {
+        "name": "fp",
+        "expected": 27,
+        "actual": 27,
+        "ok": true
+      },
+      {
+        "name": "fn",
+        "expected": 51,
+        "actual": 51,
+        "ok": true
+      },
+      {
+        "name": "precision",
+        "expected": 0.877828,
+        "actual": 0.877828,
+        "ok": true
+      },
+      {
+        "name": "recall",
+        "expected": 0.791837,
+        "actual": 0.791837,
+        "ok": true
+      },
+      {
+        "name": "f1",
+        "expected": 0.832618,
+        "actual": 0.832618,
+        "ok": true
+      },
+      {
+        "name": "zero_gt_fp_images",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "name": "zero_gt_fp_boxes",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "name": "anyhit",
+        "expected": 23,
+        "actual": 23,
+        "ok": true
+      },
+      {
+        "name": "v2_boxes_kept",
+        "expected": 170,
+        "actual": 170,
+        "ok": true
+      },
+      {
+        "name": "tiles3x3_boxes_added",
+        "expected": 51,
+        "actual": 51,
+        "ok": true
+      }
+    ],
+    "probe_crosscheck": {
+      "available": true,
+      "combo_id": "supp::V2+tiles3x3::iou=0.4::cut=0.3::scope=tile_only",
+      "combo_found": true,
+      "pred_counts_match": true,
+      "metrics_match": true,
+      "evaluation_order_match": true,
+      "probe_sha256": "b921e59dcb512342f209f309daf51e2a7b085761d67b4e02c94be5707763b944"
+    }
+  },
+  "per_image": [
+    {
+      "contact_index": "#01",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "gtC": 8,
+      "n_boxes": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 5,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.9132,
+          "xyxy": [
+            64.7,
+            22.8,
+            125.3,
+            148.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.912,
+          "xyxy": [
+            136.3,
+            35.3,
+            193.2,
+            151.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "cup",
+          "conf": 0.32191696763038635,
+          "xyxy": [
+            167.1,
+            112.2,
+            189.2,
+            150.3
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 1
+        }
+      ]
+    },
+    {
+      "contact_index": "#03",
+      "image": "ehs_003_nefu_20240914_p03_004.jpeg",
+      "gtC": 16,
+      "n_boxes": 17,
+      "tp": 16,
+      "fp": 1,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.8868,
+          "xyxy": [
+            232.9,
+            139.7,
+            293.7,
+            260.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.8775,
+          "xyxy": [
+            327.4,
+            79.8,
+            400.4,
+            190.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.8569,
+          "xyxy": [
+            276.4,
+            77.8,
+            330.6,
+            186.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.8489,
+          "xyxy": [
+            30.1,
+            139.8,
+            102.9,
+            268.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "bottle",
+          "conf": 0.8278,
+          "xyxy": [
+            219.6,
+            74.2,
+            275.6,
+            184.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.7997,
+          "xyxy": [
+            164.2,
+            77.6,
+            219.6,
+            185.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "bottle",
+          "conf": 0.7914,
+          "xyxy": [
+            397.8,
+            83.9,
+            461.3,
+            191.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 8,
+          "cls": "bottle",
+          "conf": 0.7677,
+          "xyxy": [
+            357.9,
+            124.0,
+            431.8,
+            238.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.7671,
+          "xyxy": [
+            173.9,
+            178.2,
+            217.4,
+            255.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 10,
+          "cls": "bottle",
+          "conf": 0.7627,
+          "xyxy": [
+            30.9,
+            74.3,
+            119.3,
+            222.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 11,
+          "cls": "bottle",
+          "conf": 0.739,
+          "xyxy": [
+            106.6,
+            71.4,
+            164.9,
+            187.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 12,
+          "cls": "bottle",
+          "conf": 0.7263,
+          "xyxy": [
+            125.1,
+            145.3,
+            173.2,
+            231.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 12
+        },
+        {
+          "box_id": 13,
+          "cls": "bottle",
+          "conf": 0.6432,
+          "xyxy": [
+            0.1,
+            95.9,
+            31.9,
+            233.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 13
+        },
+        {
+          "box_id": 14,
+          "cls": "bottle",
+          "conf": 0.4957,
+          "xyxy": [
+            415.9,
+            188.8,
+            461.8,
+            272.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 14
+        },
+        {
+          "box_id": 15,
+          "cls": "bottle",
+          "conf": 0.405,
+          "xyxy": [
+            0.0,
+            70.0,
+            40.1,
+            185.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 15
+        },
+        {
+          "box_id": 16,
+          "cls": "bottle",
+          "conf": 0.822345495223999,
+          "xyxy": [
+            233.2,
+            223.6,
+            288.9,
+            259.3
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 17,
+          "cls": "cup",
+          "conf": 0.4775717556476593,
+          "xyxy": [
+            32.6,
+            223.5,
+            103.3,
+            269.7
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 7
+        }
+      ]
+    },
+    {
+      "contact_index": "#08",
+      "image": "ehs_008_nefu_20240914_p04_012.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#09",
+      "image": "ehs_009_nefu_20240914_p04_013.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#10",
+      "image": "ehs_010_nefu_20240914_p04_014.jpeg",
+      "gtC": 3,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#11",
+      "image": "ehs_011_nefu_20240914_p04_015.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#14",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "gtC": 3,
+      "n_boxes": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.6637,
+          "xyxy": [
+            117.2,
+            97.3,
+            148.9,
+            178.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "storage bottle",
+          "conf": 0.6631,
+          "xyxy": [
+            363.6,
+            160.0,
+            421.0,
+            263.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.4705,
+          "xyxy": [
+            230.1,
+            0.5,
+            301.5,
+            139.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.3446,
+          "xyxy": [
+            156.7,
+            130.4,
+            212.9,
+            224.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        }
+      ]
+    },
+    {
+      "contact_index": "#16",
+      "image": "ehs_016_nefu_20240914_p04_020.jpeg",
+      "gtC": 12,
+      "n_boxes": 17,
+      "tp": 12,
+      "fp": 5,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.9249,
+          "xyxy": [
+            4.1,
+            83.4,
+            79.5,
+            251.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.9177,
+          "xyxy": [
+            329.5,
+            79.6,
+            387.6,
+            208.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.9101,
+          "xyxy": [
+            70.2,
+            99.6,
+            146.9,
+            266.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.908,
+          "xyxy": [
+            234.6,
+            79.4,
+            290.0,
+            231.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "bottle",
+          "conf": 0.88,
+          "xyxy": [
+            156.1,
+            113.1,
+            252.8,
+            309.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.8673,
+          "xyxy": [
+            379.0,
+            81.1,
+            433.8,
+            217.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "bottle",
+          "conf": 0.8344,
+          "xyxy": [
+            279.3,
+            75.6,
+            317.1,
+            190.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 8,
+          "cls": "bottle",
+          "conf": 0.8232,
+          "xyxy": [
+            315.4,
+            75.2,
+            357.4,
+            188.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.4196,
+          "xyxy": [
+            374.8,
+            77.1,
+            405.3,
+            122.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 10,
+          "cls": "bottle",
+          "conf": 0.383,
+          "xyxy": [
+            0.0,
+            96.6,
+            22.1,
+            224.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 11,
+          "cls": "bottle",
+          "conf": 0.277,
+          "xyxy": [
+            143.7,
+            76.4,
+            167.4,
+            102.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 12,
+          "cls": "bottle",
+          "conf": 0.8146967887878418,
+          "xyxy": [
+            316.3,
+            112.1,
+            337.1,
+            185.8
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 13,
+          "cls": "bottle",
+          "conf": 0.6984751224517822,
+          "xyxy": [
+            78.6,
+            223.1,
+            146.1,
+            265.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 14,
+          "cls": "bottle",
+          "conf": 0.4696368873119354,
+          "xyxy": [
+            118.5,
+            112.3,
+            154.9,
+            234.3
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 15,
+          "cls": "bottle",
+          "conf": 0.40663623809814453,
+          "xyxy": [
+            335.9,
+            80.6,
+            388.0,
+            123.9
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 16,
+          "cls": "bottle",
+          "conf": 0.3899037539958954,
+          "xyxy": [
+            15.5,
+            223.1,
+            79.6,
+            250.5
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 17,
+          "cls": "cup",
+          "conf": 0.32726335525512695,
+          "xyxy": [
+            168.4,
+            113.7,
+            235.0,
+            123.9
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 12
+        }
+      ]
+    },
+    {
+      "contact_index": "#17",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "gtC": 10,
+      "n_boxes": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 4,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.7662,
+          "xyxy": [
+            191.9,
+            187.1,
+            229.3,
+            298.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.5597,
+          "xyxy": [
+            197.3,
+            94.8,
+            226.7,
+            140.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "cup",
+          "conf": 0.5286,
+          "xyxy": [
+            151.4,
+            114.0,
+            180.2,
+            150.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.416,
+          "xyxy": [
+            252.9,
+            160.3,
+            289.4,
+            243.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "bottle",
+          "conf": 0.3603,
+          "xyxy": [
+            448.2,
+            118.9,
+            462.0,
+            157.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.315,
+          "xyxy": [
+            192.9,
+            184.0,
+            228.7,
+            246.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        }
+      ]
+    },
+    {
+      "contact_index": "#18",
+      "image": "ehs_018_nefu_20250708_p03_002.jpeg",
+      "gtC": 2,
+      "n_boxes": 3,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "cup",
+          "conf": 0.7868,
+          "xyxy": [
+            288.1,
+            183.1,
+            361.3,
+            292.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.6752,
+          "xyxy": [
+            298.7,
+            47.8,
+            331.0,
+            97.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.48167476058006287,
+          "xyxy": [
+            325.5,
+            112.8,
+            417.9,
+            215.9
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 4
+        }
+      ]
+    },
+    {
+      "contact_index": "#19",
+      "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+      "gtC": 1,
+      "n_boxes": 2,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.6513,
+          "xyxy": [
+            54.7,
+            0.0,
+            194.9,
+            101.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.2789,
+          "xyxy": [
+            3.2,
+            0.0,
+            59.8,
+            53.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        }
+      ]
+    },
+    {
+      "contact_index": "#20",
+      "image": "ehs_020_nefu_20250708_p04_011.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#21",
+      "image": "ehs_021_nefu_20250708_p04_014.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#22",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "gtC": 9,
+      "n_boxes": 9,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.8553,
+          "xyxy": [
+            156.9,
+            78.4,
+            244.6,
+            247.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.8045,
+          "xyxy": [
+            220.4,
+            112.3,
+            313.8,
+            260.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.7754,
+          "xyxy": [
+            80.5,
+            73.1,
+            175.7,
+            235.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.6726,
+          "xyxy": [
+            294.0,
+            130.8,
+            371.1,
+            266.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "bottle",
+          "conf": 0.3368,
+          "xyxy": [
+            366.4,
+            134.0,
+            450.0,
+            274.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.6587890982627869,
+          "xyxy": [
+            178.0,
+            223.2,
+            222.0,
+            248.3
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 7,
+          "cls": "bottle",
+          "conf": 0.6462121605873108,
+          "xyxy": [
+            290.8,
+            223.2,
+            358.2,
+            269.3
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 8,
+          "cls": "bottle",
+          "conf": 0.5919448733329773,
+          "xyxy": [
+            219.0,
+            223.2,
+            301.2,
+            260.1
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.4716397821903229,
+          "xyxy": [
+            158.9,
+            113.1,
+            197.9,
+            234.0
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 6
+        }
+      ]
+    },
+    {
+      "contact_index": "#23",
+      "image": "ehs_023_nefu_20250708_p04_016.jpeg",
+      "gtC": 37,
+      "n_boxes": 39,
+      "tp": 37,
+      "fp": 2,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.8229,
+          "xyxy": [
+            458.4,
+            239.8,
+            487.0,
+            314.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.743,
+          "xyxy": [
+            496.7,
+            244.0,
+            536.3,
+            320.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.7059,
+          "xyxy": [
+            413.5,
+            237.7,
+            444.7,
+            307.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.6973,
+          "xyxy": [
+            215.1,
+            242.3,
+            238.1,
+            299.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "bottle",
+          "conf": 0.6915,
+          "xyxy": [
+            332.2,
+            95.9,
+            358.2,
+            140.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.6655,
+          "xyxy": [
+            368.8,
+            96.2,
+            394.5,
+            137.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "bottle",
+          "conf": 0.6465,
+          "xyxy": [
+            143.8,
+            230.3,
+            168.9,
+            290.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 8,
+          "cls": "bottle",
+          "conf": 0.6417,
+          "xyxy": [
+            340.3,
+            205.1,
+            387.0,
+            308.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.5528,
+          "xyxy": [
+            476.8,
+            83.8,
+            505.4,
+            132.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 10,
+          "cls": "bottle",
+          "conf": 0.5371,
+          "xyxy": [
+            110.8,
+            239.8,
+            136.4,
+            292.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 11,
+          "cls": "bottle",
+          "conf": 0.5342,
+          "xyxy": [
+            155.5,
+            102.6,
+            181.0,
+            149.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 12,
+          "cls": "bottle",
+          "conf": 0.5291,
+          "xyxy": [
+            202.4,
+            236.4,
+            218.6,
+            296.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 12
+        },
+        {
+          "box_id": 13,
+          "cls": "bottle",
+          "conf": 0.5288,
+          "xyxy": [
+            93.3,
+            118.0,
+            113.3,
+            153.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 13
+        },
+        {
+          "box_id": 14,
+          "cls": "bottle",
+          "conf": 0.4977,
+          "xyxy": [
+            140.3,
+            117.6,
+            155.8,
+            150.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 14
+        },
+        {
+          "box_id": 15,
+          "cls": "bottle",
+          "conf": 0.4793,
+          "xyxy": [
+            268.5,
+            117.2,
+            292.9,
+            143.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 15
+        },
+        {
+          "box_id": 16,
+          "cls": "bottle",
+          "conf": 0.4726,
+          "xyxy": [
+            220.0,
+            104.5,
+            245.6,
+            145.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 16
+        },
+        {
+          "box_id": 17,
+          "cls": "bottle",
+          "conf": 0.4639,
+          "xyxy": [
+            173.8,
+            247.7,
+            199.6,
+            300.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 17
+        },
+        {
+          "box_id": 18,
+          "cls": "bottle",
+          "conf": 0.4626,
+          "xyxy": [
+            234.0,
+            236.5,
+            255.3,
+            293.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 18
+        },
+        {
+          "box_id": 19,
+          "cls": "bottle",
+          "conf": 0.4449,
+          "xyxy": [
+            365.6,
+            33.9,
+            416.1,
+            136.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 19
+        },
+        {
+          "box_id": 20,
+          "cls": "bottle",
+          "conf": 0.4168,
+          "xyxy": [
+            248.6,
+            111.4,
+            269.3,
+            144.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 20
+        },
+        {
+          "box_id": 21,
+          "cls": "bottle",
+          "conf": 0.4087,
+          "xyxy": [
+            287.1,
+            256.2,
+            308.7,
+            303.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 21
+        },
+        {
+          "box_id": 22,
+          "cls": "bottle",
+          "conf": 0.3885,
+          "xyxy": [
+            222.4,
+            40.9,
+            264.3,
+            105.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 22
+        },
+        {
+          "box_id": 23,
+          "cls": "bottle",
+          "conf": 0.3537,
+          "xyxy": [
+            322.3,
+            105.4,
+            334.5,
+            140.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 23
+        },
+        {
+          "box_id": 24,
+          "cls": "bottle",
+          "conf": 0.3496,
+          "xyxy": [
+            308.0,
+            259.5,
+            328.1,
+            299.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 24
+        },
+        {
+          "box_id": 25,
+          "cls": "bottle",
+          "conf": 0.3483,
+          "xyxy": [
+            93.3,
+            239.8,
+            112.7,
+            290.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 25
+        },
+        {
+          "box_id": 26,
+          "cls": "bottle",
+          "conf": 0.3436,
+          "xyxy": [
+            112.3,
+            117.7,
+            135.9,
+            151.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 26
+        },
+        {
+          "box_id": 27,
+          "cls": "bottle",
+          "conf": 0.3253,
+          "xyxy": [
+            303.6,
+            112.4,
+            324.4,
+            141.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 27
+        },
+        {
+          "box_id": 28,
+          "cls": "bottle",
+          "conf": 0.2885,
+          "xyxy": [
+            443.8,
+            238.4,
+            461.8,
+            303.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 28
+        },
+        {
+          "box_id": 29,
+          "cls": "bottle",
+          "conf": 0.257,
+          "xyxy": [
+            191.6,
+            82.5,
+            223.8,
+            146.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 29
+        },
+        {
+          "box_id": 30,
+          "cls": "storage bottle",
+          "conf": 0.2567,
+          "xyxy": [
+            184.9,
+            201.4,
+            208.2,
+            223.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 30
+        },
+        {
+          "box_id": 31,
+          "cls": "bottle",
+          "conf": 0.8121336698532104,
+          "xyxy": [
+            415.7,
+            68.5,
+            477.4,
+            122.7
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 32,
+          "cls": "bottle",
+          "conf": 0.5830009579658508,
+          "xyxy": [
+            192.0,
+            112.6,
+            208.6,
+            147.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 21
+        },
+        {
+          "box_id": 33,
+          "cls": "bottle",
+          "conf": 0.5819029808044434,
+          "xyxy": [
+            247.7,
+            238.2,
+            262.2,
+            289.7
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 22
+        },
+        {
+          "box_id": 34,
+          "cls": "bottle",
+          "conf": 0.5347657799720764,
+          "xyxy": [
+            192.0,
+            251.9,
+            200.4,
+            298.8
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 25
+        },
+        {
+          "box_id": 35,
+          "cls": "bottle",
+          "conf": 0.5291184782981873,
+          "xyxy": [
+            388.6,
+            223.7,
+            404.9,
+            300.4
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 28
+        },
+        {
+          "box_id": 36,
+          "cls": "bottle",
+          "conf": 0.521870493888855,
+          "xyxy": [
+            275.7,
+            223.4,
+            312.9,
+            301.4
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 30
+        },
+        {
+          "box_id": 37,
+          "cls": "bottle",
+          "conf": 0.48150429129600525,
+          "xyxy": [
+            357.1,
+            112.7,
+            371.2,
+            138.4
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 33
+        },
+        {
+          "box_id": 38,
+          "cls": "bottle",
+          "conf": 0.36784690618515015,
+          "xyxy": [
+            303.7,
+            112.4,
+            323.0,
+            123.9
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 37
+        },
+        {
+          "box_id": 39,
+          "cls": "bottle",
+          "conf": 0.32133039832115173,
+          "xyxy": [
+            481.9,
+            251.0,
+            499.1,
+            306.7
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 43
+        }
+      ]
+    },
+    {
+      "contact_index": "#24",
+      "image": "ehs_024_nefu_20250708_p04_018.jpeg",
+      "gtC": 12,
+      "n_boxes": 17,
+      "tp": 12,
+      "fp": 5,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.7938,
+          "xyxy": [
+            181.5,
+            213.3,
+            223.7,
+            291.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.7829,
+          "xyxy": [
+            224.1,
+            214.2,
+            266.1,
+            292.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.7756,
+          "xyxy": [
+            263.4,
+            90.8,
+            298.3,
+            148.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.7726,
+          "xyxy": [
+            302.1,
+            93.2,
+            333.3,
+            149.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "storage bottle",
+          "conf": 0.7635,
+          "xyxy": [
+            372.6,
+            96.3,
+            403.4,
+            151.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.7556,
+          "xyxy": [
+            227.6,
+            89.2,
+            263.6,
+            145.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "storage bottle",
+          "conf": 0.7474,
+          "xyxy": [
+            114.4,
+            82.3,
+            155.8,
+            142.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 8,
+          "cls": "bottle",
+          "conf": 0.7403,
+          "xyxy": [
+            138.0,
+            212.8,
+            182.7,
+            291.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.7199,
+          "xyxy": [
+            162.0,
+            72.2,
+            209.5,
+            145.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 10,
+          "cls": "bottle",
+          "conf": 0.7063,
+          "xyxy": [
+            295.0,
+            216.2,
+            333.1,
+            290.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 11,
+          "cls": "bottle",
+          "conf": 0.7046,
+          "xyxy": [
+            98.7,
+            210.2,
+            139.8,
+            291.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 12,
+          "cls": "bottle",
+          "conf": 0.6625,
+          "xyxy": [
+            202.8,
+            86.8,
+            228.6,
+            145.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 12
+        },
+        {
+          "box_id": 13,
+          "cls": "bottle",
+          "conf": 0.643,
+          "xyxy": [
+            260.2,
+            214.5,
+            296.0,
+            286.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 13
+        },
+        {
+          "box_id": 14,
+          "cls": "storage bottle",
+          "conf": 0.4718,
+          "xyxy": [
+            540.1,
+            327.6,
+            562.4,
+            347.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 14
+        },
+        {
+          "box_id": 15,
+          "cls": "bottle",
+          "conf": 0.3314,
+          "xyxy": [
+            514.7,
+            329.5,
+            528.0,
+            347.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 15
+        },
+        {
+          "box_id": 16,
+          "cls": "bottle",
+          "conf": 0.7542864084243774,
+          "xyxy": [
+            190.1,
+            72.4,
+            209.0,
+            123.7
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 12
+        },
+        {
+          "box_id": 17,
+          "cls": "bottle",
+          "conf": 0.30515411496162415,
+          "xyxy": [
+            263.9,
+            322.0,
+            276.2,
+            346.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 16
+        }
+      ]
+    },
+    {
+      "contact_index": "#25",
+      "image": "ehs_025_nefu_20250708_p04_022.jpeg",
+      "gtC": 7,
+      "n_boxes": 7,
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.8004,
+          "xyxy": [
+            148.4,
+            225.0,
+            184.8,
+            318.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "storage bottle",
+          "conf": 0.5879,
+          "xyxy": [
+            358.7,
+            141.6,
+            388.5,
+            195.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "storage bottle",
+          "conf": 0.5622,
+          "xyxy": [
+            280.2,
+            252.0,
+            294.2,
+            304.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "storage bottle",
+          "conf": 0.5575,
+          "xyxy": [
+            477.9,
+            213.0,
+            503.1,
+            253.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "storage bottle",
+          "conf": 0.3441,
+          "xyxy": [
+            460.5,
+            223.8,
+            484.2,
+            257.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "storage bottle",
+          "conf": 0.3185,
+          "xyxy": [
+            369.8,
+            238.0,
+            391.5,
+            270.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "storage bottle",
+          "conf": 0.308,
+          "xyxy": [
+            360.8,
+            72.4,
+            377.2,
+            114.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        }
+      ]
+    },
+    {
+      "contact_index": "#26",
+      "image": "ehs_026_nefu_20250708_p04_023.jpeg",
+      "gtC": 5,
+      "n_boxes": 11,
+      "tp": 5,
+      "fp": 6,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "cup",
+          "conf": 0.7353,
+          "xyxy": [
+            581.2,
+            171.3,
+            604.3,
+            197.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.7237,
+          "xyxy": [
+            325.0,
+            168.4,
+            340.1,
+            207.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "storage bottle",
+          "conf": 0.7097,
+          "xyxy": [
+            519.2,
+            137.8,
+            537.7,
+            174.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.6133,
+          "xyxy": [
+            203.3,
+            149.0,
+            216.7,
+            189.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "cup",
+          "conf": 0.5463,
+          "xyxy": [
+            499.2,
+            225.2,
+            534.7,
+            275.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.4902,
+          "xyxy": [
+            67.7,
+            103.0,
+            85.6,
+            140.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "storage bottle",
+          "conf": 0.4825,
+          "xyxy": [
+            346.9,
+            129.6,
+            359.8,
+            160.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 8,
+          "cls": "cup",
+          "conf": 0.4406,
+          "xyxy": [
+            530.3,
+            227.1,
+            547.2,
+            270.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.3725,
+          "xyxy": [
+            214.3,
+            161.7,
+            232.5,
+            193.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 10,
+          "cls": "bottle",
+          "conf": 0.3267,
+          "xyxy": [
+            292.1,
+            152.7,
+            306.3,
+            185.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 11,
+          "cls": "cup",
+          "conf": 0.2747,
+          "xyxy": [
+            535.5,
+            215.5,
+            559.5,
+            263.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 11
+        }
+      ]
+    },
+    {
+      "contact_index": "#27",
+      "image": "ehs_027_nefu_20250929_p03_002.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#28",
+      "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+      "gtC": 2,
+      "n_boxes": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.7106,
+          "xyxy": [
+            21.8,
+            0.0,
+            44.6,
+            37.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.6696,
+          "xyxy": [
+            42.9,
+            0.0,
+            65.7,
+            35.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        }
+      ]
+    },
+    {
+      "contact_index": "#29",
+      "image": "ehs_029_nefu_20250929_p04_011.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#30",
+      "image": "ehs_030_nefu_20250929_p04_013.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#31",
+      "image": "ehs_031_nefu_20250929_p05_018.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#32",
+      "image": "ehs_032_nefu_20250929_p05_019.jpeg",
+      "gtC": 2,
+      "n_boxes": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.2599,
+          "xyxy": [
+            88.1,
+            72.5,
+            160.0,
+            401.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        }
+      ]
+    },
+    {
+      "contact_index": "#33",
+      "image": "ehs_033_shu_2023_06_p02_002.jpeg",
+      "gtC": 15,
+      "n_boxes": 20,
+      "tp": 15,
+      "fp": 5,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.7167,
+          "xyxy": [
+            689.9,
+            75.0,
+            739.0,
+            157.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.7149,
+          "xyxy": [
+            584.6,
+            65.7,
+            630.0,
+            164.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.7095,
+          "xyxy": [
+            623.6,
+            69.3,
+            670.7,
+            161.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.7093,
+          "xyxy": [
+            542.0,
+            63.2,
+            588.2,
+            166.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "bottle",
+          "conf": 0.6943,
+          "xyxy": [
+            661.3,
+            74.4,
+            705.7,
+            157.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.6929,
+          "xyxy": [
+            502.4,
+            63.6,
+            543.8,
+            170.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "bottle",
+          "conf": 0.5015,
+          "xyxy": [
+            645.7,
+            236.5,
+            674.1,
+            278.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 8,
+          "cls": "bottle",
+          "conf": 0.4803,
+          "xyxy": [
+            529.6,
+            213.8,
+            579.6,
+            304.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.3642,
+          "xyxy": [
+            831.2,
+            61.7,
+            879.0,
+            160.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 10,
+          "cls": "bottle",
+          "conf": 0.3514,
+          "xyxy": [
+            555.5,
+            188.9,
+            598.2,
+            295.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 11,
+          "cls": "cup",
+          "conf": 0.3471,
+          "xyxy": [
+            447.3,
+            186.6,
+            485.2,
+            219.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 12,
+          "cls": "bottle",
+          "conf": 0.3416,
+          "xyxy": [
+            598.2,
+            245.4,
+            623.1,
+            291.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 12
+        },
+        {
+          "box_id": 13,
+          "cls": "bottle",
+          "conf": 0.3339,
+          "xyxy": [
+            575.3,
+            250.7,
+            599.7,
+            296.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 13
+        },
+        {
+          "box_id": 14,
+          "cls": "bottle",
+          "conf": 0.3328,
+          "xyxy": [
+            508.4,
+            216.3,
+            553.1,
+            314.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 14
+        },
+        {
+          "box_id": 15,
+          "cls": "storage bottle",
+          "conf": 0.3012,
+          "xyxy": [
+            160.0,
+            208.6,
+            198.1,
+            283.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 15
+        },
+        {
+          "box_id": 16,
+          "cls": "bottle",
+          "conf": 0.2605,
+          "xyxy": [
+            550.5,
+            260.6,
+            579.3,
+            305.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 16
+        },
+        {
+          "box_id": 17,
+          "cls": "cup",
+          "conf": 0.5132217407226562,
+          "xyxy": [
+            333.8,
+            183.1,
+            360.2,
+            206.4
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 18,
+          "cls": "bottle",
+          "conf": 0.4273780584335327,
+          "xyxy": [
+            692.0,
+            75.1,
+            704.7,
+            141.1
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 12
+        },
+        {
+          "box_id": 19,
+          "cls": "bottle",
+          "conf": 0.410400390625,
+          "xyxy": [
+            521.0,
+            271.5,
+            552.3,
+            305.7
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 13
+        },
+        {
+          "box_id": 20,
+          "cls": "cup",
+          "conf": 0.365213006734848,
+          "xyxy": [
+            162.7,
+            209.7,
+            193.6,
+            239.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 15
+        }
+      ]
+    },
+    {
+      "contact_index": "#34",
+      "image": "ehs_034_shu_2023_06_p03_003.jpeg",
+      "gtC": 3,
+      "n_boxes": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "storage bottle",
+          "conf": 0.508,
+          "xyxy": [
+            711.7,
+            103.9,
+            728.5,
+            142.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "storage bottle",
+          "conf": 0.3533,
+          "xyxy": [
+            749.2,
+            111.5,
+            764.2,
+            145.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "cup",
+          "conf": 0.3353,
+          "xyxy": [
+            632.3,
+            98.0,
+            664.0,
+            131.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        }
+      ]
+    },
+    {
+      "contact_index": "#35",
+      "image": "ehs_035_shu_2023_06_p04_005.jpeg",
+      "gtC": 55,
+      "n_boxes": 38,
+      "tp": 38,
+      "fp": 0,
+      "fn": 17,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.7458,
+          "xyxy": [
+            708.0,
+            277.7,
+            779.4,
+            438.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.5819,
+          "xyxy": [
+            495.8,
+            154.0,
+            513.9,
+            202.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.5022,
+          "xyxy": [
+            512.8,
+            150.8,
+            530.7,
+            204.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.4693,
+          "xyxy": [
+            577.9,
+            279.4,
+            593.5,
+            310.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "bottle",
+          "conf": 0.4181,
+          "xyxy": [
+            561.8,
+            150.5,
+            576.8,
+            201.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.359,
+          "xyxy": [
+            585.3,
+            224.9,
+            601.6,
+            257.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "bottle",
+          "conf": 0.3569,
+          "xyxy": [
+            559.4,
+            224.6,
+            577.1,
+            257.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 8,
+          "cls": "bottle",
+          "conf": 0.3468,
+          "xyxy": [
+            34.6,
+            99.8,
+            63.1,
+            146.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 9,
+          "cls": "bottle",
+          "conf": 0.3317,
+          "xyxy": [
+            575.4,
+            157.0,
+            594.8,
+            203.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 10,
+          "cls": "bottle",
+          "conf": 0.3273,
+          "xyxy": [
+            615.7,
+            276.4,
+            636.7,
+            316.5
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 10
+        },
+        {
+          "box_id": 11,
+          "cls": "bottle",
+          "conf": 0.304,
+          "xyxy": [
+            56.7,
+            93.6,
+            78.6,
+            141.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 12,
+          "cls": "bottle",
+          "conf": 0.2897,
+          "xyxy": [
+            506.8,
+            37.0,
+            523.3,
+            75.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 12
+        },
+        {
+          "box_id": 13,
+          "cls": "bottle",
+          "conf": 0.2773,
+          "xyxy": [
+            528.0,
+            157.0,
+            543.3,
+            198.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 13
+        },
+        {
+          "box_id": 14,
+          "cls": "bottle",
+          "conf": 0.2659,
+          "xyxy": [
+            509.8,
+            225.0,
+            527.5,
+            257.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 14
+        },
+        {
+          "box_id": 15,
+          "cls": "bottle",
+          "conf": 0.2569,
+          "xyxy": [
+            525.4,
+            91.0,
+            544.6,
+            139.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 15
+        },
+        {
+          "box_id": 16,
+          "cls": "bottle",
+          "conf": 0.2524,
+          "xyxy": [
+            101.1,
+            96.2,
+            121.9,
+            138.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 16
+        },
+        {
+          "box_id": 17,
+          "cls": "bottle",
+          "conf": 0.624394416809082,
+          "xyxy": [
+            524.9,
+            44.1,
+            542.0,
+            76.0
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 18,
+          "cls": "bottle",
+          "conf": 0.5030593276023865,
+          "xyxy": [
+            120.9,
+            108.8,
+            138.3,
+            143.0
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 19,
+          "cls": "bottle",
+          "conf": 0.4825991690158844,
+          "xyxy": [
+            485.6,
+            93.6,
+            506.9,
+            136.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 20,
+          "cls": "bottle",
+          "conf": 0.4774642288684845,
+          "xyxy": [
+            679.8,
+            153.5,
+            691.3,
+            178.2
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 7
+        },
+        {
+          "box_id": 21,
+          "cls": "bottle",
+          "conf": 0.4693564176559448,
+          "xyxy": [
+            599.6,
+            154.2,
+            619.4,
+            203.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 8
+        },
+        {
+          "box_id": 22,
+          "cls": "bottle",
+          "conf": 0.44417062401771545,
+          "xyxy": [
+            693.4,
+            152.9,
+            704.8,
+            179.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 9
+        },
+        {
+          "box_id": 23,
+          "cls": "bottle",
+          "conf": 0.3855379819869995,
+          "xyxy": [
+            604.0,
+            287.5,
+            616.8,
+            313.8
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 11
+        },
+        {
+          "box_id": 24,
+          "cls": "bottle",
+          "conf": 0.37639498710632324,
+          "xyxy": [
+            723.1,
+            154.0,
+            733.4,
+            178.6
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 14
+        },
+        {
+          "box_id": 25,
+          "cls": "bottle",
+          "conf": 0.3719427287578583,
+          "xyxy": [
+            530.6,
+            279.0,
+            543.3,
+            310.0
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 15
+        },
+        {
+          "box_id": 26,
+          "cls": "bottle",
+          "conf": 0.36824771761894226,
+          "xyxy": [
+            587.5,
+            370.7,
+            603.3,
+            400.5
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 16
+        },
+        {
+          "box_id": 27,
+          "cls": "bottle",
+          "conf": 0.3654811978340149,
+          "xyxy": [
+            717.8,
+            8.5,
+            733.7,
+            55.4
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 18
+        },
+        {
+          "box_id": 28,
+          "cls": "bottle",
+          "conf": 0.349835067987442,
+          "xyxy": [
+            542.3,
+            279.1,
+            556.5,
+            312.9
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 20
+        },
+        {
+          "box_id": 29,
+          "cls": "bottle",
+          "conf": 0.3393269181251526,
+          "xyxy": [
+            119.7,
+            93.8,
+            130.8,
+            122.2
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 21
+        },
+        {
+          "box_id": 30,
+          "cls": "bottle",
+          "conf": 0.3379652798175812,
+          "xyxy": [
+            713.6,
+            153.4,
+            723.9,
+            179.8
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 23
+        },
+        {
+          "box_id": 31,
+          "cls": "bottle",
+          "conf": 0.33331310749053955,
+          "xyxy": [
+            745.4,
+            9.0,
+            769.5,
+            57.5
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 25
+        },
+        {
+          "box_id": 32,
+          "cls": "bottle",
+          "conf": 0.33315330743789673,
+          "xyxy": [
+            90.9,
+            86.3,
+            104.3,
+            119.4
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 26
+        },
+        {
+          "box_id": 33,
+          "cls": "bottle",
+          "conf": 0.32606685161590576,
+          "xyxy": [
+            550.2,
+            160.6,
+            563.8,
+            204.5
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 27
+        },
+        {
+          "box_id": 34,
+          "cls": "bottle",
+          "conf": 0.32283174991607666,
+          "xyxy": [
+            704.4,
+            153.8,
+            715.2,
+            179.4
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 28
+        },
+        {
+          "box_id": 35,
+          "cls": "bottle",
+          "conf": 0.32202816009521484,
+          "xyxy": [
+            551.3,
+            277.1,
+            561.0,
+            307.7
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 29
+        },
+        {
+          "box_id": 36,
+          "cls": "bottle",
+          "conf": 0.3128259778022766,
+          "xyxy": [
+            730.1,
+            8.5,
+            749.4,
+            55.8
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 31
+        },
+        {
+          "box_id": 37,
+          "cls": "bottle",
+          "conf": 0.30863431096076965,
+          "xyxy": [
+            163.2,
+            355.7,
+            177.0,
+            392.1
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 33
+        },
+        {
+          "box_id": 38,
+          "cls": "bottle",
+          "conf": 0.30706045031547546,
+          "xyxy": [
+            730.5,
+            153.9,
+            739.9,
+            179.3
+          ],
+          "sources": [
+            "tiles3x3"
+          ],
+          "source_box_id": 34
+        }
+      ]
+    },
+    {
+      "contact_index": "#36",
+      "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+      "gtC": 7,
+      "n_boxes": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 6,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "storage bottle",
+          "conf": 0.3203,
+          "xyxy": [
+            573.5,
+            105.7,
+            631.4,
+            282.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        }
+      ]
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "gtC": 4,
+      "n_boxes": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 3,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "storage bottle",
+          "conf": 0.2565,
+          "xyxy": [
+            266.8,
+            55.5,
+            314.3,
+            108.4
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        }
+      ]
+    },
+    {
+      "contact_index": "#38",
+      "image": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "gtC": 12,
+      "n_boxes": 7,
+      "tp": 7,
+      "fp": 0,
+      "fn": 5,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.7828,
+          "xyxy": [
+            126.6,
+            242.3,
+            155.9,
+            297.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "bottle",
+          "conf": 0.7209,
+          "xyxy": [
+            186.4,
+            189.9,
+            226.9,
+            289.9
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "cup",
+          "conf": 0.5615,
+          "xyxy": [
+            94.4,
+            228.1,
+            118.0,
+            260.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "storage bottle",
+          "conf": 0.469,
+          "xyxy": [
+            127.9,
+            0.0,
+            144.8,
+            28.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "cup",
+          "conf": 0.4119,
+          "xyxy": [
+            131.4,
+            174.9,
+            154.9,
+            206.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        },
+        {
+          "box_id": 6,
+          "cls": "bottle",
+          "conf": 0.3897,
+          "xyxy": [
+            47.0,
+            154.5,
+            60.8,
+            178.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 6
+        },
+        {
+          "box_id": 7,
+          "cls": "bottle",
+          "conf": 0.3095,
+          "xyxy": [
+            156.9,
+            223.5,
+            183.3,
+            271.0
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 7
+        }
+      ]
+    },
+    {
+      "contact_index": "#40",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "gtC": 4,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "gtC": 4,
+      "n_boxes": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "bottle",
+          "conf": 0.7439,
+          "xyxy": [
+            66.0,
+            99.4,
+            102.9,
+            158.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "cup",
+          "conf": 0.4336,
+          "xyxy": [
+            94.9,
+            107.2,
+            127.5,
+            146.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "bottle",
+          "conf": 0.3126,
+          "xyxy": [
+            121.3,
+            0.0,
+            164.6,
+            55.3
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.2959,
+          "xyxy": [
+            136.0,
+            202.7,
+            177.2,
+            238.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        }
+      ]
+    },
+    {
+      "contact_index": "#42",
+      "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+      "gtC": 4,
+      "n_boxes": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "cup",
+          "conf": 0.5582,
+          "xyxy": [
+            236.2,
+            130.7,
+            271.6,
+            231.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "cup",
+          "conf": 0.5145,
+          "xyxy": [
+            202.8,
+            96.8,
+            233.0,
+            143.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "storage bottle",
+          "conf": 0.4428,
+          "xyxy": [
+            259.6,
+            106.2,
+            286.5,
+            202.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.2571,
+          "xyxy": [
+            374.6,
+            99.5,
+            389.2,
+            147.1
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        }
+      ]
+    },
+    {
+      "contact_index": "#43",
+      "image": "ehs_043_nefu_2021_p08_011.jpeg",
+      "gtC": 3,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#44",
+      "image": "ehs_044_bucea_2025_p06_022.jpeg",
+      "gtC": 0,
+      "n_boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": []
+    },
+    {
+      "contact_index": "#45",
+      "image": "ehs_045_upc_202510_p02_003.jpeg",
+      "gtC": 5,
+      "n_boxes": 5,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "zero_gt_fp_boxes": 0,
+      "boxes": [
+        {
+          "box_id": 1,
+          "cls": "cup",
+          "conf": 0.8468,
+          "xyxy": [
+            193.8,
+            193.4,
+            258.6,
+            276.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 1
+        },
+        {
+          "box_id": 2,
+          "cls": "cup",
+          "conf": 0.7631,
+          "xyxy": [
+            0.0,
+            200.5,
+            28.2,
+            292.7
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 2
+        },
+        {
+          "box_id": 3,
+          "cls": "cup",
+          "conf": 0.7194,
+          "xyxy": [
+            162.4,
+            151.4,
+            209.4,
+            219.8
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 3
+        },
+        {
+          "box_id": 4,
+          "cls": "bottle",
+          "conf": 0.6514,
+          "xyxy": [
+            105.7,
+            156.6,
+            184.7,
+            312.6
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 4
+        },
+        {
+          "box_id": 5,
+          "cls": "cup",
+          "conf": 0.5331,
+          "xyxy": [
+            223.4,
+            170.8,
+            273.5,
+            241.2
+          ],
+          "sources": [
+            "V2"
+          ],
+          "source_box_id": 5
+        }
+      ]
+    }
+  ]
+}

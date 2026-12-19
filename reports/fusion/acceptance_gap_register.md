@@ -132,3 +132,5 @@
 - **19:35 对象IoU评估**：GT36确认框；V2循环上限AP50.9685/P90/R100；非V2最佳ms640+960 F1.712/P91.3/R58.3/AP.575；ms640+960+1280 AP.577；tiled full+2x2 TP24/R66.7/P60/AP.493；COCO-s640 P90.9/R55.6/AP.544（2FP都命中拒绝框）；11/36框12法全漏；missing15无坐标R@51非V2最高47.1%；tiny/非独立/非验收。task89定位missing候选已建/spawn。
 
 - **19:45 微调第二轮negative**：切块教师伪框+human，val20框；A best mAP50.5719/P.2917/R.70/F1.4118/FP34 vs COCO-s基线.8942/P.923/R.60/FP1；仍不采用不改默认；auto忽略lr0→A/B同配置AdamW.002，非lr对比。
+
+- **19:35 融合稳健性/回滚审计**：融合池37图221框 TP194/27/51 P87.78/R79.18/F1.8326/zeroGT0；bootstrap F1 CI[.7506,.8896]；对V2 ΔR显著+/ΔF1不显著；仅下一轮候选池非验收。回滚：工作树1974passed/2skip/2xf；clean1973/3skip/2xf；旧commit可回滚；3份fusion报告有真实内容变动待核。
