@@ -47,3 +47,5 @@
 
 
 - **14:25 零样本二路补充**：chemeq25全43容器单lane R2.49%（联合乐观7.47/保守6.64%），YOLO-World预注册prompt容器R0.41%/热源20%；均NO-GO。Post-hoc通用bottle/glassware prompt可把YW容器拉到R26.56%（TP64/FN177，anyhit18/26），联合乐观53.9%/保守38.2%仍<60% Go线；属于dev标签选prompt的post-hoc诊断，不可当验收/收益。下一步真实EHS对象级bbox+域微调。
+
+- **14:35 大模型零样本扩试**：YW v2-m/l lab_terms容器R29.46%/35.27%（热源0/1 of10）；与COCO+lab联合l保守41.08%/乐观58.09%（无框去重）仍<60% Go线→关闭零样本直推；下一步真实EHS对象bbox+域微调。

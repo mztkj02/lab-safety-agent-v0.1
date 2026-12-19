@@ -132,3 +132,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **Post-hoc prompt敏感性（仅诊断，不替换预注册NO-GO；跨类IoU0.5 NMS）**：宽泛prompt `bottle/jar/vial/beaker/flask/test tube/cylinder+heat` →容器 **TP60/FP2/FN181 R24.9%**；`lab_terms`（storage bottle/bottle/jar/beaker/flask等）→ **TP64/FP4/FN177 P94.1%/R26.56%/F1.412**，anyhit18/26，零容器GT仅1图1框；buckets 1–3=38.5%、4–10=25.0%、>10=25.2%；热源仍2/10。**generic "bottle"远比"reagent/glass bottle"强**（0.41%→26.6%）→prompt措辞敏感，但仍是post-hoc调prompt（dev标签选prompt），不能当Go。
 - **union诊断（无框去重）**：lab_items+COCO proxy+YW(lab_terms) 容器 乐观TP130/241=53.9%（上限高估），保守TP92/241=38.2%；仍<Go线60%。normal30上YW lab_terms容器检出15/30帧、热源3/30（normal无容器GT，不能叫FPR；仅观测）。报告 `a3_openvocab_world_probe.md` + `a3_openvocab_world_prompt_sensitivity.json`。
 - 结论：三条零样本路线均未达Go；继续推进真实EHS对象级bbox标注+域微调/热源专项（若要再测开放词表，下一轮应框级融合/更大模型/独立holdout，不能用本次dev标签选prompt后的数字宣称收益）。no src/tests changes（主树1918/干净1917验证保持）。
+
+
+## 14:25–14:35 YOLO-World v2 更大模型（m/l）post-hoc扩试 — 仍NO-GO，关闭零样本路线
+- 下载到仓外tmp：`yolov8m-worldv2.pt` 57,233,192B sha`b614d33a…`；`yolov8l-worldv2.6`? 实际`yolov8l-worldv2.pt` 94,224,632B sha`276b618c…`（均gh-proxy，未入库权重）。
+- 43图同评估（conf0.25/imgsz640/CPU；NMS IoU0.5；post-hoc prompt sets；非预注册/非验收）：**m:lab_terms容器 TP71/FP6/FN170 R29.46% anyhit18/26，buckets 38.5/30.4/27.7，零GT0框；热源0/10**；m:broad R26.56%。**l:lab_terms容器 TP85/FP4/FN156 R35.27%，anyhit22/26，buckets 46.2/39.3/32.1，零GT0框；热源1/10(hot plate)**；l:broad R29.88%。均**NO-GO**（R<60%，4–10桶<50%，热源<5/10）。
+- Post-hoc联合（无框去重；lab+COCO+YW large）：**l:lab_terms 乐观TP140/241=58.09%、保守TP99/241=41.08%，anyhit保守22/26**；m 乐观53.53%/保守38.59%；仍<60% Go线。**结论：零样本单模型/大模型/联合作最佳界仍不达标→关闭开放词表直推路线**，不再继续prompt/模型刷dev；下一步必须真实EHS对象级bbox标注+域微调/热源专项（或仅以独立holdout重开）。
+- 报告 `a3_openvocab_world_large_probe.md` + json（含逐图框dets，可作后续bbox提案/框级融合输入）；脚本 `scripts/a3_openvocab_world_large_probe.py`。无src/tests变化。
