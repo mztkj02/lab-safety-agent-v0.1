@@ -503,3 +503,12 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **A4 22候选帧→按用户口径：any_true_risk 4（006 reagent；035 PPE；044 reagent；046 reagent）/ normal_or_false_alarm 12（021,031,037,042,051,061,064,066,067,068,069,071）/ human_review_unclear 6（005,011,016,045,047,049）**。槽：reagent22→yes3/no12/unclear7；PPE4→yes1(035)/no3；spill2→no2；合计 yes4/no17/unclear7。
 - 4个true与用户原`normal_confirmed`冲突→**不覆盖用户标签，单列需user裁决/口径例外**：006 PPE按1A正常，但右侧柜内清晰无标签试剂瓶按2A仍算reagent；035台前操作蓝衣非白大褂/无护目镜（手套有，A4证据“未戴手套”不准确）→PPE yes；044近景蓝盖无标签试剂/储存瓶；046橙盖红框空白标签。其余12误报主因：普通玻璃器皿/教学展示（021/031/037/042/061/064/066/067/068/069/071等）、标本管/产品展示;6人审：远距/暗光/柜内/裁切标签不清 or 时间状态不明。
 - 门控建议：reagent v2近景+清晰标签/上下文；远距/裁切/柜内→对象级人审（不静默丢）；普通玻璃器皿/教学展示排除；PPE hands-on三件套+exemptions/006；spill需液体AND阻挡；**不用纯置信度门**（高置信仍误报如021/061/066/068/071）。下轮需新鲜独立正常+覆盖七类正例盲测；本批仅post-hoc假设。
+
+
+## 21:10–21:25 热源专项第二轮（task-101；negative）+ 可执行shadow policy gate（task-102；57 tests）
+- **热源第二轮**（`heat_specialist_pilot2_r747.py/.json/.md`；单进程configA yolo11n，显式AdamW lr0=.001，6/6 epochs，wall594.8s，threads8/workers2，A3未入训练；Kimi热源bbox AI弱框诊断）：
+  * 内部val mAP50曲线：0.4104→0.2201→0.3374→0.6882→**0.8460**→0.7982（max .8460，判定学到内部域信号）。
+  * **A3 43热源图（8正/35零，GT10）规定conf sweep .1–.5：全部零预测（TP0/FP0/FN10；clean-but-empty不是高精度）**；正图最大conf .0347(#08)，零热源图最大conf .0656(#38)；Kimi弱框IoU诊断@≥.1 TP0/FN10。
+  * 低阈值post-hoc诊断（低于规定sweep，不改结论）：conf.01 TP6/10但FP85、零热源误报22/35图；conf.02 TP1/10、zeroheatFP11/35；conf≥.035 TP0；无同时TP≥5且零热源FP图≤1工作点。
+  * **verdict negative**：内部val会学但A3域不迁移/过拟合内部v13 val；不采用/不改默认/阈值/blind/CSV；best权重留tmp。证据说明A3域热源专项仍需更多真实EHS热源框/域适应。
+- **可执行shadow policy gate**（`src/risk_policy_gate.py` + `tests/test_risk_policy_gate.py` **57 passed** + `reports/fusion/risk_policy_gate_r747.md`；零API；读config/risk_policy_r746.json；wired default=false）：7类可调判定，risk_candidate/human_review/suppressed + reasons/evidence_used/policy_hash/audit；confirmed_findings恒0/never mutate/fail-closed；实现PPE 1A+006 normal+豁免、reagent 2A（近看缺/破/不可辨+非普通/教学豁免；柜内清晰无标签算；远距/柜内不清→人审）、active3B（heat_active或residual age≤15s；+独立明确易燃物+同台≤50cm+无隔挡）、food4B（opened/consumed/exposed；密封不算；试剂柜→reagent_management路由）、spill5A（液体+阻挡→risk；仅其一/未知→human保留；旧渍/棕色残留→human）、packaging6A（破裂+屏障破坏/内容暴露；puffy→container_bulging路由；皱/陈旧/仅标签/外盒→suppressed）、bulging7A（明显鼓胀/严重变形→risk；轻微凹陷/褶皱→suppressed；遮挡→human）；override15→30实测改变决策且原policy不变。**口径歧义**：5A config文案“或”vs Kimi/任务按“液体AND阻挡”→本gate保守仅两者皆备才risk_candidate，单条件→human_review；待用户确认；纯阻挡#21/#44建议新类别。仅合成测试，未接真实流/默认/非验收。

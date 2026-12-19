@@ -1,0 +1,5007 @@
+{
+  "task": "task-101 / r747 heat-specialist pilot2 (single-process retry after DSH crash)",
+  "generated_at": "2026-12-19T21:15:21+08:00",
+  "config": "A",
+  "verdict": "negative",
+  "verdict_reasons": [
+    "internal val max mAP50=0.8460 > 0.1 (learning signal on model-selection split)",
+    "A3 target NOT met at any conf in the required sweep [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5]: best TP=0/10, zero-heat FP images=0/35 is clean-but-empty at conf>=0.10; all 43 images have max prediction confidence below 0.10 (positives max=0.0347 at #08, zero-heat max=0.0656 at #38)",
+    "supplementary low-conf diagnostic below the sweep also has no feasible operating point (conf 0.01: TP=6/10 with zero-heat FP images=22/35; conf>=0.035: TP=0; highest TP among low-confs with zero-heat FP images<=1 is 0)"
+  ],
+  "criteria": {
+    "internal_learning": "max internal-val mAP50 > 0.1",
+    "a3_target": "at some conf in [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5]: TP>=5 of 10 and zero-heat FP images<=1 of 35",
+    "verdict_rule": "positive_candidate iff internal_learning AND a3_target AND >=1 epoch completed AND not early-stopped degenerate; otherwise negative",
+    "early_stop_rule": "stop after epoch 1 if internal-val mAP50 < 0.05; stop after >=2 epochs if best mAP50 still < 0.05"
+  },
+  "training": {
+    "task": "task-101 / r747 heat-specialist pilot2 (single-process retry after DSH crash)",
+    "stage": "train",
+    "generated_at": "2026-12-19T21:06:57+08:00",
+    "config": "A",
+    "config_label": "A: v13 train heat_core only",
+    "data_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\datasets\\A_heat_core\\data.yaml",
+    "data_yaml_sha256": "0982f99840b1c0737ee223077c96a3327eaedead8213685b4f9182e5278e33a5",
+    "dataset": {
+      "train": {
+        "images": 540,
+        "positive_images": 140,
+        "negative_images": 400,
+        "boxes": 191
+      },
+      "val": {
+        "images": 150,
+        "positive_images": 30,
+        "negative_images": 120,
+        "boxes": 38
+      },
+      "matches_expected_r744_prepare": true
+    },
+    "dataset_expected_from_r744_prepare": {
+      "train": {
+        "images": 540,
+        "positive_images": 140,
+        "negative_images": 400,
+        "boxes": 191
+      },
+      "val": {
+        "images": 150,
+        "positive_images": 30,
+        "negative_images": 120,
+        "boxes": 38
+      }
+    },
+    "init_weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+    "init_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "a3_used_in_training": false,
+    "requested": {
+      "epochs": 6,
+      "imgsz": 640,
+      "batch": 8,
+      "device": "cpu",
+      "seed": 0,
+      "optimizer": "AdamW",
+      "lr0": 0.001,
+      "lrf": 0.01,
+      "patience": 8,
+      "warmup_epochs": 1.0,
+      "close_mosaic": 2,
+      "workers": 2,
+      "torch_threads": 8,
+      "amp": false,
+      "deterministic": true,
+      "max_train_seconds": 660.0,
+      "single_training_process": true
+    },
+    "actual_args_subset": {
+      "model": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+      "data": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\datasets\\A_heat_core\\data.yaml",
+      "epochs": 6,
+      "imgsz": 640,
+      "batch": 8,
+      "device": "cpu",
+      "seed": 0,
+      "workers": 2,
+      "optimizer": "AdamW",
+      "lr0": 0.001,
+      "lrf": 0.01,
+      "momentum": 0.937,
+      "weight_decay": 0.0005,
+      "patience": 8,
+      "warmup_epochs": 1.0,
+      "warmup_bias_lr": 0.1,
+      "warmup_momentum": 0.8,
+      "close_mosaic": 2,
+      "mosaic": 1.0,
+      "fliplr": 0.5,
+      "flipud": 0.0,
+      "hsv_h": 0.015,
+      "hsv_s": 0.7,
+      "hsv_v": 0.4,
+      "degrees": 0.0,
+      "translate": 0.1,
+      "scale": 0.5,
+      "cos_lr": false,
+      "amp": false,
+      "deterministic": true,
+      "freeze": null,
+      "cache": false,
+      "time": null
+    },
+    "optimizer_effective_at_first_val": {
+      "class": "AdamW",
+      "param_groups": [
+        {
+          "params": 88,
+          "lr": 0.0009852941176470588,
+          "initial_lr": 0.001,
+          "weight_decay": 0.0005,
+          "betas": [
+            0.937,
+            0.999
+          ]
+        },
+        {
+          "params": 81,
+          "lr": 0.0009852941176470588,
+          "initial_lr": 0.001,
+          "weight_decay": 0.0,
+          "betas": [
+            0.937,
+            0.999
+          ]
+        },
+        {
+          "params": 87,
+          "lr": 0.002455882352941169,
+          "initial_lr": 0.001,
+          "weight_decay": 0.0,
+          "betas": [
+            0.937,
+            0.999
+          ]
+        }
+      ]
+    },
+    "optimizer_final": {
+      "class": "AdamW",
+      "param_groups": 3,
+      "final_lrs": [
+        0.00017499999999999997,
+        0.00017499999999999997,
+        0.00017499999999999997
+      ],
+      "weight_decays": [
+        0.0005,
+        0.0,
+        0.0
+      ]
+    },
+    "epochs_requested": 6,
+    "epochs_completed": 6,
+    "stop_reason": "completed_all_requested_epochs",
+    "train_exception": null,
+    "wall_seconds": 594.8,
+    "save_dir": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\runs\\r747_A_yolo11n_adamw_lr0.001_e6",
+    "best_pt": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\runs\\r747_A_yolo11n_adamw_lr0.001_e6\\weights\\best.pt",
+    "last_pt": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\runs\\r747_A_yolo11n_adamw_lr0.001_e6\\weights\\last.pt",
+    "usable_best_weight": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\runs\\r747_A_yolo11n_adamw_lr0.001_e6\\weights\\best.pt",
+    "best_pt_stable_copy": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\weights\\heat_specialist_A_r747_best.pt",
+    "last_pt_stable_copy": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\weights\\heat_specialist_A_r747_last.pt",
+    "args_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\runs\\r747_A_yolo11n_adamw_lr0.001_e6\\args.yaml",
+    "results_csv": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\runs\\r747_A_yolo11n_adamw_lr0.001_e6\\results.csv",
+    "ultralytics_stopper": {
+      "best_fitness": 0.60694,
+      "best_epoch": 5,
+      "possible_stop": false
+    },
+    "epoch_events": [
+      {
+        "epoch": 1,
+        "elapsed_s": 101.9,
+        "epoch_time_s": 98.1,
+        "mAP50": 0.41041,
+        "mAP50_95": 0.24998,
+        "precision": 0.71037,
+        "recall": 0.28947,
+        "fitness": 0.24998,
+        "lr": {
+          "lr/pg0": 0.0009852941176470588,
+          "lr/pg1": 0.0009852941176470588,
+          "lr/pg2": 0.002455882352941169
+        },
+        "train_loss": {},
+        "fitness_source": "backfilled from results.csv metrics/mAP50-95 (equals Ultralytics fitness in 8.4.226: weights [0,0,0,1]); live callback mistakenly read metrics['fitness'] which validate() pops -> had logged 0.0"
+      },
+      {
+        "epoch": 2,
+        "elapsed_s": 198.0,
+        "epoch_time_s": 96.1,
+        "mAP50": 0.22008,
+        "mAP50_95": 0.14049,
+        "precision": 0.34913,
+        "recall": 0.31579,
+        "fitness": 0.14049,
+        "lr": {
+          "lr/pg0": 0.0008350000000000001,
+          "lr/pg1": 0.0008350000000000001,
+          "lr/pg2": 0.0008350000000000001
+        },
+        "train_loss": {},
+        "fitness_source": "backfilled from results.csv metrics/mAP50-95 (equals Ultralytics fitness in 8.4.226: weights [0,0,0,1]); live callback mistakenly read metrics['fitness'] which validate() pops -> had logged 0.0"
+      },
+      {
+        "epoch": 3,
+        "elapsed_s": 296.0,
+        "epoch_time_s": 98.0,
+        "mAP50": 0.33736,
+        "mAP50_95": 0.24752,
+        "precision": 0.36401,
+        "recall": 0.44737,
+        "fitness": 0.24752,
+        "lr": {
+          "lr/pg0": 0.00067,
+          "lr/pg1": 0.00067,
+          "lr/pg2": 0.00067
+        },
+        "train_loss": {},
+        "fitness_source": "backfilled from results.csv metrics/mAP50-95 (equals Ultralytics fitness in 8.4.226: weights [0,0,0,1]); live callback mistakenly read metrics['fitness'] which validate() pops -> had logged 0.0"
+      },
+      {
+        "epoch": 4,
+        "elapsed_s": 392.0,
+        "epoch_time_s": 96.0,
+        "mAP50": 0.68818,
+        "mAP50_95": 0.47671,
+        "precision": 0.67593,
+        "recall": 0.60526,
+        "fitness": 0.47671,
+        "lr": {
+          "lr/pg0": 0.000505,
+          "lr/pg1": 0.000505,
+          "lr/pg2": 0.000505
+        },
+        "train_loss": {},
+        "fitness_source": "backfilled from results.csv metrics/mAP50-95 (equals Ultralytics fitness in 8.4.226: weights [0,0,0,1]); live callback mistakenly read metrics['fitness'] which validate() pops -> had logged 0.0"
+      },
+      {
+        "epoch": 5,
+        "elapsed_s": 490.6,
+        "epoch_time_s": 98.6,
+        "mAP50": 0.84596,
+        "mAP50_95": 0.60694,
+        "precision": 0.91779,
+        "recall": 0.71053,
+        "fitness": 0.60694,
+        "lr": {
+          "lr/pg0": 0.00034,
+          "lr/pg1": 0.00034,
+          "lr/pg2": 0.00034
+        },
+        "train_loss": {},
+        "fitness_source": "backfilled from results.csv metrics/mAP50-95 (equals Ultralytics fitness in 8.4.226: weights [0,0,0,1]); live callback mistakenly read metrics['fitness'] which validate() pops -> had logged 0.0"
+      },
+      {
+        "epoch": 6,
+        "elapsed_s": 589.0,
+        "epoch_time_s": 98.3,
+        "mAP50": 0.79816,
+        "mAP50_95": 0.57353,
+        "precision": 0.85278,
+        "recall": 0.73684,
+        "fitness": 0.57353,
+        "lr": {
+          "lr/pg0": 0.00017499999999999997,
+          "lr/pg1": 0.00017499999999999997,
+          "lr/pg2": 0.00017499999999999997
+        },
+        "train_loss": {},
+        "fitness_source": "backfilled from results.csv metrics/mAP50-95 (equals Ultralytics fitness in 8.4.226: weights [0,0,0,1]); live callback mistakenly read metrics['fitness'] which validate() pops -> had logged 0.0"
+      }
+    ],
+    "internal_val": {
+      "columns": [
+        "epoch",
+        "time",
+        "train/box_loss",
+        "train/cls_loss",
+        "train/dfl_loss",
+        "metrics/precision(B)",
+        "metrics/recall(B)",
+        "metrics/mAP50(B)",
+        "metrics/mAP50-95(B)",
+        "val/box_loss",
+        "val/cls_loss",
+        "val/dfl_loss",
+        "lr/pg0",
+        "lr/pg1",
+        "lr/pg2"
+      ],
+      "epochs_logged": 6,
+      "selected_best_fitness_row": {
+        "epoch": 5,
+        "mAP50": 0.84596,
+        "mAP50_95": 0.60694,
+        "precision": 0.91779,
+        "recall": 0.71053,
+        "fitness": null
+      },
+      "best_mAP50_row": {
+        "epoch": 5,
+        "mAP50": 0.84596,
+        "mAP50_95": 0.60694,
+        "precision": 0.91779,
+        "recall": 0.71053,
+        "fitness": null
+      },
+      "last_row": {
+        "epoch": 6,
+        "mAP50": 0.79816,
+        "mAP50_95": 0.57353,
+        "precision": 0.85278,
+        "recall": 0.73684,
+        "fitness": null
+      },
+      "epoch_rows": [
+        {
+          "epoch": 1,
+          "mAP50": 0.41041,
+          "mAP50_95": 0.24998,
+          "precision": 0.71037,
+          "recall": 0.28947,
+          "fitness": null
+        },
+        {
+          "epoch": 2,
+          "mAP50": 0.22008,
+          "mAP50_95": 0.14049,
+          "precision": 0.34913,
+          "recall": 0.31579,
+          "fitness": null
+        },
+        {
+          "epoch": 3,
+          "mAP50": 0.33736,
+          "mAP50_95": 0.24752,
+          "precision": 0.36401,
+          "recall": 0.44737,
+          "fitness": null
+        },
+        {
+          "epoch": 4,
+          "mAP50": 0.68818,
+          "mAP50_95": 0.47671,
+          "precision": 0.67593,
+          "recall": 0.60526,
+          "fitness": null
+        },
+        {
+          "epoch": 5,
+          "mAP50": 0.84596,
+          "mAP50_95": 0.60694,
+          "precision": 0.91779,
+          "recall": 0.71053,
+          "fitness": null
+        },
+        {
+          "epoch": 6,
+          "mAP50": 0.79816,
+          "mAP50_95": 0.57353,
+          "precision": 0.85278,
+          "recall": 0.73684,
+          "fitness": null
+        }
+      ]
+    },
+    "internal_val_note": "Ultralytics val = 30 heat positives + 120 zero-heat negatives from v13 val (model-selection only, not final metric).",
+    "console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\train_console.log",
+    "final_eval_best": {
+      "epoch": 7,
+      "elapsed_s": 594.7,
+      "epoch_time_s": 98.3,
+      "mAP50": 0.8460425530390115,
+      "mAP50_95": 0.6050867018028903,
+      "precision": 0.9161030642829824,
+      "recall": 0.7105263157894737,
+      "fitness": 0.605087,
+      "lr": {
+        "lr/pg0": 0.00017499999999999997,
+        "lr/pg1": 0.00017499999999999997,
+        "lr/pg2": 0.00017499999999999997
+      },
+      "train_loss": {},
+      "event": "final_eval_best",
+      "fitness_source": "backfilled from mAP50-95 (Ultralytics 8.4.226 box fitness weights [0,0,0,1])"
+    },
+    "epochs_completed_events_raw_before_fix": 7,
+    "fitness_backfill_note": "During the run the on_fit_epoch_end log read trainer.metrics['fitness'], which trainer.validate() pops, so epoch_events[*].fitness was recorded as 0.0 and the post-training final_eval() callback (trainer.epoch == epochs+1) was counted as a 7th epoch. Post-run fix (no training rerun): epoch_events truncated to the 6 real epochs from results.csv, epochs_completed=6, final_eval best.pt moved to final_eval_best, and fitness backfilled: in Ultralytics 8.4.226 box fitness weights are [0,0,0,1], i.e. fitness == mAP50-95; confirmed by ultralytics_stopper.best_fitness=0.60694 == epoch-5 mAP50-95 and best_epoch=5. The script callback was fixed for future runs.",
+    "callback_note": "on_fit_epoch_end fires once per training epoch (trainer.epoch 1..epochs) plus once inside Ultralytics final_eval() for best.pt (trainer.epoch == epochs+1, recorded separately under final_eval_best, not a training epoch)."
+  },
+  "a3_eval": {
+    "task": "task-101 / r747 heat specialist pilot2",
+    "stage": "eval",
+    "generated_at": "2026-12-19T21:13:41+08:00",
+    "config": "A",
+    "weights": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\weights\\heat_specialist_A_r747_best.pt",
+    "weights_sha256": "70804b6892d1e40795f7e31f85fb895df002deda1d65684b8217b5ba97f3e47a",
+    "eval_set": {
+      "csv": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+      "numeric_images": 43,
+      "positives": 8,
+      "zeros": 35,
+      "gt_total": 10,
+      "excluded_non_numeric": [
+        "#04",
+        "#15"
+      ],
+      "note": "A3 43 numeric heat_source_count_gt images; count-level metrics TP=sum min(gt,pred) with no bbox GT; post-hoc dev, not blind acceptance; A3 never used in training."
+    },
+    "predict_args": {
+      "imgsz": 640,
+      "conf_predict": 0.01,
+      "iou": 0.7,
+      "max_det": 300,
+      "device": "cpu",
+      "threads": 8,
+      "nms_note": "single predict call at conf=0.01, iou=0.7, max_det=300; sweep thresholds applied afterwards (higher-score box survives NMS, so thresholded counts are equivalent to per-conf NMS filtering)"
+    },
+    "conf_sweep": [
+      {
+        "conf": 0.1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "pred_total": 0,
+        "gt_total": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_positives": 0,
+        "anyhit_of": 8,
+        "zero_heat_fp_images": 0,
+        "zero_heat_fp_boxes": 0,
+        "zero_heat_images_total": 35,
+        "positive_hit_indices": [],
+        "zero_heat_fp_indices": [],
+        "meets_target": false,
+        "meets_target_rule": "TP>=5 of 10 AND zero-heat FP images<=1 of 35",
+        "positive_hit_contacts": [],
+        "zero_heat_fp_contacts": [],
+        "pred_boxes_by_positive": {
+          "#06": 0,
+          "#08": 0,
+          "#10": 0,
+          "#33": 0,
+          "#34": 0,
+          "#35": 0,
+          "#39": 0,
+          "#43": 0
+        }
+      },
+      {
+        "conf": 0.15,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "pred_total": 0,
+        "gt_total": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_positives": 0,
+        "anyhit_of": 8,
+        "zero_heat_fp_images": 0,
+        "zero_heat_fp_boxes": 0,
+        "zero_heat_images_total": 35,
+        "positive_hit_indices": [],
+        "zero_heat_fp_indices": [],
+        "meets_target": false,
+        "meets_target_rule": "TP>=5 of 10 AND zero-heat FP images<=1 of 35",
+        "positive_hit_contacts": [],
+        "zero_heat_fp_contacts": [],
+        "pred_boxes_by_positive": {
+          "#06": 0,
+          "#08": 0,
+          "#10": 0,
+          "#33": 0,
+          "#34": 0,
+          "#35": 0,
+          "#39": 0,
+          "#43": 0
+        }
+      },
+      {
+        "conf": 0.2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "pred_total": 0,
+        "gt_total": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_positives": 0,
+        "anyhit_of": 8,
+        "zero_heat_fp_images": 0,
+        "zero_heat_fp_boxes": 0,
+        "zero_heat_images_total": 35,
+        "positive_hit_indices": [],
+        "zero_heat_fp_indices": [],
+        "meets_target": false,
+        "meets_target_rule": "TP>=5 of 10 AND zero-heat FP images<=1 of 35",
+        "positive_hit_contacts": [],
+        "zero_heat_fp_contacts": [],
+        "pred_boxes_by_positive": {
+          "#06": 0,
+          "#08": 0,
+          "#10": 0,
+          "#33": 0,
+          "#34": 0,
+          "#35": 0,
+          "#39": 0,
+          "#43": 0
+        }
+      },
+      {
+        "conf": 0.25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "pred_total": 0,
+        "gt_total": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_positives": 0,
+        "anyhit_of": 8,
+        "zero_heat_fp_images": 0,
+        "zero_heat_fp_boxes": 0,
+        "zero_heat_images_total": 35,
+        "positive_hit_indices": [],
+        "zero_heat_fp_indices": [],
+        "meets_target": false,
+        "meets_target_rule": "TP>=5 of 10 AND zero-heat FP images<=1 of 35",
+        "positive_hit_contacts": [],
+        "zero_heat_fp_contacts": [],
+        "pred_boxes_by_positive": {
+          "#06": 0,
+          "#08": 0,
+          "#10": 0,
+          "#33": 0,
+          "#34": 0,
+          "#35": 0,
+          "#39": 0,
+          "#43": 0
+        }
+      },
+      {
+        "conf": 0.3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "pred_total": 0,
+        "gt_total": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_positives": 0,
+        "anyhit_of": 8,
+        "zero_heat_fp_images": 0,
+        "zero_heat_fp_boxes": 0,
+        "zero_heat_images_total": 35,
+        "positive_hit_indices": [],
+        "zero_heat_fp_indices": [],
+        "meets_target": false,
+        "meets_target_rule": "TP>=5 of 10 AND zero-heat FP images<=1 of 35",
+        "positive_hit_contacts": [],
+        "zero_heat_fp_contacts": [],
+        "pred_boxes_by_positive": {
+          "#06": 0,
+          "#08": 0,
+          "#10": 0,
+          "#33": 0,
+          "#34": 0,
+          "#35": 0,
+          "#39": 0,
+          "#43": 0
+        }
+      },
+      {
+        "conf": 0.4,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "pred_total": 0,
+        "gt_total": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_positives": 0,
+        "anyhit_of": 8,
+        "zero_heat_fp_images": 0,
+        "zero_heat_fp_boxes": 0,
+        "zero_heat_images_total": 35,
+        "positive_hit_indices": [],
+        "zero_heat_fp_indices": [],
+        "meets_target": false,
+        "meets_target_rule": "TP>=5 of 10 AND zero-heat FP images<=1 of 35",
+        "positive_hit_contacts": [],
+        "zero_heat_fp_contacts": [],
+        "pred_boxes_by_positive": {
+          "#06": 0,
+          "#08": 0,
+          "#10": 0,
+          "#33": 0,
+          "#34": 0,
+          "#35": 0,
+          "#39": 0,
+          "#43": 0
+        }
+      },
+      {
+        "conf": 0.5,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "pred_total": 0,
+        "gt_total": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_positives": 0,
+        "anyhit_of": 8,
+        "zero_heat_fp_images": 0,
+        "zero_heat_fp_boxes": 0,
+        "zero_heat_images_total": 35,
+        "positive_hit_indices": [],
+        "zero_heat_fp_indices": [],
+        "meets_target": false,
+        "meets_target_rule": "TP>=5 of 10 AND zero-heat FP images<=1 of 35",
+        "positive_hit_contacts": [],
+        "zero_heat_fp_contacts": [],
+        "pred_boxes_by_positive": {
+          "#06": 0,
+          "#08": 0,
+          "#10": 0,
+          "#33": 0,
+          "#34": 0,
+          "#35": 0,
+          "#39": 0,
+          "#43": 0
+        }
+      }
+    ],
+    "meets_target_confs": [],
+    "target_met_any_conf": false,
+    "best_f1_conf": 0.1,
+    "best_f1_value": 0.0,
+    "best_tp_clean_conf": 0.1,
+    "best_tp_clean_value": 0,
+    "a3_max_conf_positives": 0.03466,
+    "a3_max_conf_zero_heat": 0.06556,
+    "supplementary_low_conf_diagnostic": {
+      "note": "Post-hoc diagnostic BELOW the required conf sweep {0.10..0.50}; NOT part of the target sweep and NOT acceptance evidence. Shows whether simply lowering conf would help.",
+      "conf_sweep": [
+        {
+          "conf": 0.01,
+          "tp": 6,
+          "fp": 85,
+          "fn": 4,
+          "pred_total": 91,
+          "gt_total": 10,
+          "precision": 0.065934,
+          "recall": 0.6,
+          "f1": 0.118812,
+          "anyhit_positives": 6,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 22,
+          "zero_heat_fp_boxes": 75,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [
+            "4",
+            "6",
+            "30",
+            "31",
+            "36",
+            "40"
+          ],
+          "zero_heat_fp_indices": [
+            "0",
+            "3",
+            "7",
+            "9",
+            "10",
+            "11",
+            "12",
+            "14",
+            "15",
+            "17",
+            "19",
+            "20",
+            "21",
+            "22",
+            "25",
+            "26",
+            "27",
+            "28",
+            "34",
+            "35",
+            "39",
+            "41"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [
+            "#06",
+            "#08",
+            "#33",
+            "#34",
+            "#39",
+            "#43"
+          ],
+          "zero_heat_fp_contacts": [
+            "#01",
+            "#05",
+            "#09",
+            "#11",
+            "#12",
+            "#13",
+            "#14",
+            "#17",
+            "#18",
+            "#20",
+            "#22",
+            "#23",
+            "#24",
+            "#25",
+            "#28",
+            "#29",
+            "#30",
+            "#31",
+            "#37",
+            "#38",
+            "#42",
+            "#44"
+          ]
+        },
+        {
+          "conf": 0.015,
+          "tp": 4,
+          "fp": 37,
+          "fn": 6,
+          "pred_total": 41,
+          "gt_total": 10,
+          "precision": 0.097561,
+          "recall": 0.4,
+          "f1": 0.156863,
+          "anyhit_positives": 4,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 14,
+          "zero_heat_fp_boxes": 36,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [
+            "4",
+            "6",
+            "30",
+            "36"
+          ],
+          "zero_heat_fp_indices": [
+            "3",
+            "9",
+            "11",
+            "12",
+            "14",
+            "15",
+            "17",
+            "22",
+            "25",
+            "26",
+            "28",
+            "34",
+            "35",
+            "39"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [
+            "#06",
+            "#08",
+            "#33",
+            "#39"
+          ],
+          "zero_heat_fp_contacts": [
+            "#05",
+            "#11",
+            "#13",
+            "#14",
+            "#17",
+            "#18",
+            "#20",
+            "#25",
+            "#28",
+            "#29",
+            "#31",
+            "#37",
+            "#38",
+            "#42"
+          ]
+        },
+        {
+          "conf": 0.02,
+          "tp": 1,
+          "fp": 19,
+          "fn": 9,
+          "pred_total": 20,
+          "gt_total": 10,
+          "precision": 0.05,
+          "recall": 0.1,
+          "f1": 0.066667,
+          "anyhit_positives": 1,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 11,
+          "zero_heat_fp_boxes": 19,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [
+            "6"
+          ],
+          "zero_heat_fp_indices": [
+            "3",
+            "9",
+            "11",
+            "14",
+            "15",
+            "22",
+            "25",
+            "28",
+            "34",
+            "35",
+            "39"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [
+            "#08"
+          ],
+          "zero_heat_fp_contacts": [
+            "#05",
+            "#11",
+            "#13",
+            "#17",
+            "#18",
+            "#25",
+            "#28",
+            "#31",
+            "#37",
+            "#38",
+            "#42"
+          ]
+        },
+        {
+          "conf": 0.025,
+          "tp": 1,
+          "fp": 10,
+          "fn": 9,
+          "pred_total": 11,
+          "gt_total": 10,
+          "precision": 0.090909,
+          "recall": 0.1,
+          "f1": 0.095238,
+          "anyhit_positives": 1,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 9,
+          "zero_heat_fp_boxes": 10,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [
+            "6"
+          ],
+          "zero_heat_fp_indices": [
+            "9",
+            "11",
+            "15",
+            "22",
+            "25",
+            "28",
+            "34",
+            "35",
+            "39"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [
+            "#08"
+          ],
+          "zero_heat_fp_contacts": [
+            "#11",
+            "#13",
+            "#18",
+            "#25",
+            "#28",
+            "#31",
+            "#37",
+            "#38",
+            "#42"
+          ]
+        },
+        {
+          "conf": 0.03,
+          "tp": 1,
+          "fp": 9,
+          "fn": 9,
+          "pred_total": 10,
+          "gt_total": 10,
+          "precision": 0.1,
+          "recall": 0.1,
+          "f1": 0.1,
+          "anyhit_positives": 1,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 8,
+          "zero_heat_fp_boxes": 9,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [
+            "6"
+          ],
+          "zero_heat_fp_indices": [
+            "9",
+            "11",
+            "15",
+            "22",
+            "25",
+            "28",
+            "35",
+            "39"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [
+            "#08"
+          ],
+          "zero_heat_fp_contacts": [
+            "#11",
+            "#13",
+            "#18",
+            "#25",
+            "#28",
+            "#31",
+            "#38",
+            "#42"
+          ]
+        },
+        {
+          "conf": 0.035,
+          "tp": 0,
+          "fp": 9,
+          "fn": 10,
+          "pred_total": 9,
+          "gt_total": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_positives": 0,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 8,
+          "zero_heat_fp_boxes": 9,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [],
+          "zero_heat_fp_indices": [
+            "9",
+            "11",
+            "15",
+            "22",
+            "25",
+            "28",
+            "35",
+            "39"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [],
+          "zero_heat_fp_contacts": [
+            "#11",
+            "#13",
+            "#18",
+            "#25",
+            "#28",
+            "#31",
+            "#38",
+            "#42"
+          ]
+        },
+        {
+          "conf": 0.04,
+          "tp": 0,
+          "fp": 7,
+          "fn": 10,
+          "pred_total": 7,
+          "gt_total": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_positives": 0,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 7,
+          "zero_heat_fp_boxes": 7,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [],
+          "zero_heat_fp_indices": [
+            "9",
+            "11",
+            "15",
+            "22",
+            "28",
+            "35",
+            "39"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [],
+          "zero_heat_fp_contacts": [
+            "#11",
+            "#13",
+            "#18",
+            "#25",
+            "#31",
+            "#38",
+            "#42"
+          ]
+        },
+        {
+          "conf": 0.05,
+          "tp": 0,
+          "fp": 3,
+          "fn": 10,
+          "pred_total": 3,
+          "gt_total": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_positives": 0,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 3,
+          "zero_heat_fp_boxes": 3,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [],
+          "zero_heat_fp_indices": [
+            "11",
+            "15",
+            "35"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [],
+          "zero_heat_fp_contacts": [
+            "#13",
+            "#18",
+            "#38"
+          ]
+        },
+        {
+          "conf": 0.06,
+          "tp": 0,
+          "fp": 1,
+          "fn": 10,
+          "pred_total": 1,
+          "gt_total": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_positives": 0,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 1,
+          "zero_heat_fp_boxes": 1,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [],
+          "zero_heat_fp_indices": [
+            "35"
+          ],
+          "meets_target": false,
+          "positive_hit_contacts": [],
+          "zero_heat_fp_contacts": [
+            "#38"
+          ]
+        },
+        {
+          "conf": 0.07,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "pred_total": 0,
+          "gt_total": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_positives": 0,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 0,
+          "zero_heat_fp_boxes": 0,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [],
+          "zero_heat_fp_indices": [],
+          "meets_target": false,
+          "positive_hit_contacts": [],
+          "zero_heat_fp_contacts": []
+        },
+        {
+          "conf": 0.08,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "pred_total": 0,
+          "gt_total": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_positives": 0,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 0,
+          "zero_heat_fp_boxes": 0,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [],
+          "zero_heat_fp_indices": [],
+          "meets_target": false,
+          "positive_hit_contacts": [],
+          "zero_heat_fp_contacts": []
+        },
+        {
+          "conf": 0.09,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "pred_total": 0,
+          "gt_total": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_positives": 0,
+          "anyhit_of": 8,
+          "zero_heat_fp_images": 0,
+          "zero_heat_fp_boxes": 0,
+          "zero_heat_images_total": 35,
+          "positive_hit_indices": [],
+          "zero_heat_fp_indices": [],
+          "meets_target": false,
+          "positive_hit_contacts": [],
+          "zero_heat_fp_contacts": []
+        }
+      ],
+      "kimi_weak_bbox_low_conf": [
+        {
+          "conf": 0.02,
+          "tp": 0,
+          "fp": 1,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "pred_boxes": 1,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 1,
+              "tp": 0,
+              "fp": 1,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.4027
+              ],
+              "pred_scores_top": [
+                0.03466
+              ]
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.03,
+          "tp": 0,
+          "fp": 1,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "pred_boxes": 1,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 1,
+              "tp": 0,
+              "fp": 1,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.4027
+              ],
+              "pred_scores_top": [
+                0.03466
+              ]
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.05,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "pred_boxes": 0,
+          "per_image": []
+        }
+      ]
+    },
+    "per_image": [
+      {
+        "contact_index": "#01",
+        "image_id": "ehs_001_nefu_20240914_p03_000",
+        "image_name": "ehs_001_nefu_20240914_p03_000.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 2,
+        "max_conf": 0.01162,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0116,
+          0.0108
+        ],
+        "xyxy": [
+          [
+            6.64,
+            163.64,
+            229.93,
+            343.55
+          ],
+          [
+            15.28,
+            31.11,
+            247.85,
+            185.89
+          ]
+        ]
+      },
+      {
+        "contact_index": "#02",
+        "image_id": "ehs_002_nefu_20240914_p03_003",
+        "image_name": "ehs_002_nefu_20240914_p03_003.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#03",
+        "image_id": "ehs_003_nefu_20240914_p03_004",
+        "image_name": "ehs_003_nefu_20240914_p03_004.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#05",
+        "image_id": "ehs_005_nefu_20240914_p03_007",
+        "image_name": "ehs_005_nefu_20240914_p03_007.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 10,
+        "max_conf": 0.0245,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0245,
+          0.0202,
+          0.0182,
+          0.016,
+          0.0155,
+          0.015,
+          0.0142,
+          0.0128,
+          0.0109,
+          0.0102
+        ],
+        "xyxy": [
+          [
+            161.11,
+            142.11,
+            234.71,
+            241.52
+          ],
+          [
+            275.12,
+            35.61,
+            422.86,
+            347.0
+          ],
+          [
+            160.34,
+            49.73,
+            461.13,
+            347.0
+          ],
+          [
+            273.7,
+            35.67,
+            462.0,
+            347.0
+          ],
+          [
+            233.42,
+            3.67,
+            430.84,
+            347.0
+          ],
+          [
+            272.31,
+            135.91,
+            416.48,
+            347.0
+          ],
+          [
+            267.28,
+            212.63,
+            413.98,
+            347.0
+          ],
+          [
+            159.99,
+            0.0,
+            462.0,
+            245.4
+          ],
+          [
+            162.51,
+            68.72,
+            455.47,
+            274.32
+          ],
+          [
+            112.2,
+            35.8,
+            462.0,
+            301.28
+          ]
+        ]
+      },
+      {
+        "contact_index": "#06",
+        "image_id": "ehs_006_nefu_20240914_p03_009",
+        "image_name": "ehs_006_nefu_20240914_p03_009.jpeg",
+        "gt_heat": 1,
+        "pred_boxes_at_0.01": 3,
+        "max_conf": 0.01509,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0151,
+          0.0149,
+          0.0127
+        ],
+        "xyxy": [
+          [
+            239.04,
+            78.76,
+            387.96,
+            243.78
+          ],
+          [
+            136.84,
+            50.57,
+            462.0,
+            347.0
+          ],
+          [
+            2.09,
+            9.26,
+            298.29,
+            198.18
+          ]
+        ]
+      },
+      {
+        "contact_index": "#07",
+        "image_id": "ehs_007_nefu_20240914_p03_010",
+        "image_name": "ehs_007_nefu_20240914_p03_010.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#08",
+        "image_id": "ehs_008_nefu_20240914_p04_012",
+        "image_name": "ehs_008_nefu_20240914_p04_012.jpeg",
+        "gt_heat": 1,
+        "pred_boxes_at_0.01": 3,
+        "max_conf": 0.03466,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0347,
+          0.0196,
+          0.0114
+        ],
+        "xyxy": [
+          [
+            0.78,
+            0.0,
+            260.0,
+            223.27
+          ],
+          [
+            5.9,
+            0.0,
+            260.0,
+            332.53
+          ],
+          [
+            3.72,
+            0.0,
+            260.0,
+            260.8
+          ]
+        ]
+      },
+      {
+        "contact_index": "#09",
+        "image_id": "ehs_009_nefu_20240914_p04_013",
+        "image_name": "ehs_009_nefu_20240914_p04_013.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 2,
+        "max_conf": 0.01138,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0114,
+          0.0111
+        ],
+        "xyxy": [
+          [
+            0.0,
+            138.42,
+            167.49,
+            347.0
+          ],
+          [
+            0.0,
+            111.37,
+            208.15,
+            347.0
+          ]
+        ]
+      },
+      {
+        "contact_index": "#10",
+        "image_id": "ehs_010_nefu_20240914_p04_014",
+        "image_name": "ehs_010_nefu_20240914_p04_014.jpeg",
+        "gt_heat": 1,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#11",
+        "image_id": "ehs_011_nefu_20240914_p04_015",
+        "image_name": "ehs_011_nefu_20240914_p04_015.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 2,
+        "max_conf": 0.04347,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0435,
+          0.0134
+        ],
+        "xyxy": [
+          [
+            6.72,
+            97.65,
+            238.39,
+            341.45
+          ],
+          [
+            20.7,
+            19.75,
+            245.92,
+            328.32
+          ]
+        ]
+      },
+      {
+        "contact_index": "#12",
+        "image_id": "ehs_012_nefu_20240914_p04_016",
+        "image_name": "ehs_012_nefu_20240914_p04_016.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 3,
+        "max_conf": 0.01458,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0146,
+          0.0117,
+          0.0102
+        ],
+        "xyxy": [
+          [
+            4.76,
+            28.55,
+            260.0,
+            335.08
+          ],
+          [
+            48.07,
+            48.83,
+            260.0,
+            193.64
+          ],
+          [
+            2.16,
+            152.36,
+            254.89,
+            347.0
+          ]
+        ]
+      },
+      {
+        "contact_index": "#13",
+        "image_id": "ehs_013_nefu_20240914_p04_017",
+        "image_name": "ehs_013_nefu_20240914_p04_017.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 3,
+        "max_conf": 0.05054,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0505,
+          0.0159,
+          0.0105
+        ],
+        "xyxy": [
+          [
+            7.26,
+            146.56,
+            260.0,
+            345.78
+          ],
+          [
+            8.67,
+            1.7,
+            238.56,
+            139.19
+          ],
+          [
+            17.42,
+            42.95,
+            84.79,
+            105.13
+          ]
+        ]
+      },
+      {
+        "contact_index": "#14",
+        "image_id": "ehs_014_nefu_20240914_p04_018",
+        "image_name": "ehs_014_nefu_20240914_p04_018.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01561,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0156
+        ],
+        "xyxy": [
+          [
+            138.32,
+            0.0,
+            421.0,
+            340.39
+          ]
+        ]
+      },
+      {
+        "contact_index": "#16",
+        "image_id": "ehs_016_nefu_20240914_p04_020",
+        "image_name": "ehs_016_nefu_20240914_p04_020.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#17",
+        "image_id": "ehs_017_nefu_20250708_p03_001",
+        "image_name": "ehs_017_nefu_20250708_p03_001.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 8,
+        "max_conf": 0.02108,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0211,
+          0.0205,
+          0.0155,
+          0.0135,
+          0.0116,
+          0.0109,
+          0.0108,
+          0.0102
+        ],
+        "xyxy": [
+          [
+            4.25,
+            65.37,
+            300.69,
+            347.0
+          ],
+          [
+            317.09,
+            43.75,
+            442.81,
+            261.33
+          ],
+          [
+            0.0,
+            106.34,
+            400.24,
+            347.0
+          ],
+          [
+            52.41,
+            147.87,
+            342.18,
+            347.0
+          ],
+          [
+            4.43,
+            116.48,
+            370.5,
+            347.0
+          ],
+          [
+            152.83,
+            123.95,
+            458.26,
+            347.0
+          ],
+          [
+            315.22,
+            122.96,
+            449.95,
+            261.21
+          ],
+          [
+            341.06,
+            45.88,
+            430.34,
+            123.74
+          ]
+        ]
+      },
+      {
+        "contact_index": "#18",
+        "image_id": "ehs_018_nefu_20250708_p03_002",
+        "image_name": "ehs_018_nefu_20250708_p03_002.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 7,
+        "max_conf": 0.05135,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0513,
+          0.0234,
+          0.0215,
+          0.0187,
+          0.0171,
+          0.0102,
+          0.0101
+        ],
+        "xyxy": [
+          [
+            534.02,
+            176.64,
+            616.0,
+            282.83
+          ],
+          [
+            405.84,
+            19.36,
+            616.0,
+            347.0
+          ],
+          [
+            2.43,
+            3.61,
+            404.9,
+            320.9
+          ],
+          [
+            0.0,
+            0.0,
+            381.95,
+            230.27
+          ],
+          [
+            0.0,
+            14.42,
+            444.73,
+            347.0
+          ],
+          [
+            419.74,
+            97.76,
+            616.0,
+            341.34
+          ],
+          [
+            1.28,
+            0.0,
+            466.11,
+            210.93
+          ]
+        ]
+      },
+      {
+        "contact_index": "#19",
+        "image_id": "ehs_019_nefu_20250708_p03_004",
+        "image_name": "ehs_019_nefu_20250708_p03_004.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#20",
+        "image_id": "ehs_020_nefu_20250708_p04_011",
+        "image_name": "ehs_020_nefu_20250708_p04_011.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01622,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0162
+        ],
+        "xyxy": [
+          [
+            1.99,
+            23.88,
+            195.0,
+            332.11
+          ]
+        ]
+      },
+      {
+        "contact_index": "#21",
+        "image_id": "ehs_021_nefu_20250708_p04_014",
+        "image_name": "ehs_021_nefu_20250708_p04_014.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#22",
+        "image_id": "ehs_022_nefu_20250708_p04_015",
+        "image_name": "ehs_022_nefu_20250708_p04_015.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 2,
+        "max_conf": 0.01177,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0118,
+          0.0116
+        ],
+        "xyxy": [
+          [
+            0.0,
+            63.67,
+            486.14,
+            347.0
+          ],
+          [
+            19.48,
+            36.33,
+            448.58,
+            347.0
+          ]
+        ]
+      },
+      {
+        "contact_index": "#23",
+        "image_id": "ehs_023_nefu_20250708_p04_016",
+        "image_name": "ehs_023_nefu_20250708_p04_016.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01119,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0112
+        ],
+        "xyxy": [
+          [
+            225.47,
+            172.86,
+            596.0,
+            321.54
+          ]
+        ]
+      },
+      {
+        "contact_index": "#24",
+        "image_id": "ehs_024_nefu_20250708_p04_018",
+        "image_name": "ehs_024_nefu_20250708_p04_018.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01016,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0102
+        ],
+        "xyxy": [
+          [
+            103.76,
+            14.99,
+            338.43,
+            318.31
+          ]
+        ]
+      },
+      {
+        "contact_index": "#25",
+        "image_id": "ehs_025_nefu_20250708_p04_022",
+        "image_name": "ehs_025_nefu_20250708_p04_022.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 4,
+        "max_conf": 0.04159,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0416,
+          0.0376,
+          0.0156,
+          0.0135
+        ],
+        "xyxy": [
+          [
+            146.32,
+            222.72,
+            183.35,
+            270.04
+          ],
+          [
+            28.59,
+            27.68,
+            458.64,
+            177.78
+          ],
+          [
+            32.98,
+            25.28,
+            554.39,
+            218.08
+          ],
+          [
+            38.69,
+            23.76,
+            341.9,
+            176.39
+          ]
+        ]
+      },
+      {
+        "contact_index": "#26",
+        "image_id": "ehs_026_nefu_20250708_p04_023",
+        "image_name": "ehs_026_nefu_20250708_p04_023.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#27",
+        "image_id": "ehs_027_nefu_20250929_p03_002",
+        "image_name": "ehs_027_nefu_20250929_p03_002.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#28",
+        "image_id": "ehs_028_nefu_20250929_p03_003",
+        "image_name": "ehs_028_nefu_20250929_p03_003.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 5,
+        "max_conf": 0.03814,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0381,
+          0.018,
+          0.0159,
+          0.0126,
+          0.0102
+        ],
+        "xyxy": [
+          [
+            10.53,
+            87.26,
+            254.55,
+            318.25
+          ],
+          [
+            33.11,
+            122.26,
+            205.74,
+            333.18
+          ],
+          [
+            35.84,
+            0.0,
+            260.0,
+            155.83
+          ],
+          [
+            57.44,
+            88.45,
+            214.65,
+            314.9
+          ],
+          [
+            0.0,
+            96.28,
+            204.42,
+            347.0
+          ]
+        ]
+      },
+      {
+        "contact_index": "#29",
+        "image_id": "ehs_029_nefu_20250929_p04_011",
+        "image_name": "ehs_029_nefu_20250929_p04_011.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01884,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0188
+        ],
+        "xyxy": [
+          [
+            131.58,
+            171.48,
+            537.0,
+            403.0
+          ]
+        ]
+      },
+      {
+        "contact_index": "#30",
+        "image_id": "ehs_030_nefu_20250929_p04_013",
+        "image_name": "ehs_030_nefu_20250929_p04_013.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01048,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0105
+        ],
+        "xyxy": [
+          [
+            26.21,
+            0.68,
+            260.0,
+            257.04
+          ]
+        ]
+      },
+      {
+        "contact_index": "#31",
+        "image_id": "ehs_031_nefu_20250929_p05_018",
+        "image_name": "ehs_031_nefu_20250929_p05_018.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 3,
+        "max_conf": 0.04092,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0409,
+          0.0227,
+          0.0153
+        ],
+        "xyxy": [
+          [
+            184.81,
+            31.37,
+            537.0,
+            403.0
+          ],
+          [
+            182.62,
+            106.13,
+            537.0,
+            395.35
+          ],
+          [
+            0.0,
+            122.93,
+            338.91,
+            394.66
+          ]
+        ]
+      },
+      {
+        "contact_index": "#32",
+        "image_id": "ehs_032_nefu_20250929_p05_019",
+        "image_name": "ehs_032_nefu_20250929_p05_019.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#33",
+        "image_id": "ehs_033_shu_2023_06_p02_002",
+        "image_name": "ehs_033_shu_2023_06_p02_002.jpeg",
+        "gt_heat": 1,
+        "pred_boxes_at_0.01": 4,
+        "max_conf": 0.01712,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0171,
+          0.0143,
+          0.0115,
+          0.0103
+        ],
+        "xyxy": [
+          [
+            3.58,
+            27.87,
+            964.28,
+            381.5
+          ],
+          [
+            495.14,
+            14.4,
+            760.76,
+            400.71
+          ],
+          [
+            821.96,
+            0.48,
+            1050.78,
+            398.62
+          ],
+          [
+            21.94,
+            72.93,
+            717.53,
+            380.13
+          ]
+        ]
+      },
+      {
+        "contact_index": "#34",
+        "image_id": "ehs_034_shu_2023_06_p03_003",
+        "image_name": "ehs_034_shu_2023_06_p03_003.jpeg",
+        "gt_heat": 1,
+        "pred_boxes_at_0.01": 2,
+        "max_conf": 0.01291,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0129,
+          0.0103
+        ],
+        "xyxy": [
+          [
+            531.56,
+            9.94,
+            794.46,
+            218.94
+          ],
+          [
+            531.75,
+            6.56,
+            824.7,
+            300.91
+          ]
+        ]
+      },
+      {
+        "contact_index": "#35",
+        "image_id": "ehs_035_shu_2023_06_p04_005",
+        "image_name": "ehs_035_shu_2023_06_p04_005.jpeg",
+        "gt_heat": 1,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#36",
+        "image_id": "ehs_036_shu_2023_06_p04_006",
+        "image_name": "ehs_036_shu_2023_06_p04_006.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#37",
+        "image_id": "ehs_037_upc_mechatronic_2025_p02_008",
+        "image_name": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 2,
+        "max_conf": 0.02755,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0276,
+          0.0176
+        ],
+        "xyxy": [
+          [
+            0.0,
+            0.0,
+            362.77,
+            257.0
+          ],
+          [
+            0.0,
+            18.25,
+            292.92,
+            257.0
+          ]
+        ]
+      },
+      {
+        "contact_index": "#38",
+        "image_id": "ehs_038_upc_mechatronic_2025_p03_014",
+        "image_name": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 8,
+        "max_conf": 0.06556,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0656,
+          0.0146,
+          0.0141,
+          0.0131,
+          0.0126,
+          0.0113,
+          0.0105,
+          0.0103
+        ],
+        "xyxy": [
+          [
+            0.0,
+            0.0,
+            268.81,
+            278.82
+          ],
+          [
+            0.0,
+            14.94,
+            283.72,
+            353.21
+          ],
+          [
+            5.92,
+            1.98,
+            295.71,
+            223.4
+          ],
+          [
+            41.5,
+            192.34,
+            341.41,
+            388.0
+          ],
+          [
+            0.0,
+            142.38,
+            277.37,
+            388.0
+          ],
+          [
+            158.06,
+            52.31,
+            350.0,
+            388.0
+          ],
+          [
+            238.71,
+            0.0,
+            350.0,
+            248.68
+          ],
+          [
+            0.0,
+            11.72,
+            263.74,
+            240.88
+          ]
+        ]
+      },
+      {
+        "contact_index": "#39",
+        "image_id": "ehs_039_nefu_20250429_p03_001",
+        "image_name": "ehs_039_nefu_20250429_p03_001.jpeg",
+        "gt_heat": 1,
+        "pred_boxes_at_0.01": 3,
+        "max_conf": 0.01979,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0198,
+          0.0135,
+          0.0127
+        ],
+        "xyxy": [
+          [
+            0.0,
+            41.82,
+            239.02,
+            347.0
+          ],
+          [
+            126.56,
+            241.59,
+            169.34,
+            299.45
+          ],
+          [
+            61.81,
+            4.96,
+            260.0,
+            243.8
+          ]
+        ]
+      },
+      {
+        "contact_index": "#40",
+        "image_id": "ehs_040_nefu_20250429_p04_009",
+        "image_name": "ehs_040_nefu_20250429_p04_009.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#41",
+        "image_id": "ehs_041_nefu_20250429_p05_017",
+        "image_name": "ehs_041_nefu_20250429_p05_017.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      },
+      {
+        "contact_index": "#42",
+        "image_id": "ehs_042_nefu_20250429_p05_020",
+        "image_name": "ehs_042_nefu_20250429_p05_020.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 7,
+        "max_conf": 0.0423,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0423,
+          0.0223,
+          0.0218,
+          0.0184,
+          0.0143,
+          0.0122,
+          0.0103
+        ],
+        "xyxy": [
+          [
+            171.96,
+            22.48,
+            443.41,
+            347.0
+          ],
+          [
+            246.51,
+            0.0,
+            443.1,
+            191.82
+          ],
+          [
+            232.56,
+            0.0,
+            444.0,
+            347.0
+          ],
+          [
+            266.66,
+            88.34,
+            444.0,
+            344.63
+          ],
+          [
+            179.49,
+            108.91,
+            444.0,
+            340.63
+          ],
+          [
+            329.42,
+            0.0,
+            443.85,
+            183.57
+          ],
+          [
+            104.26,
+            81.15,
+            440.8,
+            328.94
+          ]
+        ]
+      },
+      {
+        "contact_index": "#43",
+        "image_id": "ehs_043_nefu_2021_p08_011",
+        "image_name": "ehs_043_nefu_2021_p08_011.jpeg",
+        "gt_heat": 3,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01072,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0107
+        ],
+        "xyxy": [
+          [
+            0.0,
+            95.72,
+            232.61,
+            338.0
+          ]
+        ]
+      },
+      {
+        "contact_index": "#44",
+        "image_id": "ehs_044_bucea_2025_p06_022",
+        "image_name": "ehs_044_bucea_2025_p06_022.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 1,
+        "max_conf": 0.01209,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [
+          0.0121
+        ],
+        "xyxy": [
+          [
+            40.62,
+            2.71,
+            263.0,
+            284.72
+          ]
+        ]
+      },
+      {
+        "contact_index": "#45",
+        "image_id": "ehs_045_upc_202510_p02_003",
+        "image_name": "ehs_045_upc_202510_p02_003.jpeg",
+        "gt_heat": 0,
+        "pred_boxes_at_0.01": 0,
+        "max_conf": 0.0,
+        "pred_counts_by_conf": {
+          "0.1": 0,
+          "0.15": 0,
+          "0.2": 0,
+          "0.25": 0,
+          "0.3": 0,
+          "0.4": 0,
+          "0.5": 0
+        },
+        "scores": [],
+        "xyxy": []
+      }
+    ],
+    "prediction_wall_seconds": 4.2,
+    "kimi_weak_bbox_diag": {
+      "source_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\kimi_heat_bboxes_r746.json",
+      "reviewer": "kimi-k3.1-pro",
+      "weak_label_warning": "Kimi bboxes are AI-estimated visual weak labels for review only; NOT human GT, NOT acceptance evidence.",
+      "gt_note": "Weak GT = 10 Kimi-estimated heat boxes over the 8 A3 positive images (#06,#08,#10,#33,#34,#35,#39,#43). The 35 zero-heat A3 images have no Kimi boxes and are covered only by the A3 count-level zero-heat FP metrics.",
+      "matching": "greedy one-to-one, predictions sorted by descending score, match if IoU >= 0.5; confidence threshold applied to the raw conf=0.01 predictions",
+      "coordinate_space": "original-image pixel xyxy (same as Ultralytics predict)",
+      "conf_sweep": [
+        {
+          "conf": 0.1,
+          "iou_thr": 0.5,
+          "weak_gt_boxes": 10,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.15,
+          "iou_thr": 0.5,
+          "weak_gt_boxes": 10,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.2,
+          "iou_thr": 0.5,
+          "weak_gt_boxes": 10,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.25,
+          "iou_thr": 0.5,
+          "weak_gt_boxes": 10,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.3,
+          "iou_thr": 0.5,
+          "weak_gt_boxes": 10,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.4,
+          "iou_thr": 0.5,
+          "weak_gt_boxes": 10,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        },
+        {
+          "conf": 0.5,
+          "iou_thr": 0.5,
+          "weak_gt_boxes": 10,
+          "pred_boxes": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "anyhit_images": 0,
+          "anyhit_of": 8,
+          "mean_matched_iou": 0.0,
+          "per_image": [
+            {
+              "contact_index": "#06",
+              "image_id": "ehs_006_nefu_20240914_p03_009",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#08",
+              "image_id": "ehs_008_nefu_20240914_p04_012",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#10",
+              "image_id": "ehs_010_nefu_20240914_p04_014",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#33",
+              "image_id": "ehs_033_shu_2023_06_p02_002",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#34",
+              "image_id": "ehs_034_shu_2023_06_p03_003",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#35",
+              "image_id": "ehs_035_shu_2023_06_p04_005",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#39",
+              "image_id": "ehs_039_nefu_20250429_p03_001",
+              "a3_gt_heat": 1,
+              "kimi_weak_boxes": 1,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0
+              ],
+              "pred_scores_top": []
+            },
+            {
+              "contact_index": "#43",
+              "image_id": "ehs_043_nefu_2021_p08_011",
+              "a3_gt_heat": 3,
+              "kimi_weak_boxes": 3,
+              "pred_boxes_at_conf": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "matched": [],
+              "best_iou_per_weak_gt": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "pred_scores_top": []
+            }
+          ]
+        }
+      ],
+      "best_f1": {
+        "conf": 0.1,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10
+      },
+      "best_tp_then_low_fp": {
+        "conf": 0.1,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10
+      }
+    }
+  },
+  "kimi_weak_bbox_diag": {
+    "source_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\kimi_heat_bboxes_r746.json",
+    "reviewer": "kimi-k3.1-pro",
+    "weak_label_warning": "Kimi bboxes are AI-estimated visual weak labels for review only; NOT human GT, NOT acceptance evidence.",
+    "gt_note": "Weak GT = 10 Kimi-estimated heat boxes over the 8 A3 positive images (#06,#08,#10,#33,#34,#35,#39,#43). The 35 zero-heat A3 images have no Kimi boxes and are covered only by the A3 count-level zero-heat FP metrics.",
+    "matching": "greedy one-to-one, predictions sorted by descending score, match if IoU >= 0.5; confidence threshold applied to the raw conf=0.01 predictions",
+    "coordinate_space": "original-image pixel xyxy (same as Ultralytics predict)",
+    "conf_sweep": [
+      {
+        "conf": 0.1,
+        "iou_thr": 0.5,
+        "weak_gt_boxes": 10,
+        "pred_boxes": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_images": 0,
+        "anyhit_of": 8,
+        "mean_matched_iou": 0.0,
+        "per_image": [
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "a3_gt_heat": 3,
+            "kimi_weak_boxes": 3,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pred_scores_top": []
+          }
+        ]
+      },
+      {
+        "conf": 0.15,
+        "iou_thr": 0.5,
+        "weak_gt_boxes": 10,
+        "pred_boxes": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_images": 0,
+        "anyhit_of": 8,
+        "mean_matched_iou": 0.0,
+        "per_image": [
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "a3_gt_heat": 3,
+            "kimi_weak_boxes": 3,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pred_scores_top": []
+          }
+        ]
+      },
+      {
+        "conf": 0.2,
+        "iou_thr": 0.5,
+        "weak_gt_boxes": 10,
+        "pred_boxes": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_images": 0,
+        "anyhit_of": 8,
+        "mean_matched_iou": 0.0,
+        "per_image": [
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "a3_gt_heat": 3,
+            "kimi_weak_boxes": 3,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pred_scores_top": []
+          }
+        ]
+      },
+      {
+        "conf": 0.25,
+        "iou_thr": 0.5,
+        "weak_gt_boxes": 10,
+        "pred_boxes": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_images": 0,
+        "anyhit_of": 8,
+        "mean_matched_iou": 0.0,
+        "per_image": [
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "a3_gt_heat": 3,
+            "kimi_weak_boxes": 3,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pred_scores_top": []
+          }
+        ]
+      },
+      {
+        "conf": 0.3,
+        "iou_thr": 0.5,
+        "weak_gt_boxes": 10,
+        "pred_boxes": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_images": 0,
+        "anyhit_of": 8,
+        "mean_matched_iou": 0.0,
+        "per_image": [
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "a3_gt_heat": 3,
+            "kimi_weak_boxes": 3,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pred_scores_top": []
+          }
+        ]
+      },
+      {
+        "conf": 0.4,
+        "iou_thr": 0.5,
+        "weak_gt_boxes": 10,
+        "pred_boxes": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_images": 0,
+        "anyhit_of": 8,
+        "mean_matched_iou": 0.0,
+        "per_image": [
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "a3_gt_heat": 3,
+            "kimi_weak_boxes": 3,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pred_scores_top": []
+          }
+        ]
+      },
+      {
+        "conf": 0.5,
+        "iou_thr": 0.5,
+        "weak_gt_boxes": 10,
+        "pred_boxes": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "anyhit_images": 0,
+        "anyhit_of": 8,
+        "mean_matched_iou": 0.0,
+        "per_image": [
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "a3_gt_heat": 1,
+            "kimi_weak_boxes": 1,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0
+            ],
+            "pred_scores_top": []
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "a3_gt_heat": 3,
+            "kimi_weak_boxes": 3,
+            "pred_boxes_at_conf": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "matched": [],
+            "best_iou_per_weak_gt": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pred_scores_top": []
+          }
+        ]
+      }
+    ],
+    "best_f1": {
+      "conf": 0.1,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 10
+    },
+    "best_tp_then_low_fp": {
+      "conf": 0.1,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 10
+    }
+  },
+  "summary": {
+    "verdict": "negative",
+    "epochs_requested": 6,
+    "epochs_completed": 6,
+    "stop_reason": "completed_all_requested_epochs",
+    "train_wall_seconds": 594.8,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "internal_val_max_mAP50": 0.84596,
+    "internal_val_final_mAP50": 0.79816,
+    "internal_val_learned": true,
+    "a3_target_met": false,
+    "a3_target_met_confs": [],
+    "a3_best_f1": {
+      "conf": 0.1,
+      "f1": 0.0
+    },
+    "a3_best_tp_clean": {
+      "conf": 0.1,
+      "tp": 0
+    },
+    "kimi_weak_best_f1": {
+      "conf": 0.1,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 10
+    },
+    "kimi_weak_best_tp": {
+      "conf": 0.1,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 10
+    },
+    "a3_max_conf_positives": 0.03466,
+    "a3_max_conf_zero_heat": 0.06556,
+    "a3_required_sweep_all_zero_tp": true,
+    "a3_required_sweep_all_zero_pred": true,
+    "a3_supp_low_conf_best_tp_at_zero_fp_le_1": 0,
+    "a3_supp_low_conf_feasible_confs": [],
+    "a3_supp_low_conf_first_conf_with_zero_tp": 0.035,
+    "a3_used_in_training": false,
+    "default_blind_csv_changed": false
+  },
+  "caveats": [
+    "A3 43 numeric images (8 pos / 35 zero; gt_total=10) are post-hoc dev evaluation; count-level TP=sum min(gt,pred) has no bbox GT; not blind acceptance.",
+    "At the required conf sweep {0.10..0.50} the model emits ZERO boxes on all 43 A3 images; zero-heat FP=0/35 is therefore clean-but-empty, not evidence of precision.",
+    "Leak check (r744 prepare.json leak_check): A3 basename overlap with v13/v3 train pool = 0, SHA256 overlap = 0, dHash<=8 confirmed same-scene = 0; only A_heat_core (train 540) was used; A3 never used in training.",
+    "Internal val (150 images: 30 pos / 38 boxes + 120 zero) is the Ultralytics validation split used for model selection; not the final metric.",
+    "Kimi boxes are AI-estimated weak labels (kimi-k3.1-pro), NOT human GT / acceptance; only the 8 A3 positive images are covered.",
+    "This is a small single-config CPU pilot; no default/blind/CSV/threshold changes.",
+    "Single training process only; torch threads<=8; workers=2; background job; no concurrent second training."
+  ],
+  "files": {
+    "script": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\scripts\\heat_specialist_pilot2_r747.py",
+    "report_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\heat_specialist_pilot2_r747.json",
+    "report_md": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\heat_specialist_pilot2_r747.md",
+    "train_json": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\train_A.json",
+    "train_progress_jsonl": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\train_progress.jsonl",
+    "eval_json": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\eval_A.json",
+    "eval_raw_predictions": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\eval_A_raw_predictions.json",
+    "kimi_weak_diag": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\kimi_weak_bbox_diag.json",
+    "run_dir": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\runs\\r747_A_yolo11n_adamw_lr0.001_e6",
+    "best_weights": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\r747\\weights\\heat_specialist_A_r747_best.pt"
+  }
+}

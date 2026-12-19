@@ -154,3 +154,5 @@
 - **21:00 Kimi 45图7风险复核**：45/45×7=315判定；yes19项/17图（PPE1/reagent8/heat5/food3/spill0/pkg0/bulging2）；active yes5/unclear6/no34；发现#10/#33/#34通电active与A3 active=false不符、#04/#20热源线索；#21/#44纯阻挡建议新增类别；AI复核非gold/非验收。
 
 - **21:05 Kimi normal30口径复核**：22候选帧→真风险4(006,035,044,046)/误报12/人审6；槽yes4/no17/unclear7；4真风险与原normal_confirmed冲突→不覆盖，待裁决；推荐v2近景标签/远距人审/教学展示排除/PPE三件套/spill AND/禁用纯置信门；AI非gold/非验收。
+
+- **21:25 热源第二轮negative**：内部val mAP50 max.846但A3 conf≥.10全零预测；低阈值.01 TP6/10却FP85/zeroheatFP22图；无工作点；不采用。**policy gate**：src/risk_policy_gate.py+tests 57 passed；7类可调/shadow-only/confirmed0/fail-closed；5A歧义单条件→human；非验收。
