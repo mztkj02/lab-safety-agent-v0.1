@@ -469,3 +469,7 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 20:15–20:30 用户确认7条风险口径；KimiCode视觉复核首果（热源）；可调policy profile开建
 - **用户微信确认**（原文记 `risk_definition_user_confirmed_r746.md/json`）：1A+**006正常**，且**1的口径要允许用户自己调节，之后六条也是**；2A+柜内清晰可见无标签瓶**算**；3B+**时间限制15s**（刚熄仍烫≤15s算active）；4B+食品在试剂柜归**management(reagent_management)**；5A；6A+**胀袋归container_bulging**；7A。已记7类config输入；未明确灰区默认保守人审（空包装/仅食品包装；commons035 auto+abstention整帧人审；近热源≤50cm默认可调）。**A4 R1 `F_reagent_label_nonempty` 与2A冲突→deprecated/需改v2**（近看清晰label absent/illegible算风险；远距/柜内看不清→human_review）；已通知a4-prereg2改写。已建task97可调policy profile并spawn。
 - **KimiCode heat视觉复核**（task-95；`kimicode-heat-r746`，`kimi_vision_review_heat_r746.md/json`）：真读联系表+8原图；逐图热源总数与原GT一致（合计10）；**6个真热源未被旧候选框住**；#06左上电热板/电炉（①锅具区域②炉体同装置）；#08中央带金属网托盘方形电炉（active**unclear**：焦痕不能证明当前加热；原GT active=true→分歧）；#10白色玻璃门烘箱/干燥箱（非heating mantle；候选①对应设备但不加热）；#33右侧分图箱式加热炉（候选①为电脑边缘误检）；#34右下压力蒸汽灭菌器（无候选）；#35前景圆形电热板/搅拌器类（①②③均不成立；active否；总数1暂定low）；#39中下白色加热套/圆形电热器（①对应；②红灯泡误）；#43左蓝烘箱+右侧双工位加热装置（候选②阀组误；左烘箱yes/右工位yes/左工位unclear；active left oven yes/right station yes/left station unclear；总数3 med）。AI复核非人工金标，不改CSV/默认；原GT/active不改；#08/#43 active灰区需时序/人审（用户3B 15s窗口更需跟踪）。
+
+
+## 20:28 Kimi missing复核落盘修复
+- #36按Kimi高置信.96采纳GT7→5/missing4；A3 GT合计**243**；首次CSV写失败（多余reviewer列+先清空）已从f433aec^恢复45行并正确更新；确认JSON已在前commit。AI复核非人工金标；用户授权。
