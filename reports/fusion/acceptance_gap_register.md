@@ -55,3 +55,5 @@
 - **14:40 热源零样本专项**：YW l 4组热源prompt均TP1/10（仅#06 hot plate）、anyhit1/8、零热源FP0；<5/10 Go线→停止；热源需专项标注/微调。
 
 - **14:45 NMS敏感性**：框级ensemble IoU0.3→0.8 R45.6→50.6%（0.8时P89.1/F1.6455/anyhit22/26/buckets61.5/50.0/49.1，零GT2图2框）；0.8仍<60%Go且post-hoc，主0.5不变，不改默认。
+
+- **15:00 容器proposal V2**：COCO n/s/m/l+YW l/m框，NMS0.5 TP151/FP19/FN90 P88.82/R62.66/F1.7348，零GT FP0框，buckets65.38/50.0/66.67 → 容器Go三项首次满足；但heat仍0–1/10、bbox validity未验证、post-hoc dev非验收；整体仍NO-GO；已发V2 bbox小表#14/#19/#28/#42。

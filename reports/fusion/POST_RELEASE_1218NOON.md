@@ -154,3 +154,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 ## 14:40–14:45 框级ensemble NMS阈值敏感性（post-hoc，不改主0.5）
 - 原始框已入库 `a3_bbox_proposals.json`（含每图raw_boxes/三源）；NMS IoU阈值扫描：0.3 R45.64%、0.4 46.47%、**0.5主 47.30%**、0.6 48.13%、0.7 48.96%、**0.8 50.62%**（P89.05/F1.6455/anyhit22/26，buckets 61.5/50.0/49.1，零GT2图2框）；0.8仍<容器R60% Go线；高阈值保留更多重叠框（可能同物重复），且无bbox GT验证，不能据此改默认/宣称验收。主结果0.5不变；下一步仍需对象级bbox GT/微调。
+
+
+## 14:50–15:00 更强COCO proxy + 全teacher框池 → 容器Go三项首次满足（post-hoc dev）
+- 下载仓外tmp：`coco_yolo11s.pt`19,313,732B sha`85a76fe8…`、`coco_yolo11m.pt`40,684,120B sha`d5ffc1a6…`、`coco_yolo11l.pt`51,387,343B sha`9ebd0e09…`（gh-proxy；未入库权重）。
+- COCO proxy单lane（43图，37容器GT241）：**nano R35.68%/P98.85/零GT0**；**s TP116/FP3/FN125 P97.48%/R48.13%/F1.6444/anyhit19/26/零GT0**；m R40.66%；l R36.93%。COCO四模型n+s+m+l合并NMS0.5：TP141/FP6/FN100 P95.92%/R58.51%/F1.7268/零GT0/桶50.0/41.1/66.0（容器R仍略<60）。
+- **V2 teacher pool = COCO n/s/m/l + YW l/m（lab_terms+broad；排除lab_items）**，NMS0.5：**TP151/FP19/FN90 P88.82%/R62.66%/F1.7348；anyhit23/26；零GT FP0图0框；桶1–3=65.38%、4–10=50.0%、>10=66.67%**。**容器Go三项（R≥60、4–10≥50、零GT≤1）首次全部满足**；但heat仍0–1/10、sampled box validity≥80%未验证、无bbox GT/post-hoc dev → **只有容器子项部分Go，整体NO-GO/非验收**。加回lab_items→R63.9但零GT2图2框（#20/#38 lab FP）→排除。
+- V2小表 `a3_bbox_mini_sheet_02_v2.png`（#14 4框/gt4、#19 2/2、#28 2/3、#42 4/5；绿色编号候选框）已发用户确认哪些是容器/重复/漏几个，替代上一张；`a3_bbox_mini_sheet_02_v2.md`记录。用户确认前不当对象级GT/不用于训练/不宣称mAP。
+- 文件：`a3_coco_large_proxy_probe.py/.json/.md`、`a3_bbox_proposals_v2.json/.md`、`a3_coco_large_proxy_subset_ablation.json`、`a3_bbox_extended_teacher_sweep.json`。无src/tests/默认改动；主树1918/干净1917回归保持。
