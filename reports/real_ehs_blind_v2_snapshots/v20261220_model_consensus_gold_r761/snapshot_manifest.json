@@ -1,0 +1,72 @@
+{
+  "snapshot_id": "blind_v2_v20261220_model_consensus_gold_r761",
+  "version": "2026-12-20.7-model-consensus-gold-r761",
+  "created_at": "2026-12-20T03:30:00+08:00",
+  "snapshot_type": "internal_model_consensus_gold_candidate_per_user_r761",
+  "is_gold": false,
+  "blind_metric_eligible": false,
+  "public_release_allowed": false,
+  "protocol_frozen_labels": false,
+  "gold_label_status": "partial_145_of_147_human43_plus_consensus102; 2 human_review_required; source auth pending",
+  "user_authorization_ref": "reports/fusion/user_decisions_r761.md item4 + user_decisions_r761 item5 human confirm pending",
+  "gold_basis_definitions": {
+    "user_wechat_human_label_r5": "43 existing user-wechat human labels from r5; original values preserved",
+    "user_authorized_3model_consensus_r761": "102 provisional-only rows passing user r761 procedure: Kimi facts -> Qwen3.8-Flash/DeepSeek-V4.1-Flash/GLM-5.4 independent judges -> two agree -> third-model rejudge agrees => gold (NOT human double annotation)"
+  },
+  "counts": {
+    "candidates": 147,
+    "gold_label_true": 145,
+    "gold_label_false_human_review": 2,
+    "human_wechat_gold": 43,
+    "model_consensus_gold": 102,
+    "consensus_gold_status_counts": {
+      "yes": 15,
+      "no": 73,
+      "partial": 14
+    },
+    "consensus_gold_yes_risk_types": {
+      "food_or_drink": 2,
+      "spill_or_obstruction": 2,
+      "flammable_near_heat": 1,
+      "reagent_management": 10
+    },
+    "human_review_required": [
+      "bv2_0091",
+      "bv2_0142"
+    ],
+    "source_authorization_counts": {
+      "public_official_page_no_open_license_pending_permission": 147
+    },
+    "is_gold_true_count": 0,
+    "evaluation_eligible_true_count": 0,
+    "blind_metric_eligible_true_count": 0
+  },
+  "inputs": {
+    "base_snapshot_r5": {
+      "path": "reports\\real_ehs_blind_v2_snapshots\\v20261220_lf_canonical_r5",
+      "snapshot_labels_sha256": "9078473ead778e3fc07bfe6ddc38f720faf0d70ee9c780f0ad2a1a970d59b294",
+      "manifest_sha256": "5f86ad7e0dd6d3e2ac0a03e8e2c24a3be1a155bfa5e43f649d4fc4aa2696aef0"
+    },
+    "consensus_report": {
+      "path": "reports/fusion/blind_v2_model_consensus_gold_r761.json",
+      "sha256": "5045f795954674dfe95e9b7e9bdf87f8b736b524a71116804f27d088118118c0"
+    }
+  },
+  "source_authorization_status": "public_official_page_no_open_license_pending_permission (147/147)",
+  "limitations": [
+    "Per-row gold_label marks user-authorized model-consensus labels and user-wechat human labels; NOT independent human double-annotation gold for the 102 consensus rows.",
+    "2 rows (bv2_0091,bv2_0142) remain human_review_required and gold_label=False.",
+    "Overall snapshot is_gold=false and blind_metric_eligible=false: 2 rows not gold + source authorization pending; no public release.",
+    "Kimi facts lacked PPE wear descriptions -> ppe_missing=0 is an input blind spot, not evidence of PPE compliance.",
+    "Gold partial labels (14 consensus partial) remain gray; operational auto-decision should be cautious.",
+    "r5/r6/r7 untouched; old human/provisional fields preserved."
+  ],
+  "files_snapshot_dir": "reports/real_ehs_blind_v2_snapshots/v20261220_model_consensus_gold_r761",
+  "outputs": [
+    {
+      "path": "reports/real_ehs_blind_v2_snapshots/v20261220_model_consensus_gold_r761/snapshot_labels.csv",
+      "bytes": 105760,
+      "sha256": "363b5ee3160aef11833a16b98fd290a13120c258aee2a805165c636fd8de829a"
+    }
+  ]
+}

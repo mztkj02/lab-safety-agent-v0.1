@@ -751,3 +751,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 03:10–03:35 normal30四帧按新口径改risk（task-137；normal30labels-r761）
 - `scripts/a4_normal30_policy_labels_r761.py` + `a4_normal30_policy_labels_r761.json/.md`；label_basis=user_wechat_2026-12-20_r761；30帧：risk4(006 reagent/035 ppe缺labcoat+goggles/044 reagent/046 reagent-illegible)/normal24/invalid2(054/055)；原normal_confirmed历史全保留；旧raw/报告未改。
 - valid28：TP4+FP12(021,031,037,042,051,061,064,066,067,068,069,071)+human_review_pending6(005,011,016,045,047,049)+TN6(041,048,070,075,076,077)。**A4候选精确率4/22=18.18%（含人审待定）或4/16=25.00%（剔人审）；recall4/4=100%（仅同dev）；自动覆盖4/28=14.29%；误报仍12/16已裁候选=75%。** → 新口径下normal30不再全normal，A4 normal FP问题未解；非验收。
+
+
+## 03:25–03:45 blind_v2 模型共识金标候选快照r761（用户r761决策#4落盘）
+- 新目录 `reports/real_ehs_blind_v2_snapshots/v20261220_model_consensus_gold_r761/`（7文件LF；SHA6/6；147行×39列；r5原28列/human43行值不变）；报告 `blind_v2_model_consensus_gold_snapshot_r761.md/.json`；脚本 build_blind_v2_model_consensus_gold_snapshot_r761.py。
+- 逐行 gold_label：**True145/147 = human_wechat43 + model_consensus102；False2 = bv2_0091、bv2_0142（全不一致按用户r761转人工复核）**。gold_status（含human43）：yes24/no99/partial22/human_review_required2。
+- 共识102：gold_basis=user_authorized_3model_consensus_r761（非人工双标gold；Qwen3.8-Flash/DeepSeek-V4.1-Flash/GLM-5.4 + 第三模型GLM101/Qwen1复判）；no73/yes15/partial14；yes类型reagent10/food2/spill2/heat1。
+- **整体is_gold=false/blind_metric_eligible=false/public_release_allowed=false**：2行未金标+source authorization147pending；不是完整冻结金标集/不对外；gold partial14仍灰；facts无PPE穿戴描述→ppe_missing=0输入盲区；r5/r6/r7未改。
+- 2条人审：bv2_0091（Qwen no / DeepSeek yes reagent / GLM partial reagent）；bv2_0142（Qwen partial heat+reagent / DeepSeek partial heat / GLM yes reagent）。
