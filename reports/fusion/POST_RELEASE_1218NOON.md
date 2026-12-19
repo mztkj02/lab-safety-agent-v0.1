@@ -418,3 +418,12 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - A4正常FP：normal30 22/30帧/28槽(reagent22,ppe4,spill2)；confirmed0设计不变式；R1 reagent_label_nonempty 22→14帧/28→19槽且Pos-A4 4/4帧7/7槽hit3/4不变（post-hoc小dev假设需预注册新独立集normal≥60–100+正例≥20–30）；G_reagent_basis_missing杀shadow ehs_003不稳健；F_reagent_cue 15帧/20槽；不能宣称FPR改善。
 - 其余5类：PPE仅流式ppe1事件smoke+A4候选；spill/food normal30 2槽/0槽、流式0事件、A4来源命中1/1(非金标)；packaging_damage/container_bulging normal30 0候选无实测仅规则/schema；均无per-risk人工标签/召回/FPR。人工GT覆盖：risk_types_gt空45/45；容器37行GT245；热源43行GT10；对象GTv1 12图36/40确认missing15 precision90.00% recall70.59%（计数级非IoU）。自主影子pipeline 43tests 48帧 auto13/human27/abstain3/none5 confirmed0 errors0。
 - 4天优先级：P0①热源人工框+≥30正例/30–45框+专项微调 ②对象框扩至40–60图/120–200框+多seed微调（human-only/pseudo学生均负；不采用）③快慢双路+证据账本（双路原型快路10.04–10.05FPS/0drop、慢路21/21覆盖100%、p50 +8–16ms；整链r724 9.24–9.35FPS/drop≈7%）；P1 A4语义FP门+预注册正例/正常测试+其他风险数据；P2 blind_v2授权/104 provisional复核/双标/冻结gold+rollout/rollback。空位已开task88回滚/全量回归/证据链审计。
+
+
+## 19:20–19:35 对象级IoU评估（task-81；object-iou-r744；零API）
+- `scripts/a3_object_iou_eval_r744.py` + `a3_object_iou_eval_r744.json/.md`（35KB md）：GT=object GT v1 36个confirmed框（11图有确认；12图=36confirmed+4rejected+15missing无坐标；#37确认0框）；预测=既有逐图全部框类无关单类；贪心一对一IoU≥.5（conf降序）；AP50=单类COCO101点；missing15不进IoU GT仅单列。16行/12去重核心方法。
+- **V2循环自证上限**：v2_proposals TP36/FP4/FN0 P90.0% R100% F1.947 **AP50 .9685**（4 FP恰为4个人工拒绝框 #14b3/#19b1/#41b3/#37b1 IoU1.0）——不是独立精度。
+- **非V2最佳**：F1→`ms_union_640_960` TP21/FP2/FN15 P91.3%/R58.3%/F1.712/AP50 .575；AP50→`ms_union_640_960_1280` .577（TP21/FP3/FN15 P87.5%/R58.3%）；TP最多→`tiled_union_full_2x2` TP24/FP16/FN12 P60.0%/R66.7%/F1.632/AP50 .493；`coco_s_640` TP20/FP2/FN16 P90.9%/R55.6%/F1.690/AP50 .544（2个FP恰是人工拒绝框#14b3袋子、#41b3窗户）；coco_s_960 TP19/FP1 P95%/R52.8%; coco_s_1280 TP12/FP1 R33.3%（#28全2/#42全4/#41全3漏）。
+- **R@51 sensitivity**（把15个无坐标missing当FN）：非V2最高 tiled_union_full_2x2 24/51=47.1%，coco_s_640 39.2%，V2上限70.6%。
+- 可检出性：7/36框被12/12法全命中；11/36框0/12命中（storage bottle6,cup3,bottle2；V2 conf .257–.5575含#25b4 .5575/#45b5 .5331/#42b2 .5145）；4框仅切块系命中（#14b4,#19b2,#22b5 2x2系；#42b3 3x3系）；#36仅V2命中b1；#22 640 4/5、full+2x2 5/5；#42 640 1/4、960 0/4；#41 640/960 1/3、1280 0/3。非V2 94FP中重复仅2、命中拒绝框16、近邻GT[.25,.5)36、其它40。
+- **边界**：tiny n=36、12图人工选定非随机、GT框=人工接受的V2提案坐标未重画→V2循环自证/其他模型同源参考框比较、missing15无坐标、无独立/blind、单类AP非mAP；post-hoc dev，**不得宣称独立mAP≥90/Go/验收/自动确认**。已开task89定位15个missing容器候选表（#41/#37/#36/#22）并补满8/8。
