@@ -139,3 +139,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 43图同评估（conf0.25/imgsz640/CPU；NMS IoU0.5；post-hoc prompt sets；非预注册/非验收）：**m:lab_terms容器 TP71/FP6/FN170 R29.46% anyhit18/26，buckets 38.5/30.4/27.7，零GT0框；热源0/10**；m:broad R26.56%。**l:lab_terms容器 TP85/FP4/FN156 R35.27%，anyhit22/26，buckets 46.2/39.3/32.1，零GT0框；热源1/10(hot plate)**；l:broad R29.88%。均**NO-GO**（R<60%，4–10桶<50%，热源<5/10）。
 - Post-hoc联合（无框去重；lab+COCO+YW large）：**l:lab_terms 乐观TP140/241=58.09%、保守TP99/241=41.08%，anyhit保守22/26**；m 乐观53.53%/保守38.59%；仍<60% Go线。**结论：零样本单模型/大模型/联合作最佳界仍不达标→关闭开放词表直推路线**，不再继续prompt/模型刷dev；下一步必须真实EHS对象级bbox标注+域微调/热源专项（或仅以独立holdout重开）。
 - 报告 `a3_openvocab_world_large_probe.md` + json（含逐图框dets，可作后续bbox提案/框级融合输入）；脚本 `scripts/a3_openvocab_world_large_probe.py`。无src/tests变化。
+
+
+## 14:40 框级容器proposal ensemble + 对象级bbox人审小表（Lead本地零API）
+- 三模型框并集：COCO代理(yolo11n bottle/cup/wine glass) + lab_items容器组 + YOLO-World v2 large lab_terms；conf0.25/imgsz640/CPU；跨源贪心NMS IoU0.5。容器37图：pred127，**TP114/FP13/FN127 → P89.8%/R47.3%/F1.6196**，anyhit22/26；零GT 2图2框；桶 1–3=57.7%、4–10=46.4%、>10=45.9%。首次超过单lane（COCO35.68%、YW l35.27%、lab4.98%），但**仍<Go线R60%/4–10桶50%**；无bbox GT、FP为pred-gt差、可能含重复框→非mAP/非验收；不调阈值/不训练/不碰blind。
+- 生成 `a3_bbox_proposals.json/.md`（逐图框坐标/来源/编号）与 `a3_bbox_mini_sheet_01.png`（2×2：#19 gt2/2框、#28 gt3/3框、#41 gt3/2框、#45 gt2/4框；黄框编号），**已发用户确认哪些编号是容器/不是或重复/漏几个**；`a3_bbox_mini_sheet_01.md`记录映射+待用户回复。未确认前不当对象级GT/不用于训练。
