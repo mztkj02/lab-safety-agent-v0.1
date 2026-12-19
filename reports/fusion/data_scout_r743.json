@@ -1,0 +1,4291 @@
+{
+ "schema_version": 1,
+ "task": "task-77",
+ "agent": "data-scout-r743",
+ "generated_at_local": "2026-12-19T18:35+08:00",
+ "boundary_note": "Read-only inventory + lightweight network recon; no API/LLM calls for content; no training; no default changes; blind_v1/v2 not read; only wrote reports/fusion/data_scout_r743.md/.json and D:\\XHHinfo\\tmp\\datascout_r743\\*; no git commit/push.",
+ "headline_findings": [
+  "90-class training data is NOT in the repo: it is at D:\\XHHinfo\\datasets\\lab-yolo\\unified_v*. models/lab_items_yolo.pt is byte-identical (SHA256 6E192BCF...) to runs/lab_yolo26m_v3/weights/best.pt; its data.yaml points to unified_v3_balanced which is absent on disk; parent unified_v3 exists and notes/balance_dataset.log + scripts/balance_dataset.py (seed 42, min-instances 50, vessel-max 3000) record how it was built.",
+  "Heat is the real gap: unified_v13_clean_weak2 has heat_core=260 boxes/195 imgs across 8 classes, of which alcohol_lamp=218 boxes (84%); all other heat appliances together = 42 boxes/42 imgs (bunsen_burner 2, heating_mantle 12, hot_plate 14, muffle_furnace 10, oven 2, water_bath 1, vacuum_oven 1). No flame class.",
+  "Existing augmentation_candidates are NOT heat augmentation: 356 accepted/1,876 boxes across 23 container-ish classes; accepted heat = alcohol_lamp 1 box only. heat_core augmentation must be newly generated.",
+  "ChemEq25 is ALREADY in the 90-class family (prefix base_chemeq_): unified_v3 keeps 3,138 ChemEq25 train imgs/4,675 boxes, but unified_v13_clean_weak2 keeps only 1,146 train imgs/1,620 boxes -> 1,992 train imgs/3,055 boxes dropped by v13 cleaning. Re-adding selectively is the largest zero-download pool: alcohol_lamp +133 (162 in ChemEq25 train vs 27 retained in v13), conical_flask +211, round_bottom_flask +174, reagent_bottle +126, beaker +104, test_tube +104, etc. (spot-check label quality first).",
+  "Container is data-rich: 21,233 container-family boxes in v13 (12,503 excluding generic vessel=8,730); no new container quantity needed; priority is real-EHS container boxes/label quality, not more generic glassware.",
+  "PPE weak: v13 has 199 boxes/130 imgs for gloves/goggles/lab_coat/face_shield/respirator. v10 ChemistEye has 671 PPE boxes/566 imgs.",
+  "No usable spill/food object boxes locally (only legacy data/detect/labels: spill 35 boxes but images absent, unvalidated; food absent from 90-class). No lab chemical-spill box dataset found; Roboflow Spill_Detection is pool water/person/fall (not applicable).",
+  "Directly downloadable without login: ISFire-4 (Zenodo, CC BY 4.0, 157.4MB, 7,370 imgs/11,010 boxes, 4 classes indoor fire/smoke); Fire & Smoke Dataset (Zenodo, CC BY 4.0, 2.38GB, 39,542 imgs/69,473 boxes, fire/smoke); Vertex-Test/FireSmokeDataset (HF, Apache-2.0, ~1.1GB, classes fire/smoke); HB1204/PPE_Detection (HF, CC BY 4.0, 256MB, 3,089 imgs, 11 classes incl Gloves/Goggles/NO-Gloves/NO-Goggles); LabPics HF (CC0-1.0, 7.17GB; Chemistry 6,000 imgs/3.9GB; instance-seg masks, not YOLO).",
+  "Open fire/smoke weights: rabahdev/fire-smoke-yolov8n is reachable (AGPL-3.0, 6,229,802 bytes, classes {0:smoke,1:fire}, D-Fire fine-tune mAP50 0.754) and was downloaded for a micro-trial; on 45 real_ehs_curated + 21 real_ehs_upc_2025 images it fired on 6/45 and 3/21 respectively at conf 0.25 (e.g. 0.75 'fire' on 03_clutter.png, 0.595 on 19_bottle_no_label.png) with no GT - suggests spurious fire detections; low confidence, probe only. TommyNgx/YOLOv10 (Apache-2.0, 64MB) is gated/restricted (403 ask for access) -> blocked. No permissively-licensed downloadable fire weights found.",
+  "Roboflow Universe candidates are blocked here: page/dataset/download return 403 Cloudflare challenge; api.roboflow.com download returns 401; a fresh browser tab showed '请验证您是真人' (did not attempt to bypass). Metadata from search snippets only: Chem Apparatus 1,356 imgs CC BY 4.0 (incl Beaker, Bunsen Burner, Dropper, Forceps, Funnel...), glassware_detection 434 imgs CC BY 4.0 (bottle/beaker/burette/conical flask/round bottom flask), Distillation-3 100 imgs CC BY 4.0 (beaker/bunsen burner/condenser/conical flask/round bottom flask), PPE saftey 598 imgs CC BY 4.0 (Mask/Goggles/Full lab coat). Need an account export by the user/another authorised operator.",
+  "Prior local evidence says zero-shot heat detection is already weak: YOLO-World l full 1/10 TP (tiles2x2 2/10, 0/35 zero-heat FP imgs), tiled lab_items/chemeq25 0/10, VLM verifier on low-conf candidates 0 true/6 false/5 unclear. Do not count on zero-shot to fix heat within 4 days."
+ ],
+ "local_inventory": [
+  {
+   "id": "chemeq25_raw",
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\chemeq25\\extracted\\ChemEq25 (Main paper Scientific Data journal, Titl\\ChemEq25",
+   "classes": 25,
+   "label_files": 4599,
+   "boxes": 6960,
+   "splits": {
+    "train": {
+     "label_files": 3220,
+     "boxes": 4863,
+     "images": 3220
+    },
+    "val": {
+     "label_files": 920,
+     "boxes": 1393,
+     "images": 920
+    },
+    "test": {
+     "label_files": 459,
+     "boxes": 704,
+     "images": 459
+    }
+   },
+   "license_clue": "CC BY 4.0 (data.yaml; Roboflow dip-project-cktfe/chemistry-lab-apparatus-detn v8; Mendeley v5 DOI 10.17632/zptphkynt6.5; paper 10.1038/s41597-025-05952-3)",
+   "status": "raw Roboflow v8 extract; 25 apparatus classes; source of cleaned sets",
+   "per_class": {
+    "Beaker": {
+     "boxes": 395,
+     "imgs": 391
+    },
+    "Buchner_Funnel": {
+     "boxes": 246,
+     "imgs": 213
+    },
+    "Burette_Stands": {
+     "boxes": 302,
+     "imgs": 302
+    },
+    "Calorimeter": {
+     "boxes": 295,
+     "imgs": 295
+    },
+    "Conical_Flask": {
+     "boxes": 450,
+     "imgs": 447
+    },
+    "Funnel": {
+     "boxes": 231,
+     "imgs": 221
+    },
+    "Glass_Rod": {
+     "boxes": 398,
+     "imgs": 261
+    },
+    "Measuring_Cylinder": {
+     "boxes": 210,
+     "imgs": 168
+    },
+    "Mechanical_Balance_Scale": {
+     "boxes": 245,
+     "imgs": 244
+    },
+    "Nessler_Reagent_Bottle": {
+     "boxes": 245,
+     "imgs": 244
+    },
+    "Pipette": {
+     "boxes": 259,
+     "imgs": 259
+    },
+    "Porcelain_Mortar Pestle": {
+     "boxes": 268,
+     "imgs": 195
+    },
+    "Precision_Weight_Scale": {
+     "boxes": 244,
+     "imgs": 244
+    },
+    "Reagent_Bottle": {
+     "boxes": 259,
+     "imgs": 147
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_1_Neck": {
+     "boxes": 362,
+     "imgs": 249
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_2_Neck": {
+     "boxes": 267,
+     "imgs": 265
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_3_Neck": {
+     "boxes": 263,
+     "imgs": 261
+    },
+    "Separating_Funnel": {
+     "boxes": 315,
+     "imgs": 315
+    },
+    "Spirit_Lamp": {
+     "boxes": 242,
+     "imgs": 242
+    },
+    "TestTube_Holder": {
+     "boxes": 256,
+     "imgs": 233
+    },
+    "Test_Tube": {
+     "boxes": 255,
+     "imgs": 184
+    },
+    "Volumetric_Flask": {
+     "boxes": 223,
+     "imgs": 220
+    },
+    "Volumetric_Pipet": {
+     "boxes": 280,
+     "imgs": 280
+    },
+    "Wash_Bottle": {
+     "boxes": 207,
+     "imgs": 207
+    },
+    "Weighing_Bottle": {
+     "boxes": 243,
+     "imgs": 243
+    }
+   }
+  },
+  {
+   "id": "chemeq25_v3_clean",
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\chemeq25_v3_clean",
+   "classes": 25,
+   "label_files": 4517,
+   "boxes": 6878,
+   "splits": {
+    "train": {
+     "label_files": 3179,
+     "boxes": 4822,
+     "images": 3179
+    },
+    "val": {
+     "label_files": 893,
+     "boxes": 1366,
+     "images": 893
+    },
+    "test": {
+     "label_files": 445,
+     "boxes": 690,
+     "images": 445
+    }
+   },
+   "license_clue": "CC BY 4.0 (derived from ChemEq25)",
+   "status": "RECOMMENDED clean ChemEq25; 25 classes; includes Spirit_Lamp 242 boxes/242 imgs",
+   "per_class": {
+    "Beaker": {
+     "boxes": 395,
+     "imgs": 391
+    },
+    "Buchner_Funnel": {
+     "boxes": 246,
+     "imgs": 213
+    },
+    "Burette_Stands": {
+     "boxes": 302,
+     "imgs": 302
+    },
+    "Calorimeter": {
+     "boxes": 295,
+     "imgs": 295
+    },
+    "Conical_Flask": {
+     "boxes": 450,
+     "imgs": 447
+    },
+    "Funnel": {
+     "boxes": 231,
+     "imgs": 221
+    },
+    "Glass_Rod": {
+     "boxes": 398,
+     "imgs": 261
+    },
+    "Measuring_Cylinder": {
+     "boxes": 210,
+     "imgs": 168
+    },
+    "Mechanical_Balance_Scale": {
+     "boxes": 245,
+     "imgs": 244
+    },
+    "Nessler_Reagent_Bottle": {
+     "boxes": 245,
+     "imgs": 244
+    },
+    "Pipette": {
+     "boxes": 259,
+     "imgs": 259
+    },
+    "Porcelain_Mortar Pestle": {
+     "boxes": 268,
+     "imgs": 195
+    },
+    "Precision_Weight_Scale": {
+     "boxes": 244,
+     "imgs": 244
+    },
+    "Reagent_Bottle": {
+     "boxes": 259,
+     "imgs": 147
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_1_Neck": {
+     "boxes": 362,
+     "imgs": 249
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_2_Neck": {
+     "boxes": 267,
+     "imgs": 265
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_3_Neck": {
+     "boxes": 263,
+     "imgs": 261
+    },
+    "Separating_Funnel": {
+     "boxes": 315,
+     "imgs": 315
+    },
+    "Spirit_Lamp": {
+     "boxes": 242,
+     "imgs": 242
+    },
+    "TestTube_Holder": {
+     "boxes": 256,
+     "imgs": 233
+    },
+    "Test_Tube": {
+     "boxes": 255,
+     "imgs": 184
+    },
+    "Volumetric_Flask": {
+     "boxes": 223,
+     "imgs": 220
+    },
+    "Volumetric_Pipet": {
+     "boxes": 198,
+     "imgs": 198
+    },
+    "Wash_Bottle": {
+     "boxes": 207,
+     "imgs": 207
+    },
+    "Weighing_Bottle": {
+     "boxes": 243,
+     "imgs": 243
+    }
+   }
+  },
+  {
+   "id": "chemeq25_v3_clean_test_nodup",
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\chemeq25_v3_clean_test_nodup",
+   "classes": 25,
+   "label_files": 396,
+   "boxes": 607,
+   "splits": {
+    "test": {
+     "label_files": 396,
+     "boxes": 607,
+     "images": 396
+    }
+   },
+   "license_clue": "CC BY 4.0 (derived from ChemEq25)",
+   "status": "near-duplicate-free test (396 imgs/607 boxes/25 classes; Spirit_Lamp 19); evaluation/sanity only",
+   "per_class": {
+    "Beaker": {
+     "boxes": 32,
+     "imgs": 32
+    },
+    "Buchner_Funnel": {
+     "boxes": 21,
+     "imgs": 18
+    },
+    "Burette_Stands": {
+     "boxes": 18,
+     "imgs": 18
+    },
+    "Calorimeter": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "Conical_Flask": {
+     "boxes": 42,
+     "imgs": 41
+    },
+    "Funnel": {
+     "boxes": 20,
+     "imgs": 18
+    },
+    "Glass_Rod": {
+     "boxes": 34,
+     "imgs": 22
+    },
+    "Measuring_Cylinder": {
+     "boxes": 18,
+     "imgs": 15
+    },
+    "Mechanical_Balance_Scale": {
+     "boxes": 15,
+     "imgs": 15
+    },
+    "Nessler_Reagent_Bottle": {
+     "boxes": 19,
+     "imgs": 19
+    },
+    "Pipette": {
+     "boxes": 19,
+     "imgs": 19
+    },
+    "Porcelain_Mortar Pestle": {
+     "boxes": 37,
+     "imgs": 25
+    },
+    "Precision_Weight_Scale": {
+     "boxes": 15,
+     "imgs": 15
+    },
+    "Reagent_Bottle": {
+     "boxes": 32,
+     "imgs": 15
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_1_Neck": {
+     "boxes": 42,
+     "imgs": 32
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_2_Neck": {
+     "boxes": 30,
+     "imgs": 30
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_3_Neck": {
+     "boxes": 32,
+     "imgs": 32
+    },
+    "Separating_Funnel": {
+     "boxes": 31,
+     "imgs": 31
+    },
+    "Spirit_Lamp": {
+     "boxes": 19,
+     "imgs": 19
+    },
+    "TestTube_Holder": {
+     "boxes": 22,
+     "imgs": 21
+    },
+    "Test_Tube": {
+     "boxes": 27,
+     "imgs": 19
+    },
+    "Volumetric_Flask": {
+     "boxes": 12,
+     "imgs": 12
+    },
+    "Volumetric_Pipet": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "Wash_Bottle": {
+     "boxes": 27,
+     "imgs": 27
+    },
+    "Weighing_Bottle": {
+     "boxes": 19,
+     "imgs": 19
+    }
+   }
+  },
+  {
+   "id": "chemeq25_clean",
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\chemeq25_clean",
+   "classes": 25,
+   "label_files": 4517,
+   "boxes": 77,
+   "splits": {
+    "train": {
+     "label_files": 3179,
+     "boxes": 12,
+     "images": 3179
+    },
+    "val": {
+     "label_files": 893,
+     "boxes": 6,
+     "images": 893
+    },
+    "test": {
+     "label_files": 445,
+     "boxes": 59,
+     "images": 445
+    }
+   },
+   "license_clue": "CC BY 4.0 (derived from ChemEq25)",
+   "status": "BROKEN/INCOMPLETE: 4,517 label files but 4,442 are empty and only 77 boxes total (Metadata matching failed); do NOT train on this; use chemeq25_v3_clean",
+   "per_class": {
+    "Beaker": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "Buchner_Funnel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Burette_Stands": {
+     "boxes": 11,
+     "imgs": 11
+    },
+    "Calorimeter": {
+     "boxes": 6,
+     "imgs": 6
+    },
+    "Conical_Flask": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "Funnel": {
+     "boxes": 9,
+     "imgs": 9
+    },
+    "Glass_Rod": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Measuring_Cylinder": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Mechanical_Balance_Scale": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "Nessler_Reagent_Bottle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Pipette": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Porcelain_Mortar Pestle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Precision_Weight_Scale": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "Reagent_Bottle": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_1_Neck": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_2_Neck": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Round_Bottom_Flask_Borosilicate_Glass_3_Neck": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Separating_Funnel": {
+     "boxes": 12,
+     "imgs": 12
+    },
+    "Spirit_Lamp": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "TestTube_Holder": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "Test_Tube": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "Volumetric_Flask": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "Volumetric_Pipet": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "Wash_Bottle": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "Weighing_Bottle": {
+     "boxes": 0,
+     "imgs": 0
+    }
+   }
+  },
+  {
+   "id": "augmentation_candidates",
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\augmentation_candidates",
+   "classes": 90,
+   "label_files": 520,
+   "boxes": 2424,
+   "splits": {},
+   "license_clue": "derived photometric copies of unified_v3_balanced train images (composite license inherited); review.csv decisions present",
+   "status": "520 candidates, 2,424 raw boxes; 356 accept (1,876 boxes, 23 classes) / 164 reject (548 boxes); mostly containers; heat only alcohol_lamp 1 accepted box; pending/needs review acknowledgement",
+   "review_rows": 520,
+   "review_decision": {
+    "accept": 356,
+    "reject": 164
+   },
+   "accepted_images": 356,
+   "accepted_boxes": 1876,
+   "rejected_images": 164,
+   "rejected_boxes": 548,
+   "accepted_per_class": {
+    "alcohol_lamp": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "beaker": {
+     "boxes": 168,
+     "imgs": 168
+    },
+    "centrifuge_tube": {
+     "boxes": 88,
+     "imgs": 88
+    },
+    "colorimetric_tube": {
+     "boxes": 28,
+     "imgs": 28
+    },
+    "conical_flask": {
+     "boxes": 214,
+     "imgs": 214
+    },
+    "culture_dish": {
+     "boxes": 53,
+     "imgs": 53
+    },
+    "dropper": {
+     "boxes": 55,
+     "imgs": 55
+    },
+    "dropper_bottle": {
+     "boxes": 24,
+     "imgs": 24
+    },
+    "filter_flask": {
+     "boxes": 62,
+     "imgs": 62
+    },
+    "measuring_cylinder": {
+     "boxes": 40,
+     "imgs": 40
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 164,
+     "imgs": 164
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 51,
+     "imgs": 51
+    },
+    "pipette": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "powder_funnel": {
+     "boxes": 13,
+     "imgs": 13
+    },
+    "round_bottom_flask": {
+     "boxes": 68,
+     "imgs": 68
+    },
+    "round_bottom_flask_3_neck": {
+     "boxes": 5,
+     "imgs": 5
+    },
+    "sand_core_funnel": {
+     "boxes": 84,
+     "imgs": 84
+    },
+    "screw_top_glass_bottle": {
+     "boxes": 92,
+     "imgs": 92
+    },
+    "spatula": {
+     "boxes": 141,
+     "imgs": 141
+    },
+    "test_tube": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "three_neck_flask": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "volumetric_flask": {
+     "boxes": 449,
+     "imgs": 449
+    },
+    "wide_mouth_bottle": {
+     "boxes": 59,
+     "imgs": 59
+    }
+   },
+   "rejected_per_class": {
+    "beaker": 45,
+    "centrifuge_tube": 11,
+    "colorimetric_tube": 10,
+    "conical_flask": 35,
+    "culture_dish": 22,
+    "dropper": 8,
+    "filter_flask": 23,
+    "measuring_cup": 6,
+    "measuring_cylinder": 15,
+    "narrow_mouth_bottle": 43,
+    "pear_shaped_separatory_funnel": 29,
+    "pipette": 1,
+    "powder_funnel": 1,
+    "round_bottom_flask": 36,
+    "rubber_suction_bulb": 19,
+    "sand_core_funnel": 43,
+    "screw_top_glass_bottle": 20,
+    "separatory_funnel": 4,
+    "spatula": 60,
+    "test_tube": 3,
+    "three_neck_flask": 4,
+    "volumetric_flask": 101,
+    "wide_mouth_bottle": 9
+   },
+   "per_class": null
+  },
+  {
+   "id": "detect_legacy_labels",
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\detect\\labels",
+   "classes": 10,
+   "label_files": 555,
+   "boxes": 2182,
+   "splits": {
+    "all": {
+     "label_files": 555,
+     "boxes": 2182,
+     "images": null
+    }
+   },
+   "license_clue": "unknown/legacy auto-prelabel; NOT validated; images NOT in repo (skipped by package_project.py)",
+   "status": "555 label files/2,182 boxes/10 classes incl bunsen burner 630 boxes, heating mantle 89, spill 35, person 367, goggles 66, gloves 138, lab coat 172; unusable without image recovery + relabel",
+   "names": [
+    "person",
+    "goggles",
+    "gloves",
+    "lab coat",
+    "reagent bottle",
+    "beaker",
+    "flask",
+    "bunsen burner",
+    "heating mantle",
+    "spill"
+   ]
+  },
+  {
+   "id": "unified_v3",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3",
+   "classes": 90,
+   "label_files": 17425,
+   "boxes": 37513,
+   "splits": {
+    "train": {
+     "label_files": 13253,
+     "boxes": 28529,
+     "images": 13253
+    },
+    "val": {
+     "label_files": 3098,
+     "boxes": 6685,
+     "images": 3098
+    },
+    "test": {
+     "label_files": 1074,
+     "boxes": 2299,
+     "images": 1074
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "parent of missing unified_v3_balanced; v3 labels: 13,253/3,098/1,074; 37,513 boxes; 90 classes",
+   "per_class": {
+    "alcohol_lamp": {
+     "boxes": 406,
+     "imgs": 341
+    },
+    "analytical_balance": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "autoclave": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "beaker": {
+     "boxes": 2635,
+     "imgs": 1774
+    },
+    "biosafety_cabinet": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "buchner_funnel": {
+     "boxes": 244,
+     "imgs": 211
+    },
+    "bunsen_burner": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "burette": {
+     "boxes": 49,
+     "imgs": 49
+    },
+    "burette_stand": {
+     "boxes": 301,
+     "imgs": 301
+    },
+    "calorimeter": {
+     "boxes": 287,
+     "imgs": 287
+    },
+    "centrifuge": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "centrifuge_tube": {
+     "boxes": 74,
+     "imgs": 42
+    },
+    "chromatography_column": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "clean_bench": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "colorimetric_tube": {
+     "boxes": 509,
+     "imgs": 173
+    },
+    "conical_flask": {
+     "boxes": 2689,
+     "imgs": 1361
+    },
+    "crucible": {
+     "boxes": 173,
+     "imgs": 101
+    },
+    "crucible_tongs": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "crystallizing_dish": {
+     "boxes": 15,
+     "imgs": 12
+    },
+    "culture_dish": {
+     "boxes": 105,
+     "imgs": 87
+    },
+    "desiccator": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "dropper": {
+     "boxes": 448,
+     "imgs": 230
+    },
+    "dropper_bottle": {
+     "boxes": 60,
+     "imgs": 21
+    },
+    "evaporating_dish": {
+     "boxes": 223,
+     "imgs": 77
+    },
+    "eyewash": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "face_shield": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "filter_flask": {
+     "boxes": 327,
+     "imgs": 268
+    },
+    "fire_blanket": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "fire_extinguisher": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "first_aid_kit": {
+     "boxes": 22,
+     "imgs": 22
+    },
+    "fume_hood": {
+     "boxes": 25,
+     "imgs": 25
+    },
+    "funnel": {
+     "boxes": 390,
+     "imgs": 328
+    },
+    "glass_rod": {
+     "boxes": 627,
+     "imgs": 359
+    },
+    "gloves": {
+     "boxes": 23,
+     "imgs": 23
+    },
+    "goggles": {
+     "boxes": 25,
+     "imgs": 25
+    },
+    "heating_mantle": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "hot_plate": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "inoculating_loop": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "lab_coat": {
+     "boxes": 22,
+     "imgs": 22
+    },
+    "lab_jack": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "magnetic_stirrer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "measuring_cup": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "measuring_cylinder": {
+     "boxes": 999,
+     "imgs": 675
+    },
+    "mechanical_balance": {
+     "boxes": 245,
+     "imgs": 244
+    },
+    "microscope": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "mortar_pestle": {
+     "boxes": 445,
+     "imgs": 302
+    },
+    "muffle_furnace": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 403,
+     "imgs": 197
+    },
+    "nessler_reagent_bottle": {
+     "boxes": 242,
+     "imgs": 241
+    },
+    "oven": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 183,
+     "imgs": 180
+    },
+    "ph_meter": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "pipette": {
+     "boxes": 392,
+     "imgs": 326
+    },
+    "powder_funnel": {
+     "boxes": 66,
+     "imgs": 56
+    },
+    "precision_balance": {
+     "boxes": 236,
+     "imgs": 236
+    },
+    "reagent_bottle": {
+     "boxes": 253,
+     "imgs": 141
+    },
+    "respirator": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "retort_stand": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "rotary_evaporator": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "round_bottom_flask": {
+     "boxes": 1320,
+     "imgs": 929
+    },
+    "round_bottom_flask_2_neck": {
+     "boxes": 260,
+     "imgs": 258
+    },
+    "round_bottom_flask_3_neck": {
+     "boxes": 498,
+     "imgs": 376
+    },
+    "rubber_suction_bulb": {
+     "boxes": 194,
+     "imgs": 98
+    },
+    "safety_shower": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "sand_core_funnel": {
+     "boxes": 43,
+     "imgs": 42
+    },
+    "screw_top_glass_bottle": {
+     "boxes": 1097,
+     "imgs": 595
+    },
+    "separatory_funnel": {
+     "boxes": 633,
+     "imgs": 476
+    },
+    "shaker": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "sharps_container": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "spatula": {
+     "boxes": 188,
+     "imgs": 91
+    },
+    "spectrophotometer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "test_tube": {
+     "boxes": 1313,
+     "imgs": 842
+    },
+    "test_tube_brush": {
+     "boxes": 316,
+     "imgs": 142
+    },
+    "test_tube_holder": {
+     "boxes": 249,
+     "imgs": 228
+    },
+    "thermometer": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "three_neck_flask": {
+     "boxes": 196,
+     "imgs": 183
+    },
+    "timer": {
+     "boxes": 6,
+     "imgs": 6
+    },
+    "two_neck_flask": {
+     "boxes": 27,
+     "imgs": 26
+    },
+    "ultrasonic_cleaner": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "uv_lamp": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "vacuum_oven": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "vacuum_pump": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "vessel": {
+     "boxes": 13639,
+     "imgs": 6475
+    },
+    "volumetric_flask": {
+     "boxes": 2687,
+     "imgs": 709
+    },
+    "volumetric_pipette": {
+     "boxes": 193,
+     "imgs": 193
+    },
+    "vortex_mixer": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "wash_bottle": {
+     "boxes": 398,
+     "imgs": 287
+    },
+    "water_bath": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "weighing_bottle": {
+     "boxes": 238,
+     "imgs": 238
+    },
+    "wide_mouth_bottle": {
+     "boxes": 598,
+     "imgs": 348
+    }
+   }
+  },
+  {
+   "id": "unified_v13_clean_weak2",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2",
+   "classes": 90,
+   "label_files": 11440,
+   "boxes": 23166,
+   "splits": {
+    "train": {
+     "label_files": 8346,
+     "boxes": 16419,
+     "images": 8346
+    },
+    "val": {
+     "label_files": 2161,
+     "boxes": 4674,
+     "images": 2161
+    },
+    "test": {
+     "label_files": 933,
+     "boxes": 2073,
+     "images": 933
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "latest clean weak2 family on disk (8,346/2,161/933; 23,166 boxes; 90 classes); heat_core 260 boxes/195 imgs; ppe 199 boxes/130 imgs",
+   "per_class": {
+    "alcohol_lamp": {
+     "boxes": 218,
+     "imgs": 153
+    },
+    "analytical_balance": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "autoclave": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "beaker": {
+     "boxes": 1876,
+     "imgs": 1348
+    },
+    "biosafety_cabinet": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "buchner_funnel": {
+     "boxes": 188,
+     "imgs": 163
+    },
+    "bunsen_burner": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "burette": {
+     "boxes": 44,
+     "imgs": 44
+    },
+    "burette_stand": {
+     "boxes": 79,
+     "imgs": 79
+    },
+    "calorimeter": {
+     "boxes": 32,
+     "imgs": 32
+    },
+    "centrifuge": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "centrifuge_tube": {
+     "boxes": 268,
+     "imgs": 44
+    },
+    "chromatography_column": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "clean_bench": {
+     "boxes": 19,
+     "imgs": 19
+    },
+    "colorimetric_tube": {
+     "boxes": 186,
+     "imgs": 60
+    },
+    "conical_flask": {
+     "boxes": 1166,
+     "imgs": 761
+    },
+    "crucible": {
+     "boxes": 173,
+     "imgs": 101
+    },
+    "crucible_tongs": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "crystallizing_dish": {
+     "boxes": 14,
+     "imgs": 11
+    },
+    "culture_dish": {
+     "boxes": 122,
+     "imgs": 84
+    },
+    "desiccator": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "dropper": {
+     "boxes": 448,
+     "imgs": 230
+    },
+    "dropper_bottle": {
+     "boxes": 24,
+     "imgs": 6
+    },
+    "evaporating_dish": {
+     "boxes": 223,
+     "imgs": 77
+    },
+    "eyewash": {
+     "boxes": 22,
+     "imgs": 22
+    },
+    "face_shield": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "filter_flask": {
+     "boxes": 223,
+     "imgs": 179
+    },
+    "fire_blanket": {
+     "boxes": 9,
+     "imgs": 9
+    },
+    "fire_extinguisher": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "first_aid_kit": {
+     "boxes": 25,
+     "imgs": 25
+    },
+    "fume_hood": {
+     "boxes": 38,
+     "imgs": 38
+    },
+    "funnel": {
+     "boxes": 265,
+     "imgs": 207
+    },
+    "glass_rod": {
+     "boxes": 360,
+     "imgs": 196
+    },
+    "gloves": {
+     "boxes": 44,
+     "imgs": 29
+    },
+    "goggles": {
+     "boxes": 46,
+     "imgs": 34
+    },
+    "heating_mantle": {
+     "boxes": 12,
+     "imgs": 12
+    },
+    "hot_plate": {
+     "boxes": 14,
+     "imgs": 14
+    },
+    "inoculating_loop": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "lab_coat": {
+     "boxes": 75,
+     "imgs": 33
+    },
+    "lab_jack": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "magnetic_stirrer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "measuring_cup": {
+     "boxes": 5,
+     "imgs": 5
+    },
+    "measuring_cylinder": {
+     "boxes": 727,
+     "imgs": 470
+    },
+    "mechanical_balance": {
+     "boxes": 61,
+     "imgs": 61
+    },
+    "microscope": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "mortar_pestle": {
+     "boxes": 310,
+     "imgs": 196
+    },
+    "muffle_furnace": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 133,
+     "imgs": 78
+    },
+    "nessler_reagent_bottle": {
+     "boxes": 51,
+     "imgs": 51
+    },
+    "oven": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 180,
+     "imgs": 175
+    },
+    "ph_meter": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "pipette": {
+     "boxes": 202,
+     "imgs": 147
+    },
+    "powder_funnel": {
+     "boxes": 47,
+     "imgs": 39
+    },
+    "precision_balance": {
+     "boxes": 59,
+     "imgs": 59
+    },
+    "reagent_bottle": {
+     "boxes": 102,
+     "imgs": 48
+    },
+    "respirator": {
+     "boxes": 24,
+     "imgs": 24
+    },
+    "retort_stand": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "rotary_evaporator": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "round_bottom_flask": {
+     "boxes": 828,
+     "imgs": 610
+    },
+    "round_bottom_flask_2_neck": {
+     "boxes": 88,
+     "imgs": 88
+    },
+    "round_bottom_flask_3_neck": {
+     "boxes": 335,
+     "imgs": 215
+    },
+    "rubber_suction_bulb": {
+     "boxes": 194,
+     "imgs": 98
+    },
+    "safety_shower": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "sand_core_funnel": {
+     "boxes": 36,
+     "imgs": 35
+    },
+    "screw_top_glass_bottle": {
+     "boxes": 620,
+     "imgs": 310
+    },
+    "separatory_funnel": {
+     "boxes": 482,
+     "imgs": 325
+    },
+    "shaker": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "sharps_container": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "spatula": {
+     "boxes": 192,
+     "imgs": 94
+    },
+    "spectrophotometer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "test_tube": {
+     "boxes": 1130,
+     "imgs": 704
+    },
+    "test_tube_brush": {
+     "boxes": 316,
+     "imgs": 142
+    },
+    "test_tube_holder": {
+     "boxes": 54,
+     "imgs": 52
+    },
+    "thermometer": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "three_neck_flask": {
+     "boxes": 114,
+     "imgs": 108
+    },
+    "timer": {
+     "boxes": 6,
+     "imgs": 6
+    },
+    "two_neck_flask": {
+     "boxes": 19,
+     "imgs": 18
+    },
+    "ultrasonic_cleaner": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "uv_lamp": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "vacuum_oven": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "vacuum_pump": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "vessel": {
+     "boxes": 8730,
+     "imgs": 3978
+    },
+    "volumetric_flask": {
+     "boxes": 855,
+     "imgs": 427
+    },
+    "volumetric_pipette": {
+     "boxes": 140,
+     "imgs": 140
+    },
+    "vortex_mixer": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "wash_bottle": {
+     "boxes": 298,
+     "imgs": 187
+    },
+    "water_bath": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "weighing_bottle": {
+     "boxes": 53,
+     "imgs": 53
+    },
+    "wide_mouth_bottle": {
+     "boxes": 399,
+     "imgs": 221
+    }
+   }
+  },
+  {
+   "id": "unified_v12_clean_lowap",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v12_clean_lowap",
+   "classes": 90,
+   "label_files": 11418,
+   "boxes": 22959,
+   "splits": {
+    "train": {
+     "label_files": 8324,
+     "boxes": 16212,
+     "images": 8324
+    },
+    "val": {
+     "label_files": 2161,
+     "boxes": 4674,
+     "images": 2161
+    },
+    "test": {
+     "label_files": 933,
+     "boxes": 2073,
+     "images": 933
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "v12 low-AP clean; 8,324/2,161/933; 22,959 boxes"
+  },
+  {
+   "id": "unified_v10_chemist_eye_300",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v10_chemist_eye_300",
+   "classes": 90,
+   "label_files": 8663,
+   "boxes": 16845,
+   "splits": {
+    "train": {
+     "label_files": 8663,
+     "boxes": 16845,
+     "images": 8663
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "v10 with ChemistEye 300 (PPE rich: 671 PPE boxes/566 imgs; heat_core 185/134); 16,845 boxes",
+   "per_class": {
+    "alcohol_lamp": {
+     "boxes": 154,
+     "imgs": 103
+    },
+    "analytical_balance": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "autoclave": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "beaker": {
+     "boxes": 1461,
+     "imgs": 1043
+    },
+    "biosafety_cabinet": {
+     "boxes": 17,
+     "imgs": 17
+    },
+    "buchner_funnel": {
+     "boxes": 118,
+     "imgs": 107
+    },
+    "bunsen_burner": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "burette": {
+     "boxes": 41,
+     "imgs": 41
+    },
+    "burette_stand": {
+     "boxes": 39,
+     "imgs": 39
+    },
+    "calorimeter": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "centrifuge": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "centrifuge_tube": {
+     "boxes": 159,
+     "imgs": 29
+    },
+    "chromatography_column": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "clean_bench": {
+     "boxes": 16,
+     "imgs": 16
+    },
+    "colorimetric_tube": {
+     "boxes": 131,
+     "imgs": 35
+    },
+    "conical_flask": {
+     "boxes": 775,
+     "imgs": 556
+    },
+    "crucible": {
+     "boxes": 115,
+     "imgs": 68
+    },
+    "crucible_tongs": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "crystallizing_dish": {
+     "boxes": 13,
+     "imgs": 10
+    },
+    "culture_dish": {
+     "boxes": 133,
+     "imgs": 87
+    },
+    "desiccator": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "dropper": {
+     "boxes": 312,
+     "imgs": 158
+    },
+    "dropper_bottle": {
+     "boxes": 24,
+     "imgs": 6
+    },
+    "evaporating_dish": {
+     "boxes": 161,
+     "imgs": 57
+    },
+    "eyewash": {
+     "boxes": 16,
+     "imgs": 16
+    },
+    "face_shield": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "filter_flask": {
+     "boxes": 159,
+     "imgs": 131
+    },
+    "fire_blanket": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "fire_extinguisher": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "first_aid_kit": {
+     "boxes": 15,
+     "imgs": 15
+    },
+    "fume_hood": {
+     "boxes": 19,
+     "imgs": 19
+    },
+    "funnel": {
+     "boxes": 168,
+     "imgs": 128
+    },
+    "glass_rod": {
+     "boxes": 223,
+     "imgs": 124
+    },
+    "gloves": {
+     "boxes": 82,
+     "imgs": 42
+    },
+    "goggles": {
+     "boxes": 247,
+     "imgs": 231
+    },
+    "heating_mantle": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "hot_plate": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "inoculating_loop": {
+     "boxes": 9,
+     "imgs": 9
+    },
+    "lab_coat": {
+     "boxes": 320,
+     "imgs": 271
+    },
+    "lab_jack": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "magnetic_stirrer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "measuring_cup": {
+     "boxes": 5,
+     "imgs": 5
+    },
+    "measuring_cylinder": {
+     "boxes": 530,
+     "imgs": 336
+    },
+    "mechanical_balance": {
+     "boxes": 46,
+     "imgs": 46
+    },
+    "microscope": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "mortar_pestle": {
+     "boxes": 170,
+     "imgs": 107
+    },
+    "muffle_furnace": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 75,
+     "imgs": 62
+    },
+    "nessler_reagent_bottle": {
+     "boxes": 26,
+     "imgs": 26
+    },
+    "oven": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 169,
+     "imgs": 163
+    },
+    "ph_meter": {
+     "boxes": 6,
+     "imgs": 6
+    },
+    "pipette": {
+     "boxes": 143,
+     "imgs": 99
+    },
+    "powder_funnel": {
+     "boxes": 41,
+     "imgs": 33
+    },
+    "precision_balance": {
+     "boxes": 45,
+     "imgs": 45
+    },
+    "reagent_bottle": {
+     "boxes": 51,
+     "imgs": 20
+    },
+    "respirator": {
+     "boxes": 15,
+     "imgs": 15
+    },
+    "retort_stand": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "rotary_evaporator": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "round_bottom_flask": {
+     "boxes": 613,
+     "imgs": 466
+    },
+    "round_bottom_flask_2_neck": {
+     "boxes": 34,
+     "imgs": 34
+    },
+    "round_bottom_flask_3_neck": {
+     "boxes": 190,
+     "imgs": 118
+    },
+    "rubber_suction_bulb": {
+     "boxes": 130,
+     "imgs": 65
+    },
+    "safety_shower": {
+     "boxes": 6,
+     "imgs": 6
+    },
+    "sand_core_funnel": {
+     "boxes": 31,
+     "imgs": 30
+    },
+    "screw_top_glass_bottle": {
+     "boxes": 455,
+     "imgs": 227
+    },
+    "separatory_funnel": {
+     "boxes": 317,
+     "imgs": 211
+    },
+    "shaker": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "sharps_container": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "spatula": {
+     "boxes": 158,
+     "imgs": 80
+    },
+    "spectrophotometer": {
+     "boxes": 5,
+     "imgs": 2
+    },
+    "test_tube": {
+     "boxes": 856,
+     "imgs": 548
+    },
+    "test_tube_brush": {
+     "boxes": 221,
+     "imgs": 98
+    },
+    "test_tube_holder": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "thermometer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "three_neck_flask": {
+     "boxes": 86,
+     "imgs": 83
+    },
+    "timer": {
+     "boxes": 5,
+     "imgs": 5
+    },
+    "two_neck_flask": {
+     "boxes": 18,
+     "imgs": 17
+    },
+    "ultrasonic_cleaner": {
+     "boxes": 8,
+     "imgs": 8
+    },
+    "uv_lamp": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "vacuum_oven": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "vacuum_pump": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "vessel": {
+     "boxes": 6263,
+     "imgs": 2905
+    },
+    "volumetric_flask": {
+     "boxes": 467,
+     "imgs": 283
+    },
+    "volumetric_pipette": {
+     "boxes": 112,
+     "imgs": 112
+    },
+    "vortex_mixer": {
+     "boxes": 9,
+     "imgs": 9
+    },
+    "wash_bottle": {
+     "boxes": 211,
+     "imgs": 122
+    },
+    "water_bath": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "weighing_bottle": {
+     "boxes": 28,
+     "imgs": 28
+    },
+    "wide_mouth_bottle": {
+     "boxes": 248,
+     "imgs": 147
+    }
+   }
+  },
+  {
+   "id": "unified_v11_labpics_medical",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v11_labpics_medical",
+   "classes": 90,
+   "label_files": 11813,
+   "boxes": 23811,
+   "splits": {
+    "train": {
+     "label_files": 8719,
+     "boxes": 17064,
+     "images": 8719
+    },
+    "val": {
+     "label_files": 2161,
+     "boxes": 4674,
+     "images": 2161
+    },
+    "test": {
+     "label_files": 933,
+     "boxes": 2073,
+     "images": 933
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "v11 with LabPics Medical 507 imgs/1,082 boxes; merge reported negative (val 0.5780/0.4695); 23,811 boxes",
+   "per_class": {
+    "alcohol_lamp": {
+     "boxes": 218,
+     "imgs": 153
+    },
+    "analytical_balance": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "autoclave": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "beaker": {
+     "boxes": 1920,
+     "imgs": 1378
+    },
+    "biosafety_cabinet": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "buchner_funnel": {
+     "boxes": 188,
+     "imgs": 163
+    },
+    "bunsen_burner": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "burette": {
+     "boxes": 44,
+     "imgs": 44
+    },
+    "burette_stand": {
+     "boxes": 79,
+     "imgs": 79
+    },
+    "calorimeter": {
+     "boxes": 32,
+     "imgs": 32
+    },
+    "centrifuge": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "centrifuge_tube": {
+     "boxes": 47,
+     "imgs": 21
+    },
+    "chromatography_column": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "clean_bench": {
+     "boxes": 19,
+     "imgs": 19
+    },
+    "colorimetric_tube": {
+     "boxes": 186,
+     "imgs": 60
+    },
+    "conical_flask": {
+     "boxes": 1171,
+     "imgs": 766
+    },
+    "crucible": {
+     "boxes": 173,
+     "imgs": 101
+    },
+    "crucible_tongs": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "crystallizing_dish": {
+     "boxes": 17,
+     "imgs": 14
+    },
+    "culture_dish": {
+     "boxes": 60,
+     "imgs": 53
+    },
+    "desiccator": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "dropper": {
+     "boxes": 448,
+     "imgs": 230
+    },
+    "dropper_bottle": {
+     "boxes": 24,
+     "imgs": 6
+    },
+    "evaporating_dish": {
+     "boxes": 223,
+     "imgs": 77
+    },
+    "eyewash": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "face_shield": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "filter_flask": {
+     "boxes": 223,
+     "imgs": 179
+    },
+    "fire_blanket": {
+     "boxes": 9,
+     "imgs": 9
+    },
+    "fire_extinguisher": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "first_aid_kit": {
+     "boxes": 22,
+     "imgs": 22
+    },
+    "fume_hood": {
+     "boxes": 25,
+     "imgs": 25
+    },
+    "funnel": {
+     "boxes": 265,
+     "imgs": 207
+    },
+    "glass_rod": {
+     "boxes": 360,
+     "imgs": 196
+    },
+    "gloves": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "goggles": {
+     "boxes": 23,
+     "imgs": 23
+    },
+    "heating_mantle": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "hot_plate": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "inoculating_loop": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "lab_coat": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "lab_jack": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "magnetic_stirrer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "measuring_cup": {
+     "boxes": 5,
+     "imgs": 5
+    },
+    "measuring_cylinder": {
+     "boxes": 746,
+     "imgs": 482
+    },
+    "mechanical_balance": {
+     "boxes": 61,
+     "imgs": 61
+    },
+    "microscope": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "mortar_pestle": {
+     "boxes": 310,
+     "imgs": 196
+    },
+    "muffle_furnace": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 132,
+     "imgs": 77
+    },
+    "nessler_reagent_bottle": {
+     "boxes": 51,
+     "imgs": 51
+    },
+    "oven": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 161,
+     "imgs": 160
+    },
+    "ph_meter": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "pipette": {
+     "boxes": 349,
+     "imgs": 289
+    },
+    "powder_funnel": {
+     "boxes": 47,
+     "imgs": 39
+    },
+    "precision_balance": {
+     "boxes": 59,
+     "imgs": 59
+    },
+    "reagent_bottle": {
+     "boxes": 221,
+     "imgs": 154
+    },
+    "respirator": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "retort_stand": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "rotary_evaporator": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "round_bottom_flask": {
+     "boxes": 828,
+     "imgs": 610
+    },
+    "round_bottom_flask_2_neck": {
+     "boxes": 88,
+     "imgs": 88
+    },
+    "round_bottom_flask_3_neck": {
+     "boxes": 335,
+     "imgs": 215
+    },
+    "rubber_suction_bulb": {
+     "boxes": 194,
+     "imgs": 98
+    },
+    "safety_shower": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "sand_core_funnel": {
+     "boxes": 36,
+     "imgs": 35
+    },
+    "screw_top_glass_bottle": {
+     "boxes": 620,
+     "imgs": 310
+    },
+    "separatory_funnel": {
+     "boxes": 482,
+     "imgs": 325
+    },
+    "shaker": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "sharps_container": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "spatula": {
+     "boxes": 186,
+     "imgs": 89
+    },
+    "spectrophotometer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "test_tube": {
+     "boxes": 1863,
+     "imgs": 1111
+    },
+    "test_tube_brush": {
+     "boxes": 316,
+     "imgs": 142
+    },
+    "test_tube_holder": {
+     "boxes": 54,
+     "imgs": 52
+    },
+    "thermometer": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "three_neck_flask": {
+     "boxes": 114,
+     "imgs": 108
+    },
+    "timer": {
+     "boxes": 6,
+     "imgs": 6
+    },
+    "two_neck_flask": {
+     "boxes": 19,
+     "imgs": 18
+    },
+    "ultrasonic_cleaner": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "uv_lamp": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "vacuum_oven": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "vacuum_pump": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "vessel": {
+     "boxes": 8730,
+     "imgs": 3978
+    },
+    "volumetric_flask": {
+     "boxes": 855,
+     "imgs": 427
+    },
+    "volumetric_pipette": {
+     "boxes": 140,
+     "imgs": 140
+    },
+    "vortex_mixer": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "wash_bottle": {
+     "boxes": 298,
+     "imgs": 187
+    },
+    "water_bath": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "weighing_bottle": {
+     "boxes": 53,
+     "imgs": 53
+    },
+    "wide_mouth_bottle": {
+     "boxes": 411,
+     "imgs": 232
+    }
+   }
+  },
+  {
+   "id": "unified_v4_clean",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean",
+   "classes": 90,
+   "label_files": 14612,
+   "boxes": 31917,
+   "splits": {
+    "train": {
+     "label_files": 11061,
+     "boxes": 23910,
+     "images": 11061
+    },
+    "val": {
+     "label_files": 2618,
+     "boxes": 5934,
+     "images": 2618
+    },
+    "test": {
+     "label_files": 933,
+     "boxes": 2073,
+     "images": 933
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "v4 clean; 31,917 boxes; heat_core 408 boxes/343 imgs"
+  },
+  {
+   "id": "unified_v4_clean_strict_v2",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v4_clean_strict_v2",
+   "classes": 90,
+   "label_files": 11306,
+   "boxes": 22729,
+   "splits": {
+    "train": {
+     "label_files": 8212,
+     "boxes": 15982,
+     "images": 8212
+    },
+    "val": {
+     "label_files": 2161,
+     "boxes": 4674,
+     "images": 2161
+    },
+    "test": {
+     "label_files": 933,
+     "boxes": 2073,
+     "images": 933
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "v4 strict v2; 22,729 boxes; heat_core 254 boxes/189 imgs"
+  },
+  {
+   "id": "unified_v2",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v2",
+   "classes": 0,
+   "label_files": 16964,
+   "boxes": 37004,
+   "splits": {
+    "train": {
+     "label_files": 12886,
+     "boxes": 28122,
+     "images": 12886
+    },
+    "val": {
+     "label_files": 3002,
+     "boxes": 6583,
+     "images": 3002
+    },
+    "test": {
+     "label_files": 1076,
+     "boxes": 2299,
+     "images": 1076
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution",
+   "status": "pre-web_lab unified v2; 37,004 boxes"
+  },
+  {
+   "id": "bottle_expert_v1",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\bottle_expert_v1",
+   "classes": 8,
+   "label_files": 856,
+   "boxes": 1679,
+   "splits": {
+    "train": {
+     "label_files": 580,
+     "boxes": 1107,
+     "images": 580
+    },
+    "val": {
+     "label_files": 159,
+     "boxes": 339,
+     "images": 159
+    },
+    "test": {
+     "label_files": 117,
+     "boxes": 233,
+     "images": 117
+    }
+   },
+   "license_clue": "subset of unified sources (mixed composite)",
+   "status": "8 bottle classes; 580/159/117; 1,679 boxes; dataset for bottle_expert_yolo26m weight",
+   "per_class": {
+    "dropper_bottle": {
+     "boxes": 24,
+     "imgs": 6
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 132,
+     "imgs": 77
+    },
+    "nessler_reagent_bottle": {
+     "boxes": 51,
+     "imgs": 51
+    },
+    "reagent_bottle": {
+     "boxes": 102,
+     "imgs": 48
+    },
+    "screw_top_glass_bottle": {
+     "boxes": 620,
+     "imgs": 310
+    },
+    "wash_bottle": {
+     "boxes": 298,
+     "imgs": 187
+    },
+    "weighing_bottle": {
+     "boxes": 53,
+     "imgs": 53
+    },
+    "wide_mouth_bottle": {
+     "boxes": 399,
+     "imgs": 221
+    }
+   }
+  },
+  {
+   "id": "glassware_expert_v2",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\glassware_expert_v2",
+   "classes": 23,
+   "label_files": 5201,
+   "boxes": 9709,
+   "splits": {
+    "train": {
+     "label_files": 3874,
+     "boxes": 6858,
+     "images": 3874
+    },
+    "val": {
+     "label_files": 874,
+     "boxes": 1825,
+     "images": 874
+    },
+    "test": {
+     "label_files": 453,
+     "boxes": 1026,
+     "images": 453
+    }
+   },
+   "license_clue": "subset of unified sources (mixed composite)",
+   "status": "23 glassware classes; 3,874/874/453; 9,709 boxes; dataset for glassware_expert_yolo26m_v2",
+   "per_class": {
+    "beaker": {
+     "boxes": 1876,
+     "imgs": 1348
+    },
+    "conical_flask": {
+     "boxes": 1166,
+     "imgs": 761
+    },
+    "round_bottom_flask": {
+     "boxes": 828,
+     "imgs": 610
+    },
+    "round_bottom_flask_2_neck": {
+     "boxes": 88,
+     "imgs": 88
+    },
+    "round_bottom_flask_3_neck": {
+     "boxes": 335,
+     "imgs": 215
+    },
+    "volumetric_flask": {
+     "boxes": 855,
+     "imgs": 427
+    },
+    "filter_flask": {
+     "boxes": 223,
+     "imgs": 179
+    },
+    "measuring_cylinder": {
+     "boxes": 727,
+     "imgs": 470
+    },
+    "test_tube": {
+     "boxes": 1130,
+     "imgs": 704
+    },
+    "burette": {
+     "boxes": 44,
+     "imgs": 44
+    },
+    "pipette": {
+     "boxes": 202,
+     "imgs": 147
+    },
+    "volumetric_pipette": {
+     "boxes": 140,
+     "imgs": 140
+    },
+    "separatory_funnel": {
+     "boxes": 482,
+     "imgs": 325
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 161,
+     "imgs": 160
+    },
+    "powder_funnel": {
+     "boxes": 47,
+     "imgs": 39
+    },
+    "sand_core_funnel": {
+     "boxes": 36,
+     "imgs": 35
+    },
+    "funnel": {
+     "boxes": 265,
+     "imgs": 207
+    },
+    "dropper": {
+     "boxes": 448,
+     "imgs": 230
+    },
+    "culture_dish": {
+     "boxes": 60,
+     "imgs": 53
+    },
+    "evaporating_dish": {
+     "boxes": 223,
+     "imgs": 77
+    },
+    "crystallizing_dish": {
+     "boxes": 14,
+     "imgs": 11
+    },
+    "colorimetric_tube": {
+     "boxes": 186,
+     "imgs": 60
+    },
+    "crucible": {
+     "boxes": 173,
+     "imgs": 101
+    }
+   }
+  },
+  {
+   "id": "labpics_medical_yolo",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\labpics_medical_yolo",
+   "classes": 90,
+   "label_files": 507,
+   "boxes": 1082,
+   "splits": {
+    "train": {
+     "label_files": 507,
+     "boxes": 1082,
+     "images": 507
+    }
+   },
+   "license_clue": "LabPics (HF FlyingFrog/LabPics card: cc0-1.0; original site terms not independently checked)",
+   "status": "507 imgs/labels, 1,082 boxes using only 8 of 90 classes (test_tube 733, pipette 147, reagent_bottle 119, beaker 44, measuring_cylinder 19, wide_mouth_bottle 12, conical_flask 5, crystallizing_dish 3); segmentation->YOLO conversion of LabPics Medical",
+   "per_class": {
+    "alcohol_lamp": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "analytical_balance": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "autoclave": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "beaker": {
+     "boxes": 44,
+     "imgs": 30
+    },
+    "biosafety_cabinet": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "buchner_funnel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "bunsen_burner": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "burette": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "burette_stand": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "calorimeter": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "centrifuge": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "centrifuge_tube": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "chromatography_column": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "clean_bench": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "colorimetric_tube": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "conical_flask": {
+     "boxes": 5,
+     "imgs": 5
+    },
+    "crucible": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "crucible_tongs": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "crystallizing_dish": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "culture_dish": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "desiccator": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "dropper": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "dropper_bottle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "evaporating_dish": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "eyewash": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "face_shield": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "filter_flask": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "fire_blanket": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "fire_extinguisher": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "first_aid_kit": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "fume_hood": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "funnel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "glass_rod": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "gloves": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "goggles": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "heating_mantle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "hot_plate": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "inoculating_loop": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "lab_coat": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "lab_jack": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "magnetic_stirrer": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "measuring_cup": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "measuring_cylinder": {
+     "boxes": 19,
+     "imgs": 12
+    },
+    "mechanical_balance": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "microscope": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "mortar_pestle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "muffle_furnace": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "nessler_reagent_bottle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "oven": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "ph_meter": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "pipette": {
+     "boxes": 147,
+     "imgs": 142
+    },
+    "powder_funnel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "precision_balance": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "reagent_bottle": {
+     "boxes": 119,
+     "imgs": 106
+    },
+    "respirator": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "retort_stand": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "rotary_evaporator": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "round_bottom_flask": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "round_bottom_flask_2_neck": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "round_bottom_flask_3_neck": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "rubber_suction_bulb": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "safety_shower": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "sand_core_funnel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "screw_top_glass_bottle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "separatory_funnel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "shaker": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "sharps_container": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "spatula": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "spectrophotometer": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "test_tube": {
+     "boxes": 733,
+     "imgs": 407
+    },
+    "test_tube_brush": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "test_tube_holder": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "thermometer": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "three_neck_flask": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "timer": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "two_neck_flask": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "ultrasonic_cleaner": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "uv_lamp": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "vacuum_oven": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "vacuum_pump": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "vessel": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "volumetric_flask": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "volumetric_pipette": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "vortex_mixer": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "wash_bottle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "water_bath": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "weighing_bottle": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "wide_mouth_bottle": {
+     "boxes": 12,
+     "imgs": 11
+    }
+   }
+  },
+  {
+   "id": "web_lab",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\web_lab",
+   "classes": 50,
+   "label_files": 509,
+   "boxes": 509,
+   "splits": {
+    "train": {
+     "label_files": 407,
+     "boxes": 407,
+     "images": 407
+    },
+    "val": {
+     "label_files": 102,
+     "boxes": 102,
+     "images": 102
+    }
+   },
+   "license_clue": "Wikimedia Commons per-image licenses (sources.json sample 116: CC BY-SA 68, CC BY 21, CC0 19, PD 8); build_web_lab.py ok_license regex is CC0|CC BY|Public domain (does NOT explicitly exclude CC BY-NC/ND; sample has none); YOLO-World auto labels; full per-image map incomplete for all 509",
+   "status": "509 imgs/509 boxes (train 407/val 102; 50-class schema, 49 populated); includes 34 PPE/safety classes, heat objects; auto-labelled weak supervision",
+   "per_class": {
+    "fume_hood": {
+     "boxes": 25,
+     "imgs": 25
+    },
+    "biosafety_cabinet": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "clean_bench": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "eyewash": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "safety_shower": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "fire_extinguisher": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "fire_blanket": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "spill_kit": {
+     "boxes": 0,
+     "imgs": 0
+    },
+    "sharps_container": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "first_aid_kit": {
+     "boxes": 22,
+     "imgs": 22
+    },
+    "respirator": {
+     "boxes": 21,
+     "imgs": 21
+    },
+    "face_shield": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "goggles": {
+     "boxes": 25,
+     "imgs": 25
+    },
+    "lab_coat": {
+     "boxes": 22,
+     "imgs": 22
+    },
+    "gloves": {
+     "boxes": 23,
+     "imgs": 23
+    },
+    "bunsen_burner": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "hot_plate": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "magnetic_stirrer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "heating_mantle": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "water_bath": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "oven": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "muffle_furnace": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "vacuum_oven": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "centrifuge": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "microscope": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "ph_meter": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "thermometer": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "timer": {
+     "boxes": 6,
+     "imgs": 6
+    },
+    "spectrophotometer": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "analytical_balance": {
+     "boxes": 7,
+     "imgs": 7
+    },
+    "vortex_mixer": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "shaker": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "ultrasonic_cleaner": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "rotary_evaporator": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "vacuum_pump": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "chromatography_column": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "autoclave": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "uv_lamp": {
+     "boxes": 2,
+     "imgs": 2
+    },
+    "inoculating_loop": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "desiccator": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "lab_jack": {
+     "boxes": 10,
+     "imgs": 10
+    },
+    "retort_stand": {
+     "boxes": 3,
+     "imgs": 3
+    },
+    "crucible_tongs": {
+     "boxes": 1,
+     "imgs": 1
+    },
+    "pipette": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "dropper": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "volumetric_pipette": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "sand_core_funnel": {
+     "boxes": 4,
+     "imgs": 4
+    },
+    "narrow_mouth_bottle": {
+     "boxes": 20,
+     "imgs": 20
+    },
+    "pear_shaped_separatory_funnel": {
+     "boxes": 12,
+     "imgs": 12
+    },
+    "spatula": {
+     "boxes": 20,
+     "imgs": 20
+    }
+   }
+  },
+  {
+   "id": "unified_v5_targeted_pseudo",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v5_targeted_pseudo",
+   "classes": 90,
+   "label_files": 8243,
+   "boxes": 16045,
+   "splits": {
+    "train": {
+     "label_files": 8243,
+     "boxes": 16045,
+     "images": 8243
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution; mostly train-only pseudo/review variants",
+   "status": "historical pseudo/review variants; not primary",
+   "compact": true
+  },
+  {
+   "id": "unified_v6_targeted_ds_review",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v6_targeted_ds_review",
+   "classes": 90,
+   "label_files": 8277,
+   "boxes": 16095,
+   "splits": {
+    "train": {
+     "label_files": 8277,
+     "boxes": 16095,
+     "images": 8277
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution; mostly train-only pseudo/review variants",
+   "status": "historical pseudo/review variants; not primary",
+   "compact": true
+  },
+  {
+   "id": "unified_v7_clean_targeted",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v7_clean_targeted",
+   "classes": 90,
+   "label_files": 11395,
+   "boxes": 22936,
+   "splits": {
+    "train": {
+     "label_files": 8301,
+     "boxes": 16189,
+     "images": 8301
+    },
+    "val": {
+     "label_files": 2161,
+     "boxes": 4674,
+     "images": 2161
+    },
+    "test": {
+     "label_files": 933,
+     "boxes": 2073,
+     "images": 933
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution; mostly train-only pseudo/review variants",
+   "status": "historical pseudo/review variants; not primary",
+   "compact": true
+  },
+  {
+   "id": "unified_v7_targeted_ds_review_v2",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v7_targeted_ds_review_v2",
+   "classes": 90,
+   "label_files": 8345,
+   "boxes": 16265,
+   "splits": {
+    "train": {
+     "label_files": 8345,
+     "boxes": 16265,
+     "images": 8345
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution; mostly train-only pseudo/review variants",
+   "status": "historical pseudo/review variants; not primary",
+   "compact": true
+  },
+  {
+   "id": "unified_v8_targeted_ds_review_v3",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v8_targeted_ds_review_v3",
+   "classes": 90,
+   "label_files": 8388,
+   "boxes": 16423,
+   "splits": {
+    "train": {
+     "label_files": 8388,
+     "boxes": 16423,
+     "images": 8388
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution; mostly train-only pseudo/review variants",
+   "status": "historical pseudo/review variants; not primary",
+   "compact": true
+  },
+  {
+   "id": "unified_v9_chemist_eye",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v9_chemist_eye",
+   "classes": 90,
+   "label_files": 8473,
+   "boxes": 16543,
+   "splits": {
+    "train": {
+     "label_files": 8473,
+     "boxes": 16543,
+     "images": 8473
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution; mostly train-only pseudo/review variants",
+   "status": "historical pseudo/review variants; not primary",
+   "compact": true
+  },
+  {
+   "id": "unified_v12_lowap_review",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v12_lowap_review",
+   "classes": 90,
+   "label_files": 8387,
+   "boxes": 16331,
+   "splits": {
+    "train": {
+     "label_files": 8387,
+     "boxes": 16331,
+     "images": 8387
+    },
+    "val": {
+     "label_files": 0,
+     "boxes": 0,
+     "images": 0
+    },
+    "test": {
+     "label_files": 0,
+     "boxes": 0,
+     "images": 0
+    }
+   },
+   "license_clue": "mixed composite: CALD CC BY 4.0 + CTG2.0 AFL-3.0 + ChemEq25 CC BY 4.0 + HeinSight4 CC BY 4.0 + ChemistEye Apache-2.0 + LabPics Medical CC0-1.0 (per HF card) + web_lab Wikimedia Commons per-image CC BY / CC BY-SA / CC0 / PD + in-house/pseudo labels; attribution & per-source terms must be kept; verify before redistribution; mostly train-only pseudo/review variants",
+   "status": "historical pseudo/review variants; not primary",
+   "compact": true
+  },
+  {
+   "id": "targeted_candidates_prelabels",
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\targeted_candidates\\prelabels*",
+   "license_clue": "source candidates unknown/mixed (collected web pool); pseudo prelabels unverified",
+   "status": "5 prelabel sets over 412 images (387 jpg + 24 png + 1 webp); pseudo-labels, not GT",
+   "sets": {
+    "targeted_prelabels": {
+     "label_files": 130,
+     "boxes": 51,
+     "top_classes": [
+      [
+       "pear_shaped_separatory_funnel",
+       15
+      ],
+      [
+       "goggles",
+       11
+      ],
+      [
+       "spatula",
+       9
+      ],
+      [
+       "lab_coat",
+       8
+      ],
+      [
+       "gloves",
+       5
+      ],
+      [
+       "centrifuge_tube",
+       2
+      ],
+      [
+       "narrow_mouth_bottle",
+       1
+      ]
+     ]
+    },
+    "targeted_prelabels_chemist_eye": {
+     "label_files": 300,
+     "boxes": 422,
+     "top_classes": [
+      [
+       "lab_coat",
+       232
+      ],
+      [
+       "goggles",
+       190
+      ]
+     ]
+    },
+    "targeted_prelabels_ds_review": {
+     "label_files": 98,
+     "boxes": 113,
+     "top_classes": [
+      [
+       "gloves",
+       22
+      ],
+      [
+       "culture_dish",
+       21
+      ],
+      [
+       "lab_coat",
+       20
+      ],
+      [
+       "spatula",
+       17
+      ],
+      [
+       "pear_shaped_separatory_funnel",
+       15
+      ],
+      [
+       "goggles",
+       11
+      ],
+      [
+       "centrifuge_tube",
+       6
+      ],
+      [
+       "narrow_mouth_bottle",
+       1
+      ]
+     ]
+    },
+    "targeted_prelabels_ds_review_v2": {
+     "label_files": 188,
+     "boxes": 574,
+     "top_classes": [
+      [
+       "centrifuge_tube",
+       243
+      ],
+      [
+       "lab_coat",
+       74
+      ],
+      [
+       "culture_dish",
+       64
+      ],
+      [
+       "fume_hood",
+       48
+      ],
+      [
+       "gloves",
+       42
+      ],
+      [
+       "goggles",
+       35
+      ],
+      [
+       "heating_mantle",
+       14
+      ],
+      [
+       "pear_shaped_separatory_funnel",
+       14
+      ]
+     ]
+    },
+    "targeted_prelabels_ensemble": {
+     "label_files": 130,
+     "boxes": 117,
+     "top_classes": [
+      [
+       "lab_coat",
+       23
+      ],
+      [
+       "pear_shaped_separatory_funnel",
+       22
+      ],
+      [
+       "spatula",
+       22
+      ],
+      [
+       "gloves",
+       20
+      ],
+      [
+       "goggles",
+       15
+      ],
+      [
+       "culture_dish",
+       11
+      ],
+      [
+       "centrifuge_tube",
+       3
+      ],
+      [
+       "narrow_mouth_bottle",
+       1
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "aggregates": {
+  "definition": {
+   "heat_core": [
+    "alcohol_lamp",
+    "bunsen_burner",
+    "heating_mantle",
+    "hot_plate",
+    "muffle_furnace",
+    "oven",
+    "water_bath",
+    "vacuum_oven"
+   ],
+   "heat_broad_adds": [
+    "rotary_evaporator",
+    "calorimeter",
+    "autoclave",
+    "ultrasonic_cleaner"
+   ],
+   "ppe": [
+    "gloves",
+    "goggles",
+    "lab_coat",
+    "face_shield",
+    "respirator"
+   ]
+  },
+  "unified_v3": {
+   "total_boxes": 37513,
+   "heat_core_boxes": 442,
+   "heat_core_imgs": 377,
+   "heat_broad_boxes": 751,
+   "heat_broad_imgs": 686,
+   "ppe_boxes": 101,
+   "ppe_imgs": 101,
+   "heat_core_detail": {
+    "alcohol_lamp": [
+     406,
+     341
+    ],
+    "bunsen_burner": [
+     2,
+     2
+    ],
+    "heating_mantle": [
+     10,
+     10
+    ],
+    "hot_plate": [
+     10,
+     10
+    ],
+    "muffle_furnace": [
+     10,
+     10
+    ],
+    "oven": [
+     2,
+     2
+    ],
+    "water_bath": [
+     1,
+     1
+    ],
+    "vacuum_oven": [
+     1,
+     1
+    ]
+   }
+  },
+  "unified_v13_clean_weak2": {
+   "total_boxes": 23166,
+   "heat_core_boxes": 260,
+   "heat_core_imgs": 195,
+   "heat_broad_boxes": 314,
+   "heat_broad_imgs": 249,
+   "ppe_boxes": 199,
+   "ppe_imgs": 130,
+   "container_family_boxes": 21233,
+   "container_excl_generic_vessel_boxes": 12503,
+   "generic_vessel_boxes": 8730,
+   "heat_core_detail": {
+    "alcohol_lamp": [
+     218,
+     153
+    ],
+    "bunsen_burner": [
+     2,
+     2
+    ],
+    "heating_mantle": [
+     12,
+     12
+    ],
+    "hot_plate": [
+     14,
+     14
+    ],
+    "muffle_furnace": [
+     10,
+     10
+    ],
+    "oven": [
+     2,
+     2
+    ],
+    "water_bath": [
+     1,
+     1
+    ],
+    "vacuum_oven": [
+     1,
+     1
+    ]
+   },
+   "ppe_detail": {
+    "gloves": [
+     44,
+     29
+    ],
+    "goggles": [
+     46,
+     34
+    ],
+    "lab_coat": [
+     75,
+     33
+    ],
+    "face_shield": [
+     10,
+     10
+    ],
+    "respirator": [
+     24,
+     24
+    ]
+   }
+  },
+  "unified_v10_chemist_eye_300": {
+   "total_boxes": 16845,
+   "heat_core_boxes": 185,
+   "heat_core_imgs": 134,
+   "heat_broad_boxes": 211,
+   "ppe_boxes": 671,
+   "ppe_imgs": 566
+  },
+  "unified_v11_labpics_medical": {
+   "total_boxes": 23811,
+   "heat_core_boxes": 254,
+   "heat_core_imgs": 189,
+   "heat_broad_boxes": 308,
+   "ppe_boxes": 94,
+   "ppe_imgs": 94
+  },
+  "chemeq25_v3_clean": {
+   "total_boxes": 6878,
+   "Spirit_Lamp_boxes": 242,
+   "Spirit_Lamp_imgs": 242,
+   "container_ish_boxes": 4628
+  },
+  "chemeq25_v3_clean_test_nodup": {
+   "total_boxes": 607,
+   "Spirit_Lamp_boxes": 19,
+   "Spirit_Lamp_imgs": 19
+  },
+  "augmentation_candidates": {
+   "accepted_images": 356,
+   "accepted_boxes": 1876,
+   "rejected_images": 164,
+   "accepted_heat_only": {
+    "alcohol_lamp": 1
+   },
+   "note": "no accepted heating_mantle/hot_plate/bunsen_burner/muffle_furnace/oven/water_bath; accepted boxes are containers (sand_core_funnel 84, spatula 141, narrow_mouth_bottle 164, volumetric_flask 449, conical_flask 214, beaker 168, ...)"
+  }
+ },
+ "no_box_image_dirs": {
+  "real_ehs_curated": {
+   "images": 45,
+   "txt_files": 0
+  },
+  "real_ehs_upc_2025": {
+   "images": 21,
+   "txt_files": 0
+  },
+  "real_ehs_blind_v2_candidates": {
+   "images": 147,
+   "txt_files": 0
+  },
+  "commons_lab_candidates": {
+   "images": 341,
+   "txt_files": 0
+  },
+  "commons_lab_incident_candidates": {
+   "images": 118,
+   "txt_files": 0
+  },
+  "commons_lab_risk_candidates": {
+   "images": 202,
+   "txt_files": 0
+  },
+  "synthetic_risk_round2": {
+   "images": 43,
+   "txt_files": 0
+  },
+  "synth": {
+   "images": 49,
+   "txt_files": 0
+  },
+  "web_raw": {
+   "images": 35,
+   "txt_files": 0
+  },
+  "web_video": {
+   "images": 3,
+   "txt_files": 0
+  },
+  "dev": {
+   "images": 1,
+   "txt_files": 0
+  }
+ },
+ "raw_sources_on_disk": [
+  {
+   "id": "cald",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\raw\\cald\\CLAD",
+   "images": 2246,
+   "boxes_xml_objects": 5518,
+   "classes": 21,
+   "license": "CC BY 4.0 (Zenodo 7919476)",
+   "status": "already converted into unified_v2 (build_unified.py)"
+  },
+  {
+   "id": "ctg2",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\raw\\ctg2\\CTG2.0",
+   "train_imgs": 3028,
+   "val_imgs": 729,
+   "classes": 23,
+   "license": "AFL-3.0 (Zenodo 21451321)",
+   "status": "already converted into unified_v2; raw extracted"
+  },
+  {
+   "id": "chemeq25",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\raw\\chemeq25*",
+   "images": 4599,
+   "classes": 25,
+   "license": "CC BY 4.0 (Mendeley v5/v3; Figshare/Roboflow v8)",
+   "status": "already converted; clean version in data/chemeq25_v3_clean"
+  },
+  {
+   "id": "heinsight4_vessel",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\raw\\heinsight4\\HeinSight4_vessel_dataset_20250115",
+   "classes": "vessel detection",
+   "license": "CC BY 4.0 (Zenodo 15605098)",
+   "status": "already used in build_unified.py; 13,049 files in folder; zips 3.1GB"
+  },
+  {
+   "id": "heinsight4_chemical",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\raw\\heinsight4\\HeinSight4_chemical_dataset",
+   "license": "CC BY 4.0",
+   "status": "chemical-phase classification (not object boxes); local classifier models/heinsight_chemical.pt 52MB"
+  },
+  {
+   "id": "chemist_eye",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\external\\chemist_eye\\Datasets",
+   "images": 400,
+   "license": "Apache-2.0 (chemist_eye repo, Zenodo 19206709)",
+   "status": "400 jpg only in E_NOT_CLASSIFIED/ANDING_NOT_CLASSIFIED/0|1 folders; no bbox labels found locally; classification/folder only"
+  },
+  {
+   "id": "labpics_medical",
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\external\\labpics\\LabPicsMedical.zip",
+   "images": 2000,
+   "license": "CC0-1.0 per HF FlyingFrog/LabPics card (original site terms not checked)",
+   "status": "local 267.8MB zip; converted subset labpics_medical_yolo (507 imgs/1082 boxes); v11 merge negative"
+  },
+  {
+   "id": "labpics_chemistry_hf",
+   "path": "HF FlyingFrog/LabPics::LabPicsChemistry.zip",
+   "images": 6000,
+   "size_bytes": 3917445796,
+   "license": "CC0-1.0 per HF card",
+   "status": "NOT downloaded; instance segmentation maps, needs mask->YOLO conversion"
+  }
+ ],
+ "local_weights": [
+  {
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\lab_items_yolo.pt",
+   "bytes": 219953263,
+   "classes": 90,
+   "meta": "mAP50 0.916, mAP50_95 0.737, P 0.891, R 0.885, class_count 90, data unified_v3_balanced/data.yaml, weights runs/lab_yolo26m_v3/weights/best.pt",
+   "sha256_prefix": "6E192BCFF74B2AF0",
+   "note": "byte-identical to D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v3\\weights\\best.pt; its training dataset unified_v3_balanced is absent; parent unified_v3 present"
+  },
+  {
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\chemeq25_yolo11n.pt",
+   "bytes": 26646637,
+   "classes": 25,
+   "note": "ChemEq25 25-class specialist; source reports/chemeq25/yolo11n_clean/weights/best.pt is 26,651,235 bytes (not byte-identical)"
+  },
+  {
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+   "bytes": 5613764,
+   "note": "base COCO YOLO11n"
+  },
+  {
+   "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\heinsight_chemical.pt",
+   "bytes": 52009878,
+   "note": "chemical-phase classifier (not boxes)"
+  },
+  {
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\lab_yolo26m_v13_clean_weak2_e10\\weights\\best.pt",
+   "bytes_mib": 42.2,
+   "note": "latest v13 90-class run on disk"
+  },
+  {
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\glassware_expert_yolo26m_v2_e10\\weights\\best.pt",
+   "bytes_mib": 42.0,
+   "note": "glassware expert v2"
+  },
+  {
+   "path": "D:\\XHHinfo\\datasets\\lab-yolo\\runs\\bottle_expert_yolo26m_e10\\weights\\best.pt",
+   "bytes_mib": 42.0,
+   "note": "bottle expert"
+  },
+  {
+   "path": "D:\\XHHinfo\\tmp\\yolov8s-worldv2.pt / yolov8m-worldv2.pt / yolov8l-worldv2.pt",
+   "sizes_mb": "24.7 / 54.6 / 89.9",
+   "note": "open-vocab YOLO-World weights already local; prior heat zero-shot results weak (see reports/fusion/a3_openvocab_heat_lowconf_sweep.md etc.)"
+  }
+ ],
+ "external_candidates": [
+  {
+   "id": "isfire4",
+   "name": "ISFire-4 (indoor fire/smoke, 4 classes)",
+   "url": "https://zenodo.org/records/23597694",
+   "license": "CC BY 4.0 (Zenodo metadata)",
+   "size": "157.4MB single Dataset_v1.zip",
+   "classes": [
+    "black smoke",
+    "blue fire",
+    "white-gray smoke",
+    "yellow-orange fire"
+   ],
+   "images": 7370,
+   "boxes": 11010,
+   "format": "YOLO txt",
+   "access": "HEAD https://zenodo.org/records/23597694/files/Dataset_v1.zip?download=1 -> 200, content-length 157,414,591",
+   "hf_note": "HF shahriar-5/ISFire-4 exists per record description but hf-mirror API 404 / page 401 in this session -> use Zenodo",
+   "confidence": "license/download high; lab-domain fit medium (indoor fire/smoke, not lab apparatus)"
+  },
+  {
+   "id": "fire_smoke_zenodo_22877126",
+   "name": "Fire & Smoke Dataset (dedup leakage-free merge of 3 corpora)",
+   "url": "https://zenodo.org/records/22877126",
+   "license": "CC BY 4.0",
+   "size": "2.38GB in 85 files (images_*.tar.gz.partNN)",
+   "classes": [
+    "fire",
+    "smoke"
+   ],
+   "images": 39542,
+   "boxes": 69473,
+   "splits": {
+    "train": [
+     27679,
+     47755
+    ],
+    "val": [
+     5932,
+     10279
+    ],
+    "test": [
+     5931,
+     11439
+    ]
+   },
+   "format": "YOLO",
+   "access": "Zenodo API metadata 200; partial file HEAD 200",
+   "confidence": "license/download high; big & general-domain; fallback/second flame source"
+  },
+  {
+   "id": "vertex_firesmoke",
+   "name": "Vertex-Test/FireSmokeDataset",
+   "url": "https://huggingface.co/datasets/Vertex-Test/FireSmokeDataset",
+   "license": "apache-2.0 (HF API cardData)",
+   "size": "~1.1GB usedStorage",
+   "classes": [
+    "fire",
+    "smoke"
+   ],
+   "format": "YOLO (Data/data.yaml: train ../train/images, val ../valid/images, test ../test/images; 2, 2)",
+   "access": "hf-mirror API 200; GET data.yaml 200",
+   "confidence": "license/download high; extra fire/smoke; domain fit medium"
+  },
+  {
+   "id": "yingjie_firesmoke",
+   "name": "YingjieCheng/FireSmokeDetDatasets",
+   "url": "https://huggingface.co/datasets/YingjieCheng/FireSmokeDetDatasets",
+   "license": "apache-2.0",
+   "size": "2.25GB (datasets.zip)",
+   "classes": "fire/smoke (unverified)",
+   "access": "HF API 200",
+   "confidence": "fallback only"
+  },
+  {
+   "id": "hb1204_ppe",
+   "name": "HB1204/PPE_Detection",
+   "url": "https://huggingface.co/datasets/HB1204/PPE_Detection",
+   "license": "cc-by-4.0 (card; data.yaml says Roboflow CC BY 4.0; project himanshu-bharati/ppe_dectection-dtt4q v4)",
+   "size": "256MB usedStorage; 3,089 image files + 3,089 labels (tree pagination)",
+   "classes": [
+    "Boots",
+    "Gloves",
+    "Goggles",
+    "Hardhat",
+    "NO-Gloves",
+    "NO-Goggles",
+    "NO-Hardhat",
+    "NO-Safety Vest",
+    "None",
+    "Person",
+    "Safety Vest"
+   ],
+   "format": "YOLO",
+   "access": "hf-mirror API 200; data.yaml 200",
+   "confidence": "license/download high; construction-domain PPE -> lab domain gap medium-low; gloves/goggles positives+negatives usable"
+  },
+  {
+   "id": "vincent_ppe",
+   "name": "VincentGOURBIN/ppe-detection",
+   "url": "https://huggingface.co/datasets/VincentGOURBIN/ppe-detection",
+   "license": "cc-by-4.0",
+   "size": "342MB; 3,715 imgs/labels",
+   "classes": [
+    "helmet",
+    "no-helmet",
+    "no-vest",
+    "person",
+    "vest"
+   ],
+   "access": "HF API 200",
+   "confidence": "hardhat/vest only; not lab goggles/coat -> low relevance"
+  },
+  {
+   "id": "chapian_ppe",
+   "name": "Chapian/PPE_detection",
+   "url": "https://huggingface.co/datasets/Chapian/PPE_detection",
+   "license": "CC BY 4.0 stated inside data.yaml; HF card license field None -> verify",
+   "size": "34.6MB; 202 imgs/labels",
+   "classes": [
+    "boots",
+    "gloves",
+    "hardhat",
+    "no_boots",
+    "no_gloves",
+    "no_hardhat",
+    "no_vest",
+    "person",
+    "vest"
+   ],
+   "access": "HF API 200",
+   "confidence": "small/ambiguous license tag -> low"
+  },
+  {
+   "id": "labpics",
+   "name": "FlyingFrog/LabPics (LabPics1+LabPics2)",
+   "url": "https://huggingface.co/datasets/FlyingFrog/LabPics",
+   "license": "cc0-1.0 (HF card)",
+   "size": "7.17GB total: LabPicsChemistry.zip 3.92GB (6,000 chem imgs), LabPicsV1.zip 2.96GB (3,000 imgs), LabPicsMedical.zip 0.28GB (2,000 imgs)",
+   "classes": "vessel types (Cup/Jar/Erlenmeyer/Separatory-funnel...) + material phases (Liquid/Foam/Suspension/Solid/Powder.../properties/relations); instance+semantic segmentation maps, NOT YOLO boxes",
+   "access": "hf-mirror API 200; HEAD LabPicsChemistry.zip 200 content-length 3,917,445,796; README 200",
+   "confidence": "license high; conversion cost high (mask->bbox + taxonomy mapping); local LabPicsMedical merge was negative -> stretch/low priority"
+  },
+  {
+   "id": "wangbo_slg",
+   "name": "wangbo66/YOLOv8-SLG-dataset",
+   "url": "https://huggingface.co/datasets/wangbo66/YOLOv8-SLG-dataset",
+   "license": "apache-2.0",
+   "size": "3.66GB; 2,011 files under Dateset + 6 video-class folders",
+   "classes": [
+    "24-well plate",
+    "6-well plate",
+    "Glass bowl",
+    "Square PVC container",
+    "White porcelain bowl"
+   ],
+   "access": "hf-mirror API 200",
+   "confidence": "lab plastic/glass tableware; only generic vessel-adjacent; low priority"
+  },
+  {
+   "id": "rabah_fire_weights",
+   "name": "rabahdev/fire-smoke-yolov8n",
+   "url": "https://huggingface.co/models/rabahdev/fire-smoke-yolov8n",
+   "license": "AGPL-3.0",
+   "size": "best.pt 6,229,802 bytes (downloaded to D:\\XHHinfo\\tmp\\datascout_r743\\rabahdev_fire_smoke_yolov8n_best.pt, sha256 b91633799ceb052c...)",
+   "classes": {
+    "0": "smoke",
+    "1": "fire"
+   },
+   "metrics_claimed": "D-Fire test mAP50 0.754 (README); verified torch ckpt names {0:'smoke',1:'fire'}",
+   "access": "hf-mirror GET 200",
+   "confidence": "download high; AGPL -> internal probe only; micro-trial had likely spurious fire detections -> low zero-shot reliability",
+   "micro_trial": {
+    "real_ehs_curated_45": "6/45 images have smoke/fire >=0.25",
+    "real_ehs_upc_2025_21": "3/21 images have fire: 03_clutter 0.75, 14_messy_desk 0.513, 19_bottle_no_label 0.595 (no GT; likely spurious)",
+    "note": "no GT; just a sanity probe; not an evaluation"
+   }
+  },
+  {
+   "id": "mfranzon_fire",
+   "name": "mfranzon/fire-smoke-yolov8",
+   "url": "https://huggingface.co/models/mfranzon/fire-smoke-yolov8",
+   "license": "AGPL-3.0",
+   "size": "6.26MB fire_smoke_yolov8.pt",
+   "access": "HF API 200",
+   "confidence": "AGPL -> internal probe only"
+  },
+  {
+   "id": "namdoji_fire",
+   "name": "Namdoji/fire-smoke-yolov8m",
+   "url": "https://huggingface.co/models/Namdoji/fire-smoke-yolov8m",
+   "license": "AGPL-3.0",
+   "size": "52.0MB best.pt",
+   "access": "HF API 200",
+   "confidence": "AGPL -> internal probe only"
+  },
+  {
+   "id": "castellano_fireweights",
+   "name": "touati-kamel/yolov8s-forest-fire-detection",
+   "url": "https://huggingface.co/models/touati-kamel/yolov8s-forest-fire-detection",
+   "license": "NO license declared on HF",
+   "size": "22.5MB",
+   "access": "HF API 200",
+   "confidence": "skip (license unclear)"
+  }
+ ],
+ "blocked_or_rejected": [
+  {
+   "name": "Roboflow: school-cresr/chem-apparatus",
+   "url": "https://universe.roboflow.com/school-cresr/chem-apparatus",
+   "license_snippet": "CC BY 4.0",
+   "images": 1356,
+   "classes_snippet": "Beaker, Bunsen Burner, Dropper, Forceps, Funnel (+ more unverified)",
+   "updated": "v1, 2024-04-29",
+   "blocked": "page 403 Cloudflare; dataset/1 403; dataset/1/download 403; api.roboflow.com/.../download 401; fresh browser tab = Cloudflare human check - stopped; no login/API key used"
+  },
+  {
+   "name": "Roboflow: trupti-satpute/glassware_detection",
+   "url": "https://universe.roboflow.com/trupti-satpute/glassware_detection",
+   "license_snippet": "CC BY 4.0",
+   "images": 434,
+   "classes_snippet": "bottle, beaker, burette, conical flask, round bottom flask",
+   "blocked": "same Roboflow block"
+  },
+  {
+   "name": "Roboflow: paridhi/distillation-3",
+   "url": "https://universe.roboflow.com/paridhi/distillation-3",
+   "license_snippet": "CC BY 4.0",
+   "images": 100,
+   "classes_snippet": "beaker, bunsen burner, condenser, conical flask, round bottom flask",
+   "blocked": "same"
+  },
+  {
+   "name": "Roboflow: project-whltk/ppe-saftey",
+   "url": "https://universe.roboflow.com/project-whltk/ppe-saftey",
+   "license_snippet": "CC BY 4.0",
+   "images": 598,
+   "classes_snippet": "Mask, Goggles, Full lab coat",
+   "blocked": "same"
+  },
+  {
+   "name": "Roboflow: data-science-c65ce/ppe-detection-psfbf",
+   "url": "https://universe.roboflow.com/data-science-c65ce/ppe-detection-psfbf",
+   "license_snippet": "CC BY 4.0",
+   "classes_snippet": "mask, full cover, goggle, hand gloves, head cap, lab coat, no goggle, no hand gloves, no head cap, no mark, shoe cover",
+   "images": "unverified",
+   "blocked": "same"
+  },
+  {
+   "name": "Roboflow: fire-detecation/fire-thermal-detection",
+   "url": "https://universe.roboflow.com/fire-detecation/fire-thermal-detection",
+   "license_snippet": "CC BY 4.0",
+   "classes_snippet": "fire, smoke",
+   "note": "thermal imagery; lab fit unclear; blocked",
+   "blocked": "same"
+  },
+  {
+   "name": "Roboflow: slipp/spill_detection",
+   "url": "https://universe.roboflow.com/slipp/spill_detection",
+   "license_snippet": "CC BY 4.0",
+   "images": 3461,
+   "classes_snippet": "Water, Person, Fall",
+   "verdict": "REJECT: pool/water-spill/person/fall domain, not lab chemical spill"
+  },
+  {
+   "name": "Roboflow: tinyyolo-pzznf/microwave-fwmmb",
+   "url": "https://universe.roboflow.com/tinyyolo-pzznf/microwave-fwmmb",
+   "license_snippet": "CC BY 4.0",
+   "classes_snippet": "person, hotplateOff, hotplateOn, microwaveOff, microwaveOn",
+   "verdict": "possible heat-state auxiliary; blocked"
+  },
+  {
+   "name": "HF TommyNgx/YOLOv10-Fire-and-Smoke-Detection",
+   "url": "https://huggingface.co/models/TommyNgx/YOLOv10-Fire-and-Smoke-Detection",
+   "license_snippet": "apache-2.0 (README)",
+   "size": "best.pt 64.1MB",
+   "classes": "Fire, Smoke (README)",
+   "blocked": "hf-mirror GET best.pt/config.json -> 403 'Access ... is restricted ... ask for access'; gated, no login"
+  },
+  {
+   "name": "HF keremberke/protective-equipment-detection",
+   "url": "https://huggingface.co/datasets/keremberke/protective-equipment-detection",
+   "license": "NONE in cardData",
+   "size": "10.51GB usedStorage; 6,473/3,570/1,935 imgs (README)",
+   "classes": "glove, goggles, helmet, mask, no_glove, no_goggles, no_helmet, no_mask, no_shoes, shoes",
+   "blocked": "license unclear -> not usable for merge; huge"
+  },
+  {
+   "name": "HF betasecond/jimei-fire-smoke-yolo-dataset",
+   "url": "https://huggingface.co/datasets/betasecond/jimei-fire-smoke-yolo-dataset",
+   "license": "NONE declared",
+   "size": "0.59GB; tree: 9,594 images, 2,401 labels (unequal)",
+   "classes": [
+    "Fire",
+    "Smoke"
+   ],
+   "blocked": "license missing + incomplete labels -> skip"
+  },
+  {
+   "name": "HF TaMduluza/fire_detection",
+   "url": "https://huggingface.co/datasets/TaMduluza/fire_detection",
+   "license": "mit",
+   "size": "98.2MB; 300 imgs; CSV annotations (not YOLO)",
+   "classes": "class 0 in CSV sample; unknown full classes",
+   "verdict": "MIT but needs CSV->YOLO conversion; 300 imgs only; lower priority than ISFire-4"
+  },
+  {
+   "name": "HF leeyunjai/yolo11-firedetect",
+   "url": "https://huggingface.co/models/leeyunjai/yolo11-firedetect",
+   "license": "NONE declared",
+   "size": "firedetect-11s.pt / firedetect-11x.pt",
+   "verdict": "license unclear -> skip"
+  },
+  {
+   "name": "HF YingjieCheng/FireSmokeDetDatasets",
+   "url": "https://huggingface.co/datasets/YingjieCheng/FireSmokeDetDatasets",
+   "license": "apache-2.0",
+   "size": "2.25GB datasets.zip",
+   "verdict": "fallback flame only"
+  },
+  {
+   "name": "local data/detect/labels legacy (10 cls, 555 files, 2,182 boxes)",
+   "blocked": "images missing; auto-prelabels unvalidated; only spill/bunsen/heating-mantle box counts remain; cannot use without recovery + review"
+  },
+  {
+   "name": "local chemeq25_clean",
+   "blocked": "only 77 boxes / 4,442 empty labels (broken); use chemeq25_v3_clean"
+  },
+  {
+   "name": "spill / food open data",
+   "blocked": "no usable lab chemical-spill box dataset or food box dataset found in light recon; spill legacy 35 boxes no images; Roboflow spill is water/pool; food only risk-level labels (web_labels food_or_drink 6 imgs, no boxes)"
+  }
+ ],
+ "top5_actionable": [
+  {
+   "rank": 1,
+   "option": "ChemEq25 (local) — re-add/oversample the clean subset v13 dropped; Spirit_Lamp -> alcohol_lamp + weak containers",
+   "source": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\chemeq25_v3_clean (Mendeley DOI 10.17632/zptphkynt6.5; Roboflow v8 https://universe.roboflow.com/dip-project-cktfe/chemistry-lab-apparatus-detn/dataset/8; Figshare 29110433)",
+   "license": "CC BY 4.0",
+   "size": "local 4,517 label files (139MB); 25 classes; 6,878 boxes; train 3,179 imgs/4,822 boxes; Spirit_Lamp 242 boxes/242 imgs (train 162); test_nodup 396 imgs/607 boxes (Spirit_Lamp 19)",
+   "how": "ChemEq25 is ALREADY a source of unified_v3 (3,138 train imgs/4,675 boxes prefixed base_chemeq_) but unified_v13_clean_weak2 keeps only 1,146 train imgs/1,620 boxes -> 1,992 imgs/3,055 boxes were dropped. Re-add/oversample the clean subset by CHEMEQ_MAP in scripts/build_unified.py; biggest dropped counts: conical_flask 211, glass_rod 198, calorimeter 186, burette_stand 180, round_bottom_flask 174, test_tube_holder 169, round_bottom_flask_2_neck 138, nessler_reagent_bottle 134, alcohol_lamp 133 (162 train in ChemEq25 vs 27 retained in v13), weighing_bottle 131, round_bottom_flask_3_neck 127, reagent_bottle 126, separatory_funnel 122, mortar_pestle 115, pipette 111, beaker 104, test_tube 104, funnel 99, wash_bottle 80, volumetric_flask 58, buchner_funnel 49, volumetric_pipette 37. First sample-review labels (v13 may have dropped them for quality); then mix selected clean images with photometric aug; keep test_nodup as sanity eval. This is zero-download, zero-conversion, CC BY 4.0.",
+   "download_verified": "local",
+   "confidence": "license/format/access high; gain medium (v13 cleaning reason/quality needs spot-check first; transfer to real EHS medium)"
+  },
+  {
+   "rank": 2,
+   "option": "ISFire-4 — new visible-flame class (indoor fire/smoke)",
+   "source": "https://zenodo.org/records/23597694 (Dataset_v1.zip)",
+   "license": "CC BY 4.0",
+   "size": "157.4MB; 7,370 imgs; 11,010 boxes; 4 classes: black smoke, blue fire, white-gray smoke, yellow-orange fire; YOLO",
+   "how": "Download zip (HEAD 200 verified). Map blue fire + yellow-orange fire -> one new `flame` class (append as class id 90; don't merge into alcohol_lamp). Keep smoke as optional `smoke` class or as hard negative; filter indoor non-lab images and cap ~1–2k flame imgs + ~500 smoke/background negatives; fine-tune 90+flame or train a separate flame head; evaluate on held-out A3 heat dev set before any claim.",
+   "download_verified": "Zenodo HEAD 200; hf-mirror 404/401 -> use Zenodo",
+   "confidence": "license/download high; domain fit medium; new-class mapping needs review"
+  },
+  {
+   "rank": 3,
+   "option": "Local rare-heat targeted augmentation + hard negatives (+ human heat boxes from heat_review_sheet_r743)",
+   "source": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2 (images/labels/train) + scripts/augment_weak_classes.py + data/augmentation_candidates precedent (review.csv); reports/fusion/heat_review_sheet_r743.{png,md,json} (8 heat-positive A3 images/GT10 for active user confirmation)",
+   "license": "composite (see local inventory)",
+   "size": "local; heat_core 260 boxes/195 imgs; rare non-alcohol_lamp heat = 42 boxes/42 imgs (bunsen 2, heating_mantle 12, hot_plate 14, muffle 10, oven 2, water_bath 1, vacuum_oven 1)",
+   "how": "Generate 4–6x photometric/geometric copies of the 42 rare-heat images (alcohol_lamp 218 boxes can be left as is, or +1.5x); human accept/reject like the 356/520 accepted container augmentations; add zero-heat lab images as hard negatives; mix only accepted copies. Separately, when the user answers heat_review_sheet_r743, record confirmed real-EHS heat bboxes (8 heat-positive images, GT10) into a small held-in train block (not val/blind). Existing augmentation_candidates has only 1 accepted alcohol_lamp box -> this is new work.",
+   "download_verified": "local",
+   "confidence": "execution high; gain medium (few unique sources -> overfit risk; validate)"
+  },
+  {
+   "rank": 4,
+   "option": "HB1204/PPE_Detection — goggles/gloves positives + NO-goggles/NO-gloves negatives",
+   "source": "https://huggingface.co/datasets/HB1204/PPE_Detection",
+   "license": "CC BY 4.0",
+   "size": "256MB; 3,089 imgs/labels; 11 classes: Boots, Gloves, Goggles, Hardhat, NO-Gloves, NO-Goggles, NO-Hardhat, NO-Safety Vest, None, Person, Safety Vest; YOLO",
+   "how": "Download via hf-mirror. Select Gloves/Goggles/NO-Gloves/NO-Goggles (+ maybe Person as context), remap to gloves/goggles/no_gloves/no_goggles or map positives to existing gloves/goggles; construction-domain hard negatives; cap/balance so lab data stays majority; evaluate on v13 val + lab PPE probes. Do NOT mix Boots/Hardhat/Vest into lab taxonomy.",
+   "download_verified": "HF API/data.yaml 200",
+   "confidence": "license/download high; domain gap medium-low; only PPE, not heat/container"
+  },
+  {
+   "rank": 5,
+   "option": "Vertex-Test/FireSmokeDataset (Apache-2.0) as second flame source; rabahdev fire-smoke weights (AGPL-3.0) for zero-shot sanity only",
+   "source": "https://huggingface.co/datasets/Vertex-Test/FireSmokeDataset ; https://huggingface.co/models/rabahdev/fire-smoke-yolov8n",
+   "license": "Apache-2.0 (data) / AGPL-3.0 (weights, internal-only)",
+   "size": "data ~1.1GB, classes fire/smoke (Data/data.yaml); weights 6.2MB (downloaded & verified: {0:smoke,1:fire})",
+   "how": "If ISFire-4 flame subset too small, add Vertex-Test fire images (cap, dedupe against ISFire-4). For weights: run conf sweep on the existing 43-image heat dev set & real EHS pool only as a diagnostic; our 45+21 micro-trial gave 6/45 and 3/21 images with smoke/fire >=0.25 incl suspicious 0.75 on clutter -> do not default; do not merge AGPL weights.",
+   "download_verified": "yaml 200; rabahdev best.pt GET 200 (micro-trial done); Vertex images not downloaded",
+   "confidence": "data license/download high; weights low reliability"
+  }
+ ],
+ "conditional_blocked_high_value": [
+  {
+   "name": "Roboflow Chem Apparatus (1,356 imgs, CC BY 4.0, incl Bunsen Burner/Beaker/Dropper/Forceps/Funnel)",
+   "why_high": "best single target for bunsen_burner + container variety; if a human exports YOLOv8 zip, review license + dedupe against ChemEq25, map classes, then add. Requires Roboflow account/API key export (403/401 here)."
+  },
+  {
+   "name": "Roboflow Distillation-3 (100 imgs, CC BY 4.0; bunsen burner, beaker, condenser, conical flask, round bottom flask)",
+   "why_high": "small, directly relevant bunsen burner boxes; same blocked access."
+  },
+  {
+   "name": "Roboflow glassware_detection (434 imgs, CC BY 4.0; bottle, beaker, burette, conical flask, round bottom flask)",
+   "why_high": "container supplement; same blocked access; incremental value over existing container data likely modest."
+  },
+  {
+   "name": "Roboflow PPE saftey (598 imgs, CC BY 4.0; Mask, Goggles, Full lab coat)",
+   "why_high": "lab-domain PPE better fit than HB1204; blocked."
+  }
+ ],
+ "low_priority_or_rejected": [
+  {
+   "name": "LabPics Chemistry (CC0, 6,000 imgs, 3.9GB, seg masks only)",
+   "why_low": "needs mask->bbox + taxonomy mapping (lab vessel types differ); local LabPics Medical merge was negative (v11 val 0.578 vs baseline); 1–2 days conversion with low expected ROI; stretch only."
+  },
+  {
+   "name": "Fire & Smoke Dataset Zenodo 2.38GB",
+   "why_low": "large general-domain; only if ISFire-4/Vertex insufficient; CC BY 4.0 so allowed."
+  },
+  {
+   "name": "VincentGOURBIN/ppe-detection (3,715 imgs)",
+   "why_low": "construction helmet/vest; not goggles/lab coat."
+  },
+  {
+   "name": "wangbo66/YOLOv8-SLG-dataset (3.66GB)",
+   "why_low": "well plates/glass bowls/PVC containers; not our classes; low priority."
+  },
+  {
+   "name": "YOLO-World / zero-shot heat",
+   "why_low": "already tried: 1/10 full, 2/10 tiles2x2, 0/35 zero-heat FP imgs; tiled lab_items/chemeq25 0/10; VLM verifier 0 true/6 false/5 unclear; stop relying on zero-shot."
+  },
+  {
+   "name": "TaMduluza/fire_detection (300 imgs, MIT)",
+   "why_low": "CSV annotations need conversion; small; use only if extra flame needed."
+  }
+ ],
+ "suggested_mix": {
+  "heat": {
+   "goal": "raise true heat-source object boxes from 260 (v13, 195 imgs) to ~1,000–1,500 boxes with ≥300 unique/acceptable heat images; add explicit flame class only if approved",
+   "base": "unified_v13_clean_weak2 train (8,346 imgs/16,419 boxes)",
+   "proposed_components": [
+    {
+     "source": "v13 base + heat oversample",
+     "boxes": "260 base",
+     "share_note": "keep as base; oversample images containing heat_core via WeightedRandomSampler or duplicate ~1.5–2x (max 2x) for alcohol_lamp/heating_mantle/hot_plate/bunsen/muffle"
+    },
+    {
+     "source": "ChemEq25 v3_clean clean subset dropped by v13 (CHEMEQ_MAP: Spirit_Lamp -> alcohol_lamp etc.)",
+     "boxes": "net-new vs v13: 1,992 train imgs/3,055 boxes incl alcohol_lamp +133 (162 in ChemEq25 vs 27 retained), conical_flask +211, round_bottom_flask +174, reagent_bottle +126; optional 1–2x photometric aug on top",
+     "role": "biggest zero-download heat+container refill; already CC BY 4.0 and mapped; spot-check label quality before readd"
+    },
+    {
+     "source": "local rare-heat photometric aug (42 imgs -> 4–6x accepted subsets)",
+     "boxes": "168–252 candidate boxes -> ~120–200 accepted",
+     "role": "only practical current source for hot_plate/heating_mantle/bunsen_burner/muffle/oven"
+    },
+    {
+     "source": "ISFire-4 flame/smoke (filtered indoor; cap)",
+     "boxes": "e.g. 1,000–1,500 flame boxes from ~800–1,000 imgs + 300–500 smoke/background negatives",
+     "role": "new `flame` class id 90 OR separate flame module; do not conflate with appliance classes"
+    },
+    {
+     "source": "new human heat bboxes from heat_review_sheet_r743 (8 heat-positive A3 images, GT10) + real_ehs_curated/upc if boxes confirmed",
+     "boxes": "small (10 GT on 8 imgs -> only a few authoritative boxes); use as gold held-in examples + separate diagnostic, not as bulk training",
+     "role": "real-domain heat / active anchor; don't dilute with 1,000 synthetic copies"
+    },
+    {
+     "source": "hard negatives from zero-heat lab images (A3 zero-heat 35 imgs + curated normal scenes)",
+     "boxes": "0 (negatives)",
+     "role": "reduce false heat triggers; only train-stage negatives, not new class"
+    },
+    {
+     "source": "Conditional Roboflow Chem Apparatus + Distillation-3 (if exported)",
+     "boxes": "1,356 + 100 imgs; bunsen burner counts unknown",
+     "role": "only if a human can export; else omitted"
+    }
+   ],
+   "day_plan": "D1: download ISFire-4(157MB)+parse/validate; make rare-heat image list; D2: generate & review heat photometric aug + ChemEq25 mapping/oversample + ISFire-4 flame subset; assemble candidate v14 heat mix; D3: train/ablate same budget vs v13 on val + heat dev (43 imgs) (no blind); D4: error analysis, adjust; report gaps only, no acceptance claims.",
+   "guardrails": [
+    "keep val/test & blind untouched",
+    "no new vocab except approved `flame`/`smoke`; map Spirit_Lamp exactly",
+    "check duplicate/leak against v13 train & ChemEq25 test_nodup",
+    "ablation vs v13 baseline before promotion"
+   ]
+  },
+  "container": {
+   "goal": "do NOT add generic glassware volume; improve real-EHS container recall/precision & label quality",
+   "base": "v13 base container_family 21,233 boxes incl generic vessel 8,730; bottle_expert_v1 (1,679 boxes/8 cls) & glassware_expert_v2 (9,709 boxes/23 cls) already exist",
+   "proposed_components": [
+    {
+     "source": "real_ehs_curated (45) + real_ehs_upc_2025 (21) + commons candidates (no boxes) — human bbox confirmation",
+     "role": "highest value for real EHS container/everyday objects; use existing bbox confirmation UI; no blind sets",
+     "boxes": "currently 0 boxes -> target ~120–200 confirmed boxes on ~40–60 real images (estimate; depends on human time)"
+    },
+    {
+     "source": "ChemEq25 v3_clean clean subset dropped by v13 (1,992 imgs/3,055 boxes incl conical_flask +211, RBF +174, test_tube +104, beaker +104, reagent_bottle +126, separatory_funnel +122, pipette +111)",
+     "role": "re-add/oversample only the weak real-relevant container classes after spot-checking label quality; use test_nodup (396 imgs/607 boxes) as external-style eval; map names via CHEMEQ_MAP (Round_Bottom_Flask..., Volumetric_Pipet etc.)"
+    },
+    {
+     "source": "Roboflow Chem Apparatus + glassware_detection (if exported)",
+     "role": "conditional only; after export screen classes to our 90-class vocab; dedupe; expected incremental value modest."
+    },
+    {
+     "source": "LabPics Chemistry (CC0, 3.9GB, 6,000 imgs)",
+     "role": "stretch only: segmentation->bbox conversion; previous LabPics Medical merge was negative; do not spend >1 day unless val signal"
+    }
+   ],
+   "avoid": [
+    "wholesale LabPics/ChemistEye/generic glassware merges (v10/v11 precedent: no promotion)",
+    "new container synonyms",
+    "adding unlabeled images as pseudo-labels without review"
+   ]
+  },
+  "ppe": {
+   "goal": "fill PPE boxes (199 boxes/130 imgs in v13) if 4-day scope includes PPE",
+   "components": [
+    "HB1204/PPE_Detection Gloves/Goggles/NO-Gloves/NO-Goggles (CC BY 4.0, 3,089 imgs) — add remapped subset; construction-domain negatives",
+    "conditional: Roboflow PPE saftey (598 imgs lab coat/goggles/mask) or data-science ppe-detection if export possible"
+   ],
+   "caution": "Do not claim lab performance from construction-domain data; evaluate on lab PPE dev."
+  }
+ },
+ "micro_trial": {
+  "what": "rabahdev/fire-smoke-yolov8n best.pt (AGPL-3.0, 6,229,802 bytes, sha256 b91633799ceb052c..., classes {0:'smoke',1:'fire'}) inference, conf 0.25, iou 0.5, imgsz 640, CPU; no GT labels used",
+  "results": {
+   "real_ehs_curated": "6/45 imgs with detection: ehs_002 smoke .509, ehs_003 smoke .402, ehs_012 smoke .332, ehs_020 fire .316+smoke .251, ehs_034 smoke .373, ehs_042 smoke .401",
+   "real_ehs_upc_2025": "3/21 imgs with detection: 03_clutter.png fire .75+smoke .373+fire .325, 14_messy_desk.png fire .513, 19_bottle_no_label.png fire .595"
+  },
+  "caveat": "No ground truth for these images; detections are NOT accuracy claims; suspicious fire detections on non-fire-named scenes indicate low precision risk; do not use as default."
+ },
+ "artifacts_in_tmp": [
+  "D:\\XHHinfo\\tmp\\datascout_r743\\inventory.py",
+  "inventory_raw.json",
+  "fire_weight_trial.json",
+  "rabahdev_fire_smoke_yolov8n_best.pt (6.2MB, AGPL-3.0, internal probe only)",
+  "rabahdev_README.md"
+ ],
+ "handoff": [
+  "Re-generate unified_v3_balanced from unified_v3 if exact original training split is needed: D:\\XHHinfo\\datasets\\lab-yolo\\scripts\\balance_dataset.py (seed 42; --min-instances 50 --vessel-max 3000; log counts in notes/balance_dataset.log; train 13,044/val 3,098/test 1,074; do NOT overwrite anything).",
+  "If Roboflow export is possible, get Chem Apparatus + Distillation-3 + glassware_detection + PPE saftey; else skip.",
+  "No acceptance claims; blind_v1/v2 untouched."
+ ]
+}

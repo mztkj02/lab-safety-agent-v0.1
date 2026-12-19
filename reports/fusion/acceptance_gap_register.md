@@ -117,3 +117,5 @@
 - **19:05 object GT v1+GT245**：12图40提案→确认36/拒4，missing15，GT51；precision90.0%/recall70.59%；GT245：V2 P92.94/R64.49/F1.7614；切块full+2x2 F1.7443；full+3x3 R76.73/F1.7983；COCO-s640 R48.16；ms R63.67/P96.89；非独立/无bbox IoU/非验收。
 
 - **19:10 双路异步原型**：3真视频快路10.04FPS/0丢帧（并发p50 57–59ms，+8–16ms）；慢路每1s+场景变化21/21完成、覆盖100%、p50319–335ms；burst丢25 latest-wins；timeout21/21回退；证据119条；原型/非默认/无accuracy/非验收。
+
+- **19:05 数据侦察**：本地90类数据在D:\XHHinfo\datasets\lab-yolo\unified_v*；v13 heat_core仅260框/195图（alcohol_lamp218，无flame）；ChemEq25有3055框被弃可回加（alcohol_lamp+133）；ISFire-4 CC BY4.0 157MB 7370图11010框可下；rabahdev零样本不可靠；Roboflow被挡；Top5行动见data_scout_r743.md。已开task83热源专项训练pilot。
