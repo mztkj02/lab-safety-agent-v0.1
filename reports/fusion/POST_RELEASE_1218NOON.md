@@ -245,3 +245,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 17:45–18:00 round731 收口：干净worktree复验 + 阶段简报
 - 最新HEAD `e0f8757` 干净worktree全量：**1917 passed / 3 skipped / 2 xfailed, exit0**（54.2s）→ 提交历史可复现可回滚（无脏文件依赖）；主树full曾1918 passed/2 skipped/2 xfailed（新增仅scripts/reports，无tests/src改动）。
 - 新增 `reports/fusion/round731_status_brief.md`：一页汇总当前最佳证据（A3 45/45、容器R最高76.76%切块等）、FPS/掉帧取舍、所有负结果/护栏、盲测/blind_v2边界、阻塞与下一步。**整体仍NO-GO**；未达验收/未mark complete。
+
+
+## 17:55–18:10 V2框AI预审：10个unclear上采样2.5×重审
+- 对24框预审中unclear10框做2.5×Lanczos上采样（JPEG）同prompt重问CommandCode V4.1 Flash：10/10 ok parse；新结果true1(#16 b8)、false1(#41 b2粉红塑料袋)、unclear8。
+- 合并24框：**true13 / false3 / unclear8** → 清晰可判16框valid **13/16=81.25%**（≥80%）；**全体24框valid 13/24=54.17%**（8仍低清unclear）。→仍**不能宣称“validity≥80%”全eligible**；AI预审≠人审；必须用户bbox确认V2小表。V2容器计数Go三子项保持，heat/validity/独立验证未达→整体NO-GO；不训练/不改默认。
+- 产物 `v2_bbox_upscale_followup.py` + `v2_bbox_semantic_upscale_followup.json/.md` + work/upscaled（10 jpg）；原 `v2_bbox_semantic_ai_audit`不变（无人工金标）。
