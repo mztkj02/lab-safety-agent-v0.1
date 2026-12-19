@@ -1,0 +1,225 @@
+{
+  "schema": "kimi-missing-bbox-lowconf-second-pass-r755-v1",
+  "reviewer": "kimi-k3.1-pro",
+  "review_round": "r755",
+  "review_date": "2026-12-20",
+  "user_authorized": true,
+  "ai_second_pass_not_human_gt": true,
+  "not_acceptance": true,
+  "reviewed_box_count": 10,
+  "coordinate_space": "original-image pixels, xyxy",
+  "confidence_semantics": "reviewed_confidence is confidence in the review decision; for remove it is confidence that the candidate is unsupported or duplicate, not confidence that it is a positive container.",
+  "visual_evidence": {
+    "originals_read_with_read_image": true,
+    "overlays_read_with_read_image": [
+      "reports/fusion/kimi_missing_bbox_overlay_human12_r749.png",
+      "reports/fusion/kimi_missing_bbox_overlay_kimi5_r749.png"
+    ],
+    "clean_and_boxed_crops_read_with_read_image": true,
+    "crop_scale": "4x for every candidate; additional same-image context crops at 3x or 4x",
+    "temporary_crop_directory": "D:/XHHinfo/tmp/missingbox_lowconf_r755"
+  },
+  "reviews": [
+    {
+      "contact_index": "#41",
+      "box_id": "AI-M1",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "original_bbox_xyxy": [5, 187, 70, 237],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "remove",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "high",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "4x clean/boxed crop shows a broad crumpled transparent flexible sheet with many irregular folds. No stable rim, neck, shoulder, base or cup wall is visible; the orange round object sits just to the right and is not part of this candidate.",
+      "reason": "The region is part of the large transparent bag/wrapper on the lower-left table, not a visually supported independent rigid or semi-rigid container. The historical reported missing count is not visual proof."
+    },
+    {
+      "contact_index": "#37",
+      "box_id": "AI-M3",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "original_bbox_xyxy": [122, 82, 142, 112],
+      "original_confidence": "med",
+      "original_certainty": "unclear",
+      "review_decision": "remove",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "high",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "The boxed 4x crop falls on the large jug's front-left transparent wall, dark/green printed mark and red-white lower band. Those features continue outside M3 into AI-M1; no separate tiny cap, neck or base appears.",
+      "reason": "This is a duplicate/local patch of AI-M1, the large red-cap jug, rather than a separate bottle. The small red/blue objects farther left are outside the proposed box and do not rescue its boundaries."
+    },
+    {
+      "contact_index": "#37",
+      "box_id": "AI-M4",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "original_bbox_xyxy": [90, 109, 239, 170],
+      "original_confidence": "med",
+      "original_certainty": "unclear",
+      "review_decision": "keep",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "med",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "A separate foreground shallow transparent green-rimmed dish/bowl is visible, with a continuous elliptical rim, concave interior and near side wall. Its rear rim passes in front of the jug and yellow-liquid bottle.",
+      "reason": "The physical object is real and not a duplicate of AI-M1/AI-M2, but its very shallow plate/dish form leaves target-container taxonomy unresolved. Keep only as a weak candidate pending a human scope decision; the box includes some surrounding table/shadow but is not adjusted without a tighter unambiguous boundary."
+    },
+    {
+      "contact_index": "#40",
+      "box_id": "AI-M1",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "original_bbox_xyxy": [391, 190, 429, 222],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "remove",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "high",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "Same-image context crop shows M1 inside confirmed C1=[392.2,164.5,439.2,258.8], over the upper portion of the left gold gift box/tin. The dark/red patches connect to the top contents/lid area and transparent bag reflections; there is no second complete rear box outline.",
+      "reason": "Likely a duplicate of the upper part of C1 plus packaging/contents, not an additional small box or tin. IoU with C1 is 0.2634 and the visual continuity supports removal rather than a second object."
+    },
+    {
+      "contact_index": "#40",
+      "box_id": "AI-M2",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "original_bbox_xyxy": [433, 190, 480, 221],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "remove",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "high",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "M2 lies inside confirmed C2=[433.4,164.5,493.6,251.7], across the right gold box's upper rim and dark top object. Its horizontal edge is the same gold box rim, while red marks and pale vertical lines belong to printed/transparent packaging.",
+      "reason": "No independent rear container boundary is visible; this duplicates C2's top/lid/contents and bag reflections. IoU with C2 is 0.2745. The transparent outer gift bag is not counted."
+    },
+    {
+      "contact_index": "#01",
+      "box_id": "AI-M4",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "original_bbox_xyxy": [143, 188, 183, 298],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "uncertain",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "low",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "The 4x and context crops show a narrow dark vertical form between AI-M3 and the clear AI-M5 bottle, with bag folds crossing it. A separate cap/shoulder/base cannot be traced continuously; the lower pale area may be a rear label or the left edge of M5's label.",
+      "reason": "A partly occluded rear bottle remains possible, but the visible edges can also be explained by M3/M5 boundaries and transparent-bag reflection. Overlap with M3 is 0.1639 and with M5 is 0.1553; retain as unresolved, not as a positive box."
+    },
+    {
+      "contact_index": "#01",
+      "box_id": "AI-M6",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "original_bbox_xyxy": [190, 184, 228, 319],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "remove",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "high",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "The boxed/context crop shows the left part of M6 covering the same clear bottle and white label already enclosed by AI-M5=[169,211,211,322]. The right part is transparent bag wall and the pale cabinet side; no second cap, neck or independent base is visible.",
+      "reason": "This is predominantly M5's right side plus packaging/cabinet edges, not another bottle. M5/M6 IoU is 0.3014 and the visual evidence supports duplicate removal."
+    },
+    {
+      "contact_index": "#39",
+      "box_id": "AI-M5",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "original_bbox_xyxy": [134, 150, 165, 183],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "uncertain",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "low",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "Behind confirmed blue cup C5 and immediately left of metal pot AI-M4 are translucent horizontal/vertical highlights and several narrow upright rods. The proposed box has no complete independent mouth, side walls and base; some highlights continue into M4 or the support apparatus.",
+      "reason": "A small glass container behind C5 is plausible, but a stand, utensils, M4's left rim and reflections are competing explanations. It overlaps C5 by IoU 0.1067 and M4 by 0.1315; independence and container status remain unresolved."
+    },
+    {
+      "contact_index": "#17",
+      "box_id": "AI-M1",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "original_bbox_xyxy": [181, 163, 204, 269],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "adjust",
+      "reviewed_bbox_xyxy": [180, 177, 207, 270],
+      "reviewed_confidence": "med",
+      "reviewed_container_certainty": "yes",
+      "evidence": "The 4x/context crop shows a smaller white cap and transparent neck/body immediately left of the taller confirmed C1 bottle. Two distinct caps and two vertically separated bottle silhouettes are visible; the smaller bottle's lower body disappears into the red outer packaging.",
+      "reason": "This supports a separate narrow bottle rather than only C1's reflection. The original top at y=163 includes the taller neighboring cap/background, so move the top to y=177 and slightly widen the visible-body estimate; the occluded bottom remains approximate. C1 overlap is expected from occlusion, not proof of duplication."
+    },
+    {
+      "contact_index": "#17",
+      "box_id": "AI-M5",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "original_bbox_xyxy": [336, 0, 360, 45],
+      "original_confidence": "low",
+      "original_certainty": "unclear",
+      "review_decision": "remove",
+      "reviewed_bbox_xyxy": null,
+      "reviewed_confidence": "high",
+      "reviewed_container_certainty": "unclear",
+      "evidence": "The 4x crop contains the rear shelf's dark horizontal gap, pale equipment/shelf edges and the upper-left centrifuge housing. No coherent transparent bottle/jar rim, neck, side walls or base is visible inside the proposed box.",
+      "reason": "The candidate is unsupported and likely misread shelf/test-tube-rack/centrifuge structures as a container. Remove rather than estimating an invisible object at the image boundary."
+    }
+  ],
+  "per_image_notes": [
+    {
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "notes": "AI-M1 does not overlap the three confirmed containers; it is part of the large crumpled transparent bag on the table. No replacement missing container is localized by this second pass."
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "notes": "AI-M3 is a local duplicate of AI-M1. AI-M4 is a separate foreground shallow dish/bowl, with projection overlap against AI-M1/AI-M2 but not the same physical object; whether that dish is in taxonomy remains a human scope question."
+    },
+    {
+      "contact_index": "#40",
+      "image": "ehs_040_nefu_20250429_p04_009.jpeg",
+      "notes": "Both candidates lie within confirmed C1/C2 and visually track those gold boxes' top/lid/contents plus transparent gift-bag reflections. They should not be counted as two extra rear containers."
+    },
+    {
+      "contact_index": "#01",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "notes": "AI-M4 remains ambiguous between an occluded rear bottle and adjacent M3/M5/bag edges. AI-M6 duplicates M5's right side and bag/cabinet boundaries. Upper confirmed C1/C2 are unrelated to these lower-shelf candidates."
+    },
+    {
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "notes": "AI-M5 touches confirmed blue cup C5 and metal pot M4 in projection. Transparent highlights/uprights do not establish a separate complete vessel; stand/utensils, pot rim and reflections remain possible. No automatic count increase is supported."
+    },
+    {
+      "contact_index": "#17",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "notes": "AI-M1 has a separate small cap left of C1 and is adjusted, while C1 overlap is occlusion-related. AI-M5 has no visible container structure and is removed. The previously noted candidate box 6 duplicate of C1 is not revived."
+    }
+  ],
+  "summary": {
+    "review_decision_counts": {
+      "keep": 1,
+      "adjust": 1,
+      "remove": 6,
+      "uncertain": 2
+    },
+    "reviewed_confidence_counts": {
+      "high": 6,
+      "med": 2,
+      "low": 2
+    },
+    "reviewed_container_certainty_counts": {
+      "yes": 1,
+      "unclear": 9
+    },
+    "keep_list": ["#37 AI-M4 (shallow dish/bowl; taxonomy unclear)"],
+    "adjust_list": ["#17 AI-M1 -> [180,177,207,270]; med/yes"],
+    "remove_list": ["#41 AI-M1", "#37 AI-M3", "#40 AI-M1", "#40 AI-M2", "#01 AI-M6", "#17 AI-M5"],
+    "uncertain_list": ["#01 AI-M4", "#39 AI-M5"],
+    "positive_candidate_note": "Only #17 AI-M1 receives reviewed_container_certainty=yes. Keep/uncertain items remain weak candidates, not accepted positives. Remove confidences express removal confidence."
+  },
+  "caveats": [
+    "This is a Kimi AI second-pass visual review, not human gold annotation and not bbox acceptance.",
+    "No object GT, v3, CSV, default, blind or gold file was changed; these are recommendations only.",
+    "Original low-confidence/unclear boxes remain pending human or independent confirmation; this same-model review is not independent ground truth.",
+    "Do not automatically delete, merge or promote boxes in GT from this report. In particular #37 AI-M4 needs a taxonomy decision, and #01 AI-M4/#39 AI-M5 need independent visual confirmation.",
+    "Occluded lower boundaries and the adjusted #17 AI-M1 box remain approximate. Overlap alone was not used as proof of duplication; visual continuity and absence of independent structure were required."
+  ]
+}

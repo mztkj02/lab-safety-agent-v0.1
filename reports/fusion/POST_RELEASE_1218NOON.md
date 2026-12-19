@@ -668,3 +668,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 01:40–01:55 容器微调pilot v4（human12 + UPC21 AI弱框 → Kimi5 val；诊断；Lead）
 - `scripts/container_pilot_v4_r755.py` + `container_pilot_v4_r755.json/.md`：同v3配置 yolo11n/AdamW lr0.001/batch2/imgsz512/workers0/threads4；train=human_only_12人工36框 + real_ehs_upc_2025 Kimi容器框（certainty=yes & confidence high/med）100框/20图 → **32图136框**；val=Kimi5 17框（同v3，AI复核/V2循环非独立）；RAM start3.66→end3.28GB；elapsed25.6s，7 epochs早停。
 - **结果：mAP50 0.2216 / mAP50-95 0.1389 / P 0.4806 / R 0.2941**；对比v3（human12 only：mAP50 .3473/P.1121/R.5882）→ **mAP50更低、P大幅提高、R大幅下降**（F1约.365 vs v3约.188）；混入UPC AI弱框致更保守、偏精确但召回掉，mAP更差，**诊断性负结果/不稳健，不采用/不改默认**；需要更多真实人工EHS对象框+独立验证。
+
+
+## 01:45–02:00 Kimi二次复核对象GT 10个low/unclear missing框（task-128；kimicode-missingbox-review-r755）
+- `kimi_missing_bbox_lowconf_review_r755.json/.md`：10/10候选看原图+4x裁剪+邻框关系；**keep1**（#37 AI-M4 浅盘/碗实体存在但容器口径仍unclear）、**adjust1**（#17 AI-M1→[180,177,207,270], med/yes）、**remove6**（#41 M1；#37 M3；#40 M1/M2；#01 M6；#17 M5；理由：软包装袋/大壶局部重复/confirmed金盒顶部重复/瓶侧重复/架体设备误检）、**uncertain2**（#01 M4、#39 M5）。
+- 复核后confidence high6/med2/low2；certainty yes1/unclear9（仅#17 AI-M1为yes；remove的high表示删除建议置信，不是正样本置信）。
+- **影响（仅AI二轮建议，不自动改）**：v3的32个AI missing框中6个可能过计→若采纳AI建议missing32→26、总框85→79（GT243/对象GT v2/CSV/v3均未改）；#37碗是否容器、#01 M4/#39 M5仍unclear；仍需人工/独立复核。仍AI二次复核非人工金标/非验收；不改GT/v3/CSV/default/blind/gold。

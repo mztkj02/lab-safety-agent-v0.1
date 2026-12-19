@@ -200,3 +200,5 @@
 - **01:50 UPC21对象bbox**：177容器+6热源=183；high47/med101/low35；yes105/unclear78；热源05/06/10/13；AI弱标签非人工GT/非验收；可扩弱监督池但多unclear。
 
 - **01:55 容器pilot v4**：human12+UPC21 AI弱框100（32图136框）→val Kimi5；mAP50 .2216/P.4806/R.2941；vs v3 .3473/P.1121/R.5882：mAP更低、P↑R↓；诊断负/混合不采用；非验收。
+
+- **02:00 低置信missing框二轮**：10框 keep1/adjust1/remove6/uncertain2；AI提示missing32中6个可能过计→若采纳missing26/框79；#17 M1调整med/yes；不自动改GT/CSV/v3；非人工/非验收。
