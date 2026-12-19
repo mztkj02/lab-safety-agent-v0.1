@@ -162,3 +162,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **V2 teacher pool = COCO n/s/m/l + YW l/m（lab_terms+broad；排除lab_items）**，NMS0.5：**TP151/FP19/FN90 P88.82%/R62.66%/F1.7348；anyhit23/26；零GT FP0图0框；桶1–3=65.38%、4–10=50.0%、>10=66.67%**。**容器Go三项（R≥60、4–10≥50、零GT≤1）首次全部满足**；但heat仍0–1/10、sampled box validity≥80%未验证、无bbox GT/post-hoc dev → **只有容器子项部分Go，整体NO-GO/非验收**。加回lab_items→R63.9但零GT2图2框（#20/#38 lab FP）→排除。
 - V2小表 `a3_bbox_mini_sheet_02_v2.png`（#14 4框/gt4、#19 2/2、#28 2/3、#42 4/5；绿色编号候选框）已发用户确认哪些是容器/重复/漏几个，替代上一张；`a3_bbox_mini_sheet_02_v2.md`记录。用户确认前不当对象级GT/不用于训练/不宣称mAP。
 - 文件：`a3_coco_large_proxy_probe.py/.json/.md`、`a3_bbox_proposals_v2.json/.md`、`a3_coco_large_proxy_subset_ablation.json`、`a3_bbox_extended_teacher_sweep.json`。无src/tests/默认改动；主树1918/干净1917回归保持。
+
+
+## 15:00–15:10 热源低置信诊断与低阈值扫描（YW l；post-hoc dev，不改默认）
+- 8热源正例图 conf0.01诊断：lab_items heat 11类全无框；chemeq only #39 alcohol_lamp0.022；YW l H4 10热源词有信号（#06 hot plate0.355、#33 alcohol lamp0.133、#39 hot plate0.168/alcohol lamp0.081、#43 alcohol lamp0.091、#10 heating mantle0.053、#35 alcohol lamp0.048；#08/#34近0）。
+- 全43图离线阈值扫描（conf0.01缓存，跨类NMS0.5；GT10/8正例）：**0.02 TP7/10 R70% anyhit7/8 pred25 zeroHeatFP9图12框**；0.03 TP6/10 R60% zeroHeatFP5/6；**0.05 TP5/10 R50% anyhit5/8 pred11 zeroHeatFP4/5**；0.08 TP4/10 zeroHeatFP3/3；**0.10 TP3/10 R30% anyhit3/8 pred4 zeroHeatFP1/1**；0.15 TP2/10 FP0；0.25 TP1/10 FP0。
+- 说明：低阈值确有热源信号，但高召回伴随大量零热源误报；0.10精度高但R30%。仅post-hoc dev、非验收/未改默认；下一步只能做“低阈值候选→安全门/人审/第二意见复核”试点或热源专项标注/微调。报告 `a3_openvocab_heat_lowconf_sweep.md/.json` + `a3_heat_lowconf_diagnostic.json`。
