@@ -496,3 +496,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **yes共19项/17图**：ppe_missing1、reagent_management8、flammable_near_heat5、food_or_drink3、spill_or_obstruction0、packaging_damage0、container_bulging2。重点图：热源/可燃物 #04,#10,#33,#34,#43；无标签/不可辨 #03,#06,#13,#33,#35,#36,#39,#45；食品 #18,#41,#42；严重变形 #27,#29。active_heat：yes5图、unclear6、no34。
 - **与A3热源差异**：#10/#33/#34 原active=false但Kimi见通电指示→yes；#08原true静帧保守unclear；#04热源字段空白、#20 heat=0但见高温设备线索。**#21/#44有纸箱通道/出口阻挡但无液体泄漏，严格5A未判yes→建议增加纯obstruction类别/口径（用户可调）**。
 - 用途：首份真实EHS多风险类型AI复核，可用于A4/端到端覆盖、下一轮补标/复核与policy gate校准；不得当gold/验收；原A3 CSV未改（GT243）。
+
+
+## 20:50–21:05 KimiCode normal30按用户7条口径复核（task-100；kimicode-normal30-r747）
+- `kimi_normal30_policy_review_r747.md/json`：真读4张3×3 contact sheets覆盖30帧+22候选原图+放大图；054/055 HTTP400无raw，看转换PNG保持abstain不计入22/28；AI复核非人工金标/非验收/非FPR召回证据。
+- **A4 22候选帧→按用户口径：any_true_risk 4（006 reagent；035 PPE；044 reagent；046 reagent）/ normal_or_false_alarm 12（021,031,037,042,051,061,064,066,067,068,069,071）/ human_review_unclear 6（005,011,016,045,047,049）**。槽：reagent22→yes3/no12/unclear7；PPE4→yes1(035)/no3；spill2→no2；合计 yes4/no17/unclear7。
+- 4个true与用户原`normal_confirmed`冲突→**不覆盖用户标签，单列需user裁决/口径例外**：006 PPE按1A正常，但右侧柜内清晰无标签试剂瓶按2A仍算reagent；035台前操作蓝衣非白大褂/无护目镜（手套有，A4证据“未戴手套”不准确）→PPE yes；044近景蓝盖无标签试剂/储存瓶；046橙盖红框空白标签。其余12误报主因：普通玻璃器皿/教学展示（021/031/037/042/061/064/066/067/068/069/071等）、标本管/产品展示;6人审：远距/暗光/柜内/裁切标签不清 or 时间状态不明。
+- 门控建议：reagent v2近景+清晰标签/上下文；远距/裁切/柜内→对象级人审（不静默丢）；普通玻璃器皿/教学展示排除；PPE hands-on三件套+exemptions/006；spill需液体AND阻挡；**不用纯置信度门**（高置信仍误报如021/061/066/068/071）。下轮需新鲜独立正常+覆盖七类正例盲测；本批仅post-hoc假设。

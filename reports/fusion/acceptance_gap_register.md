@@ -152,3 +152,5 @@
 - **20:45 risk policy profile**：config+loader/override/validation+tests 73 passed；7类user_editable；006 normal；2A近看/远距规则；3B active15s(0–300可调)；4B试剂柜食品→reagent_management；6A胀袋→container_bulging；R1 deprecated_rules；hash b3a9d448...；尚未接线/非验收。
 
 - **21:00 Kimi 45图7风险复核**：45/45×7=315判定；yes19项/17图（PPE1/reagent8/heat5/food3/spill0/pkg0/bulging2）；active yes5/unclear6/no34；发现#10/#33/#34通电active与A3 active=false不符、#04/#20热源线索；#21/#44纯阻挡建议新增类别；AI复核非gold/非验收。
+
+- **21:05 Kimi normal30口径复核**：22候选帧→真风险4(006,035,044,046)/误报12/人审6；槽yes4/no17/unclear7；4真风险与原normal_confirmed冲突→不覆盖，待裁决；推荐v2近景标签/远距人审/教学展示排除/PPE三件套/spill AND/禁用纯置信门；AI非gold/非验收。

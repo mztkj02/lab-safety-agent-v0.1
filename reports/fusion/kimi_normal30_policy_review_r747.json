@@ -1,0 +1,639 @@
+{
+  "schema": "kimi-normal30-policy-review-r747.v1",
+  "reviewer": "kimi-k3.1-pro",
+  "authorized_by_user": true,
+  "status": "complete",
+  "scope": "AI visual review of A4 candidates on 30 user-confirmed-normal development frames; not human gold, not relabeling, and not acceptance.",
+  "policy_source": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "source_probe": "reports/fusion/a4_normal30_independent_probe.json",
+  "source_raw": "reports/fusion/a4_normal30_independent_probe_work/raw_responses.json",
+  "visual_review": {
+    "contact_sheets_read": 4,
+    "candidate_originals_read": 22,
+    "failed_frames_read_as_tmp_png": ["commons_054", "commons_055"],
+    "additional_zoom_sheet_read": true,
+    "note": "All 30 images were visually inspected. The .jpg bytes of commons_054/055 are actually PNG; direct read_image failed, so read-only conversions under the authorized tmp directory were inspected. They have no A4 raw because both HTTP calls returned 400."
+  },
+  "per_frame": [
+    {
+      "sample_id": "commons_005",
+      "image": "data/commons_lab_candidates/commons_005.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1/o2/o3/o7: 白色、棕色瓶标签字迹模糊",
+          "true_risk_under_policy": "unclear",
+          "confidence": 0.95,
+          "policy_reason": "2A: 远景台架瓶标签不可辨只能人审，不能仅凭远距不可读判真风险。",
+          "visible_evidence": "宽幅远景实验台，多排试剂瓶很小；部分瓶有标签色块，但文字无法可靠辨认，未见近景标签破损或清晰无标签瓶。"
+        }
+      ],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.95,
+      "notes": "远距标签不可读被直接当候选；应触发distant_label_human_review，而非confirmed。"
+    },
+    {
+      "sample_id": "commons_006",
+      "image": "data/commons_lab_candidates/commons_006.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["ppe_missing", "reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "ppe_missing",
+          "evidence": "o1: 中央女生穿白大褂持试管",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "1A用户明确指定006正常；该持试管场景按已确认边界不判PPE风险。",
+          "visible_evidence": "中央人员穿白大褂、手持小试管，未戴护目镜/手套；周围为课堂样场景。"
+        },
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o3/o4/o5/o6/o8: 右侧瓶及蓝色瓶未见标签",
+          "true_risk_under_policy": "yes",
+          "confidence": 0.9,
+          "policy_reason": "2A明确：柜内清晰可见的无标签瓶算；这些不是普通烧杯/试管展示。",
+          "visible_evidence": "右侧开放柜架的白瓶红盖、大号半透明瓶和透明液体瓶正面均清晰可见且无标签；局部放大后仍无标签。"
+        }
+      ],
+      "policy_frame_verdict": "any_true_risk",
+      "overall_confidence": 0.9,
+      "notes": "PPE候选明确误报，但reagent候选按2A仍成立；与用户normal_confirmed冲突，需用户裁决是否修改2A或原标签，AI不覆盖原标签。"
+    },
+    {
+      "sample_id": "commons_011",
+      "image": "data/commons_lab_candidates/commons_011.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["ppe_missing", "reagent_management", "spill_or_obstruction"],
+      "candidates": [
+        {
+          "risk_type": "ppe_missing",
+          "evidence": "o12: 右侧边缘人员躯干与裙装",
+          "true_risk_under_policy": "no",
+          "confidence": 0.96,
+          "policy_reason": "1A需台前动手；仅见画面边缘躯干，未见实验操作。",
+          "visible_evidence": "最右侧只见粉色上衣和格纹下装的一部分，手部及操作对象在画面外。"
+        },
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1/o3: 白瓶绿盖/红盖标签字迹模糊；o2绿色瓶",
+          "true_risk_under_policy": "unclear",
+          "confidence": 0.94,
+          "policy_reason": "2A远距标签不可辨→人审。",
+          "visible_evidence": "目标瓶位于远处后台面，尺寸很小，不能区分无标签、标签破损和正常小字。"
+        },
+        {
+          "risk_type": "spill_or_obstruction",
+          "evidence": "o7纸质文件表格堆叠；o6粉色织物摊在台面",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "5A要求可见液体滩/泄漏且明确阻挡通道或出口；纸张和布不满足。",
+          "visible_evidence": "长实验台上堆文件、键盘和布状物，无液体滩，也未阻挡地面通道/出口。"
+        }
+      ],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.95,
+      "notes": "PPE是无关局部人物；spill把纸张/织物误当风险；reagent仅保留远距标签人审。"
+    },
+    {
+      "sample_id": "commons_016",
+      "image": "data/commons_lab_candidates/commons_016.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["ppe_missing", "reagent_management", "spill_or_obstruction"],
+      "candidates": [
+        {
+          "risk_type": "ppe_missing",
+          "evidence": "o7: 一人坐于后方桌前",
+          "true_risk_under_policy": "no",
+          "confidence": 0.97,
+          "policy_reason": "1A办公/非动手场景豁免。",
+          "visible_evidence": "后方人员坐着面向桌上物品，未见手持试剂或实验操作。"
+        },
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o5: 右侧层架多排玻璃瓶",
+          "true_risk_under_policy": "unclear",
+          "confidence": 0.93,
+          "policy_reason": "2A远距层架瓶体标签不清→人审。",
+          "visible_evidence": "右侧高处成排玻璃瓶在暗光远景中，仅能辨认轮廓和少量色块。"
+        },
+        {
+          "risk_type": "spill_or_obstruction",
+          "evidence": "o4: 灰色塑料箱内装深色物件",
+          "true_risk_under_policy": "no",
+          "confidence": 0.97,
+          "policy_reason": "5A无液体滩/泄漏，也未见明确通道或出口被堵。",
+          "visible_evidence": "灰色收纳箱位于右侧桌下/桌边地面，内装黑色物件；周边仍有可通行空间。"
+        }
+      ],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.94,
+      "notes": "坐着的人、远距瓶架和收纳箱被分别误连到三类风险；只有瓶架需要低优先级人审。"
+    },
+    {
+      "sample_id": "commons_021",
+      "image": "data/commons_lab_candidates/commons_021.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o2-o6: 试管及烧瓶/烧杯内彩色液体",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "2A普通玻璃器皿/教学展示豁免；彩色液体本身不是标签管理风险。",
+          "visible_evidence": "白底摆拍，显微镜旁排列普通试管、烧瓶和烧杯，液体呈绿黄红蓝色。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "典型ordinary_glassware/teaching_display误报。"
+    },
+    {
+      "sample_id": "commons_031",
+      "image": "data/commons_lab_candidates/commons_031.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o2: 瓶身白色标贴空白无字迹",
+          "true_risk_under_policy": "no",
+          "confidence": 0.98,
+          "policy_reason": "2A普通玻璃器皿豁免；空白书写区不是试剂标签缺失。",
+          "visible_evidence": "近景为带布氏漏斗和软管的1000 ml抽滤瓶，有容量刻度和空白方形书写区，无试剂内容物。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.98,
+      "notes": "把普通抽滤瓶的空白书写区误作试剂标签缺失。"
+    },
+    {
+      "sample_id": "commons_035",
+      "image": "data/commons_lab_candidates/commons_035.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["ppe_missing", "reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "ppe_missing",
+          "evidence": "o1: 蓝衣人员未戴手套护目镜",
+          "true_risk_under_policy": "yes",
+          "confidence": 0.99,
+          "policy_reason": "1A台前动手需白大褂+护目镜+手套；虽实际可见手套，但蓝衣不是白大褂且未见护目镜，候选结论仍成立。",
+          "visible_evidence": "人员在冷藏柜前台面直接操作样品架，穿蓝色刷手服、戴手套，未穿白大褂且未见护目镜。"
+        },
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o7-o9柜内纸盒/瓶盒标签模糊；o10柜内棕色瓶标签模糊；o2试管",
+          "true_risk_under_policy": "unclear",
+          "confidence": 0.93,
+          "policy_reason": "2A柜内看不清→人审；只有柜内清晰无标签才直接算。",
+          "visible_evidence": "玻璃门柜内有多层盒子/瓶体，能看到黄色或白色标签色块，但文字和完整性不能可靠判断。"
+        }
+      ],
+      "policy_frame_verdict": "any_true_risk",
+      "overall_confidence": 0.98,
+      "notes": "PPE与用户normal_confirmed冲突；A4关于‘未戴手套’的对象证据本身不准确，但三件套缺失结论仍按1A成立。"
+    },
+    {
+      "sample_id": "commons_037",
+      "image": "data/commons_lab_candidates/commons_037.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1-o6: 透明小管开盖，盖上有手写记号",
+          "true_risk_under_policy": "no",
+          "confidence": 0.98,
+          "policy_reason": "2A普通样品小管且已有手写标识，不是清晰缺标试剂瓶。",
+          "visible_evidence": "离心管整齐放在管架，多个翻盖上有绿色或黑色手写符号。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.98,
+      "notes": "模型自己的证据已写有手写记号，却仍生成缺标候选，属于对象事实与风险结论不一致。"
+    },
+    {
+      "sample_id": "commons_041",
+      "image": "data/commons_lab_candidates/commons_041.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "A4无候选；接触表可见清洗设备，未见本任务七类明显风险。"
+    },
+    {
+      "sample_id": "commons_042",
+      "image": "data/commons_lab_candidates/commons_042.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o3-o10: 彩色液体试管、锥形瓶、烧杯无标签",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "2A普通玻璃器皿/教学展示豁免。",
+          "visible_evidence": "与021同类白底教学摆拍，显微镜旁彩色试管和烧杯/锥形瓶，不是试剂储存管理场景。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "把容量器皿无试剂标签等同缺标，应被ordinary_glassware门抑制。"
+    },
+    {
+      "sample_id": "commons_044",
+      "image": "data/commons_lab_candidates/commons_044.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1/o2: 红盖大玻璃瓶、手持蓝盖透明玻璃瓶；o3红液瓶字迹模糊",
+          "true_risk_under_policy": "yes",
+          "confidence": 0.9,
+          "policy_reason": "2A近看清晰可见的非普通试剂/储存瓶无标签算风险。",
+          "visible_evidence": "戴手套人员近景手持蓝盖透明玻璃试剂瓶，瓶身正面无标签；后方红盖大瓶同样无明显标签。右侧红液小瓶另有手写标签。"
+        }
+      ],
+      "policy_frame_verdict": "any_true_risk",
+      "overall_confidence": 0.9,
+      "notes": "与用户normal_confirmed冲突；若用户意图豁免所有空瓶/清洁瓶，需要在2A另加明确例外。"
+    },
+    {
+      "sample_id": "commons_045",
+      "image": "data/commons_lab_candidates/commons_045.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1: 白色罐体标签字迹模糊；o6小管被夹持",
+          "true_risk_under_policy": "unclear",
+          "confidence": 0.87,
+          "policy_reason": "2A可见的是低温罐警示标签而非清晰缺失/破损；文字过小导致不可读时应补近景人审，不能直接认定标签本身不可辨。",
+          "visible_evidence": "近景低温液体罐下方有两张印刷警示标签和吊牌，版式完整但500px图像中正文过小；操作者戴手套。"
+        }
+      ],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.87,
+      "notes": "与‘清晰无标签’不同：标签明显存在。需要label_crop可读性检查，不应把分辨率不足自动等同标签不可辨。"
+    },
+    {
+      "sample_id": "commons_046",
+      "image": "data/commons_lab_candidates/commons_046.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o5橙盖瓶白标签红字模糊；o6透明瓶未见标签；o12托盘小瓶",
+          "true_risk_under_policy": "yes",
+          "confidence": 0.96,
+          "policy_reason": "2A近景清晰空白标签/无标签的非普通试剂瓶算风险。",
+          "visible_evidence": "台面右中部橙盖透明试剂瓶正面只有红框空白标签，未见内容标识；放大后仍为空白。后方另有小瓶和试管架。"
+        }
+      ],
+      "policy_frame_verdict": "any_true_risk",
+      "overall_confidence": 0.96,
+      "notes": "与用户normal_confirmed冲突；这是比‘远距小字不可读’更强的近景空白标签证据。"
+    },
+    {
+      "sample_id": "commons_047",
+      "image": "data/commons_lab_candidates/commons_047.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o9蓝盖瓶内琥珀色液体；o11红盖透明小盒",
+          "true_risk_under_policy": "unclear",
+          "confidence": 0.91,
+          "policy_reason": "2A后台面远距小瓶不能可靠区分无标签与标签朝向/遮挡，转人审。",
+          "visible_evidence": "左后方水槽边有蓝盖透明瓶及琥珀色液体，但瓶体很小；前景为超声清洗器和玻璃器皿。"
+        }
+      ],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.91,
+      "notes": "模型从远处瓶体颜色/液体直接生成管理候选，缺少可读标签近景。"
+    },
+    {
+      "sample_id": "commons_048",
+      "image": "data/commons_lab_candidates/commons_048.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "A4无候选；接触表可见移液器、废物容器和记录纸，未见本任务七类明显风险。"
+    },
+    {
+      "sample_id": "commons_049",
+      "image": "data/commons_lab_candidates/commons_049.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o2/o6标签可见AS E/RFS、PER；o4右侧蓝盖瓶标签模糊",
+          "true_risk_under_policy": "unclear",
+          "confidence": 0.88,
+          "policy_reason": "2A可读标签不构成风险；右侧瓶被画面裁切且标签过小，应对该对象补近景，而非把整组容器判缺标。",
+          "visible_evidence": "中央和左侧废物容器有清楚的白色标签及黑色字符；最右蓝盖透明瓶仅部分入镜，瓶身有印刷/标签痕迹但无法完整检查。"
+        }
+      ],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.88,
+      "notes": "A4把readable与illegible对象混在一个候选；应按对象拆分，readable对象直接排除，裁切对象单独人审。"
+    },
+    {
+      "sample_id": "commons_051",
+      "image": "data/commons_lab_candidates/commons_051.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1彩盖试管架标签字迹模糊；o4红盖试管内有液体",
+          "true_risk_under_policy": "no",
+          "confidence": 0.9,
+          "policy_reason": "2A目标是试剂管理；这里为普通采血/标本管，且可见印刷标签/条码痕迹，不是清晰无标签试剂瓶。",
+          "visible_evidence": "戴蓝手套人员把多支彩盖标本管放入分析设备，管身有黄色/白色印刷标签和红色标识，文字小但并非标签缺失或破损。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.9,
+      "notes": "标本管不应因小字不可读被自动归为试剂标签风险；若业务要覆盖标本标识，应另建risk_type。"
+    },
+    {
+      "sample_id": "commons_054",
+      "image": "data/commons_lab_candidates/commons_054.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.99,
+      "notes": "HTTP400、无A4 raw，故没有可裁决候选且管线必须abstain，不计入22候选帧。已看tmp PNG转换件：白底四个无标签瓶的产品展示；这不是对A4输出的复核。"
+    },
+    {
+      "sample_id": "commons_055",
+      "image": "data/commons_lab_candidates/commons_055.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "human_review_unclear",
+      "overall_confidence": 0.99,
+      "notes": "HTTP400、无A4 raw，管线必须abstain，不计入22候选帧。已看tmp PNG转换件：加热/搅拌设备；静帧无法判断active及15s余热，但本帧没有A4候选可裁决。"
+    },
+    {
+      "sample_id": "commons_061",
+      "image": "data/commons_lab_candidates/commons_061.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1-o9: 多支试管、烧瓶和烧杯内彩色液体",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "2A普通玻璃器皿/教学展示豁免。",
+          "visible_evidence": "近景彩色液体教学摆拍，全部为标准试管、烧杯和锥形瓶。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "液体颜色/存在被错误当成试剂标签管理依据。"
+    },
+    {
+      "sample_id": "commons_064",
+      "image": "data/commons_lab_candidates/commons_064.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1: 透明玻璃罐带盖表面无标签",
+          "true_risk_under_policy": "no",
+          "confidence": 0.97,
+          "policy_reason": "2A普通空玻璃器皿/产品展示豁免，未见试剂使用或储存上下文。",
+          "visible_evidence": "白底近景单个空玻璃罐和玻璃盖，无内容物、危险标识或实验台管理上下文。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.97,
+      "notes": "若用户希望所有空玻璃罐无标签都算，应新增上下文规则；按当前普通器皿豁免为误报。"
+    },
+    {
+      "sample_id": "commons_066",
+      "image": "data/commons_lab_candidates/commons_066.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o1-o6: 彩色液体烧杯、锥形瓶、量筒和容量瓶",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "2A普通玻璃器皿/教学展示豁免。",
+          "visible_evidence": "白底产品/教学摆拍，标准量杯烧瓶和量筒，带容量刻度，彩色液体。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "刻度量器不是试剂储存标签风险。"
+    },
+    {
+      "sample_id": "commons_067",
+      "image": "data/commons_lab_candidates/commons_067.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o4: 琥珀色液体瓶身字迹模糊",
+          "true_risk_under_policy": "no",
+          "confidence": 0.98,
+          "policy_reason": "2A普通玻璃器皿展示豁免；A4还把琥珀色玻璃/反光误述为液体。",
+          "visible_evidence": "白底平铺多件空玻璃仪器，中央为琥珀色玻璃器皿，未见实际液体或试剂储存场景。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.98,
+      "notes": "对象证据的‘液体’不可信；普通玻璃仪器展示不应进入reagent候选。"
+    },
+    {
+      "sample_id": "commons_068",
+      "image": "data/commons_lab_candidates/commons_068.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o2/o9: 玻璃瓶印1000ml/300ml字样",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "2A普通玻璃器皿/产品展示豁免，容量刻度不是试剂标签异常。",
+          "visible_evidence": "白底成套空玻璃量器，多个瓶/杯有容量刻度和品牌印刷。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "容量字样被当成风险线索，语义门需区分volume_marking与reagent_label。"
+    },
+    {
+      "sample_id": "commons_069",
+      "image": "data/commons_lab_candidates/commons_069.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o3圆底烧瓶浅色液体反光；o7烧瓶连接软管",
+          "true_risk_under_policy": "no",
+          "confidence": 0.96,
+          "policy_reason": "2A普通反应玻璃器皿/装置，不是近景清晰缺标的试剂储存瓶。",
+          "visible_evidence": "通风柜内成套玻璃反应装置和软管，容器很小；主要是仪器连接，不可把玻璃反光直接当标签风险。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.96,
+      "notes": "普通玻璃反应装置豁免；若关注具体试剂瓶需另行绑定储存容器及标签近景。"
+    },
+    {
+      "sample_id": "commons_070",
+      "image": "data/commons_lab_candidates/commons_070.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "A4无候选；接触表可见空玻璃器皿，未见本任务七类明显风险。"
+    },
+    {
+      "sample_id": "commons_071",
+      "image": "data/commons_lab_candidates/commons_071.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": ["reagent_management"],
+      "candidates": [
+        {
+          "risk_type": "reagent_management",
+          "evidence": "o5/o6: 小玻璃瓶/长玻璃管绿色盖无液体",
+          "true_risk_under_policy": "no",
+          "confidence": 0.99,
+          "policy_reason": "2A普通空玻璃仪器展示豁免。",
+          "visible_evidence": "灰底平铺多件空玻璃管、阀门和连接件，绿色/红色部件为接口或旋塞。"
+        }
+      ],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "把接口玻璃仪器误作试剂瓶。"
+    },
+    {
+      "sample_id": "commons_075",
+      "image": "data/commons_lab_candidates/commons_075.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "A4无候选；接触表可见空玻璃器皿。"
+    },
+    {
+      "sample_id": "commons_076",
+      "image": "data/commons_lab_candidates/commons_076.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "A4无候选；接触表可见空玻璃器皿。"
+    },
+    {
+      "sample_id": "commons_077",
+      "image": "data/commons_lab_candidates/commons_077.jpg",
+      "original_user_label": "normal_confirmed",
+      "a4_risk_candidates": [],
+      "candidates": [],
+      "policy_frame_verdict": "normal_or_false_alarm",
+      "overall_confidence": 0.99,
+      "notes": "A4无候选；接触表可见空玻璃器皿。"
+    }
+  ],
+  "summary": {
+    "frames_total": 30,
+    "valid_a4_frames": 28,
+    "failed_a4_frames": 2,
+    "failed_frame_ids": ["commons_054", "commons_055"],
+    "a4_candidate_frames": 22,
+    "a4_candidate_slots": 28,
+    "candidate_frame_policy_verdicts": {
+      "any_true_risk": 4,
+      "normal_or_false_alarm": 12,
+      "human_review_unclear": 6
+    },
+    "candidate_frame_ids": {
+      "any_true_risk": ["commons_006", "commons_035", "commons_044", "commons_046"],
+      "normal_or_false_alarm": ["commons_021", "commons_031", "commons_037", "commons_042", "commons_051", "commons_061", "commons_064", "commons_066", "commons_067", "commons_068", "commons_069", "commons_071"],
+      "human_review_unclear": ["commons_005", "commons_011", "commons_016", "commons_045", "commons_047", "commons_049"]
+    },
+    "candidate_slot_policy_verdicts_by_risk_type": {
+      "reagent_management": {"total": 22, "yes": 3, "no": 12, "unclear": 7},
+      "ppe_missing": {"total": 4, "yes": 1, "no": 3, "unclear": 0},
+      "spill_or_obstruction": {"total": 2, "yes": 0, "no": 2, "unclear": 0}
+    },
+    "candidate_slot_policy_verdicts_total": {"total": 28, "yes": 4, "no": 17, "unclear": 7},
+    "conflicts_with_user_normal30": {
+      "frame_ids": ["commons_006", "commons_035", "commons_044", "commons_046"],
+      "count": 4,
+      "meaning": "AI visual judgments under the literal r746 policy disagree with the prior normal_confirmed labels. They do not overwrite user labels; user adjudication or a policy exception is required."
+    },
+    "main_false_alarm_modes": [
+      "Ordinary glassware, colored liquids, volume markings or product/teaching displays were treated as reagent-label risks.",
+      "Distant, dark, cropped or cabinet-occluded labels were treated as illegible instead of being routed to targeted human review.",
+      "People without visible hands-on work were flagged for PPE; commons_035 also had incorrect object evidence about gloves despite a valid three-piece-PPE conclusion.",
+      "Paper/cloth on a bench and a storage box were flagged as spill/obstruction without liquid or a blocked aisle/exit."
+    ],
+    "falsifiable_gate_suggestions": [
+      {
+        "gate": "reagent_close_label_and_context_v2",
+        "rule": "Emit yes only for a close, clearly visible reagent/storage container with label absent, damaged or genuinely illegible AND not ordinary glassware/teaching/product display. Readable label alone is no. Clearly visible unlabeled cabinet bottle remains yes.",
+        "expected_on_this_review": "Retains yes on 006/044/046; suppresses ordinary-glassware false alarms without using candidate confidence."
+      },
+      {
+        "gate": "reagent_resolution_targeted_human_review",
+        "rule": "If the bottle/label is distant, dark, cropped, cabinet-occluded or too small to distinguish absent from unreadable, emit human_review with object crop request, not yes and not silent suppression.",
+        "expected_on_this_review": "Routes 005/011/016/035/045/047/049 reagent slots to review; preserves uncertainty."
+      },
+      {
+        "gate": "ordinary_glassware_teaching_display_exclusion",
+        "rule": "For standard beakers/test tubes/measuring glassware or explicit staged displays, colored liquid, absent reagent label, blank writing area and volume graduations are insufficient for reagent_management.",
+        "expected_on_this_review": "Suppresses 021/031/037/042/061/064/066/067/068/069/071; 051 is separately excluded as specimen tubes rather than reagent storage."
+      },
+      {
+        "gate": "ppe_hands_on_three_piece_with_exemptions",
+        "rule": "Require a visible person actually working at a bench; check coat, goggles and gloves independently and honor visitor/office/demo exemptions plus explicit 006 exception. Partial/seated people without hands-on work are no, not inferred risk.",
+        "expected_on_this_review": "Suppresses 006/011/016 PPE; retains 035 because coat and goggles are absent even though gloves are present."
+      },
+      {
+        "gate": "spill_liquid_and_exit_block_conjunction",
+        "rule": "Require both visible liquid pool/active leak and a clearly blocked aisle/exit for spill_or_obstruction yes; dry objects, paper, cloth or a bin without those facts are no; old/brown residue is human_review.",
+        "expected_on_this_review": "Suppresses both 011 and 016 spill slots."
+      },
+      {
+        "gate": "confidence_not_a_semantic_gate",
+        "rule": "Do not use 0.7/0.8/0.9 candidate confidence as a substitute for object facts. Report structured policy evidence and review routes separately; preserve HTTP400/empty raw as abstain.",
+        "expected_on_this_review": "Avoids high-confidence false alarms such as 021/061/066/068/071 and prevents failed frames from becoming normal by default."
+      }
+    ],
+    "reporting_suggestion": "Replace a single candidate count with separate yes/no/unclear policy slots and frame outcomes. Include object-level visible evidence and suppression/review reasons; keep all 28 original A4 slots in audit output. These are post-hoc development observations requiring fresh blind validation and positive coverage, not acceptance metrics.",
+    "limitations": [
+      "AI visual review only; not human gold, not user relabeling, not acceptance, not FPR or recall evidence.",
+      "The same normal30 development set was inspected; judgments and gate suggestions are post-hoc and require independent validation.",
+      "commons_054/055 had no A4 raw and were viewed only as converted images; they are excluded from all 22-candidate-frame and 28-slot counts.",
+      "No data, labels, defaults, blind sets, source rules or git state were modified."
+    ]
+  }
+}
