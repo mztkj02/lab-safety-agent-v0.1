@@ -54,9 +54,15 @@ def _pred_counts(images: List[Mapping[str, Any]], group: str, key: str = "groups
 def _scores(gt_map: Dict[str, float | None], pred_map: Dict[str, int], images: List[str]) -> Dict[str, Any]:
     tp = fp = fn = 0
     rows = []
+    skipped_not_in_baseline = []
     for name in images:
         gt = gt_map.get(name)
         if gt is None:
+            continue
+        if name not in pred_map:
+            # Baseline has no prediction record for this image (not evaluated there):
+            # never count missing baseline coverage as a model false negative.
+            skipped_not_in_baseline.append(name)
             continue
         pred = int(pred_map.get(name, 0))
         t, f_pos, f_neg = int(min(pred, int(gt))), max(0, pred - int(gt)), max(0, int(gt) - pred)
@@ -66,7 +72,8 @@ def _scores(gt_map: Dict[str, float | None], pred_map: Dict[str, int], images: L
     rec = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
     return {"images_evaluated": len(rows), "tp": tp, "fp": fp, "fn": fn,
-            "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4), "per_image": rows}
+            "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4), "per_image": rows,
+            "images_not_in_baseline": skipped_not_in_baseline}
 
 
 def evaluate(labels_path: Path, baseline_path: Path) -> Dict[str, Any]:

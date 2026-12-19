@@ -1,0 +1,111 @@
+{
+  "schema": "a3-container-recall-eval-v1",
+  "labels": "reports\\fusion\\a3_labeling_filled.csv",
+  "baseline": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_container_recall_baseline.json",
+  "label_rows": 45,
+  "labeled_rows": 15,
+  "scope": "scene count-level only; not bbox IoU; only human labels; not blind",
+  "status": "evaluated",
+  "metrics": {
+    "lab_items_yolo_container": {
+      "images_evaluated": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 8,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "per_image": [
+        {
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "gt": 8.0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8
+        }
+      ],
+      "images_not_in_baseline": [
+        "ehs_003_nefu_20240914_p03_004.jpeg",
+        "ehs_008_nefu_20240914_p04_012.jpeg",
+        "ehs_009_nefu_20240914_p04_013.jpeg",
+        "ehs_010_nefu_20240914_p04_014.jpeg",
+        "ehs_011_nefu_20240914_p04_015.jpeg",
+        "ehs_014_nefu_20240914_p04_018.jpeg"
+      ]
+    },
+    "lab_items_yolo_heat": {
+      "images_evaluated": 2,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "per_image": [
+        {
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "gt": 0.0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "ehs_005_nefu_20240914_p03_007.jpeg",
+          "gt": 0.0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      ],
+      "images_not_in_baseline": [
+        "ehs_002_nefu_20240914_p03_003.jpeg",
+        "ehs_003_nefu_20240914_p03_004.jpeg",
+        "ehs_006_nefu_20240914_p03_009.jpeg",
+        "ehs_007_nefu_20240914_p03_010.jpeg",
+        "ehs_008_nefu_20240914_p04_012.jpeg",
+        "ehs_009_nefu_20240914_p04_013.jpeg",
+        "ehs_010_nefu_20240914_p04_014.jpeg",
+        "ehs_011_nefu_20240914_p04_015.jpeg",
+        "ehs_012_nefu_20240914_p04_016.jpeg",
+        "ehs_013_nefu_20240914_p04_017.jpeg",
+        "ehs_014_nefu_20240914_p04_018.jpeg"
+      ]
+    },
+    "coco_proxy_container": {
+      "images_evaluated": 1,
+      "tp": 2,
+      "fp": 0,
+      "fn": 6,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4,
+      "per_image": [
+        {
+          "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+          "gt": 8.0,
+          "pred": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 6
+        }
+      ],
+      "images_not_in_baseline": [
+        "ehs_003_nefu_20240914_p03_004.jpeg",
+        "ehs_008_nefu_20240914_p04_012.jpeg",
+        "ehs_009_nefu_20240914_p04_013.jpeg",
+        "ehs_010_nefu_20240914_p04_014.jpeg",
+        "ehs_011_nefu_20240914_p04_015.jpeg",
+        "ehs_014_nefu_20240914_p04_018.jpeg"
+      ]
+    },
+    "active_heat_visible": "not_evaluated: baseline has no active-heat prediction field; human labels only"
+  },
+  "notes": [
+    "scene count-level only; not bbox IoU/定位准确率；小样本/人工标注仍需双标仲裁",
+    "非盲 dev；blind_v1/v2 不用于本评估",
+    "active heat未评测（基线没有该输出）"
+  ]
+}

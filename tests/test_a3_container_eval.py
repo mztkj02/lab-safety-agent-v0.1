@@ -74,3 +74,24 @@ def test_unknown_gt_is_skipped_not_counted(tmp_path):
     assert r["status"] == "evaluated"
     assert r["metrics"]["lab_items_yolo_container"]["images_evaluated"] == 0
     assert r["metrics"]["lab_items_yolo_container"]["tp"] == 0
+
+
+def test_labels_outside_baseline_are_not_counted_as_false_negatives(tmp_path):
+    # baseline only ran image1; image2 is labeled gt=5 but has no baseline record -> must be skipped, not FN.
+    bp = tmp_path / "base.json"
+    bp.write_text(json.dumps({"lanes": {
+        "lab_items_yolo": {"images": [{"name": "img1.jpeg", "groups": {"container": 1}}]},
+        "yolo11n_coco_proxy": {"images": [{"name": "img1.jpeg", "groups": {"proxy_container": 1}}]},
+    }}), encoding="utf-8")
+    labels = write_labels(tmp_path, [
+        {"image_id": "img1", "image_path": "img1.jpeg", "container_count_gt": "3",
+         "annotation_status": "single_user_wechat"},
+        {"image_id": "img2", "image_path": "img2.jpeg", "container_count_gt": "5",
+         "annotation_status": "single_user_wechat"},
+    ])
+    r = evaluate(labels, bp)
+    lab = r["metrics"]["lab_items_yolo_container"]
+    assert lab["images_evaluated"] == 1
+    assert (lab["tp"], lab["fp"], lab["fn"]) == (1, 0, 2)  # only img1 (pred1 vs gt3)
+    assert lab["images_not_in_baseline"] == ["img2.jpeg"]
+    assert r["metrics"]["coco_proxy_container"]["images_not_in_baseline"] == ["img2.jpeg"]
