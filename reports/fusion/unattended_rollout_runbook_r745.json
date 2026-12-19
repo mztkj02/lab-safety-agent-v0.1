@@ -1,0 +1,307 @@
+{
+  "schema": "unattended-rollout-runbook-r745.v1",
+  "generated_at": "2026-12-19T19:55:00+08:00",
+  "author": "rollout-runbook-r745",
+  "task": "task-92",
+  "report": "reports/fusion/unattended_rollout_runbook_r745.md",
+  "status": "plan_only_not_deployed_not_acceptance_no_approval",
+  "overall": "NO-GO",
+  "one_line": "当前唯一建议是默认 off 的 Phase0 shadow；Phase1 canary 需先补入口证据、值班与回滚演练；Phase2 当前 0/7 类达标；Phase3 无资格。",
+  "boundaries": {
+    "no_code_default_blind_changes": true,
+    "no_git_commit_push": true,
+    "no_api": true,
+    "no_user_commitments_inferred": true,
+    "all_thresholds_sla_retention_are_proposed_pending_approval": true,
+    "not_deployed": true,
+    "not_acceptance": true
+  },
+  "evidence_snapshot": {
+    "a3_annotations": {
+      "rows": 45,
+      "container_gt": 245,
+      "container_numeric_rows": 37,
+      "container_positive_images": 26,
+      "container_zero_gt_images": 11,
+      "heat_gt": 10,
+      "heat_numeric_rows": 43,
+      "heat_positive_images": 8,
+      "heat_zero_images": 35,
+      "active_heat_visible": ["08", "43"],
+      "active_heat_boxes": 4,
+      "risk_types_gt_empty_rows": 45,
+      "gt_lineage": "GT241/GT240 retired; GT240->GT245 only #25 2->7 (+5); #36 user confirmed miss 6 => confirmed 1 + missing 6 = GT7",
+      "caveats": ["single annotator (partial), non-blind dev, 7 approx rows, count-level not bbox IoU/mAP, not acceptance gold"]
+    },
+    "container_gt245_posthoc_dev": {
+      "source": ["v2_tiled_fusion_probe_r744", "a3_reconciled_eval_gt245_r743", "fusion_robustness_r744"],
+      "baselines": [
+        {"method": "COCO-s@640", "tp": 118, "fp": 1, "fn": 127, "precision": 0.9916, "recall": 0.4816, "f1": 0.6484, "zero_gt_images": 0, "zero_gt_boxes": 0},
+        {"method": "V2 bbox proposals", "tp": 158, "fp": 12, "fn": 87, "precision": 0.9294, "recall": 0.6449, "f1": 0.7614, "zero_gt_images": 0, "zero_gt_boxes": 0},
+        {"method": "tiled union full+2x2", "tp": 163, "fp": 30, "fn": 82, "precision": 0.8446, "recall": 0.6653, "f1": 0.7443, "zero_gt_images": 0, "zero_gt_boxes": 0},
+        {"method": "tiled union full+3x3", "tp": 188, "fp": 38, "fn": 57, "precision": 0.8319, "recall": 0.7673, "f1": 0.7983, "zero_gt_images": 1, "zero_gt_boxes": 1},
+        {"method": "fusion_zeroGT0_best supp::V2+tiles3x3::iou=0.4::cut=0.3::scope=tile_only", "tp": 194, "fp": 27, "fn": 51, "precision": 0.8778, "recall": 0.7918, "f1": 0.8326, "zero_gt_images": 0, "zero_gt_boxes": 0, "anyhit": "23/26", "go3_container_subgate_pass": true, "pool": "37 images / 221 boxes (V2 170 + tiles3x3 new 51)"},
+        {"method": "highest_f1 prio::full>tiles3x3>V2::iou=0.4::cut=none::scope=all", "tp": 206, "fp": 42, "fn": 39, "precision": 0.8306, "recall": 0.8408, "f1": 0.8357, "zero_gt_images": 1, "zero_gt_boxes": 1, "anyhit": "24/26"}
+      ],
+      "search_space": "769 configs / 121 equivalent pred vectors on same GT245 dev; post-hoc, not preregistered",
+      "no_equivalent_class": "R>=70 and P>=90 and zeroGT=0: 0 classes",
+      "robustness": "bootstrap by image B=2000 F1 95% CI [0.7506,0.8896]; P CI [78.67%,95.03%]; R CI [67.02%,90.68%]; same zeroGT0-best rule selects main candidate only 738/2000=36.9%; exploratory winner's-curse optimistic bias +0.0165 F1",
+      "scope_warning": "container counting post-hoc dev only; != reagent risk accuracy; != mAP/acceptance"
+    },
+    "heat": {
+      "high_conf_zero_shot": {"lab_items": "0/10", "chemeq25": "0/10", "YW-l": "1/10", "YW-l_2x2": "2/10", "YW-l_3x3": "0/10 + 1 FP"},
+      "low_threshold": {"0.05": "TP5/10 R50%, zero-heat FP 4 images/5 boxes", "0.10": "TP3/10, FP1 image", "0.02": "TP7/10, FP9 images/12 boxes"},
+      "vlm_verifier": "11 candidates true0/false6/unclear5 -> human routing 4/10, auto_true 0, zero-heat FP 0",
+      "human_boxes": "none; only GT10 counts, active #08/#43; 11 YW-l candidates non-GT",
+      "pilot_r744_r745": "INCOMPLETE/INTERRUPTED: 0/14 epochs completed, no final weights; config A/B yolo11n epochs=14; data preparation complete, leakage check clean; 1-epoch bench rescored on 43 A3 images: 43/43 saturated boxes max_conf=1.0, 35/35 zero-heat images false positive at all 7 thresholds; best F1 0.001549 (yolo11s@0.10)/0.007485 (yolo11n@0.50); target 0/7 thresholds met; TP10/anyhit8 is saturation artifact; not adopted"
+    },
+    "a4_normal30": {
+      "executed": "30/30",
+      "valid_parse": 28,
+      "http400_abstain": 2,
+      "candidate_frames": "22/30",
+      "candidate_slots": 28,
+      "slot_types": {"reagent": 22, "ppe": 4, "spill": 2},
+      "gateway_route": {"rule": 16, "human": 12},
+      "confirmed": 0,
+      "tokens": 122432,
+      "median_seconds": 39.1,
+      "high_conf": "27/28 slots max_confidence>=0.7",
+      "confidence_gate": "0.5-0.7 no effect 22->22 frames; 0.8/0.9 cut to 12/11 frames but kill A4 positives 4->1 and shadow positives 3->1",
+      "r1_gate": {"name": "F_reagent_label_nonempty", "normal30_frames": "22->14", "normal30_slots": "28->19", "a4_positive_frames": "4/4 unchanged", "a4_positive_slots": "7/7 unchanged", "a4_ref_hit": "3/4 unchanged", "shadow_positive_frames": "3/4 unchanged", "shadow_positive_slots": "3/3 unchanged", "shadow_ref_hit": "1/4 unchanged", "r1_plus_c_cap1": "14 frames/14 slots", "status": "post-hoc dev hypothesis; prereg independent test required; not FPR improvement; not default"},
+      "caveats": ["user-confirmed normal non-blind dev; 22/30 not FPR; clean v2 2/4 candidates not FP improvement; stop_no_expansion"]
+    },
+    "guard_shadow": {
+      "tests_passed": 43,
+      "records": 50,
+      "processed_frames": 48,
+      "http400_skipped": 2,
+      "frame_routes": {"auto_candidate": 13, "human_review_required": 27, "no_candidate_with_abstention": 3, "no_candidate": 5},
+      "candidate_routes": {"total": 52, "auto_candidate": 21, "human_review_required": 31},
+      "confirmed_findings": 0,
+      "auto_confirm_allowed_ever_true": false,
+      "errors": 0,
+      "fail_closed_frames": 0,
+      "auto_plus_abstention_pending": ["commons_005 ppe", "commons_035 container_bulging"],
+      "subset": {"normal30": "11 auto + 11 human + 1 abst + 5 none", "clean_v2": "0 auto / 2 human / 2 abst"},
+      "caveats": ["shadow routing only; auto_candidate != confirmed or accuracy; confirmed_findings=0 is invariant not proof of no false alarms"]
+    },
+    "dual_path_async_prototype": {
+      "data": "3 project real videos x 120 frames / 12s / 10fps / 1024x768; CPU-only 24 logical cores; single runs",
+      "fast_only_fps": "10.04-10.05",
+      "dual_fast_fps": "10.04-10.05 (burst 10.03, timeout 10.04)",
+      "fast_processed": "120/120 each; drop 0",
+      "slow": "21/21 completed each; source coverage 100%; union coverage 100%; detect p50 318.79/335.42/328.52 ms",
+      "concurrency_p50": "dual ~57-59 ms vs fast-only ~42-49 ms; +8-16 ms (+17-38%); burst 60.83 ms; timeout 53.67 ms; still <100ms frame interval",
+      "burst": "submitted 60 / completed 35 / superseded 25 / timeout 0 / fallback 0 / source coverage 58.3%; fast 120/drop0/10.03 FPS",
+      "timeout_injection": "submitted 21 / completed 0 / timeout 21 / fallback 21 (fast_only_same_frame) / source coverage 0%; fast 120/drop0/10.04 FPS",
+      "evidence_records": 119,
+      "caveats": ["prototype/shadow baseline; fast path detection-only (no tracker/rules/gateway/VLM/sensor/end-to-end); not default runtime; not accuracy/acceptance; not directly comparable to r724"]
+    },
+    "full_chain_r724": {
+      "videos_frames": "3 x 90 = 270",
+      "detector": "COCO-s@640 real YOLO + ByteTrack + rules + fusion(available) + slow simulated sleeps; sensor provider unavailable",
+      "processed": 251,
+      "dropped": 19,
+      "drop_pct": "~7.0% (per-video 6.7/6.7/7.8)",
+      "fps": "9.24-9.35",
+      "p50_ms": "68.1-77.1",
+      "p95_ms": "96.0-131.4",
+      "validation_all_true": true,
+      "passed_all_true": true,
+      "events": {"ppe": 1, "spill": 0, "food": 0},
+      "caveats": ["operational/latency smoke only; events != accuracy; slow simulated; short runs; not default change/acceptance"]
+    },
+    "rollback_audit_r744": {
+      "audit_head": "7aaa46c",
+      "later_commits": ["40d238f", "e59e306"],
+      "later_commits_src_tests_changed": false,
+      "working_pytest": "1974 passed, 2 skipped, 2 xfailed, exit0, 0 failed/error",
+      "clean_worktree_pytest": "1973 passed, 3 skipped, 2 xfailed, exit0, 0 failed/error",
+      "difference": "1 test skipped in clean worktree due to gitignored models/yolo11n.pt",
+      "old_commits_valid": ["b5dcab7", "e0f8757", "43d7a48"],
+      "worktree_rollback": "b5dcab7 checked out in temp worktree; 26 smoke passed in 1.93s; not full old-version regression",
+      "file_restore_roundtrip": "ok (scripts/build_blind_v2_snapshot.py blob 486f416055dc...)",
+      "snapshot_manifests": "v2.0-v2.3 four dirs preserved, 16/16 SHA-256 OK",
+      "pending": ["3 modified fusion reports with real content changes need review (one suspected evidence regression)", "large untracked work products", "config/service/model/data rollback drills not executed", "no production service/flag system exists yet"],
+      "observed_head_when_writing": "621fc05 / 59f3e77 / e59e306 (active workspace; pin full SHA before release)"
+    },
+    "latest_increments": {
+      "object_iou_19_35": "GT36 selected non-independent; V2 loop upper AP50 .9685/P90/R100; non-V2 best ms640+960 F1 .712/P91.3/R58.3/AP.575; tiled full+2x2 TP24/R66.7/P60/AP.493; COCO-s@640 P90.9/R55.6/AP.544; 11/36 boxes missed by all 12 methods; missing15 no coords; tiny/non-independent/not acceptance",
+      "container_finetune_round2_19_45": "best mAP50 .5719/P.2917/R.70/F1 .4118/FP34 vs COCO-s baseline .8942/P.923/R.60/FP1; negative; not adopted; auto ignored lr0 so A/B same config AdamW.002",
+      "ppe_pilot_19_40": "HOLD; HB1204 CC BY 4.0 3086 images/24885 boxes/11 classes/0 bad labels; leak grouping by source stem; training interrupted by DSH crash; partial sub16 mAP50 .0201/P.034; non-EHS; non-acceptance",
+      "heat_pilot_19_54_19_56_completed": "INCOMPLETE_ABORTED_NO_VALID_HEAT_DETECTOR (task-83 r745 rev4 completed; heat_specialist_pilot_r744.md/.json): 0/14 epochs completed, no final weights; data prep/leakage check done; 1-epoch bench saturated 43/43, 35/35 zero-heat images FP at all 7 thresholds; best F1 .001549/.007485; target 0/7; not adopted",
+      "risk_definition_19_57": "risk_definition_proposal_r744.md/.json (task-90, riskdef2-r745): 7 proposed definitions/gray-zone->human/user decision points 1A..7A await user confirmation; not frozen/approved; commons_035 container_bulging only abstention class not positive; 0097 internal snapshot partial/spill only, non-gold"
+    },
+    "blind": {
+      "blind_v1": "frozen FAIL: 19 images TP11/FP5/FN8, miss 42.11%, conditional recall 57.89%, abstention 26.32%; never rerun/tune",
+      "blind_v2": "147 rows internal snapshot; human no26/partial8/yes9; merged yes96/partial25/no26; 104 provisional-only; source auth 147 pending; is_gold=false; blind_metric_eligible=false; not frozen; not run; cannot be gold/acceptance",
+      "gold_frozen_rows": 0
+    },
+    "seven_risk_types": {
+      "ppe_missing": {"level": "L0", "auto_confirm": false},
+      "reagent_management": {"level": "L1_weak_shadow", "auto_confirm": false},
+      "flammable_near_heat": {"level": "L0", "auto_confirm": false},
+      "food_or_drink": {"level": "L0", "auto_confirm": false},
+      "spill_or_obstruction": {"level": "L0", "auto_confirm": false},
+      "packaging_damage": {"level": "L0_prototype_untested", "auto_confirm": false},
+      "container_bulging": {"level": "L0_enabler_only", "auto_confirm": false},
+      "types_meeting_end_to_end_miss_lt_10pct": 0,
+      "types_auto_confirm_eligible": 0
+    }
+  },
+  "stages": [
+    {
+      "phase": "Phase0",
+      "mode": "shadow_only",
+      "default": "disabled/all new flags false",
+      "scope": "authorized shadow streams only; default off",
+      "alerts": "none external",
+      "findings": "zero; shadow ledger only; confirmed_findings=0 invariant",
+      "human_review": "offline shadow review only",
+      "current_recommendation": "only recommended stage (after engineering/on-call/rollback prerequisites)",
+      "entry": ["decision record with default off", "evidence schema/ledger/retention/redaction reviewed; fail-closed on write failure", "pinned commit+weights SHA256+label snapshot; rollback point and drill", "on-call roles, internal monitoring, retention jobs", "preregistered evaluation protocol"],
+      "exit_to_Phase1": ["shadow observation window >=7d or approved, >=3 real streams/times, completeness>=99.9%, 100% hash recompute", "per-risk prereg dev/independent evidence: candidate hit>=90% of labeled positives and candidate frame rate on normal samples<=20% (suggested)", "human workload manageable; rollback/on-call drill passed", "written sign-off by safety owner + ML/platform + on-call lead + DPO if personal data; single stream, single risk type, initial 14-day auto-expiry"],
+      "stop_rollback": ["any unauthorized alert/finding; evidence loss/tamper; privacy leak; auto_confirm true unexpectedly", "immediately disabled or previous approved shadow config; incident record within 24h"],
+      "current_eligible": "recommended only for shadow; prerequisites not all done"
+    },
+    {
+      "phase": "Phase1",
+      "mode": "canary_review",
+      "scope": "1 stream, 1 low-risk risk type, named site/zone/time window (suggest staffed hours only)",
+      "alerts": "internal human-review queue/on-call only; no external auto alert",
+      "findings": "human-confirmed only; auto_confirm_allowed=false",
+      "human_review": "100% of candidates",
+      "current_recommendation": "not now; no risk type meets entry; suggested first candidate reagent_management only if prereg independent R1/semantic FP test passes",
+      "excluded_now": ["flammable_near_heat (high severity, zero-shot<=2/10, no human heat boxes)", "ppe_missing", "spill_or_obstruction", "food_or_drink", "packaging_damage", "container_bulging"],
+      "entry": ["all Phase0 exit conditions", "signed Phase1 decision record; 1 stream; 1 allowlist risk type", "100% human review; auto_confirm_allowed=false double guard; startup self-check", "on-call staffed; rollback owner/contacts; fallback/degrade and privacy/retention ready"],
+      "exit_to_Phase2": ["independent frozen blind gold: miss<10% with 95% CI upper<10%; precision>=90% (or approved equivalent); zero high-severity misses; detector subgate mAP50>=90% on clean independent test (where applicable)", "prospective canary >=2 weeks (or approved): auto-candidate human precision >=95% (n>=30 or approved min); no missed human-confirmed positives", "reviewer agreement>=95%; evidence traceable; no P0; no data/privacy incident", "Phase2 per-class gate sign-off; rollback drills including config/model/code/data passed"],
+      "stop_rollback": {"immediate_to_Phase0_or_disabled": ["confirmed missed reportable risk esp high severity", "wrong finding with external impact", "auto finding proven false", "auto_confirm_allowed unexpectedly true", "evidence loss/tamper/hash failure", "privacy/unauthorized access", "silent monitor outage >60s without no_data/abstain"], "pause_candidates": ["normal sample candidate frame rate >20% for 24h or human overturn>20%", "review backlog>20 or oldest>4h", "abstain>15% 24h", "fallback/timeout>10% 1h", "fast p95>150ms or drop>10% 1h"]},
+      "current_eligible": false
+    },
+    {
+      "phase": "Phase2",
+      "mode": "limited_autonomous",
+      "scope": "1-2 streams/site; only risk types passing independent test+blind+per-class gate; all others human_review permanently",
+      "alerts": "only auto findings per severity; external alerts require special approval",
+      "findings": "auto only on allowlist + all guard/evidence/rule/state-machine conditions; else human_review or abstain",
+      "human_review": "100% post-hoc audit of auto findings; 100% of others",
+      "current_recommendation": "closed; 0/7 eligible",
+      "entry": ["per-risk allowlist; all non-allowlisted types stay human_review", "per type: clean independent test mAP@50/accuracy>=90% (if applicable), frozen blind end-to-end miss<10% (upper bound<10%) and precision>=90%, normal/negative FP<=approved cap (auto-finding FP<=1% suggested), explicit abstain rule", "explicit gated auto-confirm implementation (not existing); auto_confirm_allowed never True today; special authorization required", "limited 1-2 streams/site; on-call staffing and post-hoc block/withdraw; external notify separately approved"],
+      "exit_to_Phase3": [">=30 days or approved window; human-adjudicated auto findings reach preregistered min (suggest >=100/type or approved)", "precision>=95% point estimate with agreed lower bound; miss<10%; no high-severity false auto finding", "audit closure/SLA, abstain/fallback/latency/drop/review load in limits; drift and recalibration work", "rollback drills including auto-finding withdrawal passed; expansion approval + independent per-class re-eval"],
+      "stop_rollback": {"immediate_to_Phase1_or_Phase0": ["any auto finding confirmed false", "any miss of reportable event", "post-hoc overturn rate above agreed", "unauthorized auto_confirm activation", "evidence/privacy incident/chain break"], "pause_auto": ["rolling precision<95% n>=20 or >=2 overturned auto findings in 24h", "abstain>15% 24h or doubled vs 7d baseline", "fallback/timeout>10% 1h (or >25% 1h stop auto)", "drop>10% 1h or p95>150ms for 15min", "review SLA breach/backlog>20", "sensor_fusion unavailable for dependent rules"]},
+      "current_eligible": false
+    },
+    {
+      "phase": "Phase3",
+      "mode": "wide",
+      "scope": "multi-stream/multi-site; each risk type separately gated; unapproved types remain human_review",
+      "alerts": "approved alert matrix",
+      "findings": "only approved types auto; all others human review",
+      "human_review": "sampling audit + dispute review",
+      "current_recommendation": "not eligible",
+      "entry": ["all Phase2 exit and independent gate per type; capacity/load/isolation/rollbacks/audit/insurance/compliance/external notify approved and drilled"],
+      "exit_or_continue": "continuous monitoring, periodic independent re-evaluation; drift triggers re-evaluation",
+      "stop_rollback": "same as Phase2 stricter; any cross-site systemic issue directly Phase0; major incident pauses all auto and independent audit",
+      "current_eligible": false
+    }
+  ],
+  "suggested_thresholds_note": "All values are proposed starting points pending approval, not achieved metrics, not user commitments; fix in preregistration before use.",
+  "approval_roles": {
+    "stage_promotion": "business safety owner (accountable) + ML owner + platform/on-call lead + independent reviewer + DPO/compliance when personal data",
+    "rollback": "on-call lead may execute immediately without waiting; notify safety owner + ML owner within 15 min",
+    "model_weight_threshold_change": "ML owner",
+    "data_auth_retention": "data owner + DPO/compliance",
+    "auto_finding_flag": "safety owner + business owner + independent reviewer + DPO; not available today"
+  },
+  "architecture": {
+    "status": "target design/pending wiring; existing components prototypes default off/unwired",
+    "fast_path": "reader by source PTS -> bounded fast inbox latest-wins -> COCO-s@640 detection (proxy yolo11s) -> ByteTrack -> rules/sensor fusion if available -> guard/gateway/confidence/state machine -> frame route -> evidence ledger; never waits slow",
+    "slow_path": "keyframes every ~1.0s or scene change -> capacity-1 latest-only slot -> independent spawn lower-priority worker -> high-accuracy proposals (tiled full+2x2/3x3, V2 pool, future fine-tuned models) -> provenance; timeout/failure -> fallback=fast_only_same_frame explicit; superseded jobs logged",
+    "async_verification": "A4 VLM semantic candidate (not confirmation, auto_true=0); A1-D crop->OCR gated/shadow; A2 active-evidence facts -> rule evaluator off/shadow; guard/gateway/union (default off); state machine routes",
+    "ledger": "append-only event ledger: event/frame/PTS/stream/bbox/conf/source/model version/tile-origin/NMS/slow job provenance/fallback/timeout/superseded/guard/gateway/confidence/abstain/human action/finding state/notification/config+commit version/prev hash/current hash",
+    "evidence": "keyframes/crops/overlays in original pixel coords + SHA-256 manifest; no in-place overwrite; rollback marker; retention per policy",
+    "invariants": ["confirmed_findings=0 in Phase0/1/shadow", "auto_candidate is shadow routing label not confirmation", "fail-closed on missing/invalid evidence", "fallback/abstain never auto finding", "no silent no_candidate when unable", "no stage auto-promotes"],
+    "feature_flags_proposed_not_existing": [
+      {"flag": "rollout.mode", "default": "disabled"},
+      {"flag": "shadow.evidence_ledger.enabled", "default": false},
+      {"flag": "shadow.dual_path_async.enabled", "default": false},
+      {"flag": "shadow.a4_candidate_union.enabled", "default": false},
+      {"flag": "shadow.a2_rule_evaluator.enabled", "default": false},
+      {"flag": "shadow.crop_ocr.enabled", "default": false},
+      {"flag": "canary.stream_ids", "default": "[]"},
+      {"flag": "canary.risk_type_allowlist", "default": "[]"},
+      {"flag": "canary.external_notify.enabled", "default": false},
+      {"flag": "autonomous.auto_confirm.enabled", "default": "false_hard_lock"}
+    ],
+    "known_actual_defaults": "new modules default off/unwired; streaming.json queue max_frames 2 latest_wins, slow tasks vlm/ocr/chemical_phase; prototypes not default runtime; no production rollout flags yet"
+  },
+  "rollback": {
+    "layers": {
+      "config_flags": {"status": "not existing/not drilled; proposed active signed config pointer + atomic switch + auto-expiry"},
+      "model_weights": {"status": "not drilled; versioned weights+SHA256; previous known-good; switch only explicitly, no silent model change"},
+      "data_labels_evidence": {"status": "snapshots v2.0-v2.3 preserved 16/16 SHA256 OK; restore not drilled; never delete new evidence/labels; append rollback marker; GT245 only current; blind_v1 never rerun; blind_v2 not before freeze"},
+      "code": {"status": "git layer verified r744: old commits b5dcab7/e0f8757/43d7a48 valid; temp worktree rollback b5dcab7 26 smoke pass; file restore roundtrip; full regressions HEAD: 1974/1973 passed; full old-version regression/service layer not drilled"}
+    },
+    "soft_stop": "rollout.mode=shadow_only + auto_confirm=false + external_notify=false + clear allowlist; keep evidence/shadow; target <=5min proposed; not yet implemented",
+    "hard_stop": "rollout.mode=disabled; stop ingest; record no_data explicitly; preserve evidence; not yet implemented",
+    "code_steps": ["freeze current state and stop auto", "verify target commit", "isolated clean worktree/deploy target (not dirty main reset --hard)", "run target version full pytest (not only smoke)", "switch deployment/traffic", "write rollback marker and preserve new evidence/labels", "notify and postmortem; re-promotion requires full approval"],
+    "drill_plan": ["tabletop P0 scenarios", "config soft/hard stop timing", "model rollback+hash+smoke regression", "code rollback clean worktree + full pytest", "data/evidence restore+100% hash verify", "degrade injections: worker timeout, burst latest-wins, sensor unavailable, VLM HTTP400, queue full", "report and gate; any failure blocks promotion"],
+    "drill_acceptance_proposed": "soft stop <=5min; zero evidence loss; zero external false alert; all hashes verify; model/config pinned; report signed"
+  },
+  "on_call": {
+    "roles": ["Safety Duty Officer (human review)", "On-call Platform/ML Engineer", "Incident Commander", "Safety Owner", "ML Owner", "DPO/Compliance"],
+    "staffing": "Phase1 staffed hours only recommended; no 24x7 commitment until approved/rostered; system not emergency-response replacement",
+    "alert_levels": {
+      "P0": {"ack": "immediate, <=5min", "examples": ["confirmed missed reportable/high-severity risk", "false auto finding externally sent", "auto_confirm unauthorized True", "evidence loss/tamper", "privacy leak", "silent monitoring outage"], "action": "soft stop/hard stop -> Phase0/disabled; IC; notify safety/ML/DPO within 15min; preserve scene; no re-enable before closure+approval"},
+      "P1": {"ack": "<=15min", "examples": ["auto precision below threshold/2 overturned in 24h", "candidate FP over limit", "review backlog>20 or oldest>4h", "abstain>15%/24h", "fallback/timeout>10%/h", "drop>10%/h", "p95>150ms 15min", "sensor-dependent rules when sensor unavailable", "VLM errors spike"], "action": "pause auto findings/external alerts; keep shadow/human review; root cause; consider one-phase downgrade; written record within 24h"},
+      "P2": {"ack": "<=2h", "examples": ["7d drift", "rising candidate/abstain", "single fallback/timeout", "noncritical latency", "storage nearing full", "small ledger gap"], "action": "ticket, fix/observe; escalate P1 if unresolved 24h"},
+      "P3": {"ack": "daily/shift", "examples": ["shadow totals", "model release notices", "planned drills", "approval expiry reminders"], "action": "daily report/handover"}
+    },
+    "human_review_sla_proposed": {
+      "high_severity_auto_finding_or_urgent": "ack<=5min; complete<=15min; escalate safety owner >15min, IC >30min",
+      "normal_auto_finding_post_hoc_audit": "<=30min response; <=4h during shift",
+      "phase1_candidates": "<=30min high risk / <=2h normal low risk; closed same shift, max 4h; backlog>20 -> P1 pause new candidates",
+      "abstain": "same shift; record reason, extra evidence or human field check; never write off as no risk; 24h>15% or doubled -> P1",
+      "appeal_review": "<=1 business day intake; <=3 business days close"
+    },
+    "false_alarm_categories": ["definition_ambiguity", "normal_scene", "low_resolution", "occlusion", "misclassification", "evidence_mismatch", "label_or_context_error", "provider_error", "duplicate", "other"],
+    "hourly_metrics": ["frames in/processed/drop%", "fast FPS/p50/p95/max", "slow submitted/completed/timeout/failed/superseded", "fallback count/rate, slow coverage%", "queue depth/CPU/memory", "frame routes auto_candidate/human/abstain/no_candidate", "candidate slots by risk type", "guard/gateway/confidence distributions", "errors/parse failures/HTTP400", "confirmed_findings must be 0 unless authorized; auto_confirm_allowed false", "auto+abstention conflict count", "review pending/done/overdue, oldest age, FP/TP/unable, overturn rate, SLA%"],
+    "daily_report": ["totals and 7d trend: candidate frame rate, abstain, fallback, drop, precision/recall only with gold and correct scope, SLA/backlog, top FP causes, misses/appeals, drills, storage/hash, open P0/P1/P2, mode/allowlist/expiry", "gate dashboard: still eligible? breached? downgrade triggered? upcoming expiry"],
+    "handover": ["mode/allowlist/expiry/effective hash", "open P0/P1/P2 and actions", "metric baselines and anomaly trend", "versions/rollback point/kill switch/contacts/last drill", "data/evidence retention/hash/uncommitted products; pending user/owner items", "signed/timestamped; read-back; urgent events escalated directly"],
+    "degrade": {
+      "slow_worker_timeout": "no completed; fallback same-frame fast result; evidence marked fallback=fast_only_same_frame; fallback frames not auto finding; record; >10%/h pause auto",
+      "slow_burst_overload": "latest-wins: capacity 1; superseded jobs logged; no backfill/fake realtime; coverage visible; reduce keyframe rate or shadow if sustained",
+      "fast_overload": "check drop/queue/FPS; pause auto/external; lower input fps or shadow_only; monitor stays alive; no silent data loss",
+      "sensor_fusion_unavailable": "mark unavailable; vision-only; dependent risk types not auto/no safe inference; route human/abstain; P1; daily report",
+      "vlm_http400_timeout_quota": "record abstain/exception not no_candidate; no retry storm; human/keep candidate; P1/P2 by rate; never hardcode answer",
+      "a2_a1d_failure_empty_ocr": "empty OCR not missing; facts not self-proving -> no finding change; default off; synthetic rule tests not real risk",
+      "camera_stream_loss": "explicit no_data/lost alert; not no risk; stop auto; site check; restore+completeness+approval",
+      "evidence_write_hash_disk_failure": "fail-closed stop auto/external; emergency log; P0/P1; never overwrite/delete old evidence",
+      "model_version_mismatch": "fail startup or fall back shadow_only; no unapproved weights; fallback is not model rollback"
+    }
+  },
+  "roadmap_six_steps": [
+    {"step": "R1", "name": "heat human boxes + specialist fine-tune", "priority": "P0-1", "status": "no human heat bbox; zero-shot high-conf <=2/10; pilot INCOMPLETE 0/14 epochs, no final weights; 1-epoch bench invalid (saturated, 35/35 zero-heat FP); data prep/leakage check done", "exit": "human heat/active bbox set; held-out A3 heat dev (8 pos/35 zero, GT10)+manual boxes: TP/10, zero-heat image/box FP, active hits, mAP50 if boxes; >5/10 and controlled FP else stop/NO-GO"},
+    {"step": "R2", "name": "object bboxes 40-60 images/120-200 boxes + multi-seed container fine-tune", "priority": "P0-2", "status": "object GT v1 12 images/36 confirmed/missing15; human-only/pseudo/round2 negative (.0499/.5441/.5719 vs COCO-s .8942), not adopted", "exit": "per-image holdout bbox mAP/validity reproducible; >=3 seeds; if cannot beat COCO-s .8942 with controlled FP, stop and keep COCO-s/V2 shadow; container != reagent risk"},
+    {"step": "R3", "name": "dual-path async + per-frame evidence ledger", "priority": "P0-3", "status": "prototype 3x120: fast 10.04-10.05 FPS/drop0, slow 21/21 100%, p50 +8-16ms, burst 25 superseded, timeout 21/21 fallback, 119 evidence; r724 full chain 9.24-9.35 FPS/drop~7% (simulated slow, sensor unavailable)", "exit": "more/longer real videos; reproducible fast processed/drop/FPS, slow coverage/fallback correctness, evidence traceable; no production SLA claim unless real sensor/OCR/VLM wired; accuracy separate"},
+    {"step": "R4", "name": "A4 semantic FP gate preregistration + other risk types data", "priority": "P1", "status": "R1 F_reagent_label_nonempty 22->14 frames/28->19 slots only post-hoc; confidence gate ineffective; PPE pilot HOLD non-EHS; spill/food 0 events smoke; packaging/bulging 0 tested; no per-risk gold", "exit": "independent prereg test both normals+positives, fixed set/threshold, stop/continue rules; report candidate frames/slots/review load/positive hits; no FPR claim before blind; per-type definition+small pilot; write untested where no data"},
+    {"step": "R5", "name": "blind_v2 authorization + 104 provisional human review + double annotation/arbitration + freeze gold", "priority": "P2", "status": "147-row snapshot, 104 provisional-only, source authorization 147 pending, is_gold=false, blind_metric_eligible=false, unfrozen/unrun; blind_v1 frozen FAIL 42.11% never rerun", "exit": "authorization + 104 review + double annotation/arbitration/QC + versioned frozen manifest; no blind metric before freeze; if not done in 4 days report dev+NO-GO only"},
+    {"step": "R6", "name": "independent test acceptance + rollout/rollback drills", "priority": "P2", "status": "overall NO-GO; 0 types met; no production deploy/flags/rollback object; only git-layer rollback & prototypes", "exit": "clean independent test YOLO mAP@50/accuracy>=90% and end-to-end per-risk miss<10%; evidence chain/rollback; per-class Gate + drill + approval before Phase2/3; never call tests green/candidates/events/GT245 counts acceptance"}
+  ],
+  "caveats": {
+    "privacy_compliance": ["video may contain faces/people/PPE/labels; PIPL/DSL/CSL and institution rules apply; legal basis/notice/minimization/purpose limitation/access/retention", "source auth 147 pending; blind_v2 not gold", "external A4 gateway/model sends frames/crops -> DPA/cross-border/third-party review; redact/minimize; no unapproved identifiable images; secrets never logged", "system not emergency-response replacement; human accountability retained; high-risk types need human/site verification"],
+    "licenses": ["Ultralytics YOLO AGPL-3.0/Enterprise review; coco_yolo11s.pt proxy weights untracked in D:\\XHHinfo\\tmp", "HB1204 (CC BY 4.0, 3086 img/24885 boxes/11 classes) and ISFire-4 (CC BY 4.0) conditional candidates only; HB1204 non-EHS pilot HOLD", "do not mix external data into blind_v1/v2 selection; license/authorization check per source"],
+    "retention_proposed_not_configured": [
+      {"class": "shadow/ordinary raw frames", "proposed": "default not long-term; if needed <=7 days redacted/access-limited; aggregates longer", "exceptions": "incident/appeal/legal hold; auto-delete with audit"},
+      {"class": "event evidence (frames/crops/bboxes/ledger)", "proposed": "until closure + appeal/audit window (e.g. 180 days starting point) or legal requirement", "exceptions": "legal hold; never delete on rollback; human findings retained"},
+      {"class": "human annotations/reviews", "proposed": "long-term/immutable versioned", "exceptions": "not deleted on model rollback; de-identify for reuse"},
+      {"class": "blind snapshots/gold", "proposed": "controlled internal pre-freeze; frozen version+manifest retained; no use without auth", "exceptions": "authorization pending; never rerun blind_v1"},
+      {"class": "models/weights/configs/release/rollback", "proposed": "previous known-good + every deployed version >=1 year or life/legal req", "exceptions": "archive read-only; record SHA256; clean worktree lacks weights so archive separately"},
+      {"class": "audit/access/alert/approval logs", "proposed": "1-3 years or policy; not deleted with evidence", "exceptions": "legal hold"},
+      {"class": "third-party API raw responses/prompts", "proposed": "minimize/redact; default not long-term; retain only needed scoring/audit fields", "exceptions": "DPA/provider terms; no secrets/sensitive personal info"}
+    ],
+    "forbidden_claims": ["already accepted/deployed/production auto-confirm/unattended safety officer realized", "end-to-end miss<10% met", "real FPR reduced", "A4 R1 validated", "fusion robustly superior to V2/full+3x3", "heat solved", "all 7 types covered", "candidate/event/test green as safety metric", "mixing old GT241/GT240 with GT245", "blind_v2 as gold", "inventing user approvals/commitments"]
+  },
+  "pending_before_any_non_shadow_phase": ["implement/test rollout flags, one-switch soft/hard stop, auto-expiry, auto-finding gating", "evidence ledger/retention/redaction jobs", "sensor/VLM/worker fault degrade alerts and dashboards", "SLA timers and on-call roster", "tabletop and actual rollback drills (config/model/code/data/evidence)", "business/compliance approvals: risk severity and low-risk canary type, thresholds/SLA/retention, external alerts, source auth 147", "R1-R6 evidence"]
+}
