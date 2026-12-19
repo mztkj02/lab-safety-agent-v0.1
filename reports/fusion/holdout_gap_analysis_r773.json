@@ -1,0 +1,71 @@
+{
+  "schema": "expansion-holdout-gap-analysis-r773-v1",
+  "holdout": "data/real_ehs_independent_holdout_r773",
+  "holdout_gold42": {
+    "status": {
+      "yes": 16,
+      "partial": 23,
+      "no": 3
+    },
+    "type_counts_any": {
+      "ppe_missing": 17,
+      "reagent_management": 20,
+      "flammable_near_heat": 3,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    },
+    "type_counts_yes": {
+      "ppe_missing": 12,
+      "reagent_management": 3,
+      "flammable_near_heat": 1,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    }
+  },
+  "all_in_scope_gold47": {
+    "type_counts_any": {
+      "ppe_missing": 20,
+      "reagent_management": 22,
+      "flammable_near_heat": 3,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    }
+  },
+  "gaps": {
+    "zero_in_holdout_gold42": [
+      "food_or_drink",
+      "spill_or_obstruction",
+      "packaging_damage",
+      "container_bulging"
+    ],
+    "weak_in_holdout_gold42": {
+      "flammable_near_heat": 3,
+      "ppe_missing": 17,
+      "reagent_management": 20
+    }
+  },
+  "implications": [
+    "Holdout47 covers only 3 of 7 core7 risk types; food/spill/packaging/bulging have zero examples → cannot represent full 7-type end-to-end risk acceptance.",
+    "PPE/reagent dominate because expansion sources were high-risk-topic Commons images; many positives are partial gray or product/demo/cleanup scenes.",
+    "Need targeted new data collection for missing types (spill & obstruction, packaging damage, bulging, food/drink) and more active heat examples; plus real in-lab footage from user/teaching labs if possible.",
+    "Even for covered types, 42 gold are AI consensus (26 partial +12 yes? etc), not human double annotation; holdout not blind-tested."
+  ],
+  "next_collection_targets": [
+    "spill/obstruction: visible liquid spill + aisle/exit block in teaching lab; wet floor/chemical spill cleanup training images",
+    "packaging damage: torn/damaged reagent bottle/box with content exposure in lab",
+    "container bulging: visibly swollen/puffy reagent packages/containers",
+    "food/drink: opened food/drink in teaching lab; food in reagent cabinet (reagent_management)",
+    "active heat: Bunsen burner/hot plate/alcohol lamp with nearby flammables in teaching lab (more yes examples)",
+    "more real in-scope PPE/reagent hard cases with human confirmation; favor actual hands-on lab scenes not product photos/cleanup crews"
+  ],
+  "files": {
+    "holdout_manifest": "data/real_ehs_independent_holdout_r773/manifest.json",
+    "csv": "data/real_ehs_expansion_r766/independent_candidates_r773.csv"
+  }
+}

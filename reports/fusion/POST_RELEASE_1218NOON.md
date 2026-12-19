@@ -864,3 +864,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 新建 `data/real_ehs_independent_holdout_r773/` **47张=42 in-scope gold（yes16/partial23/no3）+4人审+1 pending（risk_210）**；6张dev重叠移出仅作dev；旧r772标SUPERSEDED保留。
 - 独立性检查：holdout47 vs 已用训练池hash重叠**0**；vs A4 normal30/commons30 id重叠**0**；`expansion_consensus_status_r773.json/.md`、`independent_candidates_r773.csv`。
 - 仍非验收就绪：42AI共识非人工双标、4人审+1pending、非随机偏PPE/试剂、无盲测、来源授权pending。Q1–Q6人工裁决图已发用户（含commons_112 dev重叠项，仍可裁但只用于dev共识）。
+
+- **09:00 holdout缺口分析r773/记分卡r774**：42金标覆盖PPE17/试剂20/热源3；食品/泄漏/包装/胀气全0→7类只覆盖3类，不能整体验收；需定向采集4类+更多热源/真实教学场景。
