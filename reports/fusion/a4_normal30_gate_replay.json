@@ -1,0 +1,1821 @@
+{
+  "scope": "zero-API replay of A4 normal30 raw outputs through guard->gateway->confidence/abstention gate; 30 executed, 2 HTTP400 failed skipped; 28 valid; non-blind dev; not acceptance",
+  "summary": {
+    "valid_frames": 28,
+    "skipped": [
+      "commons_054",
+      "commons_055"
+    ],
+    "before_slots": 28,
+    "before_by_decision": {
+      "rule_reentry_required": 16,
+      "human_review": 12
+    },
+    "before_candidate_frames": 22,
+    "before_rule_frames": 13,
+    "before_human_frames": 11,
+    "before_guard_needs_human": 2,
+    "after_slots": 28,
+    "after_by_decision": {
+      "rule_reentry_required": 15,
+      "human_review": 13
+    },
+    "after_rule_frames": 13,
+    "after_human_frames": 11,
+    "after_frame_decisions": {
+      "rule_reentry_required": 11,
+      "human_review_required": 11,
+      "no_candidate": 5,
+      "no_candidate_with_abstention": 1
+    },
+    "after_human_review_required_frames": 12,
+    "escalated_by_confidence": 1,
+    "lowconf_only": 1,
+    "abstention_classes_total": 4,
+    "confirmed_findings_total": 0
+  },
+  "rows": [
+    {
+      "sample_id": "commons_006",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 2
+        },
+        "by_risk_type": {
+          "ppe_missing": 1,
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 2,
+        "human_review": 0,
+        "rule_reentry_required": 2,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 2,
+      "before_by_decision": {
+        "rule_reentry_required": 2
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 2,
+      "after_summary": {
+        "candidates_total": 2,
+        "by_decision": {
+          "rule_reentry_required": 2
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 2,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 2
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 2
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_016",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1,
+          "human_review": 2
+        },
+        "by_risk_type": {
+          "ppe_missing": 1,
+          "reagent_management": 1,
+          "spill_or_obstruction": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1,
+          "candidate_basis_missing:spill_or_obstruction_fact": 1
+        },
+        "candidates_total": 3,
+        "human_review": 2,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 3,
+      "before_by_decision": {
+        "rule_reentry_required": 1,
+        "human_review": 2
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 3,
+      "after_summary": {
+        "candidates_total": 3,
+        "by_decision": {
+          "rule_reentry_required": 1,
+          "human_review": 2
+        },
+        "human_review_candidates": 2,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 3
+        },
+        "abstention_classes_total": 1,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1,
+        "human_review": 2
+      },
+      "abstention_classes": [
+        "container_bulging"
+      ],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact",
+        "candidate_basis_missing:spill_or_obstruction_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_021",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_042",
+      "guard_status": "ok",
+      "guard_need_human": true,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "guard_needs_human_review": 1,
+          "guard_violations:confidence_offanchor": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "guard_needs_human_review",
+        "guard_violations:confidence_offanchor"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_005",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 1,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [
+        "ppe_missing"
+      ],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_011",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 2,
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "ppe_missing": 1,
+          "reagent_management": 1,
+          "spill_or_obstruction": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:spill_or_obstruction_fact": 1
+        },
+        "candidates_total": 3,
+        "human_review": 1,
+        "rule_reentry_required": 2,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 3,
+      "before_by_decision": {
+        "rule_reentry_required": 2,
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 3,
+      "after_summary": {
+        "candidates_total": 3,
+        "by_decision": {
+          "rule_reentry_required": 1,
+          "human_review": 2
+        },
+        "human_review_candidates": 2,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 1,
+        "escalated_to_human_by_confidence": 1,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 2,
+          "low_only": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1,
+        "human_review": 2
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_supported_only_by_low_confidence",
+        "candidate_basis_missing:spill_or_obstruction_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_031",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_035",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 2
+        },
+        "by_risk_type": {
+          "ppe_missing": 1,
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 2,
+        "human_review": 0,
+        "rule_reentry_required": 2,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 2,
+      "before_by_decision": {
+        "rule_reentry_required": 2
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 2,
+      "after_summary": {
+        "candidates_total": 2,
+        "by_decision": {
+          "rule_reentry_required": 2
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 2,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 2
+        },
+        "abstention_classes_total": 1,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 2
+      },
+      "abstention_classes": [
+        "container_bulging"
+      ],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_037",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_041",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "no_candidate",
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 0,
+      "before_by_decision": {},
+      "after_frame_decision": "no_candidate",
+      "after_slots": 0,
+      "after_summary": {
+        "candidates_total": 0,
+        "by_decision": {},
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {},
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {},
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_044",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_045",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_046",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_047",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_048",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "no_candidate",
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 0,
+      "before_by_decision": {},
+      "after_frame_decision": "no_candidate_with_abstention",
+      "after_slots": 0,
+      "after_summary": {
+        "candidates_total": 0,
+        "by_decision": {},
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {},
+        "abstention_classes_total": 1,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {},
+      "abstention_classes": [
+        "reagent_management"
+      ],
+      "frame_reasons": [
+        "unable_to_check:reagent_management"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_049",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_051",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_061",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_064",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_066",
+      "guard_status": "ok",
+      "guard_need_human": true,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1,
+          "guard_needs_human_review": 1,
+          "guard_violations:confidence_offanchor": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "guard_needs_human_review",
+        "guard_violations:confidence_offanchor",
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_067",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 1,
+        "human_review": 0,
+        "rule_reentry_required": 1,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "after_frame_decision": "rule_reentry_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 1,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "rule_reentry_required": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_068",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_069",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_070",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "no_candidate",
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 0,
+      "before_by_decision": {},
+      "after_frame_decision": "no_candidate",
+      "after_slots": 0,
+      "after_summary": {
+        "candidates_total": 0,
+        "by_decision": {},
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {},
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {},
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_071",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "candidates_processed",
+      "gateway_summary": {
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_risk_type": {
+          "reagent_management": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "candidates_total": 1,
+        "human_review": 1,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 1,
+      "before_by_decision": {
+        "human_review": 1
+      },
+      "after_frame_decision": "human_review_required",
+      "after_slots": 1,
+      "after_summary": {
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "human_review_candidates": 1,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {
+          "high": 1
+        },
+        "abstention_classes_total": 0,
+        "human_review_required": true,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {
+        "human_review": 1
+      },
+      "abstention_classes": [],
+      "frame_reasons": [
+        "candidate_basis_missing:reagent_label_risk_fact"
+      ],
+      "human_review_required": true,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_075",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "no_candidate",
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 0,
+      "before_by_decision": {},
+      "after_frame_decision": "no_candidate",
+      "after_slots": 0,
+      "after_summary": {
+        "candidates_total": 0,
+        "by_decision": {},
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {},
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {},
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_076",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "no_candidate",
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 0,
+      "before_by_decision": {},
+      "after_frame_decision": "no_candidate",
+      "after_slots": 0,
+      "after_summary": {
+        "candidates_total": 0,
+        "by_decision": {},
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {},
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {},
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    },
+    {
+      "sample_id": "commons_077",
+      "guard_status": "ok",
+      "guard_need_human": false,
+      "gateway_decision": "no_candidate",
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "before_slots": 0,
+      "before_by_decision": {},
+      "after_frame_decision": "no_candidate",
+      "after_slots": 0,
+      "after_summary": {
+        "candidates_total": 0,
+        "by_decision": {},
+        "human_review_candidates": 0,
+        "rule_reentry_candidates": 0,
+        "blocked_candidates": 0,
+        "low_confidence_only": 0,
+        "escalated_to_human_by_confidence": 0,
+        "low_confidence_already_human": 0,
+        "confidence_support_counts": {},
+        "abstention_classes_total": 0,
+        "human_review_required": false,
+        "confirmed_findings": 0
+      },
+      "after_by_decision": {},
+      "abstention_classes": [],
+      "frame_reasons": [],
+      "human_review_required": false,
+      "confirmed_findings": 0,
+      "invariants": {
+        "confirmed_findings_zero": true,
+        "confirmed_emitted": false,
+        "no_forbidden_candidate_decision": true,
+        "human_review_not_downgraded": true,
+        "blocked_not_downgraded": true,
+        "reentry_escalations_explained": true,
+        "inputs_modified": false,
+        "shadow_replay_only": true,
+        "confidence_threshold": 0.7
+      }
+    }
+  ]
+}

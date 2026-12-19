@@ -263,3 +263,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 仓内真实EHS资产盘点：`data/real_ehs_curated`45图、`real_ehs_upc_2025`21、`blind_v2`147候选、`blind_v1`19（禁跑）；**无真实EHS对象级bbox标注可复用**（仅scene计数labels/无框）；因此对象GT仍必须来自人工bbox确认。
 - 用已有COCO-s@640/960/1280逐图框离线NMS0.5并集（无新推理；post-hoc dev，非验收）：640+960 TP143/FP5/FN98 P96.62%/R59.34%/F1.7352 anyhit19/zeroGT0；960+1280 R60.58/P94.19/F1.7374/zeroGT0；**640+960+1280 TP152/FP9/FN89 P94.41%/R63.07%/F1.7562/anyhit19/零GT0，buckets46.15/33.93/76.10**。
 - 结论：多尺度单模型并集R63.07/P94.41优于切块full+2x2(P83.4)且0误出，但4–10桶33.9<50、检测延迟~3×（估~554ms→1.8FPS检测only）→仅离线高精度候选，不作流式默认；@640仍操作最佳。报告 `a3_coco_s_multiscale_union_probe.md/json`。
+
+
+## 18:45–19:00 A4 normal30 × guard置信门/abstention 回放（零API）
+- 输入A4独立视觉normal30 raw（30执行、28 HTTP200/parse有效，commons054/055失败跳过）；replay guard→gateway(enabled)→apply_confidence_and_abstention(min_conf0.7)；用户确认正常30，非盲/非验收。
+- before：候选槽28（rule16/human12）、候选帧22（rule帧13/human帧11）、guard needs_human2。after：候选槽28（rule15/human13）、**候选帧仍22**（rule帧13/human帧11不变）、frame decisions rule11/human11/no_candidate5/abstention1；仅**1个lowconf候选槽升级human**；abstention_classes4（1帧#048 reagent unable→no_candidate_with_abstention）；confirmed0。
+- 结论：**与4张pilot（3/4低conf）不同，normal30候选多为高置信→置信门基本不减少正常候选帧（22→22）；只加弃权上报和1槽人审**。护栏有用（不静默unable/低conf→人审）但**不能解决A4 normal30语义FP**；需提示词/风险定义/更广数据；不宣称FPR改善/验收。报告 `a4_normal30_gate_replay.json/.md`。
