@@ -322,3 +322,7 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **next-bbox-sheet**（task68）完成 `a3_bbox_mini_sheet_04.png/.md` + `scripts/make_bbox_sheet04_r741.py`：#25(7框/GT2),#37(1/4),#36(1/7),#22(5/9)，全非≈/14框/≤8；已审核并**已发用户（可选下一批）**。
 - **arch-tests-brief**（task69）完成 `alternative_architectures_tests_summary.md`（24KB）：归纳A4/A4-union、guard gate、A2、A1-D、开放词表/COCO/切块/蒸馏/热源/流式全链；明确标注旧GT241口径+新GT240 reconciled取代。
 - **bbox-audit-r741**（task67）完成 `bbox_reply_audit_r741.md`：数据层PASS；文档FAIL（r3旧文案）→新建v2.3(r4) corrected（`v20261219_provisional_human_override_r4`；human_detail_missing0/conflicts0/source auth pending/is_gold=false；旧版保留）+ `ERRATA_v2.2_v2.3.md`；清理confirmations旧字段/首轮历史标记/#19终局notes/#34注释；提交`ee1ea00`。
+
+
+## 18:00 arch-tests-brief 终版：GT240 reconciled纳入架构简报
+- `alternative_architectures_tests_summary.md`已从旧GT241初稿更新为GT240 reconciled值（V2 R63.75/P90.00；切块full+2x2 R67.08/P83.42/零GT0；full+3x3 R77.50/P82.30/F1.7983/零GT1；COCO-s640 R49.17/P99.16；COCO-s960 R57.08/P98.56；多尺度64.17但4-10桶36.67<50）；未重算的chemeq/YW m,l/预注册s/COCO m,l/蒸馏学生逐项标旧GT241历史；纳入8图bbox人工小评估与blind_v2 v2.2/0097口径。整体仍NO-GO；提交该更新版。
