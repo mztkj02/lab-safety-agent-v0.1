@@ -1,0 +1,236 @@
+{
+  "schema": "risk-policy-profile-v1",
+  "version": "r746",
+  "status": "user_confirmed_policy_not_acceptance",
+  "created_at": "2026-12-19T20:25:00+08:00",
+  "confirmed_at": "2026-12-19 20:16 +08:00",
+  "updated_at": "2026-12-19T20:25:00+08:00",
+  "updated_by": "riskpolicy-r746",
+  "confirmed_by": "user-wechat",
+  "source_report": "reports/fusion/risk_definition_user_confirmed_r746.json",
+  "source_report_md": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "raw_answer_ref": "reports/fusion/risk_definition_user_confirmed_r746.json#raw_message",
+  "raw_answer": "1.A，006正常，但是这个口径要允许用户自己调节，之后六条也是\n2.A，算\n3.B，时间限制15s\n4.B， management\n5.A\n6. A，归 container\n7.A",
+  "all_user_tunable": true,
+  "wired_into_default_pipeline": false,
+  "revision": 0,
+  "user_modified": false,
+  "notes": [
+    "本文件是用户确认口径的 config profile（策略输入），不是验收结果；尚未接入默认 pipeline，不得据此宣称自动确认或安全指标。",
+    "用户 2026-12-19 微信确认 7 条口径，并明确：七类规则的口径/阈值/例外均可由用户自行调节（all_user_tunable=true）。",
+    "每条 rule.params 的每一项都在 param_sources 标注来源：user_confirmed_2026-12-19 为用户确认；default_assumption 为用户未逐项拍板的保守默认，可覆盖。",
+    "revision 为覆盖次数（top-level = 各 rule revision 之和）；user_modified=true 表示被用户显式覆盖过。",
+    "effective_policy_hash 仅覆盖 schema/version/all_user_tunable、七类 params 与 deprecated_rules 的 status/superseded_by；不含时间戳、updated_by、revision、user_modified。",
+    "deprecated_rules.F_reagent_label_nonempty 仅作废记录：本模块及消费者不得再执行该门控；2A 下近看清晰可见的 label absent/illegible 可算风险，远距/柜内看不清走 human_review。"
+  ],
+  "rules": {
+    "ppe_missing": {
+      "risk_type": "ppe_missing",
+      "user_option": "A",
+      "source": "user_confirmed_2026-12-19",
+      "user_editable": true,
+      "user_reply": "1.A，006正常，但是这个口径要允许用户自己调节，之后六条也是",
+      "summary": "台前动手操作要求白大褂+护目镜+手套三件套；参观/办公/示教豁免；006式（白大褂+持试管、无护目镜/手套）按正常；三件套范围/豁免/边界均可调。",
+      "params": {
+        "required_ppe": ["lab_coat", "goggles", "gloves"],
+        "applies": "hands_on_at_bench",
+        "exemptions": ["visitor", "office", "demo"],
+        "case_006": "normal",
+        "configurable": true
+      },
+      "param_sources": {
+        "required_ppe": "user_confirmed_2026-12-19",
+        "applies": "user_confirmed_2026-12-19",
+        "exemptions": "user_confirmed_2026-12-19",
+        "case_006": "user_confirmed_2026-12-19",
+        "configurable": "user_confirmed_2026-12-19"
+      },
+      "default_assumption_notes": {},
+      "user_modified": false,
+      "revision": 0
+    },
+    "reagent_management": {
+      "risk_type": "reagent_management",
+      "user_option": "A",
+      "source": "user_confirmed_2026-12-19",
+      "user_editable": true,
+      "user_reply": "2.A，算",
+      "summary": "2A：近看清晰可见的标签缺失/破损/不可辨算风险，且仅限非普通器皿/非教学展示；远距/柜内看不清标签→human_review；柜内清晰可见的无标签瓶也算；标签可见性与柜内规则可调。",
+      "params": {
+        "close_visible_label_defects": ["missing", "damaged", "illegible"],
+        "distant_or_cabinet_unclear_label_policy": "human_review",
+        "clearly_visible_unlabeled_bottle_in_cabinet": true,
+        "require_nonordinary_or_non_teaching": true
+      },
+      "param_sources": {
+        "close_visible_label_defects": "user_confirmed_2026-12-19",
+        "distant_or_cabinet_unclear_label_policy": "user_confirmed_2026-12-19",
+        "clearly_visible_unlabeled_bottle_in_cabinet": "user_confirmed_2026-12-19",
+        "require_nonordinary_or_non_teaching": "user_confirmed_2026-12-19"
+      },
+      "default_assumption_notes": {},
+      "user_modified": false,
+      "revision": 0
+    },
+    "flammable_near_heat": {
+      "risk_type": "flammable_near_heat",
+      "user_option": "B",
+      "source": "user_confirmed_2026-12-19",
+      "user_editable": true,
+      "user_reply": "3.B，时间限制15s",
+      "summary": "3B：active 含刚熄仍烫；熄灭/停止加热/最后可见发热指示后 ≤15s 仍按 active（超过不再仅凭余热判 active）；近热源仍需 active 热源+独立且身份明确易燃物+同台面≤50cm/无隔挡（保守默认，可调）；时间窗/距离/条件均可调。",
+      "params": {
+        "active_option": "B",
+        "residual_heat_active_window_s": 15,
+        "require_active_heat_source": true,
+        "require_distinct_identifiable_flammable": true,
+        "require_same_bench": true,
+        "same_bench_max_distance_cm": 50.0,
+        "require_no_barrier": true,
+        "unknown_liquid_counts_as_flammable": false,
+        "heat_source_only_counts": false
+      },
+      "param_sources": {
+        "active_option": "user_confirmed_2026-12-19",
+        "residual_heat_active_window_s": "user_confirmed_2026-12-19",
+        "require_active_heat_source": "default_assumption",
+        "require_distinct_identifiable_flammable": "default_assumption",
+        "require_same_bench": "default_assumption",
+        "same_bench_max_distance_cm": "default_assumption",
+        "require_no_barrier": "default_assumption",
+        "unknown_liquid_counts_as_flammable": "default_assumption",
+        "heat_source_only_counts": "default_assumption"
+      },
+      "default_assumption_notes": {
+        "require_active_heat_source": "用户 3B 只单独改了 active 定义（±15s）；近热源仍需 active 热源，属原提案默认条件，用户未单独改。",
+        "require_distinct_identifiable_flammable": "独立且身份/危害类别可核实的易燃物为原提案默认条件，用户未单独改。",
+        "require_same_bench": "同台面为原提案默认关系条件，用户未单独改。",
+        "same_bench_max_distance_cm": "50cm 接近阈值是原提案默认值，用户未单独改，可覆盖。",
+        "require_no_barrier": "无有效防火隔挡为原提案默认条件，用户未单独改。",
+        "unknown_liquid_counts_as_flammable": "未知液体不算独立可核实易燃物，为原提案默认口径，用户未单独改。",
+        "heat_source_only_counts": "只有热源/无独立易燃物不算 flammable_near_heat，为原提案默认口径，用户未单独改。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "food_or_drink": {
+      "risk_type": "food_or_drink",
+      "user_option": "B",
+      "source": "user_confirmed_2026-12-19",
+      "user_editable": true,
+      "user_reply": "4.B， management",
+      "summary": "4B：只算已开封/已食用/已暴露的食品饮料；密封未开封不算（要算可把对应 state 加入 qualifying_states）；食品在试剂柜→reagent_management；空包装/仅食品包装→默认 human_review（保守默认，可调）。",
+      "params": {
+        "qualifying_states": ["opened", "consumed", "exposed"],
+        "food_in_reagent_cabinet_risk_type": "reagent_management",
+        "empty_or_packaging_only_policy": "human_review"
+      },
+      "param_sources": {
+        "qualifying_states": "user_confirmed_2026-12-19",
+        "food_in_reagent_cabinet_risk_type": "user_confirmed_2026-12-19",
+        "empty_or_packaging_only_policy": "default_assumption"
+      },
+      "default_assumption_notes": {
+        "empty_or_packaging_only_policy": "用户 4B 只答了已开封/食用/暴露；空包装或仅见食品包装属未定灰区→默认整帧人审（不自动判风险），可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "spill_or_obstruction": {
+      "risk_type": "spill_or_obstruction",
+      "user_option": "A",
+      "source": "user_confirmed_2026-12-19",
+      "user_editable": true,
+      "user_reply": "5.A",
+      "summary": "5A：只算可见液体滩/正在泄漏/容器外新鲜残留（反光/阴影/纹理/接液盘内不算）或明确阻挡通道/出口；陈旧干渍、生物安全柜棕色残留→只 human_review；阈值/陈旧残留口径可调。",
+      "params": {
+        "visible_liquid_or_leak_counts": true,
+        "blocks_aisle_or_exit_counts": true,
+        "old_stain_policy": "human_review",
+        "bio_cabinet_brown_residue_policy": "human_review",
+        "reflection_shadow_texture_counts": false,
+        "liquid_contained_in_tray_counts": false
+      },
+      "param_sources": {
+        "visible_liquid_or_leak_counts": "user_confirmed_2026-12-19",
+        "blocks_aisle_or_exit_counts": "user_confirmed_2026-12-19",
+        "old_stain_policy": "user_confirmed_2026-12-19",
+        "bio_cabinet_brown_residue_policy": "user_confirmed_2026-12-19",
+        "reflection_shadow_texture_counts": "user_confirmed_2026-12-19",
+        "liquid_contained_in_tray_counts": "user_confirmed_2026-12-19"
+      },
+      "default_assumption_notes": {},
+      "user_modified": false,
+      "revision": 0
+    },
+    "packaging_damage": {
+      "risk_type": "packaging_damage",
+      "user_option": "A",
+      "source": "user_confirmed_2026-12-19",
+      "user_editable": true,
+      "user_reply": "6. A，归 container",
+      "summary": "6A：只算包装破裂 + 无菌屏障破坏或内容物暴露；压皱/陈旧/仅标签损坏/仅外盒破而内包装完好不算；胀袋归 container_bulging（不是 packaging_damage）；范围/归属可调。",
+      "params": {
+        "rupture_required": true,
+        "barrier_breach_or_content_exposed_required": true,
+        "crease_counts": false,
+        "stale_counts": false,
+        "label_damage_only_counts": false,
+        "exterior_box_only_counts": false,
+        "puffy_bag_risk_type": "container_bulging"
+      },
+      "param_sources": {
+        "rupture_required": "user_confirmed_2026-12-19",
+        "barrier_breach_or_content_exposed_required": "user_confirmed_2026-12-19",
+        "crease_counts": "user_confirmed_2026-12-19",
+        "stale_counts": "user_confirmed_2026-12-19",
+        "label_damage_only_counts": "user_confirmed_2026-12-19",
+        "exterior_box_only_counts": "user_confirmed_2026-12-19",
+        "puffy_bag_risk_type": "user_confirmed_2026-12-19"
+      },
+      "default_assumption_notes": {},
+      "user_modified": false,
+      "revision": 0
+    },
+    "container_bulging": {
+      "risk_type": "container_bulging",
+      "user_option": "A",
+      "source": "user_confirmed_2026-12-19",
+      "user_editable": true,
+      "user_reply": "7.A",
+      "summary": "7A：任何容器/密封包装明显鼓胀或严重变形都算；轻微凹陷/软包装自然褶皱不算；commons_035 式 auto+abstention 并存是否整帧降人审未由用户明确→默认保守整帧 human_review；看不清/遮挡默认 human_review（均可调）。",
+      "params": {
+        "applies_to": "any_container_or_sealed_package",
+        "obvious_bulge_counts": true,
+        "severe_deformation_counts": true,
+        "slight_dent_counts": false,
+        "natural_wrinkle_counts": false,
+        "commons035_frame_policy": "human_review",
+        "unclear_or_occluded_policy": "human_review"
+      },
+      "param_sources": {
+        "applies_to": "user_confirmed_2026-12-19",
+        "obvious_bulge_counts": "user_confirmed_2026-12-19",
+        "severe_deformation_counts": "user_confirmed_2026-12-19",
+        "slight_dent_counts": "user_confirmed_2026-12-19",
+        "natural_wrinkle_counts": "user_confirmed_2026-12-19",
+        "commons035_frame_policy": "default_assumption",
+        "unclear_or_occluded_policy": "default_assumption"
+      },
+      "default_assumption_notes": {
+        "commons035_frame_policy": "用户 7A 未答 commons_035 式（auto 候选与 container_bulging abstention 并存）是否整帧降人审；按提案保守默认整帧 human_review，不自动确认，可调。",
+        "unclear_or_occluded_policy": "看不清/遮挡→human_review 为原提案灰区默认口径，用户未单独改，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    }
+  },
+  "deprecated_rules": {
+    "F_reagent_label_nonempty": {
+      "status": "deprecated_contradicts_user_2A",
+      "reason": "R1 要求绑定对象 label 非空（illegible/readable/absent）才保留 reagent_management，却把 absent/illegible 视为不可保留，与用户 2A（近看清晰可见的标签缺失/破损/不可辨应算风险；仅远距/柜内看不清→human_review）直接冲突。R1 作废，不得再执行或当默认硬门；如需 v2 须按 2A 重写并另行预注册验证。",
+      "superseded_by": "rules.reagent_management.params (close_visible_label_defects + distant_or_cabinet_unclear_label_policy + clearly_visible_unlabeled_bottle_in_cabinet)",
+      "source": "user_confirmed_2026-12-19"
+    }
+  }
+}

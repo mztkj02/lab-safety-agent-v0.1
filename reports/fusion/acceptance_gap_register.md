@@ -148,3 +148,5 @@
 - **20:45 Kimi bbox复核**：87框/12图/original read；#32/#40/#01/#39/#17 AI匹配旧GT→confirmations ai_reviewed；#05/#06/#12/#26/#16/#24/#03低置信/歧义不改GT。**A4预注册addendum**：R1与2A冲突→DEPRECATED/redesign v2；dry-run历史 NOT_VALIDATED；task91完成。
 
 - **20:50 Kimi热源bbox弱标签**：8图10热源原图bbox（含#08[52,67,203,228] high active unclear;#43三源H1/H2/H3；#35 low）；AI弱标签非人工GT；不改CSV/不训练；可用于热源对象级评测（防A3评测泄漏）。XQC-SWARM经查为3.8KB prompt技能包（1commit/无license/非框架）不建议作底座。
+
+- **20:45 risk policy profile**：config+loader/override/validation+tests 73 passed；7类user_editable；006 normal；2A近看/远距规则；3B active15s(0–300可调)；4B试剂柜食品→reagent_management；6A胀袋→container_bulging；R1 deprecated_rules；hash b3a9d448...；尚未接线/非验收。
