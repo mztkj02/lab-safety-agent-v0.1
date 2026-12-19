@@ -1,0 +1,257 @@
+{
+  "schema": "kimi-missing-bboxes-kimi5-r749-v1",
+  "reviewer": "kimi-k3.1-pro",
+  "ai_estimated_not_human_gt": true,
+  "ai_weak_labels": true,
+  "source_images_actually_viewed": true,
+  "coordinate_space": "original-image pixels, xyxy, x1/y1 inclusive-estimated",
+  "references": [
+    "reports/fusion/a3_object_gt_v2.json",
+    "reports/fusion/kimi_vision_review_bbox_r746.json",
+    "reports/fusion/a3_bbox_mini_sheet_05.png",
+    "reports/fusion/a3_bbox_mini_sheet_06.png"
+  ],
+  "per_image": [
+    {
+      "contact_index": "#32",
+      "image": "data/real_ehs_curated/ehs_032_nefu_20250929_p05_019.jpeg",
+      "width": 302,
+      "height": 403,
+      "confirmed_count": 1,
+      "missing_reported": 1,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "右侧与已确认黑色氮气瓶并排的灰色气体钢瓶",
+          "type": "gas_cylinder",
+          "bbox_xyxy": [150, 68, 219, 401],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "原图右中部；独立阀门/压力表位于顶部，灰色圆柱瓶身一直延伸到底部支架，和左侧黑瓶是前后并排的两个压力容器。"
+        }
+      ],
+      "notes": "已确认C1=[88.1,72.5,160.0,401.1]为左侧黑色氮气瓶；M1右瓶与其局部投影重叠但不是重复物体。"
+    },
+    {
+      "contact_index": "#40",
+      "image": "data/real_ehs_curated/ehs_040_nefu_20250429_p04_009.jpeg",
+      "width": 616,
+      "height": 347,
+      "confirmed_count": 2,
+      "missing_reported": 2,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "礼品袋内中后方左侧、部分遮挡的暗红/金色小盒罐状物体",
+          "type": "small_box_or_tin",
+          "bbox_xyxy": [391, 190, 429, 222],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "袋内左后、已确认左下金盒上沿之后；可见暗红色弧形/硬质片状轮廓，但透明袋反光，且与前盒盖子投影相接，不能排除包装或同盒局部。"
+        },
+        {
+          "id": "M2",
+          "description": "礼品袋内中后方右侧、部分遮挡的深色/金色小盒罐状物体",
+          "type": "small_box_or_tin",
+          "bbox_xyxy": [433, 190, 480, 221],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "袋内右后、已确认右下金盒上沿之后；可见独立暗红/深色块状轮廓和水平边缘，遮挡严重，可能与前盒盖或软包装相连。"
+        }
+      ],
+      "notes": "沿用r746报告的2个后方小盒罐作定位，但本次放大后认为两者均为低置信弱框；透明外袋不计。若硬质盒罐不在容器口径内，本图missing应下调。"
+    },
+    {
+      "contact_index": "#01",
+      "image": "data/real_ehs_curated/ehs_001_nefu_20240914_p03_000.jpeg",
+      "width": 260,
+      "height": 347,
+      "confirmed_count": 2,
+      "missing_reported": 6,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "下层左后透明袋中的深色瓶",
+          "type": "dark_bottle",
+          "bbox_xyxy": [48, 183, 92, 289],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "下层最左后方；长条深色瓶身位于透明袋内，与左前白标签瓶有明显前后分界，袋壁反光使下缘为估计。"
+        },
+        {
+          "id": "M2",
+          "description": "下层左前带白色标签的深色瓶",
+          "type": "dark_labeled_bottle",
+          "bbox_xyxy": [84, 220, 137, 323],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "下层左前；黑色瓶盖/瓶肩、白色标签和深色下部瓶身连续可见，是最清楚的下层瓶。"
+        },
+        {
+          "id": "M3",
+          "description": "下层中部偏后透明袋中的深色瓶",
+          "type": "dark_bottle",
+          "bbox_xyxy": [112, 183, 157, 273],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "下层中后、左前瓶后方；可见独立深色圆柱/瓶肩轮廓，下部被左前瓶和塑料袋遮挡。"
+        },
+        {
+          "id": "M4",
+          "description": "下层中右侧被遮挡的瓶状容器",
+          "type": "occluded_bottle",
+          "bbox_xyxy": [143, 188, 183, 298],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "下层中右、两个透明袋交界；有窄深色瓶状竖条和袋内硬边，但可见面积小，可能与相邻瓶的反光/边缘混合。"
+        },
+        {
+          "id": "M5",
+          "description": "下层右侧高透明瓶",
+          "type": "clear_bottle",
+          "bbox_xyxy": [169, 211, 211, 322],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "下层右前；黑色瓶盖、透明宽瓶身、白色标签区域和底部均可见。"
+        },
+        {
+          "id": "M6",
+          "description": "下层右前/右后交界透明袋内的另一瓶状容器",
+          "type": "clear_bottle_uncertain",
+          "bbox_xyxy": [190, 184, 228, 319],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "下层最右后；M5右后方另有透明袋包裹的长条硬边/瓶状轮廓，但反光强，可能与M5袋壁或瓶身边缘重复。"
+        }
+      ],
+      "notes": "上层已确认C1=[64.68,22.85,125.3,147.99]、C2=[136.25,35.31,193.15,151.42]。下层保留r746的6个位置；M4/M6边界和独立性弱，尤其M6需独立复核，非6个人工确认框。"
+    },
+    {
+      "contact_index": "#39",
+      "image": "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "width": 260,
+      "height": 347,
+      "confirmed_count": 7,
+      "missing_reported": 5,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "后方右侧架子上的高大白色试剂瓶",
+          "type": "white_reagent_bottle",
+          "bbox_xyxy": [177, 67, 207, 135],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "原图后右高台面；白色宽肩瓶身和浅色顶盖完整，位于后方蓝色容器右侧、前方纸盒上方。"
+        },
+        {
+          "id": "M2",
+          "description": "后方中左带蓝色盖/蓝色内容物的大透明方瓶或罐",
+          "type": "clear_square_bottle_or_jar",
+          "bbox_xyxy": [119, 84, 163, 122],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "后方中左高台面；蓝色顶部/内容区域外有透明矩形侧壁和底边，和右侧白瓶分离。"
+        },
+        {
+          "id": "M3",
+          "description": "左侧后方玻璃仪器旁的大透明烧杯",
+          "type": "large_clear_beaker",
+          "bbox_xyxy": [50, 115, 99, 183],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "左后下层台面；可见大透明容器的斜口沿/侧壁和宽底，邻近已确认小玻璃杯C6但尺寸和位置不同。"
+        },
+        {
+          "id": "M4",
+          "description": "中右后方金属开口锅/罐状容器",
+          "type": "open_metal_pot",
+          "bbox_xyxy": [151, 155, 201, 202],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "蓝杯右后、黄色高瓶左后；可见椭圆金属口沿、内腔和圆形侧壁，不是平面托盘。"
+        },
+        {
+          "id": "M5",
+          "description": "中部蓝色杯后方的另一透明玻璃容器",
+          "type": "clear_glass_container",
+          "bbox_xyxy": [134, 150, 165, 183],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "蓝杯C5正后方；可见透明口沿/竖壁和玻璃反光，和金属锅左缘及支架相接，独立边界不完整。"
+        }
+      ],
+      "notes": "7个已确认框取自a3_object_gt_v2；密集遮挡下M5最弱，M3/M4下缘为估计。未把支架、仪器外壳和纸箱补计为容器。"
+    },
+    {
+      "contact_index": "#17",
+      "image": "data/real_ehs_curated/ehs_017_nefu_20250708_p03_001.jpeg",
+      "width": 462,
+      "height": 347,
+      "confirmed_count": 5,
+      "missing_reported": 5,
+      "missing_objects": [
+        {
+          "id": "M1",
+          "description": "中央袋内已确认1号左侧的窄透明瓶",
+          "type": "narrow_clear_bottle",
+          "bbox_xyxy": [181, 163, 204, 269],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "袋内最左、C1左缘旁；可见窄白色顶部和透明侧壁，但大部分被前方盒子/C1遮挡，可能是相邻袋壁或同一瓶的反光边。"
+        },
+        {
+          "id": "M2",
+          "description": "中央袋内中部被遮挡的透明瓶",
+          "type": "occluded_clear_bottle",
+          "bbox_xyxy": [227, 174, 258, 283],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "C1与C4之间；有独立灰蓝色瓶盖/瓶肩和透明长瓶身，右侧受C4遮挡，下缘没入外包装。"
+        },
+        {
+          "id": "M3",
+          "description": "中央袋内右侧橙色/黄色瓶",
+          "type": "orange_yellow_bottle",
+          "bbox_xyxy": [281, 166, 317, 280],
+          "confidence": "high",
+          "container_certainty": "yes",
+          "evidence": "袋内最右、C4右侧；长条透明瓶身内橙黄/红色内容区域连续，独立外轮廓清楚，下部被包装袋遮住。"
+        },
+        {
+          "id": "M4",
+          "description": "后方左侧台面上的透明瓶罐/玻璃容器",
+          "type": "rear_clear_bottle_or_jar",
+          "bbox_xyxy": [120, 118, 151, 165],
+          "confidence": "med",
+          "container_certainty": "yes",
+          "evidence": "后方左台、白色开口杯C3左侧；可见透明矩形/圆柱侧壁和顶部硬边，与周围塑料袋及杯体有位置分界。"
+        },
+        {
+          "id": "M5",
+          "description": "后方上层架子右侧的透明瓶/罐状物体",
+          "type": "upper_shelf_bottle_or_jar",
+          "bbox_xyxy": [336, 0, 360, 45],
+          "confidence": "low",
+          "container_certainty": "unclear",
+          "evidence": "上缘后架右侧、离心机左上方；可见高大透明硬质轮廓和竖直侧壁，但被架条/前景支撑遮挡，可能为玻璃瓶罐，也可能与试管架组相连。"
+        }
+      ],
+      "notes": "已确认独立容器为C1-C5；原候选box6=[192.9,184.0,228.7,246.0]是C1上半部，未作为confirmed独立数也未在missing重复计。M1/M5为低置信定位，M2/M3下缘受外包装遮挡。"
+    }
+  ],
+  "summary": {
+    "total_images": 5,
+    "total_missing_bboxes": 19,
+    "high_confidence": 5,
+    "med_confidence": 7,
+    "low_confidence": 7,
+    "container_certainty_yes": 12,
+    "container_certainty_unclear": 7,
+    "validation": "all boxes in bounds, x1>x0/y1>y0, no identical missing bbox within an image"
+  },
+  "caveats": [
+    "这些是AI视觉估算的补标候选弱框，不是人工GT，也不是对既有候选框的bbox验收。",
+    "低置信或container_certainty=unclear的对象不得直接作为可靠正样本；用于训练前应人工或独立视觉复核。",
+    "遮挡物体的不可见下缘按相邻轮廓估计；重叠框不自动表示同一物理物体，也不证明其独立性。"
+  ]
+}

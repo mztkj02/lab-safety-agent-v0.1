@@ -162,3 +162,5 @@
 - **21:50 GT243+objGTv2**：17图58提案→接受53/拒4/重复1/missing32/GT85；P92.98%(剔重)/R62.35%；GT243场景：V2 P92.94/R65.02/F1.7651；full+3x3 R77.37/F1.8017；2x2+3x3 R78.60；COCO-s640 R48.56；fused extra R79.84/F1.8362(extra)；门槛集合不变；旧GT245/241作废。**policy gate A4**：normal30 28槽→4 risk/8 human/16 suppressed；与Kimi 22候选帧一致20/22；pos_a4 7槽0 risk/6human→过保守；非验收。
 
 - **22:00 Kimi human12 missing bbox**：13框=8high/4med/1low，3 unclear；#41 M1 unclear软包装；#37 M1/M2 yes high+M3/M4 unclear；#36 4大壶high/yes（5只壶强）；#22 4后排队med/high yes；AI弱标签非人工GT/非bbox验收，不改GT。
+
+- **22:05 Kimi5 missing bbox**：19框 high5/med7/low7；容器yes12/unclear7；#32 M1 high/yes；#40两框low/unclear；#01 4yes/2unclear；#39 4yes/1unclear；#17 3yes/2unclear；两路32missing均有AI估计，但弱标签/多unclear，非人工GT；不改GT。
