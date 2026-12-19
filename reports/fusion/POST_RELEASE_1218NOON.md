@@ -652,3 +652,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 104最终Kimi AI标签：**yes17 / partial9 / no78**（yes类型 reagent12/food2/spill2/heat1）；merged_v7（human43+Kimi104）：**yes26 / partial17 / no104**；origin human_wechat43/kimi_ai_visual_review_r750_r752 104；resolution first_pass_decided61/second_pass34/still_partial9；human_reviewed True43/False104。
 - 仍**非gold/非验收/非新授权**：is_gold/evaluation_eligible/freeze_eligible/blind_metric_eligible全False；source auth147/147 pending；public false/protocol false；9仍partial+provisional冲突需人工；不能用于盲测指标/验收/称人工gold。
 - **回归r752刷新**（regression-r752最终版；HEAD b8dbe3d）：工作树 **2222 passed/2 skipped/2 xfailed/0 failed**（38.17s wall39.19；orchestrator44）；clean detached同HEAD **2221 passed/3 skipped/2 xfailed**（32.76s；差1=ignored yolo11n.pt仅在主树）；12回滚/里程碑commit有效；43d7a48 worktree smoke73/collect1935；replay在最终HEAD临时worktree exit0且输出与提交diff0（48/48槽37/37帧）；r6 6/6、r5 6/6、旧r1–r4各4/4=28/28；r6 147×44/r5 147×28 LF；旧6目录diff0。r7新目录在审计后出现不在其范围；未单独重跑a723895（只新增docs）。tests pass≠精度/验收。
+
+
+## 01:25–01:40 KimiCode commons未审计30图风险审计（task-127；kimicode-commons30-r754）
+- `kimi_commons_unused30_risk_audit_r754.json/.md`：排除normal30 30张后，从341图未审池均匀抽30张（`unused[::10][:30]`；30/30 read_image；5张PNG伪jpg经tmp副本；commons_312另读裁剪）。
+- **yes1 / partial0 / no29**；唯一yes `commons_312`（生物安全柜前动手：蓝色短袖polo无白大褂，眼镜+蓝手套可见→PPE缺lab_coat，高置信；注意“眼镜”是否等同护目镜需人审确认）；ppe_missing=1，其余6类0；out-of-scope：cables1(commons_292)、clutter1(commons_312)；active heat unclear2(commons_184,231；无独立明确易燃物，未判flammable_near_heat)。
+- 仍AI复核非人工金标/非gold/非验收/非独立test；不改数据/default/blind/gold；仅扩AI风险标签池（多为正常commons图→说明common池正样本稀少）。
