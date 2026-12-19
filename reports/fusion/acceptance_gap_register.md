@@ -208,3 +208,5 @@
 - **02:15 仲裁表**：17分歧 P1 human_yes↔Kimi_no 6（7类内2+other4）/P2 no↔yes2/P3 partial9；FOCUS0011；Kimi多报reagent3、漏heat/spill各1；仅列证据不改标签；待人工仲裁。
 
 - **02:20 双路soak36s×3**：8 runs快路10.01–10.015FPS/0drop；normal slow61/61覆盖100% p50~297–305ms；burst 180→122+58superseded覆盖67.8%、fast无退化；timeout 61全超时+回退覆盖0、fast保持；原型/非验收/非24h。
+
+- **02:45 告警升级原型**：src/alert_escalation.py+tests 13 passed；去重/30s提醒/120s升级/ack/resolve/mock sender/审计链/时钟fail-closed；mock非真实送达/无真实值班/SLA未验证/未接默认。

@@ -697,3 +697,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **快路全部 10.01–10.015 FPS、360/360处理、0 drop（8/8 runs）**；正常dual_async三视频：slow提交/完成均61/61、timeout0/failed0/覆盖丢0、源时间覆盖100%、slow detect p50 296.94–305.13ms、无任务在fast结束后残留；fast p50 51.16–52.61ms。
 - **burst压力**（spill36s）：fast 10.011FPS/360/0drop；slow提交180→完成122，被覆盖丢58（latest-wins），覆盖67.78%，快路无实质退化；**timeout注入**：fast10.015/360/0drop；slow61提交→0完成/61超时/61回退，覆盖0%，快路保持。
 - 与12s基线结论一致（10.04FPS/0drop、61? 原12s normal21/21覆盖率100%）；延长3倍未见退化。**仍原型/影子：非默认/非24h/非真实多路摄像头/非精度验收；缺RSS内存泄漏/真实RTSP/告警送达/独立mAP**。
+
+
+## 02:25–02:45 告警送达/值班升级状态机原型（task-133；alert-escalation-r758爆→Lead补做）
+- `src/alert_escalation.py` + `tests/test_alert_escalation.py` **13 passed** + `reports/fusion/alert_escalation_r758.md`；零网络/零真实微信（RecordingNotifier内存mock）。
+- 去重key(camera,track,risk_type)；pending_ack→reminded(30s)→escalated(120s)→acknowledged→resolved（resolve需先ack）；max_reminders/间隔可配；resolved后重现新alert；时钟回退fail-closed；sender失败重试(默认3)+失败审计；哈希链审计verify/tamper检测；永不自动确认/confirmed0/auto_false；非alert/畸形帧安全。
+- 仅原型：mock非真实送达/无真实值班表/SLA阈值未验证/未接默认或持久化；下一步接正式通知渠道+值班演练+evidence store。
