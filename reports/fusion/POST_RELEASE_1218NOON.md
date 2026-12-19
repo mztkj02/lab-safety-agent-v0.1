@@ -838,3 +838,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 第三票：DeepSeek-V4.1-Flash(deepseek-account) 2/2同意（commons_101 partial reagent；commons_167 partial PPE）→**gold候选2**；全不同2→**人审**（commons_095、commons_112）；**pending第三复判46**（Qwen第三12、GLM第三34）因全局HTTP429（Kimi Code/同济Kimi/SenseNova/智谱GLM-5.4/CommandCode Qwen/同济Qwen3.8-Flash-Next/同济GLM-5.3均429；原Qwen50裁判报错但JSON完整；GLM50拆10+20+20合并成功）。`expansion_b2_consensus_partial_r769.json/.md`。
 - pending不是gold也不是人审；保留两票结论（pair status yes15/partial23/no8），限流恢复后补第三票即可定稿。batch2 in-scope新增gold2（commons_101试剂、commons_167 PPE）；累计in-scope gold：batch1 7 + batch2 2 =9（另batch2 pending可能有更多）。
 - 累计605池已筛592/605；阳性73；已共识gold：batch1 21（in-scope7、out-of-scope14）+batch2 2（in-scope2）+2人审；batch2 pending46待补。
+
+- **07:15 扩展共识总账r769 + scorecard r770**：阳性73→gold23（in-scope9/out-of-scope14）、人审4、pending46（rate limit）；CSV `independent_candidates_r769.csv`；六步~60%/硬验收~20–25%；NO-GO。

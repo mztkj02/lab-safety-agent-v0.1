@@ -1,0 +1,39 @@
+{
+  "schema": "expansion-consensus-status-combined-r769-v1",
+  "n_positives": 73,
+  "batch1": {
+    "gold": 21,
+    "human": 2
+  },
+  "batch2": {
+    "gold": 2,
+    "human": 2,
+    "pending": 46
+  },
+  "totals": {
+    "gold": 23,
+    "human_review": 4,
+    "pending": 46
+  },
+  "gold_in_scope": 9,
+  "gold_out_of_scope": 14,
+  "pending_by_third_model": {
+    "glm": 34,
+    "qwen": 12
+  },
+  "pending_pair_status_counts": {
+    "partial": 23,
+    "no": 8,
+    "yes": 15
+  },
+  "files": {
+    "csv": "data/real_ehs_expansion_r766/independent_candidates_r769.csv",
+    "batch1_report": "reports/fusion/expansion_consensus_gold_r768.json",
+    "batch2_partial_report": "reports/fusion/expansion_b2_consensus_partial_r769.json"
+  },
+  "limits": [
+    "Only 23 expansion gold consensus (in-scope 9, out-of-scope14); 4 human review; 46 pending third vote due HTTP429.",
+    "Not human double annotation; out-of-scope not counted as in-scope positives; not acceptance.",
+    "Screened 592/605; remaining 13 unscreened; 519 first-screen core7 no not consensus-gold."
+  ]
+}
