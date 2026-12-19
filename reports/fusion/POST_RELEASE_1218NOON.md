@@ -213,3 +213,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 固定seed20261219从V2容器proposal池（37GT图170框）抽24框；裁切+黄框；CommandCode deepseek-v4.1-flash只看图判is_lab_container；**AI预审≠人工validity/非验收**。24/24调用/parse、tokens17,765、中位7.8s。
 - 结果 **true12 / false2 / unclear10**：清晰可判14框中valid12/14=**85.7%**（≥80%但n仅14）；**全体24框valid仅50%**（unclear10/24=41.7%，密集小瓶低清为主）。false例：#19 b1（卡通玻璃罐→AI判非实验容器）、#42 b2（保温壶/水壶→false）。
 - 结论：**不能宣称“sampled box validity≥80%”**（严格eligible分母不足/unclear多）；AI预审只提示清晰框大多正确，仍必须用户bbox确认（V2小表#14/#19/#28/#42）才能定对象级GT。V2容器计数Go三子项保持，但heat/validity/独立验证未达→整体NO-GO；不训练/不改默认/不宣称mAP。报告 `v2_bbox_semantic_ai_audit.md/.json` + work/crops（24框）。
+
+
+## 16:50–17:15 单模型COCO-s 重叠切块推理（2×2/3×3）— 容器Go三项再次满足（post-hoc dev）
+- 37容器GT图(GT241,7≈)；COCO-s conf0.25/imgsz640/CPU；2×2/3×3 tile overlap10%映射回原图+跨类NMS0.5；**无bbox GT/非验收/不改默认**。
+- full@640：R48.13%/P97.48/F1.6444/anyhit19/零GT0，median68.8ms。**tiles2×2：TP148/FP27/FN93 P84.57%/R61.41%/F1.7115/anyhit20/零GT0，buckets46.15/41.07/71.07，median285ms/p95379ms**。**tiles3×3：TP161/FP33/FN80 P82.99%/R66.8%/F1.7402/anyhit21/零GT1图1框，buckets42.31/35.71/81.76，median603ms/p95697ms**。
+- **union full+2×2：TP161/FP32/FN80 → P83.42%/R66.8%/F1.7419/anyhit21/26，零GT0/0，buckets57.69/50.0/74.21 → 容器Go三项满足！**单模型+切块（无多模型ensemble），延迟估~354ms(2.8FPS检测) → 离线/异步或慢路径高精度候选。**union full+3×3：TP185/FP41/FN56 P81.86%/R76.76%/F1.7923/anyhit21/26，零GT1图1框，buckets57.69/50.0/89.31，延迟估~650ms(1.5FPS检测only) → 离线高精度候选**。
+- 结论：切块是单模型提召回的大杠杆（R48→61/67/77%）；高精度选项延迟较高，不宜默认快流；**流式默认操作最佳仍COCO-s@640（9.3FPS/drop~6%/R48.1）**；切块可作异步/低采样/慢路径。validity仍需bbox确认；post-hoc dev非验收。报告 `a3_coco_s_tiled_probe.md/.json`（含各config逐图框/union重建）。

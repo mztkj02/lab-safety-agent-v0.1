@@ -75,3 +75,5 @@
 - **16:45 COCO-s@960**：A3 R56.02/P97.12/零GT0（+COCO-n640 R59.75；+YW-s R61.83但4–10桶41.1/零GT1）；全链2视频fps5.31/5.82但drop41–46%（processed49/53），validation/passed；流式操作最佳仍@640（9.3FPS/drop~6%/R48.1）；960只离线/异步高精度候选；不改默认/非验收。
 
 - **17:00 V2框AI预审**：24框 true12/false2/unclear10；清晰14框valid85.7%，全体valid50%；unclear41.7%→不能宣称validity≥80%，需用户人工bbox确认（V2表）；AI预审非金标/非验收；整体NO-GO。
+
+- **17:15 切块COCO-s**：2×2 R61.41/P84.57/零GT0；3×3 R66.8/P82.99/零GT1；union full+2x2 R66.8/P83.42/零GT0/buckets57.69/50/74.21→容器Go三子项满足（单模型）；union full+3x3 R76.76/P81.86/零GT1但延迟估650ms检测only；切块高精度但不宜流式默认，操作最佳仍@640；post-hoc dev/非验收。
