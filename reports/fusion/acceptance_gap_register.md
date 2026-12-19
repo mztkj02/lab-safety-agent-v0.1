@@ -224,3 +224,5 @@
 - **03:20 用户r761决定**：pure_obstruction观察不计risk；扩7扩展类杂物除外；normal30四帧按新口径risk；blind_v2走Kimi事实+3模型共识金标流程；用户愿人工确认10框；goal resumed；3裁判+3本地任务运行中。
 
 - **03:20 10框确认图**：A1–A10单张PNG已发用户；2000×3680；PNG无AI建议；映射/裁剪/框位校验通过；等用户回复后新版本记录。
+
+- **03:30 扩展口径r761**：extended_hazards_r761.json+src+109 tests；7扩展风险类+pure_obstruction不计risk+clutter excluded；核心7类无回归；非默认/独立shadow gate。

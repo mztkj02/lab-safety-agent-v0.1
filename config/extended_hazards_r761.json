@@ -1,0 +1,394 @@
+{
+  "schema": "extended-hazard-policy-v1",
+  "version": "r761",
+  "status": "user_confirmed_policy_not_acceptance",
+  "created_at": "2026-12-20T03:12:00+08:00",
+  "confirmed_at": "2026-12-20 03:02 +08:00",
+  "updated_at": "2026-12-20T03:12:00+08:00",
+  "updated_by": "policyext-r761",
+  "confirmed_by": "user-wechat",
+  "source_report": "reports/fusion/extended_hazard_policy_r761.md",
+  "user_decision": {
+    "ref": "reports/fusion/user_decisions_r761.md",
+    "decided_at": "2026-12-20 03:02 +08:00",
+    "raw_messages": [
+      "1.可以新增，不算risk吧",
+      "2.扩吧，杂物除外"
+    ],
+    "decision_1_interpretation": "纯阻挡（5A/pure_obstruction）：新增 pure_obstruction 类别，但不计 risk（observation-only/non-risk）；仅记录为观察，不自动告警、不计入 risk 指标。",
+    "decision_2_interpretation": "扩展 UPC 暴露类别：按 r761 新增 7 个风险扩展类（power_strip_or_plug、cable_management、chemical_container_storage、oil_container_storage、dirty_floor、gas_cylinder_label_wear、open_liquid_container）；杂物/内务（clutter_or_housekeeping）明确除外；核心 7 类沿用 r746 口径不动，扩展类别单独成可调 policy/gate，不混入核心 7 类验收数。"
+  },
+  "all_user_tunable": true,
+  "wired_into_default_pipeline": false,
+  "separate_from_core7": true,
+  "core7_policy_ref": "config/risk_policy_r746.json",
+  "core7_policy_included": false,
+  "revision": 0,
+  "user_modified": false,
+  "notes": [
+    "本文件是 r761 用户决策的扩展危害 config profile（策略输入），不是验收结果、不是准确率证明；未接入默认 pipeline，不自动生成确认告警或 confirmed finding。",
+    "核心 7 类（ppe_missing / reagent_management / flammable_near_heat / food_or_drink / spill_or_obstruction / packaging_damage / container_bulging）继续由 config/risk_policy_r746.json 与 src/risk_policy_gate.py 管理；本文件不复制、不修改、不合并核心 7 类。",
+    "7 个扩展风险类：risk=true；任一明确危害字段为 true（且无冲突/灰区）→ risk_candidate（counts_as_risk=true）；明确正常（normal 字段为 true，或已观察的危害字段全部为 false）→ suppressed（counts_as_risk=false）；缺证据/灰区/冲突/字段类型异常 → human_review（fail-closed）。",
+    "pure_obstruction 按用户 r761 第 1 条：始终非 risk、仅观察（decision=observation、counts_as_risk=false、observation_only=true、reason=pure_obstruction_not_risk_per_user_r761）；即使候选附带危害字段也不升级为 risk，且不属于核心 7 类 spill_or_obstruction。",
+    "clutter_or_housekeeping 按用户 r761 第 2 条“杂物除外”：在 excluded_categories 中明确排除；evaluate 始终返回 suppressed/非 risk（counts_as_risk=false、reason=excluded_clutter_not_expanded_per_user_r761），不纳入扩展风险。",
+    "规则级 enabled 可关闭（关闭后 suppressed/non-risk，理由 rule_disabled_by_policy）；7 类规则的 params（presence_fields/hazard_fields/normal_fields/gray_fields/state_fields/candidate_fields）可由用户经 set_param/update_rule 覆盖，不修改入参、不修改本文件，返回带 revision/user_modified 的新 policy。",
+    "candidate_fields 是字段文档（type/description/values），不参与判定；有效判定参数为 presence_fields/hazard_fields/normal_fields/gray_fields/state_fields。effective_policy_hash 只覆盖 schema/version/all_user_tunable、各 rule 的 risk/enabled/user_editable 与上述五个有效判定参数、以及 excluded/observation-only 类别口径；不含时间戳、updated_by、revision、user_modified、摘要、候选字段文档。",
+    "任一结果与批量结果 confirmed_findings 恒为 0、confirmed=false、auto_confirm_allowed=false、shadow_only=true、extended_only=true、separate_from_core7=true、in_core7_metrics=false。",
+    "规则“明确正常→suppressed”的判定优先级：字段类型异常→human；危害+正常或危害+灰区或可见性 false+条件证据→human（冲突保守降人审）；危害命中→risk；灰区命中→human；正常命中→suppressed；目标不可见→suppressed；已观察危害字段全部 false→suppressed；其余缺证据→human_review。",
+    "修改配置前请保留旧版本或另存新版本；如需改变 pure_obstruction 非 risk 或 clutter 除外的用户决策，须先取得新的用户确认并按新版本记录，不要直接改这两个条目。"
+  ],
+  "input_semantics": {
+    "fields_note": "候选对象须含 risk_type；其余为字段。布尔字段只接受 JSON true/false（缺省或 null 视为未观察；字符串/数字等类型异常按 fail-closed 降 human_review）。state_fields 为枚举字符串字段。context 可作为缺省证据补入（候选字段优先）。",
+    "presence_fields": "目标对象是否可见；显式为 false 且无危害/正常证据 → suppressed（target_object_not_visible）；仅 presence=true 不足以判风险或正常（→ human_review）。",
+    "hazard_fields": "明确危害指标；任一 true → risk_candidate（除非同时存在正常/灰区/可见性冲突）。显式为 false 的已观察危害字段在无其它证据时视为“已观察无危害”→suppressed。",
+    "normal_fields": "明确正常指标；任一 true 且无危害/灰区 → suppressed（clear_normal_evidence）。",
+    "gray_fields": "灰区/不确定指标；任一 true 且无危害 → human_review；与危害同时 true → human_review（冲突保守）。",
+    "state_fields": "枚举状态字段（如气瓶 label_state）：hazard_states→危害、normal_states→正常、gray_states 或未知取值→灰区 human_review。",
+    "decision_priority": [
+      "malformed field type -> human_review",
+      "hazard AND normal -> human_review (conflict)",
+      "presence=false AND hazard/normal/hazard-true -> human_review (conflict); presence=false alone with no condition evidence -> suppressed",
+      "hazard AND gray -> human_review",
+      "hazard -> risk_candidate",
+      "gray -> human_review",
+      "normal -> suppressed",
+      "no hazard/normal but at least one hazard field explicitly false -> suppressed (explicit_no_hazard_observed)",
+      "otherwise -> human_review (missing_or_ambiguous_evidence_fail_closed)"
+    ]
+  },
+  "params_sources_note": "7 类类别归属来自用户 r761“扩吧，杂物除外”（user_confirmed_2026-12-20_r761）；每类的具体候选字段、正常/灰区/枚举取值与冲突优先级属保守默认实现（default_assumption_r761），用户可经 set_param/update_rule 调节。",
+  "rules": {
+    "power_strip_or_plug": {
+      "risk_type": "power_strip_or_plug",
+      "risk": true,
+      "enabled": true,
+      "category_source": "user_confirmed_2026-12-20_r761",
+      "source": "default_assumption_r761",
+      "user_editable": true,
+      "summary": "插排/插头隐患：可见插排/插头/电源接头存在明确不安全状态（过载、破损、串接/多级转接、异常发热/焦糊等）→ risk_candidate；仅见插排本身不算，明确正常使用或完好→suppressed，缺证据/灰区→human_review。",
+      "params": {
+        "presence_fields": ["visible_power_strip"],
+        "hazard_fields": ["unsafe_condition", "overloaded", "damaged", "daisy_chained", "overheating_or_burning_smell"],
+        "normal_fields": ["properly_used", "intact"],
+        "gray_fields": ["partially_occluded", "condition_unclear"],
+        "state_fields": {},
+        "candidate_fields": {
+          "visible_power_strip": {"type": "bool", "description": "画面中可见插排、插头或电源接头（仅说明对象可见，不单独构成风险）"},
+          "unsafe_condition": {"type": "bool", "description": "插排/插头存在明确不安全状态的总括判定（过载/破损/串接/异常发热任一）"},
+          "overloaded": {"type": "bool", "description": "过载：多台大功率设备或总负载超过额定值"},
+          "damaged": {"type": "bool", "description": "插排/插头外壳、线芯、插脚破损、烧焦、熔化或明显变形"},
+          "daisy_chained": {"type": "bool", "description": "插排串接插排/多级转接（daisy chain）"},
+          "overheating_or_burning_smell": {"type": "bool", "description": "异常发热、焦糊味、冒烟或烧灼痕迹"},
+          "properly_used": {"type": "bool", "description": "明确正常使用：额定负载内、固定规范、无串接、完好"},
+          "intact": {"type": "bool", "description": "插排/插头外观完好，无明显破损或异常"},
+          "partially_occluded": {"type": "bool", "description": "插排/插头被遮挡或仅部分可见，无法完整判断"},
+          "condition_unclear": {"type": "bool", "description": "插排/插头状态看不清或无法确定"}
+        }
+      },
+      "param_sources": {
+        "presence_fields": "default_assumption_r761",
+        "hazard_fields": "default_assumption_r761",
+        "normal_fields": "default_assumption_r761",
+        "gray_fields": "default_assumption_r761",
+        "state_fields": "default_assumption_r761",
+        "candidate_fields": "default_assumption_r761"
+      },
+      "default_assumption_notes": {
+        "all_params": "用户 r761 只确认扩展类别与杂物除外；具体候选字段、正常/灰区口径及冲突优先级为保守默认实现，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "cable_management": {
+      "risk_type": "cable_management",
+      "risk": true,
+      "enabled": true,
+      "category_source": "user_confirmed_2026-12-20_r761",
+      "source": "default_assumption_r761",
+      "user_editable": true,
+      "summary": "线缆管理：线缆绊倒/破损/乱拉（横跨走道、缠绕、绝缘破损、未固定等）→ risk_candidate；布线规范/完好/有防护→suppressed；缺证据/灰区→human_review。",
+      "params": {
+        "presence_fields": ["visible_cable"],
+        "hazard_fields": ["trip_hazard", "damaged", "unsafe_routing", "crosses_walkway"],
+        "normal_fields": ["properly_routed", "intact", "secured_or_covered"],
+        "gray_fields": ["partially_occluded", "condition_unclear"],
+        "state_fields": {},
+        "candidate_fields": {
+          "visible_cable": {"type": "bool", "description": "画面中可见线缆（仅说明对象可见，不单独构成风险）"},
+          "trip_hazard": {"type": "bool", "description": "线缆构成绊倒隐患：横跨走道/地面、松散拖地、盘绕凸起等"},
+          "damaged": {"type": "bool", "description": "线缆破损：绝缘层破裂、线芯外露、接头松脱或烧蚀"},
+          "unsafe_routing": {"type": "bool", "description": "线缆乱拉/布线不规范：悬空拉扯、穿过通道、缠绕设备或未固定"},
+          "crosses_walkway": {"type": "bool", "description": "线缆横跨人员通行走道/出口地面"},
+          "properly_routed": {"type": "bool", "description": "明确布线规范：沿墙/走线槽/固定整齐、不占走道"},
+          "intact": {"type": "bool", "description": "线缆外观完好、绝缘无损"},
+          "secured_or_covered": {"type": "bool", "description": "线缆已固定或有线槽/过线桥/防护盖保护"},
+          "partially_occluded": {"type": "bool", "description": "线缆被遮挡或仅部分可见，无法完整判断走向"},
+          "condition_unclear": {"type": "bool", "description": "线缆状态/布线看不清或无法确定"}
+        }
+      },
+      "param_sources": {
+        "presence_fields": "default_assumption_r761",
+        "hazard_fields": "default_assumption_r761",
+        "normal_fields": "default_assumption_r761",
+        "gray_fields": "default_assumption_r761",
+        "state_fields": "default_assumption_r761",
+        "candidate_fields": "default_assumption_r761"
+      },
+      "default_assumption_notes": {
+        "all_params": "用户 r761 只确认扩展类别与杂物除外；具体候选字段、正常/灰区口径及冲突优先级为保守默认实现，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "chemical_container_storage": {
+      "risk_type": "chemical_container_storage",
+      "risk": true,
+      "enabled": true,
+      "category_source": "user_confirmed_2026-12-20_r761",
+      "source": "default_assumption_r761",
+      "user_editable": true,
+      "summary": "物料/化学品桶违规存放：化学品容器/桶未按规定存放、内容物暴露、无标签、混放/不相容存放或泄漏→ risk_candidate；规范存放/密封/标签完好/相容→suppressed；缺证据/灰区→human_review。",
+      "params": {
+        "presence_fields": ["visible_chemical_container"],
+        "hazard_fields": ["improper_storage", "exposed", "unlabeled", "incompatible_storage", "leaking"],
+        "normal_fields": ["properly_stored", "sealed", "labeled", "compatible_storage"],
+        "gray_fields": ["partially_occluded", "condition_unclear"],
+        "state_fields": {},
+        "candidate_fields": {
+          "visible_chemical_container": {"type": "bool", "description": "画面中可见化学品容器/物料桶（仅说明对象可见，不单独构成风险）"},
+          "improper_storage": {"type": "bool", "description": "化学品容器违规存放：未入指定柜/区、直接置地、堵塞通道/出口、与不相容物混放等"},
+          "exposed": {"type": "bool", "description": "容器内容物暴露：盖子打开、破损泄漏、无二次防护且暴露在外"},
+          "unlabeled": {"type": "bool", "description": "化学品容器无标签或标签不可辨识"},
+          "incompatible_storage": {"type": "bool", "description": "与不相容化学品/物品混放存放"},
+          "leaking": {"type": "bool", "description": "容器正在泄漏或有新鲜泄漏残留"},
+          "properly_stored": {"type": "bool", "description": "明确规范存放：指定储存区/柜、分类分区、离地固定"},
+          "sealed": {"type": "bool", "description": "容器密封完好、无泄漏"},
+          "labeled": {"type": "bool", "description": "容器标签清晰可读、标识完整"},
+          "compatible_storage": {"type": "bool", "description": "与周围物品相容、分类正确"},
+          "partially_occluded": {"type": "bool", "description": "容器被遮挡或仅部分可见，无法完整判断存放状态"},
+          "condition_unclear": {"type": "bool", "description": "存放状态看不清或无法确定"}
+        }
+      },
+      "param_sources": {
+        "presence_fields": "default_assumption_r761",
+        "hazard_fields": "default_assumption_r761",
+        "normal_fields": "default_assumption_r761",
+        "gray_fields": "default_assumption_r761",
+        "state_fields": "default_assumption_r761",
+        "candidate_fields": "default_assumption_r761"
+      },
+      "default_assumption_notes": {
+        "all_params": "用户 r761 只确认扩展类别与杂物除外；具体候选字段、正常/灰区口径及冲突优先级为保守默认实现，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "oil_container_storage": {
+      "risk_type": "oil_container_storage",
+      "risk": true,
+      "enabled": true,
+      "category_source": "user_confirmed_2026-12-20_r761",
+      "source": "default_assumption_r761",
+      "user_editable": true,
+      "summary": "油桶违规存放/泄漏风险：油桶/油类容器未规范存放、无二次防护、靠近热源、渗漏或泄漏→ risk_candidate；规范存放/密封/完好/有二次盛漏→suppressed；缺证据/灰区→human_review。",
+      "params": {
+        "presence_fields": ["visible_oil_container"],
+        "hazard_fields": ["improper_storage", "leak_risk", "leaking", "uncontained", "near_heat_source"],
+        "normal_fields": ["properly_stored", "sealed", "intact", "secondary_containment"],
+        "gray_fields": ["partially_occluded", "condition_unclear"],
+        "state_fields": {},
+        "candidate_fields": {
+          "visible_oil_container": {"type": "bool", "description": "画面中可见油桶/油类容器（仅说明对象可见，不单独构成风险）"},
+          "improper_storage": {"type": "bool", "description": "油桶违规存放：未入指定油品区/柜、直接置地、堵塞通道/出口、露天无防护等"},
+          "leak_risk": {"type": "bool", "description": "存在泄漏风险：桶盖未拧紧、桶身倾斜/锈蚀、接油盘缺失或已满等"},
+          "leaking": {"type": "bool", "description": "油桶正在泄漏或有新鲜油渍/积液"},
+          "uncontained": {"type": "bool", "description": "无二次盛漏/围堰/接油盘等防泄漏措施"},
+          "near_heat_source": {"type": "bool", "description": "油桶靠近明火、热源或电气设备等点火源"},
+          "properly_stored": {"type": "bool", "description": "明确规范存放：指定油品储存区、离地/固定、远离火源"},
+          "sealed": {"type": "bool", "description": "油桶密封完好、桶盖拧紧"},
+          "intact": {"type": "bool", "description": "油桶外观完好、无明显锈蚀/变形/破损"},
+          "secondary_containment": {"type": "bool", "description": "有二次盛漏措施：接油盘/围堰/防漏托盘"},
+          "partially_occluded": {"type": "bool", "description": "油桶被遮挡或仅部分可见，无法完整判断"},
+          "condition_unclear": {"type": "bool", "description": "油桶存放/泄漏状态看不清或无法确定"}
+        }
+      },
+      "param_sources": {
+        "presence_fields": "default_assumption_r761",
+        "hazard_fields": "default_assumption_r761",
+        "normal_fields": "default_assumption_r761",
+        "gray_fields": "default_assumption_r761",
+        "state_fields": "default_assumption_r761",
+        "candidate_fields": "default_assumption_r761"
+      },
+      "default_assumption_notes": {
+        "all_params": "用户 r761 只确认扩展类别与杂物除外；具体候选字段、正常/灰区口径及冲突优先级为保守默认实现，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "dirty_floor": {
+      "risk_type": "dirty_floor",
+      "risk": true,
+      "enabled": true,
+      "category_source": "user_confirmed_2026-12-20_r761",
+      "source": "default_assumption_r761",
+      "user_editable": true,
+      "summary": "明显脏污/积液（用户扩类）：地面明显脏污、积液/水洼、油污或散落物→ risk_candidate；地面干净无明显污染→suppressed；轻微浮尘/陈旧干渍/看不清→human_review（保守默认，可调）。",
+      "params": {
+        "presence_fields": ["floor_visible"],
+        "hazard_fields": ["obvious_dirt", "liquid_puddle", "grease_or_oil_residue", "debris_or_spill"],
+        "normal_fields": ["clean", "no_visible_contamination"],
+        "gray_fields": ["slight_dust", "old_stain", "partially_occluded", "condition_unclear"],
+        "state_fields": {},
+        "candidate_fields": {
+          "floor_visible": {"type": "bool", "description": "画面中可见地面/地坪区域（仅说明对象可见，不单独构成风险）"},
+          "obvious_dirt": {"type": "bool", "description": "地面明显脏污：清晰可见的污渍、泥污、大量灰尘堆积等"},
+          "liquid_puddle": {"type": "bool", "description": "地面有明显积液/水洼/液体滩"},
+          "grease_or_oil_residue": {"type": "bool", "description": "地面有油污/油脂残留或滑腻痕迹"},
+          "debris_or_spill": {"type": "bool", "description": "地面有散落物/泄漏残留（可见碎屑、粉末、新鲜洒落物等）"},
+          "clean": {"type": "bool", "description": "地面明确干净、无明显污渍或积液"},
+          "no_visible_contamination": {"type": "bool", "description": "未见明显污染/脏污/积液"},
+          "slight_dust": {"type": "bool", "description": "仅轻微浮尘/少量灰尘（灰区，不自动判风险，默认人审）"},
+          "old_stain": {"type": "bool", "description": "陈旧干渍/无法确认新鲜程度（灰区，默认人审）"},
+          "partially_occluded": {"type": "bool", "description": "地面被遮挡或仅部分可见"},
+          "condition_unclear": {"type": "bool", "description": "地面清洁状态看不清或无法确定"}
+        }
+      },
+      "param_sources": {
+        "presence_fields": "default_assumption_r761",
+        "hazard_fields": "default_assumption_r761",
+        "normal_fields": "default_assumption_r761",
+        "gray_fields": "default_assumption_r761",
+        "state_fields": "default_assumption_r761",
+        "candidate_fields": "default_assumption_r761"
+      },
+      "default_assumption_notes": {
+        "obvious_dirt": "用户 r761 只提出“明显脏污/积液”扩类；明显程度、轻微浮尘/陈旧干渍归灰区人审为保守默认，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "gas_cylinder_label_wear": {
+      "risk_type": "gas_cylinder_label_wear",
+      "risk": true,
+      "enabled": true,
+      "category_source": "user_confirmed_2026-12-20_r761",
+      "source": "default_assumption_r761",
+      "user_editable": true,
+      "summary": "气瓶标签磨损/缺失：气瓶标签磨损、缺失、不可辨或破损→ risk_candidate（可用布尔字段或 label_state 枚举）；标签完好可读→suppressed；仅部分可见/看不清→human_review。",
+      "params": {
+        "presence_fields": ["visible_gas_cylinder"],
+        "hazard_fields": ["label_worn", "label_wear", "label_missing", "label_illegible", "label_damaged"],
+        "normal_fields": ["label_intact", "label_readable"],
+        "gray_fields": ["label_partially_visible", "condition_unclear"],
+        "state_fields": {
+          "label_state": {
+            "hazard_states": ["worn", "missing", "illegible", "damaged"],
+            "normal_states": ["intact", "readable", "legible"],
+            "gray_states": ["partially_visible", "unclear", "unknown"]
+          }
+        },
+        "candidate_fields": {
+          "visible_gas_cylinder": {"type": "bool", "description": "画面中可见气瓶（仅说明对象可见，不单独构成风险）"},
+          "label_state": {"type": "enum", "values": ["intact", "readable", "legible", "worn", "missing", "illegible", "damaged", "partially_visible", "unclear", "unknown"], "description": "气瓶标签状态：intact/readable/legible 正常；worn/missing/illegible/damaged 风险；partially_visible/unclear/unknown 或其他取值→灰区人审"},
+          "label_worn": {"type": "bool", "description": "气瓶标签磨损/褪色/字迹模糊"},
+          "label_wear": {"type": "bool", "description": "label_worn 的别名：气瓶标签磨损"},
+          "label_missing": {"type": "bool", "description": "气瓶标签缺失/脱落"},
+          "label_illegible": {"type": "bool", "description": "气瓶标签不可辨识（磨损、污损、褪色等）"},
+          "label_damaged": {"type": "bool", "description": "气瓶标签破损、撕裂或部分缺失"},
+          "label_intact": {"type": "bool", "description": "气瓶标签完好、粘贴牢固"},
+          "label_readable": {"type": "bool", "description": "气瓶标签内容清晰可读"},
+          "label_partially_visible": {"type": "bool", "description": "标签仅部分可见/被遮挡，无法完整判断"},
+          "condition_unclear": {"type": "bool", "description": "标签状态看不清或无法确定"}
+        }
+      },
+      "param_sources": {
+        "presence_fields": "default_assumption_r761",
+        "hazard_fields": "default_assumption_r761",
+        "normal_fields": "default_assumption_r761",
+        "gray_fields": "default_assumption_r761",
+        "state_fields": "default_assumption_r761",
+        "candidate_fields": "default_assumption_r761"
+      },
+      "default_assumption_notes": {
+        "all_params": "用户 r761 只确认扩展类别与杂物除外；具体候选字段、标签枚举取值、正常/灰区口径及冲突优先级为保守默认实现，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    },
+    "open_liquid_container": {
+      "risk_type": "open_liquid_container",
+      "risk": true,
+      "enabled": true,
+      "category_source": "user_confirmed_2026-12-20_r761",
+      "source": "default_assumption_r761",
+      "user_editable": true,
+      "summary": "敞口液体容器未妥善存放：液体容器敞口/未覆盖/未密封且未妥善存放→ risk_candidate；规范存放/密封/加盖→suppressed；缺证据/灰区→human_review。",
+      "params": {
+        "presence_fields": ["visible_liquid_container"],
+        "hazard_fields": ["open_container", "uncovered", "improper_storage", "exposed_liquid", "unsealed"],
+        "normal_fields": ["properly_stored", "sealed", "covered", "closed"],
+        "gray_fields": ["partially_occluded", "condition_unclear"],
+        "state_fields": {},
+        "candidate_fields": {
+          "visible_liquid_container": {"type": "bool", "description": "画面中可见液体容器（仅说明对象可见，不单独构成风险）"},
+          "open_container": {"type": "bool", "description": "液体容器处于敞口/打开状态（如烧杯、敞口瓶、无盖桶）"},
+          "uncovered": {"type": "bool", "description": "容器未加盖/未覆盖，液面暴露"},
+          "improper_storage": {"type": "bool", "description": "敞口液体容器未妥善存放：随意置地、占走道/台面边缘、未入指定区域等"},
+          "exposed_liquid": {"type": "bool", "description": "液体内容物暴露于空气/可被碰洒"},
+          "unsealed": {"type": "bool", "description": "容器未密封"},
+          "properly_stored": {"type": "bool", "description": "明确妥善存放：指定区域/柜内、稳定放置、远离边缘"},
+          "sealed": {"type": "bool", "description": "容器已密封"},
+          "covered": {"type": "bool", "description": "容器已加盖/覆盖"},
+          "closed": {"type": "bool", "description": "容器已关闭（盖好/塞好）"},
+          "partially_occluded": {"type": "bool", "description": "容器被遮挡或仅部分可见，无法完整判断"},
+          "condition_unclear": {"type": "bool", "description": "容器开闭/存放状态看不清或无法确定"}
+        }
+      },
+      "param_sources": {
+        "presence_fields": "default_assumption_r761",
+        "hazard_fields": "default_assumption_r761",
+        "normal_fields": "default_assumption_r761",
+        "gray_fields": "default_assumption_r761",
+        "state_fields": "default_assumption_r761",
+        "candidate_fields": "default_assumption_r761"
+      },
+      "default_assumption_notes": {
+        "all_params": "用户 r761 只确认扩展类别与杂物除外；具体候选字段、正常/灰区口径及冲突优先级为保守默认实现，可调。"
+      },
+      "user_modified": false,
+      "revision": 0
+    }
+  },
+  "excluded_categories": {
+    "clutter_or_housekeeping": {
+      "risk_type": "clutter_or_housekeeping",
+      "excluded": true,
+      "counts_as_risk": false,
+      "observation_only": false,
+      "decision": "suppressed",
+      "reason": "excluded_clutter_not_expanded_per_user_r761",
+      "source": "user_confirmed_2026-12-20_r761",
+      "user_editable": false,
+      "summary": "杂物/内务（台面杂乱、物品摆放凌乱、一般内务不整等）：用户 r761 第 2 条明确“杂物除外”，不纳入扩展风险类别；evaluate 始终返回 suppressed/非 risk，即使候选附带其它字段也不升级；不产生告警/不计入 risk。"
+    }
+  },
+  "observation_only_categories": {
+    "pure_obstruction": {
+      "risk_type": "pure_obstruction",
+      "risk": false,
+      "counts_as_risk": false,
+      "observation_only": true,
+      "decision": "observation",
+      "reason": "pure_obstruction_not_risk_per_user_r761",
+      "source": "user_confirmed_2026-12-20_r761",
+      "user_editable": false,
+      "summary": "纯阻挡（通道/出口/台面被物体阻挡，且不含液体/泄漏等其它危害证据）：用户 r761 第 1 条明确“可以新增，不算 risk”；始终返回 observation（仅观察）、counts_as_risk=false、observation_only=true，不自动告警、不计入 risk 指标；不并入核心 7 类 spill_or_obstruction。",
+      "candidate_fields": {
+        "pure_obstruction": {"type": "bool", "description": "明确为纯阻挡（不含液体/泄漏等其它危害证据）"},
+        "blocks_aisle_or_exit": {"type": "bool", "description": "阻挡通道/出口（仅记录事实，不升级为 risk）"},
+        "obstacle_description": {"type": "string", "description": "可选：阻挡物/位置文字描述，仅作观察记录"}
+      }
+    }
+  }
+}

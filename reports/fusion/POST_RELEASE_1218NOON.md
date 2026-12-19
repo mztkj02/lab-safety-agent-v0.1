@@ -740,3 +740,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `missing_lowconf_review_sheet_r761.png`（2000×3680，2列×5行，3.05MB；已发用户微信）+ `.md/.json` + `scripts/make_missing_lowconf_review_sheet_r761.py`。
 - A1–A10固定映射：#41 AI-M1= A1；#37 AI-M3=A2、AI-M4=A3；#40 AI-M1=A4、AI-M2=A5；#01 AI-M4=A6、AI-M6=A7；#39 AI-M5=A8；#17 AI-M1=A9、AI-M5=A10；每格原图crop放大+绿原框+编号+contact/box_id+原conf；PNG**不含AI二轮建议**（r755参考只在MD/JSON单独字段，未应用）；read_image目检可读/框对齐；10/10框在crop内；不改GT/v3。
 - 等用户回复 A1留/删/调… → Lead另起新版本记录（保留历史、不直接改v3）。
+
+
+## 03:10–03:30 扩展危害口径r761（task-136；policyext-r761）
+- `config/extended_hazards_r761.json` + `src/extended_hazard_policy.py` + `tests/test_extended_hazard_policy.py` **109 passed**（Lead复跑extended+core gate=166 passed）+ `reports/fusion/extended_hazard_policy_r761.md`。
+- 7个扩展风险类：power_strip_or_plug、cable_management、chemical_container_storage、oil_container_storage、dirty_floor、gas_cylinder_label_wear、open_liquid_container（明确危害→risk_candidate/counts_as_risk true；明确正常→suppressed；缺证据/灰区/冲突/异常→human_review fail-closed）。
+- `pure_obstruction`：恒observation、counts_as_risk=false/observation_only=true（用户r761：新增但不计risk）；`clutter_or_housekeeping`在excluded_categories，恒suppressed/non-risk（杂物除外）。核心7类r746未改、不自动并入核心指标；默认policy hash 73874174…；可调override不mutate；confirmed0。
