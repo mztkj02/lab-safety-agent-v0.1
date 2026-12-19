@@ -618,3 +618,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `kimi_risk_type_bboxes_r751.json/.md` + 5 overlay png（01–05）：17张原图read_image+12处4倍放大；19/19 AI yes findings有bbox、unclear0；**45个bbox对象**=PPE1/reagent24/flammable_near_heat14/food4/container_bulging2（spill0/packaging0）。
 - 例：#04 heat_source[108,25,375,285]high+nearby_flammable木托盘[90,263,368,335]high；#10 heat[20,140,221,324]+纸张+纸箱；#18 exposed_food袋[322,57,425,216]high；#27严重变形纸箱[126,244,180,331]med；#03/#06/#13/#33/#35/#39等瓶体框。
 - **AI估算弱标签，非人工GT/非bbox验收**；#33/#35/#39小图/遮挡框低置信需人工复核；仅供弱监督/证据定位/复核，不作独立测试集；不改A3/标签/default/blind/gold。
+
+
+## 00:50–01:10 blind_v2 AI复核内部候选快照r6（task-118；Lead补做，snapshot-r6-r751上下文爆无文件）
+- 新目录 `reports/real_ehs_blind_v2_snapshots/v20261220_kimi_ai_review_candidate_r6/`（7文件；147行×44列；原r5 28列值全部保留不变；全LF；SHA6/6）；r5/r4未改；报告 `blind_v2_kimi_ai_snapshot_candidate_r6.md/.json`；脚本 `scripts/build_blind_v2_kimi_ai_snapshot_r6_r751.py`。
+- 43 human行原标签/证据/来源不动，human_reviewed=True；104 provisional-only行新增 `kimi_ai_visual_status`等（Kimi AI：yes12/partial43/no49；yes-only类型 reagent8/food2/heat1/spill1；active heat yes1/unclear3/no100），human_reviewed=False；merged_v6：yes21/partial51/no75；origin human_wechat43/kimi_ai_visual_review104。
+- provisional vs Kimi AI状态一致19/104、**冲突85/104**（原provisional列保留；kimi_ai_provisional_status_conflict标记；未人工仲裁）。
+- **仍非gold/非验收**：is_gold/evaluation_eligible/freeze_eligible/blind_metric_eligible全False；source authorization147/147 pending；public_release_allowed=false/protocol_frozen_labels=false/model_run_count=0；无frozen_labels/freeze_manifest；104仍未人工复核；不替代r5；不能用于盲测指标/验收/称人工gold。用途：内部工程测试/人审优先队列（partial43+冲突85）/AI证据审计/差异分析。
