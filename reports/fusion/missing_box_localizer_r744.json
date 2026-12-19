@@ -1,0 +1,1922 @@
+{
+  "schema": "a3-missing-box-localizer-r744.v1",
+  "task": "task-89",
+  "title": "a3_missing_bbox_sheet_01 — 15 missing containers localization candidates (4 images)",
+  "generated_at": "2026-12-19 19:55 +08:00",
+  "scope": "Post-hoc missing-container localization candidates ONLY. Green numbered boxes are model candidates from the existing high-recall pools, NOT ground truth, NOT human-confirmed, NOT a claim that they are the missing containers. User decides. No GT/default/blind change; zero API; no model inference.",
+  "not_ground_truth": true,
+  "inputs": {
+    "a3_bbox_human_confirmations.json": "confirmed/rejected ids + missing_reported (exclusion only)",
+    "a3_bbox_proposals_v2.json": "V2 proposals (post-NMS) as pool V2",
+    "a3_coco_s_tiled_probe.json": "summary.configs.{full,tiles2x2,tiles3x3}.per_image_boxes",
+    "a3_bbox_proposals_fused_r744.json": "per_image[].boxes (V2 + tiles3x3 fused pool)",
+    "data/real_ehs_curated/*.jpeg": "original images for display only"
+  },
+  "algorithm": {
+    "step_1_pool": "V2 proposals + tiled full + tiles2x2 + tiles3x3 + fused; all classes kept as container candidates",
+    "step_2_exclusion": "drop candidate if IoU >= 0.5 to ANY confirmed or rejected V2 box",
+    "step_3_merge": "confidence-desc greedy class-agnostic NMS at IoU 0.5; tie order V2 > full > tiles2x2 > tiles3x3 > fused",
+    "step_4_rank_cap": "confidence desc; keep at most 12 per image; overflow reported, none here",
+    "exclude_iou": 0.5,
+    "nms_iou": 0.5,
+    "max_candidates_per_image": 12,
+    "duplicate_warning_rule": "candidate-area containment inside one confirmed V2 box >= 0.80 => likely_duplicate_of_confirmed=true (informational only; NOT used to drop boxes)",
+    "unions_note": "a3_coco_s_tiled_probe.json summary.configs.unions stores metrics only (no per_image_boxes); every component box is already enumerated via full/tiles2x2/tiles3x3, so the union contributes no additional geometry.",
+    "v2_raw_boxes_note": "V2 raw_boxes (pre-NMS source detections) were inspected: every one is a source duplicate of the same V2 geometry near confirmed/rejected boxes and yields no additional candidate; the V2 pool used here is the proposals list.",
+    "other_probes_note": "Out-of-pool existing probes were spot-checked for the zero-candidate images: a3_coco_large_proxy_probe, a3_coco_s_imgsz_probe, a3_openvocab_world_large_probe, a3_openvocab_heat_prompts_probe, a3_lightweight_ensemble_probe and a3_chemeq25_full43_probe give 0 container boxes for #36; for #37 only a3_chemeq25 has 2 test_tube_holder boxes (group=other, not containers) and a3_conf_sweep/a3_extra_weights have class+conf only without xyxy. Not admitted to this sheet's pool; documented for transparency."
+  },
+  "totals": {
+    "images": 4,
+    "gt_container": 24,
+    "confirmed_count": 9,
+    "rejected_count": 2,
+    "missing_reported": 15,
+    "candidate_count": 11,
+    "independent_candidate_count": 2,
+    "likely_duplicate_candidate_count": 9,
+    "pool_total": 49,
+    "excluded_by_iou_count": 34,
+    "surviving_before_nms": 15,
+    "nms_folded_members": 4,
+    "max_candidate_count_per_image": 12,
+    "cap_applied_any": false
+  },
+  "coverage_conclusion": {
+    "honest_summary": "现有高召回池仍定位不到 missing15 的绝大多数：15 个缺报中只有 2 个独立新候选（#41绿1、#37绿1，均低分且未经确认），#37 其余3个无框，#36 6个无框（0候选），#22 的9个绿框全部是已确认瓶的局部/重复框、无独立新框；至少 13/15 个缺报没有独立候选，即使2个候选都对也最多覆盖2/15。漏报对象基本不在现有 proposal 池，需用户描述方位/物名或重新画框/下一轮采集。",
+    "missing_total": 15,
+    "independent_unconfirmed_candidates": 2,
+    "missing_with_independent_candidate": 2,
+    "missing_without_independent_candidate_lower_bound": 13,
+    "candidates_are_not_gt": true
+  },
+  "per_image": [
+    {
+      "slot": "TL",
+      "contact_index": "#41",
+      "image": "ehs_041_nefu_20250429_p05_017.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_041_nefu_20250429_p05_017.jpeg",
+      "gt_container": 4,
+      "gt_container_previous": 3,
+      "confirmed_ids": [
+        1,
+        2,
+        4
+      ],
+      "rejected_ids": [
+        3
+      ],
+      "missing_reported": 1,
+      "confirmed_count": 3,
+      "rejected_count": 1,
+      "candidate_count": 1,
+      "n_after_nms_total_before_cap": 1,
+      "cap": 12,
+      "cap_applied": false,
+      "dropped_after_cap": [],
+      "pool_counts": {
+        "V2": 4,
+        "full": 2,
+        "tiles2x2": 0,
+        "tiles3x3": 2,
+        "fused": 4
+      },
+      "pool_total": 12,
+      "excluded_by_iou_count": 11,
+      "surviving_before_nms": 1,
+      "nms_folded_members": 0,
+      "excluded_by_iou": [
+        {
+          "ref": "V2#1",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.7439,
+          "xyxy": [
+            66.0,
+            99.4,
+            102.9,
+            158.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "V2#2",
+          "pool": "V2",
+          "cls": "cup",
+          "conf": 0.4336,
+          "xyxy": [
+            94.9,
+            107.2,
+            127.5,
+            146.1
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#2"
+        },
+        {
+          "ref": "V2#3",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.3126,
+          "xyxy": [
+            121.3,
+            0.0,
+            164.6,
+            55.3
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "rejected V2#3"
+        },
+        {
+          "ref": "V2#4",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.2959,
+          "xyxy": [
+            136.0,
+            202.7,
+            177.2,
+            238.2
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#4"
+        },
+        {
+          "ref": "full#1",
+          "pool": "full",
+          "cls": "bottle",
+          "conf": 0.455261,
+          "xyxy": [
+            65.92,
+            99.7,
+            103.8,
+            158.37
+          ],
+          "max_iou_to_excluded": 0.965751,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "full#2",
+          "pool": "full",
+          "cls": "bottle",
+          "conf": 0.312554,
+          "xyxy": [
+            121.3,
+            0.0,
+            164.56,
+            55.35
+          ],
+          "max_iou_to_excluded": 0.998134,
+          "matched": "rejected V2#3"
+        },
+        {
+          "ref": "tiles3x3#1",
+          "pool": "tiles3x3",
+          "cls": "bottle",
+          "conf": 0.439057,
+          "xyxy": [
+            66.4,
+            112.1,
+            100.2,
+            157.9
+          ],
+          "max_iou_to_excluded": 0.708654,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "fused#1",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.7439,
+          "xyxy": [
+            66.0,
+            99.4,
+            102.9,
+            158.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "fused#2",
+          "pool": "fused",
+          "cls": "cup",
+          "conf": 0.4336,
+          "xyxy": [
+            94.9,
+            107.2,
+            127.5,
+            146.1
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#2"
+        },
+        {
+          "ref": "fused#3",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.3126,
+          "xyxy": [
+            121.3,
+            0.0,
+            164.6,
+            55.3
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "rejected V2#3"
+        },
+        {
+          "ref": "fused#4",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.2959,
+          "xyxy": [
+            136.0,
+            202.7,
+            177.2,
+            238.2
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#4"
+        }
+      ],
+      "confirmed": [
+        {
+          "v2_box_id": 1,
+          "kind": "confirmed",
+          "cls": "bottle",
+          "conf": 0.7439,
+          "xyxy": [
+            66.0,
+            99.4,
+            102.9,
+            158.6
+          ],
+          "v2_sources": [
+            "m:broad_bottle"
+          ]
+        },
+        {
+          "v2_box_id": 2,
+          "kind": "confirmed",
+          "cls": "cup",
+          "conf": 0.4336,
+          "xyxy": [
+            94.9,
+            107.2,
+            127.5,
+            146.1
+          ],
+          "v2_sources": [
+            "coco_l"
+          ]
+        },
+        {
+          "v2_box_id": 4,
+          "kind": "confirmed",
+          "cls": "bottle",
+          "conf": 0.2959,
+          "xyxy": [
+            136.0,
+            202.7,
+            177.2,
+            238.2
+          ],
+          "v2_sources": [
+            "yw_l"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "v2_box_id": 3,
+          "kind": "rejected",
+          "cls": "bottle",
+          "conf": 0.3126,
+          "xyxy": [
+            121.3,
+            0.0,
+            164.6,
+            55.3
+          ],
+          "v2_sources": [
+            "coco_s"
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": 1,
+          "cls": "wine glass",
+          "conf": 0.256811,
+          "xyxy": [
+            5.2,
+            187.7,
+            69.3,
+            235.9
+          ],
+          "raw_xyxy": [
+            5.2,
+            187.7,
+            69.3,
+            235.9
+          ],
+          "sources": [
+            "tiles3x3#2"
+          ],
+          "pool_sources": [
+            "tiles3x3"
+          ],
+          "representative_ref": "tiles3x3#2",
+          "members": [
+            {
+              "ref": "tiles3x3#2",
+              "pool": "tiles3x3",
+              "cls": "wine glass",
+              "conf": 0.256811,
+              "xyxy": [
+                5.2,
+                187.7,
+                69.3,
+                235.9
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles3x3)"
+              ]
+            }
+          ],
+          "max_iou_to_excluded": 0.0,
+          "overlap_with_confirmed": null,
+          "likely_duplicate_of_confirmed": false,
+          "independent_of_confirmed": true,
+          "area_px2": 3089.62,
+          "width_px": 64.1,
+          "height_px": 48.2,
+          "all_classes_treated_as_container_candidates": true
+        }
+      ],
+      "independent_candidate_count": 1,
+      "likely_duplicate_candidate_count": 0
+    },
+    {
+      "slot": "TR",
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "gt_container": 4,
+      "gt_container_previous": 4,
+      "confirmed_ids": [],
+      "rejected_ids": [
+        1
+      ],
+      "missing_reported": 4,
+      "confirmed_count": 0,
+      "rejected_count": 1,
+      "candidate_count": 1,
+      "n_after_nms_total_before_cap": 1,
+      "cap": 12,
+      "cap_applied": false,
+      "dropped_after_cap": [],
+      "pool_counts": {
+        "V2": 1,
+        "full": 0,
+        "tiles2x2": 0,
+        "tiles3x3": 1,
+        "fused": 1
+      },
+      "pool_total": 3,
+      "excluded_by_iou_count": 2,
+      "surviving_before_nms": 1,
+      "nms_folded_members": 0,
+      "excluded_by_iou": [
+        {
+          "ref": "V2#1",
+          "pool": "V2",
+          "cls": "storage bottle",
+          "conf": 0.2565,
+          "xyxy": [
+            266.8,
+            55.5,
+            314.3,
+            108.4
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "rejected V2#1"
+        },
+        {
+          "ref": "fused#1",
+          "pool": "fused",
+          "cls": "storage bottle",
+          "conf": 0.2565,
+          "xyxy": [
+            266.8,
+            55.5,
+            314.3,
+            108.4
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "rejected V2#1"
+        }
+      ],
+      "confirmed": [],
+      "rejected": [
+        {
+          "v2_box_id": 1,
+          "kind": "rejected",
+          "cls": "storage bottle",
+          "conf": 0.2565,
+          "xyxy": [
+            266.8,
+            55.5,
+            314.3,
+            108.4
+          ],
+          "v2_sources": [
+            "yw_l"
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": 1,
+          "cls": "bottle",
+          "conf": 0.271026,
+          "xyxy": [
+            123.2,
+            83.1,
+            140.9,
+            110.9
+          ],
+          "raw_xyxy": [
+            123.2,
+            83.1,
+            140.9,
+            110.9
+          ],
+          "sources": [
+            "tiles3x3#1"
+          ],
+          "pool_sources": [
+            "tiles3x3"
+          ],
+          "representative_ref": "tiles3x3#1",
+          "members": [
+            {
+              "ref": "tiles3x3#1",
+              "pool": "tiles3x3",
+              "cls": "bottle",
+              "conf": 0.271026,
+              "xyxy": [
+                123.2,
+                83.1,
+                140.9,
+                110.9
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles3x3)"
+              ]
+            }
+          ],
+          "max_iou_to_excluded": 0.0,
+          "overlap_with_confirmed": null,
+          "likely_duplicate_of_confirmed": false,
+          "independent_of_confirmed": true,
+          "area_px2": 492.06,
+          "width_px": 17.7,
+          "height_px": 27.8,
+          "all_classes_treated_as_container_candidates": true
+        }
+      ],
+      "independent_candidate_count": 1,
+      "likely_duplicate_candidate_count": 0
+    },
+    {
+      "slot": "BL",
+      "contact_index": "#36",
+      "image": "ehs_036_shu_2023_06_p04_006.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_036_shu_2023_06_p04_006.jpeg",
+      "gt_container": 7,
+      "gt_container_previous": 7,
+      "confirmed_ids": [
+        1
+      ],
+      "rejected_ids": [],
+      "missing_reported": 6,
+      "confirmed_count": 1,
+      "rejected_count": 0,
+      "candidate_count": 0,
+      "n_after_nms_total_before_cap": 0,
+      "cap": 12,
+      "cap_applied": false,
+      "dropped_after_cap": [],
+      "pool_counts": {
+        "V2": 1,
+        "full": 0,
+        "tiles2x2": 0,
+        "tiles3x3": 0,
+        "fused": 1
+      },
+      "pool_total": 2,
+      "excluded_by_iou_count": 2,
+      "surviving_before_nms": 0,
+      "nms_folded_members": 0,
+      "excluded_by_iou": [
+        {
+          "ref": "V2#1",
+          "pool": "V2",
+          "cls": "storage bottle",
+          "conf": 0.3203,
+          "xyxy": [
+            573.5,
+            105.7,
+            631.4,
+            282.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "fused#1",
+          "pool": "fused",
+          "cls": "storage bottle",
+          "conf": 0.3203,
+          "xyxy": [
+            573.5,
+            105.7,
+            631.4,
+            282.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#1"
+        }
+      ],
+      "confirmed": [
+        {
+          "v2_box_id": 1,
+          "kind": "confirmed",
+          "cls": "storage bottle",
+          "conf": 0.3203,
+          "xyxy": [
+            573.5,
+            105.7,
+            631.4,
+            282.6
+          ],
+          "v2_sources": [
+            "yw_l"
+          ]
+        }
+      ],
+      "rejected": [],
+      "candidates": [],
+      "independent_candidate_count": 0,
+      "likely_duplicate_candidate_count": 0
+    },
+    {
+      "slot": "BR",
+      "contact_index": "#22",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "image_path": "data/real_ehs_curated/ehs_022_nefu_20250708_p04_015.jpeg",
+      "gt_container": 9,
+      "gt_container_previous": 9,
+      "confirmed_ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rejected_ids": [],
+      "missing_reported": 4,
+      "confirmed_count": 5,
+      "rejected_count": 0,
+      "candidate_count": 9,
+      "n_after_nms_total_before_cap": 9,
+      "cap": 12,
+      "cap_applied": false,
+      "dropped_after_cap": [],
+      "pool_counts": {
+        "V2": 5,
+        "full": 4,
+        "tiles2x2": 6,
+        "tiles3x3": 8,
+        "fused": 9
+      },
+      "pool_total": 32,
+      "excluded_by_iou_count": 19,
+      "surviving_before_nms": 13,
+      "nms_folded_members": 4,
+      "excluded_by_iou": [
+        {
+          "ref": "V2#1",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.8553,
+          "xyxy": [
+            156.9,
+            78.4,
+            244.6,
+            247.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "V2#2",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.8045,
+          "xyxy": [
+            220.4,
+            112.3,
+            313.8,
+            260.2
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#2"
+        },
+        {
+          "ref": "V2#3",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.7754,
+          "xyxy": [
+            80.5,
+            73.1,
+            175.7,
+            235.8
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#3"
+        },
+        {
+          "ref": "V2#4",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.6726,
+          "xyxy": [
+            294.0,
+            130.8,
+            371.1,
+            266.4
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#4"
+        },
+        {
+          "ref": "V2#5",
+          "pool": "V2",
+          "cls": "bottle",
+          "conf": 0.3368,
+          "xyxy": [
+            366.4,
+            134.0,
+            450.0,
+            274.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#5"
+        },
+        {
+          "ref": "full#1",
+          "pool": "full",
+          "cls": "bottle",
+          "conf": 0.855298,
+          "xyxy": [
+            156.93,
+            78.39,
+            244.6,
+            247.56
+          ],
+          "max_iou_to_excluded": 0.999333,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "full#2",
+          "pool": "full",
+          "cls": "bottle",
+          "conf": 0.777089,
+          "xyxy": [
+            221.32,
+            112.34,
+            313.57,
+            260.6
+          ],
+          "max_iou_to_excluded": 0.984813,
+          "matched": "confirmed V2#2"
+        },
+        {
+          "ref": "full#3",
+          "pool": "full",
+          "cls": "bottle",
+          "conf": 0.775378,
+          "xyxy": [
+            80.53,
+            73.06,
+            175.67,
+            235.79
+          ],
+          "max_iou_to_excluded": 0.999099,
+          "matched": "confirmed V2#3"
+        },
+        {
+          "ref": "full#4",
+          "pool": "full",
+          "cls": "bottle",
+          "conf": 0.672606,
+          "xyxy": [
+            294.0,
+            130.76,
+            371.07,
+            266.38
+          ],
+          "max_iou_to_excluded": 0.999045,
+          "matched": "confirmed V2#4"
+        },
+        {
+          "ref": "tiles2x2#5",
+          "pool": "tiles2x2",
+          "cls": "bottle",
+          "conf": 0.726296,
+          "xyxy": [
+            293.2,
+            164.5,
+            369.5,
+            267.4
+          ],
+          "max_iou_to_excluded": 0.724937,
+          "matched": "confirmed V2#4"
+        },
+        {
+          "ref": "tiles2x2#6",
+          "pool": "tiles2x2",
+          "cls": "bottle",
+          "conf": 0.677758,
+          "xyxy": [
+            363.8,
+            165.1,
+            446.0,
+            272.6
+          ],
+          "max_iou_to_excluded": 0.711089,
+          "matched": "confirmed V2#5"
+        },
+        {
+          "ref": "tiles3x3#1",
+          "pool": "tiles3x3",
+          "cls": "bottle",
+          "conf": 0.740616,
+          "xyxy": [
+            221.6,
+            112.7,
+            317.5,
+            233.8
+          ],
+          "max_iou_to_excluded": 0.782883,
+          "matched": "confirmed V2#2"
+        },
+        {
+          "ref": "tiles3x3#5",
+          "pool": "tiles3x3",
+          "cls": "bottle",
+          "conf": 0.556383,
+          "xyxy": [
+            299.9,
+            128.3,
+            371.8,
+            234.0
+          ],
+          "max_iou_to_excluded": 0.686281,
+          "matched": "confirmed V2#4"
+        },
+        {
+          "ref": "tiles3x3#8",
+          "pool": "tiles3x3",
+          "cls": "bottle",
+          "conf": 0.310601,
+          "xyxy": [
+            79.8,
+            112.6,
+            174.8,
+            233.4
+          ],
+          "max_iou_to_excluded": 0.731458,
+          "matched": "confirmed V2#3"
+        },
+        {
+          "ref": "fused#1",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.8553,
+          "xyxy": [
+            156.9,
+            78.4,
+            244.6,
+            247.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#1"
+        },
+        {
+          "ref": "fused#2",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.8045,
+          "xyxy": [
+            220.4,
+            112.3,
+            313.8,
+            260.2
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#2"
+        },
+        {
+          "ref": "fused#3",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.7754,
+          "xyxy": [
+            80.5,
+            73.1,
+            175.7,
+            235.8
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#3"
+        },
+        {
+          "ref": "fused#4",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.6726,
+          "xyxy": [
+            294.0,
+            130.8,
+            371.1,
+            266.4
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#4"
+        },
+        {
+          "ref": "fused#5",
+          "pool": "fused",
+          "cls": "bottle",
+          "conf": 0.3368,
+          "xyxy": [
+            366.4,
+            134.0,
+            450.0,
+            274.6
+          ],
+          "max_iou_to_excluded": 1.0,
+          "matched": "confirmed V2#5"
+        }
+      ],
+      "confirmed": [
+        {
+          "v2_box_id": 1,
+          "kind": "confirmed",
+          "cls": "bottle",
+          "conf": 0.8553,
+          "xyxy": [
+            156.9,
+            78.4,
+            244.6,
+            247.6
+          ],
+          "v2_sources": [
+            "coco_s"
+          ]
+        },
+        {
+          "v2_box_id": 2,
+          "kind": "confirmed",
+          "cls": "bottle",
+          "conf": 0.8045,
+          "xyxy": [
+            220.4,
+            112.3,
+            313.8,
+            260.2
+          ],
+          "v2_sources": [
+            "coco_m"
+          ]
+        },
+        {
+          "v2_box_id": 3,
+          "kind": "confirmed",
+          "cls": "bottle",
+          "conf": 0.7754,
+          "xyxy": [
+            80.5,
+            73.1,
+            175.7,
+            235.8
+          ],
+          "v2_sources": [
+            "coco_s"
+          ]
+        },
+        {
+          "v2_box_id": 4,
+          "kind": "confirmed",
+          "cls": "bottle",
+          "conf": 0.6726,
+          "xyxy": [
+            294.0,
+            130.8,
+            371.1,
+            266.4
+          ],
+          "v2_sources": [
+            "coco_s"
+          ]
+        },
+        {
+          "v2_box_id": 5,
+          "kind": "confirmed",
+          "cls": "bottle",
+          "conf": 0.3368,
+          "xyxy": [
+            366.4,
+            134.0,
+            450.0,
+            274.6
+          ],
+          "v2_sources": [
+            "coco"
+          ]
+        }
+      ],
+      "rejected": [],
+      "candidates": [
+        {
+          "candidate_id": 1,
+          "cls": "bottle",
+          "conf": 0.863621,
+          "xyxy": [
+            171.5,
+            79.6,
+            243.6,
+            182.1
+          ],
+          "raw_xyxy": [
+            171.5,
+            79.6,
+            243.6,
+            182.1
+          ],
+          "sources": [
+            "tiles2x2#1"
+          ],
+          "pool_sources": [
+            "tiles2x2"
+          ],
+          "representative_ref": "tiles2x2#1",
+          "members": [
+            {
+              "ref": "tiles2x2#1",
+              "pool": "tiles2x2",
+              "cls": "bottle",
+              "conf": 0.863621,
+              "xyxy": [
+                171.5,
+                79.6,
+                243.6,
+                182.1
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles2x2)"
+              ]
+            }
+          ],
+          "max_iou_to_excluded": 0.498034,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 1,
+              "iou": 0.498034,
+              "containment_of_candidate": 1.0
+            },
+            "max_containment": {
+              "v2_box_id": 1,
+              "iou": 0.498034,
+              "containment_of_candidate": 1.0
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 7390.25,
+          "width_px": 72.1,
+          "height_px": 102.5,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 2,
+          "cls": "bottle",
+          "conf": 0.829352,
+          "xyxy": [
+            262.1,
+            164.6,
+            311.6,
+            259.9
+          ],
+          "raw_xyxy": [
+            262.1,
+            164.6,
+            311.6,
+            259.9
+          ],
+          "sources": [
+            "tiles2x2#2"
+          ],
+          "pool_sources": [
+            "tiles2x2"
+          ],
+          "representative_ref": "tiles2x2#2",
+          "members": [
+            {
+              "ref": "tiles2x2#2",
+              "pool": "tiles2x2",
+              "cls": "bottle",
+              "conf": 0.829352,
+              "xyxy": [
+                262.1,
+                164.6,
+                311.6,
+                259.9
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles2x2)"
+              ]
+            }
+          ],
+          "max_iou_to_excluded": 0.341494,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 2,
+              "iou": 0.341494,
+              "containment_of_candidate": 1.0
+            },
+            "max_containment": {
+              "v2_box_id": 2,
+              "iou": 0.341494,
+              "containment_of_candidate": 1.0
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 4717.35,
+          "width_px": 49.5,
+          "height_px": 95.3,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 3,
+          "cls": "bottle",
+          "conf": 0.755836,
+          "xyxy": [
+            158.3,
+            164.4,
+            235.8,
+            248.6
+          ],
+          "raw_xyxy": [
+            158.3,
+            164.4,
+            235.8,
+            248.6
+          ],
+          "sources": [
+            "tiles2x2#3"
+          ],
+          "pool_sources": [
+            "tiles2x2"
+          ],
+          "representative_ref": "tiles2x2#3",
+          "members": [
+            {
+              "ref": "tiles2x2#3",
+              "pool": "tiles2x2",
+              "cls": "bottle",
+              "conf": 0.755836,
+              "xyxy": [
+                158.3,
+                164.4,
+                235.8,
+                248.6
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles2x2)"
+              ]
+            }
+          ],
+          "max_iou_to_excluded": 0.432278,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 1,
+              "iou": 0.432278,
+              "containment_of_candidate": 0.988124
+            },
+            "max_containment": {
+              "v2_box_id": 1,
+              "iou": 0.432278,
+              "containment_of_candidate": 0.988124
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 6525.5,
+          "width_px": 77.5,
+          "height_px": 84.2,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 4,
+          "cls": "bottle",
+          "conf": 0.748065,
+          "xyxy": [
+            220.1,
+            164.7,
+            291.8,
+            260.6
+          ],
+          "raw_xyxy": [
+            220.1,
+            164.7,
+            291.8,
+            260.6
+          ],
+          "sources": [
+            "tiles2x2#4"
+          ],
+          "pool_sources": [
+            "tiles2x2"
+          ],
+          "representative_ref": "tiles2x2#4",
+          "members": [
+            {
+              "ref": "tiles2x2#4",
+              "pool": "tiles2x2",
+              "cls": "bottle",
+              "conf": 0.748065,
+              "xyxy": [
+                220.1,
+                164.7,
+                291.8,
+                260.6
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles2x2)"
+              ]
+            }
+          ],
+          "max_iou_to_excluded": 0.491573,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 2,
+              "iou": 0.491573,
+              "containment_of_candidate": 0.991662
+            },
+            "max_containment": {
+              "v2_box_id": 2,
+              "iou": 0.491573,
+              "containment_of_candidate": 0.991662
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 6876.03,
+          "width_px": 71.7,
+          "height_px": 95.9,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 5,
+          "cls": "bottle",
+          "conf": 0.658789,
+          "xyxy": [
+            178.0,
+            223.2,
+            222.0,
+            248.3
+          ],
+          "raw_xyxy": [
+            178.0,
+            223.2,
+            222.0,
+            248.3
+          ],
+          "sources": [
+            "tiles3x3#2",
+            "fused#6"
+          ],
+          "pool_sources": [
+            "tiles3x3",
+            "fused"
+          ],
+          "representative_ref": "tiles3x3#2",
+          "members": [
+            {
+              "ref": "tiles3x3#2",
+              "pool": "tiles3x3",
+              "cls": "bottle",
+              "conf": 0.658789,
+              "xyxy": [
+                178.0,
+                223.2,
+                222.0,
+                248.3
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles3x3)"
+              ]
+            },
+            {
+              "ref": "fused#6",
+              "pool": "fused",
+              "cls": "bottle",
+              "conf": 0.658789,
+              "xyxy": [
+                178.0,
+                223.2,
+                222.0,
+                248.3
+              ],
+              "raw_sources": [
+                "fused:tiles3x3"
+              ],
+              "nms_iou_to_kept": 1.0
+            }
+          ],
+          "max_iou_to_excluded": 0.072201,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 1,
+              "iou": 0.072201,
+              "containment_of_candidate": 0.972112
+            },
+            "max_containment": {
+              "v2_box_id": 1,
+              "iou": 0.072201,
+              "containment_of_candidate": 0.972112
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 1104.4,
+          "width_px": 44.0,
+          "height_px": 25.1,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 6,
+          "cls": "bottle",
+          "conf": 0.646212,
+          "xyxy": [
+            290.8,
+            223.2,
+            358.2,
+            269.3
+          ],
+          "raw_xyxy": [
+            290.8,
+            223.2,
+            358.2,
+            269.3
+          ],
+          "sources": [
+            "tiles3x3#3",
+            "fused#7"
+          ],
+          "pool_sources": [
+            "tiles3x3",
+            "fused"
+          ],
+          "representative_ref": "tiles3x3#3",
+          "members": [
+            {
+              "ref": "tiles3x3#3",
+              "pool": "tiles3x3",
+              "cls": "bottle",
+              "conf": 0.646212,
+              "xyxy": [
+                290.8,
+                223.2,
+                358.2,
+                269.3
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles3x3)"
+              ]
+            },
+            {
+              "ref": "fused#7",
+              "pool": "fused",
+              "cls": "bottle",
+              "conf": 0.646212,
+              "xyxy": [
+                290.8,
+                223.2,
+                358.2,
+                269.3
+              ],
+              "raw_sources": [
+                "fused:tiles3x3"
+              ],
+              "nms_iou_to_kept": 1.0
+            }
+          ],
+          "max_iou_to_excluded": 0.257075,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 4,
+              "iou": 0.257075,
+              "containment_of_candidate": 0.892602
+            },
+            "max_containment": {
+              "v2_box_id": 4,
+              "iou": 0.257075,
+              "containment_of_candidate": 0.892602
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 3107.14,
+          "width_px": 67.4,
+          "height_px": 46.1,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 7,
+          "cls": "bottle",
+          "conf": 0.591945,
+          "xyxy": [
+            219.0,
+            223.2,
+            301.2,
+            260.1
+          ],
+          "raw_xyxy": [
+            219.0,
+            223.2,
+            301.2,
+            260.1
+          ],
+          "sources": [
+            "tiles3x3#4",
+            "fused#8"
+          ],
+          "pool_sources": [
+            "tiles3x3",
+            "fused"
+          ],
+          "representative_ref": "tiles3x3#4",
+          "members": [
+            {
+              "ref": "tiles3x3#4",
+              "pool": "tiles3x3",
+              "cls": "bottle",
+              "conf": 0.591945,
+              "xyxy": [
+                219.0,
+                223.2,
+                301.2,
+                260.1
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles3x3)"
+              ]
+            },
+            {
+              "ref": "fused#8",
+              "pool": "fused",
+              "cls": "bottle",
+              "conf": 0.591945,
+              "xyxy": [
+                219.0,
+                223.2,
+                301.2,
+                260.1
+              ],
+              "raw_sources": [
+                "fused:tiles3x3"
+              ],
+              "nms_iou_to_kept": 1.0
+            }
+          ],
+          "max_iou_to_excluded": 0.215031,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 2,
+              "iou": 0.215031,
+              "containment_of_candidate": 0.982968
+            },
+            "max_containment": {
+              "v2_box_id": 2,
+              "iou": 0.215031,
+              "containment_of_candidate": 0.982968
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 3033.18,
+          "width_px": 82.2,
+          "height_px": 36.9,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 8,
+          "cls": "bottle",
+          "conf": 0.47164,
+          "xyxy": [
+            158.9,
+            113.1,
+            197.9,
+            234.0
+          ],
+          "raw_xyxy": [
+            158.9,
+            113.1,
+            197.9,
+            234.0
+          ],
+          "sources": [
+            "tiles3x3#6",
+            "fused#9"
+          ],
+          "pool_sources": [
+            "tiles3x3",
+            "fused"
+          ],
+          "representative_ref": "tiles3x3#6",
+          "members": [
+            {
+              "ref": "tiles3x3#6",
+              "pool": "tiles3x3",
+              "cls": "bottle",
+              "conf": 0.47164,
+              "xyxy": [
+                158.9,
+                113.1,
+                197.9,
+                234.0
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles3x3)"
+              ]
+            },
+            {
+              "ref": "fused#9",
+              "pool": "fused",
+              "cls": "bottle",
+              "conf": 0.47164,
+              "xyxy": [
+                158.9,
+                113.1,
+                197.9,
+                234.0
+              ],
+              "raw_sources": [
+                "fused:tiles3x3"
+              ],
+              "nms_iou_to_kept": 1.0
+            }
+          ],
+          "max_iou_to_excluded": 0.317754,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 1,
+              "iou": 0.317754,
+              "containment_of_candidate": 1.0
+            },
+            "max_containment": {
+              "v2_box_id": 1,
+              "iou": 0.317754,
+              "containment_of_candidate": 1.0
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 4715.1,
+          "width_px": 39.0,
+          "height_px": 120.9,
+          "all_classes_treated_as_container_candidates": true
+        },
+        {
+          "candidate_id": 9,
+          "cls": "bottle",
+          "conf": 0.320603,
+          "xyxy": [
+            178.1,
+            113.0,
+            257.0,
+            233.3
+          ],
+          "raw_xyxy": [
+            178.1,
+            113.0,
+            257.0,
+            233.3
+          ],
+          "sources": [
+            "tiles3x3#7"
+          ],
+          "pool_sources": [
+            "tiles3x3"
+          ],
+          "representative_ref": "tiles3x3#7",
+          "members": [
+            {
+              "ref": "tiles3x3#7",
+              "pool": "tiles3x3",
+              "cls": "bottle",
+              "conf": 0.320603,
+              "xyxy": [
+                178.1,
+                113.0,
+                257.0,
+                233.3
+              ],
+              "raw_sources": [
+                "coco_s(tiled:tiles3x3)"
+              ]
+            }
+          ],
+          "max_iou_to_excluded": 0.489876,
+          "overlap_with_confirmed": {
+            "best_iou": {
+              "v2_box_id": 1,
+              "iou": 0.489876,
+              "containment_of_candidate": 0.842839
+            },
+            "max_containment": {
+              "v2_box_id": 1,
+              "iou": 0.489876,
+              "containment_of_candidate": 0.842839
+            }
+          },
+          "likely_duplicate_of_confirmed": true,
+          "independent_of_confirmed": false,
+          "area_px2": 9491.67,
+          "width_px": 78.9,
+          "height_px": 120.3,
+          "all_classes_treated_as_container_candidates": true
+        }
+      ],
+      "independent_candidate_count": 0,
+      "likely_duplicate_candidate_count": 9
+    }
+  ],
+  "outputs": {
+    "png": "reports/fusion/a3_missing_bbox_sheet_01.png",
+    "md": "reports/fusion/a3_missing_bbox_sheet_01.md",
+    "json": "reports/fusion/missing_box_localizer_r744.json",
+    "script": "scripts/make_missing_bbox_sheet_r744.py"
+  },
+  "verification": {
+    "png": "reports/fusion/a3_missing_bbox_sheet_01.png",
+    "size": [
+      1640,
+      1360
+    ],
+    "bytes": 1572742,
+    "mode": "RGB",
+    "reopened_ok": true,
+    "green_px_total": 21590,
+    "per_image": [
+      {
+        "slot": "TL",
+        "contact_index": "#41",
+        "title": "#41 已确认3/缺1 候选1",
+        "title_px": 234.0,
+        "legend_px": 327.0,
+        "labels_moved": [],
+        "green_px": 2496,
+        "min_box_outline_edge_hits": 788,
+        "header_white_px": 509,
+        "candidate_count": 1,
+        "image_rect": [
+          239,
+          62,
+          342,
+          610
+        ],
+        "scale": 1.757925,
+        "caption": null
+      },
+      {
+        "slot": "TR",
+        "contact_index": "#37",
+        "title": "#37 已确认0/缺4 候选1",
+        "title_px": 234.0,
+        "legend_px": 327.0,
+        "labels_moved": [],
+        "green_px": 1456,
+        "min_box_outline_edge_hits": 372,
+        "header_white_px": 521,
+        "candidate_count": 1,
+        "image_rect": [
+          828,
+          105,
+          804,
+          524
+        ],
+        "scale": 2.040609,
+        "caption": null
+      },
+      {
+        "slot": "BL",
+        "contact_index": "#36",
+        "title": "#36 已确认1/缺6 候选0",
+        "title_px": 234.0,
+        "legend_px": 314.0,
+        "labels_moved": [],
+        "green_px": 0,
+        "min_box_outline_edge_hits": null,
+        "header_white_px": 515,
+        "candidate_count": 0,
+        "image_rect": [
+          8,
+          745,
+          804,
+          603
+        ],
+        "scale": 1.160173,
+        "caption": null
+      },
+      {
+        "slot": "BR",
+        "contact_index": "#22",
+        "title": "#22 已确认5/缺4 候选9",
+        "title_px": 234.0,
+        "legend_px": 327.0,
+        "labels_moved": [],
+        "green_px": 17638,
+        "min_box_outline_edge_hits": 398,
+        "header_white_px": 535,
+        "candidate_count": 9,
+        "image_rect": [
+          828,
+          795,
+          804,
+          503
+        ],
+        "scale": 1.451264,
+        "caption": "注：9个绿框均与已确认瓶高度重叠（疑似重复局部框）；若都不对，请描述“缺4”容器的方位/物名"
+      }
+    ]
+  },
+  "render_meta": [
+    {
+      "slot": "TL",
+      "contact_index": "#41",
+      "title": "#41 已确认3/缺1 候选1",
+      "title_px": 234.0,
+      "legend": [
+        "绿框=候选(非GT)",
+        "黄细=已确认",
+        "灰细=已拒绝"
+      ],
+      "legend_px": 327.0,
+      "image_rect": [
+        239,
+        62,
+        342,
+        610
+      ],
+      "scale": 1.757925,
+      "source_wh": [
+        195,
+        347
+      ],
+      "caption": null,
+      "labels_moved": [],
+      "boxes": [
+        {
+          "candidate_id": 1,
+          "screen_rect": [
+            248,
+            391,
+            360,
+            476
+          ],
+          "label_anchor": [
+            248,
+            391
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "TR",
+      "contact_index": "#37",
+      "title": "#37 已确认0/缺4 候选1",
+      "title_px": 234.0,
+      "legend": [
+        "绿框=候选(非GT)",
+        "黄细=已确认",
+        "灰细=已拒绝"
+      ],
+      "legend_px": 327.0,
+      "image_rect": [
+        828,
+        105,
+        804,
+        524
+      ],
+      "scale": 2.040609,
+      "source_wh": [
+        394,
+        257
+      ],
+      "caption": null,
+      "labels_moved": [],
+      "boxes": [
+        {
+          "candidate_id": 1,
+          "screen_rect": [
+            1079,
+            274,
+            1115,
+            331
+          ],
+          "label_anchor": [
+            1079,
+            274
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "BL",
+      "contact_index": "#36",
+      "title": "#36 已确认1/缺6 候选0",
+      "title_px": 234.0,
+      "legend": [
+        "无新候选 → 请描述6个漏报容器的方位/物名"
+      ],
+      "legend_px": 314.0,
+      "image_rect": [
+        8,
+        745,
+        804,
+        603
+      ],
+      "scale": 1.160173,
+      "source_wh": [
+        693,
+        520
+      ],
+      "caption": null,
+      "labels_moved": [],
+      "boxes": []
+    },
+    {
+      "slot": "BR",
+      "contact_index": "#22",
+      "title": "#22 已确认5/缺4 候选9",
+      "title_px": 234.0,
+      "legend": [
+        "绿框=候选(非GT)",
+        "黄细=已确认",
+        "灰细=已拒绝"
+      ],
+      "legend_px": 327.0,
+      "image_rect": [
+        828,
+        795,
+        804,
+        503
+      ],
+      "scale": 1.451264,
+      "source_wh": [
+        554,
+        347
+      ],
+      "caption": "注：9个绿框均与已确认瓶高度重叠（疑似重复局部框）；若都不对，请描述“缺4”容器的方位/物名",
+      "labels_moved": [],
+      "boxes": [
+        {
+          "candidate_id": 1,
+          "screen_rect": [
+            1076,
+            910,
+            1181,
+            1059
+          ],
+          "label_anchor": [
+            1076,
+            910
+          ]
+        },
+        {
+          "candidate_id": 2,
+          "screen_rect": [
+            1208,
+            1033,
+            1280,
+            1172
+          ],
+          "label_anchor": [
+            1208,
+            1033
+          ]
+        },
+        {
+          "candidate_id": 3,
+          "screen_rect": [
+            1057,
+            1033,
+            1170,
+            1155
+          ],
+          "label_anchor": [
+            1057,
+            1033
+          ]
+        },
+        {
+          "candidate_id": 4,
+          "screen_rect": [
+            1147,
+            1034,
+            1251,
+            1173
+          ],
+          "label_anchor": [
+            1147,
+            1034
+          ]
+        },
+        {
+          "candidate_id": 5,
+          "screen_rect": [
+            1086,
+            1118,
+            1150,
+            1155
+          ],
+          "label_anchor": [
+            1086,
+            1118
+          ]
+        },
+        {
+          "candidate_id": 6,
+          "screen_rect": [
+            1250,
+            1118,
+            1347,
+            1185
+          ],
+          "label_anchor": [
+            1250,
+            1118
+          ]
+        },
+        {
+          "candidate_id": 7,
+          "screen_rect": [
+            1145,
+            1118,
+            1265,
+            1172
+          ],
+          "label_anchor": [
+            1145,
+            1118
+          ]
+        },
+        {
+          "candidate_id": 8,
+          "screen_rect": [
+            1058,
+            959,
+            1115,
+            1134
+          ],
+          "label_anchor": [
+            1058,
+            959
+          ]
+        },
+        {
+          "candidate_id": 9,
+          "screen_rect": [
+            1086,
+            958,
+            1200,
+            1133
+          ],
+          "label_anchor": [
+            1086,
+            958
+          ]
+        }
+      ]
+    }
+  ]
+}

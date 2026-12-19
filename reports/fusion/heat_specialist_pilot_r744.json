@@ -1,0 +1,1699 @@
+{
+  "task": "task-83 / r744 heat-specialist pilot",
+  "round": "r744",
+  "recovery": "r745",
+  "stage": "report-partial",
+  "report_kind": "crash-recovery partial/interrupted report",
+  "generated_at": "2026-12-19T19:56:51+08:00",
+  "author": "heat-recover-r745 (CommandCode)",
+  "task_ownership_note": "task-83 was initially owned by 'heat-specialist' (r745's first claim at rev 2 was rejected: owned by another member). Lead subsequently reassigned task-83 to 'heat-recover-r745' (revision 3); report delivered under the assigned write scope and task completed by r745.",
+  "original_script": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\scripts\\heat_specialist_pilot_r744.py",
+  "script_modified": false,
+  "status": "INCOMPLETE_INTERRUPTED",
+  "verdict": {
+    "code": "INCOMPLETE_ABORTED_NO_VALID_HEAT_DETECTOR",
+    "label": "不完整/中断：真实训练未完成，无最终权重，无有效热源检测器；不采用、不推荐默认",
+    "training_completed": false,
+    "completed_epochs_by_trained_configs": {
+      "A": 0,
+      "B": 0
+    },
+    "trained_config_final_weights_produced": false,
+    "trained_config_a3_eval_available": false,
+    "valid_heat_detector": false,
+    "heat_improvement_evidence": false,
+    "go_line_target_met": false,
+    "recommended_for_default": false,
+    "adopt": false,
+    "default_or_threshold_changed": false,
+    "blind_changed": false,
+    "data_changed": false,
+    "git_commit_or_push": false,
+    "one_line": "热源专项 pilot 仅完成数据准备与 2 个 1-epoch bench；真实 A/B 训练在 epoch 1 被 DSH 崩溃打断（0/14 epochs），没有最终权重或 A/B 的 A3 指标。r745 在 A3 43 图复评两个 1-epoch bench 权重，均为饱和框退化输出（35/35 零热源图误报，P 0.08%–0.38%，F1 0.0015–0.0075，全部阈值不达标），不是有效热源检测器。本轮无热源改善证据；不采用、不改默认/blind；仅在用户批准更长 CPU/GPU 运行后按建议重训。",
+    "interpretation": "1-epoch bench 退化不能当作 heat specialist 路线的负面定论，也不能当作正面证据：这是一次未完成、无有效评估的尝试。",
+    "reported_epochs_correction": "Brief 里说 'attempted 24 epochs'；实际启动的 A/B 运行（args.yaml + UTF-16 日志头）都是 epochs=14。脚本 argparse 默认 24 只是默认值，未见实际 24-epoch 运行产物；本报告以 artifacts 为准记 14。"
+  },
+  "a3_eval_set": {
+    "csv": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+    "rows_total": 45,
+    "numeric_images": 43,
+    "positives": 8,
+    "zeros": 35,
+    "gt_total": 10,
+    "excluded_non_numeric": [
+      {
+        "contact_index": "#04",
+        "image_id": "ehs_004_nefu_20240914_p03_006",
+        "image_path": "data/real_ehs_curated/ehs_004_nefu_20240914_p03_006.jpeg",
+        "raw_heat_source_count_gt": "",
+        "active_heat_visible": "",
+        "annotation_status": "partial_user_wechat"
+      },
+      {
+        "contact_index": "#15",
+        "image_id": "ehs_015_nefu_20240914_p04_019",
+        "image_path": "data/real_ehs_curated/ehs_015_nefu_20240914_p04_019.jpeg",
+        "raw_heat_source_count_gt": "",
+        "active_heat_visible": "",
+        "annotation_status": "partial_user_wechat"
+      }
+    ],
+    "positives_detail": [
+      {
+        "contact_index": "#06",
+        "image_id": "ehs_006_nefu_20240914_p03_009",
+        "raw_heat_source_count_gt": "1",
+        "active_heat_visible": "false",
+        "annotation_status": "partial_user_wechat",
+        "gt_heat": 1
+      },
+      {
+        "contact_index": "#08",
+        "image_id": "ehs_008_nefu_20240914_p04_012",
+        "raw_heat_source_count_gt": "1",
+        "active_heat_visible": "true",
+        "annotation_status": "single_user_wechat",
+        "gt_heat": 1
+      },
+      {
+        "contact_index": "#10",
+        "image_id": "ehs_010_nefu_20240914_p04_014",
+        "raw_heat_source_count_gt": "1",
+        "active_heat_visible": "false",
+        "annotation_status": "single_user_wechat",
+        "gt_heat": 1
+      },
+      {
+        "contact_index": "#33",
+        "image_id": "ehs_033_shu_2023_06_p02_002",
+        "raw_heat_source_count_gt": "1",
+        "active_heat_visible": "false",
+        "annotation_status": "approx_user_wechat",
+        "gt_heat": 1
+      },
+      {
+        "contact_index": "#34",
+        "image_id": "ehs_034_shu_2023_06_p03_003",
+        "raw_heat_source_count_gt": "1",
+        "active_heat_visible": "false",
+        "annotation_status": "approx_user_wechat",
+        "gt_heat": 1
+      },
+      {
+        "contact_index": "#35",
+        "image_id": "ehs_035_shu_2023_06_p04_005",
+        "raw_heat_source_count_gt": "1",
+        "active_heat_visible": "false",
+        "annotation_status": "approx_user_wechat",
+        "gt_heat": 1
+      },
+      {
+        "contact_index": "#39",
+        "image_id": "ehs_039_nefu_20250429_p03_001",
+        "raw_heat_source_count_gt": "1",
+        "active_heat_visible": "false",
+        "annotation_status": "approx_user_wechat",
+        "gt_heat": 1
+      },
+      {
+        "contact_index": "#43",
+        "image_id": "ehs_043_nefu_2021_p08_011",
+        "raw_heat_source_count_gt": "3",
+        "active_heat_visible": "true",
+        "annotation_status": "single_user_wechat",
+        "gt_heat": 3
+      }
+    ],
+    "note": "A3 43 numeric heat_source_count_gt images; count-level metrics, no bbox/IoU GT; post-hoc dev, not blind acceptance. 2 rows (#04/#15) have blank heat count and are excluded from metrics (still excluded from all train/val pools)."
+  },
+  "data_preparation": {
+    "status": "COMPLETED",
+    "source": "prepare stage executed 2026-12-19T19:17:17–19:17:22+08:00 (4.5s); log: prepare.log",
+    "generated_at": "2026-12-19T19:17:22+08:00",
+    "paths": {
+      "v13": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2",
+      "v3": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3",
+      "out": "D:\\XHHinfo\\tmp\\heat_specialist_r744",
+      "datasets": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\datasets",
+      "init_weights_preferred": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+      "init_weights_fallback": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt"
+    },
+    "data_calibration": {
+      "scout_reported": "v13 heat_core 260 boxes / 195 images (train)",
+      "recounted_v13_train_heat_core": {
+        "images": 140,
+        "boxes": 191,
+        "per_class_boxes": {
+          "alcohol_lamp": 154,
+          "bunsen_burner": 2,
+          "heating_mantle": 10,
+          "hot_plate": 11,
+          "muffle_furnace": 10,
+          "oven": 2,
+          "vacuum_oven": 1,
+          "water_bath": 1
+        }
+      },
+      "recounted_v13_val_heat_core": {
+        "images": 30,
+        "boxes": 38
+      },
+      "recounted_v13_all_splits": "train 191/140 + val 38/30 + test 31/25 = 260 boxes / 195 images (matches scout total, but that total includes val/test)",
+      "decision": "train only: 140 positives / 191 boxes (do NOT train on val/test; 260/195 is the all-split total). ChemEq25 extra 133/133 from v3 train, absent from all v13 splits by name+sha256.",
+      "v13_train_total_boxes": 16419,
+      "v3_train_chemeq25_heat_positive_images": 160,
+      "v3_train_chemeq25_heat_boxes": 160,
+      "v3_chemeq25_new_vs_v13": {
+        "images": 133,
+        "boxes": 133,
+        "classes": {
+          "alcohol_lamp": 133
+        }
+      },
+      "extra_skipped": {
+        "name_in_v13_all_splits": 27,
+        "sha_in_v13_train": 0,
+        "no_heat_label": 2978,
+        "a3_collision": 0
+      }
+    },
+    "negative_sampling": {
+      "source": "v13 train images with zero heat_core boxes after filtering",
+      "pool_size": 8206,
+      "safe_pool_size_after_a3_exclusion": 8206,
+      "sample_n": 400,
+      "seed": 0,
+      "rule": "uniform random without replacement; empty single-class label file; same 400 negatives in configs A and B",
+      "a3_negative_images_used": 0
+    },
+    "dataset": {
+      "A": {
+        "key": "A_heat_core",
+        "description": "positive = unified_v13_clean_weak2 train heat_core (8 classes -> heat_source)",
+        "data_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\datasets\\A_heat_core\\data.yaml",
+        "dir": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\datasets\\A_heat_core",
+        "train_images": 540,
+        "train_heat_positive_images": 140,
+        "train_heat_boxes": 191,
+        "train_negative_images_no_heat_boxes": 400,
+        "train_positive_boxes_per_class_mapped": {
+          "alcohol_lamp": 154,
+          "bunsen_burner": 2,
+          "heating_mantle": 10,
+          "hot_plate": 11,
+          "muffle_furnace": 10,
+          "oven": 2,
+          "vacuum_oven": 1,
+          "water_bath": 1
+        },
+        "train_images_per_source": {
+          "v13_train": 140,
+          "v13_train_neg": 400
+        },
+        "val_images": 150,
+        "val_heat_positive_images": 30,
+        "val_heat_boxes": 38,
+        "val_negative_images_no_heat_boxes": 120,
+        "val_note": "internal model-selection val only: v13 val heat positives + 120 v13 val zero-heat negatives; NOT used for final A3 metrics",
+        "class_names": {
+          "0": "heat_source"
+        }
+      },
+      "B": {
+        "key": "B_heat_core_plus_chemeq25",
+        "description": "positive = v13 train heat_core + v3 train ChemEq25 alcohol_lamp images absent from v13",
+        "data_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\datasets\\B_heat_core_plus_chemeq25\\data.yaml",
+        "dir": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\datasets\\B_heat_core_plus_chemeq25",
+        "train_images": 673,
+        "train_heat_positive_images": 273,
+        "train_heat_boxes": 324,
+        "train_negative_images_no_heat_boxes": 400,
+        "train_positive_boxes_per_class_mapped": {
+          "alcohol_lamp": 287,
+          "bunsen_burner": 2,
+          "heating_mantle": 10,
+          "hot_plate": 11,
+          "muffle_furnace": 10,
+          "oven": 2,
+          "vacuum_oven": 1,
+          "water_bath": 1
+        },
+        "train_images_per_source": {
+          "v13_train": 140,
+          "v13_train_neg": 400,
+          "v3_chemeq25_train_extra": 133
+        },
+        "val_images": 150,
+        "val_heat_positive_images": 30,
+        "val_heat_boxes": 38,
+        "val_negative_images_no_heat_boxes": 120,
+        "val_note": "internal model-selection val only: v13 val heat positives + 120 v13 val zero-heat negatives; NOT used for final A3 metrics",
+        "class_names": {
+          "0": "heat_source"
+        }
+      }
+    },
+    "leak_check": {
+      "a3_eval_set": {
+        "numeric_images": 43,
+        "positives": 8,
+        "zeros": 35,
+        "gt_total": 10,
+        "excluded_rows": [
+          "#04",
+          "#15"
+        ]
+      },
+      "training_pool_checked": {
+        "v13_train_images": 8346,
+        "v3_train_images": 13253,
+        "total_train_images": 21599,
+        "v13_all_splits_images": 11440,
+        "v3_all_splits_images": 17327,
+        "checks": [
+          "image basename (train + all splits)",
+          "SHA256 full-file bytes (all 21,599 train-pool images)",
+          "64-bit dHash near-duplicate (all 21,599 train-pool images)"
+        ]
+      },
+      "basename_overlap_train": 0,
+      "basename_overlap_train_examples": [],
+      "basename_overlap_all_splits": 0,
+      "basename_overlap_all_splits_examples": [],
+      "sha256_overlap_train": 0,
+      "sha256_overlap_examples": [],
+      "dhash_overlap": {
+        "min_hamming_among_43": 6,
+        "max_hamming_among_43": 18,
+        "images_le_4": 0,
+        "images_le_8": 1,
+        "images_le_12": 10,
+        "images_le_8_confirmed_same_scene_after_pixel_check": 0,
+        "images_le_8_rejected_as_coincidental": 1,
+        "claim": "dHash is a 64-bit coarse screen; any <=8 match is additionally checked with aspect/size, gray32/rgb32 correlation, MAE, histogram intersection and visual inspection",
+        "per_image": [
+          {
+            "contact_index": "#01",
+            "image_id": "ehs_001_nefu_20240914_p03_000",
+            "name": "ehs_001_nefu_20240914_p03_000.jpeg",
+            "min_hamming": 14,
+            "nearest_train": "base_ctg_NurdeRage_Get Ammonium Nitrate From Instant Cold Packs Containing Fillers (Reuploaded)-screenshot.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_NurdeRage_Get Ammonium Nitrate From Instant Cold Packs Containing Fillers (Reuploaded)-screenshot.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#02",
+            "image_id": "ehs_002_nefu_20240914_p03_003",
+            "name": "ehs_002_nefu_20240914_p03_003.jpeg",
+            "min_hamming": 12,
+            "nearest_train": "web_web_narrow_mouth_bottle_a0aa3e8c12a3.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\web_web_narrow_mouth_bottle_a0aa3e8c12a3.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#03",
+            "image_id": "ehs_003_nefu_20240914_p03_004",
+            "name": "ehs_003_nefu_20240914_p03_004.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_hein_3793Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_hein_3793Train.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#05",
+            "image_id": "ehs_005_nefu_20240914_p03_007",
+            "name": "ehs_005_nefu_20240914_p03_007.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_cald_beaker_19.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_beaker_19.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#06",
+            "image_id": "ehs_006_nefu_20240914_p03_009",
+            "name": "ehs_006_nefu_20240914_p03_009.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_hein_1827Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_hein_1827Train.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#07",
+            "image_id": "ehs_007_nefu_20240914_p03_010",
+            "name": "ehs_007_nefu_20240914_p03_010.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "web_web_dropper_f0eda8931229.png",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\web_web_dropper_f0eda8931229.png",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#08",
+            "image_id": "ehs_008_nefu_20240914_p04_012",
+            "name": "ehs_008_nefu_20240914_p04_012.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_hein_718Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_hein_718Train.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#09",
+            "image_id": "ehs_009_nefu_20240914_p04_013",
+            "name": "ehs_009_nefu_20240914_p04_013.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_cald_graduated_cylinder_98.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_graduated_cylinder_98.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#10",
+            "image_id": "ehs_010_nefu_20240914_p04_014",
+            "name": "ehs_010_nefu_20240914_p04_014.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_hein_4201Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_hein_4201Train.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#11",
+            "image_id": "ehs_011_nefu_20240914_p04_015",
+            "name": "ehs_011_nefu_20240914_p04_015.jpeg",
+            "min_hamming": 13,
+            "nearest_train": "base_hein_4206Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_hein_4206Train.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#12",
+            "image_id": "ehs_012_nefu_20240914_p04_016",
+            "name": "ehs_012_nefu_20240914_p04_016.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_ctg_31_VID_20220110_161457.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_31_VID_20220110_161457.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#13",
+            "image_id": "ehs_013_nefu_20240914_p04_017",
+            "name": "ehs_013_nefu_20240914_p04_017.jpeg",
+            "min_hamming": 14,
+            "nearest_train": "base_hein_2273Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_hein_2273Train.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#14",
+            "image_id": "ehs_014_nefu_20240914_p04_018",
+            "name": "ehs_014_nefu_20240914_p04_018.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_cald_Multiple_classes_19.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_Multiple_classes_19.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#16",
+            "image_id": "ehs_016_nefu_20240914_p04_020",
+            "name": "ehs_016_nefu_20240914_p04_020.jpeg",
+            "min_hamming": 14,
+            "nearest_train": "base_ctg_102_223510453.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_102_223510453.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#17",
+            "image_id": "ehs_017_nefu_20250708_p03_001",
+            "name": "ehs_017_nefu_20250708_p03_001.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_cald_separatory_funnel_99.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_separatory_funnel_99.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#18",
+            "image_id": "ehs_018_nefu_20250708_p03_002",
+            "name": "ehs_018_nefu_20250708_p03_002.jpeg",
+            "min_hamming": 11,
+            "nearest_train": "base_ctg_84_t01f8d0cb457168bd3f.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_84_t01f8d0cb457168bd3f.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#19",
+            "image_id": "ehs_019_nefu_20250708_p03_004",
+            "name": "ehs_019_nefu_20250708_p03_004.jpeg",
+            "min_hamming": 14,
+            "nearest_train": "base_hein_637Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_hein_637Train.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#20",
+            "image_id": "ehs_020_nefu_20250708_p04_011",
+            "name": "ehs_020_nefu_20250708_p04_011.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_ctg_Alum from Soda Cans-screenshot (5).jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_Alum from Soda Cans-screenshot (5).jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#21",
+            "image_id": "ehs_021_nefu_20250708_p04_014",
+            "name": "ehs_021_nefu_20250708_p04_014.jpeg",
+            "min_hamming": 18,
+            "nearest_train": "base_cald_separatory_funnel_121.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_separatory_funnel_121.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#22",
+            "image_id": "ehs_022_nefu_20250708_p04_015",
+            "name": "ehs_022_nefu_20250708_p04_015.jpeg",
+            "min_hamming": 17,
+            "nearest_train": "base_cald_conical_flask_3.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_conical_flask_3.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#23",
+            "image_id": "ehs_023_nefu_20250708_p04_016",
+            "name": "ehs_023_nefu_20250708_p04_016.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_ctg_ChemPlayer_Nickel boride reduction of vanillin oxime-screenshot (1).jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_ChemPlayer_Nickel boride reduction of vanillin oxime-screenshot (1).jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#24",
+            "image_id": "ehs_024_nefu_20250708_p04_018",
+            "name": "ehs_024_nefu_20250708_p04_018.jpeg",
+            "min_hamming": 14,
+            "nearest_train": "base_ctg_89_VID_20220513_151227.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_ctg_89_VID_20220513_151227.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#25",
+            "image_id": "ehs_025_nefu_20250708_p04_022",
+            "name": "ehs_025_nefu_20250708_p04_022.jpeg",
+            "min_hamming": 10,
+            "nearest_train": "base_hein_4930Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_hein_4930Train.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#26",
+            "image_id": "ehs_026_nefu_20250708_p04_023",
+            "name": "ehs_026_nefu_20250708_p04_023.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_cald_volumetric_flask_28.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_volumetric_flask_28.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#27",
+            "image_id": "ehs_027_nefu_20250929_p03_002",
+            "name": "ehs_027_nefu_20250929_p03_002.jpeg",
+            "min_hamming": 13,
+            "nearest_train": "base_chemeq_IMG_20250111_130812_jpg.rf.67ff94fc91bb750c67db76b0de3db840.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_chemeq_IMG_20250111_130812_jpg.rf.67ff94fc91bb750c67db76b0de3db840.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#28",
+            "image_id": "ehs_028_nefu_20250929_p03_003",
+            "name": "ehs_028_nefu_20250929_p03_003.jpeg",
+            "min_hamming": 17,
+            "nearest_train": "base_chemeq_IMG_20250102_152906_jpg.rf.9586d9911d8ca3a76ee9cf8b882c1f78.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_chemeq_IMG_20250102_152906_jpg.rf.9586d9911d8ca3a76ee9cf8b882c1f78.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#29",
+            "image_id": "ehs_029_nefu_20250929_p04_011",
+            "name": "ehs_029_nefu_20250929_p04_011.jpeg",
+            "min_hamming": 12,
+            "nearest_train": "base_hein_4295Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_hein_4295Train.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#30",
+            "image_id": "ehs_030_nefu_20250929_p04_013",
+            "name": "ehs_030_nefu_20250929_p04_013.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_chemeq_IMG_20250211_145848_bright_png.rf.341efece22b4345569dfcb57655512d8.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_chemeq_IMG_20250211_145848_bright_png.rf.341efece22b4345569dfcb57655512d8.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#31",
+            "image_id": "ehs_031_nefu_20250929_p05_018",
+            "name": "ehs_031_nefu_20250929_p05_018.jpeg",
+            "min_hamming": 12,
+            "nearest_train": "base_ctg_101_VID_20211209_180126.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_ctg_101_VID_20211209_180126.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#32",
+            "image_id": "ehs_032_nefu_20250929_p05_019",
+            "name": "ehs_032_nefu_20250929_p05_019.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_ctg_QQ20251108-190609.png",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_QQ20251108-190609.png",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#33",
+            "image_id": "ehs_033_shu_2023_06_p02_002",
+            "name": "ehs_033_shu_2023_06_p02_002.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_ctg_42_t01f2262ba1c7546c2d.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_42_t01f2262ba1c7546c2d.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#34",
+            "image_id": "ehs_034_shu_2023_06_p03_003",
+            "name": "ehs_034_shu_2023_06_p03_003.jpeg",
+            "min_hamming": 6,
+            "nearest_train": "base_ctg_23_1791152855.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_23_1791152855.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": true,
+            "hamming_le_12": true,
+            "low_dhash_verification": {
+              "decoded_size_a": [
+                951,
+                474
+              ],
+              "decoded_size_b": [
+                409,
+                409
+              ],
+              "aspect_a": 2.0063,
+              "aspect_b": 1.0,
+              "gray32_correlation": 0.4145,
+              "rgb32_mae_0_255": 53.19,
+              "rgb32_correlation": 0.398,
+              "rgb_hist16_intersection_mean": 0.6439,
+              "same_scene_screen": false,
+              "screen_note": "same_scene_screen = gray32 corr >= 0.85 OR (rgb32 MAE <= 18/255 AND rgb32 corr >= 0.80); a low-dHash pair below this is treated as a coincidental perceptual-hash collision after manual inspection"
+            }
+          },
+          {
+            "contact_index": "#35",
+            "image_id": "ehs_035_shu_2023_06_p04_005",
+            "name": "ehs_035_shu_2023_06_p04_005.jpeg",
+            "min_hamming": 12,
+            "nearest_train": "base_ctg_33_386360792.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_33_386360792.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#36",
+            "image_id": "ehs_036_shu_2023_06_p04_006",
+            "name": "ehs_036_shu_2023_06_p04_006.jpeg",
+            "min_hamming": 17,
+            "nearest_train": "base_hein_532Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_hein_532Train.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#37",
+            "image_id": "ehs_037_upc_mechatronic_2025_p02_008",
+            "name": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+            "min_hamming": 18,
+            "nearest_train": "base_chemeq_20250105_152513_jpg.rf.a64b6786d2930a5e834a55ca2cd8a2c3.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_chemeq_20250105_152513_jpg.rf.a64b6786d2930a5e834a55ca2cd8a2c3.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#38",
+            "image_id": "ehs_038_upc_mechatronic_2025_p03_014",
+            "name": "ehs_038_upc_mechatronic_2025_p03_014.jpeg",
+            "min_hamming": 17,
+            "nearest_train": "cand_0011.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\cand_0011.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#39",
+            "image_id": "ehs_039_nefu_20250429_p03_001",
+            "name": "ehs_039_nefu_20250429_p03_001.jpeg",
+            "min_hamming": 16,
+            "nearest_train": "base_ctg_QQ20251108-184110.png",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_ctg_QQ20251108-184110.png",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#40",
+            "image_id": "ehs_040_nefu_20250429_p04_009",
+            "name": "ehs_040_nefu_20250429_p04_009.jpeg",
+            "min_hamming": 10,
+            "nearest_train": "base_cald_funnel_83.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_funnel_83.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#41",
+            "image_id": "ehs_041_nefu_20250429_p05_017",
+            "name": "ehs_041_nefu_20250429_p05_017.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_hein_2163Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_hein_2163Train.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#42",
+            "image_id": "ehs_042_nefu_20250429_p05_020",
+            "name": "ehs_042_nefu_20250429_p05_020.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_chemeq_IMG_20250102_145910_jpg.rf.34b3d5fb90bfe70e2c2a097dcc030a53.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_chemeq_IMG_20250102_145910_jpg.rf.34b3d5fb90bfe70e2c2a097dcc030a53.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#43",
+            "image_id": "ehs_043_nefu_2021_p08_011",
+            "name": "ehs_043_nefu_2021_p08_011.jpeg",
+            "min_hamming": 15,
+            "nearest_train": "base_cald_conical_flask_91.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v13_clean_weak2\\images\\train\\base_cald_conical_flask_91.jpg",
+            "nearest_train_dataset": "v13",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": false
+          },
+          {
+            "contact_index": "#44",
+            "image_id": "ehs_044_bucea_2025_p06_022",
+            "name": "ehs_044_bucea_2025_p06_022.jpeg",
+            "min_hamming": 12,
+            "nearest_train": "base_hein_2741Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_hein_2741Train.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          },
+          {
+            "contact_index": "#45",
+            "image_id": "ehs_045_upc_202510_p02_003",
+            "name": "ehs_045_upc_202510_p02_003.jpeg",
+            "min_hamming": 11,
+            "nearest_train": "base_hein_3014Train.jpg",
+            "nearest_train_path": "D:\\XHHinfo\\datasets\\lab-yolo\\unified_v3\\images\\train\\base_hein_3014Train.jpg",
+            "nearest_train_dataset": "v3",
+            "hamming_le_4": false,
+            "hamming_le_8": false,
+            "hamming_le_12": true
+          }
+        ]
+      },
+      "a3_images_in_training": 0,
+      "confirmed_near_duplicates": 0,
+      "a3_zero_heat_images_used_as_negatives": 0,
+      "training_exclusion_policy": "A3 45 rows (43 numeric + 2 blank) are excluded from EVERY train/val pool by basename+sha256; A3 zero/positive images never used for training or model selection.",
+      "unreadable_fingerprints": 0
+    },
+    "a3_eval_set": {
+      "csv": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+      "rows_total": 45,
+      "numeric_images": 43,
+      "positives": 8,
+      "zeros": 35,
+      "gt_total": 10,
+      "excluded_non_numeric": [
+        {
+          "contact_index": "#04",
+          "image_id": "ehs_004_nefu_20240914_p03_006",
+          "image_path": "data/real_ehs_curated/ehs_004_nefu_20240914_p03_006.jpeg",
+          "raw_heat_source_count_gt": "",
+          "active_heat_visible": "",
+          "annotation_status": "partial_user_wechat"
+        },
+        {
+          "contact_index": "#15",
+          "image_id": "ehs_015_nefu_20240914_p04_019",
+          "image_path": "data/real_ehs_curated/ehs_015_nefu_20240914_p04_019.jpeg",
+          "raw_heat_source_count_gt": "",
+          "active_heat_visible": "",
+          "annotation_status": "partial_user_wechat"
+        }
+      ],
+      "positives_detail": [
+        {
+          "contact_index": "#06",
+          "image_id": "ehs_006_nefu_20240914_p03_009",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "partial_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#08",
+          "image_id": "ehs_008_nefu_20240914_p04_012",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "true",
+          "annotation_status": "single_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#10",
+          "image_id": "ehs_010_nefu_20240914_p04_014",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "single_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#33",
+          "image_id": "ehs_033_shu_2023_06_p02_002",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#34",
+          "image_id": "ehs_034_shu_2023_06_p03_003",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#35",
+          "image_id": "ehs_035_shu_2023_06_p04_005",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#39",
+          "image_id": "ehs_039_nefu_20250429_p03_001",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#43",
+          "image_id": "ehs_043_nefu_2021_p08_011",
+          "raw_heat_source_count_gt": "3",
+          "active_heat_visible": "true",
+          "annotation_status": "single_user_wechat",
+          "gt_heat": 3
+        }
+      ],
+      "note": "A3 43 numeric heat_source_count_gt images; count-level metrics, no bbox/IoU GT; post-hoc dev, not blind acceptance. 2 rows (#04/#15) have blank heat count and are excluded from metrics (still excluded from all train/val pools)."
+    },
+    "leak_clean": true,
+    "leak_clean_basis": "basename_overlap_train=0, basename_overlap_all_splits=0, sha256_overlap_train=0, confirmed_near_duplicates=0, a3_images_in_training=0, a3_zero_heat_images_used_as_negatives=0; the single dHash<=8 candidate (#34, hamming 6) failed the pixel/visual same-scene screen and was rejected as coincidental.",
+    "leak_scope_note": "This is an exact/near-duplicate leak check against the 21,599-image train pool (and basename against all splits), not a guarantee against semantic/domain similarity. A3 remains a small, non-blind, post-hoc dev set."
+  },
+  "training_attempts": {
+    "status": "INTERRUPTED_IN_EPOCH_1_NO_WEIGHTS",
+    "launched_at": "2026-12-19T19:28:43+08:00 (both A and B console header)",
+    "interrupted_at": "2026-12-19T19:32:45–19:32:46+08:00 (last console writes; external DSH crash)",
+    "intended_configs": [
+      "A",
+      "B"
+    ],
+    "actual_epochs_configured": 14,
+    "script_argparse_default_epochs": 24,
+    "epochs_note": "Actual args.yaml and console headers for both A and B say epochs: 14 ('Starting training for 14 epochs...'). No 24-epoch run artifacts exist. Report 14, not 24.",
+    "init_weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+    "init_weights_note": "A/B delivered runs used yolo11n (fallback), not yolo11s / tmp\\coco_yolo11s.pt.",
+    "actual_args_common": {
+      "model": "models\\yolo11n.pt",
+      "epochs": 14,
+      "batch": 8,
+      "imgsz": 640,
+      "device": "cpu",
+      "seed": 0,
+      "deterministic": true,
+      "threads": 12,
+      "workers": 2,
+      "optimizer_arg": "auto",
+      "lr0_arg": 0.001,
+      "resolved_optimizer": "AdamW(lr=0.002, momentum=0.9); optimizer=auto ignored lr0=0.001 (console line: \"optimizer: 'optimizer=auto' found, ignoring 'lr0=0.001' and determining best 'optimizer' and 'lr0' automatically...\")",
+      "close_mosaic": 4,
+      "patience": 6,
+      "pretrained": true,
+      "amp": false,
+      "cache": false,
+      "transfer": "Transferred 493/499 items from pretrained weights",
+      "data_train_scan": {
+        "A": "540 images, 400 backgrounds, 0 corrupt",
+        "B": "673 images, 400 backgrounds, 0 corrupt"
+      },
+      "data_val_scan": {
+        "A": "150 images, 120 backgrounds, 0 corrupt",
+        "B": "150 images, 120 backgrounds, 0 corrupt"
+      }
+    },
+    "configs": {
+      "A": {
+        "run_dir": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\A_heat_core",
+        "args_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\A_heat_core\\args.yaml",
+        "console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\train_A_console.log",
+        "console_last_write": "2026-12-19T19:32:46+08:00",
+        "progress_at_interruption": {
+          "epoch": "1/14",
+          "train_batches": "68/68 (100%)",
+          "train_elapsed_at_last_batch": "3:52 (3.4s/it)",
+          "last_train_losses_visible": {
+            "box": 1.453,
+            "cls": 8.339,
+            "dfl": 1.665
+          },
+          "validation": "started; last line 'Class Images Instances Box(P R mAP50 mAP50-95): 10% ... 1/10 4.7s/it 1.4s<42.5s'",
+          "epochs_completed": 0,
+          "reached_val": true
+        },
+        "weights_pt": [],
+        "results_csv": null,
+        "train_A_json": null,
+        "weights_dir_empty": true
+      },
+      "B": {
+        "run_dir": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\B_heat_core_plus_chemeq25",
+        "args_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\B_heat_core_plus_chemeq25\\args.yaml",
+        "console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\train_B_console.log",
+        "console_last_write": "2026-12-19T19:32:45+08:00",
+        "progress_at_interruption": {
+          "epoch": "1/14",
+          "train_batches": "62/85 (72%)",
+          "train_elapsed_at_last_batch": "3:31 (2.7s/it)",
+          "last_train_losses_visible": {
+            "box": 1.486,
+            "cls": 6.194,
+            "dfl": 1.556
+          },
+          "validation": "not started",
+          "epochs_completed": 0,
+          "reached_val": false
+        },
+        "weights_pt": [],
+        "results_csv": null,
+        "train_B_json": null,
+        "weights_dir_empty": true
+      }
+    },
+    "missing_deliverables": [
+      "runs/A_heat_core/results.csv",
+      "runs/A_heat_core/weights/*.pt",
+      "runs/B_heat_core_plus_chemeq25/results.csv",
+      "runs/B_heat_core_plus_chemeq25/weights/*.pt",
+      "train_A.json / train_B.json",
+      "eval_A.json / eval_B.json for the 14-epoch runs",
+      "weights/heat_specialist_A_best.pt (top-level stable copy dir is empty)"
+    ],
+    "interruption_evidence": "Both logs end abruptly mid-progress bar with no Traceback/Error/KeyboardInterrupt/early-stop/'Results saved'. Dirs were created 19:28:48/19:28:51, last wrote 19:32:46/45; no training process remained at recovery (19:42). External DSH crash is the working explanation; the console logs do not contain an exception.",
+    "original_report_stage": "r744 `--stage report --overwrite` failed with FileNotFoundError('no eval summaries; run --stage eval first') because no trained-config eval_A/B.json exists. r745 did not rerun report_stage; wrote this partial report from evidence instead."
+  },
+  "benchmarks_1epoch": {
+    "note": "Two 1-epoch wall-clock/sanity benches on config A that completed before the crash. They are NOT the intended 14-epoch A/B runs, NOT final weights, and NOT valid heat detectors. Internal val is v13 val heat positives + 120 v13 val zero-heat negatives (model-selection only).",
+    "yolo11s_1epoch_configA": {
+      "key": "bench_A",
+      "config": "A",
+      "init_weights": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+      "wall_seconds": 276.2,
+      "best_pt": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_A\\weights\\best.pt",
+      "best_pt_bytes": 19147482,
+      "results_csv": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_A\\results.csv",
+      "results_csv_row": {
+        "epoch": 1.0,
+        "time": 251.955,
+        "train/box_loss": 3.01688,
+        "train/cls_loss": 23.4181,
+        "train/dfl_loss": 3.06458,
+        "metrics/precision(B)": 0.0,
+        "metrics/recall(B)": 0.0,
+        "metrics/mAP50(B)": 0.0,
+        "metrics/mAP50-95(B)": 0.0,
+        "val/box_loss": 2.57109,
+        "val/cls_loss": 8605730.0,
+        "val/dfl_loss": 2697.3,
+        "lr/pg0": 0.002,
+        "lr/pg1": 0.002,
+        "lr/pg2": 0.002
+      },
+      "internal_val_selected_best_fitness_row": {
+        "epoch": 1,
+        "mAP50": 0.0,
+        "mAP50_95": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fitness": null
+      },
+      "internal_val_note": "ultralytics val split = v13 val heat positives + 120 v13 val zero-heat negatives; model-selection only, not final metric",
+      "summary_file": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\bench_A_yolo11s_1epoch_summary.json",
+      "bench_console_log": null,
+      "claimed_stable_copy": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\weights\\heat_specialist_A_best.pt",
+      "claimed_stable_copy_exists": false,
+      "internal_val_read": "mAP50=0.0, mAP50-95=0.0, P=0.0, R=0.0; val/cls_loss=8.60573e6, val/dfl_loss=2697.3 (degenerate); results.csv epoch=1, train time=251.955"
+    },
+    "yolo11n_1epoch_configA": {
+      "key": "bench_n_A",
+      "config": "A",
+      "init_weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+      "wall_seconds": 138.9,
+      "best_pt": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_n_A\\weights\\best.pt",
+      "best_pt_bytes": 5478810,
+      "results_csv": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_n_A\\results.csv",
+      "results_csv_row": {
+        "epoch": 1.0,
+        "time": 122.801,
+        "train/box_loss": 2.64337,
+        "train/cls_loss": 15.5943,
+        "train/dfl_loss": 2.67334,
+        "metrics/precision(B)": 0.00038,
+        "metrics/recall(B)": 0.10526,
+        "metrics/mAP50(B)": 6e-05,
+        "metrics/mAP50-95(B)": 2e-05,
+        "val/box_loss": 1.96089,
+        "val/cls_loss": 800010.0,
+        "val/dfl_loss": 28277.8,
+        "lr/pg0": 0.002,
+        "lr/pg1": 0.002,
+        "lr/pg2": 0.002
+      },
+      "internal_val_selected_best_fitness_row": {
+        "epoch": 1,
+        "mAP50": 6e-05,
+        "mAP50_95": 2e-05,
+        "precision": 0.00038,
+        "recall": 0.10526,
+        "fitness": null
+      },
+      "internal_val_note": "ultralytics val split = v13 val heat positives + 120 v13 val zero-heat negatives; model-selection only, not final metric",
+      "summary_file": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\bench_n_A_yolo11n_1epoch_summary.json",
+      "bench_console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\bench_n_A.log",
+      "claimed_stable_copy": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\weights\\heat_specialist_A_best.pt",
+      "claimed_stable_copy_exists": false,
+      "internal_val_read": "mAP50=6e-05, mAP50-95=2e-05, P=0.00038, R=0.10526; val/cls_loss=800010, val/dfl_loss=28277.8 (degenerate); results.csv epoch=1, train time=122.801"
+    },
+    "artifact_inconsistency": "Both bench summaries name best_pt_stable_copy = tmp\\heat_specialist_r744\\weights\\heat_specialist_A_best.pt, but tmp\\heat_specialist_r744\\weights\\ is empty. The real readable weights are runs\\bench_A\\weights\\best.pt (19,147,482 B) and runs\\bench_n_A\\weights\\best.pt (5,478,810 B). Do not cite the stable-copy path as existing."
+  },
+  "a3_bench_eval_r745_posthoc": {
+    "status": "COMPLETED_FAST_REEVAL_OF_1_EPOCH_BENCH_WEIGHTS_ONLY",
+    "performed_by": "heat-recover-r745",
+    "performed_at": "2026-12-19T19:44–19:48+08:00",
+    "what_it_is_not": "Not an evaluation of the 14-epoch configs A/B (those have no weights); not a validation of a usable detector; not blind acceptance.",
+    "command_template": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\.venv\\Scripts\\python.exe -X utf8 scripts\\heat_specialist_pilot_r744.py --stage eval --config A --weights <bench weights best.pt> --threads 12   (stdout redirected to eval_bench_*_r745.log; eval_A.json copied to eval_bench_*_*.json after each run)",
+    "why_venv_python": "bundled DSH python has no torch; project .venv python (torch 2.15.0+cpu, ultralytics 8.4.226) ran the eval. No training was run.",
+    "eval_set": {
+      "csv": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+      "rows_total": 45,
+      "numeric_images": 43,
+      "positives": 8,
+      "zeros": 35,
+      "gt_total": 10,
+      "excluded_non_numeric": [
+        {
+          "contact_index": "#04",
+          "image_id": "ehs_004_nefu_20240914_p03_006",
+          "image_path": "data/real_ehs_curated/ehs_004_nefu_20240914_p03_006.jpeg",
+          "raw_heat_source_count_gt": "",
+          "active_heat_visible": "",
+          "annotation_status": "partial_user_wechat"
+        },
+        {
+          "contact_index": "#15",
+          "image_id": "ehs_015_nefu_20240914_p04_019",
+          "image_path": "data/real_ehs_curated/ehs_015_nefu_20240914_p04_019.jpeg",
+          "raw_heat_source_count_gt": "",
+          "active_heat_visible": "",
+          "annotation_status": "partial_user_wechat"
+        }
+      ],
+      "positives_detail": [
+        {
+          "contact_index": "#06",
+          "image_id": "ehs_006_nefu_20240914_p03_009",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "partial_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#08",
+          "image_id": "ehs_008_nefu_20240914_p04_012",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "true",
+          "annotation_status": "single_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#10",
+          "image_id": "ehs_010_nefu_20240914_p04_014",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "single_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#33",
+          "image_id": "ehs_033_shu_2023_06_p02_002",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#34",
+          "image_id": "ehs_034_shu_2023_06_p03_003",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#35",
+          "image_id": "ehs_035_shu_2023_06_p04_005",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#39",
+          "image_id": "ehs_039_nefu_20250429_p03_001",
+          "raw_heat_source_count_gt": "1",
+          "active_heat_visible": "false",
+          "annotation_status": "approx_user_wechat",
+          "gt_heat": 1
+        },
+        {
+          "contact_index": "#43",
+          "image_id": "ehs_043_nefu_2021_p08_011",
+          "raw_heat_source_count_gt": "3",
+          "active_heat_visible": "true",
+          "annotation_status": "single_user_wechat",
+          "gt_heat": 3
+        }
+      ],
+      "note": "A3 43 numeric heat_source_count_gt images; count-level metrics, no bbox/IoU GT; post-hoc dev, not blind acceptance. 2 rows (#04/#15) have blank heat count and are excluded from metrics (still excluded from all train/val pools)."
+    },
+    "metric_definitions": {
+      "TP": "sum_i min(gt_i, pred_i)",
+      "FP": "sum_i max(pred_i - gt_i, 0)",
+      "FN": "sum_i max(gt_i - pred_i, 0)",
+      "P": "TP/(TP+FP)",
+      "R": "TP/(TP+FN)=TP/10",
+      "F1": "2PR/(P+R)",
+      "anyhit/8": "positive GT images with >=1 predicted box",
+      "zeroHeatFP images/boxes": "among 35 GT=0 images: images with >=1 predicted box / total predicted boxes",
+      "target": "TP >= 5/10 and zero-heat FP images <= 1, at any swept conf in {0.10,0.15,0.20,0.25,0.30,0.40,0.50}"
+    },
+    "conf_sweep_values": [
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "results": {
+      "bench_A_yolo11s_1epoch": {
+        "weights": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_A\\weights\\best.pt",
+        "eval_set": {
+          "csv": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+          "numeric_images": 43,
+          "positives": 8,
+          "zeros": 35,
+          "gt_total": 10,
+          "excluded_non_numeric": [
+            "#04",
+            "#15"
+          ],
+          "note": "A3 43 numeric heat_source_count_gt images; count-level metrics, no bbox/IoU GT; post-hoc dev, not blind acceptance"
+        },
+        "predict_args": {
+          "imgsz": 640,
+          "conf_predict": 0.01,
+          "iou": 0.7,
+          "max_det": 300,
+          "nms_note": "single predict call at conf=0.01, iou=0.7, max_det=300; sweep thresholds applied afterwards (higher-score box always survives NMS, so thresholded counts are equivalent to per-conf NMS filtering)"
+        },
+        "prediction_wall_seconds": 4.3,
+        "best_f1_conf": 0.1,
+        "best_f1_row": {
+          "conf": 0.1,
+          "tp": 10,
+          "fp": 12890,
+          "fn": 0,
+          "precision": 0.000775,
+          "recall": 1.0,
+          "f1": 0.001549,
+          "anyhit_positives": 8,
+          "zero_heat_fp_images": 35,
+          "zero_heat_fp_boxes": 10500
+        },
+        "best_tp_clean_conf": 0.1,
+        "meets_target_confs": [],
+        "target_met_any_conf": false,
+        "conf_sweep": [
+          {
+            "conf": 0.1,
+            "tp": 10,
+            "fp": 12890,
+            "fn": 0,
+            "pred_total": 12900,
+            "gt_total": 10,
+            "precision": 0.000775,
+            "recall": 1.0,
+            "f1": 0.001549,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 10500,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.15,
+            "tp": 10,
+            "fp": 12890,
+            "fn": 0,
+            "pred_total": 12900,
+            "gt_total": 10,
+            "precision": 0.000775,
+            "recall": 1.0,
+            "f1": 0.001549,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 10500,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.2,
+            "tp": 10,
+            "fp": 12890,
+            "fn": 0,
+            "pred_total": 12900,
+            "gt_total": 10,
+            "precision": 0.000775,
+            "recall": 1.0,
+            "f1": 0.001549,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 10500,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.25,
+            "tp": 10,
+            "fp": 12890,
+            "fn": 0,
+            "pred_total": 12900,
+            "gt_total": 10,
+            "precision": 0.000775,
+            "recall": 1.0,
+            "f1": 0.001549,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 10500,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.3,
+            "tp": 10,
+            "fp": 12890,
+            "fn": 0,
+            "pred_total": 12900,
+            "gt_total": 10,
+            "precision": 0.000775,
+            "recall": 1.0,
+            "f1": 0.001549,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 10500,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.4,
+            "tp": 10,
+            "fp": 12890,
+            "fn": 0,
+            "pred_total": 12900,
+            "gt_total": 10,
+            "precision": 0.000775,
+            "recall": 1.0,
+            "f1": 0.001549,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 10500,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.5,
+            "tp": 10,
+            "fp": 12890,
+            "fn": 0,
+            "pred_total": 12900,
+            "gt_total": 10,
+            "precision": 0.000775,
+            "recall": 1.0,
+            "f1": 0.001549,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 10500,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          }
+        ],
+        "per_image_aggregates": {
+          "images": 43,
+          "total_pred_boxes_at_conf_0.01": 12900,
+          "min_pred_boxes_per_image": 300,
+          "max_pred_boxes_per_image": 300,
+          "median_pred_boxes_per_image": 300,
+          "images_with_any_detection_at_0.01": 43,
+          "min_of_per_image_max_conf": 1.0,
+          "max_of_per_image_max_conf": 1.0,
+          "images_with_max_conf_ge_0.1": 43,
+          "images_with_max_conf_ge_0.25": 43,
+          "images_with_max_conf_ge_0.5": 43,
+          "positive_gt_images_with_any_box_at_0.01": 8,
+          "positive_gt_images_total": 8,
+          "zero_heat_images_with_any_box_at_0.01": 35,
+          "zero_heat_images_total": 35
+        },
+        "full_eval_summary": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A.json",
+        "raw_predictions": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A_raw_predictions.json",
+        "r745_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A_r745.log",
+        "r745_log_lines": [
+          "[19:48:03] eval cfg=A weights=D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_A\\weights\\best.pt on 43 A3 numeric images (8 pos / 35 zero)",
+          "[19:48:07] eval cfg=A done: target_met=False confs=[] best_f1=0.001549@0.1 wall=4.3s"
+        ]
+      },
+      "bench_n_A_yolo11n_1epoch": {
+        "weights": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_n_A\\weights\\best.pt",
+        "eval_set": {
+          "csv": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a3_labeling_filled.csv",
+          "numeric_images": 43,
+          "positives": 8,
+          "zeros": 35,
+          "gt_total": 10,
+          "excluded_non_numeric": [
+            "#04",
+            "#15"
+          ],
+          "note": "A3 43 numeric heat_source_count_gt images; count-level metrics, no bbox/IoU GT; post-hoc dev, not blind acceptance"
+        },
+        "predict_args": {
+          "imgsz": 640,
+          "conf_predict": 0.01,
+          "iou": 0.7,
+          "max_det": 300,
+          "nms_note": "single predict call at conf=0.01, iou=0.7, max_det=300; sweep thresholds applied afterwards (higher-score box always survives NMS, so thresholded counts are equivalent to per-conf NMS filtering)"
+        },
+        "prediction_wall_seconds": 2.2,
+        "best_f1_conf": 0.5,
+        "best_f1_row": {
+          "conf": 0.5,
+          "tp": 10,
+          "fp": 2652,
+          "fn": 0,
+          "precision": 0.003757,
+          "recall": 1.0,
+          "f1": 0.007485,
+          "anyhit_positives": 8,
+          "zero_heat_fp_images": 35,
+          "zero_heat_fp_boxes": 2163
+        },
+        "best_tp_clean_conf": 0.5,
+        "meets_target_confs": [],
+        "target_met_any_conf": false,
+        "conf_sweep": [
+          {
+            "conf": 0.1,
+            "tp": 10,
+            "fp": 2657,
+            "fn": 0,
+            "pred_total": 2667,
+            "gt_total": 10,
+            "precision": 0.00375,
+            "recall": 1.0,
+            "f1": 0.007471,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 2166,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.15,
+            "tp": 10,
+            "fp": 2656,
+            "fn": 0,
+            "pred_total": 2666,
+            "gt_total": 10,
+            "precision": 0.003751,
+            "recall": 1.0,
+            "f1": 0.007474,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 2165,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.2,
+            "tp": 10,
+            "fp": 2656,
+            "fn": 0,
+            "pred_total": 2666,
+            "gt_total": 10,
+            "precision": 0.003751,
+            "recall": 1.0,
+            "f1": 0.007474,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 2165,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.25,
+            "tp": 10,
+            "fp": 2656,
+            "fn": 0,
+            "pred_total": 2666,
+            "gt_total": 10,
+            "precision": 0.003751,
+            "recall": 1.0,
+            "f1": 0.007474,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 2165,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.3,
+            "tp": 10,
+            "fp": 2656,
+            "fn": 0,
+            "pred_total": 2666,
+            "gt_total": 10,
+            "precision": 0.003751,
+            "recall": 1.0,
+            "f1": 0.007474,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 2165,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.4,
+            "tp": 10,
+            "fp": 2654,
+            "fn": 0,
+            "pred_total": 2664,
+            "gt_total": 10,
+            "precision": 0.003754,
+            "recall": 1.0,
+            "f1": 0.007479,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 2163,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          },
+          {
+            "conf": 0.5,
+            "tp": 10,
+            "fp": 2652,
+            "fn": 0,
+            "pred_total": 2662,
+            "gt_total": 10,
+            "precision": 0.003757,
+            "recall": 1.0,
+            "f1": 0.007485,
+            "anyhit_positives": 8,
+            "anyhit_of": 8,
+            "zero_heat_fp_images": 35,
+            "zero_heat_fp_boxes": 2163,
+            "zero_heat_images_total": 35,
+            "meets_target": false
+          }
+        ],
+        "per_image_aggregates": {
+          "images": 43,
+          "total_pred_boxes_at_conf_0.01": 2678,
+          "min_pred_boxes_per_image": 40,
+          "max_pred_boxes_per_image": 105,
+          "median_pred_boxes_per_image": 61,
+          "images_with_any_detection_at_0.01": 43,
+          "min_of_per_image_max_conf": 1.0,
+          "max_of_per_image_max_conf": 1.0,
+          "images_with_max_conf_ge_0.1": 43,
+          "images_with_max_conf_ge_0.25": 43,
+          "images_with_max_conf_ge_0.5": 43,
+          "positive_gt_images_with_any_box_at_0.01": 8,
+          "positive_gt_images_total": 8,
+          "zero_heat_images_with_any_box_at_0.01": 35,
+          "zero_heat_images_total": 35
+        },
+        "full_eval_summary": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A.json",
+        "raw_predictions": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A_raw_predictions.json",
+        "r745_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A_r745.log",
+        "r745_log_lines": [
+          "[19:47:59] eval cfg=A weights=D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_n_A\\weights\\best.pt on 43 A3 numeric images (8 pos / 35 zero)",
+          "[19:48:01] eval cfg=A done: target_met=False confs=[] best_f1=0.007485@0.5 wall=2.2s"
+        ]
+      }
+    },
+    "prior_eval_log_note": {
+      "path": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A.log",
+      "lines": [
+        "[19:30:52] eval cfg=A weights=D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_n_A\\weights\\best.pt on 43 A3 numeric images (8 pos / 35 zero)",
+        "[19:31:01] eval cfg=A done: target_met=False confs=[] best_f1=0.007485@0.5 wall=8.6s"
+      ],
+      "finding": "Existing eval_bench_n_A.log (19:30:52–19:31:01) already recorded target_met=False confs=[] best_f1=0.007485@0.5 wall=8.6s for bench_n_A. The matching eval_A.json / raw predictions were absent at recovery. r745's rerun reproduced best_f1=0.007485@0.5 (wall=2.2s) and persisted eval_bench_n_A.json + raw predictions + r745 log. No metrics contradiction; wall difference is timing variance (cold start / threads)."
+    },
+    "degenerate_evidence": {
+      "bench_A_yolo11s": "All 43 images output exactly 300 boxes (= max_det cap) at conf>=0.50; min per-image max_conf=1.0 (all 43); total boxes at conf 0.01 = 12,900 = 300*43; 35/35 zero-heat images flagged with 10,500 boxes; FP=12,890, P=0.000775, F1=0.001549 at every conf 0.10–0.50.",
+      "bench_n_A_yolo11n": "All 43 images output boxes (40–105/image, median 61; total 2,678 at conf 0.01); min per-image max_conf=1.0 (all 43); at conf>=0.50 still 2,662 boxes; 35/35 zero-heat images flagged (2,163 boxes); FP=2,652, P=0.003757, F1=0.007485 at conf 0.50; at conf 0.10 P=0.00375, F1=0.007471.",
+      "why_tp_and_anyhit_are_not_detection": "The count-level metric sets TP=sum min(gt,pred). Any model emitting at least gt boxes on every image (all with high confidence) trivially gets TP=10/10, R=1.0 and anyhit=8/8, while FP explodes and 35/35 zero-heat images are falsely flagged. So TP=10 / anyhit 8/8 here are saturation artifacts, not evidence of heat detection."
+    },
+    "verdict": {
+      "target_met_any_conf": false,
+      "meets_target_confs": [],
+      "valid_heat_detector": false,
+      "recommended_for_default": false,
+      "adopt": false,
+      "summary": "Both 1-epoch bench weights are degenerate: all 43 A3 images get saturated high-confidence boxes; zero-heat FP images 35/35 at every threshold; best F1 0.001549 (s @0.10) / 0.007485 (n @0.50); target (TP>=5/10 and zero-heat FP images<=1) is met at 0/7 thresholds. Not a valid heat detector; no evidence of improvement."
+    }
+  },
+  "limitations": [
+    "Training was interrupted externally during epoch 1; logs contain no traceback. 0/14 epochs completed for A and B, so no final weights or final metrics exist. No claim is made that training completed.",
+    "The interrupted A/B runs were configured for 14 epochs (args.yaml + log header); the script argparse default is 24. The brief's '24 epochs' does not match the actual artifacts; this report uses 14.",
+    "A/B runs used yolo11n fallback (not yolo11s). GPU was not used; CPU threads=12; A train epoch 1 took ~3:52 and B was at 72% after 3:31.",
+    "1-epoch bench weights are not a test of the method's ceiling: they are underfit/degenerate and their internal val mAP50 is 0.0 (s) / 6e-05 (n). They cannot support either a positive or a negative conclusion about the heat specialist route.",
+    "A3 metrics are count-level only (no bbox/IoU GT for heat), single-user labels, 43 numeric images (8 positive / GT 10, 35 zero), post-hoc dev, non-blind, not acceptance. 2 rows (#04/#15) are blank-count excluded.",
+    "Both 1-epoch bench models emit boxes on every image at max-confidence 1.0; the yolo11s model hits max_det=300 on all 43 images at every sweep threshold 0.10–0.50. TP=10/anyhit=8/8 are artifacts of box-count saturation; 35/35 zero-heat images are falsely flagged at every threshold. The sweep only covers 0.10–0.50; no post-hoc threshold search beyond the pre-declared sweep was done (would not rescue precision ~0.1–0.4%).",
+    "Data imbalance: v13 heat_core train is 191 boxes/140 images, with 154 alcohol_lamp boxes and only 37 boxes across the other 7 classes; B adds 133 alcohol_lamp only (287/324 boxes are alcohol_lamp). Pilot cannot claim robust rare-class heat detection. A3 positive #43 has gt=3; only 8 positive images.",
+    "Leak check covers exact bytes, basename, and 64-bit dHash near-duplicates against the 21,599-image train pool (plus basename against all splits), and excludes A3 from train/val; it is not a guarantee against broader semantic/domain similarity. A3 zero-heat images were never used as negatives (400 negatives from v13 train pool).",
+    "Both bench summaries claim a stable copy at weights/heat_specialist_A_best.pt that does not exist (weights/ is empty); real bench weights remain under runs/bench_A and runs/bench_n_A.",
+    "r745 did not patch scripts/heat_specialist_pilot_r744.py and did not rerun training; report generated from artifacts via a tmp helper. No data/default/blind changes, no git commit/push."
+  ],
+  "next_steps_if_user_approves_longer_run": [
+    "Only after explicit user approval for a longer CPU or GPU run: reuse the prepared datasets as-is (A_heat_core: 540 train/150 val; B_heat_core_plus_chemeq25: 673 train/150 val) and keep the A3 exclusion policy; no re-prepare needed.",
+    "Run the real training with an explicit optimizer instead of optimizer=auto ignoring lr0: e.g. --optimizer AdamW --lr0 0.001 (or SGD with explicit lr0), seed 0, imgsz 640, batch 8; prefer yolo11s (tmp\\coco_yolo11s.pt) if GPU or a longer CPU budget is approved, otherwise yolo11n. Set a hard time/epoch budget below the approved limit (e.g. short pilot first: 6–10 epochs, then extend only if epoch-1 val is non-degenerate).",
+    "Make training crash-safe before relaunching: add per-epoch checkpoint saving/resume (or save_period) and a time cap to the train stage, run as a managed background job, and verify results.csv/weights after each epoch so a DSH crash cannot lose all progress again.",
+    "Sanity gate before trusting any metric: after epoch 1, check internal val mAP50/P/R and confidence distribution. Stop early if it stays ~0 with saturated all-image boxes; do not extend a degenerate run. After completion, run --stage eval --config A|B and require TP>=5/10, zero-heat FP images<=1, and sane precision/box volume (add a degenerate-output guard: e.g. reject if 35/35 zero images flagged or hundreds of boxes/image).",
+    "Only a completed, non-degenerate run evaluated on A3 supports a next decision; before any default promotion, pre-register an independent blind/holdout heat eval and add human bbox GT (or >=30 new positive images) to move from count-level pilot to IoU/mAP. Do not tune thresholds on the A3 43 dev images again.",
+    "Data follow-up if approved later: oversample/augment the 7 non-alcohol-lamp classes (37 boxes) or add real photos; audit ChemEq25 label quality before merging; ISFire-4 only as a separate flame/smoke specialist after format/license check (not trained here).",
+    "If the user does not approve a longer run: leave heat specialist as INCOMPLETE; do not adopt, do not change defaults/thresholds/blind, and do not claim heat improvement or a method-level negative result."
+  ],
+  "compliance": {
+    "data_changed": false,
+    "default_or_threshold_changed": false,
+    "blind_changed": false,
+    "git_commit_or_push": false,
+    "training_run_by_r745": false,
+    "script_modified_by_r745": false,
+    "new_files_written_in_workspace": [
+      "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\heat_specialist_pilot_r744.json",
+      "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\heat_specialist_pilot_r744.md"
+    ],
+    "tmp_artifacts_written_by_r745": [
+      "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A.json",
+      "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A_raw_predictions.json",
+      "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A_r745.log",
+      "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A.json",
+      "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A_raw_predictions.json",
+      "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A_r745.log"
+    ],
+    "eval_file_naming_note": "eval_stage always writes eval_A.json / eval_A_raw_predictions.json; r745 copied each bench result to eval_bench_*.json immediately, then deleted the generic eval_A.json / backup copies so they cannot be mistaken for a final config-A eval of the 14-epoch trained weights (which does not exist). Only eval_bench_A*.json and eval_bench_n_A*.json remain."
+  },
+  "evidence_index": {
+    "prepare_json": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\prepare.json",
+    "prepare_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\prepare.log",
+    "fingerprints_a3": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\fingerprints_a3.json",
+    "fingerprints_train_pool": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\fingerprints_train_pool.json",
+    "leak_pair_34_png": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\leak_pair_34.png",
+    "bench_A_summary": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\bench_A_yolo11s_1epoch_summary.json",
+    "bench_n_A_summary": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\bench_n_A_yolo11n_1epoch_summary.json",
+    "bench_A_console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\bench_A.log",
+    "bench_n_A_console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\bench_n_A.log",
+    "train_A_console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\train_A_console.log",
+    "train_B_console_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\train_B_console.log",
+    "runs_A_args_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\A_heat_core\\args.yaml",
+    "runs_B_args_yaml": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\B_heat_core_plus_chemeq25\\args.yaml",
+    "bench_A_weights_best_pt": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_A\\weights\\best.pt",
+    "bench_n_A_weights_best_pt": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\runs\\bench_n_A\\weights\\best.pt",
+    "eval_bench_A_json": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A.json",
+    "eval_bench_A_raw_predictions_json": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A_raw_predictions.json",
+    "eval_bench_A_r745_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_A_r745.log",
+    "eval_bench_n_A_json": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A.json",
+    "eval_bench_n_A_raw_predictions_json": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A_raw_predictions.json",
+    "eval_bench_n_A_r745_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A_r745.log",
+    "prior_eval_bench_n_A_log": "D:\\XHHinfo\\tmp\\heat_specialist_r744\\eval_bench_n_A.log",
+    "report_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\heat_specialist_pilot_r744.json",
+    "report_md": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\heat_specialist_pilot_r744.md"
+  }
+}

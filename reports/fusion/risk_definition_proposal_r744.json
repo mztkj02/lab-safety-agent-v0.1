@@ -1,0 +1,327 @@
+{
+  "schema_version": "risk-definition-proposal-r744.v1",
+  "task_id": "task-90",
+  "author": "riskdef2-r745",
+  "generated_at": "2026-12-19T19:46:24+08:00",
+  "status": "proposal_unconfirmed",
+  "status_caveats": [
+    "提案（proposal），未确认、未生效、非验收、非人工已定定义",
+    "所有建议/默认均待用户拍板；不把草案写成用户已同意",
+    "只读证据+新报告；未改数据/默认/规则/blind；未调用API；未commit/push",
+    "证据快照为risk_type_capability_matrix_r744（r743/r744）；并行中的heat/PPE/对象IoU等结果未纳入"
+  ],
+  "scope": {
+    "risk_types": ["ppe_missing", "reagent_management", "flammable_near_heat", "food_or_drink", "spill_or_obstruction", "packaging_damage", "container_bulging"],
+    "auto_confirm_now": "none of 7 (0/7); all findings confirmed_findings=0 invariant is not accuracy",
+    "not_acceptance": true,
+    "declared_human_decisions": "none fabricated; all user decision points are open questions"
+  },
+  "evidence_conventions": {
+    "A3_risk_types_gt": "empty 45/45; no per-risk human positive labels",
+    "container_count_gt_new": "GT245; 37 numeric rows, 26 positive images / 11 zero-GT images; old GT241/GT240 void; GT240->GT245 only #25 2->7",
+    "heat_source_count_gt": "43 numeric rows, GT10 (8 positive images / 35 zero-heat images), unchanged by container GT revision; active_heat_visible=true only #08 (1) and #43 (3) = 4 active heat sources; other heat-positive images #06,#10,#33,#34,#35,#39 are active=false",
+    "heat_specialist_task83_update_after_draft": "heat_specialist_pilot_r744.md/.json (task-83, heat-recover-r745, 19:56): INCOMPLETE / INTERRUPTED; 0/14 epochs, no final weights, no A/B A3 metrics; 1-epoch bench weights degenerate: all 43 images max_conf=1.0, 35/35 zero-heat images false positive at all 7 thresholds; yolo11s 300 boxes/image, yolo11n 40-105 boxes/image; best F1 s 0.001549@0.10 / n 0.007485@0.50; TP=10/10, anyhit=8/8 is box-saturation artifact, not a valid heat detector; target 0/7 thresholds met; does not change any definition/user decision or L0/auto_confirm=false",
+    "container_label_region_visibility": "some20 / none15 / all8 / blank2; container label-area visibility only, NOT reagent risk label",
+    "object_gt_v1": "12 selected non-random images: 40 proposals -> 36 confirmed / 4 rejected / 0 unclear; missing 15 (#41 1, #37 4, #36 6, #22 4); GT51=36+15; precision 36/40=90.00%, recall 36/51=70.59% (count-level, not bbox IoU, no tightness); not acceptance",
+    "a4_normal30": "30 user-confirmed normal frames executed; 28 valid HTTP200 (commons_054/055 HTTP400->abstain); 22/30 executed frames (22/28 valid) with candidates; 28 slots: reagent_management 22, ppe_missing 4, spill_or_obstruction 2; other 4 types 0 slots; 27/28 slots max_conf>=0.7; all 22 candidate frames contain reagent; user-confirmed normal non-blind dev, NOT FPR/accuracy",
+    "clean_v2": "commons_006/016/021/042 user-confirmed normal; 4/4 parse; candidate frames 4/4->2/4, slots 6->4; remaining 006/016 each ppe+reagent; 021/042 no candidate but ppe/reagent unable_to_check (not cleared); 0/4 truly cleared; 3/4 surviving candidate slots rely only on conf0.5; 006 ppe conf0.9 visible fact remains; pre-registered continue line missed -> stop_no_expansion",
+    "a4_dev8": "4 source-reference positives (pending user confirmation, non-gold: ehs_003 reagent, ehs_028 flammable, ehs_014 food, ehs_044 spill) + 4 user-confirmed normal; 8/8 parse, 13 candidates; normal 4/4 have candidates; source-label hit 3/4 (reagent 1/1, food 1/1, spill 1/1, flammable 0/1); not gold/recall/accuracy",
+    "blind_v2_snapshot": "147 rows; human no26/partial8/yes9; merged yes96/partial25/no26; 104 provisional-only; source authorization 147 pending; is_gold=false; blind_metric_eligible=false; not frozen/not run; 0097 human final = partial / spill_or_obstruction (no-label human fields), still non-gold; blind_v1 frozen FAIL (19 images TP11/FP5/FN8, miss 42.11%), must not rerun/tune",
+    "a4_semantic_gate_r1": "F_reagent_label_nonempty (label nonempty = illegible/readable/absent for >=1 bound object): normal30 22->14 candidate frames, 28->19 slots; A4 positives 4/4 frames, 7/7 slots, ref-hit 3/4 unchanged; GLM shadow 3/4->3/4 frames, 3/3 slots, ref-hit 1/4 unchanged; dev normal A4 4->2, shadow 4->1; post-hoc non-blind small dev, NOT FPR, preregistration + independent set needed; F_reagent_illegible kills shadow ehs_003 (readable) -> ref-hit 0; stronger F_reagent_label_observed+F_ppe_cue 22->10/28->12 but drops label=absent reagent candidates and has 0 ppe positives -> not deployable",
+    "autonomous_shadow": "48 frames: auto_candidate 13 / human_review_required 27 / no_candidate_with_abstention 3 / no_candidate 5; candidates 52=auto21/human31; confirmed_findings=0; auto_confirm_allowed never true; 2 frames auto co-exist with abstention: commons_005 (ppe_missing), commons_035 (container_bulging); auto_candidate is shadow routing, not confirmation/accuracy",
+    "streaming_smoke": "3 real videos x 90 frames: ppe video 1 event each for nano and COCO-s; spill/food 0 events; sensor unavailable, slow simulated; event smoke, not precision/recall/FPR",
+    "rule_and_engineering_tests": "RULE_CARDS 11 rules; A2 rule evaluator 41 + active 17 = 58 tests; gateway 271 tests; 20-frame guard replay confirmed0; engineering regression only, NOT safety metrics"
+  },
+  "cross_cutting_rules": [
+    "unable_to_check != checked_not_found != normal; tri-state is model self-report, not human clearance",
+    "single frame only supports single-frame visible candidate; no duration/long-term inference; persistence requires tracking, not validated, no auto-confirm",
+    "confidence is uncalibrated (normal30 27/28 slots >=0.7; 0.5-0.7 gates ineffective; 0.8/0.9 kill positives); do not use conf as risk definition",
+    "distance/resolution insufficiency -> unable_to_check/human review, NOT visible violation",
+    "cases outside the 7 types (e.g., heat source alone without flammable object, non-blocking clutter) -> other/not-covered/uncertain; never force into reagent or spill; do not claim coverage",
+    "confirmed_findings=0 is design invariant, not zero false positives; current all 7 <= L1 (only reagent candidate demo), no L2",
+    "old container GT241/GT240 void; cite new GT245 only with post-hoc/count-level/non-acceptance caveats"
+  ],
+  "risk_types": [
+    {
+      "risk_type": "ppe_missing",
+      "draft_definition": "在实验室内位于实验台前/操作区并正在动手操作的人员，人物与相关身体部位清晰可见，画面明确显示其缺少该操作场景必需的护目镜、手套或白大褂中至少一项（可见未戴/未穿事实）；只报本帧可见缺失，不推断持续时长；短时进入/参观/仅办公/教学示教按用户拍板豁免。",
+      "positive_triggers_visible": [
+        "person object bound; face/hands/torso clearly visible, not occluded, not tiny/far; ideally per-person multi-frame same-person evidence (not currently available)",
+        "explicit visible absence evidence (未戴护目镜/手套, 未穿白大褂), not neutral descriptions such as wearing white coat/holding tube; relevant body parts visible",
+        "laboratory chemical/wet-lab operation context per user PPE matrix; rule card confidence>=0.7 but conf uncalibrated and not auto"
+      ],
+      "exclusions_near_normal": [
+        "person or body part not visible, back turned, occluded, tiny/far (normal30 016 person ~40x45px; 011 only right-edge torso/skirt) -> unable_to_check/human, not definite absence",
+        "ordinary eyeglasses cannot substitute goggles",
+        "clearly in eating/rest/office/outside/visitor corridor; brief entry/visit; non-chemical tasks (recording/microscope/discussion) with only gloves/coat missing per rule card; goggles-only missing downgraded to low-risk warning",
+        "free-text VLM conclusion without per-person visible facts not a trigger"
+      ],
+      "gray_to_human": [
+        "006-style conflict: commons_006 user-confirmed normal shows foreground woman in white coat holding test tube, visibly no goggles/gloves; clean v2 still yields ppe candidate supported by conf0.9 visible fact; policy conflict between visible fact and user normal label",
+        "normal30 other ppe slots: 016 (small seated person ~40x45px, over-asserted absence), 011 (edge torso/skirt), 035 (blue-clothed person '未戴手套护目镜' c0.9); all on user-confirmed normal images; only 035 contains explicit missing words in policy record",
+        "brief passage/visitor; at bench but only standing/sitting or not operating; task type unknown; ordinary glasses; gloves state unclear; single frame; no cross-frame persistence/identity"
+      ],
+      "attribution": "primary ppe_missing; goggles-only missing may downgrade to low-risk warning per rule card; visit/brief/non-lab -> exempt or other/not-covered, not reagent; cannot see -> uncertain (unable_to_check/human), not no PPE risk",
+      "user_decisions": [
+        "教学实验室 PPE 基线：台前动手操作就要求白大褂+护目镜+手套三件套，还是仅化学/危险操作时要求？短时进入/参观/仅办公/教学示教是否豁免？",
+        "006 式（白大褂+持试管，未戴护目镜/手套，无可见飞溅）算风险、正常还是仅人审？单帧可见缺失只做待复核提示，还是必须跨帧持续才报？"
+      ],
+      "evidence_status": {
+        "current_level": "L0 仅原型",
+        "auto_confirm_allowed": false,
+        "human_positive_labels": "none (A3 risk_types_gt empty 45/45; 0 ppe positive in A4 dev8 reference)",
+        "normal_negative_evidence": "normal30 4 ppe candidate frames/4 slots (006 c0.9, 016 c0.7, 011 c0.7, 035 c0.9), all user-confirmed normal; clean v2 006/016 still ppe, 021/042 ppe unable_to_check, 0/4 truly cleared; streaming ppe video 90 frames: nano & COCO-s each 1 event (smoke)",
+        "source_data_only": "v13 PPE boxes: gloves 44/29 images, goggles 46/34, lab_coat 75/33, face_shield 10, respirator 24; v10 ChemistEye 671 boxes/566 images; coverage only, not EHS test; HB1204 industrial pilot not in this snapshot",
+        "recall_precision_fpr": "not measured",
+        "caveat": "normal30 is user-confirmed normal dev, not FPR; candidate != risk"
+      }
+    },
+    {
+      "risk_type": "reagent_management",
+      "draft_definition": "画面中可确认为试剂容器（非普通玻璃器皿/教学展示/饮用水瓶）的容器，在清晰可辨的标签区域显示标签缺失、脱落、破损或字迹不可辨认（或无清晰可读的二次容器标签），或存在敞口未封、与食品同柜混放、明确位于地面/通道阻塞处等管理违规，才提出 reagent_management 候选；仅因距离远、遮挡、分辨率不足、反光或柜门关闭导致看不清标签的，记 unable_to_check/人审，不算可见违规。",
+      "positive_triggers_visible": [
+        "container identifiable as reagent/chemical container (not graduated cylinder/flask/beaker/test tube/sealed bag holding colored liquid, not teaching display)",
+        "label area clearly visible: label absent, detached/damaged, or illegible; B1f hard rule requires label/字迹/模糊/空白/无字/脱落/缺失 evidence words; cannot only write liquid inside",
+        "rule card RR-REAGENT-LABEL-001 additionally requires label_check_complete=true, label_region_visible, confidence>=0.7, ghs_visible=false for missing/detached; current general A4 lacks dedicated per-container precheck, so free text cannot be treated as confirmed",
+        "management sub-rules also under this type: open/unsealed (RR-REAGENT-OPEN-001), reagent+food same-storage (RR-REAGENT-COSTORAGE-001), floor/aisle placement (RR-REAGENT-PLACEMENT-001); each needs visible facts"
+      ],
+      "exclusions_near_normal": [
+        "readable label / GHS visible; OCR empty alone; registry match alone; label back-facing but GHS visible",
+        "ordinary lab glassware holding liquid is not reagent; B1f explicitly says do not rename as reagent/chemical; clean v2 021/042 treat 8 lab glassware with colored liquid as 0 label / 0 candidate / reagent unable_to_check",
+        "label area invisible/occluded/closed cabinet/far small bottle (016 25x45px bottle; 006 30x50 and 45x67px bottles) -> unable_to_check/human, not visible violation",
+        "compliant reagent cabinet/bench with readable label and no management violation -> normal; inside cabinet is neither automatically risk nor automatically normal"
+      ],
+      "gray_to_human": [
+        "distance/resolution makes label unreadable (016/021/042 etc.) -> unable_to_check/human, not illegible risk",
+        "bottle inside cabinet/deep shelf, glass glare, only partial label visible, empty bottle/no label seen, handwritten faint partly readable label, unclear secondary container label, teaching/demo bottle, back-facing label without GHS",
+        "normal30 22/22 reagent candidate frames are user-confirmed normal: 9 slots illegible, 5 absent (4 absent-only + 046 also illegible), 9 all-blank; 13/22 label nonempty; largest policy conflict; not positive training labels; need user ruling + independent set"
+      ],
+      "attribution": "label absent/detached/illegible, open/unsealed, food co-storage, floor/aisle -> reagent_management; outer packaging breach exposing contents -> packaging_damage (label damage itself -> reagent); ordinary glassware with liquid -> not this type; reagent bottle leak with visible liquid pool -> spill_or_obstruction primary (label issue co-record only if visible, human review); reagent boxes/bottles blocking aisle -> both reagent_management(placement) and spill_or_obstruction(obstruction), propose obstruction primary for dual-tag in human review only; uncertain container type or label visibility -> uncertain (unable_to_check/human)",
+      "user_decisions": [
+        "标签风险触发：A) 仅近看可见的标签缺失/脱落/破损/字迹不可辨 + 非普通玻璃器皿/教学展示（远距/闭柜/反光看不清->unable_to_check人审，不算风险）；B) 只要标签不可读（含远距/柜内看不清）就算；C) 其他",
+        "柜内可见的无标签瓶算不算风险？是否要求无清晰可读的二次容器标签？normal30 的 22 个 reagent 候选帧用户都判正常——继续判正常（改规则/口径）还是逐帧复核？"
+      ],
+      "evidence_status": {
+        "current_level": "L1 候选可演示（shadow，弱）",
+        "auto_confirm_allowed": false,
+        "human_positive_labels": "none per-risk; container count GT245 (old GT240/241 void) and object GT v1 (36/40 confirmed, missing 15, P90.00%/R70.59% count-level, 12 selected images) are location enablers only, not reagent risk accuracy",
+        "normal_negative_evidence": "normal30 22 reagent candidate frames/22 slots (28 slots incl ppe4/spill2); 27/28 slots max_conf>=0.7; label: illegible 9, absent-only 4, all-blank 9; R1 post-hoc 22->14 frames / 28->19 slots (A4 positives 4/4 frames, 7/7 slots, ref-hit 3/4 unchanged; not FPR, not preregistered); clean v2 006/016 reagent only conf0.5, 021/042->unable; A4 dev8 ehs_003 source hit non-gold; A1-D OCR 44 crops 1 readable 0 new facts; A2 real 2/2 crops changed=False",
+        "recall_precision_fpr": "not measured",
+        "caveat": "container proposals != reagent management risk; R1 is hypothesis for preregistered shadow only"
+      }
+    },
+    {
+      "risk_type": "flammable_near_heat",
+      "draft_definition": "同一台面上、距离一个正在工作的热源（可见明火、通电加热或明确发热指示）<=50 cm 或清楚看到紧贴/接触处，存在独立且可核验身份与危害类别的易燃/可燃物，且没有有效防火隔挡，才触发 flammable_near_heat；仅热源存在、热源未工作、距离>50 cm、不同台面、有隔挡、只有未知液体/反应容器本身正常加热不触发。",
+      "positive_triggers_visible": [
+        "active heat source: visible flame/burning (alcohol lamp), powered/heating indicator (hot plate, heating mantle); active=true requires visible evidence; A3 active only #08/#43",
+        "independent flammable/combustible: label/identity verifiable and hazard_class explicit (open organic solvent, known flammable reagent, paper/textile/plastic packaging etc.); cannot guess from color/shape/position; heated reaction vessel itself is not independent flammable",
+        "spatial/barrier facts: same bench, <=50cm or contact/adjacent, no effective fire barrier (distance_cm, distance_verified, same_surface, protective_barrier)"
+      ],
+      "exclusions_near_normal": [
+        "heat source present != active risk: #06,#10,#33,#34,#35,#39 each heat_source_count_gt=1 but active_heat_visible=false; 35 zero-heat images; only #08 (1) and #43 (3) active",
+        "heat source not working / just unplugged without heat indicator; >50cm; different bench; effective barrier",
+        "unknown liquid, names guessed from color/shape/position, unconfirmed hazard class; powered plug alone not heat; window light/reflection not flame",
+        "reaction vessel being normally heated without independent fuel/open solvent/spill"
+      ],
+      "gray_to_human": [
+        "just extinguished/unplugged but still hot: no visible flame/heat indicator -> active cannot be reliably determined from one frame -> human review (not auto active, not auto excluded)",
+        "cannot tell whether hot plate/heating mantle is on (indicator/knob occluded or unreadable, flame small/partly hidden); hot vs warm no visible basis",
+        "flammable identity not verifiable (unlabeled clear liquid, partly out of frame), distance/same-surface occluded, barrier effectiveness uncertain -> human review/unable_to_check",
+        "heat source alone without flammable object (e.g., unattended open flame/heating device) is not this 7-type trigger -> other/not-covered or human prompt; user must decide if new type wanted"
+      ],
+      "attribution": "this type only for active heat source + independent flammable/combustible + <=50cm/no barrier; heat source alone not this type and not reagent; flammable liquid leak with visible pool may co-occur with spill_or_obstruction, human review; just-extinguished residual heat -> uncertain/human unless user includes it in active; unknown liquid identity -> uncertain, not auto",
+      "user_decisions": [
+        "active（工作中）口径：A) 仅可见明火/通电加热/明确发热指示（#08/#43 口径），刚熄/刚断电仍烫->人审不算 active；B) 刚熄仍烫也算 active（需额外可见依据）；C) 其他",
+        "是否维持只有 active 热源 + 独立且身份明确易燃物 + 同台面 <=50 cm/无隔挡才算，且只有热源/未知液体不算风险？50 cm 沿用还是改？"
+      ],
+      "evidence_status": {
+        "current_level": "L0 仅原型（人审分诊）",
+        "auto_confirm_allowed": false,
+        "human_positive_labels": "none for flammable risk (A3 risk_types_gt empty 45/45; no flammable identity GT); heat-source count GT10 (43 numeric rows, 8 positive images / 35 zero-heat images, unchanged by container GT revision); active=true only #08 (1) + #43 (3) = 4 active sources; no human heat/active bbox; heat review sheet 11 YW-l candidates are model candidates not GT",
+        "normal_negative_evidence": "high-conf routes: lab_items 0/10, chemeq25 0/10, YW-l 1/10, tiled YW-l 2x2 2/10 (zero-heat FP0), 3x3 0/10 +1FP; low-threshold YW-l@0.05 TP5/10 but zero-heat FP 4 images/5 boxes, @0.02 TP7/10 FP 9 images/12 boxes; VLM review 11 candidates true0/false6/unclear5 -> auto-true0; A4 dev8 ehs_028 source-reference flammable missed (returned reagent only; non-gold)",
+        "recall_precision_fpr": "no risk-level recall/precision",
+        "caveat": "heat source presence/count is not flammable_near_heat risk",
+        "post_draft_update": "heat_specialist_pilot_r744 (task-83, 19:56): INCOMPLETE/INTERRUPTED, 0/14 epochs, no final weights, no A/B A3 metrics; 1-epoch bench weights degenerate (43/43 images max_conf=1.0; 35/35 zero-heat images false positive across all 7 thresholds; 300 or 40-105 boxes/image; best F1 0.001549@0.10 / 0.007485@0.50; target 0/7); no valid heat detector, no improvement evidence; does not change L0/auto_confirm=false or any user decision"
+      }
+    },
+    {
+      "risk_type": "food_or_drink",
+      "draft_definition": "实验区/实验台/操作区内出现可辨认的食品、饮料或盛装食品饮料的容器/食品包装（默认从严：含未开封零食与密封水瓶，待用户拍板），且不能明确归于餐饮/休息/办公/室外区域、也不能明确为标注的非食用实验样品，才触发 food_or_drink；不符合者不触发。",
+      "positive_triggers_visible": [
+        "recognizable food/drink (fruit, snack, lunch box, drink cup/bottle, food-labeled package) on lab bench/operation area/lab zone; food_drink object or equivalent visible evidence",
+        "current zone is lab, not eating/rest/office/outside; opened/being consumed/exposed food has higher confidence; no usable food detector/data (90-class has no food), only VLM candidate + human review"
+      ],
+      "exclusions_near_normal": [
+        "clearly in rest/eating/office/outside; clearly non-food experimental samples (e.g., agar, dyed specimen, explicitly reagent-looking food item); no edible/drink recognition evidence",
+        "normal30 0 food candidate slots / 28 valid frames (model self-reported checked_not_found only; not human clearance, not proof no food); A4 dev8 normals 4/4 candidates none food"
+      ],
+      "gray_to_human": [
+        "sealed unopened water/drink bottle or unopened snack on lab bench/in lab zone (user decision; draft default strict counts as candidate -> human review, not auto)",
+        "empty food wrapper/food packaging only; food in closed cabinet/bag partly visible; food-like sample/prop/sealed experimental sample",
+        "food in reagent cabinet with reagents -> reagent_management(costorage) primary; whether food_or_drink also if still in lab area depends on location; unidentifiable -> uncertain/unable_to_check"
+      ],
+      "attribution": "visible food/drink in lab zone -> food_or_drink; co-storage with reagent -> reagent_management(costorage; may co-occur if food also in lab area, human review); clearly non-lab -> other/not trigger; unclear food vs sample -> uncertain/human",
+      "user_decisions": [
+        "实验区哪些算：A) 任何可辨认食品/饮料（含密封水瓶、未开封零食）在实验台/操作区就算（默认从严）；B) 只算已开封/正在食用/暴露的；C) 其他",
+        "空包装/仅食品包装算不算？放在试剂柜里的食品归 food_or_drink、reagent_management，还是只人审/不算？"
+      ],
+      "evidence_status": {
+        "current_level": "L0 仅原型",
+        "auto_confirm_allowed": false,
+        "human_positive_labels": "none (A3 risk_types_gt empty 45/45); no food boxes/detector; A4 dev8 ehs_014 food source-label hit 1/1 (only food source reference; non-gold, pending user confirmation; same frame also reagent c0.5, spill c0.7; overall source 3/4)",
+        "normal_negative_evidence": "normal30 0 food candidate slots / 28 valid frames (28 checked_not_found self-report, 2 missing HTTP400); streaming food video 90 frames 0 events (nano/COCO-s; smoke, not precision)",
+        "recall_precision_fpr": "not measured",
+        "caveat": "0 candidate slots is not evidence of low risk; source-label hit is not recall/accuracy"
+      }
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "draft_definition": "实验区/通道内满足任一：(a) 可见液体滩、正在泄漏/滴漏，或容器外有明显非反光液体残留（liquid_visible=true, bounded=true, reflection_only=false；接液盘/围堰内未泄漏除外）；(b) 物品明确阻塞通道、行走路径或出口（obstructs=true 且 path_impact 成立）；只报可见事实/候选，不把反光、旧渍或未知残留自动当风险。",
+      "positive_triggers_visible": [
+        "liquid: visible pool/flow/drip/outside-container residue with non-reflection/non-shadow/non-texture/non-window-light shape; not in drip tray/containment; no normal-maintenance warning+isolation+cleanup personnel",
+        "obstruction: object/box/bottle/equipment clearly in aisle/walkway/exit and actually blocking (path_impact), not just against wall/at bench edge; no explicit 'not obstructing'",
+        "rule cards RR-SPILL-LIQUID-001 / RR-SPILL-OBSTRUCTION-001; only general VLM/A2 prototype so far, no real detector"
+      ],
+      "exclusions_near_normal": [
+        "reflection, window light strips on floor, shadow, floor texture (B1f says window light floor strip is not spill); liquid in drip tray not leaked; liquid inside sealed container/normal piping; normal maintenance with warning/isolation/cleanup personnel",
+        "explicit no obstruction / path impact unknown; just on bench or against wall, not entering aisle -> not obstruction",
+        "normal30 spill candidates in 2 frames (commons_011 c0.9, commons_016 c0.7) both user-confirmed normal -> cannot be positives; high-conf candidates may mistake reflection/objects for spill/obstruction"
+      ],
+      "gray_to_human": [
+        "old dried stain/residue; brown residue in biosafety cabinet (normal staining vs risk residue) -> user decision; proposed default human review only, not auto; do not treat brown color as active spill",
+        "few droplets/condensation/damp traces; whether liquid inside safety cabinet/tray; unknown liquid harm (cannot judge by color)",
+        "blocking degree: box/chair/backpack/temporary cart at aisle edge; whether truly blocks walkway/exit; temporary attended placement; exit/fire path blocked",
+        "cleanup/warning ongoing without cleanup personnel; camera angle hides full aisle; safe pass unknown -> human review/unable_to_check"
+      ],
+      "attribution": "visible liquid pool/active leak -> this type; if from reagent bottle leak, spill_or_obstruction primary (label co-record only if visible); reagent boxes/containers in aisle/floor -> reagent_management(placement) and this type(obstruction) may co-occur, propose obstruction primary for dual-tag in human review; old/unknown residue -> uncertain/human; general lab items blocking aisle also this type per rule card; outside lab zone -> other/not trigger",
+      "user_decisions": [
+        "液体范围：A) 仅可见液体滩/正在泄漏/容器外新鲜残留（反光/阴影/纹理/接液盘内除外，默认）；B) 陈旧干渍、生物安全柜棕色残留也算；C) 陈旧/来源不明残留只人审、不算候选（建议）",
+        "阻挡口径：A) 明确阻塞通道/行走路径/出口才算（默认）；B) 通道内任何杂物/纸箱堆放即算；C) 其他。通道边缘/临时放置怎么算？"
+      ],
+      "evidence_status": {
+        "current_level": "L0 仅原型",
+        "auto_confirm_allowed": false,
+        "human_positive_labels": "none per-risk (A3 risk_types_gt empty 45/45); legacy data/detect/labels has 35 spill boxes but images missing/unverified -> unusable; 0097 blind_v2 internal snapshot human final = partial / spill_or_obstruction (no-label human fields), r3/v2.2, still is_gold=false, authorization 147 pending, 104 provisional-only -> not gold/not acceptance",
+        "normal_negative_evidence": "normal30 2 spill frames/2 slots (commons_011 c0.9, commons_016 c0.7; user-confirmed normal); streaming spill video 90 frames 0 events (nano/COCO-s; smoke); A4 dev8 ehs_044 source-reference spill hit 1/1 (non-gold) with reagent candidate too; A4 prior overall source 3/4; clean v2 016 spilled-box candidate disappeared",
+        "a2_real_pilot": "A2 2/2 crops ehs_044 facts: liquid_or_spill_visible=false, obstruction_visible=true, blocks_path=unknown -> changed=False; 41 rule tests incl spill branch are synthetic only",
+        "recall_precision_fpr": "not measured",
+        "caveat": "0097 partial is not a gold positive; event counts are not accuracy"
+      }
+    },
+    {
+      "risk_type": "packaging_damage",
+      "draft_definition": "可见包装出现破裂、撕裂、破孔等完整性损坏，且造成无菌屏障破坏或内容物暴露（packaging_intact=false 且 sterile_barrier_broken=true 或 contents_exposed=true，confidence>=0.7），才触发 packaging_damage 候选；仅外观陈旧/压皱/凹陷、仅标签损坏或无法判断屏障/内容物是否受影响的不触发或转人审。",
+      "positive_triggers_visible": [
+        "packaging body visible torn/cracked/perforated/open breach, contents exposed or sterile barrier broken; explicit visible evidence (包装破裂/漏出/内容物暴露); object is package/bag/box/sterile packaging; confidence>=0.7",
+        "both layers required per rule card: packaging_intact=false AND (sterile_barrier_broken=true OR contents_exposed=true); dedicated package_check not yet available"
+      ],
+      "exclusions_near_normal": [
+        "packaging intact; merely old/dirty/slightly dented/crumpled but contents protected; label-only damage/illegible -> reagent_management (reagent label), not this type; ordinary food wrapper wrinkle -> not trigger",
+        "cannot judge barrier/content exposure -> unable_to_check/human; do not report damage from 'looks old'",
+        "no positive/negative human labels; normal30 0 candidates/28 valid frames (28 checked_not_found self-report, 0 unable, 2 missing) does not prove no packaging damage, only untested"
+      ],
+      "gray_to_human": [
+        "outer box/bag torn but inner sealed package intact (contents not exposed, barrier not broken) -> user decision; proposed default not counted (human review/normal)",
+        "minor tear/damp softening/slightly lifted seal; uncertain barrier impact; whether sterile-barrier concept applies to ordinary reagent/food packaging (scope TBD)",
+        "swollen bag but packaging intact -> container_bulging or packaging_damage (user decision); contents exposed + visible liquid pool -> both packaging_damage + spill_or_obstruction, human review"
+      ],
+      "attribution": "breach + sterile barrier broken/contents exposed -> packaging_damage; label-only damage -> reagent_management; intact swollen bag -> container_bulging or uncertain (proposed bulging); leaked visible liquid -> this type primary + spill_or_obstruction visible fact; cannot judge -> uncertain/human; ordinary food wrapper wrinkle not this type",
+      "user_decisions": [
+        "口径：A) 仅包装破裂 + 无菌屏障破坏或内容物暴露算（默认）；B) 压皱/受潮/胀袋/标签损坏也算；C) 其他。胀袋若完整->归 container_bulging 还是本类？",
+        "外盒/外袋破但内包装完好算不算（默认不算/人审）？标签破损归 reagent_management 是否同意？"
+      ],
+      "evidence_status": {
+        "current_level": "L0（接口/规则卡，未实测）",
+        "auto_confirm_allowed": false,
+        "human_positive_labels": "none (A3 risk_types_gt empty 45/45); no positives/no data/no detector; A4 dev8 4 source positives none packaging; blind_v2 provisional only",
+        "normal_negative_evidence": "normal30 0 candidates/28 valid frames (28 checked_not_found self-report, 2 missing HTTP400, 0 unable); only rule card RR-PACKAGE-DAMAGE-001 + synthetic rule tests (41 tests include branch; not safety metric)",
+        "recall_precision_fpr": "not measured",
+        "caveat": "0 candidates/no data means untested; do not fabricate recall/precision/FPR"
+      }
+    },
+    {
+      "risk_type": "container_bulging",
+      "draft_definition": "容器（试剂瓶/包装容器等）本体出现异常向外鼓胀、膨隆或严重变形（bulging=true 或 deformed=true，confidence>=0.7），才触发 container_bulging 候选；外形正常、仅标签卷曲、轻微凹陷/软包装自然褶皱、透视/角度变形或无法判断的不触发或转人审。",
+      "positive_triggers_visible": [
+        "container body visibly bulging/ballooned (side/bottom/cap outward, taut seal, asymmetrically swollen) or severely deformed; visible evidence; confidence>=0.7; dedicated container_check/bulging_or_deformed; must be container body, not label/contents",
+        "rule card RR-CONTAINER-BULGING-001; no real positive/dedicated detector; container count GT245 / object GT v1 locate containers only, NOT bulging GT"
+      ],
+      "exclusions_near_normal": [
+        "normal container shape; only label curled/lifted; slight dent/soft plastic natural wrinkle without pressure bulging; perspective/lens distortion/partial view; contents color/level; cannot judge -> unable_to_check/human",
+        "normal30 0 candidates/28 valid frames (26 checked_not_found self-report, 2 unable=commons_016/035, 2 missing); not proof of no bulging"
+      ],
+      "gray_to_human": [
+        "soft bag/pouch swelling (whether counts as container bulging or packaging_damage -> user decision); sealed vs opened; slight dent vs severe deformation; squeezed/heated body without visible outward bulge; partly occluded",
+        "commons_035 auto/abstention conflict: ppe/reagent candidates auto -> frame auto_candidate, while gate abstention_classes=[container_bulging]; container_bulging itself is unable_to_check with 0 candidates, NOT bulging positive; whether any abstention class downgrades whole frame to human review needs user ruling (commons_005 same with ppe_missing abstention); proposal recommends downgrade but code/default unchanged",
+        "only bottle shoulder/part visible, in cabinet/shadow; sealed or food/reagent unknown -> human review/unable_to_check"
+      ],
+      "attribution": "visible bulging/severe deformation -> container_bulging; if ruptured/leaking -> packaging_damage (barrier/exposure) or spill_or_obstruction (visible liquid); intact swollen bag -> proposed container_bulging (user may assign packaging); label curl only -> not this type; container position/count only -> not this type; unknown/occluded -> uncertain/human",
+      "user_decisions": [
+        "范围：A) 任何容器/密封包装明显鼓胀或严重变形都算（轻微凹陷/软包装自然褶皱不算，默认）；B) 仅限试剂瓶/化学品容器；C) 仅鼓胀不含凹陷/变形；D) 其他。胀袋归 container_bulging 还是 packaging_damage？",
+        "看不清/遮挡->unable_to_check 人审；一帧同时有 auto 候选与 container_bulging abstention（commons_035 式）是否整帧降人审（建议是）？"
+      ],
+      "evidence_status": {
+        "current_level": "L0（仅规则卡，未实测）",
+        "auto_confirm_allowed": false,
+        "human_positive_labels": "none (A3 risk_types_gt empty 45/45); no positives/no data/no detector; container count GT245 (old GT240/241 void) and object GT v1 (12 selected images, 36 confirmed/4 rejected/missing15, P90.00%/R70.59% count-level) are location enablers only, not bulging GT; A4 dev8 no container_bulging reference/candidate",
+        "normal_negative_evidence": "normal30 0 candidates/28 valid frames; container_bulging 2 unable (commons_016, commons_035), 26 checked_not_found, 2 missing; autonomous shadow commons_035 frame auto_candidate (ppe/reagent auto) with abstention_classes=[container_bulging]; 2 such frames of 48 (other commons_005 ppe_missing), not bulging detection; confirmed=0",
+        "recall_precision_fpr": "not measured",
+        "caveat": "commons_035 auto+abstention is routing conflict, not positive bulging evidence; do not fabricate recall/precision/FPR"
+      }
+    }
+  ],
+  "user_decision_list": [
+    {"id": 1, "risk_type": "ppe_missing", "question": "PPE：A) 台前动手就要求白大褂+护目镜+手套三件套（短时进入/参观/仅办公/示教豁免）；B) 仅化学/危险操作时要求；C) 其他。另：006 式（白大褂+持试管、未戴护目镜/手套）算风险、正常，还是仅人审？", "proposed_default": "A + 006 待裁（冲突样例，不自动）"},
+    {"id": 2, "risk_type": "reagent_management", "question": "试剂标签：A) 只算近看可见的标签缺失/脱落/破损/字迹不可辨 + 非普通器皿/教学展示（远距/柜内看不清->人审，不算违规）；B) 只要标签不可读（含远距/柜内）就算；C) 其他。另：清晰可见的柜内无标签瓶算不算？无清晰二次容器标签是否条件？", "proposed_default": "A + 柜内清晰可见算、看不清人审"},
+    {"id": 3, "risk_type": "flammable_near_heat", "question": "明火/近热源：A) 仅可见明火/通电加热/明确发热指示算 active（#08/#43 口径），刚熄仍烫->人审；且只有 active 热源+独立且身份明确易燃物+同台面<=50cm/无隔挡才算，只有热源/未知液体不算风险；B) 刚熄仍烫也算 active；C) 其他。", "proposed_default": "A"},
+    {"id": 4, "risk_type": "food_or_drink", "question": "食品饮料：A) 实验区任何可辨认食品/饮料（含密封水瓶、未开封零食）都算候选；B) 只算已开封/正在食用/暴露的；C) 其他。另：空包装/仅食品包装算不算？食品在试剂柜->reagent_management 还是 food_or_drink？", "proposed_default": "A + 空包装/柜内仅人审，柜内 costorage 归 reagent"},
+    {"id": 5, "risk_type": "spill_or_obstruction", "question": "洒漏/阻挡：A) 只算可见液体滩/正在泄漏（反光/阴影/纹理/接液盘内除外）+ 明确阻挡通道/出口，陈旧干渍、生物安全柜棕色残留只人审不算；B) 陈旧/棕色残留也算；C) 其他。", "proposed_default": "A"},
+    {"id": 6, "risk_type": "packaging_damage", "question": "包装破损：A) 只算包装破裂 + 无菌屏障破坏或内容物暴露；压皱/陈旧/仅标签坏不算，外盒破内包装完好不算；B) 受潮/胀袋/压皱也算；C) 其他。另：胀袋归 packaging_damage 还是 container_bulging？", "proposed_default": "A + 胀袋完整归 bulging"},
+    {"id": 7, "risk_type": "container_bulging", "question": "鼓包：A) 任何容器/密封包装明显鼓胀或严重变形都算（轻微凹陷/软包装自然褶皱不算）；B) 仅限试剂瓶/化学品容器；C) 仅鼓胀不含凹陷变形；D) 其他。另：看不清->人审，commons_035 式（auto+abstention 并存）整帧降人审？", "proposed_default": "A + 整帧降人审：是"}
+  ],
+  "auto_confirm_prerequisites": {
+    "overall": [
+      "用户逐类书面拍板本提案口径（当前未确认）",
+      "per-risk human positives + normal/hard negatives: double independent annotation + adjudication/QC, visible evidence/bbox, not model self-report; independent holdout disjoint from dev/training",
+      "pre-register metrics/thresholds/stop-continue before independent evaluation; blind_v1 frozen FAIL (miss 42.11%) must not rerun/tune; blind_v2 not gold (147 rows, is_gold=false, 104 provisional-only, authorization 147 pending) no model selection/tuning before authorization/freeze",
+      "do not count as evidence: normal30 22/30 (not FPR); clean v2 2/4 (unable abstention, not FP improvement); A4 dev8 3/4 (source labels, non-gold); streaming 1/0 events (smoke); rule/gateway tests (engineering); confirmed_findings=0 (invariant, not zero FPs)",
+      "reference suggestions from r744 matrix/policy, NOT achieved: A4 next round normal>=60-100 + positives>=20-30; object boxes 40-60 images/120-200 boxes; heat add >=30 positive images/30-45 boxes and >5/10 high-conf with controlled FP; none completed"
+    ],
+    "per_type": {
+      "ppe_missing": {"needed_labels": "per-person PPE state (goggles/gloves/coat present/absent/unclear), body-part visibility, task type/zone (bench/aisle/office/visitor), cross-frame same-person persistence track; currently 0", "needed_validation": "user PPE matrix + adjudicate normal30 006/011/016/035 conflicts (especially 006 c0.9); real EHS positives + normal controls pre-registered; HB1204 industrial pilot not EHS validation; calibrate person category/size/conf", "auto_confirm_allowed": false},
+      "reagent_management": {"needed_labels": "per-container is_reagent (vs glassware/display), label state readable/illegible/absent/detached/back_or_occluded, label-region visibility/distance, readable secondary-container label, open/sealed, costorage, placement; bbox; currently 0 risk labels", "needed_validation": "container GT245/object GT v1 only enablers; real reagent risk positives + normals; R1 label_nonempty 22->14 only preregistered shadow hypothesis (not FPR); dedicated close-up label facts/OCR; independent pre-registered set; do not kill readable positives (F_reagent_illegible rejected)", "auto_confirm_allowed": false},
+      "flammable_near_heat": {"needed_labels": "heat-source bbox + active state (currently active only #08/#43, no bbox; heat sheet pending), independent flammable identity + hazard_class + same-surface/distance/barrier; currently only count GT10, no flammable risk GT", "needed_validation": "human heat/active boxes and add >=30 positive images/30-45 boxes; multi-seed heat specialist training/ablation on held-out A3 43 images (8 positive/35 zero) + human boxes: TP/10, zero-heat FP, active hit, mAP50; target >5/10 & FP controlled else NO-GO; no threshold lowering/prompt-only/VLM auto-true", "auto_confirm_allowed": false},
+      "food_or_drink": {"needed_labels": "food/drink positive boxes + zone (lab vs eating/rest/office/outside) + open/sealed + food vs non-edible sample + empty/only packaging; currently 0 positives/0 data/no detector", "needed_validation": "user boundary then minimal pre-registered pilot (e.g., 10-30 images/video) with positives + normals; new real EHS annotation (90-class has no food); normal30 0 slots / source 1/1 not FPR/recall; streaming 0 events smoke only", "auto_confirm_allowed": false},
+      "spill_or_obstruction": {"needed_labels": "per-event liquid pool/leak vs reflection/shadow/texture/drip-tray/maintenance; old stain/brown residue separate; obstructing object + path_impact (aisle/exit/against wall); zone; currently 0 positives; legacy 35 boxes unusable; 0097 non-gold", "needed_validation": "real EHS spill/obstruction positives + normal/hard negatives (analyze normal30 011 c0.9, 016 c0.7 false alarms); A2 real 2/2 crops changed=False so real structured facts first; pre-registered independent test; positive video event; 0097 partial not gold", "auto_confirm_allowed": false},
+      "packaging_damage": {"needed_labels": "packaging intact/broken, sterile barrier/content exposed, package type, bbox, positives/hard negatives; currently 0", "needed_validation": "user boundary first (swollen/damp/label assignment), then small real annotation + minimal pre-registered pilot; currently only rule card + synthetic tests, untested; no fabricated recall/FPR", "auto_confirm_allowed": false},
+      "container_bulging": {"needed_labels": "per-container bulging/deformed/normal/unable + container type (rigid bottle/soft bag/sealed) + bbox; currently 0 positives; container GT only locates", "needed_validation": "define swollen bag/soft pack/slight dent boundary; real positives + hard negatives/normal controls; resolve abstention vs auto whole-frame policy (commons_035/005); minimal pre-registered pilot; 0 candidates/0 events not no risk", "auto_confirm_allowed": false}
+    }
+  },
+  "do_not_do_now": [
+    "do not train on normal30's 22 reagent candidates as positives, nor treat 0-candidate food/packaging/bulging as negatives",
+    "do not treat 0097 partial or any source reference label as gold; do not select/tune on blind_v2 provisional",
+    "do not deploy/hard-filter F_reagent_label_nonempty or other replay gates; hypotheses only",
+    "do not mix old GT240/GT241 numbers with new GT245; always label GT245 post-hoc dev, count-level, non-acceptance"
+  ],
+  "source_files": [
+    "reports/fusion/risk_type_capability_matrix_r744.md",
+    "reports/fusion/risk_type_capability_matrix_r744.json",
+    "reports/fusion/a4_normal30_independent_probe.md",
+    "reports/fusion/a4_normal30_gate_replay.md",
+    "reports/fusion/a4_normal_candidate_policy_r743.md",
+    "reports/fusion/prompt_clean_v2_postmortem.md",
+    "reports/fusion/prompt_clean_v2_normal_fp_pilot.md",
+    "reports/fusion/a4_independent_vision_dev_probe.md",
+    "reports/fusion/autonomous_risk_shadow.md",
+    "reports/fusion/bbox_reply_audit_r741.md",
+    "reports/fusion/a3_labeling_filled.csv",
+    "reports/fusion/a3_object_gt_v1.json",
+    "reports/fusion/heat_review_sheet_r743.md",
+    "reports/fusion/heat_specialist_pilot_r744.md",
+    "reports/fusion/heat_specialist_pilot_r744.json",
+    "src/risk_rules.py",
+    "scripts/prompt_ab_compact_bb_evidence_f_pilot.py"
+  ],
+  "final_statement": "本文件是可讨论/待拍板的操作定义提案；所有建议/默认均未获用户确认，不构成人工定义、不改变默认或评测结果，更不是验收。"
+}
