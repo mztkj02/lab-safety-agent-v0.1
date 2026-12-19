@@ -1,0 +1,980 @@
+{
+  "schema": "a4-independent-vision-dev-probe-v1",
+  "generated_at": "2026-12-19T03:59:39+00:00",
+  "backend_masked": {
+    "provider": "commandcode",
+    "base_url": "https://api.commandcode.ai/provider/v1",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "image_format": "data_uri",
+    "api_key_env": "COMMANDCODE_API_KEY",
+    "key_present": true
+  },
+  "scope": "Same 8 non-blind dev frames + same B1f prompt; independent provider/model family (Command Code DeepSeek V4.1 Flash) vs zhipu GLM-4V-Flash; shadow/directional only; NOT blind, NOT accuracy/acceptance.",
+  "prompt_chars": 2329,
+  "prompt_sha256_16": "778738facd9ae5d6",
+  "prompt_matches_glm_shadow": true,
+  "logical_budget": 8,
+  "http_budget": 12,
+  "sent_max_tokens": false,
+  "temperature": 0,
+  "timeout_s": 120,
+  "http_log": [
+    {
+      "tag": "ehs_003_nefu_20240914_p03_004",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    },
+    {
+      "tag": "ehs_028_nefu_20250929_p03_003",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    },
+    {
+      "tag": "ehs_014_nefu_20240914_p04_018",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    },
+    {
+      "tag": "ehs_044_bucea_2025_p06_022",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    },
+    {
+      "tag": "commons_006",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    },
+    {
+      "tag": "commons_016",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    },
+    {
+      "tag": "commons_021",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    },
+    {
+      "tag": "commons_042",
+      "http_no": 1,
+      "status": 403,
+      "error": "HTTP 403: error code: 1010\n",
+      "ok": false
+    }
+  ],
+  "samples": [
+    {
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "group": "positive",
+      "reference": [
+        "reagent_management"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 408,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": false,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    },
+    {
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "group": "positive",
+      "reference": [
+        "flammable_near_heat"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 695,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": false,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    },
+    {
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "group": "positive",
+      "reference": [
+        "food_or_drink"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 276,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": false,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    },
+    {
+      "sample_id": "ehs_044_bucea_2025_p06_022",
+      "group": "positive",
+      "reference": [
+        "spill_or_obstruction"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 359,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": false,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    },
+    {
+      "sample_id": "commons_006",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 270,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": true,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    },
+    {
+      "sample_id": "commons_016",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 279,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": true,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    },
+    {
+      "sample_id": "commons_021",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 284,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": true,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    },
+    {
+      "sample_id": "commons_042",
+      "group": "normal",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 403,
+      "attempts": 1,
+      "http_ok": false,
+      "error": "HTTP 403: error code: 1010\n",
+      "elapsed_ms": 279,
+      "finish_reason": null,
+      "raw_chars": 0,
+      "usage": {},
+      "parse_ok": false,
+      "strict_json": false,
+      "downgraded_response_format": false,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      },
+      "risk_candidates": [],
+      "candidate_hit_reference": true,
+      "candidate_false_positive_directional": false,
+      "needs_human_review": true,
+      "guard_status": "parse_failed",
+      "guard_reason": "HTTP 403: error code: 1010\n"
+    }
+  ],
+  "dumps": {
+    "ehs_003_nefu_20240914_p03_004": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    },
+    "ehs_028_nefu_20250929_p03_003": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    },
+    "ehs_014_nefu_20240914_p04_018": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    },
+    "ehs_044_bucea_2025_p06_022": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    },
+    "commons_006": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    },
+    "commons_016": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    },
+    "commons_021": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    },
+    "commons_042": {
+      "raw": "",
+      "parsed": null,
+      "guard": {
+        "status": "parse_failed",
+        "reason": "HTTP 403: error code: 1010\n",
+        "risk_candidates": [],
+        "needs_human_review": true
+      }
+    }
+  },
+  "summary": {
+    "logical_calls": 8,
+    "http_attempts": 8,
+    "http_by_status": {
+      "403": 8
+    },
+    "http_ok": 0,
+    "parse_ok": 0,
+    "strict_json": 0,
+    "truncated": 0,
+    "completion_max": null,
+    "tokens": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    "elapsed_ms_median": 284,
+    "candidates_frames": 0,
+    "normal_frames": 4,
+    "normal_candidate_frames": 0,
+    "positive_frames": 4,
+    "positive_hit_reference": 0,
+    "guard_status_counts": {
+      "parse_failed": 8
+    },
+    "needs_human": 8
+  },
+  "vs_glm_b1f": {
+    "frames": 8,
+    "candidate_sets_equal": 1,
+    "candidate_sets_changed": 7,
+    "rows": [
+      {
+        "sample_id": "ehs_003_nefu_20240914_p03_004",
+        "group": "positive",
+        "reference": [
+          "reagent_management"
+        ],
+        "glm_candidates": [
+          "reagent_management"
+        ],
+        "independent_candidates": [],
+        "candidate_sets_equal": false,
+        "disagreement_summary": {
+          "total_slots": 43,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 43,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:flag:liq",
+            "obj:o1:label",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:flag:liq",
+            "obj:o2:label",
+            "obj:o2:present",
+            "obj:o2:region",
+            "obj:o3:category",
+            "obj:o3:confidence",
+            "obj:o3:flag:liq",
+            "obj:o3:label",
+            "obj:o3:present",
+            "obj:o3:region",
+            "obj:o4:category",
+            "obj:o4:confidence",
+            "obj:o4:flag:liq",
+            "obj:o4:label",
+            "obj:o4:present",
+            "obj:o4:region",
+            "obj:o5:category",
+            "obj:o5:confidence",
+            "obj:o5:flag:liq",
+            "obj:o5:label",
+            "obj:o5:present",
+            "obj:o5:region",
+            "obj:o6:category",
+            "obj:o6:confidence",
+            "obj:o6:flag:liq",
+            "obj:o6:label",
+            "obj:o6:present",
+            "obj:o6:region"
+          ],
+          "unmatched_count": 43,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:flag:liq",
+          "obj:o1:label",
+          "obj:o1:present"
+        ]
+      },
+      {
+        "sample_id": "ehs_028_nefu_20250929_p03_003",
+        "group": "positive",
+        "reference": [
+          "flammable_near_heat"
+        ],
+        "glm_candidates": [
+          "reagent_management"
+        ],
+        "independent_candidates": [],
+        "candidate_sets_equal": false,
+        "disagreement_summary": {
+          "total_slots": 19,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 19,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:flag:liq",
+            "obj:o1:label",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:flag:liq",
+            "obj:o2:label",
+            "obj:o2:present",
+            "obj:o2:region"
+          ],
+          "unmatched_count": 19,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:flag:liq",
+          "obj:o1:label",
+          "obj:o1:present"
+        ]
+      },
+      {
+        "sample_id": "ehs_014_nefu_20240914_p04_018",
+        "group": "positive",
+        "reference": [
+          "food_or_drink"
+        ],
+        "glm_candidates": [
+          "reagent_management"
+        ],
+        "independent_candidates": [],
+        "candidate_sets_equal": false,
+        "disagreement_summary": {
+          "total_slots": 19,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 19,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:flag:liq",
+            "obj:o1:label",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:flag:liq",
+            "obj:o2:label",
+            "obj:o2:present",
+            "obj:o2:region"
+          ],
+          "unmatched_count": 19,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:flag:liq",
+          "obj:o1:label",
+          "obj:o1:present"
+        ]
+      },
+      {
+        "sample_id": "ehs_044_bucea_2025_p06_022",
+        "group": "positive",
+        "reference": [
+          "spill_or_obstruction"
+        ],
+        "glm_candidates": [],
+        "independent_candidates": [],
+        "candidate_sets_equal": true,
+        "disagreement_summary": {
+          "total_slots": 22,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 22,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:flag:liq",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:flag:liq",
+            "obj:o2:present",
+            "obj:o2:region",
+            "obj:o3:category",
+            "obj:o3:confidence",
+            "obj:o3:flag:liq",
+            "obj:o3:present",
+            "obj:o3:region"
+          ],
+          "unmatched_count": 22,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:flag:liq",
+          "obj:o1:present",
+          "obj:o1:region"
+        ]
+      },
+      {
+        "sample_id": "commons_006",
+        "group": "normal",
+        "reference": [
+          "normal"
+        ],
+        "glm_candidates": [
+          "reagent_management"
+        ],
+        "independent_candidates": [],
+        "candidate_sets_equal": false,
+        "disagreement_summary": {
+          "total_slots": 27,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 27,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:label",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:label",
+            "obj:o2:present",
+            "obj:o2:region",
+            "obj:o3:category",
+            "obj:o3:confidence",
+            "obj:o3:label",
+            "obj:o3:present",
+            "obj:o3:region",
+            "obj:o4:category",
+            "obj:o4:confidence",
+            "obj:o4:label",
+            "obj:o4:present",
+            "obj:o4:region"
+          ],
+          "unmatched_count": 27,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:label",
+          "obj:o1:present",
+          "obj:o1:region"
+        ]
+      },
+      {
+        "sample_id": "commons_016",
+        "group": "normal",
+        "reference": [
+          "normal"
+        ],
+        "glm_candidates": [
+          "reagent_management"
+        ],
+        "independent_candidates": [],
+        "candidate_sets_equal": false,
+        "disagreement_summary": {
+          "total_slots": 20,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 20,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:flag:liq",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:present",
+            "obj:o2:region",
+            "obj:o3:category",
+            "obj:o3:confidence",
+            "obj:o3:present",
+            "obj:o3:region"
+          ],
+          "unmatched_count": 20,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:flag:liq",
+          "obj:o1:present",
+          "obj:o1:region"
+        ]
+      },
+      {
+        "sample_id": "commons_021",
+        "group": "normal",
+        "reference": [
+          "normal"
+        ],
+        "glm_candidates": [
+          "reagent_management"
+        ],
+        "independent_candidates": [],
+        "candidate_sets_equal": false,
+        "disagreement_summary": {
+          "total_slots": 31,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 31,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:flag:liq",
+            "obj:o2:present",
+            "obj:o2:region",
+            "obj:o3:category",
+            "obj:o3:confidence",
+            "obj:o3:flag:liq",
+            "obj:o3:present",
+            "obj:o3:region",
+            "obj:o4:category",
+            "obj:o4:confidence",
+            "obj:o4:flag:liq",
+            "obj:o4:present",
+            "obj:o4:region",
+            "obj:o5:category",
+            "obj:o5:confidence",
+            "obj:o5:flag:liq",
+            "obj:o5:present",
+            "obj:o5:region"
+          ],
+          "unmatched_count": 31,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:present",
+          "obj:o1:region",
+          "obj:o2:category"
+        ]
+      },
+      {
+        "sample_id": "commons_042",
+        "group": "normal",
+        "reference": [
+          "normal"
+        ],
+        "glm_candidates": [
+          "reagent_management"
+        ],
+        "independent_candidates": [],
+        "candidate_sets_equal": false,
+        "disagreement_summary": {
+          "total_slots": 26,
+          "agree": 0,
+          "differ": 0,
+          "only_a": 26,
+          "only_b": 0,
+          "missing": 0,
+          "unmatched": [
+            "cls:container_bulging",
+            "cls:flammable_near_heat",
+            "cls:food_or_drink",
+            "cls:packaging_damage",
+            "cls:ppe_missing",
+            "cls:reagent_management",
+            "cls:spill_or_obstruction",
+            "obj:o1:category",
+            "obj:o1:confidence",
+            "obj:o1:present",
+            "obj:o1:region",
+            "obj:o2:category",
+            "obj:o2:confidence",
+            "obj:o2:flag:liq",
+            "obj:o2:present",
+            "obj:o2:region",
+            "obj:o3:category",
+            "obj:o3:confidence",
+            "obj:o3:flag:liq",
+            "obj:o3:present",
+            "obj:o3:region",
+            "obj:o4:category",
+            "obj:o4:confidence",
+            "obj:o4:flag:liq",
+            "obj:o4:present",
+            "obj:o4:region"
+          ],
+          "unmatched_count": 26,
+          "unparsed": [],
+          "disagreement_rate": 1.0,
+          "uncertain_rate": 1.0,
+          "insufficient_evidence": false
+        },
+        "differ_slots_first": [
+          "cls:container_bulging",
+          "cls:flammable_near_heat",
+          "cls:food_or_drink",
+          "cls:packaging_damage",
+          "cls:ppe_missing",
+          "cls:reagent_management",
+          "cls:spill_or_obstruction",
+          "obj:o1:category",
+          "obj:o1:confidence",
+          "obj:o1:present",
+          "obj:o1:region",
+          "obj:o2:category"
+        ]
+      }
+    ],
+    "totals": {
+      "total_slots": 207,
+      "agree": 0,
+      "differ": 0,
+      "only_a": 207,
+      "only_b": 0,
+      "missing": 0,
+      "unmatched_count": 207
+    },
+    "slot_disagreement_rate": 0.0
+  }
+}
