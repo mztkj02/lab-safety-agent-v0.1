@@ -1,0 +1,690 @@
+{
+  "report_id": "blind_v2_snapshot_lf_canonical_r750",
+  "task_id": "task-112",
+  "agent": "snapshot-v24-r750",
+  "generated_at": "2026-12-20T00:29:25+08:00",
+  "status": "completed",
+  "git_commit_or_push_performed": false,
+  "summary": "Built new internal snapshot directory reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5 (r5, version 2026-12-20.5) as a canonical-LF re-encoding of r4/v2.3: same 147 rows and identical counts/flags/authorization; all 7 files LF (0 CRLF); portable SHA256SUMS covers all 6 files except itself. Main worktree 6/6 OK; clean temp worktree (detached HEAD e3e5b48, copied+staged in its private index+re-checked-out) 6/6 OK; r4 SHA256SUMS in the same clean worktree mismatched 3/4 (md/csv) as expected. Old 21 snapshot files unchanged (sha256+bytes+mtime). Still internal non-gold: is_gold=false, blind_metric_eligible=false, public_release_allowed=false, protocol_frozen_labels=false, source authorization 147/147 pending, 104 provisional-only, not acceptance.",
+  "new_snapshot": {
+    "directory": "reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5",
+    "snapshot_id": "blind_v2_v20261220_lf_canonical_r5",
+    "version": "2026-12-20.5",
+    "created_at": "2026-12-20T00:19:31+08:00",
+    "files_total": 7,
+    "files_hashed_by_sha256sums": 6,
+    "rows": 147,
+    "sha256sums": {
+      "path": "reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/SHA256SUMS.txt",
+      "bytes": 500,
+      "sha256": "e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599",
+      "lf_lines": 6,
+      "entries": 6,
+      "relative_paths": true,
+      "sorted_by_path": true,
+      "line_endings": "LF",
+      "self_included": false,
+      "covers": "all 6 files in the snapshot directory except SHA256SUMS.txt itself",
+      "why_self_excluded": "a checksum file cannot contain its own SHA-256; its own bytes/sha256 are recorded outside the snapshot in reports/fusion/blind_v2_snapshot_lf_canonical_r750.md and .json"
+    },
+    "files": [
+      {
+        "name": ".gitattributes",
+        "bytes": 206,
+        "sha256": "9f748dcf870841f9c7aeb3fa4404d15b8a1b7bcc64e5e5c8a3727f3774d5671c",
+        "crlf": 0,
+        "bare_cr": 0,
+        "lf": 3,
+        "in_sha256sums": true,
+        "role": "directory-local git attributes: '* text eol=lf' (keeps all files in this directory LF in clean checkouts even with global core.autocrlf=true)"
+      },
+      {
+        "name": "AUTHORIZATION_DECISION.md",
+        "bytes": 1391,
+        "sha256": "e8a16aa9b98f74e5ada5705f06f31a1cdb11daabcb22c3e8c54156d1b96a37be",
+        "crlf": 0,
+        "bare_cr": 0,
+        "lf": 8,
+        "in_sha256sums": true,
+        "role": "r5-issued authorization record; original wechat quote and authorization status preserved; no new authorization; source auth 147 pending"
+      },
+      {
+        "name": "ERRATA.md",
+        "bytes": 2770,
+        "sha256": "508afff80afff37517415cb057ece2aaaf8677416b441357302583701f646562",
+        "crlf": 0,
+        "bare_cr": 0,
+        "lf": 8,
+        "in_sha256sums": true,
+        "role": "r5 ERRATA: explains r4 CRLF SHA mismatch in clean checkout and the canonical LF re-encoding; states semantics/counts unchanged"
+      },
+      {
+        "name": "README.md",
+        "bytes": 3396,
+        "sha256": "2d034763a33d9f596d01d02cb43facdeafabc0cb02272d4155ed6a2581b38984",
+        "crlf": 0,
+        "bare_cr": 0,
+        "lf": 12,
+        "in_sha256sums": true,
+        "role": "r5 README: lineage, counts, verification, SHA256SUMS self-exclusion, limits"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "bytes": 500,
+        "sha256": "e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599",
+        "crlf": 0,
+        "bare_cr": 0,
+        "lf": 6,
+        "in_sha256sums": false,
+        "role": "portable manifest: 6 LF lines, relative paths, sorted, SHA-256 over final LF bytes; does NOT include itself"
+      },
+      {
+        "name": "snapshot_labels.csv",
+        "bytes": 86604,
+        "sha256": "9078473ead778e3fc07bfe6ddc38f720faf0d70ee9c780f0ad2a1a970d59b294",
+        "crlf": 0,
+        "bare_cr": 0,
+        "lf": 148,
+        "in_sha256sums": true,
+        "role": "r4 snapshot_labels.csv bytes with CRLF->LF only (UTF-8 BOM preserved; 28 columns, 147 data rows; fields/values/order unchanged)"
+      },
+      {
+        "name": "snapshot_manifest.json",
+        "bytes": 7083,
+        "sha256": "5f86ad7e0dd6d3e2ac0a03e8e2c24a3be1a155bfa5e43f649d4fc4aa2696aef0",
+        "crlf": 0,
+        "bare_cr": 0,
+        "lf": 154,
+        "in_sha256sums": true,
+        "role": "r5 manifest: r4 counts/flags/inputs/limitations/owner_instruction identical; r5 identity/outputs updated; adds lineage/canonicalization/sha256sums metadata; LF"
+      }
+    ],
+    "directory_local_gitattributes": {
+      "path": "reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/.gitattributes",
+      "rule": "* text eol=lf",
+      "sha256": "9f748dcf870841f9c7aeb3fa4404d15b8a1b7bcc64e5e5c8a3727f3774d5671c",
+      "purpose": "root .gitattributes does not cover *.txt or snapshot_manifest.json; on this machine core.autocrlf=true, so undeclared text files would be written CRLF on clean checkout. The directory-local .gitattributes makes all files in r5, including SHA256SUMS.txt and snapshot_manifest.json, LF in clean checkouts.",
+      "verified_in_temp_worktree": "git ls-files --eol shows i/lf w/lf attr/text eol=lf for all 7 staged r5 files; after removing the materialized r5 dir and running git checkout-index -f -a, all 6/6 hashes still match"
+    }
+  },
+  "lineage_and_normalization": {
+    "source_directory": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4",
+    "source_version": "2026-12-19.4",
+    "source_snapshot_id": "blind_v2_v20261219_provisional_human_override_r4",
+    "relationship": "canonical LF re-encoding of r4 (v2.3): same r4 semantics; only line-ending normalization plus r5 identity/documentation update; NOT a new labeling round, NOT human re-review, NOT a new authorization, NOT gold",
+    "semantic_data_changed": false,
+    "labels_csv": {
+      "r4_bytes_crlf": 86752,
+      "r4_crlf_count": 148,
+      "r4_bare_lf_count": 0,
+      "r4_sha256_crlf": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9",
+      "r4_sha256_after_lf_normalization": "9078473ead778e3fc07bfe6ddc38f720faf0d70ee9c780f0ad2a1a970d59b294",
+      "r5_bytes_lf": 86604,
+      "r5_crlf_count": 0,
+      "r5_lf_count": 148,
+      "r5_sha256": "9078473ead778e3fc07bfe6ddc38f720faf0d70ee9c780f0ad2a1a970d59b294",
+      "bytes_diff": 148,
+      "r4_crlf_to_lf_bytes_equal_r5": true,
+      "only_eol_change": true,
+      "utf8_bom_preserved": true,
+      "data_rows": 147,
+      "columns": 28,
+      "parsed_rows_equal_r4_vs_r5": true,
+      "r4_sha256sums_entry": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9"
+    },
+    "manifest": {
+      "r4_manifest_bytes_crlf": 5140,
+      "r4_manifest_sha256_crlf": "d3373c63e7420a4b54ba83c20fe439b2dc705799837deab18eed8602968e2014",
+      "r4_manifest_sha256_lf_normalized": "5547e73395bb87c32a0e3868bf8eae66290d3592655e67f4decfe5090a9dc9f1",
+      "r5_manifest_bytes_lf": 7083,
+      "r5_manifest_sha256": "5f86ad7e0dd6d3e2ac0a03e8e2c24a3be1a155bfa5e43f649d4fc4aa2696aef0",
+      "counts_identical_to_r4": true,
+      "flags_identical_to_r4": true,
+      "limitations_identical_to_r4": true,
+      "inputs_identical_to_r4": true,
+      "owner_instruction_identical_to_r4": true,
+      "conflicts_pending_identical": true,
+      "human_detail_missing_identical": true,
+      "detail_missing_ids_identical": true,
+      "identity_fields_updated_for_r5": [
+        "snapshot_id",
+        "version",
+        "created_at",
+        "outputs",
+        "files_snapshot_dir"
+      ],
+      "additive_r5_fields": [
+        "canonical_line_endings",
+        "lineage",
+        "canonicalization",
+        "sha256sums"
+      ],
+      "note": "manifest is metadata, not label data: r4 semantic fields are preserved; r5 identity/outputs and additive lineage/canonicalization metadata are required so r5 does not impersonate r4. Labels CSV is the only data file and is byte-identical to r4 after CRLF->LF."
+    },
+    "docs": {
+      "README.md": "re-issued for r5; explains same-r4 semantics, LF-only normalization, counts, verification, SHA256SUMS self-exclusion, limits, append-only rule",
+      "AUTHORIZATION_DECISION.md": "re-issued for r5 with the original 2026-12-19T17:40:58+08:00 record and exact user quote preserved; explicitly states r5 is a byte-level LF re-encoding, NOT a new authorization, NOT source-image license clearance, NOT protocol gold; 147/147 still pending",
+      "ERRATA.md": "added for r5; records the r4 CRLF SHA mismatch in clean checkout (12/16 across v2.0-v2.3; r4 3/4) and why r5 is canonical LF; old snapshots unchanged",
+      ".gitattributes": "added for r5 only (directory-local)"
+    },
+    "old_snapshots": {
+      "r4_retained": true,
+      "v2.0_v2.1_v2.2_retained": true,
+      "ERRATA_v2.2_v2.3_retained": true,
+      "r4_crlf_bytes_not_rewritten": true,
+      "r5_supersedes_r4_for_portability_only": true,
+      "semantic_status_upgrade": false
+    }
+  },
+  "counts": {
+    "r4_parsed_from_csv": {
+      "rows": 147,
+      "columns": 28,
+      "unique_sample_ids": 147,
+      "human_unique": 43,
+      "human_status_counts": {
+        "no": 26,
+        "partial": 8,
+        "yes": 9
+      },
+      "provisional_only": 104,
+      "provisional_status_counts": {
+        "no": 22,
+        "yes": 89,
+        "partial": 36
+      },
+      "merged_status_counts": {
+        "no": 26,
+        "yes": 96,
+        "partial": 25
+      },
+      "merged_status_origin": {
+        "human_wechat": 43,
+        "provisional_model": 104
+      },
+      "source_authorization_counts": {
+        "public_official_page_no_open_license_pending_permission": 147
+      },
+      "human_detail_complete_true": 43,
+      "is_gold_values": [
+        "False"
+      ],
+      "evaluation_eligible_values": [
+        "False"
+      ],
+      "freeze_eligible_values": [
+        "False"
+      ],
+      "blind_metric_eligible_values": [
+        "False"
+      ],
+      "manifest_conflicts": 0,
+      "manifest_human_detail_missing": 0,
+      "manifest_conflicts_pending": [],
+      "manifest_human_detail_missing_list": [],
+      "manifest_is_gold": false,
+      "manifest_blind_metric_eligible": false,
+      "manifest_public_release_allowed": false,
+      "manifest_protocol_frozen_labels": false,
+      "manifest_model_run_count": 0
+    },
+    "r5_parsed_from_csv": {
+      "rows": 147,
+      "columns": 28,
+      "unique_sample_ids": 147,
+      "human_unique": 43,
+      "human_status_counts": {
+        "no": 26,
+        "partial": 8,
+        "yes": 9
+      },
+      "provisional_only": 104,
+      "provisional_status_counts": {
+        "no": 22,
+        "yes": 89,
+        "partial": 36
+      },
+      "merged_status_counts": {
+        "no": 26,
+        "yes": 96,
+        "partial": 25
+      },
+      "merged_status_origin": {
+        "human_wechat": 43,
+        "provisional_model": 104
+      },
+      "source_authorization_counts": {
+        "public_official_page_no_open_license_pending_permission": 147
+      },
+      "human_detail_complete_true": 43,
+      "is_gold_values": [
+        "False"
+      ],
+      "evaluation_eligible_values": [
+        "False"
+      ],
+      "freeze_eligible_values": [
+        "False"
+      ],
+      "blind_metric_eligible_values": [
+        "False"
+      ],
+      "manifest_conflicts": 0,
+      "manifest_human_detail_missing": 0,
+      "manifest_conflicts_pending": [],
+      "manifest_human_detail_missing_list": [],
+      "manifest_is_gold": false,
+      "manifest_blind_metric_eligible": false,
+      "manifest_public_release_allowed": false,
+      "manifest_protocol_frozen_labels": false,
+      "manifest_model_run_count": 0
+    },
+    "r4_vs_r5_parsed_identical": true,
+    "r5_manifest_vs_csv_consistent": true,
+    "key_figures": {
+      "rows": 147,
+      "columns": 28,
+      "unique_sample_ids": 147,
+      "human_unique": 43,
+      "human_status_counts": {
+        "no": 26,
+        "partial": 8,
+        "yes": 9
+      },
+      "provisional_only": 104,
+      "provisional_status_counts": {
+        "no": 22,
+        "yes": 89,
+        "partial": 36
+      },
+      "merged_status_counts": {
+        "yes": 96,
+        "partial": 25,
+        "no": 26
+      },
+      "merged_status_origin": {
+        "human_wechat": 43,
+        "provisional_model": 104
+      },
+      "conflicts": 0,
+      "conflicts_pending": [],
+      "human_detail_missing": 0,
+      "human_detail_complete_true": 43,
+      "source_authorization_counts": {
+        "public_official_page_no_open_license_pending_permission": 147
+      },
+      "snapshot_authorization_counts": {
+        "internal_snapshot_only_by_user_wechat_2026-12-19": 147
+      },
+      "is_gold_values_in_csv": [
+        "False"
+      ],
+      "evaluation_eligible_values_in_csv": [
+        "False"
+      ],
+      "freeze_eligible_values_in_csv": [
+        "False"
+      ],
+      "blind_metric_eligible_values_in_csv": [
+        "False"
+      ],
+      "manifest_is_gold": false,
+      "manifest_blind_metric_eligible": false,
+      "manifest_public_release_allowed": false,
+      "manifest_protocol_frozen_labels": false,
+      "manifest_model_run_count": 0
+    }
+  },
+  "verification": {
+    "main_worktree": {
+      "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+      "head_at_verification": "e3e5b486dc0ef0add150e0817f278bc6f56e4388",
+      "method": "independent Python verifier read SHA256SUMS.txt, recomputed SHA-256 over raw bytes of every listed relative path, checked coverage against all files in the directory, EOL stats, and parsed CSV vs r4 + manifest",
+      "ok": true,
+      "matched": 6,
+      "entries": 6,
+      "files_total": 7,
+      "all_files_lf_no_cr": true,
+      "unlisted_files": [],
+      "missing_listed_files": [],
+      "sha256sums_self_included": false,
+      "sha256sums_file_bytes": 500,
+      "sha256sums_file_sha256": "e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599",
+      "counts_identical_to_r4": true,
+      "errors": []
+    },
+    "clean_worktree": {
+      "path": "D:\\XHHinfo\\tmp\\snap_r750_cleanwt",
+      "created_with": "git worktree add --detach D:\\XHHinfo\\tmp\\snap_r750_cleanwt HEAD",
+      "head": "e3e5b486dc0ef0add150e0817f278bc6f56e4388",
+      "note_on_worktree_state": "Immediately after checkout, 12 tracked .py files showed as modified in this temp worktree, all CRLF-only (git diff --ignore-cr-at-eol --numstat empty), matching the prior regression audit's note; unrelated to snapshots and not touched. Snapshot paths were clean; r4 md/csv were LF and manifest/SHA256SUMS were CRLF per attribute/autocrlf rules. Temp worktree only; main worktree/index untouched.",
+      "r4_baseline_in_same_clean_worktree": {
+        "r4_labeled_dir": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4",
+        "r4_files_eol": {
+          "AUTHORIZATION_DECISION.md": {
+            "bytes": 1169,
+            "crlf": 0,
+            "actual_sha256": "a868cd3cf6a516a708d2c0168cef4db41fce7859f96a1505c1e68032e52902f0",
+            "r4_expected_sha256": "e929404cb2794f92cda98beee970c48d813f2c02b79acd76add81f640f72f761",
+            "match": false
+          },
+          "README.md": {
+            "bytes": 1023,
+            "crlf": 0,
+            "actual_sha256": "e955b79653b3904b6a0f50707d47952e183cda9dfd901783508246f76da3ca4c",
+            "r4_expected_sha256": "69ca3f5f87ec3366fe78e7b0aba56c8858453a4d50137a432a8455aea953e84c",
+            "match": false
+          },
+          "snapshot_labels.csv": {
+            "bytes": 86604,
+            "crlf": 0,
+            "actual_sha256": "9078473ead778e3fc07bfe6ddc38f720faf0d70ee9c780f0ad2a1a970d59b294",
+            "r4_expected_sha256": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9",
+            "match": false
+          },
+          "snapshot_manifest.json": {
+            "bytes": 5140,
+            "crlf": 120,
+            "actual_sha256": "d3373c63e7420a4b54ba83c20fe439b2dc705799837deab18eed8602968e2014",
+            "r4_expected_sha256": "d3373c63e7420a4b54ba83c20fe439b2dc705799837deab18eed8602968e2014",
+            "match": true
+          }
+        },
+        "r4_pass": "1/4",
+        "r4_mismatches": [
+          "AUTHORIZATION_DECISION.md",
+          "README.md",
+          "snapshot_labels.csv"
+        ],
+        "all_old_snapshot_sums_in_clean_worktree": {
+          "entries": 16,
+          "match": 4,
+          "mismatch": 12,
+          "mismatch_kind": "all md/csv; each old snapshot's manifest hash matched (CRLF via autocrlf), confirming only EOL difference"
+        }
+      },
+      "steps": [
+        {
+          "step": "copy r5 directory from main worktree into clean worktree (untracked, raw bytes)",
+          "result": {
+            "ok": true,
+            "matched": "6/6",
+            "files_total": 7,
+            "all_lf": true,
+            "sha256sums_file_sha256": "e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599"
+          }
+        },
+        {
+          "step": "git add r5 in the temp worktree's private index only; git ls-files --eol for all 7 files",
+          "result": {
+            "staged_files": 7,
+            "eol_lines": "i/lf    w/lf    attr/text eol=lf for all 7 files (.gitattributes, AUTHORIZATION_DECISION.md, ERRATA.md, README.md, SHA256SUMS.txt, snapshot_labels.csv, snapshot_manifest.json)",
+            "main_index_untouched": true
+          }
+        },
+        {
+          "step": "remove materialized r5 from temp worktree and git checkout-index -f -a (re-materialize from temp index; simulated clean checkout after future commit)",
+          "result": {
+            "ok": true,
+            "matched": "6/6",
+            "entries": 6,
+            "files_total": 7,
+            "all_lf": true,
+            "unlisted_files": [],
+            "missing_listed_files": [],
+            "self_included": false,
+            "sha256sums_file_bytes": 500,
+            "sha256sums_file_sha256": "e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599",
+            "files_byte_identical_to_main_worktree": true,
+            "rows": 147,
+            "counts_identical_to_r4": true,
+            "csv_rows_equal_r4": true
+          }
+        }
+      ],
+      "ok": true,
+      "matched": 6,
+      "entries": 6,
+      "files_total": 7,
+      "all_files_lf_no_cr": true,
+      "sha256sums_file_sha256": "e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599",
+      "errors": [],
+      "worktree_kept_for_audit": true,
+      "cleanup_command_if_desired": "git -C D:\\XHHinfo\\projects\\lab-safety-agent-v0.1 worktree remove --force D:\\XHHinfo\\tmp\\snap_r750_cleanwt"
+    },
+    "old_snapshot_integrity": {
+      "baseline_recorded": "before writing r5: 21 files under reports/real_ehs_blind_v2_snapshots (4 old dirs x 5 files + ERRATA_v2.2_v2.3.md)",
+      "old_files_total": 21,
+      "old_files_found_after": 21,
+      "sha256_identical": 21,
+      "bytes_identical": 21,
+      "mtime_identical": 21,
+      "unexpected_changed_old_files": [],
+      "unexpected_new_files_in_old_area": [],
+      "all_old_unchanged": true,
+      "git_diff_old_snapshot_paths": "empty (git diff --stat -- reports/real_ehs_blind_v2_snapshots produced no output for tracked files); git status --short shows only ?? reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/",
+      "files": [
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/ERRATA_v2.2_v2.3.md",
+          "bytes_before": 1079,
+          "bytes_after": 1079,
+          "sha256": "b41fbb705410d45bd187a777c18768c1c44a0fa1ea7a2e342fc0c0f152e02c05",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override/AUTHORIZATION_DECISION.md",
+          "bytes_before": 1004,
+          "bytes_after": 1004,
+          "sha256": "53ade4ed07c7cbfce6805c7a798153ade4ba5cd73240596b031ce5a7c84f4a85",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override/README.md",
+          "bytes_before": 937,
+          "bytes_after": 937,
+          "sha256": "d3fba85d3a565781c8f95172f9c25a6d87af1ff6fc96296c41684b44b4ceee97",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override/SHA256SUMS.txt",
+          "bytes_before": 347,
+          "bytes_after": 347,
+          "sha256": "2a3ff33d628f5e8a5c6fe233b4253bbf7706181f1e6f5ae4e2cd53d24809cc00",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override/snapshot_labels.csv",
+          "bytes_before": 87068,
+          "bytes_after": 87068,
+          "sha256": "2b70cf50c72af8c745c14c6db4107e9bba466da4fbcfa1f85de636c1dbaa46d8",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override/snapshot_manifest.json",
+          "bytes_before": 6948,
+          "bytes_after": 6948,
+          "sha256": "ab42f63ca926d6411c293c32980b680ed14a7e7047c27eeb4889aa846725378d",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r2/AUTHORIZATION_DECISION.md",
+          "bytes_before": 1004,
+          "bytes_after": 1004,
+          "sha256": "925710bfec4eda608251e38b0a7c7a0b20d8dabbb80d0ff5857f9236c2fa00a8",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r2/README.md",
+          "bytes_before": 940,
+          "bytes_after": 940,
+          "sha256": "2cf887f981b6e7bcc9d4120570b025d3f7fe3a8db1df0bf088259575967e42ad",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r2/SHA256SUMS.txt",
+          "bytes_before": 347,
+          "bytes_after": 347,
+          "sha256": "7ca9ac6e80209215ac46d6034a2defa921f09881db5fac32f9e7d3385023971a",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r2/snapshot_labels.csv",
+          "bytes_before": 87078,
+          "bytes_after": 87078,
+          "sha256": "4ba57811821561a304af96b3649958f967701e00fd9a7e9dd11937cd68e05c3c",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r2/snapshot_manifest.json",
+          "bytes_before": 6701,
+          "bytes_after": 6701,
+          "sha256": "c39b97f048c25319ea9f0f41f425ed6b99f2e540618ed3fe7c0fa9138ec1a39f",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r3/AUTHORIZATION_DECISION.md",
+          "bytes_before": 1004,
+          "bytes_after": 1004,
+          "sha256": "bef0265c035abd9d6e721b93d9216769a6651deb8399924c359d0970574c11cc",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r3/README.md",
+          "bytes_before": 940,
+          "bytes_after": 940,
+          "sha256": "b4203eca583ea6b23c3ee424982e0bd9224d87c313859d7962d14f30e52a81ba",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r3/SHA256SUMS.txt",
+          "bytes_before": 347,
+          "bytes_after": 347,
+          "sha256": "905696a2ccb7d68730d94d379669571209d14792f347fb27b2d1e5deca256ec7",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r3/snapshot_labels.csv",
+          "bytes_before": 86752,
+          "bytes_after": 86752,
+          "sha256": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r3/snapshot_manifest.json",
+          "bytes_before": 5163,
+          "bytes_after": 5163,
+          "sha256": "948b3a7467d5d6f2a518ee6f46db76e5c7f7a37c2803160f820346356f41f872",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4/AUTHORIZATION_DECISION.md",
+          "bytes_before": 1177,
+          "bytes_after": 1177,
+          "sha256": "e929404cb2794f92cda98beee970c48d813f2c02b79acd76add81f640f72f761",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4/README.md",
+          "bytes_before": 1032,
+          "bytes_after": 1032,
+          "sha256": "69ca3f5f87ec3366fe78e7b0aba56c8858453a4d50137a432a8455aea953e84c",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4/SHA256SUMS.txt",
+          "bytes_before": 347,
+          "bytes_after": 347,
+          "sha256": "a793f28ddbdce47bd40e9e5c4c995ba3e741eb9aab37b99f9a522ee541d1766b",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4/snapshot_labels.csv",
+          "bytes_before": 86752,
+          "bytes_after": 86752,
+          "sha256": "11aafb0728a73666c8b56555b57af9fd9c87ccb854e264e93981f3055700e2c9",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        },
+        {
+          "path": "reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r4/snapshot_manifest.json",
+          "bytes_before": 5140,
+          "bytes_after": 5140,
+          "sha256": "d3373c63e7420a4b54ba83c20fe439b2dc705799837deab18eed8602968e2014",
+          "sha256_equal": true,
+          "bytes_equal": true,
+          "mtime_equal": true
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Internal non-gold snapshot only: is_gold=false, blind_metric_eligible=false, public_release_allowed=false, protocol_frozen_labels=false, model_run_count=0. NOT protocol v1.0 frozen_labels/freeze_manifest and NOT final accuracy/acceptance evidence.",
+    "Source authorization remains pending for 147/147 rows (public_official_page_no_open_license_pending_permission); user WeChat authorization covers internal versioned snapshot only, not external redistribution or source-image licensing. r5 adds no new authorization.",
+    "Human coverage unchanged: 43/147 unique human-reviewed (hard25 25 + no-label 22, 4 overlap -> 43); 104 provisional-only rows were not human-reviewed. Human status no26/partial8/yes9; merged yes96/partial25/no26; conflicts=0; human_detail_missing=0; provisional status no22/yes89/partial36. All identical to r4.",
+    "r5 is a canonical-LF re-encoding of r4 only; it does not promote, re-review, re-label, re-adjudicate, or change any gold/authorization/default status. Old r4 (and v2.0-v2.2) CRLF artifacts remain in place unchanged for audit; their own SHA256SUMS remains non-portable on clean checkout (12/16 mismatch across the 16 old entries) and is superseded by r5 for portable verification only.",
+    "SHA256SUMS.txt cannot hash itself; it covers the other 6 files (including .gitattributes and snapshot_manifest.json). Its own bytes=500 and sha256=e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599 are recorded only in this external report/JSON.",
+    "No git commit or push was performed by this agent. r5 is currently untracked in the main worktree, so a fresh checkout of current HEAD alone would not contain it; clean-checkout verification was done by copying r5 into a detached temp worktree at HEAD e3e5b48, staging it in that temp worktree's private index, and re-checking it out from the index. Main worktree index untouched. Once Lead commits r5, the directory-local .gitattributes keeps all r5 files LF in future clean checkouts.",
+    "The directory-local r5 .gitattributes is a new control file (not r4 data); it is hashed in r5 SHA256SUMS. Root .gitattributes was not modified.",
+    "Temp clean worktree immediately had 12 tracked .py files showing CRLF-only modifications (git diff --ignore-cr-at-eol empty), matching the earlier regression audit's observation; unrelated to snapshot files, untouched, and does not affect r5 verification. Temp worktree was not a byte-level pristine checkout for unrelated code.",
+    "Main worktree HEAD moved during the session due to other teammates' commits (63d6663 -> e3e5b48, Kimi structured A4 evidence fields commit); verification was run at HEAD e3e5b48 for both main and clean worktree. r5 does not depend on that commit.",
+    "No model was run; no network/API used. Report/JSON written after verification; their own hashes are not part of the snapshot manifest. Re-check final HEAD/status before publishing if other agents continue committing."
+  ],
+  "artifacts": {
+    "new_snapshot_dir": "reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/",
+    "report_md": "reports/fusion/blind_v2_snapshot_lf_canonical_r750.md",
+    "report_json": "reports/fusion/blind_v2_snapshot_lf_canonical_r750.json",
+    "temp_verification_scripts": [
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snapshot_r750_gen.py",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snapshot_r750_verify.py",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_oldcheck.py",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_r4clean.py"
+    ],
+    "temp_result_json": [
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_main.json",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_clean.json",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_clean_recheckout.json",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_old_unchanged.json",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snapshot_r750_before.json"
+    ],
+    "temp_clean_worktree": "D:\\XHHinfo\\tmp\\snap_r750_cleanwt (detached HEAD e3e5b486dc0ef0add150e0817f278bc6f56e4388; r5 staged in its private index and checked out LF; kept for audit)"
+  }
+}

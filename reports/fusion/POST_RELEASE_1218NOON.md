@@ -574,3 +574,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `partB.json/.md`（35图，bv2_0054–0096）：**yes5/partial17/no13**；risk_type reagent7, spill16；与provisional一致8/35、不一致27。
 - A+B合计70图：**yes9/partial27/no34**；与provisional状态一致14/70（20%）——**provisional模型标签明显偏松；不能当gold/验收**。均为Kimi AI内部复核，非人工金标/非gold/不改snapshot/授权状态（source auth pending/is_gold=false）。
 - C组（bv2_0097–0140? 34条）仍在写（暂28条，缺bv2_0141–0147中6条）未提交；待完成后合并分析。
+
+
+## 00:20–00:40 blind_v2内部快照canonical LF新版本r5（task-112；snapshot-v24-r750）
+- 新快照 `reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/`（7文件；snapshot id blind_v2_v20261220_lf_canonical_r5; version 2026-12-20.5；147行×28列；全LF 0 CRLF）；报告 `blind_v2_snapshot_lf_canonical_r750.md/.json`。
+- 与r4/v2.3语义完全一致：CSV仅CRLF→LF（保留BOM；86752→86604B，差148B=148行尾；147行每字段相等）；manifest counts/flags/ auth等与r4一致；human43/no26/partial8/yes9; merged yes96/partial25/no26; conflicts0; source auth147 pending; is_gold=false/eval eligible=false；不是新标注轮/不是复审/不是新授权/不是gold。
+- 可移植校验：SHA256SUMS 6项（不含自身，其bytes500/sha e2f42c…记报告）；主工作树6/6 OK；临时clean worktree（detached HEAD e3e5b48）复制r5后6/6 OK（staging+checkout重新检出仍6/6、全部i/lf w/lf）；旧r4同clean仅1/4通过（3项CRLF→LF），复现回归审计12/16结论；旧21快照文件SHA/bytes/mtime全部未改。
+- 限制：仍内部非金标、source授权147 pending、is_gold=false、evaluation_eligible=false、blind_metric_eligible=false、非验收；本次不修改授权/gold/默认指针。

@@ -174,3 +174,5 @@
 - **00:35 对象GT v3 AI弱框**：17图53确认+32 AI估计missing=85；AI high13/med11/low8；yes22/unclear10；10个需复核；35个IoU>0.05重叠对；仅弱监督/非人工GT/非验收；v2/CSV未改。
 
 - **00:45 blind_v2 Kimi A/B**：A 35图 yes4/partial10/no21；B 35图 yes5/partial17/no13；合计yes9/partial27/no34，与provisional一致14/70(20%)→provisional模型标签偏松，不可当gold；AI非人工/非验收/未改snapshot；C 28/34进行中。
+
+- **00:40 blind_v2 canonical快照r5**：147行LF版本语义=r4；SHA6/6主+clean均通过；旧r4 clean 1/4（CRLF问题复现）；旧快照未改；仍non-gold/授权pending/非验收。
