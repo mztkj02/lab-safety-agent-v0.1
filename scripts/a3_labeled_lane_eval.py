@@ -23,9 +23,9 @@ from a3_eval_container_recall import evaluate  # noqa: E402
 
 FUS = ROOT / "reports/fusion"
 LABELS = FUS / "a3_labeling_filled.csv"
-LANES_OUT = FUS / "a3_labeled_lanes_13.json"
-EVAL_OUT = FUS / "a3_labeled_scene_eval_15.json"
-EVAL_MD = FUS / "a3_labeled_scene_eval_15.md"
+LANES_OUT = FUS / "a3_labeled_lanes_43.json"
+EVAL_OUT = FUS / "a3_labeled_scene_eval_45.json"
+EVAL_MD = FUS / "a3_labeled_scene_eval_45.md"
 
 
 def numeric(v):
@@ -74,8 +74,8 @@ def main():
 
 
 def _write_md(report, res):
-    md = ["# A3 人工标注 #01–#15 场景计数部分评估（本地lane补跑，零API）", "",
-          f"- 日期：{report['generated_at']}；标注：`a3_labeling_filled.csv`（用户微信，非盲dev，#01–#15，#16–#45空）；lane：lab_items_yolo / yolo11n COCO proxy / RapidOCR（同基线默认conf，不调阈值）；**部分评估 n小、非验收**。",
+    md = ["# A3 人工标注 #01–#45 场景计数评估（本地lane补跑，零API）", "",
+          f"- 日期：{report['generated_at']}；标注：`a3_labeling_filled.csv`（用户微信，非盲dev，#01–#45）；lane：lab_items_yolo / yolo11n COCO proxy / RapidOCR（同基线默认conf，不调阈值）；**场景计数粗评、非bbox IoU、非盲测验收**。",
           f"- 选中含数值标签的图：{len(report['images_selected'])}张；blocks={len(report['blocks'])}：{report['blocks']}", ""]
     for k, v in (res.get("metrics") or {}).items():
         if not isinstance(v, dict):
@@ -85,7 +85,7 @@ def _write_md(report, res):
         for row in v.get("per_image") or []:
             md.append(f"| {row['image']} | {row['gt']} | {row['pred']} | {row['tp']} | {row['fp']} | {row['fn']} |")
         md.append("")
-    md += ["## 边界", "- 仅用户已标的#01–#15数值行：容器7行/热源13行；container unknown行、#04/#15未参与；不是整体A3验收；active heat基线无输出仍未评测。", "- 不调阈值/不训练/不碰blind_v1；不把部分结果当整体召回。"]
+    md += ["## 边界", "- 用户已标#01–#45：容器数值37行（其中7行≈为用户近似估计、approx_user_wechat）、热源数值43行（≈近似行亦计入）；container unknown行（#02/#04/#05/#06/#07/#12/#13）与无数值#15未参与；不是整体A3验收；active heat基线无输出仍未评测。", "- 不调阈值/不训练/不碰blind_v1；不把场景计数粗评当对象级mAP/召回。"]
     EVAL_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
