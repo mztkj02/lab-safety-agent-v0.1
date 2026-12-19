@@ -794,3 +794,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - Batch B：`missing_remaining22_review_sheet_B1_B11_r765.png`、`..._B12_B22_r765.png`（各1800×4070；B1–B22=剩余22 AI缺框；7图：#37 2,#22 4,#36 4,#32 1,#01 4,#39 4,#17 3）；`missing_remaining22_review_sheet_r765.md/.json`；脚本 `scripts/make_missing_remaining22_review_sheet_r765.py`；PNG无AI置信/建议；read_image目检通过。
 - H1/H2人审：`blind_v2_human_review_2_r765.png`（1500×1790；H1=bv2_0091 Qwen no/DeepSeek yes试剂/GLM partial试剂；H2=bv2_0142 Qwen partial热+试剂/DeepSeek partial热/GLM yes试剂）+ `.md/.json` + `scripts/make_blind_v2_human_review_2_r765.py`；Kimi事实+三模型分歧+请你裁yes/partial/no+类型；read_image目检通过。
 - 醒来清单 `wakeup_requests_r765.md`：R1更多真实图/独立test+许可（最重要）；R2 Batch B+热源；R3 H1/H2；R5来源授权；R6共识金标内部评测确认；R4 partial14可选。待发用户微信（3图）。
+
+- **04:50 热源/active可选确认表**：`heat_review_sheet_T1_T10_r765.png`（1800×2868；8图/10个Kimi弱框T1–T10；无旧GT/置信/active；绿框=Kimi候选）；+md/json+脚本；read_image目检；将发用户微信（可选，优先级低于Batch B/H1H2）。
