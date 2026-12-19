@@ -788,3 +788,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **mAP50 .3513 / mAP50-95 .1791 / P .127 / R .6111** vs v3 .3473/.1389/.1121/.5882：仅微升；极小样本、验证含Kimi复核/提案循环、非独立/非人工gold → **诊断only、不采用、不改默认、非验收**；仍无mAP≥90。
 
 - **04:30 progress_scorecard_r765.md**：六步~57%、硬验收~20–25%；GT235/pilot v5/wakeup清单/waiting user R1–R6。
+
+
+## 04:30–04:45 醒来确认材料（r765；Lead补：remaining22/blindreview2子agent均未落盘）
+- Batch B：`missing_remaining22_review_sheet_B1_B11_r765.png`、`..._B12_B22_r765.png`（各1800×4070；B1–B22=剩余22 AI缺框；7图：#37 2,#22 4,#36 4,#32 1,#01 4,#39 4,#17 3）；`missing_remaining22_review_sheet_r765.md/.json`；脚本 `scripts/make_missing_remaining22_review_sheet_r765.py`；PNG无AI置信/建议；read_image目检通过。
+- H1/H2人审：`blind_v2_human_review_2_r765.png`（1500×1790；H1=bv2_0091 Qwen no/DeepSeek yes试剂/GLM partial试剂；H2=bv2_0142 Qwen partial热+试剂/DeepSeek partial热/GLM yes试剂）+ `.md/.json` + `scripts/make_blind_v2_human_review_2_r765.py`；Kimi事实+三模型分歧+请你裁yes/partial/no+类型；read_image目检通过。
+- 醒来清单 `wakeup_requests_r765.md`：R1更多真实图/独立test+许可（最重要）；R2 Batch B+热源；R3 H1/H2；R5来源授权；R6共识金标内部评测确认；R4 partial14可选。待发用户微信（3图）。

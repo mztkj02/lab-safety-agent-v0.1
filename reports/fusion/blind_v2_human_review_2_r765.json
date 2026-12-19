@@ -1,0 +1,78 @@
+{
+  "schema": "blind-v2-human-review-2-r765-v1",
+  "generated_at": "2026-12-20T04:35:00+08:00",
+  "purpose": "human adjudication for the two all-three-different blind_v2 samples per user r761 workflow",
+  "mapping": {
+    "H1": "bv2_0091",
+    "H2": "bv2_0142"
+  },
+  "items": [
+    {
+      "code": "H1",
+      "sample_id": "bv2_0091",
+      "image": "data\\real_ehs_blind_v2_candidates\\images\\bv2_0091.jpeg",
+      "facts_text": "Kimi visual evidence: 近景两个盛黄色/棕色液体的玻璃实验容器以白色材料封口，正面均未见标签，旁有同类实验瓶罐和管线。",
+      "heat_observation_by_kimi": "no",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": [],
+          "reason": "近景两个盛黄色/棕色液体的玻璃实验容器以白色材料封口、旁有同类实验瓶罐和管线，属在用实验器皿，按普通玻璃器皿/实验进行排除。"
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ],
+          "reason": "近景两个盛黄色/棕色液体的玻璃实验容器以白色材料封口，正面均未见标签，旁有同类实验瓶罐和管线。"
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ],
+          "reason": "近景两个盛黄色/棕色液体的玻璃实验容器以白色材料封口，正面均未见标签，旁有同类实验瓶罐和管线。"
+        }
+      },
+      "outcome": "human_review_all_three_different",
+      "gold_label": false,
+      "user_verdict": null
+    },
+    {
+      "code": "H2",
+      "sample_id": "bv2_0142",
+      "image": "data\\real_ehs_blind_v2_candidates\\images\\bv2_0142.png",
+      "facts_text": "First look: 三只大型金属桶紧邻绿色工业发动机/发电机组及排气管，空间关系明确；但桶身无可见易燃标识，机组是否运行或刚停机不可从静帧确认。 | Focused second look: 三只大型金属桶占据近景，完整桶身清晰可见且均无内容物标签/危险标识；它们紧邻发电机组，但静帧无法确认机组运行、刚停机15秒余热或桶内物是否易燃。",
+      "heat_observation_by_kimi": "unclear",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat",
+            "reagent_management"
+          ],
+          "reason": "三只大型金属桶紧邻发电机组及排气管，但静帧无法确认机组运行/刚停机15秒余热、也无法确认桶内物易燃，flammable_near_heat两要件未定；桶身近景清晰可见均无内容物标签/危险标识，但桶是否为在用盛装容器不确定，reagent_management亦留人审。"
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat"
+          ],
+          "reason": "三只大型金属桶紧邻绿色工业发动机/发电机组及排气管，空间关系明确；但桶身无可见易燃标识，静帧无法确认机组运行或刚停机15秒余热，也无法确认桶内物易燃。"
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ],
+          "reason": "三只大型金属桶占据近景，完整桶身清晰可见且均无内容物标签/危险标识。"
+        }
+      },
+      "outcome": "human_review_all_three_different",
+      "gold_label": false,
+      "user_verdict": null
+    }
+  ],
+  "reply_template": "H1: yes/partial/no + types; H2: yes/partial/no + types",
+  "note": "no human labels exist for these provisional-only samples; no gold until user adjudication; do not expose publicly (source authorization pending)"
+}
