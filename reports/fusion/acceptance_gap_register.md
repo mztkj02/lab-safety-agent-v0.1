@@ -67,3 +67,5 @@
 - **15:40 V2并行小试**：ThreadPool5模型mean1152.5ms/0.868FPS，慢于顺序4线程899.2ms/1.112FPS；并行不救FPS→V2固定离线/异步proposal；全流式未测、不可当≥1FPS验收。
 
 - **15:55 轻量容器ensemble**：COCO-s R48.13/12.7FPS；COCO n+s R52.28/P97.67/零GT0/估8FPS；+YW-s R54.36/P94.24/零GT1图1框/估4.55FPS；<60%Go/4–10桶42.9%；但首次兼顾FPS（检测only）且远好于nano35.68→可作流式影子候选，全链FPS待测。
+
+- **16:10 全链流式影子**：真实项目视频+真实YOLO：nano 8.72FPS/78帧/drop13.3%，COCO-s 9.24FPS/83帧/drop7.8%，均validation全true/benchmark_passed、p50 33/77ms；COCO-s全链≥1FPS且A3容器R48.13>nano35.68→流式候选(仍非验收/不改默认)；仅1段90帧、sensors unavailable；synthetic分支忽略yolo有bug（真YOLO须--video）。

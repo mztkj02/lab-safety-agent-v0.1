@@ -189,3 +189,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 15:40–15:55 轻量容器ensemble（COCO-s+YW-s）— 首个兼顾FPS的容器候选
 - 同37容器GT图（post-hoc dev）、conf.25/imgsz640/CPU、NMS0.5：**COCO-s单lane R48.13%/P97.48/F1.6444/anyhit19/26/零GT0，延迟78.9ms→12.7FPS**；**COCO n+s R52.28%/P97.67/F1.6811/零GT0/anyhit19，估计124.5ms→8.0FPS**；**COCO n+s+YW-s(lab_terms) R54.36%/P94.24/F1.6895/anyhit19/零GT1图1框，估计219.6ms→4.55FPS**；YW-s单lane R26.56%。
 - 对比V2（R62.66但1.1FPS检测only）低~8pp，但**检测延迟足以支持流式**，远优于现流式COCO nano代理R35.68；仍<60% R/4–10桶42.86<50% Go线、零GT1/1、无bbox GT/post-hoc dev →非验收。下一步建议：把COCO n+s(或+YW-s)作为**流式影子容器lane**跑现有streaming benchmark验证全链≥1FPS，再决定是否替换/并行；不改默认前先影子。报告 `a3_lightweight_ensemble_probe.md` + json。无src/tests/default变更。
+
+
+## 15:55–16:10 真实项目视频×真实YOLO全链流式影子benchmark（nano vs COCO-s）
+- 输入真实 `data/web_video/video_spill_persist.mp4`；`scripts/benchmark_streaming.py --video ... --detector yolo --weights <abs> --max-frames 90`；real-time；真实Ultralytics detector+ByteTrack+rules+fusion+slow路径模拟。
+- **nano baseline**：processed78/90、dropped12(13.3%)、analysis_fps **8.72**、lat p50 33.2/p95 42.8ms、validation全true、benchmark_passed true。**COCO-s**：processed83/90、dropped7(7.8%)、analysis_fps **9.24**、lat p50 77.1/p95 131.4ms、validation全true、benchmark_passed true。
+- 两者全链≥1FPS（~9×余量）；COCO-s单帧较慢但本run丢帧更少/处理更多（短run抖动，不宣称普遍更快）。A3 COCO-s容器R48.13%/P97.48/零GT0 vs nano35.68% → **COCO-s可作流式容器proxy替换/并行影子候选；仍<60% R等Go线、无bbox验证→非验收，不改默认**。限制：仅1段视频90帧、sensor fusion unavailable、slow模拟、benchmark不测精度。
+- 发现：`benchmark_streaming.py --synthetic --detector yolo`的synthetic分支忽略真实yolo（输出detector unavailable/FAIl；非FPS失败），真实YOLO须用--video项目视频路径；记录不改主脚本。
+- 报告 `streaming_coco_s_shadow_r723.md` + `reports/streaming/benchmark_video_{nano,coco_s}_r723/` + logs。
