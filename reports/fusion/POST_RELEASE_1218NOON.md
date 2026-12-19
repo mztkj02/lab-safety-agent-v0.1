@@ -840,3 +840,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 累计605池已筛592/605；阳性73；已共识gold：batch1 21（in-scope7、out-of-scope14）+batch2 2（in-scope2）+2人审；batch2 pending46待补。
 
 - **07:15 扩展共识总账r769 + scorecard r770**：阳性73→gold23（in-scope9/out-of-scope14）、人审4、pending46（rate limit）；CSV `independent_candidates_r769.csv`；六步~60%/硬验收~20–25%；NO-GO。
+
+
+## 07:40–08:00 扩展池batch2第三票完成&总账r771
+- 第三票：DeepSeek(deepseek-account)2/2同意；Qwen3.8-Flash重试12条（11同意，**risk_164分歧**：Qwen yes ppe vs pair partial ppe→人审）；GLM-5.4 zhipu持续429→**MiniMax M3.1 Flash(CommandCode)替补34/34全同意**（模型替换审计在报告）。
+- **batch2最终：gold47/50；人审3**（commons_095、commons_112全不同；risk_164第三票分歧）；gold状态 yes15/partial24/no8；in-scope40/out-of-scope7。
+- **两批总账r771**：阳性73→**gold68（in-scope47：yes19/partial25/no3；out-of-scope21）；人审5；pending0**。in-scope yes类型：PPE15、试剂3、热源1。`expansion_consensus_status_r771.json/.md`、`data/real_ehs_expansion_r766/independent_candidates_r771.csv`。
+- 独立test候选种子：**47 in-scope gold +5人审**（此前9）；仍来自高危主题首筛阳性（非随机）、偏PPE/试剂；尚未冻结holdout；非验收；无独立mAP/漏报证据。旧r769/r770保留。

@@ -256,3 +256,5 @@
 - **07:05 batch2首筛**：393图（+37 topup）；yes17/partial33/no343；累计筛592/605、阳性73；扩展观察24+?；下一步50阳性共识。
 
 - **07:30 batch2共识部分**：gold2（commons_101,167 in-scope）、人审2（095,112）、pending46（rate limit）；累计in-scope gold9；batch2 pending非gold。
+
+- **08:00 r771总账**：扩展gold68（in-scope47=yes19/partial25/no3；out-of-scope21）；人审5；pending0；独立test种子47+5；仍非随机/非验收；NO-GO。

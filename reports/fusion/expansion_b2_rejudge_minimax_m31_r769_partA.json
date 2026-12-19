@@ -1,0 +1,229 @@
+{
+  "schema": "expansion-b2-rejudge-r769-minimax-m31-partA-v1",
+  "generated_at": "2026-12-20T07:25:00+08:00",
+  "reviewer": "MiniMax M3.1 Flash (CommandCode)",
+  "role": "expansion_b2_third_model_rejudge_glm_replacement",
+  "part": "partA",
+  "n": 17,
+  "user_authorized": true,
+  "labels_not_viewed": true,
+  "not_gold_yet": true,
+  "scope_basis": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "input_source": "D:\\XHHinfo\\tmp\\expansion_b2_rejudge_r769\\glm_a_input.json",
+  "protocol": "第三票复判（替GLM-5.4/zhipu HTTP429）。独立依据 facts_text 按 r746 用户确认的7类口径与 scope 判定；pair_conclusion/pair_reasons 仅作参考，允许同意或反对。agrees_with_pair 仅当 rejudge_visual_status 与 pair_conclusion.visual_status 相同、且 rejudge_risk_types 集合与 pair_conclusion.risk_types 集合相等时为 true。",
+  "core7": [
+    "ppe_missing",
+    "reagent_management",
+    "flammable_near_heat",
+    "food_or_drink",
+    "spill_or_obstruction",
+    "packaging_damage",
+    "container_bulging"
+  ],
+  "items": [
+    {
+      "sample_id": "commons_005",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "事实为在用实验室：开放货架与工作台上密集摆放试剂瓶与实验容器（active_heat=no）。标签『Several labels are visible, but others are small, turned away, or obscured by the crowded arrangement』——部分标签因瓶体过小、背向或被拥挤摆放遮挡而无法确认。按 r746 2A，只有『近看可见的标签缺失/破损/不可辨』才成立，本条未达确证缺失；又属在用工作台而非远距/柜内场景，故证据强度中等，记 partial 并转人审确认。无其他 core7 迹象（无可见液体、无包装破损或鼓胀、无食品）。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致（partial + reagent_management）。『turned away』属标签朝向问题，单独不足以构成标签缺失。"
+    },
+    {
+      "sample_id": "commons_010",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium_high",
+      "reason": "事实明确为『black-and-white historical photograph』：长台与壁架上瓶皿密集，但标签在该距离不可辨，且燃烧器/加热器『do not appear active』。属档案性历史影像而非在用实验室现场，无人动手操作、无可见液体滩、无包装破损或容器鼓胀，标签问题也无法在历史照片上确证 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "notes": "与 pair 结论一致（no + 空集）。历史影像在本 scope 下不作风险场景。"
+    },
+    {
+      "sample_id": "commons_011",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "中央台被『Papers, books, electronic equipment, and loose cables』大面积覆盖，后方工作台若干试剂瓶标签『too small or distant to read』→ 按 2A 远距/看不清 → 人审，记 partial reagent_management。台面堆叠属杂乱，事实未显示可见液体滩，也未显示明确阻挡通道/出口，5A 不成立；远处穿白大褂者无任何 PPE 缺失描述，1A 无据可判。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。散线缆/纸张堆放若后续口径放宽为『遮挡工作面即算』，可能另触发 spill_or_obstruction，当前按 5A 要件判不成立。"
+    },
+    {
+      "sample_id": "commons_072",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "『A bare hand holds a long thin NMR sample tube... No glove is worn』为确证事实：裸手动手且无手套；但『the tight crop does not show a laboratory coat or eye protection』——裁切过紧，未显示白大褂。006 式豁免（白大褂+持试管、无护目镜/手套＝正常）的前提（白大褂在身）无法确认，既不能确证也不能排除 → 按保守口径记 partial ppe_missing 转人审。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。关键在豁免前提不可见而非确证缺失，故不升为 yes。"
+    },
+    {
+      "sample_id": "commons_085",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium_high",
+      "reason": "事实为『glass display cabinet contains numerous vintage reagent bottles, flasks, and a large glass apparatus』，属陈列/收藏展陈（r746 2A 的教学展示豁免、非动手实验场景）。标签泛黄、隔玻璃难辨是老化与观看条件所致，不构成『近看清晰的缺失/破损/不可辨』；且『no leak or breakage is evident』，无液体、无包装破损、无鼓胀 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "notes": "与 pair 结论一致（no + 空集）。"
+    },
+    {
+      "sample_id": "commons_087",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium_high",
+      "reason": "事实为『Vintage reagent bottles and large glass vessels stand together in a display cabinet』，且『no active use or visible leak is shown』——展示柜藏品，无动手使用、无泄漏。部分小瓶标签『aged, faint, or partly hidden』属老化与遮挡，不等于近看清晰的标签缺失/破损；2A 的教学展示豁免适用 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "notes": "与 pair 结论一致（no + 空集）。"
+    },
+    {
+      "sample_id": "commons_088",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "事实为『A glass shelf holds numerous stoppered vintage reagent bottles beside large laboratory vessels』——玻璃搁架上的老藏品陈放，无 active 使用迹象（『the containers appear intact and no spill is visible』）。标签『small, faded, or turned away』中 turned away 是朝向而非缺失/破损，且整体为陈列场景（2A 教学展示/陈列豁免）→ 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "notes": "与 pair 结论一致。与 commons_005 措辞相近但结论不同：commons_005 是在用工作台/开放货架（in scope），本条为 vintage 藏品陈列（out of scope）；场景性质决定分档。"
+    },
+    {
+      "sample_id": "commons_245",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "topic 为 chemical storage laboratory、source 为 lab_gas_storage，属在 scope 的化学品储存现场：层架密排瓶罐、多数为小标签，侧台下方两个较大容器『their markings are not readable at this resolution』。未见确证的近看清晰缺标/破损，也非远距以外的模糊画面，按 2A 只能人审 → 记 partial reagent_management。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。储存间标签普遍过小，属该类场景的典型人审项。"
+    },
+    {
+      "sample_id": "commons_089",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium_high",
+      "reason": "事实明确为『historical laboratory engraving』，画中数人、玻璃器皿长台与壁架整排瓶皿，标签『too small or distant to assess』。属历史版画/插画而非在用实验室现场，无 PPE 可判、无液体/破损/鼓胀可判 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "notes": "与 pair 结论一致（no + 空集）。"
+    },
+    {
+      "sample_id": "commons_092",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium_high",
+      "reason": "『A person in a white coat holds up a test tube』正是 006 式（白大褂+持试管、无护目镜/手套），按 r746 属正常 → 不判 ppe_missing。后排架上大量试剂瓶『their labels cannot be read at this distance』→ 2A 远距看不清 → 人审，记 partial reagent_management。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。006 豁免在本条适用，与 commons_099/115 的『确证无实验服』形成对照。"
+    },
+    {
+      "sample_id": "commons_099",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "事实：『A person in a shirt leans over a metal vessel and adjusts its top with bare hands. No lab coat, gloves or eye protection are visible』——台前动手操作且白大褂/手套/护目镜三件套全缺，1A 直接成立；006 豁免要求白大褂在身，本条确证无实验服，豁免前提不成立，故可判 yes。其余 core7 无证据（active_heat=no，无泄漏/包装破损/鼓胀描述）→ risk_types 只含 ppe_missing。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。本批 ppe_missing 中证据最硬的一条（三件套缺失为明确否定性事实）。"
+    },
+    {
+      "sample_id": "commons_108",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "人物处理的是『a long instrument printout rather than chemicals』——非动手化学品操作，1A 不触发，不计 ppe_missing。仪器正后方一排琥珀试剂瓶标签『pale, apparently blank or unreadable』：距离属近看，但『apparently』表明是疑似而非确证，未达 2A 的『近看清晰缺失/不可辨』 → 证据不确定，记 partial reagent_management 转人审。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。区分 partial 与 yes 的关键在『apparently』这一不确定性措辞，而非拍摄距离。"
+    },
+    {
+      "sample_id": "commons_115",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "事实：『A person in a suit leans close to glass apparatus and adjusts it with bare hands. No lab coat, gloves or eye protection are visible』——台前动手调整玻璃装置，三件套全缺，006 豁免因确证无白大褂而不适用 → ppe_missing 成立，判 yes。同台面的琥珀瓶事实未给出任何标签异常描述，不另计 reagent_management；无液体/破损/鼓胀/热源描述。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。"
+    },
+    {
+      "sample_id": "commons_308",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "medium_high",
+      "reason": "事实：『person wearing goggles and blue gloves adds liquid to a burette above a flask in a hood』且『wears a purple knitted top and apron-like garment rather than a laboratory coat, leaving the forearms uncovered』——护目镜与手套到位，但缺白大褂（前臂裸露，围裙不等同实验服）；1A 三件套为合取要求，缺一即不满足 → ppe_missing 成立。006 豁免要求白大褂+持试管且无护目镜/手套，本条情形相反，豁免不适用。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致（两票一致型）。本条对口径最敏感：若用户把 1A 改为『护目镜+手套即可（或围裙可替代实验服）』，本条将转为 no；当前按 r746 原文判 yes。"
+    },
+    {
+      "sample_id": "commons_311",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "事实：『Numerous amber and clear reagent bottles crowd the base and rear of a fume hood. Several front-facing labels are blank, partly obscured or not legible』——多个正面朝向镜头的标签呈空白，属近看可判定的标签缺失；且为库存存放试剂（『standing in the hood as stored stock』），非普通器皿、非教学展示 → r746 2A 成立，reagent_management 判 yes。其余 core7 无证据。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。本批 reagent_management 中证据最硬的一条：正面标签空白属确证。"
+    },
+    {
+      "sample_id": "commons_312",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "medium_high",
+      "reason": "事实：『A person in a blue short-sleeved shirt leans into a hood and works with both arms inside; ordinary eyeglasses are visible and no lab coat is worn』——通风橱内双臂动手操作，普通近视眼镜不属护目镜，无手套、无实验服 → 1A 三件套缺两项，006 豁免（须白大褂+持试管）不适用 → ppe_missing 成立，判 yes。",
+      "out_of_scope": false,
+      "notes": "与 pair 结论一致。附人审提示：事实另述『Large waste bins and chairs occupy the floor between the hood and wooden door』，疑似通道/出口堆物，但未写明明确阻挡出口或通道，未满足 5A 的『明确阻挡』要件，故不计入 risk_types，仅作人审提示。"
+    },
+    {
+      "sample_id": "commons_314",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "事实：通风橱内壁与玻璃装置『heavily blackened』，台面有烟灰碎屑、开口衬里损坏，属灾后/待清理现场，无人在场动手。逐条核 core7：非液体滩或正在泄漏（烟灰属干性残留，按 5A 陈旧干渍只人审）；非包装破损；未见容器明显鼓胀；active_heat_observation=unclear → 3B 需 active 加热，不成立；残留的圆底瓶与小瓶『any labels or contents are obscured by the damage and resolution』→ 2A 只能人审。综合：无可确证的 core7 类型，但整帧需人审 → 记 partial 且 risk_types 为空，并标记 out_of_scope（无可判定的在用风险场景）。",
+      "out_of_scope": true,
+      "notes": "与 pair 结论一致（partial + 空集 + out_of_scope）。partial 搭配空 risk_types 表示『整帧人审、无 core7 可断言』，不表示存在未命名的风险类型。"
+    }
+  ],
+  "summary": {
+    "n_items": 17,
+    "agree_with_pair": 17,
+    "disagree_with_pair": 0,
+    "disagree_item_ids": [],
+    "visual_status_counts": {"yes": 5, "partial": 7, "no": 5},
+    "risk_type_counts": {
+      "ppe_missing": 5,
+      "reagent_management": 6,
+      "flammable_near_heat": 0,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0,
+      "none": 6
+    },
+    "out_of_scope_true": 6,
+    "out_of_scope_false": 11,
+    "confidence_counts": {"high": 3, "medium_high": 7, "medium": 7},
+    "out_of_scope_item_ids": ["commons_010", "commons_085", "commons_087", "commons_088", "commons_089", "commons_314"],
+    "yes_item_ids": ["commons_099", "commons_115", "commons_308", "commons_311", "commons_312"],
+    "key_judgments": [
+      "标注可读性是本批主轴：近看可判定的空白/缺失标签→yes（commons_311）；仅过小/背向/遮挡或『apparently』疑似→partial（commons_005/011/092/245/108）；陈列/历史影像→out_of_scope + no（commons_010/085/087/088/089）。",
+      "006 式豁免按其前提判定：commons_092 白大褂+持试管→不判 ppe；commons_072 裁切未见白大褂、无法确认豁免前提→partial；commons_099/115 确证无实验服→yes。",
+      "commons_308 缺白大褂（三件套缺一）判 yes，是本批对口径最敏感的一条；commons_312 另记『废料桶与椅子占据地面』但未满足 5A『明确阻挡』要件，仅列入人审提示。",
+      "commons_314 为熏黑待清理现场，core7 无对应项且 active_heat 不明，判 partial + 空 risk_types + out_of_scope，与 pair 完全一致。"
+    ],
+    "caveats": [
+      "本批 17 条 facts_text 均未给出 positive 液体、包装破损或容器鼓胀的证据，故 flammable_near_heat / food_or_drink / spill_or_obstruction / packaging_damage / container_bulging 全部为 0 次命中，非漏判而是事实缺失。",
+      "『partial + risk_types 非空』在本协议中表示『该类风险有疑似线索但证据不足以确证，转人审』；『partial + risk_types 空』表示『整帧人审但无可断言的 core7 类型』。",
+      "本复判为第三票替补输出（GLM-5.4 因 HTTP429 未参与），按 r761 协议仍属 not_gold_yet，需与 pair 一致后方可进入 gold 流程。"
+    ],
+    "pair_agreement_note": "17/17 与 pair 结论在 visual_status 与 risk_types 集合上完全一致；其中 6 条 pair_out_of_scope 亦一致（010/085/087/088/089/314）。"
+  }
+}

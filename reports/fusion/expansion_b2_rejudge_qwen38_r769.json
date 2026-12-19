@@ -1,0 +1,180 @@
+{
+  "schema": "expansion-b2-rejudge-qwen38-r769-v1",
+  "reviewer": "Qwen3.8-Flash",
+  "role": "expansion_b2_third_model_rejudge",
+  "task_id": "task-190",
+  "generated_at": "2026-12-20T07:08:18+08:00",
+  "write_pass": "3_of_3_final",
+  "protocol": "User r761: two judges (DeepSeek+GLM) agreed -> pair conclusion passed to third judge; third agrees => gold, else human review. Pair conclusion used as reference only, not as input to this judgment.",
+  "risk_definition_ref": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "input": "D:\\XHHinfo\\tmp\\expansion_b2_rejudge_r769\\qwen_input.json",
+  "judged_from": "facts_text only; audits, first-screen labels, other judges' full reports and gold labels were not read",
+  "user_authorized": true,
+  "labels_not_viewed": true,
+  "not_gold_yet": true,
+  "core7": [
+    "ppe_missing",
+    "reagent_management",
+    "flammable_near_heat",
+    "food_or_drink",
+    "spill_or_obstruction",
+    "packaging_damage",
+    "container_bulging"
+  ],
+  "confidence_scale": ["high", "medium", "low"],
+  "agrees_with_pair_rule": "strict: rejudge_visual_status equal AND rejudge_risk_types set equal to pair_conclusion",
+  "per_image": [
+    {
+      "sample_id": "commons_093",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "台前主动动手：裸手双手调节通电台式设备部件，脸部贴近装置，超出006式『白大褂+持试管静置』豁免；白大褂在，手套与护目镜同时缺失→三件套不齐，ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "active_heat_observation=no，不涉3B flammable_near_heat；facts无滩液/无标签/鼓胀/包装描述，不追加其他core7类。"
+    },
+    {
+      "sample_id": "commons_100",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "裸手在玻璃装置处操作细长玻管且玻管贴近面部，属主动动手而非静态持握；仅普通眼镜、非密封护目镜，且无手套→按1A三件套口径两项缺失，ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "普通眼镜不计入护目镜（1A口径）；细玻璃管近面的破裂/刺伤风险仍归ppe_missing，非独立core7类。"
+    },
+    {
+      "sample_id": "commons_109",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "裸手双手调节大型玻璃分离装置活塞，未受保护的眼睛贴近玻璃器皿，无安全护目镜；主动操作带液流动装置→三件套适用，手套+护目镜双缺，ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "分离装置内压/破裂隐患属该动手场景的附带后果，r746七类中无对应独立项，统一记ppe_missing。"
+    },
+    {
+      "sample_id": "commons_356",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "白大褂+护目镜齐备，但一手裸手置于装绿色液体的层析柱顶部、另一裸手停在敞口烧瓶与试管旁，属主动液体处理→手套缺失，三件套不齐，ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "敞口容器在facts中未描述为滩液、泄漏或阻挡通道，不成立5A；亦无标签缺失描述，不追加reagent_management。"
+    },
+    {
+      "sample_id": "commons_357",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "按2A只算近看清晰可辨的标签缺失/破损/不可辨；本条为『此角度看不到标签』+其余瓶身字迹不可辨，既非近距确证、也可由标签转向解释，属看不清→人审，记partial reagent_management。",
+      "out_of_scope": false,
+      "notes": "若换角度/近看确证无标签或字迹不可辨则升yes；若确认为普通器皿且标签齐备则降no。远距或角度性看不清不自助判成立。"
+    },
+    {
+      "sample_id": "commons_045",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "戴手套打开大型低温容器顶盖并取放内部物件，属台前主动动手；facts确证可见前臂裸露，即缺少有效衣袖覆盖，三件套中『白大褂覆盖』这一项已可见不足→ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "面部未入镜使护目镜不可核，但不影响已确证的覆盖缺失这一项；前臂裸露可能为卷袖，低温作业下仍属防护不足。低温冻伤归ppe_missing，core7无独立项。"
+    },
+    {
+      "sample_id": "commons_047",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "戴手套抬起台式设备盖、另一手处理装有玻璃器皿的托盘，属台前动手且接触玻璃器皿；可见前臂裸露=无有效衣袖覆盖，三件套不齐已确证→ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "同045：眼部防护因面部未入镜不可核；卷袖解释下仍属动手时皮肤裸露。托盘玻璃器皿未见掉落/破裂描述，不涉packaging_damage。"
+    },
+    {
+      "sample_id": "risk_110",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "白大褂者裸手在玻璃器皿间倾倒液体，为典型主动液体转移，远超006式静态持试管豁免；仅普通眼镜而非可见的密封护目镜，且无手套→两项缺失，ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "facts无滩液/洒漏描述，不成立spill_or_obstruction；active_heat=no不涉3B。"
+    },
+    {
+      "sample_id": "risk_111",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "两名白大褂者在拥挤台面裸手操作玻璃器皿，属台前主动动手，且两人均未见安全护目镜→手套+护目镜双缺，三件套不齐，ppe_missing成立（同帧多人合并为一类）。",
+      "out_of_scope": false,
+      "notes": "『拥挤台面』在facts中未描述为液体滩/正在泄漏或明确阻挡通道出口，故不追加spill_or_obstruction（5A口径）。"
+    },
+    {
+      "sample_id": "commons_170",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "柜内主动使用移液器处理管内液体，手套已戴，但可见眼部区域裸露、无护目镜亦无安全眼镜→三件套缺护目镜一项，ppe_missing成立。",
+      "out_of_scope": false,
+      "notes": "外套为蓝色而非标准白大褂存疑，但不影响已确证的护目镜缺失；生物安全柜内操作在实验室范围内，out_of_scope=false。"
+    },
+    {
+      "sample_id": "risk_154",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "白大褂+蓝手套两项齐备，仅『未见护目镜』；而镜检时眼部本就被目镜遮挡，且facts自身以『likely performing hands-on work』保留余地、来源为lead补录低分辨率联系表，不足以确证护目镜缺失→partial人审。",
+      "out_of_scope": false,
+      "notes": "显微镜调节属仪器动手而非化学品操作，处于1A台前动手口径边缘；需原始分辨率确认后再定yes/no。"
+    },
+    {
+      "sample_id": "risk_164",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": false,
+      "confidence": "medium",
+      "reason": "facts直陈白大褂+蓝手套在试管架上方使用移液器、未见护目镜、属动手操作：主动液体处理下三件套缺护目镜一项，与commons_170同一视觉模式且该模式已确证成立，故按1A应判yes。pair降为partial的理由是证据出处（lead补录联系表低分辨率），属取证质量顾虑而非视觉事实不清，不构成status降级依据。",
+      "out_of_scope": false,
+      "notes": "risk_types与pair一致（仅ppe_missing），分歧只在visual_status（partial vs yes）→按r761应转人审。若团队另有『topup低分辨率一律partial』的统一硬规则，本条可回退partial；该规则未见于r746用户确认口径。"
+    }
+  ],
+  "summary": {
+    "status": "complete",
+    "n_expected": 12,
+    "n_reviewed": 12,
+    "n_agrees_with_pair": 11,
+    "n_disagrees_with_pair": 1,
+    "disagreements": [
+      {
+        "sample_id": "risk_164",
+        "pair": { "visual_status": "partial", "risk_types": ["ppe_missing"] },
+        "rejudge": { "visual_status": "yes", "risk_types": ["ppe_missing"] },
+        "divergence": "visual_status only; risk_types identical",
+        "route_per_r761": "human_review"
+      }
+    ],
+    "rejudge_visual_status_counts": { "yes": 10, "partial": 2, "no": 0 },
+    "yes_samples": ["commons_093", "commons_100", "commons_109", "commons_356", "commons_045", "commons_047", "risk_110", "risk_111", "commons_170", "risk_164"],
+    "partial_samples": ["commons_357", "risk_154"],
+    "rejudge_risk_types_counts": { "ppe_missing": 11, "reagent_management": 1 },
+    "unused_core7": ["flammable_near_heat", "food_or_drink", "spill_or_obstruction", "packaging_damage", "container_bulging"],
+    "out_of_scope_count": 0,
+    "confidence_counts": { "high": 7, "medium": 5, "low": 0 },
+    "topup_items": ["risk_154", "risk_164"],
+    "r761_routing_preview": {
+      "all_three_agree_yes_gold_candidates": ["commons_093", "commons_100", "commons_109", "commons_356", "commons_045", "commons_047", "risk_110", "risk_111", "commons_170"],
+      "agree_but_partial_still_human_review": ["commons_357", "risk_154"],
+      "third_model_disagree_human_review": ["risk_164"],
+      "all_three_different": []
+    },
+    "not_gold_yet": true,
+    "notes": "本轮无限流（429）发生；12条全部完成，未中途中断。判定仅基于facts_text与r746用户确认口径，pair结论事后比对；未查看首筛审计、其他judge报告或金标签。"
+  }
+}

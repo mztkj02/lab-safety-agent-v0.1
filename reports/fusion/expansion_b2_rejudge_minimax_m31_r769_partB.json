@@ -1,0 +1,208 @@
+{
+  "schema": "expansion-b2-rejudge-r769-minimax-m31-partB-v1",
+  "generated_at": "2026-12-20T07:20:00+08:00",
+  "reviewer": "MiniMax M3.1 Flash (CommandCode)",
+  "role": "expansion_b2_third_model_rejudge_glm_replacement",
+  "user_authorized": true,
+  "labels_not_viewed": true,
+  "not_gold_yet": true,
+  "input_file": "D:\\XHHinfo\\tmp\\expansion_b2_rejudge_r769\\glm_b_input.json",
+  "basis": "r746 用户确认 core7 口径 + 用户7 scope；仅基于 facts_text 独立判读",
+  "reference_policy": "pair_conclusion / pair_reasons 仅作参考，可同意可不同意；本次未读取首筛、其他 judge 输出或任何标签",
+  "agrees_with_pair_definition": "strict：rejudge_visual_status 与 pair_conclusion.visual_status 相等，且 rejudge_risk_types 集合与 pair_conclusion.risk_types 集合完全相等",
+  "core7": ["ppe_missing", "reagent_management", "flammable_near_heat", "food_or_drink", "spill_or_obstruction", "packaging_damage", "container_bulging"],
+  "per_image": [
+    {
+      "sample_id": "commons_317",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["flammable_near_heat", "reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "台面两具通电底座（一具数显、一具包保温），但显示器与实际加热状态不可读→active未确认，3B的「active+独立明确易燃物+同台≤50cm」缺active要件→仅partial；同台紧邻的琥珀试剂瓶标签不可辨→按2A「远距/看不清→人审」→partial reagent_management。其余core7要素（明火、液体滩、破损、鼓胀、防护缺失、食品）均无。",
+      "out_of_scope": false,
+      "notes": "「通电+数显」不等于已确认active，保守记partial而非no；显示不可读也不构成排除易燃物。人审重点：底座是否实际加热、瓶内是否为易燃物。"
+    },
+    {
+      "sample_id": "commons_321",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "通风橱内玻璃器皿、洗瓶、锡纸包裹物与大琥珀瓶拥挤，但facts明写广角下多数容器很小、标签无法可靠评估→按2A远距看不清→人审partial reagent_management。无明火(active=no)、无可见液体滩/泄漏、无包装破损或鼓胀、无人动手→不判其他core7。",
+      "out_of_scope": false,
+      "notes": "洗瓶与锡纸包裹物属普通器皿，不另计风险；partial仅由标签可见性不足触发。"
+    },
+    {
+      "sample_id": "commons_323",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "大试剂瓶可见hazard panels（说明标签存在）但细内容文字不可靠读取→按2A「看不清→人审」→partial reagent_management。前方敞口烧杯含透明液体属敞口器皿内试剂且紧邻试剂瓶，非食品饮料→按4B不计food_or_drink（若在试剂柜按用户补充归reagent_management）；未见液体滩、阻挡或包装破损。",
+      "out_of_scope": false,
+      "notes": "标签并非确认缺失，只是分辨率不足，故partial而非no；透明液体不判食品。"
+    },
+    {
+      "sample_id": "commons_324",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "橱内已标识为危险废物暂存区（管理本身到位），但视窗后琥珀瓶与下部小杯/容器的內容与标签细节不可读→按2A「远距/看不清→人审」→partial reagent_management。无明火、无泄漏、无破损或鼓胀。",
+      "out_of_scope": false,
+      "notes": "区域标识到位不豁免「标签可见性不足」这一人审触发点。"
+    },
+    {
+      "sample_id": "commons_326",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "一排通风橱内大琥珀试剂瓶（似作库存存放）、洗瓶与小器皿，标签过远或被遮挡不可读→按2A→partial reagent_management。存放位置本身不属core7，触发点仅标签不可辨；无明火、无泄漏、无破损。",
+      "out_of_scope": false,
+      "notes": "「柜内清晰可见的无标签瓶=算」不适用：此处非清晰可见。"
+    },
+    {
+      "sample_id": "commons_331",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "Bunsen灯蓝色明火确认active，但紧邻同台的两瓶标签明确为H2SO4与HCl（无机强酸/腐蚀品，非易燃物）→3B要求的「独立明确易燃物」要件不成立→flammable_near_heat不触发；两瓶标签清晰可辨→2A不触发；未见液体滩/阻挡、包装破损或鼓胀，无食品饮料，无台前动手PPE问题→visual_status=no、risk_types为空。",
+      "out_of_scope": false,
+      "notes": "与commons_177的判别要点：此处物质身份明确且确定为非易燃，规则不可能触发，故记no（而非partial）；明火成立但缺少易燃物要件，属证据充分下的不成立。"
+    },
+    {
+      "sample_id": "commons_334",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "high",
+      "reason": "通风橱内台前动手处理小烧瓶与装置者，戴护目镜+蓝手套，但穿针织短袖+围裙、前臂裸露且明写无实验服可见→1A三件套（白大褂+护目镜+手套）缺实验服→ppe_missing成立=yes；非参观/办公/示教场景，006式豁免不适用；其余core7要素无。",
+      "out_of_scope": false,
+      "notes": "围裙与针织衫不计实验服；本条属「三件套缺一」的典型成立情形。"
+    },
+    {
+      "sample_id": "commons_335",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "白大褂者蹲下打开通风橱下柜，柜内多瓶与一大柔性风管同格，但瓶标签过小或背向，无法评估内容与状态→按2A「柜内看不清→人审」→partial reagent_management；柜内瓶与风管共格属共柜隐患但非core7类别；开柜取物非化学动手，不判ppe_missing；无明火、泄漏、破损。",
+      "out_of_scope": false,
+      "notes": "「柜内清晰可见的无标签瓶=算」不适用（标签不可辨而非确证无标签）。"
+    },
+    {
+      "sample_id": "commons_141",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "空实验室内台面/显微镜/电脑旁有若干小瓶，瓶过远以至标签是否存在、可读均无法确定→按2A「远距→人审」→partial reagent_management；无人动手→不判ppe_missing；无明火、液体滩、包装破损或鼓胀。",
+      "out_of_scope": false,
+      "notes": "标签存在性都无法确认，只能人审，不能直接记no。"
+    },
+    {
+      "sample_id": "commons_345",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "FPLC系统顶部与旁侧多个蓝色盖透明瓶，facts明写标签「absent from view or too small to verify」→属朝向/分辨率限制而非确证缺失→按2A→partial reagent_management；无明火、泄漏、包装破损或鼓胀。",
+      "out_of_scope": false,
+      "notes": "「absent from view」≠确认无标签，故partial。人审需靠近看瓶体标签。"
+    },
+    {
+      "sample_id": "commons_353",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "空HPLC房间内架上与壁柜中的瓶子标签过远或被遮挡无法核实→按2A「远距/柜内看不清→人审」→partial reagent_management；无人动手→不判ppe_missing；无明火、液体滩、包装破损或鼓胀。",
+      "out_of_scope": false,
+      "notes": "壁柜内亦适用「柜内看不清→人审」；标签未被确认缺失，故不记no。"
+    },
+    {
+      "sample_id": "commons_355",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "白大褂者坐在电脑前于色谱仪之间做数据处理，属办公/非动手实验→按1A豁免不计ppe_missing；仪器顶部几只瓶facts未提标签缺失或不可辨→不判reagent_management；左侧多根散线垂向地面，但facts未显示可见液体滩/正在泄漏，也未显示明确阻挡通道或出口→按5A不成立→visual_status=no、risk_types为空。",
+      "out_of_scope": false,
+      "notes": "散线属绊倒隐患但未满足5A「明确阻挡通道/出口」要件，仅作人审提示；无明火、无破损/鼓胀。"
+    },
+    {
+      "sample_id": "risk_124",
+      "rejudge_visual_status": "no",
+      "rejudge_risk_types": [],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "举白鼠属示教场景→按1A「参观/办公/示教豁免」，近旁围观学生属参观者豁免；操作者已穿一次性隔离衣、发帽并戴蓝手套，且非化学试剂台前操作→不计ppe_missing；facts未出现液体滩、泄漏、包装破损、鼓胀或食品→no、risk_types为空。",
+      "out_of_scope": false,
+      "notes": "另一种更严读法：操作者本人系活体动物动手且明确未见护目镜→可记partial ppe_missing；按r746示教豁免字面（操作者为示教方、观众为参观者、已有一件式隔离衣+手套）取no，与pair一致。"
+    },
+    {
+      "sample_id": "risk_136",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "数名蓝隔离衣+发帽工人操作分析仪器台；前景坐姿者「appears to handle a small item without clearly visible gloves or protective eyewear」，且facts明写hands are small in the frame→手套/护目镜的有无证据不足→按「看不清→人审」记partial ppe_missing，不能确证缺失。",
+      "out_of_scope": false,
+      "notes": "蓝隔离衣+发帽属洁净/无菌场景常规装束，不能据此反推缺件；结论系证据不足而非确证违规。"
+    },
+    {
+      "sample_id": "commons_177",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["flammable_near_heat"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "金属灯明火确认active=true，且多个一次性塑料培养皿（部分敞开）紧邻明火、无隔挡→满足3B的active与邻近要件；但皿为一次性塑料（普通可燃物）且内容物不明，不构成「独立明确易燃物」→要件未完全满足→partial flammable_near_heat待人审。",
+      "out_of_scope": false,
+      "notes": "与#6 commons_331的判别要点：331物质身份明确非易燃→规则不可能触发记no；177塑料材质与内容物不明→partial。人审需确认皿内是否有易燃培养介质/溶剂。"
+    },
+    {
+      "sample_id": "commons_293",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": "medium",
+      "reason": "玻璃门柜内密排多只老化试剂瓶，多数标签小、褪色或隔玻璃不可辨→按2A「柜内/隔玻璃看不清→人审」→partial reagent_management；底架一只塑料袋无破损或鼓胀证据→不计packaging_damage与container_bulging；无明火、泄漏。",
+      "out_of_scope": false,
+      "notes": "topic_query为fire extinguisher与画面内容不符，但触发项仍属core7 reagent_management，故out_of_scope=false；若人审认为老化收藏陈列属教学展示类，可考虑改为out_of_scope。"
+    },
+    {
+      "sample_id": "risk_163",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": "low",
+      "reason": "白大褂+蓝手套者抬手操作头顶管线/设备，facts明写未见护目镜→护目镜缺失可观察；但操作对象（管路/设备）不明、是否属「台前动手」的化学操作存疑，且本条为Lead补录（topup_by_lead=true）证据置信低→保守记partial ppe_missing待人审，不足记yes。",
+      "out_of_scope": false,
+      "notes": "若人审确认系管路化学操作且确无护目镜，可升为yes ppe_missing；本条置信低，建议优先人审。"
+    }
+  ],
+  "summary": {
+    "status": "complete",
+    "reviewed_so_far": 17,
+    "total": 17,
+    "agree_with_pair": 17,
+    "disagree_with_pair": 0,
+    "visual_status_distribution": {"yes": 1, "partial": 13, "no": 3},
+    "risk_type_counts": {
+      "ppe_missing": 3,
+      "reagent_management": 10,
+      "flammable_near_heat": 2,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    },
+    "items_with_no_risk_types": ["commons_331", "commons_355", "risk_124"],
+    "out_of_scope_true": 0,
+    "confidence_distribution": {"high": 2, "medium": 14, "low": 1},
+    "agreement_note": "17条全部与pair结论严格一致（status相等且risk_types集合相等），0反对；其中3条本可另读为partial的边界项（commons_331记no、risk_124记no、risk_163记partial）已在notes中写明备选读法。",
+    "not_gold_yet": true
+  }
+}

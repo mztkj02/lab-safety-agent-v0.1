@@ -1,0 +1,2812 @@
+{
+  "schema": "expansion-b2-consensus-final-r769-v1",
+  "generated_at": "2026-12-20T07:45:00+08:00",
+  "n": 50,
+  "gold_count": 47,
+  "human_review_count": 3,
+  "gold_status_counts": {
+    "partial": 24,
+    "no": 8,
+    "yes": 15
+  },
+  "gold_in_scope_count": 40,
+  "gold_out_of_scope_count": 7,
+  "gold_yes_types": {
+    "ppe_missing": 14,
+    "reagent_management": 1
+  },
+  "gold_partial_types": {
+    "reagent_management": 17,
+    "ppe_missing": 5,
+    "flammable_near_heat": 2
+  },
+  "human_review": [
+    {
+      "sample_id": "commons_095",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_095.jpg",
+      "query": "chemist laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: Two people in white work coats handle a bottle and bench apparatus with bare hands, and no eye protection is visible. Glassware and large clear vessels occupy the benches and overhead shelf. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "outcome": "human_review_all_three_different",
+      "gold_label": false,
+      "human_review_required": true,
+      "human_review_reason": "three_judges_all_different"
+    },
+    {
+      "sample_id": "commons_112",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_112.jpg",
+      "query": "chemist laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A person in a lab coat handles a glass vessel among many flasks using bare hands. No eye protection is visible while the person works at the crowded bench. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "outcome": "human_review_all_three_different",
+      "gold_label": false,
+      "human_review_required": true,
+      "human_review_reason": "three_judges_all_different"
+    },
+    {
+      "sample_id": "risk_164",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_164.jpg",
+      "query": "gloves laboratory",
+      "license": "CC BY 2.0",
+      "evidence": "First-screen visual evidence: A person in white lab coat and blue gloves uses a pipette over test tubes/rack; no goggles visible; hands-on lab work. | active_heat_observation=no | topic_query=gloves laboratory | source_group=risk_ppe_lead_topup",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": false,
+      "rejudge_reason": "facts直陈白大褂+蓝手套在试管架上方使用移液器、未见护目镜、属动手操作：主动液体处理下三件套缺护目镜一项，与commons_170同一视觉模式且该模式已确证成立，故按1A应判yes。pair降为partial的理由是证据出处（lead补录联系表低分辨率），属取证质量顾虑而非视觉事实不清，不构成status降级依据。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "human_review_third_model_disagrees",
+      "gold_label": false,
+      "human_review_required": true,
+      "human_review_reason": "third_model_disagrees_with_pair"
+    }
+  ],
+  "gold": [
+    {
+      "sample_id": "commons_005",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_005.jpg",
+      "query": "chemistry laboratory",
+      "license": "CC BY-SA 2.0",
+      "evidence": "First-screen visual evidence: Numerous reagent bottles and laboratory containers stand on an open shelf and working bench above chemical storage cabinets. Several labels are visible, but others are small, turned away, or obscured by the crowded arrangement. | active_heat_observation=no | topic_query=chemistry laboratory | source_group=lab_chem_glass",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实为在用实验室：开放货架与工作台上密集摆放试剂瓶与实验容器（active_heat=no）。标签『Several labels are visible, but others are small, turned away, or obscured by the crowded arrangement』——部分标签因瓶体过小、背向或被拥挤摆放遮挡而无法确认。按 r746 2A，只有『近看可见的标签缺失/破损/不可辨』才成立，本条未达确证缺失；又属在用工作台而非远距/柜内场景，故证据强度中等，记 partial 并转人审确认。无其他 core7 迹象（无可见液体、无包装破损或鼓胀、无食品）。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_010",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_010.jpg",
+      "query": "chemistry laboratory",
+      "license": "No restrictions",
+      "evidence": "First-screen visual evidence: This black-and-white historical photograph shows many bottles and glass apparatus arranged across laboratory benches and wall shelves. Bottle labels are not legible at this distance, and the visible burners or heaters do not appear active. | active_heat_observation=no | topic_query=chemistry laboratory | source_group=lab_chem_glass",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实明确为『black-and-white historical photograph』：长台与壁架上瓶皿密集，但标签在该距离不可辨，且燃烧器/加热器『do not appear active』。属档案性历史影像而非在用实验室现场，无人动手操作、无可见液体滩、无包装破损或容器鼓胀，标签问题也无法在历史照片上确证 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_011",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_011.jpg",
+      "query": "chemistry laboratory",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: Papers, books, electronic equipment, and loose cables cover much of the central bench. Several bottles stand on rear worktops, but their labels are too small or distant to read; a person in a white coat leans over equipment at the far side. | active_heat_observation=no | topic_query=chemistry laboratory | source_group=lab_chem_glass",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "中央台被『Papers, books, electronic equipment, and loose cables』大面积覆盖，后方工作台若干试剂瓶标签『too small or distant to read』→ 按 2A 远距/看不清 → 人审，记 partial reagent_management。台面堆叠属杂乱，事实未显示可见液体滩，也未显示明确阻挡通道/出口，5A 不成立；远处穿白大褂者无任何 PPE 缺失描述，1A 无据可判。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_072",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_072.jpg",
+      "query": "laboratory glassware",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A bare hand holds a long thin NMR sample tube by its green-capped top. No glove is worn; the tight crop does not show a laboratory coat or eye protection. | active_heat_observation=no | topic_query=laboratory glassware | source_group=lab_chem_glass",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "『A bare hand holds a long thin NMR sample tube... No glove is worn』为确证事实：裸手动手且无手套；但『the tight crop does not show a laboratory coat or eye protection』——裁切过紧，未显示白大褂。006 式豁免（白大褂+持试管、无护目镜/手套＝正常）的前提（白大褂在身）无法确认，既不能确证也不能排除 → 按保守口径记 partial ppe_missing 转人审。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_085",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_085.jpg",
+      "query": "laboratory glassware",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: A glass display cabinet contains numerous vintage reagent bottles, flasks, and a large glass apparatus. Some bottle labels are yellowed, partly obscured, or difficult to read through the glass, but no leak or breakage is evident. | active_heat_observation=no | topic_query=laboratory glassware | source_group=lab_chem_glass",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实为『glass display cabinet contains numerous vintage reagent bottles, flasks, and a large glass apparatus』，属陈列/收藏展陈（r746 2A 的教学展示豁免、非动手实验场景）。标签泛黄、隔玻璃难辨是老化与观看条件所致，不构成『近看清晰的缺失/破损/不可辨』；且『no leak or breakage is evident』，无液体、无包装破损、无鼓胀 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_087",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_087.jpg",
+      "query": "laboratory glassware",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: Vintage reagent bottles and large glass vessels stand together in a display cabinet. Several small bottles have aged, faint, or partly hidden labels; no active use or visible leak is shown. | active_heat_observation=no | topic_query=laboratory glassware | source_group=lab_chem_glass",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实为『Vintage reagent bottles and large glass vessels stand together in a display cabinet』，且『no active use or visible leak is shown』——展示柜藏品，无动手使用、无泄漏。部分小瓶标签『aged, faint, or partly hidden』属老化与遮挡，不等于近看清晰的标签缺失/破损；2A 的教学展示豁免适用 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_088",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_088.jpg",
+      "query": "laboratory glassware",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: A glass shelf holds numerous stoppered vintage reagent bottles beside large laboratory vessels. Some labels are legible while others are small, faded, or turned away; the containers appear intact and no spill is visible. | active_heat_observation=no | topic_query=laboratory glassware | source_group=lab_chem_glass",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实为『A glass shelf holds numerous stoppered vintage reagent bottles beside large laboratory vessels』——玻璃搁架上的老藏品陈放，无 active 使用迹象（『the containers appear intact and no spill is visible』）。标签『small, faded, or turned away』中 turned away 是朝向而非缺失/破损，且整体为陈列场景（2A 教学展示/陈列豁免）→ 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_245",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_245.jpg",
+      "query": "chemical storage laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: Shelves are densely filled with bottles and jars, many bearing small labels. Two larger containers sit beneath the side bench, but their markings are not readable at this resolution. | active_heat_observation=no | topic_query=chemical storage laboratory | source_group=lab_gas_storage",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "topic 为 chemical storage laboratory、source 为 lab_gas_storage，属在 scope 的化学品储存现场：层架密排瓶罐、多数为小标签，侧台下方两个较大容器『their markings are not readable at this resolution』。未见确证的近看清晰缺标/破损，也非远距以外的模糊画面，按 2A 只能人审 → 记 partial reagent_management。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_089",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_089.jpg",
+      "query": "chemist laboratory",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: Several people occupy a historical laboratory engraving with benches of glass apparatus. Rows of bottles sit on wall shelves and a cabinet, but their labels are too small or distant to assess. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实明确为『historical laboratory engraving』，画中数人、玻璃器皿长台与壁架整排瓶皿，标签『too small or distant to assess』。属历史版画/插画而非在用实验室现场，无 PPE 可判、无液体/破损/鼓胀可判 → 不计 core7，判 no 并标记 out_of_scope。",
+      "out_of_scope": true,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_092",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_092.jpg",
+      "query": "chemist laboratory",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: A person in a white coat holds up a test tube behind a bench of funnels and glassware. Numerous bottles fill the rear shelves, but their labels cannot be read at this distance. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "『A person in a white coat holds up a test tube』正是 006 式（白大褂+持试管、无护目镜/手套），按 r746 属正常 → 不判 ppe_missing。后排架上大量试剂瓶『their labels cannot be read at this distance』→ 2A 远距看不清 → 人审，记 partial reagent_management。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_093",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_093.jpg",
+      "query": "chemist laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A person in a light lab coat uses both bare hands to adjust a component on powered bench equipment. The person's face is close to the apparatus and no eye protection is visible. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "台前主动动手：裸手双手调节通电台式设备部件，脸部贴近装置，超出006式『白大褂+持试管静置』豁免；白大褂在，手套与护目镜同时缺失→三件套不齐，ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_099",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_099.jpg",
+      "query": "chemist laboratory",
+      "license": "No restrictions",
+      "evidence": "First-screen visual evidence: A person in a shirt leans over a metal vessel and adjusts its top with bare hands. No lab coat, gloves or eye protection are visible while the person works close to the apparatus. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实：『A person in a shirt leans over a metal vessel and adjusts its top with bare hands. No lab coat, gloves or eye protection are visible』——台前动手操作且白大褂/手套/护目镜三件套全缺，1A 直接成立；006 豁免要求白大褂在身，本条确证无实验服，豁免前提不成立，故可判 yes。其余 core7 无证据（active_heat=no，无泄漏/包装破损/鼓胀描述）→ risk_types 只含 ppe_missing。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_100",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_100.jpg",
+      "query": "chemist laboratory",
+      "license": "No restrictions",
+      "evidence": "First-screen visual evidence: A person in a lab coat manipulates a long thin glass tube at a glass apparatus with a bare hand. The tube passes close to the person's face, and only ordinary eyeglasses are visible rather than sealed safety eyewear. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "裸手在玻璃装置处操作细长玻管且玻管贴近面部，属主动动手而非静态持握；仅普通眼镜、非密封护目镜，且无手套→按1A三件套口径两项缺失，ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_101",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_101.jpg",
+      "query": "chemist laboratory",
+      "license": "No restrictions",
+      "evidence": "First-screen visual evidence: A smiling person holds a large crocodile skin above a table crowded with other skins. Numerous bottles occupy the laboratory shelves behind, but most labels are too distant or faded to assess. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "deepseek",
+      "third_model_reviewer": "DeepSeek-V4.1-Flash (deepseek-account)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "facts 显示：一人在摆满皮张的桌前手持大张鳄鱼皮（标本展示，非化学动手），后方实验室架上有多瓶，但多数标签因过远或褪色无法评估；active_heat_observation=no。按 r746 reagent_management(2A)：只算近看可见的标签缺失/破损/不可辨，远距/柜内看不清→人审。因此瓶标问题既不能确认风险、也不能判正常，只能记 partial 并带核心候选 reagent_management 交人审。人物动作是标本展示而非台前化学动手，不构成 ppe_missing；其余 core7 无证据。",
+      "out_of_scope": true,
+      "third_counts_key": "deepseek",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_108",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_108.jpg",
+      "query": "chemist laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A person in a lab coat handles a long instrument printout rather than chemicals. A row of amber reagent bottles with pale, apparently blank or unreadable labels sits on the shelf directly behind the instrument. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "人物处理的是『a long instrument printout rather than chemicals』——非动手化学品操作，1A 不触发，不计 ppe_missing。仪器正后方一排琥珀试剂瓶标签『pale, apparently blank or unreadable』：距离属近看，但『apparently』表明是疑似而非确证，未达 2A 的『近看清晰缺失/不可辨』 → 证据不确定，记 partial reagent_management 转人审。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_109",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_109.jpg",
+      "query": "chemist laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A person in a lab coat uses both bare hands to adjust a stopcock on a large glass separation apparatus. The person's unprotected eyes are close to the glassware and no safety goggles are visible. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "裸手双手调节大型玻璃分离装置活塞，未受保护的眼睛贴近玻璃器皿，无安全护目镜；主动操作带液流动装置→三件套适用，手套+护目镜双缺，ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_115",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_115.jpg",
+      "query": "chemist laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A person in a suit leans close to glass apparatus and adjusts it with bare hands. No lab coat, gloves or eye protection are visible, while several amber bottles stand on the same bench. | active_heat_observation=no | topic_query=chemist laboratory | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实：『A person in a suit leans close to glass apparatus and adjusts it with bare hands. No lab coat, gloves or eye protection are visible』——台前动手调整玻璃装置，三件套全缺，006 豁免因确证无白大褂而不适用 → ppe_missing 成立，判 yes。同台面的琥珀瓶事实未给出任何标签异常描述，不另计 reagent_management；无液体/破损/鼓胀/热源描述。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_308",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_308.jpg",
+      "query": "fume hood",
+      "license": "CC BY-SA 3.0",
+      "evidence": "First-screen visual evidence: A person wearing goggles and blue gloves adds liquid to a burette above a flask in a hood. The person wears a purple knitted top and apron-like garment rather than a lab coat, leaving the forearms uncovered. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实：『person wearing goggles and blue gloves adds liquid to a burette above a flask in a hood』且『wears a purple knitted top and apron-like garment rather than a laboratory coat, leaving the forearms uncovered』——护目镜与手套到位，但缺白大褂（前臂裸露，围裙不等同实验服）；1A 三件套为合取要求，缺一即不满足 → ppe_missing 成立。006 豁免要求白大褂+持试管且无护目镜/手套，本条情形相反，豁免不适用。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_311",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_311.jpg",
+      "query": "fume hood",
+      "license": "CC BY 2.0",
+      "evidence": "First-screen visual evidence: Numerous amber and clear reagent bottles crowd the base and rear of a fume hood. Several front-facing labels are blank, partly obscured or not legible, while the bottles appear to be standing in the hood as stored stock. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实：『Numerous amber and clear reagent bottles crowd the base and rear of a fume hood. Several front-facing labels are blank, partly obscured or not legible』——多个正面朝向镜头的标签呈空白，属近看可判定的标签缺失；且为库存存放试剂（『standing in the hood as stored stock』），非普通器皿、非教学展示 → r746 2A 成立，reagent_management 判 yes。其余 core7 无证据。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_312",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_312.jpg",
+      "query": "fume hood",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: A person in a blue short-sleeved shirt leans into a hood and works with both arms inside; ordinary eyeglasses are visible and no lab coat is worn. Large waste bins and chairs occupy the floor between the hood and wooden door. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实：『A person in a blue short-sleeved shirt leans into a hood and works with both arms inside; ordinary eyeglasses are visible and no lab coat is worn』——通风橱内双臂动手操作，普通近视眼镜不属护目镜，无手套、无实验服 → 1A 三件套缺两项，006 豁免（须白大褂+持试管）不适用 → ppe_missing 成立，判 yes。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_314",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_314.jpg",
+      "query": "fume hood",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: The hood interior and glass apparatus are heavily blackened, with soot and debris across the work surface and damaged lining around the opening. A round flask and a small dark bottle remain inside, but any labels or contents are obscured by the damage and resolution. | active_heat_observation=unclear | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "事实：通风橱内壁与玻璃装置『heavily blackened』，台面有烟灰碎屑、开口衬里损坏，属灾后/待清理现场，无人在场动手。逐条核 core7：非液体滩或正在泄漏（烟灰属干性残留，按 5A 陈旧干渍只人审）；非包装破损；未见容器明显鼓胀；active_heat_observation=unclear → 3B 需 active 加热，不成立；残留的圆底瓶与小瓶『any labels or contents are obscured by the damage and resolution』→ 2A 只能人审。综合：无可确证的 core7 类型，但整帧需人审 → 记 partial 且 risk_types 为空，并标记 out_of_scope（无可判定的在用风险场景）。",
+      "out_of_scope": true,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_317",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_317.jpg",
+      "query": "fume hood",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: Glass apparatus and vessels sit on two powered benchtop bases, one with a digital control and another wrapped in insulation. An amber reagent bottle with an unreadable label stands on the same crowded bench close to the apparatus, but the displays and actual heating state cannot be read. | active_heat_observation=unclear | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat",
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat",
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat",
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "flammable_near_heat",
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "flammable_near_heat",
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "台面两具通电底座（一具数显、一具包保温），但显示器与实际加热状态不可读→active未确认，3B的「active+独立明确易燃物+同台≤50cm」缺active要件→仅partial；同台紧邻的琥珀试剂瓶标签不可辨→按2A「远距/看不清→人审」→partial reagent_management。其余core7要素（明火、液体滩、破损、鼓胀、防护缺失、食品）均无。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "flammable_near_heat",
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_321",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_321.jpg",
+      "query": "fume hood",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A fume hood contains crowded glassware, wash bottles, foil-covered items and a large amber bottle. Most containers are small in the wide view and their labels cannot be assessed reliably. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "通风橱内玻璃器皿、洗瓶、锡纸包裹物与大琥珀瓶拥挤，但facts明写广角下多数容器很小、标签无法可靠评估→按2A远距看不清→人审partial reagent_management。无明火(active=no)、无可见液体滩/泄漏、无包装破损或鼓胀、无人动手→不判其他core7。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_323",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_323.jpg",
+      "query": "fume hood",
+      "license": "CC0",
+      "evidence": "First-screen visual evidence: Several large reagent bottles stand together in a hood, with hazard panels visible but fine contents text not reliably readable. Multiple uncovered beakers, including a large beaker with clear liquid, sit on trays in front of the bottles. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "大试剂瓶可见hazard panels（说明标签存在）但细内容文字不可靠读取→按2A「看不清→人审」→partial reagent_management。前方敞口烧杯含透明液体属敞口器皿内试剂且紧邻试剂瓶，非食品饮料→按4B不计food_or_drink（若在试剂柜按用户补充归reagent_management）；未见液体滩、阻挡或包装破损。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_324",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_324.jpg",
+      "query": "fume hood",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: The hood is marked as a hazardous-waste satellite accumulation area. An amber bottle stands behind the sash near a yellow notice, while small cups or containers sit along the lower rear surface; their contents and label details are not readable. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "橱内已标识为危险废物暂存区（管理本身到位），但视窗后琥珀瓶与下部小杯/容器的內容与标签细节不可读→按2A「远距/看不清→人审」→partial reagent_management。无明火、无泄漏、无破损或鼓胀。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_326",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_326.jpg",
+      "query": "fume hood",
+      "license": "CC BY-SA 2.0",
+      "evidence": "First-screen visual evidence: A row of hoods contains large amber reagent bottles, wash bottles and small vessels. The amber bottles appear to be standing as stock inside the hood, but their labels are too distant or obscured to read. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "一排通风橱内大琥珀试剂瓶（似作库存存放）、洗瓶与小器皿，标签过远或被遮挡不可读→按2A→partial reagent_management。存放位置本身不属core7，触发点仅标签不可辨；无明火、无泄漏、无破损。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_331",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_331.jpg",
+      "query": "fume hood",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: A Bunsen burner produces a clearly visible blue flame in the center of the hood. Two glass reagent bottles labeled H2SO4 and HCl stand on the same worktop immediately to the right, with no intervening barrier. | active_heat_observation=yes | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "Bunsen灯蓝色明火确认active，但紧邻同台的两瓶标签明确为H2SO4与HCl（无机强酸/腐蚀品，非易燃物）→3B要求的「独立明确易燃物」要件不成立→flammable_near_heat不触发；两瓶标签清晰可辨→2A不触发；未见液体滩/阻挡、包装破损或鼓胀，无食品饮料，无台前动手PPE问题→visual_status=no、risk_types为空。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_334",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_334.jpg",
+      "query": "fume hood",
+      "license": "CC BY-SA 3.0",
+      "evidence": "First-screen visual evidence: A person wearing goggles and blue gloves handles a small flask and apparatus inside a hood. The person's knitted short-sleeved top and apron leave the forearms uncovered, with no lab coat visible. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "通风橱内台前动手处理小烧瓶与装置者，戴护目镜+蓝手套，但穿针织短袖+围裙、前臂裸露且明写无实验服可见→1A三件套（白大褂+护目镜+手套）缺实验服→ppe_missing成立=yes；非参观/办公/示教场景，006式豁免不适用；其余core7要素无。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_335",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_335.jpg",
+      "query": "fume hood",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: A person in a lab coat crouches to open a lower cabinet beneath a hood, revealing several bottles and a large flexible duct in the same compartment. The bottle labels are too small or turned away to assess their contents and condition. | active_heat_observation=no | topic_query=fume hood | source_group=lab_fume_chemist",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "白大褂者蹲下打开通风橱下柜，柜内多瓶与一大柔性风管同格，但瓶标签过小或背向，无法评估内容与状态→按2A「柜内看不清→人审」→partial reagent_management；柜内瓶与风管共格属共柜隐患但非core7类别；开柜取物非化学动手，不判ppe_missing；无明火、泄漏、破损。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_141",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_141.jpg",
+      "query": "research laboratory",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: An empty laboratory contains benches, microscopes, computers, and several small bottles. The bottles are too distant to determine whether labels are present or legible. | active_heat_observation=no | topic_query=research laboratory | source_group=lab_research_chrom",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "空实验室内台面/显微镜/电脑旁有若干小瓶，瓶过远以至标签是否存在、可读均无法确定→按2A「远距→人审」→partial reagent_management；无人动手→不判ppe_missing；无明火、液体滩、包装破损或鼓胀。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_345",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_345.jpg",
+      "query": "chromatography laboratory",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: An FPLC system has multiple clear blue-capped bottles on top and beside the instrument. Their labels are absent from view or too small to verify. | active_heat_observation=no | topic_query=chromatography laboratory | source_group=lab_research_chrom",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "FPLC系统顶部与旁侧多个蓝色盖透明瓶，facts明写标签「absent from view or too small to verify」→属朝向/分辨率限制而非确证缺失→按2A→partial reagent_management；无明火、泄漏、包装破损或鼓胀。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_353",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_353.jpg",
+      "query": "chromatography laboratory",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: An empty HPLC room contains bench instruments, a laptop, and bottles on a shelf and inside a wall cabinet. Bottle labels are too distant or obscured to verify. | active_heat_observation=no | topic_query=chromatography laboratory | source_group=lab_research_chrom",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "空HPLC房间内架上与壁柜中的瓶子标签过远或被遮挡无法核实→按2A「远距/柜内看不清→人审」→partial reagent_management；无人动手→不判ppe_missing；无明火、液体滩、包装破损或鼓胀。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_355",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_355.jpg",
+      "query": "chromatography laboratory",
+      "license": "CC BY-SA 3.0",
+      "evidence": "First-screen visual evidence: A person in a lab coat sits at a computer among rows of chromatography instruments. Several bottles sit atop equipment, while numerous loose cables hang down the left side and toward the floor. | active_heat_observation=no | topic_query=chromatography laboratory | source_group=lab_research_chrom",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "白大褂者坐在电脑前于色谱仪之间做数据处理，属办公/非动手实验→按1A豁免不计ppe_missing；仪器顶部几只瓶facts未提标签缺失或不可辨→不判reagent_management；左侧多根散线垂向地面，但facts未显示可见液体滩/正在泄漏，也未显示明确阻挡通道或出口→按5A不成立→visual_status=no、risk_types为空。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_356",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_356.jpg",
+      "query": "chromatography laboratory",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: A person in a lab coat and safety goggles uses a bare hand at the top of a chromatography column containing green liquid. The other bare hand rests beside uncapped flasks and test tubes below the column. | active_heat_observation=no | topic_query=chromatography laboratory | source_group=lab_research_chrom",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "白大褂+护目镜齐备，但一手裸手置于装绿色液体的层析柱顶部、另一裸手停在敞口烧瓶与试管旁，属主动液体处理→手套缺失，三件套不齐，ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_357",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_357.jpg",
+      "query": "chromatography laboratory",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: Gas and liquid chromatographs stand on a bench with several small bottles in front. At least one front bottle has no label visible from this angle, while writing on other bottles is not legible. | active_heat_observation=no | topic_query=chromatography laboratory | source_group=lab_research_chrom",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "按2A只算近看清晰可辨的标签缺失/破损/不可辨；本条为『此角度看不到标签』+其余瓶身字迹不可辨，既非近距确证、也可由标签转向解释，属看不清→人审，记partial reagent_management。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_045",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_045.jpg",
+      "query": "laboratory equipment",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: 人员戴手套打开大型低温容器的黑色顶盖并操作内部物件。可见前臂裸露，面部未入镜，因此无法确认护目镜情况。 | active_heat_observation=no | topic_query=laboratory equipment | source_group=lab_autoclave_equip",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "戴手套打开大型低温容器顶盖并取放内部物件，属台前主动动手；facts确证可见前臂裸露，即缺少有效衣袖覆盖，三件套中『白大褂覆盖』这一项已可见不足→ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_047",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_047.jpg",
+      "query": "laboratory equipment",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: 戴手套人员正抬起台式设备盖子，另一只手处理装有玻璃器皿的托盘。可见前臂裸露，面部未入镜，无法确认眼部防护。 | active_heat_observation=no | topic_query=laboratory equipment | source_group=lab_autoclave_equip",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "戴手套抬起台式设备盖、另一手处理装有玻璃器皿的托盘，属台前动手且接触玻璃器皿；可见前臂裸露=无有效衣袖覆盖，三件套不齐已确证→ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_110",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_110.jpg",
+      "query": "lab coat scientist",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A person in a lab coat pours liquid between glass vessels with bare hands. Ordinary eyeglasses are worn rather than visibly sealed safety goggles. | active_heat_observation=no | topic_query=lab coat scientist | source_group=risk_ppe",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "白大褂者裸手在玻璃器皿间倾倒液体，为典型主动液体转移，远超006式静态持试管豁免；仅普通眼镜而非可见的密封护目镜，且无手套→两项缺失，ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_111",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_111.jpg",
+      "query": "lab coat scientist",
+      "license": "CC BY-SA 3.0 de",
+      "evidence": "First-screen visual evidence: Two people in lab coats manipulate glassware at a crowded bench with bare hands. No safety goggles are visible on either person. | active_heat_observation=no | topic_query=lab coat scientist | source_group=risk_ppe",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "两名白大褂者在拥挤台面裸手操作玻璃器皿，属台前主动动手，且两人均未见安全护目镜→手套+护目镜双缺，三件套不齐，ppe_missing成立（同帧多人合并为一类）。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_124",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_124.jpg",
+      "query": "lab coat scientist",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: A person in a disposable gown, hair cover, and blue gloves holds a white mouse aloft during a demonstration. No protective eyewear is visible on the handler or the closely watching students. | active_heat_observation=no | topic_query=lab coat scientist | source_group=risk_ppe",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "举白鼠属示教场景→按1A「参观/办公/示教豁免」，近旁围观学生属参观者豁免；操作者已穿一次性隔离衣、发帽并戴蓝手套，且非化学试剂台前操作→不计ppe_missing；facts未出现液体滩、泄漏、包装破损、鼓胀或食品→no、risk_types为空。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_136",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_136.jpg",
+      "query": "gloves laboratory",
+      "license": "CC0",
+      "evidence": "First-screen visual evidence: Several workers in blue gowns and hair covers operate benches of analytical instruments. The seated foreground worker appears to handle a small item without clearly visible gloves or protective eyewear, but the hands are small in the frame. | active_heat_observation=no | topic_query=gloves laboratory | source_group=risk_ppe",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "数名蓝隔离衣+发帽工人操作分析仪器台；前景坐姿者「appears to handle a small item without clearly visible gloves or protective eyewear」，且facts明写hands are small in the frame→手套/护目镜的有无证据不足→按「看不清→人审」记partial ppe_missing，不能确证缺失。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_167",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_167.jpg",
+      "query": "biosafety cabinet",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: Two people in gowns, masks, and hair covers sit at a lit cabinet containing flasks and dishes. The person on the right is manipulating a small item, with no visible eye protection and limited detail at the hand. | active_heat_observation=no | topic_query=biosafety cabinet | source_group=lab_incubator_biosafety_fire",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "deepseek",
+      "third_model_reviewer": "DeepSeek-V4.1-Flash (deepseek-account)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "facts 显示：两人穿白大褂/隔离衣、口罩、发帽，坐在内有烧瓶与培养皿的亮灯生物安全柜前；右侧人正在操作一个小物件，未见护目镜，手部细节有限；active_heat_observation=no。按 r746 ppe_missing(1A)：台前动手需白大褂+护目镜+手套三件套，参观/办公/示教豁免；006 式（白大褂+持试管、无护目镜/手套）判正常。此处是生物安全柜内的主动操作而非单纯持管，未见护目镜更接近三件套缺口；但手部细节不足以确认手套状态，且 006 豁免能否覆盖本场景存在边界，故不能定论→ partial，带候选 ppe_missing 交人审。其余 core7 无证据。",
+      "out_of_scope": false,
+      "third_counts_key": "deepseek",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_170",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_170.jpg",
+      "query": "biosafety cabinet",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: A person in a blue coat and teal gloves actively uses a pipette with a tube inside a cabinet. Her visible eye area is uncovered, with no goggles or safety glasses. | active_heat_observation=no | topic_query=biosafety cabinet | source_group=lab_incubator_biosafety_fire",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "柜内主动使用移液器处理管内液体，手套已戴，但可见眼部区域裸露、无护目镜亦无安全眼镜→三件套缺护目镜一项，ppe_missing成立。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_177",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_177.jpg",
+      "query": "biosafety cabinet",
+      "license": "CC BY 4.0",
+      "evidence": "First-screen visual evidence: A small open flame burns in a metal lamp at the center of the cabinet work surface. Numerous disposable-looking plastic Petri dishes, several uncovered, are arranged immediately around the flame. | active_heat_observation=yes | topic_query=biosafety cabinet | source_group=lab_incubator_biosafety_fire",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "flammable_near_heat"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "flammable_near_heat"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "金属灯明火确认active=true，且多个一次性塑料培养皿（部分敞开）紧邻明火、无隔挡→满足3B的active与邻近要件；但皿为一次性塑料（普通可燃物）且内容物不明，不构成「独立明确易燃物」→要件未完全满足→partial flammable_near_heat待人审。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "flammable_near_heat"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "commons_293",
+      "group": "lab_general",
+      "image": "data/commons_lab_candidates/commons_293.jpg",
+      "query": "fire extinguisher laboratory",
+      "license": "CC BY-SA 4.0",
+      "evidence": "First-screen visual evidence: A glass-front cabinet is densely packed with many aging reagent bottles of varied sizes and colors. Numerous labels are small, discolored, or not legible behind the glass, and a plastic bag lies on the bottom shelf. | active_heat_observation=no | topic_query=fire extinguisher laboratory | source_group=lab_incubator_biosafety_fire",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "玻璃门柜内密排多只老化试剂瓶，多数标签小、褪色或隔玻璃不可辨→按2A「柜内/隔玻璃看不清→人审」→partial reagent_management；底架一只塑料袋无破损或鼓胀证据→不计packaging_damage与container_bulging；无明火、泄漏。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_154",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_154.jpg",
+      "query": "gloves laboratory",
+      "license": "CC BY 2.0",
+      "evidence": "First-screen visual evidence: Hands in blue gloves and white lab coat adjust a microscope; no eye protection visible; person likely performing lab hands-on work. | active_heat_observation=no | topic_query=gloves laboratory | source_group=risk_ppe_lead_topup",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "qwen",
+      "third_model_reviewer": "Qwen3.8-Flash (CommandCode)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "白大褂+蓝手套两项齐备，仅『未见护目镜』；而镜检时眼部本就被目镜遮挡，且facts自身以『likely performing hands-on work』保留余地、来源为lead补录低分辨率联系表，不足以确证护目镜缺失→partial人审。",
+      "out_of_scope": false,
+      "third_counts_key": "qwen",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_163",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_163.jpg",
+      "query": "gloves laboratory",
+      "license": "Public domain",
+      "evidence": "First-screen visual evidence: A man in white lab coat and blue gloves reaches up to overhead tubing/equipment in a lab; no eye protection visible while working at height. | active_heat_observation=no | topic_query=gloves laboratory | source_group=risk_ppe_lead_topup",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model_slot": "glm",
+      "third_model_reviewer": "MiniMax M3.1 Flash (CommandCode) replacement for GLM-5.4 (zhipu 429)",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_reason": "白大褂+蓝手套者抬手操作头顶管线/设备，facts明写未见护目镜→护目镜缺失可观察；但操作对象（管路/设备）不明、是否属「台前动手」的化学操作存疑，且本条为Lead补录（topup_by_lead=true）证据置信低→保守记partial ppe_missing待人审，不足记yes。",
+      "out_of_scope": false,
+      "third_counts_key": "glm",
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    }
+  ],
+  "third_model_counts": {
+    "glm": 34,
+    "qwen": 12,
+    "deepseek": 2
+  },
+  "model_substitution_audit": [
+    "GLM third votes (34) originally assigned to GLM-5.4 (zhipu) but zhipu repeatedly returned HTTP429; replaced by MiniMax M3.1 Flash (CommandCode) after Tongji GLM-5.3/Qwen3.8-Flash-Next also 429. All 34 MiniMax rejudges agreed with pair.",
+    "Qwen third votes 12: retry Qwen3.8-Flash (CommandCode) 12/12; 11 agree, risk_164 disagreed (Qwen yes/ppe vs pair partial/ppe).",
+    "DeepSeek third votes 2: DeepSeek-V4.1-Flash (deepseek-account) agreed 2/2.",
+    "All-three-different 2: commons_095, commons_112 -> human review."
+  ],
+  "limits": [
+    "AI consensus (Kimi facts + 3 judges + third rejudge), NOT human gold.",
+    "Third votes for 34 used MiniMax M3.1 Flash replacement (original GLM third judge was GLM-5.4); recorded due rate limits.",
+    "Not acceptance; out-of-scope excluded from in-scope counts; independent test not frozen."
+  ]
+}
