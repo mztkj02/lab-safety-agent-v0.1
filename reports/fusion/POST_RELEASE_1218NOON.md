@@ -581,3 +581,13 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 与r4/v2.3语义完全一致：CSV仅CRLF→LF（保留BOM；86752→86604B，差148B=148行尾；147行每字段相等）；manifest counts/flags/ auth等与r4一致；human43/no26/partial8/yes9; merged yes96/partial25/no26; conflicts0; source auth147 pending; is_gold=false/eval eligible=false；不是新标注轮/不是复审/不是新授权/不是gold。
 - 可移植校验：SHA256SUMS 6项（不含自身，其bytes500/sha e2f42c…记报告）；主工作树6/6 OK；临时clean worktree（detached HEAD e3e5b48）复制r5后6/6 OK（staging+checkout重新检出仍6/6、全部i/lf w/lf）；旧r4同clean仅1/4通过（3项CRLF→LF），复现回归审计12/16结论；旧21快照文件SHA/bytes/mtime全部未改。
 - 限制：仍内部非金标、source授权147 pending、is_gold=false、evaluation_eligible=false、blind_metric_eligible=false、非验收；本次不修改授权/gold/默认指针。
+
+
+## 00:40–00:55 KimiCode blind_v2 provisional-only AI复核 C + 104合并（task-116；kimicode-blindv2-c-r750）
+- C组34图（bv2_0098–0147）：**yes3/partial16/no15**；与provisional一致5/34；明确yes：bv2_0109、bv2_0111（试剂标签缺失/不可辨→reagent）、bv2_0139（水果开放暴露→food_or_drink）；冲突：11张纯阻挡无液体未判yes、0120/0123液体新旧不明、0142热源active/易燃无法核实、密封饮料按4B no。
+- 合并 `kimi_blindv2_provisional_review_r750_combined.json/.md`（A35+B35+C34=104，exact cover）：
+  * **Kimi yes 12 / partial 43 / no 49**；与provisional状态一致19/104=18.3%。
+  * 混淆：provisional yes 87→Kimi yes11/partial35/no41；provisional partial 17→Kimi yes1/partial8/no8。**provisional模型标签极松（87 yes vs Kimi12 yes），不能当gold/验收**。
+  * Kimi yes类型：reagent_management8、food_or_drink2、flammable_near_heat1、spill_or_obstruction1；active_heat yes1/unclear3/no100。
+  * yes IDs：bv2_0002,0016,0024,0049,0054,0055,0060,0091,0095,0109,0111,0139。partial43/no49明细在JSON。
+  * 仍Kimi AI内部复核非人工金标/非gold/非验收/非盲测指标；snapshot r4/r5未改（source auth147 pending/is_gold=false）；104条仍缺人工复核/仲裁；建议作为补标线索或另存AI内部快照候选，不直接写gold/blind。

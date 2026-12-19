@@ -176,3 +176,5 @@
 - **00:45 blind_v2 Kimi A/B**：A 35图 yes4/partial10/no21；B 35图 yes5/partial17/no13；合计yes9/partial27/no34，与provisional一致14/70(20%)→provisional模型标签偏松，不可当gold；AI非人工/非验收/未改snapshot；C 28/34进行中。
 
 - **00:40 blind_v2 canonical快照r5**：147行LF版本语义=r4；SHA6/6主+clean均通过；旧r4 clean 1/4（CRLF问题复现）；旧快照未改；仍non-gold/授权pending/非验收。
+
+- **00:55 blind_v2 104合并**：Kimi yes12/partial43/no49；provisional yes87→Kimi yes11/partial35/no41；一致19/104(18.3%)；临时模型标签极松不可当gold；Kimi yes类型reagent8/food2/heat1/spill1；非人工/非验收/未改snapshot。
