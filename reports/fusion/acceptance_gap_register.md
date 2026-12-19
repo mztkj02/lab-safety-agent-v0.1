@@ -220,3 +220,5 @@
 - **02:45 全量回归**：2252 passed/2 skip/2 xfail；e2e闭环4 tests通过。
 
 - **03:05 r760收口**：clean@beb613c 2251 passed/3skip/2xf；r5/r6/r7 SHA6/6；progress_scorecard_r760（六步~48%，硬验收~20–25%）；NO-GO。
+
+- **03:20 用户r761决定**：pure_obstruction观察不计risk；扩7扩展类杂物除外；normal30四帧按新口径risk；blind_v2走Kimi事实+3模型共识金标流程；用户愿人工确认10框；goal resumed；3裁判+3本地任务运行中。

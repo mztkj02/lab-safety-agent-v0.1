@@ -727,3 +727,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 02:45–03:05 最终验证与进度记分卡（r760）
 - clean worktree@HEAD beb613c全量 **2251 passed/3 skipped/2 xfailed**（34.66s；工作树2252/2skip，差ignored yolo模型1skip）；r5/r6/r7 SHA均6/6；临时worktree已移除；HEAD beb613c。
 - `progress_scorecard_r760.md`：硬验收仍不过（独立mAP≥90未达/端到端漏报<10未达/≥1FPS仅原型影子/自动确认0）；六步粗评约48%，硬验收约20–25%；Kimi盲审human43一致60.5%/κ.21→不能替代human gold；待用户决策清单见pending_user_decisions_r754。
+
+
+## 03:02–03:20 用户r761五项决定 + 模型共识金标启动
+- 用户原话：①“可以新增，不算risk吧”；②“扩吧，杂物除外”；③“按新的算”；④“走kimi把…列出事实，再由3个不同的模型判定，两个模型一样…传给第三个模型…若一致可直接金标，三个都不一致再走人工复核”；⑤“我愿意”。goal已resume。
+- 执行口径 `user_decisions_r761.md`：新增pure_obstruction观察类不计risk；扩7扩展风险类（power_strip_or_plug/cable_management/chemical_container_storage/oil_container_storage/dirty_floor/gas_cylinder_label_wear/open_liquid_container），杂物clutter除外；normal30 006/035/044/046按新口径risk并保留历史；blind_v2 104走Kimi事实→3不同模型（Qwen3.8-Flash/MiniMax-M4/GLM-5.4）→两票一致交第三个复判→一致金标/否则人审；用户愿意人工确认10 low/unclear框。
+- 已整理 `kimi_facts_blindv2_104_r761.json`（104条Kimi视觉事实：首轮+43条二轮证据，去掉Kimi verdict/risk_types/provisional标签），作为3裁判独立输入；3裁判任务已开。
+- 并行任务：extended_hazard_policy_r761（扩展口径+≥15 tests）、a4_normal30_policy_labels_r761（四帧改risk+指标）、missing_lowconf_review_sheet_r761（A1–A10人工确认单图）。
