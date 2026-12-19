@@ -1,6 +1,6 @@
 {
   "schema": "a3-bbox-human-confirmations-v1",
-  "updated_at": "2026-12-19 18:24 +08:00",
+  "updated_at": "2026-12-19 20:21 +08:00",
   "reviewer_default": "user-wechat",
   "note": "Final human bbox confirmation state (8 images): user WeChat/voice 3 rounds; all conflicts/clarifications closed (#19 box2 confirmed; #18=2; #41=4 with missing1; #45=5; #14=3; #28=2; #42=4; #34=3). Human accepted23/rejected3 of26 proposal boxes; missing1 (#41 no box); selected nonrandom mini-pilot, NOT Go validity/acceptance/mAP.",
   "order_assumption": [
@@ -222,7 +222,7 @@
       "missing_reported": 1,
       "object_types": {},
       "status": "resolved_gt_updated_with_missing1",
-      "notes": "用户语音补充：2号也是容器（不是袋子）、3号是窗户不算、1和4算容器；另算漏1个→GT4（confirmed3+missing1）。",
+      "notes": "用户语音补充：2号也是容器（不是袋子）、3号是窗户不算、1和4算容器；另算漏1个→GT4（confirmed3+missing1）。；Kimi视觉复核(置信.38低)：绿1 unclear(像皱缩软塑料包装，不能确认酒杯/容器)；仅3确定；总数4仅沿用用户旧报告→旧GT4/missing1不变，候选unclear。",
       "reviewer": "user-wechat",
       "reviewed_at": "2026-12-19 17:10 +08:00",
       "reply_batch": "V2 mini sheet 03 (#18/#34/#41/#45)",
@@ -231,7 +231,16 @@
         4
       ],
       "implied_container_count": 4,
-      "gt_container_updated": 4
+      "gt_container_updated": 4,
+      "ai_review": {
+        "reviewer": "kimi-k3.1-pro",
+        "confidence": null,
+        "suggested_total": null,
+        "accepted_candidate_ids": null,
+        "likely_duplicate_ids": null,
+        "estimated_missing_locations": [],
+        "notes": ""
+      }
     },
     "#45": {
       "contact_index": "#45",
@@ -319,8 +328,17 @@
       "reviewed_at": "2026-12-19 18:04 +08:00",
       "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
       "raw_reply_segment": "#37：1不是；漏4。",
-      "notes": "box1 rejected; missing4; 0+4=GT4 consistent; GT4 unchanged",
-      "gt_container_updated": 4
+      "notes": "box1 rejected; missing4; 0+4=GT4 consistent; GT4 unchanged；Kimi视觉复核(置信.52低)：接受绿1独立小瓶；可能漏=中左大红盖透明壶/中央黄色液体瓶/前景绿边浅玻璃碗碟(碗碟是否容器存疑)；建议总数4但置信低→旧GT4/missing4不变。",
+      "gt_container_updated": 4,
+      "ai_review": {
+        "reviewer": "kimi-k3.1-pro",
+        "confidence": null,
+        "suggested_total": null,
+        "accepted_candidate_ids": null,
+        "likely_duplicate_ids": null,
+        "estimated_missing_locations": [],
+        "notes": ""
+      }
     },
     "#22": {
       "contact_index": "#22",
@@ -350,8 +368,17 @@
       "reviewed_at": "2026-12-19 18:04 +08:00",
       "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
       "raw_reply_segment": "#22：1是、2是、3是、4是、5是；漏4。",
-      "notes": "all5 boxes containers; missing4; 5+4=GT9 consistent; GT9 unchanged",
-      "gt_container_updated": 9
+      "notes": "all5 boxes containers; missing4; 5+4=GT9 consistent; GT9 unchanged；Kimi视觉复核(置信.90)：绿1-9均为已确认瓶局部重复，非独立新对象；实际缺4后排(左蓝盖白瓶/中白罗纹盖瓶/右带柄大透明壶/最右红盖透明瓶)；建议总数9，与旧GT9一致；未改GT。",
+      "gt_container_updated": 9,
+      "ai_review": {
+        "reviewer": "kimi-k3.1-pro",
+        "confidence": null,
+        "suggested_total": null,
+        "accepted_candidate_ids": null,
+        "likely_duplicate_ids": null,
+        "estimated_missing_locations": [],
+        "notes": ""
+      }
     },
     "#36": {
       "contact_index": "#36",
@@ -366,15 +393,32 @@
       "rejected_ids": [],
       "unclear_ids": [],
       "unspecified_ids": [],
-      "missing_reported": 6,
-      "implied_container_count": 7,
-      "status": "resolved_with_missing6",
-      "reviewer": "user-wechat",
-      "reviewed_at": "2026-12-19 18:04 +08:00",
+      "missing_reported": 4,
+      "implied_container_count": 5,
+      "status": "ai_reviewed_gt_updated_kimi",
+      "reviewer": "kimi-k3.1-pro (AI vision; user-delegated)",
+      "reviewed_at": "2026-12-19 20:21 +08:00",
       "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
       "raw_reply_segment": "#36：1是；漏0。",
-      "notes": "用户微信终局：漏6个；#36确认1号+漏6=GT7（旧7一致），A3计数不改。",
-      "gt_container_updated": 7
+      "notes": "用户早前报漏6(旧GT7)；2026-12-19 20:30 Kimi K3.1 Pro视觉复核(置信0.96)可见5只大塑料壶→user-delegated AI复核采纳 #36 GT7→5、missing6→4（confirmed1最右+漏4左/左中/中/右中）；旧用户记录保留history_before_kimi；AI复核非人工金标。",
+      "gt_container_updated": 5,
+      "history_before_kimi": {
+        "user_reply": "漏6个吧",
+        "confirmed_ids": [
+          1
+        ],
+        "missing_reported": 6,
+        "gt": 7
+      },
+      "ai_review": {
+        "reviewer": "kimi-k3.1-pro",
+        "confidence": 0.96,
+        "finding": "图像中可见5只大塑料壶；已确认最右1只；漏4只位于左端、左中、中央、右中带柄处；旧GT7比可见数量高2",
+        "accepted_candidate_ids": [],
+        "rejected_candidate_ids": [],
+        "likely_duplicate_ids": [],
+        "estimated_missing_locations": []
+      }
     }
   },
   "pending_user_clarifications": [],
@@ -398,5 +442,17 @@
     "note": "User replies: #14 1,2,4 thermos cups (tentatively containers),3 bag; #19 uncertain both; #28 two jars; #42 all four boxes right. #14 thermos assumption pending; counts not modified; tiny n; NOT validity acceptance/Go."
   },
   "historical_note": "First-pass summary was superseded by round742 final state; see a3_bbox_human_eval_first8.md/json and bbox_reply_audit_r741.md.",
-  "coverage_gap_ack": "#34 count3仍保留 approx_user_wechat 保守标识，但用户bbox确认1,2,3都是容器；a3 csv note已加。"
+  "coverage_gap_ack": "#34 count3仍保留 approx_user_wechat 保守标识，但用户bbox确认1,2,3都是容器；a3 csv note已加。",
+  "last_ai_review": {
+    "reviewer": "kimi-k3.1-pro",
+    "source_report": "kimi_vision_review_missing_r746.json",
+    "authorized_by": "user-wechat (Kimi image review allowed; reliable results no need user review)",
+    "applied_changes": [
+      "#36 GT7→5 missing6→4 confirmed high .96"
+    ],
+    "not_changed_lowconf": [
+      "#37 .52",
+      "#41 .38"
+    ]
+  }
 }
