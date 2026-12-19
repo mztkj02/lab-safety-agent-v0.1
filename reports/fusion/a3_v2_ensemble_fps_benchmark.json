@@ -1,0 +1,66 @@
+{
+  "scope": "10 representative A3 numeric-label realEHS images; CPU local ultralytics predict only (conf.25,imgsz640; models preloaded; excludes PNG decode, guard/gateway/rules, camera I/O); sequential pool latency; compare >=1 FPS monitor requirement; not full pipeline benchmark/acceptance",
+  "images": [
+    "#01",
+    "#03",
+    "#08",
+    "#09",
+    "#10",
+    "#11",
+    "#14",
+    "#16",
+    "#17",
+    "#18"
+  ],
+  "summary": {
+    "coco_n": {
+      "n": 10,
+      "median_ms": 43.4,
+      "mean_ms": 45.6,
+      "p95_ms": 58.7,
+      "fps_if_sequential": 21.943
+    },
+    "coco_s": {
+      "n": 10,
+      "median_ms": 76.5,
+      "mean_ms": 78.9,
+      "p95_ms": 92.8,
+      "fps_if_sequential": 12.68
+    },
+    "coco_m": {
+      "n": 10,
+      "median_ms": 176.3,
+      "mean_ms": 180.6,
+      "p95_ms": 205.5,
+      "fps_if_sequential": 5.537
+    },
+    "coco_l": {
+      "n": 10,
+      "median_ms": 215.8,
+      "mean_ms": 238.5,
+      "p95_ms": 238.3,
+      "fps_if_sequential": 4.192
+    },
+    "yw_l": {
+      "n": 10,
+      "median_ms": 351.6,
+      "mean_ms": 359.2,
+      "p95_ms": 376.1,
+      "fps_if_sequential": 2.784
+    },
+    "pool_V2_seq_total": {
+      "n": 10,
+      "median_ms": 856.7,
+      "mean_ms": 902.8,
+      "p95_ms": 934.3,
+      "fps_if_sequential": 1.108
+    },
+    "pool_COCO4_seq_total": {
+      "n": 10,
+      "median_ms": 507.9,
+      "mean_ms": 543.6,
+      "p95_ms": 566.0,
+      "fps_if_sequential": 1.84
+    }
+  }
+}

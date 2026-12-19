@@ -174,3 +174,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 候选：YW l H4 conf0.05/跨类NMS0.5 on 43图 → 11框（5正例图：#06/#10/#33/#39×2/#43；4零热源图5框：#14×2/#26/#28/#45）。扩边30%裁切，VLM `deepseek/deepseek-v4.1-flash` 只看裁切、不告诉检测器类别，输出 heat_source_visible true/false/unclear。
 - 结果：**11/11调用ok、11/11 parse、0截断；true0/false6/unclear5；tokens7,784；中位5.6s/图**。**false6 =全部5个零热源误报框 + 正例#33**；unclear5=#06/#10/#39×2/#43（全部正例图）。原始候选5/10→**auto_true_or_unclear(人审路由)4/10，零热源FP4→0图0框；auto_true=0**。
 - 结论：VLM安全门能清掉全部零热源误报，但也误杀1个正例且无法自动确认任何热源；候选/人审召回4/10<热源Go线5/10，auto0。只作shadow/人审分诊可行性证据，**不改默认/不当验收**；active heat user true仅#08/#43，本轮仅#43 unclear命中、#08未命中→active heat仍不可靠。报告 `heat_lowconf_vlm_verifier_pilot.md/.json` + work/crops/raw；零API以外的模型服务调用已记录，Key未写。
+
+
+## 15:20–15:30 V2多模型proposal ensemble 的CPU延迟/FPS硬约束审查（10图）
+- 10张代表性A3图(#01–#10)；ultralytics CPU conf0.25/imgsz640；模型预加载后纯predict；顺序；不含解码/guard/gateway/rules/IO；非完整流式基准。
+- 单模型：COCO n mean45.6ms(21.9FPS)、s 78.9ms(12.7)、m 180.6ms(5.5)、l 238.5ms(4.2)、YW l 359.2ms(2.8)；**V2池(n+s+m+l+YW l)顺序 mean903ms/median857/p95934 → 1.11 FPS（检测only）**；COCO四模型 mean543.6ms=1.84FPS。
+- **结论**：V2检测单独仅勉强≥1FPS、无余量；加取图/解码/guard/gateway/规则/视频IO大概率<1FPS → **V2只能离线/异步proposal或按需复核，不能作≥1FPS监控流默认/不能宣称流式验收**。流式主线仍用轻量单模型（既有streaming证据9.46FPS独立旧测，不在本轮重跑）；若继续，需测并行/降模型组合或只把V2用于异步triage。报告 `a3_v2_ensemble_fps_benchmark.md/.json`。
