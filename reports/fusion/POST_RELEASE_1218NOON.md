@@ -759,3 +759,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 共识102：gold_basis=user_authorized_3model_consensus_r761（非人工双标gold；Qwen3.8-Flash/DeepSeek-V4.1-Flash/GLM-5.4 + 第三模型GLM101/Qwen1复判）；no73/yes15/partial14；yes类型reagent10/food2/spill2/heat1。
 - **整体is_gold=false/blind_metric_eligible=false/public_release_allowed=false**：2行未金标+source authorization147pending；不是完整冻结金标集/不对外；gold partial14仍灰；facts无PPE穿戴描述→ppe_missing=0输入盲区；r5/r6/r7未改。
 - 2条人审：bv2_0091（Qwen no / DeepSeek yes reagent / GLM partial reagent）；bv2_0142（Qwen partial heat+reagent / DeepSeek partial heat / GLM yes reagent）。
+
+- **03:45 全量回归（r761后）**：`pytest -q` **2361 passed, 2 skipped, 2 xfailed, 0 failed**（33.89s）。

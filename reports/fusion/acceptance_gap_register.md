@@ -230,3 +230,5 @@
 - **03:35 normal30 r761**：006/035/044/046改risk；valid28 TP4/FP12/human6/TN6；A4候选P4/22=18.18%或4/16=25%、R4/4、auto覆盖14.29%；旧normal历史保留；非验收。
 
 - **03:45 共识金标快照r761**：147行×39；gold_label True145（human43+共识102）/False2（0091,0142人审）；共识 no73/yes15/partial14；is_gold=false/source auth147pending/非验收；r5/r6/r7未改。
+
+- **03:45 全量回归**：2361 passed/2 skip/2 xfail；r761扩展口径等无回归。
