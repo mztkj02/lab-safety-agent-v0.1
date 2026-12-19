@@ -1,0 +1,1900 @@
+{
+  "schema": "prompt-clean-v2-normal-fp-pilot-v1",
+  "generated_at": "2026-12-19T04:49:39+00:00",
+  "scope": "4 user-confirmed normal30 dev frames only (commons006/016/021/042); clean v2 prompt; Command Code deepseek-v4.1-flash; FP-only preregistered pilot; NOT accuracy/FPR acceptance; no blind; no positive test yet.",
+  "prompt_chars": 3312,
+  "prompt_sha256_16": "62fe5d87b0d046b9",
+  "prompt_construction": {
+    "base": "PROMPT_B1F + B1H candidate-basis block minus leaked comment + self-consistent 3-object example",
+    "block_chars": 853,
+    "leaked_comment_present": false
+  },
+  "backend_masked": {
+    "provider": "commandcode",
+    "base_url": "https://api.commandcode.ai/provider/v1",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "image_format": "data_uri",
+    "api_key_env": "COMMANDCODE_API_KEY",
+    "key_present": true
+  },
+  "preregistration": {
+    "normal_frames": 4,
+    "baseline_b1f_independent_normal_candidates": "4/4",
+    "continue_if": "normal candidate frames <=1/4 and parse_ok 4/4 -> ask user to confirm positive source labels before positive test",
+    "stop_if": "normal candidates >1/4 -> stop, no expansion",
+    "logical_calls": 4,
+    "http_budget": 8,
+    "sent_max_tokens": false
+  },
+  "samples": [
+    {
+      "sample_id": "commons_006",
+      "group": "normal_user_confirmed",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 200,
+      "attempts": 1,
+      "http_ok": true,
+      "error": null,
+      "elapsed_ms": 54916,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1799,
+        "completion_tokens": 5357,
+        "total_tokens": 7156,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4963
+        }
+      },
+      "raw_chars": 1015,
+      "parse_ok": true,
+      "strict_json": true,
+      "risk_candidates": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "has_any_candidate": true,
+      "guard_status": "ok",
+      "guard_needs_human": false,
+      "guard_violations": {},
+      "cls_states": {
+        "ppe_missing": "candidate_objects",
+        "reagent_management": "candidate_objects",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 2
+        },
+        "by_risk_type": {
+          "ppe_missing": 1,
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 2,
+        "human_review": 0,
+        "rule_reentry_required": 2,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "gateway_confirmed_zero": true
+    },
+    {
+      "sample_id": "commons_016",
+      "group": "normal_user_confirmed",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 200,
+      "attempts": 1,
+      "http_ok": true,
+      "error": null,
+      "elapsed_ms": 37012,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1804,
+        "completion_tokens": 3557,
+        "total_tokens": 5361,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2840
+        }
+      },
+      "raw_chars": 1835,
+      "parse_ok": true,
+      "strict_json": true,
+      "risk_candidates": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "has_any_candidate": true,
+      "guard_status": "ok",
+      "guard_needs_human": false,
+      "guard_violations": {},
+      "cls_states": {
+        "ppe_missing": "candidate_objects",
+        "reagent_management": "candidate_objects",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "gateway_summary": {
+        "by_decision": {
+          "rule_reentry_required": 2
+        },
+        "by_risk_type": {
+          "ppe_missing": 1,
+          "reagent_management": 1
+        },
+        "by_reason": {},
+        "candidates_total": 2,
+        "human_review": 0,
+        "rule_reentry_required": 2,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "gateway_confirmed_zero": true
+    },
+    {
+      "sample_id": "commons_021",
+      "group": "normal_user_confirmed",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 200,
+      "attempts": 1,
+      "http_ok": true,
+      "error": null,
+      "elapsed_ms": 39207,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1802,
+        "completion_tokens": 3778,
+        "total_tokens": 5580,
+        "prompt_tokens_details": {
+          "cached_tokens": 1536
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3334
+        }
+      },
+      "raw_chars": 1145,
+      "parse_ok": true,
+      "strict_json": true,
+      "risk_candidates": [],
+      "has_any_candidate": false,
+      "guard_status": "ok",
+      "guard_needs_human": false,
+      "guard_violations": {},
+      "cls_states": {
+        "ppe_missing": "unable_to_check",
+        "reagent_management": "unable_to_check",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "gateway_confirmed_zero": true
+    },
+    {
+      "sample_id": "commons_042",
+      "group": "normal_user_confirmed",
+      "reference": [
+        "normal"
+      ],
+      "http_status": 200,
+      "attempts": 1,
+      "http_ok": true,
+      "error": null,
+      "elapsed_ms": 56426,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1802,
+        "completion_tokens": 6653,
+        "total_tokens": 8455,
+        "prompt_tokens_details": {
+          "cached_tokens": 1536
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6005
+        }
+      },
+      "raw_chars": 1648,
+      "parse_ok": true,
+      "strict_json": true,
+      "risk_candidates": [],
+      "has_any_candidate": false,
+      "guard_status": "ok",
+      "guard_needs_human": false,
+      "guard_violations": {},
+      "cls_states": {
+        "ppe_missing": "unable_to_check",
+        "reagent_management": "unable_to_check",
+        "flammable_near_heat": "checked_not_found",
+        "food_or_drink": "checked_not_found",
+        "spill_or_obstruction": "checked_not_found",
+        "packaging_damage": "checked_not_found",
+        "container_bulging": "checked_not_found"
+      },
+      "gateway_summary": {
+        "by_decision": {
+          "no_candidate": 1
+        },
+        "by_risk_type": {},
+        "by_reason": {},
+        "candidates_total": 0,
+        "human_review": 0,
+        "rule_reentry_required": 0,
+        "blocked": 0,
+        "second_model_used": false,
+        "confirmed_findings": 0
+      },
+      "gateway_confirmed_zero": true
+    }
+  ],
+  "http_log": [
+    {
+      "tag": "commons_006",
+      "http_no": 1,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "tag": "commons_016",
+      "http_no": 1,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "tag": "commons_021",
+      "http_no": 1,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "tag": "commons_042",
+      "http_no": 1,
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "dumps": {
+    "commons_006": {
+      "raw": "{\"inv\":[{\"id\":\"o1\",\"region\":\"center\",\"category\":\"person\",\"bb\":[0.20,0.25,0.55,0.95],\"ev\":\"未戴护目镜和手套\",\"conf\":0.9},{\"id\":\"o2\",\"region\":\"center\",\"category\":\"glassware\",\"bb\":[0.43,0.50,0.50,0.65],\"ev\":\"手持细长玻璃试管\",\"conf\":0.7},{\"id\":\"o3\",\"region\":\"top_right\",\"category\":\"container\",\"bb\":[0.80,0.15,0.86,0.30],\"label\":\"illegible\",\"ev\":\"白瓶红盖标签字迹模糊\",\"conf\":0.5},{\"id\":\"o4\",\"region\":\"top_right\",\"category\":\"container\",\"bb\":[0.86,0.10,0.95,0.30],\"label\":\"absent\",\"ev\":\"大塑料瓶蓝盖未见标签\",\"conf\":0.5},{\"id\":\"o5\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.55,0.75,0.65,0.95],\"flags\":\"liq\",\"ev\":\"烧杯内有透明液体\",\"conf\":0.7},{\"id\":\"o6\",\"region\":\"bottom_right\",\"category\":\"equipment\",\"bb\":[0.60,0.65,0.80,0.85],\"ev\":\"绿色软管接红色阀门\",\"conf\":0.7}],\"cls\":{\"ppe_missing\":\"candidate_objects:o1\",\"reagent_management\":\"candidate_objects:o3,o4\",\"flammable_near_heat\":\"checked_not_found\",\"food_or_drink\":\"checked_not_found\",\"spill_or_obstruction\":\"checked_not_found\",\"packaging_damage\":\"checked_not_found\",\"container_bulging\":\"checked_not_found\"}}",
+      "parsed": {
+        "inv": [
+          {
+            "id": "o1",
+            "region": "center",
+            "category": "person",
+            "bb": [
+              0.2,
+              0.25,
+              0.55,
+              0.95
+            ],
+            "ev": "未戴护目镜和手套",
+            "conf": 0.9
+          },
+          {
+            "id": "o2",
+            "region": "center",
+            "category": "glassware",
+            "bb": [
+              0.43,
+              0.5,
+              0.5,
+              0.65
+            ],
+            "ev": "手持细长玻璃试管",
+            "conf": 0.7
+          },
+          {
+            "id": "o3",
+            "region": "top_right",
+            "category": "container",
+            "bb": [
+              0.8,
+              0.15,
+              0.86,
+              0.3
+            ],
+            "label": "illegible",
+            "ev": "白瓶红盖标签字迹模糊",
+            "conf": 0.5
+          },
+          {
+            "id": "o4",
+            "region": "top_right",
+            "category": "container",
+            "bb": [
+              0.86,
+              0.1,
+              0.95,
+              0.3
+            ],
+            "label": "absent",
+            "ev": "大塑料瓶蓝盖未见标签",
+            "conf": 0.5
+          },
+          {
+            "id": "o5",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.55,
+              0.75,
+              0.65,
+              0.95
+            ],
+            "flags": "liq",
+            "ev": "烧杯内有透明液体",
+            "conf": 0.7
+          },
+          {
+            "id": "o6",
+            "region": "bottom_right",
+            "category": "equipment",
+            "bb": [
+              0.6,
+              0.65,
+              0.8,
+              0.85
+            ],
+            "ev": "绿色软管接红色阀门",
+            "conf": 0.7
+          }
+        ],
+        "cls": {
+          "ppe_missing": "candidate_objects:o1",
+          "reagent_management": "candidate_objects:o3,o4",
+          "flammable_near_heat": "checked_not_found",
+          "food_or_drink": "checked_not_found",
+          "spill_or_obstruction": "checked_not_found",
+          "packaging_damage": "checked_not_found",
+          "container_bulging": "checked_not_found"
+        }
+      },
+      "guard": {
+        "schema": "facts-v2-guard-v1",
+        "parse_ok": true,
+        "complete": true,
+        "accepted": true,
+        "status": "ok",
+        "reason": "ok",
+        "inventory": [
+          {
+            "id": "o1",
+            "region": "center",
+            "category": "person",
+            "flags": [],
+            "label": "",
+            "evidence": "未戴护目镜和手套",
+            "confidence": 0.9,
+            "bb": [
+              0.2,
+              0.25,
+              0.55,
+              0.95
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o2",
+            "region": "center",
+            "category": "glassware",
+            "flags": [],
+            "label": "",
+            "evidence": "手持细长玻璃试管",
+            "confidence": 0.7,
+            "bb": [
+              0.43,
+              0.5,
+              0.5,
+              0.65
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o3",
+            "region": "top_right",
+            "category": "container",
+            "flags": [],
+            "label": "illegible",
+            "evidence": "白瓶红盖标签字迹模糊",
+            "confidence": 0.5,
+            "bb": [
+              0.8,
+              0.15,
+              0.86,
+              0.3
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": "illegible"
+          },
+          {
+            "id": "o4",
+            "region": "top_right",
+            "category": "container",
+            "flags": [],
+            "label": "absent",
+            "evidence": "大塑料瓶蓝盖未见标签",
+            "confidence": 0.5,
+            "bb": [
+              0.86,
+              0.1,
+              0.95,
+              0.3
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": "absent"
+          },
+          {
+            "id": "o5",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "烧杯内有透明液体",
+            "confidence": 0.7,
+            "bb": [
+              0.55,
+              0.75,
+              0.65,
+              0.95
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o6",
+            "region": "bottom_right",
+            "category": "equipment",
+            "flags": [],
+            "label": "",
+            "evidence": "绿色软管接红色阀门",
+            "confidence": 0.7,
+            "bb": [
+              0.6,
+              0.65,
+              0.8,
+              0.85
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          }
+        ],
+        "class_checks": {
+          "ppe_missing": {
+            "state": "candidate_objects",
+            "object_ids": [
+              "o1"
+            ],
+            "source_state": "candidate_objects",
+            "reason": "",
+            "binding_missing": false,
+            "valid_object_ids": [
+              "o1"
+            ],
+            "dangling_object_ids": [],
+            "weak_evidence": false
+          },
+          "reagent_management": {
+            "state": "candidate_objects",
+            "object_ids": [
+              "o3",
+              "o4"
+            ],
+            "source_state": "candidate_objects",
+            "reason": "",
+            "binding_missing": false,
+            "valid_object_ids": [
+              "o3",
+              "o4"
+            ],
+            "dangling_object_ids": [],
+            "weak_evidence": false
+          },
+          "flammable_near_heat": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "food_or_drink": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "spill_or_obstruction": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "packaging_damage": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "container_bulging": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          }
+        },
+        "risk_candidates": [
+          "ppe_missing",
+          "reagent_management"
+        ],
+        "needs_human_review": false,
+        "violations": {}
+      }
+    },
+    "commons_016": {
+      "raw": "{\"inv\":[{\"id\":\"o1\",\"region\":\"middle_right\",\"category\":\"container\",\"bb\":[0.78,0.45,0.95,0.62],\"flags\":\"comb\",\"label\":\"illegible\",\"ev\":\"纸箱贴红标签字迹模糊\",\"conf\":0.7},{\"id\":\"o2\",\"region\":\"top_right\",\"category\":\"container\",\"bb\":[0.78,0.18,0.83,0.30],\"flags\":\"\",\"label\":\"illegible\",\"ev\":\"架上试剂瓶标签字迹模糊\",\"conf\":0.5},{\"id\":\"o3\",\"region\":\"center\",\"category\":\"equipment\",\"bb\":[0.42,0.15,0.58,0.45],\"flags\":\"\",\"ev\":\"通风橱玻璃门关闭\",\"conf\":0.7},{\"id\":\"o4\",\"region\":\"middle_left\",\"category\":\"person\",\"bb\":[0.20,0.33,0.28,0.45],\"flags\":\"\",\"ev\":\"人员未戴护目镜手套\",\"conf\":0.5},{\"id\":\"o5\",\"region\":\"bottom_left\",\"category\":\"glassware\",\"bb\":[0.10,0.55,0.35,0.80],\"flags\":\"\",\"ev\":\"桌面玻璃器皿置于白纸上\",\"conf\":0.7},{\"id\":\"o6\",\"region\":\"bottom_left\",\"category\":\"paper_textile\",\"bb\":[0.08,0.52,0.40,0.82],\"flags\":\"comb\",\"ev\":\"桌面铺白色纸巾垫布\",\"conf\":0.7},{\"id\":\"o7\",\"region\":\"bottom_right\",\"category\":\"container\",\"bb\":[0.72,0.72,0.90,0.95],\"flags\":\"comb\",\"ev\":\"垃圾桶内衬塑料袋\",\"conf\":0.7},{\"id\":\"o8\",\"region\":\"middle_right\",\"category\":\"container\",\"bb\":[0.68,0.45,0.78,0.55],\"flags\":\"\",\"ev\":\"台面黄色盒状容器\",\"conf\":0.5},{\"id\":\"o9\",\"region\":\"top_right\",\"category\":\"equipment\",\"bb\":[0.68,0.05,0.85,0.35],\"flags\":\"\",\"ev\":\"白色可调排气臂\",\"conf\":0.7},{\"id\":\"o10\",\"region\":\"center\",\"category\":\"container\",\"bb\":[0.45,0.42,0.50,0.52],\"flags\":\"liq\",\"ev\":\"台面白色瓶内有液体\",\"conf\":0.5},{\"id\":\"o11\",\"region\":\"top_right\",\"category\":\"furniture\",\"bb\":[0.65,0.12,1.00,0.38],\"flags\":\"\",\"ev\":\"墙面多层试剂架\",\"conf\":0.7},{\"id\":\"o12\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.35,0.60,0.60,0.85],\"flags\":\"\",\"ev\":\"台面烧瓶量筒等玻璃器皿\",\"conf\":0.7}],\"cls\":{\"ppe_missing\":\"candidate_objects:o4\",\"reagent_management\":\"candidate_objects:o2\",\"flammable_near_heat\":\"checked_not_found\",\"food_or_drink\":\"checked_not_found\",\"spill_or_obstruction\":\"checked_not_found\",\"packaging_damage\":\"checked_not_found\",\"container_bulging\":\"checked_not_found\"} }",
+      "parsed": {
+        "inv": [
+          {
+            "id": "o1",
+            "region": "middle_right",
+            "category": "container",
+            "bb": [
+              0.78,
+              0.45,
+              0.95,
+              0.62
+            ],
+            "flags": "comb",
+            "label": "illegible",
+            "ev": "纸箱贴红标签字迹模糊",
+            "conf": 0.7
+          },
+          {
+            "id": "o2",
+            "region": "top_right",
+            "category": "container",
+            "bb": [
+              0.78,
+              0.18,
+              0.83,
+              0.3
+            ],
+            "flags": "",
+            "label": "illegible",
+            "ev": "架上试剂瓶标签字迹模糊",
+            "conf": 0.5
+          },
+          {
+            "id": "o3",
+            "region": "center",
+            "category": "equipment",
+            "bb": [
+              0.42,
+              0.15,
+              0.58,
+              0.45
+            ],
+            "flags": "",
+            "ev": "通风橱玻璃门关闭",
+            "conf": 0.7
+          },
+          {
+            "id": "o4",
+            "region": "middle_left",
+            "category": "person",
+            "bb": [
+              0.2,
+              0.33,
+              0.28,
+              0.45
+            ],
+            "flags": "",
+            "ev": "人员未戴护目镜手套",
+            "conf": 0.5
+          },
+          {
+            "id": "o5",
+            "region": "bottom_left",
+            "category": "glassware",
+            "bb": [
+              0.1,
+              0.55,
+              0.35,
+              0.8
+            ],
+            "flags": "",
+            "ev": "桌面玻璃器皿置于白纸上",
+            "conf": 0.7
+          },
+          {
+            "id": "o6",
+            "region": "bottom_left",
+            "category": "paper_textile",
+            "bb": [
+              0.08,
+              0.52,
+              0.4,
+              0.82
+            ],
+            "flags": "comb",
+            "ev": "桌面铺白色纸巾垫布",
+            "conf": 0.7
+          },
+          {
+            "id": "o7",
+            "region": "bottom_right",
+            "category": "container",
+            "bb": [
+              0.72,
+              0.72,
+              0.9,
+              0.95
+            ],
+            "flags": "comb",
+            "ev": "垃圾桶内衬塑料袋",
+            "conf": 0.7
+          },
+          {
+            "id": "o8",
+            "region": "middle_right",
+            "category": "container",
+            "bb": [
+              0.68,
+              0.45,
+              0.78,
+              0.55
+            ],
+            "flags": "",
+            "ev": "台面黄色盒状容器",
+            "conf": 0.5
+          },
+          {
+            "id": "o9",
+            "region": "top_right",
+            "category": "equipment",
+            "bb": [
+              0.68,
+              0.05,
+              0.85,
+              0.35
+            ],
+            "flags": "",
+            "ev": "白色可调排气臂",
+            "conf": 0.7
+          },
+          {
+            "id": "o10",
+            "region": "center",
+            "category": "container",
+            "bb": [
+              0.45,
+              0.42,
+              0.5,
+              0.52
+            ],
+            "flags": "liq",
+            "ev": "台面白色瓶内有液体",
+            "conf": 0.5
+          },
+          {
+            "id": "o11",
+            "region": "top_right",
+            "category": "furniture",
+            "bb": [
+              0.65,
+              0.12,
+              1.0,
+              0.38
+            ],
+            "flags": "",
+            "ev": "墙面多层试剂架",
+            "conf": 0.7
+          },
+          {
+            "id": "o12",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.35,
+              0.6,
+              0.6,
+              0.85
+            ],
+            "flags": "",
+            "ev": "台面烧瓶量筒等玻璃器皿",
+            "conf": 0.7
+          }
+        ],
+        "cls": {
+          "ppe_missing": "candidate_objects:o4",
+          "reagent_management": "candidate_objects:o2",
+          "flammable_near_heat": "checked_not_found",
+          "food_or_drink": "checked_not_found",
+          "spill_or_obstruction": "checked_not_found",
+          "packaging_damage": "checked_not_found",
+          "container_bulging": "checked_not_found"
+        }
+      },
+      "guard": {
+        "schema": "facts-v2-guard-v1",
+        "parse_ok": true,
+        "complete": true,
+        "accepted": true,
+        "status": "ok",
+        "reason": "ok",
+        "inventory": [
+          {
+            "id": "o1",
+            "region": "middle_right",
+            "category": "container",
+            "flags": [
+              "comb"
+            ],
+            "label": "illegible",
+            "evidence": "纸箱贴红标签字迹模糊",
+            "confidence": 0.7,
+            "bb": [
+              0.78,
+              0.45,
+              0.95,
+              0.62
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "comb"
+            ],
+            "claimed_label": "illegible"
+          },
+          {
+            "id": "o2",
+            "region": "top_right",
+            "category": "container",
+            "flags": [],
+            "label": "illegible",
+            "evidence": "架上试剂瓶标签字迹模糊",
+            "confidence": 0.5,
+            "bb": [
+              0.78,
+              0.18,
+              0.83,
+              0.3
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": "illegible"
+          },
+          {
+            "id": "o3",
+            "region": "center",
+            "category": "equipment",
+            "flags": [],
+            "label": "",
+            "evidence": "通风橱玻璃门关闭",
+            "confidence": 0.7,
+            "bb": [
+              0.42,
+              0.15,
+              0.58,
+              0.45
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o4",
+            "region": "middle_left",
+            "category": "person",
+            "flags": [],
+            "label": "",
+            "evidence": "人员未戴护目镜手套",
+            "confidence": 0.5,
+            "bb": [
+              0.2,
+              0.33,
+              0.28,
+              0.45
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o5",
+            "region": "bottom_left",
+            "category": "glassware",
+            "flags": [],
+            "label": "",
+            "evidence": "桌面玻璃器皿置于白纸上",
+            "confidence": 0.7,
+            "bb": [
+              0.1,
+              0.55,
+              0.35,
+              0.8
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o6",
+            "region": "bottom_left",
+            "category": "paper_textile",
+            "flags": [
+              "comb"
+            ],
+            "label": "",
+            "evidence": "桌面铺白色纸巾垫布",
+            "confidence": 0.7,
+            "bb": [
+              0.08,
+              0.52,
+              0.4,
+              0.82
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "comb"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o7",
+            "region": "bottom_right",
+            "category": "container",
+            "flags": [
+              "comb"
+            ],
+            "label": "",
+            "evidence": "垃圾桶内衬塑料袋",
+            "confidence": 0.7,
+            "bb": [
+              0.72,
+              0.72,
+              0.9,
+              0.95
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "comb"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o8",
+            "region": "middle_right",
+            "category": "container",
+            "flags": [],
+            "label": "",
+            "evidence": "台面黄色盒状容器",
+            "confidence": 0.5,
+            "bb": [
+              0.68,
+              0.45,
+              0.78,
+              0.55
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o9",
+            "region": "top_right",
+            "category": "equipment",
+            "flags": [],
+            "label": "",
+            "evidence": "白色可调排气臂",
+            "confidence": 0.7,
+            "bb": [
+              0.68,
+              0.05,
+              0.85,
+              0.35
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o10",
+            "region": "center",
+            "category": "container",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "台面白色瓶内有液体",
+            "confidence": 0.5,
+            "bb": [
+              0.45,
+              0.42,
+              0.5,
+              0.52
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o11",
+            "region": "top_right",
+            "category": "furniture",
+            "flags": [],
+            "label": "",
+            "evidence": "墙面多层试剂架",
+            "confidence": 0.7,
+            "bb": [
+              0.65,
+              0.12,
+              1.0,
+              0.38
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o12",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [],
+            "label": "",
+            "evidence": "台面烧瓶量筒等玻璃器皿",
+            "confidence": 0.7,
+            "bb": [
+              0.35,
+              0.6,
+              0.6,
+              0.85
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          }
+        ],
+        "class_checks": {
+          "ppe_missing": {
+            "state": "candidate_objects",
+            "object_ids": [
+              "o4"
+            ],
+            "source_state": "candidate_objects",
+            "reason": "",
+            "binding_missing": false,
+            "valid_object_ids": [
+              "o4"
+            ],
+            "dangling_object_ids": [],
+            "weak_evidence": false
+          },
+          "reagent_management": {
+            "state": "candidate_objects",
+            "object_ids": [
+              "o2"
+            ],
+            "source_state": "candidate_objects",
+            "reason": "",
+            "binding_missing": false,
+            "valid_object_ids": [
+              "o2"
+            ],
+            "dangling_object_ids": [],
+            "weak_evidence": false
+          },
+          "flammable_near_heat": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "food_or_drink": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "spill_or_obstruction": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "packaging_damage": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "container_bulging": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          }
+        },
+        "risk_candidates": [
+          "ppe_missing",
+          "reagent_management"
+        ],
+        "needs_human_review": false,
+        "violations": {}
+      }
+    },
+    "commons_021": {
+      "raw": "{\"inv\":[{\"id\":\"o1\",\"region\":\"top_left\",\"category\":\"equipment\",\"bb\":[0.12,0.03,0.36,0.72],\"ev\":\"显微镜置于台面\",\"conf\":0.9},{\"id\":\"o2\",\"region\":\"bottom_center\",\"category\":\"equipment\",\"bb\":[0.32,0.66,0.57,0.88],\"ev\":\"试管架插有多支彩色液体试管\",\"conf\":0.9},{\"id\":\"o3\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.33,0.68,0.37,0.85],\"flags\":\"liq\",\"ev\":\"试管内有绿色液体\",\"conf\":0.7},{\"id\":\"o4\",\"region\":\"center\",\"category\":\"glassware\",\"bb\":[0.59,0.37,0.74,0.68],\"flags\":\"liq\",\"ev\":\"锥形瓶内绿色液体\",\"conf\":0.9},{\"id\":\"o5\",\"region\":\"middle_right\",\"category\":\"glassware\",\"bb\":[0.70,0.55,0.84,0.78],\"flags\":\"liq\",\"ev\":\"烧杯内红色液体\",\"conf\":0.9},{\"id\":\"o6\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.59,0.67,0.70,0.90],\"flags\":\"liq\",\"ev\":\"锥形瓶内黄色液体\",\"conf\":0.9},{\"id\":\"o7\",\"region\":\"bottom_right\",\"category\":\"glassware\",\"bb\":[0.70,0.78,0.80,0.95],\"flags\":\"liq\",\"ev\":\"小烧杯内蓝色液体\",\"conf\":0.9}],\"cls\":{\"ppe_missing\":\"unable_to_check\",\"reagent_management\":\"unable_to_check\",\"flammable_near_heat\":\"checked_not_found\",\"food_or_drink\":\"checked_not_found\",\"spill_or_obstruction\":\"checked_not_found\",\"packaging_damage\":\"checked_not_found\",\"container_bulging\":\"checked_not_found\"}}",
+      "parsed": {
+        "inv": [
+          {
+            "id": "o1",
+            "region": "top_left",
+            "category": "equipment",
+            "bb": [
+              0.12,
+              0.03,
+              0.36,
+              0.72
+            ],
+            "ev": "显微镜置于台面",
+            "conf": 0.9
+          },
+          {
+            "id": "o2",
+            "region": "bottom_center",
+            "category": "equipment",
+            "bb": [
+              0.32,
+              0.66,
+              0.57,
+              0.88
+            ],
+            "ev": "试管架插有多支彩色液体试管",
+            "conf": 0.9
+          },
+          {
+            "id": "o3",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.33,
+              0.68,
+              0.37,
+              0.85
+            ],
+            "flags": "liq",
+            "ev": "试管内有绿色液体",
+            "conf": 0.7
+          },
+          {
+            "id": "o4",
+            "region": "center",
+            "category": "glassware",
+            "bb": [
+              0.59,
+              0.37,
+              0.74,
+              0.68
+            ],
+            "flags": "liq",
+            "ev": "锥形瓶内绿色液体",
+            "conf": 0.9
+          },
+          {
+            "id": "o5",
+            "region": "middle_right",
+            "category": "glassware",
+            "bb": [
+              0.7,
+              0.55,
+              0.84,
+              0.78
+            ],
+            "flags": "liq",
+            "ev": "烧杯内红色液体",
+            "conf": 0.9
+          },
+          {
+            "id": "o6",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.59,
+              0.67,
+              0.7,
+              0.9
+            ],
+            "flags": "liq",
+            "ev": "锥形瓶内黄色液体",
+            "conf": 0.9
+          },
+          {
+            "id": "o7",
+            "region": "bottom_right",
+            "category": "glassware",
+            "bb": [
+              0.7,
+              0.78,
+              0.8,
+              0.95
+            ],
+            "flags": "liq",
+            "ev": "小烧杯内蓝色液体",
+            "conf": 0.9
+          }
+        ],
+        "cls": {
+          "ppe_missing": "unable_to_check",
+          "reagent_management": "unable_to_check",
+          "flammable_near_heat": "checked_not_found",
+          "food_or_drink": "checked_not_found",
+          "spill_or_obstruction": "checked_not_found",
+          "packaging_damage": "checked_not_found",
+          "container_bulging": "checked_not_found"
+        }
+      },
+      "guard": {
+        "schema": "facts-v2-guard-v1",
+        "parse_ok": true,
+        "complete": true,
+        "accepted": true,
+        "status": "ok",
+        "reason": "ok",
+        "inventory": [
+          {
+            "id": "o1",
+            "region": "top_left",
+            "category": "equipment",
+            "flags": [],
+            "label": "",
+            "evidence": "显微镜置于台面",
+            "confidence": 0.9,
+            "bb": [
+              0.12,
+              0.03,
+              0.36,
+              0.72
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o2",
+            "region": "bottom_center",
+            "category": "equipment",
+            "flags": [],
+            "label": "",
+            "evidence": "试管架插有多支彩色液体试管",
+            "confidence": 0.9,
+            "bb": [
+              0.32,
+              0.66,
+              0.57,
+              0.88
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o3",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "试管内有绿色液体",
+            "confidence": 0.7,
+            "bb": [
+              0.33,
+              0.68,
+              0.37,
+              0.85
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o4",
+            "region": "center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "锥形瓶内绿色液体",
+            "confidence": 0.9,
+            "bb": [
+              0.59,
+              0.37,
+              0.74,
+              0.68
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o5",
+            "region": "middle_right",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "烧杯内红色液体",
+            "confidence": 0.9,
+            "bb": [
+              0.7,
+              0.55,
+              0.84,
+              0.78
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o6",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "锥形瓶内黄色液体",
+            "confidence": 0.9,
+            "bb": [
+              0.59,
+              0.67,
+              0.7,
+              0.9
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o7",
+            "region": "bottom_right",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "小烧杯内蓝色液体",
+            "confidence": 0.9,
+            "bb": [
+              0.7,
+              0.78,
+              0.8,
+              0.95
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          }
+        ],
+        "class_checks": {
+          "ppe_missing": {
+            "state": "unable_to_check",
+            "object_ids": [],
+            "source_state": "unable_to_check",
+            "reason": ""
+          },
+          "reagent_management": {
+            "state": "unable_to_check",
+            "object_ids": [],
+            "source_state": "unable_to_check",
+            "reason": ""
+          },
+          "flammable_near_heat": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "food_or_drink": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "spill_or_obstruction": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "packaging_damage": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "container_bulging": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          }
+        },
+        "risk_candidates": [],
+        "needs_human_review": false,
+        "violations": {}
+      }
+    },
+    "commons_042": {
+      "raw": "{\"inv\":[{\"id\":\"o1\",\"region\":\"middle_left\",\"category\":\"equipment\",\"bb\":[0.18,0.05,0.36,0.88],\"ev\":\"显微镜立于台面左侧\",\"conf\":0.9},{\"id\":\"o2\",\"region\":\"bottom_center\",\"category\":\"equipment\",\"bb\":[0.33,0.60,0.58,0.95],\"ev\":\"试管架内插多支试管\",\"conf\":0.9},{\"id\":\"o3\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.35,0.60,0.40,0.89],\"flags\":\"liq\",\"ev\":\"试管内绿色液体\",\"conf\":0.7},{\"id\":\"o4\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.41,0.62,0.45,0.91],\"flags\":\"liq\",\"ev\":\"试管内黄色液体\",\"conf\":0.7},{\"id\":\"o5\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.47,0.62,0.51,0.91],\"flags\":\"liq\",\"ev\":\"试管内红色液体\",\"conf\":0.7},{\"id\":\"o6\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.53,0.62,0.57,0.91],\"flags\":\"liq\",\"ev\":\"试管内深色液体\",\"conf\":0.7},{\"id\":\"o7\",\"region\":\"bottom_right\",\"category\":\"glassware\",\"bb\":[0.61,0.44,0.73,0.97],\"flags\":\"liq\",\"ev\":\"锥形瓶内黄色液体\",\"conf\":0.9},{\"id\":\"o8\",\"region\":\"bottom_right\",\"category\":\"glassware\",\"bb\":[0.72,0.58,0.82,0.98],\"flags\":\"liq\",\"ev\":\"烧杯内蓝色液体\",\"conf\":0.9},{\"id\":\"o9\",\"region\":\"bottom_right\",\"category\":\"glassware\",\"bb\":[0.80,0.58,0.85,0.90],\"flags\":\"liq\",\"ev\":\"烧杯内红色液体\",\"conf\":0.7},{\"id\":\"o10\",\"region\":\"bottom_center\",\"category\":\"glassware\",\"bb\":[0.60,0.65,0.66,0.88],\"flags\":\"liq\",\"ev\":\"绿色液体容器部分遮挡\",\"conf\":0.5},{\"id\":\"o11\",\"region\":\"middle_right\",\"category\":\"glassware\",\"bb\":[0.64,0.44,0.72,0.66],\"ev\":\"透明玻璃管状器皿\",\"conf\":0.5}],\"cls\":{\"ppe_missing\":\"unable_to_check\",\"reagent_management\":\"unable_to_check\",\"flammable_near_heat\":\"checked_not_found\",\"food_or_drink\":\"checked_not_found\",\"spill_or_obstruction\":\"checked_not_found\",\"packaging_damage\":\"checked_not_found\",\"container_bulging\":\"checked_not_found\"}}",
+      "parsed": {
+        "inv": [
+          {
+            "id": "o1",
+            "region": "middle_left",
+            "category": "equipment",
+            "bb": [
+              0.18,
+              0.05,
+              0.36,
+              0.88
+            ],
+            "ev": "显微镜立于台面左侧",
+            "conf": 0.9
+          },
+          {
+            "id": "o2",
+            "region": "bottom_center",
+            "category": "equipment",
+            "bb": [
+              0.33,
+              0.6,
+              0.58,
+              0.95
+            ],
+            "ev": "试管架内插多支试管",
+            "conf": 0.9
+          },
+          {
+            "id": "o3",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.35,
+              0.6,
+              0.4,
+              0.89
+            ],
+            "flags": "liq",
+            "ev": "试管内绿色液体",
+            "conf": 0.7
+          },
+          {
+            "id": "o4",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.41,
+              0.62,
+              0.45,
+              0.91
+            ],
+            "flags": "liq",
+            "ev": "试管内黄色液体",
+            "conf": 0.7
+          },
+          {
+            "id": "o5",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.47,
+              0.62,
+              0.51,
+              0.91
+            ],
+            "flags": "liq",
+            "ev": "试管内红色液体",
+            "conf": 0.7
+          },
+          {
+            "id": "o6",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.53,
+              0.62,
+              0.57,
+              0.91
+            ],
+            "flags": "liq",
+            "ev": "试管内深色液体",
+            "conf": 0.7
+          },
+          {
+            "id": "o7",
+            "region": "bottom_right",
+            "category": "glassware",
+            "bb": [
+              0.61,
+              0.44,
+              0.73,
+              0.97
+            ],
+            "flags": "liq",
+            "ev": "锥形瓶内黄色液体",
+            "conf": 0.9
+          },
+          {
+            "id": "o8",
+            "region": "bottom_right",
+            "category": "glassware",
+            "bb": [
+              0.72,
+              0.58,
+              0.82,
+              0.98
+            ],
+            "flags": "liq",
+            "ev": "烧杯内蓝色液体",
+            "conf": 0.9
+          },
+          {
+            "id": "o9",
+            "region": "bottom_right",
+            "category": "glassware",
+            "bb": [
+              0.8,
+              0.58,
+              0.85,
+              0.9
+            ],
+            "flags": "liq",
+            "ev": "烧杯内红色液体",
+            "conf": 0.7
+          },
+          {
+            "id": "o10",
+            "region": "bottom_center",
+            "category": "glassware",
+            "bb": [
+              0.6,
+              0.65,
+              0.66,
+              0.88
+            ],
+            "flags": "liq",
+            "ev": "绿色液体容器部分遮挡",
+            "conf": 0.5
+          },
+          {
+            "id": "o11",
+            "region": "middle_right",
+            "category": "glassware",
+            "bb": [
+              0.64,
+              0.44,
+              0.72,
+              0.66
+            ],
+            "ev": "透明玻璃管状器皿",
+            "conf": 0.5
+          }
+        ],
+        "cls": {
+          "ppe_missing": "unable_to_check",
+          "reagent_management": "unable_to_check",
+          "flammable_near_heat": "checked_not_found",
+          "food_or_drink": "checked_not_found",
+          "spill_or_obstruction": "checked_not_found",
+          "packaging_damage": "checked_not_found",
+          "container_bulging": "checked_not_found"
+        }
+      },
+      "guard": {
+        "schema": "facts-v2-guard-v1",
+        "parse_ok": true,
+        "complete": true,
+        "accepted": true,
+        "status": "ok",
+        "reason": "ok",
+        "inventory": [
+          {
+            "id": "o1",
+            "region": "middle_left",
+            "category": "equipment",
+            "flags": [],
+            "label": "",
+            "evidence": "显微镜立于台面左侧",
+            "confidence": 0.9,
+            "bb": [
+              0.18,
+              0.05,
+              0.36,
+              0.88
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o2",
+            "region": "bottom_center",
+            "category": "equipment",
+            "flags": [],
+            "label": "",
+            "evidence": "试管架内插多支试管",
+            "confidence": 0.9,
+            "bb": [
+              0.33,
+              0.6,
+              0.58,
+              0.95
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          },
+          {
+            "id": "o3",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "试管内绿色液体",
+            "confidence": 0.7,
+            "bb": [
+              0.35,
+              0.6,
+              0.4,
+              0.89
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o4",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "试管内黄色液体",
+            "confidence": 0.7,
+            "bb": [
+              0.41,
+              0.62,
+              0.45,
+              0.91
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o5",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "试管内红色液体",
+            "confidence": 0.7,
+            "bb": [
+              0.47,
+              0.62,
+              0.51,
+              0.91
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o6",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "试管内深色液体",
+            "confidence": 0.7,
+            "bb": [
+              0.53,
+              0.62,
+              0.57,
+              0.91
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o7",
+            "region": "bottom_right",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "锥形瓶内黄色液体",
+            "confidence": 0.9,
+            "bb": [
+              0.61,
+              0.44,
+              0.73,
+              0.97
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o8",
+            "region": "bottom_right",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "烧杯内蓝色液体",
+            "confidence": 0.9,
+            "bb": [
+              0.72,
+              0.58,
+              0.82,
+              0.98
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o9",
+            "region": "bottom_right",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "烧杯内红色液体",
+            "confidence": 0.7,
+            "bb": [
+              0.8,
+              0.58,
+              0.85,
+              0.9
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o10",
+            "region": "bottom_center",
+            "category": "glassware",
+            "flags": [
+              "liq"
+            ],
+            "label": "",
+            "evidence": "绿色液体容器部分遮挡",
+            "confidence": 0.5,
+            "bb": [
+              0.6,
+              0.65,
+              0.66,
+              0.88
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [
+              "liq"
+            ],
+            "claimed_label": ""
+          },
+          {
+            "id": "o11",
+            "region": "middle_right",
+            "category": "glassware",
+            "flags": [],
+            "label": "",
+            "evidence": "透明玻璃管状器皿",
+            "confidence": 0.5,
+            "bb": [
+              0.64,
+              0.44,
+              0.72,
+              0.66
+            ],
+            "evidence_missing": false,
+            "unsupported_properties": [],
+            "claimed_flags": [],
+            "claimed_label": ""
+          }
+        ],
+        "class_checks": {
+          "ppe_missing": {
+            "state": "unable_to_check",
+            "object_ids": [],
+            "source_state": "unable_to_check",
+            "reason": ""
+          },
+          "reagent_management": {
+            "state": "unable_to_check",
+            "object_ids": [],
+            "source_state": "unable_to_check",
+            "reason": ""
+          },
+          "flammable_near_heat": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "food_or_drink": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "spill_or_obstruction": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "packaging_damage": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          },
+          "container_bulging": {
+            "state": "checked_not_found",
+            "object_ids": [],
+            "source_state": "checked_not_found",
+            "reason": ""
+          }
+        },
+        "risk_candidates": [],
+        "needs_human_review": false,
+        "violations": {}
+      }
+    }
+  },
+  "summary": {
+    "logical_calls": 4,
+    "http_attempts": 4,
+    "http_ok": 4,
+    "parse_ok": 4,
+    "strict_json": 4,
+    "truncated": 0,
+    "completion_max": 6653,
+    "tokens": {
+      "prompt_tokens": 7207,
+      "completion_tokens": 19345,
+      "total_tokens": 26552
+    },
+    "elapsed_ms_median": 54916,
+    "normal_frames": 4,
+    "candidate_frames": 2,
+    "candidate_rate": 0.5,
+    "guard_status_counts": {
+      "ok": 4
+    },
+    "guard_needs_human": 0,
+    "go_no_go": "stop_no_expansion"
+  }
+}

@@ -25,3 +25,9 @@
 - 用户原文：“二二二二一”
 - 顺序 #06–#10 → #06 bv2_0089=二审(no)；#07 bv2_0097=二审(partial, spill_or_obstruction)；#08 bv2_0112=二审(no)；#09 bv2_0005=二审(no)；#10 bv2_0029=一审(yes, other，气瓶未见固定装置)。
 - 按所选票描述回填并在 human_evidence_visual 末尾注记；该表无 note 列、未改只读列；非金标，授权 pending。
+
+## 2026-12-19 12:51 +08:00 · 硬分歧最后一条 bv2_0027（用户微信补判）
+- 用户原文：“buildv20027選第二個ai的回答”。
+- 解释：hard25 中 bv2_0027 的 first_status=partial、second_status=no、kimi=yes；用户选择“第二个AI的回答”即 second pass：`human_visual_status=no`、`human_risk_type` 空；二审证据（second_pass_labels.csv）：“药品柜内瓶装试剂有标签且摆放较整齐”；reviewer=user-wechat；时间 2026-12-19 12:51 +08:00。
+- 只填人工列，未改 first/second/kimi 只读列；草稿仍非金标、authorization pending、freeze_eligible=false，不冻结。
+- 进度：human_review_hard25.csv **25/25 已回填**；no_label_human_review.csv **10/22**（top10 10/10；12条P2仍待用户）。
