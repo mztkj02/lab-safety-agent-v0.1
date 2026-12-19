@@ -214,3 +214,5 @@
 - **02:50 证据账本持久化**：src/shadow_evidence_store.py+tests 13 passed；JSONL账本/队列/事件/审计、幂等、tamper、torn tail隔离、rollback备份；人工状态仅记录不自动确认；本地单写者非验收。
 
 - **02:50 全量回归**：2248 passed/2 skip/2 xfail；新alert/store无回归。
+
+- **03:00 shadow e2e回放**：4帧risk3+human1→alert(ALERT-0001)提醒/升级→ack/resolve；store持久化4条/queue1→closed；新实例verify、audit、rollback全部通过；mock/合成重复/非验收。

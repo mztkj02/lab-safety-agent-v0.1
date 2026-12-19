@@ -712,3 +712,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 仅本地单写者原型；未接默认/真实存储/多机/加密；非验收。
 
 - **02:50 全量回归（alert/store后）**：`pytest -q` **2248 passed, 2 skipped, 2 xfailed, 0 failed**（34.51s）；新增alert13+store13无回归。
+
+
+## 02:45–03:00 shadow端到端闭环回放（task-135；e2e-shadow-r759爆→Lead补做）
+- `scripts/shadow_e2e_loop_r759.py` + `tests/test_shadow_e2e_loop_r759.py` **4 passed** + `reports/fusion/shadow_e2e_loop_r759.json/.md`。
+- 输入：Kimi normal30 commons_006 reagent结构化风险候选（label missing/visible/cabinet等），**同一候选t=0,1,2重复3帧仅用于防抖接线演示**；t=10放缺证据PPE→human。orchestrator帧决策：[risk,risk,risk,human_review]；第2帧alert_triggered=True→ALERT-0001。
+- mock告警：tick31 reminder；tick121 reminder+escalation→status escalated；ack125→acknowledged；resolve130→resolved；tick200无事件；notifications_sent3（2 reminder+1 escalation，均mock_only）；confirmed0/auto False；manager audit verify True。
+- 持久化：append_run ledger4/queue1；二次append幂等；新store实例verify_ledger True（n4）、audit verify True；queue→in_review→closed（reviewer human-A；confirmed仍False/不自动确认）；rollback_to(1)→kept2+backup、verify True；store audit True。
+- 仅**组件接线/证据链闭环**：合成重复帧非真实视频/非准确率；mock非真实送达/无值班；同dev Kimi AI非gold；未接默认/非验收。下一步真实视频候选+真实通知/值班演练+人审UI+独立验收。
