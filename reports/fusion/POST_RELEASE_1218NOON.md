@@ -202,3 +202,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 16:10–16:25 真实YOLO全链影子：COCO-s vs nano 在另2段真实视频复验
 - food_transient（rc724）：nano processed85/90 drop5(5.6%) fps9.50 p50 36.1/p95 46.8ms；COCO-s processed84 drop6(6.7%) fps9.35 p50 72.5/p95113.7ms。ppe_persist：nano85/drop5/fps9.49 p5034.6/p9546.7ms；COCO-s84/drop6/fps9.34 p5068.1/p9596.0ms；两者**validation全true、benchmark_passed、各出1个GT PPE事件**。
 - 3视频合计270帧：nano处理248/掉22/FPS8.72–9.50；COCO-s处理251/掉19/FPS9.24–9.35；均全链≥1FPS（~9×余量）。COCO-s单帧~2×但仍余量很大；不宣称普遍更快/更少掉帧。**COCO-s已过3真实视频全链影子＋A3容器R48.13/P97.48/零GT0 vs nano35.68 → 流式容器替换候选**；仍<60%R/4–10桶30.4%、无bbox验证、sensor fusion unavailable→非验收、未改默认。报告 `streaming_coco_s_shadow_r724.md/json` + benchmark dirs/logs。
+
+
+## 16:25–16:45 COCO-s imgsz敏感性 + @960全链影子
+- 单模型COCO-s 37GT图：**640 R48.13/P97.48 zeroGT0 median74.1ms；960 TP135/FP4/FN106 R56.02%/P97.12/F1.7105/zeroGT0/anyhit18，median189.2 mean191.5ms→5.22FPS检测；1280 R51.04%（反降）**。桶960：42.3/28.6/67.9（>10桶大升）。轻量并集：s960+COCO-n640 2模型 R59.75/P95.36/zeroGT0/anyhit19；+YW-s640(lab) R61.83/P93.13/zeroGT1图1框/buckets46.2/41.1/71.7；4–10桶仍<50、post-hoc无bbox验证。
+- **COCO-s@960全链真实视频（2视频，90帧real-time）**：spill processed49/drop41=45.6%/fps5.31/p50306.7ms；ppe processed53/drop37=41.1%/fps5.82/p50306.1ms；均validation全true、benchmark_passed、ppe事件1。→仍≥1FPS但**掉帧41–46%**远差于@640（84–85帧/约6%/9.3FPS）；→**960仅离线/低采样/异步高精度候选**（R56.0/P97.1/零GT0），**流式操作最佳仍COCO-s@640**（R48.1,drops~6%,9.3FPS）；两者均非Go/非验收/不改默认。报告 `a3_coco_s_imgsz_probe.md/json`、`streaming_coco_s960_shadow_r725.md` + benchmark目录/logs。

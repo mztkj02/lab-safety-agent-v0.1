@@ -71,3 +71,5 @@
 - **16:10 全链流式影子**：真实项目视频+真实YOLO：nano 8.72FPS/78帧/drop13.3%，COCO-s 9.24FPS/83帧/drop7.8%，均validation全true/benchmark_passed、p50 33/77ms；COCO-s全链≥1FPS且A3容器R48.13>nano35.68→流式候选(仍非验收/不改默认)；仅1段90帧、sensors unavailable；synthetic分支忽略yolo有bug（真YOLO须--video）。
 
 - **16:25 3视频全链影子复验**：food/ppe + spill：nano8.72–9.50FPS处理248/270掉22；COCO-s9.24–9.35FPS处理251/270掉19；均validation全true/passed，ppe各1事件；COCO-s流式容器候选（A3 R48.13 vs nano35.68），仍非验收/未改默认。
+
+- **16:45 COCO-s@960**：A3 R56.02/P97.12/零GT0（+COCO-n640 R59.75；+YW-s R61.83但4–10桶41.1/零GT1）；全链2视频fps5.31/5.82但drop41–46%（processed49/53），validation/passed；流式操作最佳仍@640（9.3FPS/drop~6%/R48.1）；960只离线/异步高精度候选；不改默认/非验收。
