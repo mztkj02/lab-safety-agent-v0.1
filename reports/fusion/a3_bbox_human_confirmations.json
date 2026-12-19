@@ -1,6 +1,6 @@
 {
   "schema": "a3-bbox-human-confirmations-v1",
-  "updated_at": "2026-12-19 18:04 +08:00",
+  "updated_at": "2026-12-19 18:24 +08:00",
   "reviewer_default": "user-wechat",
   "note": "Final human bbox confirmation state (8 images): user WeChat/voice 3 rounds; all conflicts/clarifications closed (#19 box2 confirmed; #18=2; #41=4 with missing1; #45=5; #14=3; #28=2; #42=4; #34=3). Human accepted23/rejected3 of26 proposal boxes; missing1 (#41 no box); selected nonrandom mini-pilot, NOT Go validity/acceptance/mAP.",
   "order_assumption": [
@@ -366,22 +366,21 @@
       "rejected_ids": [],
       "unclear_ids": [],
       "unspecified_ids": [],
-      "missing_reported": 0,
-      "implied_container_count": 1,
-      "status": "needs_review_count",
+      "missing_reported": 6,
+      "implied_container_count": 7,
+      "status": "resolved_with_missing6",
       "reviewer": "user-wechat",
       "reviewed_at": "2026-12-19 18:04 +08:00",
       "reply_batch": "V2c mini sheet 04 (#25/#37/#36/#22) reading order",
       "raw_reply_segment": "#36：1是；漏0。",
-      "notes": "box1 container; missing0; implied1 vs oldGT7 mismatch → pending clarify GT=1 or missing6?; A3 CSV NOT changed"
+      "notes": "用户微信终局：漏6个；#36确认1号+漏6=GT7（旧7一致），A3计数不改。",
+      "gt_container_updated": 7
     }
   },
-  "pending_user_clarifications": [
-    "#36: sheet04回复1是+漏0=1个，旧GT7：改GT=1还是漏6个？"
-  ],
+  "pending_user_clarifications": [],
   "voice_reply_transcript": "的保温杯应该算容器，应该算容器。然后呃，那两个框的话只算一个，只算一个罐子，一个那种塑料罐子。然后二八那个就对，就改二，就改二。那4个框都对，志愿标五是改改GT的四，改GT的四。哦，第二张图是第18里面两个都是，然后然后34里面你标了123都是，然后41里面你标的里面有一个是袋子，里面有一个是袋子，三号是袋子。哎不对，三号不是袋子，三号是窗户，但是被被你识别成了被你识别成了容器。然后至于最后一张图，你标的全对。然后0097的话，按no label partial.那至于这个四五，你可以先发给我一下。然后我还想请问一下别的架构的测试如何？",
   "voice_reply_transcript_third": "45的话改GT=5。不确认的话，41，2号不是袋子，2号也是容器，3号是窗户，1号和4号都算容器，变成漏1吧。3的话，18、2框都是改2",
-  "last_user_message": "#25：1是、2是、3是、4是、5是、6是、7是；漏0。\n#37：1不是；漏4。\n#36：1是；漏0。\n#22：1是、2是、3是、4是、5是；漏4。",
+  "last_user_message": "漏6个吧",
   "historical_superseded_first_pass_summary": {
     "images": 4,
     "boxes": 12,

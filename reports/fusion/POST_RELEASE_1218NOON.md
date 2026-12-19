@@ -344,3 +344,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
   * task75 heat-worksheet：8张热源正例图热源/active人工框标注工作表（零API）。
   * task76 autonomy-shadow：端到端自主风险影子pipeline（orchestrator+≥8 tests+回放；never confirmed；默认off）。
   * task77 data-scout-r743：本地/开放数据与热源/容器数据侦察（4天增广清单；轻网络，不大下载）。
+
+
+## 18:24 用户终局：#36漏6个 → GT7一致；12图人工bbox闭环
+- #36：确认1号+漏6=7，与旧GT7一致；A3容器GT合计保持**245**；全部bbox确认/计数pending清零（12图：#14,#19,#28,#42,#18,#34,#41,#45,#25,#37,#36,#22）。
+- 12图人工bbox小计：提案框40 → 确认36 / 拒绝4 / unclear0；**precision 36/40=90.0%**；GT合计51（含漏15：#41 1,#37 4,#36 6,#22 4）→**确认框recall 36/51=70.59%**；特选含难例(#36/#37/#22)、非随机/非bbox IoU mAP/非Go验收。产物 `a3_bbox_human_eval_first12.json`；object-gt-r743/container-surpilot已通知终局。
