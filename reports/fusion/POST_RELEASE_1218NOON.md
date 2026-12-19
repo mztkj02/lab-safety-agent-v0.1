@@ -286,3 +286,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 43热源数值图GT10/8正例；YW l H4十热源词；conf.25/imgsz640/CPU；tile overlap10%回映+NMS0.5；post-hoc dev/非验收。
 - full TP1/10（仅#06 hot plate）、零热源FP0，med338ms。**tiles2×2 TP2/10（#06 hot plate0.539、#43 hot plate0.39）**、零热源FP0/35、P100%、R20%，med1377ms→0.73FPS；tiles3×3 TP0/10、零热源FP1/35、med3135ms。
 - 结论：切块对热源无实质提升（2/10≪5/10）、延迟高；**零样本/prompt/切块热源路线全停**；只能人工热源/active heat框+专项微调。报告 `a3_yw_l_heat_tiled_probe.md/json`。
+
+
+## 16:50–17:00 已有热源模型×2×2切块（lab_items / chemeq25）— 仍0/10
+- 43热源GT10；conf.25/imgsz640/CPU；tiles2×2 overlap10%回映+NMS0.5；post-hoc dev/非验收。
+- `lab_items_yolo` 2×2切块：TP0/10、零热源FP0，30.7s；`chemeq25` alcohol_lamp 2×2切块：TP0/10、零热源FP0，6.2s。均0框。
+- 结论：**热源全部零样本/切块/低阈值/复核路线均失败（最高2/10）→只等人工热源/active heat框+专项微调**，不再做零样本热源。报告 `a3_heat_tiled_existing_models_probe.md/json`。
