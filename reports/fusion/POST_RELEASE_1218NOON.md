@@ -710,3 +710,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 本地JSONL：ledger.jsonl（orchestrator条目校验/幂等/verify/tamper/删行重排检测）、human_review_queue.jsonl（pending_human_review归一pending保留original_status）、human_review_events.jsonl（人工pending/in_review/closed事件append-only）、store_audit.jsonl哈希链、quarantine/、rollback_backups/。
 - torn tail→隔离+重写有效prefix+verify；中段损坏fail-closed；rollback_to prefix+完整备份+审计；append_run/append_frame_result/export/mark状态；mark必须reviewer且仅允许三状态；confirmed恒False/不自动确认；审计链verify/tamper。
 - 仅本地单写者原型；未接默认/真实存储/多机/加密；非验收。
+
+- **02:50 全量回归（alert/store后）**：`pytest -q` **2248 passed, 2 skipped, 2 xfailed, 0 failed**（34.51s）；新增alert13+store13无回归。
