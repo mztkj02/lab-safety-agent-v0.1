@@ -781,3 +781,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 关键：**tiled full+3x3 TP188/FP38/FN47 P83.19% R80.00% F1.8156**（核心F1最优；ΔTP0/FP0/FN-8）；**V2 157/13/78 P92.35% R66.81% F1.7753**（一例TP→FP，Δ-1/+1/-7）；ms640+960+1280 156/5/79 P96.89 R66.38；tiled 2x2+3x3 191/85/44 R81.28；COCO-s640 118/1/117 P99.16 R50.21；COCO nano 87/0/148 R37.02；fused extra 193/28/42 P87.33 R82.13 F1.8465（extra非核心）。
 - 仍post-hoc dev/无bbox mAP/无独立test/非验收；GT243旧报告保留；硬验收NO-GO不变。
 - `wakeup_requests_r765.md`：醒来待填清单（R1更多真实图/独立test+许可；R2 Batch B 22框+热源框；R3 H1/H2人审；R5来源授权；R6共识金标内部评测确认）。
+
+
+## 04:20–04:30 容器微调pilot v5（r764确认框；诊断，不采用）
+- `scripts/container_pilot_v5_r764.py` + `container_pilot_v5_r764.json/.md`；train=human12确认框37（人工36+r764确认A3）；val=Kimi5确认框18（Kimi复核17+r764确认A6）；yolo11n/20epoch/CPU/batch2/imgsz512/threads4；17.8s；RAM3.44→2.87GB。
+- **mAP50 .3513 / mAP50-95 .1791 / P .127 / R .6111** vs v3 .3473/.1389/.1121/.5882：仅微升；极小样本、验证含Kimi复核/提案循环、非独立/非人工gold → **诊断only、不采用、不改默认、非验收**；仍无mAP≥90。
