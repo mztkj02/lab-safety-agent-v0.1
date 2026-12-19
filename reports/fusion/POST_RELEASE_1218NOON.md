@@ -552,3 +552,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 回滚：b5dcab7/e0f8757/43d7a48均有效且HEAD祖先；43d7a48临时worktree smoke 73 passed（collect基线1935 vs最新2182）；文件级restore往返成功；临时worktree已安全移除；主工作区未被reset/clean。
 - **快照哈希问题**：主工作树v2.0–v2.3 SHA256SUMS 16/16通过，但clean checkout因.gitattributes eol=lf将md/csv CRLF转LF→12/16不匹配（仅换行差异）；旧快照不改，需新建canonical LF版本或ERRATA/规范化（已开task112）。
 - 测试通过≠模型精度/验收/盲测；本次无推理/精度结论。
+
+
+## 22:15–22:35 KimiCode结构化A4证据字段（task-113；kimicode-a4fields-r750）
+- `kimi_a4_structured_fields_r750.json/.md`：非normal30的**20槽/15帧**（pos_a4 7/4、norm_a4 6/4、pos_sh 3/3、norm_sh 4/4）；read_image实看8张唯一原图；93字段均带evidence_sentence+confidence，**13个未知保留null**（label_state6/ordinary_glassware7；null≠否）；reviewer kimi-k3.1-pro, user_authorized=true, ai_review_not_human_gold=true, not_acceptance=true。
+- 视觉参考：**risk 2 / human_review 9 / no_risk 9**；pos_a4 7槽=risk1/human4/no_risk2（ehs003 reagent近景柜内多瓶illegible→risk；ehs014 food闭合→no_risk；ehs014桌面插线板spill→no_risk；ehs003旧干渍/ehs028远距/ehs014试剂身份不清/ehs044纯纸箱挡门→human）；norm_a4 no_risk5/human1；pos_sh risk1/human2；norm_sh no_risk2/human2。
+- **Lead独立重放**：20槽structured_fields直接喂`risk_policy_gate.evaluate_candidate`→**risk_candidate2/human_review9/suppressed9，与Kimi视觉参考20/20一致、0 mismatch**；无输入mutation；policy hash b3a9d448…（agent offline crosscheck同20/20）。
+- 对比启发式adapter（pos_a4 0risk/6human/1suppress）→结构化证据后pos_a4 risk1/human4/no_risk2，说明瓶颈是证据字段非gate逻辑；但4个pos_a4参考帧仅ehs003 reagent自动risk，其余3帧落human（未误杀/未自动升级；纯阻挡#ehs044仍human→5A歧义/新类）；同dev post-hoc AI复核非gold/非FPR召回验收/非盲测。

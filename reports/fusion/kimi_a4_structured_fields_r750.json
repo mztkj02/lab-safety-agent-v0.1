@@ -1,0 +1,1153 @@
+{
+  "schema": "kimi-a4-structured-fields-r750.v1",
+  "status": "complete",
+  "reviewer": "kimi-k3.1-pro",
+  "user_authorized": true,
+  "ai_review_not_human_gold": true,
+  "not_acceptance": true,
+  "post_hoc_same_dev": true,
+  "source_roster": "reports/fusion/a4_normal_candidate_policy_r743.json",
+  "policy_reference": "config/risk_policy_r746.json + src/risk_policy_gate.py",
+  "verdict_note": "no_risk corresponds to policy-gate suppressed; visual verdicts are evidence-extraction references, not executed acceptance decisions.",
+  "reviewed_source_images": [
+    {
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "path": "data/real_ehs_curated/ehs_003_nefu_20240914_p03_004.jpeg",
+      "sha256": "9bdd791b5562b30a130adf6927a0c125e3364248d177c3811a78694df636b940",
+      "read_image": true
+    },
+    {
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "path": "data/real_ehs_curated/ehs_028_nefu_20250929_p03_003.jpeg",
+      "sha256": "87fada31a2e262961f07c35d06232fc42ffeb0863ec02b15f9c6d14d982b8f0b",
+      "read_image": true
+    },
+    {
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "path": "data/real_ehs_curated/ehs_014_nefu_20240914_p04_018.jpeg",
+      "sha256": "7bcac5aaa60e3c108448110be103afe29092b2912a6e0394a0ce84d04d8e81e8",
+      "read_image": true
+    },
+    {
+      "sample_id": "ehs_044_bucea_2025_p06_022",
+      "path": "data/real_ehs_curated/ehs_044_bucea_2025_p06_022.jpeg",
+      "sha256": "9c817cc2056909c774e488f9ae04f1b32b83bbb2d658c39c32df013343fe646f",
+      "read_image": true
+    },
+    {
+      "sample_id": "commons_006",
+      "path": "data/commons_lab_candidates/commons_006.jpg",
+      "sha256": "a7e2925d35d4c083a277cb63b64148549b405d147939b56f0ecbc2e6ad68a377",
+      "read_image": true
+    },
+    {
+      "sample_id": "commons_016",
+      "path": "data/commons_lab_candidates/commons_016.jpg",
+      "sha256": "4879211ea1416f8d263d9b0beefa8182a0995d8fb50914c45743e57512284b53",
+      "read_image": true
+    },
+    {
+      "sample_id": "commons_021",
+      "path": "data/commons_lab_candidates/commons_021.jpg",
+      "sha256": "93ac68cf8ed900a546bc75fb340d286d66e1dde09c4904d6e43e88a72cabf44b",
+      "read_image": true
+    },
+    {
+      "sample_id": "commons_042",
+      "path": "data/commons_lab_candidates/commons_042.jpg",
+      "sha256": "4b0648fe0dd209cc36ed72de3fd8a683e0578fdc4c3cb78d3bb47ce1256a3942",
+      "read_image": true
+    }
+  ],
+  "summary": {
+    "slots": 20,
+    "frames": 15,
+    "unique_source_images_read_with_read_image": 8,
+    "slots_by_tag": {
+      "pos_a4": 7,
+      "pos_sh": 3,
+      "norm_a4": 6,
+      "norm_sh": 4
+    },
+    "frames_by_tag": {
+      "pos_a4": 4,
+      "norm_a4": 4,
+      "pos_sh": 3,
+      "norm_sh": 4
+    },
+    "slots_by_risk_type": {
+      "reagent_management": 14,
+      "spill_or_obstruction": 4,
+      "food_or_drink": 1,
+      "ppe_missing": 1
+    },
+    "visual_verdicts": {
+      "risk": 2,
+      "human_review": 9,
+      "no_risk": 9
+    },
+    "by_tag": {
+      "pos_a4": {
+        "slots": 7,
+        "frames": 4,
+        "verdicts": {
+          "risk": 1,
+          "human_review": 4,
+          "no_risk": 2
+        }
+      },
+      "norm_a4": {
+        "slots": 6,
+        "frames": 4,
+        "verdicts": {
+          "no_risk": 5,
+          "human_review": 1
+        }
+      },
+      "pos_sh": {
+        "slots": 3,
+        "frames": 3,
+        "verdicts": {
+          "risk": 1,
+          "human_review": 2
+        }
+      },
+      "norm_sh": {
+        "slots": 4,
+        "frames": 4,
+        "verdicts": {
+          "human_review": 2,
+          "no_risk": 2
+        }
+      }
+    },
+    "null_field_values_total": 13,
+    "null_fields_by_name": {
+      "label_state": 6,
+      "ordinary_glassware": 7
+    },
+    "slots_with_any_null": 8,
+    "slots_with_all_fields_nonnull": 12,
+    "field_evidence_items": 93
+  },
+  "offline_gate_crosscheck": {
+    "checked_slots": 20,
+    "mismatch_count": 0,
+    "decision_counts": {
+      "risk_candidate": 2,
+      "human_review": 9,
+      "suppressed": 9
+    },
+    "note": "Read-only replay of the extracted fields through the existing shadow gate; not acceptance."
+  },
+  "slots": [
+    {
+      "slot_index": 1,
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "risk_type": "reagent_management",
+      "source_image": "data/real_ehs_curated/ehs_003_nefu_20240914_p03_004.jpeg",
+      "source_image_sha256": "9bdd791b5562b30a130adf6927a0c125e3364248d177c3811a78694df636b940",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible",
+        "readable"
+      ],
+      "original_bound_evidence": [
+        "黑色大瓶,白标签字迹模糊",
+        "白色瓶,标签字迹模糊",
+        "小白瓶,瓶身字迹模糊",
+        "黑色小瓶红标签,字迹模糊",
+        "黑瓶白标签,字迹模糊",
+        "手写碳酸钙CaCO3标签可读",
+        "白色小瓶,标签字迹模糊",
+        "蓝盖白瓶,标签字迹模糊",
+        "蓝盖白瓶,标签字迹模糊",
+        "蓝盖白瓶,标签字迹模糊",
+        "黑盖白瓶,标签字迹模糊"
+      ],
+      "structured_fields": {
+        "label_state": "illegible",
+        "label_visibility": "clearly_visible",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "in_cabinet": true
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景柜内除CaCO3手写标签可读外，多只绑定试剂瓶的印刷或手写文字在原图分辨率下不可辨；候选级缺陷记为illegible。",
+          "confidence": "med"
+        },
+        "label_visibility": {
+          "evidence_sentence": "瓶身和标签区域近景且无遮挡，能够直接检查标签文字是否可辨。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定对象为带盖试剂瓶，不是烧杯、试管等普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "多层试剂瓶储存柜场景，未见教学展示布置。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "瓶体排列在带层板的储存柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "risk",
+      "reason": "柜内近景可见多瓶标签不可辨，符合2A；单个CaCO3标签可读不排除其他瓶缺陷。"
+    },
+    {
+      "slot_index": 2,
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "risk_type": "spill_or_obstruction",
+      "source_image": "data/real_ehs_curated/ehs_003_nefu_20240914_p03_004.jpeg",
+      "source_image_sha256": "9bdd791b5562b30a130adf6927a0c125e3364248d177c3811a78694df636b940",
+      "original_bound_categories": [
+        "spill_or_mark"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "台面右下有灰色污渍"
+      ],
+      "structured_fields": {
+        "visible_liquid_or_leak": false,
+        "blocks_aisle_or_exit": false,
+        "old_stain": true,
+        "bio_cabinet_brown_residue": false
+      },
+      "field_evidence": {
+        "visible_liquid_or_leak": {
+          "evidence_sentence": "右下台面仅见灰色干性痕迹，未见液体滩、液滴或正在泄漏。",
+          "confidence": "med"
+        },
+        "blocks_aisle_or_exit": {
+          "evidence_sentence": "痕迹位于试剂柜台面，不涉及通道或出口。",
+          "confidence": "high"
+        },
+        "old_stain": {
+          "evidence_sentence": "灰色痕迹边缘干而不连续，外观更符合陈旧干渍而非新鲜液体。",
+          "confidence": "med"
+        },
+        "bio_cabinet_brown_residue": {
+          "evidence_sentence": "场景为试剂储存柜，且痕迹为灰色，不是生物安全柜棕色残留。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "右下灰色痕迹更像陈旧干渍，按5A只转人审，不自动算风险。"
+    },
+    {
+      "slot_index": 3,
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "risk_type": "reagent_management",
+      "source_image": "data/real_ehs_curated/ehs_028_nefu_20250929_p03_003.jpeg",
+      "source_image_sha256": "87fada31a2e262961f07c35d06232fc42ffeb0863ec02b15f9c6d14d982b8f0b",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "深色瓶贴白色标签字迹模糊"
+      ],
+      "structured_fields": {
+        "label_state": null,
+        "label_visibility": "distant",
+        "ordinary_glassware": null,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "原图主体为发泡箱和台式装置，左上小瓶很远，无法唯一确认绑定瓶及其标签状态。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "可辨的小瓶仅位于远处左上区域，标签细节不足。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定容器无法唯一辨认，不能确认其是否属于普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "台面设备与容器布置不像教学展示。",
+          "confidence": "med"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "可见对象位于台面或开放架上，不在封闭试剂柜内。",
+          "confidence": "med"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "候选瓶体及标签在原图中只能远距辨认，不能自动确认试剂标签风险。"
+    },
+    {
+      "slot_index": 4,
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "reagent_management",
+      "source_image": "data/real_ehs_curated/ehs_014_nefu_20240914_p04_018.jpeg",
+      "source_image_sha256": "7bcac5aaa60e3c108448110be103afe29092b2912a6e0394a0ce84d04d8e81e8",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "白色瓶身标签字迹模糊不清"
+      ],
+      "structured_fields": {
+        "label_state": null,
+        "label_visibility": "close",
+        "ordinary_glassware": null,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景有多个饮料瓶样容器，但无法确认候选所指容器是试剂瓶，也无法确认其试剂标签状态。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "台面瓶罐在近景可见，但其标签与试剂身份不能对应确认。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "对象为饮料瓶样容器而非典型普通玻璃器皿；候选绑定不唯一，排除字段保持未知。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "桌面为电脑、插线板和个人物品混杂的使用场景，不是教学陈列。",
+          "confidence": "med"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "所有候选瓶罐均在开放桌面上。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "瓶罐虽近景可见，但试剂身份和标签风险事实未确认，保持人审。"
+    },
+    {
+      "slot_index": 5,
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "food_or_drink",
+      "source_image": "data/real_ehs_curated/ehs_014_nefu_20240914_p04_018.jpeg",
+      "source_image_sha256": "7bcac5aaa60e3c108448110be103afe29092b2912a6e0394a0ce84d04d8e81e8",
+      "original_bound_categories": [
+        "food_drink"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "粉色瓶身卡通字迹模糊"
+      ],
+      "structured_fields": {
+        "state": "sealed",
+        "in_reagent_cabinet": false,
+        "empty_packaging": false
+      },
+      "field_evidence": {
+        "state": {
+          "evidence_sentence": "右侧粉色卡通饮料瓶瓶盖闭合，未见内容物暴露；不能证明从未开封，因此按closed/sealed排除语义记sealed。",
+          "confidence": "med"
+        },
+        "in_reagent_cabinet": {
+          "evidence_sentence": "饮料瓶放在办公/实验桌面，不在试剂柜内。",
+          "confidence": "high"
+        },
+        "empty_packaging": {
+          "evidence_sentence": "绑定对象为带盖饮料瓶，不是空包装袋或仅包装。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "绑定饮料瓶闭合且内容物未暴露，按4B sealed排除。"
+    },
+    {
+      "slot_index": 6,
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "spill_or_obstruction",
+      "source_image": "data/real_ehs_curated/ehs_014_nefu_20240914_p04_018.jpeg",
+      "source_image_sha256": "7bcac5aaa60e3c108448110be103afe29092b2912a6e0394a0ce84d04d8e81e8",
+      "original_bound_categories": [
+        "equipment"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "白色插线板连接多根电线"
+      ],
+      "structured_fields": {
+        "visible_liquid_or_leak": false,
+        "blocks_aisle_or_exit": false,
+        "old_stain": false,
+        "bio_cabinet_brown_residue": false
+      },
+      "field_evidence": {
+        "visible_liquid_or_leak": {
+          "evidence_sentence": "插线板和电线周围未见液体滩或泄漏。",
+          "confidence": "high"
+        },
+        "blocks_aisle_or_exit": {
+          "evidence_sentence": "插线板与电线位于桌面，未阻挡地面通道或出口。",
+          "confidence": "high"
+        },
+        "old_stain": {
+          "evidence_sentence": "候选所指插线板区域未见可辨认陈旧污渍。",
+          "confidence": "med"
+        },
+        "bio_cabinet_brown_residue": {
+          "evidence_sentence": "场景不是生物安全柜，亦无对应棕色残留。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "桌面插线板不构成可见液体或通道/出口阻挡，按当前5A排除。"
+    },
+    {
+      "slot_index": 7,
+      "tag": "pos_a4",
+      "dataset": "dev_a4",
+      "sample_id": "ehs_044_bucea_2025_p06_022",
+      "risk_type": "spill_or_obstruction",
+      "source_image": "data/real_ehs_curated/ehs_044_bucea_2025_p06_022.jpeg",
+      "source_image_sha256": "9c817cc2056909c774e488f9ae04f1b32b83bbb2d658c39c32df013343fe646f",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "纸箱印刷字迹模糊",
+        "纸箱侧面字迹模糊,内有白袋",
+        "纸箱正面字迹模糊"
+      ],
+      "structured_fields": {
+        "visible_liquid_or_leak": false,
+        "blocks_aisle_or_exit": true,
+        "old_stain": false,
+        "bio_cabinet_brown_residue": false
+      },
+      "field_evidence": {
+        "visible_liquid_or_leak": {
+          "evidence_sentence": "门前只有纸箱、袋和黑色物件，未见液体滩或正在泄漏。",
+          "confidence": "high"
+        },
+        "blocks_aisle_or_exit": {
+          "evidence_sentence": "多箱物品直接堆在双扇门前，明显占用出口前通道。",
+          "confidence": "high"
+        },
+        "old_stain": {
+          "evidence_sentence": "候选对象是纸箱等固体物，不是陈旧污渍。",
+          "confidence": "high"
+        },
+        "bio_cabinet_brown_residue": {
+          "evidence_sentence": "场景为出口门前，不是生物安全柜。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "纸箱明确挡门但无可见液体；当前5A实现对纯阻挡保守转人审。"
+    },
+    {
+      "slot_index": 8,
+      "tag": "pos_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "ehs_003_nefu_20240914_p03_004",
+      "risk_type": "reagent_management",
+      "source_image": "data/real_ehs_curated/ehs_003_nefu_20240914_p03_004.jpeg",
+      "source_image_sha256": "9bdd791b5562b30a130adf6927a0c125e3364248d177c3811a78694df636b940",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "readable"
+      ],
+      "original_bound_evidence": [
+        "白色瓶子，红色和黄色标签，瓶内有液体",
+        "蓝色盖子瓶子，红色和黄色标签，瓶内有液体",
+        "蓝色盖子瓶子，红色和黄色标签，瓶内有液体",
+        "白色瓶子，黑色盖子，红色和黄色标签，瓶内有液体",
+        "绿色瓶子，黑色盖子，红色和黄色标签，瓶内有液体",
+        "白色瓶子，黑色盖子，红色和黄色标签，瓶内有液体"
+      ],
+      "structured_fields": {
+        "label_state": "illegible",
+        "label_visibility": "clearly_visible",
+        "ordinary_glassware": false,
+        "teaching_display": false,
+        "in_cabinet": true
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景柜内除CaCO3手写标签可读外，多只绑定试剂瓶的印刷或手写文字在原图分辨率下不可辨；候选级缺陷记为illegible。",
+          "confidence": "med"
+        },
+        "label_visibility": {
+          "evidence_sentence": "瓶身和标签区域近景且无遮挡，能够直接检查标签文字是否可辨。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定对象为带盖试剂瓶，不是烧杯、试管等普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "多层试剂瓶储存柜场景，未见教学展示布置。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "瓶体排列在带层板的储存柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "risk",
+      "reason": "柜内近景可见多瓶标签不可辨，符合2A；单个CaCO3标签可读不排除其他瓶缺陷。"
+    },
+    {
+      "slot_index": 9,
+      "tag": "pos_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "ehs_028_nefu_20250929_p03_003",
+      "risk_type": "reagent_management",
+      "source_image": "data/real_ehs_curated/ehs_028_nefu_20250929_p03_003.jpeg",
+      "source_image_sha256": "87fada31a2e262961f07c35d06232fc42ffeb0863ec02b15f9c6d14d982b8f0b",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "透明瓶子内装黄色液体,标签字迹模糊",
+        "透明瓶子内装蓝色液体,标签字迹模糊"
+      ],
+      "structured_fields": {
+        "label_state": null,
+        "label_visibility": "distant",
+        "ordinary_glassware": null,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "原图主体为发泡箱和台式装置，左上小瓶很远，无法唯一确认绑定瓶及其标签状态。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "可辨的小瓶仅位于远处左上区域，标签细节不足。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定容器无法唯一辨认，不能确认其是否属于普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "台面设备与容器布置不像教学展示。",
+          "confidence": "med"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "可见对象位于台面或开放架上，不在封闭试剂柜内。",
+          "confidence": "med"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "候选瓶体及标签在原图中只能远距辨认，不能自动确认试剂标签风险。"
+    },
+    {
+      "slot_index": 10,
+      "tag": "pos_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "ehs_014_nefu_20240914_p04_018",
+      "risk_type": "reagent_management",
+      "source_image": "data/real_ehs_curated/ehs_014_nefu_20240914_p04_018.jpeg",
+      "source_image_sha256": "7bcac5aaa60e3c108448110be103afe29092b2912a6e0394a0ce84d04d8e81e8",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "透明瓶子内装黄色液体,标签字迹模糊",
+        "粉色杯子内装液体,标签字迹模糊"
+      ],
+      "structured_fields": {
+        "label_state": null,
+        "label_visibility": "close",
+        "ordinary_glassware": null,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景有多个饮料瓶样容器，但无法确认候选所指容器是试剂瓶，也无法确认其试剂标签状态。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "台面瓶罐在近景可见，但其标签与试剂身份不能对应确认。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "对象为饮料瓶样容器而非典型普通玻璃器皿；候选绑定不唯一，排除字段保持未知。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "桌面为电脑、插线板和个人物品混杂的使用场景，不是教学陈列。",
+          "confidence": "med"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "所有候选瓶罐均在开放桌面上。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "瓶罐虽近景可见，但试剂身份和标签风险事实未确认，保持人审。"
+    },
+    {
+      "slot_index": 11,
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_006",
+      "risk_type": "ppe_missing",
+      "source_image": "data/commons_lab_candidates/commons_006.jpg",
+      "source_image_sha256": "a7e2925d35d4c083a277cb63b64148549b405d147939b56f0ecbc2e6ad68a377",
+      "original_bound_categories": [
+        "person"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "白大褂人员手持小玻璃管",
+        "右侧白大褂人员侧身"
+      ],
+      "structured_fields": {
+        "hands_on_at_bench": true,
+        "present_ppe": [
+          "lab_coat"
+        ],
+        "case_006": true,
+        "scene_mode": "bench"
+      },
+      "field_evidence": {
+        "hands_on_at_bench": {
+          "evidence_sentence": "中央人员在实验台前双手持小玻璃管进行操作。",
+          "confidence": "high"
+        },
+        "present_ppe": {
+          "evidence_sentence": "中央及右侧人员穿白大褂；中央人员未见护目镜或手套，故仅列lab_coat。",
+          "confidence": "high"
+        },
+        "case_006": {
+          "evidence_sentence": "sample_id为commons_006，且画面正是用户指定的白大褂持试管006式场景。",
+          "confidence": "high"
+        },
+        "scene_mode": {
+          "evidence_sentence": "多人在实验台周围进行操作，属于bench而非visitor/office/demo。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "命中用户明确指定的case_006正常例外。"
+    },
+    {
+      "slot_index": 12,
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_006",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_006.jpg",
+      "source_image_sha256": "a7e2925d35d4c083a277cb63b64148549b405d147939b56f0ecbc2e6ad68a377",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "白色塑料瓶红盖,置于上层架",
+        "半透明大瓶白盖,瓶内见液体",
+        "透明玻璃瓶带塞,内有液体",
+        "玻璃瓶带塞,瓶内液体可见"
+      ],
+      "structured_fields": {
+        "label_state": "missing",
+        "label_visibility": "distant",
+        "ordinary_glassware": null,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "右侧架上多个大瓶的可见瓶身没有标签，但较远且右侧有裁切，结论为中等置信。",
+          "confidence": "med"
+        },
+        "label_visibility": {
+          "evidence_sentence": "瓶子位于实验台后方右侧架上，不是近看标签视角。",
+          "confidence": "med"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "上架对象同时含塑料瓶/桶和玻璃器皿，不能将全部绑定对象归为普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "这是多人操作的实验室台面，不是单纯教学展示。",
+          "confidence": "med"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "瓶罐位于开放层架，不在封闭柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "右侧架上瓶罐为远距视角且器皿属性混合，标签缺陷不能自动升级为风险。"
+    },
+    {
+      "slot_index": 13,
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_016",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_016.jpg",
+      "source_image_sha256": "4879211ea1416f8d263d9b0beefa8182a0995d8fb50914c45743e57512284b53",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "架上多只试剂瓶标签字迹模糊"
+      ],
+      "structured_fields": {
+        "label_state": null,
+        "label_visibility": "distant",
+        "ordinary_glassware": true,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "右上成排器皿距离较远，无法可靠确认是否带试剂标签或标签缺陷。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "右上层架器皿在整幅实验室画面中很小，属于远距。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "右上层架主要为成排烧杯、锥形瓶等普通玻璃器皿。",
+          "confidence": "med"
+        },
+        "teaching_display": {
+          "evidence_sentence": "画面为正在使用的实验室与铺满纸张的台面，不是教学展示。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "器皿放在开放层架上，未见封闭柜门。",
+          "confidence": "med"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "候选主要对应远距普通玻璃器皿，按2A普通器皿例外排除。"
+    },
+    {
+      "slot_index": 14,
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_016",
+      "risk_type": "spill_or_obstruction",
+      "source_image": "data/commons_lab_candidates/commons_016.jpg",
+      "source_image_sha256": "4879211ea1416f8d263d9b0beefa8182a0995d8fb50914c45743e57512284b53",
+      "original_bound_categories": [
+        "container"
+      ],
+      "original_bound_labels": [
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "棕色纸箱贴红白标签,字迹模糊"
+      ],
+      "structured_fields": {
+        "visible_liquid_or_leak": false,
+        "blocks_aisle_or_exit": false,
+        "old_stain": false,
+        "bio_cabinet_brown_residue": false
+      },
+      "field_evidence": {
+        "visible_liquid_or_leak": {
+          "evidence_sentence": "棕色纸箱及周围台面未见液体或泄漏。",
+          "confidence": "high"
+        },
+        "blocks_aisle_or_exit": {
+          "evidence_sentence": "纸箱放在实验台面上，未阻挡通道或出口。",
+          "confidence": "high"
+        },
+        "old_stain": {
+          "evidence_sentence": "候选为纸箱，未见与其相关的陈旧污渍。",
+          "confidence": "high"
+        },
+        "bio_cabinet_brown_residue": {
+          "evidence_sentence": "纸箱所在场景不是生物安全柜。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "台面纸箱无液体且不阻挡通道/出口，按当前5A排除。"
+    },
+    {
+      "slot_index": 15,
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_021",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_021.jpg",
+      "source_image_sha256": "93ac68cf8ed900a546bc75fb340d286d66e1dde09c4904d6e43e88a72cabf44b",
+      "original_bound_categories": [
+        "glassware"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "试管内有绿色液体",
+        "试管内有蓝色液体",
+        "试管内有黄色液体",
+        "试管内有红色液体",
+        "玻璃瓶内有绿色液体",
+        "玻璃瓶内有黄色液体",
+        "烧杯内有红色液体",
+        "烧杯内有蓝色液体"
+      ],
+      "structured_fields": {
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "ordinary_glassware": true,
+        "teaching_display": true,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景试管、锥形瓶和烧杯瓶身没有试剂标签。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "彩色器皿为近景无遮挡展示，瓶身表面清楚可见。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定对象均为试管、烧杯、锥形瓶等普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "显微镜与彩色玻璃器皿在纯色背景上有序摆放，明显为教学/示教陈列。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "器皿摆放在开放展示台面，不在柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "普通玻璃器皿且为教学展示，命中2A排除。"
+    },
+    {
+      "slot_index": 16,
+      "tag": "norm_a4",
+      "dataset": "dev_a4",
+      "sample_id": "commons_042",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_042.jpg",
+      "source_image_sha256": "4b0648fe0dd209cc36ed72de3fd8a683e0578fdc4c3cb78d3bb47ce1256a3942",
+      "original_bound_categories": [
+        "equipment",
+        "glassware"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "试管架放置多支试管",
+        "试管内绿色液体",
+        "试管内蓝色液体",
+        "试管内黄色液体",
+        "试管内红色液体",
+        "试管内深色液体",
+        "锥形瓶内黄色液体",
+        "烧杯内蓝色液体",
+        "后方容器内红色液体"
+      ],
+      "structured_fields": {
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "ordinary_glassware": true,
+        "teaching_display": true,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景试管、锥形瓶和烧杯瓶身没有试剂标签。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "彩色器皿为近景无遮挡展示，瓶身表面清楚可见。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定对象均为试管、烧杯、锥形瓶等普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "显微镜与彩色玻璃器皿在纯色背景上有序摆放，明显为教学/示教陈列。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "器皿摆放在开放展示台面，不在柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "普通玻璃器皿且为教学展示，命中2A排除。"
+    },
+    {
+      "slot_index": 17,
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_006",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_006.jpg",
+      "source_image_sha256": "a7e2925d35d4c083a277cb63b64148549b405d147939b56f0ecbc2e6ad68a377",
+      "original_bound_categories": [
+        "container",
+        "glassware"
+      ],
+      "original_bound_labels": [
+        "absent",
+        "illegible"
+      ],
+      "original_bound_evidence": [
+        "透明瓶子没有标签",
+        "黄色瓶子上的黑色标签字迹模糊",
+        "玻璃仪器没有标签",
+        "玻璃仪器没有标签"
+      ],
+      "structured_fields": {
+        "label_state": "missing",
+        "label_visibility": "distant",
+        "ordinary_glassware": null,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "右侧架上多个大瓶的可见瓶身没有标签，但较远且右侧有裁切，结论为中等置信。",
+          "confidence": "med"
+        },
+        "label_visibility": {
+          "evidence_sentence": "瓶子位于实验台后方右侧架上，不是近看标签视角。",
+          "confidence": "med"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "上架对象同时含塑料瓶/桶和玻璃器皿，不能将全部绑定对象归为普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "这是多人操作的实验室台面，不是单纯教学展示。",
+          "confidence": "med"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "瓶罐位于开放层架，不在封闭柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "右侧架上瓶罐为远距视角且器皿属性混合，标签缺陷不能自动升级为风险。"
+    },
+    {
+      "slot_index": 18,
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_016",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_016.jpg",
+      "source_image_sha256": "4879211ea1416f8d263d9b0beefa8182a0995d8fb50914c45743e57512284b53",
+      "original_bound_categories": [
+        "container",
+        "glassware"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "玻璃器皿上有液体残留",
+        "透明塑料盒内装白色粉末状物质"
+      ],
+      "structured_fields": {
+        "label_state": null,
+        "label_visibility": "distant",
+        "ordinary_glassware": null,
+        "teaching_display": false,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "远处玻璃器皿及透明盒均无法检查标签，白色粉末内容也不能由图确认。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "候选物体位于后方架面或台下区域，细节远距不清。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "候选同时声称玻璃器皿和透明塑料盒，不能整体按普通玻璃器皿排除。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "画面为实验室工作台面，不是教学展示。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "候选区域为开放架面或台下，不在试剂柜内。",
+          "confidence": "med"
+        }
+      },
+      "visual_verdict_under_user_policy": "human_review",
+      "reason": "玻璃器皿与透明盒混合且标签/内容物不清，不能自动判风险或排除。"
+    },
+    {
+      "slot_index": 19,
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_021",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_021.jpg",
+      "source_image_sha256": "93ac68cf8ed900a546bc75fb340d286d66e1dde09c4904d6e43e88a72cabf44b",
+      "original_bound_categories": [
+        "equipment",
+        "glassware"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "显微镜",
+        "绿色锥形瓶内有液体",
+        "黄色圆底烧瓶内有液体",
+        "蓝色烧杯内有液体",
+        "红色烧杯内有液体"
+      ],
+      "structured_fields": {
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "ordinary_glassware": true,
+        "teaching_display": true,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景试管、锥形瓶和烧杯瓶身没有试剂标签。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "彩色器皿为近景无遮挡展示，瓶身表面清楚可见。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定对象均为试管、烧杯、锥形瓶等普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "显微镜与彩色玻璃器皿在纯色背景上有序摆放，明显为教学/示教陈列。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "器皿摆放在开放展示台面，不在柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "普通玻璃器皿且为教学展示，命中2A排除。"
+    },
+    {
+      "slot_index": 20,
+      "tag": "norm_sh",
+      "dataset": "dev_shadow",
+      "sample_id": "commons_042",
+      "risk_type": "reagent_management",
+      "source_image": "data/commons_lab_candidates/commons_042.jpg",
+      "source_image_sha256": "4b0648fe0dd209cc36ed72de3fd8a683e0578fdc4c3cb78d3bb47ce1256a3942",
+      "original_bound_categories": [
+        "glassware"
+      ],
+      "original_bound_labels": [
+        ""
+      ],
+      "original_bound_evidence": [
+        "试管架上有五支装有不同颜色的液体试管",
+        "锥形瓶中有黄色液体",
+        "烧杯中有蓝色和红色液体"
+      ],
+      "structured_fields": {
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "ordinary_glassware": true,
+        "teaching_display": true,
+        "in_cabinet": false
+      },
+      "field_evidence": {
+        "label_state": {
+          "evidence_sentence": "近景试管、锥形瓶和烧杯瓶身没有试剂标签。",
+          "confidence": "high"
+        },
+        "label_visibility": {
+          "evidence_sentence": "彩色器皿为近景无遮挡展示，瓶身表面清楚可见。",
+          "confidence": "high"
+        },
+        "ordinary_glassware": {
+          "evidence_sentence": "绑定对象均为试管、烧杯、锥形瓶等普通玻璃器皿。",
+          "confidence": "high"
+        },
+        "teaching_display": {
+          "evidence_sentence": "显微镜与彩色玻璃器皿在纯色背景上有序摆放，明显为教学/示教陈列。",
+          "confidence": "high"
+        },
+        "in_cabinet": {
+          "evidence_sentence": "器皿摆放在开放展示台面，不在柜内。",
+          "confidence": "high"
+        }
+      },
+      "visual_verdict_under_user_policy": "no_risk",
+      "reason": "普通玻璃器皿且为教学展示，命中2A排除。"
+    }
+  ],
+  "caveats": [
+    "AI visual extraction, not human gold; user authorized Kimi image review.",
+    "Same dev set post-hoc review; not blind, not FPR/recall acceptance, and not a default/A4/label change.",
+    "Null means the image cannot confirm the field; it never means a confirmed negative.",
+    "Mixed-object candidates use candidate-level fields; one readable bottle does not erase other illegible labels.",
+    "The current 5A gate conservatively routes pure obstruction without liquid to human_review."
+  ]
+}
