@@ -66,7 +66,7 @@
 - 用户微信原文：#16–#45共30行；其中7行容器数为≈近似估计（#17≈10、#23≈37、#26≈5、#33≈15、#34≈3、#35≈55、#39≈12），按整数录入但 `annotation_status=approx_user_wechat`、notes注明近似非精确；其余数字/是/否/部分可見/全部可見/全不可見照录（映射为 some/all/none 与 true/false）。原始全部文本在 `a3_labeling_user_replies.md`。
 - 覆盖：**45/45行已填**；容器数值 **37行**（含7行≈估计）/ unknown 7行 / 空1行(#15)；热源数值 **43行**（#04,#15空；含≈行同样计入）；active heat：仅 #43 标 true（3热源），#33/#34/#35/#39 有热源但用户标否；#08标true，其余否；基线无active输出→仍未评测。
 - 数值行43张（除#04/#15）全部本地lane补跑：`scripts/a3_labeled_lane_eval.py`，env A3_MIN_AVAIL_GB=1.0，**blocks=0**；avail start3.44GB；产物 `a3_labeled_lanes_43.json`、`a3_labeled_scene_eval_45.json/.md`。旧#01–#15 13张结果保留在 `_13/_15` 历史文件。
-- **容器（n=37数值图，含7行≈估计；总GT容器数=12TP+2FP+229FN=243，注意GT含≈估计）**：
+- **容器（n=37数值图，含7行≈估计；总GT容器数=TP12+FN229=241；2个FP在gt=0图、不计入GT——误写243已按per_image核对修正；GT含≈估计）**：
   - `lab_items_yolo`：**TP12 / FP2 / FN229 → P0.8571 / R0.0498（4.98%）/ F1 0.0941**。TP来自 ehs003(3/16)、ehs028(1/3)、ehs033(2/15)、ehs035(4/55)、ehs045(2/2)；FP2为 ehs020、ehs038各1（gt0）；其余大多数0检出。
   - `yolo11n COCO proxy`：**TP86 / FP1 / FN155 → P0.9885 / R0.3568（35.68%）/ F1 0.5244**。多张图部分命中（如 ehs016 9/12、ehs023 11/37、ehs024 12/12、ehs033 9/15、ehs039 3/12等）；FP1为ehs045多1；缺检仍大（尤其大数量瓶柜）。
   - 场景计数粗评（TP=min(pred,gt)），**不是对象级bbox IoU/mAP**；近似GT计入会带来误差；用户单标非双标、非盲测、非验收。
