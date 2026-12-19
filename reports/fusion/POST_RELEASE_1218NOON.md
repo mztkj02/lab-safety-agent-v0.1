@@ -197,3 +197,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 两者全链≥1FPS（~9×余量）；COCO-s单帧较慢但本run丢帧更少/处理更多（短run抖动，不宣称普遍更快）。A3 COCO-s容器R48.13%/P97.48/零GT0 vs nano35.68% → **COCO-s可作流式容器proxy替换/并行影子候选；仍<60% R等Go线、无bbox验证→非验收，不改默认**。限制：仅1段视频90帧、sensor fusion unavailable、slow模拟、benchmark不测精度。
 - 发现：`benchmark_streaming.py --synthetic --detector yolo`的synthetic分支忽略真实yolo（输出detector unavailable/FAIl；非FPS失败），真实YOLO须用--video项目视频路径；记录不改主脚本。
 - 报告 `streaming_coco_s_shadow_r723.md` + `reports/streaming/benchmark_video_{nano,coco_s}_r723/` + logs。
+
+
+## 16:10–16:25 真实YOLO全链影子：COCO-s vs nano 在另2段真实视频复验
+- food_transient（rc724）：nano processed85/90 drop5(5.6%) fps9.50 p50 36.1/p95 46.8ms；COCO-s processed84 drop6(6.7%) fps9.35 p50 72.5/p95113.7ms。ppe_persist：nano85/drop5/fps9.49 p5034.6/p9546.7ms；COCO-s84/drop6/fps9.34 p5068.1/p9596.0ms；两者**validation全true、benchmark_passed、各出1个GT PPE事件**。
+- 3视频合计270帧：nano处理248/掉22/FPS8.72–9.50；COCO-s处理251/掉19/FPS9.24–9.35；均全链≥1FPS（~9×余量）。COCO-s单帧~2×但仍余量很大；不宣称普遍更快/更少掉帧。**COCO-s已过3真实视频全链影子＋A3容器R48.13/P97.48/零GT0 vs nano35.68 → 流式容器替换候选**；仍<60%R/4–10桶30.4%、无bbox验证、sensor fusion unavailable→非验收、未改默认。报告 `streaming_coco_s_shadow_r724.md/json` + benchmark dirs/logs。

@@ -1,0 +1,274 @@
+{
+  "generated_at": "2026-12-19T07:06:30.968947+00:00",
+  "status": "passed",
+  "target": "analysis_fps >= 1.0 plus source/detector/tracker/slow-path checks; synthetic ground-truth events required",
+  "latency_definition": "frame captured_at to completion of detector + ByteTrack + rules + sensor fusion; slow path excluded",
+  "pacing": "realtime",
+  "yolo_weights": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+  "yolo_warmup_seconds_excluded": 1.510735,
+  "synthetic_video": null,
+  "cases": [
+    {
+      "status": "degraded",
+      "source_error": "",
+      "elapsed_seconds": 8.982105,
+      "pacing": "realtime",
+      "analysis_fps": 9.351928,
+      "target_1fps_met": true,
+      "frames_processed": 84,
+      "latency_ms": {
+        "p50": 72.545,
+        "p95": 113.726,
+        "max": 799.451
+      },
+      "slow_latency_ms": {
+        "p50": 40.489,
+        "p95": 40.605,
+        "max": 40.626
+      },
+      "queue": {
+        "capacity": 2,
+        "current": 0,
+        "max": 2,
+        "average": 0.5568,
+        "produced": 90,
+        "dropped": 6,
+        "drop_rate": 0.066667,
+        "policy": "latest_wins",
+        "producer_blocks_on_full": false
+      },
+      "event_count": 0,
+      "event_sink_queue_depth": 0,
+      "events_by_type": {},
+      "events": [],
+      "slow_results": [
+        {
+          "task": "vlm",
+          "frame_index": 0,
+          "timestamp": 0.0,
+          "result": {
+            "status": "simulated",
+            "task": "vlm",
+            "frame_index": 0
+          }
+        },
+        {
+          "task": "ocr",
+          "frame_index": 0,
+          "timestamp": 0.0,
+          "result": {
+            "status": "simulated",
+            "task": "ocr",
+            "frame_index": 0
+          }
+        },
+        {
+          "task": "chemical_phase",
+          "frame_index": 0,
+          "timestamp": 0.0,
+          "result": {
+            "status": "simulated",
+            "task": "chemical_phase",
+            "frame_index": 0
+          }
+        },
+        {
+          "task": "vlm",
+          "frame_index": 28,
+          "timestamp": 2.8000000000000003,
+          "result": {
+            "status": "simulated",
+            "task": "vlm",
+            "frame_index": 28
+          }
+        },
+        {
+          "task": "ocr",
+          "frame_index": 28,
+          "timestamp": 2.8000000000000003,
+          "result": {
+            "status": "simulated",
+            "task": "ocr",
+            "frame_index": 28
+          }
+        },
+        {
+          "task": "chemical_phase",
+          "frame_index": 28,
+          "timestamp": 2.8000000000000003,
+          "result": {
+            "status": "simulated",
+            "task": "chemical_phase",
+            "frame_index": 28
+          }
+        },
+        {
+          "task": "ocr",
+          "frame_index": 55,
+          "timestamp": 5.5,
+          "result": {
+            "status": "simulated",
+            "task": "ocr",
+            "frame_index": 55
+          }
+        },
+        {
+          "task": "vlm",
+          "frame_index": 55,
+          "timestamp": 5.5,
+          "result": {
+            "status": "simulated",
+            "task": "vlm",
+            "frame_index": 55
+          }
+        },
+        {
+          "task": "chemical_phase",
+          "frame_index": 55,
+          "timestamp": 5.5,
+          "result": {
+            "status": "simulated",
+            "task": "chemical_phase",
+            "frame_index": 55
+          }
+        },
+        {
+          "task": "vlm",
+          "frame_index": 85,
+          "timestamp": 8.5,
+          "result": {
+            "status": "simulated",
+            "task": "vlm",
+            "frame_index": 85
+          }
+        },
+        {
+          "task": "ocr",
+          "frame_index": 85,
+          "timestamp": 8.5,
+          "result": {
+            "status": "simulated",
+            "task": "ocr",
+            "frame_index": 85
+          }
+        },
+        {
+          "task": "chemical_phase",
+          "frame_index": 85,
+          "timestamp": 8.5,
+          "result": {
+            "status": "simulated",
+            "task": "chemical_phase",
+            "frame_index": 85
+          }
+        }
+      ],
+      "counters": {
+        "frames_processed": 84,
+        "detector_calls": 84,
+        "tracker_calls": 84,
+        "slow_scheduled": 12,
+        "slow_scheduled_vlm": 4,
+        "slow_scheduled_ocr": 4,
+        "slow_scheduled_chemical_phase": 4,
+        "detector_status_ok": 84,
+        "tracking_status_ok": 84,
+        "fusion_status_unavailable": 84,
+        "slow_completed": 12,
+        "slow_completed_vlm": 4,
+        "slow_completed_ocr": 4,
+        "slow_cooldown_skipped": 81,
+        "slow_completed_chemical_phase": 4
+      },
+      "degradations": {
+        "sensors": "no sensor provider injected; sensor fusion is unavailable"
+      },
+      "workers": {
+        "reader_thread": "stream-reader",
+        "fast_thread": "stream-fast",
+        "slow_threads": 2,
+        "slow_pending": 0
+      },
+      "case": "video_food_transient",
+      "video": "data\\web_video\\video_food_transient.mp4",
+      "detector": "real ultralytics YOLO (coco_yolo11s.pt)",
+      "synthetic_sensors": false,
+      "slow_tasks": "simulated sleeps",
+      "benchmark_wall_seconds": 8.982726,
+      "resources": {
+        "cpu_memory": {
+          "available": true,
+          "average": 619124784.762,
+          "peak": 632946688.0,
+          "samples": 84
+        },
+        "process_cpu_percent": {
+          "available": true,
+          "average": 650.337,
+          "peak": 1318.8,
+          "samples": 84
+        },
+        "gpu_memory": {
+          "available": false,
+          "reason": "CUDA unavailable in this process"
+        },
+        "gpu_reserved": {
+          "available": false
+        },
+        "error": ""
+      },
+      "config": {
+        "schema_version": 1,
+        "queue": {
+          "max_frames": 2,
+          "policy": "latest_wins"
+        },
+        "keyframes": {
+          "interval_seconds": 5.0,
+          "scene_diff_threshold": 2.5
+        },
+        "slow_path": {
+          "max_workers": 2,
+          "max_pending": 4,
+          "cooldown_seconds": 2.0,
+          "tasks": [
+            "vlm",
+            "ocr",
+            "chemical_phase"
+          ]
+        },
+        "events": {
+          "dedup_window_seconds": 30.0,
+          "detector_event_classes": [
+            "smoke",
+            "flame"
+          ]
+        },
+        "sensor_fusion": {
+          "time_window_seconds": 30.0,
+          "alarm_cooldown_seconds": 60.0
+        },
+        "runtime": {
+          "duration_seconds": 0.0,
+          "source_fps": 30
+        }
+      },
+      "validation": {
+        "source_ok": true,
+        "frames_nonzero": true,
+        "detector_ok": true,
+        "tracking_ok": true,
+        "target_1fps": true,
+        "slow_path_ok": true
+      },
+      "benchmark_passed": true
+    }
+  ],
+  "limitations": [
+    "Default runs pace file reads to source time to emulate a live camera; --no-realtime is a saturation/backpressure test.",
+    "Slow VLM/OCR/chemical tasks are simulated sleeps; benchmark does not measure model accuracy or real VLM latency.",
+    "Synthetic detector/sensor events are not evidence of real person/smoke/flame recognition.",
+    "video_ppe_persist uses ground-truth PPE labels; it validates person detection plus tracking/rules, not PPE recognition accuracy.",
+    "GPU memory is reported only when CUDA is available in the benchmark process."
+  ]
+}

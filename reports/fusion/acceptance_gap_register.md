@@ -69,3 +69,5 @@
 - **15:55 轻量容器ensemble**：COCO-s R48.13/12.7FPS；COCO n+s R52.28/P97.67/零GT0/估8FPS；+YW-s R54.36/P94.24/零GT1图1框/估4.55FPS；<60%Go/4–10桶42.9%；但首次兼顾FPS（检测only）且远好于nano35.68→可作流式影子候选，全链FPS待测。
 
 - **16:10 全链流式影子**：真实项目视频+真实YOLO：nano 8.72FPS/78帧/drop13.3%，COCO-s 9.24FPS/83帧/drop7.8%，均validation全true/benchmark_passed、p50 33/77ms；COCO-s全链≥1FPS且A3容器R48.13>nano35.68→流式候选(仍非验收/不改默认)；仅1段90帧、sensors unavailable；synthetic分支忽略yolo有bug（真YOLO须--video）。
+
+- **16:25 3视频全链影子复验**：food/ppe + spill：nano8.72–9.50FPS处理248/270掉22；COCO-s9.24–9.35FPS处理251/270掉19；均validation全true/passed，ppe各1事件；COCO-s流式容器候选（A3 R48.13 vs nano35.68），仍非验收/未改默认。
