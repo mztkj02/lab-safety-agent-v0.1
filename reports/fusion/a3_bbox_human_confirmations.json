@@ -1,0 +1,145 @@
+{
+  "schema": "a3-bbox-human-confirmations-v1",
+  "updated_at": "2026-12-19T16:33:39+08:00",
+  "reviewer_default": "user-wechat",
+  "note": "Human WeChat bbox replies parsed/recorded from exact message; object statements; thermos/jar assumed container-like pending user confirmation; count mismatches flagged; A3 scene count CSV NOT modified; not training/GT until clarified. Proposal V2 referenced.",
+  "order_assumption": [
+    "#14",
+    "#19",
+    "#28",
+    "#42"
+  ],
+  "records": {
+    "#14": {
+      "contact_index": "#14",
+      "image": "ehs_014_nefu_20240914_p04_018.jpeg",
+      "gt_container_previous": 4,
+      "proposal_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "confirmed_ids": [
+        1,
+        2,
+        4
+      ],
+      "rejected_ids": [
+        3
+      ],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "missing_reported": null,
+      "object_types": {
+        "1": "保温杯",
+        "2": "保温杯",
+        "3": "袋子",
+        "4": "保温杯"
+      },
+      "assumption": "1、2、4保温杯按容器计（待用户确认）；3袋子不算容器",
+      "implied_container_count": 3,
+      "status": "needs_review",
+      "notes": "用户原话：第一张图中，1、2、4是保温杯，3的话应该是一个袋子吧。与之前GT容器数4差1（已确认3）；待确认：改GT=3 还是漏1个容器？保温杯是否算容器？",
+      "raw_reply_segment": "第一张图中，1、2、4是保温杯，3的话应该是一个袋子吧",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source": "WeChat user reply 2026-12-19 16:30 approx"
+    },
+    "#19": {
+      "contact_index": "#19",
+      "image": "ehs_019_nefu_20250708_p03_004.jpeg",
+      "gt_container_previous": 2,
+      "proposal_ids": [
+        1,
+        2
+      ],
+      "confirmed_ids": [],
+      "rejected_ids": [],
+      "unclear_ids": [
+        1,
+        2
+      ],
+      "unspecified_ids": [],
+      "missing_reported": null,
+      "object_types": {},
+      "assumption": "用户说不确定这东西算不算容器；两框暂均记unclear，不算确认/拒绝",
+      "implied_container_count": null,
+      "status": "needs_review",
+      "notes": "用户原话：第二张图中，我不确定这东西它到底算不算容器。待确认：两个框都待定，还是某一个？算不算容器？",
+      "raw_reply_segment": "第二张图中，我不确定这东西它到底算不算容器",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source": "WeChat user reply 2026-12-19 16:30 approx"
+    },
+    "#28": {
+      "contact_index": "#28",
+      "image": "ehs_028_nefu_20250929_p03_003.jpeg",
+      "gt_container_previous": 3,
+      "proposal_ids": [
+        1,
+        2
+      ],
+      "confirmed_ids": [
+        1,
+        2
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "missing_reported": null,
+      "object_types": {
+        "1": "罐子",
+        "2": "罐子"
+      },
+      "assumption": "确实是两个罐子→两框按容器确认；未说漏报",
+      "implied_container_count": 2,
+      "status": "needs_review",
+      "notes": "用户原话：第三张图确实它确实是两个罐子。与之前GT容器数3差1；待确认：改GT=2 还是漏1个罐子？",
+      "raw_reply_segment": "第三张图确实它确实是两个罐子",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source": "WeChat user reply 2026-12-19 16:30 approx"
+    },
+    "#42": {
+      "contact_index": "#42",
+      "image": "ehs_042_nefu_20250429_p05_020.jpeg",
+      "gt_container_previous": 5,
+      "proposal_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "confirmed_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rejected_ids": [],
+      "unclear_ids": [],
+      "unspecified_ids": [],
+      "missing_reported": null,
+      "object_types": {},
+      "assumption": "你标的也是对的→4个提案框均认为正确；未说漏报",
+      "implied_container_count": 4,
+      "status": "needs_review",
+      "notes": "用户原话：第四张图你标的也是对的。与之前GT容器数5差1；待确认：改GT=4 还是漏1个容器？",
+      "raw_reply_segment": "第四张图你标的也是对的",
+      "reviewer": "user-wechat",
+      "reviewed_at": "2026-12-19 16:33 +08:00",
+      "reply_batch": "V2 mini sheet 01; reading order assumed #14(top-left),#19(top-right),#28(bottom-left),#42(bottom-right)",
+      "source": "WeChat user reply 2026-12-19 16:30 approx"
+    }
+  },
+  "pending_user_clarifications": [
+    "#14: 1,2,4保温杯算容器(3个) vs 之前GT4: 改GT=3还是漏1个?",
+    "#19: 两个框都待定还是某一个? 是否算容器?",
+    "#28: 两个罐子 vs 之前GT3: 改GT=2还是漏1个?",
+    "#42: 4框都对 vs 之前GT5: 改GT=4还是漏1个?"
+  ]
+}

@@ -269,3 +269,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 输入A4独立视觉normal30 raw（30执行、28 HTTP200/parse有效，commons054/055失败跳过）；replay guard→gateway(enabled)→apply_confidence_and_abstention(min_conf0.7)；用户确认正常30，非盲/非验收。
 - before：候选槽28（rule16/human12）、候选帧22（rule帧13/human帧11）、guard needs_human2。after：候选槽28（rule15/human13）、**候选帧仍22**（rule帧13/human帧11不变）、frame decisions rule11/human11/no_candidate5/abstention1；仅**1个lowconf候选槽升级human**；abstention_classes4（1帧#048 reagent unable→no_candidate_with_abstention）；confirmed0。
 - 结论：**与4张pilot（3/4低conf）不同，normal30候选多为高置信→置信门基本不减少正常候选帧（22→22）；只加弃权上报和1槽人审**。护栏有用（不静默unable/低conf→人审）但**不能解决A4 normal30语义FP**；需提示词/风险定义/更广数据；不宣称FPR改善/验收。报告 `a4_normal30_gate_replay.json/.md`。
+
+
+## 16:30（user reply）V2 bbox小表首轮人工回复已逐字记录；4项计数/口径待确认
+- 用户微信原文（四张按V2小表阅读顺序#14/#19/#28/#42）：第一张“1、2、4是保温杯，3的话应该是一个袋子吧”；第二张“我不确定这东西它到底算不算容器”；第三张“确实它确实是两个罐子”；第四张“你标的也是对的”。
+- 记录到 `a3_bbox_human_confirmations.json` + `a3_bbox_user_replies.md`（逐字）：#14 3袋子不算，1,2,4保温杯暂按容器确认（implied3 vs 旧GT4 → 待定改GT3或漏1）；#19 两框暂unclear待定；#28 两框=两个罐子暂确认（implied2 vs 旧GT3 → 待定改GT2或漏1）；#42 四框全对暂确认（implied4 vs 旧GT5 → 待定改GT4或漏1）。**未改A3计数CSV；4项待用户一句clarify。**
+- goal经用户回复已 resume active（revision37）；不是验收/不是gold；需clarify后写入对象级GT。
