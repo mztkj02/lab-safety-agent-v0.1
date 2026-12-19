@@ -591,3 +591,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
   * Kimi yes类型：reagent_management8、food_or_drink2、flammable_near_heat1、spill_or_obstruction1；active_heat yes1/unclear3/no100。
   * yes IDs：bv2_0002,0016,0024,0049,0054,0055,0060,0091,0095,0109,0111,0139。partial43/no49明细在JSON。
   * 仍Kimi AI内部复核非人工金标/非gold/非验收/非盲测指标；snapshot r4/r5未改（source auth147 pending/is_gold=false）；104条仍缺人工复核/仲裁；建议作为补标线索或另存AI内部快照候选，不直接写gold/blind。
+
+
+## 00:25–00:45 端到端shadow orchestrator v2（task-110；orchestrator-v2-r750）+快照r5提交后复验
+- `src/autonomous_risk_orchestrator.py`（57KB）+ `tests/test_autonomous_risk_orchestrator.py` **43 passed**（Lead独立复跑0.25s；相关批233 passed）+ `reports/fusion/autonomous_risk_orchestrator_r750.md`：ShadowRiskOrchestrator(policy=None, window_s=None, debounce_frames=2) 输入**已结构化逐帧记录**（timestamp/frame_id/camera_id/track_id/candidates+gate字段/evidence + optional heat_observation）；每(camera,track) HeatActivityState→flammable候选补齐/冲突保守human；policy gate→每候选risk/human/suppressed；帧级human>risk>suppressed>no_candidate；连续risk≥debounce_frames→alert_candidate_after_debounce（仅待人工确认告警候选，不是confirmed）；human_review_queue；append-only哈希链账本(prev_hash+sha256 canonical, verify_ledger/tamper检测, rollback_to仅截账本)；fail-closed；confirmed_findings恒0/auto_confirm_allowed=false/auto_confirm=false/wired_default=false；policy override15→30测试；无输入mutation。
+- 限制：输入为结构化候选非原始像素；检测/证据抽取未接；未接默认/runtime/存储；合成测试非真实视频/非验收；单轨候选/无跨轨融合；无自动处置。下一步接Kimi/A4结构化证据+真实视频回放+人审接口。
+- **快照r5提交后复验**（`blind_v2_snapshot_lf_canonical_r750.md/.json` rev2）：Lead提交a9286f3后全新clean worktree直接检出含r5提交→git status r5 0行、7文件i/lf w/lf attr/text eol=lf、SHA6/6、147行/计数同r4；旧快照0改动；报告addendum已提交。

@@ -5,7 +5,7 @@
   "generated_at": "2026-12-20T00:29:25+08:00",
   "status": "completed",
   "git_commit_or_push_performed": false,
-  "summary": "Built new internal snapshot directory reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5 (r5, version 2026-12-20.5) as a canonical-LF re-encoding of r4/v2.3: same 147 rows and identical counts/flags/authorization; all 7 files LF (0 CRLF); portable SHA256SUMS covers all 6 files except itself. Main worktree 6/6 OK; clean temp worktree (detached HEAD e3e5b48, copied+staged in its private index+re-checked-out) 6/6 OK; r4 SHA256SUMS in the same clean worktree mismatched 3/4 (md/csv) as expected. Old 21 snapshot files unchanged (sha256+bytes+mtime). Still internal non-gold: is_gold=false, blind_metric_eligible=false, public_release_allowed=false, protocol_frozen_labels=false, source authorization 147/147 pending, 104 provisional-only, not acceptance.",
+  "summary": "Built new internal snapshot directory reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5 (r5, version 2026-12-20.5) as a canonical-LF re-encoding of r4/v2.3: same 147 rows and identical counts/flags/authorization; all 7 files LF (0 CRLF); portable SHA256SUMS covers all 6 files except itself. Main worktree 6/6 OK; clean temp worktree (detached HEAD e3e5b48, copied+staged in its private index+re-checked-out) 6/6 OK; r4 SHA256SUMS in the same clean worktree mismatched 3/4 (md/csv) as expected. Old 21 snapshot files unchanged (sha256+bytes+mtime). Still internal non-gold: is_gold=false, blind_metric_eligible=false, public_release_allowed=false, protocol_frozen_labels=false, source authorization 147/147 pending, 104 provisional-only, not acceptance. POST-COMMIT (Lead a9286f3): a fresh clean worktree checked out directly at the commit that contains r5 (no copying needed) verified 6/6 with all 7 files LF, snapshot path git status clean, r5 147 rows and counts identical to r4.",
   "new_snapshot": {
     "directory": "reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5",
     "snapshot_id": "blind_v2_v20261220_lf_canonical_r5",
@@ -654,6 +654,40 @@
           "mtime_equal": true
         }
       ]
+    },
+    "clean_worktree_committed": {
+      "path": "D:\\XHHinfo\\tmp\\snap_r750_cleanwt_commit",
+      "created_with": "git worktree add --detach D:\\XHHinfo\\tmp\\snap_r750_cleanwt_commit a9286f3d5587a0803f71a187029ab10cd019302f",
+      "head": "a9286f3d5587a0803f71a187029ab10cd019302f",
+      "method": "Fresh clean checkout directly at commit a9286f3 which already contains r5; NO copying of r5 and NO staging needed. Independently recomputed SHA-256 over raw bytes of every SHA256SUMS entry and checked coverage/EOL/counts.",
+      "r5_directory_present_from_commit": true,
+      "git_status_short_snapshot_path_lines": 0,
+      "git_status_short_snapshot_path": "",
+      "git_ls_files_eol_all_7_files": "i/lf    w/lf    attr/text eol=lf",
+      "ok": true,
+      "matched": 6,
+      "entries": 6,
+      "files_total": 7,
+      "all_files_lf_no_cr": true,
+      "unlisted_files": [],
+      "missing_listed_files": [],
+      "sha256sums_self_included": false,
+      "sha256sums_file_bytes": 500,
+      "sha256sums_file_sha256": "e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599",
+      "rows": 147,
+      "human_status_counts": {
+        "no": 26,
+        "partial": 8,
+        "yes": 9
+      },
+      "merged_status_counts": {
+        "no": 26,
+        "yes": 96,
+        "partial": 25
+      },
+      "counts_identical_to_r4": true,
+      "csv_rows_equal_r4": true,
+      "errors": []
     }
   },
   "limitations": [
@@ -662,7 +696,7 @@
     "Human coverage unchanged: 43/147 unique human-reviewed (hard25 25 + no-label 22, 4 overlap -> 43); 104 provisional-only rows were not human-reviewed. Human status no26/partial8/yes9; merged yes96/partial25/no26; conflicts=0; human_detail_missing=0; provisional status no22/yes89/partial36. All identical to r4.",
     "r5 is a canonical-LF re-encoding of r4 only; it does not promote, re-review, re-label, re-adjudicate, or change any gold/authorization/default status. Old r4 (and v2.0-v2.2) CRLF artifacts remain in place unchanged for audit; their own SHA256SUMS remains non-portable on clean checkout (12/16 mismatch across the 16 old entries) and is superseded by r5 for portable verification only.",
     "SHA256SUMS.txt cannot hash itself; it covers the other 6 files (including .gitattributes and snapshot_manifest.json). Its own bytes=500 and sha256=e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599 are recorded only in this external report/JSON.",
-    "No git commit or push was performed by this agent. r5 is currently untracked in the main worktree, so a fresh checkout of current HEAD alone would not contain it; clean-checkout verification was done by copying r5 into a detached temp worktree at HEAD e3e5b48, staging it in that temp worktree's private index, and re-checking it out from the index. Main worktree index untouched. Once Lead commits r5, the directory-local .gitattributes keeps all r5 files LF in future clean checkouts.",
+    "No git commit or push was performed by this agent. Lead committed r5 and the rev1 report in commit a9286f3d5587a0803f71a187029ab10cd019302f at 2026-12-20T00:30:38+08:00 (commit subject: 'Add canonical-LF blind_v2 snapshot r5 (147 rows, clean-checkout SHA 6/6; semantics unchanged)'); git diff 63d6663..a9286f3 for reports/real_ehs_blind_v2_snapshots shows 7 additions only under the r5 dir. Post-commit clean checkout was performed in a NEW detached worktree at a9286f3 (D:\\XHHinfo\\tmp\\snap_r750_cleanwt_commit): r5 was present directly from the commit (no copy, no staging), snapshot path git status was clean (0 lines), git ls-files --eol showed i/lf w/lf attr/text eol=lf for all 7 files, and SHA256SUMS verified 6/6 with rows=147 and counts identical to r4. This rev2 addendum was written to the external fusion report AFTER commit a9286f3; r5 snapshot files themselves were not modified after that commit (their bytes/hashes still match the committed blobs). Root .gitattributes was not modified.",
     "The directory-local r5 .gitattributes is a new control file (not r4 data); it is hashed in r5 SHA256SUMS. Root .gitattributes was not modified.",
     "Temp clean worktree immediately had 12 tracked .py files showing CRLF-only modifications (git diff --ignore-cr-at-eol empty), matching the earlier regression audit's observation; unrelated to snapshot files, untouched, and does not affect r5 verification. Temp worktree was not a byte-level pristine checkout for unrelated code.",
     "Main worktree HEAD moved during the session due to other teammates' commits (63d6663 -> e3e5b48, Kimi structured A4 evidence fields commit); verification was run at HEAD e3e5b48 for both main and clean worktree. r5 does not depend on that commit.",
@@ -683,8 +717,28 @@
       "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_clean.json",
       "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_clean_recheckout.json",
       "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_old_unchanged.json",
-      "C:\\Users\\25486\\AppData\\Local\\Temp\\snapshot_r750_before.json"
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snapshot_r750_before.json",
+      "C:\\Users\\25486\\AppData\\Local\\Temp\\snap_r750_clean_commit.json"
     ],
-    "temp_clean_worktree": "D:\\XHHinfo\\tmp\\snap_r750_cleanwt (detached HEAD e3e5b486dc0ef0add150e0817f278bc6f56e4388; r5 staged in its private index and checked out LF; kept for audit)"
+    "temp_clean_worktree": "D:\\XHHinfo\\tmp\\snap_r750_cleanwt (detached HEAD e3e5b486dc0ef0add150e0817f278bc6f56e4388; r5 staged in its private index and checked out LF; kept for audit)",
+    "temp_clean_worktree_committed": "D:\\XHHinfo\\tmp\\snap_r750_cleanwt_commit (detached HEAD a9286f3d5587a0803f71a187029ab10cd019302f; r5 present directly from commit; kept for audit; cleanup: git -C D:\\XHHinfo\\projects\\lab-safety-agent-v0.1 worktree remove D:\\XHHinfo\\tmp\\snap_r750_cleanwt_commit)"
+  },
+  "report_revision": "rev2 (post-commit addendum)",
+  "revised_at": "2026-12-20T00:32:55+08:00",
+  "commit_note": "This agent performed no git commit/push. Lead committed r5 and the rev1 report in commit a9286f3 at 2026-12-20T00:30:38+08:00; the rev2 report addendum records post-commit clean-checkout verification.",
+  "commit_containing_r5": {
+    "commit": "a9286f3d5587a0803f71a187029ab10cd019302f",
+    "committed_at": "2026-12-20T00:30:38+08:00",
+    "subject": "Add canonical-LF blind_v2 snapshot r5 (147 rows, clean-checkout SHA 6/6; semantics unchanged)",
+    "committed_by": "Lead (not this agent)",
+    "r5_snapshot_files_added": 7,
+    "r5_snapshot_insertions": 339,
+    "git_diff_name_status_for_snapshots_63d6663_to_a9286f3": "7 files, all A (only additions under reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/; old snapshot files untouched)",
+    "also_included": [
+      "reports/fusion/blind_v2_snapshot_lf_canonical_r750.md (rev1)",
+      "reports/fusion/blind_v2_snapshot_lf_canonical_r750.json (rev1)",
+      "other Lead-owned fusion files unrelated to task-112"
+    ],
+    "rev2_report_note": "This rev2 addendum was written after commit a9286f3; if the report files show as modified in the main worktree, that is only this external report addendum, NOT any r5 snapshot file. r5 remains at the committed LF bytes."
   }
 }

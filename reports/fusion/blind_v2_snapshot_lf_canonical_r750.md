@@ -1,7 +1,7 @@
 # blind_v2 内部快照 canonical LF 新版本 r5（`v20261220_lf_canonical_r5`）— task-112 交付报告
 
-- 执行：`snapshot-v24-r750`（CommandCode）；task-112；完成时间：2026-12-20T00:29:25+08:00（Asia/Shanghai）。
-- 范围：只新增 `reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/` 与本报告（`.md`/`.json`）；**未改**任何旧快照、标签、gold、授权、默认指针；**未 git commit/push**；未调用模型/API。
+- 执行：`snapshot-v24-r750`（CommandCode）；task-112；rev1 生成 2026-12-20T00:29:25+08:00；**rev2（提交后复验追加）2026-12-20T00:32:55+08:00**（Asia/Shanghai）。
+- 范围：只新增 `reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/` 与本报告（`.md`/`.json`）；**未改**任何旧快照、标签、gold、授权、默认指针；**本 agent 未 git commit/push**（Lead 于 2026-12-20T00:30:38+08:00 把 r5 与 rev1 报告提交为 `a9286f3d5587a0803f71a187029ab10cd019302f`；rev2 仅在此基础上给外部报告追加“提交后 clean checkout 直接复验”证据，未动 r5 字节）；未调用模型/API。
 - 配套结构化数据：`reports/fusion/blind_v2_snapshot_lf_canonical_r750.json`（本报告全部数值/哈希的机器可读版）。
 
 ## 0. 结论摘要
@@ -11,7 +11,8 @@
 3. **可移植校验**：`SHA256SUMS.txt` 按最终 LF 字节重算，6 项（覆盖除自身外的全部 6 个文件），相对路径、按路径排序、LF。**SHA256SUMS.txt 不含自身**（文件无法包含自己的 SHA-256）；其自身 `bytes=500`、`sha256=e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599` 仅记录在本报告/JSON 中。
 4. **主工作树验证**：`6/6` 哈希匹配，7 文件均为 LF，无未列入/缺失文件，自身未列入；r4 vs r5 计数解析一致。
 5. **clean checkout 验证**：临时 `git worktree`（detached HEAD `e3e5b486dc0ef0add150e0817f278bc6f56e4388`）中，同一 r4 的 `SHA256SUMS` 复现为 **1/4 通过、3/4 不匹配**（AUTH/README/CSV 的 md/csv 由 CRLF→LF，manifest 仍 CRLF 而通过；4 个旧快照合计 16 项中 **12/16 不匹配**，与回归审计一致）；把 r5 复制入该 clean worktree 后 **6/6 通过**；再在临时 worktree 私有 index 暂存、删除物化文件并 `git checkout-index -f -a` 重新检出后，`git ls-files --eol` 全部 `i/lf w/lf attr/text eol=lf`，**6/6 仍通过**，与主工作树逐字节一致。
-6. **旧快照未改**：写入前基线 21 个旧快照文件（4 个旧目录 × 5 + `ERRATA_v2.2_v2.3.md`），写后 **21/21 存在、SHA-256 一致、字节数一致、mtime 一致**；`git diff` 旧快照路径为空，`git status --short reports/real_ehs_blind_v2_snapshots` 只多出 `?? .../v20261220_lf_canonical_r5/`。
+   - **提交后复验（rev2，更强证据）**：Lead 提交 `a9286f3` 后，在全新 detached clean worktree（`D:\XHHinfo\tmp\snap_r750_cleanwt_commit`，直接检出 `a9286f3`，**无需复制/暂存 r5**）中直接复验：r5 由 commit 自带，`git status --short -- reports/real_ehs_blind_v2_snapshots` **0 行**，`git ls-files --eol` 全部 7 文件 `i/lf w/lf attr/text eol=lf`，`SHA256SUMS` **6/6 通过**，147 行与计数同 r4，见 §3.4。
+6. **旧快照未改**：写入前基线 21 个旧快照文件（4 个旧目录 × 5 + `ERRATA_v2.2_v2.3.md`），写后 **21/21 存在、SHA-256 一致、字节数一致、mtime 一致**；`git diff` 旧快照路径为空，rev1 写后 `git status --short reports/real_ehs_blind_v2_snapshots` 只多出 `?? .../v20261220_lf_canonical_r5/`（Lead 提交 `a9286f3` 后该路径跟踪状态干净，见 §3.4；`git diff 63d6663 a9286f3` 在快照目录只有 r5 的 7 个新增文件，旧快照 0 改动）。
 7. **边界不变**：仍为内部非金标快照——`is_gold=false`、`blind_metric_eligible=false`、`public_release_allowed=false`、`protocol_frozen_labels=false`、`model_run_count=0`；来源授权 147/147 `public_official_page_no_open_license_pending_permission`（pending）；人工覆盖 43（no 26 / partial 8 / yes 9），provisional-only 104 未人审；conflicts 0、human_detail_missing 0。**不得用于最终准确率/验收，不得对外分发**。
 
 ## 1. 新快照目录与文件清单
@@ -94,7 +95,7 @@ e8a16aa9b98f74e5ada5705f06f31a1cdb11daabcb22c3e8c54156d1b96a37be  AUTHORIZATION_
 
 ## 3. 验证证据
 
-### 3.1 主工作树（`D:\XHHinfo\projects\lab-safety-agent-v0.1`，验证时 HEAD `e3e5b486dc0ef0add150e0817f278bc6f56e4388`）
+### 3.1 主工作树（`D:\XHHinfo\projects\lab-safety-agent-v0.1`，验证时 HEAD `e3e5b486dc0ef0add150e0817f278bc6f56e4388`；Lead 提交后 HEAD 为 `a9286f3d5587a0803f71a187029ab10cd019302f`，r5 文件字节未变）
 
 独立 Python 校验器读取 `SHA256SUMS.txt`，对每个相对路径按原始字节重算 SHA-256，并核对目录覆盖与 EOL：
 
@@ -142,8 +143,20 @@ e8a16aa9b98f74e5ada5705f06f31a1cdb11daabcb22c3e8c54156d1b96a37be  AUTHORIZATION_
 
 - 基线（写 r5 之前抓取）：`reports/real_ehs_blind_v2_snapshots` 下 4 个旧目录 × 5 文件 + `ERRATA_v2.2_v2.3.md` = **21 个文件**（当时新目录尚不存在）。
 - 写后复核：**21/21 存在；SHA-256 21/21 一致；字节数 21/21 一致；mtime 21/21 一致**；旧区域内无新增/删除/改名文件。
-- `git diff --stat -- reports/real_ehs_blind_v2_snapshots` 无输出（已跟踪旧文件无改动）；`git status --short -- reports/real_ehs_blind_v2_snapshots` 仅 `?? reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/`。
+- `git diff --stat -- reports/real_ehs_blind_v2_snapshots` 无输出（已跟踪旧文件无改动）；rev1 写后当时 `git status --short -- reports/real_ehs_blind_v2_snapshots` 仅 `?? reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/`（Lead 提交 `a9286f3` 后为 0 行，见 §3.4）。
 - 即：`v20261219_provisional_human_override`（v2.0）、`_r2`（v2.1）、`_r3`（v2.2）、`_r4`（v2.3）及 `ERRATA_v2.2_v2.3.md` 全部原样保留，未重新生成、未改换行、未改标签/授权/gold。逐文件哈希见 `.json` 的 `verification.old_snapshot_integrity.files`。
+
+### 3.4 提交后真 clean checkout 复验（Lead commit `a9286f3`，rev2 追加）
+
+- Lead 于 **2026-12-20T00:30:38+08:00** 提交 `a9286f3d5587a0803f71a187029ab10cd019302f`（subject：`Add canonical-LF blind_v2 snapshot r5 (147 rows, clean-checkout SHA 6/6; semantics unchanged)`），包含 r5 全部 7 个文件（`git diff --name-status 63d6663 a9286f3 -- reports/real_ehs_blind_v2_snapshots`：7 个全部为 `A` 新增，339 insertions；旧快照 0 改动）及 rev1 报告。**本 agent 未执行该 commit**。
+- 新建**另一个**干净 worktree 直接检出该提交：`git worktree add --detach D:\XHHinfo\tmp\snap_r750_cleanwt_commit a9286f3d5587a0803f71a187029ab10cd019302f`。这次 **r5 由 commit 自带，无需复制、无需暂存**，是对“未来 clean checkout 含 r5”的直接验证。
+- 结果：
+  - `git status --short -- reports/real_ehs_blind_v2_snapshots`：**0 行**（快照路径完全干净）；
+  - `git ls-files --eol`：7 个文件全部 `i/lf w/lf attr/text eol=lf`；
+  - 独立校验器：**6/6 匹配**、7 个文件全部 LF/0 CR；`SHA256SUMS.txt` 自身 `500 B` / `e2f42c02b4ace882b7754c38245df6d4bb417bfa0aa7a15e99d2047002505599`；无未列入/缺失文件、未自包含；
+  - 计数：147 行；human 43（no 26 / partial 8 / yes 9）；merged yes 96 / partial 25 / no 26；与 r4 解析值一致（`True`）；CSV 行与 r4 逐行相等（`True`）。
+- 结论：r5 在**真实 clean checkout（直接来自提交树）**中 6/6 可复现；r4 的 md/csv LF 不匹配问题（旧 16 项 12/16、r4 3/4）仅存在于保留不变的历史版本。
+- rev2 说明：本报告/JSON 的 rev2 修订写于 `a9286f3` 之后，属外部报告追加；r5 快照文件自提交后未被改动（主工作树 r5 文件哈希仍与提交 blob 一致）。若主工作树中本报告/JSON 显示为 `M`，只是报告 addendum，不是 r5 数据变化。
 
 ## 4. 限制与边界（不变，仍为内部非金标）
 
@@ -152,9 +165,9 @@ e8a16aa9b98f74e5ada5705f06f31a1cdb11daabcb22c3e8c54156d1b96a37be  AUTHORIZATION_
 3. **人工覆盖未扩围**：人工 43/147（no 26 / partial 8 / yes 9；其中 hard25 25 + no-label 22，4 条重叠去重为 43）；provisional-only 104 条仍无人审；conflicts 0、human_detail_missing 0；provisional 状态 no22/yes89/partial36；merged yes96/partial25/no26。r5 **未吸收**任何其他 agent 正在进行的 AI 复核/新标签；它就是 r4 的字节级 LF 规范化。
 4. **r5 只是可移植校验修复，不是状态升级**：不重新标注、不复审、不仲裁、不改 gold/授权/默认指针。旧 r4 及更早版本继续作为历史审计材料保留；其 CRLF 校验字节在 clean checkout 仍不可移植（旧 16 项 12/16 不匹配），仅 r5 起可移植校验成立。
 5. **SHA256SUMS 自排除**：清单不能包含自身；本报告/JSON 在快照目录外，不纳入清单；`SHA256SUMS.txt` 自身 `500 B` / `e2f42c02…` 仅由本报告/JSON 记录。
-6. **尚未 commit（本任务要求）**：r5 目前在主工作树是未跟踪新目录，fresh checkout 当前 HEAD 不会自动含它；clean 验证采用“复制入临时 worktree + 在临时私有 index 暂存 + `git checkout-index -f -a` 重新检出”模拟未来 commit 后的检出。**主工作树 index 未被本 agent 暂存/修改**。后续由 Lead 提交 r5 时，请保持目录级 `.gitattributes` 一并提交，以在 clean checkout 维持 LF；不要在提交前改写任何 r5 文件。
-7. **验证时 HEAD**：会期开始主 HEAD 为 `63d6663`，其他 agent 随后提交 `e3e5b48`（Kimi A4 字段，20/20 policy-gate replay），本报告 main/clean 验证均在 `e3e5b48` 完成；r5 与该提交无依赖。若 Lead 最终复核时 HEAD 再前移，属于其他工作，不影响 r5 目录哈希（`git status` 应仍只有未跟踪 r5）。
-8. **临时资源**：临时 clean worktree 保留在 `D:\XHHinfo\tmp\snap_r750_cleanwt`（detached HEAD `e3e5b48…`，其私有 index 暂存有 r5，已从 index 重新检出为 LF），供审计复查；如不需要清理：`git -C D:\XHHinfo\projects\lab-safety-agent-v0.1 worktree remove --force D:\XHHinfo\tmp\snap_r750_cleanwt`。验证脚本/中间 JSON 位于 `%TEMP%`（路径见 `.json` 的 `artifacts`），非交付物。
+6. **提交状态（rev2 更新）**：本 agent 未 commit/push。Lead 已把 r5 与 rev1 报告提交为 `a9286f3`（2026-12-20T00:30:38+08:00）；`git diff 63d6663 a9286f3 -- reports/real_ehs_blind_v2_snapshots` 仅在 r5 目录新增 7 个文件（339 insertions），旧快照 0 改动。提交后用**全新 clean worktree 直接检出 `a9286f3`**（r5 由 commit 自带，无需复制/暂存）复验 **6/6**、全部 LF、快照路径 `git status` 0 行、计数同 r4（§3.4）。r5 快照文件自提交后未改；rev2 只更新了外部报告 `.md`/`.json`（若主工作树显示 `M` 仅为报告 addendum，可由 Lead 追加提交）。
+7. **验证时 HEAD**：会期开始主 HEAD 为 `63d6663`，其他 agent 随后提交 `e3e5b48`（Kimi A4 字段，20/20 policy-gate replay），rev1 的 main/clean 模拟验证在 `e3e5b48` 完成；Lead 于 00:30:38 提交 `a9286f3` 后，rev2 在该提交的全新 clean worktree 完成直接复验。r5 不依赖其他工作；若 Lead 最终复核时 HEAD 再前移，属其他 commit，r5 目录哈希不变。
+8. **临时资源**：保留两个临时 worktree 供审计复查——`D:\XHHinfo\tmp\snap_r750_cleanwt`（detached `e3e5b48…`；私有 index 暂存有 r5，已重新检出为 LF）与 `D:\XHHinfo\tmp\snap_r750_cleanwt_commit`（detached `a9286f3…`；r5 直接来自提交，快照路径干净）。清理命令：`git -C D:\XHHinfo\projects\lab-safety-agent-v0.1 worktree remove --force D:\XHHinfo\tmp\snap_r750_cleanwt`、`git -C D:\XHHinfo\projects\lab-safety-agent-v0.1 worktree remove D:\XHHinfo\tmp\snap_r750_cleanwt_commit`。验证脚本/中间 JSON 位于 `%TEMP%`（路径见 `.json` 的 `artifacts`），非交付物。
 
 ## 5. 复现/校验命令
 
@@ -174,7 +187,15 @@ Git Bash/WSL（有 `sha256sum` 时）：
 cd reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5 && sha256sum -c SHA256SUMS.txt
 ```
 
-旧快照只读核对（主工作树）：`git diff --stat -- reports/real_ehs_blind_v2_snapshots` 应为空；`git status --short -- reports/real_ehs_blind_v2_snapshots` 应只显示 `?? .../v20261220_lf_canonical_r5/`。
+旧快照只读核对（主工作树）：`git diff --stat -- reports/real_ehs_blind_v2_snapshots` 应为空；提交后（`a9286f3` 及以后）`git status --short -- reports/real_ehs_blind_v2_snapshots` 应为 0 行（rev1 未提交时仅显示 `?? .../v20261220_lf_canonical_r5/`；提交后见 §3.4）。
+
+提交后真 clean checkout（rev2 实际做法，直接检出含 r5 的提交；无需复制/暂存）：
+
+```powershell
+git worktree add --detach D:\XHHinfo\tmp\snap_r750_cleanwt_commit a9286f3d5587a0803f71a187029ab10cd019302f
+# 在 D:\XHHinfo\tmp\snap_r750_cleanwt_commit 中直接跑本节的 Python 校验 / sha256sum -c：
+# 应 6/6 True、7 文件全 LF、snapshot 路径 git status 为空；另核对 HEAD = a9286f3d5587a0803f71a187029ab10cd019302f
+```
 
 clean 复验（可选，参考本次做法）：
 
@@ -193,4 +214,5 @@ git checkout-index -f -a   # 从临时 index 重新检出
 
 - 新快照目录：`reports/real_ehs_blind_v2_snapshots/v20261220_lf_canonical_r5/`（7 文件，含 `SHA256SUMS.txt`；147 行）。
 - 本报告：`reports/fusion/blind_v2_snapshot_lf_canonical_r750.md`。
-- 机器可读：`reports/fusion/blind_v2_snapshot_lf_canonical_r750.json`（含全部哈希、计数、双环境验证结果、旧文件逐项对照、限制）。
+- 机器可读：`reports/fusion/blind_v2_snapshot_lf_canonical_r750.json`（含全部哈希、计数、双环境验证结果、旧文件逐项对照、限制；rev2 另含 `verification.clean_worktree_committed` 与 `commit_containing_r5`）。
+- 报告版本：rev1 已随 Lead commit `a9286f3` 入库；**rev2 为提交后追加的 clean-checkout 直接复验证据**（只改本 `.md`/`.json` 外部报告，未动 r5 快照任何文件）。
