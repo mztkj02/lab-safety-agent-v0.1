@@ -644,3 +644,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `kimi_upc2025_risk_audit_r752.json/.md`：21/21 PNG read_image（11张放大）；**yes6 / partial2 / no13**；yes IDs 01,04,09,15,18,19；7类中仅 `reagent_management`命中8（6 yes +2 partial，含yes/partial计数），其余6类0；active heat unclear2(04,06)/no19。
 - **out-of-scope 隐患**（不计入用户7类）：杂物/内务8、线缆管理7、物料/化学品桶存放6、插排/插头5、通道阻挡3、敞口液体1、气瓶标签磨损1、油桶存放1、地面脏1（按图片数，可多选）。边界：12纯阻挡无液体→7类no；06均密封饮品→no；21实际有商品标签且密封→与文件名bottle_no_label冲突→no；17台账缺失单图不可确认。
 - **启示**：UPC池很多通用EHS隐患（插排/线缆/杂物/油污/地面）不在用户7类口径内→规则/数据需明确是否扩类或仅人审；本轮AI复核非人工金标/非gold/非验收；不改数据/default/blind；仅扩AI风险线索池（非独立test）。
+
+
+## 01:15–01:30 blind_v2 AI二轮最终内部候选快照r7（task-124；snapshot-r7-r752）+回归r752刷新
+- 新目录 `reports/real_ehs_blind_v2_snapshots/v20261220_kimi_ai_secondpass_candidate_r7/`（7文件LF；SHA6/6）；报告 `blind_v2_kimi_ai_secondpass_snapshot_candidate_r7.md/.json`；**r6/r5/r4未改**。
+- 147行×62列：r6原44列**值全部保留不变**（含原r5 28列/provisional/首轮AI列）；43 human行原样；追加18列 `kimi_ai_final_*` / resolution / conflict / merged v7。
+- 104最终Kimi AI标签：**yes17 / partial9 / no78**（yes类型 reagent12/food2/spill2/heat1）；merged_v7（human43+Kimi104）：**yes26 / partial17 / no104**；origin human_wechat43/kimi_ai_visual_review_r750_r752 104；resolution first_pass_decided61/second_pass34/still_partial9；human_reviewed True43/False104。
+- 仍**非gold/非验收/非新授权**：is_gold/evaluation_eligible/freeze_eligible/blind_metric_eligible全False；source auth147/147 pending；public false/protocol false；9仍partial+provisional冲突需人工；不能用于盲测指标/验收/称人工gold。
+- **回归r752刷新**（regression-r752最终版；HEAD b8dbe3d）：工作树 **2222 passed/2 skipped/2 xfailed/0 failed**（38.17s wall39.19；orchestrator44）；clean detached同HEAD **2221 passed/3 skipped/2 xfailed**（32.76s；差1=ignored yolo11n.pt仅在主树）；12回滚/里程碑commit有效；43d7a48 worktree smoke73/collect1935；replay在最终HEAD临时worktree exit0且输出与提交diff0（48/48槽37/37帧）；r6 6/6、r5 6/6、旧r1–r4各4/4=28/28；r6 147×44/r5 147×28 LF；旧6目录diff0。r7新目录在审计后出现不在其范围；未单独重跑a723895（只新增docs）。tests pass≠精度/验收。
