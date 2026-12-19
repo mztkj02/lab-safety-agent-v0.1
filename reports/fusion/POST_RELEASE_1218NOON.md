@@ -832,3 +832,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 累计：605池已筛 **592/605**；阳性共73图（batch1 23 + batch2 50）；剩13未筛（fume hood lab9+biosafety4）。下一步：batch2 50阳性送3模型共识→扩展金标/人审；in-scope增量待算。仅AI首筛非gold/非验收。
 
 - **07:05–07:20 batch2 50阳性·3裁判**：Qwen yes7/partial25/no18（agent报错但JSON50完整）；DeepSeek yes18/partial23/no9；GLM-5.4 yes13/partial31/no6（原50爆→保留前10+part2 20+part3 20合并；part2尾多余}由Lead修复）。预合并：全同30、DS+GLM12、Qwen+DS4、Qwen+GLM2、全不同2（commons_095,commons_112→人审）；剩48第三复判已开（Qwen12/DS2/GLM17+17）。
+
+
+## 07:10–07:30 batch2 50阳性·第三复判（限流收口）
+- 第三票：DeepSeek-V4.1-Flash(deepseek-account) 2/2同意（commons_101 partial reagent；commons_167 partial PPE）→**gold候选2**；全不同2→**人审**（commons_095、commons_112）；**pending第三复判46**（Qwen第三12、GLM第三34）因全局HTTP429（Kimi Code/同济Kimi/SenseNova/智谱GLM-5.4/CommandCode Qwen/同济Qwen3.8-Flash-Next/同济GLM-5.3均429；原Qwen50裁判报错但JSON完整；GLM50拆10+20+20合并成功）。`expansion_b2_consensus_partial_r769.json/.md`。
+- pending不是gold也不是人审；保留两票结论（pair status yes15/partial23/no8），限流恢复后补第三票即可定稿。batch2 in-scope新增gold2（commons_101试剂、commons_167 PPE）；累计in-scope gold：batch1 7 + batch2 2 =9（另batch2 pending可能有更多）。
+- 累计605池已筛592/605；阳性73；已共识gold：batch1 21（in-scope7、out-of-scope14）+batch2 2（in-scope2）+2人审；batch2 pending46待补。

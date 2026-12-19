@@ -254,3 +254,5 @@
 - **06:30 扩展共识**：23阳性→21金标候选（yes4/partial11/no6；in-scope7、out-of-scope14）+2人审（risk_066,risk_104）；AI共识非人工gold；独立test in-scope种子仅7，不够。
 
 - **07:05 batch2首筛**：393图（+37 topup）；yes17/partial33/no343；累计筛592/605、阳性73；扩展观察24+?；下一步50阳性共识。
+
+- **07:30 batch2共识部分**：gold2（commons_101,167 in-scope）、人审2（095,112）、pending46（rate limit）；累计in-scope gold9；batch2 pending非gold。
