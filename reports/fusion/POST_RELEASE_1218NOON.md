@@ -823,3 +823,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 3裁判 Qwen3.8-Flash（yes4/partial8/no11）、DeepSeek-V4.1-Flash（yes5/partial11/no7；commandcode超时→deepseek-account替换）、GLM-5.4（yes6/partial11/no6）。预合并：全同13、DS+GLM6、Qwen+DS3、Qwen+GLM1、全不同0；23条全部第三模型复判（Qwen6/DS1/GLM16），Qwen6/6、DS1/1、GLM14/16同意；**2不一致→人审：risk_066（pair partial试剂 vs GLM yes试剂：标签破损但主名可读）、risk_104（pair yes PPE vs GLM partial：006式白大褂+持试管）**。
 - **21/23金标候选：yes4/partial11/no6**；**in-scope仅7**（yes4：risk_022 heat、risk_049/068 reagent、risk_074 PPE；partial3：risk_044/052/057 reagent）；**out-of-scope14**（清理队/舞台/历史照片/产品静物；partial8+no6）。`expansion_consensus_gold_r768.json/.md` + `data/real_ehs_expansion_r766/consensus_labels_r768.csv`。
 - 边界：AI共识非人工gold；Kimi首筛阳性非随机；out-of-scope不计范围内阳性；2人审；独立test种子in-scope仅7→远不够，剩余406张继续筛；不验收。
+
+
+## 06:35–07:05 扩展池batch2 Kimi首筛（393图）+37张topup
+- 7组393图全覆盖：lab_chem_glass59（yes1/partial6）、lab_gas_storage53（0/1）、lab_fume_chemist58（**12/11**）、lab_research_chrom54（1/5）、lab_autoclave_equip54（0/2）、lab_incubator_biosafety_fire48（2/2）+part2 13（0/0）、risk_ppe40（1/3）+part2 14（0/3）。
+- **batch2合计：core7 yes17 / partial33 / no343 → 阳性50图**；类型 reagent25、ppe23、heat3；扩展观察 open_liquid20、chem_storage13、cable12、gas_label3、dirty_floor1；active yes13；safety_relevant90。
+- 5组Kimi Code正常；risk_ppe/incubator中途Kimi 429，剩余27图（PPE14+inc13）由Lead读contact sheet补筛（协议注明低置信；PPE partial3=risk_154/163/164；inc13全no；305/306火焰训练out-of-scope）。`expansion_screen_protocol_r769.md`、`expansion_audit_*_r769*`、`expansion_audit_summary_r769.json/.md`。
+- 累计：605池已筛 **592/605**；阳性共73图（batch1 23 + batch2 50）；剩13未筛（fume hood lab9+biosafety4）。下一步：batch2 50阳性送3模型共识→扩展金标/人审；in-scope增量待算。仅AI首筛非gold/非验收。
