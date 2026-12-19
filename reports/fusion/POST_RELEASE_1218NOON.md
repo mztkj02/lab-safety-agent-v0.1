@@ -786,3 +786,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 04:20–04:30 容器微调pilot v5（r764确认框；诊断，不采用）
 - `scripts/container_pilot_v5_r764.py` + `container_pilot_v5_r764.json/.md`；train=human12确认框37（人工36+r764确认A3）；val=Kimi5确认框18（Kimi复核17+r764确认A6）；yolo11n/20epoch/CPU/batch2/imgsz512/threads4；17.8s；RAM3.44→2.87GB。
 - **mAP50 .3513 / mAP50-95 .1791 / P .127 / R .6111** vs v3 .3473/.1389/.1121/.5882：仅微升；极小样本、验证含Kimi复核/提案循环、非独立/非人工gold → **诊断only、不采用、不改默认、非验收**；仍无mAP≥90。
+
+- **04:30 progress_scorecard_r765.md**：六步~57%、硬验收~20–25%；GT235/pilot v5/wakeup清单/waiting user R1–R6。
