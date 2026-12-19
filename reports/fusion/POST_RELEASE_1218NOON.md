@@ -813,3 +813,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `scripts/build_expansion_pool_r766.py` + `data/real_ehs_expansion_r766/manifest.csv|json` + `reports/fusion/real_ehs_expansion_r766.json/.md`：**605张唯一开放许可未用真实EHS候选**（lab_general339/incident118/risk_topic148）；许可 PD205、CC BY-SA4.0 143、CC BY2.0 67、CC BY4.0 53、CC BY-SA3.0 49、CC0 37…；全部open；与已用池hash重叠0；池内重复53剔除；许可不合规3剔除。主题：chemical splash/spill/acid/mercury/fire/containers open、Bunsen/reagent bottle/chemical storage/hazardous waste/PPE/fume hood/gas cylinder/autoclave/glassware等。
 - 边界：**尚未风险标注/人工复核**，非gold/非独立test；需AI筛+模型共识/人工确认，按来源/主题留出独立holdout且不进训练；开放许可≠可任意再发布（核对署名/SA）；非验收；旧数据未动。
 - 行动：下一步从605中选高相关候选做Kimi首筛+独立test holdout；用户无需找图，仅授权内部研究/公开前核对条款。
+
+- **06:05 容器pilot v6**：对象GT v5全70确认框；train human12 45框、val Kimi5 25框；mAP50 **.306**/mAP50-95 .1863/P.077/R.577；vs v5 .3513/.1791/.127/.611（mAP50↓、mAP50-95↑）→仍小样本非独立非验收，不采用。
