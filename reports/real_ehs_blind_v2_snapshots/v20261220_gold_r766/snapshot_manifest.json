@@ -1,0 +1,93 @@
+{
+  "snapshot_id": "blind_v2_v20261220_gold_r766",
+  "version": "2026-12-20.8-gold-r766",
+  "created_at": "2026-12-20T05:25:00+08:00",
+  "snapshot_type": "internal_eval_gold_after_user_adjudication_r766",
+  "is_gold": false,
+  "freeze_eligible": false,
+  "source_authorization_status": "public_official_page_no_open_license_pending_permission (147/147)",
+  "internal_evaluation_allowed": true,
+  "internal_evaluation_allowed_by_user": "user r766 '4.可以'",
+  "internal_eval_eligible": true,
+  "internal_blind_metric_eligible": true,
+  "external_acceptance_eligible": false,
+  "public_release_allowed": false,
+  "protocol_frozen_labels": false,
+  "gold_label_status": "147/147 gold_label: human45 (43 original user-wechat + H1/H2 user adjudication r766) + model-consensus102 (user-authorized r761); internal evaluation allowed; source auth pending; not public; not human double annotation",
+  "gold_basis_definitions": {
+    "user_wechat_human_label_r5": "43 original user-wechat human labels (r5) unchanged",
+    "user_wechat_human_adjudication_r766": "2 user-wechat human adjudications: H1 bv2_0091 -> partial, reagent_management (freshly prepared conical flasks/beakers, no labels); H2 bv2_0142 -> no (drums unknown content, warning only, not risk)",
+    "user_authorized_3model_consensus_r761": "102 provisional-only rows passing Kimi-facts -> Qwen3.8-Flash/DeepSeek-V4.1-Flash/GLM-5.4 judges -> two agree -> third-model rejudge agrees => gold (not human double annotation)"
+  },
+  "H1_H2_user_quotes": {
+    "H1": "H1中应该是partial，因为这个应该是实验中配置完的临时锥形瓶和烧杯，所以没有标签",
+    "H2": "H2no，不知桶内是什么，仅仅作为警告，不算风险"
+  },
+  "H1_H2_rulings": {
+    "bv2_0091": {
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ]
+    },
+    "bv2_0142": {
+      "gold_status": "no",
+      "gold_risk_types": []
+    }
+  },
+  "counts": {
+    "candidates": 147,
+    "gold_label_true": 147,
+    "gold_label_false": 0,
+    "human_review_required": 0,
+    "gold_status_counts": {
+      "no": 100,
+      "yes": 24,
+      "partial": 23
+    },
+    "gold_basis_counts": {
+      "user_wechat_human_label_r5": 43,
+      "user_authorized_3model_consensus_r761": 102,
+      "user_wechat_human_adjudication_r766": 2
+    },
+    "gold_yes_risk_types": {
+      "food_or_drink": 2,
+      "other": 5,
+      "spill_or_obstruction": 3,
+      "flammable_near_heat": 2,
+      "reagent_management": 12
+    },
+    "human_wechat": 45,
+    "model_consensus": 102,
+    "internal_eval_eligible_true": 147,
+    "external_acceptance_eligible_true": 0,
+    "public_release_allowed_true": 0,
+    "is_gold_true": 0,
+    "source_authorization_counts": {
+      "public_official_page_no_open_license_pending_permission": 147
+    }
+  },
+  "inputs": {
+    "base_snapshot_r761": {
+      "path": "reports\\real_ehs_blind_v2_snapshots\\v20261220_model_consensus_gold_r761",
+      "snapshot_labels_sha256": "363b5ee3160aef11833a16b98fd290a13120c258aee2a805165c636fd8de829a",
+      "manifest_sha256": "b0f1046e804da1ba2c2ffa8f8cc0cb4903f893367f4916b2860c35dd38f0f5f7"
+    },
+    "gold_after_human_report": "reports/fusion/blind_v2_gold_after_human_r766.json"
+  },
+  "limitations": [
+    "147/147 gold_label = human45 + user-authorized model-consensus102; NOT a full human double-annotation gold set (102 are AI consensus).",
+    "User r766 approved internal evaluation only; source authorization remains pending 147/147; no public release; external acceptance eligibility false.",
+    "Human adjudications H1/H2 are single-user-wechat; H1 risk type reagent_management inferred by Lead from user's reason (temporary conical flasks/beakers without labels); correct if user says otherwise.",
+    "Model consensus gold derived from Kimi facts; facts lacked PPE descriptions -> ppe_missing=0 input blindspot; consensus partial labels remain gray.",
+    "Old r5/r6/r7/r761 snapshots untouched."
+  ],
+  "files_snapshot_dir": "reports\\real_ehs_blind_v2_snapshots\\v20261220_gold_r766",
+  "outputs": [
+    {
+      "path": "reports\\real_ehs_blind_v2_snapshots\\v20261220_gold_r766\\snapshot_labels.csv",
+      "bytes": 108825,
+      "sha256": "5ec67b566f2d84a8e76b1e0edea91c787b22ff3d553c4d48b1f7d09d322e2ca2"
+    }
+  ]
+}

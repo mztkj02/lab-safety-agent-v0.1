@@ -1,0 +1,69 @@
+{
+  "schema": "blind-v2-gold-after-human-r766-v1",
+  "generated_at": "2026-12-20T05:25:00+08:00",
+  "snapshot_dir": "reports\\real_ehs_blind_v2_snapshots\\v20261220_gold_r766",
+  "counts": {
+    "candidates": 147,
+    "gold_label_true": 147,
+    "gold_label_false": 0,
+    "human_review_required": 0,
+    "gold_status_counts": {
+      "no": 100,
+      "yes": 24,
+      "partial": 23
+    },
+    "gold_basis_counts": {
+      "user_wechat_human_label_r5": 43,
+      "user_authorized_3model_consensus_r761": 102,
+      "user_wechat_human_adjudication_r766": 2
+    },
+    "gold_yes_risk_types": {
+      "food_or_drink": 2,
+      "other": 5,
+      "spill_or_obstruction": 3,
+      "flammable_near_heat": 2,
+      "reagent_management": 12
+    },
+    "human_wechat": 45,
+    "model_consensus": 102,
+    "internal_eval_eligible_true": 147,
+    "external_acceptance_eligible_true": 0,
+    "public_release_allowed_true": 0,
+    "is_gold_true": 0,
+    "source_authorization_counts": {
+      "public_official_page_no_open_license_pending_permission": 147
+    }
+  },
+  "H1": {
+    "sample_id": "bv2_0091",
+    "gold_status": "partial",
+    "gold_risk_types": [
+      "reagent_management"
+    ],
+    "user_quote": "H1中应该是partial，因为这个应该是实验中配置完的临时锥形瓶和烧杯，所以没有标签",
+    "type_inferred_by_lead": true
+  },
+  "H2": {
+    "sample_id": "bv2_0142",
+    "gold_status": "no",
+    "gold_risk_types": [],
+    "user_quote": "H2no，不知桶内是什么，仅仅作为警告，不算风险"
+  },
+  "internal_evaluation_allowed": true,
+  "internal_eval_eligible": true,
+  "external_acceptance_eligible": false,
+  "public_release_allowed": false,
+  "is_gold": false,
+  "source_auth_pending": 147,
+  "sha_bad": [],
+  "sha_entries": 6,
+  "old_r761_snapshot_labels_sha256": "363b5ee3160aef11833a16b98fd290a13120c258aee2a805165c636fd8de829a",
+  "old_r761_unchanged": true,
+  "limitations": [
+    "147/147 gold_label = human45 + user-authorized model-consensus102; NOT a full human double-annotation gold set (102 are AI consensus).",
+    "User r766 approved internal evaluation only; source authorization remains pending 147/147; no public release; external acceptance eligibility false.",
+    "Human adjudications H1/H2 are single-user-wechat; H1 risk type reagent_management inferred by Lead from user's reason (temporary conical flasks/beakers without labels); correct if user says otherwise.",
+    "Model consensus gold derived from Kimi facts; facts lacked PPE descriptions -> ppe_missing=0 input blindspot; consensus partial labels remain gray.",
+    "Old r5/r6/r7/r761 snapshots untouched."
+  ]
+}

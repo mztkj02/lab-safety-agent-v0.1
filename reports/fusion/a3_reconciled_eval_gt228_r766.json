@@ -1,0 +1,3259 @@
+{
+  "schema": "a3-reconciled-eval-gt228-r766-v1",
+  "round": "r766",
+  "generated_at": "2026-12-20T05:30:00+08:00",
+  "title": "A3容器场景计数评测 GT228（Batch B 15留7删后；r766）",
+  "protection": {
+    "old_gt235_report": "reports\\fusion\\a3_reconciled_eval_gt235_r764.json",
+    "old_gt243_report": "reports\\fusion\\a3_reconciled_eval_gt243_r748.json",
+    "old_reports_unchanged": true,
+    "csv": "a3_labeling_filled.csv",
+    "csv_backup_gt235": "a3_labeling_filled_r765_backup.csv"
+  },
+  "inputs": {
+    "gt235_report_sha256": "cf54ec32ea0f05c6cc51ae59787e997bd60edcf773a76270773b215964be6fb3",
+    "csv_sha256": "ce51e1c0c156927928b0a4c654c84aa6a66c5514139236b4a021a5bf38e54af3",
+    "backup_sha256": "67aafd5b5c58cdb3b2d1c49d8d402116cca4453bcdb2139dcbe061a06b058e29",
+    "object_gt_v5_sha256": "382672d33264cacf22eebaf130e06898e2d91d24e87017dfc186ca53d8ff73f2"
+  },
+  "scope": {
+    "images": 37,
+    "gt228": 228,
+    "gt235": 235,
+    "delta": -7,
+    "changed": [
+      {
+        "contact_index": "#01",
+        "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+        "gt235": 7,
+        "gt228": 6,
+        "delta": -1
+      },
+      {
+        "contact_index": "#17",
+        "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+        "gt235": 8,
+        "gt228": 6,
+        "delta": -2
+      },
+      {
+        "contact_index": "#22",
+        "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+        "gt235": 9,
+        "gt228": 8,
+        "delta": -1
+      },
+      {
+        "contact_index": "#37",
+        "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+        "gt235": 3,
+        "gt228": 2,
+        "delta": -1
+      },
+      {
+        "contact_index": "#39",
+        "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+        "gt235": 11,
+        "gt228": 9,
+        "delta": -2
+      }
+    ],
+    "post_hoc_dev": true,
+    "independent_test": false,
+    "bbox_mAP": false,
+    "acceptance": false
+  },
+  "headlines": {
+    "gt235_previous": 235,
+    "gt228_current": 228,
+    "delta": -7,
+    "changed": [
+      "#01",
+      "#17",
+      "#22",
+      "#37",
+      "#39"
+    ],
+    "best_f1_required_core": {
+      "id": "tiled.union.full+tiles3x3",
+      "name": "tiled union full+tiles3x3",
+      "gt": 228,
+      "tp": 187,
+      "fp": 39,
+      "fn": 41,
+      "pred": 226,
+      "p": 0.8274,
+      "r": 0.8202,
+      "f1": 0.8238
+    },
+    "best_f1_unique_core": {
+      "id": "tiled.union.full+tiles3x3",
+      "name": "tiled union full+tiles3x3",
+      "gt": 228,
+      "tp": 187,
+      "fp": 39,
+      "fn": 41,
+      "pred": 226,
+      "p": 0.8274,
+      "r": 0.8202,
+      "f1": 0.8238
+    },
+    "best_recall_required_core": {
+      "id": "tiled.union.tiles2x2+tiles3x3",
+      "name": "tiled union tiles2x2+tiles3x3",
+      "gt": 228,
+      "tp": 190,
+      "fp": 86,
+      "fn": 38,
+      "pred": 276,
+      "p": 0.6884,
+      "r": 0.8333,
+      "f1": 0.754
+    },
+    "best_recall_unique_core": {
+      "id": "tiled.union.tiles2x2+tiles3x3",
+      "name": "tiled union tiles2x2+tiles3x3",
+      "gt": 228,
+      "tp": 190,
+      "fp": 86,
+      "fn": 38,
+      "pred": 276,
+      "p": 0.6884,
+      "r": 0.8333,
+      "f1": 0.754
+    },
+    "best_precision_unique_core": {
+      "id": "lanes.yolo11n_coco_proxy_container",
+      "name": "yolo11n COCO proxy（bottle/cup/wine glass）",
+      "gt": 228,
+      "tp": 87,
+      "fp": 0,
+      "fn": 141,
+      "pred": 87,
+      "p": 1.0,
+      "r": 0.3816,
+      "f1": 0.5524
+    },
+    "best_f1_overall_including_fused_extra": {
+      "id": "probe.fused_r744_v2+tiles3x3",
+      "name": "fused V2+tiles3x3",
+      "gt": 228,
+      "tp": 192,
+      "fp": 29,
+      "fn": 36,
+      "pred": 221,
+      "p": 0.8688,
+      "r": 0.8421,
+      "f1": 0.8552
+    }
+  },
+  "changed": [
+    {
+      "contact_index": "#01",
+      "image": "ehs_001_nefu_20240914_p03_000.jpeg",
+      "gt235": 7,
+      "gt228": 6,
+      "delta": -1
+    },
+    {
+      "contact_index": "#17",
+      "image": "ehs_017_nefu_20250708_p03_001.jpeg",
+      "gt235": 8,
+      "gt228": 6,
+      "delta": -2
+    },
+    {
+      "contact_index": "#22",
+      "image": "ehs_022_nefu_20250708_p04_015.jpeg",
+      "gt235": 9,
+      "gt228": 8,
+      "delta": -1
+    },
+    {
+      "contact_index": "#37",
+      "image": "ehs_037_upc_mechatronic_2025_p02_008.jpeg",
+      "gt235": 3,
+      "gt228": 2,
+      "delta": -1
+    },
+    {
+      "contact_index": "#39",
+      "image": "ehs_039_nefu_20250429_p03_001.jpeg",
+      "gt235": 11,
+      "gt228": 9,
+      "delta": -2
+    }
+  ],
+  "methods": [
+    {
+      "id": "lanes.lab_items_yolo_container",
+      "family": "labeled_lanes",
+      "family_label": "标注 lane（43图）",
+      "name": "lab_items_yolo（container 组）",
+      "source_file": "a3_labeled_lanes_43.json",
+      "pred_basis": "groups.container（容器组计数）",
+      "note": "自训90+类实验室物品模型；默认conf；post-hoc dev。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 14,
+      "gt228_current_tp_fp_fn": [
+        12,
+        2,
+        216
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 14,
+          "tp": 12,
+          "fp": 2,
+          "fn": 216,
+          "precision": 0.8571,
+          "recall": 0.0526,
+          "f1": 0.0992,
+          "anyhit": 5,
+          "anyhit_pos_images": 5,
+          "positive_images": 26,
+          "zfp_img": 2,
+          "zfp_box": 2,
+          "zero_gt_fp_images": 2,
+          "zero_gt_fp_count": 2
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        12,
+        2,
+        223
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.0015000000000000013,
+        "f1": 0.002799999999999997,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 0,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            7
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 0,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 0,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            8
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 0,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            11
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            9
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 12,
+        "fp": 2,
+        "fn": 216,
+        "pred": 14,
+        "p": 0.8571,
+        "r": 0.0526,
+        "f1": 0.0992
+      }
+    },
+    {
+      "id": "lanes.yolo11n_coco_proxy_container",
+      "family": "labeled_lanes",
+      "family_label": "标注 lane（43图）",
+      "name": "yolo11n COCO proxy（bottle/cup/wine glass）",
+      "source_file": "a3_labeled_lanes_43.json",
+      "pred_basis": "groups.proxy_container（COCO nano proxy 容器计数）",
+      "note": "COCO nano proxy（非 lab_items 自训模型）；GT241旧 TP86/FP1；GT240/245 TP87/FP0。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 87,
+      "gt228_current_tp_fp_fn": [
+        87,
+        0,
+        141
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 87,
+          "tp": 87,
+          "fp": 0,
+          "fn": 141,
+          "precision": 1.0,
+          "recall": 0.3816,
+          "f1": 0.5524,
+          "anyhit": 17,
+          "anyhit_pos_images": 17,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        87,
+        0,
+        148
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.011400000000000021,
+        "f1": 0.01200000000000001,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 3,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            3
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 5,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            3
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 87,
+        "fp": 0,
+        "fn": 141,
+        "pred": 87,
+        "p": 1.0,
+        "r": 0.3816,
+        "f1": 0.5524
+      }
+    },
+    {
+      "id": "coco_s.imgsz.640",
+      "family": "coco_s_imgsz",
+      "family_label": "COCO-s imgsz 敏感性",
+      "name": "COCO-s @640（单模型单尺度）",
+      "source_file": "a3_coco_s_imgsz_probe.json",
+      "pred_basis": "len(per_image_boxes)==per_image_pred；跨类NMS0.5；conf0.25",
+      "note": "COCO proxy bottle/cup/wine glass；无新推理。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 119,
+      "gt228_current_tp_fp_fn": [
+        118,
+        1,
+        110
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 119,
+          "tp": 118,
+          "fp": 1,
+          "fn": 110,
+          "precision": 0.9916,
+          "recall": 0.5175,
+          "f1": 0.6801,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        118,
+        1,
+        117
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.01539999999999997,
+        "f1": 0.013400000000000079,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 4,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 4,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 118,
+        "fp": 1,
+        "fn": 110,
+        "pred": 119,
+        "p": 0.9916,
+        "r": 0.5175,
+        "f1": 0.6801
+      }
+    },
+    {
+      "id": "coco_s.imgsz.960",
+      "family": "coco_s_imgsz",
+      "family_label": "COCO-s imgsz 敏感性",
+      "name": "COCO-s @960（单模型单尺度）",
+      "source_file": "a3_coco_s_imgsz_probe.json",
+      "pred_basis": "len(per_image_boxes)==per_image_pred；跨类NMS0.5；conf0.25",
+      "note": "COCO proxy bottle/cup/wine glass；无新推理。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 139,
+      "gt228_current_tp_fp_fn": [
+        137,
+        2,
+        91
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 139,
+          "tp": 137,
+          "fp": 2,
+          "fn": 91,
+          "precision": 0.9856,
+          "recall": 0.6009,
+          "f1": 0.7466,
+          "anyhit": 18,
+          "anyhit_pos_images": 18,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        137,
+        2,
+        98
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.017900000000000027,
+        "f1": 0.014000000000000012,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 2,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 4,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 2,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            7
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 137,
+        "fp": 2,
+        "fn": 91,
+        "pred": 139,
+        "p": 0.9856,
+        "r": 0.6009,
+        "f1": 0.7466
+      }
+    },
+    {
+      "id": "coco_s.imgsz.1280",
+      "family": "coco_s_imgsz",
+      "family_label": "COCO-s imgsz 敏感性",
+      "name": "COCO-s @1280（单模型单尺度）",
+      "source_file": "a3_coco_s_imgsz_probe.json",
+      "pred_basis": "len(per_image_boxes)==per_image_pred；跨类NMS0.5；conf0.25",
+      "note": "COCO proxy bottle/cup/wine glass；无新推理。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 128,
+      "gt228_current_tp_fp_fn": [
+        125,
+        3,
+        103
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 128,
+          "tp": 125,
+          "fp": 3,
+          "fn": 103,
+          "precision": 0.9766,
+          "recall": 0.5482,
+          "f1": 0.7022,
+          "anyhit": 16,
+          "anyhit_pos_images": 16,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        125,
+        3,
+        110
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.01629999999999998,
+        "f1": 0.013500000000000068,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 1,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            7
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            5
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 3,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 1,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            10
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            8
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 125,
+        "fp": 3,
+        "fn": 103,
+        "pred": 128,
+        "p": 0.9766,
+        "r": 0.5482,
+        "f1": 0.7022
+      }
+    },
+    {
+      "id": "v2.bbox_proposals",
+      "family": "bbox_proposals_v2",
+      "family_label": "V2 框池",
+      "name": "V2 bbox proposals（n_after_nms）",
+      "source_file": "a3_bbox_proposals_v2.json",
+      "pred_basis": "per_image[].n_after_nms；跨源跨类NMS0.5；37个数值GT行",
+      "note": "COCO n/s/m/l + YW-l/m 的V2框池；GT241旧 TP151/FP19；GT240 153/17；GT245 158/12。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 170,
+      "gt228_current_tp_fp_fn": [
+        157,
+        13,
+        71
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 170,
+          "tp": 157,
+          "fp": 13,
+          "fn": 71,
+          "precision": 0.9235,
+          "recall": 0.6886,
+          "f1": 0.7889,
+          "anyhit": 23,
+          "anyhit_pos_images": 23,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        157,
+        13,
+        78
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.020499999999999963,
+        "f1": 0.013600000000000056,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 6,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            6,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            6,
+            0,
+            0
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 5,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            3
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 1,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            1
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 7,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            7,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            7,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 157,
+        "fp": 13,
+        "fn": 71,
+        "pred": 170,
+        "p": 0.9235,
+        "r": 0.6886,
+        "f1": 0.7889
+      }
+    },
+    {
+      "id": "tiled.full",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled full",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "len(per_image_boxes)；切块overlap10%回映 + 跨类NMS0.5",
+      "note": "tiled full 与 COCO-s@640 逐图预测相同（重复项，不另计独立方法）。",
+      "duplicate_of": "coco_s.imgsz.640",
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 119,
+      "gt228_current_tp_fp_fn": [
+        118,
+        1,
+        110
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 119,
+          "tp": 118,
+          "fp": 1,
+          "fn": 110,
+          "precision": 0.9916,
+          "recall": 0.5175,
+          "f1": 0.6801,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        118,
+        1,
+        117
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.01539999999999997,
+        "f1": 0.013400000000000079,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 4,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 4,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 118,
+        "fp": 1,
+        "fn": 110,
+        "pred": 119,
+        "p": 0.9916,
+        "r": 0.5175,
+        "f1": 0.6801
+      }
+    },
+    {
+      "id": "tiled.tiles2x2",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled tiles2x2",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "len(per_image_boxes)；切块overlap10%回映 + 跨类NMS0.5",
+      "note": "",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 175,
+      "gt228_current_tp_fp_fn": [
+        149,
+        26,
+        79
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 175,
+          "tp": 149,
+          "fp": 26,
+          "fn": 79,
+          "precision": 0.8514,
+          "recall": 0.6535,
+          "f1": 0.7395,
+          "anyhit": 20,
+          "anyhit_pos_images": 20,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        149,
+        26,
+        86
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.019499999999999962,
+        "f1": 0.012700000000000045,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 3,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            3
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 6,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            6,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            6,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 2,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            7
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 149,
+        "fp": 26,
+        "fn": 79,
+        "pred": 175,
+        "p": 0.8514,
+        "r": 0.6535,
+        "f1": 0.7395
+      }
+    },
+    {
+      "id": "tiled.tiles3x3",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled tiles3x3",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "len(per_image_boxes)；切块overlap10%回映 + 跨类NMS0.5",
+      "note": "",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 194,
+      "gt228_current_tp_fp_fn": [
+        161,
+        33,
+        67
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 194,
+          "tp": 161,
+          "fp": 33,
+          "fn": 67,
+          "precision": 0.8299,
+          "recall": 0.7061,
+          "f1": 0.763,
+          "anyhit": 21,
+          "anyhit_pos_images": 21,
+          "positive_images": 26,
+          "zfp_img": 1,
+          "zfp_box": 1,
+          "zero_gt_fp_images": 1,
+          "zero_gt_fp_count": 1
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        161,
+        33,
+        74
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.020999999999999908,
+        "f1": 0.012399999999999967,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 1,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            5
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 2,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 8,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            8,
+            0,
+            1
+          ],
+          "new_tp_fp_fn": [
+            8,
+            0,
+            0
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 1,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            1
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 161,
+        "fp": 33,
+        "fn": 67,
+        "pred": 194,
+        "p": 0.8299,
+        "r": 0.7061,
+        "f1": 0.763
+      }
+    },
+    {
+      "id": "tiled.union.full+tiles2x2",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled union full+tiles2x2",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "两 config per_image_boxes 拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "从保存逐图框重建：raw 294 -> kept 193；旧GT241聚合精确复现校验见 r743。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 193,
+      "gt228_current_tp_fp_fn": [
+        162,
+        31,
+        66
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 193,
+          "tp": 162,
+          "fp": 31,
+          "fn": 66,
+          "precision": 0.8394,
+          "recall": 0.7105,
+          "f1": 0.7696,
+          "anyhit": 21,
+          "anyhit_pos_images": 21,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        163,
+        30,
+        72
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": -1,
+        "fp": 1,
+        "fn": -6,
+        "pred": 0,
+        "precision": -0.005199999999999982,
+        "recall": 0.016900000000000026,
+        "f1": 0.007899999999999907,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 5,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            1
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 9,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            9,
+            0,
+            0
+          ],
+          "new_tp_fp_fn": [
+            8,
+            1,
+            0
+          ],
+          "delta": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 162,
+        "fp": 31,
+        "fn": 66,
+        "pred": 193,
+        "p": 0.8394,
+        "r": 0.7105,
+        "f1": 0.7696
+      }
+    },
+    {
+      "id": "tiled.union.full+tiles3x3",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled union full+tiles3x3",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "两 config per_image_boxes 拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "从保存逐图框重建：raw 313 -> kept 226；旧GT241聚合精确复现校验见 r743。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 226,
+      "gt228_current_tp_fp_fn": [
+        187,
+        39,
+        41
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 226,
+          "tp": 187,
+          "fp": 39,
+          "fn": 41,
+          "precision": 0.8274,
+          "recall": 0.8202,
+          "f1": 0.8238,
+          "anyhit": 21,
+          "anyhit_pos_images": 21,
+          "positive_images": 26,
+          "zfp_img": 1,
+          "zfp_box": 1,
+          "zero_gt_fp_images": 1,
+          "zero_gt_fp_count": 1
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        188,
+        38,
+        47
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": -1,
+        "fp": 1,
+        "fn": -6,
+        "pred": 0,
+        "precision": -0.0044999999999999485,
+        "recall": 0.020199999999999996,
+        "f1": 0.008199999999999985,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 3,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            3
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 5,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            1
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 9,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            9,
+            0,
+            0
+          ],
+          "new_tp_fp_fn": [
+            8,
+            1,
+            0
+          ],
+          "delta": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 1,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            1
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 5,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            5,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            5,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 187,
+        "fp": 39,
+        "fn": 41,
+        "pred": 226,
+        "p": 0.8274,
+        "r": 0.8202,
+        "f1": 0.8238
+      }
+    },
+    {
+      "id": "tiled.union.tiles2x2+tiles3x3",
+      "family": "coco_s_tiled",
+      "family_label": "COCO-s 重叠切块",
+      "name": "tiled union tiles2x2+tiles3x3",
+      "source_file": "a3_coco_s_tiled_probe.json",
+      "pred_basis": "两 config per_image_boxes 拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "从保存逐图框重建：raw 369 -> kept 276；旧GT241聚合精确复现校验见 r743。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 276,
+      "gt228_current_tp_fp_fn": [
+        190,
+        86,
+        38
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 276,
+          "tp": 190,
+          "fp": 86,
+          "fn": 38,
+          "precision": 0.6884,
+          "recall": 0.8333,
+          "f1": 0.754,
+          "anyhit": 23,
+          "anyhit_pos_images": 23,
+          "positive_images": 26,
+          "zfp_img": 1,
+          "zfp_box": 1,
+          "zero_gt_fp_images": 1,
+          "zero_gt_fp_count": 1
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        191,
+        85,
+        44
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": -1,
+        "fp": 1,
+        "fn": -6,
+        "pred": 0,
+        "precision": -0.0035999999999999366,
+        "recall": 0.020500000000000074,
+        "f1": 0.006399999999999961,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 3,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            3
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 4,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 14,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            9,
+            5,
+            0
+          ],
+          "new_tp_fp_fn": [
+            8,
+            6,
+            0
+          ],
+          "delta": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 1,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            1
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 4,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            7
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 190,
+        "fp": 86,
+        "fn": 38,
+        "pred": 276,
+        "p": 0.6884,
+        "r": 0.8333,
+        "f1": 0.754
+      }
+    },
+    {
+      "id": "ms.640+960",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 640+960",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 258 -> kept 148；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 148,
+      "gt228_current_tp_fp_fn": [
+        146,
+        2,
+        82
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 148,
+          "tp": 146,
+          "fp": 2,
+          "fn": 82,
+          "precision": 0.9865,
+          "recall": 0.6404,
+          "f1": 0.7766,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        146,
+        2,
+        89
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.019100000000000006,
+        "f1": 0.01419999999999999,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 4,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 4,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 146,
+        "fp": 2,
+        "fn": 82,
+        "pred": 148,
+        "p": 0.9865,
+        "r": 0.6404,
+        "f1": 0.7766
+      }
+    },
+    {
+      "id": "ms.640+1280",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 640+1280",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 247 -> kept 149；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 149,
+      "gt228_current_tp_fp_fn": [
+        146,
+        3,
+        82
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 149,
+          "tp": 146,
+          "fp": 3,
+          "fn": 82,
+          "precision": 0.9799,
+          "recall": 0.6404,
+          "f1": 0.7745,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        146,
+        3,
+        89
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.019100000000000006,
+        "f1": 0.014100000000000001,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 4,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 4,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 146,
+        "fp": 3,
+        "fn": 82,
+        "pred": 149,
+        "p": 0.9799,
+        "r": 0.6404,
+        "f1": 0.7745
+      }
+    },
+    {
+      "id": "ms.960+1280",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 960+1280",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 267 -> kept 155；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": false,
+      "pred_total": 155,
+      "gt228_current_tp_fp_fn": [
+        150,
+        5,
+        78
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 155,
+          "tp": 150,
+          "fp": 5,
+          "fn": 78,
+          "precision": 0.9677,
+          "recall": 0.6579,
+          "f1": 0.7833,
+          "anyhit": 18,
+          "anyhit_pos_images": 18,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        150,
+        5,
+        85
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.019600000000000062,
+        "f1": 0.014100000000000001,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 2,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            6
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 4,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 2,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            9
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            7
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 150,
+        "fp": 5,
+        "fn": 78,
+        "pred": 155,
+        "p": 0.9677,
+        "r": 0.6579,
+        "f1": 0.7833
+      }
+    },
+    {
+      "id": "ms.640+960+1280",
+      "family": "coco_s_multiscale_union",
+      "family_label": "COCO-s 多尺度并集",
+      "name": "ms union 640+960+1280",
+      "source_file": "a3_coco_s_imgsz_probe.json + a3_coco_s_multiscale_union_probe.json",
+      "pred_basis": "从 imgsz 逐图框按尺度拼接后贪心跨类NMS0.5（原探针同法；无推理）",
+      "note": "raw 386 -> kept 161；单尺度重复项未列入本表。",
+      "duplicate_of": null,
+      "required_key": true,
+      "extra_fused_pool": false,
+      "pred_total": 161,
+      "gt228_current_tp_fp_fn": [
+        156,
+        5,
+        72
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 161,
+          "tp": 156,
+          "fp": 5,
+          "fn": 72,
+          "precision": 0.9689,
+          "recall": 0.6842,
+          "f1": 0.8021,
+          "anyhit": 19,
+          "anyhit_pos_images": 19,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        156,
+        5,
+        79
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": 0,
+        "fp": 0,
+        "fn": -7,
+        "pred": 0,
+        "precision": 0.0,
+        "recall": 0.020400000000000085,
+        "f1": 0.01419999999999999,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 2,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            2,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            2,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 4,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 4,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            4,
+            0,
+            5
+          ],
+          "new_tp_fp_fn": [
+            4,
+            0,
+            4
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 0,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            0,
+            0,
+            3
+          ],
+          "new_tp_fp_fn": [
+            0,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 3,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            8
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            6
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 156,
+        "fp": 5,
+        "fn": 72,
+        "pred": 161,
+        "p": 0.9689,
+        "r": 0.6842,
+        "f1": 0.8021
+      }
+    },
+    {
+      "id": "probe.fused_r744_v2+tiles3x3",
+      "family": "fused_candidate_pool_extra",
+      "family_label": "额外 fused 候选池（非必需项）",
+      "name": "fused V2+tiles3x3",
+      "source_file": "a3_bbox_proposals_fused_r744.json",
+      "pred_basis": "len(per_image[].boxes)；V2 + tiles3x3 去重合并保存池",
+      "note": "post-hoc dev 候选池，非默认/非验收/非盲测；单独标 extra，不计入 required core 排名。",
+      "duplicate_of": null,
+      "required_key": false,
+      "extra_fused_pool": true,
+      "pred_total": 221,
+      "gt228_current_tp_fp_fn": [
+        192,
+        29,
+        36
+      ],
+      "metrics": {
+        "gt228_current": {
+          "images": 37,
+          "gt": 228,
+          "pred": 221,
+          "tp": 192,
+          "fp": 29,
+          "fn": 36,
+          "precision": 0.8688,
+          "recall": 0.8421,
+          "f1": 0.8552,
+          "anyhit": 23,
+          "anyhit_pos_images": 23,
+          "positive_images": 26,
+          "zfp_img": 0,
+          "zfp_box": 0,
+          "zero_gt_fp_images": 0,
+          "zero_gt_fp_count": 0
+        }
+      },
+      "old_gt235_tp_fp_fn": [
+        193,
+        28,
+        42
+      ],
+      "delta_gt235_to_gt228": {
+        "gt": -7,
+        "tp": -1,
+        "fp": 1,
+        "fn": -6,
+        "pred": 0,
+        "precision": -0.0044999999999999485,
+        "recall": 0.02079999999999993,
+        "f1": 0.00869999999999993,
+        "anyhit": 0,
+        "zfp_img": 0,
+        "zfp_box": 0
+      },
+      "changed_image_effects": [
+        {
+          "contact_index": "#01",
+          "pred": 3,
+          "gt235": 7,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            3,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            3,
+            0,
+            3
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#17",
+          "pred": 6,
+          "gt235": 8,
+          "gt228": 6,
+          "old_tp_fp_fn": [
+            6,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            6,
+            0,
+            0
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "contact_index": "#22",
+          "pred": 9,
+          "gt235": 9,
+          "gt228": 8,
+          "old_tp_fp_fn": [
+            9,
+            0,
+            0
+          ],
+          "new_tp_fp_fn": [
+            8,
+            1,
+            0
+          ],
+          "delta": [
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "contact_index": "#37",
+          "pred": 1,
+          "gt235": 3,
+          "gt228": 2,
+          "old_tp_fp_fn": [
+            1,
+            0,
+            2
+          ],
+          "new_tp_fp_fn": [
+            1,
+            0,
+            1
+          ],
+          "delta": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "contact_index": "#39",
+          "pred": 7,
+          "gt235": 11,
+          "gt228": 9,
+          "old_tp_fp_fn": [
+            7,
+            0,
+            4
+          ],
+          "new_tp_fp_fn": [
+            7,
+            0,
+            2
+          ],
+          "delta": [
+            0,
+            0,
+            -2
+          ]
+        }
+      ],
+      "changed_images_with_metric_effect": [
+        "#01",
+        "#17",
+        "#22",
+        "#37",
+        "#39"
+      ],
+      "gd": {
+        "gt": 228,
+        "tp": 192,
+        "fp": 29,
+        "fn": 36,
+        "pred": 221,
+        "p": 0.8688,
+        "r": 0.8421,
+        "f1": 0.8552
+      }
+    }
+  ],
+  "checks": [
+    "GT228 sum = 228 = 228; previous GT235 sum=235; delta=-7; 17 methods TP+FN=228 & TP+FP=pred.",
+    "Changed 5 rows: #01 7->6; #17 8->6; #22 9->8; #37 3->2; #39 11->9.",
+    "Predictions unchanged; rebuilt from saved boxes/pred counts via gt243 eval module; no new inference/training; old GT235/GT243 reports kept."
+  ],
+  "limitations": [
+    "Post-hoc dev scene-count only; no bbox mAP; no independent test; not acceptance.",
+    "GT228 after user Batch B human corrections (15 keep/7 remove); predictions unchanged; old GT235/GT243 kept.",
+    "GT228 still includes 36 human-drawn boxes + AI-estimated bbox coordinates for 34 human-confirmed boxes; object GT v5=70 all human-confirmed independence but bbox provenance mixed."
+  ]
+}

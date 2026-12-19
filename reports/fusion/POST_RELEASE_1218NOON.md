@@ -796,3 +796,13 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 醒来清单 `wakeup_requests_r765.md`：R1更多真实图/独立test+许可（最重要）；R2 Batch B+热源；R3 H1/H2；R5来源授权；R6共识金标内部评测确认；R4 partial14可选。待发用户微信（3图）。
 
 - **04:50 热源/active可选确认表**：`heat_review_sheet_T1_T10_r765.png`（1800×2868；8图/10个Kimi弱框T1–T10；无旧GT/置信/active；绿框=Kimi候选）；+md/json+脚本；read_image目检；将发用户微信（可选，优先级低于Batch B/H1H2）。
+
+
+## 05:10–05:35 用户r766/r767裁定落库：对象GT v5(70全确认)/A3 GT228/热源9/金标147
+- **Batch B裁定**：keep B1,B3,B4,B5,B7,B8,B9,B10,B11,B12,B13,B15,B18,B19,B22（15）；remove B2,B6,B14,B16,B17,B20,B21（7）。`a3_lowconf_human_confirmation_r767.json`。
+- **A3容器GT 235→228**：CSV backup `a3_labeling_filled_r765_backup.csv`；改5行：#37 3→2、#22 9→8、#01 7→6、#39 11→9、#17 8→6（**#22以v4=9为准→8**；先前口头4→3更正）；37数值行sum228。
+- **对象GT v5 `a3_object_gt_v5.json/.md`**：17图 **70=原确认53（人画36+Kimi复核17）+用户确认AI框17（A3,A6+B15）**；未复核AI=0；累计否决15（A8+B7）；总GT70（v4 77-7）；bbox不变、provenance混合；旧v4/GT235保留。
+- **GT228场景指标** `a3_reconciled_eval_gt228_r766.json/.md`：核心最优 tiled full+3x3 TP187/FP39/FN41 P82.74/R82.02/F1.8238（ΔTP-1/FP+1/FN-6）；V2 157/13/71 P92.35/R68.86/F1.7889；ms 640+960+1280 P96.89/R?；fused extra 192/29/36 P86.88/R84.21/F1.8552（extra非核心）；仍post-hoc dev/无独立test/非验收。
+- **热源GT v2** `a3_heat_gt_v2_human_r766.json/.md`：用户“这十个全部是热源；T9+T10同一仪器拆开合并”→**8图9热源**（#43 T8+merged T9+T10 union [324,190,415,338]；#43 3→2；CSV heat总10→9）；T1–T8确认；bbox仍Kimi估计；**active用户未答→沿用旧CSV（仅#08/#43 true），flag未确认，待用户确认**。
+- **H1/H2用户裁决**：H1=bv2_0091 **partial / reagent_management**（临时锥形瓶/烧杯配置完无标签；类型Lead据语境推断）；H2=bv2_0142 **no / []**（桶内未知仅警告）。新快照 `v20261220_gold_r766`：**147/147 gold_label**（human_wechat45=原43+H1/H2；模型共识102）；gold_status yes24/partial23/no100；人审0；用户r766“4.可以”→**internal_eval_eligible=True/internal_blind_metric_eligible=True**；但is_gold=false/external_acceptance=false/public=false/source auth147pending；旧r761未改(SHA保持)；报告 `blind_v2_gold_after_human_r766.json/.md`。
+- **数据收集**：两路数据scout（Wikimedia/Openverse）超时无落盘；Lead将自行写Wikimedia API采集脚本。
