@@ -105,3 +105,5 @@
 - **17:40 7条human detail补齐**：user微信逐条type/evidence已录 → human_detail_missing0；内部快照v2.2（r3；human no26/partial8/yes9, merged yes96/partial25/no26, conflicts0, detail0, is_gold=false, source auth pending）；#19=2号终局；8图bbox人工小评估：26框confirm23/reject3 → precision88.46%，GT24（含#41漏1）→recall95.83%；特选小样本非Go/非验收。
 
 - **18:00 新GT240 reconciled**：V2 R63.75/P90.00/F1.7463/零GT0/anyhit23（桶66.7/55/66.7）；切块full+2x2 R67.08/P83.42/零GT0/桶57.1/51.7/74.2；full+3x3 R77.50/P82.30/F1.7983/零GT1/桶57.1/53.3/89.3；COCO-s640 R49.17/P99.16/零GT0；多尺度640+960+1280 R64.17/P95.65/零GT0但4-10桶36.7<50；旧GT241数作废。仍post-hoc dev/无bbox GT/非验收；V2/切块容器三门槛过、热源/validity/独立test未过。
+
+- **18:20 4天加强批准+sheet04**：#25 GT2→7；#37/#22一致；#36 pending（1是漏0 vs旧GT7）；GT合计245 pending#36；用户批准6步4天无人值守目标；8/8 super swarm任务70-77运行（对象GT/GT245重算、人工框监督微调、A4 FP策略、双路异步、sheet05、热源表、自主影子pipeline、数据侦察）。

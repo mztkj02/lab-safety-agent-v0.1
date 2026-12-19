@@ -331,3 +331,16 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 18:00–18:10 切块COCO-s batch vs顺序延迟小试（round742）
 - 10代表性A3图；COCO-s@640 CPU；full+4tiles(重叠10%)：顺序5次predict mean250.5ms/median248.5/p95292.9→3.99FPS检测；batch(list5) mean312.7/median307/p95333.7→3.2FPS（更慢）；full单图54ms→18.5FPS。
 - 结论：batch不救tiled延迟，保持顺序/离线；全链tiled full+2x2 2.7FPS/drop72%仍主要全链+调度开销；仅异步/离线高精度。报告 `a3_tiled_batch_latency_probe.*`。
+
+
+## 18:10–18:20 用户批准4天加强/无人值守目标 + sheet04回复落盘 + 8/8 super swarm
+- 用户微信：sheet04：**#25 1–7全容器/漏0→GT2→7；#37 1不是/漏4→GT4一致；#22 1–5全容器/漏4→9=GT9一致；#36 1是/漏0→隐含1 vs旧GT7差6→pending（改GT1还是漏6？CSV未改）**；**新容器GT合计245**（GT240 + #25 +5；#36暂按旧7）；#36待用户一句clarification。
+- 用户批准：**按六步做4天加强、目标无人值守自动安全员、文件大小不限、不要偷懒**。已把六步拆成8个并行任务（task70–77）并拉起8个Command Code同事，8/8满员；全部keepawake、独立写范围、不git commit；Lead汇总/审计/最终提交。
+  * task70 object-gt-r743：对象级人工GT v1（12图40提案→36确认/4拒绝/0unclear；precision90%）+最新GT245场景指标重算。
+  * task71 container-surpilot：人工确认框监督微调容器学生（hold-images val，对象级IoU0.5 mAP/P/R vs COCO-s基线；真实训练，CPU）。
+  * task72 a4-fp-policy：A4 normal30正常FP语义/策略诊断与可证伪门（零API）。
+  * task73 dualpath-r743：快慢双路异步原型（快路COCO-s640+异步高精度切块，真实视频，慢不拖快）。
+  * task74 sheet05-r743：高召回候选（V2+tiled full+2x2 union）bbox小表05预生成（不发用户待审）。
+  * task75 heat-worksheet：8张热源正例图热源/active人工框标注工作表（零API）。
+  * task76 autonomy-shadow：端到端自主风险影子pipeline（orchestrator+≥8 tests+回放；never confirmed；默认off）。
+  * task77 data-scout-r743：本地/开放数据与热源/容器数据侦察（4天增广清单；轻网络，不大下载）。
