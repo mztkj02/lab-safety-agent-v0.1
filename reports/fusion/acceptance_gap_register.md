@@ -206,3 +206,5 @@
 - **02:10 Kimi盲审vs human43**：状态一致26/43=60.5%，κ=.21；human yes9→Kimi yes3/no6；human yes含5条other不在7类；7类内human yes仅4条Kimi中2（漏heat0107/spill0118）；Kimi在human no/partial多报reagent3条；→Kimi不能替代人工gold，仅AI复核/初筛；不改human/gold。
 
 - **02:15 仲裁表**：17分歧 P1 human_yes↔Kimi_no 6（7类内2+other4）/P2 no↔yes2/P3 partial9；FOCUS0011；Kimi多报reagent3、漏heat/spill各1；仅列证据不改标签；待人工仲裁。
+
+- **02:20 双路soak36s×3**：8 runs快路10.01–10.015FPS/0drop；normal slow61/61覆盖100% p50~297–305ms；burst 180→122+58superseded覆盖67.8%、fast无退化；timeout 61全超时+回退覆盖0、fast保持；原型/非验收/非24h。

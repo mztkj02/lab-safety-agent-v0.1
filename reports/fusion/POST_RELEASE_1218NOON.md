@@ -690,3 +690,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 17分歧：**P1 human_yes_kimi_no 6**（0107 heat、0118 spill为7类内被漏；0012/0029/0030/0144为human other）；**P2 human_no_kimi_yes 2**（0027、0094，Kimi多报reagent）；P3：human_partial_kimi_no 5（0003/0019/0025/0032/0088）、human_no_kimi_partial 3（0014/0114/0132）、human_partial_kimi_yes 1（0041，多报reagent）；FOCUS 0011 human yes other↔Kimi yes reagent（状态同、类型/口径不同）。
 - 7类内human yes4（0107/0118/0126/0138）：Kimi中2（126/138）漏2（107/118）；Kimi在human no/partial多报yes3（0027/0094/0041）；human yes other5（0011/0012/0029/0030/0144）。
 - 仲裁规则：仅用户/授权人工看原图决定最终status/risk_type/other；写回只通过新版本快照保留r5/r7/历史；不覆盖human_*、不自动改gold/授权/默认；Kimi仅AI初筛/补标/二审辅助，不能替代human gold。
+
+
+## 02:05–02:20 双路异步延长soak+故障注入（task-131；soak-r757爆上下文→Lead补跑）
+- `scripts/dualpath_soak_r757.py` + `dualpath_soak_r757.json/.md`：3段真实项目视频各循环3遍≈36s/360帧（tmp循环，不是新独立数据）；现成 `dual_path_async_prototype.py`（CPU COCO-s/yolo11s proxy；快路每帧+异步慢路full+2×2/1s+场景；burst0.2s；timeout注入0.08s）；RAM约3.0GB空闲，无并行训练；elapsed310.7s，8 runs。
+- **快路全部 10.01–10.015 FPS、360/360处理、0 drop（8/8 runs）**；正常dual_async三视频：slow提交/完成均61/61、timeout0/failed0/覆盖丢0、源时间覆盖100%、slow detect p50 296.94–305.13ms、无任务在fast结束后残留；fast p50 51.16–52.61ms。
+- **burst压力**（spill36s）：fast 10.011FPS/360/0drop；slow提交180→完成122，被覆盖丢58（latest-wins），覆盖67.78%，快路无实质退化；**timeout注入**：fast10.015/360/0drop；slow61提交→0完成/61超时/61回退，覆盖0%，快路保持。
+- 与12s基线结论一致（10.04FPS/0drop、61? 原12s normal21/21覆盖率100%）；延长3倍未见退化。**仍原型/影子：非默认/非24h/非真实多路摄像头/非精度验收；缺RSS内存泄漏/真实RTSP/告警送达/独立mAP**。
