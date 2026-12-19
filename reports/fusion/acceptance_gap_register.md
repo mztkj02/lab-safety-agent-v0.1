@@ -232,3 +232,5 @@
 - **03:45 共识金标快照r761**：147行×39；gold_label True145（human43+共识102）/False2（0091,0142人审）；共识 no73/yes15/partial14；is_gold=false/source auth147pending/非验收；r5/r6/r7未改。
 
 - **03:45 全量回归**：2361 passed/2 skip/2 xfail；r761扩展口径等无回归。
+
+- **03:55 clean验证**：2360 passed/3skip/2xf；r5/r6/r7/r761 SHA6/6。

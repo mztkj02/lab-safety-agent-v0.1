@@ -761,3 +761,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 2条人审：bv2_0091（Qwen no / DeepSeek yes reagent / GLM partial reagent）；bv2_0142（Qwen partial heat+reagent / DeepSeek partial heat / GLM yes reagent）。
 
 - **03:45 全量回归（r761后）**：`pytest -q` **2361 passed, 2 skipped, 2 xfailed, 0 failed**（33.89s）。
+
+- **03:55 r761 clean验证**：clean worktree@e0f523d全量 **2360 passed/3 skipped/2 xfailed**（33.26s；工作树2361/2skip差ignored yolo模型1skip）；r5/r6/r7/r761 SHA均6/6。
