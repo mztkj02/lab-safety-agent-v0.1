@@ -235,3 +235,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
   - **COCO-s@640基线**：TP32/FP0/FN26，P100%/R55.17%/F1 .7111，anyhit6/8，零GT0/3
   - **V2教师**：TP43/FP7/FN15，P86.0%/R74.14%/F1 .7963，anyhit6/8，零GT0/3
 - **结论：伪框小样本蒸馏无收益/精度崩坏（过检+零GT全误），不采纳学生；基线COCO-s仍更稳；不改默认/不进pipeline。** 限制：伪标签非人工、n=11单split、post-hoc dev、非验收；训练不能弥补对象级标签质量/数量不足。报告 `container_distill_pilot.md/json`+script。无src/tests默认改动。
+
+
+## 17:45–17:55 蒸馏学生置信阈值诊断（留出11张；post-hoc）
+- best.pt conf0.01缓存离线阈值：conf0.25 P29.9/R89.7/F1.448/零GT3/3（前报）；**conf0.6 P77.1/R63.8/F1.698/anyhit8/8/零GT1/3；conf0.7 P85.7/R51.7/F1.645/零GT0/3**；conf0.5 P65.1/R70.7/F1.678/零GT1/3。
+- 对比：COCO-s基线 P100/R55.2/F1.711/anyhit6/8/零GT0；V2教师 P86/R74.1/F1.796/anyhit6/8/零GT0。**学生最佳F1仍略低于基线**，且阈值0.6是在留出11张上post-hoc选；**结论维持：学生不采纳/蒸馏无明确收益**，不改默认。报告 `container_distill_conf_sweep.md/json` + `container_distill_pilot`。
