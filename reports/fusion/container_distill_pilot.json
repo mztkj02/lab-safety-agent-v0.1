@@ -1,0 +1,383 @@
+{
+  "schema": "container-distill-pilot-v1",
+  "scope": "PSEUDO-LABEL distillation pilot; not gold/acceptance; teacher V2 boxes; 26 train / 11 held-out dev; user scene counts for held-out evaluation; single split; no blind; no default.",
+  "teacher": "V2 proposals (COCO n/s/m/l + YW l/m; NMS0.5; no lab_items)",
+  "split": {
+    "train": [
+      "#09",
+      "#11",
+      "#20",
+      "#27",
+      "#29",
+      "#30",
+      "#38",
+      "#44",
+      "#18",
+      "#19",
+      "#25",
+      "#32",
+      "#34",
+      "#41",
+      "#45",
+      "#14",
+      "#17",
+      "#22",
+      "#36",
+      "#37",
+      "#40",
+      "#16",
+      "#23",
+      "#24",
+      "#35",
+      "#39"
+    ],
+    "val": [
+      "#08",
+      "#21",
+      "#31",
+      "#10",
+      "#28",
+      "#43",
+      "#01",
+      "#26",
+      "#42",
+      "#03",
+      "#33"
+    ],
+    "bucket_val_counts": {
+      "0": 3,
+      "1-3": 3,
+      "4-10": 3,
+      ">10": 2
+    }
+  },
+  "train_config": {
+    "base": "D:\\XHHinfo\\tmp\\coco_yolo11s.pt",
+    "epochs": 40,
+    "imgsz": 640,
+    "batch": 8,
+    "device": "cpu",
+    "seed": 0,
+    "deterministic": true,
+    "patience": 20,
+    "train_seconds": 333.7
+  },
+  "student_latency_ms": {
+    "mean": 87.8,
+    "median": 80.9
+  },
+  "heldout": {
+    "student_container": {
+      "tp": 52,
+      "fp": 122,
+      "fn": 6,
+      "gt": 58,
+      "pred": 174,
+      "precision": 0.2989,
+      "recall": 0.8966,
+      "f1": 0.4483,
+      "anyhit_pos": "8/8",
+      "zero_gt_fp_imgs": "3/3",
+      "per_image": [
+        {
+          "contact_index": "#08",
+          "gt": 0,
+          "pred": 2,
+          "tp": 0,
+          "fp": 2,
+          "fn": 0
+        },
+        {
+          "contact_index": "#21",
+          "gt": 0,
+          "pred": 6,
+          "tp": 0,
+          "fp": 6,
+          "fn": 0
+        },
+        {
+          "contact_index": "#31",
+          "gt": 0,
+          "pred": 1,
+          "tp": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        {
+          "contact_index": "#10",
+          "gt": 3,
+          "pred": 25,
+          "tp": 3,
+          "fp": 22,
+          "fn": 0
+        },
+        {
+          "contact_index": "#28",
+          "gt": 3,
+          "pred": 5,
+          "tp": 3,
+          "fp": 2,
+          "fn": 0
+        },
+        {
+          "contact_index": "#43",
+          "gt": 3,
+          "pred": 34,
+          "tp": 3,
+          "fp": 31,
+          "fn": 0
+        },
+        {
+          "contact_index": "#01",
+          "gt": 8,
+          "pred": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 6
+        },
+        {
+          "contact_index": "#26",
+          "gt": 5,
+          "pred": 30,
+          "tp": 5,
+          "fp": 25,
+          "fn": 0
+        },
+        {
+          "contact_index": "#42",
+          "gt": 5,
+          "pred": 17,
+          "tp": 5,
+          "fp": 12,
+          "fn": 0
+        },
+        {
+          "contact_index": "#03",
+          "gt": 16,
+          "pred": 18,
+          "tp": 16,
+          "fp": 2,
+          "fn": 0
+        },
+        {
+          "contact_index": "#33",
+          "gt": 15,
+          "pred": 34,
+          "tp": 15,
+          "fp": 19,
+          "fn": 0
+        }
+      ]
+    },
+    "coco_s640_baseline": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 26,
+      "gt": 58,
+      "pred": 32,
+      "precision": 1.0,
+      "recall": 0.5517,
+      "f1": 0.7111,
+      "anyhit_pos": "6/8",
+      "zero_gt_fp_imgs": "0/3",
+      "per_image": [
+        {
+          "contact_index": "#08",
+          "gt": 0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "contact_index": "#21",
+          "gt": 0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "contact_index": "#31",
+          "gt": 0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "contact_index": "#10",
+          "gt": 3,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "contact_index": "#28",
+          "gt": 3,
+          "pred": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "contact_index": "#43",
+          "gt": 3,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "contact_index": "#01",
+          "gt": 8,
+          "pred": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 6
+        },
+        {
+          "contact_index": "#26",
+          "gt": 5,
+          "pred": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 2
+        },
+        {
+          "contact_index": "#42",
+          "gt": 5,
+          "pred": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 4
+        },
+        {
+          "contact_index": "#03",
+          "gt": 16,
+          "pred": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "contact_index": "#33",
+          "gt": 15,
+          "pred": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 4
+        }
+      ]
+    },
+    "v2_teacher": {
+      "tp": 43,
+      "fp": 7,
+      "fn": 15,
+      "gt": 58,
+      "pred": 50,
+      "precision": 0.86,
+      "recall": 0.7414,
+      "f1": 0.7963,
+      "anyhit_pos": "6/8",
+      "zero_gt_fp_imgs": "0/3",
+      "per_image": [
+        {
+          "contact_index": "#08",
+          "gt": 0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "contact_index": "#21",
+          "gt": 0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "contact_index": "#31",
+          "gt": 0,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "contact_index": "#10",
+          "gt": 3,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "contact_index": "#28",
+          "gt": 3,
+          "pred": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "contact_index": "#43",
+          "gt": 3,
+          "pred": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "contact_index": "#01",
+          "gt": 8,
+          "pred": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 6
+        },
+        {
+          "contact_index": "#26",
+          "gt": 5,
+          "pred": 11,
+          "tp": 5,
+          "fp": 6,
+          "fn": 0
+        },
+        {
+          "contact_index": "#42",
+          "gt": 5,
+          "pred": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "contact_index": "#03",
+          "gt": 16,
+          "pred": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "contact_index": "#33",
+          "gt": 15,
+          "pred": 16,
+          "tp": 15,
+          "fp": 1,
+          "fn": 0
+        }
+      ]
+    }
+  },
+  "limits": [
+    "PSEUDO labels: teacher boxes not human-verified; no object GT; not mAP/accuracy.",
+    "Only 11 held-out images (8 positive, 3 zero), one split, 40 epochs CPU; noisy.",
+    "Training on V2 teacher boxes derived from same 37 dev GT images/prompt selection; held-out is within-dev, not independent test.",
+    "No blind_v1/v2, no default/pipeline changes; weights in tmp."
+  ]
+}

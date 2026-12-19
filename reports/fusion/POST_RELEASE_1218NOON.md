@@ -226,3 +226,12 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `scripts/benchmark_streaming_tiled.py` 只包装detector（不改主benchmark/default）：每帧全图+4 tiles(重叠10%)→回映+NMS0.5→同链ByteTrack/rules/fusion/slow；2真实视频90帧real-time。
 - spill：processed25/90、drop65(72.2%)、fps2.66、p50489.3/p95572.3ms；ppe：processed26、drop64(71.1%)、fps2.78、p50486.4/p95555.3ms；均validation全true、benchmark_passed、ppe事件2。
 - 结论：**≥1FPS/validation过，但drop71–72%严重**；full+2×2 dev R66.8/P83.42/零GT0 → 只作**离线/低采样/异步高精度候选或慢路径**，不能流式默认；@640(9.3FPS/drop~6%/R48.1)仍是操作最佳、@960(5.3–5.8FPS/drop41–46%/R56.0)折中。均非验收/不改默认。报告 `streaming_tiled2x2_shadow_r728.md/json` + benchmark dirs/logs。
+
+
+## 17:15–17:45 伪框蒸馏训练 pilot（COCO-s→单类container学生；26训练/11留出dev）— 负结果
+- 教师=V2提案框（伪标签，非人工框）；学生从COCO-s预训练微调：40 epoch目标，CPU imgsz640 batch8 seed0 deterministic，patience20；实际**21 epoch早停**（best epoch1 saved），训练333.7s；学生推理mean87.8/median80.9ms（n11）。数据集/权重在tmp不commit。
+- 留出11张（8正例/3零，GT容器58，按GT桶分层每4取1）：
+  - **学生**：TP52/FP122/FN6，P**29.89%**/R**89.66%**/F1 .4483，anyhit8/8，**零GT FP3/3**，pred174（严重过检；训练伪框val mAP50 .525但用户场景计数一塌糊涂）
+  - **COCO-s@640基线**：TP32/FP0/FN26，P100%/R55.17%/F1 .7111，anyhit6/8，零GT0/3
+  - **V2教师**：TP43/FP7/FN15，P86.0%/R74.14%/F1 .7963，anyhit6/8，零GT0/3
+- **结论：伪框小样本蒸馏无收益/精度崩坏（过检+零GT全误），不采纳学生；基线COCO-s仍更稳；不改默认/不进pipeline。** 限制：伪标签非人工、n=11单split、post-hoc dev、非验收；训练不能弥补对象级标签质量/数量不足。报告 `container_distill_pilot.md/json`+script。无src/tests默认改动。
