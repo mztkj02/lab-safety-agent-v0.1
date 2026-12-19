@@ -1,6 +1,6 @@
 {
   "schema": "a3-bbox-human-confirmations-v1",
-  "updated_at": "2026-12-19 17:17 +08:00",
+  "updated_at": "2026-12-19 17:22 +08:00",
   "reviewer_default": "user-wechat",
   "note": "Human WeChat bbox replies parsed/recorded from exact message; object statements; thermos/jar assumed container-like pending user confirmation; count mismatches flagged; A3 scene count CSV NOT modified; not training/GT until clarified. Proposal V2 referenced.",
   "order_assumption": [
@@ -57,16 +57,20 @@
         1,
         2
       ],
-      "confirmed_ids": [],
-      "rejected_ids": [],
+      "confirmed_ids": [
+        2
+      ],
+      "rejected_ids": [
+        1
+      ],
       "unclear_ids": [],
       "unspecified_ids": [],
       "missing_reported": null,
       "object_types": {},
       "assumption": "用户说不确定这东西算不算容器；两框暂均记unclear，不算确认/拒绝",
       "implied_container_count": 1,
-      "status": "pending_which_box",
-      "notes": "用户语音：两框只算一个罐子（塑料罐）；具体1号/2号待确认；GT2→1；对象框待定哪个。",
+      "status": "resolved_gt_updated",
+      "notes": "用户微信最终确认：唯一塑料罐是2号；2号=容器、1号不算；GT2→1。",
       "raw_reply_segment": "第二张图中，我不确定这东西它到底算不算容器",
       "reviewer": "user-wechat",
       "reviewed_at": "2026-12-19 16:33 +08:00",
@@ -74,7 +78,8 @@
       "source": "WeChat user reply 2026-12-19 16:30 approx",
       "one_of_two_is_container": true,
       "plastic_jar_note": "只算一个塑料罐子（1号还是2号待确认）",
-      "gt_container_updated": 1
+      "gt_container_updated": 1,
+      "plastic_jar_box_id": 2
     },
     "#28": {
       "contact_index": "#28",
@@ -257,9 +262,7 @@
       "gt_container_updated": 5
     }
   },
-  "pending_user_clarifications": [
-    "#19: 两框中只算一个塑料罐，是1号还是2号？（GT=1已定；仅对象框号待定）"
-  ],
+  "pending_user_clarifications": [],
   "first_pass_summary": {
     "images": 4,
     "boxes": 12,
@@ -277,5 +280,6 @@
     "note": "User replies: #14 1,2,4 thermos cups (tentatively containers),3 bag; #19 uncertain both; #28 two jars; #42 all four boxes right. #14 thermos assumption pending; counts not modified; tiny n; NOT validity acceptance/Go."
   },
   "voice_reply_transcript": "的保温杯应该算容器，应该算容器。然后呃，那两个框的话只算一个，只算一个罐子，一个那种塑料罐子。然后二八那个就对，就改二，就改二。那4个框都对，志愿标五是改改GT的四，改GT的四。哦，第二张图是第18里面两个都是，然后然后34里面你标了123都是，然后41里面你标的里面有一个是袋子，里面有一个是袋子，三号是袋子。哎不对，三号不是袋子，三号是窗户，但是被被你识别成了被你识别成了容器。然后至于最后一张图，你标的全对。然后0097的话，按no label partial.那至于这个四五，你可以先发给我一下。然后我还想请问一下别的架构的测试如何？",
-  "voice_reply_transcript_third": "45的话改GT=5。不确认的话，41，2号不是袋子，2号也是容器，3号是窗户，1号和4号都算容器，变成漏1吧。3的话，18、2框都是改2"
+  "voice_reply_transcript_third": "45的话改GT=5。不确认的话，41，2号不是袋子，2号也是容器，3号是窗户，1号和4号都算容器，变成漏1吧。3的话，18、2框都是改2",
+  "last_user_message": "只有一个塑料罐是2号，对，是2号"
 }

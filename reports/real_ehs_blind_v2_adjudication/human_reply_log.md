@@ -64,3 +64,18 @@
 - 语音转写原文：“然后0097的话，按no label partial.”
 - 裁决：**0097 final=partial，按no_label/二审**；human_risk_type=spill_or_obstruction；human_evidence_visual=“生物安全柜工作面有棕色残留和杂物（用户微信按no-label二审）”；覆盖早间hard25=no（只读列first=yes/second=partial/kimi=no保留未改）；reviewer=user-wechat；时间2026-12-19 17:10 +08:00。
 - hard25状态计数：yes4/no15/partial6；no-label不变；冲突conflict_pending已清零（人工表）；旧内部快照v2.0保留，将出新版本内部快照。
+
+## 2026-12-19 17:27 +08:00 · 可选7条：用户补齐 human_risk_type + human_evidence_visual（微信原文）
+
+```text
+1. bv2_0088=other：看到一只灰色气瓶放在蓝色推车上，位于室内墙边。
+2. bv2_0033=reagent_management：玻璃门柜内分层摆放着瓶罐、盒装物品和黄色安全帽。
+3. bv2_0012=other：墙上贴有污水处理池有限空间作业安全告知牌及禁止擅入警示。
+4. bv2_0030=other：墙上告示下方安装着一只关闭的灰色金属电气箱。
+5. bv2_0144=other：墙上安装着智能水泵控制器，显示屏亮着数字和指示灯。
+6. bv2_0019=other：墙角处有两只气瓶，其中一只放在蓝色推车上，旁边可见纸箱和警示标识。
+7. bv2_0041=reagent_management：一名人员正打开黄色危险化学品安全柜，柜旁墙上贴有安全警示。
+```
+
+- 逐条原话录入：bv2_0088 other/灰色气瓶蓝色推车墙边；bv2_0033 reagent_management/玻璃门柜瓶罐盒装物黄帽；bv2_0012 other/墙面有限空间告知牌+禁止擅入；bv2_0030 other/告示下关闭灰色金属电气箱；bv2_0144 other/墙面智能水泵控制器屏亮；bv2_0019 other/墙角两气瓶一蓝推车+纸箱警示；bv2_0041 reagent_management/人员打开黄色危险化学品安全柜+墙安全警示。human_visual_status保留原yes/partial；reviewer=user-wechat；时间2026-12-19 17:27 +08:00。
+- **7条human detail补齐；human_detail_missing→0**；human风险/状态未改；非金标仍非验收。

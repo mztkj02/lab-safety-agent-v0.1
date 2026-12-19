@@ -101,3 +101,5 @@
 - **17:00 lab_items/chemeq25切块热源**：均TP0/10、零热源FP0（30.7s/6.2s）→热源零样本/切块路线全停；只等人工热源/active框+微调。
 
 - **17:20 用户语音最终澄清**：A3计数#14=3,#19=1,#28=2,#42=4,#18=2,#41=4(漏1),#45=5,#34=3 → **新容器GT240**；0097按no-label partial（hard25改partial/spill/evidence二审）；快照v2.1（conflicts0,human no26/partial8/yes9,detail7,is_gold=false）；旧v2.0保留；4个CommandCode同事task66-69跑新GT重算/审计/sheet04/架构简报。
+
+- **17:40 7条human detail补齐**：user微信逐条type/evidence已录 → human_detail_missing0；内部快照v2.2（r3；human no26/partial8/yes9, merged yes96/partial25/no26, conflicts0, detail0, is_gold=false, source auth pending）；#19=2号终局；8图bbox人工小评估：26框confirm23/reject3 → precision88.46%，GT24（含#41漏1）→recall95.83%；特选小样本非Go/非验收。

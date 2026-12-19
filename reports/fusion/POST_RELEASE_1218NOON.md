@@ -304,3 +304,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 新内部快照 **v2.1** `reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r2/`（旧v2.0保留）：147行、human no26/partial8/yes9、merged yes96/partial25/no26、conflicts0、detail_missing7、source授权147 pending、is_gold=false/blind_metric_eligible=false；生成脚本已加--snapshot-id/--version。
 - 已发/生成：#45放大带框图 `a3_bbox_45_review.png`（用户要求；17:10已发）；#19/#41补充图 `a3_bbox_19_41_review.png`（已发）。
 - 用户要求继续自动化/swarm：已创建task66–69并拉起4个Command Code同事（A3新GT240重算、人工记录/v2.1只读审计、sheet04预生成、其他架构测试简报）；goal resumed active（rev39）。
+
+
+## 17:20–17:40 用户补齐7条human type/证据 → human_detail_missing=0；内部快照v2.2；bbox人工小评估
+- 用户微信回复7条（原文逐字记 `human_reply_log.md`）：bv2_0088 other/灰气瓶蓝推车墙边；bv2_0033 reagent_management/玻璃门柜瓶罐盒装物黄帽；bv2_0012 other/墙面有限空间告知牌+禁止擅入；bv2_0030 other/告示下关闭灰金属电气箱；bv2_0144 other/墙面智能水泵控制器屏亮；bv2_0019 other/墙角两气瓶一蓝推车+纸箱警示；bv2_0041 reagent_management/人员打开黄色危化品安全柜+墙安全警示。已填两表human_risk_type/evidence/reviewer/time，状态保留yes/partial；`a3_optional7_filled.csv`；detail missing→**0**。
+- 新内部快照 **v2.2** `reports/real_ehs_blind_v2_snapshots/v20261219_provisional_human_override_r3/`：147行；human no26/partial8/yes9；merged yes96/partial25/no26；conflicts0；**detail_missing0**；source授权147 pending；is_gold=false/blind_metric_eligible=false；旧v2.0/v2.1保留。
+- #19最终确认塑料罐=2号：confirmed[2]/rejected[1]/GT1；8图bbox确认闭环（#14=3/#19=1/#28=2/#42=4/#18=2/#34=3/#41=4含missing1/#45=5；容器GT合计240）。**8图人工bbox小评估**：26提案框confirm23/reject3/unclear0 → precision **23/26=88.46%**；GT合计24/8图（含#41 missing1）→ proposal框recall **23/24=95.83%**；#41漏的1无框计FN。报告 `a3_bbox_human_eval_first8.md/json`。**限制：8图为特选短名单非随机、n小、非mAP/非独立test→不能宣称Go validity/验收；但为人工框pilot正向证据。**
+- bbox审计同事已收最新终局更新继续核对v2.2/两表/确认JSON；其他swarm同事在跑新GT240重算、sheet04、架构简报。
