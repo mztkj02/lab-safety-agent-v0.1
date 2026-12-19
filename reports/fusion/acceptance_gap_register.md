@@ -218,3 +218,5 @@
 - **03:00 shadow e2e回放**：4帧risk3+human1→alert(ALERT-0001)提醒/升级→ack/resolve；store持久化4条/queue1→closed；新实例verify、audit、rollback全部通过；mock/合成重复/非验收。
 
 - **02:45 全量回归**：2252 passed/2 skip/2 xfail；e2e闭环4 tests通过。
+
+- **03:05 r760收口**：clean@beb613c 2251 passed/3skip/2xf；r5/r6/r7 SHA6/6；progress_scorecard_r760（六步~48%，硬验收~20–25%）；NO-GO。

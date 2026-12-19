@@ -722,3 +722,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 仅**组件接线/证据链闭环**：合成重复帧非真实视频/非准确率；mock非真实送达/无值班；同dev Kimi AI非gold；未接默认/非验收。下一步真实视频候选+真实通知/值班演练+人审UI+独立验收。
 
 - **02:45 全量回归（e2e后）**：`pytest -q` **2252 passed, 2 skipped, 2 xfailed, 0 failed**（31.86s）。
+
+
+## 02:45–03:05 最终验证与进度记分卡（r760）
+- clean worktree@HEAD beb613c全量 **2251 passed/3 skipped/2 xfailed**（34.66s；工作树2252/2skip，差ignored yolo模型1skip）；r5/r6/r7 SHA均6/6；临时worktree已移除；HEAD beb613c。
+- `progress_scorecard_r760.md`：硬验收仍不过（独立mAP≥90未达/端到端漏报<10未达/≥1FPS仅原型影子/自动确认0）；六步粗评约48%，硬验收约20–25%；Kimi盲审human43一致60.5%/κ.21→不能替代human gold；待用户决策清单见pending_user_decisions_r754。
