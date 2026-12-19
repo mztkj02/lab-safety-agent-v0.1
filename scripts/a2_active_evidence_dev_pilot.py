@@ -45,6 +45,35 @@ CASES = [
     {"sample_id": "commons_016", "risk_type": "reagent_management", "object_id": "o2"},
     {"sample_id": "ehs_044_bucea_2025_p06_022", "risk_type": "spill_or_obstruction", "object_id": "o1"},
 ]
+DEFAULT_FACT_SCHEMA = (
+    '{"facts": {"visible_evidence": "裁剪图里实际看到的", "confidence": 0.0到1.0}, "observed": true|false|"unknown"}'
+)
+FACT_SCHEMAS = {
+    "reagent_management": (
+        '{"facts": {"label_status": "present|missing|illegible|back_or_occluded|unknown", '
+        '"label_text": "可读标签文字或空", "visible_evidence": "裁剪图里实际看到的", "confidence": 0.0到1.0}, '
+        '"observed": true|false|"unknown"}'
+    ),
+    "spill_or_obstruction": (
+        '{"facts": {"liquid_or_spill_visible": true|false|"unknown", "obstruction_visible": true|false|"unknown", '
+        '"blocks_path": true|false|"unknown", "visible_evidence": "裁剪图里实际看到的", "confidence": 0.0到1.0}, '
+        '"observed": true|false|"unknown"}'
+    ),
+}
+
+
+def parse_relay_content(raw: str):
+    """Parse a fenced/raw JSON object from relay content; return mapping only if facts/observed exists."""
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if text.startswith("```"):
+        text = (text.split("\n", 1)[1] if "\n" in text else text).rsplit("```", 1)[0].strip()
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        return None
+    return parsed if isinstance(parsed, dict) and ("facts" in parsed or "observed" in parsed) else None
 
 
 def relay_json(prompt: str, crop: Image.Image):
@@ -113,9 +142,10 @@ def main():
                    "bbox": box, "instance_id": oid, "location": "unknown", "source_image": sid,
                    "needs_human_review": True, "evidence_caveat": "uncertain_visual_candidate"}
         question = str(QUESTIONS.get(rt) or "只看裁剪图：框内目标是否清晰可见？看不清答 unknown。")
-        prompt = (question + "\n只返回严格 JSON（无 markdown）：{\"facts\": {\"label_status\": \"present|missing|illegible|back_or_occluded|unknown\", "
-                  "\"label_text\": \"可读标签文字或空\", \"visible_evidence\": \"裁剪图里实际看到的\", \"confidence\": 0.0到1.0}, \"observed\": true|false|\"unknown\"}\n"
-                  "规则：看不清/不在裁剪图内必须答 unknown；不要猜图外；不要输出风险结论/Rule/confirmed；若为spill_or_obstruction，仅描述看到液体/洒漏或障碍物及是否挡住通道。")
+        fact_schema = FACT_SCHEMAS.get(rt, DEFAULT_FACT_SCHEMA)
+        prompt = (question + "\n只返回严格 JSON（无 markdown），必须含对应 risk_type 的 facts 字段，不要套用其它风险类型字段：\n" + fact_schema + "\n"
+                  "规则：看不清/不在裁剪图内必须答 unknown；不要猜图外；不要输出风险结论/Rule/confirmed；"
+                  "spill_or_obstruction 只描述裁剪图里看到液体/洒漏或障碍物、是否挡住通道（看不清答 unknown），不输出 label_status。")
         crop_holder = {"crop": im.crop(tuple(box))}
         state = {"raw": "", "finish": None, "usage": {}, "ms": 0, "error": None}
         def llm(req):
@@ -123,7 +153,11 @@ def main():
             state.update({"raw": raw, "finish": finish, "usage": usage, "ms": ms, "error": error})
             if error:
                 raise RuntimeError(error)
-            # hand raw JSON string to active_evidence parser (it parses fenced JSON too)
+            # Return parsed mapping WITH usage so active_evidence budget accounts real API tokens.
+            parsed = parse_relay_content(raw)
+            if isinstance(parsed, dict):
+                parsed["usage"] = usage if isinstance(usage, dict) else {}
+                return parsed
             return raw
         cfg = {"enabled": True, "max_requests": 1, "max_calls": 1, "max_tokens": 5000, "timeout_s": TIMEOUT_S + 5,
                "max_retries_per_request": 0, "sample_id": sid, "image_size": [w, h], "risk_types": [rt]}

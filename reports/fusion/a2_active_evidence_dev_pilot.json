@@ -1,6 +1,6 @@
 {
   "schema": "a2-real-active-evidence-dev-pilot-v1",
-  "generated_at": "2026-12-19T04:36:53+00:00",
+  "generated_at": "2026-12-19T04:40:32+00:00",
   "scope": "2 non-blind dev bound candidate objects; real relay vision (Command Code deepseek-v4.1-flash) on crop; facts-only observation, evaluator=None => findings unchanged; NOT accuracy/acceptance; budget 1 req/1 call per case.",
   "backend_masked": {
     "provider": "commandcode",
@@ -33,22 +33,22 @@
       ],
       "a4_claimed_label": "illegible",
       "a4_claimed_evidence": "架上多只试剂瓶标签字迹模糊",
-      "question": "只看裁剪图：容器标签是否清晰可读？读出名称/浓度/GHS 危险标识；标签缺失、脱落、无法辨认或被遮挡请明确说出。看不清答 unknown。只答约定 JSON（facts）。\n只返回严格 JSON（无 markdown）：{\"facts\": {\"label_status\": \"present|missing|illegible|back_or_occluded|unknown\", \"label_text\": \"可读标签文字或空\", \"visible_evidence\": \"裁剪图里实际看到的\", \"confidence\": 0.0到1.0}, \"observed\": true|false|\"unknown\"}\n规则：看不清/不在裁剪图内必须答 unknown；不要猜图外；不要输出风险结论/Rule/confirmed；若为spill_or_obstruction，仅描述看到液体/洒漏或障碍物及是否挡住通道。",
-      "elapsed_total_ms": 4818,
-      "llm_raw_chars": 166,
+      "question": "只看裁剪图：容器标签是否清晰可读？读出名称/浓度/GHS 危险标识；标签缺失、脱落、无法辨认或被遮挡请明确说出。看不清答 unknown。只答约定 JSON（facts）。\n只返回严格 JSON（无 markdown），必须含对应 risk_type 的 facts 字段，不要套用其它风险类型字段：\n{\"facts\": {\"label_status\": \"present|missing|illegible|back_or_occluded|unknown\", \"label_text\": \"可读标签文字或空\", \"visible_evidence\": \"裁剪图里实际看到的\", \"confidence\": 0.0到1.0}, \"observed\": true|false|\"unknown\"}\n规则：看不清/不在裁剪图内必须答 unknown；不要猜图外；不要输出风险结论/Rule/confirmed；spill_or_obstruction 只描述裁剪图里看到液体/洒漏或障碍物、是否挡住通道（看不清答 unknown），不输出 label_status。",
+      "elapsed_total_ms": 6490,
+      "llm_raw_chars": 175,
       "llm_finish_reason": "stop",
       "llm_usage": {
-        "prompt_tokens": 391,
-        "completion_tokens": 391,
-        "total_tokens": 782,
+        "prompt_tokens": 420,
+        "completion_tokens": 344,
+        "total_tokens": 764,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 323
+          "reasoning_tokens": 270
         }
       },
-      "llm_elapsed_ms": 4809,
+      "llm_elapsed_ms": 6483,
       "llm_error": null,
       "run": {
         "mode": "executed",
@@ -61,11 +61,11 @@
           "max_retries_per_request": 0,
           "requests": 1,
           "calls": 1,
-          "tokens": 194,
+          "tokens": 914,
           "remaining": {
             "requests": 0,
             "calls": 0,
-            "tokens": 4806
+            "tokens": 4086
           }
         },
         "patches": [
@@ -80,8 +80,8 @@
             "facts": {
               "label_status": "illegible",
               "label_text": "",
-              "visible_evidence": "裁剪图中可见架子上有多个玻璃瓶/容器，前景有机械臂或设备遮挡；瓶身标签文字、名称、浓度及GHS危险标识均无法辨认。",
-              "confidence": 0.9
+              "visible_evidence": "裁剪图中可见多层置物架、若干玻璃瓶/容器及前景机械臂；瓶身标签因分辨率低、距离远而无法辨认，未见可读的名称、浓度或GHS危险标识。",
+              "confidence": 0.85
             }
           }
         ],
@@ -97,8 +97,8 @@
             "facts": {
               "label_status": "illegible",
               "label_text": "",
-              "visible_evidence": "裁剪图中可见架子上有多个玻璃瓶/容器，前景有机械臂或设备遮挡；瓶身标签文字、名称、浓度及GHS危险标识均无法辨认。",
-              "confidence": 0.9
+              "visible_evidence": "裁剪图中可见多层置物架、若干玻璃瓶/容器及前景机械臂；瓶身标签因分辨率低、距离远而无法辨认，未见可读的名称、浓度或GHS危险标识。",
+              "confidence": 0.85
             }
           }
         },
@@ -114,7 +114,7 @@
             "reason_code": "evidence_boundary",
             "attempts": 1,
             "calls": 1,
-            "tokens": 194,
+            "tokens": 914,
             "failures": [],
             "facts_patch": {
               "finding_ref": {
@@ -127,8 +127,8 @@
               "facts": {
                 "label_status": "illegible",
                 "label_text": "",
-                "visible_evidence": "裁剪图中可见架子上有多个玻璃瓶/容器，前景有机械臂或设备遮挡；瓶身标签文字、名称、浓度及GHS危险标识均无法辨认。",
-                "confidence": 0.9
+                "visible_evidence": "裁剪图中可见多层置物架、若干玻璃瓶/容器及前景机械臂；瓶身标签因分辨率低、距离远而无法辨认，未见可读的名称、浓度或GHS危险标识。",
+                "confidence": 0.85
               }
             },
             "reentry": "none"
@@ -164,22 +164,22 @@
       ],
       "a4_claimed_label": "illegible",
       "a4_claimed_evidence": "纸箱印刷字迹模糊",
-      "question": "只看裁剪图：是液体洒漏、反光/阴影还是固体？液体边界是否可见、是否正在泄漏？若是障碍物，是否阻塞通道？看不清答 unknown。只答约定 JSON（facts）。\n只返回严格 JSON（无 markdown）：{\"facts\": {\"label_status\": \"present|missing|illegible|back_or_occluded|unknown\", \"label_text\": \"可读标签文字或空\", \"visible_evidence\": \"裁剪图里实际看到的\", \"confidence\": 0.0到1.0}, \"observed\": true|false|\"unknown\"}\n规则：看不清/不在裁剪图内必须答 unknown；不要猜图外；不要输出风险结论/Rule/confirmed；若为spill_or_obstruction，仅描述看到液体/洒漏或障碍物及是否挡住通道。",
-      "elapsed_total_ms": 10230,
-      "llm_raw_chars": 174,
+      "question": "只看裁剪图：是液体洒漏、反光/阴影还是固体？液体边界是否可见、是否正在泄漏？若是障碍物，是否阻塞通道？看不清答 unknown。只答约定 JSON（facts）。\n只返回严格 JSON（无 markdown），必须含对应 risk_type 的 facts 字段，不要套用其它风险类型字段：\n{\"facts\": {\"liquid_or_spill_visible\": true|false|\"unknown\", \"obstruction_visible\": true|false|\"unknown\", \"blocks_path\": true|false|\"unknown\", \"visible_evidence\": \"裁剪图里实际看到的\", \"confidence\": 0.0到1.0}, \"observed\": true|false|\"unknown\"}\n规则：看不清/不在裁剪图内必须答 unknown；不要猜图外；不要输出风险结论/Rule/confirmed；spill_or_obstruction 只描述裁剪图里看到液体/洒漏或障碍物、是否挡住通道（看不清答 unknown），不输出 label_status。",
+      "elapsed_total_ms": 5405,
+      "llm_raw_chars": 200,
       "llm_finish_reason": "stop",
       "llm_usage": {
-        "prompt_tokens": 410,
-        "completion_tokens": 555,
-        "total_tokens": 965,
+        "prompt_tokens": 446,
+        "completion_tokens": 386,
+        "total_tokens": 832,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 481
+          "reasoning_tokens": 311
         }
       },
-      "llm_elapsed_ms": 10228,
+      "llm_elapsed_ms": 5405,
       "llm_error": null,
       "run": {
         "mode": "executed",
@@ -192,11 +192,11 @@
           "max_retries_per_request": 0,
           "requests": 1,
           "calls": 1,
-          "tokens": 199,
+          "tokens": 985,
           "remaining": {
             "requests": 0,
             "calls": 0,
-            "tokens": 4801
+            "tokens": 4015
           }
         },
         "patches": [
@@ -209,10 +209,11 @@
             "request_id": "ae:0:RR-SPILL-OBSTRUCT-001",
             "source": "active_evidence",
             "facts": {
-              "label_status": "illegible",
-              "label_text": "",
-              "visible_evidence": "裁剪图中为堆叠的纸箱/纸板箱，箱体上有白色标签但文字不可辨；未见液体边界或正在泄漏；是否为障碍物及是否阻塞通道无法从裁剪图判断。",
-              "confidence": 0.78
+              "liquid_or_spill_visible": false,
+              "obstruction_visible": true,
+              "blocks_path": "unknown",
+              "visible_evidence": "裁剪图中可见堆叠的纸箱，未见液体或洒漏痕迹；因视野受限无法判断是否阻塞通道。",
+              "confidence": 0.85
             }
           }
         ],
@@ -226,10 +227,11 @@
             "request_id": "ae:0:RR-SPILL-OBSTRUCT-001",
             "source": "active_evidence",
             "facts": {
-              "label_status": "illegible",
-              "label_text": "",
-              "visible_evidence": "裁剪图中为堆叠的纸箱/纸板箱，箱体上有白色标签但文字不可辨；未见液体边界或正在泄漏；是否为障碍物及是否阻塞通道无法从裁剪图判断。",
-              "confidence": 0.78
+              "liquid_or_spill_visible": false,
+              "obstruction_visible": true,
+              "blocks_path": "unknown",
+              "visible_evidence": "裁剪图中可见堆叠的纸箱，未见液体或洒漏痕迹；因视野受限无法判断是否阻塞通道。",
+              "confidence": 0.85
             }
           }
         },
@@ -245,7 +247,7 @@
             "reason_code": "evidence_boundary",
             "attempts": 1,
             "calls": 1,
-            "tokens": 199,
+            "tokens": 985,
             "failures": [],
             "facts_patch": {
               "finding_ref": {
@@ -256,10 +258,11 @@
               "request_id": "ae:0:RR-SPILL-OBSTRUCT-001",
               "source": "active_evidence",
               "facts": {
-                "label_status": "illegible",
-                "label_text": "",
-                "visible_evidence": "裁剪图中为堆叠的纸箱/纸板箱，箱体上有白色标签但文字不可辨；未见液体边界或正在泄漏；是否为障碍物及是否阻塞通道无法从裁剪图判断。",
-                "confidence": 0.78
+                "liquid_or_spill_visible": false,
+                "obstruction_visible": true,
+                "blocks_path": "unknown",
+                "visible_evidence": "裁剪图中可见堆叠的纸箱，未见液体或洒漏痕迹；因视野受限无法判断是否阻塞通道。",
+                "confidence": 0.85
               }
             },
             "reentry": "none"
@@ -279,10 +282,10 @@
     "executed_cases": 2,
     "with_facts_patch": 2,
     "errors": [],
-    "total_tokens": 1747,
+    "total_tokens": 1596,
     "elapsed_ms": [
-      4818,
-      10230
+      6490,
+      5405
     ]
   }
 }
