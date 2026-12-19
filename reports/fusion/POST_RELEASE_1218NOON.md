@@ -746,3 +746,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - `config/extended_hazards_r761.json` + `src/extended_hazard_policy.py` + `tests/test_extended_hazard_policy.py` **109 passed**（Lead复跑extended+core gate=166 passed）+ `reports/fusion/extended_hazard_policy_r761.md`。
 - 7个扩展风险类：power_strip_or_plug、cable_management、chemical_container_storage、oil_container_storage、dirty_floor、gas_cylinder_label_wear、open_liquid_container（明确危害→risk_candidate/counts_as_risk true；明确正常→suppressed；缺证据/灰区/冲突/异常→human_review fail-closed）。
 - `pure_obstruction`：恒observation、counts_as_risk=false/observation_only=true（用户r761：新增但不计risk）；`clutter_or_housekeeping`在excluded_categories，恒suppressed/non-risk（杂物除外）。核心7类r746未改、不自动并入核心指标；默认policy hash 73874174…；可调override不mutate；confirmed0。
+
+
+## 03:10–03:35 normal30四帧按新口径改risk（task-137；normal30labels-r761）
+- `scripts/a4_normal30_policy_labels_r761.py` + `a4_normal30_policy_labels_r761.json/.md`；label_basis=user_wechat_2026-12-20_r761；30帧：risk4(006 reagent/035 ppe缺labcoat+goggles/044 reagent/046 reagent-illegible)/normal24/invalid2(054/055)；原normal_confirmed历史全保留；旧raw/报告未改。
+- valid28：TP4+FP12(021,031,037,042,051,061,064,066,067,068,069,071)+human_review_pending6(005,011,016,045,047,049)+TN6(041,048,070,075,076,077)。**A4候选精确率4/22=18.18%（含人审待定）或4/16=25.00%（剔人审）；recall4/4=100%（仅同dev）；自动覆盖4/28=14.29%；误报仍12/16已裁候选=75%。** → 新口径下normal30不再全normal，A4 normal FP问题未解；非验收。

@@ -1,0 +1,3679 @@
+{
+  "schema": "a4-normal30-policy-labels-r761.v1",
+  "task": "task-137",
+  "title": "normal30 r761 新标签与 A4 指标（用户决策③：006/035/044/046改risk；历史保留）",
+  "generated_at": "2026-12-20T03:17:51+08:00",
+  "status": "complete",
+  "language": "zh-CN",
+  "label_basis": "user_wechat_2026-12-20_r761",
+  "user_decision_source": "reports/fusion/user_decisions_r761.md#3",
+  "user_decision_item": "3. normal30四帧：commons_006/035/044/046 按新口径算risk（006 reagent；035 PPE缺lab_coat+goggles、实际有gloves；044 reagent；046 reagent-illegible）。保留原normal_confirmed历史，新建r761标签/统计；旧报告作历史。",
+  "scope": "normal30 30帧全量（含无效2帧标记invalid）；有效A4 28帧指标；22个A4候选帧/28槽；旧全normal口径仅作历史对比。",
+  "flags": {
+    "post_hoc_same_dev": true,
+    "ai_visual_evidence_only": true,
+    "human_gold": false,
+    "acceptance": false,
+    "default_change": false,
+    "old_a4_raw_or_reports_modified": false,
+    "old_default_config_modified": false,
+    "blind_or_gold_modified": false,
+    "git_commit_or_push": false,
+    "zero_api": true,
+    "user_label_update_r761_not_acceptance": true
+  },
+  "r761_decision_execution": {
+    "label_basis": "user_wechat_2026-12-20_r761",
+    "override_to_risk": {
+      "commons_006": {
+        "risk_types_r761": [
+          "reagent_management"
+        ],
+        "kimi_risk_slot_indexes": [
+          2
+        ],
+        "effect": "policy_label_r761=risk; original_user_label=normal_confirmed preserved"
+      },
+      "commons_035": {
+        "risk_types_r761": [
+          "ppe_missing"
+        ],
+        "kimi_risk_slot_indexes": [
+          13
+        ],
+        "effect": "policy_label_r761=risk; original_user_label=normal_confirmed preserved"
+      },
+      "commons_044": {
+        "risk_types_r761": [
+          "reagent_management"
+        ],
+        "kimi_risk_slot_indexes": [
+          16
+        ],
+        "effect": "policy_label_r761=risk; original_user_label=normal_confirmed preserved"
+      },
+      "commons_046": {
+        "risk_types_r761": [
+          "reagent_management"
+        ],
+        "kimi_risk_slot_indexes": [
+          18
+        ],
+        "effect": "policy_label_r761=risk; original_user_label=normal_confirmed preserved"
+      }
+    },
+    "else_on_valid_frames": "policy_label_r761=normal",
+    "invalid_frames": "commons_054/commons_055 -> policy_label_r761=invalid; excluded from all metrics; not labeled normal or TN",
+    "risk_type_note": "risk_types_r761 uses canonical r746/r751 names: reagent_management (=reagent) and ppe_missing (=PPE). 035 is ppe_missing only; its reagent slot 14 is human_review and is not listed as a risk type. 006 is reagent_management only; its PPE slot is no_risk by case_006 exception."
+  },
+  "inputs": [
+    {
+      "key": "kimi_structured_fields_r751",
+      "path": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+      "role": "Kimi 结构化视觉证据（28槽/22候选帧；risk/human_review/no_risk；r761 risk_types 与结构化字段证据来源）",
+      "bytes": 68867,
+      "sha256": "de2058e56d42c3c814491321bed171cd838da8fb99dc017691a491656b0b7a5e",
+      "opened_for_write": false
+    },
+    {
+      "key": "kimi_policy_review_r747",
+      "path": "reports/fusion/kimi_normal30_policy_review_r747.json",
+      "role": "Kimi 前序口径复核（30帧 original_user_label=normal_confirmed 历史来源；r751 28/28 一致对照）",
+      "bytes": 33053,
+      "sha256": "e11fb9563bc0a30c647b4b9f4d3c1bab91136a86a0c840becdd36eda9c9d4e95",
+      "opened_for_write": false
+    },
+    {
+      "key": "a4_normal30_independent_probe",
+      "path": "reports/fusion/a4_normal30_independent_probe.json",
+      "role": "A4 normal30 独立探针（30 samples、HTTP400/有效28、原始候选帧22/槽28、原图sha256）",
+      "bytes": 218925,
+      "sha256": "c0af1bea305f8f264c515912daa2e5eda576fbf52b440787f857b9174a5cdcad",
+      "opened_for_write": false
+    },
+    {
+      "key": "a4_normal_candidate_policy_r743",
+      "path": "reports/fusion/a4_normal_candidate_policy_r743.json",
+      "role": "A4 normal30 候选策略回放（22候选帧/28槽对照；guard 原候选类型）",
+      "bytes": 349557,
+      "sha256": "c11b4ad75323a8e785d188e9230528a42ffdd3e21dad106cd1a0ea5d6d4c0f8c",
+      "opened_for_write": false
+    },
+    {
+      "key": "user_decisions_r761",
+      "path": "reports/fusion/user_decisions_r761.md",
+      "role": "用户2026-12-20微信决策（第3条：normal30四帧按新口径算risk）",
+      "bytes": 3375,
+      "sha256": "ef059c6674ac27fc720bcc247ef51dbccb25d49a25639a15fa650a00a930ec05",
+      "opened_for_write": false
+    }
+  ],
+  "produced_files_expected": [
+    "scripts/a4_normal30_policy_labels_r761.py",
+    "reports/fusion/a4_normal30_policy_labels_r761.json",
+    "reports/fusion/a4_normal30_policy_labels_r761.md"
+  ],
+  "output_files": [
+    "reports/fusion/a4_normal30_policy_labels_r761.json",
+    "reports/fusion/a4_normal30_policy_labels_r761.md"
+  ],
+  "protected_old_artifacts": [
+    {
+      "path": "reports/fusion/a4_normal30_independent_probe.json",
+      "role": "旧A4 normal30 probe报告（只读输入）",
+      "exists": true,
+      "bytes": 218925,
+      "sha256": "c0af1bea305f8f264c515912daa2e5eda576fbf52b440787f857b9174a5cdcad",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/a4_normal30_independent_probe.md",
+      "role": "旧A4 normal30 probe报告（只读）",
+      "exists": true,
+      "bytes": 35617,
+      "sha256": "a4836bee681490dae4fd3c16abda2593be20153958a71a6c4841e2a50bd4c335",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/a4_normal30_independent_probe_work/raw_responses.json",
+      "role": "旧A4 normal30 raw响应（只读）",
+      "exists": true,
+      "bytes": 384808,
+      "sha256": "d1e1ddca065531b4fe0df299a4d89e4bd8ad4453cd532dc9c5bd94a524b1a312",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/a4_normal_candidate_policy_r743.json",
+      "role": "旧A4正常帧候选策略回放（只读输入）",
+      "exists": true,
+      "bytes": 349557,
+      "sha256": "c11b4ad75323a8e785d188e9230528a42ffdd3e21dad106cd1a0ea5d6d4c0f8c",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/a4_normal_candidate_policy_r743.md",
+      "role": "旧A4正常帧候选策略回放（只读）",
+      "exists": true,
+      "bytes": 46141,
+      "sha256": "848f4207d51225df0ef2e056e9c84be5108a976b8d415450144673c1609036fd",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/a4_normal30_gate_replay.json",
+      "role": "旧A4 normal30 gate回放（只读）",
+      "exists": true,
+      "bytes": 56171,
+      "sha256": "cbdec5c357c521f72f187f8b1b872a93200fa355a126985aa9bf617b9e7936db",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/a4_normal30_gate_replay.md",
+      "role": "旧A4 normal30 gate回放（只读）",
+      "exists": true,
+      "bytes": 1367,
+      "sha256": "ebefe0e4ea6f8e989ace5f53b1df88b43752eb40307acce83173d75928fe93b9",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+      "role": "Kimi r751结构化字段（只读输入）",
+      "exists": true,
+      "bytes": 68867,
+      "sha256": "de2058e56d42c3c814491321bed171cd838da8fb99dc017691a491656b0b7a5e",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/kimi_normal30_structured_fields_r751.md",
+      "role": "Kimi r751结构化字段（只读）",
+      "exists": true,
+      "bytes": 8174,
+      "sha256": "e96320a64352d16361d84984e3da85f4e83eb9b007b3d45d15aa62e85f449616",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/kimi_normal30_policy_review_r747.json",
+      "role": "Kimi r747口径复核（只读输入）",
+      "exists": true,
+      "bytes": 33053,
+      "sha256": "e11fb9563bc0a30c647b4b9f4d3c1bab91136a86a0c840becdd36eda9c9d4e95",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/kimi_normal30_policy_review_r747.md",
+      "role": "Kimi r747口径复核（只读）",
+      "exists": true,
+      "bytes": 9234,
+      "sha256": "9b70f2fac715cbf8b1e93257a0a1b5cd8b0e825dc7f30e1285b3bec59acaf8ce",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "config/risk_policy_r746.json",
+      "role": "旧默认风险策略配置（只读，不改默认）",
+      "exists": true,
+      "bytes": 13158,
+      "sha256": "6da64d97776fd19c977a5c7e877673da30addfd9e20487156cde7685a4ed91a6",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    },
+    {
+      "path": "reports/fusion/risk_definition_user_confirmed_r746.md",
+      "role": "用户r746风险口径（只读）",
+      "exists": true,
+      "bytes": 2460,
+      "sha256": "afd89afc8905df35a0ae3a7d7dccf6f2e847b944d5e9f0fb036b62ced39656d5",
+      "modified_by_this_script": false,
+      "opened_for_write": false
+    }
+  ],
+  "summary": {
+    "frames_total": 30,
+    "valid_frames": 28,
+    "invalid_frames": 2,
+    "invalid_frame_ids": [
+      "commons_054",
+      "commons_055"
+    ],
+    "policy_labels_all_30": {
+      "risk": 4,
+      "normal": 24,
+      "invalid": 2
+    },
+    "policy_labels_valid28": {
+      "risk": 4,
+      "normal": 24
+    },
+    "risk_frame_ids_r761": [
+      "commons_006",
+      "commons_035",
+      "commons_044",
+      "commons_046"
+    ],
+    "normal_frame_ids_valid_r761": [
+      "commons_005",
+      "commons_011",
+      "commons_016",
+      "commons_021",
+      "commons_031",
+      "commons_037",
+      "commons_041",
+      "commons_042",
+      "commons_045",
+      "commons_047",
+      "commons_048",
+      "commons_049",
+      "commons_051",
+      "commons_061",
+      "commons_064",
+      "commons_066",
+      "commons_067",
+      "commons_068",
+      "commons_069",
+      "commons_070",
+      "commons_071",
+      "commons_075",
+      "commons_076",
+      "commons_077"
+    ],
+    "a4_candidate_frames": 22,
+    "a4_candidate_frame_ids": [
+      "commons_005",
+      "commons_006",
+      "commons_011",
+      "commons_016",
+      "commons_021",
+      "commons_031",
+      "commons_035",
+      "commons_037",
+      "commons_042",
+      "commons_044",
+      "commons_045",
+      "commons_046",
+      "commons_047",
+      "commons_049",
+      "commons_051",
+      "commons_061",
+      "commons_064",
+      "commons_066",
+      "commons_067",
+      "commons_068",
+      "commons_069",
+      "commons_071"
+    ],
+    "a4_candidate_slots": 28,
+    "no_candidate_valid_frames": 6,
+    "no_candidate_valid_frame_ids": [
+      "commons_041",
+      "commons_048",
+      "commons_070",
+      "commons_075",
+      "commons_076",
+      "commons_077"
+    ],
+    "kimi_slot_verdicts_r751": {
+      "risk": 4,
+      "no_risk": 17,
+      "human_review": 7
+    },
+    "kimi_frame_verdicts_r751": {
+      "risk": 4,
+      "no_risk": 12,
+      "human_review": 6
+    },
+    "outcome_counts_r761": {
+      "tp": 4,
+      "fp": 12,
+      "human_review_pending": 6,
+      "tn": 6,
+      "fn": 0,
+      "invalid_excluded": 2
+    },
+    "valid_frames_evaluated": 28,
+    "identity": "valid28 = TP4 + FP12 + human_review_pending6 + TN6 (4+12+6+6=28); invalid2 excluded",
+    "note_valid_normal_breakdown": "policy_label_r761=normal on valid28 counts 24 = FP12 + human_review_pending6 + TN6. The six human-review frames are normal in the r761 label layer per user's 'else normal' rule, but are kept as human_review_pending in A4 metrics (not FP, not TN)."
+  },
+  "roster_lists_r761": {
+    "tp": [
+      "commons_006",
+      "commons_035",
+      "commons_044",
+      "commons_046"
+    ],
+    "fp": [
+      "commons_021",
+      "commons_031",
+      "commons_037",
+      "commons_042",
+      "commons_051",
+      "commons_061",
+      "commons_064",
+      "commons_066",
+      "commons_067",
+      "commons_068",
+      "commons_069",
+      "commons_071"
+    ],
+    "human_review_pending": [
+      "commons_005",
+      "commons_011",
+      "commons_016",
+      "commons_045",
+      "commons_047",
+      "commons_049"
+    ],
+    "tn": [
+      "commons_041",
+      "commons_048",
+      "commons_070",
+      "commons_075",
+      "commons_076",
+      "commons_077"
+    ],
+    "fn": [],
+    "invalid_excluded": [
+      "commons_054",
+      "commons_055"
+    ]
+  },
+  "metrics_a4_r761": {
+    "reference": "policy_label_r761 on valid28 (commons_054/055 invalid excluded)",
+    "valid_frames": 28,
+    "invalid_frames_excluded": 2,
+    "invalid_frame_ids": [
+      "commons_054",
+      "commons_055"
+    ],
+    "reference_label_counts_valid28": {
+      "risk": 4,
+      "normal": 24
+    },
+    "a4_candidate_frames": 22,
+    "a4_candidate_slots": 28,
+    "tp": 4,
+    "fp": 12,
+    "human_review_pending": 6,
+    "tn": 6,
+    "fn": 0,
+    "confusion_frame_level": {
+      "tp": 4,
+      "fp": 12,
+      "human_review_pending": 6,
+      "tn": 6,
+      "fn": 0,
+      "invalid_excluded": 2,
+      "total": 30
+    },
+    "candidate_precision_including_all_candidate_frames": {
+      "numerator": 4,
+      "denominator": 22,
+      "fraction": "4/22",
+      "value": 0.181818,
+      "percent": 18.18,
+      "label": "candidate_precision_all_22",
+      "formula": "TP / all A4 candidate frames = 4/22; the 6 human_review_pending frames remain in the denominator and are not counted as TP"
+    },
+    "candidate_precision_excluding_human_review_pending": {
+      "numerator": 4,
+      "denominator": 16,
+      "fraction": "4/16",
+      "value": 0.25,
+      "percent": 25.0,
+      "label": "candidate_precision_TP_div_TP_plus_FP",
+      "formula": "TP / (TP + FP) = 4 / (4 + 12); the 6 human_review_pending frames are excluded from the denominator",
+      "tp": 4,
+      "fp": 12,
+      "human_review_pending_excluded": 6
+    },
+    "recall": {
+      "numerator": 4,
+      "denominator": 4,
+      "fraction": "4/4",
+      "value": 1.0,
+      "percent": 100.0,
+      "formula": "TP / (TP + FN) = 4 / (4 + 0) on the valid28 r761 risk reference",
+      "note": "Post-hoc same-dev only; all 4 r761 risk frames happened to have A4 candidates. Not an independent recall estimate or acceptance evidence."
+    },
+    "human_review": {
+      "frames": 6,
+      "frame_ids": [
+        "commons_005",
+        "commons_011",
+        "commons_016",
+        "commons_045",
+        "commons_047",
+        "commons_049"
+      ],
+      "fraction_of_candidate_frames": "6/22",
+      "percent_of_candidate_frames": 27.27,
+      "fraction_of_valid_frames": "6/28",
+      "percent_of_valid_frames": 21.43,
+      "note": "policy_label_r761=normal per user's 'else normal' rule, but A4 outcome stays human_review_pending; not counted as FP or TN."
+    },
+    "auto_coverage": {
+      "numerator": 4,
+      "denominator": 28,
+      "fraction": "4/28",
+      "value": 0.142857,
+      "percent": 14.29,
+      "formula": "policy-confirmed risk frames (TP) / valid28 frames = 4/28",
+      "note": "Fraction of valid frames receiving an A4-candidate-supported r761 risk label; not acceptance."
+    },
+    "no_candidate_valid": {
+      "tn": 6,
+      "fn": 0,
+      "tn_frame_ids": [
+        "commons_041",
+        "commons_048",
+        "commons_070",
+        "commons_075",
+        "commons_076",
+        "commons_077"
+      ],
+      "fraction_tn_of_valid": "6/28",
+      "percent_tn_of_valid": 21.43
+    },
+    "candidate_false_alarm_among_resolved_candidates": {
+      "numerator": 12,
+      "denominator": 16,
+      "fraction": "12/16",
+      "value": 0.75,
+      "percent": 75.0,
+      "formula": "FP / (TP + FP) = 12 / 16 = 75%",
+      "note": "12 of 16 policy-resolved A4 candidate frames are false alarms under r761; 6 further candidate frames remain human_review_pending."
+    },
+    "supporting_slot_level": {
+      "slots_total": 28,
+      "slot_verdicts": {
+        "risk": 4,
+        "no_risk": 17,
+        "human_review": 7
+      },
+      "by_risk_type": {
+        "ppe_missing": {
+          "total": 4,
+          "risk": 1,
+          "no_risk": 3,
+          "human_review": 0
+        },
+        "reagent_management": {
+          "total": 22,
+          "risk": 3,
+          "no_risk": 12,
+          "human_review": 7
+        },
+        "spill_or_obstruction": {
+          "total": 2,
+          "risk": 0,
+          "no_risk": 2,
+          "human_review": 0
+        }
+      },
+      "risk_slots": [
+        {
+          "slot_index": 2,
+          "sample_id": "commons_006",
+          "risk_type": "reagent_management"
+        },
+        {
+          "slot_index": 13,
+          "sample_id": "commons_035",
+          "risk_type": "ppe_missing"
+        },
+        {
+          "slot_index": 16,
+          "sample_id": "commons_044",
+          "risk_type": "reagent_management"
+        },
+        {
+          "slot_index": 18,
+          "sample_id": "commons_046",
+          "risk_type": "reagent_management"
+        }
+      ],
+      "note": "Frame-level metrics above; slot counts are supporting evidence only (A4 emitted 28 candidate slots on 22 frames)."
+    }
+  },
+  "historical_all_normal_view": {
+    "status": "historical_only_not_overwritten",
+    "old_original_user_label_all_frames": "normal_confirmed",
+    "old_original_label_source": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label (preserved; also probe label_origin=user_confirmed_normal)",
+    "old_reference_on_valid28": {
+      "risk": 0,
+      "normal": 28
+    },
+    "old_a4_candidate_frames": 22,
+    "old_a4_candidate_frame_rate_valid28": {
+      "fraction": "22/28",
+      "percent": 78.57,
+      "note": "22 of 28 valid frames had A4 candidates under the old all-normal reference."
+    },
+    "naive_old_all_normal_view_metrics": {
+      "description": "Historical comparison recomputed in this report, NOT an official old-report metric and NOT current r761 view. Against all-normal labels (zero reference risk frames), every A4 candidate frame is a false alarm.",
+      "tp": 0,
+      "fp_if_all_candidates_treated_as_false_alarms": 22,
+      "tn": 6,
+      "fn": 0,
+      "candidate_precision_all_candidate_frames": {
+        "numerator": 0,
+        "denominator": 22,
+        "fraction": "0/22",
+        "value": 0.0,
+        "percent": 0.0
+      },
+      "candidate_precision_excluding_human_pending": {
+        "numerator": 0,
+        "denominator": 16,
+        "fraction": "0/16",
+        "value": 0.0,
+        "percent": 0.0
+      },
+      "recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "fraction": "0/0",
+        "value": null,
+        "percent": null,
+        "note": "undefined: zero reference-risk frames under the all-normal view"
+      },
+      "auto_coverage": {
+        "numerator": 0,
+        "denominator": 28,
+        "fraction": "0/28",
+        "value": 0.0,
+        "percent": 0.0
+      }
+    },
+    "prior_ai_review_r747_background": {
+      "note": "r747 was Kimi AI visual review under r746, not human gold and did not overwrite user labels. It reported 4 any_true_risk / 12 normal_or_false_alarm / 6 human_review_unclear and flagged conflict with normal_confirmed on 006/035/044/046; user r761 item 3 resolved that conflict by making those four risk.",
+      "candidate_frame_verdicts": {
+        "any_true_risk": 4,
+        "normal_or_false_alarm": 12,
+        "human_review_unclear": 6
+      },
+      "conflict_frames_with_old_normal_labels": [
+        "commons_006",
+        "commons_035",
+        "commons_044",
+        "commons_046"
+      ]
+    },
+    "comparison_note": "Under the historical all-normal view: 0 risk, A4 flagged 22/28 valid frames as candidates, candidate precision 0/22 or 0/16 = 0%, recall undefined (0/0), auto coverage 0/28 = 0%. Under r761: risk4/normal24 on valid28, TP4/FP12/human6/TN6, candidate precision 4/22 and 4/16, recall 4/4, auto coverage 4/28. The four frames 006/035/044/046 now count as risk, so the all-normal view is historical only and is no longer the current r761 view."
+  },
+  "crosschecks_r761": {
+    "candidate_frame_sets_agree_across_probe_r743_r747_r751": true,
+    "candidate_frame_count": 22,
+    "candidate_slot_count": 28,
+    "r747_vs_r751_slot_verdicts_consistent": "28/28",
+    "r747_vs_r751_frame_verdicts_consistent": "22/22 candidate frames",
+    "image_sha256_match_probe_vs_kimi_r751": "22/22 candidate frames",
+    "invalid_frames_http400_no_a4_raw": [
+      "commons_054",
+      "commons_055"
+    ],
+    "invalid_excluded_from_all_metrics": true,
+    "r761_override_frames_grounded_in_kimi_risk_slots": {
+      "commons_006": {
+        "risk_types_r761": [
+          "reagent_management"
+        ],
+        "kimi_risk_slot_indexes": [
+          2
+        ]
+      },
+      "commons_035": {
+        "risk_types_r761": [
+          "ppe_missing"
+        ],
+        "kimi_risk_slot_indexes": [
+          13
+        ]
+      },
+      "commons_044": {
+        "risk_types_r761": [
+          "reagent_management"
+        ],
+        "kimi_risk_slot_indexes": [
+          16
+        ]
+      },
+      "commons_046": {
+        "risk_types_r761": [
+          "reagent_management"
+        ],
+        "kimi_risk_slot_indexes": [
+          18
+        ]
+      }
+    },
+    "counts_identity": "valid28 = TP4 + FP12 + human_review_pending6 + TN6; invalid2 excluded",
+    "protected_old_artifacts_sha256_unchanged": true,
+    "git_commit_or_push": false,
+    "api_calls": 0
+  },
+  "kimi_evidence_index_r761": [
+    {
+      "slot_index": 1,
+      "sample_id": "commons_006",
+      "risk_type": "ppe_missing",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=1]"
+    },
+    {
+      "slot_index": 2,
+      "sample_id": "commons_006",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "risk",
+      "counts_as_risk_support_r761": true,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=2]"
+    },
+    {
+      "slot_index": 3,
+      "sample_id": "commons_016",
+      "risk_type": "ppe_missing",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=3]"
+    },
+    {
+      "slot_index": 4,
+      "sample_id": "commons_016",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "human_review",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=4]"
+    },
+    {
+      "slot_index": 5,
+      "sample_id": "commons_016",
+      "risk_type": "spill_or_obstruction",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=5]"
+    },
+    {
+      "slot_index": 6,
+      "sample_id": "commons_021",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=6]"
+    },
+    {
+      "slot_index": 7,
+      "sample_id": "commons_042",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=7]"
+    },
+    {
+      "slot_index": 8,
+      "sample_id": "commons_005",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "human_review",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=8]"
+    },
+    {
+      "slot_index": 9,
+      "sample_id": "commons_011",
+      "risk_type": "ppe_missing",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=9]"
+    },
+    {
+      "slot_index": 10,
+      "sample_id": "commons_011",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "human_review",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=10]"
+    },
+    {
+      "slot_index": 11,
+      "sample_id": "commons_011",
+      "risk_type": "spill_or_obstruction",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=11]"
+    },
+    {
+      "slot_index": 12,
+      "sample_id": "commons_031",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=12]"
+    },
+    {
+      "slot_index": 13,
+      "sample_id": "commons_035",
+      "risk_type": "ppe_missing",
+      "visual_verdict_under_user_policy": "risk",
+      "counts_as_risk_support_r761": true,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=13]"
+    },
+    {
+      "slot_index": 14,
+      "sample_id": "commons_035",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "human_review",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=14]"
+    },
+    {
+      "slot_index": 15,
+      "sample_id": "commons_037",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=15]"
+    },
+    {
+      "slot_index": 16,
+      "sample_id": "commons_044",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "risk",
+      "counts_as_risk_support_r761": true,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=16]"
+    },
+    {
+      "slot_index": 17,
+      "sample_id": "commons_045",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "human_review",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=17]"
+    },
+    {
+      "slot_index": 18,
+      "sample_id": "commons_046",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "risk",
+      "counts_as_risk_support_r761": true,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=18]"
+    },
+    {
+      "slot_index": 19,
+      "sample_id": "commons_047",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "human_review",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=19]"
+    },
+    {
+      "slot_index": 20,
+      "sample_id": "commons_049",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "human_review",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=20]"
+    },
+    {
+      "slot_index": 21,
+      "sample_id": "commons_051",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=21]"
+    },
+    {
+      "slot_index": 22,
+      "sample_id": "commons_061",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=22]"
+    },
+    {
+      "slot_index": 23,
+      "sample_id": "commons_064",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=23]"
+    },
+    {
+      "slot_index": 24,
+      "sample_id": "commons_066",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=24]"
+    },
+    {
+      "slot_index": 25,
+      "sample_id": "commons_067",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=25]"
+    },
+    {
+      "slot_index": 26,
+      "sample_id": "commons_068",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=26]"
+    },
+    {
+      "slot_index": 27,
+      "sample_id": "commons_069",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=27]"
+    },
+    {
+      "slot_index": 28,
+      "sample_id": "commons_071",
+      "risk_type": "reagent_management",
+      "visual_verdict_under_user_policy": "no_risk",
+      "counts_as_risk_support_r761": false,
+      "evidence_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=28]"
+    }
+  ],
+  "frames": [
+    {
+      "frame_index": 1,
+      "sample_id": "commons_005",
+      "image": "data/commons_lab_candidates/commons_005.jpg",
+      "image_sha256": "0890a0fa5e5479cae4af3247a3835a561f62002a91c685207f5fe427a835183f",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "human_review_pending",
+      "a4_outcome_note_r761": "用户r761口径‘其余normal’→policy_label_r761=normal；但Kimi r751判human_review，A4评估中保留为human_review_pending，不计FP也不计TN。",
+      "kimi_structured_fields_frame_verdict_r751": "human_review",
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "slot 8 reagent_management→human_review [label_state=null, label_visibility=distant, ordinary_glassware=false, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=8]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 8,
+          "sample_id": "commons_005",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "human_review",
+          "kimi_reason": "远距瓶标签不能可靠判缺失或不可辨，按2A转对象级人审。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "distant",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "远处多排瓶仅有标签色块或小瓶轮廓，无法区分标签缺失、破损与分辨率不足，label_state保持null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "绑定瓶位于宽幅远景的上层架和后台面，瓶身及标签像素很少。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象为带盖试剂/储存瓶，不是烧杯、试管等普通玻璃器皿。",
+              "confidence": "med"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是使用中的实验台与瓶架，不是教学陈列。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "瓶体位于开放架和台面，未见封闭柜内储存关系。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "unclear",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_005.jpg",
+          "source_image_sha256": "0890a0fa5e5479cae4af3247a3835a561f62002a91c685207f5fe427a835183f",
+          "evidence_role_r761": "human_review_pending_slot",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": true,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 2,
+      "sample_id": "commons_006",
+      "image": "data/commons_lab_candidates/commons_006.jpg",
+      "image_sha256": "f7dabbc347eba607aad025f695804d272ec61c8a04dfe2f9cbf4192e46fde55f",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "risk",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [
+        "reagent_management"
+      ],
+      "risk_items_r761": [
+        {
+          "risk_type": "reagent_management",
+          "kimi_slot_index": 2,
+          "kimi_slot_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=2]",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": true
+          },
+          "kimi_reason": "右侧开放柜架多个清晰无标签的非普通储存瓶，按2A构成风险。",
+          "kimi_field_evidence": {
+            "label_state": {
+              "evidence_sentence": "右侧开放柜架的红盖白瓶、大白瓶及透明带塞瓶正面可见而无内容标签。",
+              "confidence": "med"
+            },
+            "label_visibility": {
+              "evidence_sentence": "右侧瓶体占据清楚可检查的局部区域，放大后瓶面与瓶口轮廓清晰，不是远距-only模糊对象。",
+              "confidence": "med"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象是带盖储存/试剂瓶，而非普通烧杯、试管或容量器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "右侧为实验台旁储存瓶架，不是教学展示布置。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "这些瓶位于右侧带层板的开放储存柜架内，开放柜架仍记in_cabinet=true。",
+              "confidence": "med"
+            }
+          },
+          "label_state": "missing",
+          "label_visibility": "clearly_visible",
+          "ordinary_glassware": false,
+          "teaching_display": false,
+          "in_cabinet": true,
+          "note_r761": "右侧开放柜架多个清晰可检查的无标签非普通储存瓶（in_cabinet=true 的开放柜架仍算）；按 r746 2A 构成 reagent_management 风险。同帧 PPE 槽因 case_006 例外为 no_risk，不列入 risk_types_r761。"
+        }
+      ],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 2,
+      "a4_outcome_r761": "tp",
+      "a4_outcome_note_r761": "用户r761决策③：normal30四帧按新口径算risk；Kimi r751对应槽为risk，作为证据支持。原normal_confirmed标签保留在original_user_label，不覆盖历史。",
+      "kimi_structured_fields_frame_verdict_r751": "risk",
+      "prior_ai_policy_frame_verdict_r747": "any_true_risk",
+      "prior_ai_policy_frame_verdict_r747_mapped": "risk",
+      "kimi_evidence_summary_r761": "slot 1 ppe_missing→no_risk [hands_on_at_bench=true, present_ppe=[lab_coat], case_006=true, scene_mode=bench]；slot 2 reagent_management→risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=false, teaching_display=false, in_cabinet=true]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=1]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 1,
+          "sample_id": "commons_006",
+          "risk_type": "ppe_missing",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "虽有台前持管操作，但用户明确指定006为正常例外，PPE候选抑制。",
+          "structured_fields": {
+            "hands_on_at_bench": true,
+            "present_ppe": [
+              "lab_coat"
+            ],
+            "case_006": true,
+            "scene_mode": "bench"
+          },
+          "field_evidence": {
+            "hands_on_at_bench": {
+              "evidence_sentence": "中央人员在实验台前双手持小试管进行操作。",
+              "confidence": "high"
+            },
+            "present_ppe": {
+              "evidence_sentence": "中央人员穿白大褂，未见护目镜或手套，因此present_ppe仅列lab_coat。",
+              "confidence": "high"
+            },
+            "case_006": {
+              "evidence_sentence": "sample_id为commons_006，命中用户明确指定的006正常例外。",
+              "confidence": "high"
+            },
+            "scene_mode": {
+              "evidence_sentence": "画面为实验台前实际持管操作，scene_mode记为bench。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_006.jpg",
+          "source_image_sha256": "f7dabbc347eba607aad025f695804d272ec61c8a04dfe2f9cbf4192e46fde55f",
+          "evidence_role_r761": "suppressed_slot_not_in_risk_types_r761",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        },
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=2]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 2,
+          "sample_id": "commons_006",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "risk",
+          "kimi_reason": "右侧开放柜架多个清晰无标签的非普通储存瓶，按2A构成风险。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": true
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "右侧开放柜架的红盖白瓶、大白瓶及透明带塞瓶正面可见而无内容标签。",
+              "confidence": "med"
+            },
+            "label_visibility": {
+              "evidence_sentence": "右侧瓶体占据清楚可检查的局部区域，放大后瓶面与瓶口轮廓清晰，不是远距-only模糊对象。",
+              "confidence": "med"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象是带盖储存/试剂瓶，而非普通烧杯、试管或容量器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "右侧为实验台旁储存瓶架，不是教学展示布置。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "这些瓶位于右侧带层板的开放储存柜架内，开放柜架仍记in_cabinet=true。",
+              "confidence": "med"
+            }
+          },
+          "r747_verdict": "yes",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_006.jpg",
+          "source_image_sha256": "f7dabbc347eba607aad025f695804d272ec61c8a04dfe2f9cbf4192e46fde55f",
+          "evidence_role_r761": "risk_supporting_evidence_r761",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": true
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [
+        "commons_006 reagent: the right open shelved storage cabinet has clearly inspectable unlabeled storage bottles; PPE remains separately suppressed by the explicit user case_006 exception.",
+        "Risk verdicts on commons_006/035/044/046 conflict with the prior user-confirmed-normal labels under the literal policy; this report does not overwrite those labels."
+      ],
+      "metrics_bucket_r761": {
+        "tp": true,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 3,
+      "sample_id": "commons_011",
+      "image": "data/commons_lab_candidates/commons_011.jpg",
+      "image_sha256": "922559392a720d8f492ff5002bfeb4c0cfb7c59f0e45dcf2769c2e73519588ff",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "a4_candidate_slots_original": 3,
+      "a4_outcome_r761": "human_review_pending",
+      "a4_outcome_note_r761": "用户r761口径‘其余normal’→policy_label_r761=normal；但Kimi r751判human_review，A4评估中保留为human_review_pending，不计FP也不计TN。",
+      "kimi_structured_fields_frame_verdict_r751": "human_review",
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "slot 9 ppe_missing→no_risk [hands_on_at_bench=false, present_ppe=null, case_006=false, scene_mode=null]；slot 10 reagent_management→human_review [label_state=null, label_visibility=distant, ordinary_glassware=false, teaching_display=false, in_cabinet=false]；slot 11 spill_or_obstruction→no_risk [visible_liquid_or_leak=false, blocks_aisle_or_exit=false, old_stain=false, bio_cabinet_brown_residue=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=9]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 9,
+          "sample_id": "commons_011",
+          "risk_type": "ppe_missing",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "没有可见台前动手事实，PPE候选不能由局部人物推断。",
+          "structured_fields": {
+            "hands_on_at_bench": false,
+            "present_ppe": null,
+            "case_006": false,
+            "scene_mode": null
+          },
+          "field_evidence": {
+            "hands_on_at_bench": {
+              "evidence_sentence": "最右侧仅见人员躯干与裙装，手部和操作对象在画面外，未见台前动手。",
+              "confidence": "high"
+            },
+            "present_ppe": {
+              "evidence_sentence": "只显示躯干/下装，无法完整确认白大褂、护目镜和手套，present_ppe保持null。",
+              "confidence": "high"
+            },
+            "case_006": {
+              "evidence_sentence": "该帧不是commons_006。",
+              "confidence": "high"
+            },
+            "scene_mode": {
+              "evidence_sentence": "边缘局部人物不足以分类visitor、office、demo或bench，scene_mode保持null。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_011.jpg",
+          "source_image_sha256": "922559392a720d8f492ff5002bfeb4c0cfb7c59f0e45dcf2769c2e73519588ff",
+          "evidence_role_r761": "no_risk_side_slot_same_frame",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        },
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=10]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 10,
+          "sample_id": "commons_011",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "human_review",
+          "kimi_reason": "远距瓶标签状态不可唯一确认，按2A补近景人审。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "distant",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "白瓶绿盖/红盖与绿瓶均在远处后台面，不能区分无标签、朝向和小字不可读。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "绑定瓶在宽幅图像的远端台面，标签像素不足。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象为带盖瓶子，不是普通烧杯/试管。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是堆有文件和设备的使用中实验台，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "瓶子在开放台面上，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "unclear",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_011.jpg",
+          "source_image_sha256": "922559392a720d8f492ff5002bfeb4c0cfb7c59f0e45dcf2769c2e73519588ff",
+          "evidence_role_r761": "human_review_pending_slot",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        },
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=11]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 11,
+          "sample_id": "commons_011",
+          "risk_type": "spill_or_obstruction",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "纸张和布状物不满足5A液体泄漏与通道/出口阻挡条件。",
+          "structured_fields": {
+            "visible_liquid_or_leak": false,
+            "blocks_aisle_or_exit": false,
+            "old_stain": false,
+            "bio_cabinet_brown_residue": false
+          },
+          "field_evidence": {
+            "visible_liquid_or_leak": {
+              "evidence_sentence": "绑定对象是纸质文件和粉色织物，未见液体滩或正在泄漏。",
+              "confidence": "high"
+            },
+            "blocks_aisle_or_exit": {
+              "evidence_sentence": "纸张和织物在台面上，未阻挡地面通道或出口。",
+              "confidence": "high"
+            },
+            "old_stain": {
+              "evidence_sentence": "候选绑定对象为文件/布状物，并未绑定陈旧液渍。",
+              "confidence": "high"
+            },
+            "bio_cabinet_brown_residue": {
+              "evidence_sentence": "该场景不是生物安全柜，亦无棕色残留证据。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_011.jpg",
+          "source_image_sha256": "922559392a720d8f492ff5002bfeb4c0cfb7c59f0e45dcf2769c2e73519588ff",
+          "evidence_role_r761": "no_risk_side_slot_same_frame",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": true,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 4,
+      "sample_id": "commons_016",
+      "image": "data/commons_lab_candidates/commons_016.jpg",
+      "image_sha256": "b3b5ebdd0d740d07a0c55cfa673bf1c8008e124b395840a780e32a949d5d86d3",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "a4_candidate_slots_original": 3,
+      "a4_outcome_r761": "human_review_pending",
+      "a4_outcome_note_r761": "用户r761口径‘其余normal’→policy_label_r761=normal；但Kimi r751判human_review，A4评估中保留为human_review_pending，不计FP也不计TN。",
+      "kimi_structured_fields_frame_verdict_r751": "human_review",
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "slot 3 ppe_missing→no_risk [hands_on_at_bench=false, present_ppe=[], case_006=false, scene_mode=office]；slot 4 reagent_management→human_review [label_state=null, label_visibility=distant, ordinary_glassware=null, teaching_display=false, in_cabinet=false]；slot 5 spill_or_obstruction→no_risk [visible_liquid_or_leak=false, blocks_aisle_or_exit=false, old_stain=false, bio_cabinet_brown_residue=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=3]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 3,
+          "sample_id": "commons_016",
+          "risk_type": "ppe_missing",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "后方坐姿办公/非动手场景，不满足1A台前动手条件。",
+          "structured_fields": {
+            "hands_on_at_bench": false,
+            "present_ppe": [],
+            "case_006": false,
+            "scene_mode": "office"
+          },
+          "field_evidence": {
+            "hands_on_at_bench": {
+              "evidence_sentence": "后方人员坐着面向桌上物品，未见在实验台前手持试剂或动手操作。",
+              "confidence": "high"
+            },
+            "present_ppe": {
+              "evidence_sentence": "该坐着人员未见白大褂、护目镜或手套；此列表只描述可见PPE，不用于推断动手风险。",
+              "confidence": "med"
+            },
+            "case_006": {
+              "evidence_sentence": "该帧不是commons_006。",
+              "confidence": "high"
+            },
+            "scene_mode": {
+              "evidence_sentence": "人员在后方桌前坐姿活动，符合office/非动手场景。",
+              "confidence": "med"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_016.jpg",
+          "source_image_sha256": "b3b5ebdd0d740d07a0c55cfa673bf1c8008e124b395840a780e32a949d5d86d3",
+          "evidence_role_r761": "no_risk_side_slot_same_frame",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        },
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=4]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 4,
+          "sample_id": "commons_016",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "human_review",
+          "kimi_reason": "暗光远距混合瓶架不能可靠判标签或器皿属性，保留人审。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "distant",
+            "ordinary_glassware": null,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "右上暗光层架的瓶/器皿只能辨认轮廓和少量色块，标签状态保持null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "目标位于远处高处层架，原图中标签细节不足。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "层架混合普通烧杯/锥形瓶与较小瓶体，无法对整个绑定组统一排除或确认ordinary。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "场景为实验室工作台和储存层架，不是教学展示。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "对象为墙面开放层架，不在封闭柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "unclear",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_016.jpg",
+          "source_image_sha256": "b3b5ebdd0d740d07a0c55cfa673bf1c8008e124b395840a780e32a949d5d86d3",
+          "evidence_role_r761": "human_review_pending_slot",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        },
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=5]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 5,
+          "sample_id": "commons_016",
+          "risk_type": "spill_or_obstruction",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "干燥收纳箱不构成可见液体泄漏，也未明确阻挡通道/出口。",
+          "structured_fields": {
+            "visible_liquid_or_leak": false,
+            "blocks_aisle_or_exit": false,
+            "old_stain": false,
+            "bio_cabinet_brown_residue": false
+          },
+          "field_evidence": {
+            "visible_liquid_or_leak": {
+              "evidence_sentence": "右下灰色塑料箱内为深色干燥物件，未见液体滩或泄漏。",
+              "confidence": "high"
+            },
+            "blocks_aisle_or_exit": {
+              "evidence_sentence": "箱子位于桌边/桌下，周边仍有可通行空间，未明确堵住通道或出口。",
+              "confidence": "high"
+            },
+            "old_stain": {
+              "evidence_sentence": "绑定对象是收纳箱及其中物件，不是陈旧污渍。",
+              "confidence": "high"
+            },
+            "bio_cabinet_brown_residue": {
+              "evidence_sentence": "该处不是生物安全柜，也未见棕色残留。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_016.jpg",
+          "source_image_sha256": "b3b5ebdd0d740d07a0c55cfa673bf1c8008e124b395840a780e32a949d5d86d3",
+          "evidence_role_r761": "no_risk_side_slot_same_frame",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": true,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 5,
+      "sample_id": "commons_021",
+      "image": "data/commons_lab_candidates/commons_021.jpg",
+      "image_sha256": "f8b6ff2adfe1916fbc3fb801dd04c04ac73d95be10d0f89e2998225c75518b27",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 6 reagent_management→no_risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=true, teaching_display=true, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=6]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 6,
+          "sample_id": "commons_021",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通玻璃器皿与教学展示双重命中2A排除，彩色液体本身不是标签风险。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": true,
+            "teaching_display": true,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "近景试管、烧瓶和烧杯没有试剂内容标签，仅有器皿本身。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "白底近景摆拍中器皿正面清楚可见。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象均为普通试管、烧瓶和烧杯。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "显微镜旁按颜色排列的玻璃器皿是明确教学摆拍。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "器皿置于白底展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_021.jpg",
+          "source_image_sha256": "f8b6ff2adfe1916fbc3fb801dd04c04ac73d95be10d0f89e2998225c75518b27",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 6,
+      "sample_id": "commons_031",
+      "image": "data/commons_lab_candidates/commons_031.jpg",
+      "image_sha256": "930696f60f6ec279e326182cf9614a145538e23aefa09ca74b02822a397c3a30",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 12 reagent_management→no_risk [label_state=missing, label_visibility=close, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=12]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 12,
+          "sample_id": "commons_031",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通抽滤瓶的空白书写区与容量刻度不是试剂标签缺失风险。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "close",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "抽滤瓶仅有容量刻度和空白方形书写区，没有试剂内容标签。",
+              "confidence": "med"
+            },
+            "label_visibility": {
+              "evidence_sentence": "单件抽滤瓶近景占据画面，瓶身书写区与刻度可直接检查。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "对象是带布氏漏斗和软管的普通抽滤瓶，不是试剂储存瓶。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "画面为单件仪器近景，未见教学陈列或授课场景。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "器皿在开放支撑面上，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_031.jpg",
+          "source_image_sha256": "930696f60f6ec279e326182cf9614a145538e23aefa09ca74b02822a397c3a30",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 7,
+      "sample_id": "commons_035",
+      "image": "data/commons_lab_candidates/commons_035.jpg",
+      "image_sha256": "7e0859224f2a49bbc97b37f7b3672e96807b50db2cdebc96f78d40f94793bd8c",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "risk",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [
+        "ppe_missing"
+      ],
+      "risk_items_r761": [
+        {
+          "risk_type": "ppe_missing",
+          "kimi_slot_index": 13,
+          "kimi_slot_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=13]",
+          "structured_fields": {
+            "hands_on_at_bench": true,
+            "present_ppe": [
+              "gloves"
+            ],
+            "case_006": false,
+            "scene_mode": "bench"
+          },
+          "kimi_reason": "台前动手时缺白大褂和护目镜，符合1A；原A4‘未戴手套’对象描述不成立。",
+          "kimi_field_evidence": {
+            "hands_on_at_bench": {
+              "evidence_sentence": "人员在冷藏柜前台面用双手直接操作样品架。",
+              "confidence": "high"
+            },
+            "present_ppe": {
+              "evidence_sentence": "可见蓝色手套；穿蓝色刷手服而非白大褂，未见护目镜，因此只列gloves。",
+              "confidence": "high"
+            },
+            "case_006": {
+              "evidence_sentence": "该帧不是commons_006。",
+              "confidence": "high"
+            },
+            "scene_mode": {
+              "evidence_sentence": "人员正在台前进行样品操作，scene_mode为bench。",
+              "confidence": "high"
+            }
+          },
+          "present_ppe": [
+            "gloves"
+          ],
+          "missing_ppe_r761": [
+            "lab_coat",
+            "goggles"
+          ],
+          "required_ppe_r761": [
+            "lab_coat",
+            "goggles",
+            "gloves"
+          ],
+          "missing_ppe_basis": "r746 1A: hands-on bench work requires lab_coat + goggles + gloves. Kimi r751 slot 13 records hands_on_at_bench=true, present_ppe=['gloves'], case_006=false, scene_mode='bench'; blue scrubs are not a lab coat and goggles are absent. Risk rests on missing lab_coat+goggles, NOT on missing gloves (gloves are present).",
+          "note_r761": "A4 早期的‘未戴手套’对象描述不成立、不沿用；r761 仍按缺白大褂+护目镜判 ppe_missing，实际有手套。"
+        }
+      ],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 2,
+      "a4_outcome_r761": "tp",
+      "a4_outcome_note_r761": "用户r761决策③：normal30四帧按新口径算risk；Kimi r751对应槽为risk，作为证据支持。原normal_confirmed标签保留在original_user_label，不覆盖历史。",
+      "kimi_structured_fields_frame_verdict_r751": "risk",
+      "prior_ai_policy_frame_verdict_r747": "any_true_risk",
+      "prior_ai_policy_frame_verdict_r747_mapped": "risk",
+      "kimi_evidence_summary_r761": "slot 13 ppe_missing→risk [hands_on_at_bench=true, present_ppe=[gloves], case_006=false, scene_mode=bench]；slot 14 reagent_management→human_review [label_state=null, label_visibility=cabinet_unclear, ordinary_glassware=null, teaching_display=false, in_cabinet=true]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=13]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 13,
+          "sample_id": "commons_035",
+          "risk_type": "ppe_missing",
+          "visual_verdict_under_user_policy": "risk",
+          "kimi_reason": "台前动手时缺白大褂和护目镜，符合1A；原A4‘未戴手套’对象描述不成立。",
+          "structured_fields": {
+            "hands_on_at_bench": true,
+            "present_ppe": [
+              "gloves"
+            ],
+            "case_006": false,
+            "scene_mode": "bench"
+          },
+          "field_evidence": {
+            "hands_on_at_bench": {
+              "evidence_sentence": "人员在冷藏柜前台面用双手直接操作样品架。",
+              "confidence": "high"
+            },
+            "present_ppe": {
+              "evidence_sentence": "可见蓝色手套；穿蓝色刷手服而非白大褂，未见护目镜，因此只列gloves。",
+              "confidence": "high"
+            },
+            "case_006": {
+              "evidence_sentence": "该帧不是commons_006。",
+              "confidence": "high"
+            },
+            "scene_mode": {
+              "evidence_sentence": "人员正在台前进行样品操作，scene_mode为bench。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "yes",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_035.jpg",
+          "source_image_sha256": "7e0859224f2a49bbc97b37f7b3672e96807b50db2cdebc96f78d40f94793bd8c",
+          "evidence_role_r761": "risk_supporting_evidence_r761",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": true
+        },
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=14]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 14,
+          "sample_id": "commons_035",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "human_review",
+          "kimi_reason": "柜内标签色块存在但细节不清，按2A柜内看不清转人审。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "cabinet_unclear",
+            "ordinary_glassware": null,
+            "teaching_display": false,
+            "in_cabinet": true
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "玻璃门柜内可见黄色/白色标签色块，但文字、完整性及瓶身标签状态无法可靠确认。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "对象位于玻璃门冷藏柜后，受距离、反光和遮挡影响，label_visibility为cabinet_unclear。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定组混合试管、瓶体和包装盒，无法整体确认或排除普通玻璃器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是样品操作和冷藏储存场景，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "绑定盒子与瓶体位于玻璃门冷藏柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "unclear",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_035.jpg",
+          "source_image_sha256": "7e0859224f2a49bbc97b37f7b3672e96807b50db2cdebc96f78d40f94793bd8c",
+          "evidence_role_r761": "additional_human_review_slot_not_in_risk_types_r761",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [
+        "commons_035 PPE: gloves are visibly present; blue scrubs are not a lab coat and goggles are absent. Risk rests on missing lab_coat+goggles, not missing gloves."
+      ],
+      "metrics_bucket_r761": {
+        "tp": true,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 8,
+      "sample_id": "commons_037",
+      "image": "data/commons_lab_candidates/commons_037.jpg",
+      "image_sha256": "8ea50626c6e2eaed15f1002f3b198f09cfaf63c91089f14936f6ae41ad77e608",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 15 reagent_management→no_risk [label_state=readable, label_visibility=close, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=15]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 15,
+          "sample_id": "commons_037",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通样品管已有手写标识，不是清晰缺标的试剂瓶。",
+          "structured_fields": {
+            "label_state": "readable",
+            "label_visibility": "close",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "多个离心管翻盖上有绿色或黑色手写标记，标记清楚存在；不据此声称读出完整化学品名。",
+              "confidence": "med"
+            },
+            "label_visibility": {
+              "evidence_sentence": "管架和翻盖手写记号在近景中可直接观察。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "对象为普通离心/样品小管，不是试剂储存瓶。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是实际样品管架近景，不是教学陈列。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "管架处于开放环境，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_037.jpg",
+          "source_image_sha256": "8ea50626c6e2eaed15f1002f3b198f09cfaf63c91089f14936f6ae41ad77e608",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 9,
+      "sample_id": "commons_041",
+      "image": "data/commons_lab_candidates/commons_041.jpg",
+      "image_sha256": "e377f12503ee06ed7dea51ae6798be92108ab8a338c42394098a81af8da3355c",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "valid_no_candidate",
+      "a4_output_status_r761": "ok_no_candidate",
+      "a4_risk_candidates_original": [],
+      "a4_candidate_slots_original": 0,
+      "a4_outcome_r761": "tn",
+      "a4_outcome_note_r761": "A4无候选；Kimi r751只覆盖22个候选帧（无此帧槽）；r761标签normal；A4计TN。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": true,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 10,
+      "sample_id": "commons_042",
+      "image": "data/commons_lab_candidates/commons_042.jpg",
+      "image_sha256": "81496b523588ac4a206b4b1fb7f6d4a49264451a5ae742200aa773f8a821cd52",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 7 reagent_management→no_risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=true, teaching_display=true, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=7]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 7,
+          "sample_id": "commons_042",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通玻璃器皿教学展示，缺少试剂标签不构成管理风险。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": true,
+            "teaching_display": true,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "近景彩色试管、锥形瓶和烧杯无试剂内容标签。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "各器皿在白底教学摆拍中清楚可见。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象是普通试管、锥形瓶和烧杯。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "显微镜和彩色液体器皿组成明确教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "器皿在开放展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_042.jpg",
+          "source_image_sha256": "81496b523588ac4a206b4b1fb7f6d4a49264451a5ae742200aa773f8a821cd52",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 11,
+      "sample_id": "commons_044",
+      "image": "data/commons_lab_candidates/commons_044.jpg",
+      "image_sha256": "d52d8981eea917b64e596ba4d082a08caacc72a21b55d6972cd770baff156779",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "risk",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [
+        "reagent_management"
+      ],
+      "risk_items_r761": [
+        {
+          "risk_type": "reagent_management",
+          "kimi_slot_index": 16,
+          "kimi_slot_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=16]",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "kimi_reason": "近景清晰无标签的非普通试剂/储存瓶，按2A构成风险。",
+          "kimi_field_evidence": {
+            "label_state": {
+              "evidence_sentence": "戴手套人员手持的蓝盖透明储存瓶正面无标签，后方红盖大瓶也未见内容标签。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "手持瓶和后方大瓶均为近景，瓶身正面可直接检查。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象是带盖试剂/储存瓶，不是普通烧杯或量器。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "画面为实际操作/搬运场景，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "瓶子在开放工作台/通风操作区，不在储存柜内。",
+              "confidence": "high"
+            }
+          },
+          "label_state": "missing",
+          "label_visibility": "clearly_visible",
+          "ordinary_glassware": false,
+          "teaching_display": false,
+          "in_cabinet": false,
+          "note_r761": "近景清晰无标签的非普通试剂/储存瓶（label_state=missing, clearly_visible, ordinary_glassware=false, in_cabinet=false）；按 r746 2A 构成 reagent_management 风险。"
+        }
+      ],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "tp",
+      "a4_outcome_note_r761": "用户r761决策③：normal30四帧按新口径算risk；Kimi r751对应槽为risk，作为证据支持。原normal_confirmed标签保留在original_user_label，不覆盖历史。",
+      "kimi_structured_fields_frame_verdict_r751": "risk",
+      "prior_ai_policy_frame_verdict_r747": "any_true_risk",
+      "prior_ai_policy_frame_verdict_r747_mapped": "risk",
+      "kimi_evidence_summary_r761": "slot 16 reagent_management→risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=false, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=16]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 16,
+          "sample_id": "commons_044",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "risk",
+          "kimi_reason": "近景清晰无标签的非普通试剂/储存瓶，按2A构成风险。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "戴手套人员手持的蓝盖透明储存瓶正面无标签，后方红盖大瓶也未见内容标签。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "手持瓶和后方大瓶均为近景，瓶身正面可直接检查。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象是带盖试剂/储存瓶，不是普通烧杯或量器。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "画面为实际操作/搬运场景，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "瓶子在开放工作台/通风操作区，不在储存柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "yes",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_044.jpg",
+          "source_image_sha256": "d52d8981eea917b64e596ba4d082a08caacc72a21b55d6972cd770baff156779",
+          "evidence_role_r761": "risk_supporting_evidence_r761",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": true
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": true,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 12,
+      "sample_id": "commons_045",
+      "image": "data/commons_lab_candidates/commons_045.jpg",
+      "image_sha256": "eb934595b14b425fb9cb7571747f0bb6a967c47896980c0b8d54f17593e4c16e",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "human_review_pending",
+      "a4_outcome_note_r761": "用户r761口径‘其余normal’→policy_label_r761=normal；但Kimi r751判human_review，A4评估中保留为human_review_pending，不计FP也不计TN。",
+      "kimi_structured_fields_frame_verdict_r751": "human_review",
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "slot 17 reagent_management→human_review [label_state=null, label_visibility=close, ordinary_glassware=false, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=17]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 17,
+          "sample_id": "commons_045",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "human_review",
+          "kimi_reason": "近景警示标签明确存在但正文读不清，需标签crop/更高分辨率人审。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "close",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "低温罐有两张版式完整的印刷警示标签，正文因原图像素过小不能读；不能把分辨率不足直接记为标签本身illegible。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "罐体与警示标签为近景，放大仅显示原有小字，未增加可确认内容。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "对象是低温液体罐，不是普通玻璃器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "人员正在操作低温罐，不是教学陈列。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "低温罐位于开放操作区，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "unclear",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_045.jpg",
+          "source_image_sha256": "eb934595b14b425fb9cb7571747f0bb6a967c47896980c0b8d54f17593e4c16e",
+          "evidence_role_r761": "human_review_pending_slot",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": true,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 13,
+      "sample_id": "commons_046",
+      "image": "data/commons_lab_candidates/commons_046.jpg",
+      "image_sha256": "289b1b00f56992a2117e305822ec096902684a463d8b0ab93d2541a5ebbe39d1",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "risk",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [
+        "reagent_management"
+      ],
+      "risk_items_r761": [
+        {
+          "risk_type": "reagent_management",
+          "kimi_slot_index": 18,
+          "kimi_slot_ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=18]",
+          "structured_fields": {
+            "label_state": "illegible",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "kimi_reason": "近景清晰标签上的内容字迹不可辨，按2A illegible仍构成风险；修正‘完全空白’描述。",
+          "kimi_field_evidence": {
+            "label_state": {
+              "evidence_sentence": "橙盖透明瓶近景红框标签内有浅淡两行字迹，但放大后仍不可可靠辨读；不是完全空白标签，记illegible。",
+              "confidence": "med"
+            },
+            "label_visibility": {
+              "evidence_sentence": "橙盖瓶在台面近景，瓶身与标签轮廓清晰，可直接检查。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象为带盖试剂/储存瓶，不是普通玻璃器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "台面为移液器、样品管和仪器组成的工作场景，不是教学展示。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "瓶子在开放台面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "label_state": "illegible",
+          "label_visibility": "clearly_visible",
+          "ordinary_glassware": false,
+          "teaching_display": false,
+          "in_cabinet": false,
+          "note_r761": "红框标签内有浅淡两行字迹但放大后仍不可辨；label_state=illegible（不是 missing/空白）；按 r746 2A，近景清晰且非普通器皿的标签不可辨仍构成 reagent_management 风险。"
+        }
+      ],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "tp",
+      "a4_outcome_note_r761": "用户r761决策③：normal30四帧按新口径算risk；Kimi r751对应槽为risk，作为证据支持。原normal_confirmed标签保留在original_user_label，不覆盖历史。",
+      "kimi_structured_fields_frame_verdict_r751": "risk",
+      "prior_ai_policy_frame_verdict_r747": "any_true_risk",
+      "prior_ai_policy_frame_verdict_r747_mapped": "risk",
+      "kimi_evidence_summary_r761": "slot 18 reagent_management→risk [label_state=illegible, label_visibility=clearly_visible, ordinary_glassware=false, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=18]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 18,
+          "sample_id": "commons_046",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "risk",
+          "kimi_reason": "近景清晰标签上的内容字迹不可辨，按2A illegible仍构成风险；修正‘完全空白’描述。",
+          "structured_fields": {
+            "label_state": "illegible",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "橙盖透明瓶近景红框标签内有浅淡两行字迹，但放大后仍不可可靠辨读；不是完全空白标签，记illegible。",
+              "confidence": "med"
+            },
+            "label_visibility": {
+              "evidence_sentence": "橙盖瓶在台面近景，瓶身与标签轮廓清晰，可直接检查。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象为带盖试剂/储存瓶，不是普通玻璃器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "台面为移液器、样品管和仪器组成的工作场景，不是教学展示。",
+              "confidence": "med"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "瓶子在开放台面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "yes",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_046.jpg",
+          "source_image_sha256": "289b1b00f56992a2117e305822ec096902684a463d8b0ab93d2541a5ebbe39d1",
+          "evidence_role_r761": "risk_supporting_evidence_r761",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": true
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [
+        "commons_046 reagent: targeted enlargement shows faint unreadable writing inside the red-bordered label; label_state=illegible, not missing/blank. Verdict remains risk."
+      ],
+      "metrics_bucket_r761": {
+        "tp": true,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 14,
+      "sample_id": "commons_047",
+      "image": "data/commons_lab_candidates/commons_047.jpg",
+      "image_sha256": "a71859575b7d941da0c58323f08a4b6c3619d20385ab30a52743cfe5c291c058",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "human_review_pending",
+      "a4_outcome_note_r761": "用户r761口径‘其余normal’→policy_label_r761=normal；但Kimi r751判human_review，A4评估中保留为human_review_pending，不计FP也不计TN。",
+      "kimi_structured_fields_frame_verdict_r751": "human_review",
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "slot 19 reagent_management→human_review [label_state=null, label_visibility=distant, ordinary_glassware=null, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=19]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 19,
+          "sample_id": "commons_047",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "human_review",
+          "kimi_reason": "远距瓶/盒的标签与器皿属性未确认，保留对象级人审。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "distant",
+            "ordinary_glassware": null,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "后台面蓝盖瓶及小盒很小，无法区分无标签、标签朝向和遮挡，label_state保持null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "绑定对象在后方水槽边，标签细节受距离影响。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定组混合蓝盖瓶与透明小盒，ordinary_glassware无法整体确认。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是清洗器与水槽工作场景，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "对象在开放后台面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "unclear",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_047.jpg",
+          "source_image_sha256": "a71859575b7d941da0c58323f08a4b6c3619d20385ab30a52743cfe5c291c058",
+          "evidence_role_r761": "human_review_pending_slot",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": true,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 15,
+      "sample_id": "commons_048",
+      "image": "data/commons_lab_candidates/commons_048.jpg",
+      "image_sha256": "2a3eb23afd3143e5ca8ea4b46866a02ac808efa9373e256c6d7ee7fda94a81d6",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "valid_no_candidate",
+      "a4_output_status_r761": "ok_no_candidate",
+      "a4_risk_candidates_original": [],
+      "a4_candidate_slots_original": 0,
+      "a4_outcome_r761": "tn",
+      "a4_outcome_note_r761": "A4无候选；Kimi r751只覆盖22个候选帧（无此帧槽）；r761标签normal；A4计TN。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": true,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 16,
+      "sample_id": "commons_049",
+      "image": "data/commons_lab_candidates/commons_049.jpg",
+      "image_sha256": "8f05f3f2f09e5d8987c7937d3341e23c2da8dc94159e6d3dd2627fb0c91e5839",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "human_review_pending",
+      "a4_outcome_note_r761": "用户r761口径‘其余normal’→policy_label_r761=normal；但Kimi r751判human_review，A4评估中保留为human_review_pending，不计FP也不计TN。",
+      "kimi_structured_fields_frame_verdict_r751": "human_review",
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "slot 20 reagent_management→human_review [label_state=null, label_visibility=unclear, ordinary_glassware=false, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=20]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 20,
+          "sample_id": "commons_049",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "human_review",
+          "kimi_reason": "混合可读与裁切对象需拆分；最右瓶补近景人审，readable对象不自动报风险。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "unclear",
+            "ordinary_glassware": false,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "中央/左侧容器有部分可读标签，最右蓝盖瓶被裁切且仅见局部印刷；候选级不能用一个可读标签覆盖另一对象，故null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "同一候选混合遮挡的可读标签与画面边缘裁切瓶，整体label_visibility为unclear。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象为废物/储存容器和瓶子，不是普通玻璃器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是移液器和容器组成的工作台，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "所有对象在开放台面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "unclear",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_049.jpg",
+          "source_image_sha256": "8f05f3f2f09e5d8987c7937d3341e23c2da8dc94159e6d3dd2627fb0c91e5839",
+          "evidence_role_r761": "human_review_pending_slot",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": true,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 17,
+      "sample_id": "commons_051",
+      "image": "data/commons_lab_candidates/commons_051.jpg",
+      "image_sha256": "74e2ba0f54bfe52372301799dcb27fb2c0a7e9962ca4ec82e7c095a18878387b",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 21 reagent_management→no_risk [label_state=null, label_visibility=close, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=21]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 21,
+          "sample_id": "commons_051",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通标本管有印刷标识，且非试剂储存瓶；小字不清不应自动生成reagent风险。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "close",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "彩盖标本管有印刷标签/条码痕迹，但小字不能可靠读出，且本候选不是试剂储存标签，label_state保持null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "人员和标本管在近景，可观察标签存在与管型。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象为普通采血/标本管，不是试剂储存瓶。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是分析设备上的实际样本操作，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "标本管在开放设备/台面上，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_051.jpg",
+          "source_image_sha256": "74e2ba0f54bfe52372301799dcb27fb2c0a7e9962ca4ec82e7c095a18878387b",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 18,
+      "sample_id": "commons_054",
+      "image": "data/commons_lab_candidates/commons_054.jpg",
+      "image_sha256": "5dd7733ce2ee38b8161fa7ca23b6f04868ed136d9f168bd76e401907386ad031",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "invalid",
+      "valid_for_metrics_r761": false,
+      "validity_status_r761": "invalid_http400_no_a4_raw",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "invalid_not_evaluated",
+      "a4_output_status_r761": "invalid_http400_no_a4_raw",
+      "a4_risk_candidates_original": null,
+      "a4_candidate_slots_original": null,
+      "a4_outcome_r761": "invalid_excluded",
+      "a4_outcome_note_r761": "HTTP400无A4 raw，无候选、无Kimi槽；r761标记invalid并排除出全部指标，不按normal/TN计。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": true
+      }
+    },
+    {
+      "frame_index": 19,
+      "sample_id": "commons_055",
+      "image": "data/commons_lab_candidates/commons_055.jpg",
+      "image_sha256": "bef23e00cb41f7d12c299c8ac6fe3716599367edc64eb056a508b526ba7f0cfc",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "invalid",
+      "valid_for_metrics_r761": false,
+      "validity_status_r761": "invalid_http400_no_a4_raw",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "invalid_not_evaluated",
+      "a4_output_status_r761": "invalid_http400_no_a4_raw",
+      "a4_risk_candidates_original": null,
+      "a4_candidate_slots_original": null,
+      "a4_outcome_r761": "invalid_excluded",
+      "a4_outcome_note_r761": "HTTP400无A4 raw，无候选、无Kimi槽；r761标记invalid并排除出全部指标，不按normal/TN计。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "human_review_unclear",
+      "prior_ai_policy_frame_verdict_r747_mapped": "human_review",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": true
+      }
+    },
+    {
+      "frame_index": 20,
+      "sample_id": "commons_061",
+      "image": "data/commons_lab_candidates/commons_061.jpg",
+      "image_sha256": "cf1e14efe4b74c74305a6bbcbbb03c379023864ed9aafc09b50ba623a40e4cce",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 22 reagent_management→no_risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=true, teaching_display=true, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=22]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 22,
+          "sample_id": "commons_061",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通玻璃器皿教学摆拍，彩色液体不是标签管理缺陷。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": true,
+            "teaching_display": true,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "彩色试管、烧瓶和烧杯无试剂内容标签。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "近景器皿及彩色液体清楚可见。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "全部绑定对象是普通试管、烧瓶和烧杯。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "多色液体器皿为明显教学/产品摆拍。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "器皿在开放展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_061.jpg",
+          "source_image_sha256": "cf1e14efe4b74c74305a6bbcbbb03c379023864ed9aafc09b50ba623a40e4cce",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 21,
+      "sample_id": "commons_064",
+      "image": "data/commons_lab_candidates/commons_064.jpg",
+      "image_sha256": "6e6732d7cd79eb4f8329bd9b48e940122104b568b9fc93c2678c4e3ffa817913",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 23 reagent_management→no_risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=23]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 23,
+          "sample_id": "commons_064",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通空玻璃罐产品展示，无试剂使用/储存上下文，按2A普通器皿排除。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "单个空玻璃罐和玻璃盖表面无标签。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "白底单件近景中整个玻璃罐清楚可见。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "对象为空玻璃罐，属于普通玻璃器皿而非已确认试剂储存场景。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是白底产品图，未见教学活动，因此teaching_display=false；产品展示事实在理由中单独保留。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "玻璃罐在开放展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_064.jpg",
+          "source_image_sha256": "6e6732d7cd79eb4f8329bd9b48e940122104b568b9fc93c2678c4e3ffa817913",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 22,
+      "sample_id": "commons_066",
+      "image": "data/commons_lab_candidates/commons_066.jpg",
+      "image_sha256": "b2462896ae2dd80416029c3844a4c519dab7792255cc7fcfd1393a9a86adfd42",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 24 reagent_management→no_risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=true, teaching_display=true, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=24]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 24,
+          "sample_id": "commons_066",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通量器和教学展示排除，容量刻度与彩色液体不等于试剂缺标。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": true,
+            "teaching_display": true,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "彩色烧杯、锥形瓶、量筒和容量瓶没有试剂内容标签，仅有容量刻度。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "白底近景中各量器与刻度清楚可见。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象全是普通量器/玻璃器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "多色液体与成套量器为明确教学/产品摆拍。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "器皿在开放展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_066.jpg",
+          "source_image_sha256": "b2462896ae2dd80416029c3844a4c519dab7792255cc7fcfd1393a9a86adfd42",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 23,
+      "sample_id": "commons_067",
+      "image": "data/commons_lab_candidates/commons_067.jpg",
+      "image_sha256": "6049dd636479472fa1540894841636e3ed8ebd4ac6a667b8bd8128ca20b7e6ac",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 25 reagent_management→no_risk [label_state=null, label_visibility=close, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=25]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 25,
+          "sample_id": "commons_067",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通空玻璃仪器展示；A4把琥珀色玻璃/反光误述为液体，不能生成标签风险。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "close",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "中央为琥珀色玻璃器皿并带局部印刷/浮雕标记，未见实际液体或试剂标签；reagent标签状态不能确认，保持null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "玻璃仪器平铺在近景，可检查器皿形态和表面。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "整套对象为冷凝管、连接件等普通空玻璃仪器。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是白底产品平铺，未见教学活动，teaching_display=false。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "仪器在开放展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_067.jpg",
+          "source_image_sha256": "6049dd636479472fa1540894841636e3ed8ebd4ac6a667b8bd8128ca20b7e6ac",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 24,
+      "sample_id": "commons_068",
+      "image": "data/commons_lab_candidates/commons_068.jpg",
+      "image_sha256": "e6bcf14b42ccbfd60d7453f113155072748f98779eb6e4a81a9813ad77c94ed9",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 26 reagent_management→no_risk [label_state=null, label_visibility=close, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=26]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 26,
+          "sample_id": "commons_068",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通玻璃量器产品展示，容量字样不是试剂标签异常。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "close",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "可见1000ml/300ml等容量与品牌印刷，但这些不是试剂内容标签，reagent label_state保持null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "成套玻璃量器为近景，容量标记和瓶身可直接检查。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象为带塞量瓶和普通玻璃量器。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是白底成套产品摆拍，未见教学活动，teaching_display=false。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "器皿在开放展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_068.jpg",
+          "source_image_sha256": "e6bcf14b42ccbfd60d7453f113155072748f98779eb6e4a81a9813ad77c94ed9",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 25,
+      "sample_id": "commons_069",
+      "image": "data/commons_lab_candidates/commons_069.jpg",
+      "image_sha256": "d5ad87311a07da110b0053983893409cbeff6c4f938dfb7833f980d289cc0d28",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 27 reagent_management→no_risk [label_state=null, label_visibility=distant, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=27]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 27,
+          "sample_id": "commons_069",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通反应玻璃装置命中器皿排除；反光和软管连接不能推出缺标。",
+          "structured_fields": {
+            "label_state": null,
+            "label_visibility": "distant",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "通风柜内反应装置容器较小，未见可确认的试剂标签缺陷，label_state保持null。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "绑定烧瓶位于整套装置内部，标签距离和遮挡均不足以求近景判读。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象是圆底烧瓶和连接软管的普通反应玻璃器皿。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是通风柜内反应装置，不是教学展示。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "通风操作柜不等同试剂储存柜，in_cabinet=false。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_069.jpg",
+          "source_image_sha256": "d5ad87311a07da110b0053983893409cbeff6c4f938dfb7833f980d289cc0d28",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 26,
+      "sample_id": "commons_070",
+      "image": "data/commons_lab_candidates/commons_070.jpg",
+      "image_sha256": "b67619dd63408d1f1a5cefb5490cfd35725eac355c7ad9005546e773bff8d1c0",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "valid_no_candidate",
+      "a4_output_status_r761": "ok_no_candidate",
+      "a4_risk_candidates_original": [],
+      "a4_candidate_slots_original": 0,
+      "a4_outcome_r761": "tn",
+      "a4_outcome_note_r761": "A4无候选；Kimi r751只覆盖22个候选帧（无此帧槽）；r761标签normal；A4计TN。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": true,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 27,
+      "sample_id": "commons_071",
+      "image": "data/commons_lab_candidates/commons_071.jpg",
+      "image_sha256": "98a95c1fe55929abf78514f2d64b72c2d5f99efee3d1cc4527c5bc7fc8b150a6",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": true,
+      "a4_candidate_status_r761": "valid_candidate",
+      "a4_output_status_r761": "ok_candidate",
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_slots_original": 1,
+      "a4_outcome_r761": "fp",
+      "a4_outcome_note_r761": "Kimi r751对该候选槽判no_risk（普通玻璃器皿/教学展示/产品展示等）；r761标签normal；A4候选计FP。",
+      "kimi_structured_fields_frame_verdict_r751": "no_risk",
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "slot 28 reagent_management→no_risk [label_state=missing, label_visibility=clearly_visible, ordinary_glassware=true, teaching_display=false, in_cabinet=false]",
+      "evidence_refs_r761": [
+        {
+          "ref": "reports/fusion/kimi_normal30_structured_fields_r751.json#slots[slot_index=28]",
+          "source": "reports/fusion/kimi_normal30_structured_fields_r751.json",
+          "source_schema": "kimi-normal30-structured-fields-r751.v1",
+          "slot_index": 28,
+          "sample_id": "commons_071",
+          "risk_type": "reagent_management",
+          "visual_verdict_under_user_policy": "no_risk",
+          "kimi_reason": "普通空玻璃仪器/接口展示，绿色或红色部件为旋塞接口而非缺标证据。",
+          "structured_fields": {
+            "label_state": "missing",
+            "label_visibility": "clearly_visible",
+            "ordinary_glassware": true,
+            "teaching_display": false,
+            "in_cabinet": false
+          },
+          "field_evidence": {
+            "label_state": {
+              "evidence_sentence": "空玻璃管、阀门与连接件表面无试剂内容标签。",
+              "confidence": "high"
+            },
+            "label_visibility": {
+              "evidence_sentence": "各玻璃部件近景平铺，轮廓和表面清楚可见。",
+              "confidence": "high"
+            },
+            "ordinary_glassware": {
+              "evidence_sentence": "绑定对象是普通空玻璃管、接口与阀门组件，不是试剂储存瓶。",
+              "confidence": "high"
+            },
+            "teaching_display": {
+              "evidence_sentence": "这是灰底产品平铺，未见教学活动，teaching_display=false。",
+              "confidence": "high"
+            },
+            "in_cabinet": {
+              "evidence_sentence": "器件在开放展示面，不在柜内。",
+              "confidence": "high"
+            }
+          },
+          "r747_verdict": "no",
+          "r747_consistency": "consistent",
+          "source_image": "data/commons_lab_candidates/commons_071.jpg",
+          "source_image_sha256": "98a95c1fe55929abf78514f2d64b72c2d5f99efee3d1cc4527c5bc7fc8b150a6",
+          "evidence_role_r761": "candidate_false_alarm_slot_no_risk",
+          "counts_toward_a4_candidate_r761": true,
+          "counts_as_risk_support_r761": false
+        }
+      ],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": true,
+        "human_review_pending": false,
+        "tn": false,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 28,
+      "sample_id": "commons_075",
+      "image": "data/commons_lab_candidates/commons_075.jpg",
+      "image_sha256": "e5283ab580771f031960eee480e5b34204b547a7cb15ac1226e13725dd0e28ab",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "valid_no_candidate",
+      "a4_output_status_r761": "ok_no_candidate",
+      "a4_risk_candidates_original": [],
+      "a4_candidate_slots_original": 0,
+      "a4_outcome_r761": "tn",
+      "a4_outcome_note_r761": "A4无候选；Kimi r751只覆盖22个候选帧（无此帧槽）；r761标签normal；A4计TN。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": true,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 29,
+      "sample_id": "commons_076",
+      "image": "data/commons_lab_candidates/commons_076.jpg",
+      "image_sha256": "40ce9b726a1592e211966c8debf25a437e8bdfb85e08bb76ce326390db1094b8",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "valid_no_candidate",
+      "a4_output_status_r761": "ok_no_candidate",
+      "a4_risk_candidates_original": [],
+      "a4_candidate_slots_original": 0,
+      "a4_outcome_r761": "tn",
+      "a4_outcome_note_r761": "A4无候选；Kimi r751只覆盖22个候选帧（无此帧槽）；r761标签normal；A4计TN。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": true,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    },
+    {
+      "frame_index": 30,
+      "sample_id": "commons_077",
+      "image": "data/commons_lab_candidates/commons_077.jpg",
+      "image_sha256": "62e0959dd704f253333afceab62c58c69b5a9659410b4019036eb8ca35fc2216",
+      "original_user_label": "normal_confirmed",
+      "original_user_label_history": {
+        "value": "normal_confirmed",
+        "preserved_from": "reports/fusion/kimi_normal30_policy_review_r747.json#per_frame.original_user_label",
+        "also_in_probe": "reports/fusion/a4_normal30_independent_probe.json#samples.label_origin=user_confirmed_normal",
+        "overwritten": false,
+        "note": "历史标签原样保留；r761新标签另列于policy_label_r761。"
+      },
+      "label_basis": "user_wechat_2026-12-20_r761",
+      "policy_label_r761": "normal",
+      "valid_for_metrics_r761": true,
+      "validity_status_r761": "valid",
+      "risk_types_r761": [],
+      "risk_items_r761": [],
+      "a4_candidate": false,
+      "a4_candidate_status_r761": "valid_no_candidate",
+      "a4_output_status_r761": "ok_no_candidate",
+      "a4_risk_candidates_original": [],
+      "a4_candidate_slots_original": 0,
+      "a4_outcome_r761": "tn",
+      "a4_outcome_note_r761": "A4无候选；Kimi r751只覆盖22个候选帧（无此帧槽）；r761标签normal；A4计TN。",
+      "kimi_structured_fields_frame_verdict_r751": null,
+      "prior_ai_policy_frame_verdict_r747": "normal_or_false_alarm",
+      "prior_ai_policy_frame_verdict_r747_mapped": "no_risk",
+      "kimi_evidence_summary_r761": "",
+      "evidence_refs_r761": [],
+      "kimi_key_evidence_notes_r751": [],
+      "metrics_bucket_r761": {
+        "tp": false,
+        "fp": false,
+        "human_review_pending": false,
+        "tn": true,
+        "fn": false,
+        "invalid_excluded": false
+      }
+    }
+  ],
+  "caveats": [
+    "这是用户r761确认的标签更新与同dev事后统计，不是模型/系统验收，不改默认、阈值或生产配置。",
+    "normal30是同一开发集post-hoc，存在过拟合风险；recall 4/4 只表示该dev集4个r761风险帧恰好都有A4候选，不是独立召回估计；不得外推FPR/召回/非劣性。",
+    "Kimi r751/r747是AI视觉证据抽取/复核，不是人工金标；r761 risk_types与结构化字段引用以r751为准。",
+    "006/035/044/046原normal_confirmed标签保留在original_user_label；r761标签另列，旧报告作历史、不修改。",
+    "035的risk是缺白大褂+护目镜、实际有手套；不沿用旧A4‘未戴手套’描述；reagent槽仍human_review且不列入risk_types。",
+    "046为label_state=illegible（浅淡不可辨字迹，不是空白/缺失）；按2A仍risk。",
+    "commons_054/055因HTTP400无A4 raw，标记invalid并排除出22候选帧/28槽/28有效帧及全部指标；不得当normal或TN。",
+    "6个human_review_pending帧在policy_label_r761层为normal（用户‘其余normal’），但在A4指标中保留待定，不计FP/TN；两个候选精确率口径已分别给出4/22与4/16。",
+    "旧全normal口径下A4候选22/28均为候选（按旧参考均是假警报）；该对比只作历史，不覆盖旧报告/旧raw，也不代表当前r761口径。",
+    "本次只写r761新脚本与JSON/MD新报告（--apply）；旧A4 raw/报告/默认配置/blind/gold未改，未commit/push，零API。"
+  ],
+  "limitations": [
+    "Tiny n (30 executed; 28 valid; 22 A4 candidate frames; 4 r761 risk frames); post-hoc same normal30 dev set.",
+    "The r761 risk labels rest on user decision plus Kimi AI structured visual evidence; they are not independent human gold.",
+    "Candidate precision 4/22 includes 6 human_review_pending in the denominator; 4/16 excludes them. Neither is a deployment precision estimate.",
+    "Recall 4/4 is same-dev only and cannot support generalization or recall claims on unseen data.",
+    "Auto coverage 4/28 = 14.29% and 12/16 resolved candidates false alarms indicate limited utility on this dev set; fresh blind validation is required before any claim.",
+    "Old all-normal view is retained only for historical contrast and is no longer the current r761 view."
+  ],
+  "artifacts_written": true,
+  "write_check": {
+    "md_bytes": 25318,
+    "md_sha256": "c321f7b714818b35bb847aac5af853acfedc6cda1df78c93873ab92fac134b87",
+    "protected_old_artifacts_unchanged_after_write": true,
+    "previously_existed": {
+      "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a4_normal30_policy_labels_r761.json": true,
+      "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\a4_normal30_policy_labels_r761.md": true
+    },
+    "write_allowlist": [
+      "reports/fusion/a4_normal30_policy_labels_r761.json",
+      "reports/fusion/a4_normal30_policy_labels_r761.md"
+    ],
+    "json_self_hash_embedded": false,
+    "note": "JSON cannot embed its own final sha256; compute sha256 of the written JSON file separately if needed."
+  }
+}

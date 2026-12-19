@@ -226,3 +226,5 @@
 - **03:20 10框确认图**：A1–A10单张PNG已发用户；2000×3680；PNG无AI建议；映射/裁剪/框位校验通过；等用户回复后新版本记录。
 
 - **03:30 扩展口径r761**：extended_hazards_r761.json+src+109 tests；7扩展风险类+pure_obstruction不计risk+clutter excluded；核心7类无回归；非默认/独立shadow gate。
+
+- **03:35 normal30 r761**：006/035/044/046改risk；valid28 TP4/FP12/human6/TN6；A4候选P4/22=18.18%或4/16=25%、R4/4、auto覆盖14.29%；旧normal历史保留；非验收。
