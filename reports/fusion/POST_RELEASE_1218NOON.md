@@ -489,3 +489,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 20:35–20:45 用户可调风险口径profile落地（task-97；riskpolicy-r746）
 - `config/risk_policy_r746.json` + `src/risk_policy_profile.py` + `tests/test_risk_policy_profile.py` **73 passed**（29函数/73参数化）+ `reports/fusion/risk_policy_profile_r746.md`。
 - 7类rule全部`user_editable=true`/`all_user_tunable=true`；逐参数`param_sources`区分user_confirmed_2026-12-19 vs default_assumption（50cm、空包装、commons035默认等标注可调）。关键：case_006=normal；reagent近看缺失/破损/不可辨算、远距/柜内看不清→human_review、柜内清晰无标签瓶算；active_option=B、residual_heat_active_window_s=15（0–300）；food仅opened/consumed/exposed，试剂柜食品→reagent_management；puffy_bag_risk_type=container_bulging；R1 F_reagent_label_nonempty仅存在`deprecated_rules` status=deprecated_contradicts_user_2A，不可作risk_type。默认effective_policy_hash=b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e（sha256 canonical，不含时间戳/revision）。Override实测：set_param flammable_near_heat Residual window15→30→p2=30/p仍15/revision+1/user_modified=true/save-reload保留；hash e674ffa7...；PPE只需手套、006→risk示例/CLI可用。**wired_into_default_pipeline=false**；未接rules/A4 gate；15s窗口待状态机；不是验收/无自动确认验证。
+
+
+## 20:40–21:00 KimiCode真实EHS 45图7类风险AI视觉复核（task-99；kimicode-riskaudit-r746）
+- `kimi_risk_type_audit_r746.md/json`：覆盖**45/45图、315项类型判定**；真读5张contact sheets+39原图；按用户确认7条口径；**AI视觉复核，非人工金标/非验收**；未改CSV/默认/blind/gold；无训练。
+- **yes共19项/17图**：ppe_missing1、reagent_management8、flammable_near_heat5、food_or_drink3、spill_or_obstruction0、packaging_damage0、container_bulging2。重点图：热源/可燃物 #04,#10,#33,#34,#43；无标签/不可辨 #03,#06,#13,#33,#35,#36,#39,#45；食品 #18,#41,#42；严重变形 #27,#29。active_heat：yes5图、unclear6、no34。
+- **与A3热源差异**：#10/#33/#34 原active=false但Kimi见通电指示→yes；#08原true静帧保守unclear；#04热源字段空白、#20 heat=0但见高温设备线索。**#21/#44有纸箱通道/出口阻挡但无液体泄漏，严格5A未判yes→建议增加纯obstruction类别/口径（用户可调）**。
+- 用途：首份真实EHS多风险类型AI复核，可用于A4/端到端覆盖、下一轮补标/复核与policy gate校准；不得当gold/验收；原A3 CSV未改（GT243）。
