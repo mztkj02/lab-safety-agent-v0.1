@@ -172,3 +172,5 @@
 - **22:35 Kimi结构化A4字段**：20槽/15帧；risk2/human9/no_risk9；93字段全证据、13null；Lead重放gate 20/20一致，pos_a4 1risk/4human/2no_risk；结构化证据解决映射瓶颈但pos_a4仅1/4自动risk、纯阻挡仍human；非gold/非验收。
 
 - **00:35 对象GT v3 AI弱框**：17图53确认+32 AI估计missing=85；AI high13/med11/low8；yes22/unclear10；10个需复核；35个IoU>0.05重叠对；仅弱监督/非人工GT/非验收；v2/CSV未改。
+
+- **00:45 blind_v2 Kimi A/B**：A 35图 yes4/partial10/no21；B 35图 yes5/partial17/no13；合计yes9/partial27/no34，与provisional一致14/70(20%)→provisional模型标签偏松，不可当gold；AI非人工/非验收/未改snapshot；C 28/34进行中。

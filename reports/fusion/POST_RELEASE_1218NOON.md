@@ -567,3 +567,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - AI估计框质量：high13/med11/low8；container_certainty yes22/unclear10；**需人工/独立复核10个**（low或unclear）：#41 AI-M1、#37 AI-M3/M4、#40 AI-M1/M2、#01 AI-M4/M6、#39 AI-M5、#17 AI-M1/M5。质量层：confirmed53 / ai_high_yes13 / ai_med_yes9 / ai_needs_human_review10。
 - 重叠诊断IoU>0.05共35对（仅提示，不自动合并/删除；含confirmed-confirmed与AI-confirmed投影重叠如#22 AI-M1 vs 确认3 IoU.226、#36 AI-M4 vs 确认1 .136；可能前后遮挡/重复需复核）。
 - 用法：confirmed_only=17图/53框（仍含Kimi确认17、V2提案接受循环、非随机，仅dev）；ai_box_complete=17图/85框**仅弱预训练/候选生成/补标候选**；**禁止称人工GT、禁止独立test/mAP≥90%/漏报<10%验收**；32 AI框需人工或独立复核，尤其10个low/unclear；不改gold/blind/source auth/非验收。
+
+
+## 00:20–00:45 KimiCode blind_v2 provisional-only AI复核 A/B（task-114/115；104条第0–69）
+- `kimi_blindv2_provisional_review_r750_partA.json/.md`（35图，bv2_0002–0053，逐张read_image）：**yes4/partial10/no21**；risk_type counts reagent5, flammable_near_heat2, food2, spill5；与provisional状态一致6/35、冲突29。明确yes：bv2_0002暴露食物、bv2_0016干燥箱近纸箱（Kimi判flammable_near_heat，provisional为spill）、bv2_0024地面积液、bv2_0049无标签液体容器；灰区如bv2_0013/0020/0021/0053液体vs旧渍、bv2_0018热源活性/易燃不明、0038/0050远距标签不可核。
+- `partB.json/.md`（35图，bv2_0054–0096）：**yes5/partial17/no13**；risk_type reagent7, spill16；与provisional一致8/35、不一致27。
+- A+B合计70图：**yes9/partial27/no34**；与provisional状态一致14/70（20%）——**provisional模型标签明显偏松；不能当gold/验收**。均为Kimi AI内部复核，非人工金标/非gold/不改snapshot/授权状态（source auth pending/is_gold=false）。
+- C组（bv2_0097–0140? 34条）仍在写（暂28条，缺bv2_0141–0147中6条）未提交；待完成后合并分析。
