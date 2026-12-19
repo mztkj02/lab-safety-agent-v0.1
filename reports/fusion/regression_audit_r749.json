@@ -1,0 +1,854 @@
+{
+  "schema": "regression_audit_r749/v1",
+  "task_id": "task-109",
+  "auditor": "regression-r749",
+  "generated_at": "2026-12-19T22:18:19+08:00",
+  "workspace": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+  "branch": "1218noon",
+  "verdict": {
+    "status": "PASS (regression tests only)",
+    "working_tree_latest": "2178 passed, 2 skipped, 2 xfailed, 0 failed, 0 error (HEAD 79896c7)",
+    "clean_worktree_latest": "2177 passed, 3 skipped, 2 xfailed, 0 failed, 0 error (HEAD 79896c7)",
+    "delta": "clean vs working: +1 skip (tests/test_benchmark_streaming.py:37 local yolo11n.pt unavailable in clean checkout); pass/skip/xfail totals reconcile to 2182 collected in both.",
+    "scope_limit": "tests pass != model accuracy / safety acceptance / field validation"
+  },
+  "audit_window": "2026-12-19T21:49+08:00 .. generated_at (see generated_at)",
+  "head_timeline": [
+    {
+      "head": "834143dba3ebb8846130ed0368bccdf363e59f09",
+      "note": "HEAD at audit start and first full working-tree + clean-worktree runs (2165 collected, no heatstate yet)."
+    },
+    {
+      "head": "23881d281d5387ac312821a38e9405a0bc521296",
+      "note": "HEAD advanced mid-audit when Kimi5 weak-bbox reports were committed; diff 834143d..23881d2 = 6 report-only files (+330/-1), zero src/tests/scripts/configs changes. Clean worktree rerun at this HEAD gave same counts."
+    },
+    {
+      "head": "79896c7accc782e54fc8eaaab722ad211e2d5ccc",
+      "note": "HEAD advanced mid-audit when heatstate was committed (src/heat_activity_state.py +204, tests/test_heat_activity_state.py +187/17 tests, 4 report files). Latest working-tree rerun and final clean-worktree rerun both at this HEAD."
+    }
+  ],
+  "git_log_oneline_8_at_audit_start": [
+    "834143d Add KimiCode AI weak bboxes for 13 missing human-confirmed containers (not human GT)",
+    "fc01db9 Fix per-tag frame rollup in policy-gate-on-A4 adapter and regenerate outputs/docs",
+    "4c8306d Add object GT v2 (17 imgs/GT85), GT243 scene metrics, and policy gate adapter on A4 (20/22 Kimi agreement)",
+    "ef9f740 Update docs for AI risk labels v1; inspect gt243/objectGT outputs",
+    "909f1f5 Add structured AI risk labels v1 from Kimi 45-image audit (AI not gold) and review list",
+    "71f1e39 Add heat specialist round2 negative result and executable shadow risk policy gate (57 tests)",
+    "a8239da Add KimiCode normal30 policy review under user definitions (4 true/12 false/6 human; AI not gold)",
+    "95adb5b Add KimiCode 45-image 7-risk-type visual audit (19 yes/17 images; AI not gold) and docs"
+  ],
+  "git_log_oneline_8_at_end": [
+    "79896c7 Add user-3B 15s residual active-heat state machine (17 tests) and policy-gate integration",
+    "23881d2 Add KimiCode AI weak bboxes for 19 missing Kimi-reviewed containers (not human GT)",
+    "834143d Add KimiCode AI weak bboxes for 13 missing human-confirmed containers (not human GT)",
+    "fc01db9 Fix per-tag frame rollup in policy-gate-on-A4 adapter and regenerate outputs/docs",
+    "4c8306d Add object GT v2 (17 imgs/GT85), GT243 scene metrics, and policy gate adapter on A4 (20/22 Kimi agreement)",
+    "ef9f740 Update docs for AI risk labels v1; inspect gt243/objectGT outputs",
+    "909f1f5 Add structured AI risk labels v1 from Kimi 45-image audit (AI not gold) and review list",
+    "71f1e39 Add heat specialist round2 negative result and executable shadow risk policy gate (57 tests)"
+  ],
+  "working_tree": {
+    "cwd": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+    "initial_run": {
+      "head_at_launch": "834143dba3ebb8846130ed0368bccdf363e59f09",
+      "command": ".venv\\Scripts\\python.exe -m pytest -q",
+      "exit_code": 0,
+      "wall_seconds": 46.53,
+      "pytest_seconds": 44.88,
+      "summary": "2161 passed, 2 skipped, 2 xfailed, 3 warnings in 44.88s",
+      "counts": {
+        "passed": 2161,
+        "skipped": 2,
+        "xfailed": 2,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 3,
+        "collected": 2165
+      },
+      "finished_at": "2026-12-19T21:58:01.864+08:00",
+      "log": "tmp\\wt_pytest.txt"
+    },
+    "initial_run_rerun": {
+      "head_at_launch": "834143dba3ebb8846130ed0368bccdf363e59f09",
+      "command": ".venv\\Scripts\\python.exe -m pytest -q -rs",
+      "exit_code": 0,
+      "wall_seconds": 36.22,
+      "pytest_seconds": 34.88,
+      "summary": "2161 passed, 2 skipped, 2 xfailed, 3 warnings in 34.88s",
+      "counts": {
+        "passed": 2161,
+        "skipped": 2,
+        "xfailed": 2,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 3,
+        "collected": 2165
+      },
+      "log": "tmp\\wt_pytest_rs.txt"
+    },
+    "latest_head_run": {
+      "head_at_launch": "79896c7accc782e54fc8eaaab722ad211e2d5ccc",
+      "command": ".venv\\Scripts\\python.exe -m pytest -q -rs",
+      "exit_code": 0,
+      "wall_seconds": 44.45,
+      "pytest_seconds": 42.8,
+      "summary": "2178 passed, 2 skipped, 2 xfailed, 3 warnings in 42.80s",
+      "counts": {
+        "passed": 2178,
+        "skipped": 2,
+        "xfailed": 2,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 3,
+        "collected": 2182
+      },
+      "finished_at": "2026-12-19T22:09:17.458+08:00",
+      "log": "tmp\\wt2_pytest_rs.txt",
+      "note": "Includes tests/test_heat_activity_state.py (17 tests, committed as 79896c7 while heatstate was in flight); does not include the earlier 834143d baseline separately because 834143d and 23881d2 runs already cover it."
+    },
+    "note": "Initial run executed while HEAD was 834143d and while heatstate files did not yet exist (2165 collected). 834143d->23881d2 is report-only, so initial result applies to 23881d2 code/tests. Latest rerun at 79896c7 includes the 17 heatstate tests; total 2178+2+2=2182 collected."
+  },
+  "clean_worktree": {
+    "path": "D:\\XHHinfo\\tmp\\regression_audit_r749\\wt",
+    "creation_command": "git -C <workspace> -c advice.detachedHead=false worktree add --detach <path> <HEAD>",
+    "note": "Detached temp worktree; PYTHONPATH pointed at worktree; main .venv interpreter used; initially created at 834143d, later recreated at 79896c7 (latest HEAD). Removed safely after audit.",
+    "initial_at_834143d": {
+      "head": "834143dba3ebb8846130ed0368bccdf363e59f09",
+      "command": "$env:PYTHONPATH='<tmp>\\wt'; .venv\\Scripts\\python.exe -m pytest -q",
+      "interpreter": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\.venv\\Scripts\\python.exe",
+      "exit_code": 0,
+      "wall_seconds": 37.99,
+      "pytest_seconds": 36.17,
+      "summary": "2160 passed, 3 skipped, 2 xfailed, 3 warnings in 36.17s",
+      "counts": {
+        "passed": 2160,
+        "skipped": 3,
+        "xfailed": 2,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 3,
+        "collected": 2165
+      },
+      "finished_at": "2026-12-19T21:58:29.468+08:00",
+      "log": "tmp\\clean_pytest.txt"
+    },
+    "initial_rerun_at_834143d": {
+      "head": "834143dba3ebb8846130ed0368bccdf363e59f09",
+      "command": "$env:PYTHONPATH='<tmp>\\wt'; .venv\\Scripts\\python.exe -m pytest -q -rs",
+      "exit_code": 0,
+      "wall_seconds": 35.87,
+      "pytest_seconds": 34.46,
+      "summary": "2160 passed, 3 skipped, 2 xfailed, 3 warnings in 34.46s",
+      "counts": {
+        "passed": 2160,
+        "skipped": 3,
+        "xfailed": 2,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 3,
+        "collected": 2165
+      },
+      "log": "tmp\\clean_pytest_rs.txt"
+    },
+    "rerun_at_23881d2": {
+      "head": "23881d281d5387ac312821a38e9405a0bc521296",
+      "command": "$env:PYTHONPATH='<tmp>\\wt'; .venv\\Scripts\\python.exe -m pytest -q -rs",
+      "exit_code": 0,
+      "wall_seconds": 34.73,
+      "pytest_seconds": 33.39,
+      "summary": "2160 passed, 3 skipped, 2 xfailed, 3 warnings in 33.39s",
+      "counts": {
+        "passed": 2160,
+        "skipped": 3,
+        "xfailed": 2,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 3,
+        "collected": 2165
+      },
+      "finished_at": "2026-12-19T22:01:20.885+08:00",
+      "log": "tmp\\clean2_pytest_rs.txt"
+    },
+    "latest_at_79896c7": {
+      "head": "79896c7accc782e54fc8eaaab722ad211e2d5ccc",
+      "command": "$env:PYTHONPATH='<tmp>\\wt'; .venv\\Scripts\\python.exe -m pytest -q -rs",
+      "exit_code": 0,
+      "wall_seconds": 41.52,
+      "pytest_seconds": 39.67,
+      "summary": "2177 passed, 3 skipped, 2 xfailed, 3 warnings in 39.67s",
+      "counts": {
+        "passed": 2177,
+        "skipped": 3,
+        "xfailed": 2,
+        "failed": 0,
+        "errors": 0,
+        "warnings": 3,
+        "collected": 2182
+      },
+      "finished_at": "2026-12-19T22:11:27.600+08:00",
+      "log": "tmp\\clean3_pytest_rs.txt"
+    },
+    "delta_vs_working": {
+      "initial": "work: 2161 passed / 2 skipped; clean: 2160 passed / 3 skipped; same 2 xfailed, 3 warnings, 0 failed/error. Extra clean skip = tests/test_benchmark_streaming.py:37 'local yolo11n.pt is unavailable' (ignored model absent in clean checkout). 2160+3+2=2165 = 2161+2+2.",
+      "latest": "work: 2178 passed / 2 skipped; clean: 2177 passed / 3 skipped; same 2 xfailed, 3 warnings, 0 failed/error. Both latest runs include the 17 heatstate tests; clean loses exactly the one yolo11n.pt test: 2178-1=2177 passed, 2+1=3 skipped, 2177+3+2=2182=2178+2+2."
+    },
+    "cleanliness_observations": [
+      "Initial/earlier worktree at 834143d/23881d2: git status showed 35 tracked .py files as M, all CRLF-only; `git diff --ignore-cr-at-eol --numstat` was empty (0 lines) => no content difference, only line-ending conversion under global core.autocrlf=true.",
+      "Fresh worktree at 79896c7: git status --porcelain = 0 entries, `git diff --ignore-cr-at-eol --numstat` = 0 lines; tracked worktree content matched HEAD modulo CRLF.",
+      "No untracked files existed in clean checkouts (by construction); ignored models/data absent, which explains the one extra skip."
+    ],
+    "cleanup": {
+      "paths_removed": [
+        "D:\\XHHinfo\\tmp\\regression_audit_r749\\wt",
+        "D:\\XHHinfo\\tmp\\regression_audit_r749\\rollback_wt"
+      ],
+      "commands": [
+        "git -C <ws> worktree remove --force D:\\XHHinfo\\tmp\\regression_audit_r749\\wt",
+        "git -C <ws> worktree remove --force D:\\XHHinfo\\tmp\\regression_audit_r749\\rollback_wt",
+        "git -C <ws> worktree prune"
+      ],
+      "result": "both remove commands exit 0, paths no longer exist; final `git worktree list` shows only main workspace 79896c7 [1218noon] and pre-existing D:/XHHinfo/tmp/lab-v013-core 30c1e9e (detached)."
+    }
+  },
+  "new_tests_and_behavior": {
+    "new_test_files": [
+      {
+        "file": "tests/test_risk_policy_profile.py",
+        "collected": 73,
+        "last_commit": "ff85e15",
+        "commit_subject": "Add user-tunable risk policy profile (7 rules, 73 tests, 15s active window) and docs",
+        "status": "present at 43d7a48? no; added before 834143d; all passed"
+      },
+      {
+        "file": "tests/test_risk_policy_gate.py",
+        "collected": 57,
+        "last_commit": "71f1e39",
+        "commit_subject": "Add heat specialist round2 negative result and executable shadow risk policy gate (57 tests)",
+        "status": "present at 43d7a48? no; added before 834143d; all passed"
+      },
+      {
+        "file": "tests/test_record_heat_annotations.py",
+        "collected": 57,
+        "last_commit": "a137243",
+        "commit_subject": "Recover batch: heat ingest 57 tests, missing-box coverage negative, heat pilot aborted, risk definitions proposal",
+        "status": "present at 43d7a48? no; added before 834143d; all passed"
+      },
+      {
+        "file": "tests/test_autonomous_risk_shadow.py",
+        "collected": 43,
+        "last_commit": "8f56dd3",
+        "commit_subject": "Add end-to-end autonomous risk shadow orchestrator, 43 tests, replay demo and report",
+        "status": "present at 43d7a48? no; added before 834143d; all passed"
+      },
+      {
+        "file": "tests/test_heat_activity_state.py",
+        "collected": 17,
+        "last_commit": "79896c7",
+        "commit_subject": "Add user-3B 15s residual active-heat state machine (17 tests) and policy-gate integration",
+        "status": "appeared mid-audit as untracked; committed mid-audit; not in initial 2161/test total; included in latest 79896c7 working-tree run (2178 passed) and clean run (2177 passed)"
+      }
+    ],
+    "associated_new_src_files": [
+      "src/risk_policy_profile.py (ff85e15)",
+      "src/risk_policy_gate.py (71f1e39)",
+      "src/autonomous_risk_shadow.py (8f56dd3)",
+      "src/heat_activity_state.py (79896c7)"
+    ],
+    "existing_bbox_tests_also_in_targeted_subset": [
+      {
+        "file": "tests/test_record_bbox_confirmations.py",
+        "collected": 13
+      },
+      {
+        "file": "tests/test_lab_items_bbox_fail_closed.py",
+        "collected": 7
+      }
+    ],
+    "targeted_subset_run": {
+      "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_risk_policy_profile.py tests/test_risk_policy_gate.py tests/test_record_heat_annotations.py tests/test_autonomous_risk_shadow.py tests/test_record_bbox_confirmations.py tests/test_lab_items_bbox_fail_closed.py",
+      "exit_code": 0,
+      "wall_seconds": 3.25,
+      "pytest_seconds": 2.15,
+      "summary": "250 passed in 2.15s",
+      "log": "tmp\\new_tests_subset.txt"
+    },
+    "collected_total_evolution": {
+      "43d7a48": 1935,
+      "23881d2": 2165,
+      "79896c7": 2182,
+      "delta_43d7a48_to_79896c7": 247,
+      "breakdown": "230 in four new test files added before 834143d (73+57+57+43) + 17 in tests/test_heat_activity_state.py added at 79896c7 = 247"
+    },
+    "assessment": "All 247 added tests are collected and pass in the latest working-tree rerun; the 230 earlier-added tests also all pass at 834143d/23881d2 (none skipped/xfailed). The only skips/xfails are the environment symlink skips and the 2 pre-existing strict xfails in tests/test_combined_expert_audit.py (file not changed by 43d7a48..HEAD diff), so no regression of existing behavior is observed."
+  },
+  "rollback_checks": {
+    "commit_object_checks": [
+      {
+        "short": "b5dcab7",
+        "full": "b5dcab76d22e9aa06e54c9a12840e8d43a66a4dc",
+        "type": "commit",
+        "tree": "faa56fc27b1102b83632f5902a6016d6836f49aa",
+        "tree_type": "tree",
+        "commit_time": "2026-12-19 13:44:02 +0800",
+        "subject": "Add guard confidence and abstention reporting replay prototype with tests",
+        "ancestor_of_HEAD": true,
+        "branch_contains": [
+          "1218noon"
+        ]
+      },
+      {
+        "short": "e0f8757",
+        "full": "e0f87573131be68868d1b586778129481ebd1eb5",
+        "type": "commit",
+        "tree": "c550a9ba9953cfb591735dd12049b896726854e8",
+        "tree_type": "tree",
+        "commit_time": "2026-12-19 15:37:59 +0800",
+        "subject": "Add distilled student confidence sweep: best F1 still below COCO-s baseline",
+        "ancestor_of_HEAD": true,
+        "branch_contains": [
+          "1218noon"
+        ]
+      },
+      {
+        "short": "43d7a48",
+        "full": "43d7a48aaf5f03950e036bedafa136414642661b",
+        "type": "commit",
+        "tree": "1241001e95f930b6a170a4c19c46d3088ca6ce90",
+        "tree_type": "tree",
+        "commit_time": "2026-12-19 18:52:53 +0800",
+        "subject": "Add object-level human GT v1, GT245 eval, and dual-path async prototype results",
+        "ancestor_of_HEAD": true,
+        "branch_contains": [
+          "1218noon"
+        ]
+      },
+      {
+        "short": "834143d",
+        "full": "834143dba3ebb8846130ed0368bccdf363e59f09",
+        "type": "commit",
+        "tree": "26bc006147be468836235a7ea6a41d0ac6414f6f",
+        "tree_type": "tree",
+        "commit_time": "2026-12-19 21:53:51 +0800",
+        "subject": "Add KimiCode AI weak bboxes for 13 missing human-confirmed containers (not human GT)",
+        "ancestor_of_HEAD": true,
+        "branch_contains": [
+          "1218noon"
+        ]
+      },
+      {
+        "short": "23881d2",
+        "full": "23881d281d5387ac312821a38e9405a0bc521296",
+        "type": "commit",
+        "tree": "fcb799d20e998680c22b17117f9248cea405767e",
+        "tree_type": "tree",
+        "commit_time": "2026-12-19 21:58:19 +0800",
+        "subject": "Add KimiCode AI weak bboxes for 19 missing Kimi-reviewed containers (not human GT)",
+        "ancestor_of_HEAD": true,
+        "branch_contains": [
+          "1218noon"
+        ]
+      },
+      {
+        "short": "79896c7",
+        "full": "79896c7accc782e54fc8eaaab722ad211e2d5ccc",
+        "type": "commit",
+        "tree": "968168b62a5a0fd5003818cc1aaaace12c244f75",
+        "tree_type": "tree",
+        "commit_time": "2026-12-19 22:08:54 +0800",
+        "subject": "Add user-3B 15s residual active-heat state machine (17 tests) and policy-gate integration",
+        "ancestor_of_HEAD": true,
+        "branch_contains": [
+          "1218noon"
+        ]
+      }
+    ],
+    "ancestry": "git merge-base --is-ancestor <c> HEAD returned true for b5dcab7, e0f8757 and 43d7a48; git branch -a --contains <c> shows * 1218noon for each. They are ancestors of HEAD 79896c7.",
+    "rollback_worktree": {
+      "path": "D:\\XHHinfo\\tmp\\regression_audit_r749\\rollback_wt",
+      "head": "43d7a48aaf5f03950e036bedafa136414642661b",
+      "command": "git -C <ws> -c advice.detachedHead=false worktree add --detach <path> 43d7a48",
+      "removed": true
+    },
+    "smoke_tests_at_43d7a48": {
+      "command": "$env:PYTHONPATH='<rb>'; .venv\\Scripts\\python.exe -m pytest -q tests/test_repo_sanity.py tests/test_reagent_storage_rules.py tests/test_safety_agent.py",
+      "exit_code": 0,
+      "wall_seconds": 6.12,
+      "pytest_seconds": 5.03,
+      "summary": "73 passed in 5.03s"
+    },
+    "baseline_collect_at_43d7a48": {
+      "command": ".venv\\Scripts\\python.exe -m pytest --collect-only -q",
+      "exit_code": 0,
+      "wall_seconds": 6.93,
+      "pytest_seconds": 5.96,
+      "summary": "1935 tests collected in 5.96s"
+    },
+    "file_restore_roundtrip": {
+      "script": "tmp\\roundtrip_check.py",
+      "in_worktree": "D:\\XHHinfo\\tmp\\regression_audit_r749\\rollback_wt (disposable, based at 43d7a48)",
+      "file": "src/risk_policy_profile.py",
+      "steps_results": [
+        "at_43d7a48_file_exists=False (file was added later, at ff85e15)",
+        "git checkout 23881d2 -- src/risk_policy_profile.py -> returncode 0; file exists; content normalized (CRLF->LF) sha256 prefix 0e886a6c8b7ee7bf == blob at 23881d2 prefix 0e886a6c8b7ee7bf; match=True",
+        "git rm -f --quiet src/risk_policy_profile.py -> returncode 0; exists after rm=False; tracked_after_rm=''; cached diff for path empty=True",
+        "rollback worktree status after roundtrip: 35 M (same count as at creation; checkout CRLF artifact), no new content edits for this path"
+      ]
+    },
+    "note": "b5dcab7 and e0f8757 have identical src/ to 43d7a48; 43d7a48..HEAD src adds 3 new modules only (autonomous_risk_shadow.py, risk_policy_gate.py, risk_policy_profile.py). Rollback was exercised on disposable worktrees only; main was not checked out/reset/cleaned."
+  },
+  "snapshots_v2_0_to_v2_3": {
+    "location": "reports\\real_ehs_blind_v2_snapshots",
+    "tracked_files_count": 21,
+    "snapshots": [
+      {
+        "dir": "v20261219_provisional_human_override",
+        "manifest_version": "2026-12-19.1",
+        "snapshot_id": "blind_v2_v20261219_provisional_human_override",
+        "created_at": "2026-12-19T13:13:34+08:00",
+        "labels_rows": 147,
+        "sha256_entries": 4,
+        "sha256_all_ok_main": true,
+        "is_gold": false,
+        "blind_metric_eligible": false
+      },
+      {
+        "dir": "v20261219_provisional_human_override_r2",
+        "manifest_version": "2026-12-19.2",
+        "snapshot_id": "blind_v2_v20261219_provisional_human_override_r2",
+        "created_at": "2026-12-19T17:13:54+08:00",
+        "labels_rows": 147,
+        "sha256_entries": 4,
+        "sha256_all_ok_main": true,
+        "is_gold": false,
+        "blind_metric_eligible": false
+      },
+      {
+        "dir": "v20261219_provisional_human_override_r3",
+        "manifest_version": "2026-12-19.3",
+        "snapshot_id": "blind_v2_v20261219_provisional_human_override_r3",
+        "created_at": "2026-12-19T17:27:49+08:00",
+        "labels_rows": 147,
+        "sha256_entries": 4,
+        "sha256_all_ok_main": true,
+        "is_gold": false,
+        "blind_metric_eligible": false
+      },
+      {
+        "dir": "v20261219_provisional_human_override_r4",
+        "manifest_version": "2026-12-19.4",
+        "snapshot_id": "blind_v2_v20261219_provisional_human_override_r4",
+        "created_at": "2026-12-19T17:40:58+08:00",
+        "labels_rows": 147,
+        "sha256_entries": 4,
+        "sha256_all_ok_main": true,
+        "is_gold": false,
+        "blind_metric_eligible": false
+      }
+    ],
+    "errata": {
+      "path": "reports\\real_ehs_blind_v2_snapshots\\ERRATA_v2.2_v2.3.md",
+      "present": true,
+      "explicit_mapping": {
+        "v2.2": "v20261219_provisional_human_override_r3 (data/hash correct per ERRATA; README/AUTH/manifest old wording lags)",
+        "v2.3": "v20261219_provisional_human_override_r4 (corrected; recommended latest internal non-gold snapshot; data same as r3)"
+      },
+      "retained": [
+        "v2.0",
+        "v2.1",
+        "r2",
+        "r3"
+      ],
+      "note": "All four directories exist (base + r2 + r3 + r4), each with AUTHORIZATION_DECISION.md, README.md, SHA256SUMS.txt, snapshot_labels.csv, snapshot_manifest.json; manifests identify versions 2026-12-19.1..4 and say is_gold=false, blind_metric_eligible=false. ERRATA explicitly maps r3=v2.2 and r4=v2.3 and says old v2.0/v2.1/r2/r3 are retained; the exact base/r2 => v2.0/v2.1 naming is by ordering (manifest version fields are authoritative)."
+    },
+    "main_worktree_checksum_verification": "All 4 snapshots x 4 SHA256SUMS entries = 16/16 match in the authoritative main worktree (md/csv are CRLF there and hashes were computed over those bytes). 147 label rows each.",
+    "clean_worktree_checksum_check": {
+      "checked_at_head": "79896c7 (fresh clean worktree, before removal)",
+      "manifests_present": true,
+      "rows": 147,
+      "sha_ok": false,
+      "failed_files_per_snapshot": [
+        "AUTHORIZATION_DECISION.md",
+        "README.md",
+        "snapshot_labels.csv"
+      ],
+      "failed_total": "12 of 16 SHA256SUMS entries; snapshot_manifest.json entries pass",
+      "reason": "Main working-tree bytes of these md/csv files are CRLF and match SHA256SUMS; a clean checkout writes LF (gitattributes `*.md/csv text eol=lf`), so SHA-256 differs. Byte compare shows only CRLF vs LF (e.g. base snapshot_labels.csv: main 87068 bytes/148 CRLF, clean 86920 bytes/0 CRLF; expected sha 2b70cf50c72a..., main ok, clean 60d6af368027...). No content difference after CRLF->LF.",
+      "implication": "Snapshot SHA256SUMS is not reproducible on a clean checkout as currently committed. Main workspace verification passes; if portability is required, Lead should regenerate/annotate hashes over normalized bytes or verify in the authoritative worktree. No snapshot files were modified by this audit."
+    }
+  },
+  "uncommitted_work": {
+    "pre_report_status_snapshot_at": "2026-12-19T22:12:25+08:00",
+    "head_at_snapshot": "79896c7accc782e54fc8eaaab722ad211e2d5ccc",
+    "total_entries": 959,
+    "by_code": {
+      " M": 355,
+      "??": 604
+    },
+    "modified_by_top": {
+      "reports": 354,
+      "scripts": 1
+    },
+    "untracked_by_top": {
+      "data": 18,
+      "reports": 583,
+      "scripts": 1,
+      "tmp_chemist_eye_5": 1,
+      "tmp_ds_lowap_a": 1
+    },
+    "no_staged_deleted_renamed": "status only shows ' M' and '??' (no A/D/R/MM entries)",
+    "reports_fusion": {
+      "modified_count": 5,
+      "modified": [
+        "reports/fusion/isfire_prep_r744.json",
+        "reports/fusion/isfire_prep_r744.md",
+        "reports/fusion/labscope_video_smoke.json",
+        "reports/fusion/labscope_video_smoke.md",
+        "reports/fusion/shelf_audit_ui.md"
+      ],
+      "untracked_count": 13,
+      "untracked": [
+        "reports/fusion/bbox_reply_audit_r741.md",
+        "reports/fusion/gui_usability_behavior_stdout.log",
+        "reports/fusion/gui_usability_mobile_probe.json",
+        "reports/fusion/gui_usability_mobile_probe.mjs",
+        "reports/fusion/gui_usability_mobile_probe_stdout.log",
+        "reports/fusion/gui_usability_mobile_shot.mjs",
+        "reports/fusion/gui_usability_mobile_stdout.log",
+        "reports/fusion/gui_usability_probe.py",
+        "reports/fusion/gui_usability_pytest.log",
+        "reports/fusion/gui_usability_result_390.png",
+        "reports/fusion/gui_usability_settings_390.png",
+        "reports/fusion/gui_usability_settings_probe.json",
+        "reports/fusion/gui_usability_video_stdout.log"
+      ]
+    },
+    "scripts": {
+      "modified": [
+        "scripts/isfire_prep_r744.py"
+      ],
+      "untracked": [
+        "scripts/heat_specialist_pilot_r744.py"
+      ]
+    },
+    "src": {
+      "modified": [],
+      "untracked": []
+    },
+    "tests": {
+      "modified": [],
+      "untracked": []
+    },
+    "configs": {
+      "modified": [],
+      "untracked": []
+    },
+    "docs": {
+      "modified": [],
+      "untracked": []
+    },
+    "untracked_reports_top_groups": [
+      [
+        "reports/targeted_data",
+        249
+      ],
+      [
+        "reports/risk_parallel",
+        115
+      ],
+      [
+        "reports/commons_lab_candidates",
+        30
+      ],
+      [
+        "reports/chemeq25_v3",
+        24
+      ],
+      [
+        "reports/data_integrity",
+        20
+      ],
+      [
+        "reports/rfdetr_ab",
+        19
+      ],
+      [
+        "reports/flammable_recall",
+        14
+      ],
+      [
+        "reports/fusion",
+        13
+      ],
+      [
+        "reports/commons_lab_risk_candidates",
+        11
+      ],
+      [
+        "reports/streaming",
+        10
+      ],
+      [
+        "reports/combined_expert_audit",
+        5
+      ],
+      [
+        "reports/recall_boost",
+        5
+      ],
+      [
+        "reports/tracking_smoke",
+        5
+      ],
+      [
+        "reports/acceptance",
+        4
+      ],
+      [
+        "reports/chemeq25_risk_consumption",
+        3
+      ],
+      [
+        "reports/defense",
+        3
+      ],
+      [
+        "reports/final_risk_eval_release2",
+        3
+      ],
+      [
+        "reports/real_ehs_blind_v2_adjudication",
+        3
+      ],
+      [
+        "reports/lab_yolo_final",
+        2
+      ],
+      [
+        "reports/safety_test",
+        2
+      ]
+    ],
+    "untracked_data_groups": [
+      [
+        "data/synthetic_risk_round2",
+        6
+      ],
+      [
+        "data/augmentation_candidates",
+        2
+      ],
+      [
+        "data/chemeq25",
+        1
+      ],
+      [
+        "data/chemeq25_clean",
+        1
+      ],
+      [
+        "data/chemeq25_v3_clean",
+        1
+      ],
+      [
+        "data/chemeq25_v3_clean_test_nodup",
+        1
+      ],
+      [
+        "data/commons_lab_candidates",
+        1
+      ],
+      [
+        "data/commons_lab_incident_candidates",
+        1
+      ],
+      [
+        "data/commons_lab_risk_candidates",
+        1
+      ],
+      [
+        "data/ctg2",
+        1
+      ],
+      [
+        "data/real_ehs_blind_v2_candidates",
+        1
+      ],
+      [
+        "data/targeted_candidates",
+        1
+      ]
+    ],
+    "key_newest": [
+      {
+        "status": "M",
+        "path": "reports/fusion/isfire_prep_r744.json",
+        "mtime": "2026-12-19T20:13:41+08:00",
+        "bytes": 469425
+      },
+      {
+        "status": "M",
+        "path": "reports/fusion/isfire_prep_r744.md",
+        "mtime": "2026-12-19T20:13:41+08:00",
+        "bytes": 24530
+      },
+      {
+        "status": "M",
+        "path": "scripts/isfire_prep_r744.py",
+        "mtime": "2026-12-19T20:12:17+08:00",
+        "bytes": 82772
+      },
+      {
+        "status": "??",
+        "path": "scripts/heat_specialist_pilot_r744.py",
+        "mtime": "2026-12-19T19:30:39+08:00",
+        "bytes": 73440
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/bbox_reply_audit_r741.md",
+        "mtime": "2026-12-19T17:37:45+08:00",
+        "bytes": 24051
+      },
+      {
+        "status": "M",
+        "path": "reports/fusion/labscope_video_smoke.json",
+        "mtime": "2026-12-19T00:53:59+08:00",
+        "bytes": 1802
+      },
+      {
+        "status": "M",
+        "path": "reports/fusion/labscope_video_smoke.md",
+        "mtime": "2026-12-19T00:53:59+08:00",
+        "bytes": 1279
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_settings_390.png",
+        "mtime": "2026-12-18T23:45:44+08:00",
+        "bytes": 36862
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_result_390.png",
+        "mtime": "2026-12-18T23:45:43+08:00",
+        "bytes": 84833
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_mobile_shot.mjs",
+        "mtime": "2026-12-18T23:45:30+08:00",
+        "bytes": 3712
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_mobile_probe.json",
+        "mtime": "2026-12-18T23:44:51+08:00",
+        "bytes": 6534
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_mobile_probe_stdout.log",
+        "mtime": "2026-12-18T23:44:51+08:00",
+        "bytes": 12496
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_mobile_probe.mjs",
+        "mtime": "2026-12-18T23:44:40+08:00",
+        "bytes": 3924
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_settings_probe.json",
+        "mtime": "2026-12-18T23:43:52+08:00",
+        "bytes": 4399
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_probe.py",
+        "mtime": "2026-12-18T23:43:39+08:00",
+        "bytes": 9011
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_mobile_stdout.log",
+        "mtime": "2026-12-18T23:41:28+08:00",
+        "bytes": 226
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_video_stdout.log",
+        "mtime": "2026-12-18T23:36:45+08:00",
+        "bytes": 3748
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_behavior_stdout.log",
+        "mtime": "2026-12-18T23:36:29+08:00",
+        "bytes": 3772
+      },
+      {
+        "status": "??",
+        "path": "reports/fusion/gui_usability_pytest.log",
+        "mtime": "2026-12-18T23:36:08+08:00",
+        "bytes": 204
+      },
+      {
+        "status": "M",
+        "path": "reports/fusion/shelf_audit_ui.md",
+        "mtime": "2026-12-18T23:02:34+08:00",
+        "bytes": 2109
+      }
+    ],
+    "notes": [
+      "Final pre-report snapshot 2026-12-19T22:12:25+08:00 at HEAD 79896c7: 355 modified (354 reports + 1 scripts; 0 in src/tests/configs/docs) and 604 untracked (reports 583, data 18, scripts 1, tmp_chemist_eye_5 1, tmp_ds_lowap_a 1). No untracked src/tests at this snapshot because heatstate files were committed in 79896c7.",
+      "Earlier snapshots during the audit were 962 entries (355 M + 607 ??) at 21:57 and 959..960 entries while heatstate files were untracked/in-flight; the Kimi5 report files (3) were committed as 23881d2 and heatstate files (src + tests + report) committed as 79896c7 mid-audit.",
+      "Our own two report files (this .md/.json) were written after the 22:12:25 snapshot and add 2 untracked files; they are not included in the counts above.",
+      "All entries under src/tests/configs/docs are clean relative to HEAD 79896c7 (except none; scripts/isfire_prep_r744.py is the only non-report tracked modification)."
+    ],
+    "pending_for_lead_consideration": {
+      "likely_commit": [
+        "M scripts/isfire_prep_r744.py",
+        "M reports/fusion/isfire_prep_r744.json",
+        "M reports/fusion/isfire_prep_r744.md",
+        "?? scripts/heat_specialist_pilot_r744.py",
+        "?? reports/fusion/bbox_reply_audit_r741.md"
+      ],
+      "decide_selectively": [
+        "M reports/fusion/labscope_video_smoke.json/.md",
+        "M reports/fusion/shelf_audit_ui.md",
+        "?? reports/fusion/gui_usability_* (12 files: probe .py/.mjs, logs, json, 2 png; evidence of GUI usability probe)"
+      ],
+      "not_assessed_for_commit": [
+        "data/ untracked 18 top-level entries (generated data; likely not commit)",
+        "reports/ other 570 untracked entries across 44 groups incl. reports/targeted_data (249), risk_parallel (115), commons_lab_candidates (30), chemeq25_v3 (24); inspect before any bulk add",
+        "tmp_chemist_eye_5/ and tmp_ds_lowap_a/ untracked temp dirs"
+      ],
+      "auditor_action": "None committed, none staged, no code/test edits."
+    }
+  },
+  "limits": [
+    "Tests pass != model accuracy, safety acceptance, blind metric, or field validation. No model inference, accuracy evaluation, acceptance rerun, or blind eval was performed.",
+    "AI weak bboxes in the Kimi commits are not human GT; test pass does not validate bbox accuracy or annotation quality.",
+    "2 working-tree skips (tests/test_server_api.py symlink tests) are unexercised due to Windows symlink privilege (WinError 1314); clean checkout additionally skips tests/test_benchmark_streaming.py:37 because ignored yolo11n.pt is absent.",
+    "2 strict xfails are pre-existing known engineering bugs in tests/test_combined_expert_audit.py (error not cleared; hard override not applied on expert success path); they remain expected failures, not passes.",
+    "3 DeprecationWarnings for np.trapz in src/calibration.py:134; non-blocking.",
+    "Clean worktree test run uses the main .venv interpreter with PYTHONPATH pointing to the worktree; ignored models/data are absent there, so not a byte-for-byte replica of the working tree environment.",
+    "Snapshot SHA256SUMS checks pass in the main LF/CRLF working tree but fail on 12/16 md/csv entries in a clean LF checkout due to CRLF-vs-LF line endings (see snapshots section). No content was changed.",
+    "Repository state moved during the audit due to other agents (HEAD 834143d -> 23881d2 -> 79896c7; untracked heatstate files appeared then were committed). Results for the final 79896c7 HEAD are covered by latest working-tree rerun and final clean-worktree run; later writes by teammates are outside this snapshot.",
+    "Timings are machine-specific and vary with cache/concurrency (34-46s); counts stable per HEAD. No code fixes were attempted because no test failures occurred.",
+    "Rollback checks cover commit/tree object integrity, ancestry, checkout of 43d7a48, 73-test smoke, collect-only baseline, and one file-level restore roundtrip in a disposable worktree; they are not a full deployment rollback rehearsal."
+  ],
+  "artifacts_tmp": [
+    "wt_pytest.txt / wt_meta.txt (initial working-tree run)",
+    "wt_pytest_rs.txt / wt_rs_meta.txt (initial working-tree -rs rerun)",
+    "wt2_pytest_rs.txt / wt2_meta.txt (latest 79896c7 working-tree rerun incl. heatstate)",
+    "clean_pytest.txt / clean_meta.txt / clean_pytest_rs.txt / clean_rs_meta.txt (834143d clean)",
+    "clean2_pytest_rs.txt / clean2_meta.txt (23881d2 clean)",
+    "clean3_pytest_rs.txt / clean3_meta.txt (79896c7 clean, final)",
+    "new_tests_subset.txt (250 passed subset)",
+    "status_short.txt (early snapshot), status_analysis.json (final snapshot), status_analysis_stdout.txt",
+    "snapshots_main.json / snapshots_cleanwt2.json / compare_snapshot_bytes.py / verify_snapshots.py",
+    "roundtrip_check.py / analyze_status.py / build_report.py"
+  ]
+}

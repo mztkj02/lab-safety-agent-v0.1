@@ -166,3 +166,5 @@
 - **22:05 Kimi5 missing bbox**：19框 high5/med7/low7；容器yes12/unclear7；#32 M1 high/yes；#40两框low/unclear；#01 4yes/2unclear；#39 4yes/1unclear；#17 3yes/2unclear；两路32missing均有AI估计，但弱标签/多unclear，非人工GT；不改GT。
 
 - **22:15 热活动15s状态机**：src/heat_activity_state.py+tests 17 passed；3B active含刚熄≤15s、>15s inactive、重激活重置、unknown/时间倒退fail-closed；policy窗口15可调30实测；to_gate_fields与policy gate集成(余热→risk/超窗→suppressed/unknown→human)；单轨shadow非验收。
+
+- **22:15 回归审计**：工作树2178passed/2skip/2xf；clean2177/3skip/2xf；新增247tests全过；回滚/旧commit/快照保留；快照SHA在clean checkout 12/16因CRLF/LF不匹配→需canonical v2.4或ERRATA。tests pass≠验收。

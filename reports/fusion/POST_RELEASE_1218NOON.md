@@ -544,3 +544,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 22:05–22:15 热活动15s余热状态机（task-108；Lead补做，heatstate-r749上下文爆）
 - `src/heat_activity_state.py` + `tests/test_heat_activity_state.py` **17 passed** + `reports/fusion/heat_activity_state_r749.md`。
 - 实现用户3B：可见热指示（heat_observed/active_indicator/heat_active任一True）→active并刷新last_heat_seen；最后指示后明确熄灭/无热：age≤15s→active(residual)；>15s→inactive；新热指示重置。无信号/坏时间戳/倒退/异常→unclear fail-closed；不自动清空/确认。窗口读policy(15可调0–300)，set_param 15→30实测inactive→active；to_gate_fields→policy_gate (active heat/ residual≤15窗口 / inactive / unclear→human)；集成测试：余热+独立明确易燃物同台≤50cm无隔挡→risk_candidate；>15s→suppressed；unknown→human_review。单轨状态机/未接默认/未在真实视频校准/非验收。
+
+
+## 22:05–22:15 全量回归/clean worktree/回滚审计（task-109；regression-r749）
+- `regression_audit_r749.md/.json`：工作树最新HEAD `79896c7` **2178 passed / 2 skipped / 2 xfailed / 0 failed**（42.80s，含heatstate17；首次834143d 2161 passed）；clean worktree `79896c7` **2177 passed / 3 skipped / 2 xfailed**（39.67s；唯一差异clean缺ignored models/yolo11n.pt→多1skip）；新增247 tests全过(73+57+57+43+17)无既有行为回归。
+- 未提交清单快照355M+604??（src/tests/configs/docs无未提交；主要是reports历史/数据/tmp/工具产物；具体清单在JSON）。
+- 回滚：b5dcab7/e0f8757/43d7a48均有效且HEAD祖先；43d7a48临时worktree smoke 73 passed（collect基线1935 vs最新2182）；文件级restore往返成功；临时worktree已安全移除；主工作区未被reset/clean。
+- **快照哈希问题**：主工作树v2.0–v2.3 SHA256SUMS 16/16通过，但clean checkout因.gitattributes eol=lf将md/csv CRLF转LF→12/16不匹配（仅换行差异）；旧快照不改，需新建canonical LF版本或ERRATA/规范化（已开task112）。
+- 测试通过≠模型精度/验收/盲测；本次无推理/精度结论。
