@@ -240,3 +240,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 17:45–17:55 蒸馏学生置信阈值诊断（留出11张；post-hoc）
 - best.pt conf0.01缓存离线阈值：conf0.25 P29.9/R89.7/F1.448/零GT3/3（前报）；**conf0.6 P77.1/R63.8/F1.698/anyhit8/8/零GT1/3；conf0.7 P85.7/R51.7/F1.645/零GT0/3**；conf0.5 P65.1/R70.7/F1.678/零GT1/3。
 - 对比：COCO-s基线 P100/R55.2/F1.711/anyhit6/8/零GT0；V2教师 P86/R74.1/F1.796/anyhit6/8/零GT0。**学生最佳F1仍略低于基线**，且阈值0.6是在留出11张上post-hoc选；**结论维持：学生不采纳/蒸馏无明确收益**，不改默认。报告 `container_distill_conf_sweep.md/json` + `container_distill_pilot`。
+
+
+## 17:45–18:00 round731 收口：干净worktree复验 + 阶段简报
+- 最新HEAD `e0f8757` 干净worktree全量：**1917 passed / 3 skipped / 2 xfailed, exit0**（54.2s）→ 提交历史可复现可回滚（无脏文件依赖）；主树full曾1918 passed/2 skipped/2 xfailed（新增仅scripts/reports，无tests/src改动）。
+- 新增 `reports/fusion/round731_status_brief.md`：一页汇总当前最佳证据（A3 45/45、容器R最高76.76%切块等）、FPS/掉帧取舍、所有负结果/护栏、盲测/blind_v2边界、阻塞与下一步。**整体仍NO-GO**；未达验收/未mark complete。
