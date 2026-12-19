@@ -767,3 +767,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **04:00 扩展口径套UPC21**：extended_hazard_on_upc21_r763.json/md；原out-of-scope 33次观察→扩展风险22次/12图（插排5/线缆7/化学品桶6/油桶1/地面1/气瓶标签1/敞口液体1）；pure_obstruction观察3次不计risk；杂物8次excluded；未映射0；仅映射非新gate/非验收。
 
 - **04:00 r763 scorecard**：progress_scorecard_r763.md 更新（六步~55%，硬验收~20–25%；r761落地；等A1–A10）。
+
+
+## 03:39–04:05 用户A1–A10人工确认落库（r764）
+- 用户原话：“只有3和6是独立容器，其余不是框的不是容器就是某个较大容器的一部分”。→ keep **A3=#37 AI-M4浅盘**、**A6=#01 AI-M4**；remove8：A1,A2,A4,A5,A7,A8,A9,A10。见 `user_decisions_r764_boxes.md`、`a3_lowconf_human_confirmation_r764.json`。
+- **A3容器GT 243→235**：`a3_labeling_filled.csv` 备份 `a3_labeling_filled_r763_backup.csv`(原243)；仅改6行container_count_gt/status：#41 4→3、#37 4→3、#40 4→2、#01 8→7、#39 12→11、#17 10→8；37数值行sum235；45行14列不变。
+- **对象GT v4 `a3_object_gt_v4.json/.md`**：17图；确认独立容器**55**=原确认53(human36+Kimi17)+用户确认AI框A3/A6 2（bbox仍Kimi AI估计，非人画框）；未复核AI缺框22；用户否决8；**总77**。旧对象GT85/v3/GT243保留历史；未改Kimi/AI bbox坐标。
+- `scripts/a3_object_gt_v4_user_boxes_r764.py`（Lead补：objgt-v4-r764爆上下文未落盘）；GT235指标重算另开gt235-eval-r764。
