@@ -280,3 +280,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 ## 16:30–16:45 V2首轮bbox人工回复阶段统计 + 下一批小表预备
 - 首轮4图12框：确认9（#14 1,2,4保温杯暂按容器；#28 1,2罐子；#42 1-4）、拒绝1（#14 b3袋子）、unclear2（#19两框）；清晰判断valid 9/10=**90%**；全12框valid 9/12=**75%**。**n小/保温杯口径未定/#19待定/三处旧GT计数差1 → 不能当validity≥80% Go/验收**；A3计数CSV未改。
 - 预生成下一张V2第二批bbox小表 `a3_bbox_mini_sheet_03.png`（#18 2框/旧GT3、#34 3框/GT3≈、#41 4框/GT3、#45 5框/GT2；绿框编号）+md，**待首轮4问澄清后再发**，不催。报告 `a3_bbox_human_first_pass.json/.md`。
+
+
+## 16:40–16:50 YW l热源prompts × 切块（2×2/3×3）— 仍远<Go线，热源零样本路线停
+- 43热源数值图GT10/8正例；YW l H4十热源词；conf.25/imgsz640/CPU；tile overlap10%回映+NMS0.5；post-hoc dev/非验收。
+- full TP1/10（仅#06 hot plate）、零热源FP0，med338ms。**tiles2×2 TP2/10（#06 hot plate0.539、#43 hot plate0.39）**、零热源FP0/35、P100%、R20%，med1377ms→0.73FPS；tiles3×3 TP0/10、零热源FP1/35、med3135ms。
+- 结论：切块对热源无实质提升（2/10≪5/10）、延迟高；**零样本/prompt/切块热源路线全停**；只能人工热源/active heat框+专项微调。报告 `a3_yw_l_heat_tiled_probe.md/json`。
