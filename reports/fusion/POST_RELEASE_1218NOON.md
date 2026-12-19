@@ -275,3 +275,8 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 用户微信原文（四张按V2小表阅读顺序#14/#19/#28/#42）：第一张“1、2、4是保温杯，3的话应该是一个袋子吧”；第二张“我不确定这东西它到底算不算容器”；第三张“确实它确实是两个罐子”；第四张“你标的也是对的”。
 - 记录到 `a3_bbox_human_confirmations.json` + `a3_bbox_user_replies.md`（逐字）：#14 3袋子不算，1,2,4保温杯暂按容器确认（implied3 vs 旧GT4 → 待定改GT3或漏1）；#19 两框暂unclear待定；#28 两框=两个罐子暂确认（implied2 vs 旧GT3 → 待定改GT2或漏1）；#42 四框全对暂确认（implied4 vs 旧GT5 → 待定改GT4或漏1）。**未改A3计数CSV；4项待用户一句clarify。**
 - goal经用户回复已 resume active（revision37）；不是验收/不是gold；需clarify后写入对象级GT。
+
+
+## 16:30–16:45 V2首轮bbox人工回复阶段统计 + 下一批小表预备
+- 首轮4图12框：确认9（#14 1,2,4保温杯暂按容器；#28 1,2罐子；#42 1-4）、拒绝1（#14 b3袋子）、unclear2（#19两框）；清晰判断valid 9/10=**90%**；全12框valid 9/12=**75%**。**n小/保温杯口径未定/#19待定/三处旧GT计数差1 → 不能当validity≥80% Go/验收**；A3计数CSV未改。
+- 预生成下一张V2第二批bbox小表 `a3_bbox_mini_sheet_03.png`（#18 2框/旧GT3、#34 3框/GT3≈、#41 4框/GT3、#45 5框/GT2；绿框编号）+md，**待首轮4问澄清后再发**，不催。报告 `a3_bbox_human_first_pass.json/.md`。
