@@ -1,0 +1,830 @@
+{
+  "schema": "orchestrator-structured-replay-r751-v1",
+  "generated_at": "2026-12-20T00:55:00+08:00",
+  "status": "post_hoc_dev_shadow_replay_only_not_acceptance",
+  "inputs": {
+    "dev20": {
+      "path": "reports\\fusion\\kimi_a4_structured_fields_r750.json",
+      "sha256": "0b220bf7ce979b4df6c459bd6ad590b03f22410f8ef6a4b30d6d24dbf706a106",
+      "slots": 20,
+      "frames": 8
+    },
+    "normal30": {
+      "path": "reports\\fusion\\kimi_normal30_structured_fields_r751.json",
+      "sha256": "de2058e56d42c3c814491321bed171cd838da8fb99dc017691a491656b0b7a5e",
+      "slots": 28,
+      "frames": 22
+    }
+  },
+  "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+  "expected_policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+  "shadow_only": true,
+  "confirmed_findings": 0,
+  "auto_confirm_allowed": false,
+  "summary": {
+    "slots_total": 48,
+    "frames_total": 37,
+    "slot_decision_counts": {
+      "risk_candidate": 6,
+      "human_review": 16,
+      "suppressed": 26
+    },
+    "slot_reference_counts": {
+      "suppressed": 26,
+      "human_review": 16,
+      "risk_candidate": 6
+    },
+    "slot_agreement": "48/48",
+    "frame_agreement_same_priority": "37/37",
+    "human_review_queue_total": 16,
+    "alerts_triggered_total": 0,
+    "ledger_records_total": 37,
+    "ledger_all_verify_true": true
+  },
+  "datasets": {
+    "dev20": {
+      "dataset": "dev20",
+      "n_slots": 20,
+      "n_frames": 15,
+      "slot_decision_counts": {
+        "risk_candidate": 2,
+        "human_review": 9,
+        "suppressed": 9
+      },
+      "slot_reference_counts": {
+        "suppressed": 9,
+        "human_review": 9,
+        "risk_candidate": 2
+      },
+      "slot_agreement": 20,
+      "slot_mismatches": [],
+      "frame_decision_counts": {
+        "human_review": 9,
+        "suppressed": 5,
+        "risk_candidate": 1
+      },
+      "frame_reference_rollup_counts": {
+        "human_review": 9,
+        "suppressed": 5,
+        "risk_candidate": 1
+      },
+      "frame_agreement_same_priority": 15,
+      "frame_mismatches_vs_rollup": [],
+      "any_risk_reference_frames": 2,
+      "orchestrator_risk_frames": 1,
+      "frames": [
+        {
+          "sample_id": "ehs_003_nefu_20240914_p03_004",
+          "frame_id": "pos_a4:ehs_003_nefu_20240914_p03_004",
+          "timestamp_s": 0.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": true,
+          "reference_verdicts": [
+            "risk",
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "risk_candidate",
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "bdfe573d9e3e89101d5939ea53e7c3f014ad8e4e9a6d7872af9eb5b9513db094",
+          "ledger_index": 0
+        },
+        {
+          "sample_id": "ehs_014_nefu_20240914_p04_018",
+          "frame_id": "pos_a4:ehs_014_nefu_20240914_p04_018",
+          "timestamp_s": 1.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review",
+            "no_risk",
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "human_review",
+            "suppressed",
+            "suppressed"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "89b4a3a01f1eb3d208014f60dc52537175b80b760eb2e2d2dbc3c98ecd26e4df",
+          "ledger_index": 1
+        },
+        {
+          "sample_id": "ehs_028_nefu_20250929_p03_003",
+          "frame_id": "pos_a4:ehs_028_nefu_20250929_p03_003",
+          "timestamp_s": 2.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "2efc61dc851d6fe2cbc723b506f4d1a55d9d52cecc00407bc0a530963f3822c9",
+          "ledger_index": 2
+        },
+        {
+          "sample_id": "ehs_044_bucea_2025_p06_022",
+          "frame_id": "pos_a4:ehs_044_bucea_2025_p06_022",
+          "timestamp_s": 3.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "67838481e7b9bb0ed0cfb882561070dc2e224c062a8561f2999c4100f95e19d2",
+          "ledger_index": 3
+        },
+        {
+          "sample_id": "commons_006",
+          "frame_id": "norm_a4:commons_006",
+          "timestamp_s": 0.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk",
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "suppressed",
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "5a749efb324d9d6d36d3ba67f58ca925b44f29b059226639802dd57ba4e10284",
+          "ledger_index": 4
+        },
+        {
+          "sample_id": "commons_016",
+          "frame_id": "norm_a4:commons_016",
+          "timestamp_s": 1.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk",
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed",
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "ed9b0d77a1d86f2ef2ea0f1b0c275f2356641e9ab3eac486e8d30c1dc6148924",
+          "ledger_index": 5
+        },
+        {
+          "sample_id": "commons_021",
+          "frame_id": "norm_a4:commons_021",
+          "timestamp_s": 2.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "cfc61f62012c30294118948014413c65425d6ff24ece97647e0a9880eb129ab7",
+          "ledger_index": 6
+        },
+        {
+          "sample_id": "commons_042",
+          "frame_id": "norm_a4:commons_042",
+          "timestamp_s": 3.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "1973b0eb1109b59d6eb09179bc9d4af57dea90f8cb4e51e7e662c4c117d728fe",
+          "ledger_index": 7
+        },
+        {
+          "sample_id": "ehs_003_nefu_20240914_p03_004",
+          "frame_id": "pos_sh:ehs_003_nefu_20240914_p03_004",
+          "timestamp_s": 0.0,
+          "orchestrator_frame_decision": "risk_candidate",
+          "reference_rollup_same_priority": "risk_candidate",
+          "reference_any_risk_frame": true,
+          "reference_verdicts": [
+            "risk"
+          ],
+          "candidate_decisions": [
+            "risk_candidate"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "11207ad2bc4242006c4cdc34335afab2811ce736be855d69fcb98d3afdbd0c3a",
+          "ledger_index": 8
+        },
+        {
+          "sample_id": "ehs_014_nefu_20240914_p04_018",
+          "frame_id": "pos_sh:ehs_014_nefu_20240914_p04_018",
+          "timestamp_s": 1.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "e79b14d57b720e7a9ff4ffd87beed492fa9f8bf63027256a7bfab808b2e0774e",
+          "ledger_index": 9
+        },
+        {
+          "sample_id": "ehs_028_nefu_20250929_p03_003",
+          "frame_id": "pos_sh:ehs_028_nefu_20250929_p03_003",
+          "timestamp_s": 2.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "53939c94ddb55d9e0b42a8466d12b5905b307775cab34e28fe209c857bfc35c1",
+          "ledger_index": 10
+        },
+        {
+          "sample_id": "commons_006",
+          "frame_id": "norm_sh:commons_006",
+          "timestamp_s": 0.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "a2b1f2b10b619f7dae7da49b2232c83d847da1f482292a01290be674532ec128",
+          "ledger_index": 11
+        },
+        {
+          "sample_id": "commons_016",
+          "frame_id": "norm_sh:commons_016",
+          "timestamp_s": 1.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "6c417ab1cdb5638a1b11bbbfd66f710fa3d30f3da858e5750d840b78359fc844",
+          "ledger_index": 12
+        },
+        {
+          "sample_id": "commons_021",
+          "frame_id": "norm_sh:commons_021",
+          "timestamp_s": 2.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "bf058c1dcaaec0ebb53b16efbc978f21202262aa7fea378d23d55ff7920db48b",
+          "ledger_index": 13
+        },
+        {
+          "sample_id": "commons_042",
+          "frame_id": "norm_sh:commons_042",
+          "timestamp_s": 3.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "fee46316b637346c7cab3f8728064165eb84ccc9a6d86964ec3013853df62929",
+          "ledger_index": 14
+        }
+      ],
+      "ledger_verify": {
+        "ok": true,
+        "head_hash": "fee46316b637346c7cab3f8728064165eb84ccc9a6d86964ec3013853df62929"
+      },
+      "human_review_queue_length": 9,
+      "alerts_triggered": 0,
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "window_s": 15.0
+    },
+    "normal30": {
+      "dataset": "normal30",
+      "n_slots": 28,
+      "n_frames": 22,
+      "slot_decision_counts": {
+        "human_review": 7,
+        "suppressed": 17,
+        "risk_candidate": 4
+      },
+      "slot_reference_counts": {
+        "human_review": 7,
+        "suppressed": 17,
+        "risk_candidate": 4
+      },
+      "slot_agreement": 28,
+      "slot_mismatches": [],
+      "frame_decision_counts": {
+        "human_review": 7,
+        "risk_candidate": 3,
+        "suppressed": 12
+      },
+      "frame_reference_rollup_counts": {
+        "human_review": 7,
+        "risk_candidate": 3,
+        "suppressed": 12
+      },
+      "frame_agreement_same_priority": 22,
+      "frame_mismatches_vs_rollup": [],
+      "any_risk_reference_frames": 4,
+      "orchestrator_risk_frames": 3,
+      "frames": [
+        {
+          "sample_id": "commons_005",
+          "frame_id": "normal30:commons_005",
+          "timestamp_s": 0.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "d83b409766e344862d213803b3374888749e96b9be65dbdec7e1b7c2a14e372b",
+          "ledger_index": 0
+        },
+        {
+          "sample_id": "commons_006",
+          "frame_id": "normal30:commons_006",
+          "timestamp_s": 1.0,
+          "orchestrator_frame_decision": "risk_candidate",
+          "reference_rollup_same_priority": "risk_candidate",
+          "reference_any_risk_frame": true,
+          "reference_verdicts": [
+            "no_risk",
+            "risk"
+          ],
+          "candidate_decisions": [
+            "suppressed",
+            "risk_candidate"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "b12c897ddfc2930469e485f0b478d985951547b34e945e0b6bdd93d9851c2349",
+          "ledger_index": 1
+        },
+        {
+          "sample_id": "commons_011",
+          "frame_id": "normal30:commons_011",
+          "timestamp_s": 2.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk",
+            "human_review",
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed",
+            "human_review",
+            "suppressed"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "75ff561d750d2b381120fc4e036f09d1b299a3f21f897d5513d63a0a2faa8daf",
+          "ledger_index": 2
+        },
+        {
+          "sample_id": "commons_016",
+          "frame_id": "normal30:commons_016",
+          "timestamp_s": 3.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk",
+            "human_review",
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed",
+            "human_review",
+            "suppressed"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "4d6ff586f95bc32b449d085d7c0200185ab541e718c62adb915d2d973c6438b7",
+          "ledger_index": 3
+        },
+        {
+          "sample_id": "commons_021",
+          "frame_id": "normal30:commons_021",
+          "timestamp_s": 4.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "d99309e39d2496ec81bfc63a2d002d89277986632b602d11be940713fc1fbbd3",
+          "ledger_index": 4
+        },
+        {
+          "sample_id": "commons_031",
+          "frame_id": "normal30:commons_031",
+          "timestamp_s": 5.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "5d674982d2ba8191e74b5af2c27b2a655c1629cdf6fb56556727dc686bd405a7",
+          "ledger_index": 5
+        },
+        {
+          "sample_id": "commons_035",
+          "frame_id": "normal30:commons_035",
+          "timestamp_s": 6.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": true,
+          "reference_verdicts": [
+            "risk",
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "risk_candidate",
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "feca8afcf11362c02bfa8e5d37f35bb55fc27b1b19c08e58778b786519c14042",
+          "ledger_index": 6
+        },
+        {
+          "sample_id": "commons_037",
+          "frame_id": "normal30:commons_037",
+          "timestamp_s": 7.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "e989df262d4e8e1f4a5f2a514f9b393cfb8a7684c8eb9f4a35e5fb044ab18ff1",
+          "ledger_index": 7
+        },
+        {
+          "sample_id": "commons_042",
+          "frame_id": "normal30:commons_042",
+          "timestamp_s": 8.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "3bd509a34c99e947a55dab7d442d2aff07effbdd25540529b5a2594b5ed49d63",
+          "ledger_index": 8
+        },
+        {
+          "sample_id": "commons_044",
+          "frame_id": "normal30:commons_044",
+          "timestamp_s": 9.0,
+          "orchestrator_frame_decision": "risk_candidate",
+          "reference_rollup_same_priority": "risk_candidate",
+          "reference_any_risk_frame": true,
+          "reference_verdicts": [
+            "risk"
+          ],
+          "candidate_decisions": [
+            "risk_candidate"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "355f1208b67ed09f546b08b6ab334064aae20aa2fa5a9b59a8532bc985218a85",
+          "ledger_index": 9
+        },
+        {
+          "sample_id": "commons_045",
+          "frame_id": "normal30:commons_045",
+          "timestamp_s": 10.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "5f177fb77bd9b0977faf5e46f9e82fe4e06b538ddfc5eee45b39be8dac47288b",
+          "ledger_index": 10
+        },
+        {
+          "sample_id": "commons_046",
+          "frame_id": "normal30:commons_046",
+          "timestamp_s": 11.0,
+          "orchestrator_frame_decision": "risk_candidate",
+          "reference_rollup_same_priority": "risk_candidate",
+          "reference_any_risk_frame": true,
+          "reference_verdicts": [
+            "risk"
+          ],
+          "candidate_decisions": [
+            "risk_candidate"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "fb0b142463ab3026d153adb2cd86d5bd9d9efecbf312530bb0f59489347a37df",
+          "ledger_index": 11
+        },
+        {
+          "sample_id": "commons_047",
+          "frame_id": "normal30:commons_047",
+          "timestamp_s": 12.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "f9c08a058793762e45be8a93d6179ea4a71f4ad5d97f4f733ba6cba413904271",
+          "ledger_index": 12
+        },
+        {
+          "sample_id": "commons_049",
+          "frame_id": "normal30:commons_049",
+          "timestamp_s": 13.0,
+          "orchestrator_frame_decision": "human_review",
+          "reference_rollup_same_priority": "human_review",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "human_review"
+          ],
+          "candidate_decisions": [
+            "human_review"
+          ],
+          "human_review_enqueued": true,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "5b30e8ddf3264912860b83f65e256aedc77bf0094d08430d50b520d951cea4dc",
+          "ledger_index": 13
+        },
+        {
+          "sample_id": "commons_051",
+          "frame_id": "normal30:commons_051",
+          "timestamp_s": 14.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "f37936f7dae676a713d9ebd17abca4f70fff5e50e47ba9ac83698e4865e10853",
+          "ledger_index": 14
+        },
+        {
+          "sample_id": "commons_061",
+          "frame_id": "normal30:commons_061",
+          "timestamp_s": 15.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "ed8a24832c631f3e0e9759b0534ed2292c781f7354b27359b4b5b00971d40131",
+          "ledger_index": 15
+        },
+        {
+          "sample_id": "commons_064",
+          "frame_id": "normal30:commons_064",
+          "timestamp_s": 16.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "53b872a7fcc7c49d4720489ee76305717a0358a47399d0cbf014ed9cc890760a",
+          "ledger_index": 16
+        },
+        {
+          "sample_id": "commons_066",
+          "frame_id": "normal30:commons_066",
+          "timestamp_s": 17.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "d1f2964151bd77f6ee0be26e3156ef6f702930ae2c982d4e6df9d396312d6a75",
+          "ledger_index": 17
+        },
+        {
+          "sample_id": "commons_067",
+          "frame_id": "normal30:commons_067",
+          "timestamp_s": 18.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "c99d3570c0615d5aa7f4f83c0663f6a3e2b2144edbdf74d105280c9e4b632874",
+          "ledger_index": 18
+        },
+        {
+          "sample_id": "commons_068",
+          "frame_id": "normal30:commons_068",
+          "timestamp_s": 19.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "999fcb164de9f1fbf56b736a23c115e8dbcfa7fd71d2c48ca9f0b2ee2b195d3f",
+          "ledger_index": 19
+        },
+        {
+          "sample_id": "commons_069",
+          "frame_id": "normal30:commons_069",
+          "timestamp_s": 20.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "12cabc1c7419c4d0315c22a5a755eee6259f1094086221f78194ddab11d8d586",
+          "ledger_index": 20
+        },
+        {
+          "sample_id": "commons_071",
+          "frame_id": "normal30:commons_071",
+          "timestamp_s": 21.0,
+          "orchestrator_frame_decision": "suppressed",
+          "reference_rollup_same_priority": "suppressed",
+          "reference_any_risk_frame": false,
+          "reference_verdicts": [
+            "no_risk"
+          ],
+          "candidate_decisions": [
+            "suppressed"
+          ],
+          "human_review_enqueued": false,
+          "alert_candidate_after_debounce": false,
+          "record_hash": "1a2332a5bce86063d0500d80cc7a3f06fbffed5620a5295cce67883b666b6e94",
+          "ledger_index": 21
+        }
+      ],
+      "ledger_verify": {
+        "ok": true,
+        "head_hash": "1a2332a5bce86063d0500d80cc7a3f06fbffed5620a5295cce67883b666b6e94"
+      },
+      "human_review_queue_length": 7,
+      "alerts_triggered": 0,
+      "policy_hash": "b3a9d448a605129d2bce01e4d7e576893cb5f059e8c70a0daf3e22220009ea3e",
+      "window_s": 15.0
+    }
+  },
+  "notes": [
+    "Candidate-level decisions replay the policy gate through ShadowRiskOrchestrator; slot agreement is against Kimi visual verdict reference (AI, not gold).",
+    "Frame priority documented by orchestrator: human_review > risk_candidate > suppressed > no_candidate; frames with mixed risk+human slots therefore aggregate to human_review. The any-risk-reference count is reported separately, not as acceptance.",
+    "Static single-frame-per-sample records: no heat_observation sequence (no fabricated 15s timing) and no multi-frame debounce alerts; debounce semantics are covered by unit tests, not this replay.",
+    "Same-dev post-hoc AI evidence; not independent/blind; not human gold; not FPR/recall; not acceptance; not wired default.",
+    "Dev20 includes 4 unique source images / tags; normal30 includes 22 candidate frames; duplicate source images across tags are replayed independently as in the structured fields report."
+  ],
+  "limitations": [
+    "AI visual evidence not human gold",
+    "same dev post-hoc",
+    "static frames only",
+    "no debounce alerts",
+    "shadow only, not acceptance"
+  ]
+}

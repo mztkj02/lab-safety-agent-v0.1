@@ -1,0 +1,310 @@
+{
+  "schema": "kimi-ai-risk-object-bboxes-r751-v1",
+  "status": "complete",
+  "reviewer": "kimi-k3.1-pro",
+  "review_agent": "kimicode-riskbbox-r751",
+  "source_audit": "reports/fusion/kimi_risk_type_audit_r746.json",
+  "source_ai_labels": "reports/fusion/a3_ai_risk_labels_v1.json",
+  "ai_estimated_not_human_gt": true,
+  "ai_weak_labels": true,
+  "not_acceptance": true,
+  "coordinate_space": "original image pixels; zero-based [x1,y1,x2,y2], with x2/y2 exclusive; boxes clipped to image bounds",
+  "scope": "Only the 19 AI-yes findings in 17 images from the r746 audit. These boxes localize objects supporting the AI finding; they do not validate the finding itself.",
+  "findings": [
+    {
+      "contact_index": "#03",
+      "image": "data/real_ehs_curated/ehs_003_nefu_20240914_p03_004.jpeg",
+      "image_size": [462, 347],
+      "risk_type": "reagent_management",
+      "finding_id": "#03-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_bottle", "description": "中央偏左白色小试剂瓶，仅见极淡手写字迹", "bbox_xyxy": [124, 146, 170, 232], "confidence": "high"}
+      ],
+      "relation_note": "框住审计所指的中央小瓶；右侧带手写品名大瓶不计入。",
+      "confidence": "high",
+      "evidence": "原图及4倍裁剪可见小瓶轮廓和极淡手写字迹，无可辨规范标签。"
+    },
+    {
+      "contact_index": "#04",
+      "image": "data/real_ehs_curated/ehs_004_nefu_20240914_p03_006.jpeg",
+      "image_size": [462, 347],
+      "risk_type": "flammable_near_heat",
+      "finding_id": "#04-flammable_near_heat-1",
+      "bbox_objects": [
+        {"role": "heat_source", "description": "带高温警示和绿色通电指示灯的高温箱", "bbox_xyxy": [108, 25, 375, 285], "confidence": "high"},
+        {"role": "nearby_flammable", "description": "高温箱正下方直接接触的木制托盘", "bbox_xyxy": [90, 263, 368, 335], "confidence": "high"}
+      ],
+      "relation_note": "设备底面与木托盘直接接触，无可见隔挡。",
+      "confidence": "high",
+      "evidence": "原图可见高温警示、绿色指示灯及木质托盘纹理和支撑脚。"
+    },
+    {
+      "contact_index": "#06",
+      "image": "data/real_ehs_curated/ehs_006_nefu_20240914_p03_009.jpeg",
+      "image_size": [462, 347],
+      "risk_type": "reagent_management",
+      "finding_id": "#06-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_bottle", "description": "右侧近景白色广口塑料瓶，无可见标签", "bbox_xyxy": [378, 51, 460, 160], "confidence": "high"},
+        {"role": "offending_reagent_bottle", "description": "前方半透明小塑料瓶，无可见规范标签，底部被画面裁切", "bbox_xyxy": [171, 274, 230, 347], "confidence": "med"}
+      ],
+      "relation_note": "仅框可清楚分离的两只瓶；审计提及的另一只广口瓶若指右缘遮挡部分，不另行硬框。",
+      "confidence": "med",
+      "evidence": "原图和右侧4倍裁剪确认白色广口瓶与前方小瓶的可见瓶身均无规范标签。"
+    },
+    {
+      "contact_index": "#10",
+      "image": "data/real_ehs_curated/ehs_010_nefu_20240914_p04_014.jpeg",
+      "image_size": [260, 347],
+      "risk_type": "flammable_near_heat",
+      "finding_id": "#10-flammable_near_heat-1",
+      "bbox_objects": [
+        {"role": "heat_source", "description": "左侧带红色通电显示的高温箱", "bbox_xyxy": [20, 140, 221, 324], "confidence": "high"},
+        {"role": "nearby_flammable", "description": "高温箱顶部左侧纸张/纸叠", "bbox_xyxy": [35, 132, 94, 146], "confidence": "med"},
+        {"role": "nearby_flammable", "description": "高温箱右侧紧邻的棕色纸箱", "bbox_xyxy": [218, 143, 251, 282], "confidence": "med"}
+      ],
+      "relation_note": "纸张位于箱体顶面左侧，纸箱与箱体右侧紧邻，均未见有效隔挡。",
+      "confidence": "med",
+      "evidence": "原图及顶部4倍裁剪可见高温箱、纸张和右侧纸箱的相对位置。"
+    },
+    {
+      "contact_index": "#13",
+      "image": "data/real_ehs_curated/ehs_013_nefu_20240914_p04_017.jpeg",
+      "image_size": [260, 347],
+      "risk_type": "reagent_management",
+      "finding_id": "#13-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_container", "description": "中层前排左白色大塑料壶，无可辨规范标签", "bbox_xyxy": [18, 151, 65, 232], "confidence": "high"},
+        {"role": "offending_reagent_container", "description": "中层前排右白色大塑料壶，仅见不可辨痕迹", "bbox_xyxy": [64, 151, 112, 237], "confidence": "high"},
+        {"role": "offending_reagent_container", "description": "中层后排左白色塑料壶，部分被前排遮挡", "bbox_xyxy": [39, 137, 72, 180], "confidence": "med"},
+        {"role": "offending_reagent_container", "description": "中层后排右白色塑料壶，部分被前排遮挡", "bbox_xyxy": [73, 137, 110, 178], "confidence": "med"}
+      ],
+      "relation_note": "四框对应中层左侧前后两排白色壶；遮挡处框仅覆盖可估计的整体范围。",
+      "confidence": "med",
+      "evidence": "原图及中层4倍裁剪可见多个白色大壶，前排字迹不可辨，未见规范印刷标签。"
+    },
+    {
+      "contact_index": "#18",
+      "image": "data/real_ehs_curated/ehs_018_nefu_20250708_p03_002.jpeg",
+      "image_size": [616, 347],
+      "risk_type": "food_or_drink",
+      "finding_id": "#18-food_or_drink-1",
+      "bbox_objects": [
+        {"role": "exposed_food", "description": "台面中央袋顶敞开的黑松露火腿味苏打饼干红色食品袋", "bbox_xyxy": [322, 57, 425, 216], "confidence": "high"}
+      ],
+      "relation_note": "只框已开口零食袋，不把旁边金属罐计入食品风险。",
+      "confidence": "high",
+      "evidence": "原图可见红色袋身食品字样和敞开的袋顶。"
+    },
+    {
+      "contact_index": "#27",
+      "image": "data/real_ehs_curated/ehs_027_nefu_20250929_p03_002.jpeg",
+      "image_size": [537, 403],
+      "risk_type": "container_bulging",
+      "finding_id": "#27-container_bulging-1",
+      "bbox_objects": [
+        {"role": "severely_deformed_container", "description": "柜顶左中部绿色圆筒左侧、侧面大面积塌陷扭曲的纸箱", "bbox_xyxy": [126, 244, 180, 331], "confidence": "med"}
+      ],
+      "relation_note": "按7A广义容器/包装定位严重变形纸箱；右侧开箱和相邻纸箱不另作风险对象。",
+      "confidence": "med",
+      "evidence": "原图及柜顶4倍裁剪显示该纸箱侧面明显塌扭，超过自然折痕。"
+    },
+    {
+      "contact_index": "#29",
+      "image": "data/real_ehs_curated/ehs_029_nefu_20250929_p04_011.jpeg",
+      "image_size": [537, 403],
+      "risk_type": "container_bulging",
+      "finding_id": "#29-container_bulging-1",
+      "bbox_objects": [
+        {"role": "severely_deformed_container", "description": "最左上方顶部和侧面明显塌陷扭曲的纸箱，左缘被画面裁切", "bbox_xyxy": [0, 66, 77, 200], "confidence": "high"}
+      ],
+      "relation_note": "框限严重变形纸箱；下方黑色袋状物和气瓶不计入。",
+      "confidence": "high",
+      "evidence": "原图可见最左上纸箱整体轮廓失去长方体形状，顶部和侧面均塌陷。"
+    },
+    {
+      "contact_index": "#33",
+      "image": "data/real_ehs_curated/ehs_033_shu_2023_06_p02_002.jpeg",
+      "image_size": [1076, 450],
+      "risk_type": "reagent_management",
+      "finding_id": "#33-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_container_group", "description": "右拼图加热炉左后方多个无可见标签玻璃瓶的组合框", "bbox_xyxy": [805, 46, 879, 110], "confidence": "low"},
+        {"role": "offending_reagent_container", "description": "加热炉左前带液体的大玻璃罐，无可见规范标签", "bbox_xyxy": [829, 96, 898, 164], "confidence": "high"},
+        {"role": "offending_reagent_container", "description": "加热炉右前透明玻璃容器，无可见规范标签", "bbox_xyxy": [937, 125, 993, 178], "confidence": "med"}
+      ],
+      "relation_note": "均位于原图右拼图；后方小瓶分辨率有限，故使用组合框且低置信，不逐瓶硬拆。",
+      "confidence": "med",
+      "evidence": "原图右拼图及4倍裁剪可见多个玻璃试剂瓶/罐；大玻璃罐内含液体。"
+    },
+    {
+      "contact_index": "#33",
+      "image": "data/real_ehs_curated/ehs_033_shu_2023_06_p02_002.jpeg",
+      "image_size": [1076, 450],
+      "risk_type": "flammable_near_heat",
+      "finding_id": "#33-flammable_near_heat-1",
+      "bbox_objects": [
+        {"role": "heat_source", "description": "右拼图带绿色通电指示灯的加热炉顶部设备", "bbox_xyxy": [858, 22, 1005, 133], "confidence": "high"},
+        {"role": "nearby_flammable", "description": "直接覆盖/放置在加热设备顶部的纸张", "bbox_xyxy": [884, 24, 1026, 108], "confidence": "high"},
+        {"role": "nearby_flammable", "description": "加热设备左侧和瓶罐周围透明塑料袋", "bbox_xyxy": [795, 89, 906, 163], "confidence": "med"},
+        {"role": "nearby_flammable", "description": "加热设备右侧紧邻纸箱", "bbox_xyxy": [999, 74, 1035, 164], "confidence": "med"}
+      ],
+      "relation_note": "纸张直接接触设备顶部，塑料袋和纸箱位于左右近邻，无可见隔挡。",
+      "confidence": "med",
+      "evidence": "原图右拼图可见绿色指示灯及顶部纸张、周围塑料袋和右侧纸箱。"
+    },
+    {
+      "contact_index": "#34",
+      "image": "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "image_size": [951, 474],
+      "risk_type": "ppe_missing",
+      "finding_id": "#34-ppe_missing-1",
+      "bbox_objects": [
+        {"role": "person_region", "description": "左上小图穿实验服和口罩、双手操作动物架的人员", "bbox_xyxy": [130, 68, 200, 203], "confidence": "high"}
+      ],
+      "relation_note": "人员框用于定位PPE证据；可见手部似未戴手套，面部未见护目镜，不对画面外PPE作推断。",
+      "confidence": "med",
+      "evidence": "原图及左上4倍裁剪可见实验服、口罩和双手操作；未见护目镜，手部似裸露。"
+    },
+    {
+      "contact_index": "#34",
+      "image": "data/real_ehs_curated/ehs_034_shu_2023_06_p03_003.jpeg",
+      "image_size": [951, 474],
+      "risk_type": "flammable_near_heat",
+      "finding_id": "#34-flammable_near_heat-1",
+      "bbox_objects": [
+        {"role": "heat_source", "description": "右下小图带蓝色亮起控制显示的特种设备", "bbox_xyxy": [626, 291, 724, 436], "confidence": "high"},
+        {"role": "nearby_flammable", "description": "设备左侧直接悬挂的白色塑料袋", "bbox_xyxy": [604, 262, 650, 345], "confidence": "high"},
+        {"role": "nearby_flammable", "description": "设备左下方紧邻的红色塑料容器", "bbox_xyxy": [619, 388, 666, 443], "confidence": "med"}
+      ],
+      "relation_note": "白色塑料袋悬挂在设备左侧，红色塑料容器处于设备下方近邻。",
+      "confidence": "med",
+      "evidence": "原图右下小图及4倍裁剪可见蓝色亮显、左侧白色塑料袋和下方红色容器。"
+    },
+    {
+      "contact_index": "#35",
+      "image": "data/real_ehs_curated/ehs_035_shu_2023_06_p04_005.jpeg",
+      "image_size": [873, 474],
+      "risk_type": "reagent_management",
+      "finding_id": "#35-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_container", "description": "右上柜顶层最左白色瓶，无可辨规范标签", "bbox_xyxy": [657, 8, 678, 50], "confidence": "med"},
+        {"role": "offending_reagent_container", "description": "右上柜顶层左二白色瓶，无可辨规范标签", "bbox_xyxy": [676, 9, 699, 52], "confidence": "med"},
+        {"role": "offending_reagent_container", "description": "右上柜顶层中部白色瓶，仅有不可辨痕迹", "bbox_xyxy": [718, 8, 736, 55], "confidence": "med"},
+        {"role": "offending_reagent_container", "description": "右上柜顶层中部红盖白色瓶，无可辨规范标签", "bbox_xyxy": [733, 7, 749, 55], "confidence": "low"}
+      ],
+      "relation_note": "仅框右上小图顶层可分离的无/不可辨标签白瓶；有清楚标签的右侧蓝盖瓶和橙色标签瓶不计。",
+      "confidence": "low",
+      "evidence": "原图及右上柜4倍裁剪支持若干白瓶标签缺失/不可辨；源图较小，具体瓶界仍需人审。"
+    },
+    {
+      "contact_index": "#36",
+      "image": "data/real_ehs_curated/ehs_036_shu_2023_06_p04_006.jpeg",
+      "image_size": [693, 520],
+      "risk_type": "reagent_management",
+      "finding_id": "#36-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_container", "description": "腐蚀品柜上层第1只大塑料壶", "bbox_xyxy": [33, 14, 200, 301], "confidence": "high"},
+        {"role": "offending_reagent_container", "description": "腐蚀品柜上层第2只大塑料壶", "bbox_xyxy": [191, 73, 307, 296], "confidence": "high"},
+        {"role": "offending_reagent_container", "description": "腐蚀品柜上层第3只大塑料壶", "bbox_xyxy": [305, 65, 480, 293], "confidence": "high"},
+        {"role": "offending_reagent_container", "description": "腐蚀品柜上层第4只大塑料壶", "bbox_xyxy": [474, 83, 597, 286], "confidence": "high"},
+        {"role": "offending_reagent_container", "description": "腐蚀品柜上层最右部分遮挡的第5只塑料壶", "bbox_xyxy": [582, 104, 633, 282], "confidence": "med"}
+      ],
+      "relation_note": "五框对应上层五只大塑料壶，均未见规范标签；不改A3容器计数。",
+      "confidence": "high",
+      "evidence": "原图近景清晰显示五只白色塑料壶及其无标签可见瓶身。"
+    },
+    {
+      "contact_index": "#39",
+      "image": "data/real_ehs_curated/ehs_039_nefu_20250429_p03_001.jpeg",
+      "image_size": [260, 347],
+      "risk_type": "reagent_management",
+      "finding_id": "#39-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_container", "description": "加热设备左后方蓝盖深色瓶，无可辨规范标签", "bbox_xyxy": [45, 151, 64, 185], "confidence": "med"},
+        {"role": "offending_reagent_container", "description": "加热设备左后方大玻璃罐，外有塑料膜且无可辨规范标签", "bbox_xyxy": [52, 116, 102, 181], "confidence": "med"},
+        {"role": "offending_reagent_container", "description": "台面中上部中央透明玻璃瓶/罐", "bbox_xyxy": [131, 133, 160, 178], "confidence": "low"},
+        {"role": "offending_reagent_container", "description": "台面中上部右侧透明玻璃罐，无可辨规范标签", "bbox_xyxy": [157, 135, 200, 184], "confidence": "low"}
+      ],
+      "relation_note": "只框中上部非一次性玻璃试剂瓶/罐；纸杯、普通饮品杯和黄色罐不作为本项依据。",
+      "confidence": "low",
+      "evidence": "原图及4倍裁剪可见多个玻璃容器；因源图仅260×347，后两框瓶界和标签状态需复核。"
+    },
+    {
+      "contact_index": "#41",
+      "image": "data/real_ehs_curated/ehs_041_nefu_20250429_p05_017.jpeg",
+      "image_size": [195, 347],
+      "risk_type": "food_or_drink",
+      "finding_id": "#41-food_or_drink-1",
+      "bbox_objects": [
+        {"role": "exposed_food", "description": "台面中央塑料袋上的裸露橘子", "bbox_xyxy": [63, 190, 87, 212], "confidence": "high"},
+        {"role": "exposed_food", "description": "右下开口透明袋内红色果蔬", "bbox_xyxy": [105, 229, 169, 324], "confidence": "med"}
+      ],
+      "relation_note": "橘子完全裸露；红色果蔬位于开口袋中。旁边带盖饮料瓶不计。",
+      "confidence": "high",
+      "evidence": "原图及4倍裁剪可清楚定位橘子和红色果蔬。"
+    },
+    {
+      "contact_index": "#42",
+      "image": "data/real_ehs_curated/ehs_042_nefu_20250429_p05_020.jpeg",
+      "image_size": [444, 347],
+      "risk_type": "food_or_drink",
+      "finding_id": "#42-food_or_drink-1",
+      "bbox_objects": [
+        {"role": "opened_drink", "description": "电脑左侧带红色长吸管的高透明分层饮料杯", "bbox_xyxy": [233, 107, 275, 227], "confidence": "high"}
+      ],
+      "relation_note": "框包含杯体、杯盖和吸管；其他带盖瓶不计入。",
+      "confidence": "high",
+      "evidence": "原图可见杯内分层饮料和穿过杯盖的红色吸管。"
+    },
+    {
+      "contact_index": "#43",
+      "image": "data/real_ehs_curated/ehs_043_nefu_2021_p08_011.jpeg",
+      "image_size": [415, 338],
+      "risk_type": "flammable_near_heat",
+      "finding_id": "#43-flammable_near_heat-1",
+      "bbox_objects": [
+        {"role": "heat_source", "description": "左侧带亮起数字显示和绿色指示灯的蓝色高温箱", "bbox_xyxy": [47, 132, 164, 287], "confidence": "high"},
+        {"role": "nearby_flammable", "description": "高温箱左后方近距离悬挂的多件实验服", "bbox_xyxy": [3, 0, 73, 184], "confidence": "high"}
+      ],
+      "relation_note": "实验服为织物，紧邻高温箱左侧且中间无隔挡；右侧其他热源不是本框组必需证据。",
+      "confidence": "high",
+      "evidence": "原图及4倍裁剪可见蓝色高温箱通电显示与左侧悬挂实验服。"
+    },
+    {
+      "contact_index": "#45",
+      "image": "data/real_ehs_curated/ehs_045_upc_202510_p02_003.jpeg",
+      "image_size": [308, 411],
+      "risk_type": "reagent_management",
+      "finding_id": "#45-reagent-1",
+      "bbox_objects": [
+        {"role": "offending_reagent_bottle", "description": "通风柜中央含液体、全瓶无标签的半透明塑料洗瓶", "bbox_xyxy": [104, 85, 185, 311], "confidence": "high"}
+      ],
+      "relation_note": "框包含弯嘴和瓶身；旁边烧杯、工具不重复计入。",
+      "confidence": "high",
+      "evidence": "原图近景清楚显示洗瓶弯嘴、液体和无标签瓶身。"
+    }
+  ],
+  "summary": {
+    "yes_findings_total": 19,
+    "findings_with_bbox": 19,
+    "findings_unclear": 0,
+    "images_with_yes": 17,
+    "bbox_objects_total": 45,
+    "bbox_counts_by_risk_type": {
+      "ppe_missing": 1,
+      "reagent_management": 24,
+      "flammable_near_heat": 14,
+      "food_or_drink": 4,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 2
+    }
+  },
+  "limitations": [
+    "AI-estimated weak localization from still images, not human ground truth and not bounding-box acceptance.",
+    "Use only for weak supervision, evidence localization and human review; do not use as an independent test set.",
+    "Small, occluded or collage objects have med/low confidence; grouped boxes are explicitly identified rather than padded into per-object boxes.",
+    "No A3, risk_types_gt, default, blind or source-label files were edited."
+  ]
+}

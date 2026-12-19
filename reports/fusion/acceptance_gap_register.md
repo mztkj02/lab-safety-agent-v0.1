@@ -182,3 +182,5 @@
 - **00:45 orchestrator v2**：src/autonomous_risk_orchestrator.py+tests 43 passed；接policy gate+15s热状态+防抖告警候选+人审队列+哈希链账本；结构化输入/非默认/不自动确认/非验收；相关批233 passed。快照r5提交后clean复验6/6。
 
 - **00:55 normal30结构化字段**：28槽/22帧 risk4/human7/no17（帧risk4/human6/no12）；null16；r747一致28/28；gate重放28/28 0 mismatch；046=illegible非blank仍risk；035戴手套缺白大褂/护目镜；4冲突不覆盖用户标签；48槽结构化证据齐。
+
+- **01:05 orchestrator回放**：48槽/37帧；槽risk6/human16/suppressed26=参考48/48；帧同优先级37/37；保守混合帧落human（any-risk参考dev2/变1，normal4→3）；queue16/alerts0/ledger37 verify True；非验收。**riskbbox**：19/19 findings、45对象（PPE1/reagent24/heat14/food4/bulging2），AI弱标签非人工GT，5 overlay。

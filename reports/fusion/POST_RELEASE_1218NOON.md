@@ -605,3 +605,16 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **Lead独立重放**：28槽structured_fields直接喂`risk_policy_gate.evaluate_candidate`→**risk_candidate4/human_review7/suppressed17，28/28一致、0 mismatch**，policy hash b3a9d448…；无mutation。
 - 006/035/044/046 risk仍与原用户normal_confirmed口径冲突，**不覆盖用户标签**、单列待裁决；AI同dev post-hoc复核非gold/非FPR召回验收；未改A4/标签/default/blind。
 - 至此48槽结构化证据齐全：dev20槽（task-113：risk2/human9/no9）+normal30 28槽（risk4/human7/no17）；orchestrator回放同事已通知并入。
+
+
+## 00:45–01:05 Kimi结构化证据→shadow orchestrator回放（task-119；Lead补做，orchestrator-replay-r751上下文爆无文件）
+- `scripts/replay_orchestrator_structured_r751.py` + `orchestrator_structured_replay_r751.json/.md`：输入dev20槽/15帧（kimi_a4_structured_fields_r750）+ normal30 28槽/22帧（kimi_normal30_structured_fields_r751），48槽/37帧，按tag+sample分组；静态帧每sample一帧、无heat_observation、不伪造15s时序。
+- **槽级：risk_candidate6 / human_review16 / suppressed26 = 参考48/48一致**（dev20 20/20：2/9/9；normal30 28/28：4/7/17）；**帧级同优先级rollup一致37/37**（dev20 15/15；normal30 22/22）。
+- **保守优先级说明**：orchestrator帧级 human_review > risk_candidate > suppressed；混合帧（pos_a4 ehs003、normal30 035=PPE risk+reagent human）整帧落human，因此“只要任一risk就算risk”口径下 dev参考2帧risk→orchestrator1、normal30参考4→3（非漏报/非错报证据；是保守策略选择）。
+- human_review_queue=16；alerts_triggered=0（静态单帧无连续帧→防抖不触发；43+17单测覆盖防抖/热时序）；ledger记录37/37 verify=True（哈希链）；dev head fee463…、normal head 1a2332…；policy hash b3a9d448…；无mutation。
+- 仅组件连通/AI证据一致性；同dev post-hoc AI非gold/非FPR召回/非真实视频/非验收/未接默认。
+
+## 00:45–01:00 Kimi 45图AI yes风险对象bbox弱标签（task-120；kimicode-riskbbox-r751）
+- `kimi_risk_type_bboxes_r751.json/.md` + 5 overlay png（01–05）：17张原图read_image+12处4倍放大；19/19 AI yes findings有bbox、unclear0；**45个bbox对象**=PPE1/reagent24/flammable_near_heat14/food4/container_bulging2（spill0/packaging0）。
+- 例：#04 heat_source[108,25,375,285]high+nearby_flammable木托盘[90,263,368,335]high；#10 heat[20,140,221,324]+纸张+纸箱；#18 exposed_food袋[322,57,425,216]high；#27严重变形纸箱[126,244,180,331]med；#03/#06/#13/#33/#35/#39等瓶体框。
+- **AI估算弱标签，非人工GT/非bbox验收**；#33/#35/#39小图/遮挡框低置信需人工复核；仅供弱监督/证据定位/复核，不作独立测试集；不改A3/标签/default/blind/gold。
