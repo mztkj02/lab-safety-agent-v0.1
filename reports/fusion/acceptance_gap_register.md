@@ -260,3 +260,5 @@
 - **08:00 r771总账**：扩展gold68（in-scope47=yes19/partial25/no3；out-of-scope21）；人审5；pending0；独立test种子47+5；仍非随机/非验收；NO-GO。
 
 - **08:20 r772**：605/605筛完（阳性74）；holdout冻结53（47 gold+5人审+1pending；禁止训练）；gold68 in-scope47；非验收。
+
+- **08:50 holdout r773**：发现6张dev重叠→移出；干净47=42gold+4人审+1pending；hash/id重叠0；非验收。

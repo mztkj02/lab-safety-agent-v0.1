@@ -857,3 +857,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 仍：47 in-scope gold来自高危主题首筛阳性（非随机、偏PPE/试剂）；6条未决（5人审+1pending）；无模型在holdout盲测；非人工双标；来源授权pending；无独立mAP/漏报证据；NO-GO。
 
 - **08:30 扩展6条人工裁决图**：`expansion_human_review_6_r773.png`（1800×2038；Q1=risk_066、Q2=risk_104、Q3=commons_095、Q4=commons_112、Q5=risk_164、Q6=risk_210）+md/json+脚本；已发用户微信，等Q1–Q6回复后补齐扩展共识/holdout（53→53全标签）。read_image目检通过。
+
+
+## 08:35–08:50 holdout独立性审计 → r773干净47张（移除6张dev重叠）
+- 审计r772 holdout53发现6张已在开发期使用：**commons_005/011/045/047** 在A4 normal30（r747/r761）；**commons_112/312** 在commons30审计（r754）→不是独立候选。
+- 新建 `data/real_ehs_independent_holdout_r773/` **47张=42 in-scope gold（yes16/partial23/no3）+4人审+1 pending（risk_210）**；6张dev重叠移出仅作dev；旧r772标SUPERSEDED保留。
+- 独立性检查：holdout47 vs 已用训练池hash重叠**0**；vs A4 normal30/commons30 id重叠**0**；`expansion_consensus_status_r773.json/.md`、`independent_candidates_r773.csv`。
+- 仍非验收就绪：42AI共识非人工双标、4人审+1pending、非随机偏PPE/试剂、无盲测、来源授权pending。Q1–Q6人工裁决图已发用户（含commons_112 dev重叠项，仍可裁但只用于dev共识）。

@@ -1,0 +1,53 @@
+{
+  "schema": "expansion-consensus-status-combined-r773-v1",
+  "screened": 605,
+  "n_positives": 74,
+  "totals": {
+    "gold": 68,
+    "human_review": 5,
+    "pending": 1
+  },
+  "gold_in_scope": 47,
+  "gold_out_of_scope": 21,
+  "holdout": {
+    "dir": "data/real_ehs_independent_holdout_r773",
+    "n": 47,
+    "composition": {
+      "in_scope_gold_consensus": 42,
+      "human_review_pending": 4,
+      "new_positive_pending_consensus": 1
+    },
+    "removed_dev_overlap": [
+      "commons_005",
+      "commons_011",
+      "commons_312",
+      "commons_045",
+      "commons_047",
+      "commons_112"
+    ],
+    "not_for_training": true,
+    "acceptance_ready": false
+  },
+  "dev_overlap_items": [
+    "commons_005",
+    "commons_011",
+    "commons_312",
+    "commons_045",
+    "commons_047",
+    "commons_112"
+  ],
+  "independence_checks": {
+    "hash_overlap_with_used_pools": 0,
+    "id_overlap_with_A4normal30_or_commons30": 0,
+    "note": "hash pools exclude parent commons candidate pools; dev overlap checked by sample_id because same pool images were used in A4/commons30."
+  },
+  "files": {
+    "holdout_manifest": "data/real_ehs_independent_holdout_r773/manifest.json",
+    "csv": "data/real_ehs_expansion_r766/independent_candidates_r773.csv"
+  },
+  "limits": [
+    "Audit found 6 dev-overlap images in r772; removed from independent holdout (kept as dev only).",
+    "Clean holdout47: 42 in-scope consensus gold +4 human +1 pending; not acceptance-ready.",
+    "AI consensus not human gold; high-risk-topic non-random positives; no model blind test yet; source auth pending."
+  ]
+}
