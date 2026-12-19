@@ -683,3 +683,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **结论**：Kimi是有效AI复核/初筛/补标线索，但**不能替代人工gold/验收**（一致率60.5%、κ.21；漏heat/spill）；先前“Kimi可替用户过目”应收窄为“AI复核+保留人审”。分歧部分来自口径（human yes other不在7类）与human标签可能早于r746细化；需用户裁决历史human标签/是否重标；不覆盖human/不改gold。报告 `kimi_blindv2_human43_blind_vs_human_r756.json/.md`。
 
 - 02:10 待决策清单已更新：Kimi盲审vs human43仅60.5%一致/κ.21→Kimi不能替代人工gold，只能AI复核/初筛；human标签含other/out-of-scope需用户裁决。
+
+
+## 02:00–02:15 human43×Kimi盲审17条分歧仲裁表（task-132；adjudication-r757）
+- `blind_v2_human43_adjudication_r757.csv/.md`（CSV18行×22列=17状态分歧+FOCUS 0011）；只列证据不改标签/gold；r5/r7 human字段0差异。
+- 17分歧：**P1 human_yes_kimi_no 6**（0107 heat、0118 spill为7类内被漏；0012/0029/0030/0144为human other）；**P2 human_no_kimi_yes 2**（0027、0094，Kimi多报reagent）；P3：human_partial_kimi_no 5（0003/0019/0025/0032/0088）、human_no_kimi_partial 3（0014/0114/0132）、human_partial_kimi_yes 1（0041，多报reagent）；FOCUS 0011 human yes other↔Kimi yes reagent（状态同、类型/口径不同）。
+- 7类内human yes4（0107/0118/0126/0138）：Kimi中2（126/138）漏2（107/118）；Kimi在human no/partial多报yes3（0027/0094/0041）；human yes other5（0011/0012/0029/0030/0144）。
+- 仲裁规则：仅用户/授权人工看原图决定最终status/risk_type/other；写回只通过新版本快照保留r5/r7/历史；不覆盖human_*、不自动改gold/授权/默认；Kimi仅AI初筛/补标/二审辅助，不能替代human gold。

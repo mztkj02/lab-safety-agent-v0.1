@@ -204,3 +204,5 @@
 - **02:00 低置信missing框二轮**：10框 keep1/adjust1/remove6/uncertain2；AI提示missing32中6个可能过计→若采纳missing26/框79；#17 M1调整med/yes；不自动改GT/CSV/v3；非人工/非验收。
 
 - **02:10 Kimi盲审vs human43**：状态一致26/43=60.5%，κ=.21；human yes9→Kimi yes3/no6；human yes含5条other不在7类；7类内human yes仅4条Kimi中2（漏heat0107/spill0118）；Kimi在human no/partial多报reagent3条；→Kimi不能替代人工gold，仅AI复核/初筛；不改human/gold。
+
+- **02:15 仲裁表**：17分歧 P1 human_yes↔Kimi_no 6（7类内2+other4）/P2 no↔yes2/P3 partial9；FOCUS0011；Kimi多报reagent3、漏heat/spill各1；仅列证据不改标签；待人工仲裁。
