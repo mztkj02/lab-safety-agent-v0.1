@@ -29,6 +29,7 @@ _FORBIDDEN = frozenset({"confirmed", "confirm", "is_risk", "verdict"})
 DEFAULT_CFG: Dict[str, Any] = {
     "enabled": False,        # 默认 off → no-op
     "a4_enabled": True,      # 提供 second_guard_result 时做 A4 分歧
+    "a4_candidate_union": False,  # 默认 off：即使提供 second，也只在主候选上标分歧，不并集第二独有候选
     "a5_enabled": True,      # 取 A5 路由建议（仅建议，不执行）
     "a8_enabled": True,      # 生成 A8 人审队列
     "trigger_policy": "B",   # A5 trigger 口径
@@ -249,8 +250,14 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
         out["notes"].append(f"guard status={out['guard_status'] or 'missing'} → abstain (never default to normal)")
         return out
 
-    cands = [str(x) for x in (g.get("risk_candidates") or [])]
-    if not cands:
+    second = second_guard_result if isinstance(second_guard_result, Mapping) else None
+    second_ok = second is not None and str(second.get("status") or "") == "ok"
+    union_on = bool(c["a4_candidate_union"])
+    union_second = second if (union_on and second_ok) else None
+    primary_cands = [str(x) for x in (g.get("risk_candidates") or [])]
+    second_cands = [str(x) for x in (second.get("risk_candidates") or [])] if union_second is not None else []
+    union_extra = [rt for rt in second_cands if rt not in primary_cands] if union_second is not None else []
+    if not primary_cands and not union_extra:
         out["decision"] = D_NO_CANDIDATE
         out["summary"]["by_decision"] = {D_NO_CANDIDATE: 1}
         out["notes"].append("guard ok but no risk_candidates → no_candidate")
@@ -261,25 +268,50 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
     viol = g.get("violations") if isinstance(g.get("violations"), Mapping) else {}
     active_viol = [str(k) for k, v in viol.items() if _count(v)]
     global_human = bool(g.get("needs_human_review"))
-    a4 = _a4_divergence(g, second_guard_result) if (second_guard_result is not None and c["a4_enabled"]) else {}
+    # Invalid/non-ok second guard is not a usable second opinion: ignore it for A4 too
+    # (never let a failed parse manufacture divergence against the primary).
+    usable_second = second if second_ok else None
+    a4 = _a4_divergence(g, usable_second) if (usable_second is not None and c["a4_enabled"]) else {}
     out["summary"]["second_model_used"] = bool(a4)
-    if second_guard_result is not None and not a4 and c["a4_enabled"]:
+    if second is not None and not a4 and c["a4_enabled"]:
         out["notes"].append("A4 unavailable/empty → divergence treated as no extra signal (still never confirmed)")
+    if union_on:
+        out["candidate_union"] = True
+        out["summary"]["union_second_only_candidates"] = len(union_extra)
+        if second is not None and not second_ok:
+            out["notes"].append("a4_candidate_union enabled but second guard not ok → union skipped (primary only)")
+        if union_extra:
+            out["summary"]["second_model_used"] = True
+            out["notes"].append(f"A4 candidate union: +{len(union_extra)} second-only candidate types → human_review (never confirmed)")
 
     stubs: List[Dict[str, Any]] = []
-    for rt in cands:
-        local = _candidate_signals(g, rt, by_id)
-        basis_missing = _semantic_basis_reasons(rt, g, by_id)
-        category_mismatch = _category_consistency_reasons(rt, g, by_id)
+    work: List[tuple] = [(rt, "primary", g, by_id, viol, active_viol, global_human) for rt in primary_cands]
+    if union_extra and union_second is not None:
+        inv2 = union_second.get("inventory") if isinstance(union_second.get("inventory"), list) else []
+        by_id2 = {str(o.get("id")): o for o in inv2 if isinstance(o, Mapping)}
+        viol2 = union_second.get("violations") if isinstance(union_second.get("violations"), Mapping) else {}
+        active_viol2 = [str(k) for k, v in viol2.items() if _count(v)]
+        global_human2 = bool(union_second.get("needs_human_review"))
+        work.extend((rt, "second_only", union_second, by_id2, viol2, active_viol2, global_human2) for rt in union_extra)
+    for rt, origin, src_guard, src_by_id, src_viol, src_active_viol, src_global_human in work:
+        local = _candidate_signals(src_guard, rt, src_by_id)
+        basis_missing = _semantic_basis_reasons(rt, src_guard, src_by_id)
+        category_mismatch = _category_consistency_reasons(rt, src_guard, src_by_id)
         diverge = a4.get(rt.lower(), "") in {"differ", "only_a", "only_b", "missing"}
+        # A4 divergence always routes to human_review. A second-only candidate is never
+        # allowed to become a strong reentry candidate: if A4 is unavailable/missing it
+        # still gets second_source_only_unverified -> human_review.
+        origin_reasons: List[str] = (["a4_divergence"] if diverge else [])
+        if origin == "second_only" and not diverge:
+            origin_reasons.append("second_source_only_unverified")
         reasons = list(dict.fromkeys(
             local
             + basis_missing
             + category_mismatch
-            + (["guard_needs_human_review"] if global_human else [])
-            + ([f"guard_violations:{k}" for k in active_viol] if active_viol else [])
-            + (["a4_divergence"] if diverge else [])))
-        if "conclusion_field_leak" in active_viol:
+            + (["guard_needs_human_review"] if src_global_human else [])
+            + ([f"guard_violations:{k}" for k in src_active_viol] if src_active_viol else [])
+            + origin_reasons))
+        if "conclusion_field_leak" in src_active_viol:
             decision = D_BLOCKED          # 模型泄露结论字段 → 隔离，不处理为结论
         elif reasons:
             decision = D_HUMAN            # 弱证据/违规/分歧 → 人审 / Tier3 / 进一步核实
@@ -289,9 +321,10 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
             "risk_type": rt, "decision": decision,
             "verification_required": True, "confirmed": False,
             "weak_signals": local + basis_missing + category_mismatch, "a4_status": a4.get(rt.lower(), "") if a4 else "",
-            "guard_violations": active_viol, "needs_human_review": global_human,
+            "guard_violations": src_active_viol, "needs_human_review": src_global_human,
             "reasons": reasons, "tier_hint": ("quarantine" if decision == D_BLOCKED
                                               else "tier3" if decision == D_HUMAN else "tier2"),
+            "candidate_origin": origin, "source_guard": ("second" if origin == "second_only" else "primary"),
         }
         out["candidates"].append(cand)
         s = out["summary"]
@@ -302,7 +335,7 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
         s["candidates_total"] += 1
         if decision == D_HUMAN:
             s["human_review"] += 1
-            stubs.append(_stub(rt, g, by_id, reasons, active_viol))
+            stubs.append(_stub(rt, src_guard, src_by_id, reasons, src_active_viol))
         elif decision == D_REENTRY:
             s["rule_reentry_required"] += 1
         else:

@@ -1,10 +1,15 @@
 {
   "schema": "a4-second-opinion-gateway-replay-v1",
-  "generated_at": "2026-12-19T04:26:33+00:00",
+  "generated_at": "2026-12-19T04:33:22+00:00",
   "scope": "Same 8 non-blind dev frames; zero API; guard results from GLM B1f raw + independent Command Code A4 run; gateway cfg enabled/a4_enabled; shadow_only; NOT accuracy/acceptance.",
   "gateway_cfg": {
     "enabled": true,
     "a4_enabled": true
+  },
+  "gateway_cfg_union": {
+    "enabled": true,
+    "a4_enabled": true,
+    "a4_candidate_union": true
   },
   "totals": {
     "single_glm": {
@@ -41,6 +46,17 @@
       "confirmed": 0,
       "second_used": 7,
       "frames_candidates_processed": 7
+    },
+    "union_glm_plus_ind": {
+      "frames": 8,
+      "candidates": 13,
+      "by_decision": {
+        "human_review": 11,
+        "rule_reentry_required": 2
+      },
+      "confirmed": 0,
+      "second_used": 8,
+      "frames_candidates_processed": 8
     },
     "ind_plus_glm": {
       "frames": 8,
@@ -136,6 +152,40 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "human_review",
+            "a4_status": "agree",
+            "reasons": [
+              "candidate_basis_missing:reagent_label_risk_fact"
+            ],
+            "confirmed": false
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "decision": "human_review",
+            "a4_status": "differ",
+            "reasons": [
+              "a4_divergence"
+            ],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 2,
+        "by_decision": {
+          "human_review": 2
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1,
+          "a4_divergence": 1
+        },
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -173,7 +223,13 @@
       ],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_ind_primary": [
         "spill_or_obstruction"
       ]
@@ -244,6 +300,26 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "rule_reentry_required",
+            "a4_status": "agree",
+            "reasons": [],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 1,
+        "by_decision": {
+          "rule_reentry_required": 1
+        },
+        "by_reason": {},
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -267,7 +343,9 @@
       "candidate_types_only_independent": [],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [],
       "a4_divergence_in_ind_primary": []
     },
     {
@@ -355,6 +433,49 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "rule_reentry_required",
+            "a4_status": "agree",
+            "reasons": [],
+            "confirmed": false
+          },
+          {
+            "risk_type": "food_or_drink",
+            "decision": "human_review",
+            "a4_status": "differ",
+            "reasons": [
+              "a4_divergence"
+            ],
+            "confirmed": false
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "decision": "human_review",
+            "a4_status": "differ",
+            "reasons": [
+              "candidate_basis_missing:spill_or_obstruction_fact",
+              "a4_divergence"
+            ],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 3,
+        "by_decision": {
+          "rule_reentry_required": 1,
+          "human_review": 2
+        },
+        "by_reason": {
+          "a4_divergence": 2,
+          "candidate_basis_missing:spill_or_obstruction_fact": 1
+        },
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -404,7 +525,15 @@
       ],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [
+        "food_or_drink",
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [
+        "food_or_drink",
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_ind_primary": [
         "food_or_drink",
         "spill_or_obstruction"
@@ -464,6 +593,32 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "spill_or_obstruction",
+            "decision": "human_review",
+            "a4_status": "differ",
+            "reasons": [
+              "candidate_basis_missing:spill_or_obstruction_fact",
+              "a4_divergence"
+            ],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:spill_or_obstruction_fact": 1,
+          "a4_divergence": 1
+        },
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -495,7 +650,13 @@
       ],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_ind_primary": [
         "spill_or_obstruction"
       ]
@@ -602,6 +763,48 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "human_review",
+            "a4_status": "agree",
+            "reasons": [
+              "weak_evidence",
+              "unsupported_properties",
+              "guard_needs_human_review",
+              "guard_violations:evidence_property_mismatch",
+              "guard_violations:candidate_weak_evidence"
+            ],
+            "confirmed": false
+          },
+          {
+            "risk_type": "ppe_missing",
+            "decision": "human_review",
+            "a4_status": "differ",
+            "reasons": [
+              "a4_divergence"
+            ],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 2,
+        "by_decision": {
+          "human_review": 2
+        },
+        "by_reason": {
+          "weak_evidence": 1,
+          "unsupported_properties": 1,
+          "guard_needs_human_review": 1,
+          "guard_violations:evidence_property_mismatch": 1,
+          "guard_violations:candidate_weak_evidence": 1,
+          "a4_divergence": 1
+        },
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -641,7 +844,13 @@
       ],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [
+        "ppe_missing"
+      ],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [
+        "ppe_missing"
+      ],
       "a4_divergence_in_ind_primary": [
         "ppe_missing"
       ]
@@ -732,6 +941,42 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "human_review",
+            "a4_status": "agree",
+            "reasons": [
+              "candidate_basis_missing:reagent_label_risk_fact"
+            ],
+            "confirmed": false
+          },
+          {
+            "risk_type": "spill_or_obstruction",
+            "decision": "human_review",
+            "a4_status": "differ",
+            "reasons": [
+              "candidate_basis_missing:spill_or_obstruction_fact",
+              "a4_divergence"
+            ],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 2,
+        "by_decision": {
+          "human_review": 2
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1,
+          "candidate_basis_missing:spill_or_obstruction_fact": 1,
+          "a4_divergence": 1
+        },
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -771,7 +1016,13 @@
       ],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [
+        "spill_or_obstruction"
+      ],
       "a4_divergence_in_ind_primary": [
         "spill_or_obstruction"
       ]
@@ -854,6 +1105,30 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "human_review",
+            "a4_status": "agree",
+            "reasons": [
+              "candidate_basis_missing:reagent_label_risk_fact"
+            ],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_reason": {
+          "candidate_basis_missing:reagent_label_risk_fact": 1
+        },
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -881,7 +1156,9 @@
       "candidate_types_only_independent": [],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [],
       "a4_divergence_in_ind_primary": []
     },
     {
@@ -982,6 +1259,40 @@
         "confirmed_findings": 0,
         "confirmed_emitted": false
       },
+      "union_glm_plus_ind": {
+        "decision": "candidates_processed",
+        "candidates": [
+          {
+            "risk_type": "reagent_management",
+            "decision": "human_review",
+            "a4_status": "agree",
+            "reasons": [
+              "weak_evidence",
+              "unsupported_properties",
+              "candidate_basis_missing:reagent_label_risk_fact",
+              "guard_needs_human_review",
+              "guard_violations:evidence_property_mismatch",
+              "guard_violations:candidate_weak_evidence"
+            ],
+            "confirmed": false
+          }
+        ],
+        "candidates_total": 1,
+        "by_decision": {
+          "human_review": 1
+        },
+        "by_reason": {
+          "weak_evidence": 1,
+          "unsupported_properties": 1,
+          "candidate_basis_missing:reagent_label_risk_fact": 1,
+          "guard_needs_human_review": 1,
+          "guard_violations:evidence_property_mismatch": 1,
+          "guard_violations:candidate_weak_evidence": 1
+        },
+        "second_model_used": true,
+        "confirmed_findings": 0,
+        "confirmed_emitted": false
+      },
       "ind_plus_glm": {
         "decision": "candidates_processed",
         "candidates": [
@@ -1009,11 +1320,14 @@
       "candidate_types_only_independent": [],
       "candidate_types_only_glm": [],
       "glm_primary_surfaces_independent_only_types": [],
+      "union_surfaces_independent_only_types": [],
       "a4_divergence_in_glm_primary": [],
+      "a4_divergence_in_union": [],
       "a4_divergence_in_ind_primary": []
     }
   ],
   "invariant_confirmed_zero": true,
   "only_independent_candidate_types_total": 6,
-  "glm_primary_surfaced_independent_only_total": 0
+  "glm_primary_surfaced_independent_only_total": 0,
+  "union_surfaced_independent_only_total": 6
 }

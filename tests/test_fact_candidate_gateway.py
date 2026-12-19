@@ -254,3 +254,82 @@ def test_reagent_candidate_with_container_label_risk_plus_paper_still_reentry():
     cand = r["candidates"][0]
     assert cand["decision"] == D_REENTRY  # still never confirmed
     assert "candidate_category_mismatch:reagent_label_not_on_container" not in cand["reasons"]
+
+
+def _second_with_extra_spill():
+    g = clean_strong_guard("reagent_management")
+    g["inventory"] = list(g["inventory"]) + [
+        obj("spill1", category="spill_or_mark", flags=["liq"], label="",
+            evidence="实验室地面有液体洒漏痕迹，边界可见")]
+    g["class_checks"]["spill_or_obstruction"] = cell("spill_or_obstruction", valid_object_ids=["spill1"])
+    g["risk_candidates"] = ["reagent_management", "spill_or_obstruction"]
+    return g
+
+
+UNION = {"enabled": True, "a4_candidate_union": True}
+
+
+def test_union_default_off_does_not_surface_second_only_candidates():
+    primary = clean_strong_guard("reagent_management")
+    second = _second_with_extra_spill()
+    r = gate_fact_candidates(primary, second, cfg=ON)
+    assert [c["risk_type"] for c in r["candidates"]] == ["reagent_management"]
+    assert r["candidates"][0]["decision"] == D_REENTRY and r["candidates"][0]["confirmed"] is False
+    assert r["summary"]["confirmed_findings"] == 0
+
+
+def test_union_enabled_adds_second_only_candidate_as_human_never_confirmed():
+    primary = clean_strong_guard("reagent_management")
+    second = _second_with_extra_spill()
+    before_primary, before_second = copy.deepcopy(primary), copy.deepcopy(second)
+    r = gate_fact_candidates(primary, second, cfg=UNION)
+    assert primary == before_primary and second == before_second
+    by_type = {c["risk_type"]: c for c in r["candidates"]}
+    assert set(by_type) == {"reagent_management", "spill_or_obstruction"}
+    assert by_type["reagent_management"]["decision"] == D_REENTRY  # primary candidate unchanged
+    assert by_type["reagent_management"]["candidate_origin"] == "primary"
+    spill = by_type["spill_or_obstruction"]
+    assert spill["decision"] == D_HUMAN and spill["candidate_origin"] == "second_only"
+    assert spill["source_guard"] == "second" and spill["confirmed"] is False
+    assert "a4_divergence" in spill["reasons"] or "second_source_only_unverified" in spill["reasons"]
+    assert r["decision"] == D_DONE and r["candidate_union"] is True
+    assert r["summary"]["union_second_only_candidates"] == 1
+    assert r["summary"]["human_review"] == 1 and r["summary"]["rule_reentry_required"] == 1
+    assert r["summary"]["confirmed_findings"] == 0 and r["invariants"]["confirmed_emitted"] is False
+    assert all(c["confirmed"] is False for c in r["candidates"])
+    assert r["triage"]["queue"] and any(x.get("risk_type") == "spill_or_obstruction" for x in r["triage"]["queue"])
+
+
+def test_union_second_only_with_a4_unavailable_stays_unverified_human():
+    primary = clean_strong_guard("reagent_management")
+    second = _second_with_extra_spill()
+    r = gate_fact_candidates(primary, second, cfg={"enabled": True, "a4_enabled": False, "a4_candidate_union": True})
+    spill = next(c for c in r["candidates"] if c["risk_type"] == "spill_or_obstruction")
+    assert spill["decision"] == D_HUMAN
+    assert "second_source_only_unverified" in spill["reasons"]
+    assert spill["confirmed"] is False and r["summary"]["confirmed_findings"] == 0
+
+
+def test_union_can_surface_second_only_when_primary_had_no_candidates():
+    primary = guard(status="ok", rc=[])
+    second = _second_with_extra_spill()
+    off = gate_fact_candidates(primary, second, cfg=ON)
+    assert off["decision"] == D_NO_CANDIDATE and off["candidates"] == []
+    on = gate_fact_candidates(primary, second, cfg=UNION)
+    assert on["decision"] == D_DONE
+    assert [c["risk_type"] for c in on["candidates"]] == ["reagent_management", "spill_or_obstruction"]
+    assert all(c["decision"] == D_HUMAN and c["candidate_origin"] == "second_only" for c in on["candidates"])
+    assert on["summary"]["confirmed_findings"] == 0 and on["invariants"]["confirmed_emitted"] is False
+
+
+def test_union_skips_bad_second_guard_and_still_abstains_on_bad_primary():
+    primary = clean_strong_guard("reagent_management")
+    bad_second = guard(status="parse_failed")
+    r = gate_fact_candidates(primary, bad_second, cfg=UNION)
+    assert r["decision"] == D_DONE and [c["risk_type"] for c in r["candidates"]] == ["reagent_management"]
+    assert r["candidates"][0]["decision"] == D_REENTRY
+    assert any("union skipped" in n for n in r["notes"])
+    # fail-closed: bad primary guard cannot be rescued by a good second guard
+    r2 = gate_fact_candidates(guard(status="truncated"), _second_with_extra_spill(), cfg=UNION)
+    assert r2["decision"] == D_ABSTAIN and r2["candidates"] == []
+    assert r2["summary"]["confirmed_findings"] == 0
