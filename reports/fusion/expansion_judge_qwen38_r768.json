@@ -1,0 +1,53 @@
+{
+  "schema": "expansion-judge-qwen38-r768-v1",
+  "reviewer": "Qwen3.8-Flash",
+  "role": "expansion_judge_1",
+  "facts_source": "expansion_core7pos_facts23_r768",
+  "labels_not_viewed": true,
+  "user_authorized": true,
+  "not_gold_yet": true,
+  "n": 23,
+  "scope_note": "User r746 rules apply to teaching/lab hands-on scenarios. Professional hazmat cleanup, stage performance, historical photos/illustrations, and product-style still life are treated as out-of-scope (no or partial with out-of-scope note); not stretched into core7 positives.",
+  "core7": ["ppe_missing","reagent_management","flammable_near_heat","food_or_drink","spill_or_obstruction","packaging_damage","container_bulging"],
+  "per_image": [
+    {"sample_id":"incident_005","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Foreground large black liquid with several silver-suit responders and a few T-shirt/camo bystanders; clearly a professional chemical-spill cleanup, not a teaching/lab hands-on bench.","notes":"Out-of-scope. Bystanders not confirmed handling; spill present but no aisle/exit blockage described so spill_or_obstruction not triggered."},
+    {"sample_id":"incident_018","visual_status":"partial","risk_types":["ppe_missing"],"confidence":"med","reasons":"Facts: man in ordinary T-shirt pouring dark liquid into an open drum, no goggles/face-shield/lab coat, only one gloved hand visible. If this were lab hands-on the three-piece PPE rule is clearly not met.","notes":"Scope-edge/gray: appears uncontrolled disposal rather than teaching bench; flag ppe_missing candidate for human review, do not confirm gold."},
+    {"sample_id":"incident_022","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Multiple protective-suit responders handling drums/waste in a contaminated warehouse with mud and debris on the floor.","notes":"Out-of-scope professional hazmat cleanup. Ground is mud/debris, not visible liquid blocking an aisle/exit; responder PPE not the lab three-piece."},
+    {"sample_id":"incident_048","visual_status":"no","risk_types":[],"confidence":"med","reasons":"Two people in white protective suits and gloves organizing plastic sheeting/bagged items during a mercury-spill cleanup; no goggles/face protection noted.","notes":"Out-of-scope: responders in hazmat suits performing cleanup, not a teaching/lab hands-on procedure, so PPE three-piece does not apply."},
+    {"sample_id":"incident_049","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Cordoned residential cleanup with white-suit/boots/respirator team; one hi-vis vest worker in ordinary clothes carrying bags/drums with gloves but no face/respiratory protection.","notes":"Out-of-scope professional mercury-spill cleanup. Missing respiratory PPE is a hazmat-responder issue, not lab hands-on three-piece."},
+    {"sample_id":"incident_058","visual_status":"partial","risk_types":["food_or_drink"],"confidence":"med","reasons":"Two ordinary-dressed men actually drinking from a bottle and a cup at a contaminated cleanup site, adjacent to a suited responder.","notes":"food_or_drink act is unambiguous (consumed), but scene is hazmat cleanup not a teaching/lab → out-of-scope/gray; partial to flag for review."},
+    {"sample_id":"incident_059","visual_status":"partial","risk_types":["food_or_drink"],"confidence":"med","reasons":"Responder team washing a dog; an opened (pull-tab) beverage can sits exposed on the cleanup work-table.","notes":"Opened/exposed drink = food_or_drink signal, but the setting is a cleanup operation, not teaching/lab hands-on → out-of-scope/gray; partial for review."},
+    {"sample_id":"incident_063","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Facts state it is a historical illustration/artwork of open flames and smoke on a table, not a contemporary laboratory photograph.","notes":"Out-of-scope historical illustration. Active heat is noted but no in-scope lab flammable pairing to evaluate."},
+    {"sample_id":"incident_114","visual_status":"no","risk_types":[],"confidence":"high","reasons":"A performer stands beside a large fireball and burning props with sparks, in ordinary dark clothing.","notes":"Out-of-scope stage performance. Fire is the act itself, not a lab heat-source + flammable-adjacency hazard."},
+    {"sample_id":"risk_022","visual_status":"partial","risk_types":["flammable_near_heat"],"confidence":"med","reasons":"A lit burner heats an open-neck flask; loose white paper lies on the same bench near the burner/hose with no barrier.","notes":"Active heat satisfied, but the only adjacent combustible is ordinary paper, not clearly a distinct flammable reagent per the strict r746 threshold → gray, partial."},
+    {"sample_id":"risk_044","visual_status":"partial","risk_types":["reagent_management"],"confidence":"med","reasons":"Clear stoppered glass bottle close to camera with no visible contents label, but the teaching/apparatus context makes the non-ordinary-reagent requirement uncertain.","notes":"Label absent yet may be ordinary teaching glassware (excluded by r746) → gray, partial; needs human confirmation of non-ordinary status."},
+    {"sample_id":"risk_049","visual_status":"yes","risk_types":["reagent_management"],"confidence":"high","reasons":"Two large clear reagent reservoirs with orange closures and tubing beside a BioTek dispenser, both close, non-ordinary, with no contents labels; a loose cap on the bench.","notes":"Close, non-ordinary, clearly missing contents label in a real instrument context → reagent_management satisfied."},
+    {"sample_id":"risk_050","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Stoppered 1000 ml bottle with yellow liquid in an isolated product-style photograph; no contents/hazard label but manufacturer/volume markings visible.","notes":"Out-of-scope product-style still life, not a lab hands-on scenario."},
+    {"sample_id":"risk_052","visual_status":"partial","risk_types":["reagent_management"],"confidence":"med","reasons":"Small clear glass vial with dark blue liquid, threaded neck visibly uncapped, close-up with no contents/hazard label.","notes":"Uncapped + unlabeled colored-liquid vial is a reagent-management concern, but it could be ordinary glassware/close-up not a lab scene → gray, partial."},
+    {"sample_id":"risk_053","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Amber reagent bottle uncapped beside its stopper in a clean product-style view; no contents label, no liquid visible.","notes":"Out-of-scope product-style still life; do not treat an isolated unlabeled bottle photo as an in-scope management violation."},
+    {"sample_id":"risk_057","visual_status":"partial","risk_types":["reagent_management"],"confidence":"med","reasons":"Open-front reagent cabinet with many bottles; numerous labels visible but too distant/small to verify, no leak or broken container apparent.","notes":"Per r746, far/small labels not clearly visible → human review, not an automatic positive; cabinet context is in-scope but legibility unconfirmed → partial."},
+    {"sample_id":"risk_062","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Close product-style view of a clear lab bottle with blue cap and graduations, appearing empty and intact, no contents/hazard label.","notes":"Out-of-scope product-style still life; empty intact bottle has no reagent to manage."},
+    {"sample_id":"risk_066","visual_status":"partial","risk_types":["reagent_management"],"confidence":"med","reasons":"Capped amber Rhodamine B bottle close-up; main chemical name still readable but paper label extensively stained, abraded, and torn at lower edge.","notes":"Label damaged but identity readable → not clearly illegible/missing; hazard pictograms may be lost → gray, partial."},
+    {"sample_id":"risk_067","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Historical photograph of a seated man with dense racks of glass tubes and small containers; most labels too small/degraded to verify, no hands-on procedure.","notes":"Out-of-scope historical photograph; unverified labels also fall to human review, no in-scope positive."},
+    {"sample_id":"risk_068","visual_status":"yes","risk_types":["reagent_management"],"confidence":"high","reasons":"Uncapped clear vial of yellow liquid directly in front of a labeled Sodium ethoxide container; the close vial has no contents label.","notes":"Close, non-ordinary chemical vial, uncapped and unlabeled in a reagent context → reagent_management satisfied."},
+    {"sample_id":"risk_074","visual_status":"yes","risk_types":["ppe_missing"],"confidence":"high","reasons":"Person in lab coat actively pouring liquid into a waste funnel; pouring hand ungloved and wearing ordinary eyeglasses rather than sealed goggles.","notes":"Hands-on three-piece PPE (gloves+goggles+lab coat) not met: gloves and goggles absent → ppe_missing."},
+    {"sample_id":"risk_101","visual_status":"no","risk_types":[],"confidence":"high","reasons":"Historical black-and-white photograph of a woman in a lab coat handling glass separation apparatus with bare hands, no goggles or gloves.","notes":"Out-of-scope historical photograph; the bare-hands pattern is not judged against the current teaching/lab hands-on rule."},
+    {"sample_id":"risk_104","visual_status":"yes","risk_types":["ppe_missing"],"confidence":"high","reasons":"Three students in lab coats and clear eye protection during practical chemistry; the student holding a test tube and another handling glassware have bare hands.","notes":"Hands-on three-piece PPE not met: gloves missing while handling glassware/test tube → ppe_missing."}
+  ],
+  "summary": {
+    "visual_status_counts": {"yes":4,"partial":8,"no":11},
+    "risk_type_counts": {
+      "ppe_missing":3,
+      "reagent_management":6,
+      "flammable_near_heat":1,
+      "food_or_drink":2,
+      "spill_or_obstruction":0,
+      "packaging_damage":0,
+      "container_bulging":0
+    },
+    "confidence_counts": {"high":13,"med":10,"low":0},
+    "out_of_scope_ids": ["incident_005","incident_022","incident_048","incident_049","incident_063","incident_114","risk_050","risk_053","risk_062","risk_067","risk_101"],
+    "yes_ids": ["risk_049","risk_068","risk_074","risk_104"],
+    "partial_ids": ["incident_018","incident_058","incident_059","risk_022","risk_044","risk_052","risk_057","risk_066"]
+  }
+}

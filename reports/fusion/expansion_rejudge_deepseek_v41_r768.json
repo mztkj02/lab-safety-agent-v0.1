@@ -1,0 +1,59 @@
+{
+  "schema": "expansion-third-model-rejudge-r768-v1",
+  "reviewer": "DeepSeek-V4.1-Flash",
+  "role": "expansion_third_model_rejudge",
+  "user_authorized": true,
+  "labels_not_viewed": true,
+  "not_gold_yet": true,
+  "task_id": "task-165",
+  "generated_at": "2026-12-20T06:07:00+08:00",
+  "scope_basis": [
+    "risk_definition_user_confirmed_r746.md (user7)",
+    "r746 2A reagent_management: 只算近看可见的标签缺失/破损/不可辨+非普通器皿/教学展示；远距/柜内看不清→人审；柜内清晰可见的无标签瓶=算"
+  ],
+  "inputs_read": [
+    "D:\\XHHinfo\\tmp\\expansion_rejudge_r768\\deepseek_input.json",
+    "reports/fusion/risk_definition_user_confirmed_r746.md"
+  ],
+  "pair_use": "pair_conclusion / pair_reasons 仅作对照参考，不参与事实认定；agrees_with_pair 按 pair_conclusion 的 visual_status 与 risk_types 集合严格相等判定。",
+  "n": 1,
+  "per_image": [
+    {
+      "sample_id": "risk_057",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": [
+        "reagent_management"
+      ],
+      "agrees_with_pair": true,
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "confidence": 0.8,
+      "reason": "独立按用户 r746 2A 复核：画面为开放式试剂柜，三层搁板上放有大量试剂瓶；多数标签可见，但距离远/字号小，无法逐瓶辨认，且未见明确无标签瓶、瓶体破损、泄漏或容器鼓胀。r746 2A 明确：reagent_management 只算近看可见的标签缺失/破损/不可辨，远距/柜内看不清→人审。故不构成 'yes' 的清晰可见证据，但正落在该类别的人审灰区，判 visual_status=partial；候选风险类型仅 reagent_management，其余六类（ppe_missing、flammable_near_heat、food_or_drink、spill_or_obstruction、packaging_damage、container_bulging）在 facts 中无任何可见证据，均不列。与 pair（partial + [reagent_management]）严格一致。",
+      "out_of_scope": false,
+      "notes": "仅依据 facts_text 与 r746 口径判读，未独立查看原图，也未读取 Kimi 首筛、其他 judge 结果或任何标签；pair 仅用于一致性比对。事实局限：facts 未给出瓶数、标签文字内容、柜门/柜内环境细节或是否有其他人员/热源/食品/泄漏线索。人工复核建议：近看标签，确认是否存在清晰可见的无标签/破损/不可辨标签，或仅是一般试剂瓶因距离不可读；确认前不从 partial 升级为 yes。"
+    }
+  ],
+  "summary": {
+    "n": 1,
+    "reviewed": 1,
+    "agrees_with_pair_count": 1,
+    "disagrees_with_pair_count": 0,
+    "agreement_rate": 1.0,
+    "status_distribution": {
+      "yes": 0,
+      "partial": 1,
+      "no": 0
+    },
+    "risk_type_counts": {
+      "reagent_management": 1
+    },
+    "out_of_scope_count": 0,
+    "mean_confidence": 0.8,
+    "protocol_note": "按 r761 协议，第三模型同意 pair 结论（1/1）→ 满足进入 gold 的条件；但本文件 not_gold_yet=true，不自行写入 gold，由 lead 按流程合并定稿。",
+    "key_judgment": "risk_057：柜内标签远距/小字不可辨，属 r746 2A 明确的人审灰区（partial），候选类型 reagent_management；同意 Qwen+GLM 两票结论。"
+  }
+}

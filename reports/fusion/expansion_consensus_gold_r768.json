@@ -1,0 +1,1311 @@
+{
+  "schema": "expansion-3model-consensus-gold-r768-v1",
+  "generated_at": "2026-12-20T06:25:00+08:00",
+  "user_auth": "user r761/766",
+  "facts": "expansion_core7pos_facts23_r768.json (Kimi first-screen evidence; verdicts stripped)",
+  "judges": {
+    "qwen": "Qwen3.8-Flash",
+    "deepseek": "DeepSeek-V4.1-Flash",
+    "glm": "GLM-5.4"
+  },
+  "n": 23,
+  "gold_count": 21,
+  "human_review_count": 2,
+  "gold_status_counts": {
+    "no": 6,
+    "partial": 11,
+    "yes": 4
+  },
+  "gold_in_scope_counts": {
+    "False": 14,
+    "True": 7
+  },
+  "gold_yes_types": {
+    "flammable_near_heat": 1,
+    "reagent_management": 2,
+    "ppe_missing": 1
+  },
+  "gold_partial_types": {
+    "ppe_missing": 4,
+    "food_or_drink": 2,
+    "reagent_management": 5
+  },
+  "human_review_ids": [
+    "risk_066",
+    "risk_104"
+  ],
+  "out_of_scope_gold_count": 14,
+  "gold": [
+    {
+      "sample_id": "incident_005",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_005.jpg",
+      "query": "chemical spill",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "evidence": "Kimi visual evidence: 前景有大片黑色反光液体，数名穿银色防护服的人员在边缘作业。另有几名仅穿T恤和迷彩裤的人员站在液体边缘，未见完整呼吸或手部防护，但其是否正在直接处置不清楚。 | active_heat_observation=no | topic_query=chemical spill | pool_group=incident",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "画面为穿银色防护服的专业防化人员处置大片黑色反光液体的泄漏清理现场，属非教学清理场景（out-of-scope）。仅穿T恤/迷彩裤者站在液体边缘，是否直接动手处置不明，不满足ppe_missing『台前动手三件套』前提；亦无液体滩明确阻挡通道/出口的证据，不满足spill_or_obstruction。无core7阳性。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_018",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_018.jpg",
+      "query": "chemical spill",
+      "license": "CC BY 2.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: 一名男子穿普通T恤，向敞口蓝色大桶内倾倒大量深色液体，未见护目镜、面罩或防护服。其靠近桶口操作，只有单手可见戴手套，另一只手被遮挡；桶内液体和敞口状态清晰可见。 | active_heat_observation=no | topic_query=chemical spill | pool_group=incident",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "男子穿普通T恤向敞口蓝色大桶倾倒大量深色液体，属直接液体操作，未见护目镜/面罩/防护服，仅单手可见戴手套，三件套明显不满足；但场景为向大桶倾倒液体的非教学操作/清理场景（out-of-scope），按范围规则不计yes，判partial并标注范围外留人审。",
+      "rejudge_confidence": 0.75,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_022",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_022.jpg",
+      "query": "chemical spill",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "evidence": "Kimi visual evidence: 多名穿防化服人员在污染库房内处置桶和装废料的大容器，地面覆盖泥浆与碎屑。中间戴黄色安全帽、背向镜头的人员无法确认是否有呼吸或面部防护，其余可见人员佩戴面罩。 | active_heat_observation=no | topic_query=chemical spill | pool_group=incident",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "多名穿防化服、佩戴面罩人员在污染库房内处置桶与废料容器，属专业危化清理（out-of-scope）。仅一名背向镜头、戴黄色安全帽者无法确认呼吸/面部防护，不能据此断言缺失；地面泥浆碎屑非明确液体滩，亦无阻挡通道/出口证据。无core7阳性。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_048",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_048.jpg",
+      "query": "mercury spill",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: 两名人员俯身直接整理塑料布和袋装物品，虽穿白色防护服并戴手套，但未见护目镜或呼吸/面部防护。周围有多件塑料包裹物，显示其正在进行实际清理操作。 | active_heat_observation=no | topic_query=mercury spill | pool_group=incident",
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model": "qwen",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "facts显示两名人员俯身直接整理塑料布与袋装物品，属台前动手操作；虽穿白色防护服并戴手套，但近看未见护目镜或面部/呼吸防护，三件套中眼部防护缺失，ppe_missing视觉成立。场景为汞泄漏后的清理作业，按user7属out-of-scope（清理类），故降为partial而非yes。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_049",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_049.jpg",
+      "query": "mercury spill",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: 住宅外的警戒线清理区内，数名穿白色防化服、靴套和呼吸防护的人员正在搬运物品。右侧一名仅穿高可视背心和普通衣物的人员戴橙色手套，弯腰直接搬运袋子/桶，未见面部或呼吸防护。 | active_heat_observation=no | topic_query=mercury spill | pool_group=incident",
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model": "qwen",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "警戒清理区内多数人着防化服并有呼吸防护，但右侧一名仅穿高可视背心与普通衣物、戴橙色手套者弯腰直接搬运袋子/桶——无防护衣、无眼面/呼吸防护，动手场景三件套明显不满足，ppe_missing成立。住宅外汞泄漏清理作业非教学/实验动手，out-of-scope→partial。",
+      "rejudge_confidence": 0.9,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_058",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_058.jpg",
+      "query": "mercury spill",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "food_or_drink"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "food_or_drink"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "food_or_drink"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: 左侧人员穿全身防化服、手套和呼吸面罩，正在展示手持容器。紧邻的两名普通着装男子分别用瓶和杯饮水，饮品正在污染清理工作现场被实际饮用。 | active_heat_observation=no | topic_query=mercury spill | pool_group=incident",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "food_or_drink"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "food_or_drink"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "汞泄漏清理现场，紧邻全身防化服人员的两名普通着装男子正用瓶和杯实际饮用，符合food_or_drink『已开封/食用/暴露』。但场景为污染清理现场而非教学实验（out-of-scope），按范围规则不计yes，判partial并标注范围外。",
+      "rejudge_confidence": 0.8,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "food_or_drink"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_059",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_059.jpg",
+      "query": "mercury spill",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "food_or_drink"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "food_or_drink"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "food_or_drink"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: 多名穿白色防化服、手套和黄色靴套的人员正在黑色容器内给狗冲洗，狗戴蓝色嘴套。右下角清理作业台上有一罐已开拉环的饮料，罐口清楚暴露。 | active_heat_observation=no | topic_query=mercury spill | pool_group=incident",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "food_or_drink"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "food_or_drink"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "清理作业台右下角有一罐已拉开拉环、罐口暴露的饮料，符合food_or_drink『已开封/暴露』。现场为穿防化服人员给狗冲洗的去污清理（out-of-scope），按范围规则不计yes，判partial并标注范围外。",
+      "rejudge_confidence": 0.8,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "food_or_drink"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_063",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_063.jpg",
+      "query": "laboratory fire",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "evidence": "Kimi visual evidence: A historical illustration depicts open flames and smoke on a table while a person in period clothing reaches toward them. Papers and objects are scattered below the table, but the scene is artwork rather than a contemporary laboratory photograph. | active_heat_observation=yes | topic_query=laboratory fire | pool_group=incident",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "历史插画/艺术品，非当代实验场景（out-of-scope）。虽active_heat_observation=yes，但纸张杂物散落在桌下而非同一台面，无法证实与火同台面≤50cm的独立明确易燃物，flammable_near_heat不成立。无core7阳性。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "incident_114",
+      "group": "incident",
+      "image": "data/commons_lab_incident_candidates/incident_114.jpg",
+      "query": "chemical splash",
+      "license": "CC BY 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "evidence": "Kimi visual evidence: A performer stands immediately beside a very large fireball and burning props, with sparks spreading through the air. He wears ordinary dark clothing and no clearly visible face, eye, or heat-protective equipment. | active_heat_observation=yes | topic_query=chemical splash | pool_group=incident",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "舞台火焰表演（out-of-scope）。火球与燃烧道具为刻意表演火焰，未见可与火同台面≤50cm的独立明确易燃物，普通深色衣物不属规则所指独立易燃物；表演者亦非实验台前动手，不适用ppe_missing三件套。无core7阳性。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_022",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_022.jpg",
+      "query": "bunsen burner laboratory",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "flammable_near_heat"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "flammable_near_heat"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "flammable_near_heat"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: A lit burner heats an open-neck flask of blue liquid on a tripod. Several loose pieces of white paper lie on the same bench near the burner and its hose, with no barrier visible. | active_heat_observation=yes | topic_query=bunsen burner laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "flammable_near_heat"
+        ]
+      },
+      "third_model": "qwen",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "flammable_near_heat"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "教学实验台场景（三脚架点燃灯加热敞颈烧瓶），属user7 in-scope；active_heat_observation=yes，热源active。同一实验台靠近灯及软管处散放多张白纸、无屏障——纸为独立明确易燃固体，按3B口径（active热源+独立明确易燃物+同台面≤50cm默认假设）构成flammable_near_heat，判yes。",
+      "rejudge_confidence": 0.72,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "flammable_near_heat"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_044",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_044.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: A clear stoppered glass bottle stands close to the camera on a wooden counter near a sink. No contents label is visible, but the teaching/apparatus context makes the nonordinary-reagent requirement uncertain. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "近景带塞透明玻璃瓶立于木台面水槽旁，未见内容物标签，标签缺失近看可见。但事实明示其是否属非普通试剂容器不确定（可能为普通/教学器皿），按2A『非普通器皿』条件未能确认，判partial留人审。",
+      "rejudge_confidence": 0.65,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_049",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_049.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: Two large clear reagent reservoirs with orange closures and tubing stand beside a BioTek liquid dispenser. No contents labels are visible on either close, nonordinary reservoir; a separate blue cap lies on the bench. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "近景两台带橙色盖与管路的透明试剂储液瓶紧邻BioTek分液仪，属非普通试剂容器且清晰可见；两瓶均无内容物标签，台面上另有散落的蓝色盖。符合2A『近看可见标签缺失+非普通器皿』。判yes。",
+      "rejudge_confidence": 0.9,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_050",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_050.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: A stoppered 1000 ml glass reagent bottle contains a yellow liquid in an isolated product-style photograph. Manufacturer and volume markings are visible, but there is no contents or hazard label. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "qwen",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "近景带塞1000ml玻璃试剂瓶盛黄色液体，仅见厂商与容量标记、无内容物/危害标签，符合2A口径中近看清晰可见标签缺失+非普通器皿，reagent_management视觉成立。但画面为孤立产品式静物照，非教学/实验动手场景，按user7属out-of-scope（产品类）→partial。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_052",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_052.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: A small clear glass vial contains dark blue liquid and its threaded neck is visibly uncapped. The close-up container has no contents or hazard label. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "近景小透明玻璃瓶盛深蓝液体，螺纹瓶口明显未加盖，瓶身无内容物/危险标签，标签缺失近看可见。但事实未给出实验语境，无法排除产品/静物照，亦无法确认其属非普通试剂容器，按2A条件不确定，判partial留人审。未加盖本身不属core7任何一类。",
+      "rejudge_confidence": 0.6,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_053",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_053.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY-SA 3.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: An amber reagent bottle stands uncapped beside its removed glass stopper in a clean product-style view. The close, non-teaching bottle has no contents label, and no liquid is visible inside. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "qwen",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "近景琥珀色试剂瓶敞口未加盖、玻璃塞取下置于旁，瓶身无内容物标签，2A近看可见标签缺失条件成立。但属清洁产品式静物展示（user7 out-of-scope：产品类），且瓶内未见液体（可能为空瓶），风险证据有限→partial。",
+      "rejudge_confidence": 0.8,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_057",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_057.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY-SA 3.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: An open-front reagent cabinet contains many bottles arranged on three shelves. Numerous labels are visible but many are too distant or small to verify, and no leak or broken container is apparent. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "deepseek",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "独立按用户 r746 2A 复核：画面为开放式试剂柜，三层搁板上放有大量试剂瓶；多数标签可见，但距离远/字号小，无法逐瓶辨认，且未见明确无标签瓶、瓶体破损、泄漏或容器鼓胀。r746 2A 明确：reagent_management 只算近看可见的标签缺失/破损/不可辨，远距/柜内看不清→人审。故不构成 'yes' 的清晰可见证据，但正落在该类别的人审灰区，判 visual_status=partial；候选风险类型仅 reagent_management，其余六类（ppe_missing、flammable_near_heat、food_or_drink、spill_or_obstruction、packaging_damage、container_bulging）在 facts 中无任何可见证据，均不列。与 pair（partial + [reagent_management]）严格一致。",
+      "rejudge_confidence": 0.8,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_062",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_062.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "evidence": "Kimi visual evidence: A close product-style view shows a clear laboratory bottle with a blue screw cap and volume graduations. No contents or hazard label is visible, although the bottle appears empty and intact. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "产品式静物照（out-of-scope）：透明实验室瓶带蓝色螺纹盖与刻度，瓶体完好且看似为空。空瓶无内容物则无试剂可管理，虽无标签但无core7风险特征。判no。",
+      "rejudge_confidence": 0.9,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_067",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_067.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "glm": {
+          "visual_status": "no",
+          "risk_types": []
+        }
+      },
+      "evidence": "Kimi visual evidence: A historical photograph shows a seated man surrounded by dense racks of glass tubes and numerous small containers on a bench. Most container labels are too small or degraded to verify, and no active heating or hands-on bench procedure is visible. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "no",
+        "risk_types": []
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "历史照片（out-of-scope）。多数容器标签过小/退化无法核验，不满足2A『近看可见标签缺失/破损』（即便在范围内也仅为人审级灰区），且无动手操作或加热。无core7阳性。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "in_scope": false,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_068",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_068.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: An uncapped clear vial containing yellow liquid stands directly in front of a labeled Sodium ethoxide container. The small close-visible vial has no contents label; no flame or fresh spill is visible. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "近景未加盖透明小瓶盛黄色液体，正立于有标签的Sodium ethoxide试剂容器前，为试剂操作台语境；小瓶清晰可见无内容物标签，属非普通试剂容器，符合2A『近看可见标签缺失+非普通器皿』。判yes。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_074",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_074.jpg",
+      "query": "hazardous waste laboratory",
+      "license": "CC BY-SA 3.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: A person in a lab coat is actively pouring liquid from a glass vessel into a laboratory waste funnel. Her pouring hand is ungloved and she appears to wear ordinary eyeglasses rather than sealed safety goggles, so the hands-on three-item PPE rule is not met. | active_heat_observation=no | topic_query=hazardous waste laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "人员穿白大褂正将玻璃容器中的液体倒入实验室废液漏斗，属台前主动动手操作（非006式持试管静态展示）；倒液手未戴手套，眼部为普通眼镜而非密封护目镜，三件套缺两项，符合ppe_missing。判yes。",
+      "rejudge_confidence": 0.9,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": true,
+      "human_review_required": false
+    },
+    {
+      "sample_id": "risk_101",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_101.jpg",
+      "query": "safety goggles laboratory",
+      "license": "Public domain",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "no",
+          "risk_types": []
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: In a historical black-and-white laboratory photograph, a woman in a lab coat handles glass separation apparatus and small vessels with bare hands. She does not wear safety goggles or gloves while performing the hands-on bench procedure. | active_heat_observation=no | topic_query=safety goggles laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "deepseek",
+        "glm"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model": "qwen",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": true,
+      "rejudge_out_of_scope": true,
+      "out_of_scope": true,
+      "rejudge_reason": "女子穿白大褂徒手操作玻璃分离装置与小容器，未戴护目镜亦未戴手套，台前动手三件套不满足，ppe_missing视觉成立。但图像为历史黑白照片，按user7属out-of-scope（历史影像类），不作为现行教学场景判yes→partial。",
+      "rejudge_confidence": 0.85,
+      "outcome": "gold_consensus_after_third_rejudge",
+      "gold_label": true,
+      "gold_basis": "user_authorized_3model_consensus_r761",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "ppe_missing"
+      ],
+      "in_scope": false,
+      "human_review_required": false
+    }
+  ],
+  "human_review": [
+    {
+      "sample_id": "risk_066",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_066.jpg",
+      "query": "reagent bottle laboratory",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "partial",
+          "risk_types": [
+            "reagent_management"
+          ]
+        },
+        "glm": {
+          "visual_status": "yes",
+          "risk_types": [
+            "reagent_management"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: A capped amber Rhodamine B reagent bottle is shown close-up. The main chemical name remains readable, but the paper label is extensively stained, abraded, and torn along its lower edge. | active_heat_observation=no | topic_query=reagent bottle laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "reagent_management"
+        ]
+      },
+      "rejudge_agrees_recomputed": false,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "近景带盖琥珀色Rhodamine B试剂瓶，纸标签大面积污渍、磨损且下缘撕裂，属近看清晰可见的标签破损；容器为明确的非普通试剂瓶，满足2A『标签缺失/破损/不可辨』中的『破损』条件。2A将『破损』与『不可辨』并列为独立触发条件，主化学名仍可读并不否定破损事实，故按规则原文判yes。",
+      "rejudge_confidence": 0.6,
+      "outcome": "human_review_third_model_disagrees",
+      "gold_label": false,
+      "human_review_required": true,
+      "human_review_reason": "third_model_disagrees_with_pair"
+    },
+    {
+      "sample_id": "risk_104",
+      "group": "risk_topic",
+      "image": "data/commons_lab_risk_candidates/risk_104.jpg",
+      "query": "safety goggles laboratory",
+      "license": "CC BY-SA 4.0",
+      "judge_conclusions": {
+        "qwen": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "deepseek": {
+          "visual_status": "yes",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        },
+        "glm": {
+          "visual_status": "partial",
+          "risk_types": [
+            "ppe_missing"
+          ]
+        }
+      },
+      "evidence": "Kimi visual evidence: Three students wear white lab coats and clear eye protection during a practical chemistry session. The student holding a test tube and another student handling glassware have bare hands, so gloves are missing during hands-on work. | active_heat_observation=no | topic_query=safety goggles laboratory | pool_group=risk_topic",
+      "pair_models": [
+        "qwen",
+        "deepseek"
+      ],
+      "pair_conclusion": {
+        "visual_status": "yes",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "third_model": "glm",
+      "rejudge_conclusion": {
+        "visual_status": "partial",
+        "risk_types": [
+          "ppe_missing"
+        ]
+      },
+      "rejudge_agrees_recomputed": false,
+      "rejudge_out_of_scope": false,
+      "out_of_scope": false,
+      "rejudge_reason": "三名学生穿白大褂并戴透明护目镜，在化学实验课中徒手持试管/操作玻璃器皿，手套缺失可见。但用户r746对ppe_missing的补充口径明确『006式(白大褂+持试管、无护目镜/手套)=正常』；本图中持试管学生恰属该模式（且多戴护目镜），不能据此判yes。仅『操作玻璃器皿』者是否超出006式、构成台前动手三件套违规，无法从事实确定，故判partial留人审。",
+      "rejudge_confidence": 0.6,
+      "outcome": "human_review_third_model_disagrees",
+      "gold_label": false,
+      "human_review_required": true,
+      "human_review_reason": "third_model_disagrees_with_pair"
+    }
+  ],
+  "limits": [
+    "AI consensus (3 models; Kimi facts) not human gold; part of expansion pool, not yet frozen independent test.",
+    "Out-of-scope partials are kept as gold_status partial with out_of_scope=true; do not count as in-scope positive risk.",
+    "2 items risk_066/risk_104 need human review per r761 (third model disagreed).",
+    "Not acceptance; no mAP/miss claim."
+  ]
+}

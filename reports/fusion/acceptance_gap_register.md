@@ -250,3 +250,5 @@
 - **06:05 pilot v6**：train45/val25；mAP50 .306/mAP50-95 .1863/P.077/R.577；不采用非验收。
 
 - **06:20 扩展池Kimi首筛**：199图；core7 yes17/partial6；扩展观察24图；阳性23待共识；非gold。
+
+- **06:30 扩展共识**：23阳性→21金标候选（yes4/partial11/no6；in-scope7、out-of-scope14）+2人审（risk_066,risk_104）；AI共识非人工gold；独立test in-scope种子仅7，不够。

@@ -1,0 +1,90 @@
+{
+  "schema": "expansion-rejudge-result-r768-v1",
+  "reviewer": "Qwen3.8-Flash",
+  "role": "expansion_third_model_rejudge",
+  "task_id": "task-164",
+  "generated_at": "2026-12-20T06:20:00+08:00",
+  "user_authorized": true,
+  "labels_not_viewed": true,
+  "not_gold_yet": true,
+  "inputs": {
+    "items_file": "D:\\XHHinfo\\tmp\\expansion_rejudge_r768\\qwen_input.json",
+    "policy_file": "reports/fusion/risk_definition_user_confirmed_r746.md",
+    "scope_rules": "user7: 教学/实验动手场景 in-scope；清理作业/演出/历史影像/产品式静物 out-of-scope（视觉成立时降为partial）"
+  },
+  "protocol_note": "DeepSeek+GLM两票一致，Qwen原判不同；本复判独立基于facts_text按r746+user7口径作出，pair结论仅供参考。",
+  "per_image": [
+    {
+      "sample_id": "incident_048",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": 0.85,
+      "reason": "facts显示两名人员俯身直接整理塑料布与袋装物品，属台前动手操作；虽穿白色防护服并戴手套，但近看未见护目镜或面部/呼吸防护，三件套中眼部防护缺失，ppe_missing视觉成立。场景为汞泄漏后的清理作业，按user7属out-of-scope（清理类），故降为partial而非yes。",
+      "out_of_scope": true,
+      "notes": "防护服可视为大衣级衣物，违规点仅为眼部/面部防护缺失；与pair两票结论一致。"
+    },
+    {
+      "sample_id": "incident_049",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": 0.9,
+      "reason": "警戒清理区内多数人着防化服并有呼吸防护，但右侧一名仅穿高可视背心与普通衣物、戴橙色手套者弯腰直接搬运袋子/桶——无防护衣、无眼面/呼吸防护，动手场景三件套明显不满足，ppe_missing成立。住宅外汞泄漏清理作业非教学/实验动手，out-of-scope→partial。",
+      "out_of_scope": true,
+      "notes": "违规主体在画面中明确（普通衣物者直接搬运），视觉证据强度高于048。"
+    },
+    {
+      "sample_id": "risk_022",
+      "rejudge_visual_status": "yes",
+      "rejudge_risk_types": ["flammable_near_heat"],
+      "agrees_with_pair": true,
+      "confidence": 0.72,
+      "reason": "教学实验台场景（三脚架点燃灯加热敞颈烧瓶），属user7 in-scope；active_heat_observation=yes，热源active。同一实验台靠近灯及软管处散放多张白纸、无屏障——纸为独立明确易燃固体，按3B口径（active热源+独立明确易燃物+同台面≤50cm默认假设）构成flammable_near_heat，判yes。",
+      "out_of_scope": false,
+      "notes": "证据未给实测距离仅称near同台面；≤50cm系默认假设推断，置信度因此略降。若用户收紧距离口径可复议。"
+    },
+    {
+      "sample_id": "risk_050",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": 0.85,
+      "reason": "近景带塞1000ml玻璃试剂瓶盛黄色液体，仅见厂商与容量标记、无内容物/危害标签，符合2A口径中近看清晰可见标签缺失+非普通器皿，reagent_management视觉成立。但画面为孤立产品式静物照，非教学/实验动手场景，按user7属out-of-scope（产品类）→partial。",
+      "out_of_scope": true,
+      "notes": "盛有可见液体使无标签风险更实；与pair两票一致。"
+    },
+    {
+      "sample_id": "risk_053",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["reagent_management"],
+      "agrees_with_pair": true,
+      "confidence": 0.8,
+      "reason": "近景琥珀色试剂瓶敞口未加盖、玻璃塞取下置于旁，瓶身无内容物标签，2A近看可见标签缺失条件成立。但属清洁产品式静物展示（user7 out-of-scope：产品类），且瓶内未见液体（可能为空瓶），风险证据有限→partial。",
+      "out_of_scope": true,
+      "notes": "未见液体不推翻无标签判定：器皿为试剂瓶且呈开盖在用状态。"
+    },
+    {
+      "sample_id": "risk_101",
+      "rejudge_visual_status": "partial",
+      "rejudge_risk_types": ["ppe_missing"],
+      "agrees_with_pair": true,
+      "confidence": 0.85,
+      "reason": "女子穿白大褂徒手操作玻璃分离装置与小容器，未戴护目镜亦未戴手套，台前动手三件套不满足，ppe_missing视觉成立。但图像为历史黑白照片，按user7属out-of-scope（历史影像类），不作为现行教学场景判yes→partial。",
+      "out_of_scope": true,
+      "notes": "动手操作本身清晰，仅因历史影像属性降级；与pair两票一致。"
+    }
+  ],
+  "summary": {
+    "reviewed": 6,
+    "agree": 6,
+    "disagree": 0,
+    "status_counts": {
+      "yes": 1,
+      "partial": 5,
+      "no": 0
+    },
+    "out_of_scope_true": 5,
+    "note": "6条经独立复判全部与DeepSeek+GLM两票结论一致（status与risk_types集合均相等）；按r761协议该6条可进入gold候选，最终由用户裁定。"
+  }
+}
