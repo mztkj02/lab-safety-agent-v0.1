@@ -1,0 +1,67 @@
+{
+  "schema": "training-data-cleanup-r786-v1",
+  "created_at": "2026-12-20T21:20:00+08:00",
+  "authorized_by": "user_wechat: 旧的没用的训练集可以清理了，你看看还有没有能用上的，没有就都清理了吧",
+  "deleted": [
+    {
+      "path": "data/chemeq25",
+      "mb": 422.6,
+      "files": 9202,
+      "reason": "raw zips (v3/v5) + extracted copies; superseded by chemeq25_v3_clean"
+    },
+    {
+      "path": "data/chemeq25_clean",
+      "mb": 138.6,
+      "files": 9037,
+      "reason": "older clean copy; superseded by v3 clean"
+    },
+    {
+      "path": "data/chemeq25_v3_clean_test_nodup",
+      "mb": 11.4,
+      "files": 794,
+      "reason": "subset dup of v3 clean test; not needed"
+    },
+    {
+      "path": "data/augmentation_candidates",
+      "mb": 80.6,
+      "files": 1042,
+      "reason": "old weak-class augmentation candidates; weak labels; not useful for VLM-first plan; scripts only, no tests"
+    },
+    {
+      "path": "data/targeted_candidates",
+      "mb": 69.7,
+      "files": 1260,
+      "reason": "old unlabeled/weak targeted candidate pool from old risk training; not gold; not useful for VLM-first plan; scripts only, no tests"
+    }
+  ],
+  "freed_mb": 722.9,
+  "kept": [
+    {
+      "path": "data/chemeq25_v3_clean",
+      "mb": 139.4,
+      "reason": "only canonical old aux pretrain set (25 lab object classes, weak/old labels); optional init/pretrain for small model, NOT GT/holdout"
+    },
+    {
+      "path": "data/real_ehs_*",
+      "reason": "gold/holdout/expansion assets; keep"
+    },
+    {
+      "path": "data/synthetic_risk_round2",
+      "reason": "synthetic demo only; git-tracked; not gold/acceptance"
+    },
+    {
+      "path": "data/commons_lab_candidates",
+      "reason": "small 341 unlabeled open-license pool; may reuse for VLM screening"
+    },
+    {
+      "path": "models/lab_items_yolo.pt, heinsight_chemical.pt, chemeq25_yolo11n.pt",
+      "reason": "old weights still referenced by existing tests/src; NOT used for acceptance; keep until decision to drop legacy small-model path"
+    }
+  ],
+  "safe_checks": [
+    "Searched src/tests/scripts/app/ui/config/docs for references: deleted paths had hits only in old scripts, none in tests.",
+    "Verified absolute target paths before Remove-Item -Recurse; all existed; after all exist=False.",
+    "kept chemeq25_v3_clean confirmed 139.4MB."
+  ],
+  "meaning": "Old data mostly weak/pseudo/old-class, and old models evaluate .03-.16 AP50 on new user-confirmed pilot (.3744 COCO baseline; .1873 tiny v6), so old training sets cannot be the main path. Keep only one canonical aux set pending decision."
+}

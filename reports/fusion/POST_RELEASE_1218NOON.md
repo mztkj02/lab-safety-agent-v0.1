@@ -944,3 +944,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 用户r783：F1/F2 no；S1–S5 partial仅spill；P1–P3 partial仅packaging→r783 gold10（partial8/no2；spill5、packaging3）；**food_or_drink仍0**；r783剩4条partial pending+9 Lead-no。
 - **holdout r785=71**（42 AI+29用户；yes4/partial27/no40；热源3、试剂18、spill6、packaging5）；扩展gold98（in-scope77）；human pending28（r7834+r784 LabShield24）。
 - **容器pilot v6在用户确认bbox GT r785上 AP50=0.1873**（recall最高69%，conf.25 P1.49%）→远低于90；非验收；NO-GO。
+
+
+## 21:20 用户战略质询 + 旧训练集清理
+- 用户问“真的比之前好吗/有意义吗/太小/旧训练集没用的清理/小模型不行可改用大模型”。
+- 结论：评估质量变诚实（新来源独立pilot揭示真实AP50 .1873；旧高数字是小dev虚高），但模型能力未变好；必须转为VLM主路+扩真标注，别继续小模型刷mAP。
+- 旧训练集清理：删722.9MB（chemeq25 raw/旧clean/nodup/augmentation/targeted）；只留chemeq25_v3_clean 139.4MB作旧辅助预训练；旧权重暂留（旧测试引用）。
+- 已开4路Kimi Code扩标holdout r785剩余56张→独立bbox test 15→71。
