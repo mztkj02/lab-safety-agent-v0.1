@@ -905,3 +905,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **17:10 coverage-gap降级接线**：`config/risk_coverage_policy_r778.json`+`src/risk_coverage_policy.py`；server /api/analyze在PPE后标 food_or_drink/container_bulging/unknown→coverage_gap/auto_decision_allowed=false/needs_human_review=true（不删finding；summary同步）；5 tests passed；全量**2405 passed/2skip/2xf**。
 
 - **17:15 scorecard r778**：holdout r777=53（yes5/partial20/no28；热源3/试剂20/spill1/packaging2）；gold80；food/bulging abstain；A4 guard原型；许可审计；全量2405 passed；NO-GO。
+
+- **17:40 holdout r777支持度/验收边界r779**：53=25阳性（yes5/partial20）+28no；试剂20/热源3/spill1/packaging2；food/bulging abstain；无独立bbox→mAP≥90仍测不了；NO-GO。`holdout_r777_support_and_acceptance_r779.*`。

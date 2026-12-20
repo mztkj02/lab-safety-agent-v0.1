@@ -1,0 +1,82 @@
+{
+  "schema": "holdout-r777-support-and-acceptance-boundary-v779",
+  "created_at": "2026-12-20T17:40:00+08:00",
+  "holdout": "data/real_ehs_independent_holdout_r777",
+  "n": 53,
+  "status_counts": {
+    "yes": 5,
+    "partial": 20,
+    "no": 28
+  },
+  "positives": 25,
+  "yes": 5,
+  "partial": 20,
+  "label_basis": {
+    "ai_consensus_r761": 42,
+    "user_adjudication_r773": 5,
+    "user_adjudication_r777": 6
+  },
+  "per_type_support": {
+    "reagent_management": {
+      "yes": 3,
+      "partial": 17,
+      "total": 20
+    },
+    "flammable_near_heat": {
+      "yes": 1,
+      "partial": 2,
+      "total": 3
+    },
+    "spill_or_obstruction": {
+      "partial": 1,
+      "total": 1
+    },
+    "packaging_damage": {
+      "yes": 1,
+      "partial": 1,
+      "total": 2
+    },
+    "food_or_drink": {
+      "total": 0,
+      "coverage": "abstain"
+    },
+    "container_bulging": {
+      "total": 0,
+      "coverage": "abstain"
+    },
+    "ppe_missing": {
+      "total": 0,
+      "coverage": "policy_waived_r773"
+    }
+  },
+  "implications": [
+    "Reagent is the only type with >10 positives (20, but only 3 yes/17 partial).",
+    "Heat 3, spill 1 partial only, packaging 2 (1 yes/1 partial): far too small for per-type recall/precision or acceptance claims; exploratory only.",
+    "food_or_drink & container_bulging zero → abstain/human review per coverage policy r778; no auto positive; excluded from acceptance claims.",
+    "PPE waived by user r773 (no positive); cannot be counted as detected risk.",
+    "Risk-level labels only: no independent object-level bboxes for these 53 images → YOLO mAP@50≥90 cannot be computed on this holdout; container GT228 is post-hoc dev (17 images, human/AI bbox mix), not independent.",
+    "No model blind evaluation has been run on holdout r777 yet; only labels/support computed."
+  ],
+  "acceptance_boundary": {
+    "independence": "holdout r777 clean: 47 old +6 new; removed 6 dev-overlap (commons_005/011/045/047/112/312); new6 hash-disjoint from old & Kimi scout dedupe baseline 0 dup.",
+    "not_human_double_annotation": "42 AI consensus +11 user adjudications; not full double annotation; internal research only.",
+    "license": "new6 CDC/EPA federal-PD presumption only, no explicit reuse statement → internal only; blind_v2 source auth147 pending.",
+    "can_claim_now": [
+      "An internal, labeled candidate holdout of 53 new-source images exists, hash-disjoint from training/dev pools.",
+      "4 types have at least one positive example (reagent20, heat3, spill1, packaging2).",
+      "Policy fallback for coverage gaps exists and is wired (food/bulging abstain→human)."
+    ],
+    "cannot_claim_now": [
+      "No independent YOLO mAP@50≥90 (no independent bbox test; no detector run).",
+      "No end-to-end risk miss rate <10% evidence.",
+      "No full 7-type coverage; food/bulging zero; spill/packaging support too small.",
+      "Not acceptance-ready; not public-release-ready; not human double-annotated; overall NO-GO."
+    ]
+  },
+  "next_evidence_needed": [
+    "Independent bbox labeling on a clean holdout (or new independent source) for container/heat detector; current GT228 is dev.",
+    "More real spill/packaging examples (current 1/2) and any real food/bulging examples; or keep those as abstain.",
+    "Run detector/risk pipeline blind on frozen holdout; pre-register metrics (per-type recall, miss<10%, FP) before looking.",
+    "Source authorization and per-item license verification for release."
+  ]
+}

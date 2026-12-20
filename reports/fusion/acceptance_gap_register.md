@@ -268,3 +268,5 @@
 - **14:10 A4 r773**：PPE豁免后 normal30参考risk3；TP3/FP13/人审6/TN6；P13.64%（剔人审18.75%），R100%；A4 FP未解略降。
 
 - **15:05 r776**：Kimi Code采到spill/packaging候选10（首筛partial6/no4）；food/bulging仍0；gold0。
+
+- **17:40 r779**：holdout r777=53支持度：试剂20/热源3/spill1/packaging2/food0/bulging0；无独立bbox→mAP仍无；NO-GO。
