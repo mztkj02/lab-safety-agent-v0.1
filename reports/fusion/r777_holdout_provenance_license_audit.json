@@ -1,0 +1,93 @@
+{
+  "schema": "r777-holdout-provenance-license-audit-v1",
+  "created_at": "2026-12-20T16:40:00+08:00",
+  "holdout": "data/real_ehs_independent_holdout_r777",
+  "n": 53,
+  "license_counts": {
+    "CC BY-SA 4.0": 12,
+    "CC0": 3,
+    "CC BY 4.0": 9,
+    "CC BY-SA 3.0": 5,
+    "Public domain": 11,
+    "No restrictions": 2,
+    "CC BY 2.0": 3,
+    "CC BY-SA 2.0": 1,
+    "CC BY-SA 3.0 de": 1,
+    "Public domain (provisional US EPA source; verify per item)": 3,
+    "Public domain (CDC/ATSDR)": 3
+  },
+  "new_r776_six": [
+    {
+      "sample_id": "extkimi_001",
+      "license_claimed": "Public domain (provisional US EPA source; verify per item)",
+      "source": "EPA OSC",
+      "gold_status": "partial",
+      "gold_risk_types": "spill_or_obstruction"
+    },
+    {
+      "sample_id": "extkimi_003",
+      "license_claimed": "Public domain (CDC/ATSDR)",
+      "source": "CDC/ATSDR",
+      "gold_status": "no",
+      "gold_risk_types": ""
+    },
+    {
+      "sample_id": "extkimi_004",
+      "license_claimed": "Public domain (CDC/ATSDR)",
+      "source": "CDC/ATSDR",
+      "gold_status": "no",
+      "gold_risk_types": ""
+    },
+    {
+      "sample_id": "extkimi_005",
+      "license_claimed": "Public domain (CDC/ATSDR)",
+      "source": "CDC/ATSDR",
+      "gold_status": "no",
+      "gold_risk_types": ""
+    },
+    {
+      "sample_id": "extkimi_009",
+      "license_claimed": "Public domain (provisional US EPA source; verify per item)",
+      "source": "EPA OSC",
+      "gold_status": "yes",
+      "gold_risk_types": "packaging_damage"
+    },
+    {
+      "sample_id": "extkimi_010",
+      "license_claimed": "Public domain (provisional US EPA source; verify per item)",
+      "source": "EPA OSC",
+      "gold_status": "partial",
+      "gold_risk_types": "packaging_damage"
+    }
+  ],
+  "verification": {
+    "method": "requests GET source pages (HTTP200) + text search for public domain/copyright/reuse/permission/disclaimer (2026-12-20)",
+    "cdc_archive_page": {
+      "url": "https://archive.cdc.gov/www_atsdr_cdc_gov/dontmesswithmercury/videos.html",
+      "http": 200,
+      "explicit_public_domain_statement_found": false,
+      "note": "page text contains no explicit public domain/copyright/reuse statement; CDC/ATSDR federal work PD presumption only; video source Don't Mess with Mercury."
+    },
+    "epa_osc_pages": {
+      "urls": [
+        "https://response.epa.gov/site/image_zoom.aspx?site_id=2402&counter=140780...",
+        "...counter=140785..."
+      ],
+      "http": 200,
+      "explicit_public_domain_statement_found": false,
+      "note": "footer has EPA Disclaimers link only; no explicit image reuse/public-domain statement found; provisional."
+    },
+    "wikimedia_heat50": {
+      "license_source": "Wikimedia API extmetadata (r775)",
+      "note": "CC/PD recorded from API; not in holdout."
+    },
+    "pexels_food6": {
+      "status": "out_of_scope; excluded; not in holdout/training; Pexels License not CC0"
+    },
+    "anl_bulging": {
+      "status": "reference-only; no reuse statement; not in holdout"
+    }
+  },
+  "conclusion": "Holdout r777 labels complete for 53, but licensing for the 6 new CDC/EPA items is NOT fully verified per item; treat as federal-PD presumption / internal research only; do not publicly redistribute originals; confirm with agency/attribution before any external release. Existing source authorization for blind_v2 147 still pending. Not acceptance-ready.",
+  "coverage": "4 positive types (reagent20, heat3, spill1, packaging2); PPE waived; food_or_drink=0, container_bulging=0 -> abstain/human review per risk_coverage_limitation_r778."
+}
