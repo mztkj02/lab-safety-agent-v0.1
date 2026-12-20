@@ -921,3 +921,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - heat8 E1–E8全no（E8 Kimi曾判heat，用户按“没什么问题”记no；可纠正）；pending清零。
 - 新policy：实验中锥形瓶/烧杯/试管等无标签正常→不算reagent；`config/labware_label_policy_r781.json`+`src/labware_label_policy.py`+33 tests；holdout r777 reagent20审计：risk_052/068→no；8 review_needed（gold不变）；10 storage保留；reagent 20→18；blind_v2 reagent待审。
 - **holdout r781=61**（42 AI+19用户；yes4/partial19/no38；热源3/试剂18/spill1/packaging2）；gold总88（in-scope67）；human pending0；food/bulging abstain；NO-GO。
+
+- **19:05 独立bbox pilot r782**：holdout r781 15图；3路Kimi Code出**94框（71 container+23 heat_source，14 uncertain）**；Lead叠图核对基本贴合；`independent_bbox_pilot_r782/`（partA/B/C、merged、overlays、overlay_sheet1-3）；**AI预标注非GT/非验收**，待用户/人工确认；仍无独立mAP。
