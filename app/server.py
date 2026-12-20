@@ -990,9 +990,14 @@ def create_app(project_root: Path | None = None) -> Flask:
         meta["can_promote"] = bool(
             version != current and accepted is True and status != "rejected_by_dev_gate"
         )
+        # r791 修复（GUI验证 r799）：v0.13 active 但 gate=None/“待人工验收”，
+        # 不能当回滚目标。只允许：明确过闸门 accepted=True 的历史生效版，
+        # 或声明的生产基线 v0.9-rules-fast。
         meta["can_rollback"] = bool(
-            version != current and status in ("active", "superseded", "retired")
-            and accepted is not False
+            version != current and (
+                (accepted is True and status in ("active", "superseded", "retired"))
+                or version == "v0.9-rules-fast"
+            )
         )
         return meta
 

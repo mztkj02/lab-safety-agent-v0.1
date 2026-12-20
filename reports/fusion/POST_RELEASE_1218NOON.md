@@ -960,3 +960,11 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 
 - **22:05 VLM v2 DeepSeek盲评 r792**：新口径（r783等）+多标签+partial可auto，71张盲评→**保守漏报12/31=38.7%**（Kimi v1 67.7%）；命中19/31；**阴性自动误报18/40=45%**（reagent FP11/heat FP6/spill FP7）；packaging 4/5、spill5/6、heat2/3 recall；gap违规0。仍远<10%漏报、误报高。`vlm_mainpath_v2_r788/ds_score_r785.*`。
 - **22:10 扩训**：下载LabShield剩余**140张**head_rgbd（Apache-2.0，D盘）→Wave4 7批；Wave3 5批（30 heat+60高线索Commons）在标；Wave4 b01-03已开。StageA epoch3/10。
+
+- **23:0x StageB/StageC + VLM bbox结果**：
+  * StageB(335图/3100框, 20ep,196s): pilot15容器AP50 **.2199**、热源 **.1373**、mAP .1786；训练域(clean335)mAP50 .773（容器.79/热源.756）→严重过拟合/域偏。
+  * StageC(去LabShield真实域175图,35ep,194s): 容器 .2178、热源 .1776、mAP .1977 →去LabShield未救回容器。
+  * StageA对比: pilot容器.2025/热源0；扩71图AI框 StageB容器.2559/热源.0729。
+  * **VLM bbox（DeepSeek直接标框pilot15）**：91框(69c+22h) vs GT94(71c+23h)；**容器AP50 .5461、热源 .3636、mAP .4548**——当前最好；TP40/71、12/23；匹配IoU均值.784/.871。失误主因口径：GT热源含火焰/三脚架整套，VLM只框机身（extheat_034 9v9 TP0、risk_022 1v1 TP0）；commons_092试管GT逐支细框VLM偏移/多画。已开DeepSeek v2按GT口径重标（热源整套含火焰/支架，容器紧贴、试管逐支），等融合。
+
+- **23:05 VLM bbox三路融合 pilot15 首次过80%（探索性）**：DeepSeek三遍（v3容器专项+v2+v1）；容器=v3主+v2*.6+v1*.6（IoU≥.5去重）；热源=v2主+v1*.7。**容器AP50 69.23%（TP53/71，R74.7%）、热源AP50 95.65%（TP22/23）、2类mAP50 82.44%**。`vlm_bbox_pilot15_r798/ensemble_*`。**边界：pilot仅15图（你确认的Kimi预标注框）；融合权重在同pilot上选→偏乐观，不是独立验收；大模型VLM路线非YOLO mAP；硬验收仍NO-GO。** 另：YOLO StageB/C best容器.2199/热源.1776（远低）。GUI修3问题（v0.13回滚拦截、首开版本页加载、test_server_api恢复+3新测试93pass/2skip）。

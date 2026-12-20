@@ -1,0 +1,1312 @@
+{
+  "annotator": "deepseek-flash",
+  "schema": "vlm-bbox-pilot15-diagnostic-v3-container-r798",
+  "n": 15,
+  "not_gold": true,
+  "purpose": "diagnostic_only_not_training",
+  "items": [
+    {
+      "sample_id": "extheat_004",
+      "width": 1280,
+      "height": 1707,
+      "boxes": [
+        {
+          "box_id": "extheat_004_c01",
+          "label": "container",
+          "xyxy": [
+            343,
+            204,
+            620,
+            748
+          ],
+          "type": "plastic_wash_bottle",
+          "desc": "Large translucent LDPE wash/reagent bottle with white screw cap, centre of bench; cap top to rounded base, full width of body.",
+          "confidence": 0.9
+        },
+        {
+          "box_id": "extheat_004_c02",
+          "label": "container",
+          "xyxy": [
+            0,
+            805,
+            282,
+            1215
+          ],
+          "type": "glass_beaker",
+          "desc": "Glass beaker with amber-orange liquid, lower-left foreground; cut by left image edge; visible rim top to base, full visible width.",
+          "confidence": 0.88
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            180,
+            35,
+            540,
+            220
+          ],
+          "reason": "Out-of-focus background cluster upper-left: rack with several test tubes plus 3-4 blurred glass beakers/vessels behind the wash bottle; blurry and overlapping, not individually boxable."
+        }
+      ],
+      "notes": "Container-only. Excluded: ceramic crucible on rod, Bunsen burner with flame (heat source), gas taps, tubing, spatula, blue mat. Background upper-left glassware out-of-focus -> uncertain only."
+    },
+    {
+      "sample_id": "extheat_007",
+      "width": 1280,
+      "height": 759,
+      "boxes": [
+        {
+          "box_id": "extheat_007_c01",
+          "label": "container",
+          "xyxy": [
+            240,
+            361,
+            378,
+            518
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Round-bottom distillation flask with dark liquid seated in the blue heating mantle; top of ground-glass neck joint (~24/40) to visible bulb bottom; neck/body full width.",
+          "confidence": 0.82
+        },
+        {
+          "box_id": "extheat_007_c02",
+          "label": "container",
+          "xyxy": [
+            1040,
+            465,
+            1168,
+            618
+          ],
+          "type": "glass_beaker",
+          "desc": "Receiving glass beaker with ice/clear liquid on the right hotplate; rim top to base; thermometer and inlet tube inside are not part of the vessel.",
+          "confidence": 0.88
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            286,
+            190,
+            360,
+            365
+          ],
+          "reason": "Bulb-shaped splash head/adapter above the flask neck joint (y~195-360): connected distillation head glassware, not a standalone vessel - excluded."
+        }
+      ],
+      "notes": "Container-only. Excluded: blue heating mantle, hotplate/stirrer, Liebig condenser, bulb adapter + bent tube, vacuum/receiver adapter, yellow clip, stand, tubing and power supply."
+    },
+    {
+      "sample_id": "extheat_013",
+      "width": 1280,
+      "height": 1707,
+      "boxes": [
+        {
+          "box_id": "extheat_013_c01",
+          "label": "container",
+          "xyxy": [
+            578,
+            1112,
+            704,
+            1300
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Round-bottom flask with dark liquid seated in the central beige oil bath; glass neck from the condenser joint (~y1112) down to bulb bottom in the bath opening.",
+          "confidence": 0.85
+        },
+        {
+          "box_id": "extheat_013_c02",
+          "label": "container",
+          "xyxy": [
+            20,
+            1150,
+            205,
+            1295
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Blurry round-bottom flask inside the left beige heating mantle; only the glass bulb/liquid is visible through the mantle opening (neck hidden, left cut by frame).",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "extheat_013_c03",
+          "label": "container",
+          "xyxy": [
+            399,
+            1142,
+            528,
+            1282
+          ],
+          "type": "plastic_beaker",
+          "desc": "Small translucent plastic beaker with brown liquid, left of the central oil bath, partly crossed by the yellow hose; rim to base.",
+          "confidence": 0.66
+        },
+        {
+          "box_id": "extheat_013_c04",
+          "label": "container",
+          "xyxy": [
+            1104,
+            1292,
+            1196,
+            1397
+          ],
+          "type": "plastic_sample_cup",
+          "desc": "Small translucent open-top plastic sample cup/beaker on the bench at right foreground.",
+          "confidence": 0.62
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            0,
+            300,
+            215,
+            1010
+          ],
+          "reason": "Left-edge glass assembly (coil condenser, bulb with side-arm/stopcock, draining tube) of a rotary-evaporator/cold-trap setup, cut by left edge and out of focus: apparatus, not a standalone vessel."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            0,
+            1430,
+            180,
+            1707
+          ],
+          "reason": "Glass funnel-like object at bottom-left corner (stem up, cone below), partly cut by frame; excluded as funnel."
+        }
+      ],
+      "notes": "Container-only. Excluded: pink balloon, central heating mantle + hotplate, left heating mantle, condensers/glass column, thermometer probes, stand, tubing. Small plastic sample cup counted as container. Left-bath flask is blurry and mostly occluded -> low confidence."
+    },
+    {
+      "sample_id": "extheat_015",
+      "width": 1280,
+      "height": 960,
+      "boxes": [
+        {
+          "box_id": "extheat_015_c01",
+          "label": "container",
+          "xyxy": [
+            86,
+            120,
+            300,
+            560
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Round-bottom flask with dark-green liquid in the left glass oil bath; foil-wrapped neck (x~135-290, y~185-400), top ground joint ~y120 down to bulb bottom ~y560; full width incl. foil.",
+          "confidence": 0.8
+        },
+        {
+          "box_id": "extheat_015_c02",
+          "label": "container",
+          "xyxy": [
+            486,
+            228,
+            628,
+            516
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Large amber glass reagent bottle, centre-left bench, with white plastic funnel inserted in its neck; bottle lip ~y228 to base ~y516; funnel excluded.",
+          "confidence": 0.9
+        },
+        {
+          "box_id": "extheat_015_c03",
+          "label": "container",
+          "xyxy": [
+            810,
+            278,
+            1026,
+            462
+          ],
+          "type": "wide_mouth_flask",
+          "desc": "Wide-mouth round-bottom (reaction) flask with tan liquid on the right hotplate, rim ~y278 and bulb down behind the aluminium-foil collar (~y462); full visible width.",
+          "confidence": 0.55
+        },
+        {
+          "box_id": "extheat_015_c04",
+          "label": "container",
+          "xyxy": [
+            1035,
+            603,
+            1213,
+            833
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Round-bottom receiving flask with clear liquid on a cork ring, right foreground; neck top ~y603 (below the stopcock adapter) to bulb bottom ~y833.",
+          "confidence": 0.86
+        },
+        {
+          "box_id": "extheat_015_c05",
+          "label": "container",
+          "xyxy": [
+            14,
+            420,
+            335,
+            602
+          ],
+          "type": "glass_bath_dish",
+          "desc": "Wide cylindrical glass crystallizing dish used as the left heating bath (holds the foil-wrapped flask), on the blue hotplate; rim ~y420 to base ~y602.",
+          "confidence": 0.5
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            410,
+            45,
+            630,
+            260
+          ],
+          "reason": "Large out-of-focus transparent glass jar/vessel directly behind the amber reagent bottle (seen around/behind the white funnel); blurry outline, not boxed."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            430,
+            140,
+            495,
+            200
+          ],
+          "reason": "Small translucent plastic cup sitting inside/behind the blurred background jar, left of the white funnel; out of focus."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            230,
+            0,
+            370,
+            330
+          ],
+          "reason": "Large blue plastic barrel/carboy (or cylinder) out of focus in the background, cut by top edge; not clearly a lab vessel."
+        }
+      ],
+      "notes": "Container-only. Excluded: blue hotplate, Heidolph hotplate, heating mantle/oil bath, dropping funnel + condenser assembly, orange tubing, stand, clamps, aluminium-foil bits, dial gauge. Left glass oil-bath dish boxed as container (bath vessel) with low confidence; contrast with 029."
+    },
+    {
+      "sample_id": "extheat_016",
+      "width": 1280,
+      "height": 1926,
+      "boxes": [
+        {
+          "box_id": "extheat_016_c01",
+          "label": "container",
+          "xyxy": [
+            155,
+            542,
+            956,
+            1870
+          ],
+          "type": "three_neck_flask",
+          "desc": "500 mL three-neck round-bottom flask with yellowish liquid; left/right necks with glass stoppers, centre neck foil-wrapped from ~y542; bulb bottom ~y1870; full width incl. stoppers/blue clips, full visible height.",
+          "confidence": 0.95
+        }
+      ],
+      "uncertain": [],
+      "notes": "Container-only. Excluded: orange thermometer screw adapter (top), thermometer, heating plate rim at bottom, right-hand condenser/side-arm with green adapter and blue clips. Blue Keck clips on both side necks sit mostly inside the box."
+    },
+    {
+      "sample_id": "extheat_017",
+      "width": 1280,
+      "height": 1920,
+      "boxes": [
+        {
+          "box_id": "extheat_017_c01",
+          "label": "container",
+          "xyxy": [
+            618,
+            1388,
+            778,
+            1632
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Round-bottom flask with orange liquid in the heating mantle, bottom centre; neck top ~y1388 (under red clip) to bulb bottom ~y1632; full bulb width.",
+          "confidence": 0.86
+        },
+        {
+          "box_id": "extheat_017_c02",
+          "label": "container",
+          "xyxy": [
+            1147,
+            548,
+            1255,
+            684
+          ],
+          "type": "glass_beaker",
+          "desc": "Out-of-focus glass beaker with blue solution on the rear shelf, upper right; rim ~y548 to base ~y684.",
+          "confidence": 0.5
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            960,
+            330,
+            1280,
+            530
+          ],
+          "reason": "Background shelf holds several blurry bottles/jars (also tall glass shape above the blue beaker); too blurred to separate individually."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            680,
+            1140,
+            870,
+            1390
+          ],
+          "reason": "Multi-flask 'cow' receiver adapter with clear droplets above the heated flask: connected distillation apparatus, not standalone vessels."
+        }
+      ],
+      "notes": "Container-only. Excluded: heating mantle, distillation column/glass apparatus, stopcocks, thermometers with red caps, stands, clamps, red clips and tubing. Blue beaker on rear shelf is out of focus -> low confidence."
+    },
+    {
+      "sample_id": "extheat_029",
+      "width": 1280,
+      "height": 857,
+      "boxes": [
+        {
+          "box_id": "extheat_029_c01",
+          "label": "container",
+          "xyxy": [
+            93,
+            118,
+            424,
+            562
+          ],
+          "type": "three_neck_flask",
+          "desc": "Left three-neck round-bottom flask with dark bubbling granular mixture, seated in the glass water bath; left neck rim ~y118, right neck top ~y120; bulb bottom ~y562; full visible width/necks.",
+          "confidence": 0.86
+        },
+        {
+          "box_id": "extheat_029_c02",
+          "label": "container",
+          "xyxy": [
+            755,
+            80,
+            1105,
+            507
+          ],
+          "type": "three_neck_flask",
+          "desc": "Right three-neck round-bottom flask with yellow-orange liquid, clamped above the bench; right neck rim ~y80, left neck joint ~y245; bulb bottom ~y507; adapters above the joints excluded.",
+          "confidence": 0.86
+        },
+        {
+          "box_id": "extheat_029_c03",
+          "label": "container",
+          "xyxy": [
+            36,
+            308,
+            482,
+            562
+          ],
+          "type": "glass_bath_dish",
+          "desc": "Wide cylindrical glass crystallizing dish used as the water bath on the left blue hotplate, holding the left flask; rim ~y308 to base ~y562.",
+          "confidence": 0.6
+        }
+      ],
+      "uncertain": [],
+      "notes": "Container-only. Excluded: blue hotplate/stirrer, metal top plate, glass adapters/condensers above the necks, orange tubing, clamps, stand, foreground dial gauge. Left glass bath dish counted as a container vessel (low confidence)."
+    },
+    {
+      "sample_id": "extheat_034",
+      "width": 1280,
+      "height": 960,
+      "boxes": [],
+      "uncertain": [
+        {
+          "label": "heat_source",
+          "approx_xyxy": [
+            68,
+            88,
+            1164,
+            696
+          ],
+          "reason": "Nine ribbed metal canned-fuel burners (flame cans) in a row with coloured flames: these are heat sources, not container vessels -> excluded under container-only protocol."
+        }
+      ],
+      "notes": "Container-only: 0 containers. The only objects are nine canned-flame burners (canned heat) on a dark bench; no bottles/beakers/flasks/test tubes present."
+    },
+    {
+      "sample_id": "risk_022",
+      "width": 500,
+      "height": 750,
+      "boxes": [
+        {
+          "box_id": "risk_022_c01",
+          "label": "container",
+          "xyxy": [
+            194,
+            23,
+            325,
+            264
+          ],
+          "type": "erlenmeyer_flask",
+          "desc": "Glass Erlenmeyer flask with blue liquid standing on wire gauze over the Bunsen burner; rim top ~y23 to base ~y264; full body width including neck.",
+          "confidence": 0.95
+        }
+      ],
+      "uncertain": [],
+      "notes": "Container-only. Excluded: Bunsen burner + blue flame + tripod + wire gauze (heat source setup), rubber hose, spoon, paper slips, dark object at left edge, bench."
+    },
+    {
+      "sample_id": "risk_049",
+      "width": 500,
+      "height": 402,
+      "boxes": [
+        {
+          "box_id": "risk_049_c01",
+          "label": "container",
+          "xyxy": [
+            0,
+            26,
+            137,
+            294
+          ],
+          "type": "glass_reagent_bottle",
+          "desc": "Large 1000 mL clear glass reagent/media bottle with black marker writing at left foreground; cut by left image edge; orange cap top ~y26 to base ~y294.",
+          "confidence": 0.86
+        },
+        {
+          "box_id": "risk_049_c02",
+          "label": "container",
+          "xyxy": [
+            90,
+            12,
+            184,
+            232
+          ],
+          "type": "glass_reagent_bottle",
+          "desc": "Second clear glass reagent bottle with orange screw cap standing behind the front bottle (neck/cap at x~120-155, y~12-75); right body visible to ~x184, base ~y232; left part occluded.",
+          "confidence": 0.72
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            86,
+            284,
+            135,
+            322
+          ],
+          "reason": "Loose blue screw cap lying on the bench: not a vessel."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            344,
+            105,
+            412,
+            138
+          ],
+          "reason": "Syringe mounted on the MultiFlo FX dispenser: instrument, excluded."
+        }
+      ],
+      "notes": "Container-only. Excluded: MultiFlo FX reagent dispenser instrument, microplate, tubing, syringe. Both bottles are connected to the dispenser by tubing; boxes cover the visible vessel extent only."
+    },
+    {
+      "sample_id": "commons_311",
+      "width": 500,
+      "height": 375,
+      "boxes": [
+        {
+          "box_id": "commons_311_c01",
+          "label": "container",
+          "xyxy": [
+            0,
+            250,
+            32,
+            302
+          ],
+          "type": "plastic_beaker",
+          "desc": "Translucent plastic beaker/pitcher on the bench outside the fume hood at far left, cut by left image edge; rim ~y250 to base ~y302.",
+          "confidence": 0.55
+        },
+        {
+          "box_id": "commons_311_c02",
+          "label": "container",
+          "xyxy": [
+            106,
+            205,
+            157,
+            284
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Large amber glass reagent bottle with black screw cap, front-left on the fume-hood bench; cap top ~y205 to base ~y284.",
+          "confidence": 0.85
+        },
+        {
+          "box_id": "commons_311_c03",
+          "label": "container",
+          "xyxy": [
+            136,
+            189,
+            170,
+            283
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Taller amber glass bottle with dark cap and white label, standing behind/right of bottle 2; neck top ~y189 to base; partly occluded.",
+          "confidence": 0.72
+        },
+        {
+          "box_id": "commons_311_c04",
+          "label": "container",
+          "xyxy": [
+            184,
+            214,
+            213,
+            283
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Small amber reagent bottle with orange-brown liquid and white label; bottle-top dispenser fixture above excluded; shoulder top ~y214 to base ~y283.",
+          "confidence": 0.8
+        },
+        {
+          "box_id": "commons_311_c05",
+          "label": "container",
+          "xyxy": [
+            219,
+            216,
+            245,
+            284
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Small dark-amber reagent bottle with dark red liquid and white label; bottle-top dispenser above excluded; shoulder top ~y216 to base.",
+          "confidence": 0.82
+        },
+        {
+          "box_id": "commons_311_c06",
+          "label": "container",
+          "xyxy": [
+            248,
+            201,
+            302,
+            283
+          ],
+          "type": "clear_reagent_bottle",
+          "desc": "Large clear glass reagent bottle/jug with orange screw cap and white label, centre; cap top ~y201 to base ~y283.",
+          "confidence": 0.86
+        },
+        {
+          "box_id": "commons_311_c07",
+          "label": "container",
+          "xyxy": [
+            285,
+            189,
+            322,
+            277
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Amber reagent bottle with white label standing behind/right of the clear jug; neck top ~y189, base ~y277; partly occluded.",
+          "confidence": 0.68
+        },
+        {
+          "box_id": "commons_311_c08",
+          "label": "container",
+          "xyxy": [
+            320,
+            188,
+            361,
+            280
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Dark amber bottle with red/white label standing behind the front-right bottle; neck top ~y188 to base ~y280; partly occluded.",
+          "confidence": 0.65
+        },
+        {
+          "box_id": "commons_311_c09",
+          "label": "container",
+          "xyxy": [
+            341,
+            195,
+            386,
+            281
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Dark amber 'RAPID...' reagent bottle with white label, front-right; black cap top ~y195 to base ~y281.",
+          "confidence": 0.8
+        },
+        {
+          "box_id": "commons_311_c10",
+          "label": "container",
+          "xyxy": [
+            343,
+            269,
+            374,
+            284
+          ],
+          "type": "small_beaker",
+          "desc": "Small clear glass beaker standing in front of the front-right amber bottle; rim ~y269, base hidden behind hood rail at ~y284.",
+          "confidence": 0.75
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            286,
+            177,
+            332,
+            200
+          ],
+          "reason": "Small yellow-capped tubes/vials in the rack at the back of the hood, blurred/partly occluded; not individually boxed."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            100,
+            70,
+            145,
+            180
+          ],
+          "reason": "Glass separatory funnel at upper-left on the stand, and glass powder funnels on the rear rack (~245-300, 148-170): funnels excluded."
+        }
+      ],
+      "notes": "Container-only. 10 vessels: 9 bottles + small front beaker inside the hood plus the translucent plastic beaker outside the left frame. Excluded: fume hood, pipes/taps, racks, glass funnels, paper/tip boxes, hotplate controller."
+    },
+    {
+      "sample_id": "commons_317",
+      "width": 500,
+      "height": 304,
+      "boxes": [
+        {
+          "box_id": "commons_317_c01",
+          "label": "container",
+          "xyxy": [
+            82,
+            224,
+            114,
+            259
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Small round-bottom flask with yellow liquid, left foreground, clamped above the small hotplate; bulb ~y235-259 and neck up to the joint ~y224.",
+          "confidence": 0.55
+        },
+        {
+          "box_id": "commons_317_c02",
+          "label": "container",
+          "xyxy": [
+            249,
+            210,
+            282,
+            278
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Amber glass reagent bottle with black screw cap and white label, centre foreground; cap top ~y210 to base ~y278.",
+          "confidence": 0.85
+        },
+        {
+          "box_id": "commons_317_c03",
+          "label": "container",
+          "xyxy": [
+            327,
+            242,
+            366,
+            280
+          ],
+          "type": "glass_jar",
+          "desc": "Tipped cylindrical jar/canister with blue body and glossy circular end, lying on its side left of the pair; identity ambiguous (blue jar/tin), low confidence.",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "commons_317_c04",
+          "label": "container",
+          "xyxy": [
+            357,
+            247,
+            398,
+            281
+          ],
+          "type": "glass_jar",
+          "desc": "Second tipped cylindrical jar/canister with blue body and glossy circular end, lying on its side right of the first; identity ambiguous, low confidence.",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "commons_317_c05",
+          "label": "container",
+          "xyxy": [
+            300,
+            257,
+            323,
+            278
+          ],
+          "type": "tin_can",
+          "desc": "Small green cylindrical tin/can with label standing on the bench; low confidence as a container vessel.",
+          "confidence": 0.4
+        },
+        {
+          "box_id": "commons_317_c06",
+          "label": "container",
+          "xyxy": [
+            466,
+            248,
+            498,
+            281
+          ],
+          "type": "glass_flask",
+          "desc": "Small glass flask/vessel with white label lying on its side at far right in front of the vacuum pump and attached to black tubing; partly occluded, low confidence.",
+          "confidence": 0.45
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            194,
+            186,
+            222,
+            226
+          ],
+          "reason": "Glass neck/joint protruding from the centre heating mantle above the insulated rim; vessel body hidden inside the mantle, identity unconfirmed - not boxed."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            376,
+            232,
+            393,
+            250
+          ],
+          "reason": "Yellow ring/knob-shaped object on the lattice stand; unclear whether a plastic funnel/part or a small container - not boxed."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            228,
+            250,
+            260,
+            290
+          ],
+          "reason": "White/clear funnel and small red-capped item on white tray left of the amber bottle: funnel/cap excluded."
+        }
+      ],
+      "notes": "Container-only. Cluttered bench: glass columns/condensers, vacuum pump, gauge, stands, clamps, tubing, funnel and white tray excluded. 2 clear flask/bottle + 4 low-confidence vessels (2 blue jars/tins, green tin, far-right glass vessel)."
+    },
+    {
+      "sample_id": "commons_323",
+      "width": 500,
+      "height": 889,
+      "boxes": [
+        {
+          "box_id": "commons_323_c01",
+          "label": "container",
+          "xyxy": [
+            110,
+            530,
+            135,
+            569
+          ],
+          "type": "small_beaker",
+          "desc": "Small glass beaker with brown residue at far left on the paper, in front of the plastic bottle; rim ~y530 to base ~y569.",
+          "confidence": 0.72
+        },
+        {
+          "box_id": "commons_323_c02",
+          "label": "container",
+          "xyxy": [
+            127,
+            469,
+            179,
+            559
+          ],
+          "type": "plastic_bottle",
+          "desc": "Translucent white plastic reagent bottle with white screw cap and label (N...), left-centre; cap top ~y469 to base ~y559.",
+          "confidence": 0.82
+        },
+        {
+          "box_id": "commons_323_c03",
+          "label": "container",
+          "xyxy": [
+            172,
+            544,
+            205,
+            588
+          ],
+          "type": "small_beaker",
+          "desc": "Small glass beaker with white label, left of centre in front of the blue-capped amber bottle; rim ~y544 to base ~y588.",
+          "confidence": 0.78
+        },
+        {
+          "box_id": "commons_323_c04",
+          "label": "container",
+          "xyxy": [
+            218,
+            425,
+            289,
+            583
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Large amber glass reagent bottle with dark-blue screw cap, centre; cap top ~y425 to base ~y583.",
+          "confidence": 0.9
+        },
+        {
+          "box_id": "commons_323_c05",
+          "label": "container",
+          "xyxy": [
+            305,
+            430,
+            388,
+            599
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Large amber glass reagent bottle with red screw cap and big white label, centre-right; cap top ~y430 to base ~y599.",
+          "confidence": 0.9
+        },
+        {
+          "box_id": "commons_323_c06",
+          "label": "container",
+          "xyxy": [
+            245,
+            513,
+            323,
+            600
+          ],
+          "type": "glass_beaker",
+          "desc": "Large clear glass beaker with clear liquid standing in front of the two amber bottles; rim ~y513 to base ~y600.",
+          "confidence": 0.88
+        },
+        {
+          "box_id": "commons_323_c07",
+          "label": "container",
+          "xyxy": [
+            295,
+            523,
+            324,
+            636
+          ],
+          "type": "graduated_cylinder",
+          "desc": "Tall glass graduated cylinder with clear liquid standing in front of the beaker/red-capped bottle; rim ~y523, flared base ~y636.",
+          "confidence": 0.82
+        },
+        {
+          "box_id": "commons_323_c08",
+          "label": "container",
+          "xyxy": [
+            395,
+            464,
+            458,
+            590
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Amber glass reagent bottle with yellow screw cap at right, right part cut by the hood frame; cap top ~y464 to base ~y590.",
+          "confidence": 0.82
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            385,
+            578,
+            460,
+            650
+          ],
+          "reason": "Green-capped translucent plastic wash/squirt bottle lying on its side at right, heavily occluded by the hood frame/glass tube; identity ambiguous - not boxed."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            416,
+            585,
+            432,
+            680
+          ],
+          "reason": "Tall vertical glass tube/rod at the right foreground next to the frame: tube/pipette, not a container."
+        }
+      ],
+      "notes": "Container-only. Hood interior: 8 vessels (2 amber big bottles, amber yellow-cap bottle, plastic bottle, 2 small beakers, big beaker, graduated cylinder). Excluded: fume hood, paper sheets, tweezers, glass rod/tube, cabinet."
+    },
+    {
+      "sample_id": "commons_326",
+      "width": 500,
+      "height": 319,
+      "boxes": [
+        {
+          "box_id": "commons_326_c01",
+          "label": "container",
+          "xyxy": [
+            150,
+            152,
+            191,
+            191
+          ],
+          "type": "plastic_bottle",
+          "desc": "White/translucent plastic reagent bottle with orange label standing behind the sash at left; shoulder top ~y152 (cap area hidden by sash) to base ~y191.",
+          "confidence": 0.6
+        },
+        {
+          "box_id": "commons_326_c02",
+          "label": "container",
+          "xyxy": [
+            177,
+            139,
+            211,
+            192
+          ],
+          "type": "wash_bottle",
+          "desc": "Yellow plastic wash bottle with bent yellow nozzle; nozzle tip ~x177,y139, yellow cap y~148-160, body behind sash to base ~y192.",
+          "confidence": 0.55
+        },
+        {
+          "box_id": "commons_326_c03",
+          "label": "container",
+          "xyxy": [
+            207,
+            137,
+            227,
+            192
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Small dark amber glass reagent bottle with black screw cap, centre-left, behind the yellow wash bottle; cap top ~y137 to base ~y192.",
+          "confidence": 0.72
+        },
+        {
+          "box_id": "commons_326_c04",
+          "label": "container",
+          "xyxy": [
+            229,
+            107,
+            266,
+            190
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Large amber glass reagent bottle with black screw cap and orange label, centre; cap top ~y107, base below the sash ~y190.",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            192,
+            129,
+            212,
+            153
+          ],
+          "reason": "Red-capped wash bottle with red bent nozzle behind the yellow wash bottle, mostly occluded; not boxed."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            272,
+            125,
+            365,
+            195
+          ],
+          "reason": "Blurry cluster right of the amber bottle behind the sash: possible glass cylinder, white containers/boxes and yellow item; not confidently separable."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            105,
+            180,
+            215,
+            215
+          ],
+          "reason": "Blurry rows of small tubes/vials in racks on the front bench at image bottom; too small/blurred to box individually."
+        }
+      ],
+      "notes": "Container-only. 4 vessels on the hood bench behind the sash. Excluded: fume hood structure/sash, gas taps, tubing; blurry right-side glassware/tubes listed as uncertain. Image is low resolution (500x319)."
+    },
+    {
+      "sample_id": "commons_092",
+      "width": 500,
+      "height": 366,
+      "boxes": [
+        {
+          "box_id": "commons_092_c01",
+          "label": "container",
+          "xyxy": [
+            166,
+            256,
+            187,
+            293
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Small round-bottom flask with a curved neck/spout at top, upper-left foreground above the wide-mouth bottle; ~y256-293.",
+          "confidence": 0.55
+        },
+        {
+          "box_id": "commons_092_c02",
+          "label": "container",
+          "xyxy": [
+            172,
+            294,
+            198,
+            350
+          ],
+          "type": "wide_mouth_bottle",
+          "desc": "Wide-mouth glass reagent bottle with dark stopper, directly under the small flask, front-left foreground; stopper top ~y294 to base ~y350.",
+          "confidence": 0.6
+        },
+        {
+          "box_id": "commons_092_c03",
+          "label": "container",
+          "xyxy": [
+            208,
+            316,
+            240,
+            341
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Small round-bottom flask beneath the conical funnel, only bulb/shoulder visible behind the wooden support; funnel cone+stem excluded.",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "commons_092_c04",
+          "label": "container",
+          "xyxy": [
+            245,
+            280,
+            254,
+            314
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 1 of 4 in the left wooden rack (front-left tube, rim ~y280, bottom ~y314).",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "commons_092_c05",
+          "label": "container",
+          "xyxy": [
+            248,
+            271,
+            257,
+            314
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 2 of 4 in the left wooden rack (taller, rim ~y271, bottom ~y314).",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "commons_092_c06",
+          "label": "container",
+          "xyxy": [
+            260,
+            280,
+            269,
+            314
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 3 of 4 in the left wooden rack (front tube, rim ~y280, bottom ~y314).",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "commons_092_c07",
+          "label": "container",
+          "xyxy": [
+            265,
+            271,
+            275,
+            314
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 4 of 4 in the left wooden rack (taller, rim ~y271, bottom ~y314).",
+          "confidence": 0.45
+        },
+        {
+          "box_id": "commons_092_c08",
+          "label": "container",
+          "xyxy": [
+            266,
+            258,
+            292,
+            350
+          ],
+          "type": "graduated_cylinder",
+          "desc": "Tall glass graduated cylinder with white/opaque contents and flared base, centre foreground; rim ~y258, base ellipse ~y350.",
+          "confidence": 0.55
+        },
+        {
+          "box_id": "commons_092_c09",
+          "label": "container",
+          "xyxy": [
+            406,
+            258,
+            447,
+            347
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Round-bottom flask with tall neck and clear liquid, right foreground in front of the wooden tube rack; neck top ~y258, bulb bottom ~y347; bent tubes above neck excluded.",
+          "confidence": 0.58
+        },
+        {
+          "box_id": "commons_092_c10",
+          "label": "container",
+          "xyxy": [
+            392,
+            267,
+            399,
+            315
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 1 of 5 in the right wooden rack (leftmost, rim ~y267, bottom ~y315).",
+          "confidence": 0.42
+        },
+        {
+          "box_id": "commons_092_c11",
+          "label": "container",
+          "xyxy": [
+            399,
+            264,
+            405,
+            315
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 2 of 5 in the right wooden rack (rim ~y264, bottom ~y315).",
+          "confidence": 0.42
+        },
+        {
+          "box_id": "commons_092_c12",
+          "label": "container",
+          "xyxy": [
+            406,
+            266,
+            412,
+            315
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 3 of 5 in the right wooden rack (rim ~y266, bottom ~y315).",
+          "confidence": 0.42
+        },
+        {
+          "box_id": "commons_092_c13",
+          "label": "container",
+          "xyxy": [
+            412,
+            266,
+            418,
+            315
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 4 of 5 in the right wooden rack (rim ~y266, bottom ~y315).",
+          "confidence": 0.42
+        },
+        {
+          "box_id": "commons_092_c14",
+          "label": "container",
+          "xyxy": [
+            419,
+            267,
+            425,
+            315
+          ],
+          "type": "test_tube",
+          "desc": "Test tube 5 of 5 in the right wooden rack (rim ~y267, bottom ~y315).",
+          "confidence": 0.42
+        },
+        {
+          "box_id": "commons_092_c15",
+          "label": "container",
+          "xyxy": [
+            437,
+            299,
+            442,
+            326
+          ],
+          "type": "test_tube",
+          "desc": "Tiny test tube 1 of 5 in the far-right small wooden rack (round top knob ~y299, bottom ~y326).",
+          "confidence": 0.35
+        },
+        {
+          "box_id": "commons_092_c16",
+          "label": "container",
+          "xyxy": [
+            444,
+            297,
+            449,
+            326
+          ],
+          "type": "test_tube",
+          "desc": "Tiny test tube 2 of 5 in the far-right small wooden rack (top ~y297, bottom ~y326).",
+          "confidence": 0.35
+        },
+        {
+          "box_id": "commons_092_c17",
+          "label": "container",
+          "xyxy": [
+            451,
+            299,
+            456,
+            326
+          ],
+          "type": "test_tube",
+          "desc": "Tiny test tube 3 of 5 in the far-right small wooden rack (top ~y299, bottom ~y326).",
+          "confidence": 0.35
+        },
+        {
+          "box_id": "commons_092_c18",
+          "label": "container",
+          "xyxy": [
+            459,
+            298,
+            464,
+            326
+          ],
+          "type": "test_tube",
+          "desc": "Tiny test tube 4 of 5 in the far-right small wooden rack (top ~y298, bottom ~y326).",
+          "confidence": 0.35
+        },
+        {
+          "box_id": "commons_092_c19",
+          "label": "container",
+          "xyxy": [
+            466,
+            299,
+            471,
+            326
+          ],
+          "type": "test_tube",
+          "desc": "Tiny test tube 5 of 5 in the far-right small wooden rack (top ~y299, bottom ~y326).",
+          "confidence": 0.35
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            5,
+            80,
+            495,
+            235
+          ],
+          "reason": "Background reagent shelves (4 rows) hold dozens of stock bottles ~8-18 px wide, backlit/out-of-focus; although silhouettes are visible, individually tight boxes are unreliable at this 500 px resolution - not boxed."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            322,
+            233,
+            357,
+            345
+          ],
+          "reason": "Tall glass apparatus with white cup/funnel on top and stopcock at bottom on the right stand: separatory/dropping funnel assembly - funnels excluded."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            466,
+            346,
+            494,
+            362
+          ],
+          "reason": "Small white rectangular object at bottom-right corner; could be a porcelain boat/box or cloth, not clearly a vessel."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            105,
+            292,
+            160,
+            345
+          ],
+          "reason": "White box/balance case, barrels, retort stands, tubing and taps: not containers."
+        }
+      ],
+      "notes": "Historic black-and-white photo (500x366), foreground glassware small/backlit/blurry. Counted 19 foreground vessels: 3 flasks, 1 wide-mouth bottle, 1 graduated cylinder, 4 left test tubes, 5 right-rack test tubes, 5 tiny far-right-rack test tubes. Background shelf bottles left in uncertain (dozens of 8-18 px blurry stock bottles). Funnels/separatory funnel, stands, tubing, white box excluded. Edges +/-1-2 px."
+    }
+  ]
+}

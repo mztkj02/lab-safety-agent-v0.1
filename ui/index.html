@@ -1523,6 +1523,9 @@ function selectTab(tab) {
   if (tab.dataset.panel === 'settings' && state.live) loadSettings();
   if (tab.dataset.panel === 'events') loadEvents();
   if (tab.dataset.panel === 'bbox' && state.live) loadBboxSource();
+  // r791：首次打开/刷新后版本页必须自己拉 details（闸门/审批人/可回滚），
+  // 不能等跑完一次分析或反馈才刷新。
+  if (tab.dataset.panel === 'versions' && state.live) refreshVersions();
 }
 
 /* ---------------- 事件与人工复核 ---------------- */

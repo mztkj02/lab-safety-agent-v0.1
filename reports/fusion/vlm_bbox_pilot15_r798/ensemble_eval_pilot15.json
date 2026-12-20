@@ -1,0 +1,29 @@
+{
+  "schema": "vlm-bbox-ensemble-eval-pilot15-r799",
+  "n_images": 15,
+  "gt_source": "user-confirmed bbox pilot r785 (Kimi preannotation + user bbox可以)",
+  "method": "VLM(DeepSeek) 3 blind passes: v3 container-only + v2 + v1 ensemble",
+  "container": {
+    "ap50": 0.6923,
+    "tp": 53,
+    "gt": 71,
+    "preds": 94,
+    "recall": 0.7465,
+    "final_precision": 0.5638
+  },
+  "heat_source": {
+    "ap50": 0.9565,
+    "tp": 22,
+    "gt": 23,
+    "preds": 32,
+    "recall": 0.9565,
+    "final_precision": 0.6875
+  },
+  "mAP50_2class_mean": 0.8244,
+  "limits": [
+    "Exploratory pilot15; ensemble weights selected on same pilot → optimistic / test-set tuning risk; NOT independent acceptance.",
+    "Only 15 images / 71 container +23 heat boxes; user-confirmed AI boxes, not human-drawn.",
+    "DeepSeek VLM direct bounding boxes (large-model path), NOT YOLO mAP; hard acceptance target (clean independent test mAP≥90 etc) still not met.",
+    "Need independent larger holdout/user-confirmed set to confirm 80%."
+  ]
+}

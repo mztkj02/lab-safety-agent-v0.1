@@ -92,6 +92,11 @@ def test_promote_requires_reviewer(tmp_path):
     # 造一个可晋升的版本文件：promote 需要一个存在的 strategy_vX.json
     strategy = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
     strategy["version"] = "v0.2"
+    # r790: 晋升现在必须过开发集统计闸门；给这个测试版本一个 accepted=True 的闸门。
+    strategy["change_log"] = [{
+        "from": "v0.1", "to": "v0.2", "status": "pending_human_confirmation",
+        "changes": ["test"], "dev_metrics": {"accepted": True},
+    }]
     (root / "versions" / "strategy_v0.2.json").write_text(
         json.dumps(strategy, ensure_ascii=False), encoding="utf-8"
     )
