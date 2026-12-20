@@ -1,0 +1,99 @@
+{
+  "schema": "real-ehs-expansion-r776-kimi-second-opinion-v1",
+  "reviewer": "Kimi K3.1 Pro (Kimi Code)",
+  "role": "r776_kimi_scout_second_opinion",
+  "reviewed_at": "2026-12-20T14:46:28+08:00",
+  "source_manifest": "data/real_ehs_expansion_r776/missing_kimi/manifest.json",
+  "risk_policy": "reports/fusion/risk_definition_user_confirmed_r746.md",
+  "n": 6,
+  "not_gold": true,
+  "field_semantics": {
+    "visual_status": "yes means a core7 risk is visually supported under the strict policy; partial means relevant evidence is visible but a required condition or clear visual proof is missing; no means no relevant evidence is visible.",
+    "risk_types": "Only visually supported core7 labels are assigned; partial images therefore may have an empty list.",
+    "out_of_scope": "True only when the image has no plausible core7 review target. Partial evidence needing human review remains in scope.",
+    "confidence": "Confidence in this second-opinion disposition, on a 0-1 scale."
+  },
+  "per_image": [
+    {
+      "sample_id": "extkimi_001",
+      "visual_status": "partial",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": 0.97,
+      "reason": "Close-up shows many reflective mercury droplets and small pools, together with brown/green residue, on a work surface. No aisle or exit is visible and no clear egress blockage can be established, so strict 5A is not met; the visible spill component remains human-review evidence."
+    },
+    {
+      "sample_id": "extkimi_003",
+      "visual_status": "partial",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": 0.96,
+      "reason": "Several small bright metallic beads are visible on carpet, but the frame is a tight close-up with no wider room, aisle, or exit context. It shows the liquid-spill component only, not 5A's required clear aisle/exit obstruction."
+    },
+    {
+      "sample_id": "extkimi_004",
+      "visual_status": "partial",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": 0.91,
+      "reason": "A responder crouches with absorbent paper over a small pale patch on the floor beside lab benches. Cleanup activity and a possible spill are visible, but a distinct liquid pool or ongoing leak and a clearly blocked aisle/exit are not both demonstrated; PPE is not scored."
+    },
+    {
+      "sample_id": "extkimi_005",
+      "visual_status": "partial",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": 0.88,
+      "reason": "A gloved hand works beside a small dark smear/deposit and white paper on the floor. The material is not clearly a visible liquid pool at this resolution and may be residue; no aisle/exit blockage is shown. Under 5A this is human-review-only evidence, not an automatic risk label."
+    },
+    {
+      "sample_id": "extkimi_009",
+      "visual_status": "yes",
+      "risk_types": [
+        "packaging_damage"
+      ],
+      "out_of_scope": false,
+      "confidence": 0.99,
+      "reason": "The glass thermometer is visibly separated into two broken sections, with multiple exposed metallic mercury beads between them. This directly shows barrier breach plus content exposure, satisfying 6A packaging_damage; no 5A egress obstruction is visible."
+    },
+    {
+      "sample_id": "extkimi_010",
+      "visual_status": "partial",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": 0.78,
+      "reason": "Two thermometers lie beside a conspicuous silver-white mercury deposit. The lower thermometer has a suspicious dark interruption near its middle, but a discrete fracture or separated glass ends are not clear at 413x253 resolution. Content exposure is visible, while 6A's required breach is not independently clear enough for yes."
+    }
+  ],
+  "summary": {
+    "visual_status": {
+      "yes": 1,
+      "partial": 5,
+      "no": 0
+    },
+    "assigned_core7_risk_counts": {
+      "packaging_damage": 1,
+      "spill_or_obstruction": 0,
+      "ppe_missing": 0,
+      "reagent_management": 0,
+      "flammable_near_heat": 0,
+      "food_or_drink": 0,
+      "container_bulging": 0
+    },
+    "out_of_scope": {
+      "true": 0,
+      "false": 6
+    },
+    "strict_5a_rejections_or_holds": 4,
+    "strict_6a_yes": 1,
+    "strict_6a_holds": 1
+  },
+  "limits": [
+    "Second opinion only; not gold; not acceptance.",
+    "Stale/staged context noted: the CDC/ATSDR frames depict staged cleanup training; old or dry stains/residues remain human-review-only.",
+    "Single-frame visual review at the supplied source resolution; no temporal video context was used.",
+    "EPA public-domain status remains provisional per the manifest and was not independently license-verified.",
+    "PPE is waived under r773 and was not scored.",
+    "No Lead first-screen report or other review report was read; judgments were made from the manifest, original images, and the confirmed risk definition only."
+  ]
+}
