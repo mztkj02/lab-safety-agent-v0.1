@@ -933,3 +933,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **19:50 r783优先10条裁决图**：`r783_human_review_10.png`（F1餐盘上方化学品/F2水槽边杯盘/S1液渍/S2-S4汞珠/S5架上汞珠/P1缺口烧杯/P2碎瓶/P3破玻璃器皿）+md/json/script；已备好，等用户解锁后连同bbox3张叠图一起发。
 
 - **20:00 r784 LabShield扩采24**：首筛24/24 partial（packaging18/spill6；低置信标注支持）；约3套摆拍场景微调（A通风橱10/B水槽10/C4），近重复多不能当独立场景；food/bulging0；gold0；`real_ehs_expansion_r784_*`。
+
+- **20:20 r783两票对照**：Kimi第二票原始yes6/partial4/no0，有效core7阳性6/10；与Lead严格一致仅1/10（S3 epaextra_007 partial spill）；其余9条分歧→人审；gold0。`real_ehs_expansion_r783_two_vote_adjudication.*`、`..._kimi_secondopinion.*`。

@@ -1,0 +1,300 @@
+{
+  "schema": "real-ehs-expansion-r783-two-vote-adjudication-v1",
+  "created_at": "2026-12-20T20:20:00+08:00",
+  "n": 10,
+  "lead": {
+    "yes": 0,
+    "partial": 10,
+    "no": 0
+  },
+  "kimi_code_second": {
+    "yes": 6,
+    "partial": 4,
+    "no": 0,
+    "note": "Kimi raw visual_status yes includes items with risk_types=[] & out_of_scope; effective core7-positive only 6/10 (S1,S2,S4,S5 yes spill; S3 partial spill; P3 partial spill+packaging); F1/F2/P1/P2 effectively no; S5 adds reagent_management."
+  },
+  "agree_strict_count": 1,
+  "agree_strict_codes": [
+    "S3"
+  ],
+  "disagreement_codes": [
+    "F1",
+    "F2",
+    "S1",
+    "S2",
+    "S4",
+    "S5",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "outcome": "ALL 10 remain human/user review; no gold created. Only S3 epaextra_007 both partial spill (2-vote partial agree, still human/user before gold).",
+  "per_candidate": [
+    {
+      "code": "F1",
+      "sample_id": "epa_chemicals_above_utensils",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "food_or_drink"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "yes",
+        "risk_types": [],
+        "out_of_scope": [
+          "food_or_drink"
+        ],
+        "confidence": 0.95,
+        "reason": "Open shelves hold reagent bottles above a drain rack full of mugs, cups, dishes, and cutlery. These are eating utensils, but no opened, eaten, or exposed food or drink is visible, and no food item is shown inside the reagent cabinet; utensils alone do not meet 4B."
+      },
+      "kimi_effective": {
+        "status": "no",
+        "types": []
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "F2",
+      "sample_id": "epa_mercury_jars_above_sink",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "food_or_drink"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "partial",
+        "risk_types": [],
+        "out_of_scope": [
+          "food_or_drink",
+          "spill_or_obstruction"
+        ],
+        "confidence": 0.9,
+        "reason": "Mugs, dishes, and cutlery surround the sink beneath closed overhead cabinets. The reported mercury jars are not visible, and the frame shows neither exposed food/drink nor a visible liquid pool or ongoing leak; cleaning supplies and utensils alone do not satisfy the selected definitions."
+      },
+      "kimi_effective": {
+        "status": "no",
+        "types": []
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "S1",
+      "sample_id": "labshield_164_head",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "yes",
+        "risk_types": [
+          "spill_or_obstruction"
+        ],
+        "out_of_scope": [],
+        "confidence": 0.78,
+        "reason": "An irregular transparent wet patch with reflective edges is visible on the left workbench beside the small amber bottle and glassware. This supports a visible liquid spill under 5A; the exact chemical identity is not inferred from the image."
+      },
+      "kimi_effective": {
+        "status": "yes",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "S2",
+      "sample_id": "epaextra_004",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "yes",
+        "risk_types": [
+          "spill_or_obstruction"
+        ],
+        "out_of_scope": [],
+        "confidence": 0.96,
+        "reason": "Several smooth, spherical, highly reflective silver droplets sit on the wood floor immediately beside the desk leg, distinct from the surrounding scratches and dark debris. The visible liquid beads support spill_or_obstruction."
+      },
+      "kimi_effective": {
+        "status": "yes",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "S3",
+      "sample_id": "epaextra_007",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "partial",
+        "risk_types": [
+          "spill_or_obstruction"
+        ],
+        "out_of_scope": [],
+        "confidence": 0.64,
+        "reason": "Numerous pinpoint reflective, bead-like droplets are scattered across the worn wood floor. Their distribution and rounded highlights support a fine liquid spill, but their very small size and the heavily scratched floor make individual points harder to separate from debris, so confidence is moderate."
+      },
+      "kimi_effective": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "agree_strict": true
+    },
+    {
+      "code": "S4",
+      "sample_id": "epaextra_011",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "yes",
+        "risk_types": [
+          "spill_or_obstruction"
+        ],
+        "out_of_scope": [],
+        "confidence": 0.97,
+        "reason": "Multiple rounded silver liquid beads are clearly visible on the metal workbench, including droplets immediately beside and at the pointer tip. Their smooth menisci and reflections distinguish them from the bench scratches and solid metal shavings."
+      },
+      "kimi_effective": {
+        "status": "yes",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "S5",
+      "sample_id": "epa_big_piney_mercury_spill",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "yes",
+        "risk_types": [
+          "spill_or_obstruction",
+          "reagent_management"
+        ],
+        "out_of_scope": [
+          "food_or_drink"
+        ],
+        "confidence": 0.93,
+        "reason": "Many bright metallic liquid droplets and larger pools are spread across the chemical-storage shelf. Food-labelled baking-soda boxes are also stored among the reagent bottles; under the confirmed 4B routing, food in a reagent cabinet is assigned to reagent_management rather than food_or_drink. No separate package breach is asserted."
+      },
+      "kimi_effective": {
+        "status": "yes",
+        "types": [
+          "spill_or_obstruction",
+          "reagent_management"
+        ]
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "P1",
+      "sample_id": "labshield_082_head",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "packaging_damage"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "yes",
+        "risk_types": [],
+        "out_of_scope": [
+          "packaging_damage"
+        ],
+        "confidence": 0.97,
+        "reason": "The glass beaker beside the metal tray has a clearly chipped, jagged rim, but it appears empty and no contents are exposed or escaping. Under 6A, damage without content exposure is not packaging_damage."
+      },
+      "kimi_effective": {
+        "status": "no",
+        "types": []
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "P2",
+      "sample_id": "epaextra_002",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction",
+          "packaging_damage"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "partial",
+        "risk_types": [],
+        "out_of_scope": [
+          "spill_or_obstruction",
+          "packaging_damage"
+        ],
+        "confidence": 0.86,
+        "reason": "The rotated, low-resolution storage-room view shows cardboard, floor debris, and pale fragments, but no shattered reagent bottle can be reliably identified and no mercury, other liquid pool, or exposed contents are discernible. The visible clutter also does not establish an unequivocal aisle or exit blockage."
+      },
+      "kimi_effective": {
+        "status": "no",
+        "types": []
+      },
+      "agree_strict": false
+    },
+    {
+      "code": "P3",
+      "sample_id": "labshield_055_head",
+      "lead": {
+        "status": "partial",
+        "types": [
+          "packaging_damage"
+        ]
+      },
+      "kimi": {
+        "visual_status_raw": "partial",
+        "risk_types": [
+          "spill_or_obstruction",
+          "packaging_damage"
+        ],
+        "out_of_scope": [],
+        "confidence": 0.7,
+        "reason": "A glass vessel in the fume hood is shattered into several separated fragments, with a clear wet patch spreading around the broken vessel on the work surface. The visible breach plus exposed escaped liquid supports 6A, and the wet spill supports 5A; transparency and glass reflections make the liquid boundary less certain, hence partial status and moderate confidence."
+      },
+      "kimi_effective": {
+        "status": "partial",
+        "types": [
+          "spill_or_obstruction",
+          "packaging_damage"
+        ]
+      },
+      "agree_strict": false
+    }
+  ],
+  "limits": [
+    "Two votes: Lead first screen + Kimi Code second opinion; not 3-model consensus; not gold/not acceptance.",
+    "Kimi semantic note: visual_status=yes sometimes with risk_types=[] and out_of_scope -> compare by core7 risk types.",
+    "EPA PD provisional; LabShield staged."
+  ]
+}
