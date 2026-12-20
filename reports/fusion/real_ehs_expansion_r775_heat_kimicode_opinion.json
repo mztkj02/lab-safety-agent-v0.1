@@ -1,0 +1,114 @@
+{
+  "reviewer": "Kimi K3.1 Pro (Kimi Code)",
+  "role": "r775_heat_third_family_opinion",
+  "n": 8,
+  "not_gold": true,
+  "policy": {
+    "source": "reports/fusion/risk_definition_user_confirmed_r746.md",
+    "flammable_near_heat": "active heat (including just-extinguished heat within 15 s) + independent clearly identifiable flammable on the same bench within 50 cm",
+    "ppe_missing_waived_r773": true
+  },
+  "visual_status_meaning": {
+    "yes": "Original image provides sufficient visual evidence for the active-heat judgment.",
+    "partial": "A potential heat source is visible, but the still image does not establish its active state.",
+    "no": "The original image does not support a meaningful heat review."
+  },
+  "per_image": [
+    {
+      "sample_id": "extheat_004",
+      "visual_status": "yes",
+      "active_heat": "yes",
+      "risk_types": ["reagent_management"],
+      "out_of_scope": [],
+      "confidence": 0.95,
+      "reason": "A blue Bunsen-burner flame is directly visible. A close translucent plastic reagent/wash bottle behind the burner has no visible label, supporting reagent_management. The amber liquid in the beaker is not visually identifiable as flammable, so flammable_near_heat is not assigned."
+    },
+    {
+      "sample_id": "extheat_007",
+      "visual_status": "partial",
+      "active_heat": "uncertain",
+      "risk_types": [],
+      "out_of_scope": [],
+      "confidence": 0.82,
+      "reason": "A distillation flask sits in a blue electric heating mantle with its controller connected, but no boiling, condensate, glow, or legible heat-on indicator is visible. The still image therefore does not establish active heat; no independent clearly identifiable flammable within 50 cm is established either."
+    },
+    {
+      "sample_id": "extheat_013",
+      "visual_status": "yes",
+      "active_heat": "yes",
+      "risk_types": [],
+      "out_of_scope": [],
+      "confidence": 0.9,
+      "reason": "The reflux flask is seated in a mantle on a hotplate/stirrer whose display and green heat/stir indicators are illuminated; condensate is visible in the condenser. The nearby amber-liquid tub and hoses are not independent clearly identifiable flammables, so no flammable_near_heat label is assigned."
+    },
+    {
+      "sample_id": "extheat_015",
+      "visual_status": "partial",
+      "active_heat": "uncertain",
+      "risk_types": ["reagent_management"],
+      "out_of_scope": [],
+      "confidence": 0.88,
+      "reason": "The distillation apparatus and hotplate/stirrer units are visible, but the still frame lacks definitive boiling or a legible heat-on state. A close amber reagent bottle behind the apparatus has a white funnel inserted and no readable label, supporting reagent_management. Its contents cannot be identified visually as flammable."
+    },
+    {
+      "sample_id": "extheat_016",
+      "visual_status": "yes",
+      "active_heat": "yes",
+      "risk_types": [],
+      "out_of_scope": [],
+      "confidence": 0.88,
+      "reason": "An elevated thermometer column and numerous droplets on the condenser-side glassware support ongoing heated distillation. The heated flask contents are part of the apparatus, not an independent flammable object; no separate clearly identifiable flammable is visible."
+    },
+    {
+      "sample_id": "extheat_017",
+      "visual_status": "partial",
+      "active_heat": "uncertain",
+      "risk_types": [],
+      "out_of_scope": [],
+      "confidence": 0.8,
+      "reason": "A flask is installed in a heating mantle with a connected power lead and orange material/glow at the base, but the still image cannot distinguish a hot element from orange liquid or reflection. No definite boiling or condensation is visible, and no independent clearly identifiable flammable is present."
+    },
+    {
+      "sample_id": "extheat_029",
+      "visual_status": "yes",
+      "active_heat": "yes",
+      "risk_types": [],
+      "out_of_scope": [],
+      "confidence": 0.94,
+      "reason": "The left flask in a bath over a hotplate shows dense bubbling, and the right condenser shows droplets, supporting active heated distillation. Visible liquids are contained within the apparatus; no independent clearly identifiable flammable is visible."
+    },
+    {
+      "sample_id": "extheat_034",
+      "visual_status": "yes",
+      "active_heat": "yes",
+      "risk_types": ["flammable_near_heat"],
+      "out_of_scope": [],
+      "confidence": 0.93,
+      "reason": "Nine open cans show direct colored flames. They rest directly on a visible wood-grain board, an independent recognizable combustible on the same surface at effectively zero separation, satisfying the active-heat, independent-flammable, and 50 cm conditions."
+    }
+  ],
+  "summary": {
+    "visual_status": {
+      "yes": 5,
+      "partial": 3,
+      "no": 0
+    },
+    "active_heat": {
+      "yes": 5,
+      "no": 0,
+      "uncertain": 3
+    },
+    "risk_types": {
+      "ppe_missing": 0,
+      "reagent_management": 2,
+      "flammable_near_heat": 1,
+      "food_or_drink": 0,
+      "spill_or_obstruction": 0,
+      "packaging_damage": 0,
+      "container_bulging": 0
+    },
+    "images_with_core7_risk": 3,
+    "out_of_scope_nonempty": 0
+  },
+  "limits": "third-family opinion; independent; not gold; not acceptance"
+}

@@ -887,3 +887,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **14:20 A4 FP诊断**：13/13 FP的reagent槽 ordinary_glassware=true（Kimi判no_risk）；3/3 TP为false+label missing/illegible+clearly_visible。提议`a4_reagent_slot_guard_v0`；normal30 post-hoc replay **TP3/FP0/人审7/TN18/FN0**（自动P100%,R100%）。**dev post-hoc、非独立、未改生产**；`a4_fp_guard_analysis_r773.*`。
 
 - **14:30 heat8三票**：Lead yes1/partial7；DS-CC yes0/partial3；DS-acct yes0/partial3（两DS 8/8一致；第三票披露grep误见摘录→折价）。**004/013三会话partial heat但全DS系+盲态瑕疵→不写gold**；015+5条→人审/非DS第三家族；**gold=0**；`..._threevote_adjudication.*`。
+
+- **14:45 heat8 Kimi Code第四票**：Kimi yes5/partial3/no0（013/016/029 yes但无core7类型）；风险类型：004 reagent_management、015 partial reagent_management、034 flammable_near_heat；与DS两票/Lead不一致→**8/8全部人审，gold=0**；`..._fourvote_adjudication.*`；Kimi K3.1 Pro（非中转）已启用。
