@@ -1,0 +1,44 @@
+{
+  "schema": "risk-coverage-limitation-r778-v1",
+  "created_at": "2026-12-20T16:20:00+08:00",
+  "core7_status": {
+    "reagent_management": {
+      "evidence": "holdout r777: 20 in-scope gold rows",
+      "auto_positive_allowed": true,
+      "status": "covered"
+    },
+    "flammable_near_heat": {
+      "evidence": "holdout r777: 3 (heat) + r775 heat8 8 pending human",
+      "auto_positive_allowed": true,
+      "status": "covered_weak"
+    },
+    "spill_or_obstruction": {
+      "evidence": "holdout r777: 1 partial (extkimi_001)",
+      "auto_positive_allowed": true,
+      "status": "covered_weak"
+    },
+    "packaging_damage": {
+      "evidence": "holdout r777: 2 (1 yes extkimi_009 +1 partial extkimi_010)",
+      "auto_positive_allowed": true,
+      "status": "covered_weak"
+    },
+    "ppe_missing": {
+      "evidence": "r773 user policy: waived by default; counts only if user marks high-risk experiment in GUI",
+      "auto_positive_allowed": "only_with_user_high_risk",
+      "status": "policy_waived"
+    },
+    "food_or_drink": {
+      "evidence": "0 real candidates after Wikimedia 80 specs + Pexels robots (out_of_scope) + targeted/local pools; synthetic only",
+      "auto_positive_allowed": false,
+      "status": "coverage_gap_abstain_human_review"
+    },
+    "container_bulging": {
+      "evidence": "0 verified open-license candidates; only ANL reference PDF; synthetic only",
+      "auto_positive_allowed": false,
+      "status": "coverage_gap_abstain_human_review"
+    }
+  },
+  "decision": "For food_or_drink and container_bulging: system must not claim auto detection; any candidate goes to human review/uncertain; do NOT include in acceptance/coverage claims. Synthetic images only for demo/training augmentation, never real gold/acceptance. Acceptance claims limited to covered types (reagent/heat/spill/packaging) with evidence; overall 7-type coverage NOT complete → overall NO-GO.",
+  "requires_user_ack": true,
+  "holdout": "data/real_ehs_independent_holdout_r777 (53; yes5/partial20/no28; types heat3/reagent20/spill1/packaging2)"
+}
