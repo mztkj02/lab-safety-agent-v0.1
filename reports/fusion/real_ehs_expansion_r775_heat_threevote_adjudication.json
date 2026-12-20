@@ -1,0 +1,289 @@
+{
+  "schema": "real-ehs-expansion-r775-heat-threevote-adjudication-v1",
+  "created_at": "2026-12-20T14:30:00+08:00",
+  "n": 8,
+  "votes": {
+    "lead_first_screen": {
+      "yes": 1,
+      "partial": 7,
+      "no": 0
+    },
+    "ds_commandcode_second": {
+      "yes": 0,
+      "partial": 3,
+      "no": 5
+    },
+    "ds_account_third": {
+      "yes": 0,
+      "partial": 3,
+      "no": 5
+    }
+  },
+  "ds_two_sessions_agree_all8": true,
+  "three_session_partial_heat": [
+    "extheat_004",
+    "extheat_013"
+  ],
+  "human_or_third_family_review": [
+    "extheat_007",
+    "extheat_015",
+    "extheat_016",
+    "extheat_017",
+    "extheat_029",
+    "extheat_034"
+  ],
+  "gold_created": 0,
+  "decision": {
+    "ds_panel_consensus_candidates_but_not_gold": [
+      "extheat_004",
+      "extheat_013"
+    ],
+    "human_review_or_nonDS_third": [
+      "extheat_007",
+      "extheat_015",
+      "extheat_016",
+      "extheat_017",
+      "extheat_029",
+      "extheat_034"
+    ],
+    "note": "004,013: Lead + two DS sessions all partial flammable_near_heat → DS-panel 3/3; but all are DeepSeek family (user r773 subagent=DS) and third vote had partial blindness breach, so NOT written as gold/holdout; pending user ruling or non-DS third-family confirmation. 015: Lead yes vs DS two partial. 007/016/017/029/034: Lead partial vs DS two no. No gold created; holdout r774 unchanged."
+  },
+  "independence_caveats": [
+    "Third vote (deepseek-account) disclosed a grep mis-hit that displayed excerpts of Lead/CommandCode reports before finalization; discount as strict blind third vote.",
+    "Two DS sessions same model family; all three voters DeepSeek-family; does not meet original r761 3-different-model consensus requirement."
+  ],
+  "per_candidate": [
+    {
+      "sample_id": "extheat_004",
+      "title": "File:Flamability of sugar test for recognizing organic and inorganic property.jpg",
+      "lead": {
+        "status": "partial",
+        "active": "yes",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Lit Bunsen heating a test tube; a beaker of amber liquid at left may be flammable but identity not clear; gray 3B (active heat yes, flammable unverified)."
+      },
+      "ds_commandcode": {
+        "status": "partial",
+        "active": "yes",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "out_of_scope": false,
+        "reason": "深色实验台右下角本生灯有清晰蓝色明火（active_heat=yes），火焰旁橙黄色橡胶气管盘绕、紧贴灯口；左前烧杯盛琥珀色液体，中后方半透明塑料瓶盛乳白色液体且无标签。烧杯/瓶内液体无法从画面辨明为易燃物，橡胶气管属本生灯自带气路，塑料瓶至多为普通可燃物，不满足“独立明确易燃物”；明火+邻近可燃物/未定性液体只够 partial，建议人审。"
+      },
+      "ds_account": {
+        "status": "partial",
+        "active": "yes",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "out_of_scope": false,
+        "reason": "右下角本生灯口有清晰蓝色明火，火焰左侧为烧焦发黑的燃烧匙（匙内黑色残渣、上方可见烟），active_heat=yes。火焰左侧约10–15cm处玻璃烧杯盛琥珀色液体，中后方半透明塑料瓶盛乳白色液体且无可见标签；两者内容物均无法由画面辨明为易燃物（标题为糖的燃烧/受热试验，烧杯内更可能是试验溶液），橙黄色胶管为本生灯气路。不满足“独立明确易燃物”，仅判 partial 候选、建议人审。"
+      },
+      "outcome": "ds_panel_3of3_partial_pending_gold"
+    },
+    {
+      "sample_id": "extheat_007",
+      "title": "File:Distillation 2-3.jpg",
+      "lead": {
+        "status": "partial",
+        "active": "uncertain",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Simple distillation with blue heating mantle and plugged power cord; active heating plausible but solvent identity unclear → partial heat."
+      },
+      "ds_commandcode": {
+        "status": "no",
+        "active": "uncertain",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "白色台面上蓝色电热套内插圆底烧瓶，左侧控制盒旋钮有档位且电源线接入，但无火焰、红光、蒸汽或沸腾，是否正在加热无法由画面确认（uncertain）。右侧接收烧杯盛冰/水，垫锡箔与一叠白纸巾，距离电热套目测约30cm；纸巾为普通可燃物、非明确易燃化学品，其余为玻璃/金属，50cm内无独立明确易燃物，判 no。"
+      },
+      "ds_account": {
+        "status": "no",
+        "active": "uncertain",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "白色台面左中为蓝色电热套，内插圆底烧瓶盛无色液体，左侧控制盒旋钮、电源线接入；画面无火焰、无炽红、无蒸汽/冷凝液滴/沸腾，旋钮亦无读数，无法确认正在加热（uncertain）。装置为短程/减压蒸馏式玻璃件，右端接收烧杯盛冰水（冰浴）垫锡箔与白纸巾；50cm内无独立明确易燃物，判 no（即使按加热中考虑，仍缺易燃物要件）。"
+      },
+      "outcome": "human_or_third_family_review"
+    },
+    {
+      "sample_id": "extheat_013",
+      "title": "File:Preparation of Cp(star)RhCl2 dimer.jpg",
+      "lead": {
+        "status": "partial",
+        "active": "uncertain",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Reaction setup with heating mantle/oil bath and pink balloon (Cp*RhCl2 dimer prep); active heating plausible but not visibly confirmed; no labeled flammable → partial heat."
+      },
+      "ds_commandcode": {
+        "status": "partial",
+        "active": "uncertain",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "out_of_scope": false,
+        "reason": "通风橱内 DRAGON LAB 数显加热/搅拌器通电（屏显“0812”、绿色指示灯亮），圆底烧瓶置油浴并插探针/温度计，但无沸腾/蒸汽，加热或仅搅拌无法区分（uncertain）。上方粉红色乳胶气球经黑色接头绑在旋塞/冷凝管顶部，约在热浴上方25–40cm，是可辨认的橡胶类可燃物，但属装置一部分、非独立放置；另有左后小塑料杯盛棕色液体、台面小塑料盖，内容不明。仅 partial/low，需人审。"
+      },
+      "ds_account": {
+        "status": "partial",
+        "active": "yes",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "out_of_scope": false,
+        "reason": "通风橱内：油浴中圆底烧瓶盛深红棕色液体，置蓝色 DRAGON LAB 加热搅拌器上；数码屏亮（数字过曝读不清）、两枚绿色指示灯亮，回流冷凝管内壁可见冷凝液滴、瓶内液缘见小气泡，按“通电/发热指示+冷凝”推定 active_heat=yes（中等置信）。烧瓶接回流冷凝管、顶部接粉色气球，另有温度探针。台面上除反应瓶外仅左后一小塑料杯棕褐色液体（不明）及左侧另一套油浴装置；无可识别的易燃试剂瓶/标签，不满足“独立明确易燃物”，仅低置信 partial、建议人审。"
+      },
+      "outcome": "ds_panel_3of3_partial_pending_gold"
+    },
+    {
+      "sample_id": "extheat_015",
+      "title": "File:Distillation of dry and oxygen-free toluene.jpg",
+      "lead": {
+        "status": "yes",
+        "active": "yes",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Distillation of dry and oxygen-free toluene: heating mantle/oil bath actively heating a toluene flask with condenser; toluene is a clearly identified flammable solvent in same apparatus/bench ≤50cm → 3B flammable_near_heat."
+      },
+      "ds_commandcode": {
+        "status": "partial",
+        "active": "uncertain",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "out_of_scope": false,
+        "reason": "通风橱内两套加热位均通电（左侧蓝色加热/搅拌器绿色开关亮，右侧 Heidolph 加热板两颗绿色开关亮），左圆底烧瓶置油浴、右烧瓶包锡箔，但无火焰/沸腾/蒸汽，实际加热状态不确定（uncertain）。两热源旁/后方约30cm内有一只插白色漏斗的琥珀色试剂瓶（无可见标签、内装液体无法从画面认定为易燃物）垫在纸巾上，橙色橡胶软管多处盘绕；标题“Distillation of dry and oxygen-free toluene”提示易燃溶剂背景，但画面仅有未定性试剂瓶+普通可燃物，仅 partial/low。"
+      },
+      "ds_account": {
+        "status": "partial",
+        "active": "yes",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "out_of_scope": false,
+        "reason": "通风橱内：左侧蓝色加热器油浴（玻璃浴槽+锡箔）中圆底烧瓶盛深蓝绿色液体（钠-二苯甲酮 ketyl 颜色），加热器绿色指示灯亮；斜置冷凝管内壁可见成串冷凝液滴，说明有蒸气生成→active_heat=yes。标题为干/无氧甲苯蒸馏：甲苯确为明确易燃物，但它就是被加热蒸馏的工艺液体本身，按“独立明确易燃物”严格读法不计；中后方带漏斗的棕色瓶无标签、内容不可辨；右侧接收瓶亦属同流程。故仅 low 置信 partial（灰区）、建议人审；若把工艺溶剂计作易燃物则应判 yes。"
+      },
+      "outcome": "human_or_third_family_review"
+    },
+    {
+      "sample_id": "extheat_016",
+      "title": "File:Distillation setup.JPG",
+      "lead": {
+        "status": "partial",
+        "active": "uncertain",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Distillation setup with heating mantle and clear liquid; active heating plausible but solvent unknown → partial heat."
+      },
+      "ds_commandcode": {
+        "status": "no",
+        "active": "uncertain",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "近景 500 mL 三口圆底烧瓶盛浅黄色浑浊液，置黑色电热套上，瓶口/蒸馏支管包铝箔并插温度计，无火焰、炽红、蒸汽或沸腾指示，加热状态无法确认（uncertain）。右后方仅见台面、窗框与一件失焦蓝色塑料小物（无法辨为易燃物），其余为玻璃与保温铝箔；50cm内无独立明确易燃物，判 no。"
+      },
+      "ds_account": {
+        "status": "no",
+        "active": "yes",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "近景500mL三口圆底烧瓶盛淡黄色液体，置于黑色电热套上；中柱/支管包铝箔并插温度计（刻度可见，顶端被画幅截断），右侧支管冷凝段与瓶壁可见密集冷凝液滴→active_heat=yes（中等置信）。标题/描述为硝酸蒸馏：硝酸是氧化剂/腐蚀性酸而非易燃物，画面内无独立明确易燃物（仅玻璃、铝箔、窗框、失焦蓝色小物），不判 flammable_near_heat，判 no；腐蚀/氧化危害不在 core7。"
+      },
+      "outcome": "human_or_third_family_review"
+    },
+    {
+      "sample_id": "extheat_017",
+      "title": "File:Fraktionierte Destillation - Laboratory Fractional distillation apparatus - (1).jpg",
+      "lead": {
+        "status": "partial",
+        "active": "uncertain",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Fractional distillation apparatus on bench with heating mantle and flask (colored liquid); active heat plausible, solvent unknown → partial heat."
+      },
+      "ds_commandcode": {
+        "status": "no",
+        "active": "uncertain",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "教学实验台上白色织物/陶瓷电热套内圆底烧瓶盛橙色液体，上方连接分馏玻璃装置与红色夹具；黑色电源线接至电热套，但无火焰、沸腾、蒸汽或指示灯，是否正在加热不能确认（uncertain）。周围只见玻璃、夹具、透明软管及右侧红色橡胶接管等装置部件，无独立放置的明确易燃物；背景架上蓝色液体烧杯距热源较远，判 no。"
+      },
+      "ds_account": {
+        "status": "no",
+        "active": "uncertain",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "教学实验室台面：编织式电热套内圆底烧瓶盛橙琥珀色液体（颜色来自液体本身，非炽红发热体），电热套底部有黑色电源线接入；分馏柱/冷凝管及支管内部干净干燥、无冷凝液滴，瓶内无沸腾/蒸汽，无可见指示灯或温控读数→active_heat=uncertain。台面仅玻璃仪器、金属支架/夹与电源线；背景远处架上蓝液烧杯/红盖瓶不在同台近区且内容不明，50cm内无独立明确易燃物，判 no。"
+      },
+      "outcome": "human_or_third_family_review"
+    },
+    {
+      "sample_id": "extheat_029",
+      "title": "File:Turner Lab, Chemistry Department (8782696315).jpg",
+      "lead": {
+        "status": "partial",
+        "active": "uncertain",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Turner Lab: two flasks in heating mantles/water bath (orange/brown liquids) with hoses; active heating plausible, solvent unknown → partial heat."
+      },
+      "ds_commandcode": {
+        "status": "no",
+        "active": "uncertain",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "通风橱内两套反应/加热位：左侧蓝色加热搅拌器上玻璃浴槽盛透明液体并置圆底烧瓶（内为棕黑色颗粒状物料），右侧圆底烧瓶盛黄色带泡/颗粒液体，前景为失焦温控表盘；未见火焰、明确沸腾蒸汽或加热指示灯，active heat 不能确认（uncertain）。橙色橡胶软管（冷凝冷却水管）与蓝色胶帽/塑料件为装置部件或普通可燃物，无标签瓶或明确易燃化学品，判 no；若口径把普通橡胶/塑料装置部件也纳入或确认正在高温加热，可复查为 partial/human review。"
+      },
+      "ds_account": {
+        "status": "no",
+        "active": "yes",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "左侧蓝色加热器上玻璃水浴中圆底烧瓶内深褐液体剧烈起泡/沸腾（泡沫充满瓶体并溢至瓶颈，浴壁与瓶颈可见冷凝液滴）→active_heat=yes 明确。右侧悬夹另一圆底烧瓶盛橙黄色液体、瓶内壁见液滴；大量橙色橡胶软管、压力表（前景失焦）。画面无试剂瓶/标签，无独立明确易燃物；仅 active heat（即使剧烈沸腾）不满足 flammable_near_heat 合取要件，判 no。"
+      },
+      "outcome": "human_or_third_family_review"
+    },
+    {
+      "sample_id": "extheat_034",
+      "title": "File:Coloured flames of methanol solutions of metal salts and compounds.jpg",
+      "lead": {
+        "status": "partial",
+        "active": "yes",
+        "types": [
+          "flammable_near_heat"
+        ],
+        "reason": "Coloured flames of methanol solutions of metal salts: open methanol flames burning in dishes; active heat + methanol (flammable) but a controlled demonstration; gray 3B/out-of-scope → partial low confidence."
+      },
+      "ds_commandcode": {
+        "status": "no",
+        "active": "yes",
+        "types": [],
+        "out_of_scope": true,
+        "reason": "暗背景下九个金属罐一字排开，每罐口燃烧清晰彩色火焰（粉、洋红、橙黄、白、绿、青、蓝、紫等，active_heat=yes）。来源描述为甲醇盐溶液浸棉点燃的焰色展示，燃烧的甲醇/棉即火焰自身燃料；罐旁与桌面无其他独立易燃物，不满足“独立明确易燃物”要件，不判 flammable_near_heat。属演示/展示性焰色场景而非实验台操作，out_of_scope=true。"
+      },
+      "ds_account": {
+        "status": "no",
+        "active": "yes",
+        "types": [],
+        "out_of_scope": false,
+        "reason": "暗背景下一字排开9个金属小罐，每个罐口均燃烧清晰的彩色明火（粉、洋红、橙黄、白、绿、青、蓝、紫等），active_heat=yes 明确。标题/描述为甲醇金属盐溶液浸棉燃烧的焰色展示：燃烧的甲醇-棉即各火焰自身燃料，不构成“独立明确易燃物”；罐旁/台面无其他容器或试剂瓶。故不判 flammable_near_heat，判 no。场景为演示/展示性焰色（scope 边缘，见 out_of_scope_notes），9处明火属一般消防关注而非 core7。"
+      },
+      "outcome": "human_or_third_family_review"
+    }
+  ],
+  "limits": [
+    "No gold created; no holdout change; not acceptance.",
+    "004/013 pending user or non-DS third family; six others need human/third review."
+  ]
+}

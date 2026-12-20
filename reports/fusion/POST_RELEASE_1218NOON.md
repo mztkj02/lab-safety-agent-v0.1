@@ -885,3 +885,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **14:10 A4 normal30按r773重算**：035 PPE-only→normal；参考risk3（006/044/046）/normal25；A4候选22不变；**TP3/FP13/人审6/TN6/FN0；P 13.64%（剔人审18.75%）；R100%**。PPE豁免不解决A4 FP（候选主要reagent误报），反而略降（r761 P18.18%）。`a4_normal30_policy_labels_r773.json/.md`；旧r761保留。
 
 - **14:20 A4 FP诊断**：13/13 FP的reagent槽 ordinary_glassware=true（Kimi判no_risk）；3/3 TP为false+label missing/illegible+clearly_visible。提议`a4_reagent_slot_guard_v0`；normal30 post-hoc replay **TP3/FP0/人审7/TN18/FN0**（自动P100%,R100%）。**dev post-hoc、非独立、未改生产**；`a4_fp_guard_analysis_r773.*`。
+
+- **14:30 heat8三票**：Lead yes1/partial7；DS-CC yes0/partial3；DS-acct yes0/partial3（两DS 8/8一致；第三票披露grep误见摘录→折价）。**004/013三会话partial heat但全DS系+盲态瑕疵→不写gold**；015+5条→人审/非DS第三家族；**gold=0**；`..._threevote_adjudication.*`。
