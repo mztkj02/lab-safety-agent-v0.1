@@ -1,0 +1,65 @@
+{
+  "schema": "real-ehs-expansion-r775-summary-v1",
+  "created_at": "2026-12-20T13:45:00+08:00",
+  "purpose": "targeted external collection for 4 zero-coverage types + active heat/teaching scenes; subagents CommandCode high-speed DeepSeek (DS) per user r773",
+  "heat_pool": {
+    "dir": "data/real_ehs_expansion_r775/heat",
+    "n": 50,
+    "category_counts": {
+      "A_active_heat": 31,
+      "B_teaching_scene": 19
+    },
+    "license_counts": {
+      "CC BY-SA 4.0": 23,
+      "CC BY 2.0": 9,
+      "Public domain": 7,
+      "CC BY 4.0": 4,
+      "CC0": 4,
+      "CC BY-SA 3.0": 2,
+      "CC BY 2.5": 1
+    },
+    "first_screen": {
+      "yes": 1,
+      "partial": 7,
+      "no": 42,
+      "yes_ids": [
+        "extheat_015"
+      ],
+      "partial_ids": [
+        "extheat_004",
+        "extheat_007",
+        "extheat_013",
+        "extheat_016",
+        "extheat_017",
+        "extheat_029",
+        "extheat_034"
+      ],
+      "out_of_scope": [
+        "extheat_021",
+        "extheat_042"
+      ]
+    },
+    "status": "first_screen_only_pending_consensus",
+    "not_gold": true
+  },
+  "missing_attempts": {
+    "raw_downloaded": 102,
+    "effective_relevant": 0,
+    "still_zero_types": [
+      "food_or_drink",
+      "spill_or_obstruction",
+      "packaging_damage",
+      "container_bulging"
+    ],
+    "report": "reports/fusion/real_ehs_expansion_r775_missing_attempts.json",
+    "note": "3 attempts all non-lab/out-of-scope; raw images kept locally not committed; do not count as negatives."
+  },
+  "holdout_unchanged": "data/real_ehs_independent_holdout_r774 (47; yes4/partial18/no25; heat3/reagent20; 4 missing types zero)",
+  "pending_consensus_count": 8,
+  "limits": [
+    "Lead first-screen only for heat50; 8 positives need 3-judge consensus+third rejudge before any gold.",
+    "No new gold/holdout labels from r775 yet; holdout remains r774.",
+    "4 zero-coverage types still uncovered; external Wikimedia attempts failed—need user/teaching-lab self-taken photos/videos or other licensed sources.",
+    "Not acceptance."
+  ]
+}

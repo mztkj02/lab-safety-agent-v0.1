@@ -1,0 +1,97 @@
+{
+  "schema": "real-ehs-expansion-r775-missing-attempts-v1",
+  "created_at": "2026-12-20T13:05:00+08:00",
+  "purpose": "fill 4 zero-coverage risk types (food_or_drink, spill_or_obstruction, packaging_damage, container_bulging)",
+  "attempts": [
+    {
+      "attempt": "missing",
+      "n": 12,
+      "counts_by_category": {
+        "food_drink": 6,
+        "container_bulging": 6
+      },
+      "counts_by_license": {
+        "CC BY-SA 4.0": 8,
+        "Public domain": 2,
+        "CC BY 3.0": 1,
+        "CC0": 1
+      },
+      "counts_by_kind": {
+        "real_photo": 11,
+        "illustration_or_diagram": 1
+      },
+      "source": "Wikimedia Commons API (open license only)",
+      "effective_in_scope_positives": 0,
+      "verdict": "unusable_for_missing_types; all candidates out-of-scope/non-lab (titles+contact sheet)"
+    },
+    {
+      "attempt": "missing2",
+      "n": 45,
+      "counts_by_category": {
+        "packaging_damage": 30,
+        "spill_obstruction": 15
+      },
+      "counts_by_license": {
+        "CC BY-SA 4.0": 12,
+        "CC BY-SA 2.0 de": 1,
+        "CC BY 3.0": 2,
+        "CC BY 4.0": 15,
+        "CC BY 2.0": 1,
+        "CC0": 6,
+        "CC BY-SA 3.0": 3,
+        "CC BY-SA 2.0": 5
+      },
+      "counts_by_kind": {
+        "real_photo": 44,
+        "illustration_or_diagram": 1
+      },
+      "source": "Wikimedia Commons API",
+      "effective_in_scope_positives": 0,
+      "verdict": "unusable_for_missing_types; all candidates out-of-scope/non-lab (titles+contact sheet)"
+    },
+    {
+      "attempt": "missing3",
+      "n": 45,
+      "counts_by_category": {
+        "spill_obstruction": 45
+      },
+      "counts_by_license": {
+        "CC BY-SA 2.0": 1,
+        "Public domain": 36,
+        "CC BY 2.0": 1,
+        "CC BY-SA 4.0": 7
+      },
+      "counts_by_kind": {
+        "real_photo": 34,
+        "illustration_or_diagram": 11
+      },
+      "source": "Wikimedia Commons API",
+      "effective_in_scope_positives": 0,
+      "verdict": "unusable_for_missing_types; all candidates out-of-scope/non-lab (titles+contact sheet)"
+    }
+  ],
+  "total_raw_downloaded": 102,
+  "effective_relevant": 0,
+  "remaining_gaps": [
+    "food_or_drink",
+    "spill_or_obstruction",
+    "packaging_damage",
+    "container_bulging"
+  ],
+  "details": {
+    "missing": "generic queries: food labs/space kitchen/historical radiosodium/bullfrog/flower — no eating/drinking-in-lab; no relevant.",
+    "missing2": "precise Commons categories: broken glass bottles/bowls/cups/shattered glass on ground — streets/beach/museum/household/shower door/drinking glasses; no teaching-lab context.",
+    "missing3": "lab-specific searches: chemical spill/cleanup/laboratory spill — industrial Schweizerhalle/Pennwalt river pollution/military hazmat drills/rocket-lab limestone spill; no teaching-lab spill/obstruction."
+  },
+  "decision": "Do NOT count these 102 raw images as negatives for the 4 missing types; keep as failed-attempt raw pools (not added to 605 pool). 4 types still zero coverage in holdout r774.",
+  "limits": [
+    "Wikimedia Commons has very few teaching-lab-context images for these 4 rare types; ordinary/category queries semantic drift.",
+    "Not acceptance. Alternatives: user/teaching-lab self-taken photos or videos (internal permission); other licensed/institutional sources; do not scrape NC/ND or private images."
+  ],
+  "files": {
+    "missing": "data/real_ehs_expansion_r775/missing/manifest.json",
+    "missing2": "data/real_ehs_expansion_r775/missing2/manifest.json",
+    "missing3": "data/real_ehs_expansion_r775/missing3/manifest.json",
+    "screens": "reports/fusion/real_ehs_expansion_r775_missing*_contact_sheet.png"
+  }
+}

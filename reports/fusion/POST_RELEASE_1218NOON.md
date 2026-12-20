@@ -873,3 +873,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **PPE新policy**：默认豁免；GUI主表单加 **“此时为高危实验”**开关（默认关），只有勾选才要求PPE全套；`config/ppe_exemption_policy_r773.json`+`src/ppe_exemption_policy.py`+`tests/test_ppe_exemption_policy.py`25 passed+`tests/test_gui_high_risk_ppe_r773.py`3 passed（server集成）；`app/server.py`在报告/事件入库前应用豁免（`ppe_exempted_findings`/summary重算），`ui/index.html`提交`high_risk_experiment`；更新a11y基线与2个旧PPE期望测试。
 - **holdout r774=47**：42AI共识+5用户裁决（Q1/Q2/Q3/Q5/Q6全no；commons_112 dev重叠不在holdout）；标签完整：yes4/partial18/no25；类型热源3/试剂20；仍禁止训练/非验收/未盲测。旧r772/r773标SUPERSEDED保留。
 - 热源active沿用旧值；H1=bv2_0091仍partial试剂非热源（T1–T10才是热源）。外部采集继续；子智能体统一CommandCode高速DeepSeek。
+
+
+## 13:00–13:50 外部采集r775（CommandCode高速DS）与首筛
+- heat路50张（A活性热源31+B教学场景19；开放许可；去重0）：Lead首筛 **yes1（extheat_015 甲苯蒸馏）+partial7（004/007/013/016/017/029/034）+no42**；out_of_scope2（历史照）；PPE按r773豁免。8条仅首筛候选，待共识，不写gold/holdout。
+- missing4类（食品/泄漏阻挡/包装破损/容器胀气）：3轮102张（generic/分类/实验室词）全部非实验室/out-of-scope→有效0；不纳入605池、不计阴性；4类仍0覆盖；raw本地保留不提交。
+- 新池 `data/real_ehs_expansion_r775/`；报告 `real_ehs_expansion_r775_summary.*`、`..._heat_screen.*`、`..._missing_attempts.*`；holdout仍r774（47，yes4/partial18/no25）。仍非验收。
