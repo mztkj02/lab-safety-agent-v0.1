@@ -1,0 +1,448 @@
+{
+  "schema": "a4-fp-guard-analysis-r773-v1",
+  "created_at": "2026-12-20T14:20:00+08:00",
+  "basis": "post-hoc diagnostic on normal30 dev using Kimi r751 structured fields; NOT production change; NOT independent validation",
+  "valid_frames": 28,
+  "risk_reference_r773": [
+    "commons_006",
+    "commons_044",
+    "commons_046"
+  ],
+  "raw_frame_level_r773": {
+    "tp": 3,
+    "fp": 13,
+    "human_review_pending": 6,
+    "tn": 6,
+    "fn": 0,
+    "candidate_precision_all": "3/22=13.64%",
+    "candidate_precision_excl_human": "3/16=18.75%"
+  },
+  "guard_rule_proposed": {
+    "name": "a4_reagent_slot_guard_v0",
+    "if_ordinary_glassware_true": "drop (no reagent risk)",
+    "elif_label_state_in_missing_illegible_and_visibility_clearly_visible": "auto risk (reagent_management)",
+    "else": "human_review",
+    "note": "PPE ignored under r773; applies to reagent_management candidate slot using Kimi structured fields."
+  },
+  "guard_replay_normal30": {
+    "tp": 3,
+    "fp": 0,
+    "human_review": 7,
+    "tn": 18,
+    "fn": 0,
+    "auto_precision": "3/3",
+    "recall": "3/3",
+    "note": "human_review includes commons_035 (PPE risk exempted; reagent slot label null/cabinet_unclear)"
+  },
+  "fp_ordinary_glassware_true_count": 0,
+  "rows": [
+    {
+      "sample_id": "commons_005",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "human_review",
+        "ordinary_glassware": "false",
+        "label_state": "null",
+        "label_visibility": "distant",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "human_review",
+      "guard_bucket": "human_review",
+      "kimi_slot_verdict": "human_review"
+    },
+    {
+      "sample_id": "commons_006",
+      "ref_r773": "risk",
+      "a4_candidate_original": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "risk",
+        "ordinary_glassware": "false",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "false",
+        "in_cabinet": "true"
+      },
+      "guard_decision": "auto_risk_reagent",
+      "guard_bucket": "tp",
+      "kimi_slot_verdict": "risk"
+    },
+    {
+      "sample_id": "commons_011",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "ppe_missing",
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "reagent_slot": {
+        "verdict": "human_review",
+        "ordinary_glassware": "false",
+        "label_state": "null",
+        "label_visibility": "distant",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "human_review",
+      "guard_bucket": "human_review",
+      "kimi_slot_verdict": "human_review"
+    },
+    {
+      "sample_id": "commons_016",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "ppe_missing",
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "reagent_slot": {
+        "verdict": "human_review",
+        "ordinary_glassware": "null",
+        "label_state": "null",
+        "label_visibility": "distant",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "human_review",
+      "guard_bucket": "human_review",
+      "kimi_slot_verdict": "human_review"
+    },
+    {
+      "sample_id": "commons_021",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "true",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_031",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "missing",
+        "label_visibility": "close",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_035",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "human_review",
+        "ordinary_glassware": "null",
+        "label_state": "null",
+        "label_visibility": "cabinet_unclear",
+        "teaching_display": "false",
+        "in_cabinet": "true"
+      },
+      "guard_decision": "human_review",
+      "guard_bucket": "human_review",
+      "kimi_slot_verdict": "human_review"
+    },
+    {
+      "sample_id": "commons_037",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "readable",
+        "label_visibility": "close",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_042",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "true",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_044",
+      "ref_r773": "risk",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "risk",
+        "ordinary_glassware": "false",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "auto_risk_reagent",
+      "guard_bucket": "tp",
+      "kimi_slot_verdict": "risk"
+    },
+    {
+      "sample_id": "commons_045",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "human_review",
+        "ordinary_glassware": "false",
+        "label_state": "null",
+        "label_visibility": "close",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "human_review",
+      "guard_bucket": "human_review",
+      "kimi_slot_verdict": "human_review"
+    },
+    {
+      "sample_id": "commons_046",
+      "ref_r773": "risk",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "risk",
+        "ordinary_glassware": "false",
+        "label_state": "illegible",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "auto_risk_reagent",
+      "guard_bucket": "tp",
+      "kimi_slot_verdict": "risk"
+    },
+    {
+      "sample_id": "commons_047",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "human_review",
+        "ordinary_glassware": "null",
+        "label_state": "null",
+        "label_visibility": "distant",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "human_review",
+      "guard_bucket": "human_review",
+      "kimi_slot_verdict": "human_review"
+    },
+    {
+      "sample_id": "commons_049",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "human_review",
+        "ordinary_glassware": "false",
+        "label_state": "null",
+        "label_visibility": "unclear",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "human_review",
+      "guard_bucket": "human_review",
+      "kimi_slot_verdict": "human_review"
+    },
+    {
+      "sample_id": "commons_051",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "null",
+        "label_visibility": "close",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_061",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "true",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_064",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_066",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "true",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_067",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "null",
+        "label_visibility": "close",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_068",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "null",
+        "label_visibility": "close",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_069",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "null",
+        "label_visibility": "distant",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    },
+    {
+      "sample_id": "commons_071",
+      "ref_r773": "normal",
+      "a4_candidate_original": [
+        "reagent_management"
+      ],
+      "reagent_slot": {
+        "verdict": "no_risk",
+        "ordinary_glassware": "true",
+        "label_state": "missing",
+        "label_visibility": "clearly_visible",
+        "teaching_display": "false",
+        "in_cabinet": "false"
+      },
+      "guard_decision": "drop_ordinary_glassware",
+      "guard_bucket": "tn",
+      "kimi_slot_verdict": "no_risk"
+    }
+  ],
+  "limits": [
+    "Post-hoc guard replay on normal30 DEV; Kimi r751 fields may be correlated with reference labels; not independent/not acceptance.",
+    "Must validate guard on untouched independent test and log; do not tune further on normal30.",
+    "A4 candidate count raw remains22; guard reduces auto candidates to TP3, moves 6 to human, drops 13 FP→TN.",
+    "No production code changed by this diagnostic."
+  ]
+}
