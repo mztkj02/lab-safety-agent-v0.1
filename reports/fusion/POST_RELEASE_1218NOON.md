@@ -915,3 +915,9 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **18:30 r777玩具基线**：all_reagent hits20/25 miss20% P0.3774 FP28；all_abstain/all_no_risk miss100%；评分器闭环验证（非模型/非验收）。
 
 - **18:15 heat8 E1–E8人工裁决图**：`heat8_human_review_r780.png`（E1 004,E2 007,E3 013,E4 015,E5 016,E6 017,E7 029,E8 034）+md/json/script；已微信发用户；回一行或保持pending。
+
+
+## 18:15–18:50 用户r781：heat8全no + 实验器皿无标签人道口径
+- heat8 E1–E8全no（E8 Kimi曾判heat，用户按“没什么问题”记no；可纠正）；pending清零。
+- 新policy：实验中锥形瓶/烧杯/试管等无标签正常→不算reagent；`config/labware_label_policy_r781.json`+`src/labware_label_policy.py`+33 tests；holdout r777 reagent20审计：risk_052/068→no；8 review_needed（gold不变）；10 storage保留；reagent 20→18；blind_v2 reagent待审。
+- **holdout r781=61**（42 AI+19用户；yes4/partial19/no38；热源3/试剂18/spill1/packaging2）；gold总88（in-scope67）；human pending0；food/bulging abstain；NO-GO。

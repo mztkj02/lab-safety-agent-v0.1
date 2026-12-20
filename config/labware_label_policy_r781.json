@@ -1,0 +1,16 @@
+{
+  "schema": "labware-label-exemption-policy-v1",
+  "version": "r781",
+  "created_at": "2026-12-20T18:30:00+08:00",
+  "user_quote": "那个没有标签的话也不算吧，因为它是在实验中，你的试管上没贴标签是很正常的。… 很多实验中，像锥形瓶、那种烧杯，它上面是不会贴标签，这是很正常的",
+  "user_decision_ref": "reports/fusion/user_decisions_r781.md",
+  "rule": "Unlabeled in-experiment glassware (Erlenmeyer flasks, beakers, test tubes, vials, round-bottom flasks, graduated cylinders, etc.) is NORMAL and must NOT be counted as reagent_management risk from label absence alone. Only reagent storage containers/bottles or cabinet/shelf stock with missing/illegible labels may count; ambiguous/mixed or in-use instrument reservoirs -> human review.",
+  "in_experiment_glassware": ["erlenmeyer_flask", "beaker", "test_tube", "vial", "round_bottom_flask", "graduated_cylinder", "watch_glass", "condenser", "reaction_flask", "centrifuge_tube"],
+  "storage_reagent_containers": ["reagent_bottle", "amber_reagent_bottle", "stock_bottle", "storage_bottle", "reagent_cabinet_stock", "shelf_bottle"],
+  "ambiguous_vessels": ["wash_bottle", "reagent_reservoir", "instrument_bottle", "fplc_bottle", "hplc_bottle", "stoppered_bottle", "waste_bottle", "unknown"],
+  "humanistic_default": "When in doubt whether a vessel is in-experiment glassware or a storage reagent container, prefer human review / do not auto-flag label absence as risk.",
+  "applies_to": ["reagent_management"],
+  "confirmed_by_user": true,
+  "confirmed_at": "2026-12-20T18:20:00+08:00",
+  "requires_review_of_existing_labels": "Holdout r777 reagent20 audited: risk_052/risk_068 exempted->no; 8 mixed/in-use flagged review_needed (gold unchanged pending review); 10 storage/cabinet labels remain."
+}

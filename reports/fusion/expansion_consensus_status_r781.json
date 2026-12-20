@@ -1,0 +1,87 @@
+{
+  "schema": "expansion-consensus-status-combined-r781-v1",
+  "created_at": "2026-12-20T18:45:00+08:00",
+  "old_605_pool": {
+    "gold": 74,
+    "in_scope": 53,
+    "out_of_scope": 21
+  },
+  "r776_kimi": {
+    "user_gold": 6
+  },
+  "r775_heat": {
+    "n": 50,
+    "first_screen_positive": 8,
+    "user_no_r781": 8,
+    "gold_positive": 0,
+    "human_pending": 0
+  },
+  "reclass_r781": {
+    "risk_052": "partial->no",
+    "risk_068": "yes->no",
+    "basis": "labware label policy r781 (unlabeled in-experiment vials normal)"
+  },
+  "combined": {
+    "gold_total": 88,
+    "in_scope": 67,
+    "out_of_scope": 21,
+    "gold_status_counts": {
+      "yes": 4,
+      "partial": 27,
+      "no": 57
+    },
+    "in_scope_status_counts": {
+      "yes": 4,
+      "partial": 21,
+      "no": 42
+    },
+    "human_pending": 0
+  },
+  "holdout": {
+    "dir": "data/real_ehs_independent_holdout_r781",
+    "n": 61,
+    "composition": {
+      "ai_consensus_r769": 42,
+      "user_r773": 5,
+      "user_r777": 6,
+      "user_r781_heat8": 8
+    },
+    "gold_status_counts": {
+      "yes": 4,
+      "partial": 19,
+      "no": 38
+    },
+    "gold_type_counts": {
+      "flammable_near_heat": 3,
+      "reagent_management": 18,
+      "spill_or_obstruction": 1,
+      "packaging_damage": 2
+    },
+    "not_for_training": true,
+    "acceptance_ready": false,
+    "blind_tested": false
+  },
+  "coverage": {
+    "positive_types": [
+      "reagent_management",
+      "flammable_near_heat",
+      "spill_or_obstruction",
+      "packaging_damage"
+    ],
+    "ppe": "waived r773",
+    "still_zero": [
+      "food_or_drink",
+      "container_bulging"
+    ]
+  },
+  "files": {
+    "holdout_manifest": "data/real_ehs_independent_holdout_r781/manifest.json",
+    "reagent_audit": "reports/fusion/reagent_labware_label_audit_r781.json",
+    "user_decisions": "reports/fusion/user_decisions_r781.md"
+  },
+  "limits": [
+    "42 AI consensus +19 user adjudications; not human double annotation.",
+    "r781 reclassifies 2 reagent labels to no and adds 8 user-no heat items; 8 mixed reagent items flagged review_needed (gold unchanged).",
+    "NOT acceptance; no blind model test; mAP untestable (no independent bbox); CDC/EPA license provisional."
+  ]
+}

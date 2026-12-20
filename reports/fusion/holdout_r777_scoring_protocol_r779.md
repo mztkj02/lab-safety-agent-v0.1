@@ -11,3 +11,10 @@
   - mAP@50 **不在此评分器计算**（holdout无bbox标签）。
 - **纪律**：holdout不用于训练/调参；任何模型在r777上跑之前先冻结本协议+脚本hash；不得用partial/小样本宣称单类recall；不得用AI共识/用户裁决冒充人工双标或验收。
 - 当前状态：**尚无任何模型预测/盲测结果**；只有标签/支持度；整体NO-GO。
+
+
+## r781 update (2026-12-20 18:50)
+- **holdout r781=61 supersedes r777**（53+8 heat8 no；其中risk_052/risk_068按器皿无标签policy改no）。
+- 用同一评分器：`python scripts/evaluate_holdout_r781.py`不存在——直接 `python scripts/evaluate_holdout_r777.py --predictions <csv> --manifest data/real_ehs_independent_holdout_r781/manifest.json`（指标定义不变；脚本默认manifest仍指r777以保留回归fixture）。
+- r781支持度：**23阳性（yes4/partial19）+38 no**；类型：**热源3、试剂18、spill1、packaging2**（另1 partial无类型）；food/bulging=0→abstain。
+- 空模板：`data/real_ehs_independent_holdout_r781/predictions_template.csv`。
