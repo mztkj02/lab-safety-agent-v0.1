@@ -1,0 +1,126 @@
+{
+  "schema": "expansion-consensus-status-combined-r785-v1",
+  "created_at": "2026-12-20T21:05:00+08:00",
+  "old_605_pool": {
+    "gold": 74,
+    "in_scope": 53,
+    "out_of_scope": 21
+  },
+  "r776_kimi": {
+    "gold": 6
+  },
+  "r775_heat": {
+    "user_no_r781": 8
+  },
+  "r783_new": {
+    "user_gold": 10,
+    "gold_status": {
+      "partial": 8,
+      "no": 2
+    },
+    "gold_types": {
+      "spill_or_obstruction": 5,
+      "packaging_damage": 3
+    },
+    "pending_partial": [
+      "epa_mercury_lab_bead",
+      "epa_mercury_puddle_bag",
+      "epaextra_001",
+      "epaextra_006"
+    ],
+    "lead_no": [
+      "epaextra_003",
+      "epaextra_005",
+      "epaextra_008",
+      "epaextra_009",
+      "epaextra_010",
+      "epaextra_012",
+      "epaextra_013",
+      "epaextra_014",
+      "epaextra_015"
+    ]
+  },
+  "reclass_r781": {
+    "risk_052": "partial->no",
+    "risk_068": "yes->no"
+  },
+  "combined": {
+    "gold_total": 98,
+    "in_scope": 77,
+    "out_of_scope": 21,
+    "gold_status_counts": {
+      "yes": 4,
+      "partial": 35,
+      "no": 59
+    },
+    "in_scope_status_counts": {
+      "yes": 4,
+      "partial": 29,
+      "no": 44
+    },
+    "human_pending": 28,
+    "human_pending_breakdown": {
+      "r783_remaining_partial": 4,
+      "r784_labshield_partial": 24
+    }
+  },
+  "holdout": {
+    "dir": "data/real_ehs_independent_holdout_r785",
+    "n": 71,
+    "composition": {
+      "ai_consensus_r769": 42,
+      "user_r773": 5,
+      "user_r777": 6,
+      "user_r781": 8,
+      "user_r783": 10
+    },
+    "gold_status_counts": {
+      "yes": 4,
+      "partial": 27,
+      "no": 40
+    },
+    "gold_type_counts": {
+      "flammable_near_heat": 3,
+      "reagent_management": 18,
+      "spill_or_obstruction": 6,
+      "packaging_damage": 5
+    },
+    "not_for_training": true,
+    "acceptance_ready": false,
+    "blind_tested": false
+  },
+  "bbox_pilot": {
+    "dir": "data/real_ehs_independent_bbox_pilot_r785",
+    "n_images": 15,
+    "n_boxes": 94,
+    "counts_by_label": {
+      "container": 71,
+      "heat_source": 23
+    },
+    "confirmed_by_user": true,
+    "pilot_only": true
+  },
+  "coverage": {
+    "positive_types": {
+      "reagent_management": 18,
+      "flammable_near_heat": 3,
+      "spill_or_obstruction": 6,
+      "packaging_damage": 5
+    },
+    "ppe": "waived r773",
+    "still_zero": [
+      "food_or_drink",
+      "container_bulging"
+    ]
+  },
+  "files": {
+    "holdout_manifest": "data/real_ehs_independent_holdout_r785/manifest.json",
+    "bbox_gt": "data/real_ehs_independent_bbox_pilot_r785/bbox_gt.json",
+    "r783_consensus": "reports/fusion/real_ehs_expansion_r783_consensus_r785.json"
+  },
+  "limits": [
+    "User r783: F1/F2 no; S1-S5 partial spill; P1-P3 partial packaging; bbox可以 -> bbox pilot GT user-confirmed.",
+    "food remains 0 positive; bulging0; abstain per coverage policy.",
+    "Not acceptance; no model blind eval on r785; bbox pilot exploratory AP50 far below .90."
+  ]
+}

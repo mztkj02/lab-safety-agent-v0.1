@@ -1,0 +1,1641 @@
+{
+  "schema": "independent-bbox-gt-pilot-r785-v1",
+  "created_at": "2026-12-20T21:05:00+08:00",
+  "status": "user_confirmed_bbox_pilot_NOT_full_independent_test",
+  "confirmed_by_user": true,
+  "user_quote": "bbox可以",
+  "n_images": 15,
+  "n_boxes": 94,
+  "counts_by_label": {
+    "container": 71,
+    "heat_source": 23
+  },
+  "uncertain_total": 14,
+  "provenance": "Kimi K3.1 Pro (Kimi Code) pre-annotation (3 parts; B cross-checked two sessions 19/20 IoU>=0.5) + Lead overlay review + user WeChat confirmation 'bbox可以' r783",
+  "classes": {
+    "container": "independent standalone vessel (bottle/flask/beaker/test tube/vial/jar/reservoir etc; not instrument body/condenser/funnel/petri dish/tubing/racks/consumables)",
+    "heat_source": "heating device body (Bunsen/hot plate/heating mantle/alcohol lamp etc; one device=one box)"
+  },
+  "limits": [
+    "USER-CONFIRMED on overlays, but boxes were AI-proposed (not human-drawn); 14 uncertain items not included.",
+    "Pilot only: 15 images / 94 boxes, all from holdout r781 (new-source); NOT a full independent test set; NOT acceptance.",
+    "Freeze: do not train on these 15 images; do not tune on them; use only for independent-style pilot evaluation.",
+    "heat_source has no model yet; container model v6 exploratory AP50 0.1873 on Kimi GT; recompute on user-confirmed GT (same boxes)."
+  ],
+  "items": [
+    {
+      "sample_id": "extheat_004",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_004.jpg",
+      "width": 1280,
+      "height": 1707,
+      "boxes": [
+        {
+          "box_id": "extheat_004_c01",
+          "label": "container",
+          "xyxy": [
+            341.0,
+            193.0,
+            632.0,
+            751.0
+          ],
+          "type": "plastic_bottle",
+          "desc": "Translucent standalone plastic bottle with white screw cap.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_004_c02",
+          "label": "container",
+          "xyxy": [
+            0.0,
+            799.0,
+            282.0,
+            1228.0
+          ],
+          "type": "beaker",
+          "desc": "Glass beaker with amber liquid, cropped at the left image edge.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_004_c03",
+          "label": "container",
+          "xyxy": [
+            282.0,
+            47.0,
+            360.0,
+            199.0
+          ],
+          "type": "test_tube_or_vial",
+          "desc": "Rear-left clear glass tube/vial behind the plastic bottle.",
+          "confidence": 0.79,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_004_c04",
+          "label": "container",
+          "xyxy": [
+            348.0,
+            88.0,
+            412.0,
+            231.0
+          ],
+          "type": "test_tube_or_vial",
+          "desc": "Front-center clear glass tube/vial; upper rim and body are visible.",
+          "confidence": 0.84,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_004_c05",
+          "label": "container",
+          "xyxy": [
+            377.0,
+            32.0,
+            450.0,
+            177.0
+          ],
+          "type": "test_tube_or_vial",
+          "desc": "Rear-middle clear glass tube/vial, partly occluded by foreground glassware.",
+          "confidence": 0.68,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_004_c06",
+          "label": "container",
+          "xyxy": [
+            447.0,
+            82.0,
+            538.0,
+            211.0
+          ],
+          "type": "test_tube_or_vial",
+          "desc": "Front-right clear glass tube/vial behind the bottle cap.",
+          "confidence": 0.82,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_004_h01",
+          "label": "heat_source",
+          "xyxy": [
+            827.0,
+            850.0,
+            1151.0,
+            1411.0
+          ],
+          "type": "bunsen_burner",
+          "desc": "Bunsen burner body and base; active cue is a clearly visible blue flame at the nozzle. Flame and gas hose are outside the body box.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            438,
+            43,
+            504,
+            151
+          ],
+          "reason": "Possible additional rear-right glass tube/vial; rim is visible but the body is largely occluded."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            0,
+            0,
+            333,
+            386
+          ],
+          "reason": "Multiple test tubes in the left rack are too crowded and occluded for reliable individual boxes; rack itself is excluded."
+        }
+      ],
+      "notes": "Metal spoon/deflagrating spoon, gas tubing, clamps, rack and instrument bodies are excluded. Small background tube boxes need overlay review."
+    },
+    {
+      "sample_id": "extheat_007",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_007.jpg",
+      "width": 1280,
+      "height": 759,
+      "boxes": [
+        {
+          "box_id": "extheat_007_c01",
+          "label": "container",
+          "xyxy": [
+            243.0,
+            376.0,
+            378.0,
+            518.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Visible upper neck and bulb of the distillation flask seated in the heating mantle; lower body is occluded by the mantle.",
+          "confidence": 0.94,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_007_c02",
+          "label": "container",
+          "xyxy": [
+            1040.0,
+            465.0,
+            1167.0,
+            635.0
+          ],
+          "type": "beaker",
+          "desc": "Receiver beaker containing clear liquid at the condenser outlet.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_007_h01",
+          "label": "heat_source",
+          "xyxy": [
+            145.0,
+            485.0,
+            508.0,
+            693.0
+          ],
+          "type": "heating_mantle",
+          "desc": "Blue heating mantle including its side handle; controller is separate and excluded. Wired and flask seated, but no glow or steam establishes active heating.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [],
+      "notes": "Condenser, glass adapters, tubing, support stand, clamps and separate electrical controller are excluded."
+    },
+    {
+      "sample_id": "extheat_013",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_013.jpg",
+      "width": 1280,
+      "height": 1707,
+      "boxes": [
+        {
+          "box_id": "extheat_013_c01",
+          "label": "container",
+          "xyxy": [
+            0.0,
+            1048.0,
+            210.0,
+            1305.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Left reaction flask visible from its lower neck through the dome above the mantle; cropped at left and lower body occluded.",
+          "confidence": 0.84,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_013_c02",
+          "label": "container",
+          "xyxy": [
+            575.0,
+            1111.0,
+            702.0,
+            1301.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Center reaction flask with dark liquid; visible neck and bulb above the tan mantle/bath.",
+          "confidence": 0.95,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_013_c03",
+          "label": "container",
+          "xyxy": [
+            412.0,
+            1138.0,
+            534.0,
+            1285.0
+          ],
+          "type": "plastic_cup",
+          "desc": "Standalone translucent plastic cup with brown liquid behind the center apparatus.",
+          "confidence": 0.91,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_013_c04",
+          "label": "container",
+          "xyxy": [
+            1098.0,
+            1294.0,
+            1191.0,
+            1398.0
+          ],
+          "type": "plastic_cup",
+          "desc": "Small standalone translucent plastic cup on the right bench.",
+          "confidence": 0.95,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_013_h01",
+          "label": "heat_source",
+          "xyxy": [
+            0.0,
+            1135.0,
+            319.0,
+            1594.0
+          ],
+          "type": "heating_mantle",
+          "desc": "Left cylindrical heating mantle with control panel; no unambiguous active-heating cue is visible.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_013_h02",
+          "label": "heat_source",
+          "xyxy": [
+            505.0,
+            1187.0,
+            762.0,
+            1425.0
+          ],
+          "type": "heating_mantle_or_heating_bath",
+          "desc": "Tan heating mantle/bath surrounding the center flask and resting on the hot plate; no direct glow or steam visible.",
+          "confidence": 0.87,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_013_h03",
+          "label": "heat_source",
+          "xyxy": [
+            426.0,
+            1290.0,
+            796.0,
+            1707.0
+          ],
+          "type": "hot_plate_magnetic_stirrer",
+          "desc": "Blue hot plate/stirrer base and white top beneath the tan heater; illuminated digital display and indicator LEDs suggest powered operation, though heating state is not certain. Base is cropped at bottom.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            0,
+            1564,
+            211,
+            1707
+          ],
+          "reason": "Partial glass vessel at bottom-left with rods inside; too cropped and occluded to confirm as a beaker and delineate reliably."
+        }
+      ],
+      "notes": "Pink balloon, condensers, dropping funnel, stopcocks, hoses, rods, clamps and support lattice are excluded. Center tan heater and blue hot plate are boxed as separate nested devices; overlay review should confirm this interpretation."
+    },
+    {
+      "sample_id": "extheat_015",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_015.jpg",
+      "width": 1280,
+      "height": 960,
+      "boxes": [
+        {
+          "box_id": "extheat_015_c01",
+          "label": "container",
+          "xyxy": [
+            204.0,
+            0.0,
+            411.0,
+            357.0
+          ],
+          "type": "plastic_carboy_or_bottle",
+          "desc": "Large blue standalone cylindrical vessel behind the left apparatus; top cropped and bottom occluded.",
+          "confidence": 0.66,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_015_c02",
+          "label": "container",
+          "xyxy": [
+            484.0,
+            251.0,
+            623.0,
+            523.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Amber reagent bottle in the center; white funnel inserted in its mouth is excluded from the bottle box as far as practical.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_015_c03",
+          "label": "container",
+          "xyxy": [
+            78.0,
+            372.0,
+            289.0,
+            564.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Left reaction flask bulb and lower neck visible above and within the glass bath; upper neck is foil-covered and occluded.",
+          "confidence": 0.93,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_015_c04",
+          "label": "container",
+          "xyxy": [
+            16.0,
+            418.0,
+            343.0,
+            711.0
+          ],
+          "type": "glass_bath_vessel",
+          "desc": "Large glass vessel containing the left liquid bath around the reaction flask.",
+          "confidence": 0.94,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_015_c05",
+          "label": "container",
+          "xyxy": [
+            799.0,
+            279.0,
+            1029.0,
+            489.0
+          ],
+          "type": "glass_bath_vessel",
+          "desc": "Glass bath vessel and foil-wrapped lower region above the right hot plate; partly crossed by orange hoses.",
+          "confidence": 0.84,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_015_c06",
+          "label": "container",
+          "xyxy": [
+            1007.0,
+            589.0,
+            1225.0,
+            839.0
+          ],
+          "type": "round_bottom_receiving_flask",
+          "desc": "Bottom-right glass receiving flask including its neck and bulb; cork support ring is excluded.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_015_h01",
+          "label": "heat_source",
+          "xyxy": [
+            0.0,
+            548.0,
+            552.0,
+            839.0
+          ],
+          "type": "hot_plate_magnetic_stirrer",
+          "desc": "Left blue hot plate/stirrer beneath the bath; apparent illuminated display is a powered-device cue, but active heating is not confirmed.",
+          "confidence": 0.97,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_015_h02",
+          "label": "heat_source",
+          "xyxy": [
+            789.0,
+            440.0,
+            1086.0,
+            646.0
+          ],
+          "type": "hot_plate_magnetic_stirrer",
+          "desc": "Right Heidolph hot plate/stirrer beneath the glass bath; displays appear dark and no clear active-heating cue is visible.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            421,
+            114,
+            503,
+            398
+          ],
+          "reason": "Possible clear reagent bottle behind the amber bottle; cap and body are heavily occluded by the funnel, hoses and foreground bottle."
+        }
+      ],
+      "notes": "White funnel, condensers, glass adapters, foil, hoses, clamps, stand and cork support are excluded. The large blue vessel and right bath interpretation need overlay review."
+    },
+    {
+      "sample_id": "extheat_016",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_016.jpg",
+      "width": 1280,
+      "height": 1926,
+      "boxes": [
+        {
+          "box_id": "extheat_016_c01",
+          "label": "container",
+          "xyxy": [
+            124.0,
+            541.0,
+            970.0,
+            1871.0
+          ],
+          "type": "three_neck_round_bottom_flask",
+          "desc": "One three-neck round-bottom reaction flask; box includes its foil-covered center neck, two side necks and main bulb, but excludes thermometer and condenser assembly.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_016_h01",
+          "label": "heat_source",
+          "xyxy": [
+            73.0,
+            1723.0,
+            853.0,
+            1926.0
+          ],
+          "type": "hot_plate_or_heating_mantle",
+          "desc": "Visible circular heater/hot-plate top beneath the flask, heavily cropped at the bottom; no visible glow, steam or readable control establishes active heating.",
+          "confidence": 0.86,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [],
+      "notes": "Thermometer, condenser, tubing, clamps and foil covering are not separately annotated. Heater box is visible-range only because the device extends beyond the bottom edge."
+    },
+    {
+      "sample_id": "extheat_017",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_017.jpg",
+      "width": 1280,
+      "height": 1920,
+      "boxes": [
+        {
+          "box_id": "extheat_017_c01",
+          "label": "container",
+          "xyxy": [
+            610.0,
+            1400.0,
+            813.0,
+            1645.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Heated round-bottom flask below the central ground joint; lower body is partly occluded by the mantle. Glass adapters and the side arm above the joint are excluded.",
+          "confidence": 0.88,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_017_c02",
+          "label": "container",
+          "xyxy": [
+            1147.0,
+            546.0,
+            1266.0,
+            689.0
+          ],
+          "type": "beaker",
+          "desc": "Background glass beaker with blue liquid on the rear bench.",
+          "confidence": 0.95,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_017_h01",
+          "label": "heat_source",
+          "xyxy": [
+            552.0,
+            1450.0,
+            870.0,
+            1776.0
+          ],
+          "type": "heating_mantle",
+          "desc": "Electric heating mantle supporting the flask; power lead connected. Orange illumination at the flask/mantle center is a possible active cue, but operating state is not certain from the still image.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [],
+      "notes": "Condenser/column, glass adapters, tubing, stands and clamps are not annotated as containers. The heated flask box follows its visible body and neck below the ground joint."
+    },
+    {
+      "sample_id": "extheat_029",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_029.jpg",
+      "width": 1280,
+      "height": 857,
+      "boxes": [
+        {
+          "box_id": "extheat_029_c01",
+          "label": "container",
+          "xyxy": [
+            91.0,
+            67.0,
+            429.0,
+            558.0
+          ],
+          "type": "three_neck_round_bottom_flask",
+          "desc": "Left multi-neck round-bottom flask immersed in the clear bath; attached tubing and upper glass adapter are excluded.",
+          "confidence": 0.9,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_029_c02",
+          "label": "container",
+          "xyxy": [
+            33.0,
+            309.0,
+            490.0,
+            575.0
+          ],
+          "type": "glass_water_bath_vessel",
+          "desc": "Large clear standalone glass bath vessel surrounding the left flask.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_029_c03",
+          "label": "container",
+          "xyxy": [
+            750.0,
+            78.0,
+            1105.0,
+            510.0
+          ],
+          "type": "two_neck_round_bottom_flask",
+          "desc": "Right yellow-liquid round-bottom flask with two necks; connected condenser, clamp and tubing are excluded where separable.",
+          "confidence": 0.94,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_029_h01",
+          "label": "heat_source",
+          "xyxy": [
+            0.0,
+            538.0,
+            676.0,
+            857.0
+          ],
+          "type": "hot_plate_stirrer",
+          "desc": "Blue hot plate/stirrer under the left bath, including its metal heating top; device is cropped by the left and bottom image edges. No unambiguous active indicator is visible.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [],
+      "notes": "Only the left benchtop heater is boxed; the right flask has no visible heater. Orange hoses, clamps and the foreground blurred control are excluded."
+    },
+    {
+      "sample_id": "extheat_034",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/extheat_034.jpg",
+      "width": 1280,
+      "height": 960,
+      "boxes": [
+        {
+          "box_id": "extheat_034_h01",
+          "label": "heat_source",
+          "xyxy": [
+            69.0,
+            326.0,
+            185.0,
+            708.0
+          ],
+          "type": "can_burner",
+          "desc": "Leftmost metal-can burner with active magenta flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h02",
+          "label": "heat_source",
+          "xyxy": [
+            160.0,
+            260.0,
+            310.0,
+            705.0
+          ],
+          "type": "can_burner",
+          "desc": "Second metal-can burner with active red/magenta flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h03",
+          "label": "heat_source",
+          "xyxy": [
+            313.0,
+            316.0,
+            435.0,
+            700.0
+          ],
+          "type": "can_burner",
+          "desc": "Third metal-can burner with active yellow-orange flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h04",
+          "label": "heat_source",
+          "xyxy": [
+            430.0,
+            102.0,
+            552.0,
+            703.0
+          ],
+          "type": "can_burner",
+          "desc": "Fourth metal-can burner with a tall active yellow-white flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h05",
+          "label": "heat_source",
+          "xyxy": [
+            550.0,
+            329.0,
+            669.0,
+            700.0
+          ],
+          "type": "can_burner",
+          "desc": "Fifth metal-can burner with active pale lavender-white flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h06",
+          "label": "heat_source",
+          "xyxy": [
+            668.0,
+            317.0,
+            790.0,
+            704.0
+          ],
+          "type": "can_burner",
+          "desc": "Sixth metal-can burner with active green-cyan flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h07",
+          "label": "heat_source",
+          "xyxy": [
+            787.0,
+            278.0,
+            910.0,
+            705.0
+          ],
+          "type": "can_burner",
+          "desc": "Seventh metal-can burner with active cyan flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h08",
+          "label": "heat_source",
+          "xyxy": [
+            906.0,
+            323.0,
+            1029.0,
+            706.0
+          ],
+          "type": "can_burner",
+          "desc": "Eighth metal-can burner with active violet flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "extheat_034_h09",
+          "label": "heat_source",
+          "xyxy": [
+            1034.0,
+            335.0,
+            1162.0,
+            706.0
+          ],
+          "type": "can_burner",
+          "desc": "Rightmost metal-can burner with active violet-white flame; box includes the can and visible flame.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [],
+      "notes": "Nine devices are annotated left to right. Each heat_source box deliberately spans both the metal can and its visible colored flame. The cans are burner bodies and are not double-counted as standalone containers; the wooden board is excluded."
+    },
+    {
+      "sample_id": "risk_022",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/risk_022.jpg",
+      "width": 500,
+      "height": 750,
+      "boxes": [
+        {
+          "box_id": "risk_022_c01",
+          "label": "container",
+          "xyxy": [
+            189.0,
+            22.0,
+            328.0,
+            265.0
+          ],
+          "type": "erlenmeyer_flask",
+          "desc": "Glass Erlenmeyer flask containing blue liquid above the gauze.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "risk_022_h01",
+          "label": "heat_source",
+          "xyxy": [
+            129.0,
+            219.0,
+            433.0,
+            574.0
+          ],
+          "type": "bunsen_burner_with_tripod_and_gauze",
+          "desc": "One Bunsen-burner assembly including tripod and gauze as required by the protocol; clearly active blue flame. Gas hose and separate bench gas valve are excluded.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [],
+      "notes": "Tripod, gauze and burner are one heat_source device rather than separate objects."
+    },
+    {
+      "sample_id": "risk_049",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/risk_049.jpg",
+      "width": 500,
+      "height": 402,
+      "boxes": [
+        {
+          "box_id": "risk_049_c01",
+          "label": "container",
+          "xyxy": [
+            0.0,
+            24.0,
+            143.0,
+            300.0
+          ],
+          "type": "glass_reagent_bottle",
+          "desc": "Large front clear glass reagent/media bottle with orange screw cap; left edge is image-cropped.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "risk_049_c02",
+          "label": "container",
+          "xyxy": [
+            83.0,
+            14.0,
+            190.0,
+            220.0
+          ],
+          "type": "glass_reagent_bottle",
+          "desc": "Rear clear glass reagent/media bottle with orange screw cap, partly occluded by the front bottle and instrument tubing.",
+          "confidence": 0.9,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [],
+      "notes": "The liquid-handling instrument body, microplate, loose blue cap and tubing are excluded; no heat_source is visible."
+    },
+    {
+      "sample_id": "commons_311",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/commons_311.jpg",
+      "width": 500,
+      "height": 375,
+      "boxes": [
+        {
+          "box_id": "C311-001",
+          "label": "container",
+          "xyxy": [
+            113.0,
+            207.0,
+            158.0,
+            287.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Front-left amber bottle with dark cap and white label.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C311-002",
+          "label": "container",
+          "xyxy": [
+            134.0,
+            193.0,
+            165.0,
+            280.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Rear-left narrow-neck amber bottle, partly occluded by the front bottle.",
+          "confidence": 0.86,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C311-003",
+          "label": "container",
+          "xyxy": [
+            182.0,
+            213.0,
+            209.0,
+            284.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Small amber bottle with a pale cap and red-and-white label.",
+          "confidence": 0.97,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C311-004",
+          "label": "container",
+          "xyxy": [
+            216.0,
+            216.0,
+            246.0,
+            284.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Small amber bottle immediately left of the clear alcohol bottle.",
+          "confidence": 0.97,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C311-005",
+          "label": "container",
+          "xyxy": [
+            248.0,
+            198.0,
+            299.0,
+            284.0
+          ],
+          "type": "clear_reagent_bottle",
+          "desc": "Clear bottle with orange cap and alcohol label.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C311-006",
+          "label": "container",
+          "xyxy": [
+            285.0,
+            196.0,
+            320.0,
+            284.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Medium amber bottle with a white label, right of the clear bottle.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C311-007",
+          "label": "container",
+          "xyxy": [
+            324.0,
+            186.0,
+            354.0,
+            269.0
+          ],
+          "type": "tilted_reagent_bottle",
+          "desc": "Tilted bottle with a pale printed label behind the large right-hand jug.",
+          "confidence": 0.82,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C311-008",
+          "label": "container",
+          "xyxy": [
+            338.0,
+            198.0,
+            385.0,
+            283.0
+          ],
+          "type": "reagent_jug",
+          "desc": "Large right-hand translucent jug with gray cap and dark label.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            316,
+            203,
+            347,
+            279
+          ],
+          "reason": "Dark narrow shape between the upright amber bottle, tilted bottle, and large jug may be another occluded bottle or part of the tilted bottle."
+        }
+      ],
+      "notes": "Eight visible independent bottles/jugs boxed. Hood controls, valves, utility outlets, and other fixed hardware excluded. No heat source visible."
+    },
+    {
+      "sample_id": "commons_317",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/commons_317.jpg",
+      "width": 500,
+      "height": 304,
+      "boxes": [
+        {
+          "box_id": "C317-001",
+          "label": "container",
+          "xyxy": [
+            84.0,
+            218.0,
+            112.0,
+            260.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Small glass flask containing yellow liquid on the left hot plate.",
+          "confidence": 0.93,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-002",
+          "label": "heat_source",
+          "xyxy": [
+            60.0,
+            250.0,
+            116.0,
+            282.0
+          ],
+          "type": "hot_plate",
+          "desc": "Blue left hot plate beneath the flask; no unambiguous active indicator is visible.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-003",
+          "label": "container",
+          "xyxy": [
+            177.0,
+            184.0,
+            224.0,
+            244.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Central glass flask whose lower portion sits inside the heating mantle.",
+          "confidence": 0.9,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-004",
+          "label": "heat_source",
+          "xyxy": [
+            169.0,
+            214.0,
+            233.0,
+            264.0
+          ],
+          "type": "heating_mantle",
+          "desc": "Blue woven heating mantle around the central flask; separate blue controller excluded, active state not visually clear.",
+          "confidence": 0.97,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-005",
+          "label": "container",
+          "xyxy": [
+            256.0,
+            209.0,
+            280.0,
+            269.0
+          ],
+          "type": "reagent_bottle",
+          "desc": "Dark reagent bottle with black cap near the center-front.",
+          "confidence": 0.98,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-006",
+          "label": "container",
+          "xyxy": [
+            284.0,
+            235.0,
+            302.0,
+            267.0
+          ],
+          "type": "small_reagent_bottle",
+          "desc": "Small pale bottle between the dark reagent bottle and green-labeled jar.",
+          "confidence": 0.72,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-007",
+          "label": "container",
+          "xyxy": [
+            302.0,
+            248.0,
+            327.0,
+            277.0
+          ],
+          "type": "jar",
+          "desc": "Small jar with a green label and light-colored cap.",
+          "confidence": 0.91,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-008",
+          "label": "container",
+          "xyxy": [
+            348.0,
+            174.0,
+            376.0,
+            239.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Right-side glass flask held above the blue bench apparatus.",
+          "confidence": 0.9,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C317-009",
+          "label": "container",
+          "xyxy": [
+            458.0,
+            243.0,
+            492.0,
+            284.0
+          ],
+          "type": "erlenmeyer_flask",
+          "desc": "Clear conical flask at the far right edge of the bench.",
+          "confidence": 0.9,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "heat_source",
+          "approx_xyxy": [
+            341,
+            231,
+            388,
+            252
+          ],
+          "reason": "Small base directly under the right flask could be a heating plate, but it is largely obscured and may instead be support or pump hardware."
+        }
+      ],
+      "notes": "Condensers, tubing, clamps, stands, gauges, pump/motor bodies, and controllers excluded. Two clear heating devices boxed; no flame or glowing surface is visible."
+    },
+    {
+      "sample_id": "commons_323",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/commons_323.jpg",
+      "width": 500,
+      "height": 889,
+      "boxes": [
+        {
+          "box_id": "C323-001",
+          "label": "container",
+          "xyxy": [
+            130.0,
+            469.0,
+            180.0,
+            565.0
+          ],
+          "type": "clear_reagent_bottle",
+          "desc": "Left clear bottle with a white screw cap and printed label.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-002",
+          "label": "container",
+          "xyxy": [
+            108.0,
+            531.0,
+            136.0,
+            571.0
+          ],
+          "type": "vial",
+          "desc": "Small clear vial left of the small beaker.",
+          "confidence": 0.9,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-003",
+          "label": "container",
+          "xyxy": [
+            172.0,
+            544.0,
+            205.0,
+            591.0
+          ],
+          "type": "beaker",
+          "desc": "Small clear beaker in front of the left reagent bottle.",
+          "confidence": 0.94,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-004",
+          "label": "container",
+          "xyxy": [
+            217.0,
+            425.0,
+            291.0,
+            585.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Large dark bottle with blue cap.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-005",
+          "label": "container",
+          "xyxy": [
+            302.0,
+            430.0,
+            391.0,
+            606.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Large dark bottle with red cap.",
+          "confidence": 0.99,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-006",
+          "label": "container",
+          "xyxy": [
+            245.0,
+            514.0,
+            317.0,
+            615.0
+          ],
+          "type": "beaker",
+          "desc": "Large clear beaker in the center foreground.",
+          "confidence": 0.97,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-007",
+          "label": "container",
+          "xyxy": [
+            292.0,
+            518.0,
+            326.0,
+            648.0
+          ],
+          "type": "graduated_cylinder",
+          "desc": "Tall narrow graduated glass cylinder with a round base in front-right of the large beaker.",
+          "confidence": 0.86,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-008",
+          "label": "container",
+          "xyxy": [
+            395.0,
+            464.0,
+            451.0,
+            590.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Right dark reagent bottle with yellow cap, partly bounded by the hood frame.",
+          "confidence": 0.96,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C323-009",
+          "label": "container",
+          "xyxy": [
+            390.0,
+            578.0,
+            455.0,
+            683.0
+          ],
+          "type": "wash_bottle",
+          "desc": "Tilted clear wash bottle with a green nozzle/cap at the right edge.",
+          "confidence": 0.7,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            389,
+            608,
+            421,
+            646
+          ],
+          "reason": "Small clear glass shape below the green nozzle may be a small cup/beaker or a funnel; type and boundaries are not clear enough for a definite box."
+        }
+      ],
+      "notes": "Hood control panel and small loose implements on the counter excluded. No heat source visible."
+    },
+    {
+      "sample_id": "commons_326",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/commons_326.jpg",
+      "width": 500,
+      "height": 319,
+      "boxes": [
+        {
+          "box_id": "C326-001",
+          "label": "container",
+          "xyxy": [
+            149.0,
+            132.0,
+            195.0,
+            199.0
+          ],
+          "type": "plastic_reagent_bottle",
+          "desc": "White/translucent bottle or jug with an orange label, partly interrupted by the sash rail.",
+          "confidence": 0.69,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C326-002",
+          "label": "container",
+          "xyxy": [
+            190.0,
+            132.0,
+            213.0,
+            183.0
+          ],
+          "type": "wash_bottle",
+          "desc": "Narrow yellow wash bottle with a colored cap/nozzle.",
+          "confidence": 0.78,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C326-003",
+          "label": "container",
+          "xyxy": [
+            208.0,
+            136.0,
+            231.0,
+            197.0
+          ],
+          "type": "amber_reagent_bottle",
+          "desc": "Small amber bottle left of the large amber jug, lower part occluded by the sash rail.",
+          "confidence": 0.84,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C326-004",
+          "label": "container",
+          "xyxy": [
+            227.0,
+            110.0,
+            265.0,
+            191.0
+          ],
+          "type": "amber_reagent_jug",
+          "desc": "Large amber handled jug centered in the hood; box spans the sash occlusion.",
+          "confidence": 0.94,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C326-005",
+          "label": "container",
+          "xyxy": [
+            317.0,
+            161.0,
+            333.0,
+            194.0
+          ],
+          "type": "small_reagent_bottle",
+          "desc": "Small clear bottle with a green cap near the right side of the central hood.",
+          "confidence": 0.8,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            178,
+            176,
+            319,
+            205
+          ],
+          "reason": "Multiple tiny vials/test tubes and glass objects along the front of the central hood are too small and crowded to separate reliably."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            277,
+            128,
+            302,
+            181
+          ],
+          "reason": "Narrow transparent glassware behind the central jug may be a bottle/flask or non-container apparatus such as a funnel or condenser."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            383,
+            139,
+            451,
+            176
+          ],
+          "reason": "Tiny objects in the far-right hood include possible bottles, but individual container boundaries are not reliably resolvable."
+        }
+      ],
+      "notes": "Five larger central-hood containers boxed conservatively. Hood valves, rails, fixed hardware, and unresolved tiny glassware excluded from definite boxes. No heat source visible."
+    },
+    {
+      "sample_id": "commons_092",
+      "image": "data/real_ehs_independent_bbox_pilot_r785/images/commons_092.jpg",
+      "width": 500,
+      "height": 366,
+      "boxes": [
+        {
+          "box_id": "C092-001",
+          "label": "container",
+          "xyxy": [
+            325.0,
+            105.0,
+            343.0,
+            145.0
+          ],
+          "type": "test_tube",
+          "desc": "Handheld tilted glass test tube.",
+          "confidence": 0.86,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-002",
+          "label": "container",
+          "xyxy": [
+            172.0,
+            293.0,
+            202.0,
+            343.0
+          ],
+          "type": "clear_reagent_bottle",
+          "desc": "Clear stoppered bottle left of the front conical flask.",
+          "confidence": 0.88,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-003",
+          "label": "container",
+          "xyxy": [
+            204.0,
+            306.0,
+            239.0,
+            341.0
+          ],
+          "type": "erlenmeyer_flask",
+          "desc": "Front conical flask beneath a separate funnel; funnel itself excluded.",
+          "confidence": 0.88,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-004",
+          "label": "container",
+          "xyxy": [
+            228.0,
+            303.0,
+            249.0,
+            341.0
+          ],
+          "type": "small_reagent_bottle",
+          "desc": "Small dark-capped bottle immediately right of the conical flask.",
+          "confidence": 0.8,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-005",
+          "label": "container",
+          "xyxy": [
+            236.0,
+            272.0,
+            246.0,
+            328.0
+          ],
+          "type": "test_tube",
+          "desc": "Leftmost test tube in the front-left rack; rack excluded.",
+          "confidence": 0.76,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-006",
+          "label": "container",
+          "xyxy": [
+            246.0,
+            270.0,
+            256.0,
+            328.0
+          ],
+          "type": "test_tube",
+          "desc": "Second test tube in the front-left rack; rack excluded.",
+          "confidence": 0.78,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-007",
+          "label": "container",
+          "xyxy": [
+            256.0,
+            271.0,
+            266.0,
+            329.0
+          ],
+          "type": "test_tube",
+          "desc": "Third test tube in the front-left rack; rack excluded.",
+          "confidence": 0.77,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-008",
+          "label": "container",
+          "xyxy": [
+            266.0,
+            273.0,
+            276.0,
+            330.0
+          ],
+          "type": "test_tube",
+          "desc": "Rightmost test tube in the front-left rack; rack excluded.",
+          "confidence": 0.73,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-009",
+          "label": "container",
+          "xyxy": [
+            261.0,
+            315.0,
+            284.0,
+            348.0
+          ],
+          "type": "graduated_cylinder",
+          "desc": "Narrow foreground graduated cylinder with a broad base.",
+          "confidence": 0.85,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-010",
+          "label": "heat_source",
+          "xyxy": [
+            326.0,
+            253.0,
+            360.0,
+            347.0
+          ],
+          "type": "bunsen_burner_with_tripod",
+          "desc": "Bunsen burner and tripod assembly beneath the small vessel; no clear flame is visible.",
+          "confidence": 0.86,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-011",
+          "label": "container",
+          "xyxy": [
+            384.0,
+            261.0,
+            394.0,
+            321.0
+          ],
+          "type": "test_tube",
+          "desc": "Leftmost test tube in the right rack; rack excluded.",
+          "confidence": 0.72,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-012",
+          "label": "container",
+          "xyxy": [
+            395.0,
+            258.0,
+            405.0,
+            321.0
+          ],
+          "type": "test_tube",
+          "desc": "Second test tube in the right rack; rack excluded.",
+          "confidence": 0.75,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-013",
+          "label": "container",
+          "xyxy": [
+            406.0,
+            261.0,
+            416.0,
+            322.0
+          ],
+          "type": "test_tube",
+          "desc": "Third test tube in the right rack; rack excluded.",
+          "confidence": 0.75,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-014",
+          "label": "container",
+          "xyxy": [
+            417.0,
+            265.0,
+            427.0,
+            323.0
+          ],
+          "type": "test_tube",
+          "desc": "Fourth test tube in the right rack; rack excluded.",
+          "confidence": 0.72,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-015",
+          "label": "container",
+          "xyxy": [
+            428.0,
+            270.0,
+            439.0,
+            325.0
+          ],
+          "type": "test_tube",
+          "desc": "Rightmost resolvable test tube in the right rack; rack excluded.",
+          "confidence": 0.68,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        },
+        {
+          "box_id": "C092-016",
+          "label": "container",
+          "xyxy": [
+            409.0,
+            289.0,
+            451.0,
+            346.0
+          ],
+          "type": "round_bottom_flask",
+          "desc": "Round glass flask at the front-right of the bench.",
+          "confidence": 0.9,
+          "bbox_origin": "kimi_ai_preannotation_user_confirmed_r783"
+        }
+      ],
+      "uncertain": [
+        {
+          "label": "container",
+          "approx_xyxy": [
+            141,
+            311,
+            174,
+            347
+          ],
+          "reason": "Small dark object beside the white bench device may be a bottle but is too indistinct for a definite box."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            331,
+            237,
+            357,
+            255
+          ],
+          "reason": "Small white vessel above the tripod could be a beaker, crucible, or evaporating dish; non-container alternatives prevent definite labeling."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            10,
+            81,
+            210,
+            246
+          ],
+          "reason": "Many densely packed shelf bottles on the left are visible but too small, numerous, and partially occluded for reliable individual boxes."
+        },
+        {
+          "label": "container",
+          "approx_xyxy": [
+            276,
+            81,
+            395,
+            224
+          ],
+          "reason": "Background shelf bottles behind the person and apparatus are crowded and low-contrast; individual extents are unreliable."
+        }
+      ],
+      "notes": "Foreground resolvable containers and nine test tubes boxed; dense background shelf inventory retained as uncertain regions. Funnels, racks, stands, the white bench instrument, and other apparatus excluded. Burner active state is not visually established."
+    }
+  ]
+}

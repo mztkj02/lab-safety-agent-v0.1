@@ -1,0 +1,44 @@
+{
+  "schema": "container-pilot-v6-on-userconfirmed-bbox-gt-r785-exploratory-v1",
+  "weights": "D:\\XHHinfo\\tmp\\container_pilot_v6_r767\\runs\\v6_n512_b2\\weights\\best.pt",
+  "gt_source": "user-confirmed bbox pilot r785 (Kimi preannotation + user 'bbox可以')",
+  "n_images": 15,
+  "gt_container_boxes": 71,
+  "pred_total_conf_ge_0.001": 4500,
+  "ap50": 0.1873,
+  "at_conf": {
+    "0.001": {
+      "preds": 4500,
+      "tp": 49,
+      "fp": 4451,
+      "precision": 0.0109,
+      "recall": 0.6901
+    },
+    "0.05": {
+      "preds": 4404,
+      "tp": 49,
+      "fp": 4355,
+      "precision": 0.0111,
+      "recall": 0.6901
+    },
+    "0.25": {
+      "preds": 3279,
+      "tp": 49,
+      "fp": 3230,
+      "precision": 0.0149,
+      "recall": 0.6901
+    },
+    "0.5": {
+      "preds": 2397,
+      "tp": 46,
+      "fp": 2351,
+      "precision": 0.0192,
+      "recall": 0.6479
+    }
+  },
+  "limits": [
+    "EXPLORATORY ONLY; pilot 15 images / 71 container boxes; user confirmed AI boxes (not human drawn).",
+    "Container-only; heat_source not evaluated; model trained only on 17 A3 dev images.",
+    "NOT acceptance; AP50 far below .90; confirms current container detector far from target."
+  ]
+}

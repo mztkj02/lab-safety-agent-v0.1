@@ -937,3 +937,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **20:20 r783两票对照**：Kimi第二票原始yes6/partial4/no0，有效core7阳性6/10；与Lead严格一致仅1/10（S3 epaextra_007 partial spill）；其余9条分歧→人审；gold0。`real_ehs_expansion_r783_two_vote_adjudication.*`、`..._kimi_secondopinion.*`。
 
 - **20:40 容器pilot v6探索性评估（r782 bbox pilot）**：15张独立holdout r781图、71个Kimi预标注container框（**非人工GT**）→ **AP50=0.1873**；recall最高49/71=69.0%；conf≥0.25预测3279个仅49TP（P1.49%、FP3230）；远低于mAP≥90（dev val mAP50 .306）。**非验收**；`container_pilot_v6_on_independent_bbox_pilot_r782.*`。
+
+
+## 20:55–21:10 用户r783：bbox确认 + r783 priority10裁定
+- 用户“bbox可以”→Kimi预标注94框转为**用户确认的独立bbox GT pilot r785**（15图；71容器+23热源；uncertain14未计入；AI预标注非人画；pilot only）。
+- 用户r783：F1/F2 no；S1–S5 partial仅spill；P1–P3 partial仅packaging→r783 gold10（partial8/no2；spill5、packaging3）；**food_or_drink仍0**；r783剩4条partial pending+9 Lead-no。
+- **holdout r785=71**（42 AI+29用户；yes4/partial27/no40；热源3、试剂18、spill6、packaging5）；扩展gold98（in-scope77）；human pending28（r7834+r784 LabShield24）。
+- **容器pilot v6在用户确认bbox GT r785上 AP50=0.1873**（recall最高69%，conf.25 P1.49%）→远低于90；非验收；NO-GO。
