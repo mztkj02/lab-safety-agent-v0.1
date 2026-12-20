@@ -1,0 +1,21 @@
+{
+  "schema": "risk-coverage-policy-v1",
+  "version": "r778",
+  "created_at": "2026-12-20T17:00:00+08:00",
+  "source": "reports/fusion/risk_coverage_limitation_r778.json",
+  "rule": "Risk types without sufficient real labeled evidence must not be auto-positively asserted. Their findings are routed to human review (abstain) and excluded from acceptance/coverage claims.",
+  "types": {
+    "reagent_management": {"status": "covered", "auto_positive_allowed": true},
+    "flammable_near_heat": {"status": "covered_weak", "auto_positive_allowed": true},
+    "spill_or_obstruction": {"status": "covered_weak", "auto_positive_allowed": true},
+    "packaging_damage": {"status": "covered_weak", "auto_positive_allowed": true},
+    "ppe_missing": {"status": "policy_waived", "auto_positive_allowed": true, "gated_by": "ppe_high_risk_toggle_r773"},
+    "food_or_drink": {"status": "coverage_gap", "auto_positive_allowed": false, "action": "human_review_abstain"},
+    "container_bulging": {"status": "coverage_gap", "auto_positive_allowed": false, "action": "human_review_abstain"}
+  },
+  "unknown_type_behavior": {"status": "unmapped", "auto_positive_allowed": false, "action": "human_review"},
+  "synthetic": {"allowed_as_real_gold": false, "allowed_for": ["demo", "training_augmentation", "stress_test"]},
+  "requires_human_review_for_gaps": true,
+  "confirmed_by_user": false,
+  "note": "Fallback policy after user said no in-lab photos available and external collection exhausted; user replied 继续加油 → proceed. Effective immediately for server post-processing; does not delete findings."
+}

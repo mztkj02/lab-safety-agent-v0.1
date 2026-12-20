@@ -39,6 +39,7 @@ from reagent_rules import check_incompatibility, load_rules as load_compat_rules
 from pipeline import IMAGE_SUFFIXES, VIDEO_SUFFIXES, SafetyAnalysisPipeline  # noqa: E402
 from ppe_exemption_policy import apply_ppe_exemption_to_findings  # noqa: E402
 from models import EFFECTIVE_STATUSES  # noqa: E402
+from risk_coverage_policy import apply_coverage_to_findings  # noqa: E402
 from runtime import PoolCapacityError, PoolClosedError, PipelinePool, PoolTimeoutError  # noqa: E402
 from self_evolution import (  # noqa: E402
     analyze_cases,
@@ -485,6 +486,20 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "ppe_exempted_count": ppe_result["exempted_count"],
                 "high_risk_experiment": high_risk_experiment,
             })
+        # r778 coverage-gap policy: food_or_drink / container_bulging (zero real labeled
+        # evidence) and unmapped risk types must NOT be auto-positively asserted; route them
+        # to human review/abstain. Findings are annotated (not deleted).
+        cov_result = apply_coverage_to_findings(payload.get("findings") or [])
+        payload["findings"] = cov_result["findings"]
+        payload["risk_coverage_policy"] = cov_result["policy"]
+        payload["coverage_gap_findings"] = cov_result["coverage_gap_findings"]
+        payload["coverage_gap_count"] = cov_result["coverage_gap_count"]
+        payload["coverage_gap_flagged"] = bool(cov_result["coverage_gap_count"])
+        payload["auto_decision_allowed_count"] = cov_result["auto_decision_allowed_count"]
+        if cov_result["coverage_gap_count"] and isinstance(payload.get("summary"), dict):
+            payload["summary"]["needs_human_review"] = sum(1 for _f in payload["findings"] if isinstance(_f, dict) and _f.get("needs_human_review"))
+            payload["summary"]["coverage_gap_count"] = cov_result["coverage_gap_count"]
+            payload["summary"]["auto_decision_allowed_count"] = cov_result["auto_decision_allowed_count"]
         payload["report_id"] = out_dir.name
         report_path = out_dir / f"{sample_id}_report.json"
         tmp_report = report_path.with_suffix(".json.tmp")
