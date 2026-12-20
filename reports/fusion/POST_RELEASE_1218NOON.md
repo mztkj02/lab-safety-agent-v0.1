@@ -889,3 +889,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **14:30 heat8三票**：Lead yes1/partial7；DS-CC yes0/partial3；DS-acct yes0/partial3（两DS 8/8一致；第三票披露grep误见摘录→折价）。**004/013三会话partial heat但全DS系+盲态瑕疵→不写gold**；015+5条→人审/非DS第三家族；**gold=0**；`..._threevote_adjudication.*`。
 
 - **14:45 heat8 Kimi Code第四票**：Kimi yes5/partial3/no0（013/016/029 yes但无core7类型）；风险类型：004 reagent_management、015 partial reagent_management、034 flammable_near_heat；与DS两票/Lead不一致→**8/8全部人审，gold=0**；`..._fourvote_adjudication.*`；Kimi K3.1 Pro（非中转）已启用。
+
+- **15:05 r776 Kimi Code采集**：10候选（spill8=1NIH真实汞泄漏+7 CDC学校科学教室演练帧；packaging2=EPA破碎汞温度计；food/bulging0）。Lead首筛 **yes0/partial6（spill4:001,003,004,005；packaging2:009,010）/no4**；6条仅首筛候选待共识；gold0；holdout不变；`real_ehs_expansion_r776_*`。

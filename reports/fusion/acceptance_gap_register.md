@@ -266,3 +266,5 @@
 - **13:00 r773**：Q1–Q6全no；PPE默认豁免+GUI高危开关（policy25 tests/GUI3 tests）；扩展gold74（in-scope53：yes4/partial20/no29）；holdout r774=47标签完整（yes4/partial18/no25；仅热源3/试剂20）；仍非验收。
 
 - **14:10 A4 r773**：PPE豁免后 normal30参考risk3；TP3/FP13/人审6/TN6；P13.64%（剔人审18.75%），R100%；A4 FP未解略降。
+
+- **15:05 r776**：Kimi Code采到spill/packaging候选10（首筛partial6/no4）；food/bulging仍0；gold0。

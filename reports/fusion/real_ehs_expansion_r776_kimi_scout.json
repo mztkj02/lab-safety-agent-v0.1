@@ -1,0 +1,116 @@
+{
+  "schema": "real-ehs-expansion-r776-kimi-scout-v1",
+  "created_at": "2026-12-20T14:42:00+08:00",
+  "agent": "kimi-scout-missing-r776",
+  "task": "task-200",
+  "status": "completed_with_partial_risk_coverage",
+  "download_feasible": true,
+  "final_candidates": 10,
+  "counts_by_risk": {
+    "food_or_drink": 0,
+    "spill_or_obstruction": 8,
+    "packaging_damage": 2,
+    "container_bulging": 0
+  },
+  "counts_by_source": {
+    "CDC/ATSDR Mercury Spill Cleanup video": 7,
+    "US EPA OSC Mercury Response Resources": 3
+  },
+  "image_kinds": {
+    "video_frame": 7,
+    "real_photo": 3
+  },
+  "files": {
+    "images_dir": "data/real_ehs_expansion_r776/missing_kimi/images/",
+    "manifest_json": "data/real_ehs_expansion_r776/missing_kimi/manifest.json",
+    "manifest_csv": "data/real_ehs_expansion_r776/missing_kimi/manifest.csv",
+    "selection": "data/real_ehs_expansion_r776/missing_kimi/selection.json",
+    "final_contact_sheet": "data/real_ehs_expansion_r776/missing_kimi/review/final_contact.jpg",
+    "script": "scripts/scout_expansion_r776_kimi.py"
+  },
+  "search_audit": {
+    "commons_specs": 80,
+    "commons_search_specs": 73,
+    "commons_category_specs": 7,
+    "commons_open_license_raster_thumbnails_reviewed": 22,
+    "commons_retained": 0,
+    "commons_languages": ["German", "Chinese", "Japanese", "French", "Spanish", "Portuguese", "Italian", "Russian", "Dutch"],
+    "empty_precise_categories": [
+      "Chemical accidents",
+      "Laboratory accidents",
+      "Mercury spills",
+      "Broken laboratory glassware",
+      "Swollen lithium-ion batteries",
+      "Battery swelling",
+      "Food in laboratories"
+    ],
+    "commons_failure_modes": [
+      "German Essen resolved to the city and memorial photographs, not eating",
+      "PDF/DjVu and museum artifacts dominated several multilingual searches",
+      "the only clearly swollen battery found was an HP RAID controller repair scene, not a teaching laboratory",
+      "art-restoration laboratories and a Mars panorama appeared under damaged-material searches"
+    ],
+    "openverse": "API and web fetch timed out from this environment; no Openverse item was downloaded or claimed as reviewed",
+    "flickr": "web-search leads were either food-testing/cafe contexts or NC/ND; no Flickr item entered the final pool",
+    "cdc_review_frames_indexed": 117,
+    "cdc_cleanup_frames_retained": 7,
+    "cdc_student_frames_retained": 0
+  },
+  "dedupe": {
+    "method": "exact SHA256 plus prior source-page URL check",
+    "baseline": "r775 heat baseline_hashes.json covers 16,130 existing data image files and additional manifest hashes",
+    "baseline_unique_sha256": 6703,
+    "extra_r775_unique_sha256": 244,
+    "duplicate_ids": [],
+    "source_page_url_duplicate_ids": [],
+    "perceptual_dedupe": "not performed"
+  },
+  "validation": {
+    "manifest_items": 10,
+    "image_files": 10,
+    "csv_rows": 10,
+    "sha256_bytes_dimensions_verified": true,
+    "final_contact_sheet_visually_reviewed": true
+  },
+  "actionable_next_sources": [
+    {
+      "risk": "food_or_drink",
+      "url": "https://api.openverse.org/v1/images/?q=eating%20in%20laboratory&license=cc0,by,by-sa&page_size=20",
+      "action": "Run from a network that can reach Openverse; visually require both food consumption and a laboratory work area.",
+      "status": "not_accessed_timeout"
+    },
+    {
+      "risk": "food_or_drink",
+      "url": "https://www.flickr.com/search/?text=laboratory%20coffee&license=4%2C5%2C8%2C9%2C10",
+      "action": "Review only CC BY/CC BY-SA/US Government/CC0/PDM items; exclude cafe, coffee-testing and posed food-science work.",
+      "status": "search_lead_only_no_verified_candidate"
+    },
+    {
+      "risk": "container_bulging",
+      "url": "https://api.openverse.org/v1/images/?q=swollen%20reagent%20bottle&license=cc0,by,by-sa&page_size=20",
+      "action": "Try also swollen chemical container and bulging reagent bottle; require a visible laboratory context.",
+      "status": "not_accessed_timeout"
+    },
+    {
+      "risk": "container_bulging",
+      "url": "https://universe.roboflow.com/datasettocode/swollen-battery",
+      "action": "Dataset page advertises CC BY 4.0; audit original image provenance and retain only electronics/teaching-lab scenes if any exist.",
+      "status": "lead_only_not_downloaded_not_context_verified"
+    },
+    {
+      "risk": "container_bulging",
+      "url": "https://commons.wikimedia.org/wiki/File:HP_Raid_Controller_Battery.jpg",
+      "action": "CC BY 3.0 de genuine swollen cells, but excluded here because the scene is RAID electronics repair rather than a teaching lab.",
+      "status": "reviewed_rejected_context"
+    }
+  ],
+  "limitations": [
+    "Candidates only, not gold labels and not acceptance; require independent first screen and consensus/human review.",
+    "All seven CDC/ATSDR final frames are staged school science-lab spill-response demonstrations, not uncontrolled incidents, and are 400x226 pixels.",
+    "EPA final images are marked provisional public domain from a US government source; the source pages do not name individual photographers, so per-item reuse status must be checked before redistribution.",
+    "The NIH image is an actual laboratory incident; the other two EPA images are broken-thermometer reference/site photographs.",
+    "No verified food_or_drink or container_bulging laboratory candidate was found; no irrelevant images were substituted.",
+    "Two high-resolution CDC student-video mercury close-ups were reviewed but excluded from the final pool because they are stock-style close-ups without a wider laboratory scene.",
+    "No commit was made."
+  ]
+}
