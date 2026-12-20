@@ -899,3 +899,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **15:45 r777 用户R1–R6落库**：R1 partial仅spill、R5 yes仅packaging、R6 partial仅packaging、R2–R4 no→r776 gold6（yes1/partial2/no3）；**holdout r777=53**（42AI+11用户；yes5/partial20/no28；类型热源3、试剂20、spill1、packaging2）；扩展gold80（in-scope59/out-of-scope21）；覆盖4类正例，food/bulging仍0。
 
 - **16:40 r777 holdout来源/许可审计**：53（42AI+11用户）；新6张=3 EPA+3 CDC；页面无明示PD/reuse声明→仅PD推定/内部研究，公开前需确认；`r777_holdout_provenance_license_audit.*`。用户“继续加油”→按覆盖缺口降级继续（food/bulging abstain）。
+
+- **16:50 A4 guard原型r778**：`src/a4_reagent_guard.py`+11 tests passed（含normal30重放TP3/FP0/人审7/TN18）；**未接生产**、dev后验；`a4_reagent_guard_prototype_r778.md`。
