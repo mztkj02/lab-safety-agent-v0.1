@@ -903,3 +903,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **16:50 A4 guard原型r778**：`src/a4_reagent_guard.py`+11 tests passed（含normal30重放TP3/FP0/人审7/TN18）；**未接生产**、dev后验；`a4_reagent_guard_prototype_r778.md`。
 
 - **17:10 coverage-gap降级接线**：`config/risk_coverage_policy_r778.json`+`src/risk_coverage_policy.py`；server /api/analyze在PPE后标 food_or_drink/container_bulging/unknown→coverage_gap/auto_decision_allowed=false/needs_human_review=true（不删finding；summary同步）；5 tests passed；全量**2405 passed/2skip/2xf**。
+
+- **17:15 scorecard r778**：holdout r777=53（yes5/partial20/no28；热源3/试剂20/spill1/packaging2）；gold80；food/bulging abstain；A4 guard原型；许可审计；全量2405 passed；NO-GO。
