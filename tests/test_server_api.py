@@ -289,7 +289,8 @@ def test_compare_counts_uploaded_prediction(tmp_path):
     with sample.open("rb") as handle:
         upload = client.post(
             "/api/analyze",
-            data={"file": (handle, sample.name), "mock": "true", "scenario": "chemistry_lab"},
+            # r773: PPE missing counts only when user marks high-risk experiment; this test checks a high-risk PPE sample TP.
+            data={"file": (handle, sample.name), "mock": "true", "scenario": "chemistry_lab", "high_risk_experiment": "true"},
             content_type="multipart/form-data",
         )
     assert upload.status_code == 200

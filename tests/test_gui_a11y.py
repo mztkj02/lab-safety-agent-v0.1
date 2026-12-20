@@ -345,12 +345,13 @@ def test_dom_keyboard_focus_and_touch_targets(tmp_path):
         for step in panel_steps:
             assert step["outlineStyle"] == "solid"
 
-    # 布局未变：两视口默认态无横向溢出，文档尺寸与修复前基线一致。
+    # 两视口默认态无横向溢出；r773 新增“此时为高危实验”开关后文档高度可增加（>=旧基线），
+    # 宽度仍不得溢出视口（旧基线 1000/1253 仅作最小高度参考）。
     desk = data["viewports"]["desktop"]["geometry"]
     mob = data["viewports"]["mobile"]["geometry"]
-    assert (desk["innerWidth"], desk["docScrollWidth"], desk["docScrollHeight"]) == (1440, 1440, 1000)
-    assert (mob["innerWidth"], mob["docScrollWidth"], mob["docScrollHeight"]) == (390, 390, 1253)
-    assert mob["bodyScrollWidth"] == 390
+    assert desk["innerWidth"] == 1440 and desk["docScrollWidth"] <= desk["innerWidth"] and desk["docScrollHeight"] >= 1000
+    assert mob["innerWidth"] == 390 and mob["docScrollWidth"] <= mob["innerWidth"] and mob["docScrollHeight"] >= 1253
+    assert mob["bodyScrollWidth"] <= 390
     assert desk["scrollY"] == 0 and mob["scrollY"] == 0
 
     # F-02 触控热区：桌面/手机“换一组” ≥44×32；手机“帮助”≥44×44；中心与四角都命中自身/子节点。

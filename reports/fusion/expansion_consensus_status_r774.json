@@ -1,0 +1,58 @@
+{
+  "schema": "expansion-consensus-status-combined-r774-v1",
+  "screened": 605,
+  "n_positives_original": 74,
+  "gold_final": 74,
+  "human_final": 0,
+  "pending_final": 0,
+  "gold_status_counts": {
+    "no": 44,
+    "partial": 26,
+    "yes": 4
+  },
+  "gold_in_scope": 53,
+  "gold_in_scope_status_counts": {
+    "yes": 4,
+    "partial": 20,
+    "no": 29
+  },
+  "gold_in_scope_types": {
+    "flammable_near_heat": 3,
+    "reagent_management": 22
+  },
+  "holdout": {
+    "dir": "data/real_ehs_independent_holdout_r774",
+    "n": 47,
+    "gold_status_counts": {
+      "yes": 4,
+      "partial": 18,
+      "no": 25
+    },
+    "type_counts": {
+      "flammable_near_heat": 3,
+      "reagent_management": 20
+    },
+    "not_for_training": true,
+    "acceptance_ready": false,
+    "blind_tested": false
+  },
+  "ppe_waived_rows": 24,
+  "dev_overlap_items": [
+    "commons_005",
+    "commons_011",
+    "commons_045",
+    "commons_047",
+    "commons_112",
+    "commons_312"
+  ],
+  "files": {
+    "final_report": "reports/fusion/expansion_consensus_final_r774.json",
+    "csv": "data/real_ehs_expansion_r766/independent_candidates_r774.csv",
+    "holdout_manifest": "data/real_ehs_independent_holdout_r774/manifest.json"
+  },
+  "limits": [
+    "User r773: Q1-Q6 all no; PPE missing waived unless user marks high-risk experiment; active kept old; external collection continues.",
+    "After PPE exemption, in-scope gold types: {'flammable_near_heat': 3, 'reagent_management': 22}; PPE labels stripped from 24 rows.",
+    "AI consensus + user adjudications; not full human double annotation; no blind model test; source auth pending; not acceptance."
+  ]
+}

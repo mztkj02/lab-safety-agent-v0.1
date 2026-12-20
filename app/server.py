@@ -37,6 +37,8 @@ from llm import (  # noqa: E402
 )
 from reagent_rules import check_incompatibility, load_rules as load_compat_rules  # noqa: E402
 from pipeline import IMAGE_SUFFIXES, VIDEO_SUFFIXES, SafetyAnalysisPipeline  # noqa: E402
+from ppe_exemption_policy import apply_ppe_exemption_to_findings  # noqa: E402
+from models import EFFECTIVE_STATUSES  # noqa: E402
 from runtime import PoolCapacityError, PoolClosedError, PipelinePool, PoolTimeoutError  # noqa: E402
 from self_evolution import (  # noqa: E402
     analyze_cases,
@@ -388,6 +390,10 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         scenario = request.form.get("scenario", "chemistry_lab")
         force_mock = request.form.get("mock", "false").lower() == "true"
+        # r773: GUI toggle "此时为高危实验". False/absent => PPE missing waived (not counted);
+        # only explicit user toggle true => require full PPE and keep ppe_missing findings.
+        high_risk_experiment = request.form.get("high_risk_experiment", "false").strip().lower() in ("true", "1", "yes", "on")
+        experiment_risk_level = "high" if high_risk_experiment else "unknown"
         observed_at = request.form.get("observed_at", "").strip() or None
         if observed_at and (len(observed_at) > 100 or any(ord(ch) < 32 for ch in observed_at)):
             return jsonify({"ok": False, "error": "observed_at 格式不合法"}), 400
@@ -449,6 +455,36 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": f"分析失败：{err}"}), 500
 
         payload = report.to_dict()
+        # r773 PPE exemption (user-controlled high-risk experiment toggle).
+        # Apply BEFORE persisting report + importing into event store so everything is consistent.
+        ppe_result = apply_ppe_exemption_to_findings(payload.get("findings") or [], experiment_risk_level)
+        payload["findings"] = ppe_result["findings"]
+        payload["high_risk_experiment"] = high_risk_experiment
+        payload["experiment_risk_level"] = experiment_risk_level
+        payload["ppe_exemption_policy"] = ppe_result["policy"]
+        payload["ppe_exempted_findings"] = ppe_result["exempted_findings"]
+        payload["ppe_exemption_applied"] = True
+        if ppe_result["exempted_count"] and isinstance(payload.get("summary"), dict):
+            # Recompute summary counts from the post-exemption findings (keep dict schema).
+            _fs = payload["findings"]
+            _bs: Dict[str, int] = {}
+            _bv: Dict[str, int] = {}
+            for _f in _fs:
+                _st = _f.get("status"); _sv = _f.get("severity")
+                if isinstance(_st, str):
+                    _bs[_st] = _bs.get(_st, 0) + 1
+                if isinstance(_sv, str):
+                    _bv[_sv] = _bv.get(_sv, 0) + 1
+            payload["summary"].update({
+                "total": len(_fs),
+                "effective": sum(1 for _f in _fs if _f.get("status") in EFFECTIVE_STATUSES),
+                "by_status": _bs,
+                "by_severity": _bv,
+                "high_risk": sum(1 for _f in _fs if _f.get("severity") == "high"),
+                "needs_human_review": sum(1 for _f in _fs if _f.get("needs_human_review")),
+                "ppe_exempted_count": ppe_result["exempted_count"],
+                "high_risk_experiment": high_risk_experiment,
+            })
         payload["report_id"] = out_dir.name
         report_path = out_dir / f"{sample_id}_report.json"
         tmp_report = report_path.with_suffix(".json.tmp")

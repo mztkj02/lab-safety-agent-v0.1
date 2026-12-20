@@ -546,6 +546,13 @@
               <svg aria-hidden="true" class="ico"><use href="#ic-down"/></svg>
             </div>
           </div>
+          <div class="high-risk-field" style="margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line,#d9e5e4);border-radius:12px;background:#f5fbfa;">
+            <label class="switch" for="highRiskExperiment" style="display:flex;align-items:center;gap:8px;font-weight:700;">
+              <input type="checkbox" id="highRiskExperiment" aria-describedby="highRiskHint" />
+              此时为高危实验
+            </label>
+            <p class="hint" id="highRiskHint" style="margin:6px 0 0;">默认关闭：<b>PPE缺失豁免、不计风险</b>（不算大问题）。只有你勾选“此时为高危实验”才要求PPE全套（手套+护目镜+实验服），未全套才计ppe_missing；是否高危由你填写，系统不会仅凭图像自动判高危。</p>
+          </div>
           <button class="primary" id="runBtn"><svg aria-hidden="true" class="ico"><use href="#ic-play"/></svg> 运行分析</button>
         </div>
       </section>
@@ -2056,6 +2063,7 @@ async function runAnalysis() {
   fd.append('no_memory', $('noMemory').checked);
   fd.append('no_review', $('noReview').checked);
   fd.append('no_agent_tools', $('noAgentTools').checked);
+  fd.append('high_risk_experiment', $('highRiskExperiment').checked ? 'true' : 'false');
 
   try {
     const data = await api('/api/analyze', { method: 'POST', body: fd });

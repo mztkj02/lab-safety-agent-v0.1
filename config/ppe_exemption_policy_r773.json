@@ -1,0 +1,21 @@
+{
+  "schema": "ppe-exemption-policy-v1",
+  "version": "r773",
+  "created_at": "2026-12-20T12:25:00+08:00",
+  "user_decision": "只要不是高危实验都可以豁免；这个实验是否危险让用户自己填",
+  "user_decision_ref": "reports/fusion/user_decisions_r773.md",
+  "rule": "PPE missing (ppe_missing) is waived by default. It counts as a risk only when the user sets experiment_risk_level == 'high'. Never infer high-risk from images.",
+  "field": "experiment_risk_level",
+  "allowed_levels": ["unknown", "low", "medium", "high"],
+  "default_level": "unknown",
+  "high_only": true,
+  "on_waived": {
+    "remove_risk_type": "ppe_missing",
+    "if_no_remaining_risk_types_set_status": "no",
+    "reason": "ppe_exempt_unless_user_marks_high_risk"
+  },
+  "scope": ["expansion_pool_r773", "future_ppe_evaluations"],
+  "backward_compatibility": "Old strict-three-piece PPE labels are reclassified under this policy for expansion consensus/holdout r774; old reports retained as history.",
+  "confirmed_by_user": true,
+  "confirmed_at": "2026-12-20T12:20:00+08:00"
+}

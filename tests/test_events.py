@@ -456,6 +456,8 @@ def test_analyze_assigns_unique_report_ids_and_indexes_events(api_project, monke
     for _ in range(2):
         response = client.post("/api/analyze", data={
             "file": (io.BytesIO(b"fake-image"), "same_name.jpg"), "mock": "true",
+            # r773: PPE finding counts only when user marks high-risk experiment.
+            "high_risk_experiment": "true",
         }, content_type="multipart/form-data")
         assert response.status_code == 200
         payload = response.get_json()

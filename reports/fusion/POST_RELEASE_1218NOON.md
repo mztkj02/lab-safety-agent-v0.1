@@ -866,3 +866,10 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 仍非验收就绪：42AI共识非人工双标、4人审+1pending、非随机偏PPE/试剂、无盲测、来源授权pending。Q1–Q6人工裁决图已发用户（含commons_112 dev重叠项，仍可裁但只用于dev共识）。
 
 - **09:00 holdout缺口分析r773/记分卡r774**：42金标覆盖PPE17/试剂20/热源3；食品/泄漏/包装/胀气全0→7类只覆盖3类，不能整体验收；需定向采集4类+更多热源/真实教学场景。
+
+
+## 12:20–13:00 用户r773：Q1–Q6全no + PPE默认豁免 + GUI高危开关
+- Q1 risk_066 no；Q2 risk_104/Q3 commons_095/Q4 commons_112 PPE豁免→no；Q5 risk_164/Q6 risk_210 →no（没问题）；扩展74阳性全部gold：**状态 no44/partial26/yes4；in-scope53（yes4/partial20/no29）；out-of-scope21**；PPE豁免24行（in-scope20）→in-scope类型仅热源3、试剂22（食品/泄漏/包装/胀气仍0）。
+- **PPE新policy**：默认豁免；GUI主表单加 **“此时为高危实验”**开关（默认关），只有勾选才要求PPE全套；`config/ppe_exemption_policy_r773.json`+`src/ppe_exemption_policy.py`+`tests/test_ppe_exemption_policy.py`25 passed+`tests/test_gui_high_risk_ppe_r773.py`3 passed（server集成）；`app/server.py`在报告/事件入库前应用豁免（`ppe_exempted_findings`/summary重算），`ui/index.html`提交`high_risk_experiment`；更新a11y基线与2个旧PPE期望测试。
+- **holdout r774=47**：42AI共识+5用户裁决（Q1/Q2/Q3/Q5/Q6全no；commons_112 dev重叠不在holdout）；标签完整：yes4/partial18/no25；类型热源3/试剂20；仍禁止训练/非验收/未盲测。旧r772/r773标SUPERSEDED保留。
+- 热源active沿用旧值；H1=bv2_0091仍partial试剂非热源（T1–T10才是热源）。外部采集继续；子智能体统一CommandCode高速DeepSeek。

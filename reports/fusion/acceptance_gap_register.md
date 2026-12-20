@@ -262,3 +262,5 @@
 - **08:20 r772**：605/605筛完（阳性74）；holdout冻结53（47 gold+5人审+1pending；禁止训练）；gold68 in-scope47；非验收。
 
 - **08:50 holdout r773**：发现6张dev重叠→移出；干净47=42gold+4人审+1pending；hash/id重叠0；非验收。
+
+- **13:00 r773**：Q1–Q6全no；PPE默认豁免+GUI高危开关（policy25 tests/GUI3 tests）；扩展gold74（in-scope53：yes4/partial20/no29）；holdout r774=47标签完整（yes4/partial18/no25；仅热源3/试剂20）；仍非验收。
