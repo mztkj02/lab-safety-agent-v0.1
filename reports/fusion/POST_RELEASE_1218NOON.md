@@ -913,3 +913,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **18:15 A4 guard第二dev集r750**：14 reagent槽与Kimi r750视觉判定**14/14一致**（risk2→risk、human7→human、no_risk5→drop）；新增test；仍非独立/未接生产。
 
 - **18:30 r777玩具基线**：all_reagent hits20/25 miss20% P0.3774 FP28；all_abstain/all_no_risk miss100%；评分器闭环验证（非模型/非验收）。
+
+- **18:15 heat8 E1–E8人工裁决图**：`heat8_human_review_r780.png`（E1 004,E2 007,E3 013,E4 015,E5 016,E6 017,E7 029,E8 034）+md/json/script；已微信发用户；回一行或保持pending。
