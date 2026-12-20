@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-20T19:00:00+08:00",
+  "summary": {
+    "visually_reviewed_downloaded_images": 8,
+    "primary_risk_counts": {
+      "food_or_drink": 2,
+      "spill_or_obstruction": 5,
+      "packaging_damage": 1,
+      "container_bulging": 0
+    },
+    "counts_including_secondary_risk": {
+      "food_or_drink": 2,
+      "spill_or_obstruction": 5,
+      "packaging_damage": 2,
+      "container_bulging": 0
+    },
+    "manifest": "data/real_ehs_expansion_r783/datasets/manifest.json"
+  },
+  "sources": [
+    {
+      "name": "US EPA OSC Response: Big Piney Mercury Spill",
+      "url": "https://response.epa.gov/site/image_list.aspx?site_id=8452",
+      "license": "US EPA public domain unless otherwise specified (17 USC 105)",
+      "license_url": "https://edg.epa.gov/data/EPA_Data_License.html",
+      "size": "31 incident photos listed; 4 retained",
+      "lab_context_likelihood": "high: school laboratory/storage-room incident, explicit captions",
+      "access": "direct JPG downloads without login; photo pages provide captions and provenance",
+      "priority": "P0",
+      "target_risks": ["food_or_drink", "spill_or_obstruction"],
+      "notes": "Best new source. Counters 183727-183728 show food/drink items at a chemically contaminated lab sink/cabinet; 184214 and 183640 show mercury spills. No person is shown actively eating or drinking."
+    },
+    {
+      "name": "US EPA OSC Response: Mercury Spill in Lead, SD",
+      "url": "https://response.epa.gov/site/image_list.aspx?site_id=15895",
+      "license": "US EPA public domain unless otherwise specified (17 USC 105)",
+      "license_url": "https://edg.epa.gov/data/EPA_Data_License.html",
+      "size": "40 incident photos listed; 1 retained",
+      "lab_context_likelihood": "high: high-school chemistry laboratory, explicit captions",
+      "access": "direct JPG downloads without login",
+      "priority": "P0",
+      "target_risks": ["spill_or_obstruction"],
+      "notes": "Counter 408741 shows mercury beads under chemistry-lab desks. Other photos are mainly responders/monitoring and were not padded into the batch."
+    },
+    {
+      "name": "LabShield Review",
+      "url": "https://huggingface.co/datasets/LabShield/review",
+      "mirror_url": "https://hf-mirror.com/datasets/LabShield/review",
+      "license": "Apache-2.0",
+      "license_url": "https://hf-mirror.com/datasets/LabShield/review/raw/main/README.md",
+      "size": "164 tasks, four camera views per task (656 images), 1,439 VQA pairs; repository usedStorage 65,589,027 bytes",
+      "lab_context_likelihood": "high: real-world staged workbench/sink/fume-hood robotics scenarios, not spontaneous incidents",
+      "access": "ungated direct per-file resolve URLs and dataset.json; no login required",
+      "priority": "P1",
+      "target_risks": ["spill_or_obstruction", "packaging_damage"],
+      "notes": "Retained BENCH-055 (leak/broken glass), BENCH-082 (chipped beaker), BENCH-164 (liquid spill). Many records merely describe hypothetical spill risk and should not be labeled as visible spills."
+    },
+    {
+      "name": "Chemist Eye: Experimental Assets for Safety Monitoring in Self-Driving Laboratories",
+      "url": "https://zenodo.org/records/19206709",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "size": "ExtendedDataset 900 images / 416.6 MB; Datasets.zip 37.8 MB; ROS bags 1.4 GB",
+      "lab_context_likelihood": "high for self-driving laboratory robotics; classes are NORMAL/PPE/PRONE rather than this mission's priorities",
+      "access": "direct Zenodo file downloads without login",
+      "priority": "P2",
+      "target_risks": [],
+      "notes": "Useful future laboratory/PPE source; not downloaded because it does not add the requested food, bulging, spill or damaged-container classes."
+    },
+    {
+      "name": "Roboflow Universe: swollen battery",
+      "url": "https://universe.roboflow.com/datasettocode/swollen-battery",
+      "license": "CC BY 4.0 is declared in the indexed project citation; re-verify in the export before use",
+      "size": "not exposed in accessible search result",
+      "lab_context_likelihood": "unverified/low: battery images are not established as electronics/teaching-lab scenes",
+      "access": "page returned HTTP 403 to direct fetch; standard Roboflow account/export may be required, no bypass attempted",
+      "priority": "P3 lead only",
+      "target_risks": ["container_bulging"],
+      "notes": "Only candidate found specifically for swelling. Do not fuse until both license and per-image laboratory context are reviewed."
+    },
+    {
+      "name": "SAE 2026-01-0393: A Dataset for Visual Classification of Bulging Pouch Battery Cells",
+      "url": "https://saemobilus.sae.org/papers/a-dataset-visual-classification-bulging-pouch-battery-cells-2026-01-0393",
+      "license": "no open license or downloadable image archive verified",
+      "size": "200 high-resolution images: 100 bulged, 100 normal; web-crawled and filtered",
+      "lab_context_likelihood": "unverified; industrial/laboratory motivation is stated but per-image teaching/electronics-lab context is not",
+      "access": "technical-paper landing page only; author contact/data request needed",
+      "priority": "P4 not currently usable",
+      "target_risks": ["container_bulging"],
+      "notes": "Potentially relevant classifier lead, but neither open licensing nor redistribution rights for its web-crawled images were established."
+    },
+    {
+      "name": "Figshare: Chemistry Lab Image Dataset Covering 25 Apparatus Categories",
+      "url": "https://figshare.com/articles/dataset/_b_Chemistry_Lab_Image_Dataset_Covering_25_Apparatus_Categories_b_/29110433",
+      "license": "not verified; direct page fetch returned HTTP 403",
+      "size": "4,599 images, 25 apparatus categories, YOLO annotations",
+      "lab_context_likelihood": "high for apparatus, low for the requested hazard classes",
+      "access": "Figshare landing page/API should be checked manually",
+      "priority": "P4 skip for this task",
+      "target_risks": [],
+      "notes": "Apparatus recognition is not food/drink, swelling, spill/obstruction or damaged packaging; not downloaded."
+    }
+  ],
+  "limitations": [
+    "No validated open-license image of a bulging reagent/chemical container, or a swollen battery in a clearly electronics/teaching-lab context, was found.",
+    "The two food_or_drink candidates show dishes/cups/food-contact items in a documented laboratory chemical area, not a person actively eating or drinking.",
+    "EPA licensing is the agency default 'unless otherwise specified'; the retained photo pages showed no separate restriction. Preserve source URLs and captions.",
+    "LabShield scenes are staged real-world robot-lab images. Chemical identities and hazard descriptions come from dataset annotations and require human confirmation before becoming ground truth.",
+    "Rejected downloads were removed: a bottle photographed outdoors without visible food/lab context, generic properly stored chemical bottles, distant LabShield views with no discernible spill, and a near-duplicate flask view without a clearly visible spill.",
+    "No registration, CAPTCHA bypass, login bypass, NC/ND content or private source was used. No commit was made."
+  ]
+}
