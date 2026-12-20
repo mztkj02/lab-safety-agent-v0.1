@@ -1,0 +1,60 @@
+{
+  "task_id": "task-208",
+  "batch": "real_ehs_expansion_r783_epa_extra",
+  "date": "2026-12-20",
+  "selected_images": 15,
+  "counts_by_source": {
+    "Big Piney Mercury Spill": 3,
+    "Mercury Spill in Lead, SD": 12
+  },
+  "counts_by_risk_multilabel": {
+    "packaging_damage": 2,
+    "spill_or_obstruction": 13,
+    "food_or_drink": 1
+  },
+  "counts_by_image_kind": {
+    "real_incident_response_photo": 10,
+    "real_incident_photo": 5
+  },
+  "license": "US EPA public domain unless otherwise specified (17 USC 105), provisional; no page-specific restriction observed",
+  "license_url": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers",
+  "crawl": {
+    "indexed": 72,
+    "observed_site_image_counts": {
+      "8452": 31,
+      "15895": 41
+    },
+    "preexisting_counters_skipped": [
+      183640,
+      183727,
+      183728,
+      184214,
+      408741
+    ],
+    "downloaded": 66,
+    "download_errors": [
+      {
+        "site_id": 8452,
+        "counter": 183639,
+        "error": "fetch failed: https://response.epa.gov/sites/8452/files/school_clearing75%.jpg: HTTP Error 400: Bad Request"
+      }
+    ],
+    "existing_data_images_size_indexed": 16734,
+    "existing_sha256_duplicates": 0,
+    "downloaded_but_not_selected": 51
+  },
+  "limitations": [
+    "AI visual review only; these are candidates, not gold labels. Human EHS review is required before training or evaluation use.",
+    "EPA public-domain status is provisional under 17 USC 105. EPA notes that individual documents can carry different copyright conditions; no page-specific restriction was observed on the selected photo pages.",
+    "Only epaextra_004, epaextra_007 and epaextra_011 are direct mercury-bead close-ups. Monitoring, cleanup and clearance frames document real incident response but do not necessarily show mercury.",
+    "Art Room, Pottery Room and Welding Shop are retained as school teaching-studio/workshop contexts. Ordinary classrooms, kitchens/cafeterias, hallways, homes and outdoor-only frames were excluded.",
+    "Deduplication used exact SHA-256 against same-byte-size existing data images and within the curated batch; it is not a perceptual near-duplicate guarantee.",
+    "Counter 183639 (a school active-work-area map, not a laboratory candidate) failed because its filename contains an unescaped percent sign; this does not reduce the usable candidate count."
+  ],
+  "files": {
+    "manifest_json": "data/real_ehs_expansion_r783/epa_extra/manifest.json",
+    "manifest_csv": "data/real_ehs_expansion_r783/epa_extra/manifest.csv",
+    "images_dir": "data/real_ehs_expansion_r783/epa_extra/images",
+    "scout_script": "scripts/scout_expansion_r783_epa_extra.py"
+  }
+}
