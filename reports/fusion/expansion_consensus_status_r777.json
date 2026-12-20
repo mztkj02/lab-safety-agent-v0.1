@@ -1,0 +1,88 @@
+{
+  "schema": "expansion-consensus-status-combined-r777-v1",
+  "created_at": "2026-12-20T15:45:00+08:00",
+  "old_605_pool": {
+    "screened": 605,
+    "gold": 74,
+    "in_scope": 53,
+    "out_of_scope": 21,
+    "human": 0
+  },
+  "r775_heat": {
+    "n": 50,
+    "first_screen_positive": 8,
+    "gold": 0,
+    "human_pending": 8
+  },
+  "r776_kimi": {
+    "n_pool": 10,
+    "user_gold": 6,
+    "gold_status": {
+      "partial": 2,
+      "no": 3,
+      "yes": 1
+    },
+    "gold_types": {
+      "spill_or_obstruction": 1,
+      "packaging_damage": 2
+    },
+    "lead_no_not_gold": 4
+  },
+  "combined": {
+    "gold": 80,
+    "gold_in_scope": 59,
+    "gold_out_of_scope": 21,
+    "human_pending": 8,
+    "gold_status_counts": {
+      "no": 47,
+      "partial": 28,
+      "yes": 5
+    }
+  },
+  "holdout": {
+    "dir": "data/real_ehs_independent_holdout_r777",
+    "n": 53,
+    "composition": {
+      "ai_consensus_r769": 42,
+      "user_adjudicated_r773": 5,
+      "user_adjudicated_r777": 6
+    },
+    "gold_status_counts": {
+      "yes": 5,
+      "partial": 20,
+      "no": 28
+    },
+    "gold_type_counts": {
+      "flammable_near_heat": 3,
+      "reagent_management": 20,
+      "spill_or_obstruction": 1,
+      "packaging_damage": 2
+    },
+    "not_for_training": true,
+    "acceptance_ready": false,
+    "blind_tested": false
+  },
+  "coverage": {
+    "positive_types": [
+      "reagent_management",
+      "flammable_near_heat",
+      "spill_or_obstruction",
+      "packaging_damage"
+    ],
+    "ppe": "waived by r773 (no positive)",
+    "still_zero": [
+      "food_or_drink",
+      "container_bulging"
+    ]
+  },
+  "files": {
+    "r776_consensus": "reports/fusion/real_ehs_expansion_r776_consensus_r777.json",
+    "holdout_manifest": "data/real_ehs_independent_holdout_r777/manifest.json",
+    "old_csv": "data/real_ehs_expansion_r766/independent_candidates_r774.csv",
+    "r776_csv": "data/real_ehs_expansion_r776/missing_kimi/consensus_labels_r777.csv"
+  },
+  "limits": [
+    "AI consensus + user adjudications; not full human double annotation.",
+    "Holdout r777=53 labels complete (yes5/partial20/no28); covers 4 positive types; PPE waived; food/bulging zero; not acceptance; no blind test."
+  ]
+}

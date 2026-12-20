@@ -895,3 +895,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **15:25 r776 Kimi Code第二票**：yes1（extkimi_009 packaging）/partial5/no0；与Lead 0/6严格一致→6条全部人审、gold0；生成并微信发送`r776_human_review_6.png`（R1–R6）；等用户回复。
 
 - **15:40 待人工队列r776**：14条（heat8+r776 R1–R6）；scorecard r776；gold仍74/holdout r774；food/bulging仍0；等用户裁R1–R6。
+
+- **15:45 r777 用户R1–R6落库**：R1 partial仅spill、R5 yes仅packaging、R6 partial仅packaging、R2–R4 no→r776 gold6（yes1/partial2/no3）；**holdout r777=53**（42AI+11用户；yes5/partial20/no28；类型热源3、试剂20、spill1、packaging2）；扩展gold80（in-scope59/out-of-scope21）；覆盖4类正例，food/bulging仍0。
