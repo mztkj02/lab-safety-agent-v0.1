@@ -71,3 +71,21 @@ def test_replay_normal30_dev_report_tp3_fp0_human7_tn18():
     buckets["tn"] += 6  # 6 normal non-candidates (28 valid -22 candidates)
     assert buckets == {"tp": 3, "fp": 0, "human_review": 7, "tn": 18}
     assert data["guard_replay_normal30"]["tp"] == 3 and data["guard_replay_normal30"]["fp"] == 0
+
+
+def test_second_dev_set_r750_reagent_slots_agree_14_of_14():
+    """r750 structured fields: 14 reagent slots (pos_a4 3, pos_sh 3, norm_a4 4, norm_sh 4).
+    Guard must map Kimi visual verdicts: risk->risk, human_review->human_review, no_risk->drop.
+    Second dev set (some normal30 frame overlap); NOT independent validation."""
+    p = ROOT / "reports" / "fusion" / "kimi_a4_structured_fields_r750.json"
+    if not p.exists():
+        pytest.skip("r750 structured fields missing")
+    slots = [s for s in json.loads(p.read_text(encoding="utf-8"))["slots"] if s.get("risk_type") == "reagent_management"]
+    assert len(slots) == 14
+    want = {"risk": "risk", "human_review": "human_review", "no_risk": "drop"}
+    for s in slots:
+        g = guard_reagent_slot(s["structured_fields"])
+        assert g["decision"] == want[s["visual_verdict_under_user_policy"]], s["sample_id"]
+    from collections import Counter
+    got = Counter(guard_reagent_slot(s["structured_fields"])["decision"] for s in slots)
+    assert got == {"risk": 2, "human_review": 7, "drop": 5}

@@ -909,3 +909,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **17:40 holdout r777支持度/验收边界r779**：53=25阳性（yes5/partial20）+28no；试剂20/热源3/spill1/packaging2；food/bulging abstain；无独立bbox→mAP≥90仍测不了；NO-GO。`holdout_r777_support_and_acceptance_r779.*`。
 
 - **18:00 holdout r777评分器r779**：`scripts/evaluate_holdout_r777.py`（per-type P/R、conservative/auto-only miss、gap auto违规、support<5警告、mAP不在此算）+8 tests passed；`holdout_r777_scoring_protocol_r779.md`+`predictions_template.csv`；尚无模型预测。
+
+- **18:15 A4 guard第二dev集r750**：14 reagent槽与Kimi r750视觉判定**14/14一致**（risk2→risk、human7→human、no_risk5→drop）；新增test；仍非独立/未接生产。
