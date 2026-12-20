@@ -879,3 +879,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - heat路50张（A活性热源31+B教学场景19；开放许可；去重0）：Lead首筛 **yes1（extheat_015 甲苯蒸馏）+partial7（004/007/013/016/017/029/034）+no42**；out_of_scope2（历史照）；PPE按r773豁免。8条仅首筛候选，待共识，不写gold/holdout。
 - missing4类（食品/泄漏阻挡/包装破损/容器胀气）：3轮102张（generic/分类/实验室词）全部非实验室/out-of-scope→有效0；不纳入605池、不计阴性；4类仍0覆盖；raw本地保留不提交。
 - 新池 `data/real_ehs_expansion_r775/`；报告 `real_ehs_expansion_r775_summary.*`、`..._heat_screen.*`、`..._missing_attempts.*`；holdout仍r774（47，yes4/partial18/no25）。仍非验收。
+
+- **13:58 heat8 DS第二票**：yes0/partial3（004,013,015）/no5；与Lead严格同意2/8（004,013 partial heat→两票partial待第三票；其余6条分歧）；**gold=0**；不写holdout；`real_ehs_expansion_r775_heat_adjudication.json/.md`。

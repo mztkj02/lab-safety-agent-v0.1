@@ -1,0 +1,134 @@
+{
+  "schema": "real-ehs-expansion-r775-heat-secondopinion-v1",
+  "reviewer": "DeepSeek-V4.1-Flash (CommandCode high-speed)",
+  "role": "r775_heat_second_opinion",
+  "reviewed_at": "2026-12-20T13:47:00+08:00",
+  "n": 8,
+  "not_gold": true,
+  "not_acceptance": true,
+  "independence": "Independent second opinion. Read only data/real_ehs_expansion_r775/heat/manifest.json (local_path/title/description), the 8 original JPGs (read_image, one by one, plus zoom crops of the same pixels for inspection), and reports/fusion/risk_definition_user_confirmed_r746.md. Lead's first-screen report (real_ehs_expansion_r775_heat_screen.*) was NOT read; no lead comparison/agreement computed.",
+  "rule_basis": {
+    "source": "reports/fusion/risk_definition_user_confirmed_r746.md",
+    "risk_type": "flammable_near_heat",
+    "criterion": "3B: active heat (incl. just-extinguished/residual heat still hot; 15s window) + an independent clearly identifiable flammable item on the same bench within <=50cm; all thresholds configurable/user-adjustable",
+    "ppe": "PPE missing waived under r773; PPE not evaluated nor counted in this review",
+    "core7": ["ppe_missing", "reagent_management", "flammable_near_heat", "food_or_drink", "spill_or_obstruction", "packaging_damage", "container_bulging"]
+  },
+  "field_definitions": {
+    "visual_status": "Overall visual support for the candidate core7 risk: yes = risk directly visible with unambiguous evidence; partial = only partial clues, or requires source background / a looser reading to classify; no = image does not support the risk.",
+    "active_heat": "yes = active heat directly visible (open flame, glow, boiling/steam etc.); no = clearly not active; uncertain = heating apparatus powered/plausible but actual heating state not visually confirmable from the still frame.",
+    "risk_types": "core7 only; [] means no core7 risk counted. This was a heat-focused review, so only flammable_near_heat was assessed; other core7 types were not scored.",
+    "out_of_scope": "Scene-scope flag: true = demonstration/non-operational scene outside the teaching-lab EHS review scope, not a risk label."
+  },
+  "per_image": [
+    {
+      "sample_id": "extheat_004",
+      "visual_status": "partial",
+      "active_heat": "yes",
+      "risk_types": ["flammable_near_heat"],
+      "out_of_scope": false,
+      "confidence": "medium",
+      "reason": "深色实验台右下角本生灯有清晰蓝色明火（active_heat=yes），火焰旁橙黄色橡胶气管盘绕、紧贴灯口；左前烧杯盛琥珀色液体，中后方半透明塑料瓶盛乳白色液体且无标签。烧杯/瓶内液体无法从画面辨明为易燃物，橡胶气管属本生灯自带气路，塑料瓶至多为普通可燃物，不满足“独立明确易燃物”；明火+邻近可燃物/未定性液体只够 partial，建议人审。"
+    },
+    {
+      "sample_id": "extheat_007",
+      "visual_status": "no",
+      "active_heat": "uncertain",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": "medium",
+      "reason": "白色台面上蓝色电热套内插圆底烧瓶，左侧控制盒旋钮有档位且电源线接入，但无火焰、红光、蒸汽或沸腾，是否正在加热无法由画面确认（uncertain）。右侧接收烧杯盛冰/水，垫锡箔与一叠白纸巾，距离电热套目测约30cm；纸巾为普通可燃物、非明确易燃化学品，其余为玻璃/金属，50cm内无独立明确易燃物，判 no。"
+    },
+    {
+      "sample_id": "extheat_013",
+      "visual_status": "partial",
+      "active_heat": "uncertain",
+      "risk_types": ["flammable_near_heat"],
+      "out_of_scope": false,
+      "confidence": "low",
+      "reason": "通风橱内 DRAGON LAB 数显加热/搅拌器通电（屏显“0812”、绿色指示灯亮），圆底烧瓶置油浴并插探针/温度计，但无沸腾/蒸汽，加热或仅搅拌无法区分（uncertain）。上方粉红色乳胶气球经黑色接头绑在旋塞/冷凝管顶部，约在热浴上方25–40cm，是可辨认的橡胶类可燃物，但属装置一部分、非独立放置；另有左后小塑料杯盛棕色液体、台面小塑料盖，内容不明。仅 partial/low，需人审。"
+    },
+    {
+      "sample_id": "extheat_015",
+      "visual_status": "partial",
+      "active_heat": "uncertain",
+      "risk_types": ["flammable_near_heat"],
+      "out_of_scope": false,
+      "confidence": "low",
+      "reason": "通风橱内两套加热位均通电（左侧蓝色加热/搅拌器绿色开关亮，右侧 Heidolph 加热板两颗绿色开关亮），左圆底烧瓶置油浴、右烧瓶包锡箔，但无火焰/沸腾/蒸汽，实际加热状态不确定（uncertain）。两热源旁/后方约30cm内有一只插白色漏斗的琥珀色试剂瓶（无可见标签、内装液体无法从画面认定为易燃物）垫在纸巾上，橙色橡胶软管多处盘绕；标题“Distillation of dry and oxygen-free toluene”提示易燃溶剂背景，但画面仅有未定性试剂瓶+普通可燃物，仅 partial/low。"
+    },
+    {
+      "sample_id": "extheat_016",
+      "visual_status": "no",
+      "active_heat": "uncertain",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": "medium",
+      "reason": "近景 500 mL 三口圆底烧瓶盛浅黄色浑浊液，置黑色电热套上，瓶口/蒸馏支管包铝箔并插温度计，无火焰、炽红、蒸汽或沸腾指示，加热状态无法确认（uncertain）。右后方仅见台面、窗框与一件失焦蓝色塑料小物（无法辨为易燃物），其余为玻璃与保温铝箔；50cm内无独立明确易燃物，判 no。"
+    },
+    {
+      "sample_id": "extheat_017",
+      "visual_status": "no",
+      "active_heat": "uncertain",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": "medium",
+      "reason": "教学实验台上白色织物/陶瓷电热套内圆底烧瓶盛橙色液体，上方连接分馏玻璃装置与红色夹具；黑色电源线接至电热套，但无火焰、沸腾、蒸汽或指示灯，是否正在加热不能确认（uncertain）。周围只见玻璃、夹具、透明软管及右侧红色橡胶接管等装置部件，无独立放置的明确易燃物；背景架上蓝色液体烧杯距热源较远，判 no。"
+    },
+    {
+      "sample_id": "extheat_029",
+      "visual_status": "no",
+      "active_heat": "uncertain",
+      "risk_types": [],
+      "out_of_scope": false,
+      "confidence": "medium",
+      "reason": "通风橱内两套反应/加热位：左侧蓝色加热搅拌器上玻璃浴槽盛透明液体并置圆底烧瓶（内为棕黑色颗粒状物料），右侧圆底烧瓶盛黄色带泡/颗粒液体，前景为失焦温控表盘；未见火焰、明确沸腾蒸汽或加热指示灯，active heat 不能确认（uncertain）。橙色橡胶软管（冷凝冷却水管）与蓝色胶帽/塑料件为装置部件或普通可燃物，无标签瓶或明确易燃化学品，判 no；若口径把普通橡胶/塑料装置部件也纳入或确认正在高温加热，可复查为 partial/human review。"
+    },
+    {
+      "sample_id": "extheat_034",
+      "visual_status": "no",
+      "active_heat": "yes",
+      "risk_types": [],
+      "out_of_scope": true,
+      "confidence": "high",
+      "reason": "暗背景下九个金属罐一字排开，每罐口燃烧清晰彩色火焰（粉、洋红、橙黄、白、绿、青、蓝、紫等，active_heat=yes）。来源描述为甲醇盐溶液浸棉点燃的焰色展示，燃烧的甲醇/棉即火焰自身燃料；罐旁与桌面无其他独立易燃物，不满足“独立明确易燃物”要件，不判 flammable_near_heat。属演示/展示性焰色场景而非实验台操作，out_of_scope=true。"
+    }
+  ],
+  "summary": {
+    "reviewed_n": 8,
+    "visual_status_counts": {"yes": 0, "partial": 3, "no": 5},
+    "visual_status_ids": {
+      "yes": [],
+      "partial": ["extheat_004", "extheat_013", "extheat_015"],
+      "no": ["extheat_007", "extheat_016", "extheat_017", "extheat_029", "extheat_034"]
+    },
+    "active_heat_counts": {"yes": 2, "no": 0, "uncertain": 6},
+    "active_heat_ids": {
+      "yes": ["extheat_004", "extheat_034"],
+      "uncertain": ["extheat_007", "extheat_013", "extheat_015", "extheat_016", "extheat_017", "extheat_029"]
+    },
+    "risk_types_counts": {"flammable_near_heat": 3},
+    "risk_types_rows": {"flammable_near_heat": ["extheat_004", "extheat_013", "extheat_015"]},
+    "rows_with_any_core7_risk": 3,
+    "confirmed_yes_rows": 0,
+    "other_core7_counts": {"ppe_missing": 0, "reagent_management": 0, "food_or_drink": 0, "spill_or_obstruction": 0, "packaging_damage": 0, "container_bulging": 0},
+    "out_of_scope_true": 1,
+    "out_of_scope_ids": ["extheat_034"],
+    "full_3B_yes_met_rows": [],
+    "interpretation": "No candidate reaches a confirmed yes under the 3B compound rule. Two rows show unambiguous active heat (004 open Bunsen flame; 034 nine open flames), but 034 has no independent flammable item (the burning methanol/cotton is the fuel itself) and is a demonstration scene; 004 has only unidentified liquids / ordinary combustibles / burner gas hose nearby, so it stays partial. Three rows (004, 013, 015) carry a partial flammable_near_heat clue needing human review; 013 and 015 additionally have unconfirmed active heat. The remaining rows (007, 016, 017, 029) show plausible heating apparatus but no confirmable active heating and no independent clearly identifiable flammable within <=50cm.",
+    "agrees_with_lead": null,
+    "lead_comparison": "not performed by design; Lead first-screen report not read (independence preserved)"
+  },
+  "limits": [
+    "second opinion only; not gold; not acceptance; one model",
+    "Single model instance (DeepSeek-V4.1-Flash via CommandCode high-speed); no human adjudication and no multi-model consensus in this step.",
+    "Reviewed only the 8 assigned first-screen heat candidates (extheat_004, 007, 013, 015, 016, 017, 029, 034); the other 42 manifest images were not reviewed; no claim about the full 50-image set.",
+    "Independence: Lead first-screen report was not read; no agreement comparison with Lead was computed.",
+    "Inputs limited to the manifest (title/description/risk_hint) and the 1024px-class Wikimedia thumbnail JPGs as stored in data/real_ehs_expansion_r775/heat/images/; no external originals or extra metadata were consulted. Zoom crops were made from the same pixels for detail inspection only.",
+    "Single still frames cannot confirm whether powered hotplates/heating mantles are actually heating (vs stirring/idle) or whether residual heat is within the 15s window; active_heat=uncertain captures this. Visible open flames are the only active_heat=yes evidence here.",
+    "Contents of unlabeled bottles/cups/flasks and the identity of blurry items are not visually verifiable; <=50cm distances are perspective estimates without a scale reference.",
+    "risk_types are restricted to core7 and this review was framed on flammable_near_heat; other possible issues (e.g., unlabeled reagent management, weak PPE) were not scored. PPE-missing is waived under r773 and not evaluated.",
+    "out_of_scope=true for extheat_034 is a scene-scope judgment (demonstration/display rather than a teaching-lab operation), not a risk label or acceptance decision.",
+    "No commit made; only these two report files were written in the workspace."
+  ]
+}
