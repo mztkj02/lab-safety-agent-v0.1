@@ -929,3 +929,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **19:20 r783 Kimi数据集侦察**：8张开放真实实验室候选（EPA真实事故照5+LabShield3）；Lead首筛 **8/8 partial**：spill4、packaging2、**food2（餐具杯盘在化学品下方/水槽边，非实际吃喝）**；首次food灰区候选；bulging0；gold0；`real_ehs_expansion_r783_*`。
 
 - **19:40 r783 EPA扩采15**：首筛partial6/no9（spill5:002,004,006,007,011；packaging2:001,002）；仅004/007/011直接汞珠；其余响应/采样no；003仅带标汞瓶→no。合并r783：**23候选=partial14（spill9、packaging4、food2）+no9**；无yes/bulging；gold0；`real_ehs_expansion_r783_epa_extra*`、`..._combined_summary`。
+
+- **19:50 r783优先10条裁决图**：`r783_human_review_10.png`（F1餐盘上方化学品/F2水槽边杯盘/S1液渍/S2-S4汞珠/S5架上汞珠/P1缺口烧杯/P2碎瓶/P3破玻璃器皿）+md/json/script；已备好，等用户解锁后连同bbox3张叠图一起发。
