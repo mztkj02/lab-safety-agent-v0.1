@@ -264,3 +264,5 @@
 - **08:50 holdout r773**：发现6张dev重叠→移出；干净47=42gold+4人审+1pending；hash/id重叠0；非验收。
 
 - **13:00 r773**：Q1–Q6全no；PPE默认豁免+GUI高危开关（policy25 tests/GUI3 tests）；扩展gold74（in-scope53：yes4/partial20/no29）；holdout r774=47标签完整（yes4/partial18/no25；仅热源3/试剂20）；仍非验收。
+
+- **14:10 A4 r773**：PPE豁免后 normal30参考risk3；TP3/FP13/人审6/TN6；P13.64%（剔人审18.75%），R100%；A4 FP未解略降。

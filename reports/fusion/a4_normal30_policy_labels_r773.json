@@ -1,0 +1,577 @@
+{
+  "schema": "a4-normal30-policy-labels-r773-v1",
+  "created_at": "2026-12-20T14:10:00+08:00",
+  "basis": "user r773 PPE exemption applied to reference labels + A4 candidate types; A4 candidate outputs not rerun (post-hoc relabel only)",
+  "valid_frames": 28,
+  "invalid_frames_excluded": [
+    "commons_054",
+    "commons_055"
+  ],
+  "reference_label_counts_r773": {
+    "risk": 3,
+    "normal": 25
+  },
+  "risk_ids_r773": [
+    "commons_006",
+    "commons_044",
+    "commons_046"
+  ],
+  "a4_candidate_frames": 22,
+  "tp": 3,
+  "fp": 13,
+  "human_review_pending": 6,
+  "tn": 6,
+  "fn": 0,
+  "confusion_frame_level": {
+    "tp": 3,
+    "fp": 13,
+    "human_review_pending": 6,
+    "tn": 6,
+    "fn": 0,
+    "total": 28
+  },
+  "candidate_precision_all": {
+    "numerator": 3,
+    "denominator": 22,
+    "value": 0.1364,
+    "percent": 13.64
+  },
+  "candidate_precision_excluding_human": {
+    "numerator": 3,
+    "denominator": 16,
+    "value": 0.1875,
+    "percent": 18.75
+  },
+  "recall": {
+    "numerator": 3,
+    "denominator": 3,
+    "value": 1.0,
+    "percent": 100.0
+  },
+  "old_metrics_r761": {
+    "tp": 4,
+    "fp": 12,
+    "human": 6,
+    "tn": 6,
+    "pn_all": 18.18,
+    "precision_excl_human": 25.0,
+    "risk_ids": [
+      "commons_006",
+      "commons_035",
+      "commons_044",
+      "commons_046"
+    ]
+  },
+  "change": "commons_035 PPE-only risk→normal under r773; A4 candidate still flags reagent_management→was TP now FP; TP4→3, FP12→13; P all 18.18%→13.64%; excl human 25%→18.75%; recall 3/3=100%; FN0.",
+  "conclusion": "PPE exemption does NOT fix A4 normal30 FP: A4 candidate calls are mostly reagent_management (not PPE-only), candidate frame count unchanged 22; reference risk shrinks 4→3, so precision drops. A4 FP remains unresolved and slightly worse under r773.",
+  "ppe_candidate_waived_count": 4,
+  "frames": [
+    {
+      "sample_id": "commons_005",
+      "image": "data/commons_lab_candidates/commons_005.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "human_review_pending"
+    },
+    {
+      "sample_id": "commons_006",
+      "image": "data/commons_lab_candidates/commons_006.jpg",
+      "old_policy_label_r761": "risk",
+      "old_risk_types_r761": [
+        "reagent_management"
+      ],
+      "new_policy_label_r773": "risk",
+      "new_risk_types_r773": [
+        "reagent_management"
+      ],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": true,
+      "new_bucket_r773": "tp"
+    },
+    {
+      "sample_id": "commons_011",
+      "image": "data/commons_lab_candidates/commons_011.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "a4_candidate_ppe_waived": true,
+      "new_bucket_r773": "human_review_pending"
+    },
+    {
+      "sample_id": "commons_016",
+      "image": "data/commons_lab_candidates/commons_016.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "a4_candidate_ppe_waived": true,
+      "new_bucket_r773": "human_review_pending"
+    },
+    {
+      "sample_id": "commons_021",
+      "image": "data/commons_lab_candidates/commons_021.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_031",
+      "image": "data/commons_lab_candidates/commons_031.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_035",
+      "image": "data/commons_lab_candidates/commons_035.jpg",
+      "old_policy_label_r761": "risk",
+      "old_risk_types_r761": [
+        "ppe_missing"
+      ],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": true,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "ppe_missing",
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": true,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_037",
+      "image": "data/commons_lab_candidates/commons_037.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_041",
+      "image": "data/commons_lab_candidates/commons_041.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": false,
+      "a4_risk_candidates_original": [],
+      "a4_candidate_types_after_ppe_exemption": [],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tn"
+    },
+    {
+      "sample_id": "commons_042",
+      "image": "data/commons_lab_candidates/commons_042.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_044",
+      "image": "data/commons_lab_candidates/commons_044.jpg",
+      "old_policy_label_r761": "risk",
+      "old_risk_types_r761": [
+        "reagent_management"
+      ],
+      "new_policy_label_r773": "risk",
+      "new_risk_types_r773": [
+        "reagent_management"
+      ],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tp"
+    },
+    {
+      "sample_id": "commons_045",
+      "image": "data/commons_lab_candidates/commons_045.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "human_review_pending"
+    },
+    {
+      "sample_id": "commons_046",
+      "image": "data/commons_lab_candidates/commons_046.jpg",
+      "old_policy_label_r761": "risk",
+      "old_risk_types_r761": [
+        "reagent_management"
+      ],
+      "new_policy_label_r773": "risk",
+      "new_risk_types_r773": [
+        "reagent_management"
+      ],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tp"
+    },
+    {
+      "sample_id": "commons_047",
+      "image": "data/commons_lab_candidates/commons_047.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "human_review_pending"
+    },
+    {
+      "sample_id": "commons_048",
+      "image": "data/commons_lab_candidates/commons_048.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": false,
+      "a4_risk_candidates_original": [],
+      "a4_candidate_types_after_ppe_exemption": [],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tn"
+    },
+    {
+      "sample_id": "commons_049",
+      "image": "data/commons_lab_candidates/commons_049.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "human_review_pending"
+    },
+    {
+      "sample_id": "commons_051",
+      "image": "data/commons_lab_candidates/commons_051.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_061",
+      "image": "data/commons_lab_candidates/commons_061.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_064",
+      "image": "data/commons_lab_candidates/commons_064.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_066",
+      "image": "data/commons_lab_candidates/commons_066.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_067",
+      "image": "data/commons_lab_candidates/commons_067.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_068",
+      "image": "data/commons_lab_candidates/commons_068.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_069",
+      "image": "data/commons_lab_candidates/commons_069.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_070",
+      "image": "data/commons_lab_candidates/commons_070.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": false,
+      "a4_risk_candidates_original": [],
+      "a4_candidate_types_after_ppe_exemption": [],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tn"
+    },
+    {
+      "sample_id": "commons_071",
+      "image": "data/commons_lab_candidates/commons_071.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": true,
+      "a4_risk_candidates_original": [
+        "reagent_management"
+      ],
+      "a4_candidate_types_after_ppe_exemption": [
+        "reagent_management"
+      ],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "fp"
+    },
+    {
+      "sample_id": "commons_075",
+      "image": "data/commons_lab_candidates/commons_075.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": false,
+      "a4_risk_candidates_original": [],
+      "a4_candidate_types_after_ppe_exemption": [],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tn"
+    },
+    {
+      "sample_id": "commons_076",
+      "image": "data/commons_lab_candidates/commons_076.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": false,
+      "a4_risk_candidates_original": [],
+      "a4_candidate_types_after_ppe_exemption": [],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tn"
+    },
+    {
+      "sample_id": "commons_077",
+      "image": "data/commons_lab_candidates/commons_077.jpg",
+      "old_policy_label_r761": "normal",
+      "old_risk_types_r761": [],
+      "new_policy_label_r773": "no",
+      "new_risk_types_r773": [],
+      "ppe_waived": false,
+      "a4_candidate": false,
+      "a4_risk_candidates_original": [],
+      "a4_candidate_types_after_ppe_exemption": [],
+      "a4_candidate_ppe_waived": false,
+      "new_bucket_r773": "tn"
+    }
+  ],
+  "limits": [
+    "Post-hoc relabel of r761 A4 candidate outputs; A4 not rerun under r773.",
+    "r761 r773 decisions are user policy changes; old report kept.",
+    "Normal30 is dev/post-hoc probe, not independent test or acceptance."
+  ]
+}

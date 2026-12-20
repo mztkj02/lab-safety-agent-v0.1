@@ -881,3 +881,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 新池 `data/real_ehs_expansion_r775/`；报告 `real_ehs_expansion_r775_summary.*`、`..._heat_screen.*`、`..._missing_attempts.*`；holdout仍r774（47，yes4/partial18/no25）。仍非验收。
 
 - **13:58 heat8 DS第二票**：yes0/partial3（004,013,015）/no5；与Lead严格同意2/8（004,013 partial heat→两票partial待第三票；其余6条分歧）；**gold=0**；不写holdout；`real_ehs_expansion_r775_heat_adjudication.json/.md`。
+
+- **14:10 A4 normal30按r773重算**：035 PPE-only→normal；参考risk3（006/044/046）/normal25；A4候选22不变；**TP3/FP13/人审6/TN6/FN0；P 13.64%（剔人审18.75%）；R100%**。PPE豁免不解决A4 FP（候选主要reagent误报），反而略降（r761 P18.18%）。`a4_normal30_policy_labels_r773.json/.md`；旧r761保留。
