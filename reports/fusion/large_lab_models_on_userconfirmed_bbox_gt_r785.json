@@ -1,0 +1,173 @@
+{
+  "schema": "large-lab-models-on-userconfirmed-bbox-gt-r785-v1",
+  "gt_source": "user-confirmed bbox pilot r785 (15 imgs, 71 container boxes; Kimi preannotation + user 'bbox可以')",
+  "results": [
+    {
+      "weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\lab_items_yolo.pt",
+      "imgsz": 640,
+      "classes_kept": [
+        "beaker",
+        "centrifuge_tube",
+        "colorimetric_tube",
+        "conical_flask",
+        "dropper_bottle",
+        "filter_flask",
+        "measuring_cup",
+        "measuring_cylinder",
+        "narrow_mouth_bottle",
+        "nessler_reagent_bottle",
+        "reagent_bottle",
+        "round_bottom_flask",
+        "round_bottom_flask_2_neck",
+        "round_bottom_flask_3_neck",
+        "screw_top_glass_bottle",
+        "test_tube",
+        "three_neck_flask",
+        "two_neck_flask",
+        "vessel",
+        "volumetric_flask",
+        "wash_bottle",
+        "weighing_bottle",
+        "wide_mouth_bottle"
+      ],
+      "n_images": 15,
+      "gt_container_boxes": 71,
+      "pred_total": 578,
+      "ap50": 0.1556,
+      "at_conf": {
+        "0.001": {
+          "preds": 578,
+          "tp": 24,
+          "fp": 554,
+          "precision": 0.0415,
+          "recall": 0.338
+        },
+        "0.05": {
+          "preds": 55,
+          "tp": 14,
+          "fp": 41,
+          "precision": 0.2545,
+          "recall": 0.1972
+        },
+        "0.25": {
+          "preds": 24,
+          "tp": 11,
+          "fp": 13,
+          "precision": 0.4583,
+          "recall": 0.1549
+        },
+        "0.5": {
+          "preds": 15,
+          "tp": 9,
+          "fp": 6,
+          "precision": 0.6,
+          "recall": 0.1268
+        }
+      },
+      "model_name": "lab_items_yolo"
+    },
+    {
+      "weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\chemeq25_yolo11n.pt",
+      "imgsz": 640,
+      "classes_kept": [
+        "beaker",
+        "conical_flask",
+        "measuring_cylinder",
+        "nessler_reagent_bottle",
+        "reagent_bottle",
+        "round_bottom_flask",
+        "round_bottom_flask_2_neck",
+        "round_bottom_flask_3_neck",
+        "test_tube",
+        "volumetric_flask",
+        "wash_bottle",
+        "weighing_bottle"
+      ],
+      "n_images": 15,
+      "gt_container_boxes": 71,
+      "pred_total": 131,
+      "ap50": 0.0337,
+      "at_conf": {
+        "0.001": {
+          "preds": 131,
+          "tp": 8,
+          "fp": 123,
+          "precision": 0.0611,
+          "recall": 0.1127
+        },
+        "0.05": {
+          "preds": 18,
+          "tp": 3,
+          "fp": 15,
+          "precision": 0.1667,
+          "recall": 0.0423
+        },
+        "0.25": {
+          "preds": 7,
+          "tp": 3,
+          "fp": 4,
+          "precision": 0.4286,
+          "recall": 0.0423
+        },
+        "0.5": {
+          "preds": 6,
+          "tp": 3,
+          "fp": 3,
+          "precision": 0.5,
+          "recall": 0.0423
+        }
+      },
+      "model_name": "chemeq25_yolo11n"
+    },
+    {
+      "weights": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\models\\yolo11n.pt",
+      "imgsz": 640,
+      "classes_kept": [
+        "bottle",
+        "cup",
+        "vase",
+        "wine glass"
+      ],
+      "n_images": 15,
+      "gt_container_boxes": 71,
+      "pred_total": 1442,
+      "ap50": 0.3744,
+      "at_conf": {
+        "0.001": {
+          "preds": 1442,
+          "tp": 48,
+          "fp": 1394,
+          "precision": 0.0333,
+          "recall": 0.6761
+        },
+        "0.05": {
+          "preds": 167,
+          "tp": 38,
+          "fp": 129,
+          "precision": 0.2275,
+          "recall": 0.5352
+        },
+        "0.25": {
+          "preds": 40,
+          "tp": 20,
+          "fp": 20,
+          "precision": 0.5,
+          "recall": 0.2817
+        },
+        "0.5": {
+          "preds": 17,
+          "tp": 16,
+          "fp": 1,
+          "precision": 0.9412,
+          "recall": 0.2254
+        }
+      },
+      "model_name": "yolo11n_coco"
+    }
+  ],
+  "limits": [
+    "EXPLORATORY ONLY: 15-image user-confirmed bbox pilot; container class mapped from multiple model classes (class-agnostic union); NOT full independent test/acceptance.",
+    "Old large models were trained on weak/pseudo or COCO labels; different class sets; not directly comparable to v6.",
+    "Shows whether previous large models perform better than v6 (0.1873) on the same new-source pilot."
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schema": "holdout-r777-score-v1",
+  "n_gold": 71,
+  "n_predictions": 71,
+  "unknown_sample_ids": [],
+  "missing_sample_ids": [],
+  "overall": {
+    "positives_total": 31,
+    "positives_yes": 4,
+    "positives_partial": 27,
+    "hits_conservative": 10,
+    "misses_conservative": 21,
+    "abstain_positives": 8,
+    "auto_positives": 23,
+    "hits_auto_only": 10,
+    "misses_auto_only": 13,
+    "negatives_total": 40,
+    "auto_false_positive_samples": 3,
+    "abstain_negatives": 6,
+    "miss_rate_conservative": 0.6774,
+    "miss_rate_auto_only": 0.5652,
+    "hit_rate_conservative": 0.3226
+  },
+  "per_type": {
+    "ppe_missing": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 57,
+      "abstain_on_positive": 0,
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "reagent_management": {
+      "support_yes": 2,
+      "support_partial": 16,
+      "support_total": 18,
+      "tp": 3,
+      "fn": 15,
+      "fp": 4,
+      "tn": 42,
+      "abstain_on_positive": 7,
+      "recall_broad": 0.1667,
+      "precision_broad": 0.4286,
+      "insufficient_support": false
+    },
+    "flammable_near_heat": {
+      "support_yes": 1,
+      "support_partial": 2,
+      "support_total": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 0,
+      "tn": 54,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.6667,
+      "precision_broad": 1.0,
+      "insufficient_support": true
+    },
+    "food_or_drink": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 57,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "spill_or_obstruction": {
+      "support_yes": 0,
+      "support_partial": 6,
+      "support_total": 6,
+      "tp": 5,
+      "fn": 1,
+      "fp": 4,
+      "tn": 47,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.8333,
+      "precision_broad": 0.5556,
+      "insufficient_support": false
+    },
+    "packaging_damage": {
+      "support_yes": 1,
+      "support_partial": 4,
+      "support_total": 5,
+      "tp": 0,
+      "fn": 5,
+      "fp": 0,
+      "tn": 53,
+      "abstain_on_positive": 1,
+      "recall_broad": 0.0,
+      "precision_broad": null,
+      "insufficient_support": false
+    },
+    "container_bulging": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 57,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    }
+  },
+  "gap_type_auto_violations": [],
+  "gap_type_guard_ok": true,
+  "support_warning": {
+    "min_support": 5,
+    "types_below_min_support": [
+      "flammable_near_heat"
+    ]
+  },
+  "notes": [
+    "mAP@50 NOT computed (no independent bbox labels in holdout r777).",
+    "Coverage-gap types food_or_drink/container_bulging have zero support -> abstain/human only; excluded from acceptance claims.",
+    "Small support (spill1, packaging2, heat3) -> exploratory only; no per-type recall claims with n<5.",
+    "42 AI consensus +11 user adjudications; not human double annotation; internal only; not acceptance by itself."
+  ],
+  "vlm_baseline": {
+    "reviewer": "Kimi K3.1 Pro (Kimi Code)",
+    "parts": {
+      "1": 15,
+      "2": 14,
+      "3": 14,
+      "4": 14,
+      "5": 14
+    },
+    "items": 71,
+    "latency": "not measured (batch VLM calls)",
+    "pipeline": "VLM direct risk judgment; no detector/rules; blind to gold",
+    "source": "reports/fusion/vlm_mainpath_baseline_r787"
+  }
+}
