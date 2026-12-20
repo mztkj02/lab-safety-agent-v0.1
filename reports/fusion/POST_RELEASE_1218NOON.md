@@ -957,3 +957,6 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **22:05 VLM主路盲评r787首基线**：Kimi K3.1 Pro直接风险判断，r785 71张盲评→**保守漏报21/31=67.7%**，auto-only13/23=56.5%；命中10；spill5/6、heat2/3好；reagent3/18、packaging0/5差。漏因：abstain8（保守算漏）、旧r746口径导致packaging0/5、多标签漏、reagent no过多。`vlm_mainpath_baseline_r787/`。下一步VLM v2新口径（r783碎玻璃器皿=partial packaging等）。
 
 - **21:35 GUI×自进化审计修补 r790**：修promote绕过统计闸门（无gate→不许晋升）、新增/api/rollback+GUI回滚、/api/versions加details（闸门/审批人/可晋升/可回滚）、反馈补reviewer、恢复高危提示文案；72+16 tests passed；报告gui_selfevolution_audit_r790.md。剩余DIY缺口：GUI无“跑开发集闸门”按钮、经验包/知识库/阈值/撤销未暴露。
+
+- **22:05 VLM v2 DeepSeek盲评 r792**：新口径（r783等）+多标签+partial可auto，71张盲评→**保守漏报12/31=38.7%**（Kimi v1 67.7%）；命中19/31；**阴性自动误报18/40=45%**（reagent FP11/heat FP6/spill FP7）；packaging 4/5、spill5/6、heat2/3 recall；gap违规0。仍远<10%漏报、误报高。`vlm_mainpath_v2_r788/ds_score_r785.*`。
+- **22:10 扩训**：下载LabShield剩余**140张**head_rgbd（Apache-2.0，D盘）→Wave4 7批；Wave3 5批（30 heat+60高线索Commons）在标；Wave4 b01-03已开。StageA epoch3/10。

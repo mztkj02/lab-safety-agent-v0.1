@@ -1,0 +1,142 @@
+{
+  "schema": "holdout-r777-score-v1",
+  "n_gold": 71,
+  "n_predictions": 71,
+  "unknown_sample_ids": [],
+  "missing_sample_ids": [],
+  "overall": {
+    "positives_total": 31,
+    "positives_yes": 4,
+    "positives_partial": 27,
+    "hits_conservative": 19,
+    "misses_conservative": 12,
+    "abstain_positives": 1,
+    "auto_positives": 30,
+    "hits_auto_only": 19,
+    "misses_auto_only": 11,
+    "negatives_total": 40,
+    "auto_false_positive_samples": 18,
+    "abstain_negatives": 1,
+    "miss_rate_conservative": 0.3871,
+    "miss_rate_auto_only": 0.3667,
+    "hit_rate_conservative": 0.6129
+  },
+  "per_type": {
+    "ppe_missing": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 69,
+      "abstain_on_positive": 0,
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "reagent_management": {
+      "support_yes": 2,
+      "support_partial": 16,
+      "support_total": 18,
+      "tp": 8,
+      "fn": 10,
+      "fp": 11,
+      "tn": 41,
+      "abstain_on_positive": 1,
+      "recall_broad": 0.4444,
+      "precision_broad": 0.4211,
+      "insufficient_support": false
+    },
+    "flammable_near_heat": {
+      "support_yes": 1,
+      "support_partial": 2,
+      "support_total": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 6,
+      "tn": 60,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.6667,
+      "precision_broad": 0.25,
+      "insufficient_support": true
+    },
+    "food_or_drink": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 69,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "spill_or_obstruction": {
+      "support_yes": 0,
+      "support_partial": 6,
+      "support_total": 6,
+      "tp": 5,
+      "fn": 1,
+      "fp": 7,
+      "tn": 56,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.8333,
+      "precision_broad": 0.4167,
+      "insufficient_support": false
+    },
+    "packaging_damage": {
+      "support_yes": 1,
+      "support_partial": 4,
+      "support_total": 5,
+      "tp": 4,
+      "fn": 1,
+      "fp": 2,
+      "tn": 62,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.8,
+      "precision_broad": 0.6667,
+      "insufficient_support": false
+    },
+    "container_bulging": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 69,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    }
+  },
+  "gap_type_auto_violations": [],
+  "gap_type_guard_ok": true,
+  "support_warning": {
+    "min_support": 5,
+    "types_below_min_support": [
+      "flammable_near_heat"
+    ]
+  },
+  "notes": [
+    "mAP@50 NOT computed (no independent bbox labels in holdout r777).",
+    "Coverage-gap types food_or_drink/container_bulging have zero support -> abstain/human only; excluded from acceptance claims.",
+    "Small support (spill1, packaging2, heat3) -> exploratory only; no per-type recall claims with n<5.",
+    "42 AI consensus +11 user adjudications; not human double annotation; internal only; not acceptance by itself."
+  ],
+  "vlm_baseline": {
+    "reviewer": "DeepSeek-V4.1-Flash (account)",
+    "parts": 3,
+    "items": 71,
+    "pipeline": "VLM direct risk judgment rubric v2; no detector/rules; blind",
+    "source": "reports/fusion/vlm_mainpath_v2_r788/ds_*"
+  }
+}
