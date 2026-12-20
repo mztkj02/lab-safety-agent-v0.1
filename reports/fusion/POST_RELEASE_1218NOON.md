@@ -893,3 +893,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **15:05 r776 Kimi Code采集**：10候选（spill8=1NIH真实汞泄漏+7 CDC学校科学教室演练帧；packaging2=EPA破碎汞温度计；food/bulging0）。Lead首筛 **yes0/partial6（spill4:001,003,004,005；packaging2:009,010）/no4**；6条仅首筛候选待共识；gold0；holdout不变；`real_ehs_expansion_r776_*`。
 
 - **15:25 r776 Kimi Code第二票**：yes1（extkimi_009 packaging）/partial5/no0；与Lead 0/6严格一致→6条全部人审、gold0；生成并微信发送`r776_human_review_6.png`（R1–R6）；等用户回复。
+
+- **15:40 待人工队列r776**：14条（heat8+r776 R1–R6）；scorecard r776；gold仍74/holdout r774；food/bulging仍0；等用户裁R1–R6。
