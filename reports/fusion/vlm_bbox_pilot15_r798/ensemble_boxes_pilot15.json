@@ -2,7 +2,7 @@
   "schema": "vlm-bbox-ensemble-pilot15-r799-v1",
   "not_gold": true,
   "purpose": "diagnostic_only_not_training",
-  "method": "container=v3 primary + v2*.6 + v1*.6 dedupe(IoU>=.5); heat=v2 primary + v1*.7",
+  "method": "container=v3 final + v2*.6 + v1*.6 dedupe(IoU>=.5); heat=v2 + v1*.7",
   "n": 15,
   "items": [
     {
@@ -281,7 +281,7 @@
           "xyxy": [
             14,
             420,
-            335,
+            342,
             602
           ],
           "confidence": 0.5,
@@ -695,9 +695,9 @@
           "label": "container",
           "xyxy": [
             0,
-            26,
+            22,
             137,
-            294
+            295
           ],
           "confidence": 0.86,
           "source_pass": "v3"
@@ -1066,9 +1066,9 @@
         {
           "label": "container",
           "xyxy": [
-            150,
-            152,
-            191,
+            151,
+            151,
+            194,
             191
           ],
           "confidence": 0.6,
@@ -1077,8 +1077,8 @@
         {
           "label": "container",
           "xyxy": [
-            177,
-            139,
+            174,
+            137,
             211,
             192
           ],
@@ -1468,7 +1468,6 @@
     }
   ],
   "limits": [
-    "Ensemble weights chosen on same pilot15; exploratory, NOT independent acceptance.",
-    "pilot only 15 images; test was used during development; need independent holdout confirmation."
+    "Weights chosen on same pilot15; exploratory NOT independent acceptance."
   ]
 }
