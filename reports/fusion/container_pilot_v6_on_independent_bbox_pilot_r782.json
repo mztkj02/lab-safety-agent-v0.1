@@ -1,0 +1,147 @@
+{
+  "schema": "container-pilot-v6-on-independent-bbox-pilot-r782-exploratory-v1",
+  "weights": "D:\\XHHinfo\\tmp\\container_pilot_v6_r767\\runs\\v6_n512_b2\\weights\\best.pt",
+  "model_config": {
+    "imgsz": 512,
+    "conf": 0.001,
+    "iou": 0.7,
+    "device": "cpu"
+  },
+  "n_images": 15,
+  "gt_container_boxes": 71,
+  "pred_container_total_conf_ge_0.001": 4500,
+  "gt_source": "Kimi Code pre-annotated container boxes (NOT human-confirmed; AI draft)",
+  "image_source": "independent holdout r781 15-image bbox pilot; NOT in container v6 training (A3 17 dev images)",
+  "ap50": 0.1873,
+  "at_conf": {
+    "0.001": {
+      "conf_threshold": 0.001,
+      "tp": 49,
+      "fp": 4451,
+      "preds": 4500,
+      "precision": 0.0109,
+      "recall": 0.6901
+    },
+    "0.05": {
+      "conf_threshold": 0.05,
+      "tp": 49,
+      "fp": 4355,
+      "preds": 4404,
+      "precision": 0.0111,
+      "recall": 0.6901
+    },
+    "0.25": {
+      "conf_threshold": 0.25,
+      "tp": 49,
+      "fp": 3230,
+      "preds": 3279,
+      "precision": 0.0149,
+      "recall": 0.6901
+    },
+    "0.5": {
+      "conf_threshold": 0.5,
+      "tp": 46,
+      "fp": 2351,
+      "preds": 2397,
+      "precision": 0.0192,
+      "recall": 0.6479
+    }
+  },
+  "per_image": [
+    {
+      "sample_id": "extheat_004",
+      "gt_containers": 6,
+      "preds_ge_0.25": 111,
+      "matched_gt_iou50": 3
+    },
+    {
+      "sample_id": "extheat_007",
+      "gt_containers": 2,
+      "preds_ge_0.25": 75,
+      "matched_gt_iou50": 2
+    },
+    {
+      "sample_id": "extheat_013",
+      "gt_containers": 4,
+      "preds_ge_0.25": 187,
+      "matched_gt_iou50": 3
+    },
+    {
+      "sample_id": "extheat_015",
+      "gt_containers": 6,
+      "preds_ge_0.25": 300,
+      "matched_gt_iou50": 6
+    },
+    {
+      "sample_id": "extheat_016",
+      "gt_containers": 1,
+      "preds_ge_0.25": 132,
+      "matched_gt_iou50": 1
+    },
+    {
+      "sample_id": "extheat_017",
+      "gt_containers": 2,
+      "preds_ge_0.25": 300,
+      "matched_gt_iou50": 1
+    },
+    {
+      "sample_id": "extheat_029",
+      "gt_containers": 3,
+      "preds_ge_0.25": 236,
+      "matched_gt_iou50": 3
+    },
+    {
+      "sample_id": "extheat_034",
+      "gt_containers": 0,
+      "preds_ge_0.25": 267,
+      "matched_gt_iou50": 0
+    },
+    {
+      "sample_id": "risk_022",
+      "gt_containers": 1,
+      "preds_ge_0.25": 58,
+      "matched_gt_iou50": 1
+    },
+    {
+      "sample_id": "risk_049",
+      "gt_containers": 2,
+      "preds_ge_0.25": 289,
+      "matched_gt_iou50": 2
+    },
+    {
+      "sample_id": "commons_311",
+      "gt_containers": 8,
+      "preds_ge_0.25": 300,
+      "matched_gt_iou50": 8
+    },
+    {
+      "sample_id": "commons_317",
+      "gt_containers": 7,
+      "preds_ge_0.25": 300,
+      "matched_gt_iou50": 5
+    },
+    {
+      "sample_id": "commons_323",
+      "gt_containers": 9,
+      "preds_ge_0.25": 124,
+      "matched_gt_iou50": 9
+    },
+    {
+      "sample_id": "commons_326",
+      "gt_containers": 5,
+      "preds_ge_0.25": 300,
+      "matched_gt_iou50": 3
+    },
+    {
+      "sample_id": "commons_092",
+      "gt_containers": 15,
+      "preds_ge_0.25": 300,
+      "matched_gt_iou50": 2
+    }
+  ],
+  "limits": [
+    "EXPLORATORY ONLY, NOT ACCEPTANCE: GT = Kimi AI preannotation (not human-confirmed), n=15 images, 71 boxes; pilot model trained on only 17 A3 dev images.",
+    "Only container class evaluated; heat_source not in this model; mAP not comparable to formal test.",
+    "Shows signal of v6 on new-source images, not an independent human-gold test."
+  ]
+}

@@ -935,3 +935,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **20:00 r784 LabShield扩采24**：首筛24/24 partial（packaging18/spill6；低置信标注支持）；约3套摆拍场景微调（A通风橱10/B水槽10/C4），近重复多不能当独立场景；food/bulging0；gold0；`real_ehs_expansion_r784_*`。
 
 - **20:20 r783两票对照**：Kimi第二票原始yes6/partial4/no0，有效core7阳性6/10；与Lead严格一致仅1/10（S3 epaextra_007 partial spill）；其余9条分歧→人审；gold0。`real_ehs_expansion_r783_two_vote_adjudication.*`、`..._kimi_secondopinion.*`。
+
+- **20:40 容器pilot v6探索性评估（r782 bbox pilot）**：15张独立holdout r781图、71个Kimi预标注container框（**非人工GT**）→ **AP50=0.1873**；recall最高49/71=69.0%；conf≥0.25预测3279个仅49TP（P1.49%、FP3230）；远低于mAP≥90（dev val mAP50 .306）。**非验收**；`container_pilot_v6_on_independent_bbox_pilot_r782.*`。
