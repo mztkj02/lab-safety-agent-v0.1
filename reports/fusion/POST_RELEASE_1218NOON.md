@@ -951,3 +951,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - 结论：评估质量变诚实（新来源独立pilot揭示真实AP50 .1873；旧高数字是小dev虚高），但模型能力未变好；必须转为VLM主路+扩真标注，别继续小模型刷mAP。
 - 旧训练集清理：删722.9MB（chemeq25 raw/旧clean/nodup/augmentation/targeted）；只留chemeq25_v3_clean 139.4MB作旧辅助预训练；旧权重暂留（旧测试引用）。
 - 已开4路Kimi Code扩标holdout r785剩余56张→独立bbox test 15→71。
+
+- **21:40 lab-yolo 178GB清理（用户授权）**：释放161.35GB；留raw9.67G+v12/v13 clean各2.69G+external/weights/expert小集约16.8G；src/tests零引用；仅作辅助预训练，非GT。`lab_yolo_cleanup_r786.*`。本轮仓库+大池共释放~162.1GB。

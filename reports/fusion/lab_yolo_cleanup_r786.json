@@ -1,0 +1,121 @@
+{
+  "schema": "lab-yolo-cleanup-r786-v1",
+  "created_at": "2026-12-20T21:40:00+08:00",
+  "authorized_by": "user_wechat: 那你清理吧，小心别误删，按照得到的启示做，还有4天",
+  "path": "D:\\XHHinfo\\datasets\\lab-yolo",
+  "size_before_gb": 178.04,
+  "freed_gb": 161.35,
+  "kept_gb_est": 16.83,
+  "deleted_dirs": [
+    [
+      "unified_v4_clean_aug236",
+      39.32
+    ],
+    [
+      "unified_v6_targeted_ds_review",
+      29.44
+    ],
+    [
+      "unified_v5_targeted_pseudo",
+      29.27
+    ],
+    [
+      "runs",
+      20.19
+    ],
+    [
+      "unified_v4_clean",
+      12.55
+    ],
+    [
+      "unified_v3",
+      4.0
+    ],
+    [
+      "unified_v2",
+      3.94
+    ],
+    [
+      "rfdetr_ab",
+      3.08
+    ],
+    [
+      "unified_v11_labpics_medical",
+      2.82
+    ],
+    [
+      "unified_v7_clean_targeted",
+      2.75
+    ],
+    [
+      "unified_v4_clean_strict_v2",
+      2.73
+    ],
+    [
+      "unified_v4_clean_strict",
+      2.7
+    ],
+    [
+      "unified_v10_chemist_eye_300",
+      2.03
+    ],
+    [
+      "unified_v9_chemist_eye",
+      2.02
+    ],
+    [
+      "unified_v8_targeted_ds_review_v3",
+      2.01
+    ],
+    [
+      "unified_v12_lowap_review",
+      2.01
+    ],
+    [
+      "unified_v7_targeted_ds_review_v2",
+      2.0
+    ],
+    [
+      "glassware_expert_v1",
+      0.64
+    ],
+    [
+      "glassware_expert_v1_eval90",
+      0.64
+    ],
+    [
+      "glassware_expert_v2_eval90",
+      0.64
+    ],
+    [
+      "web_lab",
+      0.31
+    ],
+    [
+      "labpics_medical_yolo",
+      0.09
+    ],
+    [
+      "bottle_expert_v1_eval90",
+      0.06
+    ]
+  ],
+  "kept": {
+    "raw": "9.67GB source datasets (CALD/CTG/HeinSight/ChemEq25 etc)",
+    "unified_v13_clean_weak2": "2.69GB latest clean weak2",
+    "unified_v12_clean_lowap": "2.69GB clean lowAP variant",
+    "external": "0.36GB",
+    "weights": "0.33GB",
+    "glassware_expert_v2": "0.625GB expert dataset",
+    "bottle_expert_v1": "0.06GB",
+    "notes_scripts": true,
+    "top_level_yolo_weights": "yolo26l/x, rtdetr-l ~0.3GB"
+  },
+  "checks": [
+    "Searched src/tests/app/ui/config: zero references to lab-yolo or any deleted dir; references only in old scripts.",
+    "No reparse points/junctions among lab-yolo dirs.",
+    "Verified paths under D:\\XHHinfo\\datasets\\lab-yolo only; kept dirs remain.",
+    "Deletion elapsed 119.4s; each dir Remove-Item -Recurse -Force; no failures."
+  ],
+  "meaning": "Old lab-yolo pool was mostly duplicate versions, pseudo-label targeted sets, 38GB augmentation and old runs; old models scored .03-.16 AP50 on new user-confirmed pilot, so not main path. Kept raw sources + latest clean sets only as optional pretraining/aux; not GT."
+}
