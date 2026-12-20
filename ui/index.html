@@ -12,7 +12,7 @@
     --red:#bc423f; --red-soft:#fff0ef; --amber:#99560a; --amber-soft:#fff7e7;
     --green:#087969; --green-soft:#e3f8ed; --purple:#6453b9; --purple-soft:#efedff;
     --gray-soft:#f2f5f8; --nav:224px; --pad:clamp(22px,2.7vw,48px);
-    --small:13px; --space:22px; --header:66px; --stage:clamp(207px,25vh,277px);
+    --small:13px; --space:22px; --header:66px; --stage:clamp(185px,20vh,230px);
     font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
     font-size:14px; line-height:1.6; color:var(--text); background:var(--bg);
   }
@@ -41,6 +41,54 @@
   /* #panel-result 是可聚焦的大面板：键盘聚焦时保留可见焦点环；scroll-margin-top 大于面板的文档起始偏移（桌面≈197px / 手机≈161px），使 Tab 聚焦时浏览器不会再为“露出整个面板”把页面自动滚到面板顶部。 */
   #panel-result{scroll-margin-top:240px}
   #panel-result:focus-visible{outline:3px solid #3bafac;outline-offset:3px;box-shadow:0 0 0 4px #3bafac2e}
+  #dutyCockpit{grid-column:1/-1;background:linear-gradient(135deg,#102f3d,#174b52);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px #123b4a18}
+  .duty-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+  .duty-head h2{color:#fff;font-size:16px;letter-spacing:0}
+  .duty-head p{color:#c7d9dd;font-size:12.5px;margin-top:1px}
+  .duty-head .ghost{background:#ffffff12;color:#fff;border-color:#ffffff38;box-shadow:none;min-height:40px}
+  .duty-head .ghost:hover{background:#ffffff20;color:#fff;border-color:#ffffff70}
+  .duty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .duty-kpi{display:flex;align-items:center;gap:12px;min-width:0;padding:11px 14px;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff0c}
+  .duty-kpi>.ico{width:22px;height:22px;color:#8edfd1}
+  .duty-kpi.alert>.ico{color:#ffc683}
+  .duty-kpi.system>.ico{color:#a9c8ff}
+  .duty-kpi div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:9px;min-width:0}
+  .duty-kpi span{font-size:12.5px;color:#d5e3e6;white-space:nowrap}
+  .duty-kpi strong{font-size:23px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+  .duty-kpi small{grid-column:1/-1;color:#b8ced3;font-size:11.5px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+  .result-summary{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:18px var(--space) 0;padding:16px 18px;border:1px solid #b8ddd6;border-left:4px solid var(--blue);border-radius:12px;background:#f2fbf8}
+  .result-summary.attention{border-color:#ead39f;border-left-color:#c57a17;background:#fffaf0}
+  .result-summary.urgent{border-color:#efc0bc;border-left-color:var(--red);background:#fff5f4}
+  .summary-kicker{display:block;color:var(--muted);font-size:11.5px;font-weight:650;letter-spacing:.8px;margin-bottom:3px}
+  .result-summary h3{font-size:18px;line-height:1.4;margin:0}
+  .result-summary p{font-size:13px;line-height:1.65;color:#435a68;margin-top:5px;overflow-wrap:anywhere}
+  .result-flags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:190px}
+  .result-technical{margin:12px var(--space) 0;color:var(--muted);font-size:12.5px}
+  .result-technical summary{padding:6px 0;color:#536b7b}
+  .result-technical .kv{margin:6px 0 0}
+  .review-toolbar{display:grid;grid-template-columns:minmax(140px,.8fr) minmax(160px,1fr) minmax(170px,1fr) auto auto;gap:12px;align-items:end}
+  .review-toolbar .switch{min-height:44px;margin:0}
+  #eventQuickMsg:empty{display:none}
+  .review-list{display:grid;gap:12px;margin-top:14px}
+  .review-card{border:1px solid var(--line);border-left:4px solid #c6d2dc;border-radius:12px;padding:15px 16px;background:#fff;min-width:0}
+  .review-card.high{border-left-color:#d55b54}
+  .review-card.medium{border-left-color:#d69232}
+  .review-card.low{border-left-color:#2d9d83}
+  .review-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .review-card-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .review-card-title h3{font-size:16px;line-height:1.45}
+  .review-meta{color:var(--muted);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+  .review-reason{margin-top:12px;padding:10px 12px;border-radius:8px;background:#fff7e9;color:#75501c;font-size:13px;line-height:1.65}
+  .review-evidence{font-size:13.5px;line-height:1.7;margin-top:10px;overflow-wrap:anywhere}
+  .review-evidence b,.review-advice b{color:#42596b}
+  .review-advice{color:#435a68;font-size:13px;line-height:1.65;margin-top:5px;overflow-wrap:anywhere}
+  .review-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid #edf1f4}
+  .review-actions button{min-height:40px}
+  .review-actions .detail-action{margin-left:auto}
+  .type-action{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+  .type-action select{width:auto;min-width:116px;height:40px;padding:6px 28px 6px 10px;font-size:13px}
+  .review-empty{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+  .review-empty .ico{width:28px;height:28px;color:var(--blue)}
   #sidebar{position:fixed;inset:0 auto 0 0;z-index:10;width:var(--nav);border-right:1px solid var(--line);
     background:white;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
   .identity,.topbar{height:var(--header);display:flex;align-items:center;flex:none;background:white}
@@ -338,6 +386,8 @@
     #demoNotice{font-size:12px;gap:5px}
     #demoNotice>.ico{display:none}
     .source{position:static}
+    .review-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .review-toolbar .switch{align-self:center}
   }
   @media (max-width: 760px){
     :root{--stage:218px;--pad:16px}
@@ -361,6 +411,14 @@
     #results{scroll-margin-top:12px}
     .results .banner{font-size:13px}
     .sample-grid{gap:10px}
+    #dutyCockpit{padding:14px}
+    .duty-kpi{padding:10px;gap:8px}
+    .duty-kpi>.ico{width:19px;height:19px}
+    .duty-kpi div{display:block}
+    .duty-kpi strong{display:block;font-size:21px;margin-top:2px}
+    .duty-kpi small{font-size:11px}
+    .result-summary{flex-direction:column;gap:9px}
+    .result-flags{justify-content:flex-start;max-width:none}
     h2{font-size:16px}
     .tab{min-height:40px}
     .group-title{padding-top:15px}
@@ -393,6 +451,28 @@
     #reportText{padding:13px}
     .ver{padding:8px;flex-wrap:wrap}
     .nav-bottom{padding-top:12px}
+    #dutyCockpit{padding:13px 12px}
+    .duty-head{align-items:flex-start;margin-bottom:10px}
+    .duty-head p{font-size:11.5px}
+    .duty-head .ghost{padding:0 10px;font-size:12px;min-height:38px}
+    .duty-grid{gap:6px}
+    .duty-kpi{display:block;padding:9px 8px}
+    .duty-kpi>.ico{width:17px;height:17px;margin-bottom:5px}
+    .duty-kpi span{font-size:11.5px}
+    .duty-kpi strong{font-size:20px}
+    .duty-kpi small{display:none}
+    .result-summary{padding:13px 14px}
+    .result-summary h3{font-size:16px}
+    .review-toolbar{grid-template-columns:minmax(0,1fr);gap:8px}
+    .review-toolbar .row{margin-top:0}
+    .review-card{padding:13px 12px}
+    .review-card-head{display:block}
+    .review-card-head>.badge{margin-top:7px}
+    .review-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .review-actions button{width:100%;padding:0 9px;min-height:44px}
+    .review-actions .type-action{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr)}
+    .type-action select{width:100%;height:44px;font-size:16px}
+    .review-actions .detail-action{margin-left:0}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -445,7 +525,7 @@
   <div class="tabs" role="tablist" aria-label="功能页面" aria-orientation="vertical">
     <div class="group-title">分析工作台</div>
     <button class="tab active" aria-label="场景分析" title="场景分析" role="tab" aria-selected="true" aria-controls="panel-result" id="tab-result" data-panel="result" tabindex="0"><svg aria-hidden="true" class="ico"><use href="#ic-scan"/></svg><span>场景分析</span></button>
-    <button class="tab" aria-label="Agent 过程" title="Agent 过程" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg><span>Agent 过程</span></button>
+    <button class="tab" aria-label="分析过程" title="分析过程" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg><span>分析过程</span></button>
     <button class="tab" aria-label="分析报告" title="分析报告" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report" data-panel="report" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg><span>分析报告</span></button>
     <div class="group-title">安全管理</div>
     <button class="tab" aria-label="事件复核" title="事件复核" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-panel="events" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg><span>事件复核</span><span class="count" id="eventPill" hidden></span></button>
@@ -481,6 +561,17 @@
       <button class="ghost" id="returnBtn" data-go="result" hidden><svg aria-hidden="true" class="ico"><use href="#ic-back"/></svg> 返回分析</button>
     </div>
     <div id="panel-result" role="tabpanel" aria-labelledby="tab-result" aria-hidden="false" class="panel active" tabindex="0">
+      <section id="dutyCockpit" aria-label="值班总览">
+        <div class="duty-head">
+          <div><h2>值班总览</h2><p>先看告警，再处理需要人工判断的记录。</p></div>
+          <button class="ghost" id="dutyReviewBtn" type="button">处理待复核 <svg aria-hidden="true" class="ico"><use href="#ic-right"/></svg></button>
+        </div>
+        <div class="duty-grid">
+          <article class="duty-kpi pending"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg><div><span>待复核</span><strong id="dutyPending">—</strong><small id="dutyPendingNote">正在读取复核队列</small></div></article>
+          <article class="duty-kpi alert"><svg aria-hidden="true" class="ico"><use href="#ic-warning"/></svg><div><span>需关注告警</span><strong id="dutyAlerts">—</strong><small id="dutyAlertNote">高风险与证据不足</small></div></article>
+          <article class="duty-kpi system"><svg aria-hidden="true" class="ico"><use href="#ic-server"/></svg><div><span>系统状态</span><strong id="dutySystem">连接中</strong><small id="dutySystemNote">正在检查本地服务</small></div></article>
+        </div>
+      </section>
       <section class="card source">
         <div class="card-head"><h2><svg aria-hidden="true" class="ico"><use href="#ic-media"/></svg> 分析素材</h2>
           <button id="advancedBtn" class="text-btn" aria-haspopup="dialog"><svg aria-hidden="true" class="ico"><use href="#ic-sliders"/></svg> 高级设置<span id="optionsMark" hidden></span></button>
@@ -558,11 +649,16 @@
       </section>
       <section class="card results" id="results" aria-label="分析结果">
         <div class="card-head"><h2><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg> 分析结果</h2><span id="progress" role="status">等待分析</span></div>
+        <section id="resultSummary" class="result-summary" role="status" aria-live="polite" aria-labelledby="resultHeadline" hidden>
+          <div><span class="summary-kicker">本次结论 · 请先看这里</span><h3 id="resultHeadline"></h3><p id="resultAdvice"></p></div>
+          <div id="resultFlags" class="result-flags"></div>
+        </section>
         <div class="metrics">
-          <div class="metric"><span class="metric-icon risk-ico"><svg aria-hidden="true" class="ico"><use href="#ic-warning"/></svg></span><div><span>风险条目</span><b id="mRisk">—</b></div></div>
-          <div class="metric"><span class="metric-icon calls-ico"><svg aria-hidden="true" class="ico"><use href="#ic-cpu"/></svg></span><div><span>模型调用</span><b id="mCalls">—</b></div></div>
-          <div class="metric"><span class="metric-icon time-ico"><svg aria-hidden="true" class="ico"><use href="#ic-clock"/></svg></span><div><span>分析耗时</span><b id="mMs">—</b></div></div>
+          <div class="metric"><span class="metric-icon risk-ico"><svg aria-hidden="true" class="ico"><use href="#ic-warning"/></svg></span><div><span>发现风险</span><b id="mRisk">—</b></div></div>
+          <div class="metric"><span class="metric-icon calls-ico"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg></span><div><span>需要复核</span><b id="mCalls">—</b></div></div>
+          <div class="metric"><span class="metric-icon time-ico"><svg aria-hidden="true" class="ico"><use href="#ic-clock"/></svg></span><div><span>分析用时</span><b id="mMs">—</b></div></div>
         </div>
+        <details id="resultTechnical" class="result-technical" hidden><summary>技术详情（供排查）</summary><dl class="kv" id="resultTechnicalBody"></dl></details>
         <div class="result-body">
           <div id="resultBanner"></div>
           <div class="waiting" id="waiting">
@@ -606,7 +702,7 @@
         </div>
         <div id="demoNotice" hidden><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg><span id="demoText">当前为模拟模式，结果仅供流程演示。</span><button class="text-btn" data-go="settings">配置模型 <svg aria-hidden="true" class="ico"><use href="#ic-right"/></svg></button></div>
         <div class="result-links" id="resultLinks" hidden>
-          <button class="ghost" data-go="trace"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg> Agent 过程</button>
+          <button class="ghost" data-go="trace"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg> 查看分析过程</button>
           <button class="secondary" data-go="report"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg> 查看报告</button>
         </div>
       </section>
@@ -672,9 +768,9 @@
     </div>
 
     <div class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" aria-hidden="true" tabindex="-1" hidden>
-      <p class="hint">确认、驳回和处置操作均会记录复核人和时间，原始报告保留。</p>
-      <div class="row" style="margin-top:0;">
-        <div style="flex:1;min-width:140px;">
+      <p class="hint">先核对原因与证据，再确认、改类型或驳回。所有操作都会记录复核人和时间，原始报告保留。</p>
+      <div class="review-toolbar" style="margin-top:0;">
+        <div>
           <label for="eventStatus" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">事件状态</label>
           <select id="eventStatus">
             <option value="">全部状态</option>
@@ -688,14 +784,19 @@
             <option value="resolved">已处置</option>
           </select>
         </div>
-        <div style="flex:1;min-width:160px;">
+        <div>
           <label for="eventSearch" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">样本 ID</label>
           <input id="eventSearch" type="text" placeholder="输入样本 ID 筛选" />
         </div>
-        <label class="switch" style="align-self:flex-end;min-height:44px;"><input type="checkbox" id="eventQueueOnly" /> 只看待复核队列</label>
+        <div>
+          <label for="eventQuickReviewer" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">值班复核人</label>
+          <input id="eventQuickReviewer" type="text" maxlength="50" placeholder="填写后可一键复核" autocomplete="name" />
+        </div>
+        <label class="switch" style="align-self:flex-end;min-height:44px;"><input type="checkbox" id="eventQueueOnly" checked /> 只看待复核队列</label>
         <button class="ghost" id="refreshEvents">刷新事件</button>
       </div>
       <p class="hint" id="eventSummary" aria-live="polite" style="margin-top:12px;">正在读取事件库…</p>
+      <div id="eventQuickMsg" aria-live="polite"></div>
       <div id="eventList"></div>
 
       <section class="event-detail" id="eventDetail" style="display:none;" aria-label="事件详情与复核" tabindex="-1">
@@ -891,7 +992,7 @@
     <p>选择场景，点击“运行分析”。需要关联传感器数据或对比不同策略时，打开“高级设置”。</p>
     <p class="banner warn">模拟模式根据文件名演示流程，不能判断画面是否存在风险。使用云端模型时，素材会发送至配置的服务商。</p>
     <h3>3. 复核与导出</h3>
-    <p>在“Agent 过程”查看调用记录，在“事件复核”确认或驳回条目。“分析报告”支持下载 Markdown 和 JSON。</p>
+    <p>在“分析过程”查看调用记录，在“事件复核”确认、改类型或驳回条目。“分析报告”支持下载 Markdown 和 JSON。</p>
     <p>点击“最近分析”可恢复最近一份本地报告。试用样例来自项目自带的合成图片。</p>
   </div>
   <div class="dialog-foot"><button class="primary" data-close>知道了</button></div>
@@ -901,6 +1002,7 @@
 const state = {
   file: null, report: null, live: false, versions: [],
   events: [], selectedEvent: null, bbox: null, bboxNatural: null,
+  queueCount: null, eventsLoaded: false, eventsError: '', reviewBusy: '',
   bboxFrame: '', bboxDrawing: false, bboxStart: null, bboxCorrection: null, bboxLoadToken: 0,
 };
 
@@ -967,7 +1069,7 @@ async function api(url, options = {}) {
 /* 导航、输入和运行状态 */
 const pages = {
   result: ['分析工作台', $('pageSub').textContent],
-  trace: ['分析工作台', '按执行顺序查看各个 Agent 的判断、工具调用与分歧。'],
+  trace: ['分析工作台', '按执行顺序查看各分析步骤的判断、工具调用与分歧。'],
   report: ['分析工作台', '预览分析报告，导出 Markdown 或 JSON，也可以生成示意推演。'],
   events: ['安全管理', '筛选历史事件，复核原始判断并记录现场处置。'],
   inventory: ['安全管理', '登记试剂的名称、危害类别和存放位置，查看相容性提醒。'],
@@ -1046,6 +1148,9 @@ function clearReport() {
   state.report=null;
   state.bboxLoadToken++;
   for (const id of ['resultBanner','risks','twinBox','fbResult','bboxResult','fbOriginal']) $(id).replaceChildren();
+  $('resultSummary').hidden=true;
+  $('resultTechnical').hidden=true;
+  $('resultTechnicalBody').replaceChildren();
   $('traces').innerHTML='<p class="empty">请先在“场景分析”中运行一次分析。</p>';
   $('reportText').textContent='暂无报告。请先运行分析，或在“场景分析”中打开最近分析。';
   $('fbNote').value='';
@@ -1082,10 +1187,7 @@ function finishReport(data){
   setStatus(data.mode === 'mock' ? '模拟结果' : '已完成',data.mode === 'mock' ? 'mock' : 'done');
   const ms=Number(data.duration_ms);
   if(Number.isFinite(ms)) $('mMs').innerHTML=ms>=1000 ? (ms/1000).toFixed(1)+'<small>秒</small>' : ms+'<small>ms</small>';
-  const label=document.createElement('div');
-  label.className='report-label';
-  label.textContent='样本 ' + data.sample_id + (data.generated_at?'  ·  '+data.generated_at:'');
-  $('resultBanner').prepend(label);
+  renderDutyOverview();
 }
 function openReport(data) {
   resetFileSelection();
@@ -1226,6 +1328,7 @@ function renderEnv(backend, live) {
     pill.textContent = '离线演示模式';
     $('envKv').innerHTML = '<dt>模式</dt><dd>离线演示（未连接后端）</dd><dt>说明</dt><dd>运行 <code>python src/main.py serve</code> 后刷新，即可使用真实分析</dd>';
     $('envTip').textContent = '当前为离线演示：点击「运行分析」只会展示内置示例流程。';
+    renderDutyOverview();
     return;
   }
   if (backend.mode === 'api') {
@@ -1241,6 +1344,27 @@ function renderEnv(backend, live) {
     `<dt>模式</dt><dd>${esc(backend.mode === 'api' ? '真实模型 API' : '模拟模式')}</dd>` +
     `<dt>接口地址</dt><dd>${esc(backend.base_url)}</dd>` +
     `<dt>模型</dt><dd>${esc(backend.model)}</dd>`;
+  renderDutyOverview();
+}
+
+function renderDutyOverview() {
+  let pending = state.queueCount;
+  let alerts = null;
+  if (state.eventsLoaded) {
+    alerts = state.events.filter(event => event.severity === 'high' || event.severity === 'uncertain' || event.status === 'uncertain' || event.finding?.needs_human_review).length;
+  } else if (state.report) {
+    const findings = state.report.findings || [];
+    if (!state.live) pending = reportReviewCount(state.report);
+    alerts = findings.filter(f => f.severity === 'high' || f.severity === 'uncertain' || f.status === 'uncertain' || f.needs_human_review).length;
+  }
+  $('dutyPending').textContent = pending == null ? '—' : String(pending);
+  $('dutyAlerts').textContent = alerts == null ? '—' : String(alerts);
+  $('dutyPendingNote').textContent = state.eventsError ? '队列暂不可用，请稍后刷新'
+    : !state.live ? (state.report ? '离线演示，不会写入复核记录' : '启动服务后读取复核队列')
+    : pending == null ? '正在读取复核队列' : pending ? '这些记录需要值班人员判断' : '待复核已清空';
+  $('dutyAlertNote').textContent = alerts == null ? '高风险与证据不足' : alerts ? '优先核对高风险与证据不足' : '当前没有需关注告警';
+  $('dutySystem').textContent = state.live ? '在线' : '离线';
+  $('dutySystemNote').textContent = state.live ? (state.real ? '真实模型已配置，结果仍需复核' : '模拟模式，结果仅供演示') : '可浏览界面，复核写回不可用';
 }
 
 const setPill = (id, text) => { $(id).textContent = text; };
@@ -1397,7 +1521,7 @@ function selectTab(tab) {
   switchPage(tab);
   if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
   if (tab.dataset.panel === 'settings' && state.live) loadSettings();
-  if (tab.dataset.panel === 'events' && state.live) loadEvents();
+  if (tab.dataset.panel === 'events') loadEvents();
   if (tab.dataset.panel === 'bbox' && state.live) loadBboxSource();
 }
 
@@ -1445,8 +1569,17 @@ function closeEventDetail(restoreFocus = true) {
 }
 
 async function loadEvents() {
-  if (!state.live) return;
+  if (!state.live) {
+    state.events = [];
+    state.queueCount = null;
+    state.eventsLoaded = false;
+    $('eventSummary').textContent = '离线模式不能读取或写回复核记录。启动本地服务后，这里会显示待办队列。';
+    renderEvents();
+    renderDutyOverview();
+    return;
+  }
   const request = ++eventListRequest;
+  state.eventsError = '';
   $('eventSummary').textContent = '正在读取事件库…';
   const params = new URLSearchParams();
   if ($('eventStatus').value) params.set('status', $('eventStatus').value);
@@ -1457,48 +1590,149 @@ async function loadEvents() {
   if (queueOnly && !queueEndpoint) params.set('review_queue', 'true');
   const endpoint = queueEndpoint ? '/api/events/review-queue' : '/api/events';
   try {
-    const data = await api(endpoint + (params.toString() ? '?' + params.toString() : ''));
+    let data;
+    try {
+      data = await api(endpoint + (params.toString() ? '?' + params.toString() : ''));
+    } catch (err) {
+      if (!queueEndpoint) throw err;
+      // 旧服务没有专用队列端点时，退回通用接口并按同一队列口径在前端过滤。
+      params.set('review_queue', 'true');
+      data = await api('/api/events?' + params.toString());
+      data.events = (data.events || []).filter(event => !event.reviewer && !['rejected', 'resolved'].includes(event.status));
+      data.count = data.events.length;
+      data.queue_count = data.queue_count ?? data.count;
+    }
     if (request !== eventListRequest) return;
     state.events = data.events || [];
+    state.eventsLoaded = true;
+    state.queueCount = Number.isFinite(Number(data.queue_count)) ? Number(data.queue_count)
+      : queueEndpoint || queueOnly ? Number(data.count ?? state.events.length) : state.queueCount;
     const detailOutsideFilter = state.selectedEvent && !state.events.some(event => event.event_id === state.selectedEvent.event_id);
     const countShown = data.count ?? state.events.length;
-    const queueCount = data.queue_count ?? (queueEndpoint ? countShown : '—');
+    const queueCount = state.queueCount ?? '—';
     $('eventSummary').textContent = `显示 ${countShown} 条事件，待复核队列 ${queueCount} 条。` +
       (detailOutsideFilter ? ' 当前事件已不在当前筛选结果中，仍为你保留详情。' : '');
-    if (!params.size && !queueOnly) {
-      const count=data.count ?? state.events.length;
-      $('eventPill').hidden=!count;
-      setPill('eventPill',String(count));
+    if (state.queueCount != null) {
+      $('eventPill').hidden=!state.queueCount;
+      $('eventPill').title='待复核事件';
+      setPill('eventPill',String(state.queueCount));
     }
     renderEvents();
+    renderDutyOverview();
   } catch (err) {
     if (request !== eventListRequest) return;
+    state.eventsError = err.message;
     $('eventSummary').textContent = '';
-    $('eventList').innerHTML = `<div class="banner err" role="alert">事件读取失败：${esc(err.message)}</div>`;
+    $('eventList').innerHTML = `<div class="banner err" role="alert">事件读取失败：${esc(err.message)}。仍可继续使用场景分析。</div>`;
+    renderDutyOverview();
   }
+}
+
+const REVIEW_REASON_LABELS = {
+  shelf_fastpath_incomplete_label_check: '可见区域的标签不完整，需要人工核对。',
+  low_confidence: '系统把握较低，需要人工确认。',
+  conflicting_evidence: '不同分析结果不一致，需要人工判断。',
+  missing_evidence: '关键证据不完整，需要补充核对。',
+};
+function eventNeedsReview(event) {
+  return !event.reviewer && !['rejected', 'resolved'].includes(event.status);
+}
+function eventReason(event) {
+  const finding = event.finding || {};
+  const explicit = event.review_reason || finding.human_review_prompt || finding.uncertainty;
+  if (explicit) return String(explicit).replace(/Agent/g, '模型');
+  const reasons = Array.isArray(event.review_reasons) ? event.review_reasons : [event.review_reasons || finding.human_review_reason];
+  const translated = reasons.map(reason => REVIEW_REASON_LABELS[reason] || '').filter(Boolean);
+  if (translated.length) return translated.join('；');
+  if (finding.disagreement) return String(finding.disagreement).replace(/Agent/g, '模型');
+  if (event.status === 'uncertain' || event.severity === 'uncertain') return '系统证据不足，需要人工确认真伪。';
+  return '这条记录尚未完成人工复核，请结合证据和现场情况判断。';
+}
+function eventEvidence(event) {
+  return event.finding?.evidence || event.evidence || '暂无文字证据，请打开对应识别结果核对画面。';
+}
+function eventSuggestion(event) {
+  return event.suggestion || event.finding?.recommendation || '请核对原始画面，并按现场安全规程处理。';
 }
 
 function renderEvents() {
   if (!state.events.length) {
-    $('eventList').innerHTML = '<p class="empty">没有符合条件的事件。运行一次分析后，这里会出现可复核记录。</p>';
+    const emptyText = !state.live ? '离线模式没有可写回的复核记录。'
+      : $('eventQueueOnly').checked ? '待复核已清空。可以切换“全部状态”查看历史记录。'
+      : '没有符合条件的事件。运行一次分析后，这里会出现可复核记录。';
+    $('eventList').innerHTML = `<p class="empty review-empty"><svg aria-hidden="true" class="ico"><use href="#ic-shield"/></svg><span>${emptyText}</span></p>`;
     return;
   }
-  const rows = state.events.map(event => `<tr>
-    <td>${esc(event.created_at || '—')}</td>
-    <td>${esc(event.sample_id)}<br><span style="color:var(--muted);font-size:11.5px;">${esc(event.report_id || '—')}</span></td>
-    <td>${esc(RISK_LABELS[event.risk_type] || event.risk_type)}</td>
-    <td><span class="badge ${['high', 'medium', 'low'].includes(event.severity) ? event.severity : 'uncertain'}">${esc(SEV_LABELS[event.severity] || event.severity)}</span></td>
-    <td>${statusBadge(event.status)}<br><span style="color:var(--muted);font-size:11.5px;">原结论：${esc(STATUS_LABELS[event.finding?.status] || event.finding?.status || '未记录')}</span></td>
-    <td>${esc(event.reviewer || '未复核')}</td>
-    <td><button class="ghost" type="button" data-event-open="${esc(event.event_id)}">详情</button></td>
-  </tr>`).join('');
-  $('eventList').innerHTML = `<div class="table-wrap" role="region" aria-label="安全事件列表" tabindex="0">
-    <table class="event-table">
-      <thead><tr><th>时间</th><th>样本 / 报告</th><th>风险类型</th><th>等级</th><th>复核状态</th><th>复核人</th><th></th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div>`;
+  const cards = state.events.map(event => {
+    const severity = ['high', 'medium', 'low'].includes(event.severity) ? event.severity : 'uncertain';
+    const location = event.finding?.location || '';
+    const needsReview = eventNeedsReview(event);
+    return `<article class="review-card ${severity}" aria-label="${esc(RISK_LABELS[event.risk_type] || '未知类型')}复核卡">
+      <div class="review-card-head">
+        <div><div class="review-card-title"><h3>${esc(RISK_LABELS[event.risk_type] || '未知类型')}</h3>
+          <span class="badge ${severity}">${esc(SEV_LABELS[event.severity] || '不确定')}</span>${statusBadge(event.status)}</div>
+          <p class="review-meta">样本 ${esc(event.sample_id || '—')} · ${esc(event.created_at || '时间未记录')}${location ? ' · ' + esc(location) : ''}</p></div>
+        ${needsReview ? '<span class="badge pending">等待值班处理</span>' : `<span class="badge resolved">${esc(event.reviewer || '已复核')}</span>`}
+      </div>
+      ${needsReview ? `<p class="review-reason"><b>为什么需要复核：</b>${esc(eventReason(event))}</p>` : ''}
+      <p class="review-evidence"><b>画面与证据：</b>${esc(eventEvidence(event))}</p>
+      <p class="review-advice"><b>处理建议：</b>${esc(eventSuggestion(event))}</p>
+      <div class="review-actions">
+        ${needsReview ? `<button class="secondary" type="button" data-review-action="confirm" data-review-for="${esc(event.event_id)}">确认成立</button>
+        <button class="ghost" type="button" data-review-action="reject" data-review-for="${esc(event.event_id)}">驳回误报</button>
+        <label class="type-action">改类型<select data-review-type data-review-for="${esc(event.event_id)}" aria-label="修改${esc(RISK_LABELS[event.risk_type] || '事件')}的类型">
+          <option value="">选择正确类型…</option>${Object.entries(RISK_LABELS).filter(([type]) => type !== 'unknown').map(([type,label]) => `<option value="${type}">${label}</option>`).join('')}
+        </select></label>` : ''}
+        <button class="ghost detail-action" type="button" data-event-open="${esc(event.event_id)}">查看详情</button>
+      </div>
+    </article>`;
+  }).join('');
+  $('eventList').innerHTML = `<div class="review-list" aria-label="安全事件复核列表">${cards}</div>`;
   document.querySelectorAll('[data-event-open]').forEach(button =>
     button.addEventListener('click', () => openEvent(button.dataset.eventOpen)));
+  document.querySelectorAll('[data-review-action]').forEach(button =>
+    button.addEventListener('click', () => quickReview(button.dataset.reviewFor, button.dataset.reviewAction, button)));
+  document.querySelectorAll('[data-review-type]').forEach(select =>
+    select.addEventListener('change', () => quickReview(select.dataset.reviewFor, 'change-type', select, select.value)));
+}
+
+async function quickReview(eventId, action, trigger, correctRiskType = '') {
+  if (state.reviewBusy || !state.live) return;
+  const reviewer = $('eventQuickReviewer').value.trim() || $('eventReviewer').value.trim();
+  if (!reviewer) {
+    $('eventQuickMsg').innerHTML = '<div class="banner err" role="alert">请先填写“值班复核人”，再使用一键复核。</div>';
+    $('eventQuickReviewer').focus();
+    if (trigger.matches('select')) trigger.value = '';
+    return;
+  }
+  if (action === 'change-type' && !correctRiskType) return;
+  const card = trigger.closest('.review-card');
+  state.reviewBusy = eventId;
+  card?.querySelectorAll('button,select').forEach(control => { control.disabled = true; });
+  trigger.setAttribute('aria-busy', 'true');
+  $('eventQuickMsg').innerHTML = '<div class="banner info" role="status">正在保存复核结果…</div>';
+  try {
+    const body = { reviewer, review_note: '' };
+    if (action === 'change-type') body.correct_risk_type = correctRiskType;
+    const data = await api('/api/events/' + encodeURIComponent(eventId) + '/' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (state.selectedEvent?.event_id === eventId) {
+      state.selectedEvent = data.event;
+      renderEventDetail();
+    }
+    const message = action === 'confirm' ? '已确认事件成立。' : action === 'reject' ? '已驳回这条误报。' : '已修改风险类型并保存复核。';
+    $('eventQuickMsg').innerHTML = `<div class="banner info" role="status">${message}复核人：${esc(reviewer)}。</div>`;
+    await loadEvents();
+  } catch (err) {
+    const prefix = action === 'change-type' ? '改类型未完成' : '复核未保存';
+    $('eventQuickMsg').innerHTML = `<div class="banner err" role="alert">${prefix}：${esc(err.message)}。记录未在本页确认，请重试或打开详情处理。</div>`;
+    if (trigger.matches('select')) trigger.value = '';
+  } finally {
+    state.reviewBusy = '';
+    trigger.removeAttribute('aria-busy');
+    if (card?.isConnected) card.querySelectorAll('button,select').forEach(control => { control.disabled = false; });
+  }
 }
 
 async function openEvent(eventId) {
@@ -1545,6 +1779,7 @@ function renderEventDetail() {
     <dt>报告原始结论</dt><dd>${esc(STATUS_LABELS[finding.status] || finding.status || '未记录')} · ${esc(SEV_LABELS[finding.severity] || finding.severity || '未记录')}</dd>
     <dt>事件复核状态</dt><dd>${statusBadge(event.status)}</dd>
     <dt>证据</dt><dd>${esc(finding.evidence || event.evidence || '—')}</dd>
+    <dt>复核原因</dt><dd>${esc(eventReason(event))}</dd>
     <dt>处理建议</dt><dd>${esc(finding.recommendation || '—')}</dd>
     <dt>不确定性</dt><dd>${esc(finding.uncertainty || '无')}</dd>
     <dt>规则 ID</dt><dd>${esc(finding.rule_id || (finding.rule_ids || []).join('、') || '—')}</dd>
@@ -1874,6 +2109,12 @@ function bindEvents() {
   $('eventQueueOnly').addEventListener('change', loadEvents);
   $('eventSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadEvents(); } });
   $('eventReviewForm').addEventListener('submit', submitEventReview);
+  $('dutyReviewBtn').addEventListener('click', () => {
+    $('eventQueueOnly').checked = true;
+    selectTab($('tab-events'));
+  });
+  $('eventQuickReviewer').addEventListener('input', () => { $('eventReviewer').value = $('eventQuickReviewer').value; });
+  $('eventReviewer').addEventListener('input', () => { $('eventQuickReviewer').value = $('eventReviewer').value; });
   $('eventAction').addEventListener('change', () => {
     $('eventResolutionField').style.display = $('eventAction').value === 'resolve' ? 'block' : 'none';
     $('eventResolution').required = $('eventAction').value === 'resolve';
@@ -2090,21 +2331,54 @@ async function runAnalysis() {
 }
 
 /* ---------------- 渲染结果 ---------------- */
+function reportReviewCount(data) {
+  const findings = data.findings || [];
+  const derived = findings.filter(f => f.needs_human_review || ['pending', 'uncertain'].includes(f.status)).length;
+  return Number.isFinite(Number(data.summary?.needs_human_review)) ? Number(data.summary.needs_human_review) : derived;
+}
+
+function renderResultSummary(data) {
+  const findings = data.findings || [];
+  const high = findings.filter(f => f.severity === 'high' && f.status !== 'rejected');
+  const reviewCount = reportReviewCount(data);
+  const priority = high[0] || findings.find(f => f.needs_human_review || ['pending', 'uncertain'].includes(f.status)) || findings[0];
+  const prefix = data.mode === 'mock' ? '演示：' : '';
+  let headline;
+  if (!findings.length) headline = '未识别到明确风险';
+  else if (high.length) headline = `发现 ${high.length} 项高风险，请优先处理`;
+  else if (reviewCount) headline = `发现 ${findings.length} 项线索，${reviewCount} 项需要复核`;
+  else headline = `发现 ${findings.length} 项安全线索`;
+  $('resultHeadline').textContent = prefix + headline;
+  $('resultAdvice').textContent = !findings.length ? '这不代表现场安全，请继续按日常巡检要求确认。'
+    : priority?.recommendation || '请结合原始画面和现场情况人工核对。';
+  $('resultFlags').innerHTML = `<span class="badge ${high.length ? 'high' : 'low'}">高风险 ${high.length}</span>` +
+    `<span class="badge ${reviewCount ? 'pending' : 'confirmed'}">待复核 ${reviewCount}</span>`;
+  $('resultSummary').className = 'result-summary' + (high.length ? ' urgent' : reviewCount ? ' attention' : '');
+  $('resultSummary').hidden = false;
+  $('mCalls').textContent = reviewCount;
+  $('resultTechnicalBody').innerHTML = `<dt>样本</dt><dd>${esc(data.sample_id || '—')}</dd>
+    <dt>报告</dt><dd>${esc(data.report_id || '旧报告')}</dd>
+    <dt>策略版本</dt><dd>${esc(data.strategy_version || '—')}</dd>
+    <dt>处理帧数</dt><dd>${esc(data.frame_count || 1)}</dd>
+    <dt>模型调用</dt><dd>${esc(data.model_calls ?? '—')} 次</dd>
+    <dt>生成时间</dt><dd>${esc(data.generated_at || '—')}</dd>`;
+  $('resultTechnical').hidden = false;
+}
+
 function renderReport(data) {
   const summary = data.summary || {};
   $('mRisk').textContent = summary.total ?? (data.findings || []).length;
-  $('mCalls').textContent = data.model_calls ?? '—';
   $('mMs').textContent = data.duration_ms ?? '—';
+  renderResultSummary(data);
 
   const banner = $('resultBanner');
   const conflictNote = summary.conflict_count
     ? `<div class="banner warn"><b>Agent 意见分歧 ${summary.conflict_count} 处</b>：风险分析 Agent 与证据复核 Agent 结论不一致，
         已按保守原则仲裁并记录，详见下方「Agent 意见冲突与仲裁」。</div>` : '';
   if (data.mode === 'mock') {
-    banner.innerHTML = `<div class="banner warn" role="status">${data.strategy_version==='offline'?'当前显示固定样例':'当前按文件名模拟分析'}，<b>不能作为真实识别结论。</b></div>` + conflictNote;
+    banner.innerHTML = `<div class="banner warn" role="status">${data.strategy_version==='offline'?'当前显示固定样例':'当前按文件名模拟分析'}，<b>不能用于现场安全判断。</b></div>` + conflictNote;
   } else {
-    banner.innerHTML = `<div class="banner info" role="status">真实模型结果：策略版本 <b>${esc(data.strategy_version)}</b>，
-      处理 ${data.frame_count || 1} 帧，模型调用 ${data.model_calls ?? '—'} 次，耗时 ${data.duration_ms ?? '—'} ms。仍须人工复核。</div>`
+    banner.innerHTML = `<div class="banner info" role="status">分析已完成，处理 ${data.frame_count || 1} 帧。<b>结果仍需人工复核。</b></div>`
       + conflictNote;
   }
 
@@ -2239,13 +2513,13 @@ function renderRisk(f, i) {
       <span class="badge ${stCls}">${esc(STATUS_LABELS[st] || st)}</span>
       ${f.needs_human_review ? '<span class="badge high">优先复核</span>' : ''}</h3>
     <dl>
-      <dt>置信度</dt><dd>${f.confidence != null && Number.isFinite(+f.confidence) ? Math.round(+f.confidence*100)+'%' : '—'}</dd>
+      <dt>系统把握</dt><dd>${f.confidence != null && Number.isFinite(+f.confidence) ? Math.round(+f.confidence*100)+'%' : '—'}</dd>
       <dt>位置</dt><dd>${esc(f.location)}${f.time_range && f.time_range !== 'unknown' ? ' · ' + esc(f.time_range) : ''}</dd>
       ${f.temporal_note ? `<dt>时间维度</dt><dd>${esc(f.temporal_note)}</dd>` : ''}
       <dt>证据</dt><dd>${esc(f.evidence)}</dd>
       <dt>建议</dt><dd>${esc(f.recommendation)}</dd>
       ${f.uncertainty && st!=='simulated' ? `<dt>不确定性</dt><dd>${esc(f.uncertainty)}</dd>` : ''}
-      ${f.disagreement ? `<dt>Agent 分歧</dt><dd>${esc(f.disagreement)}</dd>` : ''}
+      ${f.disagreement ? `<dt>模型意见不一致</dt><dd>${esc(f.disagreement.replace(/Agent/g, '模型'))}</dd>` : ''}
     </dl>
     ${shelfAudit ? `<details class="banner warn shelf-audit" open>
       <summary>证据详情 · Shelf 快通道审计与人审提示</summary>
@@ -2299,6 +2573,9 @@ async function submitFeedback() {
   if (!state.report) { $('fbResult').innerHTML = '<div class="banner err">请先运行一次分析。</div>'; return; }
 
   if (!$('fbNote').value.trim()) { $('fbNote').focus(); $('fbResult').textContent='请填写纠错说明。'; return; }
+  // r790：纠错是自进化的依据，必须留名（以前这里没传 reviewer，日志里是空）。
+  const reviewer = (prompt('请填写纠错/复核人姓名（会写进自进化依据）：', '') || '').trim();
+  if (!reviewer) { $('fbResult').textContent = '未填写纠错人，已取消。'; return; }
   const btn = $('fbBtn');
   btn.disabled = true; btn.textContent = '生成中…';
   try {
@@ -2310,7 +2587,8 @@ async function submitFeedback() {
         original_risk_type: $('fbOriginal').value,
         correct_risk_type: $('fbCorrect').value,
         correct_severity: $('fbSeverity').value,
-        note: $('fbNote').value
+        note: $('fbNote').value,
+        reviewer
       })
     });
     const data = await res.json();
@@ -2349,6 +2627,7 @@ async function refreshVersions() {
     const res = await fetch('/api/versions');
     const data = await res.json();
     state.versions = data.versions || [];
+    state.versionDetails = data.details || [];
     state.currentVersion = data.current;
     setPill('versionPill', '策略版本 ' + (data.current || '—'));
     renderVersions();
@@ -2358,15 +2637,28 @@ async function refreshVersions() {
 function renderVersions() {
   const box = $('versions');
   if (!state.versions.length) { box.innerHTML = '<p class="empty">暂无版本记录。</p>'; return; }
+  const byVersion = new Map((state.versionDetails || []).map(d => [d.version, d]));
   box.innerHTML = state.versions.map(v => {
     const cur = v === state.currentVersion;
+    const d = byVersion.get(v) || {};
+    const gate = d.gate_accepted === true ? '已过闸门'
+      : d.gate_accepted === false ? '闸门拒绝'
+      : (d.status === 'active' || d.status === 'superseded' || d.status === 'retired') ? '历史版本' : '未评测';
+    const actions = [];
+    if (!cur) {
+      if (d.can_promote) actions.push(`<button class="ghost" data-promote="${esc(v)}">晋升为当前策略</button>`);
+      else actions.push('<span class="hint">不可晋升（未过闸门）</span>');
+      if (d.can_rollback) actions.push(`<button class="ghost" data-rollback="${esc(v)}">回滚到此版本</button>`);
+    }
     return `<div class="ver ${cur ? 'cur' : ''}">
-      <span>${esc(v)} ${cur ? '<span class="badge low">当前生效</span>' : '<span class="badge simulated">草案/历史</span>'}</span>
-      ${cur ? '' : `<button class="ghost" data-promote="${esc(v)}">切换到此版本</button>`}
+      <span>${esc(v)} ${cur ? '<span class="badge low">当前生效</span>' : `<span class="badge simulated">${esc(gate)}</span>`}${d.approved_by ? ` <span class="hint">审批：${esc(d.approved_by)}</span>` : ''}</span>
+      ${cur ? '' : `<span class="row" style="gap:6px;flex-wrap:wrap;">${actions.join(' ')}</span>`}
     </div>`;
   }).join('');
   box.querySelectorAll('[data-promote]').forEach(b =>
     b.addEventListener('click', () => promote(b.dataset.promote)));
+  box.querySelectorAll('[data-rollback]').forEach(b =>
+    b.addEventListener('click', () => rollback(b.dataset.rollback)));
 }
 
 async function promote(version) {
@@ -2383,6 +2675,22 @@ async function promote(version) {
     if (!data.ok) throw new Error(data.error || '切换失败');
     await refreshVersions();
     alert(`已切换到策略 ${version}（确认人：${reviewer}），下次分析将使用该版本。`);
+  } catch (err) { alert(err.message); }
+}
+
+async function rollback(version) {
+  if (!state.live) return;
+  const reviewer = (prompt(`回滚到历史版本 ${version}（配置+规则库快照一起回退）。\n请输入确认人姓名：`, '') || '').trim();
+  if (!reviewer) { alert('未填写确认人，已取消回滚。'); return; }
+  try {
+    const res = await fetch('/api/rollback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version, reviewer })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '回滚失败');
+    await refreshVersions();
+    alert(`已回滚到 ${version}（确认人：${reviewer}），配置与规则库已一起回退。`);
   } catch (err) { alert(err.message); }
 }
 

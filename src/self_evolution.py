@@ -458,7 +458,8 @@ def promote_strategy(
     2. 开发集闸门判定为 `accepted: false` 的草案不许晋升，除非显式 `force=True`，
        并在 change_log 里留下「人工豁免」记录。
     """
-    if not re.fullmatch(r"v\d+\.\d+", str(version)):
+    # 允许当前生效版带后缀（如 v0.9-rules-fast）；回滚到它必须能走通。
+    if not re.fullmatch(r"v\d+\.\d+(?:-[A-Za-z0-9._-]+)?", str(version)):
         raise ValueError("非法策略版本号")
     source = project_root / "versions" / f"strategy_{version}.json"
     if not source.exists():

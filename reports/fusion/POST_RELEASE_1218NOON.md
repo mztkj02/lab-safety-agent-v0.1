@@ -955,3 +955,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **21:40 lab-yolo 178GB清理（用户授权）**：逻辑删除161.35GB；**D盘实际空闲53.5→172.6GB（+119.1GB，硬链接共享块；逻辑≠实际）**；留raw9.67G+v12/v13 clean各2.69G+external/weights/expert小集约16.8G；src/tests零引用；仅作辅助预训练，非GT。`lab_yolo_cleanup_r786.*`。本轮仓库+大池实际释放~119.8GB（逻辑~162.1GB）。
 
 - **22:05 VLM主路盲评r787首基线**：Kimi K3.1 Pro直接风险判断，r785 71张盲评→**保守漏报21/31=67.7%**，auto-only13/23=56.5%；命中10；spill5/6、heat2/3好；reagent3/18、packaging0/5差。漏因：abstain8（保守算漏）、旧r746口径导致packaging0/5、多标签漏、reagent no过多。`vlm_mainpath_baseline_r787/`。下一步VLM v2新口径（r783碎玻璃器皿=partial packaging等）。
+
+- **21:35 GUI×自进化审计修补 r790**：修promote绕过统计闸门（无gate→不许晋升）、新增/api/rollback+GUI回滚、/api/versions加details（闸门/审批人/可晋升/可回滚）、反馈补reviewer、恢复高危提示文案；72+16 tests passed；报告gui_selfevolution_audit_r790.md。剩余DIY缺口：GUI无“跑开发集闸门”按钮、经验包/知识库/阈值/撤销未暴露。

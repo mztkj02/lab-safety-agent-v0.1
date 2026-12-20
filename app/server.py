@@ -28,6 +28,7 @@ if str(SRC_DIR) not in sys.path:
 from continuous_learning import CorrectionStore  # noqa: E402
 from evaluate import evaluate_run, load_costs, load_labels, load_predictions  # noqa: E402
 from events import EventStore, STATUSES, report_id_for_path  # noqa: E402
+from human_review_loop import HumanReviewLoop  # noqa: E402
 from lab_memory import HAZARD_CLASSES, LabInventory  # noqa: E402
 from llm import (  # noqa: E402
     describe_backend,
@@ -141,6 +142,7 @@ def create_app(project_root: Path | None = None) -> Flask:
     uploads_dir.mkdir(parents=True, exist_ok=True)
     event_store = EventStore(project_root / "reports" / "events.sqlite3")
     event_store.sync_reports(sessions_dir)
+    review_loop = HumanReviewLoop(event_store)
     app.config["EVENT_DB"] = str(event_store.path)
     app.config["PIPELINE_POOL"] = PipelinePool(
         max_size=int(os.getenv("SAFETY_PIPELINE_MAX_SIZE", "4")),
@@ -550,7 +552,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             limit = int(request.args.get("limit", "200"))
         except ValueError:
             return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
-        events = event_store.list_events(review_queue=True, limit=limit)
+        events = review_loop.list_pending(limit=limit)
         return jsonify({"ok": True, "events": events, "count": len(events)})
 
     @app.get("/api/events/<event_id>")
@@ -558,7 +560,16 @@ def create_app(project_root: Path | None = None) -> Flask:
         event = event_store.get_event(event_id)
         if event is None:
             return jsonify({"ok": False, "error": "找不到事件"}), 404
+        event["review_actions"] = review_loop.history(event_id)
         return jsonify({"ok": True, "event": event})
+
+    @app.get("/api/review-loop/feedback")
+    def api_review_loop_feedback():
+        try:
+            limit = int(request.args.get("limit", "1000"))
+        except ValueError:
+            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        return jsonify({"ok": True, **review_loop.feedback(limit=limit)})
 
     @app.post("/api/events/<event_id>/review")
     @app.post("/api/events/<event_id>/<action>")
@@ -568,18 +579,39 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
         action = action or str(data.get("action") or "confirm")
         try:
-            event = event_store.review_event(
-                event_id,
-                action,
-                data.get("reviewer") or data.get("approved_by") or "",
-                data.get("review_note") or data.get("note") or "",
-                data.get("resolution") or "",
+            reviewer = data.get("reviewer") or data.get("approved_by") or ""
+            note = data.get("review_note") or data.get("note") or ""
+            if action == "resolve":
+                result = {"event": event_store.review_event(
+                    event_id, action, reviewer, note, data.get("resolution") or "",
+                )}
+            else:
+                result = review_loop.submit(
+                    event_id, action, reviewer, note,
+                    risk_type=data.get("correct_risk_type") or data.get("risk_type"),
+                    risk_types=data.get("correct_risk_types") or data.get("risk_types"),
+                )
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        if not result or result["event"] is None:
+            return jsonify({"ok": False, "error": "找不到事件"}), 404
+        return jsonify({"ok": True, **result})
+
+    @app.post("/api/events/<event_id>/review/undo")
+    def api_event_review_undo(event_id: str):
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
+        try:
+            result = review_loop.undo(
+                event_id, data.get("reviewer") or data.get("approved_by") or "",
+                data.get("review_note") or data.get("note") or "", data.get("review_id") or "",
             )
         except ValueError as err:
             return jsonify({"ok": False, "error": str(err)}), 400
-        if event is None:
+        if not result or result["event"] is None:
             return jsonify({"ok": False, "error": "找不到事件"}), 404
-        return jsonify({"ok": True, "event": event})
+        return jsonify({"ok": True, **result})
 
     # ------------------------------------------------------------ YOLO 框选纠错
 
@@ -811,6 +843,21 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "ok": False,
                 "error": "晋升必须填写确认人姓名（reviewer / approved_by）",
             }), 400
+        # r790 修复：GUI「反馈纠错→确认并晋升」必须真过开发集统计闸门。
+        # 旧逻辑只在 accepted is False 时拦；纠错草案没有 dev_metrics 字段，
+        # 会被当成“没拒绝=可晋升”，直接绕过闸门。缺 accepted=true 一律不许晋升；
+        # 历史版本（包括带 -rules-fast 后缀的当前版）走 /api/rollback。
+        meta = _version_meta(version, _current_version())
+        if not meta.get("exists"):
+            return jsonify({"ok": False, "error": f"找不到策略版本: {version}"}), 404
+        if meta.get("gate_accepted") is not True:
+            return jsonify({
+                "ok": False,
+                "error": (
+                    f"{version} 未通过开发集统计闸门（accepted≠true），不能晋升。"
+                    "请先在同一开发集跑闸门；只是回到历史版本请用回滚。"
+                ),
+            }), 400
         try:
             target = promote_strategy(
                 project_root, version, approved_by=reviewer,
@@ -821,6 +868,38 @@ def create_app(project_root: Path | None = None) -> Flask:
         except ValueError as err:
             return jsonify({"ok": False, "error": str(err)}), 400
         return jsonify({"ok": True, "current": str(target), "version": version})
+
+    @app.post("/api/rollback")
+    def api_rollback():
+        """历史版本回滚（配置 + 规则库快照一起回退）；与晋升闸门分开。"""
+        data = request.get_json(silent=True) or {}
+        version = str(data.get("version") or "").strip()
+        if not version:
+            return jsonify({"ok": False, "error": "缺少 version"}), 400
+        if not re.fullmatch(r"v\d+\.\d+(?:-[A-Za-z0-9._-]+)?", version):
+            return jsonify({"ok": False, "error": "非法策略版本号"}), 400
+        reviewer = (data.get("reviewer") or "").strip()
+        if not reviewer or len(reviewer) > 50:
+            return jsonify({"ok": False, "error": "回滚必须填写确认人姓名"}), 400
+        meta = _version_meta(version, _current_version())
+        if not meta.get("exists"):
+            return jsonify({"ok": False, "error": f"找不到策略版本: {version}"}), 404
+        if not meta.get("can_rollback"):
+            return jsonify({
+                "ok": False,
+                "error": (
+                    f"{version} 是未生效草案/未过闸门/被拒版本，不能当回滚目标；"
+                    "只能回滚到曾经生效的历史版本。"
+                ),
+            }), 400
+        try:
+            from self_evolution import rollback_strategy  # noqa: PLC0415
+            target = rollback_strategy(project_root, version, approved_by=reviewer)
+        except FileNotFoundError as err:
+            return jsonify({"ok": False, "error": str(err)}), 404
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        return jsonify({"ok": True, "current": str(target), "version": version, "rollback": True})
 
     # ------------------------------------------------------------ 试剂登记表
     def _inventory():
@@ -876,10 +955,55 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": f"登记表里没有「{name}」"}), 404
         return jsonify(_inventory_payload())
 
+    def _current_version() -> str:
+        try:
+            return str(json.loads(current_strategy.read_text(encoding="utf-8")).get("version") or "")
+        except (OSError, json.JSONDecodeError):
+            return ""
+
+    def _version_meta(version: str, current: str) -> Dict[str, Any]:
+        """版本的真实状态：闸门/审批人/能否晋升/能否回滚（给 GUI 与 DIY 用）。"""
+        path = project_root / "versions" / f"strategy_{version}.json"
+        meta: Dict[str, Any] = {
+            "version": version, "exists": path.exists(), "current": version == current,
+            "status": "unknown", "gate_accepted": None, "approved_by": "",
+            "changes": [], "can_promote": False, "can_rollback": False,
+        }
+        if not path.exists():
+            return meta
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return meta
+        entries = [e for e in (data.get("change_log") or []) if isinstance(e, dict) and e.get("to") == version]
+        entry = entries[-1] if entries else {}
+        gate = entry.get("dev_metrics") or {}
+        accepted = gate.get("accepted") if isinstance(gate, dict) else None
+        status = str(entry.get("status") or "draft")
+        meta.update({
+            "status": status,
+            "gate_accepted": accepted,
+            "approved_by": str(entry.get("approved_by") or ""),
+            "changes": list(entry.get("changes") or []),
+        })
+        # 晋升：必须 accepted=true 且不是被闸门拒的草案；回滚：只允许曾生效历史版本。
+        meta["can_promote"] = bool(
+            version != current and accepted is True and status != "rejected_by_dev_gate"
+        )
+        meta["can_rollback"] = bool(
+            version != current and status in ("active", "superseded", "retired")
+            and accepted is not False
+        )
+        return meta
+
     @app.get("/api/versions")
     def api_versions():
-        current = json.loads(current_strategy.read_text(encoding="utf-8")).get("version")
-        return jsonify({"ok": True, "current": current, "versions": list_versions(project_root)})
+        current = _current_version()
+        versions = list_versions(project_root)
+        return jsonify({
+            "ok": True, "current": current, "versions": versions,
+            "details": [_version_meta(v, current) for v in versions],
+        })
 
     # ------------------------------------------------------------ 报告与评测
 
