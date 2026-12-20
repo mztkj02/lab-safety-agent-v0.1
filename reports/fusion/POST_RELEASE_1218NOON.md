@@ -923,3 +923,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
 - **holdout r781=61**（42 AI+19用户；yes4/partial19/no38；热源3/试剂18/spill1/packaging2）；gold总88（in-scope67）；human pending0；food/bulging abstain；NO-GO。
 
 - **19:05 独立bbox pilot r782**：holdout r781 15图；3路Kimi Code出**94框（71 container+23 heat_source，14 uncertain）**；Lead叠图核对基本贴合；`independent_bbox_pilot_r782/`（partA/B/C、merged、overlays、overlay_sheet1-3）；**AI预标注非GT/非验收**，待用户/人工确认；仍无独立mAP。
+
+- **19:08 partB两遍交叉检查**：原B vs B2各20框，IoU≥0.5匹配19/20，平均IoU0.926；034九罐9/9；`partB_crosscheck_r782.*`、`partB_boxes_b2.json`。仍AI草稿。
