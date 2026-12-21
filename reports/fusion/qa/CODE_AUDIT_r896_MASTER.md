@@ -1,10 +1,12 @@
 # CODE_AUDIT_r896 — lab-safety-agent 逐行代码审计总表
 
-- 日期：2026-12-21 22:00–23:05（Asia/Shanghai）｜lead 汇总。
+- 日期：2026-12-21 22:00–23:25（Asia/Shanghai）｜lead 汇总。｜**checkpoint commit `d8d31e7`**。
 - 用户 21:57 指示：准确率指标先不追，改为**逐行查代码**——找 bug、反人性的设计、该有却没有的功能。
 - **28 路独立审查（第一波 22 + 第三波补漏 6）**，provider=commandcode / model=deepseek/deepseek-v4.1-flash；每路只写自己的 `code_audit_r896_*.md/.json`，未改源码。
 - **覆盖**：第一波 `app/server.py` 5,946 行（4 段）+ `ui/index.html` 6,098 行（4 段）+ 47 个 `src` 模块 45,137 行 = 57,181 行；第三波 6 路补完 `src` 其余 44 个模块（约 16,602 行）。**两波合计 ≈73,800 行（快照），src/server/ui 无未审文件**；tests 未逐行审，只做相关回归。
 - 注：22:48 左右 DSH 崩过一次（用户已归档「工科导论」会话）；恢复后补完第三波并继续修复，数据未删。
+- **全量回归**：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **3585 passed, 2 skipped, 2 xfailed, 3 warnings in 135.23s (exit 0)**，原始输出 `full_pytest_r896.txt`。注意不要设 `PYTHONIOENCODING=utf-8` 跑全量（会让 `test_cli_mock_end_to_end` 的 gbk 子进程解码失败；这是测试环境问题，单跑不带该变量即 passed）。另：`pytest` 不带 `tests` 会误收集 `reports/.../ul_lga_pkg/tests` 的第三方测试并因 ultralytics 版本 AttributeError 中断（与产品代码无关）。
+- **Git**：已 commit `d8d31e7`（828 files，代码+测试+文档+qa 报告；未 push；3GB 的模型/数据未入库，仍在工作区）。
 
 ## 0. 结论
 

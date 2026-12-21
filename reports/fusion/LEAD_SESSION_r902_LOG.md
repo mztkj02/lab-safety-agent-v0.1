@@ -77,3 +77,11 @@
 - `UX_REAUDIT_r894.md`、`ux_reaudit_r894_findings.json`：61 张截图复扫。
 - 之前（同晚）：debounce、offline cacheguard、risk71 全量、qwen3-vl 56 全量、docs D01–09。
 - 旧会话归档保留（用户已归档「工科导论」）；**不要删**。
+
+## 23:20–23:30 收尾
+- ✅ **全量回归通过**：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **3585 passed, 2 skipped, 2 xfailed in 135.23s (exit 0)**；原始输出 `reports/fusion/qa/full_pytest_r896.txt`。
+  - 坑1：整仓 `pytest` 会误收 `reports/fusion/resident_optimizer/special_model/ul_lga_pkg/tests` 的第三方测试，因 ultralytics 版本缺 `IS_PYTHON_3_13` 在 collection 阶段中断——与产品代码无关，必须跑 `pytest tests`。
+  - 坑2：设 `PYTHONIOENCODING=utf-8` 跑全量会让 `tests/test_video_analyzer_r876.py::test_cli_mock_end_to_end`（子进程 text=True 用 gbk 解码）失败；不设该变量全绿。
+- ✅ **commit `d8d31e7`**：`r896: line-by-line audit (28 routes) + P0/P1 fixes; tests 3585 passed`（828 files；代码+测试+文档+qa 报告；未 push；3GB 模型/数据未入库仍在工作区）。
+- 最终交付：`CODE_AUDIT_r896_MASTER.md`（总表）+ 28 份 code_audit + 24 份 FIX/报告/原始 pytest + `UX_REAUDIT_r894.md`。所有旧数据/旧会话保留未删。
+- 尚未修（未开工 P1 等）：W3-SH-01..06、W3-LAB-03..10、W3-MISC-01..04、W3-EV-01..10、W3-BR-01、CT-01 预算门、FB-09 feedback_tuning 未接线、MR-01 model_roles 未接线、PF-03 明文 Key（用户接受的设计）、PIPE-01 上传独立 scope 后 UI 多帧告警不可达（设计权衡）、PREFS-01 webhook 未接线、UI1-01/02、UI4-18/UX-05 mock 文案矛盾、EV-09。详见总表。
