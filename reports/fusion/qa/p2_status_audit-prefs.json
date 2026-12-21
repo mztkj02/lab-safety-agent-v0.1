@@ -1,0 +1,118 @@
+[
+  {
+    "id": "FB-10",
+    "priority": "P2",
+    "status": "already_fixed",
+    "title": "preferences 缺 feedback_tuning_optin 默认项/白名单，update() 抛 KeyError，设置页无开关",
+    "reason": "前序 fix-fb09-backend 已为 feedback_tuning_optin 加了后端契约：src/preferences_r885.py:82-84（DEFAULTS 默认 False）、:88-89（_BOOL_KEYS 校验）、configs/ux_preferences.json:14,26（值 false 与 _notes）；load/update 不再 KeyError，/api/preferences 可设 true/false，feedback_tuning_r891.is_optin 只认显式布尔 true（accuracy_optin 不替代）。本轮复核未重复改。残余：ui/index.html 设置页仍无开关（ui 非本轮可写范围 → UI handoff，fix-fb09 报告已列 UI 卡片待续）。",
+    "test": "tests/test_fix_fb09_backend_r896.py（7 passed in 0.99s；含 preferences 默认键、/api/preferences 写 feedback_tuning_optin、accuracy_optin 不当 consent）；tests/test_prefs_cost_r885.py 通过（本轮 18 文件相关回归内）。",
+    "files": "src/preferences_r885.py:82-89; configs/ux_preferences.json:14,26"
+  },
+  {
+    "id": "PREFS-03",
+    "priority": "P2",
+    "status": "already_fixed",
+    "title": "同 track 告警 resolved 后再触发：旧 alert 被覆盖，_order 重复，alerts/summary 计数矛盾",
+    "reason": "前序 fix-prefs-r896 已改为：_alerts 按 alert_id 存、_order 存 alert_id；ingest_frame 只在与 key 相同的“未 resolved”告警里去重；tick/_manual/get_alert/alerts 全按 alert_id 取（src/alert_escalation.py:53-58,131-158,172-174,200-235）。复发后旧 ALERT-0001 仍可读且 status=resolved，alerts==[ALERT-0001, ALERT-0002]、summary=2、tick checked=2。本轮复核未改。",
+    "test": "tests/test_fix_prefs_r896.py::test_alert_recurrence_keeps_old_alert_and_unique_order（本轮通过）；tests/test_alert_escalation.py（含 dedup/summary/audit 等）通过。",
+    "files": "src/alert_escalation.py:131-158,172-174,200-235"
+  },
+  {
+    "id": "PREFS-04",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "默认告警通路无升级/复诵：AlertEscalationManager 只在不可达的 replay orchestrator，tick 无人调用，状态纯内存",
+    "reason": "本轮 p2-handoff-alerts-ledger 已闭环为默认主链端到端（lead 给全仓写权限，audit-prefs 唯一写者）：新增 src/alert_escalation_runtime.py 的 EscalationRuntime（RLock + 原子 JSON 落盘 <alerts_dir>/escalation.json，manager.export_state/restore_state），app/server.py create_app 按 ALERT_STATE_DIR/project reports/alerts_r884 懒建 runtime；/api/analyze 在报告写回、event import 之后，对 mainpath alert.alert_triggered 调 ingest_alert(alert,payload)（track_id=原告警 id，wired_into_default_pipeline=True、source_alert_id/source_report_id 留痕）并 tick；GET /api/alerts 与 GET /api/alerts/escalation 读取前 tick（事件页每 15s 轮询），POST /api/alerts/escalation/<id>/ack|resolve 带 reviewer；ack 后 tick 跳过不再提醒，resolve 需先 ack。阈值默认 first 30s / interval 30s / escalate 120s / max 3，可 SAFETY_ALERT_* env 调。提醒/升级在 notify_enabled=true 且 webhook 已配时复用 PREFS-01 AsyncNotifier 队列发摘要 webhook；未开启只在应用内告警组记录，不改原通知/风险。ui/index.html 的「事件复核」页新增「告警升级 / 值班确认」区（状态、提醒次数、升级/确认时间、ack/处置按钮）。边界：无独立 daemon 定时器，tick 由 analyze 完成、GET /api/alerts* 读取（事件页每 15s 轮询）触发；页面/请求全停时不会自动发提醒。",
+    "test": "新增 tests/test_p2_handoff_alerts_ledger_r896.py::test_default_path_alert_escalation_ack_stops_and_survives_restart（Flask test_client：第1帧无告警/escalation 0 → 第2帧 trigger → tick 多次 reminder→escalated → 同 project create_app 重启恢复 → ack 后 sleep 0.12s 不再新增 reminder → resolve→resolved；阈值 env 0.05/0.12/0.05s）。targeted 17 文件 205 passed in 25.14s；full suite 4255 passed, 2 skipped, 6 warnings in 177.53s (exit 0)。",
+    "owner": "closed by audit-prefs (lead granted full write)",
+    "fixed_round": "p2-handoff-alerts-ledger",
+    "handoff_closed": true,
+    "files": "src/alert_escalation_runtime.py (new); src/alert_escalation.py (export_state/restore_state + source fields); app/server.py (runtime closure, analyze hook, /api/alerts* routes); ui/index.html (panel-events cards + JS); tests/test_p2_handoff_alerts_ledger_r896.py (new)"
+  },
+  {
+    "id": "PREFS-06",
+    "priority": "P2",
+    "status": "already_fixed",
+    "title": "preferences.update/set 的读-改-写无锁：并发保存丢字段",
+    "reason": "前序 fix-prefs-r896 已加：同路径 threading.RLock + 临时目录跨进程锁文件（Windows msvcrt / POSIX flock），set/update/reset_defaults 的 load→改→save 全在 with _mutation_lock(target)（src/preferences_r885.py:108-183,430-465）。并发用慢 save 复现的用例现在两字段都保留。本轮复核未改。",
+    "test": "tests/test_fix_prefs_r896.py::test_preferences_concurrent_update_and_set_do_not_lose_fields（本轮通过）；tests/test_prefs_cost_r885.py 通过。",
+    "files": "src/preferences_r885.py:108-183,430-465"
+  },
+  {
+    "id": "PREFS-07",
+    "priority": "P2",
+    "status": "already_fixed",
+    "title": "偏好校验抛 ValueError/KeyError 而非 PreferenceError → /api/preferences 500",
+    "reason": "前序 fix-prefs-r896 已改：_as_webhook 包 urlparse 的 ValueError 为 PreferenceError；新增 UnknownPreferenceError(PreferenceError, KeyError) 供 get/set/update 未知键抛出（既让 server 现有 except PreferenceError 回 400，也兼容旧 KeyError 断言）。app/server.py 未动，现有 4904-4907 的 except 已能接住。本轮复核未改。",
+    "test": "tests/test_fix_prefs_r896.py::test_invalid_ipv6_webhook_raises_preference_error_and_does_not_write; ::test_unknown_pref_key_raises_preference_error_and_keeps_keyerror_compat（本轮通过）；tests/test_prefs_cost_r885.py 旧 KeyError 断言通过。",
+    "files": "src/preferences_r885.py:108-114,242-268,425-455"
+  },
+  {
+    "id": "PREFS-08",
+    "priority": "P2",
+    "status": "handoff",
+    "partial_fix": true,
+    "title": "事件 resolve 后还能再 confirm/reject：旧『处置记录』清不掉，详情页同时展示矛盾信息",
+    "reason": "本轮在可写范围做了部分修复：src/events.py:421-424 给 EventStore.review_event 加终态守卫——status=resolved 后再 confirm/reject 抛 ValueError（再补 resolve 仍允许）；新增红→绿 tests/test_p2_prefs_r896.py::test_event_store_review_resolved_is_terminal。但真实 UI 路径走 src/human_review_loop.py:532-574 的 submit（直接 UPDATE events，不走 EventStore.review_event），我按 lead 要求不改该 owner 文件，所以经 UI 对已 resolved 事件再 confirm/reject 仍会被允许，且 DB 里旧 resolution 仍残留（详情页读 get_event 会继续显示）。完整修：human_review_loop.submit 在 resolved 后拒绝 confirm/reject/change-types（提示先 undo），或在非 resolve 时清空 resolution；handoff 给 review owner。",
+    "test": "本轮 tests/test_p2_prefs_r896.py（6 passed，含 test_event_store_review_resolved_is_terminal）；完整 UI 回归待 human_review_loop 修后补。",
+    "files": "src/events.py:421-424; handoff: src/human_review_loop.py:532-574",
+    "owner": "audit-review（human_review_loop.py）"
+  },
+  {
+    "id": "PREFS-09",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "import_report/sync_reports 的 imported 把被复核保护跳过的行也算成导入成功",
+    "reason": "已修：src/events.py:305-333 取 executemany 的 cursor，`changed = cursor.rowcount`，返回实际 INSERT/UPDATE 行数（被 WHERE 复核守卫跳过的行不计）；sync_reports 用该返回值累加。实测：首次 import=1；review(reject) 后重导=0；部分复核的 2 行报告重导=1。",
+    "test": "tests/test_p2_prefs_r896.py::test_import_report_counts_only_rows_actually_changed; ::test_import_report_partial_change_count（新，修前 2 failed → 修后 2 passed）；tests/test_events.py 通过（含 import 幂等 1→1、sync 计数等）。",
+    "files": "src/events.py:305-333"
+  },
+  {
+    "id": "PREFS-10",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "IncidentService 与 RiskLedger 全仓零生产调用，无 API/UI 入口",
+    "reason": "本轮已闭环 producer→GET/UI 端到端：新增 src/analysis_observers_r896.py；app/server.py create_app 建 app.config['INCIDENT_SERVICE']=IncidentService(reports/incidents.sqlite3) 与 app.config['RISK_LEDGER']=RiskLedger(enabled=True, reports/risk_ledger.sqlite3)；/api/analyze 在报告 JSON 写回 + event_store.import_report 之后（只对新报告）调用 observe_after_analyze(payload,event_store,inc,ledger)：observe_incidents 取本 report_id 的 events（list_events(sample_id,1000) 再按 report_id 过滤，跳过 analysis_failed）逐条 event_store_observation→IncidentService.observe；observe_risk_ledger 对非 simulated/rejected 且有 instance_id/track_id 或 bbox 的 finding 生成 image evidence（fingerprint+summary+observed_at+bbox），container_id=report_id:instance_id（>128 hash），经新增 RiskLedger.merge_observation 保留 ledger_registered_facts、按 fingerprint 合并 evidence 后 put。异常均在 observer/server 内捕获并记日志，不影响 analyze 的 ok。GET /api/incidents?state=&limit=（只读列表+health）、GET /api/risk-ledger（只读 entries 含证据/last_decision）；ui 事件复核页新增「事件生命周期与风险台账」区展示记录。",
+    "test": "新增 tests/test_p2_handoff_alerts_ledger_r896.py::test_analyze_feeds_incidents_and_ledger_and_get_apis_show_records、::test_analyze_survives_broken_incident_observer、::test_risk_ledger_merge_observation_preserves_registered_facts；targeted 17 文件 205 passed in 25.14s；full suite 4255 passed, 2 skipped, 6 warnings in 177.53s (exit 0)。",
+    "owner": "closed by audit-prefs (lead granted full write)",
+    "fixed_round": "p2-handoff-alerts-ledger",
+    "handoff_closed": true,
+    "files": "src/analysis_observers_r896.py (new); src/risk_ledger.py merge_observation; app/server.py (config + analyze hook + GET routes); ui/index.html panel-events/JS; tests/test_p2_handoff_alerts_ledger_r896.py (new)"
+  },
+  {
+    "id": "PREFS-11",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "RiskLedger 连接默认 check_same_thread=True 且 put 无锁无事务：换线程就崩，并发 put 版本冲突",
+    "reason": "已修 src/risk_ledger.py：新增 self._lock=threading.RLock()，sqlite3.connect(timeout=10.0, check_same_thread=False) + PRAGMA busy_timeout=10000（:71-83）；put 在 BEGIN IMMEDIATE 内读 MAX(version) 并同事务写 history/current，异常 rollback（:140-185）；get/list_entries/rollback/delete/close 全部持锁（get/rollback 各有自己的读/写事务）。实测：跨线程 get/put 无 ProgrammingError；3 个实例 × 6 次并发 put 同一 container → version 1..18 连续、无 IntegrityError。",
+    "test": "tests/test_p2_prefs_r896.py::test_risk_ledger_can_be_used_from_another_thread; ::test_risk_ledger_concurrent_puts_keep_unique_versions（新，修前 2 failed → 修后 2 passed）；tests/test_risk_ledger.py 通过。",
+    "files": "src/risk_ledger.py:64-95,140-296"
+  },
+  {
+    "id": "PREFS-12",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "review-queue 遇合法 JSON 非对象行（123/[]/null）AttributeError 崩整条命令",
+    "reason": "已修：src/main.py:164-166 在 json.loads 后加 `if not isinstance(row, dict): continue`，合法非对象行与坏 JSON 一样跳过。实测 jsonl 含 1 个对象 + 123/[]/null/{broken → 正常显示 1 条且不崩。",
+    "test": "tests/test_p2_prefs_r896.py::test_review_queue_skips_valid_non_object_json_lines（新，修前 failed → 修后 passed）；tests/test_events.py 通过。",
+    "files": "src/main.py:164-166"
+  },
+  {
+    "id": "PREFS-13",
+    "priority": "P2",
+    "status": "handoff",
+    "title": "human_review gate 有两份实现：preferences 的 apply_human_review_gate/effective_debounce_frames 无生产调用，mainpath 另写一份",
+    "reason": "本轮不能改 src/mainpath_wiring_r884.py（别 owner）。preferences 的两个 helper 被 tests/test_prefs_cost_r885.py 16 处直接使用并导出公共 API，不能为了“去重”删掉；改 mainpath_wiring 去调用它/或删 mainpath 副本才是真修。故 handoff 给 mainpath_wiring owner（顺手统一到 prefs 的纯函数并加契约测试）。本轮未改。",
+    "test": "未修（handoff）；证据：mainpath_wiring_r884.py:299,434 仍为“对齐”注释 + 自实现；grep apply_human_review_gate|effective_debounce_frames 生产无调用。",
+    "owner": "mainpath_wiring_r884.py owner"
+  },
+  {
+    "id": "PREFS-14",
+    "priority": "P2",
+    "status": "handoff",
+    "title": "model_policy 偏好没有任何消费者/UI 输入，文档称由调度层解释，实际无人读",
+    "reason": "本轮不能改 dispatcher/model_roles/model_profiles/ui。单边在 preferences_r885.py 删 model_policy 会破坏 configs/ux_preferences.json 现有键、test_prefs_cost_r885 的 DEFAULTS 断言与 _notes；没有消费者代码也无法在本范围补上。handoff 给 model/调度 owner：让 dispatcher/roles 读 prefs['model_policy'] 并测试生效，或由 ui/config owner 一起下线该字段与注释。本轮未改。",
+    "test": "未修（handoff）；证据：全仓 grep model_policy 仅 preferences_r885.py（默认/校验）+ tests/test_prefs_cost_r885.py（本轮 18 文件回归通过）。",
+    "owner": "model_dispatcher/model_roles/model_profiles/ui owner"
+  }
+]

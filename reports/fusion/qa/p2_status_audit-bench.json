@@ -1,0 +1,260 @@
+{
+  "schema": "p2-status-audit-bench-r896-v1",
+  "auditor": "audit-bench",
+  "date": "2026-12-22",
+  "timezone": "Asia/Shanghai",
+  "triage": "reports/fusion/qa/P2_TRIAGE_r896.md ## audit-bench — 17 条",
+  "write_scope": [
+    "src/model_benchmark_r878.py",
+    "src/accuracy_estimator_r890.py",
+    "src/cost_tracker_r885.py",
+    "tests"
+  ],
+  "counts": {
+    "total": 17,
+    "already_fixed": 1,
+    "fixed": 16,
+    "wontfix": 0,
+    "handoff": 0
+  },
+  "handoff_notes": [],
+  "red_before": "tests/test_p2_bench_audit_bench_r896.py: 16 failed in 0.46s (修复前；CT-02 已在 CT-01 修复，单独以其 CT-01 回归为证)",
+  "green_after": "tests/test_p2_bench_audit_bench_r896.py: 16 passed in 0.14s",
+  "final_regression": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests/test_p2_bench_cli_mb09_r896.py tests/test_p2_bench_audit_bench_r896.py tests/test_fix_ct01_budget_r896.py tests/test_model_benchmark_r878.py tests/test_risk_benchmark_r887.py tests/test_accuracy_estimator_r890.py tests/test_prefs_cost_r885.py tests/test_ui_wave2_r892.py tests/test_profiles_wiring_r893.py tests/test_fix_server_r896.py tests/test_server_api.py tests/test_benchmark_streaming.py tests/test_fix_prefs01_r896.py tests/test_fix_prefs_r896.py tests/test_fix_mr01_r896.py -q",
+    "result": "316 passed, 2 skipped in 24.88s",
+    "exit_code": 0,
+    "raw_output": "reports/fusion/qa/p2_tests_audit-bench.txt"
+  },
+  "tests_changed": [
+    "tests/test_model_benchmark_r878.py (旧 pilot 6 次预期 -> 5 次，令断言符合修复后的行为)"
+  ],
+  "new_tests": [
+    "tests/test_p2_bench_audit_bench_r896.py",
+    "tests/test_p2_bench_cli_mb09_r896.py"
+  ],
+  "not_committed": true,
+  "items": [
+    {
+      "id": "MB-01",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "像素坐标最大分量落在 900–1000 被误判为 0–1000 归一化",
+      "location": "src/model_benchmark_r878.py:190-225",
+      "fix": "detect_coordinate_scale 的 900–1000 分支加双轴条件：仅当 x、y 轴最大值都 >=900 且 longest>1000 才判 norm_0_1000；[950,100,990,200] on 1920×1080 保持 pixel，[0,0,1000,1000] 仍判 norm。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb01_pixel_band_not_misread_as_norm_1000",
+      "residual": "大图里坐标全 <900 的 0–1000 归一化框仍无法与像素区分（算法上无判别证据）；本修复消除假阳性，保留 prompt 像素协议。"
+    },
+    {
+      "id": "MB-02",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "合法空框 {\"boxes\":[]} 被判 parse_ok=false，parse_rate 被拉低",
+      "location": "src/model_benchmark_r878.py:884-890",
+      "fix": "逐条 parse_ok 改为 bool(parsed['ok'])，parse_error 仅在 not parsed['ok'] 时取 raw_error；空 boxes 算合法解析。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb02_empty_boxes_is_valid_parse",
+      "residual": "parse_rate 统计的是 JSON/结构解析成功，不再暗示有检测到框。"
+    },
+    {
+      "id": "MB-03",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "SECURITY",
+      "title": "跨源 302 会转发 Authorization: Bearer（r883 仍存在）",
+      "location": "src/model_benchmark_r878.py:50-74,827-831",
+      "fix": "新增 _SameOriginRedirectHandler：scheme/host/netloc 变化直接 HTTPError 拒绝；_build_benchmark_opener 同时用于 use_proxy=False（ProxyHandler({})）与 use_proxy=True（默认代理）两种分支。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb03_cross_origin_redirect_is_blocked",
+      "residual": "同源 redirect 仍允许；未改 r883 原 r883 脚本副本，本文件 src 副本已修。"
+    },
+    {
+      "id": "MB-04",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "带 error 的响应即使含 usage 也被丢弃，费用估算退回默认 token",
+      "location": "src/model_benchmark_r878.py:951-962; src/risk_benchmark_r887.py:630-644",
+      "fix": "token 汇总改遍历全部 results/records（不限 ok）；仅跳过空/非 dict usage。成功样本统计（latency、accuracy）不变。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb04_error_response_usage_is_counted",
+      "residual": "若 provider 根本不回 usage，仍保持 n_with_usage 少计并如实标 note。"
+    },
+    {
+      "id": "MB-05",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "DESIGN",
+      "title": "run_with_pilot 把 pilot 图在全量里重跑，顶层 token 只算全量",
+      "location": "src/model_benchmark_r878.py:1112-1190",
+      "fix": "pilot 阶段 _capture 缓存每个 (path,prompt) 的响应；全量 _reuse_pilot 命中缓存直接返回、不再调用模型（按 (path,prompt) 匹配；缺失只对失败/异常重试）。真实调用次数 n=5 -> 5（原来 6）。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb05_pilot_response_is_reused_not_charged_twice；同时把旧 tests/test_model_benchmark_r878.py::test_run_with_pilot_then_full 的 6 次预期更新为 5",
+      "residual": "pilot 失败的响应没被 runner 保留为对象（raw exception 无法缓存），全量会再试该失败图；成功 pilot 一定是 5 次以内。"
+    },
+    {
+      "id": "MB-06",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "extract_json 命中第一个可解析对象就返回，示例块能冒充答案",
+      "location": "src/model_benchmark_r878.py:162-182; src/risk_benchmark_r887.py:205-222",
+      "fix": "整段 json 先试；失败后改为 reversed(_balanced_objects(raw)) 从后往前取第一个 schema 可解析的顶层 dict（最后出现的才像答案）。r887 同样改。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb06_last_json_object_wins",
+      "residual": "没有候选 schema 校验仍以可解析为准；值在数组里的对象不取（仅顶层 {...}）。"
+    },
+    {
+      "id": "MB-07",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "同一次评测 cost_estimate 用经验每图单价、台账用 token 单价，两个 est. 对不上",
+      "location": "src/model_benchmark_r878.py:545-603,997-1004",
+      "fix": "estimate_cost 增 tokens_measured 参数（默认 False 不破坏 plan 预估算）：实测有 usage 时用 cost_tracker 同一张 configs/model_prices_r885.json 的 token 单价（deepseek .2/.8）计算 USD；run_model_benchmark 传 tokens_measured=bool(n_with_usage)。实测 2000in+1000out：0.00045 -> 0.0012，和台账一致。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb07_measured_tokens_and_ledger_use_same_price",
+      "residual": "PRICE_TABLE 仍保留只用于无实测 token 的预跑 / plan 阶段经验价；若模型只有每图价没有 token 价，只能保留旧经验价并需补价格表。"
+    },
+    {
+      "id": "MB-08",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "DESIGN",
+      "title": "并发/滞后建议只用成功请求 latency，失败/超时耗时被排除",
+      "location": "src/model_benchmark_r878.py:929-994",
+      "fix": "新增 capacity_latencies=all_latencies（排除 budget_blocked 的 0 秒假耗时）；recommend_concurrency / alert_lag / per_frame_seconds / processing_fps 改用容量口径；latency 主统计保持成功样本（兼容既有契约）。结果新增 capacity_latency_source='all_attempts' 与 capacity_advice{failed_requests,mean_s,warning}。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb08_capacity_advice_includes_failed_attempts",
+      "residual": "hidden 公式（推荐档位）仍为原 recommend_concurrency；全部失败且没有 latency 时与旧一样退到默认建议。"
+    },
+    {
+      "id": "MB-09",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "MISSING",
+      "title": "pilot 校准后的预估在花完全量钱之后才生成，没有中途确认/停点",
+      "location": "src/model_benchmark_r878.py:1112-1195; scripts/model_benchmark_r878.py:163-236",
+      "fix": "run_with_pilot 新增 before_full(pre_est) 回调：pilot 结束、全量开始前先构造 pre_run_estimate（pilot 实测 avg latency）并调用回调；返回 False 只停 pilot 结果（stopped_before_full=True、pre_run_estimate 存在）。不传回调保持原行为。 CLI 收尾：scripts/model_benchmark_r878.py main 的 --pilot 传 before_full=_confirm_pilot_full；pilot 完成、全量任何请求前打印 _print_cost_block（用 pilot avg_latency 与 CLI --price-* 重算）并 sys.stdin.readline：仅 y/yes 继续，n/空行/EOF 返回 False；--max-cost-usd 复核；stopped_before_full 时明确打印已停在 pilot，仍按原逻辑 --json 落盘。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb09_before_full_callback_can_stop_after_pilot; tests/test_p2_bench_cli_mb09_r896.py (3 passed: stdin y/n/EOF)",
+      "residual": "CLI 已接，无 handoff。只确认交互路径；stdin 非 tty 且无输入（EOF）默认不跑全量（保守）。pilot 后的全量预估 token 仍用默认估算（只有 latency 用实测）；pilot 失败无 avg_latency 时回退初始 est。"
+    },
+    {
+      "id": "MB-10",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "非数值 latency_s 直接让整轮评测崩溃（r887 同处有保护）",
+      "location": "src/model_benchmark_r878.py:910-918",
+      "fix": "latency 转 float 改 try/except (TypeError, ValueError) 回退到 wall；非数值不再从 _one 逃到 ThreadPoolExecutor.map。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb10_non_numeric_latency_does_not_crash",
+      "residual": "如实测 wall 也被回退；符合 r887 的既有保护语义。"
+    },
+    {
+      "id": "MB-11",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "传入 gt 比 images 短时 zip 静默截断样本",
+      "location": "src/model_benchmark_r878.py:862-872",
+      "fix": "发任何请求前先 gt=list(gt) 并校验 len(gt)==len(images)，否则 ValueError；不再 zip 取短。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_mb11_gt_length_mismatch_raises_before_any_call",
+      "residual": "无。"
+    },
+    {
+      "id": "AE-01",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "关闭时写下的 not_enabled 标记在重新开启后仍被 load_estimate 返回，页面显示“未开启”",
+      "location": "src/accuracy_estimator_r890.py:836-863",
+      "fix": "load_estimate 读出的 dict 必须 optin is True、status != not_enabled；schema 存在时须等于 SCHEMA；否则 None。旧的最小 {optin:true,n_reviewed:3} 仍兼容，disabled_status 永远不再被当现结果。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_ae01_disabled_marker_never_returned_while_optin_on",
+      "residual": "未新增 generated_at 与 prefs.updated_at 的新鲜度比较；旧的、optin 为 true 的估算文件在 CLI off→on 后仍可被读（本次只修 not_enabled 标记）。"
+    },
+    {
+      "id": "AE-02",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "SQLite 读错误时返回/写入部分结果，describe_result 不提示 diagnostics.error",
+      "location": "src/accuracy_estimator_r890.py:783-823,886-905",
+      "fix": "estimate_accuracy 若 diagnostics.error：丢弃 records 用 compute_estimate([])（不展示部分比例）、status='error'/error/warning、不写文件（write_skipped=True；保留旧有效文件不用错误覆盖）、不 inspect_other；describe_result 对 status=error 优先输出“读取复核库失败，未生成准确率估算…”。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_ae02_sqlite_error_returns_error_not_partial_numbers（monkeypatch load_reviewed_records 返回 error）",
+      "residual": "真实 sqlite 锁库/损坏未再制造（测试用 monkeypatch diagnostics）；错误时旧估算文件保留（不删除），server 若走 load_estimate 仍可能读旧缓存。"
+    },
+    {
+      "id": "AE-03",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "describe_result 无论 ci.level 是多少都写死“95% CI”",
+      "location": "src/accuracy_estimator_r890.py:896-939",
+      "fix": "从 result['ci']['level']（默认 CI_LEVEL）生成 _ci_label，overall 与 per_type 两处都改用它；level=0.9 -> 90% CI；无法转数字时退回 'CI'。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_ae03_ci_label_uses_actual_level",
+      "residual": "无。"
+    },
+    {
+      "id": "CT-02",
+      "status": "already_fixed",
+      "priority": "P2",
+      "category": "DESIGN",
+      "title": "有未知单价调用时 exceeded 永远 False，预算门对未定价模型天然放行",
+      "location": "src/cost_tracker_r885.py:611-668; app/server.py:4668-4695",
+      "fix": "已在同线 CT-01 修复：check_budget 新增 can_proceed（not exceeded and complete）与 blocked_reason（exceeded|unknown_price）；server _ct01_gate 用 can_proceed 并在未知价时停止后续模型请求。未知价仍保留 exceeded=False（兼容旧测试），但预算门不再只看 exceeded。",
+      "test": "tests/test_fix_ct01_budget_r896.py::test_check_budget_can_proceed_false_after_unknown_price_call; 同文件 /api/analyze 与 benchmark 预算门测试（9 passed）",
+      "residual": "已有语义保留：unknown_cost_calls 计数准确；不知价的首个请求仍可能先发一次，下一请求停（见 CT-01 残余）。"
+    },
+    {
+      "id": "CT-03",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "合法 JSONL 但 token 字段非整型时 summary('all') 崩溃，累计花费面板 500",
+      "location": "src/cost_tracker_r885.py:388-447,582-608",
+      "fix": "新增 _ledger_token_count：接受 None/非负 int/整数值 float/纯数字字符串，拒绝 bool、负数、非整 float、非数字字符串；_add_to_bucket 验证失败抛 ValueError；summary('all') 逐行 try/except 跳过并计 invalid_records，by_model 不掺坏行。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_ct03_bad_token_types_in_ledger_do_not_crash_summary_all",
+      "residual": "read_ledger 本身仍返回所有合法 JSON dict（不改读层语义）；坏行只被汇总层跳过并标 invalid_records。"
+    },
+    {
+      "id": "CT-04",
+      "status": "fixed",
+      "priority": "P2",
+      "category": "BUG",
+      "title": "estimate_cost(prices={}) 忽略调用方显式空表，改读磁盘价格表",
+      "location": "src/cost_tracker_r885.py:310-340",
+      "fix": "仅 prices is None 才 load_price_table(prices_path)；任何显式 Mapping（含 {}）直接当表；非 Mapping 明确 TypeError。空表 -> price_known False / est_cost_usd None。",
+      "test": "tests/test_p2_bench_audit_bench_r896.py::test_ct04_explicit_empty_prices_means_unknown_not_disk_table",
+      "residual": "_looks_like_table 保留未用（无行为影响）；传 flat price row 作 prices 不做特殊识别（接口说明是价格表）。"
+    }
+  ],
+  "handoff_resolved": [
+    {
+      "item": "MB-09",
+      "date": "2026-12-22",
+      "note": "scripts/model_benchmark_r878.py --pilot 已接 before_full：pilot 后打印校准预估并经 sys.stdin 再确认，y/yes 才继续全量，n/空行/EOF 只停在 pilot（stdout 明确提示）。handoff 已清。"
+    }
+  ],
+  "cli_followup": {
+    "date": "2026-12-22",
+    "script": "scripts/model_benchmark_r878.py",
+    "test_file": "tests/test_p2_bench_cli_mb09_r896.py",
+    "red_before": "3 failed in 0.43s (y 仍 2 calls、n/EOF 也 2 calls；没有 stdin 二次确认)",
+    "green_after": "3 passed in 0.18s",
+    "cases": [
+      "stdin=y -> rc0, n=2 -> 2 calls",
+      "stdin=n -> rc0, 1 call only",
+      "stdin=EOF -> rc0, 1 call only (fail-closed)"
+    ],
+    "behavior": "_pilot_full_estimate 用 pilot 实测 avg_latency 与 CLI 价格参数重算全量预估；_confirm_pilot_full 在 before_full 打印校准价，sys.stdin.readline 仅 y/yes 继续，其余/EOF 返回 False；保留 --max-cost-usd 复核；停止时 print '已停在 pilot…' 并仍写 --json（如传）。",
+    "signature_change": "无：库 run_with_pilot(before_full=...) 已在 MB-09 初修加入；本轮只接 CLI，未再改库函数签名。",
+    "final_regression": "316 passed, 2 skipped in 24.88s (15 files; exit 0; py_compile exit 0)",
+    "raw_output": "reports/fusion/qa/p2_tests_audit-bench.txt"
+  },
+  "final_regression_note": "第一次 15 文件跑时 tests/test_fix_server_r896.py::test_concurrent_analyze_execution_buckets_do_not_mix 出现 PermissionError on os.replace（并发写同一 report.tmp；单跑 passed、重新整套 316 passed）；该 flaky 属 server/report 并发，本轮未改 server。",
+  "new_observations": [
+    {
+      "id": "CT01-FLAKE-01",
+      "owner": "server",
+      "test": "tests/test_fix_server_r896.py::test_concurrent_analyze_execution_buckets_do_not_mix",
+      "symptom": "PermissionError [WinError 32] on os.replace ...report.json.tmp -> report.json",
+      "note": "15-file regression intermittently fails (then passes standalone/retry). Two concurrent analyze requests both synchronize in the monkeypatched CostTracker.start_execution barrier introduced by CT-01; both had the identical microsecond stamp out_dir (e.g. 20261222_020737_936905_cost_demo_r893), so both threads write the same report.json.tmp. Suggest server owner make out_dir stamp unique (append uuid/counter) or retry/claim dir. This is a server-side flake outside current write scope.",
+      "final_run": "316 passed, 2 skipped in 24.88s"
+    }
+  ]
+}

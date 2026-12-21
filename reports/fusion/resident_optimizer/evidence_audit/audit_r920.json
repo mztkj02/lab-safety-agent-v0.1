@@ -1,0 +1,129 @@
+{
+  "audit": "evidence-audit-r920",
+  "generated_at": "2026-12-22T02:01:30+08:00",
+  "scope": {
+    "network_calls": 0,
+    "live_server_contacted": false,
+    "method": "temp projects/store only; fake pipeline pool; distinct frame bytes"
+  },
+  "source_sha256": {
+    "src/shadow_evidence_store.py": "912376d91764437449dcc6f0795bf397b97bff81dee233b3f408e6b5b2e6c97a",
+    "src/human_review_loop.py": "63e717c33ec769463ad2ecfbbe28d7441507d737b09b7c7caf59bac4a3de4b28",
+    "src/mainpath_wiring_r884.py": "aff900a1ae64eddc345375377e53a4714f6749d35e4de7295620a3d3b9b11b89",
+    "src/mainpath_orchestrator_r788.py": "df22b4097380395b1798fb56cacf8d44c5a3c3d374526381cd7d6617ff3376dc",
+    "src/alert_escalation.py": "3e0f852ef0c5bf5352d4494dc7a425578b24885c7cae1e70be110624bd2f66e2",
+    "app/server.py": "305d5b4c72fccf33256ac76941be7d029981c69334cec3dd115e018566c786ea",
+    "ui/index.html": "b68136c9f8626eea2ff1a5791b8eb9c739608b7b6ca622afe019dbe7397d5b28",
+    "configs/strategy_current.json": "f48d52be76c54a1ee6f8e0d72852ef21ff41e26b10bc687c165aa4cff00a4ee9",
+    "rules/lab_safety_rules.json": "0527839dfa6e15b1aea6733f18a5aa5751d80df84e38ce827d296973f57b6dff"
+  },
+  "git_head": "fc97d37",
+  "note": "HEAD fc97d37; verification is against the current working tree incl. late r896 P2 edits",
+  "EA07_fixed": {
+    "rollback_ok": false,
+    "rollback_error": "queue_read_failed:corrupt JSONL at line 0: Expecting value: line 1 column 1 (char 0)",
+    "ledger_bytes_unchanged": true,
+    "ledger_lines": 3,
+    "queue_events_unchanged": true,
+    "corrupt_queue_left_untouched": true,
+    "backup_dir_exists": false,
+    "backup_files": [],
+    "verify_ledger_after": true
+  },
+  "EA10_fixed": {
+    "http_status": 200,
+    "verify_ok": false,
+    "verify_error": "corrupt JSONL at line 1: Invalid control character at: line 1 column 837 (char 836)",
+    "verify_n_records": null,
+    "verify_read_only": true,
+    "ledger_bytes_unchanged": true,
+    "bytes_before_after": [
+      2537,
+      2537
+    ],
+    "ledger_lines_after": 2,
+    "quarantine_created_files": [],
+    "second_get_ok": false
+  },
+  "EA08_still_open": {
+    "tampered_served": {
+      "alert_id": "ALERT-8384ab2cb62f",
+      "risk_types": [
+        "forged_risk"
+      ],
+      "status": "confirmed_by_tamper",
+      "confirmed": true,
+      "auto_confirm": false,
+      "shadow_only": true
+    },
+    "verify_after_tamper": {
+      "ok": true,
+      "n_records": 2,
+      "errors": []
+    },
+    "ledger_alert": {
+      "alert_active": true,
+      "alert_id": "ALERT-8384ab2cb62f",
+      "alert_triggered": true,
+      "consecutive_auto_frames": 2,
+      "notification": null,
+      "required_frames": 2,
+      "shadow_only": true
+    },
+    "deleted_alert_row": {
+      "alerts_count": 0,
+      "verify_ok": true,
+      "n_records": 2
+    }
+  },
+  "EA09_still_open": {
+    "trigger_alert_id": "ALERT-65905a924ee7",
+    "rollback": {
+      "ok": true,
+      "kept": 1
+    },
+    "verify_after_rollback": {
+      "ok": true,
+      "n_records": 1
+    },
+    "alerts_after_rollback": 1,
+    "state_cam_x_after_rollback": {
+      "streak": 2,
+      "alert_active": true,
+      "active_alert_id": "ALERT-65905a924ee7",
+      "last_report_id": "20261222_020130_461161_shot",
+      "last_decision": "auto_candidate",
+      "last_ts": "2026-12-22T02:01:30+08:00",
+      "high_risk_immediate": false,
+      "last_frame_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e",
+      "streak_risk_types": [
+        "reagent_management"
+      ]
+    },
+    "new_frame_alert": {
+      "alert_active": true,
+      "alert_triggered": false,
+      "alert_id": "ALERT-65905a924ee7",
+      "consecutive_auto_frames": 3
+    },
+    "verify_after_new_frame": {
+      "ok": true,
+      "n_records": 2
+    }
+  },
+  "protected_state": {
+    "files": [
+      "src/shadow_evidence_store.py",
+      "src/human_review_loop.py",
+      "src/mainpath_wiring_r884.py",
+      "src/mainpath_orchestrator_r788.py",
+      "src/alert_escalation.py",
+      "app/server.py",
+      "ui/index.html",
+      "configs/strategy_current.json",
+      "rules/lab_safety_rules.json"
+    ],
+    "unchanged_during_script": true,
+    "changed": []
+  }
+}

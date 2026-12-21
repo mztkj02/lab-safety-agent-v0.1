@@ -1,0 +1,664 @@
+=== RED (before P2 fixes): tests/test_fusion_audit_r896.py ===
+command: .venv\Scripts\python.exe -m pytest tests\test_fusion_audit_r896.py -q -p no:cacheprovider
+......FFFFFFFFFFFFFFFF.F                                                 [100%]
+================================== FAILURES ===================================
+_________________ test_tw03_bom_report_is_loaded_not_rejected _________________
+
+report_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1648/test_tw03_bom_report_is_loaded0/bom_report.json')
+
+    def load_scene_from_report(report_path: Any) -> Scene:
+        """��һ�� ``*_report.json`` ���������ݳ�����
+    
+        ֻ�����ֶΣ�
+            sample_id / input_path / findings[{risk_type, severity, location,
+            confidence, time_range, status}]
+    
+        ȱʧ�ֶλᱻ��Ĭ��ֵ����¼�� ``Scene.meta["report_fields_missing"]``��
+        ��ȫû�� findings ʱ�� ``TwinReportError``��CLI ����˵����ó�������
+        """
+        path = Path(report_path)
+        if not path.is_file():
+            raise TwinReportError("�Ҳ��������ļ���%s" % path)
+        text, encoding = _read_text(path)
+        try:
+>           data = json.loads(text)
+                   ^^^^^^^^^^^^^^^^
+
+src\twin.py:698: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = '\ufeff{"sample_id": "demo_lab", "input_path": "data/dev/demo_lab.jpg", "scenario": "chemistry_lab", "mode": "mock", "...spill", "severity": "high", "location": "����/ͨ��", "confidence": 0.55, "time_range": "�� 1~3 ��", "status": "confirmed"}]}'
+cls = None, object_hook = None, parse_float = None, parse_int = None
+parse_constant = None, object_pairs_hook = None, kw = {}
+
+    def loads(s, *, cls=None, object_hook=None, parse_float=None,
+            parse_int=None, parse_constant=None, object_pairs_hook=None, **kw):
+        """Deserialize ``s`` (a ``str``, ``bytes`` or ``bytearray`` instance
+        containing a JSON document) to a Python object.
+    
+        ``object_hook`` is an optional function that will be called with the
+        result of any object literal decode (a ``dict``). The return value of
+        ``object_hook`` will be used instead of the ``dict``. This feature
+        can be used to implement custom decoders (e.g. JSON-RPC class hinting).
+    
+        ``object_pairs_hook`` is an optional function that will be called with the
+        result of any object literal decoded with an ordered list of pairs.  The
+        return value of ``object_pairs_hook`` will be used instead of the ``dict``.
+        This feature can be used to implement custom decoders.  If ``object_hook``
+        is also defined, the ``object_pairs_hook`` takes priority.
+    
+        ``parse_float``, if specified, will be called with the string
+        of every JSON float to be decoded. By default this is equivalent to
+        float(num_str). This can be used to use another datatype or parser
+        for JSON floats (e.g. decimal.Decimal).
+    
+        ``parse_int``, if specified, will be called with the string
+        of every JSON int to be decoded. By default this is equivalent to
+        int(num_str). This can be used to use another datatype or parser
+        for JSON integers (e.g. float).
+    
+        ``parse_constant``, if specified, will be called with one of the
+        following strings: -Infinity, Infinity, NaN.
+        This can be used to raise an exception if invalid JSON numbers
+        are encountered.
+    
+        To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+        kwarg; otherwise ``JSONDecoder`` is used.
+        """
+        if isinstance(s, str):
+            if s.startswith('\ufeff'):
+>               raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+                                      s, 0)
+E               json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)
+
+C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\json\__init__.py:335: JSONDecodeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1648/test_tw03_bom_report_is_loaded0')
+
+    def test_tw03_bom_report_is_loaded_not_rejected(tmp_path):
+        path = tmp_path / "bom_report.json"
+        path.write_text(json.dumps(twin.DEMO_REPORT, ensure_ascii=False), encoding="utf-8-sig")
+    
+>       scene = twin.load_scene_from_report(path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fusion_audit_r896.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+report_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1648/test_tw03_bom_report_is_loaded0/bom_report.json')
+
+    def load_scene_from_report(report_path: Any) -> Scene:
+        """��һ�� ``*_report.json`` ���������ݳ�����
+    
+        ֻ�����ֶΣ�
+            sample_id / input_path / findings[{risk_type, severity, location,
+            confidence, time_range, status}]
+    
+        ȱʧ�ֶλᱻ��Ĭ��ֵ����¼�� ``Scene.meta["report_fields_missing"]``��
+        ��ȫû�� findings ʱ�� ``TwinReportError``��CLI ����˵����ó�������
+        """
+        path = Path(report_path)
+        if not path.is_file():
+            raise TwinReportError("�Ҳ��������ļ���%s" % path)
+        text, encoding = _read_text(path)
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+>           raise TwinReportError("���治�ǺϷ� JSON��%s��%s��" % (path, exc)) from exc
+E           twin.TwinReportError: ���治�ǺϷ� JSON��C:\Users\25486\AppData\Local\Temp\pytest-of-25486\pytest-1648\test_tw03_bom_report_is_loaded0\bom_report.json��Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)��
+
+src\twin.py:700: TwinReportError
+____________ test_tw04_last_step_ends_exactly_at_duration[1.0-0.3] ____________
+
+duration = 1.0, dt = 0.3
+
+    @pytest.mark.parametrize(("duration", "dt"), [(1.0, 0.3), (1.1, 0.4), (8.0, 0.3)])
+    def test_tw04_last_step_ends_exactly_at_duration(duration, dt):
+        result = twin.simulate(twin.demo_scene(), duration_s=duration, dt=dt)
+    
+>       assert result.steps[-1].t == pytest.approx(duration, abs=1e-6)
+E       assert 0.9 == 1.0 �� 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 0.9
+E         Expected: 1.0 �� 1.0e-06
+
+tests\test_fusion_audit_r896.py:197: AssertionError
+____________ test_tw04_last_step_ends_exactly_at_duration[1.1-0.4] ____________
+
+duration = 1.1, dt = 0.4
+
+    @pytest.mark.parametrize(("duration", "dt"), [(1.0, 0.3), (1.1, 0.4), (8.0, 0.3)])
+    def test_tw04_last_step_ends_exactly_at_duration(duration, dt):
+        result = twin.simulate(twin.demo_scene(), duration_s=duration, dt=dt)
+    
+>       assert result.steps[-1].t == pytest.approx(duration, abs=1e-6)
+E       assert 1.2 == 1.1 �� 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 1.2
+E         Expected: 1.1 �� 1.0e-06
+
+tests\test_fusion_audit_r896.py:197: AssertionError
+____________ test_tw04_last_step_ends_exactly_at_duration[8.0-0.3] ____________
+
+duration = 8.0, dt = 0.3
+
+    @pytest.mark.parametrize(("duration", "dt"), [(1.0, 0.3), (1.1, 0.4), (8.0, 0.3)])
+    def test_tw04_last_step_ends_exactly_at_duration(duration, dt):
+        result = twin.simulate(twin.demo_scene(), duration_s=duration, dt=dt)
+    
+>       assert result.steps[-1].t == pytest.approx(duration, abs=1e-6)
+E       assert 8.1 == 8.0 �� 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 8.1
+E         Expected: 8.0 �� 1.0e-06
+
+tests\test_fusion_audit_r896.py:197: AssertionError
+_______ test_tw05_clipped_detour_reports_actual_offset_in_row_and_label _______
+
+    def test_tw05_clipped_detour_reports_actual_offset_in_row_and_label():
+        data = {
+            "sample_id": "tw05",
+            "input_path": "synthetic",
+            "findings": [{"risk_type": "spill", "location": "sink"}],
+        }
+        scene = twin._build_scene(data, "synthetic")
+        cf = twin.counterfactual(scene, duration_s=8.0, dt=0.1)
+        row = next(r for r in cf["rows"] if (r.get("intervention") or {}).get("type") == "detour")
+        result = twin.simulate(scene, duration_s=8.0, dt=0.1, intervention=row["intervention"])
+    
+        assert row["intervention"]["offset"] == 1.3
+>       assert row["applied_detour_m"] == pytest.approx([0.65])
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'applied_detour_m'
+
+tests\test_fusion_audit_r896.py:214: KeyError
+__________ test_bf01_count_norm_uses_distinct_sources_not_box_count ___________
+
+    def test_bf01_count_norm_uses_distinct_sources_not_box_count():
+        sources = {
+            "A": {"s": [
+                {"xyxy": [0, 0, 10, 10], "conf": 0.9, "label": "container"},
+                {"xyxy": [0, 0, 10, 10], "conf": 0.8, "label": "container"},
+            ]},
+            "B": {"s": []},
+        }
+        out = bf.fuse_wbf(sources, iou_thr=0.5, conf_type="avg", count_norm=True)
+        box = out["s"][0]
+    
+        assert box["n_sources"] == 1
+        assert box["source_counts"] == {"A": 2}
+>       assert box["count_norm_factor"] == pytest.approx(0.5)
+E       assert 1.0 == 0.5 �� 5.0e-07
+E         
+E         comparison failed
+E         Obtained: 1.0
+E         Expected: 0.5 �� 5.0e-07
+
+tests\test_fusion_audit_r896.py:233: AssertionError
+_________ test_bf02_expand_boxes_drops_boxes_clipped_to_negative_area _________
+
+    def test_bf02_expand_boxes_drops_boxes_clipped_to_negative_area():
+        out = bf.expand_boxes(
+            {"s": [{"xyxy": [200, 200, 220, 220], "conf": 0.9, "label": "container"}]},
+            0.0,
+            {"s": (100, 100)},
+        )
+>       assert out == {"s": []}
+E       AssertionError: assert {'s': [{'xyxy...'container'}]} == {'s': []}
+E         
+E         Differing items:
+E         {'s': [{'xyxy': [200.0, 200.0, 100.0, 100.0], 'conf': 0.9, 'label': 'container'}]} != {'s': []}
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:243: AssertionError
+___________ test_bf03_fuse_sources_rejects_unknown_method_like_fuse ___________
+
+    def test_bf03_fuse_sources_rejects_unknown_method_like_fuse():
+        preds = {"known": {"s": [{"xyxy": [0, 0, 10, 10], "conf": 0.9, "label": "container"}]}}
+        specs = [{"name": "known", "weight": 1.0, "enabled": True}]
+    
+>       with pytest.raises(ValueError, match="unsupported fusion method"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_fusion_audit_r896.py:250: Failed
+__________ test_bf04_concurrent_add_user_model_does_not_lose_updates __________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1648/test_bf04_concurrent_add_user_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000253A9628B00>
+
+    def test_bf04_concurrent_add_user_model_does_not_lose_updates(tmp_path, monkeypatch):
+        from concurrent.futures import ThreadPoolExecutor
+        import time
+    
+        cfg = tmp_path / "fusion_sources.json"
+        cfg.write_text(json.dumps({"sources": [], "user_models": []}), encoding="utf-8")
+        original = bf._load_raw_config
+    
+        def slow_load(path):
+            data = original(path)
+            time.sleep(0.03)
+            return data
+    
+        monkeypatch.setattr(bf, "_load_raw_config", slow_load)
+        names = ["concurrent_%02d" % i for i in range(12)]
+        with ThreadPoolExecutor(max_workers=12) as pool:
+>           list(pool.map(lambda name: bf.add_user_model(name, config_path=cfg), names))
+
+tests\test_fusion_audit_r896.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\concurrent\futures\_base.py:619: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\concurrent\futures\_base.py:317: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\concurrent\futures\thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fusion_audit_r896.py:272: in <lambda>
+    list(pool.map(lambda name: bf.add_user_model(name, config_path=cfg), names))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'concurrent_00', weights_paths = None, weight = 0.3, enabled = True
+tested = False, label = None, family = 'user', kind = 'local_weights'
+notes = None
+config_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1648/test_bf04_concurrent_add_user_0/fusion_sources.json')
+weights_path = None, extra = {}
+
+    def add_user_model(
+        name: str,
+        weights_paths: str | Sequence[str] | None = None,
+        *,
+        weight: float = DEFAULT_USER_WEIGHT,
+        enabled: bool = True,
+        tested: bool = False,
+        label: str | None = None,
+        family: str = "user",
+        kind: str = "local_weights",
+        notes: str | None = None,
+        config_path: str | os.PathLike[str] | None = None,
+        weights_path: str | None = None,
+        **extra: Any,
+    ) -> dict[str, Any]:
+        """Register a user-added visual model in ``configs/fusion_sources.json``.
+    
+        Defaults are intentionally conservative: ``weight=0.3``, ``enabled=True``,
+        ``tested=False``.  The model is written to the ``user_models`` array (not
+        ``sources``) and immediately joins the enabled source list used by
+        :func:`fuse_sources`; callers just need to pass its predictions.
+    
+        A name that collides with a built-in source is rejected.  Calling again
+        with an existing user model name updates that entry in place.
+        """
+        nm = str(name or "").strip()
+        if not nm:
+            raise ValueError("name must be a non-empty string")
+        p = _resolve(config_path if config_path is not None else DEFAULT_CONFIG_PATH)
+        raw = _load_raw_config(p)
+        builtin_names = {str(e.get("name")) for e in raw.get("sources", []) if isinstance(e, dict)}
+        if nm in builtin_names:
+            raise ValueError(f"{nm!r} is a built-in source; choose another name or edit the built-in entry")
+        paths = _as_path_list(weights_paths if weights_paths is not None else weights_path)
+        if weight is None:
+            weight = DEFAULT_USER_WEIGHT
+        entry: dict[str, Any] = {
+            k: v
+            for k, v in extra.items()
+            if k
+            not in {
+                "name",
+                "user_added",
+                "weight",
+                "enabled",
+                "tested",
+                "weights_paths",
+                "status",
+                "created_at",
+            }
+        }
+        now = _now_iso()
+        entry.update(
+            {
+                "name": nm,
+                "label": label or nm,
+                "family": family,
+                "kind": kind,
+                "weight": float(weight),
+                "enabled": bool(enabled),
+                "tested": bool(tested),
+                "tested_on_pilot15_ap50": None,
+                "notes": notes
+                if notes is not None
+                else "�û������Ӿ�ģ�ͣ��Զ������·�ںϣ���δ���⣬Ĭ��Ȩ�� 0.3��",
+                "weights_paths": paths,
+                "status": "untested",
+                "local": kind != "api",
+                "excluded": False,
+                "user_added": True,
+                # G4 (r840): the GUI/API decides "is this a user model" from
+                # source_type == "user" (or kind == "user").  Persist it with the
+                # config user model so it is not mislabelled as built-in.
+                "source_type": "user",
+                "created_at": now,
+                "updated_at": now,
+            }
+        )
+        user_models: list[dict[str, Any]] = [e for e in raw.get("user_models", []) if isinstance(e, dict)]
+        for i, existing in enumerate(user_models):
+            if str(existing.get("name") or existing.get("id") or "") == nm:
+                if existing.get("created_at"):
+                    entry["created_at"] = existing["created_at"]
+                user_models[i] = entry
+                break
+        else:
+            user_models.append(entry)
+        raw["user_models"] = user_models
+        raw["updated_at"] = now
+        raw.setdefault("schema_version", 1)
+        raw.setdefault("defaults", dict(DEFAULT_DEFAULTS))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+>       os.replace(tmp, p)
+E       PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\25486\\AppData\\Local\\Temp\\pytest-of-25486\\pytest-1648\\test_bf04_concurrent_add_user_0\\fusion_sources.json.tmp' -> 'C:\\Users\\25486\\AppData\\Local\\Temp\\pytest-of-25486\\pytest-1648\\test_bf04_concurrent_add_user_0\\fusion_sources.json'
+
+src\bbox_fusion.py:1054: PermissionError
+_____ test_bf05_false_strings_are_false_for_enabled_tested_excluded_local _____
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1648/test_bf05_false_strings_are_fa0')
+
+    def test_bf05_false_strings_are_false_for_enabled_tested_excluded_local(tmp_path):
+        entry = bf._normalise_entry(
+            {
+                "name": "x",
+                "enabled": "false",
+                "tested": "false",
+                "excluded": "true",
+                "local": "false",
+            },
+            origin="config",
+            default_weight=0.3,
+            user_added=False,
+        )
+>       assert entry["enabled"] is False
+E       assert True is False
+
+tests\test_fusion_audit_r896.py:292: AssertionError
+__________ test_bf06_expand_boxes_keeps_supported_bbox_alias_in_sync __________
+
+    def test_bf06_expand_boxes_keeps_supported_bbox_alias_in_sync():
+        out = bf.expand_boxes(
+            {"s": [{"bbox": [10, 10, 20, 20], "conf": 0.9, "label": "container"}]},
+            2.0,
+            {"s": (100, 100)},
+        )
+        box = out["s"][0]
+        assert box["xyxy"] == [8.0, 8.0, 22.0, 22.0]
+>       assert box["bbox"] == [8.0, 8.0, 22.0, 22.0]
+E       assert [10, 10, 20, 20] == [8.0, 8.0, 22.0, 22.0]
+E         
+E         At index 0 diff: 10 != 8.0
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:313: AssertionError
+________ test_tr02_ppe_bbox_overlap_does_not_trigger_other_zone_rules _________
+
+    def test_tr02_ppe_bbox_overlap_does_not_trigger_other_zone_rules():
+        config = _tracking_config(cooldown=0.0, dedup=0.0)
+        config["rules"]["persistent_ppe_missing"].update({"enabled": True, "min_confidence": 0.0})
+        config["zones"][0]["rules"] = ["persistent_ppe_missing", "restricted_area_entry"]
+        detection = {
+            "track_id": 1,
+            "class_name": "person",
+            # center y=-5 is outside [0,100]^2, but the box overlaps the zone top.
+            "bbox": [40, -20, 60, 10],
+            "confidence": 0.9,
+            "ppe_missing": ["goggles"],
+        }
+        engine = TrackingEngine(config=config, tracker=_FakeTracker([[detection]]))
+    
+        result = engine.update([], timestamp=0)
+    
+>       assert [event.event_type for event in result.events] == ["persistent_ppe_missing"]
+E       AssertionError: assert ['persistent_...d_area_entry'] == ['persistent_ppe_missing']
+E         
+E         Left contains one more item: 'restricted_area_entry'
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:332: AssertionError
+___________ test_tr03_rule_min_confidence_below_global_is_reachable ___________
+
+    def test_tr03_rule_min_confidence_below_global_is_reachable():
+        config = _tracking_config(global_conf=0.5, rule_conf=0.2)
+        engine = TrackingEngine(config=config, tracker=_EchoTracker())
+    
+        result = engine.update([_det(confidence=0.3)], timestamp=0)
+    
+>       assert [event.event_type for event in result.events] == ["restricted_area_entry"]
+E       AssertionError: assert [] == ['restricted_area_entry']
+E         
+E         Right contains one more item: 'restricted_area_entry'
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:341: AssertionError
+________ test_tr04_out_of_range_timestamp_returns_unavailable[1e+300] _________
+
+timestamp = 1e+300
+
+    @pytest.mark.parametrize("timestamp", [1e300, 1e20, 1e12, float("inf")])
+    def test_tr04_out_of_range_timestamp_returns_unavailable(timestamp):
+        engine = TrackingEngine(config=_tracking_config(), tracker=_FakeTracker([]))
+    
+>       result = engine.update([], timestamp=timestamp)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fusion_audit_r896.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\tracking.py:741: in update
+    now, _ = _timestamp(timestamp)
+             ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 1e+300
+
+    def _timestamp(value: Union[str, datetime, int, float]) -> Tuple[float, str]:
+        if isinstance(value, bool):
+            raise ValueError("timestamp must not be bool")
+        if isinstance(value, datetime):
+            parsed = value
+        elif isinstance(value, (int, float)):
+            seconds = _finite_number(value, "timestamp")
+>           parsed = datetime.fromtimestamp(seconds, tz=timezone.utc)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           OverflowError: timestamp out of range for platform time_t
+
+src\tracking.py:83: OverflowError
+_________ test_tr04_out_of_range_timestamp_returns_unavailable[1e+20] _________
+
+timestamp = 1e+20
+
+    @pytest.mark.parametrize("timestamp", [1e300, 1e20, 1e12, float("inf")])
+    def test_tr04_out_of_range_timestamp_returns_unavailable(timestamp):
+        engine = TrackingEngine(config=_tracking_config(), tracker=_FakeTracker([]))
+    
+>       result = engine.update([], timestamp=timestamp)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fusion_audit_r896.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\tracking.py:741: in update
+    now, _ = _timestamp(timestamp)
+             ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 1e+20
+
+    def _timestamp(value: Union[str, datetime, int, float]) -> Tuple[float, str]:
+        if isinstance(value, bool):
+            raise ValueError("timestamp must not be bool")
+        if isinstance(value, datetime):
+            parsed = value
+        elif isinstance(value, (int, float)):
+            seconds = _finite_number(value, "timestamp")
+>           parsed = datetime.fromtimestamp(seconds, tz=timezone.utc)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           OverflowError: timestamp out of range for platform time_t
+
+src\tracking.py:83: OverflowError
+____ test_tr04_out_of_range_timestamp_returns_unavailable[1000000000000.0] ____
+
+timestamp = 1000000000000.0
+
+    @pytest.mark.parametrize("timestamp", [1e300, 1e20, 1e12, float("inf")])
+    def test_tr04_out_of_range_timestamp_returns_unavailable(timestamp):
+        engine = TrackingEngine(config=_tracking_config(), tracker=_FakeTracker([]))
+    
+>       result = engine.update([], timestamp=timestamp)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fusion_audit_r896.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\tracking.py:741: in update
+    now, _ = _timestamp(timestamp)
+             ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 1000000000000.0
+
+    def _timestamp(value: Union[str, datetime, int, float]) -> Tuple[float, str]:
+        if isinstance(value, bool):
+            raise ValueError("timestamp must not be bool")
+        if isinstance(value, datetime):
+            parsed = value
+        elif isinstance(value, (int, float)):
+            seconds = _finite_number(value, "timestamp")
+>           parsed = datetime.fromtimestamp(seconds, tz=timezone.utc)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           OSError: [Errno 22] Invalid argument
+
+src\tracking.py:83: OSError
+________________ test_tr05_tracking_config_with_utf8_bom_loads ________________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1648/test_tr05_tracking_config_with0')
+
+    def test_tr05_tracking_config_with_utf8_bom_loads(tmp_path):
+        import tracking
+    
+        path = tmp_path / "tracking_bom.json"
+        path.write_bytes(
+            b"\xef\xbb\xbf" + json.dumps(_tracking_config(), ensure_ascii=False).encode("utf-8")
+        )
+    
+>       config = tracking.load_tracking_config(path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_fusion_audit_r896.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\tracking.py:471: in load_tracking_config
+    payload = json.loads(config_path.read_text(encoding="utf-8"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = '\ufeff{"enabled": true, "classes": ["person"], "min_confidence": 0.35, "state_ttl_seconds": 2.0, "tracker": {"algorit...s": [{"name": "restricted", "polygon": [[0, 0], [100, 0], [100, 100], [0, 100]], "rules": ["restricted_area_entry"]}]}'
+cls = None, object_hook = None, parse_float = None, parse_int = None
+parse_constant = None, object_pairs_hook = None, kw = {}
+
+    def loads(s, *, cls=None, object_hook=None, parse_float=None,
+            parse_int=None, parse_constant=None, object_pairs_hook=None, **kw):
+        """Deserialize ``s`` (a ``str``, ``bytes`` or ``bytearray`` instance
+        containing a JSON document) to a Python object.
+    
+        ``object_hook`` is an optional function that will be called with the
+        result of any object literal decode (a ``dict``). The return value of
+        ``object_hook`` will be used instead of the ``dict``. This feature
+        can be used to implement custom decoders (e.g. JSON-RPC class hinting).
+    
+        ``object_pairs_hook`` is an optional function that will be called with the
+        result of any object literal decoded with an ordered list of pairs.  The
+        return value of ``object_pairs_hook`` will be used instead of the ``dict``.
+        This feature can be used to implement custom decoders.  If ``object_hook``
+        is also defined, the ``object_pairs_hook`` takes priority.
+    
+        ``parse_float``, if specified, will be called with the string
+        of every JSON float to be decoded. By default this is equivalent to
+        float(num_str). This can be used to use another datatype or parser
+        for JSON floats (e.g. decimal.Decimal).
+    
+        ``parse_int``, if specified, will be called with the string
+        of every JSON int to be decoded. By default this is equivalent to
+        int(num_str). This can be used to use another datatype or parser
+        for JSON integers (e.g. float).
+    
+        ``parse_constant``, if specified, will be called with one of the
+        following strings: -Infinity, Infinity, NaN.
+        This can be used to raise an exception if invalid JSON numbers
+        are encountered.
+    
+        To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+        kwarg; otherwise ``JSONDecoder`` is used.
+        """
+        if isinstance(s, str):
+            if s.startswith('\ufeff'):
+>               raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+                                      s, 0)
+E               json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)
+
+C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\json\__init__.py:335: JSONDecodeError
+=========================== short test summary info ===========================
+FAILED tests/test_fusion_audit_r896.py::test_tw03_bom_report_is_loaded_not_rejected
+FAILED tests/test_fusion_audit_r896.py::test_tw04_last_step_ends_exactly_at_duration[1.0-0.3]
+FAILED tests/test_fusion_audit_r896.py::test_tw04_last_step_ends_exactly_at_duration[1.1-0.4]
+FAILED tests/test_fusion_audit_r896.py::test_tw04_last_step_ends_exactly_at_duration[8.0-0.3]
+FAILED tests/test_fusion_audit_r896.py::test_tw05_clipped_detour_reports_actual_offset_in_row_and_label
+FAILED tests/test_fusion_audit_r896.py::test_bf01_count_norm_uses_distinct_sources_not_box_count
+FAILED tests/test_fusion_audit_r896.py::test_bf02_expand_boxes_drops_boxes_clipped_to_negative_area
+FAILED tests/test_fusion_audit_r896.py::test_bf03_fuse_sources_rejects_unknown_method_like_fuse
+FAILED tests/test_fusion_audit_r896.py::test_bf04_concurrent_add_user_model_does_not_lose_updates
+FAILED tests/test_fusion_audit_r896.py::test_bf05_false_strings_are_false_for_enabled_tested_excluded_local
+FAILED tests/test_fusion_audit_r896.py::test_bf06_expand_boxes_keeps_supported_bbox_alias_in_sync
+FAILED tests/test_fusion_audit_r896.py::test_tr02_ppe_bbox_overlap_does_not_trigger_other_zone_rules
+FAILED tests/test_fusion_audit_r896.py::test_tr03_rule_min_confidence_below_global_is_reachable
+FAILED tests/test_fusion_audit_r896.py::test_tr04_out_of_range_timestamp_returns_unavailable[1e+300]
+FAILED tests/test_fusion_audit_r896.py::test_tr04_out_of_range_timestamp_returns_unavailable[1e+20]
+FAILED tests/test_fusion_audit_r896.py::test_tr04_out_of_range_timestamp_returns_unavailable[1000000000000.0]
+FAILED tests/test_fusion_audit_r896.py::test_tr05_tracking_config_with_utf8_bom_loads
+17 failed, 7 passed in 3.00s
+
+=== GREEN (new regressions, after P2 fixes + wontfix guard updates): tests/test_fusion_audit_r896.py ===
+command: .venv\Scripts\python.exe -m pytest tests\test_fusion_audit_r896.py -q -p no:cacheprovider
+........................                                                 [100%]
+24 passed in 0.59s
+
+=== GREEN related set (10 files, includes new regressions): 172 passed ===
+command: .venv\Scripts\python.exe -m pytest tests\test_fusion_audit_r896.py tests\test_twin.py tests\test_tracking.py tests\test_bbox_fusion_r816.py tests\test_video_tracking.py tests\test_zone_registry.py tests\test_streaming.py tests\test_acceptance_runner.py tests\test_benchmark_streaming.py tests\test_risk_registry.py -q -p no:cacheprovider
+........................................................................ [ 41%]
+........................................................................ [ 83%]
+............................                                             [100%]
+172 passed in 3.92s
+
+=== GREEN remaining changed-module importers (3 files): 36 passed ===
+command: .venv\Scripts\python.exe -m pytest tests\test_bbox_expand_r844.py tests\test_gui_controls_r855.py tests\test_usermodel_flow_r839.py -q -p no:cacheprovider
+....................................                                     [100%]
+36 passed in 5.64s
+
+=== GREEN fusion API / gateway / profile consumers (6 files): 107 passed ===
+command: .venv\Scripts\python.exe -m pytest tests\test_gui_model_accuracy_r816.py tests\test_gui_refresh_r838.py tests\test_model_gateway_r816.py tests\test_profiles_gateway_p2_r896.py tests\test_profiles_security_r896.py tests\test_router_fallback_r839.py -q -p no:cacheprovider
+........................................................................ [ 67%]
+...................................                                      [100%]
+107 passed in 5.82s
+
+=== NOTE: unrelated extra file, NOT part of the 315 passed above ===
+tests/test_cleanroom_r864.py::test_expert_router_relative_weights_resolve_against_project_root fails because weights/expert_router/_r864_stub.pt is absent on this checkout (lab_yolo.py was concurrently modified by another owner); doesn't touch twin/tracking/bbox_fusion.
+

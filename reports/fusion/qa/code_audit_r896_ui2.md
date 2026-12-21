@@ -299,5 +299,7 @@
 ## 后记：fix-ui-logic-r896 之后的复核（22:53，非快照结论）
 
 - 本报告的 findings 均以上文快照（6098 行，SHA-256 `67B1…5ED2`）为准；随后 audit-ui-4 的 `fix-ui-logic-r896` 修改了 `ui/index.html`。
-- **UI2-01 已修（已读当前代码复核）**：当前 `ui/index.html` 6195 行 / SHA-256 `76DE64F00E5A601B41FC7B44BDFB517ABB7FBFACDB0779250A813558990DB9C2`；新增 `dutyAlertEvent`、`loadDutyAlertCount()`（2346-2369）与重写的 `renderDutyOverview()`（2371-2395），告警数改走独立 `/api/events?limit=100000` 并单独记 `dutyAlertsError`、失败保留旧值并标「可能过期」。**残余（P2 级）**：仍是前端拿 `limit=100000` 条近似全库计数，超过 10 万条会少算；audit-ui-4 已注明，建议后续按本报告 UI2-01 的修法加 server 端 SQL 聚合。
-- 其余 10 条（UI2-02…UI2-11）不在 `fix-ui-logic-r896` 的 9 条修复清单中；当前文件行号已因该次修复整体偏移（例如原 2344 起的总览函数现在 2371 起），引用需以当前文件重新定位后再修。本次未逐条重验它们是否仍存在。
+- **UI2-01 已修（fix-ui-logic 后当时复核）**：当时 `ui/index.html` 6195 行 / SHA-256 `76DE64F00E5A601B41FC7B44BDFB517ABB7FBFACDB0779250A813558990DB9C2`；新增 `dutyAlertEvent`、`loadDutyAlertCount()`（当时 2346-2369）与重写的 `renderDutyOverview()`（当时 2371-2395），告警数改走独立 `/api/events?limit=100000` 并单独记 `dutyAlertsError`、失败保留旧值并标「可能过期」。**残余（P2 级）**：仍是前端拿 `limit=100000` 条近似全库计数，超过 10 万条会少算；audit-ui-4 已注明，建议后续按本报告 UI2-01 的修法加 server 端 SQL 聚合。
+- **后续（02:15 后）**：`reports/fusion/qa/p2_status_audit-ui-1.json` 把 UI2-02…UI2-11 全部记为 `fixed`（各带修法与 `tests/test_p2_ui_r896.py` 用例）。我抽查当前 `ui/index.html`（6959 行，SHA-256 `E0CEBABDCD7B157D5E8E62E20B5972CF0D07FF6CA93AAA88A1D0670521EC558B`）可见 `settingsDirty`、`settingsBusy`、`aiOverviewSeq`、`fusionWeightText`、`fusion_user_model`、`audit_error` 及写成功后 `loadGatewayStatus(false)` 等修复落点。因此按 02:15 账本，本报告 11 条均已修（UI2-01 另见上）。
+- 行号说明：以上快照行号已随后续修复整体偏移（例如原 2344 起的总览函数现在 2456 起），引用当前文件需重新定位；我未复跑新增 UI 回归（audit-ui-1 报 `test_p2_ui_r896.py` 16 passed）。
+- 残余未清：UI2-01 的 `limit=100000` 前端近似计数仍在（当前 2465–2479 行），如需全库精确请接 server 端 SQL 聚合。

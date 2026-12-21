@@ -1,0 +1,86 @@
+[
+  {
+    "id": "LLM-05",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "complete_json / 多图直连不擦除异常中的密钥，且 llm.py 错文仍原样回显",
+    "reason": "已修（先红后修）。src/llm.py 新增 _scrub_error_text，OpenAI/Anthropic 的 HTTPError 响应体先按 self.api_key 擦除再拼 detail / 异常；退出重试的 last_err 也再擦一次。src/dispatcher_llm_r884.py 新增 _secret_values（settings key + 所有 backend resolve_api_key），complete_json 候选异常、_direct_multi_image 异常、_dispatch_vision_call 首错、candidates/plan_error 均在写入 routing_log/LLMCallError 前擦除。测试 4 条：两协议 _post 的 400/401 错误体含假 key 不出现在异常；适配器 complete_json 与多图路径的异常和 routing_summary/JSON 均无 key。",
+    "test": "tests/test_p2_llm_r896.py::test_openai_error_body_never_echoes_key; ::test_anthropic_error_body_never_echoes_key; ::test_adapter_complete_json_error_and_routing_log_redact_key; ::test_adapter_multi_image_error_and_routing_log_redact_key（修前 4 failed → 修后 4 passed）",
+    "files": "src/llm.py:189-197,843,1022; src/dispatcher_llm_r884.py:503-520,633-655,672-683,752-764,788-789,842-863"
+  },
+  {
+    "id": "LLM-06",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "跨源 302 重定向仍把 x-api-key / Authorization 转发给新 host",
+    "reason": "已修（先红后修）。src/llm.py 新增 _SameOriginRedirectHandler：只允许 scheme/host/port 相同；跨源 30x 抛 HTTPError（302 非 RETRYABLE，不重试）且不转发任何凭据。新增 _http_opener（内网自动无代理）与 _open_url（OpenAI 与 Anthropic 两条 _post 共用）；保留 _no_proxy_opener 旧契约（仅内网返回 opener，其它 None）避免改变 server 侧调用语义。回环双端口测试：OpenAI/Anthropic 跨源目标 0 命中、异常含“跨源重定向”；同源 302 仍可跟随并保留 Authorization。",
+    "test": "tests/test_p2_llm_r896.py::test_cross_origin_302_does_not_forward_credentials[openai]; ::...[anthropic]; ::test_same_origin_302_can_follow（2 跨源修前 failed → 修后 passed；同源守卫 passed）；既有 test_llm_retry.py / test_anthropic_support_r873.py 改挂 _open_url 后 passed",
+    "files": "src/llm.py:238-287,841-846,1018-1023; tests/test_llm_retry.py（urlopen monkeypatch → llm._open_url）; tests/test_anthropic_support_r873.py::_capture（同时挂 _open_url / _no_proxy_opener）"
+  },
+  {
+    "id": "LLM-07",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "失败/解析失败尝试的 token usage 丢失，花费只记成功的那次",
+    "reason": "已修并闭环（先红后修；上游 handoff 已由 audit-model 补齐后复测）。src/dispatcher_llm_r884.py 新增 _attempt_usage，_dispatch_vision_call 从 attempts[] 逐 attempt 累加 usage 并按模型逐条 _record_usage（没有 attempts usage 时仍回退读 res.usage）；complete_json 在 parse 前捕获 attempt_usage，解析失败/随后异常也进 attempt 与 usage_log，并在 log 写合计 usage。上游 src/model_dispatcher_r880.py:1067-1082 现已把每次 attempt 的 usage 复制进 attempts 摘要（含 parse/失败/空正文）；新增真实 r880 集成用例：首候选 JSON parse 失败 100/20 + 次候选成功 10/5 → total_tokens 135、usage_log 分列 m-bad 120 / m-good 15。",
+    "test": "tests/test_p2_llm_r896.py::test_dispatcher_llm_counts_failed_attempt_usage_from_attempts; ::test_complete_json_records_failed_parse_attempt_usage（修前 2 failed → 修后 2 passed）；::test_dispatcher_llm_records_real_r880_failed_attempt_usage（上游补齐后的真实链闭环，21 passed）",
+    "files": "src/dispatcher_llm_r884.py:404-414,621-655,780-887; src/model_dispatcher_r880.py:1067-1082（audit-model 已补 attempts[].usage）"
+  },
+  {
+    "id": "LLM-08",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "build_vision_llm(settings=...) 只看传入 settings 选协议，构造时却重读全局配置",
+    "reason": "已修（先红后修）。build_vision_llm 在 settings 非 None 时整份使用（dict copy），合并 kwargs 显式字段，按合并结果补协议默认值，再把 api_key/base_url/model/provider/image_format（及存在的 timeout/重试参数）显式传给构造器；不再只拿 settings 判协议后让 __init__ 重读全局配置。显式 settings 缺 key 时传空串（构造器以 is not None 判，不回退 ambient key）。同步扩 OpenAI/Anthropic 构造器 image_format 参数。测试 3 条覆盖 OpenAI/Anthropic 的 settings、kwargs 覆盖且断言 base/model/key/image_format。",
+    "test": "tests/test_p2_llm_r896.py::test_build_vision_llm_respects_supplied_settings; ::...supplied_anthropic_settings; ::test_build_vision_llm_kwargs_override_settings（修前 2 failed → 修后 3 passed）；既有 test_wiring_mainpath_r884::test_anthropic_provider_only_defaults_to_anthropic_endpoint 等通过",
+    "files": "src/llm.py:1089-1128,724-766,927-976"
+  },
+  {
+    "id": "LLM-09",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "显式 Anthropic 覆盖/位置参数仍走错协议地址",
+    "reason": "已修（先红后修）。OpenAICompatibleVisionLLM.__new__ 把位置参数按签名绑定后再判协议（含 image_format），base_url 命中 Anthropic 时返回 AnthropicVisionLLM。AnthropicVisionLLM.__init__ 在 settings 并非 Anthropic 配置时使用 ANTHROPIC_DEFAULT_BASE_URL / ANTHROPIC_DEFAULT_MODEL，不再把 OpenAI 的默认地址/模型套到 Messages 端点；显式 base_url/model 仍优先。测试 3 条：显式 provider=anthropic 无 base_url、直接构造 Anthropic、位置参数构造；messages_url 均 https://api.anthropic.com/v1/messages。",
+    "test": "tests/test_p2_llm_r896.py::test_explicit_anthropic_provider_without_base_url_uses_anthropic_default; ::test_direct_anthropic_client_ignores_openai_ambient_defaults; ::test_positional_openai_constructor_switches_to_anthropic（修前 3 failed → 修后 3 passed）",
+    "files": "src/llm.py:724-746,927-976,1089-1128"
+  },
+  {
+    "id": "LLM-10",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "get_llm 的 dispatcher 构造异常直接回 Mock，注释承诺的旧直连兜底未执行",
+    "reason": "已修（先红后修），并完成 02:35 安全复审回归（LLM-10 × LLM-04）：原 LLM-10 回退过宽，确实会把非法 policy 或 local_only 等受限策略带到不检查 policy 的旧直连（真漏洞）。现在 get_llm 在 force_mock 之后先读 SAFETY_MODEL_DISPATCH_POLICY 并 normalize_policy：非法值（如 local-only/local_olny）直接抛 ValueError，不调用 build_vision_llm，且即便 SAFETY_MODEL_DISPATCH=0 也拒绝。仅 effective_policy=auto 时保留旧直连 fallback（LLM-10 原契约：dispatcher 异常/None 才回退直连，直连也失败才 Mock）。local_only/api_only/local_first 下：dispatcher 构造异常原样抛出 fail-closed；无可用候选返回 MockLLM 并记原因；dispatcher 被关闭返回 MockLLM 并记原因，都不调用 build_vision_llm。LAST_LLM_FALLBACK_REASON 只记异常类型/策略名，不记可能含 key 的 message；server/UI 尚未展示（范围外）。",
+    "test": "tests/test_p2_llm_r896.py::test_get_llm_falls_back_to_direct_when_dispatcher_build_raises; ::test_get_llm_falls_back_to_direct_when_dispatcher_has_no_candidate; ::test_get_llm_still_mock_when_direct_fails（auto 原契约）；安全回归 12 case：::test_invalid_policy_never_falls_back_to_direct[local-only|local_olny]; ::test_invalid_policy_never_falls_back_even_when_dispatcher_is_disabled; ::test_restricted_policy_dispatcher_build_failure_is_fail_closed[local_only|api_only|local_first]; ::test_restricted_policy_no_candidate_does_not_fall_back_to_direct[...]; ::test_restricted_policy_with_dispatcher_disabled_is_fail_closed[...]。安全回归修前 12 failed / 21 passed in 4.41s → 修后 33 passed in 4.58s；相关+安全 22 文件 609 passed in 42.57s。",
+    "files": "src/llm.py:1133-1208（policy 门 :1156-1167，异常/无候选/关闭 fail-closed :1168-1208）"
+  },
+  {
+    "id": "PT-02",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "容错读取跳过坏条目，下一次任意保存会把它从磁盘静默删除",
+    "reason": "已修（先红后修）。load_store 新增 strict=False 参数：默认只读仍容错（坏条目跳过），strict=True 遇到任何被跳过的无效/重复条目抛 PromptTemplateError 且不写盘。save_user_template / delete_user_template / copy_builtin_to_user 三条写路径改为 load_store(strict=True)，报错信息含“拒绝写入以免静默丢失”。测试：构造 1 个有效 user + 1 个 text=null 坏条目，list 仍只返回有效项；save/delete/copy 三个写入口均抛 PromptTemplateError 且 store 字节/.bak 不变。",
+    "test": "tests/test_p2_llm_r896.py::test_read_tolerates_bad_entry_but_write_refuses_to_drop_it（修前 failed → 修后 passed）；既有 test_prompt_presets_r868.py 51 passed",
+    "files": "src/prompt_templates.py:245-300,523-524,549-550,590-591"
+  },
+  {
+    "id": "PT-03",
+    "priority": "P2",
+    "status": "fixed",
+    "title": "模板写入锁仅进程内 RLock，跨进程读改写会丢更新",
+    "reason": "已修（先红后修）。新增跨进程 _file_lock（同目录 <name>.lock；Windows msvcrt.LK_NBLCK / POSIX fcntl.flock，非阻塞轮询，10s 超时抛 PromptTemplateError）、_write_guard（RLock + 文件锁）以及严格载入。三条写路径 whole read-modify-write 在 _write_guard(p) 内执行。测试：两子进程同时读旧 store（在 load_store 后 sleep 0.6s 放大竞态）分别保存 P1/P2；修前一个子进程 os.replace PermissionError 或丢更新，修后两名字都在。*注：锁文件保留在同目录（不可在仍有竞态时安全删除）；该行为会多出一个 .lock 文件。",
+    "test": "tests/test_p2_llm_r896.py::test_two_processes_do_not_lose_template_writes（修前 failed → 修后 passed）；既有 test_prompt_presets_r868.py 51 passed",
+    "files": "src/prompt_templates.py:59-99,523-524,549-550,590-591"
+  },
+  {
+    "id": "PT-04",
+    "priority": "P2",
+    "status": "handoff",
+    "partial_fix": true,
+    "substatus": "pipeline_fixed_server_ui_pending",
+    "title": "用户模板保存/复制后永远不进入分析流水线，模板库是孤岛",
+    "reason": "pipeline 侧已真接线（本轮，先红后修）：src/prompt_templates.py 新增 resolve_analysis_template（仅 task=risk；validate_text 长度/控制字符上限 20000；feedback_tuning_r891.detect_injection 注入扫描，命中拒绝；返回 id/version/updated_at/sha256/chars/targets）。src/pipeline.py SafetyAnalysisPipeline 新增 template_id 与测试用 prompt_template_path（默认 project_root/configs/prompt_templates.json）；构造与每次 analyze 前重读（PipelinePool 复用实例也能看到编辑），只把模板正文写入 strategy.prompts.perception 和 baseline，analysis/review prompts、ablation、flags、风险规则/证据复核均保持原策略不变；报告 config.prompt_template 记 id/template_id/name/task/version/updated_at/hash/sha256/chars/targets/builtin（不重复存全文）。真实消费测试经 PerceptionAgent 确认传入 prompt 以模板全文开头。server/UI 尚未接：app/server.py 仍未接受 template_id、pipeline_wired 仍 False（audit-prefs/lead 保持本轮不写 server/ui），因此用户暂时还不能从 /api/analyze 选模板。server 接法：/api/analyze 可选 template_id 直接传 PIPELINE_POOL.analyze(..., template_id=tid)（会进 pipeline 构造 kwargs/缓存键）；未传或空=原策略；PromptTemplateError/TemplateNotFoundError（ValueError 子类）→400；不要把 prompt_template_path 暴露给请求。UI：列出 task=risk 模板、选择后传 template_id；server 接完后再把 pipeline_wired 改 True 并同步说明与既有 flag 测试。",
+    "test": "tests/test_p2_pt04_prompt_templates.py（6 条，修前 6 failed in 0.18s → 6 passed in 0.36s）：resolve provenance/targets；pipeline 只改 perception+baseline（analysis/review/flags 不变），PerceptionAgent 实际 prompt 以模板全文开头；未选模板原 prompt 不变且报告无 prompt_template；报告记 id/version/sha256/chars/targets；missing/bbox/注入模板拒绝；同实例模板编辑后下次 analyze 刷新。既有相关 7 文件 138 passed in 11.96s；25 文件 590 passed in 28.84s；audit-profiles DPAPI 迁移完成后复跑 27 文件 662 passed in 52.49s。",
+    "files": "src/prompt_templates.py:11-18,50,387-440; src/pipeline.py:13,60-74,117-138,150,337; tests/test_p2_pt04_prompt_templates.py",
+    "owner": "audit-server-4（/api/analyze template_id 透传 + pipeline_wired） + audit-ui-1（模板选择/文案）"
+  }
+]

@@ -1,0 +1,419 @@
+{
+  "audit": "evidence-audit-r910",
+  "generated_at": "2026-12-22T03:11:35+08:00",
+  "scope": {
+    "network_calls": 0,
+    "live_server_contacted": false,
+    "method": "create_app(tmp_path)+test_client+fake pipeline pool; distinct PNG bytes per frame",
+    "why": "r895 content_hash guard: identical bytes are intentionally deduped; r900 tests used identical PNG bytes and became stale"
+  },
+  "source_sha256": {
+    "src/mainpath_wiring_r884.py": "e3752e36d348481c13509f7e06a1e989bbb7c4e0a6bbb8696bb52c4f13be5f23",
+    "src/mainpath_orchestrator_r788.py": "df22b4097380395b1798fb56cacf8d44c5a3c3d374526381cd7d6617ff3376dc",
+    "src/alert_escalation.py": "cf46f991cecb4b1b82c9f6b9ccf1560db824b53ed5440a048ad8cbd1f89f7eac",
+    "src/shadow_evidence_store.py": "948a4efde3bf6b9917da4f13e8dc26fe8b93bca3695b89379b387cce4728e422",
+    "src/human_review_loop.py": "d87b01252a34af9428a1a764d5e5f2637d9b2985292a7111cc01c124d63cda81",
+    "app/server.py": "8afb2bc0cd7aac38208292ceb4381ac42fc48e2cb3250a08ae8f02ce390cebb1",
+    "ui/index.html": "c91a9f80e18ca6e97baaec9b22c51ca7696f410d1ea5bf6ff329187a5394878e",
+    "src/self_evolution.py": "d11479753627364a0c9ebe6890b9dc15090d94ff2121955b94b519cd7727264f",
+    "configs/strategy_current.json": "f48d52be76c54a1ee6f8e0d72852ef21ff41e26b10bc687c165aa4cff00a4ee9",
+    "rules/lab_safety_rules.json": "0527839dfa6e15b1aea6733f18a5aa5751d80df84e38ce827d296973f57b6dff"
+  },
+  "git_head": "fc97d37",
+  "positive_two_independent_frames": {
+    "frame1_alert": {
+      "alert_active": false,
+      "alert_triggered": false,
+      "alert_triggered_this_frame": false,
+      "alert_id": null,
+      "consecutive_auto_frames": 1,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": null,
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "8a931e3b68e79a5b0c9538fa49004e02443c4f1cfcc7fa10862fe182f9719a2f"
+    },
+    "frame2_alert": {
+      "alert_active": true,
+      "alert_triggered": true,
+      "alert_triggered_this_frame": true,
+      "alert_id": "ALERT-a56ce690bbe6",
+      "consecutive_auto_frames": 2,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": "pending_human_confirmation",
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e"
+    },
+    "frame1_ledger_ok": true,
+    "frame2_ledger_ok": true,
+    "ledger_links": [
+      {
+        "index": 0,
+        "record_type": "analysis_run_r884",
+        "prev_matches": true,
+        "hash_recomputes": true,
+        "record_hash": "744b196d1eeee1af81f92933437bcb563dc74e8ab7fe58e30e5a093893a3e957",
+        "alert": {
+          "alert_active": false,
+          "alert_id": null,
+          "alert_triggered": false,
+          "camera_id": "cam-x",
+          "consecutive_auto_frames": 1,
+          "notification": null,
+          "record_digest": "",
+          "required_frames": 2,
+          "risk_types": [
+            "reagent_management"
+          ],
+          "shadow_only": true
+        }
+      },
+      {
+        "index": 1,
+        "record_type": "analysis_run_r884",
+        "prev_matches": true,
+        "hash_recomputes": true,
+        "record_hash": "7d6cf68be8e5b02c4ea51f8d5530e71729fcc251801a3a2a439ff1b1aa6df1e6",
+        "alert": {
+          "alert_active": true,
+          "alert_id": "ALERT-a56ce690bbe6",
+          "alert_triggered": true,
+          "camera_id": "cam-x",
+          "consecutive_auto_frames": 2,
+          "notification": null,
+          "record_digest": "7a6e389d95404fc291df9f9d52fed62e47a739d847eed992c6c8e49d742157ec",
+          "required_frames": 2,
+          "risk_types": [
+            "reagent_management"
+          ],
+          "shadow_only": true
+        }
+      }
+    ],
+    "verify": {
+      "ok": true,
+      "n_records": 2,
+      "first_bad_index": null,
+      "errors": [],
+      "read_only": true,
+      "store_recovery": {
+        "bytes": 3624,
+        "torn_tail_recovered": false,
+        "valid_lines": 2
+      }
+    },
+    "alert_row": {
+      "alert_id": "ALERT-a56ce690bbe6",
+      "auto_confirm": false,
+      "camera_id": "cam-x",
+      "confirmed": false,
+      "confirmed_findings": 0,
+      "consecutive_auto_frames": 2,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e",
+      "created_at": "2026-12-22T03:11:36+08:00",
+      "high_risk_immediate": false,
+      "note": "r884 防抖告警候选：待人工确认，不自动确认；仅用户开启 notify_enabled 后异步发送摘要 webhook。",
+      "report_id": "20261222_031136_135316_shot",
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "schema": "alert-candidate-r884-v1",
+      "shadow_only": true,
+      "status": "pending_human_confirmation"
+    },
+    "alerts_count": 1,
+    "alert_id_matches_ledger": true
+  },
+  "r895_duplicate_content_guard": {
+    "same_bytes_frame1": {
+      "alert_active": false,
+      "alert_triggered": false,
+      "alert_triggered_this_frame": false,
+      "alert_id": null,
+      "consecutive_auto_frames": 1,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": null,
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "5158ccdeb93a5397fe14d70bede56d804ab76a2b3ccdaaea42506c913e02bbaa"
+    },
+    "same_bytes_frame2": {
+      "alert_active": false,
+      "alert_triggered": false,
+      "alert_triggered_this_frame": false,
+      "alert_id": null,
+      "consecutive_auto_frames": 1,
+      "required_frames": 2,
+      "alert_status": null,
+      "duplicate_frame": true,
+      "idempotent": false,
+      "counted": false,
+      "evidence_independent": false,
+      "content_hash": "5158ccdeb93a5397fe14d70bede56d804ab76a2b3ccdaaea42506c913e02bbaa"
+    },
+    "alerts_after_duplicate": 0,
+    "new_frame_after_duplicate": {
+      "alert_active": true,
+      "alert_triggered": true,
+      "alert_triggered_this_frame": true,
+      "alert_id": "ALERT-92844e7bab34",
+      "consecutive_auto_frames": 2,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": "pending_human_confirmation",
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "cc3b947aab9aec4799ff5de52eff945a97f76b16815ed229e0d200a05606737f"
+    },
+    "alerts_after_new_frame": 1
+  },
+  "EA-08_still_open": {
+    "original_row_fields": {
+      "alert_id": "ALERT-d1fa6937c0b0",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "status": "pending_human_confirmation",
+      "confirmed": false,
+      "auto_confirm": false,
+      "shadow_only": true,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e"
+    },
+    "tampered_served_fields": {
+      "alert_id": "ALERT-d1fa6937c0b0",
+      "risk_types": [
+        "forged_risk"
+      ],
+      "status": "confirmed_by_tamper",
+      "confirmed": true,
+      "auto_confirm": false,
+      "shadow_only": true,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e"
+    },
+    "verify_after_tamper": {
+      "ok": false,
+      "n_records": 2,
+      "errors": [
+        {
+          "detail": [
+            {
+              "detail": "ALERT-d1fa6937c0b0",
+              "error": "alert_digest_mismatch"
+            }
+          ],
+          "error": "alert_binding_failed"
+        }
+      ]
+    },
+    "ledger_trigger_alert": {
+      "alert_active": true,
+      "alert_id": "ALERT-d1fa6937c0b0",
+      "alert_triggered": true,
+      "camera_id": "cam-x",
+      "consecutive_auto_frames": 2,
+      "notification": null,
+      "record_digest": "98458c4ef383f49630ca1c2ac171e7f8d611d5cfcf3ec1d17fe7264d4ce6233c",
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "shadow_only": true
+    },
+    "ledger_trigger_hash": "e45c25189df9ec4aa3ce8c5b6c5f08fb9a93fb2aab7b0c47858016834a9ecc1e",
+    "delete_row": {
+      "alerts_count": 0,
+      "verify_ok": false,
+      "verify_n_records": 2
+    }
+  },
+  "EA-09_still_open": {
+    "trigger_alert_id": "ALERT-746d2c556405",
+    "rollback": {
+      "ok": true,
+      "kept": 1
+    },
+    "verify_after_rollback": {
+      "ok": true,
+      "n_records": 1
+    },
+    "alerts_after_rollback": 0,
+    "state_cam_x_after_rollback": {
+      "streak": 0,
+      "alert_active": false,
+      "active_alert_id": null,
+      "last_report_id": "",
+      "last_decision": "",
+      "last_ts": "2026-12-22T03:11:36+08:00",
+      "active_alert_digest": null,
+      "high_risk_immediate": false,
+      "last_frame_hash": "",
+      "streak_risk_types": []
+    },
+    "new_report_after_rollback": {
+      "report_id": "20261222_031136_677292_shot",
+      "ledger_index": 1,
+      "alert": {
+        "alert_active": false,
+        "alert_triggered": false,
+        "alert_triggered_this_frame": false,
+        "alert_id": null,
+        "consecutive_auto_frames": 1,
+        "required_frames": 2,
+        "risk_types": [
+          "reagent_management"
+        ],
+        "alert_status": null,
+        "duplicate_frame": false,
+        "idempotent": false,
+        "counted": true,
+        "evidence_independent": true,
+        "content_hash": "d831d846396c997551870e622b72d01e1989034379a51fdec4e9daac79188587"
+      }
+    },
+    "ledger_after_new_report": [
+      {
+        "index": 0,
+        "report_id": "20261222_031136_621884_shot",
+        "alert": {
+          "alert_active": false,
+          "alert_id": null,
+          "alert_triggered": false,
+          "camera_id": "cam-x",
+          "consecutive_auto_frames": 1,
+          "notification": null,
+          "record_digest": "",
+          "required_frames": 2,
+          "risk_types": [
+            "reagent_management"
+          ],
+          "shadow_only": true
+        }
+      },
+      {
+        "index": 1,
+        "report_id": "20261222_031136_677292_shot",
+        "alert": {
+          "alert_active": false,
+          "alert_id": null,
+          "alert_triggered": false,
+          "camera_id": "cam-x",
+          "consecutive_auto_frames": 1,
+          "notification": null,
+          "record_digest": "",
+          "required_frames": 2,
+          "risk_types": [
+            "reagent_management"
+          ],
+          "shadow_only": true
+        }
+      }
+    ],
+    "verify_after_new_report": {
+      "ok": true,
+      "n_records": 2
+    },
+    "alerts_after_new_report": 0
+  },
+  "EA-10_still_open": {
+    "http_status": 200,
+    "verify_ok": false,
+    "n_records": null,
+    "first_bad_index": null,
+    "errors": [
+      {
+        "detail": "corrupt JSONL at line 1: Invalid control character at: line 1 column 907 (char 906)",
+        "error": "ledger_read_failed"
+      }
+    ],
+    "read_only_flag": true,
+    "store_recovery": null,
+    "bytes_before_after": [
+      2682,
+      2682
+    ],
+    "lines_before_after": [
+      2,
+      2
+    ],
+    "get_mutated_ledger": false,
+    "quarantine_files": [],
+    "second_get": {
+      "ok": false,
+      "n_records": null,
+      "store_recovery": null
+    }
+  },
+  "r831_O01_now_fixed_by_r896_PIPE05": {
+    "first_four_triggered": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "first_four_streaks": [
+      1,
+      2,
+      1,
+      1
+    ],
+    "first_four_alert_candidate_is_none": [
+      true,
+      false,
+      true,
+      true
+    ],
+    "alerts_after_first_four": [
+      "ALERT-0001"
+    ],
+    "two_more_same_spill_triggered": [
+      false,
+      true
+    ],
+    "streaks_two_more_spill": [
+      1,
+      2
+    ],
+    "alerts_after": [
+      "ALERT-0001",
+      "ALERT-0002"
+    ],
+    "verify_ok": true
+  },
+  "protected_state": {
+    "files": [
+      "src/mainpath_wiring_r884.py",
+      "src/mainpath_orchestrator_r788.py",
+      "src/alert_escalation.py",
+      "src/shadow_evidence_store.py",
+      "src/human_review_loop.py",
+      "app/server.py",
+      "ui/index.html",
+      "src/self_evolution.py",
+      "configs/strategy_current.json",
+      "rules/lab_safety_rules.json"
+    ],
+    "unchanged": true,
+    "changed": []
+  }
+}

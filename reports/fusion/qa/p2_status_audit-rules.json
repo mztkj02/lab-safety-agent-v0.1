@@ -1,0 +1,350 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-rules",
+  "generated_at": "2026-12-22",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-rules (lines 349-362)",
+  "write_scope": [
+    "src/risk_rules.py",
+    "src/risk_policy_profile.py",
+    "tests/test_p2_rules_r896.py",
+    "tests/test_risk_rules.py",
+    "tests/test_p2_policy03_r896.py",
+    "tests/test_p2_policy03_final_r896.py"
+  ],
+  "summary": {
+    "total": 11,
+    "fixed": 9,
+    "already_fixed": 1,
+    "wontfix": 1,
+    "handoff": 0,
+    "P2_closed_in_this_round": 9,
+    "partial_handoff": 0
+  },
+  "evidence": {
+    "red_before_fix": "13 failed in 0.40s (tests/test_p2_rules_r896.py, first run outside source changes)",
+    "after_new_regressions": "13 passed in 0.23s",
+    "after_4_original_suites_plus_first_round_56_plus_p2_13": "459 passed in 3.35s",
+    "four_original_suites_now": "390 passed (was 391; one stale parametrization expecting reflection_only+visible bounded liquid to be rejected was moved to the new uncertain-conflict regression test)",
+    "broader_17_dependent_files": "394 passed in 7.51s",
+    "final_recheck_after_external_edits": "459 passed in 4.07s for the 4 risk suites + first-round 56 + P2 13. A later 17-file broader rerun (same list) got 393 passed / 1 failed: tests/test_events.py::test_event_api_does_not_rescan_reports_on_each_request (assert 1 == 0). It belongs to app/server.py + src/events.py (other owners edited them at 01:51:55 / 02:00:55); test_events.py alone reproduces it, outside audit-rules write scope.",
+    "raw_output": "reports/fusion/qa/p2_tests_audit-rules.txt",
+    "policy03_round2_red": "5 failed (tests/test_p2_policy03_r896.py initial 5; pipeline test was added after switching to evidence-bearing fixture and passes as part of final 6)",
+    "policy03_round2_after": "6 passed in 1.63s; combined 465 passed in 3.39s; broader 17 files 394 passed in 7.03s (raw output appended in p2_tests_audit-rules.txt [6]-[8])",
+    "policy03_final_round3_red": "8 failed in 2.86s",
+    "policy03_final_round3_after": "8 passed in 0.33s; POLICY-03 files 14 passed in 2.03s; combined 473 passed in 3.43s; broader17 394 passed in 6.77s",
+    "final_totals": "465 -> 473 (new round3 8 tests); 459 -> 465 was round2"
+  },
+  "items": [
+    {
+      "id": "R896-RULES-03",
+      "severity": "P2",
+      "title": "OCR 已读到可读标签文本，label_precheck 说 missing 时仍 confirmed，OCR 反证被覆盖丢弃",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_rules.py"
+      ],
+      "lines": "src/risk_rules.py:734,749-757 (also _link_ocr at :606-607 keeps label_text before precheck)",
+      "fix": "在 _merge_reagent_check_rows（attached/orphan 共用）合并 label_row 前先保留 target 已有的可读 OCR label_text；label_row.label_text 为空/不可读时不覆盖它；positive 判定纳入 existing_readable，因而 OCR 可读文本与 missing/illegible 预检冲突时走 label_status=conflict → uncertain（不再 confirmed missing）。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_rules03_ocr_readable_label_conflicts_with_missing_precheck"
+      ],
+      "evidence_before": "修前该测试 FAILED：先 _link_ocr 将 label_status 设 present、label_text 盐酸，随后 label_precheck label_text='' 覆盖文本，label_checks 的 positive 看不到 OCR → RR-REAGENT-LABEL-001 confirmed medium。",
+      "evidence_after": "修后该测试 PASSED：status=uncertain，uncertainty 含“冲突”。既有 390 + 56 回归全绿。"
+    },
+    {
+      "id": "R896-RULES-04",
+      "severity": "P2",
+      "title": "显式 distance_verified=False 被可信 source 覆盖，距离未验证仍确认 high",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_rules.py"
+      ],
+      "lines": "src/risk_rules.py:1028-1032",
+      "fix": "_distance_verified 改为：只要行内存在 distance_verified 键，就以它的 is True 为准；仅字段缺省时才退回 _source(row) in TRUSTED_DISTANCE_SOURCES。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_rules04_explicit_distance_verified_false_overrides_source"
+      ],
+      "evidence_before": "修前该测试 FAILED（confirmed high）；distance_verified=False + source=manual 被 source 白名单覆盖。",
+      "evidence_after": "修后 status=uncertain，uncertainty 含“可靠”（缺少可靠非负距离）。"
+    },
+    {
+      "id": "R896-RULES-05",
+      "severity": "P2",
+      "title": "自相矛盾的事实被判 rejected（排除）而非 uncertain，踩自己声明的契约",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_rules.py",
+        "tests/test_risk_rules.py"
+      ],
+      "lines": "src/risk_rules.py:1995-1996 (package), :2125-2134 (spill), :703-726,1901-1906 (multi-row reagent state conflict)",
+      "fix": "加入冲突优先分支：packaging_intact=True + contents_exposed/sterile_barrier_broken=True → uncertain；reflection_only=True + (liquid_visible=True 或 bounded=True) → uncertain；liquid_visible=False + bounded=True → uncertain；同一容器多条 reagent_checks 的 open/sealed/container_state 取值互不相同 → 设 reagent_open_state_conflict 并输出 RR-REAGENT-OPEN-001 uncertain。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_rules05_package_intact_vs_content_exposed_is_uncertain",
+        "tests/test_p2_rules_r896.py::test_rules05_reflection_only_vs_visible_bounded_liquid_is_uncertain",
+        "tests/test_p2_rules_r896.py::test_rules05_liquid_invisible_vs_bounded_is_uncertain",
+        "tests/test_p2_rules_r896.py::test_rules05_conflicting_multirow_open_state_is_uncertain"
+      ],
+      "evidence_before": "修前四个测试 FAILED（package/spill 三项 rejected；multi-row 无 finding 或 last-wins）。旧 tests/test_risk_rules.py:438-446 把 reflection_only=True + liquid_visible=True + bounded=True 期待为 rejected，已按本契约改为新的 uncertain 回归（旧 param 列表只留 shadow/floor_texture）；因此旧的 4 套文件由 391 变 390。",
+      "evidence_after": "修后四个新测试 PASSED；旧 shadow/floor_texture 排除用例仍 rejected（390 中保留）。",
+      "note": "子例 open=False + sealed=False 不再声称是矛盾：既有 tests/test_risk_rules.py::test_material_evidence_marks_small_glass_cup_for_open_reagent_rule 明确把 sealed=False 视为未封并期待 confirmed（且单行 open=False 不等于拧紧密封）。因此只对“同一 state 键多行取值冲突”新增 conflict，不改既有 open/sealed 语义。"
+    },
+    {
+      "id": "R896-RULES-06",
+      "severity": "P2",
+      "title": "孤立预检升格只取 group[0]，同容器后续行丢失；与正常挂接路径结论不一致",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_rules.py"
+      ],
+      "lines": "src/risk_rules.py:703-776,779-805,808-857",
+      "fix": "抽出 _merge_reagent_check_rows（attached/orphan 共用）：合并全部 state 行、按 (complete, visible, confidence) 选 label_row、检测状态冲突、合并 label 字段并保留可读 OCR 文本。_adopt_orphan_reagent_checks 先合并 group 再用合并后的 source/placement 做信任与 placement 判断（不再 group[0] 定全局）。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_rules06_orphan_group_uses_complete_row_not_only_first",
+        "tests/test_p2_rules_r896.py::test_rules06_orphan_placement_from_later_row_is_not_dropped"
+      ],
+      "evidence_before": "修前两个测试 FAILED：只 row[0] 时 complete=False → uncertain；placement 只在后续行 → 无 finding。",
+      "evidence_after": "修后两测试 PASSED（confirmed medium，含 orphan 审计字段 _orphan_adopted）；attached 路径使用同一 helper，不漂移。"
+    },
+    {
+      "id": "R896-RULES-07",
+      "severity": "P2",
+      "title": "RULE_CARDS 的触发/排除文案与实现及测试相反（实验服缺失豁免、仅护目镜缺失降级）",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_rules.py"
+      ],
+      "lines": "src/risk_rules.py:156-160 (RR-PPE-MISSING-001)",
+      "fix": "按实现与既有测试（test_ppe_missing_confirmed_with_severity / test_chemical_task_type_escalates_goggles_only_to_high / test_lab_coat_missing_without_chemical_task_confirmed）重写 RULE_CARDS trigger/exclusions：实验区内仅护目镜缺失=warning low；实验区内仅实验服缺失=confirmed medium 且不要求化学操作上下文；active_chemical 下缺失护目镜/手套=confirmed high；明确非化学上下文仅手套缺失 rejected，上下文未知不确认。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_rules07_rule_card_matches_ppe_behavior"
+      ],
+      "evidence_before": "修前该测试 FAILED：卡片保留“手套/实验服缺失要求化学操作上下文”和“仅手套/实验服缺失且明确为...”两个与测试相反的说法。",
+      "evidence_after": "修后 PASSED；原有 PPE 行为测试不变（未改 _ppe_rule）。"
+    },
+    {
+      "id": "R896-RULES-08",
+      "severity": "P2",
+      "title": "障碍物候选对象只查 id/kind/evidence，忽略 name/observation，通用 kind 时被直接 rejected",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_rules.py"
+      ],
+      "lines": "src/risk_rules.py:2079-2081",
+      "fix": "object_text 的取键从 (id, kind, evidence) 扩为 (id, kind, name, evidence, observation)，与 liquid 分支 solid_text 保持同一字段口径；object_cues 命中后继续走既有路径上下文/专项预检 corroboration。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_rules08_obstruction_generic_kind_with_name_box_is_confirmed"
+      ],
+      "evidence_before": "修前该测试 FAILED：kind=obstruction + name=纸箱 + 通道上下文 → rejected '观测对象不属于纸箱...'。",
+      "evidence_after": "修后 PASSED：confirmed high；原有 list（纸箱/推车等）与边界 not-blocked 测试保留。"
+    },
+    {
+      "id": "R896-RULES-09",
+      "severity": "P2",
+      "title": "arbitrate_findings 在默认主流程没有输入：perception 从不带 arbitration，双源裁决代码实际不执行",
+      "status": "already_fixed",
+      "handoff_to": [],
+      "reason": "本项无法只在 risk_rules.py 内修复：默认 PerceptionAgent 输出只含 scene_description/facts/findings/rule_findings/model_findings/tool_requests（src/agents.py:1241-1252），pipeline 的 arbitrate_findings 仅在 isinstance(perception.get('arbitration'), dict) 时调用（src/pipeline.py:418-422）。需要 owner 在感知/调度层实际产出并传入 {local, cloud, review}（或决定废弃并删死分支）。本文件未改 pipeline/agents。",
+      "tests": [],
+      "handoff_patch_sketch": "在 PerceptionAgent 输出增加 arbitration={local: rule_findings, cloud: model_findings, review: review_opinions}（或由上层调度注入）；pipeline.py:418-424 现有消费端无需改；加 pipeline 端到端测试断言 trace 含调度仲裁、finding.arbitration.selected_source 合法。若产品决定 shadow-only/不做，另一 owner 应删除 pipeline.py 的 dead branch 并在文档标注。",
+      "evidence": "原 handoff：src/pipeline.py:418-422、src/agents.py:1241-1252、无生产者。已由 audit-pipeline 按方案②解决（删除旧分支 + docs DEPRECATED，4 条回归）。",
+      "method": "external_owner_deprecated_dead_interface",
+      "fixed_by": "audit-pipeline (p2-handoff-rules09)",
+      "resolved_at": "2026-12-22",
+      "resolution": "按方案②：audit-pipeline 删除 src/pipeline.py 与 src/agents.py 中从未执行的 local/cloud arbitration 调用分支与 import，docs/AGENT_ARCHITECTURE.md §3 标 DEPRECATED；默认调度仍为 EvidenceReviewAgent._finalize_rule_arbitration。证据：p2_status_audit-pipeline.json item RULES-09 status=fixed；P2_FIX_audit-pipeline_r896.md §9；tests/test_p2_handoff_rules09_r896.py 4 passed；24 文件 629 passed。本文件未自行改该代码。"
+    },
+    {
+      "id": "R896-RULES-10",
+      "severity": "P2",
+      "title": "ppe_checks 与 ppe_precheck.people 同时出现时同一人被评估两次，重复 finding 且位置编号错",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_rules.py"
+      ],
+      "lines": "src/risk_rules.py:1513-1539",
+      "fix": "_ppe_rows 合并两种结构后按 person_id（或 id）去重；无 id 时按完整行 payload 去重（保留先出现的 ppe_checks 行）。不再对同一人生成第 1 人/第 2 人两条 finding。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_rules10_duplicate_person_in_both_ppe_structures_is_counted_once"
+      ],
+      "evidence_before": "修前该测试 FAILED：同一 person 出现在 ppe_checks 和 ppe_precheck.people → 两条 RR-PPE-MISSING-001 confirmed（第 1 人/第 2 人）。",
+      "evidence_after": "修后 PASSED：只 1 条、location=第 1 人；既有 ppe 相关测试保留。"
+    },
+    {
+      "id": "R896-POLICY-03",
+      "severity": "P2",
+      "title": "用户确认的 7 类风险口径 profile 没有产品入口，也不进入默认 pipeline：改了主分析完全不变",
+      "status": "fixed",
+      "handoff_to": [],
+      "reason": "最终收口 fixed（限定范围）：默认 risk_rules.evaluate_risk 现在真实消费 8 个用户可调参数并逐项有先红后绿；其余 33 个明确列为 shadow-only、分原因并写契约测试锁定，不再假称全部可调会生效。UI/API 只读展示只是非阻塞 follow-up，已写 contract 给 server4。",
+      "tests": [
+        "tests/test_p2_policy03_r896.py::test_policy03_explicit_profile_threshold_changes_evaluate_risk",
+        "tests/test_p2_policy03_r896.py::test_policy03_default_profile_file_threshold_flows_into_evaluate_risk",
+        "tests/test_p2_policy03_r896.py::test_policy03_invalid_policy_argument_is_rejected",
+        "tests/test_p2_policy03_r896.py::test_policy03_invalid_default_profile_file_fails_closed",
+        "tests/test_p2_policy03_r896.py::test_policy03_perception_rule_findings_use_modified_profile_threshold",
+        "tests/test_p2_policy03_r896.py::test_policy03_full_pipeline_rule_finding_uses_modified_profile_threshold",
+        "tests/test_p2_policy03_final_r896.py::test_policy03_final_flammable_condition_flags_change_outcome",
+        "tests/test_p2_policy03_final_r896.py::test_policy03_final_container_shape_flags_change_outcome",
+        "tests/test_p2_policy03_final_r896.py::test_policy03_final_visible_liquid_count_gate_changes_outcome",
+        "tests/test_p2_policy03_final_r896.py::test_policy03_final_aisle_block_count_gate_changes_outcome",
+        "tests/test_p2_policy03_final_r896.py::test_policy03_final_wiring_contract_is_honest_not_all_wired"
+      ],
+      "handoff_patch_sketch": "（可选只读展示）server4 可 import risk_policy_profile 的 load_policy/effective_policy_hash/to_effective_rules/default_pipeline_wiring，做 GET /api/risk-policy 返回 payload_keys 所列字段；不要暴露 raw_answer 或作出‘全部参数生效’的 UI 文案。",
+      "evidence": "src/risk_rules.py evaluate_risk(risk_policy=None) 默认 load_policy + validate_policy; _heat_distance_threshold; _flammable_rule(max_heat_distance_cm); 默认 profile same_bench_max_distance_cm=50.0 == MAX_HEAT_DISTANCE_CM。测试 6 passed；更广 394 passed。",
+      "substatus": "fixed_bounded_scope_8_wired_33_shadow_only",
+      "partial_handoff": false,
+      "pipeline_wired": true,
+      "files": [
+        "src/risk_rules.py",
+        "src/risk_policy_profile.py",
+        "tests/test_p2_policy03_r896.py",
+        "tests/test_p2_policy03_final_r896.py"
+      ],
+      "lines": "risk_rules.py:2217 _risk_policy_params; :2230 evaluate_risk; :1302 _flammable_rule (policy flags); :2024 _container_rule; :2064 _spill_rule. risk_policy_profile.py:69 DEFAULT_PIPELINE_WIRED_PARAMS; :87 DEFAULT_PIPELINE_SHADOW_ONLY_REASONS; :563 default_pipeline_wiring. 详见报告 §5。",
+      "fix": "最终收口：risk_policy_profile 新增 DEFAULT_PIPELINE_WIRED_PARAMS / DEFAULT_PIPELINE_SHADOW_ONLY_REASONS / default_pipeline_wiring()；risk_rules.evaluate_risk 默认从 DEFAULT_POLICY_PATH 加载+validate 后取 to_effective_rules，消费 8 个参数：(1) flammable: same_bench_max_distance_cm、require_active_heat_source、require_same_bench、require_no_barrier；(2) spill: visible_liquid_or_leak_counts、blocks_aisle_or_exit_counts；(3) container: obvious_bulge_counts、severe_deformation_counts。布尔 false 走拒绝语义并写明‘当前风险口径不计入’，缺省值保持旧行为。其余 33 个参数只在 shadow gate / heat_activity_state，逐组原因见 default_pipeline_wiring().shadow_only_reasons。未改 server/ui/pipeline。",
+      "evidence_before": "Round2 首红 5 failed (threshold 4 条 + PerceptionAgent; 后来 6 条含 pipeline)。Round3 新增 flags/contract 首红 8 failed in 2.86s：3 个 flammable flag 未改变结果、2 个 container flag 未改变、2 个 spill 计数门未改变、default_pipeline_wiring 不存在。",
+      "evidence_after": "Round3 新 8 passed in 0.33s；两个 POLICY-03 文件 14 passed in 2.03s；4 风险套件 + 首轮56 + P2 13 + POLICY-03 14 = 473 passed in 3.43s；17 依赖文件 394 passed in 6.77s。",
+      "remaining": [
+        "33 个 shadow-only 参数：逐组原因在 shadow_only_reasons / 报告 §5；没有假称全部可调都会生效，测试锁定 wired_count==8, shadow_only_count==33, fully_wired is False。",
+        "只读 API/UI 展示仍可选 follow-up：本轮未改 app/server.py/ui；已给出 builder 与 payload 键给 lead 转 server4。",
+        "wired_into_default_pipeline 仍 False（未全量接入）；validate_policy 仍要求 false。"
+      ],
+      "fixed_scope": "默认确定性规则消费 8 个 profile 参数；其余 33 个 shadow-only 有逐组原因并用契约锁住，不再宣称全部可调会生效。UI/API 只读展示是可选 follow-up，不阻塞本项。",
+      "wired_params": {
+        "flammable_near_heat": [
+          "same_bench_max_distance_cm",
+          "require_active_heat_source",
+          "require_same_bench",
+          "require_no_barrier"
+        ],
+        "spill_or_obstruction": [
+          "visible_liquid_or_leak_counts",
+          "blocks_aisle_or_exit_counts"
+        ],
+        "container_bulging": [
+          "obvious_bulge_counts",
+          "severe_deformation_counts"
+        ]
+      },
+      "shadow_only_params": {
+        "ppe_missing": [
+          "required_ppe",
+          "applies",
+          "exemptions",
+          "case_006",
+          "configurable"
+        ],
+        "reagent_management": [
+          "close_visible_label_defects",
+          "distant_or_cabinet_unclear_label_policy",
+          "clearly_visible_unlabeled_bottle_in_cabinet",
+          "require_nonordinary_or_non_teaching"
+        ],
+        "flammable_near_heat": [
+          "active_option",
+          "residual_heat_active_window_s",
+          "require_distinct_identifiable_flammable",
+          "unknown_liquid_counts_as_flammable",
+          "heat_source_only_counts"
+        ],
+        "food_or_drink": [
+          "qualifying_states",
+          "food_in_reagent_cabinet_risk_type",
+          "empty_or_packaging_only_policy"
+        ],
+        "spill_or_obstruction": [
+          "old_stain_policy",
+          "bio_cabinet_brown_residue_policy",
+          "reflection_shadow_texture_counts",
+          "liquid_contained_in_tray_counts"
+        ],
+        "packaging_damage": [
+          "rupture_required",
+          "barrier_breach_or_content_exposed_required",
+          "crease_counts",
+          "stale_counts",
+          "label_damage_only_counts",
+          "exterior_box_only_counts",
+          "puffy_bag_risk_type"
+        ],
+        "container_bulging": [
+          "applies_to",
+          "slight_dent_counts",
+          "natural_wrinkle_counts",
+          "commons035_frame_policy",
+          "unclear_or_occluded_policy"
+        ]
+      },
+      "shadow_only_reasons": {
+        "ppe_missing": "evaluate_risk 没有任务/角色适用性、豁免、006 场景的结构化事实，required_ppe 也未接。",
+        "reagent_management": "缺远处/柜内标签政策、非普通/教学条件、damaged 等标签缺陷类型的事实，默认 risk_rules 未消费这些参数。",
+        "flammable_near_heat": "余热时间窗需要时序事实；未知液体计数、需可识别易燃物、仅热源计数属于定义性开关，需另定事实语义，未接。",
+        "food_or_drink": "qualifying_states 与既有 sealed 食品低风险分支冲突；柜内归属与空包装政策无对应结构化事实。",
+        "spill_or_obstruction": "陈旧干渍/生物安全柜残留缺事实；反光纹理与接液盘例外会与 RULES-05 矛盾分支交互，未接。",
+        "packaging_damage": "压皱/陈旧/仅标签损坏/仅外盒破损/胀袋改派缺少独立结构化事实；rupture/barrier 两个条件耦合，未接。",
+        "container_bulging": "applies_to 需可靠容器/密封包装分类；轻微凹陷、自然褶皱、遮挡/commons035 整帧人审无结构化事实。"
+      },
+      "wired_count": 8,
+      "shadow_only_count": 33,
+      "total_param_count": 41,
+      "fully_wired": false,
+      "ui_api_contract": {
+        "status": "optional_read_only_followup_not_blocking",
+        "owner": "audit-server-4 / audit-ui-*",
+        "endpoint_suggestion": "GET /api/risk-policy (read-only; no raw_answer/private notes)",
+        "builder": "risk_policy_profile: load_policy(), effective_policy_hash(), to_effective_rules(), default_pipeline_wiring()",
+        "payload_keys": [
+          "effective_policy_hash",
+          "all_user_tunable",
+          "wired_into_default_pipeline",
+          "wired_params",
+          "shadow_only_params",
+          "wired_count",
+          "shadow_only_count",
+          "total_param_count",
+          "fully_wired",
+          "shadow_only_reasons",
+          "rules"
+        ],
+        "ui_text": "默认确定性规则已消费 8/41 个参数（列表+计数）；其余 33 个仅 shadow gate，不代表全部可调都会生效。",
+        "wired_into_default_pipeline_meaning": "false = profile 尚未全部接入默认 pipeline（仍为当前真值）"
+      }
+    },
+    {
+      "id": "R896-POLICY-04",
+      "severity": "P2",
+      "title": "save_policy / CLI --out 直接 write_text 非原子覆盖，崩溃可留下半截 profile，也没有覆盖保护",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "files": [
+        "src/risk_policy_profile.py"
+      ],
+      "lines": "src/risk_policy_profile.py:562-596",
+      "fix": "save_policy 改为同目录 mkstemp → write+flush+fsync → 若目标存在先 shutil.copy2 到 <name>.bak → os.replace；异常/失败保留旧文件并清理临时文件。仍先 validate_policy；CLI --out 走同一 save_policy。",
+      "tests": [
+        "tests/test_p2_rules_r896.py::test_policy04_save_policy_atomic_on_replace_failure",
+        "tests/test_p2_rules_r896.py::test_policy04_save_policy_backs_up_existing_file_before_overwrite"
+      ],
+      "evidence_before": "修前两测试 FAILED：os.replace monkeypatch 不触发（无原子替换）；覆盖后无 .bak。",
+      "evidence_after": "修后两测试 PASSED：replace 失败旧内容原样保留；二次保存后 .bak 可读且等于首份 profile。"
+    },
+    {
+      "id": "R896-POLICY-05",
+      "severity": "P2",
+      "title": "用户覆盖参数后 param_sources/default_assumption_notes 不更新，溯源仍称“default_assumption”",
+      "status": "wontfix",
+      "reason": "非缺陷/按文档设计：reports/fusion/risk_policy_profile_r746.md:60 明确写“param_sources / default_assumption_notes 记录的是初始 profile 的来源；覆盖后用 user_modified、revision、updated_by、updated_at 标识已被用户改过，不重写来源标注”；validate_policy 还要求 notes 键集合与 default_assumption 精确一致。因此改代码会破坏既定的“来源=初始来源”契约与现有 schema/测试。审计原文已标“疑点”；若产品希望展示覆盖后来源，应另立 per-param override history 设计（跨合同变更），本轮不动。",
+      "tests": [],
+      "evidence": "reports/fusion/risk_policy_profile_r746.md:60; src/risk_policy_profile.py:350-370 validate_policy param_sources/default_assumption_notes 一致性; update_rule 只改 params/revision/updated_by/updated_at (src/risk_policy_profile.py:581-633)."
+    }
+  ],
+  "not_committed": true,
+  "notes": "只写 src/risk_rules.py、src/risk_policy_profile.py 及 tests。未改 src/risk_policy_gate.py/agents.py/pipeline.py/server/ui。RULES-05 中旧 open=False+sealed=False 子例经复核不按矛盾处理（既有测试语义 sealed=False 即未封），已在 item note 中说明；多行同键冲突仍新增 uncertain。 2026-12-22 02:xx POLICY-03 handoff 第二轮：partial_fixed_default_threshold_wired（same_bench_max_distance_cm 已接 evaluate_risk；其余 40 参数仍 shadow gate；API/UI 仍 handoff）。 RULES-09: audit-pipeline 已按方案②废弃旧 local/cloud 死分支（外部解决），本账改记 already_fixed；POLICY-03 本轮 partial。 2026-12-22 POLICY-03 final: fixed（bounded scope: 8 wired / 33 shadow-only, contract test locked）; handoff 清零。",
+  "updated_at": "2026-12-22"
+}

@@ -1,0 +1,226 @@
+{
+  "owner": "audit-video",
+  "generated_at": "2026-12-22T01:55:00+08:00",
+  "source": "reports/fusion/qa/P2_TRIAGE_r896.md ## audit-video (23) + appended S4-11 handoff from audit-server-4 (p2-handoff-s4-11)",
+  "counts": {
+    "total": 24,
+    "fixed": 21,
+    "already_fixed": 3,
+    "wontfix": 0,
+    "handoff": 0
+  },
+  "tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_p2_video_r896.py tests\\test_stream_ingest_r896_security.py tests\\test_video_tracking_r896_leak.py tests\\test_stream_ingest_r876.py tests\\test_video_tracking.py tests\\test_ui_wave2_r892.py tests\\test_video_analyzer_r876.py tests\\test_report_pdf_r875.py -q",
+    "result": "160 passed in 26.25s",
+    "file": "reports/fusion/qa/p2_tests_audit-video.txt",
+    "extra": "tests/test_ui_wave2_r892.py + tests/test_fix_server_r896.py: 34 passed in 8.58s",
+    "vid07": "tests/test_vid07_cancel_r896.py: 4 passed in 0.92s; combined 53 passed in 7.80s (vid07 + video_analyzer + p2_video + ui_wave2)",
+    "vid07_final": "164 passed in 25.75s (9 files incl tests/test_vid07_cancel_r896.py)",
+    "s411": "tests/test_stream_cancel_s411_r896.py: 4 passed in 1.05s; combined 140 passed in 23.82s (7 files)",
+    "s411_final": "168 passed in 26.13s (10 files incl test_stream_cancel_s411_r896.py and test_vid07_cancel_r896.py)",
+    "s411_final_with_server": "194 passed in 31.50s (12 files incl test_p2_stream_stop_server_r896.py and test_p2_server4_r896.py)"
+  },
+  "findings": [
+    {
+      "id": "R896-S4-12",
+      "status": "fixed",
+      "reason": "待人工复核卡片与 _meta_from_report 摘要统一改用 counts['pending_review']（队列口径）；旧 needs_review 仅保留兼容字段。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_pending_review_uses_pending_review_queue_count",
+      "files": "src/report_pdf_r875.py: _summary_counts / build_report_html / _meta_from_report",
+      "owner": "audit-video"
+    },
+    {
+      "id": "R896-S4-13",
+      "status": "fixed",
+      "reason": "build_timeline 逐类型检查 t 与 last_t+step 的偏差，超过 max(0.25*step,0.05) 即关闭旧事件；丢帧/时间跳变不再合成持续事件。",
+      "test": "tests/test_p2_video_r896.py::test_timeline_splits_on_timestamp_gap",
+      "files": "src/video_analyzer_r876.py::build_timeline",
+      "owner": "audit-video"
+    },
+    {
+      "id": "R896-S4-14",
+      "status": "fixed",
+      "reason": "_box_to_percent 增加 normalized 显式参数：bbox/bbox_xyxy/box 按像素换算，bbox_norm_xyxy 才按归一化；无 size 的遗留 boxes 才保留旧启发式。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_pixel_bbox_001_is_not_treated_as_normalized",
+      "files": "src/report_pdf_r875.py::_box_to_percent / collect_boxes",
+      "owner": "audit-video"
+    },
+    {
+      "id": "R896-S4-15",
+      "status": "fixed",
+      "reason": "resolve_report_image 解析候选后只允许位于 root.resolve() 或 report_dir.resolve() 内（符号链接也 resolve），任意绝对路径图片被拒。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_rejects_image_outside_project_root",
+      "files": "src/report_pdf_r875.py::resolve_report_image / _path_within",
+      "owner": "audit-video"
+    },
+    {
+      "id": "R896-S4-16",
+      "status": "fixed",
+      "reason": "generate_pdf 先写同目录唯一 .tmp PDF，校验/盖章后 os.replace 到目标；失败/超时保留旧 PDF 并清理临时文件。_stamp_page_numbers 临时名改 pid+urandom 并异常清理。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_failed_generation_keeps_old_pdf_and_unique_tmp; tests/test_report_pdf_r875.py::test_generate_pdf_end_to_end",
+      "files": "src/report_pdf_r875.py::_stamp_page_numbers / generate_pdf",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-02",
+      "status": "already_fixed",
+      "reason": "fix-video-r896 已修：无冒号 userinfo 整段打码；to_dict 的 username 打码为 *** + has_username，真实 username 仅内存属性。本轮复核仍在。",
+      "test": "tests/test_stream_ingest_r896_security.py::test_userinfo_mask; tests/test_stream_ingest_r876.py::test_mask_url_masks_password_and_secret_query_params",
+      "files": "src/stream_ingest_r876.py::redact_url / StreamSource.to_dict",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-03",
+      "status": "fixed",
+      "reason": "grab_frames 的 target_dir.mkdir 移入 open 后的 try/finally；mkdir 失败也会 release 已打开的 capture。",
+      "test": "tests/test_p2_video_r896.py::test_grab_frames_mkdir_failure_releases_capture",
+      "files": "src/stream_ingest_r876.py::grab_frames",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-04",
+      "status": "already_fixed",
+      "reason": "fix-video-r896 已修：prefix 仅允许 [A-Za-z0-9_.-]+ 且不能含 ..；../escape 与 sub/evil 均 ValueError。",
+      "test": "tests/test_stream_ingest_r896_security.py::test_grab_frames_rejects_prefix_path_traversal",
+      "files": "src/stream_ingest_r876.py::grab_frames",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-05",
+      "status": "fixed",
+      "reason": "ffprobe fallback ok 但 frame_read=false 时不再把 error 清空；改为可操作文案（元数据可达但 cv2 无法解码/抽帧）。server 现有 ok=frame_read 逻辑会带出该 error。",
+      "test": "tests/test_p2_video_r896.py::test_probe_ffprobe_ok_but_no_frame_has_actionable_error",
+      "files": "src/stream_ingest_r876.py::probe fallback 分支",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-06",
+      "status": "already_fixed",
+      "reason": "fix-video-r896 已修：引擎构造/probe/reset/解码循环全部纳入 try/finally，任何早期异常都 release capture；二次 reset 异常被吞。",
+      "test": "tests/test_video_tracking_r896_leak.py::test_engine_reset_error_does_not_leak_capture; ::test_engine_constructor_error_does_not_leak_capture",
+      "files": "src/video_tracking.py::run_video_tracking",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-07",
+      "status": "fixed",
+      "reason": "analyzer 侧已修（p2-handoff-vid07）：sample_frames/analyze_video 新增 cancel_event 与 total_timeout_s，采样循环/提交前/等待检查点抛 VideoAnalysisCancelled(reason=...)，取消时 future.cancel + pool.shutdown(wait=False, cancel_futures=True)，不返回部分结果。server4 的 p2-audit-server-4 已接：VID-07 server stop 路由 + _R892_VIDEO_CANCELS event + analyze_video(cancel_event=event,total_timeout_s=900) + 捕获 VideoAnalysisCancelled。整条 fixed。",
+      "test": "tests/test_vid07_cancel_r896.py 4 passed; server4 tests/test_p2_server4_r896.py (server owner 25 passed); 本线复核 server.py:6176-6326 stop 接线",
+      "files": "src/video_analyzer_r876.py::VideoAnalysisCancelled/_check_analysis_stop/sample_frames/analyze_video; 需要 app/server.py（server owner）",
+      "owner": "audit-video",
+      "substatus": "fixed_analyzer_and_server",
+      "analyzer_done": true,
+      "server_pending": true,
+      "server_done": true
+    },
+    {
+      "id": "VID-08",
+      "status": "fixed",
+      "reason": "保留 max_findings=8/max_advice=6 默认，但改为基于全量 kept findings 计算 hidden_findings/hidden_advice，并在发现表与建议节后明确写「另有 N 条有效风险/类整改建议因篇幅限制未列出」。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_truncation_is_disclosed",
+      "files": "src/report_pdf_r875.py::build_report_html",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-09",
+      "status": "fixed",
+      "reason": "analyze_video 在 step = 1/fps 之前校验 fps 为有限且 >0，fps=0 -> ValueError('fps 必须…') 而非 ZeroDivisionError。",
+      "test": "tests/test_p2_video_r896.py::test_analyze_video_fps_zero_is_value_error",
+      "files": "src/video_analyzer_r876.py::analyze_video 顶部",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-10",
+      "status": "fixed",
+      "reason": "native_fps<=0 时改用 CAP_PROP_POS_MSEC；POS_MSEC 也无效时抛明确 ValueError（帧率/PTS 不可用），不再把帧序号当秒。",
+      "test": "tests/test_p2_video_r896.py::test_zero_native_fps_does_not_use_frame_index_as_seconds",
+      "files": "src/video_analyzer_r876.py::sample_frames sequential 分支",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-11",
+      "status": "fixed",
+      "reason": "wall_s/analyze_wall_s 改为 4 位小数输出，measured_fps/measured_fps_analyze/meets_1fps 全部用同一个已取整 wall_s 计算，字段互相一致；新增精确等式测试。",
+      "test": "tests/test_p2_video_r896.py::test_measured_fps_matches_displayed_wall_s; tests/test_video_analyzer_r876.py::test_analyze_video_meta_has_measured_fps",
+      "files": "src/video_analyzer_r876.py::analyze_video meta",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-12",
+      "status": "fixed",
+      "reason": "grab_frames 以 open_started+max_seconds 为硬 deadline；每次 capture.read() 用 _with_deadline(剩余预算, on_timeout=release) 包裹，超时立刻跳出。",
+      "test": "tests/test_p2_video_r896.py::test_grab_frames_max_seconds_is_a_hard_deadline",
+      "files": "src/stream_ingest_r876.py::grab_frames read loop",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-13",
+      "status": "fixed",
+      "reason": "与 R896-S4-13 同一次修复：build_timeline 检查相邻时间差，丢帧/跳变断开事件。",
+      "test": "tests/test_p2_video_r896.py::test_timeline_splits_on_timestamp_gap",
+      "files": "src/video_analyzer_r876.py::build_timeline",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-14",
+      "status": "fixed",
+      "reason": "与 R896-S4-12 同一次修复：卡片/摘要均用 pending_review。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_pending_review_uses_pending_review_queue_count",
+      "files": "src/report_pdf_r875.py::build_report_html / _meta_from_report",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-15",
+      "status": "fixed",
+      "reason": "与 R896-S4-14 同一次修复：显式 normalized 来源，不再 max<=1.5 猜。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_pixel_bbox_001_is_not_treated_as_normalized",
+      "files": "src/report_pdf_r875.py::_box_to_percent / collect_boxes",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-16",
+      "status": "fixed",
+      "reason": "与 R896-S4-15 同一次修复：图片候选必须位于项目 root 或 report_dir 内。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_rejects_image_outside_project_root",
+      "files": "src/report_pdf_r875.py::resolve_report_image",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-17",
+      "status": "fixed",
+      "reason": "与 R896-S4-16 同一次修复：唯一临时 PDF + 成功后 os.replace，失败保留旧文件；盖章临时名唯一。",
+      "test": "tests/test_p2_video_r896.py::test_pdf_failed_generation_keeps_old_pdf_and_unique_tmp",
+      "files": "src/report_pdf_r875.py::generate_pdf / _stamp_page_numbers",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-18",
+      "status": "fixed",
+      "reason": "sample_frames 的 out_dir=None 改为 tempfile.mkdtemp（每次运行独立目录，不再按 stem 共用/清理）；stream_ingest._default_out_dir 改为纳秒+urandom 后缀，同秒并发不覆盖；显式 out_dir 的 cleanup 仅作用于显式目录。",
+      "test": "tests/test_p2_video_r896.py::test_default_frames_dir_is_unique_per_run; ::test_stream_default_out_dir_is_unique_within_same_second",
+      "files": "src/video_analyzer_r876.py::sample_frames; src/stream_ingest_r876.py::_default_out_dir",
+      "owner": "audit-video"
+    },
+    {
+      "id": "VID-19",
+      "status": "fixed",
+      "reason": "probe/pull_once 的畸形 URL/非正 timeout/策略拒绝统一改为结构化失败（ok=False, error_code=invalid_argument|blocked, error 已脱敏），不再抛 ValueError；CLI command_probe/command_pull 依 error_code 保持 BAD_ARGS 退出码；server snapshot 不再因 pull_once ValueError 500。",
+      "test": "tests/test_p2_video_r896.py::test_probe_and_pull_once_malformed_url_do_not_raise; tests/test_stream_ingest_r876.py::test_cli_bad_url_paths_and_build_host_are_redacted; tests/test_stream_ingest_r896_security.py::test_flask_stream_endpoints_reject_local_video",
+      "files": "src/stream_ingest_r876.py::probe / pull_once / _probe_failed_result; scripts/stream_probe_r876.py::command_probe / command_pull",
+      "owner": "audit-video"
+    },
+    {
+      "id": "S4-11",
+      "status": "fixed",
+      "owner": "audit-video",
+      "source": "audit-server-4 / P2_TRIAGE server scope S4-11 handoff",
+      "substatus": "fixed_analyzer_and_server",
+      "analyzer_done": true,
+      "server_done": true,
+      "reason": "analyzer：grab_frames 新增 cancel_event（_with_deadline 每 0.1s 轮询外部 event；open/read 阻塞时取消立即 release capture 并抛 StreamCancelledError，不返回部分帧）。server4 p2-handoff-s4-11-server 已接：_R892_STREAM_CANCELS[job_id]=threading.Event()（不入 public payload），_runner 调 grab_frames(..., cancel_event=event)，stop 路由 event.set()，捕 StreamCancelledError → status=stopped/phase=done/error=已取消采集；本线复核 server.py:5053/6604/6690/6743 并跑 tests/test_p2_stream_stop_server_r896.py 1 passed。整条 fixed。",
+      "test": "tests/test_stream_cancel_s411_r896.py 4 passed in 1.05s; tests/test_p2_stream_stop_server_r896.py 1 passed in 0.30s; final 12 files 194 passed in 31.50s",
+      "files": "src/stream_ingest_r876.py::StreamCancelledError/_with_deadline external_cancel_event/grab_frames(cancel_event=); app/server.py server4 接线（本线未改）",
+      "server_handoff": "已由 audit-server-4 完成：_R892_STREAM_CANCELS per-job threading.Event；grab_frames(..., cancel_event=event)；stop 路由 event.set()；_runner 捕 StreamCancelledError → stopped。"
+    }
+  ]
+}

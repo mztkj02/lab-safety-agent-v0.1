@@ -1,0 +1,110 @@
+[
+  {
+    "id": "W3-EV-11",
+    "status": "fixed",
+    "reason": "main 的逐模型分布改为只遍历 complete-case ids（preds[model][mode][key]），所有行合计 = n_images；不再用该模型/条件下全部成功预测。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_11_distributions_use_only_complete_case_ids"
+  },
+  {
+    "id": "W3-EV-12",
+    "status": "fixed",
+    "reason": "evaluate.main 在 load_labels 前校验 --names：数量必须等于 --reports、非空、唯一；未给 --names 时不同目录的 basename 重复也会 parser.error，不再让 out-json 覆盖同名键。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_12_evaluate_rejects_duplicate_or_count_mismatched_names ; ...::test_w3_ev_12_evaluate_rejects_duplicate_default_basenames"
+  },
+  {
+    "id": "W3-EV-13",
+    "status": "fixed",
+    "reason": "execute_all 对 reason 为空/纯空白的申请不再执行 handler：用 _finish(ToolResult(ok=False, summary='缺少 reason')) 记入 calls 与 observations，保留 reason_missing=True；与 TOOL_MANIFEST:49-50 契约一致。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_13_missing_reason_is_invalid_and_not_executed"
+  },
+  {
+    "id": "W3-EV-14",
+    "status": "fixed",
+    "reason": "_read_text 每次解析并检查 min_score∈[0,1]，首次建引擎用该值，且每次 read(rgb, min_score=min_score) 都传本次请求阈值；非法/越界值返回 ok=False ToolResult。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_14_read_text_passes_min_score_on_every_call"
+  },
+  {
+    "id": "W3-EV-15",
+    "status": "fixed",
+    "reason": "toolkit._crop_region 捕获 ImageCropper.crop 的 OSError 后走 _crop_rgb_jpeg_fallback：RGBA 以白底合成 RGB、其它非 RGB 转 RGB 再存 JPEG，输出路径口径同 cropper；旧根因 tools.py:285 也已由 audit-w3-bridge 加 .convert('RGB')。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_15_crop_rgba_png_end_to_end"
+  },
+  {
+    "id": "W3-EV-16",
+    "status": "fixed",
+    "reason": "_default_yolo_weights(project_root=None) 改为返回 project_root/'models'/'yolo26m.pt'（默认从 __file__ 推项目根）；调用点传 self.project_root，不再硬编码 D:\\XHHinfo\\relate-sandbox。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_16_default_yolo_weights_are_project_relative"
+  },
+  {
+    "id": "W3-EV-17",
+    "status": "fixed",
+    "reason": "execute_all 遍历全部 requests；idx>=4 的申请用 _finish(ToolResult(ok=False, observation='单轮最多执行 4 个工具申请...')) 生成可回灌 observation 与 call 记录（不再静默切片）；TOOL_MANIFEST 明示单轮上限 4。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_17_execute_all_fifth_request_is_rejected_with_feedback"
+  },
+  {
+    "id": "W3-EV-18",
+    "status": "fixed",
+    "reason": "_detect_expert 读取 _load_overrides，并在通过 classes 过滤后调用 apply_override(label, overrides)；与单模型路径同一硬覆盖口径。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_18_expert_route_applies_hard_overrides ; tests/test_combined_expert_audit.py::test_hard_override_is_applied_on_expert_success_path（移除原 strict xfail）"
+  },
+  {
+    "id": "W3-EV-19",
+    "status": "fixed",
+    "reason": "_queue_review 增加实测签名去重（去 timestamp 后 json sort_keys）；写满时把当前队列轮转到 <queue>.1 再写新条目（只保一份旧文件）；单条超过 max_bytes 给明确 error；成功写入清空 review_queue_error。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_19_review_queue_rotates_and_clears_error ; ...::test_w3_ev_19_review_queue_deduplicates_same_detection"
+  },
+  {
+    "id": "W3-EV-20",
+    "status": "fixed",
+    "reason": "_load_expert 逐分支 try/except（仅剩无可用分支时 raise），记录 _expert_errors 并继续其它可用分支；detect 开头清 _error/_fallback_reason，专家失败但单模型成功时把原因放 fallback_reason、error 留空；单模型也失败才设 error。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_20_expert_router_skips_missing_branch ; ...::test_w3_ev_20_fallback_success_clears_stale_error ; tests/test_combined_expert_audit.py 相关旧断言改读 fallback_reason"
+  },
+  {
+    "id": "W3-EV-21",
+    "status": "fixed",
+    "reason": "_postprocess 中 nms=False 只跳过同标签 IoU 去重（deduped=list(above)）；generic_vessel 抑制循环在 nms 两种取值下都会执行。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_21_nms_false_still_suppresses_generic_vessel"
+  },
+  {
+    "id": "W3-EV-22",
+    "status": "fixed",
+    "reason": "Qwen3VLAdapter._import_backend 把 settings['provider'] 一并传入 OpenAICompatibleVisionLLM（有值才放 kwargs），自定义 Anthropic 兼容代理也能触发 __new__ 的协议切换。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_22_qwen_adapter_passes_provider ; tests/test_model_zoo.py::test_qwen_reuses_user_config_and_ignores_weights_override（旧 kwargs 断言同步加 provider）"
+  },
+  {
+    "id": "W3-EV-23",
+    "status": "wontfix",
+    "reason": "6 个非 Qwen adapter 是明文骨架而非伪装可用：配置全部 enabled=false，probe() 返回 unavailable('...adapter skeleton: inference not implemented')，tests/test_model_zoo.py:244 专门断言该行为。真正接入 GroundingDINO/SAM2/RF-DETR/Anomalib/Supervision/Trackers 需要各自重依赖、权重与 API 适配，本机无 torch/ultralytics，本轮禁联网/装依赖；保留为 opt-in stub 并在 probe/manifest 明示，不把‘统一多模型’当已可用能力。",
+    "test": "tests/test_model_zoo.py::test_probe_reports_unwired_skeleton_without_inference（既有守卫测试仍通过）"
+  },
+  {
+    "id": "W3-EV-24",
+    "status": "already_fixed",
+    "reason": "P1 轮已修：evaluate_calibration 用 evaluate.ABSTAIN 排除 abstain 标签并输出 abstain_label_samples/ids；_per_type_correct 与 compare_runs 同样跳过；本轮补独立回归测试。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_24_calibration_excludes_abstain_labels"
+  },
+  {
+    "id": "W3-EV-25",
+    "status": "fixed",
+    "reason": "mcnemar_test 与 paired_bootstrap 在转换/计算前检查 len(a)==len(b)，不等即 ValueError；删除 min() 静默截断。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_25_paired_stats_reject_length_mismatch（mcnemar/bootstrap 两参数化例）"
+  },
+  {
+    "id": "W3-EV-26",
+    "status": "already_fixed",
+    "reason": "P1 轮已修：calibration._load_run 改用 evaluate._iter_report_data——递归、坏 JSON 不再 except: continue、归一后重复 sample_id 抛 ValueError；本轮补坏 JSON + 重名回归。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_26_calibration_load_run_fails_loud_on_bad_json_and_duplicate_id"
+  },
+  {
+    "id": "W3-EV-27",
+    "status": "fixed",
+    "reason": "external_agreement.main 在读数据前 parser.error：--models 至少 1 个且不重复、--limit>=0、--concurrency>=1；不再让空 models/all(empty) 产出 NaN 报告或负 limit 直抛。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_27_external_cli_rejects_empty_models ; ...::test_w3_ev_27_external_cli_rejects_negative_limit"
+  },
+  {
+    "id": "W3-EV-28",
+    "status": "fixed",
+    "reason": "gate 解析 guard.violations 支持 Mapping 计数、list/tuple/set 名列表；其它真值形状记 violations_malformed。非 Mapping 的 class_check 单元写哨兵 '__invalid_class_check__'，使 Gate2 不可能误判全 checked_not_found→clean。",
+    "test": "tests/test_fix_w3_eval_p2_r896.py::test_w3_ev_28_gate_treats_malformed_violations_and_class_cell_as_flagged"
+  }
+]

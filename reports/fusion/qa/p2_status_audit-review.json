@@ -1,0 +1,284 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-review",
+  "generated_at": "2026-12-22T02:40:00+08:00",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-review",
+  "write_scope": [
+    "src/human_review_loop.py",
+    "src/autonomous_risk_orchestrator.py",
+    "src/second_opinion_review.py",
+    "tests/"
+  ],
+  "summary": {
+    "total": 13,
+    "fixed": 12,
+    "already_fixed": 1,
+    "wontfix": 0,
+    "handoff": 0,
+    "extra_fixed": 2,
+    "handoff_completed_by_other_owner": 3
+  },
+  "tests": {
+    "new_file": "tests/test_p2_review_fixes_r896.py",
+    "new_test_count": 15,
+    "before_fix": "first round 8 failed in 0.87s; handoff round 3 failed, 1 passed in 1.10s",
+    "after_fix_new": "first round 8 passed in 0.60s; handoff round 4 passed in 1.51s",
+    "final_related_suite": "176 passed in 8.36s",
+    "final_related_files": 14,
+    "raw_output": "reports/fusion/qa/p2_tests_audit-review.txt",
+    "command": "python -m pytest -q tests/test_p2_so03_wiring_r896.py tests/test_fix_mr01_r896.py tests/test_p2_pagination_server_r896.py tests/test_p2_handoff_review_r896.py tests/test_p2_review_fixes_r896.py tests/test_review_fix_r896.py tests/test_autonomous_risk_orchestrator.py tests/test_orchestrator_cacheguard_r895.py tests/test_second_opinion_review.py tests/test_second_opinion_facts_bridge.py tests/test_reviewloop_fix_r841.py tests/test_review_loop_r788.py tests/test_mainpath_orchestrator_r788.py tests/test_shadow_evidence_store.py",
+    "note": "pytest 未设 PYTHONIOENCODING；全量未跑；py_compile 与 git diff --check exit 0",
+    "new_files": [
+      "tests/test_p2_review_fixes_r896.py",
+      "tests/test_p2_handoff_review_r896.py",
+      "tests/test_p2_so03_wiring_r896.py"
+    ],
+    "so03_verification": "tests/test_fix_mr01_r896.py 11 passed; tests/test_p2_so03_wiring_r896.py 3 passed",
+    "p2_6_verification": "tests/test_p2_pagination_server_r896.py 24 passed"
+  },
+  "notes": [
+    "第二轮 handoff：PIPE-08 fixed、PREFS-08 fixed、R883-P2-6 仍 handoff（本侧 list_pending 口径已统一；剩余 app/server.py 的 summary.pending_review 不由本线修）。新增 tests/test_p2_handoff_review_r896.py 4 条。",
+    "R883-P3-11 已在第二轮续修：_evidence_critical 现在还持有 shadow_evidence_store 新增的 _exclusive_store_lock(root)（跨进程 OS 文件锁，W3-SH-13 的 handoff），覆盖 predict index→mark→append 全段；status 保持 fixed，substatus=cross_process_fixed。",
+    "R883-P2-6：观察到 server /api/events 的 queue_count 已由 server owner 改为 review_loop.list_pending(limit=1000) 的交集（app/server.py:4114-4125 当前行），与 review-queue 同源；仍剩 summary.pending_review 走 app/server._pending_review_count(payload findings)，未套 _reasons/record_only。",
+    "SO-03 / R883-P2-6 / R883-P2-12 仍为 handoff；本轮未改 events/self_evolution/shadow_evidence_store/server/ui，未 commit、未重启。",
+    "R883-P2-12 的 handoff 已由 audit-feedback 的 p2-handoff-feedback12 完成（本轮复跑其 3 条多进程测试通过），状态更新 fixed；本线 summary fixed=10 / handoff=2。",
+    "SO-03 已由 audit-model 的 MR-01 实际接线（strategy.agents.roles[review.secondary] 默认 off；pipeline analyze 调 SecondaryReviewRuntime.review → evaluate_second_opinion，只写 report.config['model_roles']）；本轮新增 tests/test_p2_so03_wiring_r896.py 3 条 end-to-end 验证 off/on/fail-open 并复跑 MR-01 11 passed，状态改 fixed（fixed_by audit-model）。",
+    "R883-P2-6 已由 audit-server-4 完成：server summary.pending_review 走 _pending_review_count(..., review_loop) → review_loop._reasons；本轮复跑 pagination 24 passed，状态改 fixed。当前 summary: total 13 / fixed 12 / already_fixed 1 / handoff 0。"
+  ],
+  "items": [
+    {
+      "id": "ORCH-02",
+      "severity": "P2",
+      "status": "already_fixed",
+      "method": "prior_fix_review_r896",
+      "title": "evidence_reused 的 bool() 把字符串 \"false\" 当 True，连续风险帧永不累计、告警链静默失效",
+      "files": [
+        "src/autonomous_risk_orchestrator.py"
+      ],
+      "lines": "1188-1194",
+      "fix": "前轮 fix-review-r896 已修：evidence_reused 只接受 bool（None 归一为 False）；非 bool 走 _fail_closed(..., 'invalid_evidence_reused', ...)；合法 bool 原样传 _emit_frame/_transition_debounce。本轮复核代码与测试仍在，未重复修改。",
+      "tests": [
+        "tests/test_review_fix_r896.py::test_orch02_evidence_reused_must_be_strict_bool"
+      ],
+      "evidence": "tests/test_review_fix_r896.py 11 条随本轮 10 文件 134 passed 通过；非法 'false' 两帧 fail_closed 且不再被当缓存复用。"
+    },
+    {
+      "id": "ORCH-03",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "同一 frame_id/同一 timestamp 的重放被计成连续两帧，单次观察可凑满 debounce 出告警候选",
+      "files": [
+        "src/autonomous_risk_orchestrator.py"
+      ],
+      "lines": "458-467,637-640,738-747,1198-1215,1255-1257,1303",
+      "fix": "新增 canonical _frame_cache_key、per-track 有界 _recent_frames(64) 与 _remember_frame_result；_process_frame 在时间线检查前命中缓存则返回原结果 deepcopy（duplicate_ignored=True、duplicate_of_ledger_index、alert_triggered_this_frame=False），不 append ledger、不改 debounce/heat；正常 emit 后入缓存；rollback_to 清空缓存。",
+      "tests": [
+        "tests/test_p2_review_fixes_r896.py::test_orch03_same_frame_replay_is_ignored",
+        "tests/test_p2_review_fixes_r896.py::test_orch03_replay_after_other_frame_is_still_ignored"
+      ],
+      "evidence": "先红：修复前同帧两次 count 1→2 alert=True；修后 duplicate_ignored、count 保持 1、ledger 仅 1 条，接着新帧仍可正常到 2。"
+    },
+    {
+      "id": "ORCH-04",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "损坏 ledger 头时 head_hash 返回全零 GENESIS 而 verify() 返回 None，外部锚点得到合法空账本假象",
+      "files": [
+        "src/autonomous_risk_orchestrator.py"
+      ],
+      "lines": "335-340",
+      "fix": "EvidenceLedger.head_hash 返回类型改为 str | None；尾条 record_hash 非 str 时返回 None（仅空 ledger 返回 GENESIS_HASH），与 verify()['head_hash'] 一致。",
+      "tests": [
+        "tests/test_p2_review_fixes_r896.py::test_orch04_corrupt_head_does_not_look_like_genesis"
+      ],
+      "evidence": "先红：把尾条 record_hash 置 None 后 verify()['head_hash'] is None 但 property 返回 64 个 0；修后 property is None，空账本仍为 GENESIS。"
+    },
+    {
+      "id": "ORCH-05",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "camera_id/track_id 用 :: 裸拼 key，跨相机轨道可碰撞共享 heat/debounce",
+      "files": [
+        "src/autonomous_risk_orchestrator.py"
+      ],
+      "lines": "447-455,957,1150,1198",
+      "fix": "新增 _track_key(camera_id, track_id)：两部分先分别将 %→%25、:→%3A 转义再以 :: 连接（单射）；_emit_frame/_fail_closed/_process_frame 统一使用。普通 ID 保持 cam-a::ta 形式，不破坏既有快照。",
+      "tests": [
+        "tests/test_p2_review_fixes_r896.py::test_orch05_camera_track_key_collision_is_escaped"
+      ],
+      "evidence": "先红：('a::b','c') 与 ('a','b::c') 同为 key a::b::c，count 共享 1→2 alert=True；修后两个 track_key、两个 track_states、各自 count=1 alert=False。"
+    },
+    {
+      "id": "SO-02",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "独立性口径冲突：裸 True 可当独立验证，与文件顶部“必须显式 dict 声明”相反",
+      "files": [
+        "src/second_opinion_review.py"
+      ],
+      "lines": "136-166,284-310,532-534",
+      "fix": "_normalize_independence 只接受 Mapping 且 independent is True 且归一后 reasons 非空；裸 bool → independent=False/reason independence_must_be_declared_as_mapping；mapping 缺 reasons → independent=False/reason independence_reasons_missing；同步删掉“也接受裸 bool”的 docstring。",
+      "tests": [
+        "tests/test_p2_review_fixes_r896.py::test_so02_bare_true_and_missing_reasons_are_not_independent"
+      ],
+      "evidence": "先红：independence=True 时 independent=True、source=second_opinion:independent；修后 True 与 {'independent':True} 都 independent=False、source=second_opinion:non_independent、upgrade_blocked=1；带 reasons 的合法 dict 仍 confirm_maintained。"
+    },
+    {
+      "id": "SO-03",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "handoff_completed_by_audit-model_MR-01",
+      "title": "第二意见引擎无任何生产调用方/开关入口：默认关闭实际无处可开",
+      "files": [
+        "src/pipeline.py",
+        "src/model_roles.py",
+        "src/dispatcher_llm_r884.py",
+        "configs/strategy_current.json"
+      ],
+      "lines": "src/pipeline.py:239-301；src/dispatcher_llm_r884.py:983-1215；configs/strategy_current.json 无 agents.roles（默认 off）",
+      "reason": "audit-model 的 MR-01 已提供显式默认 off 的 strategy.agents.roles[review.secondary] 开关：pipeline.__init__ 用 build_model_role_runtime 建 SecondaryReviewRuntime，analyze 在 try/except 中调 role_runtime.review，后者只对 should_trigger 命中项调用 evaluate_second_opinion，结果仅写 report.config['model_roles']（applied=False, applied_to_report=False），不改 findings。本轮无需重复接线；补 3 条独立 e2e 回归确认 off/on/fail-open。",
+      "handoff_to": [],
+      "tests": [
+        "tests/test_fix_mr01_r896.py",
+        "tests/test_p2_so03_wiring_r896.py"
+      ],
+      "evidence": "本轮复跑 tests/test_fix_mr01_r896.py 11 passed；新增 test_p2_so03_wiring_r896.py 3 passed：默认 strategy 无 agents.roles → pipeline.model_role_runtime is None 且 should_trigger/evaluate 0 调用、report.config 无 model_roles；开 role+fake backend → report.config.model_roles wired/shadow_only/applied=False、evaluation.counts.triggered=1、fake 1 次、finding 原状态/arbitration 不变；role_runtime.review 抛 RuntimeError → report.config.model_roles.error 有 RuntimeError、主 finding/报告仍产出。",
+      "fixed_by": [
+        "audit-model"
+      ]
+    },
+    {
+      "id": "HR-01",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "一次 undo 写入的 undo 行成为 latest，阻止对仍生效的先前复核继续 undo",
+      "files": [
+        "src/human_review_loop.py"
+      ],
+      "lines": "726-755",
+      "fix": "undo 的 latest 改为遍历 event_reviews WHERE action<>'undo'（按 reviewed_at DESC,rowid DESC），跳过 human_review_actions.undone_at 已置的行，取第一条未撤销复核；遇到无 action 快照的 legacy 行则保留为 barrier（同旧行为）。",
+      "tests": [
+        "tests/test_p2_review_fixes_r896.py::test_hr01_undo_allow_previous_effective_review_after_undo"
+      ],
+      "evidence": "先红：confirm→change-types→undo(change-types) 后 undo(confirm) 报“只能撤销最新一条复核记录”；修后第二次 undo 成功，event 回 uncertain，verify_evidence ok；既有 superseded 拒绝测试仍通过。"
+    },
+    {
+      "id": "HR-02",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "auto_evolve=False 时 submit/resolve 仍关闭 shadow queue，undo 却被 if self.auto_evolve 跳过队列恢复",
+      "files": [
+        "src/human_review_loop.py"
+      ],
+      "lines": "786-806,687-711",
+      "fix": "删除 undo 恢复 shadow queue 的 if self.auto_evolve 门控；_restore_shadow_queue 现总在 undo 中执行（自身按 qid/skipped 条件决定是否 skip）；自进化 withdraw_review_feedback 仍保留 auto_evolve 门控。",
+      "tests": [
+        "tests/test_p2_review_fixes_r896.py::test_hr02_autoevolve_off_undo_restores_shadow_queue"
+      ],
+      "evidence": "先红：auto_evolve=False submit 后 queue closed，undo 返回 skipped=True 且仍 closed；修后 undo 返回 ok=True（非 skipped），queue 恢复 pending，event 回 uncertain。"
+    },
+    {
+      "id": "R883-P2-6",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "handoff_completed_by_audit-server-4",
+      "title": "「待复核」三套口径仍不一致（list_pending、/api/events queue_count、summary.pending_review）",
+      "files": [
+        "src/human_review_loop.py",
+        "app/server.py",
+        "src/events.py"
+      ],
+      "lines": "src/human_review_loop.py:208-242；app/server.py:3858-3867（行号随其它 owner 修改可能移）；src/events.py:375-376",
+      "reason": "audit-server-4 第二轮已完成 R883-P2-6：app/server.py 的 summary.pending_review 现在调用 _pending_review_count(findings, review_loop=review_loop)，该函数套用 review_loop._reasons 的同一 predicate（含 record_only、abstain、low_confidence 等），并 keep 同 identity 去重；/api/events queue_count 与 /api/events/review-queue 已走 list_pending 交集。",
+      "handoff_to": [],
+      "tests": [
+        "tests/test_p2_pagination_server_r896.py"
+      ],
+      "evidence": "本轮复跑 tests/test_p2_pagination_server_r896.py 24 passed（含 R883-P2-6 的 total/queue 口径与 record_only）；app/server.py:1032-1075 的 _pending_review_count 已接收并调用 review_loop._reasons；summary 调用点 4217。",
+      "fixed_by": [
+        "audit-server-4"
+      ]
+    },
+    {
+      "id": "R883-P3-11",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "_next_ledger_index() 仍在锁外预测 review mirror 的 index 并写入 shadow queue，并发 review 会偏",
+      "files": [
+        "src/human_review_loop.py"
+      ],
+      "lines": "66-84,331-348,613-645,687-711,789-824",
+      "fix": "新增 per-path 进程级 RLock（_review_ledger_lock）与 HumanReviewLoop._evidence_critical（外层 path RLock + 内层 evidence_store._lock，重入）；submit 的 feedback/mark→append、resolve 的 mark→append、undo 的 restore queue→append 均在该 critical 内，_next_ledger_index 预测到 append 无同进程/同 store 插入。 第二轮按 audit-w3-shadow 的 W3-SH-13 handoff，在 _evidence_critical 中再包 shadow_evidence_store._exclusive_store_lock(self.evidence_store.root)（跨进程 OS 文件锁），覆盖从 _next_ledger_index 预测到 append_mirror_record 的整段；path RLock + store._lock 仍保留。",
+      "tests": [
+        "tests/test_p2_review_fixes_r896.py::test_p3_11_concurrent_review_queue_anchors_match_mirror_indexes",
+        "tests/test_p2_handoff_review_r896.py::test_p3_11_evidence_critical_uses_shared_store_lock",
+        "tests/test_p2_handoff_review_r896.py::test_p3_11_two_loop_instances_keep_queue_anchors_correct"
+      ],
+      "evidence": "先红：两线程 submit 被 monkeypatch 的 _next_ledger_index 同步后都拿 index 0，queue q2 锚 0 而 mirror index=1；修后 anchors[qid]==mirror index 两者相等且 verify_evidence ok。 续修：新增 spy 证明 submit 的临界区调用 _exclusive_store_lock(root)，两 HumanReviewLoop/两 ShadowEvidenceStore 实例并发测试锚点正确。",
+      "residual": "无已知本线残余；跨进程由 shadow store 的 _exclusive_store_lock 覆盖（其它绕过 store 写 API 的写者不在本线）。",
+      "handoff_to": [],
+      "substatus": "cross_process_fixed"
+    },
+    {
+      "id": "R883-P2-12",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "handoff_completed_by_audit-feedback",
+      "title": "自动 case/草案写路径无锁非原子；并发复核或反馈可丢 case 或撞版本号",
+      "files": [
+        "src/human_review_loop.py",
+        "src/self_evolution.py"
+      ],
+      "lines": "src/human_review_loop.py:613-645；src/self_evolution.py:153-158,679-684,783-784",
+      "reason": "audit-feedback 已完成 p2-handoff-feedback12：self_evolution @_locked 改为线程 RLock + 跨进程文件锁，_atomic_write_text 改 mkstemp+fsync+os.replace，覆盖 record_feedback / record_review_case / ensure_review_feedback / propose_strategy_version；本线 submit 的反馈桥接此前已在 _evidence_critical（含跨进程 store 锁）。",
+      "handoff_to": [],
+      "tests": [
+        "tests/test_p2_handoff_feedback12_r896.py"
+      ],
+      "evidence": "本轮独立复跑 tests/test_p2_handoff_feedback12_r896.py 3 passed in 4.59s；audit-feedback 报告称修前 3 failed in 1.46s → 修后 3 passed in 4.25s。self_evolution.py:46 _atomic_write_text、168 _locked 已见。",
+      "fixed_by": "audit-feedback"
+    },
+    {
+      "id": "PIPE-08",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "source": "audit-pipeline handoff (P2_TRIAGE_r896.md#audit-pipeline)",
+      "title": "关闭人审产生的 record_only 线索在重新打开人审后全部回流 /api/events/review-queue",
+      "files": [
+        "src/human_review_loop.py"
+      ],
+      "lines": "195-201,240-245",
+      "fix": "HumanReviewLoop._reasons 遇到 finding.record_only 为真即返回 ([], 0.0, '')，不再由 uncertain/low_confidence 造出待复核理由；list_pending 的候选循环里再显式跳过 finding.record_only 为真的行。",
+      "tests": [
+        "tests/test_p2_handoff_review_r896.py::test_pipe08_record_only_is_not_pending"
+      ],
+      "evidence": "先红：record_only finding 经 list_pending 仍回流且 _reasons 返回 abstain/low_confidence；修后 _reasons == ([], 0.0, '')，队列只剩 normal，普通 uncertain 正常入队。"
+    },
+    {
+      "id": "PREFS-08",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "source": "audit-prefs handoff (P2_TRIAGE_r896.md#audit-prefs)",
+      "title": "事件 resolve 后还能再 confirm/reject/change-types：旧处置记录清不掉，详情页同时展示矛盾信息",
+      "files": [
+        "src/human_review_loop.py"
+      ],
+      "lines": "575-592",
+      "fix": "submit 在 BEGIN IMMEDIATE 事务中读取 events 行后，若 before.status == 'resolved' 且 normalized != 'note' 则抛 ValueError('事件已处置（resolved），不能再 confirm/reject/change-types；请先撤销上次复核（undo）或重开后再操作')，复用 UI 直达 submit 的写路径；note 与 undo 仍允许，undo 后可重新提交复核。",
+      "tests": [
+        "tests/test_p2_handoff_review_r896.py::test_prefs08_resolved_rejects_verdict_actions_but_undo_still_works"
+      ],
+      "evidence": "先红：resolved 事件 submit confirm 不抛 ValueError 且事件状态被覆盖；修后 confirm/reject/change-types 均抛且 DB/ledger 不变，undo(resolve) 后事件回 confirmed 并可再 reject。"
+    }
+  ],
+  "handoff_round": "p2-handoff-review (PIPE-08, PREFS-08, R883-P2-6)"
+}

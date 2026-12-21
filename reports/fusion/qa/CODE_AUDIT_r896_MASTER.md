@@ -229,3 +229,10 @@
 
 > 说明：以上为静态审查 + 子智能体 tmp 下的最小复现；不是独立验收、不是安全认证。未重启线上服务、未删任何数据。旧报告/旧会话全部保留。
 
+
+
+---
+
+## v2.0 后记（2026-12-22 04:00）：P2 334 清零 + 残余修复
+
+本文件上文保留 00:40 的 P1 第二轮结论（`2edce92`，3736 passed）。01:37–04:00 之后：原 P2 334 条已 **305 fixed / 21 already_fixed / 8 wontfix / 0 handoff**（`P2_CLOSURE_LEDGER_r896.md/.json`）；残余 P1/E2E/证据链补修后最终全量 **4273 passed, 2 skipped, 6 warnings in 165.12s**（`full_pytest_final_r896.txt`），evidence_audit **133 passed / 0 xfailed**（`EVIDENCE_AUDIT_r921.md`）。代码 HEAD `8101ee2`（未 push）。主复盘终稿升级 v2.0，§15 是当前口径；仍是不独立验收、约 62% NO-GO；UI1-02 retention 自动清理与 UI4-18 旧报告回填未做。详见 `P2_CLOSURE_LEDGER_r896.md` 与主复盘 §15。

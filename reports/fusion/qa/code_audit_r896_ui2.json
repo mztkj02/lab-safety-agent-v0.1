@@ -223,7 +223,13 @@
     "fixed_after_snapshot": [
       {"id": "UI2-01", "status": "fixed by fix-ui-logic-r896; verified by reading current ui/index.html:2346-2395 (dutyAlertEvent/loadDutyAlertCount/renderDutyOverview; separate /api/events?limit=100000 call, separate dutyAlertsError, stale retained and flagged)", "residual": "still a frontend count over limit=100000 (P2 residual, >100000 events undercount); server SQL aggregate still recommended"}
     ],
-    "not_reverified": "UI2-02..UI2-11 were not in the fix-ui-logic-r896 list of 9 fixes; current line numbers shifted, so re-locate before editing. Not re-verified individually after the fix."
+    "later_p2_round": {
+      "at": "2026-12-22T02:15:00+08:00",
+      "ledger": "reports/fusion/qa/p2_status_audit-ui-1.json",
+      "result": "UI2-02..UI2-11 are all recorded fixed there, each with a fix note and tests/test_p2_ui_r896.py case; spot-checked current ui/index.html (6959 lines, SHA-256 E0CEBABDCD7B157D5E8E62E20B5972CF0D07FF6CA93AAA88A1D0670521EC558B) contains settingsDirty, settingsBusy, aiOverviewSeq, fusionWeightText, fusion_user_model, audit_error and post-write loadGatewayStatus(false) fix points",
+      "line_numbers": "shifted again after snapshot; relocate before editing; did not rerun new UI tests (audit-ui-1 reports 16 passed)",
+      "residual": "UI2-01 still uses frontend /api/events?limit=100000 approximation (current lines 2465-2479); server SQL aggregate still recommended"
+    }
   },
   "limitations": [
     "Static review only; '确认' means the code path is certain from reading, not runtime repro",

@@ -1,5 +1,7 @@
 # FIX_CT01_r896 — 单次花费预算门真正生效
 
+> **2026-12-22 后续：** tracker 层原子 `reserve_call/settle_reservation/release_reservation` 与未知价 preflight 已补（先红 6 failed → 7 passed；回归 237 passed / 2 skipped），见 **`FIX_CT01_FINAL_r896.md`**。server 仍未调用新 API（本轮禁止改 server），下方 §残余 1/2 的端到端窗口仍在；video/stream/pilot 未接线，详见 FINAL §3–4。
+
 - 日期：2026-12-22（Asia/Shanghai）；r896 CT-01 修复
 - 来源：`reports/fusion/qa/code_audit_r896_bench.md` 的 **CT-01（P1，MISSING）**：`max_cost_usd_per_execution` 没有消费者，`check_budget()` 只在 `/api/cost/summary` 里被读一次，analyze / 两种 benchmark 都不拦。
 - 改法：**先写 9 条失败回归，再最小修**；新增 per-execution 预算门，接 `GET /api/analyze` 与 `POST /api/benchmark/run`（bbox56 / risk71），并把 UI 花费胶囊接 `data.budget`。

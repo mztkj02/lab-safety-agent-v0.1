@@ -84,3 +84,12 @@
 - 调用 provider 未接 cost_tracker/预算门（本轮范围是 opt-in 同意 + API 接线）；如果要求每次文本 LLM 调用也受单次预算门，需后续跟 CT-01 共用 tracker。
 - 没有 `write=True` 落盘入口；草案只存在于响应内，未保存为文件（`pending_confirmation=true` 是响应标记，不是持久化的草案）。后续若持久化，需要另立文件/确认流并避免自动生效。
 - `feedback_tuning_r891.py` 本轮未改；其 FB-01/FB-02 修复见 `FIX_FEEDBACK_R896.md`。
+
+---
+
+## 追加（2026-12-22 03:xx）：FB-09 真实 Flask 往返补验
+
+- 已补 `tests/test_p1_fb09_e2e_r896.py` 2 条：真实 `create_app(root).test_client()` 全链（`GET/POST /api/preferences` 开 `feedback_tuning_optin` → 真实 `/api/events/<id>/change-type` 复核 → 真实 `POST /api/feedback` → `GET /api/feedback-tuning/preview?min_n=1` → `POST /api/feedback-tuning/draft` fake provider）以及 ephemeral `werkzeug` Flask HTTP server + `urllib` 真 HTTP 版；均为 **2 passed in 1.20s**。
+- 结果：draft 200、`applied=False`、`pending_confirmation=True`、`ai.skipped=False`、1 条 `P1` 提案、fake LLM 恰 1 次；draft 前后整个 temp root sha256 快照相同，`strategy_current`/rules/prompt_templates/feedback_optimizer 配置无变化；`configs/llm_profile` 未被读取（空 store）。
+- 本轮无 src 改动（未发现 feedback_tuning 后端 bug）。**仍存在的缺口仍是 PF-06 server 接线**：当前 `api_feedback_tuning_draft` 还走旧 `_llm_settings` / `build_vision_llm`，不调用 `build_orchestrator_llm_call`；e2e 只替换了旧 provider client 为 fake，不联网。PF-06 最小 patch 见 `P2_FIX_audit-feedback_r896.md` §PF-06。
+- 新报告：`reports/fusion/qa/FIX_FB09_E2E_r896.md`；原始输出：`reports/fusion/qa/fix_fb09_e2e_r896_pytest.txt`（316 passed, 2 skipped in 33.64s，exit 0）。未 commit / 未重启。

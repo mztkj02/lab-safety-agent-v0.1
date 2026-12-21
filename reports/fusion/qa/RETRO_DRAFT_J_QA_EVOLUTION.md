@@ -112,7 +112,7 @@
 | 债 | 现状 | 为什么不能忽略 |
 |---|---|---|
 | **P2 334 条未清** | 只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S3-03、PREFS-03/06/07）；UX P2 8 条无独立 FIX，其中 UX-07/12 仅部分缓解（K 草稿口径） | 模板库不进流水线、告警升级/ack 未接、分析/视频无取消超时入口、无清除 API Key 入口、事件无分页、`RiskLedger/IncidentService` 零生产调用、`model_policy` 偏好无消费者——都是"用户以为有"的缺口 |
-| **2 skipped + 2 xfailed 两次都在** | 3585 与 3736 两次全量同样 2+2 | r900 evidence-audit 的 EA-08/09/10 严格证据链仍 xfail；W3-SH 已修但完整 EA 项未逐条确认；不是"零欠账" |
+| **2 skipped + 2 xfailed 两次都在** | 3585 与 3736 两次全量同样 2+2 | r900 evidence-audit 原自跑 **19 passed / 3 xfailed**（EA-08/09/10）；EA-10 修复后已修，**EA-08/09 未收口**，修复后同口径复跑未见落盘、待补；全量另 2 个旧 xfailed 与之分开计。不是"零欠账" |
 | **测试本身没被审计** | tests 未逐行审；只做相关回归 | 有旧断言按新语义改写、有只做子串断言的假保护；缺 test lint/覆盖门槛，也没有 CI |
 | **没有独立验收测试集** | 56 / 52 / pilot15 全是 in-sample；GT v2 是 AI 共识非人工金标；fresh60/60b 无 gold 且已用；r785 是回溯集；线上真实反馈 n=0 | 绿色只证明不回归，**四条硬线仍未按独立口径达标，整体约 62%、NO-GO** |
 | **真实 E2E 未测的点** | 未连真 RTSP 摄像头；webhook 只在 mock 本地服务验过；FB-09 的 UI 用 Node 桩验、未起 Flask 真往返；PIPE-01 只补了可选 `camera_id`（默认空、per-upload scope），真实摄像头会话未验；视频结果不进分析记录；MR-01 只接 `review.secondary` shadow、`perception.primary` 未接且独立性 false；accuracy_estimator 真实 n=0；未重启线上服务复验；Edge 45/45 是 headless 自动化的真浏览器检查，不是带真模型的全流程用户 E2E | "接通了"仍可能是测试内接通；接线类修复必须补 E2E 才算闭环 |

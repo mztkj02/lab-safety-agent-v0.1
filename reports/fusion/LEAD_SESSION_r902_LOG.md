@@ -105,3 +105,14 @@
 - 进步图：`RETRO_PROGRESS_r896.png`（2000×1400，四面板：每日 token/模型占比/审计收口/测试里程碑 1356→3585→3736 passed；图注明确非验收）；数据 `RETRO_PROGRESS_data_r896.json`，说明 `RETRO_PROGRESS_r896.md`。
 - 比较稿：`RETRO_COMPARE_r896.md`（矩阵/22条裁决K01–K22/独家/待核）；所有草稿保留（`RETRO_DRAFT_*.md`）。
 - 注：总 token 里最大单个旧主会话贡献 7.17B=47.67%（跨阶段老会话，含非项目聊天），不能当纯项目成本；全量日志 00:14 快照，不可与后续时点相加。**不声称验收、不删旧数据**。
+
+
+## 01:37–04:00 P2 清零与残余修复（v2.0 增补）
+
+- 用户 01:37 要求「先把这些还没修的都修完……我要一个能用的不是能运行的 bug」。生成 `P2_TRIAGE_r896` 分派 334 条；各线 `p2_status`/`P2_FIX`/`p2_tests`；跨线 handoff 逐轮接。
+- 终账：原 334 条 **305 fixed / 21 already_fixed / 8 wontfix / 0 handoff / 0 missing**（`P2_CLOSURE_LEDGER_r896.md/.json`）。8 wontfix 是经复核的既定契约/非缺陷，有既有测试锁定（详见 ledger）。
+- 最后 5 handoff 收口：PREFS-04 告警升级/值班确认与 JSON 持久化、PREFS-10 Incident/RiskLedger 生产 producer+API+UI、PT-04 模板 pipeline/server/UI 全链、PF-06 orchestrator 档案反馈 draft、POLICY-03 8/41 真实参数接线 + 33 shadow-only 明确。
+- 其他收尾：LLM-10 安全回退漏洞；SO-03 shadow e2e；PREFS-14 model_policy；LLM-07 usage；PF-03 DPAPI+写盘前加密；CT-01 reserve→settle 接 server 主路径（video/stream 不入成本门）；证据链 EA-05/06/08×2/09 修绿 + r870 旧 xfail 清掉（133 passed, 0 xfailed），`/api/alerts` 接告警绑定校验；FB-09 真 Flask 往返；PIPE-01 camera_id Flask 主链集成；MR-01 primary 不可伪装 shadow；UI1-02 retention 自动清理与 UI4-18 旧报告/PDF 回填仍未做（边界）。
+- 最终全量：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **4273 passed, 2 skipped, 6 warnings in 165.12s, exit 0**（`reports/fusion/qa/full_pytest_final_r896.txt`）。证据链 12 文件复跑 **133 passed in 15.31s, 0 xfailed**（`pytest_evidence_after_p2_final12.txt`）。
+- ✅ **commit `8101ee2`** on 1221night（154 files, +19457/−2121，未 push）：`r896 P2 cleanup: 334/334 dispositioned + residual P1/E2E; full pytest 4273 passed`。
+- 复盘主文档升级 **v2.0**：`reports/fusion/qa/LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md`，并入 `RETRO_P2_ADDENDUM_r896.md`（§15），全文 208,983 字符 / 2,349 行 / 汉字 50,492；文档 v2.0 更新单独 docs commit。准确率/独立测试集未变：约 62% NO-GO；不宣称验收。

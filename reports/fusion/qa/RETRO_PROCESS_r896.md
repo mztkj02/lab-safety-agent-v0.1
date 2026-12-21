@@ -116,7 +116,7 @@
 4. **训练/测试混用的「经验增益」是伪增益。** → 7 模型×43 张原来「+4~7pp」；独立审计：59% 收益来自 3 张图、统计功效 1.5%、方向偏多数类；阶梯实验后只剩 1.2pp、噪声内。→ 根因：零样本 prompt 47 字符、经验包 4515 字符，混了「任务说明」与「人工经验」。→ 教训：对照要只变一个变量；小 n 的显著不叫显著。→ 现在：经验阶梯 8 变体作为诚实基线；`EXPERIENCE_LADDER_REPORT.md` §0。
 5. **qwen3-vl 56 张：换了 GT 才是真相。** → 12 张 .3032、28 张 .2448、34/56 .2289 都曾是「活的数字」；跑满 56/56 后 GT v2 **AP50 .0782**（TP 115/852，preds 368，旧 GT .1486，dense4 .0042，32/56 有 TP），parse 98.21%（含 json54、regex1、empty1）；wall 32m04s。→ 根因：小样本子集被 2 张 dense 图主导、旧 GT 版本不同。→ 教训：只报同 GT 尺的完整 n；过程数字不要写进对外。→ 现在：只记 56/56 GT v2 .0782；12 张 .3032 仅历史；`vlm_bench_r865/local_big/REPORT.md` §10、`METRICS_WEAK_r894.md` B9。
 6. **risk r785 的 6.45% 不是独立验收。** → union+zoom 漏 2/31=6.45%，但 Wilson 95% [1.79, 20.72]%，上限 20.7；FP 13/40；union 3/31、v3.1 4/31、v2 12/31；gated replicate 仍 2/31；n=31 时 1 张=3.2pp。→ 根因：r785 参与过 prompt/zoom 设计（回溯），样本小，无独立 gold。→ 教训：点估计过线不等于过线；CI 必须一起报。→ 现在：写「回溯、非验收」；要新未用池 + 预注册 + 独立人审 GT，约百例级；`METRICS_WEAK_r894.md` R1/§3。
-7. **oracle 是全源并集覆盖，不是能力上界。** → 旧 GT 8 源并集 326/439=74.26%；6 源旧尺 68.79%；GT v2 6 方法 563/852=**66.08%**；全部 10 源 73.9% 也不到 90。→ 根因：它只问「任意源有没有 IoU≥.5 的框」，不排序、不扣 FP；有框到但排序差/重复框的空间。→ 教训：不能拿 oracle 当模型能力，也不能把「多投票」当解。→ 现在：只写「覆盖上限、不是 AP」；`METRICS_WEAK_r894.md` B3/表后要点 2。
+7. **oracle 是全源并集覆盖，不是能力上界。** → 旧 GT 8 源并集 326/439=74.26%；6 源旧尺 68.79%；GT v2 6 方法 563/852=**66.08%**；全部 10 源 73.9% 也不到 90。→ 根因：它只问「任意源有没有 IoU≥.5 的框」，不排序、不扣 FP；有框到但排序差/重复框的空间。→ 教训：不能拿 oracle 当模型能力，也不能由它推出「以后加源也到不了 90%」。→ 现在：只写「覆盖上限、不是 AP」；并收窄推论为「只在**当前已有来源之间**加票/融合/重排不足以到 90%；需要更准的新来源、人工框或小目标方法」（`RETRO_FINAL_REVIEW_KIMI_r896.md` 第 4 项；`METRICS_WEAK_r894.md` B3/表后要点 2）。
 8. **小样本与分层口径。** → auto 层 10/10、auto FP 0/40，但整体阴性「自动 FP」13/40=32.5%，是模型报了类型、多数进人审；heat 支持仅 3；12 张 gemini .2001 不可当 56 张。→ 教训：先报层（auto/人审/any-tile），再报 n；小支持数只探索。→ 现在：分层写；`METRICS_WEAK_r894.md` 表后要点 3–4。
 9. **GT 本身不是 gold、许可未清。** → GT v2 是 AI 重标/多模型共识，与部分被评模型同族、非人工确认；risk 包 42 AI 共识 + 29 用户裁决；benchmark56 的 licenses 漏 3 张、15 条待回源、`external_release_ready=false`。→ 教训：GT 也要 provenance；数据集卡要写清「谁标、什么依据、可否发布」。→ 现在：所有数字带「AI 共识、非 gold、非验收」；`METRICS_WEAK_r894.md` §3.4、`gt_v2_r871.md` 顶部边界。
 10. **线上真实反馈是空的。** → accuracy_estimator 真实库 **n=0**（event_reviews 0 / human_review_actions 0；events 7 全 simulated）→ 线上准确率 null；且即使用户复核，复核人=使用者、只统计被复核子集，有选择偏差。→ 教训：别用「本地估算」冒充验收。→ 现在：输出必带 `本地估算、非独立验收`，漏报不可估计；`ACCURACY_ESTIMATOR_r890.md` §17/§245。
@@ -178,7 +178,7 @@
 60. **告警已 resolved 但 incident 永远 active（PREFS-02）。** → EventStore review=resolved 无法关闭 incident：适配器固定写 lifecycle=active。→ 教训：状态机适配器要把外部状态翻译到所有下游。→ 现在：已修（230 passed）；`FIX_PREFS_r896.md`。
 61. **simulated 被当 confirmed；坏对照组被当「提升」。** → 早期 mock 置信 0.42 过 0.35 复核阈值标 confirmed；基础对照组因工具逻辑恒 0 分。→ 教训：模拟永不能进 confirmed；对照组为 0 先检查对照组。→ 现在：`simulated` 强制状态、复核阈值 0.45；`docs/失败案例记录.md` E1/E2。
 62. **「看到 R1」却把直接加热乙醇当规范（W3-MISC-02）；「不确定在通风橱」被当 0.85 位置（W3-MISC-01）。** → R1 NEAR 词表缺乙醇/丙酮/易燃液体；中文否定/不确定词没词界，被当 fume_hood_1 可佐证。→ 教训：安全词表要有易燃物与否定词专项；不确定必须 unknown。→ 现在：第二轮已修（290 passed）；`FIX_W3_MISC_r896.md`。
-63. **strict 证据链仍 xfail（r900 evidence-audit EA-08/09/10）。** → 告警未进 hash 链、回滚不撤告警、verify 自动「治好」坏尾，相关 83 passed / 7 xfailed；r893 共享锁补丁未 apply。→ 教训：证据链硬线仍未收口，不要用「有 ledger」替代验收。→ 现在：W3-SH 系列已修第二轮，但完整 EA 项未逐条确认；`METRICS_WEAK_r894.md` §3.5。
+63. **证据链 EA 未全收口。** → r900 evidence-audit 自跑 19 passed / 3 xfailed（EA-08 告警未进 hash 链、EA-09 回滚不撤告警、EA-10 verify 自动「治好」坏尾；r893 共享锁补丁未 apply）；后续 EA-10 已修，EA-08/09 未收口，**修复后同口径复跑未见落盘、待补**（全量另有 2 个旧 xfailed，不能混为一谈）。→ 教训：不要用「有 ledger」或全量 2 xfailed 替代证据链验收。→ 现在：W3-SH-02/03 相关修复已落盘，但 EA 独立复跑仍要补；`METRICS_WEAK_r894.md` §3.5；`RETRO_FINAL_REVIEW_KIMI_r896.md` 第 1 项。
 64. **schema 不符的探针/旧测试「被绿」。** → 多处在未改代码前测试就过，或测试只做子串断言（`swarm_gui_review.md` #4：删掉 reset 调用测试仍绿）。→ 教训：新测试必须先红；断言要触发行为而非搜代码文本；修完保留红→绿原文。→ 现在：第二轮多份报告给出「先红（15 failed/7 passed）→绿（22 passed）」；`FIX_W3_LAB_r896.md`、`FIX_W3_MISC_r896.md`。
 65. **fixture 自己错会伪造「红」。** → W3-MISC 先红 15 failed/8 passed，其中一条因 fixture 没给「乙醇」登记别名，改 fixture 后干净红 14 failed/9 passed。→ 教训：先分辨红来自产品 bug 还是夹具；报告要写清。→ 现在：`FIX_W3_MISC_r896.md` §2。
 66. **并发/重叠写文件。** → r884/r892/r893 都改 `app/server.py`/`ui/index.html`；r892 明确「独占改动面」并同步 6 个旧断言；后来第二轮多处只能「未改 app/ui，因别人在改」。→ 教训：一个文件同一时间只能一个 owner；不然以最后写入为准会吞改。→ 现在：第二轮按 owner 独占文件派活；`UI_WAVE2_r892.md` 顶部；`LEAD_SESSION_r902_LOG.md` 21:20 表。
@@ -268,14 +268,18 @@
 | UX 复审 | 14（P1 6 / P2 8） | **P1 6/6 已修**（含 UX-05/UI4-18：agents 根因 00:01 + UI 侧 00:23） | **8 个 P2 仍未修**（UX-07..14）；`FIX_*` 无对应条目 |
 | 全量回归 | — | **3736 passed, 2 skipped, 2 xfailed in 125.78s**（00:40 左右；`full_pytest_r896_round2.txt`） | 第一轮 3585 passed 只是过程里程碑 |
 
+**P2 的后续**：00:40 之后另起 P2 分诊多路（`P2_TRIAGE_r896.md`，01:38 落盘；随后陆续出现 `P2_FIX_audit-*`）；**本表 P2「仅少量顺带修」是 00:40 快照**，之后的 P2 状态以 `P2_TRIAGE_r896.md` / `P2_FIX_audit-*_r896.md` 为准（例如 W3-EXP-06..12、A-08/A-10/A-11 已有 01:xx 的修复报告）。P0/P1 终态不受影响。
+
+**03:07 补记（PF-03 升级）**：`FIX_PF03_FINAL_r896.md` 显示用户改口后已落地 **Windows DPAPI（CurrentUser）静态加密**：profile 主文件、旧 profile 明文、旧 llm_config 明文首读自动迁移，`.bak` 不存明文，损坏/跨用户密文当空 Key；新增 `src/secret_store_r896.py`，最小改 `src/model_profiles_r888.py`、`src/llm.py`；15 新回归、14 文件 277 passed。**它取代 00:40 的「主文件明文保留」结论**（旧 `FIX_PF03_r896.md` 已追加指针）；仍未改 server/ui，未 commit。
+
 **提交链（终态）**：`d8d31e7`（828 files）→ `3a7df0d` 是 **23:25 在 `1218noon` 上**的两笔；`1221night` 于 **23:56:27** 从 HEAD 创建（用户 23:55:53 后），所以包含这两笔；**`2edce92`（00:39:18）在 `1221night` 上**，收尾第二轮（commit 信息写明 91/91 IDs、87/87 unique、tests 3736 passed）。`git status` 仍有未跟踪/未提交的复盘与材料文件（**工作区不是 clean**），但第二轮修复本身已经 commit。此前「第二轮未 commit / 未全量」均为中间态，已被本条取代。
 
 ### 6.2 还没完成 / 不可验收的事（与「P1 清零」不矛盾）
 
 - **没有独立测试集**：bbox 与 risk 同一卡点；无人工确认 gold、无未用池；GT v2 仍是 AI 共识；fresh60/60b 无 gold 且已用；r785 回溯。任何「达标」都不可 claim（`METRICS_WEAK_r894.md` §3；`GOALS_r879.md` §0）。
-- **硬线未达**：bbox .3984（距 90% 差 50.2pp）；风险 6.45% 但 CI 上限 20.7%；吞吐 w24 in-stream 1.000、含尾 .817、p95 14.86s/max 27.10s（平均贴线、尾部无余量）。证据链硬线**未见本轮单独验收/收口结论**（r900 evidence-audit 曾把 EA-08/09/10 标 strict xfail）；**P1 清零不等于四条硬线达标**（`METRICS_WEAK_r894.md` R1/T1/T2/§3.5；`GOALS_r879.md` §0）。
+- **硬线未达**：bbox .3984（距 90% 差 50.2pp）；风险 6.45% 但 CI 上限 20.7%；吞吐 w24 in-stream 1.000、含尾 .817、p95 14.86s/max 27.10s（平均贴线、尾部无余量）。证据链硬线**未全收口**：r900 evidence-audit 自跑 19 passed / 3 xfailed，EA-10 后已修、EA-08/09 未收口，修复后同口径复跑未见落盘（全量另有 2 个旧 xfailed，不能与之混为一谈）；**P1 清零不等于四条硬线达标**（`METRICS_WEAK_r894.md` R1/T1/T2/§3.5；`GOALS_r879.md` §0）。
 - **功能边界仍在**：视频结果不进「分析记录」；监控流未连真 RTSP 摄像头；webhook 已接但只在测试内验（无真实外部通道）；feedback_tuning 默认 off、只读 preview / 待确认 draft、不自动应用（UI 已接）；model_roles 只接 `review.secondary` shadow；accuracy_estimator 真实 n=0；事件级评测不可用；cancel/timeout 的 UI 入口仍是 P2；`RiskLedger/IncidentService` 零生产调用（`CODE_AUDIT_r896_MASTER.md` §4、`LEAD_SESSION_r902_LOG.md` 待办）。
-- **安全边界**：r896 是静态审查 + 子 agent 最小复现，**不是独立安全认证**；S4-01 等修复有回归仍不等于全站安全。PF-03 的终态是「主文件明文按用户接受保留；只收紧 Windows DACL，并在 `.bak` 不落明文」（`FIX_PF03_r896.md`）。
+- **安全边界**：r896 是静态审查 + 子 agent 最小复现，**不是独立安全认证**；S4-01 等修复有回归仍不等于全站安全。PF-03：00:40 时是「主文件明文按用户接受保留 + DACL/.bak 收紧」（`FIX_PF03_r896.md`）；**03:07 用户改口后升级为 Windows DPAPI（CurrentUser）磁盘静态加密 + 旧明文自动迁移**，`.bak` 不落明文、损坏密文当空 Key（`FIX_PF03_FINAL_r896.md`；15 新回归、277 passed）；**以 FINAL 为准**。报告注明 server 写路径有「先明文、随后自动加密」的极端崩溃窗口（未改 server/ui）。
 - **数据发布**：benchmark56 许可 15 条待回源、`external_release_ready=false`；仓库转 private 是用户侧待办，报告里未见完成确认（`LEAD_SESSION_r902_LOG.md` 待办；`METRICS_WEAK_r894.md` §3.4）。
 - **P2 未清**：r896 P2 334 条绝大多数仍未逐条修；UX 8 条 P2 仍未修。说「P1 全修」时不要顺带说成「全部 430 条都修完」。
 ### 6.3 不建议继续做的
@@ -283,8 +287,8 @@
 - **在 in-sample 上继续刷 bbox/risk 准确率**：用户已说「准确率先不追求」；且没有独立 GT 时，继续调只会过拟合。先弄新未用 test + 人工 gold（`METRICS_WEAK_r894.md` §4）。
 - **继续投本地 qwen3-vl:8b / 更多小模型**：56 张 .0782、dense4 .0042；报告明确「不建议投入」（`GOALS_r879.md` A3；`local_big/REPORT.md` §10）。
 - **围绕旧尺数字做展示/汇报**：.4674/.4852/.8451 只到 in-sample；旧 GT 已作废，不应再当卖点。
-- **为明文 Key 设计做「加密表演」**：用户明确接受；要改也只做已派 Windows DACL/.bak 这类有实际收益的加强，不要把它说成必须突破的 P0。
-- **用「换成更强模型/多投票」解决 bbox**：oracle 66.08% 是覆盖上限，投票/融合/重排无解；只能加更准的源或人工框（`METRICS_WEAK_r894.md` B3）。
+- **退回「明文 Key 用户接受」的旧方案**：用户后来改口（`FIX_PF03_FINAL_r896.md` 顶部），03:07 已落地 Windows DPAPI 静态加密 + 旧明文自动迁移、`.bak` 不再落明文；不要再退回明文，也不要把这件事说成「已独立安全认证」（未改 server，写路径极端崩溃窗口仍在报告里注明）。
+- **只在当前已有来源之间加票/融合/重排来解 bbox**：oracle 66.08% 是覆盖上限；当前 6/10 源的并集仍不足 90。但这只能说明**现有来源上**加票/重排不够，**不能推出永远到不了 90**——要提高需更准的新来源、人工框或小目标方法（`METRICS_WEAK_r894.md` B3；`RETRO_FINAL_REVIEW_KIMI_r896.md` 第 4 项）。
 - **追求「每帧 1 秒内」的 VLM 实时**：平均 1FPS 已是贴线；p95 14.86s 是结构性长尾；超时→人审/短输出更现实（`METRICS_WEAK_r894.md` T2）。
 
 ---

@@ -17,8 +17,16 @@
       "configs/fusion_sources.json, configs/model_registry.json（只读）"
     ]
   },
-  "counts": {"P0": 0, "P1": 0, "P2": 7, "total": 7},
-  "old_audit_checked": ["reports/fusion/qa/AUDIT_CODE_r883.md", "reports/fusion/qa/AUDIT_SECURITY_r883.md"],
+  "counts": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 7,
+    "total": 7
+  },
+  "old_audit_checked": [
+    "reports/fusion/qa/AUDIT_CODE_r883.md",
+    "reports/fusion/qa/AUDIT_SECURITY_r883.md"
+  ],
   "findings": [
     {
       "id": "R896-S1-01",
@@ -136,5 +144,20 @@
     "D:\\XHHinfo\\tmp\\probe_sample_id_r896.py",
     "D:\\XHHinfo\\tmp\\probe_registry_r896.py",
     "D:\\XHHinfo\\tmp\\probe_registry_snake_r896.py"
-  ]
+  ],
+  "post_audit_fix_status": {
+    "checked_at": "2026-12-22T02:xx+08:00 (after p2-audit-server-4 broadcast)",
+    "method": "只读 grep 当前 app/server.py + 读 tests/test_p2_server4_r896.py 的 s1 测试名；未重跑 pytest、未运行服务",
+    "result": "7/7 fixed",
+    "by_id": {
+      "R896-S1-01": "fixed: validate_llm_base_url rstrip('.'), mapped/multicast/unspecified/non-global, getaddrinfo 全部地址, inet_aton；test_p2_server4_r896.py:59,64",
+      "R896-S1-02": "fixed: _pending_review_count 用 _finding_identity 去重、不按 finding.reviewer 过滤、套 review_loop._reasons；test:75",
+      "R896-S1-03": "fixed: _LOCAL_PATH_RE lookbehind 仅 ASCII + 新增 _UNC_PATH_RE；test:90",
+      "R896-S1-04": "fixed: can_edit = bool(config_loaded) and status != 'excluded'；test:99",
+      "R896-S1-05": "fixed: _load_registry_user_models 增加 capabilities(bbox/vision) 与 fusion_source is False 过滤；test:109",
+      "R896-S1-06": "fixed: 返回 dict 使用原始 kind；test:123",
+      "R896-S1-07": "fixed: event_error 写回报告 JSON + logger.exception；/api/events 前 sync_reports（行 4197/4232）；无同名直接回归测试"
+    },
+    "note": "原作者未参与修复；P2_FIX 细节见 lead 的 P2_FIX_audit-server-4_r896.md 与 tests/test_p2_server4_r896.py。终稿请勿重复派活。"
+  }
 }

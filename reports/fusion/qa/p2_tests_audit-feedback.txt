@@ -1,0 +1,407 @@
+===== audit-feedback P2 batch (FB-04/05/06/07/08/11/12 + prior fixes) — original 14-file regression =====
+command: .\.venv\Scripts\python.exe -X utf8 -m pytest tests/test_fix_feedback_p2_r896.py tests/test_feedback_tuning_r891.py tests/test_fix_feedback_r896.py tests/test_fix_fb09_backend_r896.py tests/test_evolution_gate.py tests/test_evolution_miss.py tests/test_evolution_round2.py tests/test_selfevo_concurrency_r889.py tests/test_reviewloop_fix_r841.py tests/test_selfevo_api_r791.py tests/test_ui_click_fixes_r866.py tests/test_gui_controls_r855.py tests/test_prefs_cost_r885.py tests/test_fix_prefs_r896.py -q
+........................................................................ [ 32%]
+
+........................................................................ [ 64%]
+
+........................................................................ [ 97%]
+
+......                                                                   [100%]
+
+222 passed in 11.67s
+
+
+===== R883-P2-12 handoff / p2-handoff-feedback12 (cross-process lock) =====
+command: .\.venv\Scripts\python.exe -X utf8 -m pytest tests\test_p2_handoff_feedback12_r896.py -q
+--- PRE-FIX (before cross-process lock; recorded before the fix) ---
+FFF                                                                      [100%]
+
+================================== FAILURES ===================================
+
+___________ test_p212_record_feedback_multiprocess_keeps_all_cases ____________
+
+
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1818/test_p212_record_feedback_mult0')
+
+
+
+    def test_p212_record_feedback_multiprocess_keeps_all_cases(tmp_path):
+
+        root = tmp_path / "proj"
+
+        (root / "memory").mkdir(parents=True)
+
+        (root / "report.json").write_text(json.dumps({
+
+            "sample_id": "s1", "input_path": "data/x.jpg",
+
+            "findings": [{"risk_type": "ppe_missing", "severity": "high",
+
+                          "status": "pending", "confidence": 0.8}],
+
+        }, ensure_ascii=False), encoding="utf-8")
+
+        arg_rows = [[str(root), f"fb{i}"] for i in range(4)]
+
+>       _run_children(tmp_path, _BODY_FEEDBACK, arg_rows)
+
+
+
+tests\test_p2_handoff_feedback12_r896.py:124: 
+
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1818/test_p212_record_feedback_mult0')
+
+body = '\norig_save = se._save_cases\ndef slow_save(project_root, cases):\n    time.sleep(0.35)\n    return orig_save(project...t / "report.json", "ppe_missing", "normal", None,\n                   "cross-process", "alice", feedback_id=args[1])\n'
+
+arg_rows = [['C:\\Users\\25486\\AppData\\Local\\Temp\\pytest-of-25486\\pytest-1818\\test_p212_record_feedback_mult0\\proj', 'fb0'...['C:\\Users\\25486\\AppData\\Local\\Temp\\pytest-of-25486\\pytest-1818\\test_p212_record_feedback_mult0\\proj', 'fb3']]
+
+timeout = 60.0
+
+
+
+    def _run_children(tmp_path: Path, body: str, arg_rows: list[list[str]], timeout: float = 60.0):
+
+        """Start all child processes, wait for every ready marker, release, collect."""
+
+        ready = tmp_path / "ready"
+
+        go = tmp_path / "go"
+
+        ready.mkdir()
+
+        procs = []
+
+        for args in arg_rows:
+
+            cmd = [sys.executable, "-X", "utf8", "-c", _CHILD_PREFIX + body,
+
+                   str(ready), str(go), str(SRC), *args]
+
+            procs.append(subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+
+    
+
+        deadline = time.time() + 20
+
+        while len(list(ready.iterdir())) < len(procs):
+
+            if time.time() > deadline:
+
+                break
+
+            early = [p for p in procs if p.poll() is not None]
+
+            if early:
+
+                break
+
+            time.sleep(0.01)
+
+        if len(list(ready.iterdir())) < len(procs):
+
+            outputs = []
+
+            for p in procs:
+
+                if p.poll() is None:
+
+                    p.kill()
+
+                out, err = p.communicate()
+
+                outputs.append((p.returncode, out[-500:], err[-1000:]))
+
+            pytest.fail(f"children did not reach the start barrier: {outputs}")
+
+    
+
+        go.write_text("1", encoding="utf-8")
+
+        results = []
+
+        for p in procs:
+
+            out, err = p.communicate(timeout=timeout)
+
+            results.append((p.returncode, out, err))
+
+>       assert all(rc == 0 for rc, _out, _err in results), results
+
+E       AssertionError: [(0, '', ''), (0, '', ''), (1, '', 'Traceback (most recent call last):
+
+E           File "<string>", line 22, in <module>
+
+E           Fil...\\pytest-of-25486\\\\pytest-1818\\\\test_p212_record_feedback_mult0\\\\proj\\\\memory\\\\cases.json\'
+
+E         '), (0, '', '')]
+
+E       assert False
+
+E        +  where False = all(<generator object _run_children.<locals>.<genexpr> at 0x000002BABBC3E880>)
+
+
+
+tests\test_p2_handoff_feedback12_r896.py:75: AssertionError
+
+__________ test_p212_record_review_case_multiprocess_keeps_all_cases __________
+
+
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1818/test_p212_record_review_case_m0')
+
+
+
+    def test_p212_record_review_case_multiprocess_keeps_all_cases(tmp_path):
+
+        root = tmp_path / "proj"
+
+        (root / "configs").mkdir(parents=True)
+
+        (root / "configs" / "strategy_current.json").write_text(
+
+            json.dumps({"version": "v0.9-rules-fast"}), encoding="utf-8"
+
+        )
+
+        arg_rows = [[str(root), f"rid{i}"] for i in range(4)]
+
+        _run_children(tmp_path, _BODY_REVIEW_CASE, arg_rows)
+
+    
+
+        cases = json.loads((root / "memory" / "cases.json").read_text(encoding="utf-8"))
+
+>       assert {c.get("review_id") for c in cases} == {"rid0", "rid1", "rid2", "rid3"}
+
+E       AssertionError: assert {'rid1'} == {'rid0', 'rid...rid2', 'rid3'}
+
+E         
+
+E         Extra items in the right set:
+
+E         'rid0'
+
+E         'rid2'
+
+E         'rid3'
+
+E         Use -v to get more diff
+
+
+
+tests\test_p2_handoff_feedback12_r896.py:141: AssertionError
+
+________ test_p212_next_version_multiprocess_allocates_distinct_drafts ________
+
+
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1818/test_p212_next_version_multipr0')
+
+
+
+    def test_p212_next_version_multiprocess_allocates_distinct_drafts(tmp_path):
+
+        root = tmp_path / "proj"
+
+        (root / "configs").mkdir(parents=True)
+
+        shutil.copy(ROOT / "configs" / "strategy_current.json", root / "configs" / "strategy_current.json")
+
+        _run_children(tmp_path, _BODY_NEXT_VERSION, [[str(root)], [str(root)]])
+
+    
+
+        files = sorted(p.name for p in (root / "versions").glob("strategy_v*.json"))
+
+>       assert len(files) == 2, f"both processes allocated the same version and one draft was overwritten: {files}"
+
+E       AssertionError: both processes allocated the same version and one draft was overwritten: ['strategy_v0.10.json']
+
+E       assert 1 == 2
+
+E        +  where 1 = len(['strategy_v0.10.json'])
+
+
+
+tests\test_p2_handoff_feedback12_r896.py:152: AssertionError
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_p2_handoff_feedback12_r896.py::test_p212_record_feedback_multiprocess_keeps_all_cases
+
+FAILED tests/test_p2_handoff_feedback12_r896.py::test_p212_record_review_case_multiprocess_keeps_all_cases
+
+FAILED tests/test_p2_handoff_feedback12_r896.py::test_p212_next_version_multiprocess_allocates_distinct_drafts
+
+3 failed in 1.46s
+--- POST-FIX (new multiprocess tests) ---
+...                                                                      [100%]
+
+3 passed in 4.25s
+--- POST-FIX related suite (13 files, including test_p2_handoff_feedback12_r896.py) ---
+command: .\.venv\Scripts\python.exe -X utf8 -m pytest tests\test_p2_handoff_feedback12_r896.py tests\test_selfevo_concurrency_r889.py tests\test_evolution_gate.py tests\test_evolution_miss.py tests\test_evolution_round2.py tests\test_reviewloop_fix_r841.py tests\test_selfevo_api_r791.py tests\test_feedback_tuning_r891.py tests\test_fix_feedback_r896.py tests\test_fix_fb09_backend_r896.py tests\test_fix_feedback_p2_r896.py tests\test_ui_click_fixes_r866.py tests\test_gui_controls_r855.py -q
+........................................................................ [ 53%]
+
+..............................................................           [100%]
+
+134 passed in 12.80s
+
+
+===== R896-PF-06 handoff / p2-handoff-pf06 =====
+command: .\.venv\Scripts\python.exe -X utf8 -m pytest tests\test_p2_pf06_feedback_orchestrator.py -q
+--- PRE-FIX (before helper; recorded before the fix) ---
+FFF                                                                      [100%]
+
+================================== FAILURES ===================================
+
+___ test_pf06_explicit_orchestrator_profile_builds_llm_call_and_only_drafts ___
+
+
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1927/test_pf06_explicit_orchestrato0')
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024A16B7C260>
+
+
+
+    def test_pf06_explicit_orchestrator_profile_builds_llm_call_and_only_drafts(tmp_path, monkeypatch):
+
+        _add(tmp_path, "orch-main", model="model-main", api_key="sk-test-main", tasks="orchestrator")
+
+        _add(tmp_path, "orch-other", model="model-other", api_key="sk-test-other", tasks="orchestrator")
+
+        seen: list[dict] = []
+
+        fake = _FakeClient(json.dumps(_valid_payload(), ensure_ascii=False))
+
+    
+
+        def fake_build(profile, **kwargs):
+
+            seen.append({
+
+                "profile_id": profile["id"], "model": profile.get("model"),
+
+                "has_key": bool(profile.get("api_key")), "timeout": kwargs.get("timeout"),
+
+            })
+
+            return fake
+
+    
+
+        monkeypatch.setattr(mp, "build_llm_callable", fake_build)
+
+>       llm_call, info = ft.build_orchestrator_llm_call(tmp_path, profile_id="orch-other", timeout=33)
+
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E       AttributeError: module 'feedback_tuning_r891' has no attribute 'build_orchestrator_llm_call'
+
+
+
+tests\test_p2_pf06_feedback_orchestrator.py:100: AttributeError
+
+______________ test_pf06_default_off_and_missing_key_skip_safely ______________
+
+
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1927/test_pf06_default_off_and_miss0')
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024A16AF9070>
+
+
+
+    def test_pf06_default_off_and_missing_key_skip_safely(tmp_path, monkeypatch):
+
+        _add(tmp_path, "default-ai", model="model-default", api_key="sk-test", tasks="recognition+risk")
+
+        built: list[str] = []
+
+    
+
+        def bomb(profile, **kwargs):
+
+            built.append(profile.get("id"))
+
+            raise AssertionError("build_llm_callable must not be called when no eligible profile exists")
+
+    
+
+        monkeypatch.setattr(mp, "build_llm_callable", bomb)
+
+    
+
+>       llm_call, info = ft.build_orchestrator_llm_call(tmp_path)
+
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E       AttributeError: module 'feedback_tuning_r891' has no attribute 'build_orchestrator_llm_call'
+
+
+
+tests\test_p2_pf06_feedback_orchestrator.py:138: AttributeError
+
+_____ test_pf06_injection_prescreen_and_output_validation_remain_in_force _____
+
+
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1927/test_pf06_injection_prescreen_0')
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024A16B7CCB0>
+
+
+
+    def test_pf06_injection_prescreen_and_output_validation_remain_in_force(tmp_path, monkeypatch):
+
+        _add(tmp_path, "orch-main", model="model-main", api_key="sk-test", tasks="orchestrator")
+
+        fake = _FakeClient(json.dumps(_valid_payload(), ensure_ascii=False))
+
+    
+
+        def fake_build(profile, **kwargs):
+
+            return fake
+
+    
+
+        monkeypatch.setattr(mp, "build_llm_callable", fake_build)
+
+>       llm_call, info = ft.build_orchestrator_llm_call(tmp_path)
+
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E       AttributeError: module 'feedback_tuning_r891' has no attribute 'build_orchestrator_llm_call'
+
+
+
+tests\test_p2_pf06_feedback_orchestrator.py:162: AttributeError
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_p2_pf06_feedback_orchestrator.py::test_pf06_explicit_orchestrator_profile_builds_llm_call_and_only_drafts
+
+FAILED tests/test_p2_pf06_feedback_orchestrator.py::test_pf06_default_off_and_missing_key_skip_safely
+
+FAILED tests/test_p2_pf06_feedback_orchestrator.py::test_pf06_injection_prescreen_and_output_validation_remain_in_force
+
+3 failed in 0.71s
+--- POST-FIX (new helper tests, exit=0) ---
+...                                                                      [100%]
+
+3 passed in 0.56s
+--- POST-FIX related suite (10 files, exit=0) ---
+command: .\.venv\Scripts\python.exe -X utf8 -m pytest tests/test_p2_pf06_feedback_orchestrator.py tests/test_feedback_tuning_r891.py tests/test_fix_feedback_p2_r896.py tests/test_fix_feedback_r896.py tests/test_fix_fb09_backend_r896.py tests/test_model_profiles_r888.py tests/test_profiles_security_r896.py tests/test_profiles_gateway_p2_r896.py tests/test_profiles_wiring_r893.py tests/test_ui_wave2_r892.py -q
+........................................................................ [ 45%]
+
+........................................................................ [ 90%]
+
+................                                                         [100%]
+
+160 passed in 25.50s

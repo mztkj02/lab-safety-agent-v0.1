@@ -111,3 +111,12 @@
 1. 给 FB-09 UI 补真实 Flask 的浏览器/集成冒烟（preview 403/enabled、draft skipped/ok、optin 切换后按钮状态）。
 2. 把 camera_id 的 `cameraSessionBox` 文案/帮助文档同步；若视频端点未来支持，可复用同一 input。
 3. 若需要网页内“执行清理/删除记录”，仍需 server 路由与白名单，本轮未碰。
+
+### B-补验（p1-pipe01-verify，2026-12-22）：Flask 主链 camera_id 集成已验
+
+- 原残余「没有真摄像头会话/跨上传链路验收」已部分关闭：`tests/test_p1_pipe01_camera_integration_r896.py` 3 条用 `create_app` + `test_client` 真 `POST /api/analyze` multipart（fake pipeline payload 返回 `REAGENT_AUTO`，server 真实读 `request.form['camera_id']` → 真实 `wire_analysis` → `AlertDebouncer`）：
+  - 同 `camera_id` 第 1 张 streak1 不触发，第 2 张不同字节 PNG → `streak=2`、`alert_triggered=True`、`/api/alerts count=1`、`alerts.jsonl` 1 条 shadow 候选；
+  - 不带 camera_id 仍 `upload:` 独立 scope、各 streak1、count0（r895 语义保持）；
+  - 不同 camera 分开累计（A 第2帧触发时 B 仍 streak1）。
+- 3 passed in 0.71s；14 文件 428 passed in 16.83s（原文 `p1_pipe01_verify_pytest.txt`；报告 `FIX_PIPE01_VERIFY_r896.md`；`FIX_PIPELINE_R896.md` §8 亦追加）。本轮未改 src/server；无 source 缺陷需修。
+- 仍未验：真实浏览器操作 + 真 VLM/RTSP；视频端点仍不消费 camera_id；camera_id 是客户端标签非安全 token。详见报告 §6。

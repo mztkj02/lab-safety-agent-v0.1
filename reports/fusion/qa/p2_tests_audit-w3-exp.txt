@@ -1,0 +1,160 @@
+﻿# [修前] 新测试在 P2 代码修改之前（7 failed）
+# cmd: .venv\Scripts\python.exe -m pytest tests\test_p2_w3_exp_r896.py -q
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+_____________ test_w3_exp_06_record_correction_refreshes_manifest _____________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1646/test_w3_exp_06_record_correcti0')
+
+    def test_w3_exp_06_record_correction_refreshes_manifest(tmp_path):
+        _mini_root(tmp_path, [])
+        ds.build(tmp_path, verbose=False)
+        manifest_path = tmp_path / "dataset/manifest.json"
+        before = json.loads(manifest_path.read_text(encoding="utf-8"))
+        assert before["files"]["corrections.jsonl"]["records"] == 0
+    
+        (tmp_path / "memory/cases.json").write_text(
+            json.dumps([_case()], ensure_ascii=False), encoding="utf-8")
+        ds.record_correction(tmp_path)
+    
+        after = json.loads(manifest_path.read_text(encoding="utf-8"))
+        exp = json.loads((tmp_path / "dataset/experience.json").read_text(encoding="utf-8"))
+        assert after["built_at"] == exp["meta"]["built_at"]
+>       assert after["files"]["experience.json"]["sha256"] == ds._sha256(
+            tmp_path / "dataset/experience.json")
+E       AssertionError: assert '336c1793ce016597' == 'b58cb245eabbae45'
+E         
+E         - b58cb245eabbae45
+E         + 336c1793ce016597
+
+tests\test_p2_w3_exp_r896.py:65: AssertionError
+_____________ test_w3_exp_07_stratified_limit_returns_exact_count _____________
+
+    def test_w3_exp_07_stratified_limit_returns_exact_count():
+        records = ev.load_eval_records()
+        all_classes = {r["gold"]["risk_type"] for r in records}
+        for n in (1, 2, 3, 4, 5, 6, 10, 15, 16, 20, 42):
+            got = ev.stratified_limit(records, n)
+>           assert len(got) == n, f"limit={n} -> {len(got)}"
+E           AssertionError: limit=1 -> 6
+E           assert 6 == 1
+E            +  where 6 = len([{'id': 'eval_test_zs_001', 'task': 'risk_assessment', 'split': 'test', 'image': 'data/synth/synth_confuse_04.jpg', .....est_zs_040', 'task': 'risk_assessment', 'split': 'test', 'image': 'data/synth/synth_spill_or_obstruction_01.jpg', ...}])
+
+tests\test_p2_w3_exp_r896.py:79: AssertionError
+______ test_w3_exp_08_render_markdown_uses_actual_total_and_class_count _______
+
+    def test_w3_exp_08_render_markdown_uses_actual_total_and_class_count():
+        md = ev.render_markdown(_eval_payload())
+>       assert "��ĸ��Ϊ 43" not in md
+E       AssertionError: assert '��ĸ��Ϊ 43' not in '# ��ģ�;���̳�����... ʧ�ܵ���\n\n��\n'
+E         
+E         '��ĸ��Ϊ 43' is contained here:
+E           *���**�����ĸ����ĸ��Ϊ 43����˸��� acc ��ֱ�ӱȽϡ�
+E         ?           +++++++
+E           
+E           ## �ܱ�
+E           ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\test_p2_w3_exp_r896.py:110: AssertionError
+_______ test_w3_exp_09_macro_f1_covers_new_whitelist_classes_and_failed _______
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1646/test_w3_exp_09_macro_f1_covers0')
+
+    def test_w3_exp_09_macro_f1_covers_new_whitelist_classes_and_failed(tmp_path):
+        from src.evaluate import evaluate_run, load_predictions
+    
+        labels_path = tmp_path / "labels.csv"
+        _labels(labels_path, [("n1", "normal"), ("p1", "packaging_damage")])
+        a = tmp_path / "a"
+        b = tmp_path / "b"
+        for d in (a, b):
+            _write_report(d / "n1_report.json", positive=(), sample_id="n1")
+            _write_report(d / "p1_report.json", positive=["packaging_damage"], sample_id="p1")
+        labels = {"n1": {"normal"}, "p1": {"packaging_damage"}}
+        gate = paired_gate(a, b, labels_path, n_boot=30, seed=1)
+>       assert gate["a_macro_f1"] == pytest.approx(1.0)
+E       assert 0.0 == 1.0 �� 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 0.0
+E         Expected: 1.0 �� 1.0e-06
+
+tests\test_p2_w3_exp_r896.py:144: AssertionError
+_____________ test_w3_exp_10_build_comparisons_keeps_failed_rows ______________
+
+    def test_w3_exp_10_build_comparisons_keeps_failed_rows():
+        labels = ["normal", "ppe_missing"]
+        zrows = [
+            _fs_row("r1", "ppe_missing", "normal"),
+            _fs_row("r2", "normal", "normal"),
+            _fs_row("r3", "ppe_missing", "", ok=False),
+            _fs_row("r4", "normal", "normal"),
+        ]
+        erows = [
+            _fs_row("r1", "ppe_missing", "ppe_missing"),
+            _fs_row("r2", "normal", "normal"),
+            _fs_row("r3", "ppe_missing", "ppe_missing"),
+            _fs_row("r4", "normal", "normal"),
+        ]
+        results = [{"model": "m", "modes": {"zero_shot": {"rows": zrows},
+                                            "with_exp": {"rows": erows}}}]
+        comps = fs.build_comparisons(results, labels)
+>       assert comps["m"]["with_exp"]["accuracy"][0] == pytest.approx(1.0 - 0.5)
+E       assert 0.3333 == 0.5 �� 5.0e-07
+E         
+E         comparison failed
+E         Obtained: 0.3333
+E         Expected: 0.5 �� 5.0e-07
+
+tests\test_p2_w3_exp_r896.py:183: AssertionError
+___________ test_w3_exp_11_verdict_honours_mcnemar_and_safety_first ___________
+
+    def test_w3_exp_11_verdict_honours_mcnemar_and_safety_first():
+>       did = ev._verdict(d_acc=0.01, d_f1=0.01, d_fpr=0.0,
+                          n_total=10, n_normal=5, n_risk=5,
+                          ci_lo=-0.1, ci_hi=0.2, d_miss=0.0, mc_p=0.01)
+E       TypeError: _verdict() got an unexpected keyword argument 'mc_p'
+
+tests\test_p2_w3_exp_r896.py:191: TypeError
+_________ test_w3_exp_12_correction_records_image_available_and_path __________
+
+    def test_w3_exp_12_correction_records_image_available_and_path():
+        cases = ds._load_cases(ROOT)
+>       assert cases and any(c.get("input_path") for c in cases)
+E       AssertionError: assert ([{'case_id': 'case_1792743295637', 'sample_id': 'synth_confuse_01', 'original_risk_type': 'food_or_drink', 'correct_ri... 'sample_id': 'synth_confuse_13', 'original_risk_type': 'food_or_drink', 'correct_risk_type': 'ppe_missing', ...}, ...] and False)
+E        +  where False = any(<generator object test_w3_exp_12_correction_records_image_available_and_path.<locals>.<genexpr> at 0x0000021CB61BEC20>)
+
+tests\test_p2_w3_exp_r896.py:207: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_p2_w3_exp_r896.py::test_w3_exp_06_record_correction_refreshes_manifest
+FAILED tests/test_p2_w3_exp_r896.py::test_w3_exp_07_stratified_limit_returns_exact_count
+FAILED tests/test_p2_w3_exp_r896.py::test_w3_exp_08_render_markdown_uses_actual_total_and_class_count
+FAILED tests/test_p2_w3_exp_r896.py::test_w3_exp_09_macro_f1_covers_new_whitelist_classes_and_failed
+FAILED tests/test_p2_w3_exp_r896.py::test_w3_exp_10_build_comparisons_keeps_failed_rows
+FAILED tests/test_p2_w3_exp_r896.py::test_w3_exp_11_verdict_honours_mcnemar_and_safety_first
+FAILED tests/test_p2_w3_exp_r896.py::test_w3_exp_12_correction_records_image_available_and_path
+7 failed in 0.34s
+
+# [修后] 新测试（8 passed；含额外 normal-truth 1 条）
+# cmd: 同上
+........                                                                 [100%]
+8 passed in 0.26s
+
+# [修后] 相关回归 5 文件
+# cmd: .venv\Scripts\python.exe -m pytest tests\test_p2_w3_exp_r896.py tests\test_fix_w3_exp_r896.py tests\test_experience_dataset.py tests\test_iter_forecast_evolution.py tests\test_statistics.py -q
+..............................................................           [100%]
+============================== warnings summary ===============================
+tests/test_iter_forecast_evolution.py::test_reliability_and_risk_coverage_curves
+tests/test_iter_forecast_evolution.py::test_reliability_and_risk_coverage_curves
+tests/test_iter_forecast_evolution.py::test_evaluate_calibration_and_compare_runs
+  D:\XHHinfo\projects\lab-safety-agent-v0.1\src\calibration.py:134: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.
+    return float(np.trapz(np.array(risks), coverage)) if hasattr(np, "trapz") else float(np.trapezoid(np.array(risks), coverage))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+62 passed, 3 warnings in 0.55s
+
+# py_compile: exit 0 (src/experience_eval.py experience_dataset.py evolution_v2.py experiment_fewshot.py tests/test_p2_w3_exp_r896.py)
+# W3-EXP-06..12: 7/7 fixed + 1 extra fix; no commit
+

@@ -67,6 +67,8 @@
     "ux_p2": 8,
     "ux_p2_fixed": 0
   },
+  "p2_after_0040": "A separate P2 triage wave started after 00:40 (P2_TRIAGE_r896.md landed 01:38, then P2_FIX_audit-* reports); the P2 numbers in audit are the 00:40 snapshot. P0/P1 final counts are unaffected.",
+  "pf03_final_at_0307": "After the user changed their mind, FIX_PF03_FINAL_r896.md (03:07) adds Windows DPAPI (CurrentUser) at-rest encryption for API keys, auto-migrates old profile and llm_config plaintext, writes no plaintext key in .bak, treats corrupt/cross-user ciphertext as empty key. It supersedes the 00:40 statement that plaintext main-file storage was accepted. 15 new tests, 277 passed across 14 files; server/ui untouched; a small crash window remains between /api/settings plaintext write and the following auto-encryption (noted in report).",
   "audit_history": {
     "note": "intermediate numbers, superseded by audit final fields",
     "round1_p1_fixed_ids": 52,

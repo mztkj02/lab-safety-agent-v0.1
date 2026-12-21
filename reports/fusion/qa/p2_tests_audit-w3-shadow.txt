@@ -1,0 +1,325 @@
+﻿=== [1] RED — before fixes; tests/test_p2_audit_w3_shadow_r896.py (15 cases) ===
+cmd: .venv\Scripts\python.exe -m pytest -q tests/test_p2_audit_w3_shadow_r896.py
+cwd: D:\XHHinfo\projects\lab-safety-agent-v0.1
+note: 13 failed, 2 passed. One W3-SH-09 fixture initially used equal feature/weight lengths and was corrected to 2 weights vs 1 feature before implementing; the corrected case also fails against the old no-validation from_dict.
+
+F.FFFFFFFFFFFF.                                                          [100%]
+================================== FAILURES ===================================
+_________________ test_w3_sh07_evaluate_empty_reports_raises __________________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh07_evaluate_empty_re0')
+
+    def test_w3_sh07_evaluate_empty_reports_raises(tmp_path):
+        reports = tmp_path / "empty"
+        reports.mkdir()
+        labels = tmp_path / "labels.csv"
+        labels.write_text("sample_id,risk_type\nx1,normal\n", encoding="utf-8")
+    
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_p2_audit_w3_shadow_r896.py:97: Failed
+_______________ test_w3_sh08_forecast_uses_per_type_thresholds ________________
+
+    def test_w3_sh08_forecast_uses_per_type_thresholds():
+        forecaster = RiskForecaster()
+        for model in forecaster.models.values():
+            model.weights = [0.0] * len(FEATURE_NAMES)
+            model.bias = 0.8  # sigmoid(0.8) ~= 0.69
+        report = {"sample_id": "x", "findings": [], "config": {"risk_facts": [{"facts": {}}]}}
+    
+        forecaster.thresholds = {rt: 0.6 for rt in RISK_TYPES}
+        low = forecaster.forecast(report)
+        forecaster.thresholds = {rt: 0.9 for rt in RISK_TYPES}
+        high = forecaster.forecast(report)
+    
+>       assert set(low["predicted_risks"]) == set(RISK_TYPES)
+E       AssertionError: assert set() == {'flammable_n..._obstruction'}
+E         
+E         Extra items in the right set:
+E         'reagent_management'
+E         'spill_or_obstruction'
+E         'ppe_missing'
+E         'food_or_drink'
+E         'flammable_near_heat'
+E         Use -v to get more diff
+
+tests\test_p2_audit_w3_shadow_r896.py:126: AssertionError
+________ test_w3_sh09_from_dict_rejects_weight_feature_length_mismatch ________
+
+    def test_w3_sh09_from_dict_rejects_weight_feature_length_mismatch():
+        data = {
+            "feature_names": ["only_one"],
+            "models": {rt: {"weights": [1.0], "bias": 0.0} for rt in RISK_TYPES},
+        }
+>       with pytest.raises(ValueError, match="weight"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_p2_audit_w3_shadow_r896.py:138: Failed
+______________ test_w3_sh09_from_dict_rejects_missing_risk_model ______________
+
+    def test_w3_sh09_from_dict_rejects_missing_risk_model():
+        data = {
+            "feature_names": list(FEATURE_NAMES),
+            "models": {"ppe_missing": {"weights": [0.0] * len(FEATURE_NAMES), "bias": 0.0}},
+        }
+>       with pytest.raises(ValueError, match="ppe_missing|missing"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_p2_audit_w3_shadow_r896.py:147: Failed
+___________ test_w3_sh10_unlabeled_reports_are_skipped_and_counted ____________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh10_unlabeled_reports0')
+
+    def test_w3_sh10_unlabeled_reports_are_skipped_and_counted(tmp_path):
+        reports = tmp_path / "reports"
+        _write_report(reports / "x1_report.json", "x1")
+        _write_report(reports / "y1_report.json", "y1")  # deliberately no label row
+        labels = tmp_path / "labels.csv"
+        labels.write_text("sample_id,risk_type\nx1,normal\n", encoding="utf-8")
+    
+        metrics = evaluate_forecast(reports, labels, RiskForecaster())
+    
+>       assert metrics["sample_count"] == 1
+E       assert 2 == 1
+
+tests\test_p2_audit_w3_shadow_r896.py:163: AssertionError
+__________ test_w3_sh10_all_unlabeled_raises_instead_of_all_negative __________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh10_all_unlabeled_rai0')
+
+    def test_w3_sh10_all_unlabeled_raises_instead_of_all_negative(tmp_path):
+        reports = tmp_path / "reports"
+        _write_report(reports / "y1_report.json", "y1")
+        labels = tmp_path / "labels.csv"
+        labels.write_text("sample_id,risk_type\nx1,normal\n", encoding="utf-8")
+    
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_p2_audit_w3_shadow_r896.py:176: Failed
+_____ test_w3_sh11_source_exposes_gate_confirmed_emitted_not_auto_allowed _____
+
+    def test_w3_sh11_source_exposes_gate_confirmed_emitted_not_auto_allowed():
+        gate_out = {
+            "schema": "x", "frame_decision": "human_review_required",
+            "invariants": {"confirmed_emitted": False},
+        }
+        cand = {
+            "risk_type": "fire", "decision": "human_review_required",
+            "any_high_confidence": False, "bound_object_ids": [],
+        }
+        out = ars._project_candidate(cand, gate_out, {})
+        source = out["evidence"]["source"]
+>       assert source.get("gate_confirmed_emitted") is False
+E       AssertionError: assert None is False
+E        +  where None = <built-in method get of dict object at 0x000001837EE80B40>('gate_confirmed_emitted')
+E        +    where <built-in method get of dict object at 0x000001837EE80B40> = {'gate_schema': 'x', 'gate_frame_decision': 'human_review_required', 'gateway_decision_original': None, 'guard_status': '', ...}.get
+
+tests\test_p2_audit_w3_shadow_r896.py:194: AssertionError
+___________ test_w3_sh12_auto_candidates_require_reentry_gate_frame ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837EDDAE10>
+
+    def test_w3_sh12_auto_candidates_require_reentry_gate_frame(monkeypatch):
+        def fake_gate(guard, gateway, min_candidate_confidence=0.7):
+            return {
+                "frame_decision": "no_candidate", "frame_reasons": [],
+                "candidates": [{
+                    "risk_type": "ppe_missing", "decision": "rule_reentry_required",
+                    "any_high_confidence": True, "bound_object_ids": [],
+                    "confidence_support": "high", "max_confidence": 0.9,
+                }],
+                "confirmed_findings": 0, "abstention_classes": [],
+                "human_review_required": False, "guard_status": "ok",
+                "guard_needs_human_review": False, "guard_violations": [],
+                "invariants": {"confirmed_emitted": False}, "schema": "x",
+            }
+    
+        monkeypatch.setattr(ars.abstention_confidence_gate,
+                            "apply_confidence_and_abstention", fake_gate)
+        out = ars.run_autonomous_risk_shadow(
+            {"inventory": [], "class_checks": {}, "risk_candidates": []}, {},
+        )
+>       assert out["frame_decision"] == "human_review_required"
+E       AssertionError: assert 'auto_candidate' == 'human_review_required'
+E         
+E         - human_review_required
+E         + auto_candidate
+
+tests\test_p2_audit_w3_shadow_r896.py:221: AssertionError
+__________ test_w3_sh13_two_store_instances_serialize_append_mirror ___________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh13_two_store_instanc0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837EE2D1C0>
+
+    def test_w3_sh13_two_store_instances_serialize_append_mirror(tmp_path, monkeypatch):
+        root = tmp_path / "store"
+        a = ShadowEvidenceStore(root, fsync=False)
+        b = ShadowEvidenceStore(root, fsync=False)
+        for store in (a, b):
+            original = store.load_ledger
+    
+            def slow_load(*args, _original=original, **kwargs):
+                result = _original(*args, **kwargs)
+                time.sleep(0.2)
+                return result
+    
+            monkeypatch.setattr(store, "load_ledger", slow_load)
+    
+        barrier = threading.Barrier(2)
+        results: list[dict] = []
+    
+        def worker(store, i):
+            barrier.wait(timeout=5)
+            results.append(store.append_mirror_record({
+                "record_type": "p2_test_mirror_r896", "worker": i,
+            }))
+    
+        threads = [threading.Thread(target=worker, args=(s, i)) for i, s in enumerate((a, b))]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=10)
+    
+        assert all(r.get("ok") is True for r in results), results
+        ledger, _ = a.load_ledger(recover_tail=False)
+>       assert len(ledger) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len([{'index': 0, 'prev_hash': '0000000000000000000000000000000000000000000000000000000000000000', 'record': {'record_type...rror_r896', 'seq': 0, 'worker': 1}, 'record_hash': '1ffa8357a03898a993691fd2f5de8eeff91ba470b1b71c07df550f7b2d8ecf9c'}])
+
+tests\test_p2_audit_w3_shadow_r896.py:259: AssertionError
+__________________ test_w3_sh14_fallback_hash_matches_append __________________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh14_fallback_hash_mat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001837EDDB530>
+
+    def test_w3_sh14_fallback_hash_matches_append(tmp_path, monkeypatch):
+        monkeypatch.setattr(ses, "_orch_verify_ledger", None)
+        monkeypatch.setattr(ses, "_orch_compute_record_hash", None)
+        store = ShadowEvidenceStore(tmp_path / "store", fsync=False)
+    
+        res = store.append_mirror_record({
+            "record_type": "feedback_mirror_r841", "feedback_id": "f1", "case_id": "c1",
+        })
+        assert res["ok"] is True
+        verify = store.verify_ledger(verify_bindings=False)
+>       assert verify["ok"] is True and verify["n_records"] == 1
+E       assert (False is True)
+
+tests\test_p2_audit_w3_shadow_r896.py:276: AssertionError
+______________ test_w3_sh15_audit_read_error_sets_verify_not_ok _______________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh15_audit_read_error_0')
+
+    def test_w3_sh15_audit_read_error_sets_verify_not_ok(tmp_path):
+        store = ShadowEvidenceStore(tmp_path / "store", fsync=False)
+        store.audit_path.write_text("not-json\n", encoding="utf-8")
+    
+        res = store.verify_review_bindings(entries=[])
+>       assert res["ok"] is False
+E       assert True is False
+
+tests\test_p2_audit_w3_shadow_r896.py:287: AssertionError
+___________ test_w3_sh16_withdraw_mirror_missing_fields_is_reported ___________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh16_withdraw_mirror_m0')
+
+    def test_w3_sh16_withdraw_mirror_missing_fields_is_reported(tmp_path):
+        store = ShadowEvidenceStore(tmp_path / "store", fsync=False)
+        entries = [{
+            "index": 0,
+            "record": {"record_type": REVIEW_MIRROR_TYPE, "action": "withdraw"},
+        }]
+    
+        res = store.verify_review_bindings(entries=entries)
+        codes = {e.get("error") for e in res.get("errors", [])}
+>       assert "withdraw_mirror_missing_field" in codes
+E       AssertionError: assert 'withdraw_mirror_missing_field' in {'event_db_missing'}
+
+tests\test_p2_audit_w3_shadow_r896.py:303: AssertionError
+_______ test_w3_sh17_train_keeps_fixed_threshold_no_train_set_f1_tuning _______
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1696/test_w3_sh17_train_keeps_fixed0')
+
+    def test_w3_sh17_train_keeps_fixed_threshold_no_train_set_f1_tuning(tmp_path):
+        reports, labels = _train_fixture_reports(tmp_path)
+        from src.risk_forecast import _load_samples
+        samples = _load_samples(reports, labels)
+        forecaster = RiskForecaster.train(samples)
+    
+>       assert set(forecaster.thresholds.values()) == {0.5}
+E       assert {0.2, 0.5} == {0.5}
+E         
+E         Extra items in the left set:
+E         0.2
+E         Use -v to get more diff
+
+tests\test_p2_audit_w3_shadow_r896.py:315: AssertionError
+============================== warnings summary ===============================
+tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh07_evaluate_empty_reports_raises
+  C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\site-packages\numpy\_core\fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+    return _methods._mean(a, axis=axis, dtype=dtype,
+
+tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh07_evaluate_empty_reports_raises
+  C:\Users\25486\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\Lib\site-packages\numpy\_core\_methods.py:144: RuntimeWarning: invalid value encountered in scalar divide
+    ret = ret.dtype.type(ret / rcount)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh07_evaluate_empty_reports_raises
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh08_forecast_uses_per_type_thresholds
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh09_from_dict_rejects_weight_feature_length_mismatch
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh09_from_dict_rejects_missing_risk_model
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh10_unlabeled_reports_are_skipped_and_counted
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh10_all_unlabeled_raises_instead_of_all_negative
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh11_source_exposes_gate_confirmed_emitted_not_auto_allowed
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh12_auto_candidates_require_reentry_gate_frame
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh13_two_store_instances_serialize_append_mirror
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh14_fallback_hash_matches_append
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh15_audit_read_error_sets_verify_not_ok
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh16_withdraw_mirror_missing_fields_is_reported
+FAILED tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh17_train_keeps_fixed_threshold_no_train_set_f1_tuning
+13 failed, 2 passed, 2 warnings in 1.10s
+
+=== [2] GREEN — P2 targeted new tests (15 cases) ===
+cmd: .venv\Scripts\python.exe -m pytest -q tests/test_p2_audit_w3_shadow_r896.py
+
+...............                                                          [100%]
+15 passed in 1.57s
+
+=== [3] GREEN — related regression (11 files) ===
+cmd: .venv\Scripts\python.exe -m pytest -q tests/test_p2_audit_w3_shadow_r896.py tests/test_fix_w3_shadow_r896.py tests/test_autonomous_risk_shadow.py tests/test_shadow_evidence_store.py tests/test_shadow_e2e_loop_r759.py tests/test_reviewloop_fix_r841.py tests/test_review_fix_r896.py tests/test_sensor_fusion.py tests/test_sensor_fusion_integration.py tests/test_iter_forecast_evolution.py tests/test_risk_forecast_integration.py
+
+........................................................................ [ 42%]
+........................................................................ [ 85%]
+.........................                                                [100%]
+============================== warnings summary ===============================
+tests/test_iter_forecast_evolution.py::test_reliability_and_risk_coverage_curves
+tests/test_iter_forecast_evolution.py::test_reliability_and_risk_coverage_curves
+tests/test_iter_forecast_evolution.py::test_evaluate_calibration_and_compare_runs
+  D:\XHHinfo\projects\lab-safety-agent-v0.1\src\calibration.py:134: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.
+    return float(np.trapz(np.array(risks), coverage)) if hasattr(np, "trapz") else float(np.trapezoid(np.array(risks), coverage))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+169 passed, 3 warnings in 10.32s
+
+=== [4] GREEN — extra integration regression (3 files) ===
+cmd: .venv\Scripts\python.exe -m pytest -q tests/test_mainpath_orchestrator_r788.py tests/test_zone_registry.py tests/test_streaming.py
+
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 1.38s
+
+=== [5] extra: W3-SH-13 concurrency regression repeated 3x ===
+cmd: .venv\Scripts\python.exe -m pytest -q tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh13_two_store_instances_serialize_append_mirror
+result: 1 passed in 1.99s / 1 passed in 1.34s / 1 passed in 1.33s (3 consecutive runs, exit 0)
+
+=== [6] py_compile / git diff --check ===
+py_compile src/autonomous_risk_shadow.py src/shadow_evidence_store.py src/risk_forecast.py tests/test_p2_audit_w3_shadow_r896.py tests/test_iter_forecast_evolution.py -> exit 0
+git diff --check (same changed tracked files + new test) -> exit 0
+PYTHONIOENCODING was NOT set for any pytest invocation.

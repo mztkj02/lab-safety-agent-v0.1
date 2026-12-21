@@ -1,0 +1,380 @@
+{
+  "audit": "evidence-audit-r910",
+  "generated_at": "2026-12-22T02:52:08+08:00",
+  "scope": {
+    "network_calls": 0,
+    "live_server_contacted": false,
+    "method": "create_app(tmp_path)+test_client+fake pipeline pool; distinct PNG bytes per frame",
+    "why": "r895 content_hash guard: identical bytes are intentionally deduped; r900 tests used identical PNG bytes and became stale"
+  },
+  "source_sha256": {
+    "src/mainpath_wiring_r884.py": "a9791df3d0b1b94390f8f2b06c2ffda10460277cc5e35417d7eb56f6714d94f0",
+    "src/mainpath_orchestrator_r788.py": "df22b4097380395b1798fb56cacf8d44c5a3c3d374526381cd7d6617ff3376dc",
+    "src/alert_escalation.py": "3e0f852ef0c5bf5352d4494dc7a425578b24885c7cae1e70be110624bd2f66e2",
+    "src/shadow_evidence_store.py": "912376d91764437449dcc6f0795bf397b97bff81dee233b3f408e6b5b2e6c97a",
+    "src/human_review_loop.py": "c660bfb2524fc38f19d227e49f17f278cfa189dfdbf051b7019ea84489d77b33",
+    "app/server.py": "7e412075f9125905e70c95ab7a121ac7e94fbd158f4059ae52629bf7a7ef54ec",
+    "ui/index.html": "ce164134664fd34d8a03757ae4e29a97fb8c7928ee2947c89d0071fbfaf8225e",
+    "src/self_evolution.py": "d11479753627364a0c9ebe6890b9dc15090d94ff2121955b94b519cd7727264f",
+    "configs/strategy_current.json": "f48d52be76c54a1ee6f8e0d72852ef21ff41e26b10bc687c165aa4cff00a4ee9",
+    "rules/lab_safety_rules.json": "0527839dfa6e15b1aea6733f18a5aa5751d80df84e38ce827d296973f57b6dff"
+  },
+  "git_head": "fc97d37",
+  "positive_two_independent_frames": {
+    "frame1_alert": {
+      "alert_active": false,
+      "alert_triggered": false,
+      "alert_triggered_this_frame": false,
+      "alert_id": null,
+      "consecutive_auto_frames": 1,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": null,
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "8a931e3b68e79a5b0c9538fa49004e02443c4f1cfcc7fa10862fe182f9719a2f"
+    },
+    "frame2_alert": {
+      "alert_active": true,
+      "alert_triggered": true,
+      "alert_triggered_this_frame": true,
+      "alert_id": "ALERT-85a3aec1172f",
+      "consecutive_auto_frames": 2,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": "pending_human_confirmation",
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e"
+    },
+    "frame1_ledger_ok": true,
+    "frame2_ledger_ok": true,
+    "ledger_links": [
+      {
+        "index": 0,
+        "record_type": "analysis_run_r884",
+        "prev_matches": true,
+        "hash_recomputes": true,
+        "record_hash": "1233e300a42f2992a2813b3a275150ea8652b6afd21598753420be6eb72d2bbe",
+        "alert": {
+          "alert_active": false,
+          "alert_id": null,
+          "alert_triggered": false,
+          "consecutive_auto_frames": 1,
+          "notification": null,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      },
+      {
+        "index": 1,
+        "record_type": "analysis_run_r884",
+        "prev_matches": true,
+        "hash_recomputes": true,
+        "record_hash": "f9f557697940cf2bcb0c74a04a59d9331ebb4bd73c0e81e9804936fa5dcb95f5",
+        "alert": {
+          "alert_active": true,
+          "alert_id": "ALERT-85a3aec1172f",
+          "alert_triggered": true,
+          "consecutive_auto_frames": 2,
+          "notification": null,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      }
+    ],
+    "verify": {
+      "ok": true,
+      "n_records": 2,
+      "first_bad_index": null,
+      "errors": [],
+      "read_only": true,
+      "store_recovery": {
+        "bytes": 3410,
+        "torn_tail_recovered": false,
+        "valid_lines": 2
+      }
+    },
+    "alert_row": {
+      "alert_id": "ALERT-85a3aec1172f",
+      "auto_confirm": false,
+      "camera_id": "cam-x",
+      "confirmed": false,
+      "confirmed_findings": 0,
+      "consecutive_auto_frames": 2,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e",
+      "created_at": "2026-12-22T02:52:08+08:00",
+      "high_risk_immediate": false,
+      "note": "r884 防抖告警候选：待人工确认，不自动确认；仅用户开启 notify_enabled 后异步发送摘要 webhook。",
+      "report_id": "20261222_025208_161791_shot",
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "schema": "alert-candidate-r884-v1",
+      "shadow_only": true,
+      "status": "pending_human_confirmation"
+    },
+    "alerts_count": 1,
+    "alert_id_matches_ledger": true
+  },
+  "r895_duplicate_content_guard": {
+    "same_bytes_frame1": {
+      "alert_active": false,
+      "alert_triggered": false,
+      "alert_triggered_this_frame": false,
+      "alert_id": null,
+      "consecutive_auto_frames": 1,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": null,
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "5158ccdeb93a5397fe14d70bede56d804ab76a2b3ccdaaea42506c913e02bbaa"
+    },
+    "same_bytes_frame2": {
+      "alert_active": false,
+      "alert_triggered": false,
+      "alert_triggered_this_frame": false,
+      "alert_id": null,
+      "consecutive_auto_frames": 1,
+      "required_frames": 2,
+      "alert_status": null,
+      "duplicate_frame": true,
+      "idempotent": false,
+      "counted": false,
+      "evidence_independent": false,
+      "content_hash": "5158ccdeb93a5397fe14d70bede56d804ab76a2b3ccdaaea42506c913e02bbaa"
+    },
+    "alerts_after_duplicate": 0,
+    "new_frame_after_duplicate": {
+      "alert_active": true,
+      "alert_triggered": true,
+      "alert_triggered_this_frame": true,
+      "alert_id": "ALERT-afc9bb74dbc0",
+      "consecutive_auto_frames": 2,
+      "required_frames": 2,
+      "risk_types": [
+        "reagent_management"
+      ],
+      "alert_status": "pending_human_confirmation",
+      "duplicate_frame": false,
+      "idempotent": false,
+      "counted": true,
+      "evidence_independent": true,
+      "content_hash": "cc3b947aab9aec4799ff5de52eff945a97f76b16815ed229e0d200a05606737f"
+    },
+    "alerts_after_new_frame": 1
+  },
+  "EA-08_still_open": {
+    "original_row_fields": {
+      "alert_id": "ALERT-f5d7ea73aaab",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "status": "pending_human_confirmation",
+      "confirmed": false,
+      "auto_confirm": false,
+      "shadow_only": true,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e"
+    },
+    "tampered_served_fields": {
+      "alert_id": "ALERT-f5d7ea73aaab",
+      "risk_types": [
+        "forged_risk"
+      ],
+      "status": "confirmed_by_tamper",
+      "confirmed": true,
+      "auto_confirm": false,
+      "shadow_only": true,
+      "content_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e"
+    },
+    "verify_after_tamper": {
+      "ok": true,
+      "n_records": 2,
+      "errors": []
+    },
+    "ledger_trigger_alert": {
+      "alert_active": true,
+      "alert_id": "ALERT-f5d7ea73aaab",
+      "alert_triggered": true,
+      "consecutive_auto_frames": 2,
+      "notification": null,
+      "required_frames": 2,
+      "shadow_only": true
+    },
+    "ledger_trigger_hash": "6d555bdbc8cae23d247c14cbb8fb61557015842562f09beec7d616587c36ad05",
+    "delete_row": {
+      "alerts_count": 0,
+      "verify_ok": true,
+      "verify_n_records": 2
+    }
+  },
+  "EA-09_still_open": {
+    "trigger_alert_id": "ALERT-4ef5984f1ad2",
+    "rollback": {
+      "ok": true,
+      "kept": 1
+    },
+    "verify_after_rollback": {
+      "ok": true,
+      "n_records": 1
+    },
+    "alerts_after_rollback": 1,
+    "state_cam_x_after_rollback": {
+      "streak": 2,
+      "alert_active": true,
+      "active_alert_id": "ALERT-4ef5984f1ad2",
+      "last_report_id": "20261222_025208_489538_shot",
+      "last_decision": "auto_candidate",
+      "last_ts": "2026-12-22T02:52:08+08:00",
+      "high_risk_immediate": false,
+      "last_frame_hash": "ec51318a39f83394bac40f2865feed8ab1d83662e3699f11f0c47988e06bcd2e",
+      "streak_risk_types": [
+        "reagent_management"
+      ]
+    },
+    "new_report_after_rollback": {
+      "report_id": "20261222_025208_509538_shot",
+      "ledger_index": 1,
+      "alert": {
+        "alert_active": true,
+        "alert_triggered": false,
+        "alert_triggered_this_frame": false,
+        "alert_id": "ALERT-4ef5984f1ad2",
+        "consecutive_auto_frames": 3,
+        "required_frames": 2,
+        "risk_types": [
+          "reagent_management"
+        ],
+        "alert_status": "pending_human_confirmation",
+        "duplicate_frame": false,
+        "idempotent": false,
+        "counted": true,
+        "evidence_independent": true,
+        "content_hash": "d831d846396c997551870e622b72d01e1989034379a51fdec4e9daac79188587"
+      }
+    },
+    "ledger_after_new_report": [
+      {
+        "index": 0,
+        "report_id": "20261222_025208_476545_shot",
+        "alert": {
+          "alert_active": false,
+          "alert_id": null,
+          "alert_triggered": false,
+          "consecutive_auto_frames": 1,
+          "notification": null,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      },
+      {
+        "index": 1,
+        "report_id": "20261222_025208_509538_shot",
+        "alert": {
+          "alert_active": true,
+          "alert_id": "ALERT-4ef5984f1ad2",
+          "alert_triggered": false,
+          "consecutive_auto_frames": 3,
+          "notification": null,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      }
+    ],
+    "verify_after_new_report": {
+      "ok": true,
+      "n_records": 2
+    },
+    "alerts_after_new_report": 1
+  },
+  "EA-10_still_open": {
+    "http_status": 200,
+    "verify_ok": false,
+    "n_records": null,
+    "first_bad_index": null,
+    "errors": null,
+    "read_only_flag": true,
+    "store_recovery": null,
+    "bytes_before_after": [
+      2537,
+      2537
+    ],
+    "lines_before_after": [
+      2,
+      2
+    ],
+    "get_mutated_ledger": false,
+    "quarantine_files": [],
+    "second_get": {
+      "ok": false,
+      "n_records": null,
+      "store_recovery": null
+    }
+  },
+  "r831_O01_now_fixed_by_r896_PIPE05": {
+    "first_four_triggered": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "first_four_streaks": [
+      1,
+      2,
+      1,
+      1
+    ],
+    "first_four_alert_candidate_is_none": [
+      true,
+      false,
+      true,
+      true
+    ],
+    "alerts_after_first_four": [
+      "ALERT-0001"
+    ],
+    "two_more_same_spill_triggered": [
+      false,
+      true
+    ],
+    "streaks_two_more_spill": [
+      1,
+      2
+    ],
+    "alerts_after": [
+      "ALERT-0001",
+      "ALERT-0002"
+    ],
+    "verify_ok": true
+  },
+  "protected_state": {
+    "files": [
+      "src/mainpath_wiring_r884.py",
+      "src/mainpath_orchestrator_r788.py",
+      "src/alert_escalation.py",
+      "src/shadow_evidence_store.py",
+      "src/human_review_loop.py",
+      "app/server.py",
+      "ui/index.html",
+      "src/self_evolution.py",
+      "configs/strategy_current.json",
+      "rules/lab_safety_rules.json"
+    ],
+    "unchanged": true,
+    "changed": []
+  }
+}

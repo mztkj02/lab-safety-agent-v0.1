@@ -1,0 +1,110 @@
+[
+  {
+    "id": "R896-MD-02",
+    "status": "fixed",
+    "reason": "已修。src/model_dispatcher_r880.py:219-255（_image_suffix_for_bytes + as_image_path）按 magic bytes 为 PNG/JPEG/GIF/WebP/BMP/TIFF 选择临时文件后缀；另在 import 后补 mimetypes.add_type('image/webp','.webp')（Windows 数据库缺 webp），OpenAI data URI 和 Anthropic media_type 都与实际格式一致。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md02_bytes_image_suffix_and_data_uri_use_real_mime"
+  },
+  {
+    "id": "R896-MD-03",
+    "status": "fixed",
+    "reason": "已修。read_ledger 改按字节逐行解码：非 UTF-8/非法 JSON/非对象都转 _broken（带 _line/_reason/_raw）不抛；verify_ledger 给结构化 ok=False；append_ledger 遇坏尾（含非对象/非 UTF-8）明确抛 ValueError 拒绝追加，不再悄从 _GENESIS 起新链。src/model_dispatcher_r880.py:704-760,783-826。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md03_ledger_bad_rows_are_reported_not_raised; 既有 test_dispatcher_r880.py::test_ledger_appends_hash_chain_and_verifies 等"
+  },
+  {
+    "id": "R896-MD-04",
+    "status": "fixed",
+    "reason": "已修。Dispatcher.describe() 的 candidates 改为后端名字列表，后端字典放 candidate_details；返回值可 json.dumps（不再含 VisionBackend 对象）。src/model_dispatcher_r880.py:1200-1210。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md04_describe_is_json_serializable_and_keeps_details; 既有 test_dispatcher_describe_shape"
+  },
+  {
+    "id": "R896-MD-05",
+    "status": "fixed",
+    "reason": "已修。dispatch_vision 对 call_vision 返回值做归一：非 Mapping/dict 返回（None/字符串）或残缺 dict 都转统一 attempt（非法结果按 ok=False,error_kind=unknown 记录）；各字段 .get + 默认值，不再 KeyError；error 文本走 _scrub。src/model_dispatcher_r880.py:1043-1088。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md05_partial_or_bad_backend_return_never_raises (3 参数)"
+  },
+  {
+    "id": "R896-MD-06",
+    "status": "fixed",
+    "reason": "已修。Dispatcher 新增 failure_threshold=1 / failure_cooldown_s=60（0 表示关闭健康回写/短熔断）：dispatch 失败达到阈值把 backend.health 置 down，下一次 candidates 排除并进冷却；candidates 开始时恢复到期项（回原 health），成功后标 ok。/tests/test_llm_r896_fixes.py 的 failure_cooldown_s=0 兼容旧排序语义。src/model_dispatcher_r880.py:887-940,1086-1088,943-944。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md06_failed_backend_gets_down_and_short_circuits_until_cooldown; tests/test_llm_r896_fixes.py::test_routing_summary_is_per_run_and_resets_sticky_fallback"
+  },
+  {
+    "id": "R896-MD-07",
+    "status": "fixed",
+    "reason": "已修。build_backends_from_registry 加 _registry_health(entry)：读 last_health.status，只接受 VALID_HEALTH 内的值，映射到 api/anthropic/local_endpoint 三个后端构造；down 进 excluded、ok 在 unknown 之前排序。src/model_dispatcher_r880.py:1332-1341,1397/1405/1410。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md07_registry_last_health_is_used_for_exclusion_and_ranking"
+  },
+  {
+    "id": "R896-MD-08",
+    "status": "wontfix",
+    "reason": "wontfix（有意 fail-fast，不改行为）。Dispatcher.max_attempts 的既有文档/契约就是候选数预算而非单后端重试次数（src/model_dispatcher_r880.py:861-870）；llm.py 内置重试在 _tune_client 被关闭是为了不原地等 timeout，单候选直接 human_review 是安全默认。已改 _tune_client 误导性注释（:332），明确“不做同后端重试/退避”；未加退避，避免改变 429/超时语义与既有测试。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md08_single_candidate_fail_fast_is_documented_behavior（守卫 no-retry/单候选 human_review）; 既有 demo_single_model_mode"
+  },
+  {
+    "id": "R896-MD-09",
+    "status": "fixed",
+    "reason": "已修。VisionBackend 加 threading.local 的 client 缓存（_client_local/_cached_client/_cache_client），OpenAICompatBackend/AnthropicBackend.make_client 改用线程本地缓存；并发线程各自持有 client，不再串 max_tokens/reasoning_effort。src/model_dispatcher_r880.py:409-421,535-560,597-615。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md09_concurrent_threads_do_not_share_mutable_client_max_tokens; 既有 test_openai_compat_backend_honors_timeout_and_single_attempt"
+  },
+  {
+    "id": "R896-MD-10",
+    "status": "fixed",
+    "reason": "已修。build_backends_from_registry 的 include_llm_settings 分支在 append 前对非 local 的 settings_backend 做 require_key 检查（resolve_api_key(env) 为空则 skipped，原因含 key）；local settings 不受影响。src/model_dispatcher_r880.py:1350-1368。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md10_include_llm_settings_respects_require_key"
+  },
+  {
+    "id": "R896-MD-11",
+    "status": "fixed",
+    "reason": "已修。新增 SAFETY_DISPATCH_LEDGER_HMAC_KEY（可选）：append 用 HMAC-SHA256 并写 hash_alg=hmac-sha256（无密钥仍 sha256 兼容旧链）；verify 按 hash_alg 复算（缺密钥失败），新增 expected_entries/expected_hash 外部锚点参数与 ledger_anchor()。src/model_dispatcher_r880.py:683-702,783-831。仍无强制密钥（默认兼容），锚点需调用方另存。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md11_hmac_chain_and_external_anchor; 既有 ledger 全套"
+  },
+  {
+    "id": "R896-MD-12",
+    "status": "fixed",
+    "reason": "已修。LEDGER_PATH 移到仓库根 tmp/（.gitignore 的 /tmp*/ 已忽略）；不再写 text_preview，改 text_sha256[:16]+text_chars；describe 与 routing_log.ledger.path 用相对/文件名（_ledger_display_path），不回绝对路径；_write_ledger 的异常 error 走 _scrub。src/model_dispatcher_r880.py:131,1157-1199,1208-1209。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md12_ledger_default_tmp_no_text_preview_display_path_and_error_scrub"
+  },
+  {
+    "id": "R896-MD-13",
+    "status": "already_fixed",
+    "reason": "前序 fix-model-r896 已修：_is_local_url 改为 ipaddress.is_loopback/unspecified（cover localhost./[::1]/IPv4-mapped），去掉 startswith('127.')；candidates 的 local_only 校验 base_url；LocalBackend 空 base_url 归一默认 loopback。本轮新增断言复测，不改其它。",
+    "test": "tests/test_p2_audit_model_r896.py::test_md13_already_fixed_spoofed_127_host_is_not_local; tests/test_dispatcher_r896_local_only_fix.py（25 passed）"
+  },
+  {
+    "id": "R896-MR-02",
+    "status": "fixed",
+    "reason": "已修。CallBudget 全部 public mutator/stats 用 RLock（_budget_locked 装饰器）；begin_call 维护 _reserved_tokens/_pending_estimates，预检用 tokens_used+reserved+estimated>max_total_tokens，允许时预留；回执释放预留。并发两次 begin(60)/预算100 第二次被拒；stats()/audit_fragment() 增 reservations 与 cooldown_s（不改 usage/limits exact 断言）。src/model_roles.py:1233-1244,1302-1306,1497-1545,1724-1746。",
+    "test": "tests/test_p2_audit_model_r896.py::test_mr02_estimates_reserve_tokens_and_overcommit_is_rejected; test_mr02_concurrent_begin_record_is_serialized"
+  },
+  {
+    "id": "R896-MR-03",
+    "status": "fixed",
+    "reason": "已修。per_call_cap_exceeded_count 的递增移入 _failure_outcome（按 tokens>per_call_max_tokens 计算 cap_exceeded 后加一），record_success 的 per-call 分支不再单独加：失败回执 flags=True 时计数也+1，成功超限仍只+1。src/model_roles.py:1444-1456,1580-1588。",
+    "test": "tests/test_p2_audit_model_r896.py::test_mr03_failure_receipt_counts_per_call_token_cap_exceeded; 既有 test_record_success_over_per_call_token_cap..."
+  },
+  {
+    "id": "R896-MR-04",
+    "status": "fixed",
+    "reason": "已修。CallBudget 新增 cooldown_s=30（from_role 可传）；_failure_outcome 开路时记 _circuit_opened_at；begin_call 调 _maybe_half_open，冷却到期后放行一次半开探测，探测失败立即重开、成功清零；reset_circuit 也清 opened_at/_half_open_probe。src/model_roles.py:1302-1306,1497-1505,1454-1460,1640-1661。",
+    "test": "tests/test_p2_audit_model_r896.py::test_mr04_circuit_cooldown_half_open_then_reopen_or_success; 既有 circuit breaker/reset 测试"
+  },
+  {
+    "id": "R896-MR-05",
+    "status": "fixed",
+    "reason": "已修。record_success/record_failure（record_timeout 走 failure）开头 _take_admission：无对应 sample 的 pending 准入则抛 ValueError（不记 calls/tokens），一次准入只允许一次回执并扣回 _in_flight/预留；非法参数仍先报错，未改统计。src/model_roles.py:1507-1518,1554-1560,1630-1636。",
+    "test": "tests/test_p2_audit_model_r896.py::test_mr05_receipts_require_matching_admission_and_reject_double_receipt; 既有 model_roles 295 passed"
+  },
+  {
+    "id": "LLM-07",
+    "status": "fixed",
+    "reason": "上游 handoff（audit-llm 已修本文件侧）：src/model_dispatcher_r880.py 的 dispatch_vision attempts[] 摘要新增每次尝试的 usage（原始/归一的 prompt/completion/total 字段原样复制；失败 parse/空正文等保留，异常路径也为 {} 键），与 dispatcher_llm._attempt_usage/_norm_usage 口径一致。dispatcher_llm._dispatch_vision_call 现可逐 attempt 按模型累计并逐条写 usage_log（失败尝试也记账），真实单图路径端到端不再只记成功那一笔。修改 src/model_dispatcher_r880.py:1067-1095；未改 dispatcher_llm_r884.py / llm.py。",
+    "test": "tests/test_p2_audit_model_r896.py::test_llm07_attempts_summary_carries_usage_for_failed_and_successful_tries; ::test_llm07_dispatcher_llm_accumulates_failed_parse_attempt_usage; ::test_llm07_exception_attempt_summary_still_has_usage_dict; tests/test_p2_llm_r896.py::test_dispatcher_llm_counts_failed_attempt_usage_from_attempts; tests/test_p2_llm_r896.py::test_complete_json_records_failed_parse_attempt_usage"
+  },
+  {
+    "id": "PREFS-14",
+    "status": "fixed",
+    "reason": "上游 handoff（audit-prefs）：model_policy 现在有真实消费者。src/model_dispatcher_r880.py 新增 MODEL_POLICIES / normalize_model_policy / load_model_policy_preference，Dispatcher.__init__(model_policy=None) + candidates() 每次重读 preferences.model_policy（未显式传参时；缓存的旧 Dispatcher 也感知修改），候选排序 _candidate_rank：auto 与旧键逐项一致；cheap=健康优先后按成本档 free_local→free_api→paid_api→未知，可越过 auto 的云端主路；quality=保留 local_first/api_only/local_only 策略层级，同层健康优先后 paid_api 优先（成本档为质量代理，不代表准确率保证；未知 cost_tier 不会被 -rank 误排前）。缺文件/坏 JSON/非法值/异常 → auto（fail-open）；local_only 本地约束不变；describe()/routing_log 增 model_policy。configs/ux_preferences.json 的 _notes.model_policy 同步为真实语义（未改 DEFAULTS，当前仍 auto）。",
+    "test": "tests/test_p2_audit_model_r896.py::test_prefs14_model_policy_changes_candidate_order_cheap_quality_auto; ::test_prefs14_missing_or_invalid_preferences_fail_open_to_auto; ::test_prefs14_policy_tier_still_bound_local_only_and_quality_keeps_tier; 宽回归 20 文件 777 passed in 47.92s"
+  }
+]

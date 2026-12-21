@@ -1,0 +1,132 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-profiles",
+  "generated_at": "2026-12-22",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-profiles",
+  "write_scope": [
+    "src/model_profiles_r888.py",
+    "src/model_gateway.py",
+    "tests"
+  ],
+  "summary": {
+    "total": 7,
+    "fixed": 6,
+    "already_fixed": 0,
+    "wontfix": 0,
+    "handoff": 1
+  },
+  "tests": {
+    "new_file": "tests/test_profiles_gateway_p2_r896.py",
+    "new_cases": 14,
+    "before_fix": "14 failed in 0.85s",
+    "after_fix": "14 passed in 0.67s",
+    "regression_files": 9,
+    "regression": "154 passed in 35.37s (EXITCODE=0)",
+    "raw_log": "reports/fusion/qa/p2_tests_audit-profiles.txt"
+  },
+  "notes": [
+    "附带跑了 tests/test_cleanroom_r864.py：1 failed，原因是本机缺失 weights/expert_router/_r864_stub.pt（非本线文件/非本线改动；该失败不依赖 model_profiles/model_gateway 的行为，已从 154 passed 的相关回归集排除并单独说明）。",
+    "PF-05 语义改变：无旧配置/旧配置坏/空时不再落空 store；因此首次 add 不再产生空 .bak（没有旧文件可备份）。已同步更新旧测试 3 处期望（test_atomic_save_backup..., test_migrate_no_config..., pf03 的 bak.unlink(missing_ok=True)）。"
+  ],
+  "items": [
+    {
+      "id": "R896-PF-04",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "仅补写默认端口 :443 被误判为换源站，清空旧 Key 并停用；.bak 中旧 Key 也被抹掉",
+      "files": ["src/model_profiles_r888.py"],
+      "lines": "src/model_profiles_r888.py:190-204 (_origin)",
+      "fix": "_origin 对缺省端口按 scheme 归一（https: None->443, http: None->80），host 统一 lower+rstrip('.')；因此 https://h/v1 与 https://h:443/v1、http://h 与 http://h:80、尾点 host 都判同一源站，不再触发 key 清空/停用。真换 host/scheme/非默认端口仍按原逻辑清 Key。",
+      "evidence_before": "修前 _origin('https://api.example.com/v1') != _origin('https://api.example.com:443/v1')（None vs 443）；update_profile(base_url='...:443/v1') 后 has_key=False, enabled=False，warning 含“base_url 源站已变化…”。新增 4 个用例修前 FAILED。",
+      "tests": [
+        "tests/test_profiles_gateway_p2_r896.py::test_pf04_origin_normalizes_default_port_and_trailing_dot[3 cases]",
+        "tests/test_profiles_gateway_p2_r896.py::test_pf04_update_to_explicit_default_port_keeps_key_and_enabled"
+      ],
+      "regression": "154 passed in 35.37s (9 files)"
+    },
+    {
+      "id": "R896-PF-05",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "首次迁移失败也写空档案文件，修好旧配置后永不自动重试",
+      "files": ["src/model_profiles_r888.py", "tests/test_model_profiles_r888.py"],
+      "lines": "src/model_profiles_r888.py:818-820 (_finish_empty), 853-861 (load_profiles)",
+      "fix": "_finish_empty 不再在 !existed 时 save_profiles(空 data, backup=False)；load_profiles 在 migrate 返回后若 target 仍不存在，返回空 data（schema/profiles=[]/active_default=None）而不落空 store。此后用户修好 llm_config 或旧配置稍后出现，下一次 load 仍自动迁移；已存在且 profiles=[] 的 store（用户主动删空）仍返回 store_empty，不自动复活，force 才迁。",
+      "evidence_before": "修前：写坏 llm_config 后 load/migrate，store 被创建且 profiles=[]；修好 llm_config 后 load 仍 profiles=0，只有 force=True 才迁移（旧 R5 复现）。新增 2 个用例修前 FAILED。",
+      "tests": [
+        "tests/test_profiles_gateway_p2_r896.py::test_pf05_failed_migration_does_not_create_empty_store_and_retries",
+        "tests/test_profiles_gateway_p2_r896.py::test_pf05_first_load_without_config_does_not_create_empty_store",
+        "tests/test_model_profiles_r888.py::test_migrate_no_config_invalid_config_and_unknown_provider (改为新契约)"
+      ],
+      "regression": "154 passed in 35.37s; 旧 test_atomic_save_backup 的“首次 add 有空 .bak”期望同步改为“首次无旧 store 不建 .bak”。"
+    },
+    {
+      "id": "R896-PF-06",
+      "severity": "P2",
+      "status": "handoff",
+      "method": "cross_owner",
+      "title": "统筹调度 AI / orchestrator 用途只存不用，全生产代码无消费者",
+      "files": ["src/model_profiles_r888.py", "ui/index.html", "src/feedback_tuning_r891.py", "app/server.py"],
+      "lines": "src/model_profiles_r888.py:5-7,59；ui/index.html:1404；src/feedback_tuning_r891.py:1773-1786；src/dispatcher_llm_r884.py:255-285",
+      "reason": "本线只有 profile 的存储/筛选 helper；需要真正消费 orchestrator 的 owner 接线，超出本线写范围（不允许改 server/feedback/ui）。当前 UI 文案已明示“暂时只保存用途，暂无消费端”，不是静默误导；若产品要做：feedback_tuning ai_prompt_draft 需要 llm_call（audit-feedback），server 需要构造/注入调用（audit-server-4），UI 需要去掉“暂无消费端”提示（audit-ui-1/4）。",
+      "handoff_to": ["audit-feedback", "audit-server-4", "audit-ui-1"],
+      "evidence": "全 src 无 profiles_for('orchestrator') 生产调用（tests 除外）；feedback_tuning_r891.ai_prompt_draft(llm_call=None) 直接返回 skipped:未接入统筹调度AI；server 未向其传 llm_call。",
+      "tests": []
+    },
+    {
+      "id": "R896-PF-07",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "add_user_model(registry=[...]) 不修改调用方列表也不落盘，返回成功却静默丢注册",
+      "files": ["src/model_gateway.py"],
+      "lines": "src/model_gateway.py:863-891 (add_user_model list sync at 884)",
+      "fix": "add_user_model 在 append/replace 完成后，对 list 形态的 registry 执行 registry[:] = models，真正就地同步（含 replace 分支）；dict/None 路径保持原逻辑。list 仍未给 registry_path 时不落盘（文档约定），但调用方列表现在能看到新 entry。",
+      "evidence_before": "修前 registry=[] 调 add_user_model 返回 entry id=list_model，但调用方 len=0；replace 也不会更新原 list。新测试修前 FAILED。",
+      "tests": ["tests/test_profiles_gateway_p2_r896.py::test_pf07_add_user_model_mutates_list_registry"],
+      "regression": "154 passed in 35.37s"
+    },
+    {
+      "id": "R896-PF-08",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "check_health 只擦 detail，恶意 /models 把 Key 回显成模型 id 时进入 endpoint_models / last_health",
+      "files": ["src/model_gateway.py"],
+      "lines": "src/model_gateway.py:135-149 (_scrub_tree), 404-415 (_finish_health)",
+      "fix": "_finish_health 先 tuple 化 secrets，再 _scrub_tree 递归擦除 result 所有 str 字段（dict/list/tuple 递归），随后才写入 latency/at 并 deep-copy 到 entry['last_health']。endpoint_models 中的 secret 被替换为 '***'，正常模型 id 保留。",
+      "evidence_before": "修前 monkeypatch _get_models 返回 (200, [secret,'m'], 'HTTP 200')，result['endpoint_models'] 原样含 secret，secret in json.dumps(result) == True；last_health 同。新测试修前 FAILED。",
+      "tests": ["tests/test_profiles_gateway_p2_r896.py::test_pf08_check_health_scrubs_secret_in_endpoint_models"],
+      "regression": "154 passed in 35.37s"
+    },
+    {
+      "id": "R896-PF-09",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "r883 仍存在：save_registry 固定 .tmp 且无锁；并发 add_user_model 丢注册/报 PermissionError",
+      "files": ["src/model_gateway.py"],
+      "lines": "src/model_gateway.py:116 (_REGISTRY_LOCK), 206-230 (save_registry unique tmp + fsync), 863-891 (add_user_model whole load-modify-save lock)",
+      "fix": "模块级 RLock 串行化 add_user_model 的 load→append/replace→save，并保护 save_registry；临时文件改用 tempfile.mkstemp(prefix=p.name+'.', suffix='.tmp', dir=p.parent) 唯一名，写后 flush+fsync+os.replace，异常清理临时文件；不再共用固定 p.name+'.tmp'。",
+      "evidence_before": "修前 12 线程同时 add_user_model 到同一 registry：盘上只剩 1 条，8 个线程 PermissionError [WinError 32] ... model_registry.json.tmp；新测试修前 FAILED。",
+      "tests": ["tests/test_profiles_gateway_p2_r896.py::test_pf09_concurrent_add_user_model_no_lost_update"],
+      "regression": "154 passed in 35.37s",
+      "residual": "只加了进程内 RLock（覆盖本次实测的线程并发）；未加跨进程文件锁，多个独立进程同时 add 同一 registry 仍可能 last-write-wins。没有已知的生产多进程写者；若要彻底消除需再做跨进程文件锁。"
+    },
+    {
+      "id": "R896-PF-10",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "r883 仍存在：_models_url 不处理 query/fragment，带参数 baseURL 拼出错误 URL",
+      "files": ["src/model_gateway.py"],
+      "lines": "src/model_gateway.py:308-331 (_models_url)",
+      "fix": "_models_url 用 urlsplit/urlunsplit 重新拼：path 先 rstrip('/')，空 path→'/v1/models'，已 '/models' 保留，否则 path+'/models'；query 原样放在 /models 之后，fragment 丢弃（不发）。无 query/fragment 的旧样例输出不变。",
+      "evidence_before": "修前 _models_url('https://h.example/v1?api-version=1') -> 'https://h.example/v1?api-version=1/models'（query 被截断进路径）；_models_url('https://h.example/v1#frag') -> '.../v1#frag/models'。新增 5 个参数用例修前 FAILED。",
+      "tests": ["tests/test_profiles_gateway_p2_r896.py::test_pf10_models_url_handles_query_and_fragment[5 cases]"],
+      "regression": "154 passed in 35.37s"
+    }
+  ]
+}

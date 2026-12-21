@@ -1,0 +1,148 @@
+[
+  {
+    "id": "TW-03",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "UTF-8 BOM 报告先按 utf-8 解码成功，json.loads 再拒绝，utf-8-sig 分支永远到不了",
+    "reason": "已修。`_read_text` 改为优先 `utf-8-sig`，BOM 报告可正常 json.loads，meta.report_encoding 记录 utf-8-sig；非 BOM 文件仍走同一解码器。",
+    "test": "tests/test_fusion_audit_r896.py::test_tw03_bom_report_is_loaded_not_rejected",
+    "files": [
+      "src/twin.py:443-453"
+    ]
+  },
+  {
+    "id": "TW-04",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "用 round(duration/dt) 取步数，实际仿真结束时刻可早于或晚于声明的 duration_s",
+    "reason": "已修。步数改 `ceil(duration/dt - 1e-9)`（至少 1），最后一步用 `duration_s-(n_steps-1)*dt` 的剩余 dt，末尾 t 精确为 duration_s；不再靠 round 多走/少走半格。原 dt>duration 校验保留。",
+    "test": "tests/test_fusion_audit_r896.py::test_tw04_last_step_ends_exactly_at_duration（1.0/.3、1.1/.4、8.0/.3 三组）",
+    "files": [
+      "src/twin.py:917-932"
+    ]
+  },
+  {
+    "id": "TW-05",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "绕行被场地边界缩到 0.65m 后，对照表/twin.json 仍只标「偏移 1.30m」，实际偏移没有导出",
+    "reason": "已修。SimResult.label/label_en 在实际偏移 != 请求值时写「实际偏移 x m」；counterfactual 每个 detour row 新增 `applied_detour_m`（列表）与 `detour_requested_m`，verdict 追加「场地边界把实际绕行偏移缩为 0.65 m（请求 1.30 m）」，随行进入 twin.json/summary。",
+    "test": "tests/test_fusion_audit_r896.py::test_tw05_clipped_detour_reports_actual_offset_in_row_and_label",
+    "files": [
+      "src/twin.py:991-1000",
+      "src/twin.py:1088-1129"
+    ]
+  },
+  {
+    "id": "BF-01",
+    "severity": "P2",
+    "status": "wontfix",
+    "title": "WBF count_norm 用簇内框数而非不同来源数；同一来源的重复框被当作跨来源一致性奖励",
+    "reason": "不改。深入核对发现 fuse_wbf docstring 明确写「n_boxes counts every member box (same convention as r813)」，现有 anchor 测试锁定 AP50=0.7411±1e-4。试改 distinct-source 后 AP50=.7433、该既有测试失败；换口径等于改已冻结 r813 评分契约，需 accuracy owner 重新冻结，不能在本轮「不追准确率」静默改断言。已回退代码，改成显式 legacy 约定测试。",
+    "test": "tests/test_fusion_audit_r896.py::test_bf01_count_norm_keeps_documented_r813_box_count_contract; tests/test_bbox_fusion_r816.py::test_runtime_reproduces_r813_anchors_and_config_default",
+    "files": [
+      "src/bbox_fusion.py:30-32,486-487,571-576"
+    ]
+  },
+  {
+    "id": "BF-02",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "expand_boxes 裁剪到图像后不检查宽高，完全在画外的框会变成 x2<x1 的负宽/负高框",
+    "reason": "已修。裁剪后若 nx2<=nx1 或 ny2<=ny1 则丢弃该框，不再生成负宽高；[200,200,220,220] 在 100x100 图返回空列表。",
+    "test": "tests/test_fusion_audit_r896.py::test_bf02_expand_boxes_drops_boxes_clipped_to_negative_area",
+    "files": [
+      "src/bbox_fusion.py:253-262"
+    ]
+  },
+  {
+    "id": "BF-03",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "fuse_sources 对拼错的 method 不报错，静默落到 WBF，和 fuse() 的行为不一致",
+    "reason": "已修。fuse_sources 在分支前校验规范化的方法别名，只接受 wbf/weighted_boxes_fusion/weighted/union_nms/unionnms/nms；未知方法抛与 fuse() 同文案的 ValueError，不再无条件走 WBF。",
+    "test": "tests/test_fusion_audit_r896.py::test_bf03_fuse_sources_rejects_unknown_method_like_fuse",
+    "files": [
+      "src/bbox_fusion.py:1262-1265"
+    ]
+  },
+  {
+    "id": "BF-04",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "add_user_model 读写配置共用固定 .tmp 名且无锁，并发添加会丢失更新",
+    "reason": "已修。add_user_model 加 `@_serialized_config_write`：按规范化 config 路径的线程 RLock + 临时目录进程锁（Windows msvcrt / POSIX flock）包住完整读改写；tmp 改为 `pid.uuid.tmp` 原子替换并在异常时清理。12 线程并发 add 全部保留，无 .tmp 残留，无 PermissionError。",
+    "test": "tests/test_fusion_audit_r896.py::test_bf04_concurrent_add_user_model_does_not_lose_updates",
+    "files": [
+      "src/bbox_fusion.py:991-1079",
+      "src/bbox_fusion.py:1164-1175"
+    ]
+  },
+  {
+    "id": "BF-05",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "字符串 \"false\" 被 bool() 当 True：enabled/tested/count_norm 等开关反向生效",
+    "reason": "已修。新增 `_as_bool`：只认 bool、0/1、true/false/yes/no/on/off 等明确词，非法值抛 ValueError；_normalise_entry 的 enabled/tested/excluded/local/user_added、registry 的 fusion_source、fuse_sources 的 enabled/excluded/count_norm 均走它。`enabled:\"false\"`/`count_norm:\"false\"` 现为 False；旧 bool 配置不变。",
+    "test": "tests/test_fusion_audit_r896.py::test_bf05_false_strings_are_false_for_enabled_tested_excluded_local",
+    "files": [
+      "src/bbox_fusion.py:725-744",
+      "src/bbox_fusion.py:766-781,832-836,1224-1225,1281-1284"
+    ]
+  },
+  {
+    "id": "BF-06",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "expand_boxes 接受 bbox 别名输入却只更新 xyxy，旧 bbox 值原样保留成过期坐标",
+    "reason": "已修。expand_boxes 更新 xyxy 后，若 raw 有受支持的 bbox 别名，同步 `nb['bbox']=list(nb['xyxy'])`；输入 bbox 经扩框后两套坐标一致。",
+    "test": "tests/test_fusion_audit_r896.py::test_bf06_expand_boxes_keeps_supported_bbox_alias_in_sync",
+    "files": [
+      "src/bbox_fusion.py:261-263"
+    ]
+  },
+  {
+    "id": "TR-02",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "PPE 区的 bbox 重叠被塞进 center_inside，使同区其他中心点规则（含 restricted_area_entry）被非中心重叠误触发",
+    "reason": "已修。PPE 的 bbox overlap 结果改存独立 `ppe_overlap_inside`；pure area 结果记 `area_inside`；事件循环按规则类型取几何来源：persistent_ppe_missing 用 center/overlap，其它规则用 center/area。混合规则 zone 下 bbox 擦边只发 PPE 事件，不再发 restricted_area_entry。",
+    "test": "tests/test_fusion_audit_r896.py::test_tr02_ppe_bbox_overlap_does_not_trigger_other_zone_rules; tests/test_tracking.py::test_ppe_zone_uses_bbox_overlap_for_full_body_boxes",
+    "files": [
+      "src/tracking.py:793-820,829-835"
+    ]
+  },
+  {
+    "id": "TR-03",
+    "severity": "P2",
+    "status": "wontfix",
+    "title": "全局 min_confidence 在 tracker/规则前先过滤，规则级低于全局的 min_confidence 永远不可达",
+    "reason": "不改。现有契约就是把全局 min_confidence 当 tracker 前硬下限（tests/test_tracking.py::test_unconfigured_classes_and_low_confidence_are_filtered_before_tracker 明确断言 .4 行不进 tracker）；试把 prefilter 降到启用规则最小阈值会改坏该既有断言。规则级只能提高门槛，不是降低 override。已回退代码，新增 legacy 守卫测试，建议日后文档明确「effective threshold=max(global, rule)」。",
+    "test": "tests/test_fusion_audit_r896.py::test_tr03_global_min_confidence_is_preserved_as_hard_prefilter; tests/test_tracking.py::test_unconfigured_classes_and_low_confidence_are_filtered_before_tracker",
+    "files": [
+      "src/tracking.py:755-759,829-854"
+    ]
+  },
+  {
+    "id": "TR-04",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "超范围时间戳的 OverflowError/OSError 没被 update 捕获，破坏『不可用返回 TrackingResult』约定",
+    "reason": "已修。update 的时间戳 except 增 OverflowError/OSError；1e300、1e20、1e12 现在均返回 status='unavailable' 且 reason 含 invalid timestamp，不抛出。inf 原有 _finite_number 校验已覆盖。",
+    "test": "tests/test_fusion_audit_r896.py::test_tr04_out_of_range_timestamp_returns_unavailable（4 参数）",
+    "files": [
+      "src/tracking.py:740-743"
+    ]
+  },
+  {
+    "id": "TR-05",
+    "severity": "P2",
+    "status": "fixed",
+    "title": "load_tracking_config 固定 utf-8 读文件，带 BOM 的合法配置直接 JSONDecodeError",
+    "reason": "已修。load_tracking_config 读文件改用 `utf-8-sig`，与 bbox_fusion 一致；带 BOM 的 tracking.json 可加载，普通 UTF-8 兼容。",
+    "test": "tests/test_fusion_audit_r896.py::test_tr05_tracking_config_with_utf8_bom_loads",
+    "files": [
+      "src/tracking.py:469-474"
+    ]
+  }
+]

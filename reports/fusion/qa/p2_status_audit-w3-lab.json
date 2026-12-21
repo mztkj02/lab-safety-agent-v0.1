@@ -1,0 +1,169 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-w3-lab",
+  "generated_at": "2026-12-22",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-w3-lab",
+  "write_scope": [
+    "src/chemical_phase.py",
+    "src/ppe_zoom.py",
+    "src/risk_registry.py",
+    "src/knowledge_base.py",
+    "src/ppe_exemption_policy.py",
+    "src/prelabel_clean.py"
+  ],
+  "summary": {
+    "total": 9,
+    "fixed": 7,
+    "already_fixed": 0,
+    "wontfix": 2,
+    "handoff": 0
+  },
+  "items": [
+    {
+      "id": "W3-LAB-11",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "merge_frame_states 只按 phase 聚合：同帧两个 Homo 容器被并成一个，frames_seen=2 但 source_images 只有 1 个",
+      "files": ["src/chemical_phase.py"],
+      "lines": "src/chemical_phase.py:87-153",
+      "fix": "不再用 phase 作字典键。同帧检测互不合并；跨帧同 phase 仅当 bbox 相交（IoU>0）或双方都无 bbox 时匹配已有行，按 IoU 贪心分配；更新 confidence=max、source_images 去重追加帧名、frames_seen=len(source_images)。新增 _bbox_iou。",
+      "evidence_before": "修前同帧两个不同 bbox 的 Homo 只返回 1 行、frames_seen=2/source_images=1；跨帧两个不相交的同相容器也并成 1 行。新测试首轮 FAILED（整轮 9 failed/2 passed）。",
+      "tests": [
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_11_same_frame_same_phase_containers_stay_separate",
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_11_same_phase_different_containers_across_frames_stay_separate",
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_11_overlapping_same_container_merges_and_frames_seen_is_unique_frames"
+      ],
+      "regression": "原有 tests/test_lab_items.py::test_process_states_merge_and_prompt 仍通过（轻微移动且 bbox 相交的同相状态仍跨帧合并，frames_seen=2）；相关 19 文件 470 passed。"
+    },
+    {
+      "id": "W3-LAB-12",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "KnowledgeBase.ensure_built 只监控 6 个来源中的 3 个，规则/dev 标注/视觉模型更新后继续读旧库",
+      "files": ["src/knowledge_base.py"],
+      "lines": "src/knowledge_base.py:252-270",
+      "fix": "ensure_built 先查 schema_version，再遍历 meta.sources 的全部 6 个路径，用 _sha256(当前文件) 与 meta 记录的 sha256 比对；任一变更（含缺失 hash 变化）即 build+reload。去掉 mtime 字符串比较，避免同秒漏检。",
+      "evidence_before": "修前只检查 test 标注/inventory/compat 三文件。临时根只写 rules/lab_safety_rules.json：初始 build 后 1 条 rules，追加一条后 ensure_built 仍读旧库 counts.rules=1（新测试 FAILED）。",
+      "tests": [
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_12_ensure_built_rebuilds_after_untracked_rules_source_changes"
+      ],
+      "regression": "原有 test_lab_memory.py::test_knowledge_base_build_and_query 通过；KB 构建/查询相关回归通过。"
+    },
+    {
+      "id": "W3-LAB-13",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "ppe_zoom 模块文档写「默认 true」，enabled() 实际默认关闭：操作者放任配置时头部复核根本不跑",
+      "files": ["src/ppe_zoom.py"],
+      "lines": "src/ppe_zoom.py:9-11",
+      "fix": "只改模块 docstring：配置注释改为「默认 false（需显式开启）」，环境变量覆盖补全「=1 开启 / =0 关闭」，与 enabled({}) is False 的实际及既有测试一致。没有改运行默认值（有意默认关闭以压误报）。",
+      "evidence_before": "修前 doc 写「默认 true」，同文件 enabled() 的 docstring/实际返回均为默认关闭；新测试 test_w3_lab_13_ppe_zoom_doc_matches_default_off 修前 FAILED。",
+      "tests": [
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_13_ppe_zoom_doc_matches_default_off"
+      ],
+      "regression": "tests/test_ppe_zoom.py::test_enabled_default_and_switches 通过；未改行为。"
+    },
+    {
+      "id": "W3-LAB-14",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "chemical_phase 的 available 只看权重文件是否存在；加载/推理错误被吞成 []，报告仍写 chemical_phase_recognition=true",
+      "files": ["src/chemical_phase.py"],
+      "lines": "src/chemical_phase.py:22-32, 38-63",
+      "fix": "available 先要求 weights.exists() 且 self._error 为空；模型未加载时再用 importlib.util.find_spec('ultralytics') 确认依赖存在。detect/_load 失败仍保存 _error 并返回 []，但之后 available 为 False，pipeline 不再把 chemical_phase_recognition 写成 true。error property 保留供诊断。",
+      "evidence_before": "权重文件存在但 _load 抛 RuntimeError 时 detect()=[]，修前 available 仍 True（只看文件存在）；新测试 FAILED。",
+      "tests": [
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_14_detector_failure_marks_unavailable_and_keeps_error"
+      ],
+      "regression": "相关测试 test_lab_items、test_speed_pipeline 等通过；未改 pipeline。注：一次失败后该实例 available=False（不反复重试损坏模型）。"
+    },
+    {
+      "id": "W3-LAB-15",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "PPE 豁免函数接受 policy 参数但从不读取：传入自定义 policy 或改 JSON 都不影响豁免行为",
+      "files": ["src/ppe_exemption_policy.py"],
+      "lines": "src/ppe_exemption_policy.py:38-156",
+      "fix": "新增 _policy_settings/_normalize_with_policy/_level_counts。apply_ppe_exemption 与 apply_ppe_exemption_to_findings 现在读取 policy（None 时 load_policy，缺省/读盘失败回退内置默认）：按 allowed_levels/default_level 归一；high_only=False 时所有有效等级都计数；on_waived 的 remove_risk_type / if_no_remaining_risk_types_set_status / reason 生效；to_findings 用 policy 归一后的 level，user_input_required 随 counted。默认配置行为与旧硬编码一致。",
+      "evidence_before": "修前 policy={'high_only':False} 对 low 仍 waived；自定义 on_waived.reason/status 不生效；apply_ppe_exemption_to_findings(..., policy=p) 仍 exempted_count=1。新测试 FAILED。",
+      "tests": [
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_15_custom_policy_controls_high_only_and_waived_fields"
+      ],
+      "regression": "既有 tests/test_ppe_exemption_policy.py 全过（默认 high/low/medium/unknown、policy tag、reason、visual_status）；test_gui_high_risk_ppe_r773.py 通过。"
+    },
+    {
+      "id": "W3-LAB-16",
+      "severity": "P2",
+      "status": "wontfix",
+      "method": "wontfix_with_rationale",
+      "title": "visual_risk_types 对空列表/全非法配置静默回退到全部 7 个视觉类型：想关掉反而全开",
+      "files": ["src/risk_registry.py"],
+      "lines": "src/risk_registry.py:47-62",
+      "reason": "该回退是 legacy 兼容契约，不是意外：tests/test_risk_registry.py:69-71 固定 {} 与 {'risk_types':['normal']} 都返回全部 VISUAL_RISK_TYPES；旧 strategy 用 ['normal'] 表示默认，若改 fail-closed 会让这类旧配置静默关闭所有视觉风险，风险大于收益。要支持显式「全关」应另加独立开关并同步 agents/UI/评测，需产品评审，不在本次 6 文件内硬改。",
+      "evidence_before": "probe: visual_risk_types({'risk_types': []}) 与 {'risk_types':['ppe_missingg']} 都返回 7 个视觉风险类型；既有 pinned 测试要求 normal 回退。",
+      "tests": ["tests/test_risk_registry.py::test_empty_or_legacy_risk_config_falls_back_to_registered_visual_types"],
+      "change": "行为保留；只修正 visual_risk_types docstring：『完整五类』→『完整七类』并注明 legacy 回退契约。"
+    },
+    {
+      "id": "W3-LAB-17",
+      "severity": "P2",
+      "status": "wontfix",
+      "method": "wontfix_with_rationale",
+      "title": "跟踪事件「进入限制区域/区域停留」被统一映射成 spill_or_obstruction，用户看到的风险名会是「洒漏或通道阻塞」",
+      "files": ["src/risk_registry.py"],
+      "lines": "src/risk_registry.py:1-4, 30-37",
+      "reason": "映射是有意设计：模块 docstring 明确『跟踪事件不新增风险类别，而是映射回原有视觉风险』；tracking.py 有同一张表 _RISK_TYPE_BY_EVENT，tests/test_risk_registry.py:39-50 固定两表相等且 TRACKING_RISK_TYPES 是视觉风险子集。要显示真实事件类型需新增 registry 风险类型并同步 tracking/evaluate/mainpath/UI/评测口径，超出本轮 6 文件（属产品层 handoff），不能在 risk_registry 单方面改动。",
+      "evidence_before": "TRACKING_EVENT_TO_RISK_TYPE: restricted_area_entry/zone_dwell/path_obstruction/exit_blocked → spill_or_obstruction；existing tests pin this mapping.",
+      "tests": ["tests/test_risk_registry.py::test_sensor_and_tracking_types_share_one_whitelist"],
+      "change": "无行为改动；保留原映射并建议 UI 层显示 event_type 人工说明或另立产品任务。"
+    },
+    {
+      "id": "W3-LAB-18",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "头部裁剪图落在共享固定临时目录且从不清理：人脸图长期残留、同名 stem 互相覆盖",
+      "files": ["src/ppe_zoom.py"],
+      "lines": "src/ppe_zoom.py:151-195",
+      "fix": "scan_image 的裁剪文件名改为 `{stem}_{uuid4().hex}_head{index}.jpg`，把 crop.save 和 LLM 调用放进同一 try，finally 用 crop_path.unlink(missing_ok=True) 删除。无论 LLM 成功与否都不在共享 work_dir 留人脸图，同名 stem 不同原图路径也不冲突。",
+      "evidence_before": "修前 scan_image 正常/失败结束都留 person_head0.jpg；同 stem 的两张图命中同一路径（测试见 set(seen)==1）。两个新测试 FAILED。",
+      "tests": [
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_18_scan_image_removes_crop_after_llm_call",
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_18_scans_with_same_stem_do_not_reuse_crop_name"
+      ],
+      "regression": "tests/test_ppe_zoom.py 全过（含错误/护目镜位置用例）；未改 pipeline（它仍建 shared dir，但 scan_image 自清理）。"
+    },
+    {
+      "id": "W3-LAB-19",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "prelabel_clean 只对 person 放宽，不按文档放宽 lab coat；满框白大褂仍被 0.55 面积上限丢掉",
+      "files": ["src/prelabel_clean.py"],
+      "lines": "src/prelabel_clean.py:50-58",
+      "fix": "把单类特判改为 relaxed = cls in ('person', 'lab coat')，relaxed 类共用 min_area 0.01 / max_area 0.9 / per_class_max 6 / iou 0.6；其它类仍用默认（0.002-0.55 等）。W3-LAB-04 已去掉前置 0.55 预过滤，因此这里放宽能生效。",
+      "evidence_before": "修前 clean([(0,0,600,1000,.9,'lab coat')],1000,1000)==[]（新测试 FAILED）；0.60 面积 lab coat 被默认 max_area=0.55 丢。",
+      "tests": [
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_19_large_lab_coat_is_kept_under_relaxed_area_cap",
+        "tests/test_p2_audit_w3_lab_r896.py::test_w3_lab_19_lab_coat_bounds_and_other_classes_stay_bounded"
+      ],
+      "regression": "test_fix_w3_lab_r896.py::test_w3_lab_04_* 与 test_prelabel_guard.py 全过；0.95 面积 lab coat 仍丢弃，非放宽类 test tube 0.60 仍丢弃。"
+    }
+  ],
+  "tests": {
+    "new_file": "tests/test_p2_audit_w3_lab_r896.py",
+    "pre_fix": "9 failed, 2 passed in 0.30s",
+    "post_fix_file": "11 passed in 0.27s",
+    "related_regression": "470 passed in 5.03s (19 files, includes P0/P1 regressions)",
+    "py_compile": "exit 0 (6 src + tests/test_p2_audit_w3_lab_r896.py)",
+    "git_diff_check": "exit 0",
+    "raw_output": "reports/fusion/qa/p2_tests_audit-w3-lab.txt",
+    "report": "reports/fusion/qa/P2_FIX_audit-w3-lab_r896.md"
+  },
+  "notes": "9/9 有明确去向：7 fixed（均先红后修）+ 2 wontfix（W3-LAB-16/17，产品兼容/设计决策，有测试与文档依据）。只改指定 6 个 src + 新增 tests/test_p2_audit_w3_lab_r896.py 与三份产物；未改 evidence_rules/zone_registry/lab_memory/evaluate/calibration/toolkit/pipeline/app/ui，未 commit/重启/联网/删数据。"
+}

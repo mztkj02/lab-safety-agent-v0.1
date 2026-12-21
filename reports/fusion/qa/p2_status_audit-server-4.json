@@ -1,0 +1,260 @@
+[
+  {
+    "id": "R896-S1-01",
+    "status": "fixed",
+    "reason": "validate_llm_base_url：host rstrip('.')；拒绝 localhost/.local、整数/十六进制/八进制/省略段 IPv4（inet_aton 归一）、IPv4-mapped IPv6，并对 getaddrinfo 的每个地址要求公网；SAFETY_ALLOW_PRIVATE_LLM=1 逃生门保留。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_01_private_ip_literal_variants_rejected; ::test_s1_01_domain_resolving_to_loopback_rejected"
+  },
+  {
+    "id": "R896-S1-02",
+    "status": "fixed",
+    "reason": "_pending_review_count 用 _finding_identity 去重、不再按 finding.reviewer 过滤（import_report 不写该字段）；call site 传 review_loop 套同一 _reasons（含 record_only/abstain/低置信度，接 R883-P2-6 handoff）。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_02_pending_count_uses_event_identity_and_ignores_finding_reviewer"
+  },
+  {
+    "id": "R896-S1-03",
+    "status": "fixed",
+    "reason": "_LOCAL_PATH_RE 的 lookbehind 改为只排除 ASCII 盘符前导字符，中文紧邻的 D:\\.../D:/... 也能打码；新增 UNC 正则，\\\\server\\share\\... 打码；相对路径/URL 不动。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_03_sanitize_note_chinese_adjacent_drive_and_unc"
+  },
+  {
+    "id": "R896-S1-04",
+    "status": "fixed",
+    "reason": "_fusion_source_view 的 can_edit 改为 bool(config_loaded) and status!='excluded'：config 不可读时 registry 用户模型不再 can_toggle=True（写接口本就是 409）。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_04_unreadable_config_user_rows_not_editable"
+  },
+  {
+    "id": "R896-S1-05",
+    "status": "fixed",
+    "reason": "_load_registry_user_models 按 runtime 同规则过滤：capabilities（字符串亦规范化）必须含 bbox 或 vision，且 fusion_source is not False；不符合的不展示、不计 enabled。 旧 fixture 已按新合同补 capabilities（capabilities=[\"vision\"]/[\"bbox\"]）；未放宽 filter。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_05_registry_filter_matches_runtime_eligibility"
+  },
+  {
+    "id": "R896-S1-06",
+    "status": "fixed",
+    "reason": "registry 用户模型保留原始 kind（api/local_weights/local_endpoint），不再硬写 'user'；excluded 状态带入视图，_fusion_source_view 用与 runtime 相同 paths/status 判断 runtime_available/cache_missing。 旧 model_accuracy fixture 已补 weights/mine.pt stub 保持 available 断言；can_toggle 断言按 S1-04 static-fallback 契约更新为 False。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_05_registry_filter_matches_runtime_eligibility (kind)"
+  },
+  {
+    "id": "R896-S1-07",
+    "status": "fixed",
+    "reason": "import_report 失败 logger.exception，把 event_error 写回报告 JSON（重启不丢）；GET /api/events 与 /api/events/review-queue 读取前增量 sync_reports（失败 catch），上次失败可在下次请求自愈。UI 读取 event_error 非本线。",
+    "test": null
+  },
+  {
+    "id": "S2-02",
+    "status": "fixed",
+    "reason": "registry 视图带 excluded/status=excluded，_fusion_source_view 置 can_toggle/can_edit_weight=false；registry 写分支在修改前检查 _fusion_status=='excluded' 或 excluded=True，返回 400 且 registry 字节不变。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_02_excluded_registry_row_not_editable_or_writable"
+  },
+  {
+    "id": "S2-03",
+    "status": "fixed",
+    "reason": "与 S1-05 共用 runtime eligibility 过滤，ineligible registry 用户模型不进入 sources、不计 counts.enabled；测试断言 counts.enabled == len(bbox_fusion.active_sources(...))。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_05_registry_filter_matches_runtime_eligibility"
+  },
+  {
+    "id": "S2-04",
+    "status": "fixed",
+    "reason": "去掉按 name/label/display_name 的子串匹配与 low_model in ... 判定；设置同步与 configured_current 只认规范化 model 精确相等或 name 精确相等（同 provider 由 name 体现）。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_04_settings_model_exact_match_not_substring"
+  },
+  {
+    "id": "S2-05",
+    "status": "fixed",
+    "reason": "fusion_last_edit 新增按 target 的 histories 字典；_fusion_record_last_edit 续接/保留两个目标各自历史并在读取时按备份 mtime 选最近的栈；rollback 仍按最近 target 弹栈，另一目标历史不再被覆盖。",
+    "test": null
+  },
+  {
+    "id": "S2-06",
+    "status": "fixed",
+    "reason": "override_env 留空/掩码仅在『无 saved_key』（最终 Key 必须来自 env）时要求重输；已有同 base_url 的 saved_key 时允许仅勾选覆盖保存，config 保留 saved_key 而不是 env key。旧 test_gui 反向断言已按新契约更新。",
+    "test": "tests/test_gui.py::test_override_env_save_with_placeholder_uses_saved_key_not_env_key; tests/test_gui.py::test_override_env_requires_new_key_when_env_key_exists"
+  },
+  {
+    "id": "S2-07",
+    "status": "fixed",
+    "reason": "settings_added 现在要求当前 model 已保存（settings_has_key 且 saved_model==settings_model）；仅 env 提供的模型不再被合成 enabled 来源/counts.enabled。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_07_env_only_settings_model_not_synthesized_as_enabled"
+  },
+  {
+    "id": "S2-08",
+    "status": "fixed",
+    "reason": "disclaimer 与 kimi_in_default_fusion 改为按实际过滤后的 enabled sources（loaded config）计算；停用 kimi_vlm 后显示『未启用』且字段 false，不再跟探索性实验配方。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_08_kimi_disclaimer_follows_config"
+  },
+  {
+    "id": "S2-09",
+    "status": "fixed",
+    "reason": "换模型内部两次写 fusion config 时保存改动前字节；第二次写前备份覆盖 .bak 后将其还原为本次改前快照（旧模型仍 enabled、新模型未加入），手动恢复不会双重计权。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_09_second_write_backup_is_pre_change_not_intermediate"
+  },
+  {
+    "id": "S2-10",
+    "status": "fixed",
+    "reason": "_load_registry_user_models 读 weight 优先于 weight_for_fusion（与 _normalise_entry 一致）；registry 调权同时写 weight_for_fusion，若存在旧 weight 也同步更新，运行时权重随动。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_10_weight_precedence_and_write_both_fields"
+  },
+  {
+    "id": "S2-11",
+    "status": "fixed",
+    "reason": "settings/test 改用内网不走系统代理的 opener 并挂 _NoRedirectHandler（3xx 作为 HTTPError 进错误分支，不携带 Authorization 跟 Location）；用锁临时替换 urllib 全局 opener，兼容旧 monkeypatch 测试。",
+    "test": null
+  },
+  {
+    "id": "S2-12",
+    "status": "fixed",
+    "reason": "api_twin 的 body 改为 get_json(silent=True) 后 isinstance(dict) 校验；非 dict（list/string/number）→400。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_12_twin_non_dict_json_400"
+  },
+  {
+    "id": "S2-13",
+    "status": "fixed",
+    "reason": "Host/Origin guard：有 Origin 就必须有允许的 hostname，Origin:null 直接 403；prompt templates copy 对带非 JSON Content-Type 的无体简单 POST 返回 400（无 Content-Type 的旧 CLI/test_client 兼容），Origin:null + text/plain 均不能改模板库。",
+    "test": "tests/test_p2_server4_r896.py::test_s2_13_origin_null_403_and_plain_copy_rejected"
+  },
+  {
+    "id": "S3-03",
+    "status": "already_fixed",
+    "reason": "前序 counter 已修：/api/alerts 的 limit 经解析、负值 400、0→[]、>200 clamp，并使用 debouncer.recent_alerts(limit)。本轮回归复验。",
+    "test": "tests/test_fix_server_r896.py::test_alerts_limit_honored_up_to_200_zero_empty_negative_400"
+  },
+  {
+    "id": "S3-04",
+    "status": "fixed",
+    "reason": "gateway dispatch 预览遵循 dispatcher_enabled()：SAFETY_MODEL_DISPATCH=0 时输出 enabled:false/reason 且 candidates/order 为空；max_attempts 读 SAFETY_MODEL_DISPATCH_ATTEMPTS（同 DispatcherLLM 边界），order/budget/fallback_chain 只取 will_attempt 的前 budget 个，候选带 will_attempt。",
+    "test": "tests/test_p2_server4_r896.py::test_s3_04_dispatch_preview_honours_dispatch_off"
+  },
+  {
+    "id": "S3-05",
+    "status": "fixed",
+    "reason": "server 进程内为 YOLO CorrectionStore 的 record/approve/reject 加 _YOLO_CORRECTION_LOCK 串行化（唯一 HTTP 写者），并发提交不再丢台账/固定 .tmp 碰撞；底层 store 的原子写仍建议 owner 加固。",
+    "test": null
+  },
+  {
+    "id": "S3-06",
+    "status": "fixed",
+    "reason": "/api/inventory 入口校验 body 为 dict；aliases 接受字符串或 list，list 仅允许 str（去空/去重，单条≤100、≤32 个），非 str 元素→400 且不调用 upsert/不改文件（避免 lab_memory .strip() AttributeError→500）。",
+    "test": "tests/test_p2_server4_r896.py::test_s3_06_inventory_rejects_non_string_aliases_and_accepts_clean"
+  },
+  {
+    "id": "S3-07",
+    "status": "fixed",
+    "reason": "GET /api/events?review_queue=true 改为与 /api/events/review-queue 同一批成员（review_loop.list_pending 的 event_id 交集）；queue_count 也用同一集合，不再包含 confirmed 但无复核理由的事件。",
+    "test": "tests/test_p2_server4_r896.py::test_s3_07_review_queue_endpoints_have_same_members"
+  },
+  {
+    "id": "S3-08",
+    "status": "fixed",
+    "reason": "review-queue 不再把本页 count 当总数：响应加 total/returned/offset/limit/has_more/total_capped_at（1000），支持 offset；limit<1 或 offset<0→400。list_pending 的 1000 上限仍来自 src（未改）。",
+    "test": "tests/test_p2_server4_r896.py::test_s3_08_review_queue_has_total_and_offset_pagination"
+  },
+  {
+    "id": "S3-09",
+    "status": "fixed",
+    "reason": "api_evidence_verify 的 _scrub 不仅删 event_db/path/quarantine_file key，还对字符串值调用 _sanitize_note 并打码 Unix 绝对路径，error/detail 里不会回传本机路径。",
+    "test": "tests/test_p2_server4_r896.py::test_s3_09_evidence_verify_scrubs_absolute_paths_in_values"
+  },
+  {
+    "id": "S3-10",
+    "status": "fixed",
+    "reason": "/api/analyze 显式传非法 camera_id（长度>120 或含控制字符）现在返回 400 并提示修正/留空；只有未给/空白才使用 upload:<report_id> 独立防抖 scope，不再静默替换显式值。",
+    "test": null
+  },
+  {
+    "id": "R896-S4-03",
+    "status": "already_fixed",
+    "reason": "前序已修并本轮复验：每次 analyze/benchmark 独立 CostTracker（_r892_new_tracker/_r892_mark_latest_tracker），共享 _R892_COST_WRITE_LOCK 串行写 ledger；并发执行分桶不串。另补 CT01-FLAKE-01：同微秒 out_dir 碰撞用原子 mkdir 抢唯一 stamp。",
+    "test": "tests/test_fix_server_r896.py::test_concurrent_analyze_execution_buckets_do_not_mix"
+  },
+  {
+    "id": "R896-S4-04",
+    "status": "fixed",
+    "reason": "video job 公共视图深拷贝后删除 video/meta.frames_dir|input|out|prompt_path/prompt.path；benchmark job 的 result_path 改仓库相对路径，job JSON 不再含 project 根绝对路径。",
+    "test": null
+  },
+  {
+    "id": "R896-S4-05",
+    "status": "fixed",
+    "reason": "stream snapshot 抓到固定名文件后 os.replace 成 snap_<uuid16>.jpg（同目录内），frame_url 用唯一名；旧快照保留不删，连续抓帧不再互相覆盖/同 URL。",
+    "test": null
+  },
+  {
+    "id": "R896-S4-06",
+    "status": "fixed",
+    "reason": "snapshot 给 si.pull_once 加 try/except：非法 URL 的 ValueError 等返回带脱敏 error 的 400 结构化 JSON，不再 500；正常结果结构不变。",
+    "test": null
+  },
+  {
+    "id": "R896-S4-07",
+    "status": "already_fixed",
+    "reason": "前序已加 4 个 POST 非 dict body→400（profiles/test、stream/probe、stream/snapshot、stream/start）；本轮回归复验。",
+    "test": "tests/test_fix_server_r896.py::test_non_object_json_body_returns_400"
+  },
+  {
+    "id": "R896-S4-08",
+    "status": "fixed",
+    "reason": "_r892_prune 淘汰 job 时按 job_id 清理 runs/{video,stream}_r892/<id> 与 benchmark 结果文件（仅本服务生成产物）；video probe 失败立即 rmtree job_dir；仍不自动删用户上传原文件。",
+    "test": null
+  },
+  {
+    "id": "R896-S4-09",
+    "status": "fixed",
+    "reason": "新增 GET /api/benchmark/history（最多500， 新→旧，跳过坏行，total/skipped，只读仓库相对路径）；history_r893.jsonl 不再白写。video/stream 仍未落盘历史索引（本线未加，重启持久化未覆盖）。",
+    "test": "tests/test_p2_server4_r896.py::test_s4_09_benchmark_history_is_readable_after_restart"
+  },
+  {
+    "id": "R896-S4-10",
+    "status": "fixed",
+    "reason": "PDF 缓存指纹改 sha256(report 内容hash + report_pdf 源文件/ux_copy/strategy/输入图 stat)；_PDF_RENDER_LOCK 串行渲染；先写唯一 .tmp.pdf 成功后 os.replace，元数据原子写，失败/并发不覆盖旧 PDF。",
+    "test": null
+  },
+  {
+    "id": "R896-S4-11",
+    "status": "fixed",
+    "reason": "二轮已接 audit-video 的 analyzer cancel_event：api_stream_start 建 threading.Event 存 _R892_STREAM_CANCELS[job_id]，_runner 调 grab_frames(..., cancel_event=event)；stop 路由置 event.set() 并立即返回（running→stopping）；_runner 捕 StreamCancelledError → status=stopped/phase=done/error=已取消采集，不返回部分帧、不伪装成功。public payload 不带 event。",
+    "test": "tests/test_p2_stream_stop_server_r896.py::test_s4_11_stop_cancels_blocked_stream_capture_and_returns_stopped; tests/test_stream_cancel_s411_r896.py（analyzer 4 条）"
+  },
+  {
+    "id": "W3-BR-12",
+    "status": "fixed",
+    "reason": "handoff 已接：high_risk 重算排除 status rejected/resolved/simulated 与 risk_type=analysis_failed，与 models.summary().high_risk 同语义；UI 由 ui owner 同步。",
+    "test": null
+  },
+  {
+    "id": "W3-MISC-18",
+    "status": "fixed",
+    "reason": "handoff 已接：/api/inventory 透传 clear_fields（校验为字符串 list），lab_memory.upsert 已支持（空串仍=沿用）；未知字段由 lab_memory ValueError→400。",
+    "test": "tests/test_p2_server4_r896.py::test_w3_misc18_inventory_clear_fields_web_passthrough"
+  },
+  {
+    "id": "VID-07",
+    "status": "fixed",
+    "reason": "handoff 已接 server 侧：/api/video/jobs 建 cancel_event 存 _R892_VIDEO_CANCELS；_runner 传 cancel_event/total_timeout_s=900，捕 VideoAnalysisCancelled→status stopped/error；新增 POST /api/video/jobs/<id>/stop 幂等置位（不存在 404，已结束返回 stopping:false）。",
+    "test": "tests/test_vid07_cancel_r896.py（analyzer）; 未加 server stop 专项测试"
+  },
+  {
+    "id": "CT01-FLAKE-01",
+    "status": "fixed",
+    "reason": "并发 analyze 同微秒 stamp 撞 out_dir，导致 .tmp report replace PermissionError；改成 mkdir(exist_ok=False) 抢唯一 stamp，碰撞追加 _1/_2，upload/report 共用它。",
+    "test": "tests/test_fix_server_r896.py::test_concurrent_analyze_execution_buckets_do_not_mix"
+  },
+  {
+    "id": "UI3-16",
+    "status": "fixed",
+    "reason": "handoff 二轮已接 server：/api/events 与 /api/events/review-queue 返回 total（不受 limit/offset 截断）+ queue_count（全局待复核总数），支持 limit/offset 和 cursor（offset 的整数字符串别名）+ has_more/next_offset/next_cursor；默认 limit=200 不变，上限 1000；非法/负值 400。复核队列完整扫描 EventStore（不再被 human_review_loop.list_pending 的 1000 cap 截断），成员仍套 _reasons / confirmed reviewed / record_only 同规则；/api/events?review_queue=true 与专用队列同口径。UI 仍由 audit-ui-1 接，不改 ui/index.html。",
+    "test": "tests/test_p2_pagination_server_r896.py::test_events_default_limit_keeps_contract_and_total_is_untruncated; ::test_events_offset_and_cursor_pages_no_dup_no_gap; ::test_events_review_queue_total_pagination_and_shared_queue_count; ::test_events_pagination_rejects_invalid_values"
+  },
+  {
+    "id": "UI4-07",
+    "status": "fixed",
+    "reason": "handoff 二轮已接 server：/api/analysis_records 返回截断前 total，支持 offset/limit（默认 limit=50 不变，上限 200）与 cursor 别名、has_more/next_offset/next_cursor；limit<1/offset<0/非整数/非法 cursor → 400；旧客户端仍读 records/count。UI 的“共 N 条/加载更多”由 audit-ui-1 接。",
+    "test": "tests/test_p2_pagination_server_r896.py::test_analysis_records_total_and_offset_without_dup_or_gap; ::test_analysis_records_rejects_invalid_pagination"
+  },
+  {
+    "id": "R883-P2-6",
+    "status": "fixed",
+    "reason": "handoff 上轮已接 server 侧：analyze 响应 summary.pending_review 的 _pending_review_count 现在传 review_loop 套用与 review-queue 相同的 _reasons（含 record_only/abstain/低置信度）并与 _finding_identity 去重；/api/events queue_count 改用完整 pending 集合同口径。UI 侧数字展示等 audit-ui-1 接。",
+    "test": "tests/test_p2_server4_r896.py::test_s1_02_pending_count_uses_event_identity_and_ignores_finding_reviewer"
+  }
+]

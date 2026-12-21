@@ -1,0 +1,79 @@
+diff --git a/src/shadow_evidence_store.py b/src/shadow_evidence_store.py
+--- a/src/shadow_evidence_store.py
++++ b/src/shadow_evidence_store.py
+@@ -333,6 +333,17 @@
+                 v.setdefault("errors", [])
+                 for item in rb.get("errors") or []:
+                     v["errors"].append({**item, "scope": "review_bindings"})
++        if verify_bindings:
++            # r870 EA-06: bindings trust audited rollback waivers; verify that
++            # audit chain itself before accepting any waiver.
++            audit_check = self.verify_audit()
++            v["audit"] = audit_check
++            if not audit_check.get("ok"):
++                v["ok"] = False
++                if v.get("first_bad_index") is None and audit_check.get("first_bad") is not None:
++                    v["first_bad_index"] = audit_check["first_bad"]
++                v.setdefault("errors", []).append(
++                    {"index": None, "error": "store_audit_verify_failed", "scope": "audit"})
+         return v
+ 
+     # ---------------- review / feedback binding verification ----------------
+@@ -663,10 +674,6 @@
+                 # EA-01: never "repair" a broken chain by silently truncating it.
+                 return {"ok": False, "error": "ledger_verify_failed", "verify": chain,
+                         "note": "refusing to roll back a ledger that does not verify"}
+-            self.backup_dir.mkdir(parents=True, exist_ok=True)
+-            stamp = f"{int(time.time() * 1000)}_{uuid.uuid4().hex[:8]}"
+-            bak = self.backup_dir / f"ledger_before_rollback_{stamp}.jsonl"
+-            shutil.copy2(self.ledger_path, bak)
+             keep = [e for e in entries if e.get("index", -1) <= record_index]
+             removed = [e for e in entries if e.get("index", -1) > record_index]
+             removed_review_ids = sorted({
+@@ -681,8 +688,6 @@
+                 and e["record"].get("record_type") == FEEDBACK_MIRROR_TYPE
+                 and e["record"].get("feedback_id")
+             })
+-            tmp = self.ledger_path.with_suffix(".jsonl.tmp")
+-            tmp.write_bytes(b"".join(_canon(e).encode("utf-8") + b"\n" for e in keep)); os.replace(tmp, self.ledger_path)
+ 
+             # ---- rewind human-review queue + status events to the same point ----
+             def _anchor(item: Mapping[str, Any], default: int) -> int:
+@@ -692,6 +697,7 @@
+                         return value
+                 return default
+ 
++            # r870 EA-07: read + compute every sidecar BEFORE touching any file.
+             try:
+                 q_before, _ = self._read_lines(self.queue_path, recover_tail=True)
+                 ev_before, _ = self._read_lines(self.queue_events_path, recover_tail=True)
+@@ -699,13 +705,27 @@
+                 return {"ok": False, "error": f"queue_read_failed:{exc}", "verify": chain}
+             q_keep = [q for q in q_before if _anchor(q, old_head) <= record_index]
+             ev_keep = [e for e in ev_before if _anchor(e, old_head) <= record_index]
++
++            self.backup_dir.mkdir(parents=True, exist_ok=True)
++            stamp = f"{int(time.time() * 1000)}_{uuid.uuid4().hex[:8]}"
++            bak = self.backup_dir / f"ledger_before_rollback_{stamp}.jsonl"
+             q_bak = self.backup_dir / f"queue_before_rollback_{stamp}.jsonl"
+             ev_bak = self.backup_dir / f"queue_events_before_rollback_{stamp}.jsonl"
++            # r870 EA-07: back up + stage all three files before replacing the originals.
++            shutil.copy2(self.ledger_path, bak)
+             shutil.copy2(self.queue_path, q_bak)
+             shutil.copy2(self.queue_events_path, ev_bak)
+-            for path, rows in ((self.queue_path, q_keep), (self.queue_events_path, ev_keep)):
++            payloads = (
++                (self.ledger_path, b"".join(_canon(e).encode("utf-8") + b"\n" for e in keep)),
++                (self.queue_path, b"".join(_canon(r).encode("utf-8") + b"\n" for r in q_keep)),
++                (self.queue_events_path, b"".join(_canon(r).encode("utf-8") + b"\n" for r in ev_keep)),
++            )
++            staged = []
++            for path, data in payloads:
+                 tmp = path.with_suffix(path.suffix + ".tmp")
+-                tmp.write_bytes(b"".join(_canon(r).encode("utf-8") + b"\n" for r in rows))
++                tmp.write_bytes(data)
++                staged.append((tmp, path))
++            for tmp, path in staged:
+                 os.replace(tmp, path)
+             self._audit("ledger_rolled_back", {
+                 "record_index": record_index, "kept": len(keep), "backup": str(bak),

@@ -102,3 +102,10 @@
 - **PIPE-03** 未改：与 audit-llm LLM-01 同根因（routing/usage 全量累计），交 audit-llm。
 - 原审计的 P2 PIPE-07（inventory_block 池缓存陈旧）、PIPE-08（record_only 重开人审回流）、PIPE-09（decision_counts 双计）及其它旧账不在本次修复清单，未改。
 - 无新 SECURITY；未改任何配置/密钥/数据。
+
+## 8. 补验（p1-pipe01-verify）：PIPE-01 主链 camera_id 集成
+
+- 原残余「只在 UI 加可选 camera_id，真实摄像头会话未验」已补 **Flask /api/analyze → wire_analysis → AlertDebouncer** 集成验收：新增 `tests/test_p1_pipe01_camera_integration_r896.py` 3 条（`create_app` + `test_client` 真 multipart；fake pipeline payload 固定为规则 auto；server form 解析、`camera_id` 校验/派生、真实 `wire_analysis`/judge/防抖状态、`/api/alerts` 全为真实代码）。
+- 结果：同 camera_id 两张不同帧第 2 帧 `consecutive_auto_frames=2`、`alert_triggered=True`、`/api/alerts count=1`、`alerts.jsonl` 1 条 shadow；不带 camera_id 仍 `upload:` 独立 scope/各 streak1/count0；不同 camera 互不串（A 第2帧触发时 B 仍 streak1）。
+- **无 src 缺陷需修**：本轮未改 src / server（只读核查）。红基线=旧默认不传 camera_id 的 2 帧各 streak1、count0（旧语义被保留并断言）；绿=现路径显式 camera_id 第 2 帧触发。未做真实浏览器 + 真 RTSP/VLM E2E（边界见下）。
+- 验证：新文件 3 passed in 0.71s；14 文件回归 **428 passed in 16.83s**（未设 PYTHONIOENCODING）；原文 `p1_pipe01_verify_pytest.txt`；完整报告 `FIX_PIPE01_VERIFY_r896.md`。

@@ -1,4 +1,13 @@
-# evidence-audit STATUS（最近：r910，2026-12-21 23:05）
+# evidence-audit STATUS（最近：r920，2026-12-22 02:05）
+
+## r920 · 主线 P2 存储修复后：EA-07/EA-10 已修，EA-05/06/08/09 仍开
+- **本轮**：HEAD `fc97d37`（r896 round2+retro commits）；01:50–01:55 工作区又落 P2 存储修复，shadow_store 912376d9…（01:52）、human_review_loop 63e717c3…（01:54）、mainpath_wiring aff900a1…（01:50）、server 305d5b4c…。报告 `EVIDENCE_AUDIT_r920.md`，原值 `audit_r920.json`（4322 B，sha256 `c4e16090…1dc7`），`audit_r920.py` 可重跑；全 temp+fake pool，无模型/网络。
+- **EA-07 已修 → 普通测试 PASS**：queue 首行坏时 rollback_to(0) 返回 ok=false/queue_read_failed，但 ledger 字节不变（仍3行）、queue_events 不变、坏 queue 不动、backup_dir 不创建、verify_ledger(no bindings) 仍 true。已移除 r852 该条 strict xfail，断言未改。
+- **EA-10 已修 → 普通测试 PASS**：verify_ledger 默认 recover_tail=False；ledger 坏尾 2537 B→仍 2537 B、2 行不变，GET /api/evidence/verify 200 但 ok=false/error=corrupt JSONL…/read_only=true，无 quarantine，二次 GET 仍 false。已移除 r900 该条 xfail 并加无 quarantine 断言。
+- **EA-08 仍开×2**：独立两帧触发后篡改 alerts.jsonl risk_types/status/confirmed→forged_risk/confirmed_by_tamper/true，`/api/alerts` 原样返回伪造已确认，verify 仍 ok=true,n=2；删 alert 行后 count=0、verify 仍 ok=true,n=2，ledger 仍 alert_triggered=true。strict xfail。
+- **EA-09 仍开**：两帧触发后 rollback_to(0) → ok,kept=1,verify n=1；alerts 仍 count1、state cam-x streak2/active/旧 alert id；新独立帧→streak3 active true triggered false 沿用旧 id，verify n=2 ok。strict xfail。
+- **EA-05/06 仍开**：双链同尾截断仍全绿；verify_evidence 仍不验 audit 链、伪造豁免可过。旧 `proposed_ea06_ea07_r870.diff` 对新 shadow_store `git apply --check` 失败（上下文变了；EA-07 已无需该补丁）；若 lead 还要只需按新 verify_ledger 重做 EA-06 patch，本轮未生成。
+- **测试/边界**：r831+r852+r900 → **24 passed, 5 xfailed in 2.35s**（`pytest_gap_r920.txt`）；加 debounce/cacheguard r895、wiring r884、shadow_store、reviewloop r841、selfevo r791、w05/w3 shadow 新测试共 11 文件 → **126 passed, 5 xfailed in 13.96s**（`pytest_regression_r920.txt`）。5 xfail = EA-05, EA-06, EA-08×2, EA-09（EA-07/10 不再 xfail）。9 个审计快照文件在 audit 运行期间 unchanged；只改自己两份测试的过期 xfail 标记，未改主线、未 commit；ui 在审计后仍被并发改动（5a96…），以 r920.json 快照为准。
 
 ## r910 · r895/r896 后重验（修过期测试前提；EA-08/09/10 仍开）
 - **本轮**：按 `HANDOFF_r901.md` 续；最新工作区 mainpath_wiring 22:38 / orchestrator 22:35 / alert_escalation 22:42 / server 22:44 / ui 22:47（HEAD 仍 `9ad232a`）；报告 `EVIDENCE_AUDIT_r910.md`，原值 `audit_r910.json`（11934 B，sha256 `865d1ebc…79f8`），`audit_r910.py` 可重跑；temp `create_app+fake pool`，无模型/无网络。

@@ -1,0 +1,318 @@
+﻿=== P2 UI new regression (current working tree, 2026-12-22) ===
+COMMAND: .venv\Scripts\python.exe -m pytest tests/test_p2_ui_r896.py -q
+................                                                         [100%]
+16 passed in 0.79s
+
+=== RED BASELINE: same new tests against HEAD:ui/index.html snapshot (before P2 edits) ===
+FFFFFFFFFFFFFFF.                                                         [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_feedback_severity_sync_and_note_count
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_event_filter_sync_and_open_detail_busy
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_stream_url_credentials_are_moved_out_of_url
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_already_fixed_and_start_guide_text
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_usd_and_fusion_weight_format - As...
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_ai_overview_error_and_seq - Asser...
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_inventory_clear_and_reset - asser...
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_prompt_dirty_and_bbox_tokens - as...
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_analyze_cancel_and_signals - asse...
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_twin_seq_review_busy_413_and_poll_guards
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_profile_save_preserves_disabled_and_protocol_auto
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings
+FAILED tests/test_p2_ui_r896.py::test_p2_ui_w3_br12_high_filter_and_mock_model_literal
+15 failed, 1 passed in 0.29s
+
+=== UI-related regression: 35 files (includes new test) ===
+...........................................................F............ [ 15%]
+........................................................................ [ 31%]
+.........................F.............................................. [ 47%]
+........................................................................ [ 62%]
+............................ss.......................................... [ 78%]
+........................................................................ [ 94%]
+..........................                                               [100%]
+================================== FAILURES ===================================
+___________ test_event_api_does_not_rescan_reports_on_each_request ____________
+
+api_project = WindowsPath('D:/XHHinfo/tmp/pytest_p2_ui_final/test_event_api_does_not_rescan0/project')
+
+    def test_event_api_does_not_rescan_reports_on_each_request(api_project):
+        app = create_app(api_project)
+        _write_report(api_project, "late_report", _report(report_id="late_report"))
+>       assert app.test_client().get("/api/events").get_json()["count"] == 0
+E       assert 1 == 0
+
+tests\test_events.py:337: AssertionError
+____________ test_fusion_sources_reads_model_registry_user_models _____________
+
+proj = WindowsPath('D:/XHHinfo/tmp/pytest_p2_ui_final/test_fusion_sources_reads_mode0/proj')
+
+    def test_fusion_sources_reads_model_registry_user_models(proj):
+        registry = {
+            "schema_version": 1,
+            "updated_at": "2026-12-21T01:55:00+08:00",
+            "models": [
+                {
+                    "id": "deepseek_vlm", "display_name": "DeepSeek VLM", "family": "deepseek",
+                    "kind": "api", "user_added": False, "source": "builtin", "origin": "builtin",
+                    "enabled": True, "weight_for_fusion": 0.4,
+                    "tested_accuracy_ref": {"tested": True, "pilot15_container_ap50": 0.6923},
+                },
+                {
+                    "id": "user_api_my-vlm", "display_name": "�ҵ� API �Ӿ�ģ��",
+                    "family": "user", "kind": "api", "user_added": True, "source": "user",
+                    "origin": "user_api", "enabled": True, "weight_for_fusion": 0.3,
+                    "weights_paths": [], "baseURL": "https://example.invalid/v1",
+                    "apiKeyEnv": "MY_VLM_API_KEY", "tested_accuracy_ref": {"tested": False},
+                    "notes": "�û��Լ� API ģ�ͣ�δʵ��",
+                },
+                {
+                    "id": "user_weights_local", "display_name": "�ҵı���Ȩ��",
+                    "family": "local", "kind": "local_weights", "user_added": True,
+                    "source": "user", "origin": "user_weights", "enabled": False,
+                    "weight_for_fusion": 0.3, "weights_paths": ["weights/mine.pt"],
+                    "tested_accuracy_ref": {"tested": True, "pilot15_container_ap50": 0.41},
+                    "notes": "�û��Լӱ���Ȩ��",
+                },
+            ],
+        }
+        (proj / "configs" / "model_registry.json").write_text(
+            json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+        client = create_app(proj).test_client()
+        raw_response = client.get("/api/fusion_sources")
+        assert raw_response.status_code == 200
+        raw = raw_response.get_data(as_text=True)
+        data = raw_response.get_json()
+    
+        # ����ģ�ͣ�user_added False�����û�����ҵ�ģ�͡���
+        assert data["registry_present"] is True
+        assert data["registry_source"] == "configs/model_registry.json"
+        assert data["registry_error"] is None
+        assert data["config_source"] == "static-fallback"
+        assert [s["name"] for s in data["builtin_sources"]] == [
+            "deepseek_vlm", "coco_yolo_ens", "grounding_dino", "owlv2",
+            "yolo_world", "ctg2_yolo11s", "vlm_v3", "kimi_vlm",
+        ]
+>       assert len(data["user_models"]) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests\test_gui_model_accuracy_r816.py:528: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_events.py::test_event_api_does_not_rescan_reports_on_each_request
+FAILED tests/test_gui_model_accuracy_r816.py::test_fusion_sources_reads_model_registry_user_models
+2 failed, 454 passed, 2 skipped in 49.41s
+
+=== FINAL RERUN after p2_status W3-BR-12 handoff appended ===
+................                                                         [100%]
+16 passed in 0.60s
+
+=== p2-handoff-pagination-ui: new pagination Node tests (current UI) ===
+....                                                                     [100%]
+4 passed in 0.56s
+
+=== p2-handoff-pagination-ui RED BASELINE: pagination tests against HEAD:ui/index.html snapshot ===
+FFFF                                                                     [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_p2_ui_pagination_r896.py::test_p2_ui_event_pagination_total_dedupe_retry_and_all_loaded
+FAILED tests/test_p2_ui_pagination_r896.py::test_p2_ui_records_pagination_total_dedupe_retry_and_all_loaded
+FAILED tests/test_p2_ui_pagination_r896.py::test_p2_ui_pagination_legacy_response_compat
+FAILED tests/test_p2_ui_pagination_r896.py::test_p2_ui_pagination_is_wired_into_page
+4 failed in 0.65s
+
+=== p2-handoff-pagination-ui: combined UI P2 tests (old + new) ===
+....................                                                     [100%]
+20 passed in 0.76s
+
+=== p2-handoff-pagination-ui: 36 UI-related files regression ===
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+.........................F.............................................. [ 46%]
+........................................................................ [ 62%]
+................................ss...................................... [ 77%]
+.\.venv\Scripts\python.exe : [mov,mp4,m4a,3gp,3g2,mj2 @ 000001a7b8e7bc40] moov atom not found
+所在位置 行:1 字符: 513
++ ... es.Count)"; .\.venv\Scripts\python.exe -m pytest @files -q --basetemp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([mov,mp4,m4a,3g... atom not found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[ WARN:0@6.010] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2038.90
+8000 ms
+........................................................................ [ 93%]
+..............................                                           [100%]
+================================== FAILURES ===================================
+____________ test_fusion_sources_reads_model_registry_user_models _____________
+
+proj = WindowsPath('D:/XHHinfo/tmp/pytest_p2_ui_pagination/test_fusion_sources_reads_mode0/proj')
+
+    def test_fusion_sources_reads_model_registry_user_models(proj):
+        registry = {
+            "schema_version": 1,
+            "updated_at": "2026-12-21T01:55:00+08:00",
+            "models": [
+                {
+                    "id": "deepseek_vlm", "display_name": "DeepSeek VLM", "family": "deepseek",
+                    "kind": "api", "user_added": False, "source": "builtin", "origin": "builtin",
+                    "enabled": True, "weight_for_fusion": 0.4,
+                    "tested_accuracy_ref": {"tested": True, "pilot15_container_ap50": 0.6923},
+                },
+                {
+                    "id": "user_api_my-vlm", "display_name": "�ҵ� API �Ӿ�ģ��",
+                    "family": "user", "kind": "api", "user_added": True, "source": "user",
+                    "origin": "user_api", "enabled": True, "weight_for_fusion": 0.3,
+                    "weights_paths": [], "baseURL": "https://example.invalid/v1",
+                    "apiKeyEnv": "MY_VLM_API_KEY", "tested_accuracy_ref": {"tested": False},
+                    "notes": "�û��Լ� API ģ�ͣ�δʵ��",
+                },
+                {
+                    "id": "user_weights_local", "display_name": "�ҵı���Ȩ��",
+                    "family": "local", "kind": "local_weights", "user_added": True,
+                    "source": "user", "origin": "user_weights", "enabled": False,
+                    "weight_for_fusion": 0.3, "weights_paths": ["weights/mine.pt"],
+                    "tested_accuracy_ref": {"tested": True, "pilot15_container_ap50": 0.41},
+                    "notes": "�û��Լӱ���Ȩ��",
+                },
+            ],
+        }
+        (proj / "configs" / "model_registry.json").write_text(
+            json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+        client = create_app(proj).test_client()
+        raw_response = client.get("/api/fusion_sources")
+        assert raw_response.status_code == 200
+        raw = raw_response.get_data(as_text=True)
+        data = raw_response.get_json()
+    
+        # ����ģ�ͣ�user_added False�����û�����ҵ�ģ�͡���
+        assert data["registry_present"] is True
+        assert data["registry_source"] == "configs/model_registry.json"
+        assert data["registry_error"] is None
+        assert data["config_source"] == "static-fallback"
+        assert [s["name"] for s in data["builtin_sources"]] == [
+            "deepseek_vlm", "coco_yolo_ens", "grounding_dino", "owlv2",
+            "yolo_world", "ctg2_yolo11s", "vlm_v3", "kimi_vlm",
+        ]
+>       assert len(data["user_models"]) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests\test_gui_model_accuracy_r816.py:528: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_gui_model_accuracy_r816.py::test_fusion_sources_reads_model_registry_user_models
+1 failed, 459 passed, 2 skipped in 47.10s
+
+=== ui-final-integrations: new UI tests (current working tree) ===
+.......                                                                  [100%]
+7 passed in 0.31s
+
+=== ui-final-integrations RED BASELINE: same tests against HEAD:ui/index.html snapshot ===
+FFFFFFF                                                                  [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_ui_final_integrations_r896.py::test_pt04_template_selector_risk_only_default_and_multipart
+FAILED tests/test_ui_final_integrations_r896.py::test_pt04_template_options_node_filter_preserve_and_bbox_exclusion
+FAILED tests/test_ui_final_integrations_r896.py::test_pf06_orchestrator_copy_selector_and_profile_id
+FAILED tests/test_ui_final_integrations_r896.py::test_pf06_profile_filter_and_draft_body_node
+FAILED tests/test_ui_final_integrations_r896.py::test_settings_clear_saved_key_button_and_wiring
+FAILED tests/test_ui_final_integrations_r896.py::test_settings_clear_saved_key_node_confirm_and_reload
+FAILED tests/test_ui_final_integrations_r896.py::test_ui1_02_retention_note_is_not_clear_key
+7 failed in 0.07s
+
+=== ui-final-integrations: affected UI/prompt tests ===
+........................................................................ [ 76%]
+......................                                                   [100%]
+94 passed in 3.11s
+
+=== ui-final-integrations: 38 UI-related files regression (2 flaky server-level failures; both pass individually) ===
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+..................................................................F..... [ 45%]
+........................................................................ [ 61%]
+..................................ss.................................... [ 76%]
+.\.venv\Scripts\python.exe : [mov,mp4,m4a,3gp,3g2,mj2 @ 000001d6b4def980] moov atom not found
+所在位置 行:1 字符: 513
++ ... es.Count)"; .\.venv\Scripts\python.exe -m pytest @files -q --basetemp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([mov,mp4,m4a,3g... atom not found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[ WARN:0@7.137] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2022.32
+8000 ms
+........................................................................ [ 91%]
+..............................F........                                  [100%]
+================================== FAILURES ===================================
+_______ test_benchmark_nonmock_profile_uses_profile_endpoint_model_key ________
+
+client = <FlaskClient <Flask 'server'>>
+
+    def test_benchmark_nonmock_profile_uses_profile_endpoint_model_key(client):
+        """���ؼ� OpenAI ���ݶ˵㣺����������ķ��������� base_url�������� model �� Key��"""
+        _FakeOpenAIHandler.requests = []
+        # r896 CT-01 final��server �����ڷ�����ǰ���۸�� reserve��δ֪�ۻ� preflight �ܾ���
+        # ��������Ǽٶ˵��ʵ�������ȸ���ģ������һ����֪�ۣ���������ʵ���ۣ���
+        price_path = Path(client.application.config["PROJECT_ROOT"]) / "configs" / "model_prices_r885.json"
+        price_doc = json.loads(price_path.read_text(encoding="utf-8"))
+        price_doc.setdefault("models", {})["fake-vl-r893"] = {
+            "input_usd_per_1m": 0.2, "output_usd_per_1m": 0.8,
+            "confidence": "low", "source": "test_fixture", "note": "CT-01 reservation test price",
+        }
+        price_path.write_text(json.dumps(price_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), _FakeOpenAIHandler)
+        port = srv.server_address[1]
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        try:
+            base_url = f"http://127.0.0.1:{port}/v1"
+            prof = _add_profile(client, name="������VL", model="fake-vl-r893", base_url=base_url,
+                                api_key=SECRET,
+                                tasks={"recognition": True, "risk": False, "orchestrator": False})
+            r = client.post("/api/benchmark/run", json={
+                "dataset": "bbox56", "n": 1, "workers": 1, "confirm": True,
+                "profile_id": prof["id"]})
+            assert r.status_code == 202, r.get_data(as_text=True)
+            rj = r.get_json()
+            assert rj["model"] == "fake-vl-r893" and rj["source"] == f"profile:{prof['id']}"
+>           assert rj["profile_id"] == prof["id"] and rj["profile_name"] == "������VL"
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: []
+E           assert 0 == 1
+E            +  where 0 = len([])
+E            +    where [] = _FakeOpenAIHandler.requests
+
+tests\test_profiles_wiring_r893.py:305: AssertionError
+_________ test_server_real_dispatch_unreachable_endpoint_fails_closed _________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_ui_final_integrations2/test_server_real_dispatch_unre0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D6B5020DD0>
+
+    def test_server_real_dispatch_unreachable_endpoint_fails_closed(tmp_path, monkeypatch):
+        """�� pipeline + DispatcherLLM���� base_url ָ�򱾻����ɴ�˿� �� ���� analysis_failed ������"""
+        monkeypatch.setenv("SAFETY_LLM_API_KEY", "sk-test-fake")
+        monkeypatch.setenv("SAFETY_LLM_BASE_URL", "http://127.0.0.1:9/v1")
+        monkeypatch.setenv("SAFETY_LLM_MODEL", "fake-model")
+        monkeypatch.setenv("SAFETY_LLM_TIMEOUT", "1")
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH", "1")
+        monkeypatch.setattr(md, "load_registry", lambda *a, **k: {"schema_version": 1, "models": []})
+        proj = _project(tmp_path)
+        # r896 CT-01 final��δ֪�ۻ��ڷ�����ǰ�ܾ�������Ҫ�ⲻ�ɴ�˵�� dispatch ʧ��·����
+        # �� fake-model ��һ����֪�ۣ����Լۣ�����ʵ���ۣ���
+        price_path = proj / "configs" / "model_prices_r885.json"
+        if not price_path.exists():
+            shutil.copyfile(ROOT / "configs" / "model_prices_r885.json", price_path)
+        price_doc = json.loads(price_path.read_text(encoding="utf-8"))
+        price_doc.setdefault("models", {})["fake-model"] = {
+            "input_usd_per_1m": 0.2, "output_usd_per_1m": 0.8,
+            "confidence": "low", "source": "test_fixture", "note": "CT-01 reservation test price",
+        }
+>       price_path.write_text(json.dumps(price_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (0 >= 1)
+
+tests\test_wiring_mainpath_r884.py:654: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_profiles_wiring_r893.py::test_benchmark_nonmock_profile_uses_profile_endpoint_model_key
+FAILED tests/test_wiring_mainpath_r884.py::test_server_real_dispatch_unreachable_endpoint_fails_closed
+2 failed, 467 passed, 2 skipped in 55.27s
+
+=== re-run of the two non-UI failures individually ===
+..                                                                       [100%]
+2 passed in 3.29s

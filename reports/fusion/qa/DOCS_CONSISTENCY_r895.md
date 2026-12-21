@@ -54,6 +54,7 @@
 2. **qwen3-vl:8b 56 张已完成（r895，21:48）**：42→56/56；GT v2 主口径 **AP50 .0782**（TP 115/852，preds 368，recall 13.50%、precision 31.25%，32/56 有 TP；clean52 .2316、dense4 .0042）；旧 GT 439 对照 .1486（TP112）；parse json54+regex1+empty1（commons_245），fail 0。完成广播到达后已把 `MODEL_ACCESS:199`、`UX_CONTENT:312/449`、`GOALS:14`、r802 HANDOFF`:132/135`、README 12-21 单模型行的「42/56 续跑中」改为最终数，并同步本报告。依据 `reports/fusion/vlm_bench_r865/local_big/REPORT.md` §10、`eval_qwen3vl8b_56_gtv2_r895.json`。当前无「进行中」的 qwen 项。
 3. **范围**：`r883` 的 A/B/C/E 类（GUI、配置、声明缺口）不在本轮 D 清单；A/B/C 已由 r892/r893 处理，本轮只在 D 文档里同步了与之相关的边界措辞（见上）。E 类未逐项重审。
 4. 文档中仍保留的旧数字均已标「旧 GT / 旧尺 / r855 时点 / 历史记录 / 已过时」；未删除历史段。**没有**改任何代码、测试、配置；没有 commit；没有删数据；未打印 Key。
+5. **追加（01:40 retro-process 微调广播）**：按 Kimi 终审收紧 `SOFTWARE_README_r855.md:154,182,193` 的 EA 状态——r900 自跑 19 passed / 3 xfailed，之后 **EA-10 已修**（verify 只读、`recover_tail=False`）、**EA-08/09 未收口**；修复后同口径复跑未见落盘（全量另 2 个旧 xfailed 是别的项，不能混为一谈）。oracle 措辞保持「当前已有来源之间加票/融合/重排不足」，未写「永远到不了 90%」。依据：`RETRO_PROCESS_r896.md` §63 微调、`RETRO_DRAFT_M_ROADMAP.md`、`src/shadow_evidence_store.py`（23:54 改动，`verify_ledger(recover_tail=False)`）。
 
 ## 4. 复核方法与可复查命令
 

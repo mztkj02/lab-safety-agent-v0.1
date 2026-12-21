@@ -1,0 +1,807 @@
+{
+  "audit": "evidence-audit-r831",
+  "generated_at": "2026-12-21T07:27:16+08:00",
+  "project_root": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+  "scope": {
+    "api_network_calls": 0,
+    "live_server_contacted": false,
+    "live_server_post": false,
+    "real_project_mutations": "none; POSTs only via Flask test_client on temporary copy",
+    "temporal_caveat": "v3.1 rows risk_022/commons_177 are real prediction payloads; putting them on one synthetic track/timeline tests wiring only, not video alert recall"
+  },
+  "inputs": {
+    "v31_csv": {
+      "path": "reports/fusion/resident_optimizer/risk_recall/v31_predictions_r785.csv",
+      "sha256": "b76b0ceec29e9aec7c3e60026e3e48150d79f03719c8b68128de8c755c3c46f0"
+    },
+    "source_sha256": {
+      "src/mainpath_orchestrator_r788.py": "cb9e5a4821ccb26a4f1086521d801b4aae1ebafd7353cd0ca0e1ce2b35d30367",
+      "src/alert_escalation.py": "d99cc58cdd98074ad2f95bd289c490b9981e23700a374d6ed396d6abda326ec4",
+      "src/autonomous_risk_orchestrator.py": "8d0b75eaf3dccc9db319305b43389f58dfb09791eb1cb5915931c8ae66cf00b1",
+      "src/shadow_evidence_store.py": "d483172c714a99129f316f98f6e5e5d0239d90a306dec603ce8eb0993b7b4d71",
+      "src/self_evolution.py": "0f2f452f072c660d7eed44e399e47e9f0460ec17961490f60da7517f311c52e1",
+      "app/server.py": "8b03946911b7b5c885fc42aecee1d4a14264dcb1a02e7f8f990a78e88a48b882",
+      "ui/index.html": "bb9dcfe2c74bc2b20d7535125b0fd517acad2c7d0625be49de6d158b8104ca1b"
+    }
+  },
+  "single_frame_baseline": {
+    "n_frames": 71,
+    "n_unique_tracks": 71,
+    "route_counts": {
+      "auto_candidate": 9,
+      "human_review_required": 28,
+      "no_candidate": 34
+    },
+    "alert_candidates": 0,
+    "verify_ok": true,
+    "note": "71 unrelated stills each get their own track; zero alerts is expected and is not alert recall"
+  },
+  "multi_frame_debounce": {
+    "source_rows": [
+      "risk_022(row0)",
+      "commons_177(row40)",
+      "risk_022(row0 repeat)"
+    ],
+    "frames": [
+      {
+        "frame_id": "ea-mf-0-risk_022",
+        "evidence_sample_id": "risk_022",
+        "frame_decision": "auto_candidate",
+        "streak": 1,
+        "alert_candidate_after_debounce": false,
+        "alert_triggered_this_frame": false,
+        "alert_id": null,
+        "delivery": null,
+        "record_hash": "6369e0fa73265c3968ec0de856e3028a3a7cfad5cb648148a53e18cc52524cdd"
+      },
+      {
+        "frame_id": "ea-mf-1-commons_177",
+        "evidence_sample_id": "commons_177",
+        "frame_decision": "auto_candidate",
+        "streak": 2,
+        "alert_candidate_after_debounce": true,
+        "alert_triggered_this_frame": true,
+        "alert_id": "ALERT-0001",
+        "delivery": {
+          "ok": true,
+          "events": [
+            "created"
+          ],
+          "created": true,
+          "alert_id": "ALERT-0001"
+        },
+        "record_hash": "67fbb2dbfe64496eabe760df0738ea9a08d5316688ed5e5059a24ce68a294f39"
+      },
+      {
+        "frame_id": "ea-mf-2-risk_022",
+        "evidence_sample_id": "risk_022",
+        "frame_decision": "auto_candidate",
+        "streak": 3,
+        "alert_candidate_after_debounce": true,
+        "alert_triggered_this_frame": false,
+        "alert_id": "ALERT-0001",
+        "delivery": {
+          "ok": true,
+          "events": [],
+          "created": false,
+          "alert_id": "ALERT-0001",
+          "deduplicated": true
+        },
+        "record_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66"
+      }
+    ],
+    "states_before_mutation_unchanged": true,
+    "streaks": [
+      1,
+      2,
+      3
+    ],
+    "triggered": [
+      false,
+      true,
+      false
+    ],
+    "alerts": 1,
+    "alert": {
+      "alert_id": "ALERT-0001",
+      "alert_key": "ea-cam::ea-track::flammable_near_heat",
+      "risk_type": "flammable_near_heat",
+      "status": "pending_ack",
+      "ledger_index": 1,
+      "source_record_hash": "67fbb2dbfe64496eabe760df0738ea9a08d5316688ed5e5059a24ce68a294f39",
+      "seen_count": 2,
+      "confirmed": false,
+      "confirmed_findings": 0,
+      "auto_confirm": false,
+      "shadow_only": true,
+      "wired_into_default_pipeline": false
+    },
+    "alert_source_matches_trigger_frame": true,
+    "notifier_sent": 0,
+    "notifier_attempts": 0,
+    "confirmed_findings_total": 0,
+    "verify": {
+      "ok": true,
+      "evidence": {
+        "ok": true,
+        "n_records": 3,
+        "head_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+        "errors": [],
+        "first_bad_index": null,
+        "hash_algorithm": "sha256(prev_hash + canonical_json(record))",
+        "ledger_schema": "autonomous-risk-evidence-ledger-v1"
+      },
+      "alerts": {
+        "ok": true,
+        "n": 2,
+        "head_hash": "e18ca1407f0b658661e688567714738bbf3159126c25e9953afa21a24696aafc"
+      }
+    },
+    "alert_audit": [
+      {
+        "seq": 0,
+        "kind": "alert_created",
+        "time": 1.0,
+        "data": {
+          "alert_id": "ALERT-0001",
+          "key": "ea-cam::ea-track::flammable_near_heat",
+          "source_record_hash": "67fbb2dbfe64496eabe760df0738ea9a08d5316688ed5e5059a24ce68a294f39"
+        },
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "record_hash": "c833873b302a2bc54c9edd9dcc975c1079c3030f4285a67e47bb1a8b46d663f0"
+      },
+      {
+        "seq": 1,
+        "kind": "dedup_seen",
+        "time": 2.0,
+        "data": {
+          "alert_id": "ALERT-0001",
+          "count": 2
+        },
+        "prev_hash": "c833873b302a2bc54c9edd9dcc975c1079c3030f4285a67e47bb1a8b46d663f0",
+        "record_hash": "e18ca1407f0b658661e688567714738bbf3159126c25e9953afa21a24696aafc"
+      }
+    ]
+  },
+  "negative_controls": {
+    "different_tracks_one_auto_each": {
+      "decisions": [
+        "auto_candidate",
+        "auto_candidate"
+      ],
+      "streaks": [
+        1,
+        1
+      ],
+      "alerts": 0,
+      "verify_ok": true
+    },
+    "auto_human_auto_auto_same_track": {
+      "source_rows": [
+        "risk_022(auto)",
+        "risk_044(partial->human)",
+        "commons_177(auto)",
+        "risk_022(auto)"
+      ],
+      "decisions": [
+        "auto_candidate",
+        "human_review_required",
+        "auto_candidate",
+        "auto_candidate"
+      ],
+      "streaks": [
+        1,
+        0,
+        1,
+        2
+      ],
+      "triggered": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "alerts": 1,
+      "alert_ledger_index": 3,
+      "verify_ok": true
+    }
+  },
+  "ledger_chain": {
+    "n_records": 3,
+    "links": [
+      {
+        "index": 0,
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "record_hash": "6369e0fa73265c3968ec0de856e3028a3a7cfad5cb648148a53e18cc52524cdd",
+        "prev_matches": true,
+        "seq_matches": true,
+        "hash_recomputes": true
+      },
+      {
+        "index": 1,
+        "prev_hash": "6369e0fa73265c3968ec0de856e3028a3a7cfad5cb648148a53e18cc52524cdd",
+        "record_hash": "67fbb2dbfe64496eabe760df0738ea9a08d5316688ed5e5059a24ce68a294f39",
+        "prev_matches": true,
+        "seq_matches": true,
+        "hash_recomputes": true
+      },
+      {
+        "index": 2,
+        "prev_hash": "67fbb2dbfe64496eabe760df0738ea9a08d5316688ed5e5059a24ce68a294f39",
+        "record_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+        "prev_matches": true,
+        "seq_matches": true,
+        "hash_recomputes": true
+      }
+    ],
+    "head_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+    "head_matches_last": true,
+    "verify": {
+      "ok": true,
+      "n_records": 3,
+      "head_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+      "errors": [],
+      "first_bad_index": null,
+      "hash_algorithm": "sha256(prev_hash + canonical_json(record))",
+      "ledger_schema": "autonomous-risk-evidence-ledger-v1"
+    },
+    "tamper_record_field": {
+      "ok": false,
+      "n_records": 3,
+      "head_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+      "errors": [
+        {
+          "index": 1,
+          "error": "record_hash_mismatch"
+        }
+      ],
+      "first_bad_index": 1,
+      "hash_algorithm": "sha256(prev_hash + canonical_json(record))",
+      "ledger_schema": "autonomous-risk-evidence-ledger-v1"
+    },
+    "tamper_delete_middle": {
+      "ok": false,
+      "n_records": 2,
+      "head_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+      "errors": [
+        {
+          "index": 1,
+          "error": "index_mismatch"
+        },
+        {
+          "index": 1,
+          "error": "prev_hash_mismatch"
+        },
+        {
+          "index": 1,
+          "error": "record_seq_mismatch"
+        }
+      ],
+      "first_bad_index": 1,
+      "hash_algorithm": "sha256(prev_hash + canonical_json(record))",
+      "ledger_schema": "autonomous-risk-evidence-ledger-v1"
+    },
+    "tamper_reorder": {
+      "ok": false,
+      "n_records": 3,
+      "head_hash": "67fbb2dbfe64496eabe760df0738ea9a08d5316688ed5e5059a24ce68a294f39",
+      "errors": [
+        {
+          "index": 1,
+          "error": "index_mismatch"
+        },
+        {
+          "index": 1,
+          "error": "prev_hash_mismatch"
+        },
+        {
+          "index": 1,
+          "error": "record_seq_mismatch"
+        },
+        {
+          "index": 2,
+          "error": "index_mismatch"
+        },
+        {
+          "index": 2,
+          "error": "prev_hash_mismatch"
+        },
+        {
+          "index": 2,
+          "error": "record_seq_mismatch"
+        }
+      ],
+      "first_bad_index": 1,
+      "hash_algorithm": "sha256(prev_hash + canonical_json(record))",
+      "ledger_schema": "autonomous-risk-evidence-ledger-v1"
+    }
+  },
+  "persistent_store": {
+    "append_run": {
+      "ok": true,
+      "ledger": {
+        "added": 3,
+        "idempotent": 0,
+        "errors": []
+      },
+      "queue": {
+        "added": 0,
+        "idempotent": 0,
+        "errors": []
+      }
+    },
+    "loaded_equals_memory_ledger": true,
+    "verify": {
+      "ok": true,
+      "n_records": 3,
+      "head_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+      "errors": [],
+      "first_bad_index": null,
+      "hash_algorithm": "sha256(prev_hash + canonical_json(record))",
+      "ledger_schema": "autonomous-risk-evidence-ledger-v1",
+      "store_recovery": {
+        "path": "C:\\Users\\25486\\AppData\\Local\\Temp\\ea_store_r831_txvomvjt\\store\\ledger.jsonl",
+        "bytes": 7216,
+        "torn_tail_recovered": false,
+        "quarantine_file": null,
+        "valid_lines": 3
+      }
+    },
+    "audit": {
+      "ok": true,
+      "n": 3,
+      "head_hash": "d253b9d2e7069ac7c8858674d7c61f649ad927cec76b1896f18b7cc06a135ed3"
+    },
+    "torn_tail_recovered": false,
+    "idempotent_reappend": {
+      "ok": true,
+      "ledger": {
+        "added": 0,
+        "idempotent": 3,
+        "errors": []
+      },
+      "queue": {
+        "added": 0,
+        "idempotent": 0,
+        "errors": []
+      }
+    },
+    "rollback_to_1": {
+      "ok": true,
+      "kept": 2,
+      "removed": null,
+      "backup": "C:\\Users\\25486\\AppData\\Local\\Temp\\ea_store_r831_txvomvjt\\store\\rollback_backups\\ledger_before_rollback_1797809236533.jsonl",
+      "backup_lines": 3,
+      "verify_ok": true,
+      "audit_ok": true
+    },
+    "rebuilt_append_run": {
+      "ok": true,
+      "ledger": {
+        "added": 1,
+        "idempotent": 2,
+        "errors": []
+      },
+      "queue": {
+        "added": 0,
+        "idempotent": 0,
+        "errors": []
+      }
+    },
+    "rebuilt_verify": {
+      "ok": true,
+      "n_records": 3,
+      "head_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+      "errors": [],
+      "first_bad_index": null,
+      "hash_algorithm": "sha256(prev_hash + canonical_json(record))",
+      "ledger_schema": "autonomous-risk-evidence-ledger-v1",
+      "store_recovery": {
+        "path": "C:\\Users\\25486\\AppData\\Local\\Temp\\ea_store_r831_txvomvjt\\store\\ledger.jsonl",
+        "bytes": 7216,
+        "torn_tail_recovered": false,
+        "quarantine_file": null,
+        "valid_lines": 3
+      }
+    },
+    "rebuilt_equals_original": true
+  },
+  "confirmed_gaps": {
+    "EA-01_store_rollback_tampered_prefix": {
+      "detected_before_rollback": true,
+      "first_bad_before": 1,
+      "rollback_returned_ok": true,
+      "rollback_verify_ok": false,
+      "ledger_entries_after": 2,
+      "status": "confirmed defect; strict xfail test"
+    },
+    "EA-02_store_backup_collision": {
+      "first_backup": "ledger_before_rollback_1700000000123.jsonl",
+      "second_backup": "ledger_before_rollback_1700000000123.jsonl",
+      "same_path": true,
+      "first_backup_lines_before": 3,
+      "first_backup_lines_after": 2,
+      "status": "confirmed defect; strict xfail test"
+    }
+  },
+  "runtime_rollback": {
+    "rollback_to": 1,
+    "result": {
+      "ok": true,
+      "record_index": 1,
+      "kept": 2,
+      "removed": 1,
+      "head_hash": "67fbb2dbfe64496eabe760df0738ea9a08d5316688ed5e5059a24ce68a294f39",
+      "runtime_state_rewound": true,
+      "frame_count": 2
+    },
+    "head_matches_original_record_1": true,
+    "alert_audit_verify": {
+      "ok": true,
+      "n": 1,
+      "head_hash": "c833873b302a2bc54c9edd9dcc975c1079c3030f4285a67e47bb1a8b46d663f0"
+    },
+    "after_rollback": {
+      "verify_ok": true,
+      "ledger_len": 2,
+      "alerts": 1,
+      "seen_count": 1,
+      "audit_kinds": [
+        "alert_created"
+      ]
+    },
+    "replay_third_frame": {
+      "record_hash": "62d4f1077caa5254fc8fb8bd2301c5a9ed61f47e4fae08ca500225da11b8ba66",
+      "hash_matches_original": true,
+      "ledger_equals_original": true,
+      "audit_equals_original": true,
+      "head_equals_original": true,
+      "seen_count_after_replay": 2,
+      "verify_ok": true
+    },
+    "tampered_prefix_refusal": {
+      "refusal": {
+        "type": "ValueError",
+        "message": "ledger prefix failed verification; rollback refused"
+      },
+      "full_snapshot_unchanged": true,
+      "verify_still_reports_tamper": true,
+      "first_bad": 1
+    }
+  },
+  "self_evolution_api_temp_copy": {
+    "initial_current": "v0.9-rules-fast",
+    "initial_versions_count": 14,
+    "initial_details": [
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "active",
+        "version": "v0.1"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "感知提示词补强：禁止无信息量表述、要求正常画面返回空数组",
+          "新增风险分析提示词：要求必须引用规则与案例依据",
+          "新增证据复核提示词：明确质疑者立场与 rejected 判定",
+          "新增 ablation 开关，支持关闭规则检索 / 案例记忆 / 复核 Agent",
+          "复核阈值由 0.35 提高到 0.45",
+          "新增 baseline 提示词，用于基础对照系统",
+          "新增 use_agent_tools 消融开关"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "active",
+        "version": "v0.2"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "新增易混淆说明：food_or_drink",
+          "新增易混淆说明：spill_or_obstruction",
+          "新增易混淆说明：ppe_missing",
+          "更新感知提示词：写入本轮的补充要求",
+          "提出 2 条新规则，将在晋升时写入规则库"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "pending_human_confirmation",
+        "version": "v0.3"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "新增易混淆说明：spill_or_obstruction↔normal",
+          "新增易混淆说明：food_or_drink↔normal",
+          "新增易混淆说明：food_or_drink↔ppe_missing",
+          "新增易混淆说明：reagent_management↔normal",
+          "新增易混淆说明：reagent_management↔flammable_near_heat",
+          "新增易混淆说明：food_or_drink↔reagent_management",
+          "新增易混淆说明：spill_or_obstruction↔reagent_management",
+          "更新感知提示词：写入本轮的补充要求"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "pending_human_confirmation",
+        "version": "v0.4"
+      },
+      {
+        "approved_by": "auto_dev_loop",
+        "can_promote": true,
+        "can_rollback": true,
+        "changes": [
+          "新增易混淆说明：reagent_management",
+          "更新易混淆说明：spill_or_obstruction",
+          "拒绝 1 条与风险定义冲突的说明：food_or_drink",
+          "更新感知提示词：写入本轮的补充要求",
+          "提出 2 条新规则，将在晋升时写入规则库"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": true,
+        "status": "active",
+        "version": "v0.5"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "拒绝 1 条与风险定义冲突的说明：food_or_drink",
+          "更新感知提示词：写入本轮的补充要求",
+          "提出 2 条新规则，将在晋升时写入规则库"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": false,
+        "status": "rejected_by_dev_gate",
+        "version": "v0.6"
+      },
+      {
+        "approved_by": "auto_dev_loop",
+        "can_promote": true,
+        "can_rollback": true,
+        "changes": [
+          "新增易混淆说明：flammable_near_heat",
+          "更新感知提示词：写入本轮的补充要求",
+          "提出 2 条新规则，将在晋升时写入规则库",
+          "已把 1 条新规则写入规则库：R-002-02"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": true,
+        "status": "active",
+        "version": "v0.7"
+      },
+      {
+        "approved_by": "auto_dev_loop",
+        "can_promote": true,
+        "can_rollback": true,
+        "changes": [
+          "更新感知提示词：写入本轮的补充要求",
+          "提出 2 条新规则，将在晋升时写入规则库"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": true,
+        "status": "active",
+        "version": "v0.8"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "重写 ppe_missing 说明：三件套逐项核查，看不清写 uncertain 而不是不报",
+          "重写 reagent_management 说明：只认无标签/敞口/混放/乱堆/超量，整齐贴标不算"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "draft",
+        "version": "v0.9"
+      },
+      {
+        "approved_by": "pending_api_evaluation",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "规则引擎结果作为权威候选，LLM 仅补充处置建议",
+          "合并工具规划、逐人 PPE 与逐容器试剂预检查",
+          "高置信度规则样本跳过工具，工具轮数限制为 1",
+          "复核只能下调或驳回，调度保留 arbitration 审计",
+          "统一物品 facts schema，复用 YOLO/OCR/规则结果"
+        ],
+        "current": true,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "active",
+        "version": "v0.9-rules-fast"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "收紧 reagent_management 判定：只认无标签/敞口/混放/乱堆/超量",
+          "禁止用 uncertain 占位：没证据就不报",
+          "感知提示词加「必须指出具体物体与位置」的强化要求"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "draft",
+        "version": "v0.10"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "试剂管理：禁止凭颜色/缺标签推断，必须具体可见证据",
+          "易燃近热源：必须同时看到明火/加热设备与紧邻容器，禁止推测成分",
+          "洒漏：必须区分液体与反光/阴影"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "draft",
+        "version": "v0.11"
+      },
+      {
+        "approved_by": "",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "试剂管理：区分存放违规与使用中正常操作，禁止推断",
+          "易燃近热源：加热容器内液体属规范操作，只报燃料/试剂容器紧邻明火或洒到热源",
+          "洒漏：只认地面且有边界的液体滩，排除台面水渍与反光"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "draft",
+        "version": "v0.12"
+      },
+      {
+        "approved_by": "agent_iteration_20261218（待人工验收）",
+        "can_promote": false,
+        "can_rollback": false,
+        "changes": [
+          "试剂规则：未确认试剂/样品瓶按容器证据门控，普通器皿不触发；GHS 可见否决；蒸馏水/去离子水敞口豁免；样品瓶仅在标签磨损/污损/缺失时确认；标签被手遮挡降级 uncertain；同画面可读标签文本冲突降级",
+          "易燃规则：材质/类别可佐证的可燃物身份回退（纸/纸板/塑料/织物/木）；near_heat+同台面+无隔挡时接受紧邻；加热设备 active 依据火焰/红热/加热丝/指示灯/红绿指示线索并排除否定表述",
+          "PPE 规则：场景活动感知（recording_data/microscope/instrument_operation/biosafety_cabinet/cleaning/observing/drinking_eating）与化学操作判定；仅缺手套/仅缺护目镜/仅缺实验服且非化学操作时降级 uncertain",
+          "食品规则：LAB_ZONES 增补实验台面/操作台/通风橱/workbench；人物手持等非标准区域回退 scene_zone；食品饮料证据线索补全",
+          "洒漏规则：局部液滴/挂滴/冷凝水不构成地面洒漏；门帘/隔断不算通道障碍；维护+警示牌场景按已处置驳回；反光/阴影/纹理证据驳回",
+          "感知提示词：普通眼镜≠护目镜；热源用设备名；可燃物/食品/试剂容器/标签遮挡/activity 字段协议；警示牌≠maintenance；门帘不报 obstruction",
+          "新增风险预测模块 src/risk_forecast.py（逐类概率+总体等级+驱动因素+处置建议，规则混合兜底）并接入 pipeline 报告 risk_forecast 字段",
+          "新增校准与统计检验 src/calibration.py（ECE/MCE/Brier/AURC/风险-覆盖曲线、McNemar 精确检验、配对 bootstrap）",
+          "新增自进化 v2 src/evolution_v2.py + scripts/iter_evolve_v2.py（困难样本挖掘 + McNemar/bootstrap 统计闸门）",
+          "新增视觉探测 scripts/iter_yolo_probe.py（YOLO TTA/多尺度/分块与 OCR/GHS 量化评估，结论：不改检测器，改提示词）"
+        ],
+        "current": false,
+        "exists": true,
+        "gate_accepted": null,
+        "status": "active",
+        "version": "v0.13"
+      }
+    ],
+    "safe_settings_fields_only": {
+      "provider": "openai",
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-4v-flash",
+      "has_api_key": true,
+      "key_source": "env",
+      "override_env": false
+    },
+    "rollback_current_baseline": {
+      "status": 400,
+      "error": "v0.9-rules-fast 是未生效草案/未过闸门/被拒版本，不能当回滚目标；只能回滚到曾经生效的历史版本。",
+      "ok": false
+    },
+    "rollback_v013": {
+      "status": 400,
+      "error": "v0.13 是未生效草案/未过闸门/被拒版本，不能当回滚目标；只能回滚到曾经生效的历史版本。"
+    },
+    "current_after_rejected": "v0.9-rules-fast",
+    "promote_v08": {
+      "status": 200,
+      "body_version": "v0.8"
+    },
+    "rules_equal_v08_snapshot_after_promote": true,
+    "listed_after_promote": {
+      "versions": [
+        "v0.1",
+        "v0.2",
+        "v0.3",
+        "v0.4",
+        "v0.5",
+        "v0.6",
+        "v0.7",
+        "v0.8",
+        "v0.9",
+        "v0.10",
+        "v0.11",
+        "v0.12",
+        "v0.13"
+      ],
+      "current": "v0.8",
+      "baseline_listed": false,
+      "v08_current": true,
+      "v08_can_rollback": false
+    },
+    "direct_api_rollback_baseline": {
+      "status": 200,
+      "version": "v0.9-rules-fast"
+    },
+    "final_current": "v0.9-rules-fast",
+    "rules_semantically_equal_v09_snapshot_after_rollback": true,
+    "note": "POSTs above went only to Flask test_client bound to the disposable copy"
+  },
+  "gui_r799_followup": {
+    "badge_semantics": {
+      "still_present": true,
+      "fact": "renderVersions uses status fallback for gate=None; actual v0.13 is status=active, gate=None, so it renders 历史版本",
+      "ui_lines": "ui/index.html:3396-3398"
+    },
+    "current_version_rollback_wording": {
+      "still_present": true,
+      "api_status": 400,
+      "api_error": "v0.9-rules-fast 是未生效草案/未过闸门/被拒版本，不能当回滚目标；只能回滚到曾经生效的历史版本。",
+      "ui_or_server_refs": "app/server.py:2268-2275"
+    },
+    "version_card_wrapping": {
+      "still_present_static_only": true,
+      "fact": "same desktop .ver flex rule without wrap plus wrapping action row; CSS/DOM unchanged from r799; no new screenshot/browser measurement this round",
+      "ui_lines": "ui/index.html:281-282,3405-3408"
+    },
+    "settings_preset_mismatch": {
+      "still_present": true,
+      "safe_api_values": {
+        "provider": "openai",
+        "base_url": "https://open.bigmodel.cn/api/paas/v4",
+        "model": "glm-4v-flash"
+      },
+      "ui_refs": "ui/index.html:1618-1619"
+    },
+    "r791_fix_commit_state": {
+      "git_head": "96b4c6a",
+      "git_subject": "re-evaluate VLM bbox ensemble with final v3: container AP50 69.23%, heat 95.65%, mAP 82.44% (pilot15 exploratory); add reproducible eval script + GUI real-browser verification report/screenshots",
+      "r791_marker_in_HEAD_server": true,
+      "tests_porcelain_after": "",
+      "status": "resolved/stale: r791 fix is in HEAD 48f2075; app/ui are modified again for later work, not evidence r791 is uncommitted"
+    },
+    "rollback_whitelist_semantics": {
+      "still_policy": true,
+      "actual_v01_v02_can_rollback": [
+        false,
+        false
+      ],
+      "fact": "still only gate_accepted=True histories plus declared baseline; product decision, not a regression"
+    }
+  },
+  "protected_state": {
+    "baseline_file": "protected_before.json",
+    "baseline_taken_at": "2026-12-21T07:24:22.7918838+08:00",
+    "n_files_baselined": 51,
+    "start_matches_saved": true,
+    "start_changed": [],
+    "end_matches_saved": true,
+    "end_changed": []
+  }
+}

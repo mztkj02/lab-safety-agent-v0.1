@@ -85,3 +85,27 @@
 - `reports\fusion\qa\fix_mr01_r896_pytest.txt`（宽回归 640 passed 原文）
 - 新测试：`tests\test_fix_mr01_r896.py`
 - 修改：`src\dispatcher_llm_r884.py`（新增 runtime/helper，`import json`）、`src\pipeline.py`（init + analyze 接线 + `model_calls` 计入）
+
+---
+
+## 追加（2026-12-22 02:51）：P1 MR-01 最终收尾 — perception.primary 边界与 independence 不变量
+
+- 复核当前代码：`pipeline.__init__` 仍由 `build_model_role_runtime(strategy)` 建 `SecondaryReviewRuntime`；无 roles → `None`；`pipeline.analyze` 在 try/except 里调用 `role_runtime.review(...)` 只写 `report.config["model_roles"]`。SO-03 的 shadow 接线在最新代码仍成立，本轮未改 `pipeline.py`。
+- 结论：**不把 perception.primary 接成 shadow reviewer**，保留启用它时的 loud `ModelRoleConfigError`。理由（不是注释借口，builder + runtime 双 guard + 新测试锁住）：
+  1. `perception.primary` 的角色定义是**主感知 VLM**；当前主报告 finding 来自既有 `self.llm`（`get_llm()`/`DispatcherLLM`），不是 `agents.roles` 的 primary。把 primary 配成 shadow reviewer 既没有执行主感知、也不代表主报告来源；用它的元数据给 review.secondary 发“独立证据”许可会是错误证明。
+  2. `RoleRegistry.independence_report()` 的五因子 distinct 只是**配置元数据**。本轮实测：primary+review 五个因子全不同时，registry 层会给出 `independent_evidence_allowed=True`（这是既有库语义，保持）；但 builder 必须在此之前拒绝 primary enabled，所以生产入口不可能拿这份许可当独立证据。若为了让 independence 变 true 而放行 primary，却从不执行 primary，就是“把没跑过的模型当独立来源”，违反 fail-closed。
+  3. 真正接 primary 主感知意味着让它的输出成为权威主报告（prompt/输出 schema/多图/预算/超时故障/主 verdict 都会变），与本次“只写 shadow、不改主 report verdict”的安全约束冲突，不是最小改动。
+- 代码改动（只改 2 个 src + 新测试；未改 server/ui/pipeline）：
+  - `src/dispatcher_llm_r884.py:983-1012`：`build_model_role_runtime` docstring 明确 primary 是主感知角色、不是 shadow reviewer、不能据此宣称独立；错误消息保留 `perception.primary`/`尚未接入`，新增“只支持 review.secondary 的 shadow；perception.primary 是主感知角色，不能当 shadow reviewer 或据此宣称独立”。
+  - `src/dispatcher_llm_r884.py:1056-1061,1090-1111`：`SecondaryReviewRuntime` 加 `_primary_source_wired = False`（当前没有任何 primary 执行器）；`_independence` 在未接 primary 时强制 `allowed=False` 并补 `primary_role_not_wired_or_not_enabled`；若某 future 路径声称 allowed 但 reasons 为空 → 降级并加 `independence_reasons_missing`；false 且 reasons 空 → `independence_not_established`。**独立=True 只有 `_primary_source_wired=True` 且非空 reasons 才成立**（当前生产路径恒 False）。
+  - `src/model_roles.py:843-848`：`independent_evidence_allowed` 额外要求 `assessed["reasons"]` 非空（不能只凭布尔）；`assess_independence` 1110-1116 区补防御（独立但无理由→False+`independence_reasons_missing`）。同源/缺元的既有 false 语义不变（同 provider/endpoint_host/model_family/credential_ref/independence_group 任一相同仍 false）。
+- 新测试 `tests/test_p1_mr01_final_r896.py`（7 个用例，含参数化）：
+  - `test_mr01_final_default_off_never_constructs_runtime`：默认无 roles 不构造任何 runtime（用会炸的假 SecondaryReviewRuntime 锁住）；
+  - `test_mr01_final_enabled_primary_is_rejected_before_runtime_or_backend`（primary 单独 / primary+secondary 两组）：`ModelRoleConfigError`，信息含 primary 不是 shadow reviewer/不能宣称独立，且 SecondaryReviewRuntime 从未构造（→无调用）；
+  - `test_mr01_final_metadata_independence_is_not_usable_while_primary_unwired`：registry 元数据 distinct 且 reasons 非空（库语义）；但 builder 拒绝 primary enabled，生产拿不到该许可；
+  - `test_mr01_final_runtime_independence_false_with_nonempty_reasons_without_primary`：无 primary/仅有独立元数据时 runtime `independent=False` 且 `reasons` 非空、含 `primary_role_not_wired_or_not_enabled`；
+  - `test_mr01_final_independence_true_requires_nonempty_reasons_and_wired_primary_source`：用 fake registry/内部 `_primary_source_wired` 单测守卫——未接 primary 即使 report allowed 也 False；模拟接上后 allowed+非空 reasons 才 True；allowed 但 reasons 空 → False+`independence_reasons_missing`；false+reasons 空 → `independence_not_established`；
+  - `test_mr01_final_shadow_backend_exception_fails_open_without_changing_finding`：真实 `SecondaryReviewRuntime.review` 的 backend 抛 RuntimeError → 不抛，call attempted=False ok、outcome 失败记账 `calls_recorded=1/failed_calls=1`、evaluation `applied_to_report=False`、原 finding `to_dict()` 完全不变、arbitration 无 `second_opinion`。
+- 既有护栏复跑（不重复造）：`test_fix_mr01_r896.py` 11（默认 off、budget、finding 不变、pipeline 审计、异常挂接）；`test_p2_so03_wiring_r896.py` 3（默认 off 0 次调用、开启 shadow 不改结论、runtime 抛异常主链仍产出报告）。
+- 回归：`test_p1_mr01_final_r896.py` + `test_fix_mr01_r896.py` + `test_p2_so03_wiring_r896.py` + `test_model_roles.py` + `test_p2_review_fixes_r896.py` + `test_review_fix_r896.py` + `test_second_opinion_review.py` + `test_p2_llm_r896.py` + `test_dispatcher_r880.py` + `test_pipeline_fixes_r896.py` + `test_p2_audit_model_r896.py` → **480 passed in 10.52s**（未设 PYTHONIOENCODING，exit 0）；原始输出追加在 `reports\fusion\qa\fix_mr01_r896_pytest.txt` 末尾。
+- 残余（明确保留，不能再写成“已全部解决”）：`perception.primary` 主感知执行器仍未接；`review.focused` 仍未接；`review.secondary` 在生产 runtime 中只能是非独立 shadow（`independence=false` + 理由），不能获得独立证据/升级权威；这是有意的安全 fail-closed，而不是待修的隐藏 false。若要真正独立，下一步需要“primary 实跑并成为主报告来源”与成本/故障/输出契约的单独设计（非本轮改动）。

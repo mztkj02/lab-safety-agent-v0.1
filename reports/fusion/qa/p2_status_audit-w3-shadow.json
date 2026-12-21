@@ -1,0 +1,164 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-w3-shadow",
+  "generated_at": "2026-12-22",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-w3-shadow",
+  "write_scope": [
+    "src/risk_forecast.py",
+    "src/shadow_evidence_store.py",
+    "src/autonomous_risk_shadow.py",
+    "tests/test_p2_audit_w3_shadow_r896.py",
+    "tests/test_iter_forecast_evolution.py"
+  ],
+  "summary": {
+    "total": 12,
+    "fixed": 12,
+    "already_fixed": 0,
+    "wontfix": 0,
+    "handoff": 0,
+    "extra_fixed": 0,
+    "followup_handoffs": 1
+  },
+  "tests": {
+    "new_file": "tests/test_p2_audit_w3_shadow_r896.py",
+    "new_cases": 15,
+    "red": "13 failed, 2 passed in 1.10s",
+    "green": "15 passed in 1.57s",
+    "related": "169 passed, 3 warnings in 10.32s (11 test files)",
+    "extra": "75 passed in 1.38s (test_mainpath_orchestrator_r788.py, test_zone_registry.py, test_streaming.py)",
+    "raw_output": "reports/fusion/qa/p2_tests_audit-w3-shadow.txt",
+    "note": "The first W3-SH-09 red fixture had equal feature/weight lengths; it was corrected to 2 weights vs 1 feature before the implementation. The corrected case is also accepted by the old from_dict (which had no length validation), so red->green holds for that item."
+  },
+  "followup_handoffs": [
+    {
+      "to": "audit-review (human_review_loop.py owner)",
+      "from_item": "W3-SH-13",
+      "issue": "human_review_loop._evidence_critical still holds only its per-path RLock + store._lock around predict _next_ledger_index -> mark status -> append_mirror_record; cross-process writers can now serialize store appends via the new OS file lock, but the predicted queue ledger_index read is not inside that file lock.",
+      "suggestion": "Inside _evidence_critical acquire shadow_evidence_store._exclusive_store_lock(store.root) around the whole predict->mark->append block (or expose/use the equivalent in a supported import). No edit to human_review_loop.py was made by this owner."
+    }
+  ],
+  "items": [
+    {
+      "id": "W3-SH-07",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "evaluate_forecast now raises ValueError when *_report.json yields 0 reports or 0 labelled reports (src/risk_forecast.py:611-619), so it no longer silently returns Brier/ECE NaN with risk_coverage=[] and exit 0. Report JSON now includes label_coverage; cmd_eval serialises with allow_nan=False (risk_forecast.py:784) so invalid JSON cannot be written. Test: empty report dir + strict JSON serialization of valid metrics.",
+      "tests": [
+        "tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh07_evaluate_empty_reports_raises",
+        "tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh07_metrics_serialize_with_strict_json"
+      ],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-08",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "forecast() now checks p >= self.thresholds[rt] (default 0.5) instead of the hard-coded 0.9 for the model-increment branch (risk_forecast.py:399-403). The rule-confirmed union, rule-uncertain exclusion and display 0.85 floor are unchanged. A test sets probabilities ~0.69 and confirms threshold 0.6 includes all risk types while 0.9 includes none.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh08_forecast_uses_per_type_thresholds"],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-09",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "RiskForecaster.from_dict now validates the mapping shape: every RISK_TYPES model exists, weights length == len(feature_names), weights/bias are finite numbers, feature_names are non-empty strings, and thresholds are finite in [0,1]. Missing or mismatched models raise ValueError at load time instead of a numpy matmul ValueError during forecast (risk_forecast.py:479-527).",
+      "tests": [
+        "tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh09_from_dict_rejects_weight_feature_length_mismatch",
+        "tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh09_from_dict_rejects_missing_risk_model"
+      ],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-10",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "New _split_labeled_reports drops reports with no labels row instead of using labels.get(sid, set()) as all-negative. evaluate_forecast returns label_coverage {reports_total, labeled, unlabeled, missing_sample_ids}; all labelled reports empty raises ValueError. _load_samples/_load_samples_with_coverage skip unlabeled reports; cmd_train prints the ignored count; cmd_eval prints it as well (risk_forecast.py:593-620,627-628,728,748-760,772-779).",
+      "tests": [
+        "tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh10_unlabeled_reports_are_skipped_and_counted",
+        "tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh10_all_unlabeled_raises_instead_of_all_negative"
+      ],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-11",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "Evidence source key renamed from gate_auto_confirm_allowed to gate_confirmed_emitted; it continues to mirror gate.invariants.confirmed_emitted exactly (autonomous_risk_shadow.py:324). No misleading 'allowed' semantics remains. Test checks the actual key and the absence of the old name.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh11_source_exposes_gate_confirmed_emitted_not_auto_allowed"],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-12",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "FRAME_AUTO_CANDIDATE is now allowed only when gate_frame == 'rule_reentry_required' in addition to all candidates being auto (autonomous_risk_shadow.py:663-666). Inconsistent no_candidate frame plus auto candidates falls to human_review_required, matching the documented fail-closed precedence. Malformed-frame regression is covered by a monkeypatched gate.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh12_auto_candidates_require_reentry_gate_frame"],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-13",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "Added a process-wide RLock keyed by store root plus a one-byte OS file lock (.shadow_evidence_store.lock via msvcrt on Windows / fcntl on POSIX), re-entrant per thread via a thread-local depth (shadow_evidence_store.py:86-138). All five writer entry points (append_ledger_entry, append_mirror_record, rollback_to, append_queue_entry, mark_human_review_status) now acquire it alongside the old self._lock. A two-instance threaded append test that reproduced duplicate index0 before now produces 2 valid entries and verify ok; repeated 3x. Cross-owner follow-up for the predicted queue index in human_review_loop is listed in followup_handoffs.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh13_two_store_instances_serialize_append_mirror"],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-14",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "Fallback append, mirror append and fallback verify now share _record_hash_fallback(prev, record) = sha(prev + canonical record) and the fallback verify also checks index/seq (shadow_evidence_store.py:64-72 and verify loop). Test monkeypatches both orchestrator globals to None, appends a mirror, and verifies ok. This matches the orchestrator formula for JSON-safe records.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh14_fallback_hash_matches_append"],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-15",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "verify_review_bindings no longer swallows audit read exceptions: audit_error is recorded and, after the bad() helper exists, returns ok=false with error audit_read_failed (shadow_evidence_store.py:500-514). This happens before the 'no mirrors' early return, so a corrupt audit cannot make a deleted mirror look like a legacy action. Test writes invalid audit JSON and expects the error code.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh15_audit_read_error_sets_verify_not_ok"],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-16",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix_with_semantics_correction",
+      "reason": "The original wording demanded event_id/review_id on withdraw records, but a legitimate withdrawal produced by human_review_loop.record_draft_withdrawal has review_id='' and uses withdrawn_review_id/feedback_id/case_ids. Fixed to validate withdraw-specific required fields before continue: reviewer, reviewed_at, draft_version and at least one of withdrawn_review_id/feedback_id/case_ids (shadow_evidence_store.py:532-544). Valid withdrawals keep their existing linkage checks. Test feeds an empty withdraw mirror and expects withdraw_mirror_missing_field.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh16_withdraw_mirror_missing_fields_is_reported"],
+      "red_green": true,
+      "semantics_note": "Do not restore the generic required-field check for withdraw: review_id is intentionally empty on real withdrawal mirrors."
+    },
+    {
+      "id": "W3-SH-17",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "reason": "Removed the training-set F1 threshold search from RiskForecaster.train; thresholds now stay at the fixed 0.5 for every type (risk_forecast.py:371-374). This removes the systematic optimism of tuning thresholds on the same training labels. This is a design decision affecting old models only via their saved thresholds; no new model chooses a threshold from training F1. Test trains on the prior fixture (thresholds used to be 0.2/0.25) and asserts all thresholds are 0.5.",
+      "tests": ["tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh17_train_keeps_fixed_threshold_no_train_set_f1_tuning"],
+      "red_green": true
+    },
+    {
+      "id": "W3-SH-18",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "counterexample_test_plus_documentation_correction",
+      "reason": "This item was a false mathematical guarantee in a comment, not an algorithm bug. Corrected the forecast comment to state the union only preserves rule-confirmed conclusions and can lower F1 when model hits are false positives. Renamed the old test to test_evaluate_forecast_hybrid_fixture_observation_not_a_guarantee and added a counterexample test where rule_macro_f1 > hybrid_macro_f1. No score-fudging or per-test-set selection was added. Test: bias=3.0 model predicts four non-rule types on a normal sample while the rule is perfect on ppe_missing, reducing macro F1 from 0.2 to 0.1333.",
+      "tests": [
+        "tests/test_p2_audit_w3_shadow_r896.py::test_w3_sh18_hybrid_union_can_lower_macro_f1",
+        "tests/test_iter_forecast_evolution.py::test_evaluate_forecast_hybrid_fixture_observation_not_a_guarantee"
+      ],
+      "red_green": false,
+      "red_note": "Fixing a comment/claim has no behavioral red state; the counterexample test documents the verified pre-existing behavior instead of pretending the algorithm changed."
+    }
+  ]
+}

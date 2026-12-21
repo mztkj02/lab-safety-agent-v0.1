@@ -1,0 +1,98 @@
+﻿R896 P2 audit-rules pytest output (no PYTHONIOENCODING set for pytest)
+
+== [0] red before source fixes: tests/test_p2_rules_r896.py ==
+13 failed in 0.40s (first red run; all new P2 regressions failed)
+
+== [1] new P2 regressions after fixes ==
+.............                                                            [100%]
+13 passed in 0.23s
+
+== [2] 4 risk suites + first-round fix regressions (56) + P2 regressions (13) ==
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 62%]
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+...........................                                              [100%]
+459 passed in 3.35s
+
+== [3] broader dependent 17 files (same list as FIX_RULES round) ==
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 54%]
+........................................................................ [ 73%]
+........................................................................ [ 91%]
+..................................                                       [100%]
+394 passed in 7.51s
+
+== [4] clean rerun after dispatcher_llm_r884 concurrent-edit transient error was fixed (02:00, no PYTHONIOENCODING) ==
+combined risk suite: 459 passed in 4.07s; this broader 17-file rerun: see next line
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+...............F........................................................ [ 54%]
+........................................................................ [ 73%]
+........................................................................ [ 91%]
+..................................                                       [100%]
+================================== FAILURES ===================================
+___________ test_event_api_does_not_rescan_reports_on_each_request ____________
+
+api_project = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1794/test_event_api_does_not_rescan0/project')
+
+    def test_event_api_does_not_rescan_reports_on_each_request(api_project):
+        app = create_app(api_project)
+        _write_report(api_project, "late_report", _report(report_id="late_report"))
+>       assert app.test_client().get("/api/events").get_json()["count"] == 0
+E       assert 1 == 0
+
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_events.py:337: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_event_api_does_not_rescan_reports_on_each_request - assert 1 == 0
+1 failed, 393 passed in 7.75s
+
+== [5] note on the [4] rerun ==
+The 1 failed test above (tests/test_events.py::test_event_api_does_not_rescan_reports_on_each_request) belongs to app/server.py + src/events.py, which other owners edited concurrently (events.py 01:51:55, server.py 02:00:55). It is outside audit-rules write scope; test_events.py alone reproduces it. Our four risk suites + first-round 56 + P2 13 = 459 passed in 4.07s again after the concurrent dispatcher syntax error was fixed.
+Original clean broader run before those external edits: 394 passed in 7.51s (see [3]).
+
+== [6] POLICY-03 round2 initial red (5 tests, before source change) ==
+5 failed in 2.04s (explicit risk_policy unsupported; default threshold not read; invalid policy not rejected; perception/pipeline no confirmed)
+
+== [7] POLICY-03 round2 after threshold wiring: tests/test_p2_policy03_r896.py (6 tests) ==
+......                                                                   [100%]
+6 passed in 1.63s
+
+== [8] POLICY-03 round2: 4 risk suites + first-round 56 + P2 13 + POLICY-03 6 ==
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+........................................................................ [ 77%]
+........................................................................ [ 92%]
+.................................                                        [100%]
+465 passed in 3.39s
+
+== [9] POLICY-03 round2: broader 17 dependent files ==
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 54%]
+........................................................................ [ 73%]
+........................................................................ [ 91%]
+..................................                                       [100%]
+394 passed in 7.03s
+
+== [10] POLICY-03 final round3 initial red: tests/test_p2_policy03_final_r896.py (before flag wiring) ==
+8 failed in 2.86s (3 flammable condition flags + 2 container shape flags + 2 spill count gates did not change outcome; default_pipeline_wiring missing)
+
+== [11] POLICY-03 final after flag wiring: tests/test_p2_policy03_final_r896.py ==
+8 passed in 0.33s
+
+== [12] POLICY-03 files together: tests/test_p2_policy03_r896.py + tests/test_p2_policy03_final_r896.py ==
+14 passed in 2.03s
+
+== [13] POLICY-03 final combined: 4 risk suites + first-round 56 + P2 13 + POLICY-03 14 ==
+473 passed in 3.43s
+
+== [14] POLICY-03 final: broader 17 dependent files ==
+394 passed in 6.77s
+
+(Final note: 465 -> 473 is the +8 from tests/test_p2_policy03_final_r896.py; no PYTHONIOENCODING was set for pytest.)

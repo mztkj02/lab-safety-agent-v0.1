@@ -82,3 +82,7 @@ ACL llm_profiles.json.bak
 2. **旧 `llm_config.json`** 保留原样（不删不改）；里面的明文 Key 属于用户指定的数据红线，仍是既有残余。旧 `.bak` 若内容是不可解析的 JSON：ACL 会收紧，但为遵守「不删旧数据/不破坏旧备份」不清其原文——若其有明文 Key，保留为已知残余（合法档案 JSON 的旧 `.bak` 会自动脱敏）。
 3. 读时修补失败只 warning（不阻塞浏览）；写时 icacls 失败会报错而非落 insecure 文件。若以后把 config 放到不支持 ACL 的网络/FAT 盘，保存会失败；请换回本地 NTFS 或显式调整部署。
 4. 本次未改 `app/server.py` / `ui/index.html` / `model_gateway.py`；PF-04 等其它审计项不在范围。无 commit/重启。
+
+## 6. 2026-12-22 追加：p1-pf03-final（明文 Key 最终收口；取代 §5 第 1/2 条）
+
+用户改口要求磁盘静态不明文保存 Key。现已用 Windows DPAPI（ctypes，当前用户范围）加密 `llm_profiles.json` 与旧 `llm_config.json` 的 `api_key`；旧明文首次读取自动迁移（profile `.bak` 与 `llm_config.json.bak` 的 api_key 均置空）；损坏/跨用户密文不崩、视为空 Key。新增 `src/secret_store_r896.py`，相应改 `src/model_profiles_r888.py`、`src/llm.py` + tests。§5 第 1 条“主文件明文仍接受”与第 2 条“旧 llm_config 不改”**不再适用于当前代码**。完整记录见 `FIX_PF03_FINAL_r896.md`；raw `fix_pf03_final_r896_pytest.txt`（277 passed）。仍未改 app/server/ui，未 commit。

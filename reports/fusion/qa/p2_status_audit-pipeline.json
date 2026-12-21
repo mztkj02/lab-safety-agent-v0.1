@@ -1,0 +1,305 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-pipeline",
+  "generated_at": "2026-12-22 01:56 +08:00",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-pipeline",
+  "write_scope": [
+    "src/pipeline.py",
+    "src/mainpath_wiring_r884.py",
+    "src/mainpath_orchestrator_r788.py",
+    "src/risk_judge_mainpath.py",
+    "src/runtime.py",
+    "tests/test_p2_pipeline_r896.py",
+    "tests/test_runtime.py (1 old test adapted to distinct projects)"
+  ],
+  "summary": {
+    "total": 13,
+    "fixed": 8,
+    "already_fixed": 3,
+    "wontfix": 0,
+    "handoff": 2,
+    "original_triage_total": 11,
+    "handoff_followups_closed": 2
+  },
+  "items": [
+    {
+      "id": "A-09",
+      "severity": "P2",
+      "status": "handoff",
+      "method": "needs_other_owner",
+      "title": "legacy 的 PPE 预检查被包在 tools 开关里：关工具就连 ppe_check 一起静默跳过",
+      "files": [
+        "src/agents.py",
+        "src/pipeline.py"
+      ],
+      "line": "src/agents.py:1318-1335; src/pipeline.py:154",
+      "evidence": "agents.py:1318 `if self.plan_tools and self.registry is not None:` 块内 1334-1335 `if not ppe_note and _ppe_check_enabled(self.strategy): ppe_note = self._ppe_check(image_path)`；pipeline.py:154 `registry = self._build_registry(output_dir) if self.flags[\"use_agent_tools\"] else None`。",
+      "reason": "修复必须改 src/agents.py（把 _ppe_check 移出 registry/plan_tools 条件）。本轮写范围不含 agents.py（owner=audit-agents），在 pipeline 里绕（强行传 registry / 假 registry）会重新启用 tool planning 并改变消融语义，不是最小正确修法。按 lead 规则 handoff，不静默丢。",
+      "recommended_fix": "由 agents.py owner 将 _ppe_check 从 `if self.plan_tools and self.registry is not None` 块移出：`if _ppe_check_enabled(self.strategy) and (self.plan_tools or ...): ...`，_plan_tools 仅在 registry 存在时调用；registry 缺失时退化到独立 _ppe_check。",
+      "test_suggestion": "combined_precheck=false, ppe_check=true, registry=None（或 use_agent_tools=false）的 PerceptionAgent：断言 LLM 收到 task='ppe_check' 且 last_verified 非空；ppe_check=false 时不调用。",
+      "confidence": "确认（静态条件 + 审计已确认；本轮只读复核仍存在）"
+    },
+    {
+      "id": "PIPE-04",
+      "severity": "P2",
+      "status": "already_fixed",
+      "method": "fixed_previous_round_evidence",
+      "title": "_temporal_fuse 把「2 个不同画面里出现 1 个」当「多数帧持续」加置信度",
+      "files": [
+        "src/pipeline.py"
+      ],
+      "line": "src/pipeline.py:884,912",
+      "evidence": "本轮 P2 清单开始时已由 fix-pipeline-r896 修复：瞬态 `unique_seen * 2 <= unique_total`（884），持续 `unique_seen * 2 > unique_total`（912）。",
+      "fix": "1/2 及恰好一半走瞬态降级；只有严格多数才 +0.05。",
+      "test": [
+        "tests/test_pipeline_fixes_r896.py::test_temporal_fuse_two_scenes_one_hit_is_transient_not_persistent",
+        "tests/test_pipeline_fixes_r896.py::test_temporal_fuse_two_scenes_both_hits_still_boost",
+        "tests/test_pipeline_fixes_r896.py::test_temporal_fuse_exact_half_is_not_majority"
+      ],
+      "confidence": "确认（本轮 303 passed 再次通过）"
+    },
+    {
+      "id": "PIPE-05",
+      "severity": "P2",
+      "status": "already_fixed",
+      "method": "fixed_previous_round_evidence",
+      "title": "AlertDebouncer 只按 camera 累计、不按 risk_type：跨风险一次性 auto 凑 streak；告警只记当帧类型",
+      "files": [
+        "src/mainpath_wiring_r884.py",
+        "src/mainpath_orchestrator_r788.py"
+      ],
+      "line": "src/mainpath_wiring_r884.py:631-680; src/mainpath_orchestrator_r788.py:206-260",
+      "evidence": "本轮 P2 清单开始时已由 fix-pipeline-r896 修复：streak_risk_types 并集 + 不相交重置；告警记录用 streak_types 并集。",
+      "fix": "AlertDebouncer 与 MainpathOrchestrator 同构按本轮风险类型并集维持 streak；空 risk_types 旧调用保留通配行为。",
+      "test": [
+        "tests/test_pipeline_fixes_r896.py::test_alert_debouncer_disjoint_risk_types_do_not_make_streak",
+        "tests/test_pipeline_fixes_r896.py::test_alert_debouncer_overlapping_risk_types_union_is_recorded",
+        "tests/test_pipeline_fixes_r896.py::test_orchestrator_disjoint_risk_types_do_not_make_streak"
+      ],
+      "confidence": "确认（本轮 303 passed 再次通过）"
+    },
+    {
+      "id": "PIPE-06",
+      "severity": "P2",
+      "status": "already_fixed",
+      "method": "fixed_previous_round_evidence",
+      "title": "risk_judge_mainpath 对 auto_decision_allowed 不是 fail-closed：spill/packaging/reagent 分支无视 False",
+      "files": [
+        "src/risk_judge_mainpath.py"
+      ],
+      "line": "src/risk_judge_mainpath.py:51-60,189-203,216",
+      "evidence": "本轮 P2 清单开始时已由 fix-pipeline-r896 修复：_auto_allowed 要求键存在时 is True；add() 统一把 requested_auto=False 的 auto_candidate 降为 human_review。",
+      "fix": "显式 False/0/None/''/'false' 均不放行；缺省键保留旧默认；True 仍可 auto。",
+      "test": [
+        "tests/test_pipeline_fixes_r896.py::test_judge_spill_never_auto_when_auto_not_allowed (5 parametrized)",
+        "tests/test_pipeline_fixes_r896.py::test_judge_packaging_damage_never_auto_when_auto_not_allowed (5 parametrized)",
+        "tests/test_pipeline_fixes_r896.py::test_judge_reagent_storage_label_missing_respects_auto_false",
+        "tests/test_pipeline_fixes_r896.py::test_judge_auto_true_still_allows_visible_spill"
+      ],
+      "confidence": "确认（本轮 303 passed 再次通过）"
+    },
+    {
+      "id": "PIPE-07",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "登记表更新后池复用的 Pipeline 仍用 __init__ 时的 inventory_block 提示词（最长约 5 分钟陈旧）",
+      "files": [
+        "src/pipeline.py"
+      ],
+      "line": "src/pipeline.py:143-145 (compare 92, 136)",
+      "evidence": "修前 self.inventory_block 只在 __init__:92 生成；analyze() 里 136 只刷新 _inventory_items。修后 analyze() 每次 `self.inventory_block = self.inventory.prompt_block()`（145）。",
+      "fix": "每次 analyze 重新生成 Perception 用 inventory 提示词（小文件读，成本可忽略）；不再依赖 PipelinePool 失效。未改 runtime 缓存键。",
+      "test": [
+        "tests/test_p2_pipeline_r896.py::test_inventory_prompt_block_refreshes_each_analyze"
+      ],
+      "confidence": "确认（修前红，修后绿）"
+    },
+    {
+      "id": "PIPE-08",
+      "severity": "P2",
+      "status": "handoff",
+      "method": "needs_other_owner",
+      "title": "关闭人审产生的 record_only 线索在重新打开人审后全部回流 /api/events/review-queue",
+      "files": [
+        "src/mainpath_wiring_r884.py",
+        "src/human_review_loop.py",
+        "src/preferences_r885.py"
+      ],
+      "line": "src/mainpath_wiring_r884.py:298-310,405-447; src/human_review_loop.py:57-64,194-222,225-259",
+      "evidence": "judge_and_annotate(..., human_review_enabled=False) 把 finding 设 record_only=True、needs_human_review=False，但 status 仍是 uncertain/confirmed 原值；HumanReviewLoop._reasons 仍凭 finding.status=\"uncertain\"/review_verdict/human_review_reason/low_confidence 给出 reasons（已用真实函数复现：record_only finding 的 _reasons=['abstain','low_confidence']）。list_pending 没有 record_only 排除。",
+      "reason": "正确修法需改 src/human_review_loop.py（list_pending 跳过 record_only，或 _reasons 不把 record_only 当 pending），该文件 owner=audit-review，不在本轮写范围。若只在 wiring 里把 finding.status 改成别的值，会同时破坏报告的状态语义/统计与 _ABSTAIN_VALUES 判定，属错误绕过。按规则 handoff。",
+      "recommended_fix": "human_review_loop.list_pending 过滤 `finding.get('record_only') is True`（同时 _reasons 对 record_only 返回空/不输出 abstain、low_confidence），并保留 server 的 human_review_enabled 开关 guard；或 preferences_r885.apply_human_review_gate 的 record_only 输出约定统一由 loop 消费。",
+      "test_suggestion": "临时项目 + create_app：human_review_enabled=false 注入 uncertain finding → review-queue 空；改回 true 后仍空；新分析的人类要求项仍能入队。",
+      "confidence": "确认（静态条件 + _reasons 复现；修法待 owner）"
+    },
+    {
+      "id": "PIPE-09",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "_decision_counts 把 analysis_failed 同时计进 human_review_required，counts 合计大于 findings 数",
+      "files": [
+        "src/mainpath_wiring_r884.py"
+      ],
+      "line": "src/mainpath_wiring_r884.py:463-473",
+      "evidence": "修前 for 循环里 analysis_failed 计数后仍执行 `key=frame_decision; if key in counts: counts[key]+=1`；修后 analysis_failed 分支 `continue`（468-469），bucket 互斥。",
+      "fix": "analysis_failed 只计独立 bucket，不再同时计 human_review_required。",
+      "test": [
+        "tests/test_p2_pipeline_r896.py::test_decision_counts_analysis_failed_is_not_double_counted"
+      ],
+      "confidence": "确认（修前红，修后绿）"
+    },
+    {
+      "id": "PIPE-10",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "_temporal_fuse 按 (risk_type, location, rule_id) 聚合，同帧同类型同位置多实例被并成 1 条",
+      "files": [
+        "src/pipeline.py"
+      ],
+      "line": "src/pipeline.py:805-865",
+      "evidence": "修前 buckets key=(risk_type, location, rule_id)、best=max(confidence) 只留一条；修后仅在同一 base bucket 出现同帧碰撞（同帧≥2条）时按 _instance_key（instance_id / track_id / bbox / evidence / ordinal）细分实例桶；每帧最多 1 条时保持旧跨帧合并。",
+      "fix": "同帧多实例不再互相吞并；跨帧同 instance_id/bbox/evidence 仍合并并正确累计 frames_seen；无碰撞场景保持原行为（兼容存量测试）。",
+      "test": [
+        "tests/test_p2_pipeline_r896.py::test_temporal_fuse_keeps_two_same_frame_instances_with_distinct_bbox",
+        "tests/test_p2_pipeline_r896.py::test_temporal_fuse_merges_two_instances_across_frames",
+        "tests/test_p2_pipeline_r896.py::test_temporal_fuse_keeps_legacy_merge_when_one_per_frame"
+      ],
+      "confidence": "确认（修前红，修后绿）"
+    },
+    {
+      "id": "PIPE-11",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "rule_counts / ppe_zoom_hits / goggles_veto 只在 self 上累加，不重置不落报告，池复用跨样本累计",
+      "files": [
+        "src/pipeline.py"
+      ],
+      "line": "src/pipeline.py:121-125 (reset); 443-445, 528, 549 (increments)",
+      "evidence": "修前只在 __init__ 无初始化、getattr(...,0)+1 累积；修后 analyze() 开头清零 self.rule_counts={} / self.ppe_zoom_hits=0 / self.goggles_veto=0。",
+      "fix": "每次 analyze 开始清零三个仅累加未读取的计数器，保持本次分析语义（未新增报告字段，不改其它 owner 文件）。",
+      "test": [
+        "tests/test_p2_pipeline_r896.py::test_analyze_resets_cross_sample_counters"
+      ],
+      "confidence": "确认（修前红，修后绿）"
+    },
+    {
+      "id": "PIPE-12",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "_save_report 的 JSON/MD 直接 write_text 非原子",
+      "files": [
+        "src/pipeline.py"
+      ],
+      "line": "src/pipeline.py:956-963, 1328-1345",
+      "evidence": "修前 json_path.write_text / md_path.write_text 直写；修后新增 _atomic_write_text（同目录 tempfile.mkstemp + flush/fsync + os.replace，异常 unlink tmp），JSON/MD 都走它。",
+      "fix": "原子替换每个报告文件；os.replace 失败时旧文件保留、临时文件清理（两文件之间不是事务，但不会出现半截单文件）。",
+      "test": [
+        "tests/test_p2_pipeline_r896.py::test_save_report_is_atomic_and_keeps_old_files_on_replace_error"
+      ],
+      "confidence": "确认（修前红，修后绿）"
+    },
+    {
+      "id": "PREFS-05",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "排队等同项目并发名额时仍占着全局许可 → 其他项目被『全局并发上限』假超时",
+      "files": [
+        "src/runtime.py",
+        "tests/test_runtime.py"
+      ],
+      "line": "src/runtime.py:189-210",
+      "evidence": "修前先 _global_semaphore 再 project_semaphore；修后先拿 project 名额，再拿 global 名额（191-210）。等同一项目的线程不再占全局许可。",
+      "fix": "acquire 顺序改为 project → global；锁/信号量只按此顺序获取，无反向持锁，异常路径 finally 按既有 flags 释放。不改缓存/回收逻辑。",
+      "test": [
+        "tests/test_p2_pipeline_r896.py::test_pool_project_waiter_does_not_block_other_project",
+        "tests/test_runtime.py::test_global_concurrency_limit_and_timeout_stats (旧断言同步为 3 个不同项目，才真正测全局上限)"
+      ],
+      "confidence": "确认（修前红，修后绿；旧测试适配后 runtime 两文件 21 passed）"
+    },
+    {
+      "id": "PREFS-13",
+      "severity": "P2",
+      "origin": "handoff from p2-audit-prefs; lead reassigned p2-handoff-prefs13 to audit-pipeline",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "human_review gate / effective_debounce_frames 有两份实现：preferences 的纯函数无生产调用，mainpath_wiring 另写一份",
+      "files": [
+        "src/mainpath_wiring_r884.py",
+        "tests/test_p2_handoff_prefs13_r896.py"
+      ],
+      "line": "src/mainpath_wiring_r884.py:220-243 (helpers), 323-347 (mock branch), 466-489 (real branch), 624-626 (observe required frames)",
+      "evidence": "修前全仓 grep `apply_human_review_gate|effective_debounce_frames` 只命中 preferences_r885.py 自己；mainpath_wiring 以手写 dict 与 `1 if (high_risk_immediate and high_risk) else base_frames` 复写。修后 judge_and_annotate 的 HUMAN 帧（mock 与真实分支）都调用 preferences_r885.apply_human_review_gate；AlertDebouncer.observe 的 required 调用 preferences_r885.effective_debounce_frames；本文件只按返回结果同步各 finding。",
+      "fix": "新增两个函数内 import 的 thin adapter（_prefs_human_review_gate / _prefs_effective_debounce_frames）作为唯一 rule 来源：mock + real 分支删除自写 gate dict 与条件；observe 删除自写 required 公式；未改 preferences_r885.py（公共 API/tests 不动）。auto_candidate 帧不进入 human_review gate（保持旧行为：不改写、human_review_gate=None）。",
+      "test": [
+        "tests/test_p2_handoff_prefs13_r896.py::test_judge_gate_contract_matches_preferences (2 params)",
+        "tests/test_p2_handoff_prefs13_r896.py::test_judge_mock_gate_contract_matches_preferences (2 params)",
+        "tests/test_p2_handoff_prefs13_r896.py::test_judge_really_calls_preferences_gate",
+        "tests/test_p2_handoff_prefs13_r896.py::test_judge_auto_decision_is_not_gated_by_prefs",
+        "tests/test_p2_handoff_prefs13_r896.py::test_observe_required_frames_matches_preferences (24 params: frames 1/2/3/5/10/11 × immediate T/F × high_risk T/F)",
+        "tests/test_p2_handoff_prefs13_r896.py::test_observe_really_calls_preferences_effective_debounce_frames"
+      ],
+      "red_before": "31 收集：6 failed / 25 passed in 0.32s（mock enabled gate None≠prefs dict；gate spy 未被调用；frames=11 三个组合 mainpath=11 vs prefs=2；debounce spy 未被调用）。",
+      "after": "31 passed in 0.19s；相关回归 423 passed in 24.59s。",
+      "details": "契约：human_review_enabled T/F × mock/api 的 decision 与 human_review_gate 与 prefs 函数逐字段相等；required_frames 24 组合与 prefs 相等；spy 证明生产路径真实调用。frames>10 的行为从原来的原样接受改为按 prefs 校验回退默认 2（prefs 为单一来源；API 本就只允许 1..10）。",
+      "confidence": "确认（修前红，修后绿）"
+    },
+    {
+      "id": "RULES-09",
+      "severity": "P2",
+      "origin": "handoff from audit-rules; lead reassigned p2-handoff-rules09 to audit-pipeline",
+      "status": "fixed",
+      "method": "deprecate_dead_interface_and_remove_branch",
+      "decision": "按方案②：全库搜索确认无任何生产代码产出 local/cloud 双候选；默认链路已经用 EvidenceReviewAgent._finalize_rule_arbitration 实现规则型调度审计（selected_source=rules/review/simulated）。若强行把 VLM/规则候选编成 local/cloud 再 arbitrate_findings，会另造另一套独立仲裁并覆盖现有复核结论，不是小改接线。故将旧接口标 DEPRECATED、删除两处从未执行的调用分支，不静默保留假覆盖。",
+      "title": "arbitrate_findings 在默认主流程没有输入：perception 从不带 arbitration，双源裁决代码实际不执行",
+      "files": [
+        "src/pipeline.py",
+        "src/agents.py",
+        "docs/AGENT_ARCHITECTURE.md",
+        "tests/test_p2_handoff_rules09_r896.py"
+      ],
+      "line": "src/pipeline.py:35,418-423; src/agents.py:26,1701-1706; docs/AGENT_ARCHITECTURE.md:80",
+      "evidence": "修前：pipeline.py:418-434 与 agents.py:1703-1711 均读取 perception.get('arbitration') 并在 isinstance(dict) 时调用 arbitrate_findings；全库 grep 无 local/cloud/low-level arbitration 生产者（仅 risk_rules 定义与单测）。修后：两文件 import 去掉 arbitrate_findings，两处分支删除；pipeline 不再产生旧 '调度 Agent' trace。",
+      "fix": "方案②（废弃）：删除 pipeline._analyze_frame 的 perception.get('arbitration') 分支与 RiskAnalysisAgent.run 的同构分支/导入；默认 findings 仍由 evaluate_risk + EvidenceReviewAgent._finalize_rule_arbitration 写 finding.arbitration；docs/AGENT_ARCHITECTURE.md §3 增加 DEPRECATED 说明（旧 local/cloud 接口无生产者、新代码不得依赖、函数本体仅历史单测保留）。未修改 risk_rules.arbitrate_findings 本体或其既有单测。",
+      "test": [
+        "tests/test_p2_handoff_rules09_r896.py::test_legacy_arbitrate_findings_is_not_imported_by_pipeline_or_agents",
+        "tests/test_p2_handoff_rules09_r896.py::test_legacy_injected_arbitration_is_ignored_and_default_rule_path_is_used",
+        "tests/test_p2_handoff_rules09_r896.py::test_default_review_arbitration_audit_is_review_chain_not_legacy",
+        "tests/test_p2_handoff_rules09_r896.py::test_docs_mark_local_cloud_arbitration_deprecated"
+      ],
+      "red_before": "4 collected: 3 failed / 1 passed in 0.24s（RULES-09 两模块仍绑定 arbitrate_findings；手工注入 arbitration 会把 confirmed 规则候选改判 uncertain=selected_source none；docs 无 DEPRECATED）。",
+      "after": "4 passed in 0.34s；相关 24 文件回归 629 passed in 25.87s（未设 PYTHONIOENCODING，exit 0）。",
+      "confidence": "确认（静态 + 行为红→绿；默认规则链审查通过）"
+    }
+  ],
+  "tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests/test_p2_pipeline_r896.py tests/test_pipeline_fixes_r896.py tests/test_debounce_r895.py tests/test_wiring_mainpath_r884.py tests/test_orchestrator_cacheguard_r895.py tests/test_mainpath_orchestrator_r788.py tests/test_safety_agent.py tests/test_post_arbitration_audit.py tests/test_risk_rules_integration.py tests/test_lab_items.py tests/test_lab_memory.py tests/test_sensor_fusion_integration.py tests/test_report_pdf_r875.py tests/test_risk_forecast_integration.py tests/test_reproducibility.py tests/test_speed_pipeline.py tests/test_runtime.py tests/test_runtime_integration.py -q",
+    "result": "303 passed in 25.99s",
+    "raw": "reports/fusion/qa/p2_tests_audit-pipeline.txt",
+    "red_before": "新 tests/test_p2_pipeline_r896.py：首跑 6 failed / 2 passed（1.68s）；把 PREFS-05 用例改成确定性（D acquire_timeout=0.2 < B 0.7）后 7 failed / 1 passed；修复后 8 passed in 1.54s。",
+    "not_run": "tests/test_runtime_fix_r896.py 在本轮末尾因 audit-runtime 同时编辑 src/job_runtime_r882.py（mtime 01:52）出现 4 failed（RT-01/RT-03）——属于另一个 owner 的在飞编辑，未混入本次回归；本轮未改 job_runtime。",
+    "prefs13_handoff": {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_p2_handoff_prefs13_r896.py tests/test_prefs_cost_r885.py tests/test_fix_prefs01_r896.py tests/test_p2_pipeline_r896.py tests/test_pipeline_fixes_r896.py tests/test_debounce_r895.py tests/test_wiring_mainpath_r884.py tests/test_orchestrator_cacheguard_r895.py tests/test_mainpath_orchestrator_r788.py tests/test_safety_agent.py tests/test_post_arbitration_audit.py tests/test_risk_rules_integration.py tests/test_lab_items.py tests/test_lab_memory.py tests/test_sensor_fusion_integration.py tests/test_report_pdf_r875.py tests/test_risk_forecast_integration.py tests/test_reproducibility.py tests/test_speed_pipeline.py tests/test_runtime.py tests/test_runtime_integration.py -q",
+      "result": "423 passed in 24.59s",
+      "raw": "reports/fusion/qa/p2_tests_audit-pipeline.txt (PREFS-13 handoff section appended)"
+    },
+    "rules09_handoff": {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_p2_handoff_rules09_r896.py tests/test_p2_handoff_prefs13_r896.py tests/test_prefs_cost_r885.py tests/test_fix_prefs01_r896.py tests/test_p2_pipeline_r896.py tests/test_pipeline_fixes_r896.py tests/test_debounce_r895.py tests/test_wiring_mainpath_r884.py tests/test_orchestrator_cacheguard_r895.py tests/test_mainpath_orchestrator_r788.py tests/test_safety_agent.py tests/test_post_arbitration_audit.py tests/test_risk_rules_integration.py tests/test_risk_rules.py tests/test_risk_registry.py tests/test_lab_items.py tests/test_lab_memory.py tests/test_sensor_fusion_integration.py tests/test_report_pdf_r875.py tests/test_risk_forecast_integration.py tests/test_reproducibility.py tests/test_speed_pipeline.py tests/test_runtime.py tests/test_runtime_integration.py -q",
+      "result": "629 passed in 25.87s",
+      "raw": "reports/fusion/qa/p2_tests_audit-pipeline.txt (RULES-09 handoff section appended)"
+    }
+  },
+  "notes": [
+    "A-09 与 PIPE-08 按 lead 规则 handoff（分别需改 agents.py / human_review_loop.py，均不在本轮 5 个写文件内）；没有静默丢，逐条在 items 中。",
+    "PIPE-04/05/06 在 P2_TRIAGE 生成后的 fix-pipeline-r896 轮已修；本轮重新跑其 22 条回归全部通过，不重复改代码。",
+    "本轮源码改动：pipeline.py（PIPE-07/09/10/11/12 中的 07/10/11/12 在 pipeline；09 在 wiring）、mainpath_wiring_r884.py（PIPE-09）、runtime.py（PREFS-05）；mainpath_orchestrator_r788.py / risk_judge_mainpath.py 本轮未再改（PIPE-05/06 已在前轮修）。",
+    "所有改动未 commit；未改 server/ui/llm/human_review_loop/agents 等其它 owner 文件。pytest 未设置 PYTHONIOENCODING。",
+    "PREFS-13（p2-handoff-prefs13，lead 指派）：已从 prefs 的 handoff 接回并修复 — mainpath_wiring 现在真实调用 preferences.apply_human_review_gate / effective_debounce_frames，契约测试 + spy 验证；未改 preferences_r885.py。summary 变为 total=12 / fixed=7（含 PREFS-13）/ already_fixed=3 / handoff=2。",
+    "RULES-09（p2-handoff-rules09，lead 指派）：按方案② 废弃旧 local/cloud arbitrate_findings 通道 — 删除 pipeline.py / agents.py 两处死分支与导入，docs/AGENT_ARCHITECTURE.md §3 标 DEPRECATED；默认调度审计仍来自 EvidenceReviewAgent._finalize_rule_arbitration。新增 4 条测试（3 failed/1 passed → 4 passed）；回归 24 文件 629 passed。未改 risk_rules.py / server / ui。summary 变为 total=13 / fixed=8。"
+  ]
+}

@@ -1,0 +1,100 @@
+===== pre-fix run: tests/test_p2_prefs_r896.py =====
+6 failed in 0.53s
+FAILED tests/test_p2_prefs_r896.py::test_event_store_review_resolved_is_terminal
+FAILED tests/test_p2_prefs_r896.py::test_import_report_counts_only_rows_actually_changed
+FAILED tests/test_p2_prefs_r896.py::test_import_report_partial_change_count
+FAILED tests/test_p2_prefs_r896.py::test_risk_ledger_can_be_used_from_another_thread
+FAILED tests/test_p2_prefs_r896.py::test_risk_ledger_concurrent_puts_keep_unique_versions
+FAILED tests/test_p2_prefs_r896.py::test_review_queue_skips_valid_non_object_json_lines
+(note: the first test version called a non-existent ledger.history() helper; it was corrected to read sqlite ledger_history directly. The pre-fix 6-failed result above is the first run; PREFS-11 cross-thread ProgrammingError was separately reproduced before any fix in D:\XHHinfo\tmp\audit_prefs_repro_r896.py.)
+
+===== post-fix run: new P2 regression file =====
+......                                                                   [100%]
+
+6 passed in 0.33s
+
+
+===== post-fix run: related regression (18 files) =====
+........................................................................ [ 22%]
+
+........................................................................ [ 44%]
+
+........................................................................ [ 66%]
+
+........................................................................ [ 88%]
+
+......................................                                   [100%]
+
+326 passed in 26.57s
+
+
+===== FB-10 already-fixed evidence: tests/test_fix_fb09_backend_r896.py =====
+.......                                                                  [100%]
+
+7 passed in 0.99s
+
+
+# pytest run without PYTHONIOENCODING.
+# pre-fix red run: tests/test_p2_prefs_r896.py -> 6 failed in 0.53s (pytest -q -p no:cacheprovider)
+
+======================================================================
+ROUND 2 — p2-handoff-alerts-ledger (PREFS-04 + PREFS-10, full-repo write)
+======================================================================
+
+Scope: default-path escalation wiring (src/alert_escalation_runtime.py new;
+server analyze hook + /api/alerts/escalation routes; ui/index.html event-panel card+JS)
++ incident/ledger producers (src/analysis_observers_r896.py new; RiskLedger.merge_observation;
+/api/incidents, /api/risk-ledger; ui event-panel card+JS).
+pytest run WITHOUT PYTHONIOENCODING. No commit; service not restarted.
+
+Pre-round state (last turn's P2 handoff evidence): PREFS-04 had no default-path
+AlertEscalationManager consumer/tick/ack-resolve API-UI; PREFS-10 had zero production
+IncidentService/RiskLedger producers and no API/UI. New test_client tests exercise those
+absent paths end-to-end, so they were red before the wiring (routes 404 / no records).
+
+Note on first run after implementation: 3 passed / 1 failed in 1.45s -- the new
+test_analyze_survives_broken_incident_observer used copied REAGENT_AUTO with no
+instance_id/bbox, so the ledger observer correctly skipped it (count 0). Fixture
+changed to _ledger_finding() (has instance_id/bbox); rerun 4 passed. No product code
+was changed for that failure. This is a fixture fix, not the functional red baseline.
+
+===== new handoff e2e tests: tests/test_p2_handoff_alerts_ledger_r896.py =====
+....                                                                     [100%]
+
+4 passed in 0.99s
+
+===== targeted 17 files (new + wiring/debounce/server/UI/events/incidents/ledger/escalation/prefs/loop) =====
+........................................................................ [ 35%]
+
+.\.venv\Scripts\python.exe : [mov,mp4,m4a,3gp,3g2,mj2 @ 00000240f47c2080] moov atom not found
+
+所在位置 行:1 字符: 175
+
++ ... agent-v0.1; .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovid ...
+
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    + CategoryInfo          : NotSpecified: ([mov,mp4,m4a,3g... atom not found:String) [], RemoteException
+
+    + FullyQualifiedErrorId : NativeCommandError
+
+ 
+
+[ WARN:0@2.521] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2041.98
+
+2000 ms
+
+........................................................................ [ 70%]
+
+.............................................................            [100%]
+
+205 passed in 26.65s
+
+===== compile + UI JS syntax =====
+py_compile src/alert_escalation.py src/alert_escalation_runtime.py src/analysis_observers_r896.py
+           src/risk_ledger.py app/server.py  -> exit 0
+bundled node --check on ui/index.html <script> content -> exit 0
+
+===== FULL SUITE (background run, tests\, unset PYTHONIOENCODING) =====
+4255 passed, 2 skipped, 6 warnings in 177.53s (0:02:57)
+exit 0 (pytest)

@@ -1,0 +1,105 @@
+........................................................................ [ 11%]
+
+........................................................................ [ 23%]
+
+.........................................[mov,mp4,m4a,3gp,3g2,mj2 @ 00000150c1780700] moov atom not found
+
+[ WARN:0@2.389] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2005.494000 ms
+
+............................... [ 35%]
+
+........................................................................ [ 47%]
+
+................ss...................................................... [ 59%]
+
+........................................................................ [ 70%]
+
+........................................................................ [ 82%]
+
+.....................................................................[ WARN:1@57.106] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 1590.887000 ms
+
+.[ WARN:2@58.634] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 1523.863000 ms
+
+.. [ 94%]
+
+..[ WARN:3@60.307] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 1611.597000 ms
+
+..[ WARN:4@61.946] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 1596.733000 ms
+
+.............[ WARN:5@64.406] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 1061.255000 ms
+
+.................                                       [100%]
+
+608 passed, 2 skipped in 95.85s (0:01:35)
+
+
+
+=== 新集成测试红基线（临时禁用四块接线/加密/清除路由；4 failed in 2.95s） ===
+FFFF                                                                     [100%]
+
+================================== FAILURES ===================================
+
+E   AssertionError: report.config.prompt_template missing
+
+    assert None
+
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_server_final_integrations_r896.py:53: AssertionError: report.config.prompt_template missing
+
+E   AssertionError: {"enabled":true,"error":"\u672a\u914d\u7f6e\u53ef\u7528\u7684\u7edf\u7b79\u8c03\u5ea6 AI\uff08legacy_unavailable\uff09\uff0c\u8bf7\u5148\u5728\u6a21\u578b\u6863\u6848\u4e2d\u52fe\u9009\u201c\u7edf\u7b79\u8c03\u5ea6 AI\u201d\u5e76\u914d\u7f6e\u53ef\u7528 Key\uff1b\u672a\u8c03\u7528\u6a21\u578b\u3001\u672a\u751f\u6210\u8349\u6848\u3002","error_code":"feedback_tuning_provider_unavailable","ok":false,"provider":{"status":"legacy_unavailable"}}
+
+      
+
+    assert 400 == 200
+
+     +  where 400 = <WrapperTestResponse streamed [400 BAD REQUEST]>.status_code
+
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_server_final_integrations_r896.py:110: AssertionError: {"enabled":true,"error":"\u672a\u914d\u7f6e\u53ef\u7528\u7684\u7edf\u7b79\u8c03\u5ea6 AI\uff08legacy_unavailable\uff09\uff0c\u8bf7\u5148\u5728\u6a21\u578b\u6863\u6848\u4e2d\u52fe\u9009\u201c\u7edf\u7b79\u8c03\u5ea6 AI\u201d\u5e76\u914d\u7f6e\u53ef\u7528 Key\uff1b\u672a\u8c03\u7528\u6a21\u578b\u3001\u672a\u751f\u6210\u8349\u6848\u3002","error_code":"feedback_tuning_provider_unavailable","ok":false,"provider":{"status":"legacy_unavailable"}}
+
+E   assert 'sk-FAKE-pf0...r-0123456789' not in '{\n  "provi...: false\n}\n'
+
+      
+
+      'sk-FAKE-pf03-marker-0123456789' is contained here:
+
+        pi_key": "sk-FAKE-pf03-marker-0123456789",
+
+          "override_env": false
+
+        }
+
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_server_final_integrations_r896.py:148: assert 'sk-FAKE-pf0...r-0123456789' not in '{\n  "provi...: false\n}\n'
+
+E   AssertionError: <!doctype html>
+
+      <html lang=en>
+
+      <title>405 Method Not Allowed</title>
+
+      <h1>Method Not Allowed</h1>
+
+      <p>The method is not allowed for the requested URL.</p>
+
+      
+
+    assert 405 == 200
+
+     +  where 405 = <WrapperTestResponse streamed [405 METHOD NOT ALLOWED]>.status_code
+
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_server_final_integrations_r896.py:171: AssertionError: <!doctype html>
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_server_final_integrations_r896.py::test_pt04_analyze_accepts_template_id_and_reports_provenance
+
+FAILED tests/test_server_final_integrations_r896.py::test_pf06_feedback_draft_uses_orchestrator_profile_and_none_is_400
+
+FAILED tests/test_server_final_integrations_r896.py::test_pf03_settings_save_writes_encrypted_key_from_first_disk_write
+
+FAILED tests/test_server_final_integrations_r896.py::test_ui2_09_clear_saved_api_key_post_delete_safe_idempotent_and_reconfigurable
+
+4 failed in 2.95s
+
+
+=== 恢复后 tests/test_server_final_integrations_r896.py（4 passed in 4.22s） ===
+....                                                                     [100%]
+4 passed in 4.22s

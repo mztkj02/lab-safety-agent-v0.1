@@ -184,3 +184,22 @@
 - **只为核对调用/影响而读的跨文件片段**：`src/events.py:136-170, 234-303`；`src/bbox_fusion.py:700-949`；`src/model_gateway.py:745-814`；`src/models.py` 的 `AnalysisReport` 定义；`ui/index.html:2619-2653, 2898-2940`；`tests/test_wiring_mainpath_r884.py:760-800`、`test_model_gateway_r816.py` 相关断言行；`configs/fusion_sources.json`、`configs/model_registry.json` 只读检查。
 - **最小探针（只读，位于 tmp）**：`D:\XHHinfo\tmp\probe_sanitize_r896.py`、`probe_sample_id_r896.py`、`probe_registry_r896.py`、`probe_registry_snake_r896.py`（后者在 tmp 建临时项目目录，未动项目文件）。
 - **未做**：没有启动服务或联网调模型；没有修改 `app/`、`src/`、`ui/`、`tests/`；没有 commit、删除数据或打印 `.env`/密钥。
+
+---
+
+## 4. 审计后复核（r896 P2 修复轮，供终稿去重）
+
+提交本报告后，lead 广播 `p2-audit-server-4` 提到顺手修了 R883-P2-6 等。我据广播只读复核了**当前工作区**（未运行服务/全量测试，改动不是我做的），确认下面 7 条都已在后续 P2 轮被修（原审计结论按当时快照保留，终稿请按“已修”记，避免重复派活）：
+
+| ID | 审计时 | 复核时状态 | 当前证据 |
+|---|---|---|---|
+| R896-S1-01 | P2 | fixed | `validate_llm_base_url` 已 `rstrip(".")`、支持 IPv4-mapped/multicast/unspecified/非 global 判断、对 `getaddrinfo` 每个解析地址检查、补 `inet_aton` 整数写法；`tests/test_p2_server4_r896.py:59,64` (`test_s1_01_*`) |
+| R896-S1-02 | P2 | fixed | `_pending_review_count(findings, review_loop=None)` 用 `_finding_identity` 去重、不再按 finding.reviewer 过滤、传 `review_loop._reasons`；测试同文件 `:75` |
+| R896-S1-03 | P2 | fixed | `_LOCAL_PATH_RE` lookbehind 只排除 ASCII `[A-Za-z0-9_:/\\]`，新增 `_UNC_PATH_RE`；测试 `:90` |
+| R896-S1-04 | P2 | fixed | `can_edit = bool(config_loaded) and status != "excluded"`；测试 `:99` |
+| R896-S1-05 | P2 | fixed | `_load_registry_user_models` 增加 capabilities（bbox/vision）与 `fusion_source is False` 过滤；测试 `:109` |
+| R896-S1-06 | P2 | fixed | 返回 dict 改回 `"kind": kind`（保留原始 api/local_weights/local_endpoint）；注释与测试 `:123` |
+| R896-S1-07 | P2 | fixed | `import_report` 失败后 `event_error` 写回报告 JSON + `logger.exception`；`/api/events` 读取前 `event_store.sync_reports(sessions_dir)`（另见 4197/4232 行两处）；未见同名回归测试，属代码复核 |
+
+- 结论：**截至复核，7/7 已修**（6 条有 `test_p2_server4_r896.py` 的 s1 命名回归测试，S1-07 为代码复核未找到直接断言）。
+- 复核方式：grep 当前 `app/server.py` 对应函数 + 读 `tests/test_p2_server4_r896.py` 测试名；未重跑 pytest。

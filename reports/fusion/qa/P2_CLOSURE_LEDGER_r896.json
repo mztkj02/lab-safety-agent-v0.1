@@ -1,0 +1,4090 @@
+[
+ {
+  "id": "A-07",
+  "triage_owner": "audit-w3-bridge",
+  "title": "规则检索缓存只按 risk_type 建键，而检索器实际依赖 evidence",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-agents",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-w3-bridge",
+    "status": "handoff"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-02",
+  "triage_owner": "audit-w3-bridge",
+  "title": "export_yolo_dataset 不是事务性的：中途失败留下非空输出目录，重试永远被 FileExistsError 挡住",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-03",
+  "triage_owner": "audit-w3-bridge",
+  "title": "CorrectionRecord.from_dict 对缺失 correction_id 不补默认 ID，多条旧记录共享空 ID，approve('') 静默改第一条",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-04",
+  "triage_owner": "audit-w3-bridge",
+  "title": "ImageCropper.crop 直接把区域存成 JPEG，RGBA/P 等带透明通道的 PNG 会让裁剪工具必然失败",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-05",
+  "triage_owner": "audit-w3-bridge",
+  "title": "CaseMemory.retrieve(limit=0) 返回全部匹配：matched[-0:] 等于 matched[:]",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-06",
+  "triage_owner": "audit-w3-bridge",
+  "title": "focused_review 的 _hit 对 explicit reagent/packaging/bulging/spill 不校验 MIN_FACT_CONFIDENCE 或逐项证据，低置信答案也进人审队列",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-07",
+  "triage_owner": "audit-w3-bridge",
+  "title": "crop_ocr_reentry 同时给 bbox_xyxy 与 bbox_norm_xyxy 且没写 bbox_space 时，按归一化坐标解释像素框，合法请求被判越界",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-08",
+  "triage_owner": "audit-w3-bridge",
+  "title": "OCR placeholder 过滤用整行子串匹配：标签 'Nonene' 因包含 'none' 被判占位符，真实 OCR 文本被丢弃",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-09",
+  "triage_owner": "audit-w3-bridge",
+  "title": "independence_note 只在同名字段间比较：credential 与 credential_ref（或 host 与 base_url）写在不同字段的同一凭据被当成独立证据",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-10",
+  "triage_owner": "audit-w3-bridge",
+  "title": "independence_note 对非 Mapping 或只有 provider 的稀疏元数据也返回 independent=True，违背独立性的 fail-closed",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-11",
+  "triage_owner": "audit-w3-bridge",
+  "title": "pipeline_gate 用 bool(cfg['enabled'])：字符串 'false'/'0' 反被当成开启 A4 对比",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-12",
+  "triage_owner": "audit-w3-bridge",
+  "title": "AnalysisReport.summary().high_risk 把 rejected/simulated 的高 severity 也计入，和 UI 的 high_risk 口径矛盾",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-13",
+  "triage_owner": "audit-w3-bridge",
+  "title": "apply_rule_reentry 采纳规则候选时，规则候选的默认 location='unknown' 会覆盖原 finding 的具体位置",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-14",
+  "triage_owner": "audit-w3-bridge",
+  "title": "storage_sidecar._bbox_number 对超大整数调用 math.isfinite 抛 OverflowError，不是 SidecarError，evaluate_storage_shadow 直崩",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-15",
+  "triage_owner": "audit-w3-bridge",
+  "title": "storage_sidecar.load_sidecar 没捕获 UnicodeDecodeError：非 UTF-8 的坏 sidecar 逃出 SidecarError 契约",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-BR-16",
+  "triage_owner": "audit-w3-bridge",
+  "title": "needs_human_review 被无条件计数为 hit，绕过 trigger_policy 先烧一次 Tier2 再进 Tier3；doc 说 Tier2 仅命中 trigger 口径",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-bridge",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "A-08",
+  "triage_owner": "audit-agents",
+  "title": "障碍物不确定占位只写进 facts 不写进 result，后续任意补漏合并即丢失",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-agents",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "A-10",
+  "triage_owner": "audit-agents",
+  "title": "risk_policy_gate --show-policy-hash 只声明未实现，单独使用还报缺 --candidate-json",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-agents",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "A-11",
+  "triage_owner": "audit-agents",
+  "title": "主动关闭 analysis LLM 被 legacy 报告成“模型调用失败”，制造假故障审计",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-agents",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "A-09",
+  "triage_owner": "audit-pipeline",
+  "title": "legacy 的 PPE 预检查被包在 tools 开关里：关工具就连 ppe_check 一起静默跳过",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-agents",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-pipeline",
+    "status": "handoff"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-04",
+  "triage_owner": "audit-pipeline",
+  "title": "_temporal_fuse 把「2 个不同画面里出现 1 个」当「多数帧持续」加置信度，方向与去重降噪相反",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-05",
+  "triage_owner": "audit-pipeline",
+  "title": "AlertDebouncer 只按 camera 累计、不按 risk_type：跨风险一次性的 auto 候选也能凑成告警；触发记录只存当帧 risk_types",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-06",
+  "triage_owner": "audit-pipeline",
+  "title": "risk_judge_mainpath 对 auto_decision_allowed 不是 fail-closed：spill/packaging_damage 分支无视 False 仍 auto；0/None/'false' 被当允许",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-07",
+  "triage_owner": "audit-pipeline",
+  "title": "登记表更新后，池复用的 Pipeline 仍用 __init__ 时的 inventory_block 提示词（最长约 5 分钟陈旧）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-08",
+  "triage_owner": "audit-pipeline",
+  "title": "关闭人审产生的 record_only 线索在重新打开人审后全部回流 /api/events/review-queue",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "handoff"
+   },
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-09",
+  "triage_owner": "audit-pipeline",
+  "title": "_decision_counts 把 analysis_failed 同时计进 human_review_required，counts 合计大于 findings 数",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-10",
+  "triage_owner": "audit-pipeline",
+  "title": "_temporal_fuse 按 (risk_type, location, rule_id) 聚合，同帧同类型同位置多实例被并成 1 条（r883 P3-3）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-11",
+  "triage_owner": "audit-pipeline",
+  "title": "rule_counts / ppe_zoom_hits / goggles_veto 只在 self 上累加，不重置不落报告（r883 P3-2）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PIPE-12",
+  "triage_owner": "audit-pipeline",
+  "title": "_save_report 的 JSON/MD 直接 write_text 非原子（r883 P3-14）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-05",
+  "triage_owner": "audit-pipeline",
+  "title": "排队等同项目并发名额时仍占着全局许可 → 其他项目被『全局并发上限』假超时",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-01",
+  "triage_owner": "audit-bench",
+  "title": "像素坐标最大分量落在 900–1000 被误判为 0–1000 归一化",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-02",
+  "triage_owner": "audit-bench",
+  "title": "合法空框 {\"boxes\":[]} 被判 parse_ok=false，parse_rate 被拉低",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-03",
+  "triage_owner": "audit-bench",
+  "title": "跨源 302 会转发 Authorization: Bearer（r883 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-04",
+  "triage_owner": "audit-bench",
+  "title": "带 error 的响应即使含 usage 也被丢弃，费用估算退回默认 token",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-05",
+  "triage_owner": "audit-bench",
+  "title": "run_with_pilot 把 pilot 图在全量里重跑，顶层 token 只算全量",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-06",
+  "triage_owner": "audit-bench",
+  "title": "extract_json 命中第一个可解析对象就返回，示例块能冒充答案",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-07",
+  "triage_owner": "audit-bench",
+  "title": "同一次评测的 cost_estimate 用经验每图单价，台账用假设 token 单价，两个 est. 对不上",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-08",
+  "triage_owner": "audit-bench",
+  "title": "并发/滞后建议只用成功请求的 latency，失败/超时请求的耗时被排除",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-09",
+  "triage_owner": "audit-bench",
+  "title": "pilot 校准后的预估在花完全量钱之后才生成，没有中途确认/停点",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-10",
+  "triage_owner": "audit-bench",
+  "title": "非数值 latency_s 直接让整轮评测崩溃（r887 同处有保护）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "MB-11",
+  "triage_owner": "audit-bench",
+  "title": "传入 gt 比 images 短时 zip 静默截断样本",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "AE-01",
+  "triage_owner": "audit-bench",
+  "title": "关闭时写下的 not_enabled 标记在重新开启后仍被 load_estimate 返回，页面显示“未开启”",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "AE-02",
+  "triage_owner": "audit-bench",
+  "title": "SQLite 读错误时返回/写入部分结果，describe_result 不提示 diagnostics.error",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "AE-03",
+  "triage_owner": "audit-bench",
+  "title": "describe_result 无论 ci.level 是多少都写死“95% CI”",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "CT-02",
+  "triage_owner": "audit-bench",
+  "title": "有未知单价调用时 exceeded 永远 False，预算门对未定价模型天然放行",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "CT-03",
+  "triage_owner": "audit-bench",
+  "title": "合法 JSONL 但 token 字段非整型时 summary(\"all\") 崩溃，累计花费面板 500",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "CT-04",
+  "triage_owner": "audit-bench",
+  "title": "estimate_cost(prices={}) 忽略调用方显式空表，改读磁盘价格表",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-bench",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-02",
+  "triage_owner": "audit-evidence",
+  "title": "扩展危害 gate：候选里的 null 占位会压掉 context 已给的事实（setdefault 把 None 当已给）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-03",
+  "triage_owner": "audit-evidence",
+  "title": "save_policy 直接 write_text 覆盖可编辑 policy 文件：崩溃/磁盘满/并发保存会留下截断的 JSON",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-05",
+  "triage_owner": "audit-evidence",
+  "title": "facts_v2_guard：confidence 用裸 float() 转换，NaN/Inf/越界值原样进入 normalized inventory，guard 仍 status=ok/accepted",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-06",
+  "triage_owner": "audit-evidence",
+  "title": "fact_candidate_gateway：主 guard 的 class_checks cell 不是 Mapping 时 _stub 抛 AttributeError，违背 fail-closed 且直接崩调用方",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-07",
+  "triage_owner": "audit-evidence",
+  "title": "fact_candidate_gateway：未知或大小写不一致的 primary risk_type 会跳过语义依据/类别一致性检查，直接 rule_reentry_required",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-08",
+  "triage_owner": "audit-evidence",
+  "title": "fact_candidate_gateway._triage：human_triage 异常降级 fallback 完全忽略 max_items，队列可无上限膨胀",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-10",
+  "triage_owner": "audit-evidence",
+  "title": "facts_v2_rule_adapter 无视 guard 的 conclusion_field_leak / needs_human_review：仍构建 patch 并调用 rule evaluator（与 gateway 的 D_BLOCKED 隔离不一致）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-11",
+  "triage_owner": "audit-evidence",
+  "title": "active_evidence 的 token 预算重复计 prompt：charge_call(prompt_tokens) 之后又把 usage.total_tokens（已含 prompt）整笔加进来",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-12",
+  "triage_owner": "audit-evidence",
+  "title": "active_evidence._call_with_timeout 超时后线程继续跑：daemon 线程不取消、晚到的 LLM 请求继续执行并随重试累积",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-13",
+  "triage_owner": "audit-evidence",
+  "title": "active_evidence 的「每样本硬预算」只活在单次 run_active_evidence 内：同 sample 再调一次即重置，budget_key 只是标签",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-14",
+  "triage_owner": "audit-evidence",
+  "title": "gateway 的语义依据门把「必要条件」当「充分条件」：ppe 只要 category=person，food 只要 category=food_drink，包装/鼓胀只要 category=container",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-EV-15",
+  "triage_owner": "audit-evidence",
+  "title": "active_evidence.apply_rule_reentry 不校验 rule_id/risk_type/只升不降：任意 rule_authoritative=True 的 evaluator 都能把 finding 降级为 rejected/uncertain 或跨规则写回",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-evidence",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-04",
+  "triage_owner": "audit-feedback",
+  "title": "时间戳字符串混用两种格式，「最新复核优先」会选错（旧 reject 压过新 confirm）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-05",
+  "triage_owner": "audit-feedback",
+  "title": "cases 加载只读 correct_risk_type，多标签 correct_risk_types 被丢弃",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-06",
+  "triage_owner": "audit-feedback",
+  "title": "record_review_case 把原始 events 行当成已解析 finding，复核案例丢失 original_status/confidence/input_path/original_findings",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-07",
+  "triage_owner": "audit-feedback",
+  "title": "CLI 无子命令直接 AttributeError（Namespace 无 prefs）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-08",
+  "triage_owner": "audit-feedback",
+  "title": "withdraw_review_feedback 未加 _locked，undo 与 promote 可交错",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-11",
+  "triage_owner": "audit-feedback",
+  "title": "LLM 产出的 proposed_rules 未做字段校验就入库；keywords 类型不对让规则检索 AttributeError",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-12",
+  "triage_owner": "audit-feedback",
+  "title": "正常否定句（未修改系统提示）被注入检测误报，一次命中就永久阻断整次 AI 草案、无隔离恢复",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "FB-10",
+  "triage_owner": "audit-prefs",
+  "title": "preferences 无 feedback_tuning_optin 默认项/白名单，update() 抛 KeyError，设置页无开关",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-03",
+  "triage_owner": "audit-prefs",
+  "title": "同一 track 的告警 resolved 后再触发：旧 alert 被覆盖丢失，_order 追加同 key → alerts 列表重复且与 summary 计数矛盾",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-04",
+  "triage_owner": "audit-prefs",
+  "title": "默认告警通路没有升级/复诵：AlertEscalationManager 只在不可达的 replay orchestrator 里构造，tick 无人调用，状态纯内存",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-06",
+  "triage_owner": "audit-prefs",
+  "title": "preferences.update/set 的读-改-写无锁：并发保存会静默丢掉彼此字段",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-07",
+  "triage_owner": "audit-prefs",
+  "title": "偏好校验对坏输入抛 ValueError/KeyError（非 PreferenceError），/api/preferences 只 catch PreferenceError → 用户输入变 500",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-08",
+  "triage_owner": "audit-prefs",
+  "title": "事件 resolve 后还能再 confirm/reject：status 被改写但旧『处置记录』清不掉，详情页同时展示矛盾信息",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "handoff"
+   },
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-09",
+  "triage_owner": "audit-prefs",
+  "title": "import_report/sync_reports 的 imported 计数把被复核保护跳过的行也算成导入成功",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-10",
+  "triage_owner": "audit-prefs",
+  "title": "IncidentService 与 RiskLedger 两套带 SQLite 的持久状态机全仓零生产调用（只在 tests），无 API/UI 入口",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-11",
+  "triage_owner": "audit-prefs",
+  "title": "RiskLedger 连接默认 check_same_thread=True 且 put 无锁无事务：换线程就崩，并发 put 会版本冲突",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-12",
+  "triage_owner": "audit-prefs",
+  "title": "review-queue 遇到合法 JSON 的非对象行（123、[]、null）直接 AttributeError，整条命令崩",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-prefs",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-13",
+  "triage_owner": "audit-prefs",
+  "title": "human_review gate 有两份实现：preferences 的 apply_human_review_gate / effective_debounce_frames 无生产调用，mainpath 另写一份 → 测试绿但生产走另一条",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-prefs",
+    "status": "handoff"
+   }
+  ]
+ },
+ {
+  "id": "PREFS-14",
+  "triage_owner": "audit-prefs",
+  "title": "model_policy 偏好没有任何消费者/UI 输入：文档称由调度层解释，实际全仓无人读",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-prefs",
+    "status": "handoff"
+   }
+  ]
+ },
+ {
+  "id": "TW-03",
+  "triage_owner": "audit-fusion",
+  "title": "UTF-8 BOM 报告先按 utf-8 解码成功，json.loads 再拒绝，utf-8-sig 分支永远到不了",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "TW-04",
+  "triage_owner": "audit-fusion",
+  "title": "用 round(duration/dt) 取步数，实际仿真结束时刻可早于或晚于声明的 duration_s",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "TW-05",
+  "triage_owner": "audit-fusion",
+  "title": "绕行被场地边界缩到 0.65m 后，对照表/twin.json 仍只标「偏移 1.30m」，实际偏移没有导出",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "BF-01",
+  "triage_owner": "audit-fusion",
+  "title": "WBF count_norm 用簇内框数而非不同来源数；同一来源的重复框被当作跨来源一致性奖励",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "BF-02",
+  "triage_owner": "audit-fusion",
+  "title": "expand_boxes 裁剪到图像后不检查宽高，完全在画外的框会变成 x2<x1 的负宽/负高框",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "BF-03",
+  "triage_owner": "audit-fusion",
+  "title": "fuse_sources 对拼错的 method 不报错，静默落到 WBF，和 fuse() 的行为不一致",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "BF-04",
+  "triage_owner": "audit-fusion",
+  "title": "add_user_model 读写配置共用固定 .tmp 名且无锁，并发添加会丢失更新",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "BF-05",
+  "triage_owner": "audit-fusion",
+  "title": "字符串 \"false\" 被 bool() 当 True：enabled/tested/count_norm 等开关反向生效",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "BF-06",
+  "triage_owner": "audit-fusion",
+  "title": "expand_boxes 接受 bbox 别名输入却只更新 xyxy，旧 bbox 值原样保留成过期坐标",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "TR-02",
+  "triage_owner": "audit-fusion",
+  "title": "PPE 区的 bbox 重叠被塞进 center_inside，使同区其他中心点规则（含 restricted_area_entry）被非中心重叠误触发",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "TR-03",
+  "triage_owner": "audit-fusion",
+  "title": "全局 min_confidence 在 tracker/规则前先过滤，规则级低于全局的 min_confidence 永远不可达",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "TR-04",
+  "triage_owner": "audit-fusion",
+  "title": "超范围时间戳的 OverflowError/OSError 没被 update 捕获，破坏『不可用返回 TrackingResult』约定",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "TR-05",
+  "triage_owner": "audit-fusion",
+  "title": "load_tracking_config 固定 utf-8 读文件，带 BOM 的合法配置直接 JSONDecodeError",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-fusion",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "LLM-05",
+  "triage_owner": "audit-llm",
+  "title": "complete_json / 多图直连不擦除异常中的密钥，且 llm.py 错文仍原样回显",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "LLM-06",
+  "triage_owner": "audit-llm",
+  "title": "跨源 302 重定向仍把 x-api-key / Authorization 转发给新 host",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "LLM-07",
+  "triage_owner": "audit-llm",
+  "title": "失败/解析失败尝试的 token usage 丢失，花费只记成功的那次",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "LLM-08",
+  "triage_owner": "audit-llm",
+  "title": "build_vision_llm(settings=...) 只看传入 settings 选协议，构造时却重读全局配置",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "LLM-09",
+  "triage_owner": "audit-llm",
+  "title": "显式 Anthropic 覆盖/位置参数仍走错协议地址",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "LLM-10",
+  "triage_owner": "audit-llm",
+  "title": "get_llm 的 dispatcher 构造异常直接回 Mock，注释承诺的旧直连兜底未执行",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PT-02",
+  "triage_owner": "audit-llm",
+  "title": "容错读取跳过坏条目，下一次任意保存会把它从磁盘静默删除",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PT-03",
+  "triage_owner": "audit-llm",
+  "title": "模板写入锁仅进程内 RLock，跨进程读改写会丢更新",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "PT-04",
+  "triage_owner": "audit-llm",
+  "title": "用户模板保存/复制后永远不进入分析流水线，模板库是孤岛",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-llm",
+    "status": "handoff"
+   },
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-02",
+  "triage_owner": "audit-model",
+  "title": "bytes 图片一律写 .jpg 临时文件，PNG/WebP bytes 被标成 image/jpeg",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-03",
+  "triage_owner": "audit-model",
+  "title": "台账坏行不健壮：合法 JSON 非对象/非 UTF-8 让 read/verify/append 抛异常",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-04",
+  "triage_owner": "audit-model",
+  "title": "Dispatcher.describe() 含后端对象，JSON 序列化抛 TypeError",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-05",
+  "triage_owner": "audit-model",
+  "title": "自定义后端返回残缺 dict 时 dispatch_vision 抛 KeyError，违背永不抛",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-06",
+  "triage_owner": "audit-model",
+  "title": "调度失败不回写 health、无短熔断：坏候选在整批任务里每次都被先撞",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-07",
+  "triage_owner": "audit-model",
+  "title": "registry 的 last_health 被丢弃，构造出的后端全是 health='unknown'，健康排除/排序实际失效",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-08",
+  "triage_owner": "audit-model",
+  "title": "单候选没有同后端重试/退避，429 或超时一次即 human_review；注释却说重试策略归调度器",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-09",
+  "triage_owner": "audit-model",
+  "title": "缓存 client 被并发共享，每调在对象上改 max_tokens/reasoning_effort 导致串限",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-10",
+  "triage_owner": "audit-model",
+  "title": "require_key=True 只作用于 registry 分支，include_llm_settings=True 会塞入无 key 的 settings 后端",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-11",
+  "triage_owner": "audit-model",
+  "title": "台账哈希链无密钥、无外部锚点：删尾/整链重算后 verify_ledger 仍报 ok",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-12",
+  "triage_owner": "audit-model",
+  "title": "r883 仍存在：默认 ledger 在 QA 目录且未 gitignore，落 text_preview 与绝对路径；账本异常错误未擦 key",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MD-13",
+  "triage_owner": "audit-model",
+  "title": "_is_local_url 用 host.startswith('127.')：127.evil.example 被判本机 -> backend_from_llm_settings 造 LocalBackend -> local_only 选中",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MR-02",
+  "triage_owner": "audit-model",
+  "title": "CallBudget.begin_call 不预留预估 token、无锁：并发/流水两次 begin 就能批过 120/100",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MR-03",
+  "triage_owner": "audit-model",
+  "title": "失败回执里 per_call_token_cap_exceeded=True，但统计计数器不增加",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MR-04",
+  "triage_owner": "audit-model",
+  "title": "熔断没有冷却/半开：打开后只能手动 reset_circuit()；实现报告称有冷却",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-MR-05",
+  "triage_owner": "audit-model",
+  "title": "record_success/failure/timeout 不校验是否经过 begin_call，可 0 准入成功、同一准入回执两次",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-model",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-PF-04",
+  "triage_owner": "audit-profiles",
+  "title": "仅补写默认端口 :443 被误判为换源站：旧 Key 被清空并停用，.bak 中旧 Key 也被抹掉",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-profiles",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-PF-05",
+  "triage_owner": "audit-profiles",
+  "title": "首次迁移失败也写空档案文件，修好旧配置后永不自动重试",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-profiles",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-PF-06",
+  "triage_owner": "audit-profiles",
+  "title": "统筹调度 AI / orchestrator 用途只存不用，全生产代码无消费者（UI 已明示暂无消费端）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "handoff"
+   },
+   {
+    "owner": "audit-profiles",
+    "status": "handoff"
+   },
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-PF-07",
+  "triage_owner": "audit-profiles",
+  "title": "add_user_model(registry=[...]) 不修改调用方列表也不落盘，返回成功却静默丢注册",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-profiles",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-PF-08",
+  "triage_owner": "audit-profiles",
+  "title": "check_health 只擦 detail，恶意 /models 把 Key 回显成模型 id 时进入 endpoint_models / last_health",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-profiles",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-PF-09",
+  "triage_owner": "audit-profiles",
+  "title": "r883 仍存在：save_registry 固定 .tmp 且无锁；并发 add_user_model 丢注册/报 PermissionError",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-profiles",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-PF-10",
+  "triage_owner": "audit-profiles",
+  "title": "r883 仍存在：_models_url 不处理 query/fragment，带参数 baseURL 拼出错误健康检查 URL",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-profiles",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "ORCH-02",
+  "triage_owner": "audit-review",
+  "title": "evidence_reused 的 bool() 把字符串 \"false\" 当 True，连续风险帧永不累计、告警链静默失效",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "ORCH-03",
+  "triage_owner": "audit-review",
+  "title": "同一 frame_id/同一 timestamp 的重放被计成连续两帧，单次观察可凑满 debounce 出告警候选",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "ORCH-04",
+  "triage_owner": "audit-review",
+  "title": "损坏 ledger 头时 head_hash 返回全零 GENESIS 而 verify() 返回 None，外部锚点得到合法空账本假象",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "ORCH-05",
+  "triage_owner": "audit-review",
+  "title": "camera_id/track_id 用 :: 裸拼 key，跨相机轨道可碰撞共享 heat/debounce",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "SO-02",
+  "triage_owner": "audit-review",
+  "title": "独立性口径冲突：裸 True 可当独立验证，与文件顶部“必须显式 dict 声明”相反",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "SO-03",
+  "triage_owner": "audit-review",
+  "title": "第二意见引擎无任何生产调用方/开关入口：默认关闭实际无处可开",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "HR-01",
+  "triage_owner": "audit-review",
+  "title": "一次 undo 写入的 undo 行成为 latest，阻止对仍生效的先前复核继续 undo",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "HR-02",
+  "triage_owner": "audit-review",
+  "title": "auto_evolve=False 时 submit/resolve 仍关闭 shadow queue，undo 却被 if self.auto_evolve 跳过队列恢复",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R883-P2-6",
+  "triage_owner": "audit-review",
+  "title": "「待复核」三套口径仍不一致（list_pending、/api/events queue_count、summary.pending_review）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R883-P3-11",
+  "triage_owner": "audit-review",
+  "title": "_next_ledger_index() 仍在锁外预测 review mirror 的 index 并写入 shadow queue，并发 review 会偏",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R883-P2-12",
+  "triage_owner": "audit-review",
+  "title": "自动 case/草案写路径无锁非原子；并发复核或反馈可丢 case 或撞版本号",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-feedback",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-review",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-03",
+  "triage_owner": "audit-rules",
+  "title": "OCR 已读到可读标签文本，label_precheck 说 missing 时仍 confirmed，OCR 反证被覆盖丢弃",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-04",
+  "triage_owner": "audit-rules",
+  "title": "显式 distance_verified=False 被可信 source 覆盖，距离未验证仍确认 high",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-05",
+  "triage_owner": "audit-rules",
+  "title": "自相矛盾的事实被判 rejected（排除）而非 uncertain，踩自己声明的契约",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-06",
+  "triage_owner": "audit-rules",
+  "title": "孤立预检升格只取 group[0]，同容器后续行丢失；与正常挂接路径结论不一致",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-07",
+  "triage_owner": "audit-rules",
+  "title": "RULE_CARDS 的触发/排除文案与实现及测试相反（实验服缺失豁免、仅护目镜缺失降级）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-08",
+  "triage_owner": "audit-rules",
+  "title": "障碍物候选对象只查 id/kind/evidence，忽略 name/observation，通用 kind 时被直接 rejected",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-09",
+  "triage_owner": "audit-rules",
+  "title": "arbitrate_findings 在默认主流程没有输入：perception 从不带 arbitration，双源裁决代码实际不执行",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-pipeline",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-rules",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RULES-10",
+  "triage_owner": "audit-rules",
+  "title": "ppe_checks 与 ppe_precheck.people 同时出现时同一人被评估两次，重复 finding 且位置编号错",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-POLICY-03",
+  "triage_owner": "audit-rules",
+  "title": "用户确认的 7 类风险口径 profile 没有产品入口，也不进入默认 pipeline：改了主分析完全不变",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-POLICY-04",
+  "triage_owner": "audit-rules",
+  "title": "save_policy / CLI --out 直接 write_text 非原子覆盖，崩溃可留下半截 profile，也没有覆盖保护",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-POLICY-05",
+  "triage_owner": "audit-rules",
+  "title": "用户覆盖参数后 param_sources/default_assumption_notes 不更新，溯源仍称“default_assumption”",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-rules",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-04",
+  "triage_owner": "audit-runtime",
+  "title": "_latencies deque 在锁外迭代 → RuntimeError，worker 线程可无声死亡",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-05",
+  "triage_owner": "audit-runtime",
+  "title": "max_frames 会先多取一帧：实时 iterator 到限后仍阻塞等下一帧",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-06",
+  "triage_owner": "audit-runtime",
+  "title": "FrameJob.from_any 的两元组 (t, path) 全部 frame_no=0，后续帧被当重复丢弃",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-07",
+  "triage_owner": "audit-runtime",
+  "title": "summary.dropped 只算 buffer，stop 清掉的 queue 丢帧不计入；对账缺 9 帧却显示 dropped=0",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-08",
+  "triage_owner": "audit-runtime",
+  "title": "同一 JobRuntime 二次 run() 静默返回上一轮 frames，账目混在一起",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-09",
+  "triage_owner": "audit-runtime",
+  "title": "连续流内存无界：_emitted、_result_times、_seen 全量保留",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-10",
+  "triage_owner": "audit-runtime",
+  "title": "on_progress 里调 stop() → close() join 当前线程抛 RuntimeError，被吞掉",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-RT-11",
+  "triage_owner": "audit-runtime",
+  "title": "on_progress 可在多个 worker 线程并发调用，回调无串行化；快照可乱序",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-ST-02",
+  "triage_owner": "audit-runtime",
+  "title": "event_sink 队列 queue.Queue() 无上限：sink 慢时内存无界增长，仅有深度统计",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-ST-03",
+  "triage_owner": "audit-runtime",
+  "title": "异步慢任务乱序到达时，去重事件的 last_seen_at 可倒退",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-ST-04",
+  "triage_owner": "audit-runtime",
+  "title": "源 URL 打不开时把含 user:password@ 的 RTSP URL 原样写入 source_error/degradations，stats() 可读",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-runtime",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S1-01",
+  "triage_owner": "audit-server-4",
+  "title": "validate_llm_base_url 仅字面量判断，私网/回环可绕过（r883 P2-15 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S1-02",
+  "triage_owner": "audit-server-4",
+  "title": "_pending_review_count 与 EventStore 复核队列口径仍不一致（r883 P2-8 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S1-03",
+  "triage_owner": "audit-server-4",
+  "title": "_sanitize_note 漏打码中文紧邻的盘符路径与 UNC 路径",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S1-04",
+  "triage_owner": "audit-server-4",
+  "title": "config 不可读时用户模型仍可编辑（can_toggle=True），点击必然 409",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S1-05",
+  "triage_owner": "audit-server-4",
+  "title": "「我的模型」未按 runtime 规则过滤 capabilities / fusion_source，纯文本模型被当成融合源",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S1-06",
+  "triage_owner": "audit-server-4",
+  "title": "registry 用户模型的 kind 被改成 \"user\"、status 另算，可用性与 runtime 相反",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S1-07",
+  "triage_owner": "audit-server-4",
+  "title": "事件入库失败只在内存响应里，报告写盘后再塞 event_error；仅启动时 sync，重启前不自愈（r883 P2-14 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-02",
+  "triage_owner": "audit-server-4",
+  "title": "registry 的 excluded 用户模型在融合页仍显示可启用、可调权，写接口也真的修改它，但运行时永远跳过",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-03",
+  "triage_owner": "audit-server-4",
+  "title": "/api/fusion_sources 把 registry 中运行时不会加载的用户模型也算作已启用，counts.enabled 可高于实际融合来源",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-04",
+  "triage_owner": "audit-server-4",
+  "title": "当前设置模型用子串匹配去重 registry/用户模型：把名字更长的另一个模型误当成“当前设置”，当前模型不会登记进融合",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-05",
+  "triage_owner": "audit-server-4",
+  "title": "多步回滚历史在切换 fusion_sources / model_registry 目标时被静默丢弃，之前的改动再也无法从接口回滚",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-06",
+  "triage_owner": "audit-server-4",
+  "title": "环境变量和本地配置里都已有 Key 时，仅勾选“允许此页配置覆盖环境变量”仍强制重新输入 Key",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-07",
+  "triage_owner": "audit-server-4",
+  "title": "仅由环境变量提供的“当前设置”模型被合成为 enabled 的来源并计入 counts.enabled，但尚未持久化，运行时也不会加载它",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-08",
+  "triage_owner": "audit-server-4",
+  "title": "融合页免责声明写死“当前 config 默认启用 kimi_vlm”，kimi_in_default_fusion 也只跟探索性实验配方而不是实际配置，停用 Kimi 后仍显示启用",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-09",
+  "triage_owner": "audit-server-4",
+  "title": "换模型保存设置时内部把 fusion 配置写了两次，.bak 被后一次写前快照覆盖成中间态：旧模型和新模型同时 enabled；手工按 .bak 恢复会双重计权",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-10",
+  "triage_owner": "audit-server-4",
+  "title": "registry 用户模型同时有旧 weight 字段时，页面显示和历史权重读 weight_for_fusion，运行时优先读 weight：页面调权后运行时权重不变",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-11",
+  "triage_owner": "audit-server-4",
+  "title": "/api/settings/test 仍裸用 urllib.request.urlopen：不按内网直连策略绕代理，且跨源 302 可能把 API Key 带到新 host",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-12",
+  "triage_owner": "audit-server-4",
+  "title": "/api/twin 对非对象 JSON（如数组）直接 data.get，抛 AttributeError 返回 500 而不是 400",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "S2-13",
+  "triage_owner": "audit-server-4",
+  "title": "Host/Origin 防护仍接受 Origin: null，且 prompt_templates/copy 仍允许无 JSON 体的简单 POST（r883 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-03",
+  "triage_owner": "audit-server-4",
+  "title": "/api/alerts?limit=200 实际最多只返回 50 条；limit=0 反而返回 1 条",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-04",
+  "triage_owner": "audit-server-4",
+  "title": "网关“真实调度候选”预览忽略调度停用与尝试预算，fallback_chain 还列出不会被调用的候选",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-05",
+  "triage_owner": "audit-server-4",
+  "title": "YOLO 纠错台账并发保存丢记录（30 线程只剩 2 条）——r883 P3-10 仍存在",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-06",
+  "triage_owner": "audit-server-4",
+  "title": "/api/inventory 的 aliases 含非字符串时抛 AttributeError，被当成 500 服务器错误",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-07",
+  "triage_owner": "audit-server-4",
+  "title": "通用/专用“待复核队列”仍是两套成员口径；加一个筛选反而会多出非待办事件（r883 P2-6 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-08",
+  "triage_owner": "audit-server-4",
+  "title": "专用复核队列把“本页条数”当总数：超过 200 条永远显示 200，且没有分页/加载更多",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-09",
+  "triage_owner": "audit-server-4",
+  "title": "/api/evidence/verify 的“去路径”清洗只删 key 不清值，错误 detail 可带回本机绝对路径",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S3-10",
+  "triage_owner": "audit-server-4",
+  "title": "非法 camera_id 被静默换成“本次上传独立 scope”，同一摄像头的连续帧防抖悄悄失效",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-03",
+  "triage_owner": "audit-server-4",
+  "title": "共享单例 CostTracker 的 execution bucket 被并发 start_execution 重置，花费串账",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-04",
+  "triage_owner": "audit-server-4",
+  "title": "视频/评测 job 响应泄漏本机绝对路径（只剥了 frame_path）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-05",
+  "triage_owner": "audit-server-4",
+  "title": "监控流「抓一帧」固定文件名：第二次抓取覆盖第一次，frame_url 永远相同",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-06",
+  "triage_owner": "audit-server-4",
+  "title": "/api/stream/snapshot 对非法 URL 回 500，而 probe 回 200、start 回 202 异步报错",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-07",
+  "triage_owner": "audit-server-4",
+  "title": "4 个 POST 端点不校验 JSON 顶层是 dict：传数组 → AttributeError 500",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-08",
+  "triage_owner": "audit-server-4",
+  "title": "视频/流/评测产物无任何留存上限或清理：内存 prune 不删盘，坏上传也永久落盘",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-09",
+  "triage_owner": "audit-server-4",
+  "title": "历史索引 history_r893.jsonl 只写没读；三类 job 只存内存，重启后全部 404",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-10",
+  "triage_owner": "audit-server-4",
+  "title": "PDF 缓存只按 report mtime + 原路径原地写：模板/图片变了仍给旧 PDF，失败/并发可留下坏文件",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-11",
+  "triage_owner": "audit-server-4",
+  "title": "监控流「停止」在采集阶段完全无效，最多要等 36 秒；接口却先回 ok",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-12",
+  "triage_owner": "audit-video",
+  "title": "PDF「待人工复核」仍用 needs_review，不用 pending_review",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-13",
+  "triage_owner": "audit-video",
+  "title": "时间线只按数组相邻判断连续，丢帧/时间跳变仍合并成持续风险",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-14",
+  "triage_owner": "audit-video",
+  "title": "_box_to_percent 以 max<=1.5 猜归一化：小图左上角像素框被画成全图",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-15",
+  "triage_owner": "audit-video",
+  "title": "PDF 的 resolve_report_image 仍接受报告里任意绝对路径图片并嵌入",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "R896-S4-16",
+  "triage_owner": "audit-video",
+  "title": "generate_pdf 先 unlink 旧 PDF，失败会丢上一份；盖章临时名固定",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-02",
+  "triage_owner": "audit-video",
+  "title": "只有用户名（无冒号）的 userinfo token 完全不脱敏；to_dict() 还返回原始 username",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-03",
+  "triage_owner": "audit-video",
+  "title": "grab_frames 先开 capture、后建目录；mkdir 失败时 capture 永不 release",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-04",
+  "triage_owner": "audit-video",
+  "title": "grab_frames(prefix=...) 不净化，../ 前缀可把帧写到 out_dir 外（CLI 暴露 --prefix）",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-05",
+  "triage_owner": "audit-video",
+  "title": "ffprobe 可读但 cv2 抽不到帧时 error 为空，前端只显示「请求失败（HTTP 200）」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-06",
+  "triage_owner": "audit-video",
+  "title": "video_tracking 在引擎构造 / probe / reset 抛错时泄漏已打开的 VideoCapture",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-07",
+  "triage_owner": "audit-video",
+  "title": "离线视频分析没有取消 / 停止 / 总超时；线程池必须等全部帧跑完",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-08",
+  "triage_owner": "audit-video",
+  "title": "PDF 默认只列 8 条发现、6 条建议，截断无任何提示",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-09",
+  "triage_owner": "audit-video",
+  "title": "analyze_video(fps=0) 在参数校验前先 1.0 / fps -> ZeroDivisionError",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-10",
+  "triage_owner": "audit-video",
+  "title": "容器 native_fps=0 时把帧序号当秒：逐帧取 120 帧却标成 0–119 秒",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-11",
+  "triage_owner": "audit-video",
+  "title": "measured_fps 用未取整 wall 算、wall_s 只留 3 位；快 mock 下两字段对不上且测试偶发失败",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-12",
+  "triage_owner": "audit-video",
+  "title": "grab_frames(max_seconds=...) 不是硬上限：read() 可阻塞到 read_timeout，期间不检查 deadline",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-13",
+  "triage_owner": "audit-video",
+  "title": "时间线只按列表相邻判断连续；丢帧/时间跳变仍合并成持续风险（r883 P2-13 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-14",
+  "triage_owner": "audit-video",
+  "title": "PDF「待人工复核」仍用 needs_review，未用 pending_review（r883 P2-7 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-15",
+  "triage_owner": "audit-video",
+  "title": "_box_to_percent 仍以 max<=1.5 猜归一化；小图/退化像素框被画成全图（r883 P3-4 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-16",
+  "triage_owner": "audit-video",
+  "title": "resolve_report_image 仍接受报告里任意绝对路径图片并嵌入（r883 P3-5 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-17",
+  "triage_owner": "audit-video",
+  "title": "generate_pdf 仍先 unlink 旧 PDF 再打印；盖章临时名仍固定（r883 P3-6 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-18",
+  "triage_owner": "audit-video",
+  "title": "帧目录默认按 stem / 秒级时间戳共用并 cleanup，同名/并发互删互覆盖（r883 P3-13 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "VID-19",
+  "triage_owner": "audit-video",
+  "title": "probe/pull_once 的「不抛异常」契约被畸形 URL / 非正超时打破；snapshot 最终 500",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-video",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-03",
+  "triage_owner": "audit-ui-1",
+  "title": "上传入口未在素材旁说明素材会发给哪个云端服务商",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-04",
+  "triage_owner": "audit-ui-1",
+  "title": "纠错表单允许「实际正常（误报）」+「高风险」等自相矛盾组合并原样入库",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-05",
+  "triage_owner": "audit-ui-1",
+  "title": "纠错说明无 maxlength=500，服务端会拒绝但前端不提示长度",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-06",
+  "triage_owner": "audit-ui-1",
+  "title": "纠错人没有可见输入框，填完说明后才被 window.prompt() 拦一道",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-07",
+  "triage_owner": "audit-ui-1",
+  "title": "默认「只看待复核队列」与状态筛选互斥；「处理待复核」按钮不清旧筛选",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-08",
+  "triage_owner": "audit-ui-1",
+  "title": "顶栏面包屑在 390px 折成两行、320px 一字一行并溢出 55px 顶栏",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-09",
+  "triage_owner": "audit-ui-1",
+  "title": "11 个表单控件没有程序化可访问名称（label 未 for、也未包裹）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-10",
+  "triage_owner": "audit-ui-1",
+  "title": "页脚/分组标题/placeholder 小字对比度 3.89 / 3.57 / 3.13，低于 4.5",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-11",
+  "triage_owner": "audit-ui-1",
+  "title": "role=tablist 下直接放非 tab 的分组标题与 .nav-bottom 包裹层",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-12",
+  "triage_owner": "audit-ui-1",
+  "title": "试剂登记与纠错反馈的结果区没有 aria-live，读屏用户听不到成功/失败",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-13",
+  "triage_owner": "audit-ui-1",
+  "title": "监控流 URL 用 text 输入框且 placeholder 明示 user:pass@，明文密码停留在页面",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-14",
+  "triage_owner": "audit-ui-1",
+  "title": "首屏「当前 .env 模型 GLM-4V-Flash bbox 0.0000」等准确率是写死的，不会随配置更新",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-15",
+  "triage_owner": "audit-ui-1",
+  "title": "同一设置页对「统筹调度 AI」一次说可用、一次说没有消费端",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-16",
+  "triage_owner": "audit-ui-1",
+  "title": "「模型评测」默认基准仍是已宣告作废的旧 GT 439，与 852 框准确率表不可比",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI1-17",
+  "triage_owner": "audit-ui-1",
+  "title": "没有跳转到主内容的 skip link，键盘用户每次要穿过 12 个导航 tab",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-02",
+  "triage_owner": "audit-ui-1",
+  "title": "融合开关/调权/回滚后网关摘要不刷新，同弹窗两个「已启用 N 路」/权重合计自相矛盾",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-03",
+  "triage_owner": "audit-ui-1",
+  "title": "保存设置成功但 fusion_user_model 持久化失败被吞，仍提示「设置已保存」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-04",
+  "triage_owner": "audit-ui-1",
+  "title": "设置表单无脏保护：切 tab 重新拉设置/迟到的 GET 回填会清掉已输入的 API Key 与模型",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-05",
+  "triage_owner": "audit-ui-1",
+  "title": "AI 透明快照加载失败仍显示旧快照且不提示；无并发序号；指引卡一直「正在检测」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-06",
+  "triage_owner": "audit-ui-1",
+  "title": "融合写操作忽略 audit_error，界面仍宣称每次改动都记审计",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-07",
+  "triage_owner": "audit-ui-1",
+  "title": "权重保存/展示按 2 位小数，服务端按 4 位存：0.333 实际存 0.333 却显示 0.33",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-08",
+  "triage_owner": "audit-ui-1",
+  "title": "开关值未变（changed=[]/applied=false）时仍提示「已写入…写前已备份」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-09",
+  "triage_owner": "audit-ui-1",
+  "title": "没有「清除已保存 API Key」入口：留空=保留，撤销凭据只能手改 config",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-10",
+  "triage_owner": "audit-ui-1",
+  "title": "loadModelRef 清空 fusionDraft：点刷新/重开弹窗会静默丢未保存的权重输入",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI2-11",
+  "triage_owner": "audit-ui-1",
+  "title": "测试连接/保存设置只禁用被点的按钮，两请求可并发、提示互相覆盖",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-05",
+  "triage_owner": "audit-ui-1",
+  "title": "runTwin 没有请求序号/报告绑定，也无防重：旧报告的推演结果可以写进新报告的 twinBox，连点会重复请求",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-06",
+  "triage_owner": "audit-ui-1",
+  "title": "「确认并应用这条纠错」失败时，整张待确认卡被错误横幅替换，批准入口消失且无法原地重试",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-07",
+  "triage_owner": "audit-ui-1",
+  "title": "待确认的 YOLO 纠错只在内存 state.bboxCorrection；切走 bbox tab 再回就清空，后端有 pending 列表但 UI 从不读取，无法再批准",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-08",
+  "triage_owner": "audit-ui-1",
+  "title": "列表「一键复核」与详情表单复核没有共享互斥，同一事件可同时在两条路径 POST，乱序响应把详情写回旧状态",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-09",
+  "triage_owner": "audit-ui-1",
+  "title": "openEvent 的响应还要求事件仍在当前筛选结果中，否则静默丢弃；打开失败也只写到列表顶部的 eventSummary",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-10",
+  "triage_owner": "audit-ui-1",
+  "title": "413 的专用人话错误映射是死代码：api() 对 413 抛的 Error 不带 status，最终落到「系统内部出错」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-11",
+  "triage_owner": "audit-ui-1",
+  "title": "「三步开始」的折叠状态在已接入→未接入(或离线)时卡住：折叠着、展开按钮又被 hidden，三步与操作按钮再也展开不了",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-12",
+  "triage_owner": "audit-ui-1",
+  "title": "试剂登记成功后只清「名称/备注」，别名、存放位置、危害类别、形态、登记人全留着；登记下一条时会把上一条的别名/柜位一起提交",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-13",
+  "triage_owner": "audit-ui-1",
+  "title": "切换「服务商」下拉会无提示覆盖用户手填的 base_url / 模型名 / 图片格式",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-14",
+  "triage_owner": "audit-ui-1",
+  "title": "提示词模板编辑器的未保存内容会被「新建我的模板/编辑/复制」直接覆盖，关闭弹窗(Esc)无未保存提示",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-15",
+  "triage_owner": "audit-ui-1",
+  "title": "/api/analyze 没有超时、AbortController 或取消按钮；请求挂住时 runBtn 永久 disabled 且整个输入区 inert，只能刷新",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-16",
+  "triage_owner": "audit-ui-1",
+  "title": "事件列表无分页/加载更多，只拿后端默认 limit=200；超过 200 条后旧事件不可达且计数被截断不提示",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-18",
+  "triage_owner": "audit-ui-1",
+  "title": "loadInventory 失败时只换列表文案，不清 invWarnings，旧相容性提醒留在「登记表读取失败」下面",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI3-19",
+  "triage_owner": "audit-ui-1",
+  "title": "YOLO 纠错提交/批准的响应没有帧/报告序号保护，切帧后旧帧的「待确认」卡仍会显示（且卡片不标帧名）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-04",
+  "triage_owner": "audit-ui-1",
+  "title": "setInterval 轮询没有在途/代次保护，慢响应可把已完成界面回退或覆盖任务指针",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-05",
+  "triage_owner": "audit-ui-1",
+  "title": "编辑一个已停用的模型档案并保存，会静默重新启用它",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-06",
+  "triage_owner": "audit-ui-1",
+  "title": "编辑档案时把 protocol 选回「auto」保存不会生效（该选项是死控件）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-07",
+  "triage_owner": "audit-ui-1",
+  "title": "「我的分析记录」固定只取 50 条且无分页/加载更多，却把返回条数写成「共 N 条」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-08",
+  "triage_owner": "audit-ui-1",
+  "title": "视频分析失败后，等待区仍停在「正在分析素材 / 分析结束后会自动显示结果」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-09",
+  "triage_owner": "audit-ui-1",
+  "title": "离线演示的「下载 PDF」仍可点，但打开的是不存在的后端 API",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-10",
+  "triage_owner": "audit-ui-1",
+  "title": "离线模式下面板 loader 的离线分支成了死代码：档案/评测/监控流/记录一直显示「正在读取…」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-11",
+  "triage_owner": "audit-ui-1",
+  "title": "点了「停止采集」后，进度标题变成「—」：没有处理 server 的 stopping 状态",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-12",
+  "triage_owner": "audit-ui-1",
+  "title": "refreshVersions 吞掉错误/不查 res.ok，失败时版本页把「未过闸门·不可晋升」当成事实显示",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-13",
+  "triage_owner": "audit-ui-1",
+  "title": "服务端 Markdown 下载失败时静默退化为前端简化版，用户不知道报告少了执行过程/工具证据",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-14",
+  "triage_owner": "audit-ui-1",
+  "title": "花费汇总失败被完全吞掉，顶栏花费药丸长期停留在旧值或「—」，15 秒轮询永不报错",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-15",
+  "triage_owner": "audit-ui-1",
+  "title": "评测基准配置读取失败后仍可勾确认并开跑：modelsLoaded=false 被当作「可用」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-16",
+  "triage_owner": "audit-ui-1",
+  "title": "「保存并测试连接」分支把保存警告（含旧 Key 被清除/档案被停用）丢掉了",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-20",
+  "triage_owner": "audit-ui-1",
+  "title": "花费药丸把 0 和小钱显示成六位小数（本次 est. $0.000000）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-21",
+  "triage_owner": "audit-ui-1",
+  "title": "评测完成（done）后标题仍写「评测运行中」，只有小字进度加「（完成）」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-22",
+  "triage_owner": "audit-ui-1",
+  "title": "新档案表单：预设不填名称；校验红条「请填写名称。」出现在卡片顶部、离名称框很远且换预设后不消失",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "UI4-23",
+  "triage_owner": "audit-ui-1",
+  "title": "analyze 响应中的 event_error / markdown_warning 从未在 UI 显示：事件入库失败变成「成功报告」",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-ui-1",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-11",
+  "triage_owner": "audit-w3-eval",
+  "title": "外部一致性实验的“逐模型预测分布”用全部成功调用计数，不按主结果的 complete-case ids 过滤，分母与 n_images 不一致",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-12",
+  "triage_owner": "audit-w3-eval",
+  "title": "evaluate 的 --names 不校验数量/唯一性：同名实验（或同为 reports 的目录）在 out-json 里互相覆盖",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-13",
+  "triage_owner": "audit-w3-eval",
+  "title": "TOOL_MANIFEST 明说“没有 reason 的申请会被视为无效”，execute_all 却照常执行并 ok=True，只悄悄写 reason_missing",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-14",
+  "triage_owner": "audit-w3-eval",
+  "title": "read_text 的 min_score 只在第一次创建 OCR 引擎时生效，后续请求换阈值被静默忽略",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-15",
+  "triage_owner": "audit-w3-eval",
+  "title": "crop_region 对带 alpha 的 PNG 截图必崩：RGBA region 直接 save 成 JPEG",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-16",
+  "triage_owner": "audit-w3-eval",
+  "title": "toolkit 的通用 COCO 回退权重硬编码 D:\\XHHinfo\\relate-sandbox 绝对路径，换机/换目录必然回退失败",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-17",
+  "triage_owner": "audit-w3-eval",
+  "title": "execute_all 对单轮第 5 个及以后请求直接切片丢弃，既不执行也不反馈",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-18",
+  "triage_owner": "audit-w3-eval",
+  "title": "lab_yolo 专家路由路径完全不应用 HardOverrideMap，人工硬覆盖只在单模型路径生效",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-19",
+  "triage_owner": "audit-w3-eval",
+  "title": "低置信度复核队列只追加且到 1MB 就永久拒写，没有轮转/出队/去重；CLI 只能读，队列会变成废纸",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-20",
+  "triage_owner": "audit-w3-eval",
+  "title": "专家路由在本 checkout 没有权重且所有分支 eager 加载：一个分支缺失会拖垮整个路由；回退后 _error 仍保留",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-21",
+  "triage_owner": "audit-w3-eval",
+  "title": "nms=False 不只关去重，还提前 return 一并跳过 generic vessel 抑制",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-22",
+  "triage_owner": "audit-w3-eval",
+  "title": "Qwen3VLAdapter 构造 LLM 时丢弃 settings.provider，自定义 Anthropic 兼容代理会走错 OpenAI 协议",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-23",
+  "triage_owner": "audit-w3-eval",
+  "title": "“统一多模型适配层”实际只有 Qwen 可用；其余 6 个注册适配器只是假设后端有模块级 predict 的骨架",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-24",
+  "triage_owner": "audit-w3-eval",
+  "title": "calibration 把 abstain 标签当风险正例，而 evaluate 明确排除；两套评测口径不一致",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-25",
+  "triage_owner": "audit-w3-eval",
+  "title": "McNemar / paired_bootstrap 遇到不同长度输入静默截断到较短者，不报错也不按样本 ID 对齐",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-26",
+  "triage_owner": "audit-w3-eval",
+  "title": "calibration._load_run 静默吞掉损坏报告，并让 normalize 后的重名 sample_id 后写覆盖",
+  "final": "already_fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "already_fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-27",
+  "triage_owner": "audit-w3-eval",
+  "title": "external_agreement CLI 不校验 --models/--limit：空 models 可产出全 NaN 报告并写出非法 JSON，负 limit 直接 traceback",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EV-28",
+  "triage_owner": "audit-w3-eval",
+  "title": "置信门对非 Mapping 的 violations/class_check 单元直接当空，畸形 guard 可得 clean no_candidate（与 fail-closed 声明相反）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-eval",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EXP-06",
+  "triage_owner": "audit-w3-exp",
+  "title": "record_correction 不更新 manifest.json：每次纠错后 manifest 的 sha256/条数/built_at 全部过期，summary() 仍显示旧数据",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-exp",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EXP-07",
+  "triage_owner": "audit-w3-exp",
+  "title": "stratified_limit 不保证数量：--limit 1~5 实际返回 6 条，limit=16/20 返回 15/19 条",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-exp",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EXP-08",
+  "triage_owner": "audit-w3-exp",
+  "title": "experience_eval.render_markdown 写死「分母恒为 43」「全部 6 类」「43 张图里多对 2 张」：--limit 报告的分母和统计说明是错的",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-exp",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EXP-09",
+  "triage_owner": "audit-w3-exp",
+  "title": "evolution_v2._macro_f1 把 RISK_TYPES 写死成 5 类（漏掉白名单里的 packaging_damage/container_bulging）且不排除失败报告：与 evaluate_run 的 Macro-F1 口径不同",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-exp",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EXP-10",
+  "triage_owner": "audit-w3-exp",
+  "title": "few-shot 的配对 bootstrap 先丢掉所有失败行再算 CI/verdict，和表格 accuracy（失败算错）不是同一个统计量",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-exp",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EXP-11",
+  "triage_owner": "audit-w3-exp",
+  "title": "experience_eval._verdict 的显著性闸门只看 accuracy CI：McNemar 显著仍写「噪声内」，且漏报恶化在 CI 跨 0 时根本走不到安全优先分支",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-exp",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-EXP-12",
+  "triage_owner": "audit-w3-exp",
+  "title": "build_correction_records 文档承诺的 image_available 字段从未输出，纠错集也没有图片路径，下游无法筛掉无图旧记录",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-exp",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-11",
+  "triage_owner": "audit-w3-lab",
+  "title": "merge_frame_states 只按 phase 聚合：同帧两个 Homo 容器被并成一个，frames_seen=2 但 source_images 只有 1 个",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-12",
+  "triage_owner": "audit-w3-lab",
+  "title": "KnowledgeBase.ensure_built 只监控 6 个来源中的 3 个，规则/dev 标注/视觉模型更新后继续读旧库",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-13",
+  "triage_owner": "audit-w3-lab",
+  "title": "ppe_zoom 模块文档写「默认 true」，enabled() 实际默认关闭：操作者放任配置时头部复核根本不跑",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-14",
+  "triage_owner": "audit-w3-lab",
+  "title": "chemical_phase 的 available 只看权重文件是否存在；加载/推理错误被吞成 []，报告仍写 chemical_phase_recognition=true",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-15",
+  "triage_owner": "audit-w3-lab",
+  "title": "PPE 豁免函数接受 policy 参数但从不读取：传入自定义 policy 或改 JSON 都不影响豁免行为",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-16",
+  "triage_owner": "audit-w3-lab",
+  "title": "visual_risk_types 对空列表/全非法配置静默回退到全部 7 个视觉类型：想关掉反而全开",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-17",
+  "triage_owner": "audit-w3-lab",
+  "title": "跟踪事件「进入限制区域/区域停留」被统一映射成 spill_or_obstruction，用户看到的风险名会是「洒漏或通道阻塞」",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-18",
+  "triage_owner": "audit-w3-lab",
+  "title": "头部裁剪图落在共享固定临时目录且从不清理：人脸图长期残留、同名 stem 互相覆盖",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-LAB-19",
+  "triage_owner": "audit-w3-lab",
+  "title": "prelabel_clean 只对 person 放宽，不按文档放宽 lab coat；满框白大褂仍被 0.55 面积上限丢掉",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-lab",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-05",
+  "triage_owner": "audit-w3-misc",
+  "title": "_NEGATIVE_RE 的单字「无/非」任意位置命中：「通风橱1，无异常」→ unknown",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-06",
+  "triage_owner": "audit-w3-misc",
+  "title": "中文数字解析 _chinese_number 对「十十号/二十十号」抛 KeyError，normalize_location 直接崩",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-07",
+  "triage_owner": "audit-w3-misc",
+  "title": "精确匹配按 id→name→alias 三索引依次短路，同名跨索引冲突不判 ambiguous",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-08",
+  "triage_owner": "audit-w3-misc",
+  "title": "post_arbitration 只有一个槽：多步后处理互相覆盖，早一步的 source/before/after 丢失，审计链断",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-09",
+  "triage_owner": "audit-w3-misc",
+  "title": "match_rule 只返回第一个命中规则，apply_rules 再按 enabled 过滤 → 启 R4/R5 时被未启用的 R1/R3 抢先遮住，永不生效",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-10",
+  "triage_owner": "audit-w3-misc",
+  "title": "apply_rules 非幂等：同一 finding 再过一遍会重复追加同一条 uncertainty 并重复计数",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-11",
+  "triage_owner": "audit-w3-misc",
+  "title": "setdefault('bbox_xyxy') 保留已有的空/非法 bbox_xyxy，回填后两字段不一致",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-12",
+  "triage_owner": "audit-w3-misc",
+  "title": "文档承诺支持 ppe_checks/spills/obstructions，代码只读 facts.items",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-13",
+  "triage_owner": "audit-w3-misc",
+  "title": "evidence_geometry 无生产调用者，只在离线 dry-run 里生效",
+  "final": "wontfix",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "wontfix"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-14",
+  "triage_owner": "audit-w3-misc",
+  "title": "facts 重复 instance_id 时静默取第一条，可能错配框",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-15",
+  "triage_owner": "audit-w3-misc",
+  "title": "EMPTY_STORE 浅拷贝共享 items 列表：一次删表后的 upsert 会污染全局并传染新登记表",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-16",
+  "triage_owner": "audit-w3-misc",
+  "title": "删除后新增会复用 item_id；更新返回值又缺 item_id",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-17",
+  "triage_owner": "audit-w3-misc",
+  "title": "load 不校验 items 元素；缺 name 的行读得进但 prompt_block 立即 KeyError",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-18",
+  "triage_owner": "audit-w3-misc",
+  "title": "可选字段用 x or old：空串清不掉 storage/hazard/notes",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-server-4",
+    "status": "fixed"
+   },
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-19",
+  "triage_owner": "audit-w3-misc",
+  "title": "文档说「别名互相包含就更新」，代码只做精确相等，重复条目录",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-20",
+  "triage_owner": "audit-w3-misc",
+  "title": "prompt_block(limit=12) 硬上限：第 13 条起登记了也没有提示词效果",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-MISC-21",
+  "triage_owner": "audit-w3-misc",
+  "title": "线程锁不跨进程：Web 请求与 CLI annotate 并发 upsert 仍会丢更新",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-misc",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-07",
+  "triage_owner": "audit-w3-shadow",
+  "title": "evaluate_forecast 对 0 报告不报错：逐类 Brier/ECE 变 NaN，risk_coverage=[]，CLI 仍 exit 0 并写非标准 JSON",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-08",
+  "triage_owner": "audit-w3-shadow",
+  "title": "训练/评估保存的 thresholds 在 RiskForecaster.forecast 中完全没用：上线预测恒用 0.9/0.85 而评估 F1 用 thresholds",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-09",
+  "triage_owner": "audit-w3-shadow",
+  "title": "RiskForecaster.from_dict 不校验 weights 长度与 feature_names 一致，坏模型能加载，直到 forecast 才 ValueError matmul",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-10",
+  "triage_owner": "audit-w3-shadow",
+  "title": "训练/评估把 labels 缺失的报告当『全正常』负样本，没有覆盖率告警或跳过",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-11",
+  "triage_owner": "audit-w3-shadow",
+  "title": "shadow 证据的 source.gate_auto_confirm_allowed 取的是 gate 的 confirmed_emitted 不变量，名实不符",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-12",
+  "triage_owner": "audit-w3-shadow",
+  "title": "帧级 auto_candidate 分支不校验 gate_frame==rule_reentry_required，与 docstring『其余不一致状态 fail-closed』矛盾",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-13",
+  "triage_owner": "audit-w3-shadow",
+  "title": "_lock 只是实例级 RLock，跨实例/进程无文件锁，并发追加会各自算同一个 next index（r883 仍存在）",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-14",
+  "triage_owner": "audit-w3-shadow",
+  "title": "orchestrator 导入失败时的降级哈希口径互相矛盾：append 用 sha(prev+record)，verify 用 sha(prev+{index,record})，所有条目必然验链失败",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-15",
+  "triage_owner": "audit-w3-shadow",
+  "title": "verify_review_bindings 吞掉 audit 读取异常：损害触发后 ever_appended 变空，缺失 mirror 被当成 legacy 不再报错",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-16",
+  "triage_owner": "audit-w3-shadow",
+  "title": "withdraw mirror 在必填字段校验前 continue，缺 event_id/review_id 的撤回记录不会被发现",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-17",
+  "triage_owner": "audit-w3-shadow",
+  "title": "模型阈值在训练集上按 F1 择优、无验证集/留出，之后又在测试集报告，指标有系统性乐观偏差",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ },
+ {
+  "id": "W3-SH-18",
+  "triage_owner": "audit-w3-shadow",
+  "title": "注释/demo 断言『混合阈值 ∪ 规则 confirmed 后 F1 不低于规则基线』不成立：并集可能只加 FP 从而降低 F1",
+  "final": "fixed",
+  "records": [
+   {
+    "owner": "audit-w3-shadow",
+    "status": "fixed"
+   }
+  ]
+ }
+]

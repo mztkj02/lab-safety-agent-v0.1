@@ -1,0 +1,23 @@
+{
+  "round": "r921",
+  "generated_at": "2026-12-22T03:14:00+08:00",
+  "baseline": "r920 left 5 gap strict xfails (EA-05, EA-06, EA-08 x2, EA-09); EA-07/EA-10 were already fixed in r920. Two additional stale xfails existed in the historical r870 proposed-patch test file.",
+  "summary": {"fixed": 4, "already_fixed": 2, "wontfix": 0, "handoff": 1},
+  "tests": {
+    "before_9_files": "98 passed, 5 xfailed in 14.53s",
+    "after_12_files": "133 passed in 15.86s (0 xfailed)",
+    "touched_modules_16_files": "193 passed in 20.52s",
+    "evidence_audit_xfail_markers_after": 0,
+    "raw": ["pytest_evidence_r911_before.txt", "pytest_evidence_r921_final.txt", "pytest_touched_modules_r921.txt"]
+  },
+  "items": [
+    {"id": "EA-05", "status": "fixed", "files": ["src/shadow_evidence_store.py", "src/human_review_loop.py"], "fix": "events.sqlite3 evidence_review_anchors table + _append_mirror anchor write + verify_review_bindings anchor coverage/hash check", "test": "test_evidence_gap_r852.py::test_g2_detects_tail_truncation_of_ledger_and_audit_together"},
+    {"id": "EA-06", "status": "fixed", "files": ["src/shadow_evidence_store.py"], "fix": "verify_review_bindings validates store_audit hash chain with verify_audit() before honoring ledger_rolled_back waivers", "test": "test_evidence_gap_r852.py::test_g2_verify_evidence_rejects_forged_audit_rollback_waiver"},
+    {"id": "EA-07", "status": "already_fixed", "files": [], "fix": "r920/W3-SH: rollback_to reads queue before mutating; re-verified only", "test": "test_evidence_gap_r852.py::test_shadow_rollback_queue_read_failure_leaves_ledger_unchanged"},
+    {"id": "EA-08", "status": "fixed", "subcases": ["alert row tamper", "alert row deletion"], "files": ["src/shadow_evidence_store.py", "src/mainpath_wiring_r884.py", "src/human_review_loop.py"], "fix": "alert_record_digest in run ledger alert_brief; verify_alert_bindings checks row existence and digest; verify_evidence merges ok", "test": "test_evidence_gap_r900.py::test_alert_record_tamper_is_detected_by_evidence_verify and ::test_deleted_alert_record_is_detected_by_evidence_verify", "handoff": "server /api/alerts still serves raw rows; wire verify_alert_bindings/verify_evidence(alert_state_dir=base) there; /api/evidence/verify already fixed via loop.verify_evidence"},
+    {"id": "EA-09", "status": "fixed", "files": ["src/shadow_evidence_store.py"], "fix": "rollback_to plans alert rewind before mutating; removes removed runs' alerts.jsonl rows and resets affected AlertDebouncer camera state/digest", "test": "test_evidence_gap_r900.py::test_evidence_rollback_also_rewinds_online_alert_state"},
+    {"id": "EA-10", "status": "already_fixed", "files": [], "fix": "r920: verify_ledger defaults recover_tail=False; re-verified only", "test": "test_evidence_gap_r900.py::test_evidence_verify_does_not_silently_recover_corrupt_ledger_tail"}
+  ],
+  "audit": {"script": "audit_r921.py", "json": "audit_r921.json", "sha256": "693158430bd369e25ad7df47acc964c0ed2d4b1fc455e2e70fb7b11670f54658", "bytes": 12854, "protected_unchanged": true},
+  "residual": ["EA-05 anchors live in the same events.sqlite3 (not an external witness) and legacy pre-r921 reviews have no anchor.", "EA-08 /api/alerts raw read still returns tampered rows until server wires the validation helper (server not edited per instruction)."]
+}

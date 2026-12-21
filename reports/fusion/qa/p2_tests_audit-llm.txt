@@ -1,0 +1,876 @@
+﻿===== RED / before fixes / tests\test_p2_llm_r896.py (initial red run) =====
+
+FFFFFF.FFFF.FFFFFFFF                                                     [100%]
+================================== FAILURES ===================================
+___________________ test_openai_error_body_never_echoes_key ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CC026964B0>
+
+    def test_openai_error_body_never_echoes_key(monkeypatch):
+        secret = "sk-llm05-openai-SECRET"
+        client = llm_mod.OpenAICompatibleVisionLLM(
+            api_key=secret, base_url="https://example.invalid/v1", model="m",
+        )
+        body = ('{"error":{"message":"Incorrect API key provided: ' + secret + '"}}').encode("utf-8")
+        _patch_http_error(monkeypatch, 401, body)
+        with pytest.raises(RuntimeError) as err:
+            client._post([{"role": "user", "content": "hi"}])
+        assert secret not in str(err.value)
+>       assert "HTTP 401" in str(err.value)
+E       AssertionError: assert 'HTTP 401' in 'API ��Ȩʧ�ܣ�401�������� GUI��ģ�����á���� API Key��'
+E        +  where 'API ��Ȩʧ�ܣ�401�������� GUI��ģ�����á���� API Key��' = str(RuntimeError('API ��Ȩʧ�ܣ�401�������� GUI��ģ�����á���� API Key��'))
+E        +    where RuntimeError('API ��Ȩʧ�ܣ�401�������� GUI��ģ�����á���� API Key��') = <ExceptionInfo RuntimeError('API ��Ȩʧ�ܣ�401�������� GUI��ģ�����á���� API Key��') tblen=2>.value
+
+tests\test_p2_llm_r896.py:73: AssertionError
+_________________ test_anthropic_error_body_never_echoes_key __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CC026947A0>
+
+    def test_anthropic_error_body_never_echoes_key(monkeypatch):
+        secret = "ant-llm05-anthropic-SECRET"
+        client = llm_mod.AnthropicVisionLLM(
+            api_key=secret, base_url="https://api.anthropic.com/v1", model="claude-x",
+        )
+        body = ('{"error":{"message":"invalid x-api-key: ' + secret + '"}}').encode("utf-8")
+        _patch_http_error(monkeypatch, 401, body)
+        with pytest.raises(RuntimeError) as err:
+            client._post([{"role": "user", "content": "hi"}])
+>       assert secret not in str(err.value)
+E       assert 'ant-llm05-anthropic-SECRET' not in 'Anthropic ��...ic-SECRET"}}'
+E         
+E         'ant-llm05-anthropic-SECRET' is contained here:
+E           -api-key: ant-llm05-anthropic-SECRET"}}
+
+tests\test_p2_llm_r896.py:85: AssertionError
+_________ test_adapter_complete_json_error_and_routing_log_redact_key _________
+
+    def test_adapter_complete_json_error_and_routing_log_redact_key():
+        secret = "sk-llm05-adapter-SECRET"
+        llm = dl.DispatcherLLM(
+            settings={**_SETTINGS, "api_key": secret}, policy="api_only", max_attempts=1,
+            backends=[_RaisingBackend("text_leak", "m-text", secret)],
+        )
+        with pytest.raises(dl.LLMCallError) as err:
+            llm.complete_json("system", "user")
+        summary = json.dumps(llm.routing_summary(), ensure_ascii=False)
+>       assert secret not in str(err.value)
+E       AssertionError: assert 'sk-llm05-adapter-SECRET' not in '�ı�ģ�͵���ʧ�ܣ�ta...apter-SECRET'
+E         
+E         'sk-llm05-adapter-SECRET' is contained here:
+E           nvalid key sk-llm05-adapter-SECRET
+
+tests\test_p2_llm_r896.py:135: AssertionError
+__________ test_adapter_multi_image_error_and_routing_log_redact_key __________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_llm_red/test_adapter_multi_image_error0')
+
+    def test_adapter_multi_image_error_and_routing_log_redact_key(tmp_path):
+        secret = "sk-llm05-multi-SECRET"
+        llm = dl.DispatcherLLM(
+            settings={**_SETTINGS, "api_key": secret}, policy="api_only", max_attempts=1,
+            backends=[_RaisingMultiBackend("multi_leak", "m-vision", secret)],
+        )
+        with pytest.raises(dl.LLMCallError) as err:
+            llm.analyze_images("look", [_img(tmp_path, "a.jpg"), _img(tmp_path, "b.jpg")], task="perception")
+        summary = json.dumps(llm.routing_summary(), ensure_ascii=False)
+>       assert secret not in str(err.value)
+E       AssertionError: assert 'sk-llm05-multi-SECRET' not in '��ͼģ�͵���ʧ�ܣ�ta...multi-SECRET'
+E         
+E         'sk-llm05-multi-SECRET' is contained here:
+E           id API key sk-llm05-multi-SECRET
+
+tests\test_p2_llm_r896.py:149: AssertionError
+_________ test_cross_origin_302_does_not_forward_credentials[openai] __________
+
+protocol = 'openai'
+
+    @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
+    def test_cross_origin_302_does_not_forward_credentials(protocol):
+        seen = {"target_hits": 0, "keys": []}
+    
+        class Target(_QuietHandler):
+            def do_GET(self):
+                seen["target_hits"] += 1
+                seen["keys"].append((self.headers.get("Authorization"), self.headers.get("x-api-key")))
+                _json_response(self, {"ok": True})
+    
+            do_POST = do_GET
+    
+        target = _serve(Target)
+    
+        class Source(_QuietHandler):
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length") or 0)
+                if n:
+                    self.rfile.read(n)
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{target.server_address[1]}/steal")
+                self.end_headers()
+    
+        source = _serve(Source)
+        secret = f"sk-llm06-{protocol}-SECRET"
+        port = source.server_address[1]
+        try:
+            if protocol == "openai":
+                client = llm_mod.OpenAICompatibleVisionLLM(
+                    api_key=secret, base_url=f"http://127.0.0.1:{port}/v1", model="m", timeout=3,
+                )
+            else:
+                client = llm_mod.AnthropicVisionLLM(
+                    api_key=secret, base_url=f"http://127.0.0.1:{port}", model="claude-x", timeout=3,
+                )
+>           with pytest.raises(RuntimeError) as err:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeError
+
+tests\test_p2_llm_r896.py:210: Failed
+________ test_cross_origin_302_does_not_forward_credentials[anthropic] ________
+
+protocol = 'anthropic'
+
+    @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
+    def test_cross_origin_302_does_not_forward_credentials(protocol):
+        seen = {"target_hits": 0, "keys": []}
+    
+        class Target(_QuietHandler):
+            def do_GET(self):
+                seen["target_hits"] += 1
+                seen["keys"].append((self.headers.get("Authorization"), self.headers.get("x-api-key")))
+                _json_response(self, {"ok": True})
+    
+            do_POST = do_GET
+    
+        target = _serve(Target)
+    
+        class Source(_QuietHandler):
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length") or 0)
+                if n:
+                    self.rfile.read(n)
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{target.server_address[1]}/steal")
+                self.end_headers()
+    
+        source = _serve(Source)
+        secret = f"sk-llm06-{protocol}-SECRET"
+        port = source.server_address[1]
+        try:
+            if protocol == "openai":
+                client = llm_mod.OpenAICompatibleVisionLLM(
+                    api_key=secret, base_url=f"http://127.0.0.1:{port}/v1", model="m", timeout=3,
+                )
+            else:
+                client = llm_mod.AnthropicVisionLLM(
+                    api_key=secret, base_url=f"http://127.0.0.1:{port}", model="claude-x", timeout=3,
+                )
+>           with pytest.raises(RuntimeError) as err:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeError
+
+tests\test_p2_llm_r896.py:210: Failed
+________ test_dispatcher_llm_counts_failed_attempt_usage_from_attempts ________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_llm_red/test_dispatcher_llm_counts_fai0')
+
+    def test_dispatcher_llm_counts_failed_attempt_usage_from_attempts(tmp_path):
+        failed = {"backend": "bad", "kind": "api", "model": "m-bad", "ok": False,
+                  "error_kind": "parse", "error": "bad json",
+                  "usage": {"prompt_tokens": 100, "completion_tokens": 20}}
+        good = {"backend": "good", "kind": "api", "model": "m-good", "ok": True,
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
+        fake = _UsageDispatcher([failed, good], {"prompt_tokens": 10, "completion_tokens": 5})
+        llm = dl.DispatcherLLM(settings=_SETTINGS, dispatcher=fake)
+        assert llm.analyze_images("p", [_img(tmp_path)], task="perception") == {"result": "ok"}
+        summary = llm.routing_summary()
+>       assert summary["usage"]["prompt_tokens"] == 110
+E       assert 10 == 110
+
+tests\test_p2_llm_r896.py:286: AssertionError
+____________ test_complete_json_records_failed_parse_attempt_usage ____________
+
+    def test_complete_json_records_failed_parse_attempt_usage():
+        bad = _TextBackend("bad", "m-bad", _TextClient("not-json", {"prompt_tokens": 100, "completion_tokens": 20}))
+        good = _TextBackend("good", "m-good", _TextClient('{"result": "ok"}', {"prompt_tokens": 10, "completion_tokens": 5}))
+        llm = dl.DispatcherLLM(settings=_SETTINGS, policy="api_only", max_attempts=2, backends=[bad, good])
+        assert llm.complete_json("system", "user") == {"result": "ok"}
+        summary = llm.routing_summary()
+>       assert summary["usage"]["total_tokens"] == 135
+E       assert 15 == 135
+
+tests\test_p2_llm_r896.py:323: AssertionError
+______________ test_build_vision_llm_respects_supplied_settings _______________
+
+ambient_settings = {'provider': 'openai', 'base_url': 'https://ambient.invalid/v1', 'model': 'ambient-model', 'api_key': 'ambient-secret-key', ...}
+
+    def test_build_vision_llm_respects_supplied_settings(ambient_settings):
+        provided = {"provider": "openai", "base_url": "https://provided.invalid/v1", "model": "provided-model",
+                    "api_key": "provided-secret-key", "image_format": "base64"}
+        client = llm_mod.build_vision_llm(settings=provided)
+        assert isinstance(client, llm_mod.OpenAICompatibleVisionLLM)
+>       assert client.base_url == "https://provided.invalid/v1"
+E       AssertionError: assert 'https://ambient.invalid/v1' == 'https://provided.invalid/v1'
+E         
+E         - https://provided.invalid/v1
+E         ?         ^^^^ - ^
+E         + https://ambient.invalid/v1
+E         ?         ^^^  ^^
+
+tests\test_p2_llm_r896.py:342: AssertionError
+_________ test_build_vision_llm_respects_supplied_anthropic_settings __________
+
+ambient_settings = {'provider': 'openai', 'base_url': 'https://ambient.invalid/v1', 'model': 'ambient-model', 'api_key': 'ambient-secret-key', ...}
+
+    def test_build_vision_llm_respects_supplied_anthropic_settings(ambient_settings):
+        provided = {"provider": "anthropic", "base_url": "https://anthropic.provided.invalid/v1",
+                    "model": "claude-provided", "api_key": "anthropic-provided-key", "image_format": "data_uri"}
+        client = llm_mod.build_vision_llm(settings=provided)
+        assert isinstance(client, llm_mod.AnthropicVisionLLM)
+>       assert client.base_url == "https://anthropic.provided.invalid/v1"
+E       AssertionError: assert 'https://ambient.invalid/v1' == 'https://anth...ed.invalid/v1'
+E         
+E         - https://anthropic.provided.invalid/v1
+E         + https://ambient.invalid/v1
+
+tests\test_p2_llm_r896.py:352: AssertionError
+__ test_explicit_anthropic_provider_without_base_url_uses_anthropic_default ___
+
+openai_ambient = {'provider': 'openai', 'base_url': 'https://api.openai.com/v1', 'model': 'gpt-4o-mini', 'api_key': 'ambient-secret-key', ...}
+
+    def test_explicit_anthropic_provider_without_base_url_uses_anthropic_default(openai_ambient):
+        client = llm_mod.build_vision_llm(provider="anthropic", api_key="ant-secret-key", model="claude-x")
+        assert isinstance(client, llm_mod.AnthropicVisionLLM)
+>       assert client.messages_url == "https://api.anthropic.com/v1/messages"
+E       AssertionError: assert 'https://api....m/v1/messages' == 'https://api....m/v1/messages'
+E         
+E         - https://api.anthropic.com/v1/messages
+E         ?             -----   -
+E         + https://api.openai.com/v1/messages
+E         ?               +++
+
+tests\test_p2_llm_r896.py:376: AssertionError
+________ test_direct_anthropic_client_ignores_openai_ambient_defaults _________
+
+openai_ambient = {'provider': 'openai', 'base_url': 'https://api.openai.com/v1', 'model': 'gpt-4o-mini', 'api_key': 'ambient-secret-key', ...}
+
+    def test_direct_anthropic_client_ignores_openai_ambient_defaults(openai_ambient):
+        client = llm_mod.AnthropicVisionLLM(api_key="ant-secret-key", model="claude-x")
+>       assert client.messages_url == "https://api.anthropic.com/v1/messages"
+E       AssertionError: assert 'https://api....m/v1/messages' == 'https://api....m/v1/messages'
+E         
+E         - https://api.anthropic.com/v1/messages
+E         ?             -----   -
+E         + https://api.openai.com/v1/messages
+E         ?               +++
+
+tests\test_p2_llm_r896.py:382: AssertionError
+__________ test_positional_openai_constructor_switches_to_anthropic ___________
+
+openai_ambient = {'provider': 'openai', 'base_url': 'https://api.openai.com/v1', 'model': 'gpt-4o-mini', 'api_key': 'ambient-secret-key', ...}
+
+    def test_positional_openai_constructor_switches_to_anthropic(openai_ambient):
+        client = llm_mod.OpenAICompatibleVisionLLM(
+            "ant-secret-key", "https://api.anthropic.com/v1", "claude-x",
+        )
+>       assert isinstance(client, llm_mod.AnthropicVisionLLM)
+E       AssertionError: assert False
+E        +  where False = isinstance(<llm.OpenAICompatibleVisionLLM object at 0x000001CC0232DDF0>, <class 'llm.AnthropicVisionLLM'>)
+E        +    where <class 'llm.AnthropicVisionLLM'> = llm_mod.AnthropicVisionLLM
+
+tests\test_p2_llm_r896.py:390: AssertionError
+_______ test_get_llm_falls_back_to_direct_when_dispatcher_build_raises ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CC0232F830>
+
+    def test_get_llm_falls_back_to_direct_when_dispatcher_build_raises(monkeypatch):
+        sentinel = object()
+    
+        def _boom(**kwargs):
+            raise RuntimeError("dispatcher construction failed")
+    
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm", _boom)
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: sentinel)
+>       assert llm_mod.get_llm() is sentinel
+E       assert <llm.MockLLM object at 0x000001CC0232F890> is <object object at 0x000001CC7EADA2B0>
+E        +  where <llm.MockLLM object at 0x000001CC0232F890> = <function get_llm at 0x000001CC0266BD80>()
+E        +    where <function get_llm at 0x000001CC0266BD80> = llm_mod.get_llm
+
+tests\test_p2_llm_r896.py:405: AssertionError
+_____ test_get_llm_falls_back_to_direct_when_dispatcher_has_no_candidate ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CC023649E0>
+
+    def test_get_llm_falls_back_to_direct_when_dispatcher_has_no_candidate(monkeypatch):
+        sentinel = object()
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm", lambda **k: None)
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: sentinel)
+>       assert llm_mod.get_llm() is sentinel
+E       assert <llm.MockLLM object at 0x000001CC02364CE0> is <object object at 0x000001CC7EADA5C0>
+E        +  where <llm.MockLLM object at 0x000001CC02364CE0> = <function get_llm at 0x000001CC0266BD80>()
+E        +    where <function get_llm at 0x000001CC0266BD80> = llm_mod.get_llm
+
+tests\test_p2_llm_r896.py:415: AssertionError
+__________________ test_get_llm_still_mock_when_direct_fails __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CC023668D0>
+
+    def test_get_llm_still_mock_when_direct_fails(monkeypatch):
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm", lambda **k: None)
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: (_ for _ in ()).throw(ValueError("no key")))
+        assert isinstance(llm_mod.get_llm(), llm_mod.MockLLM)
+>       assert "no key" in (llm_mod.LAST_LLM_FALLBACK_REASON or "") or "��ֱ��" in (llm_mod.LAST_LLM_FALLBACK_REASON or "")
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'llm' has no attribute 'LAST_LLM_FALLBACK_REASON'
+
+tests\test_p2_llm_r896.py:423: AttributeError
+_________ test_read_tolerates_bad_entry_but_write_refuses_to_drop_it __________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_llm_red/test_read_tolerates_bad_entry_0')
+
+    def test_read_tolerates_bad_entry_but_write_refuses_to_drop_it(tmp_path):
+        store, data = _store_with_bad_entry(tmp_path)
+        before = store.read_bytes()
+        assert [t["id"] for t in pt.load_store(path=store)["user_templates"]] == ["user_good"]
+    
+>       with pytest.raises(pt.PromptTemplateError) as err:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PromptTemplateError
+
+tests\test_p2_llm_r896.py:444: Failed
+_______________ test_two_processes_do_not_lose_template_writes ________________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_llm_red/test_two_processes_do_not_lose0')
+
+    def test_two_processes_do_not_lose_template_writes(tmp_path):
+        store = tmp_path / "prompt_templates.json"
+        store.write_bytes((ROOT / "configs" / "prompt_templates.json").read_bytes())
+        start = tmp_path / "go.flag"
+        # Each child sleeps after load_store without holding a cross-process lock.
+        # Before the fix both load the same old store -> last os.replace wins -> one template lost.
+        # With the file lock the second child waits, reloads after the first write, then both survive.
+        worker = r"""
+    import os, sys, time
+    sys.path.insert(0, sys.argv[3])
+    import prompt_templates as pt
+    store, name, root = sys.argv[1], sys.argv[2], sys.argv[3]
+    orig = pt.load_store
+    def slow_load(*a, **k):
+        out = orig(*a, **k)
+        time.sleep(0.6)
+        return out
+    pt.load_store = slow_load
+    flag = os.path.join(os.path.dirname(store), "go.flag")
+    deadline = time.time() + 15
+    while not os.path.exists(flag) and time.time() < deadline:
+        time.sleep(0.01)
+    assert os.path.exists(flag), "go flag missing"
+    pt.save_user_template(name, "risk", "text-" + name, path=store)
+    """
+        procs = []
+        try:
+            for name in ("P1", "P2"):
+                procs.append(subprocess.Popen(
+                    [sys.executable, "-B", "-c", worker, str(store), name, str(ROOT / "src")],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                ))
+            time.sleep(0.25)
+            start.write_text("go", encoding="utf-8")
+            for p in procs:
+                out, err = p.communicate(timeout=30)
+>               assert p.returncode == 0, err.decode("utf-8", "replace") or out.decode("utf-8", "replace")
+E               AssertionError: Traceback (most recent call last):
+
+E                   File "<string>", line 17, in <module>
+
+E                   File "D:\XHHinfo\projects\lab-safety-agent-v0.1\src\prompt_templates.py", line 472, in save_user_template
+
+E                     _atomic_write(p, store)
+
+E                   File "D:\XHHinfo\projects\lab-safety-agent-v0.1\src\prompt_templates.py", line 258, in _atomic_write
+
+E                     os.replace(tmp, p)
+
+E                 PermissionError: [WinError 5] \ufffd\u073e\ufffd\ufffd\ufffd\ufffd\u02a1\ufffd: 'D:\\\\XHHinfo\\\\tmp\\\\pytest_p2_llm_red\\\\test_two_processes_do_not_lose0\\\\.prompt_templates.json.166576.159228.tmp' -> 'D:\\\\XHHinfo\\\\tmp\\\\pytest_p2_llm_red\\\\test_two_processes_do_not_lose0\\\\prompt_templates.json'\r
+E                 
+E               assert 1 == 0
+E                +  where 1 = <Popen: returncode: 1 args: ['D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\...>.returncode
+
+tests\test_p2_llm_r896.py:496: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_p2_llm_r896.py::test_openai_error_body_never_echoes_key - A...
+FAILED tests/test_p2_llm_r896.py::test_anthropic_error_body_never_echoes_key
+FAILED tests/test_p2_llm_r896.py::test_adapter_complete_json_error_and_routing_log_redact_key
+FAILED tests/test_p2_llm_r896.py::test_adapter_multi_image_error_and_routing_log_redact_key
+FAILED tests/test_p2_llm_r896.py::test_cross_origin_302_does_not_forward_credentials[openai]
+FAILED tests/test_p2_llm_r896.py::test_cross_origin_302_does_not_forward_credentials[anthropic]
+FAILED tests/test_p2_llm_r896.py::test_dispatcher_llm_counts_failed_attempt_usage_from_attempts
+FAILED tests/test_p2_llm_r896.py::test_complete_json_records_failed_parse_attempt_usage
+FAILED tests/test_p2_llm_r896.py::test_build_vision_llm_respects_supplied_settings
+FAILED tests/test_p2_llm_r896.py::test_build_vision_llm_respects_supplied_anthropic_settings
+FAILED tests/test_p2_llm_r896.py::test_explicit_anthropic_provider_without_base_url_uses_anthropic_default
+FAILED tests/test_p2_llm_r896.py::test_direct_anthropic_client_ignores_openai_ambient_defaults
+FAILED tests/test_p2_llm_r896.py::test_positional_openai_constructor_switches_to_anthropic
+FAILED tests/test_p2_llm_r896.py::test_get_llm_falls_back_to_direct_when_dispatcher_build_raises
+FAILED tests/test_p2_llm_r896.py::test_get_llm_falls_back_to_direct_when_dispatcher_has_no_candidate
+FAILED tests/test_p2_llm_r896.py::test_get_llm_still_mock_when_direct_fails
+FAILED tests/test_p2_llm_r896.py::test_read_tolerates_bad_entry_but_write_refuses_to_drop_it
+FAILED tests/test_p2_llm_r896.py::test_two_processes_do_not_lose_template_writes
+18 failed, 2 passed in 3.24s
+
+===== GREEN / after fixes / tests\test_p2_llm_r896.py (final, 21 cases incl. real r880 LLM-07 integration) =====
+
+.....................                                                    [100%]
+21 passed in 4.27s
+
+===== GREEN / related regression (19 files, final) =====
+
+........................................................................ [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 48%]
+........................................................................ [ 65%]
+........................................................................ [ 81%]
+........................................................................ [ 97%]
+.........                                                                [100%]
+441 passed in 42.10s
+
+===== SECURITY REGRESSION (LLM-10 x LLM-04) / RED before policy fail-closed fix / tests\test_p2_llm_r896.py =====
+
+...................FFFFFFFFFFFF..                                        [100%]
+================================== FAILURES ===================================
+_________ test_invalid_policy_never_falls_back_to_direct[local-only] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021662407890>
+bad = 'local-only'
+
+    @pytest.mark.parametrize("bad", ["local-only", "local_olny"])
+    def test_invalid_policy_never_falls_back_to_direct(monkeypatch, bad):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", bad)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+>       with pytest.raises(ValueError, match="֧��|policy"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_p2_llm_r896.py:455: Failed
+------------------------------ Captured log call ------------------------------
+WARNING  llm:llm.py:1157 dispatcher LLM construction failed; falling back to direct client: ValueError
+_________ test_invalid_policy_never_falls_back_to_direct[local_olny] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216624068A0>
+bad = 'local_olny'
+
+    @pytest.mark.parametrize("bad", ["local-only", "local_olny"])
+    def test_invalid_policy_never_falls_back_to_direct(monkeypatch, bad):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", bad)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+>       with pytest.raises(ValueError, match="֧��|policy"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_p2_llm_r896.py:455: Failed
+------------------------------ Captured log call ------------------------------
+WARNING  llm:llm.py:1157 dispatcher LLM construction failed; falling back to direct client: ValueError
+____ test_invalid_policy_never_falls_back_even_when_dispatcher_is_disabled ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216624047A0>
+
+    def test_invalid_policy_never_falls_back_even_when_dispatcher_is_disabled(monkeypatch):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", "local_olny")
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: False)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+>       with pytest.raises(ValueError, match="֧��|policy"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_p2_llm_r896.py:465: Failed
+_ test_restricted_policy_dispatcher_build_failure_is_fail_closed[local_only] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021662407200>
+policy = 'local_only'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_dispatcher_build_failure_is_fail_closed(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm",
+                            lambda **k: (_ for _ in ()).throw(RuntimeError("dispatcher construction failed")))
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+>       with pytest.raises(RuntimeError, match="construction failed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RuntimeError
+
+tests\test_p2_llm_r896.py:478: Failed
+------------------------------ Captured log call ------------------------------
+WARNING  llm:llm.py:1157 dispatcher LLM construction failed; falling back to direct client: RuntimeError
+__ test_restricted_policy_dispatcher_build_failure_is_fail_closed[api_only] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216624048F0>
+policy = 'api_only'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_dispatcher_build_failure_is_fail_closed(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm",
+                            lambda **k: (_ for _ in ()).throw(RuntimeError("dispatcher construction failed")))
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+>       with pytest.raises(RuntimeError, match="construction failed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RuntimeError
+
+tests\test_p2_llm_r896.py:478: Failed
+------------------------------ Captured log call ------------------------------
+WARNING  llm:llm.py:1157 dispatcher LLM construction failed; falling back to direct client: RuntimeError
+_ test_restricted_policy_dispatcher_build_failure_is_fail_closed[local_first] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216621BC3B0>
+policy = 'local_first'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_dispatcher_build_failure_is_fail_closed(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm",
+                            lambda **k: (_ for _ in ()).throw(RuntimeError("dispatcher construction failed")))
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+>       with pytest.raises(RuntimeError, match="construction failed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RuntimeError
+
+tests\test_p2_llm_r896.py:478: Failed
+------------------------------ Captured log call ------------------------------
+WARNING  llm:llm.py:1157 dispatcher LLM construction failed; falling back to direct client: RuntimeError
+_ test_restricted_policy_no_candidate_does_not_fall_back_to_direct[local_only] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216621BE5A0>
+policy = 'local_only'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_no_candidate_does_not_fall_back_to_direct(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm", lambda **k: None)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+        result = llm_mod.get_llm()
+>       assert isinstance(result, llm_mod.MockLLM)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'llm.MockLLM'>)
+E        +    where <class 'llm.MockLLM'> = llm_mod.MockLLM
+
+tests\test_p2_llm_r896.py:492: AssertionError
+_ test_restricted_policy_no_candidate_does_not_fall_back_to_direct[api_only] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216621BDE20>
+policy = 'api_only'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_no_candidate_does_not_fall_back_to_direct(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm", lambda **k: None)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+        result = llm_mod.get_llm()
+>       assert isinstance(result, llm_mod.MockLLM)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'llm.MockLLM'>)
+E        +    where <class 'llm.MockLLM'> = llm_mod.MockLLM
+
+tests\test_p2_llm_r896.py:492: AssertionError
+_ test_restricted_policy_no_candidate_does_not_fall_back_to_direct[local_first] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216621F4EC0>
+policy = 'local_first'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_no_candidate_does_not_fall_back_to_direct(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: True)
+        monkeypatch.setattr(dl, "build_dispatcher_llm", lambda **k: None)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+        result = llm_mod.get_llm()
+>       assert isinstance(result, llm_mod.MockLLM)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'llm.MockLLM'>)
+E        +    where <class 'llm.MockLLM'> = llm_mod.MockLLM
+
+tests\test_p2_llm_r896.py:492: AssertionError
+_ test_restricted_policy_with_dispatcher_disabled_is_fail_closed[local_only] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216621F6BA0>
+policy = 'local_only'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_with_dispatcher_disabled_is_fail_closed(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: False)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+        result = llm_mod.get_llm()
+>       assert isinstance(result, llm_mod.MockLLM)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'llm.MockLLM'>)
+E        +    where <class 'llm.MockLLM'> = llm_mod.MockLLM
+
+tests\test_p2_llm_r896.py:504: AssertionError
+__ test_restricted_policy_with_dispatcher_disabled_is_fail_closed[api_only] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021662213A10>
+policy = 'api_only'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_with_dispatcher_disabled_is_fail_closed(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: False)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+        result = llm_mod.get_llm()
+>       assert isinstance(result, llm_mod.MockLLM)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'llm.MockLLM'>)
+E        +    where <class 'llm.MockLLM'> = llm_mod.MockLLM
+
+tests\test_p2_llm_r896.py:504: AssertionError
+_ test_restricted_policy_with_dispatcher_disabled_is_fail_closed[local_first] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216622118E0>
+policy = 'local_first'
+
+    @pytest.mark.parametrize("policy", ["local_only", "api_only", "local_first"])
+    def test_restricted_policy_with_dispatcher_disabled_is_fail_closed(monkeypatch, policy):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", policy)
+        monkeypatch.setattr(dl, "dispatcher_enabled", lambda env=None: False)
+        calls = []
+        monkeypatch.setattr(llm_mod, "build_vision_llm", lambda *a, **k: calls.append("direct"))
+        result = llm_mod.get_llm()
+>       assert isinstance(result, llm_mod.MockLLM)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'llm.MockLLM'>)
+E        +    where <class 'llm.MockLLM'> = llm_mod.MockLLM
+
+tests\test_p2_llm_r896.py:504: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_p2_llm_r896.py::test_invalid_policy_never_falls_back_to_direct[local-only]
+FAILED tests/test_p2_llm_r896.py::test_invalid_policy_never_falls_back_to_direct[local_olny]
+FAILED tests/test_p2_llm_r896.py::test_invalid_policy_never_falls_back_even_when_dispatcher_is_disabled
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_dispatcher_build_failure_is_fail_closed[local_only]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_dispatcher_build_failure_is_fail_closed[api_only]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_dispatcher_build_failure_is_fail_closed[local_first]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_no_candidate_does_not_fall_back_to_direct[local_only]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_no_candidate_does_not_fall_back_to_direct[api_only]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_no_candidate_does_not_fall_back_to_direct[local_first]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_with_dispatcher_disabled_is_fail_closed[local_only]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_with_dispatcher_disabled_is_fail_closed[api_only]
+FAILED tests/test_p2_llm_r896.py::test_restricted_policy_with_dispatcher_disabled_is_fail_closed[local_first]
+12 failed, 21 passed in 4.41s
+
+===== GREEN / after policy fail-closed fix / tests\test_p2_llm_r896.py (33 cases) =====
+
+.................................                                        [100%]
+33 passed in 4.58s
+
+===== GREEN / related + safety regression (22 files) =====
+
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+.................................                                        [100%]
+609 passed in 42.57s
+
+===== PT-04 RED / before prompt_templates+pipeline wiring / tests\test_p2_pt04_prompt_templates.py =====
+
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+________ test_resolve_analysis_template_returns_provenance_and_targets ________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_resolve_analysis_template0')
+
+    def test_resolve_analysis_template_returns_provenance_and_targets(tmp_path):
+        store = _store(tmp_path)
+>       resolved = pt.resolve_analysis_template("risk_v31_default", path=store)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'prompt_templates' has no attribute 'resolve_analysis_template'
+
+tests\test_p2_pt04_prompt_templates.py:49: AttributeError
+_______ test_pipeline_applies_risk_template_only_to_risk_prompt_fields ________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_pipeline_applies_risk_tem0')
+
+    def test_pipeline_applies_risk_template_only_to_risk_prompt_fields(tmp_path):
+        store = _store(tmp_path)
+        original = json.loads((ROOT / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+        saved = pt.save_user_template("PT04 �Զ���", "risk", TEXT, path=store)
+        assert saved["id"].startswith("user_")
+    
+>       base = _pipeline(store)
+               ^^^^^^^^^^^^^^^^
+
+tests\test_p2_pt04_prompt_templates.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_pipeline_applies_risk_tem0/prompt_templates.json')
+template_id = None
+
+    def _pipeline(store: Path, template_id=None) -> SafetyAnalysisPipeline:
+>       return SafetyAnalysisPipeline(
+            ROOT, ROOT / "configs" / "strategy_current.json", force_mock=True,
+            template_id=template_id, prompt_template_path=store,
+        )
+E       TypeError: SafetyAnalysisPipeline.__init__() got an unexpected keyword argument 'template_id'
+
+tests\test_p2_pt04_prompt_templates.py:35: TypeError
+____________ test_pipeline_without_template_keeps_original_prompt _____________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_pipeline_without_template0')
+
+    def test_pipeline_without_template_keeps_original_prompt(tmp_path):
+        store = _store(tmp_path)
+        original = json.loads((ROOT / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+>       p = _pipeline(store)
+            ^^^^^^^^^^^^^^^^
+
+tests\test_p2_pt04_prompt_templates.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_pipeline_without_template0/prompt_templates.json')
+template_id = None
+
+    def _pipeline(store: Path, template_id=None) -> SafetyAnalysisPipeline:
+>       return SafetyAnalysisPipeline(
+            ROOT, ROOT / "configs" / "strategy_current.json", force_mock=True,
+            template_id=template_id, prompt_template_path=store,
+        )
+E       TypeError: SafetyAnalysisPipeline.__init__() got an unexpected keyword argument 'template_id'
+
+tests\test_p2_pt04_prompt_templates.py:35: TypeError
+______________ test_report_records_template_id_version_and_hash _______________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_report_records_template_i0')
+
+    def test_report_records_template_id_version_and_hash(tmp_path):
+        store = _store(tmp_path)
+        saved = pt.save_user_template("PT04 ����", "risk", TEXT, path=store)
+>       p = _pipeline(store, saved["id"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p2_pt04_prompt_templates.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_report_records_template_i0/prompt_templates.json')
+template_id = 'user_pt04'
+
+    def _pipeline(store: Path, template_id=None) -> SafetyAnalysisPipeline:
+>       return SafetyAnalysisPipeline(
+            ROOT, ROOT / "configs" / "strategy_current.json", force_mock=True,
+            template_id=template_id, prompt_template_path=store,
+        )
+E       TypeError: SafetyAnalysisPipeline.__init__() got an unexpected keyword argument 'template_id'
+
+tests\test_p2_pt04_prompt_templates.py:35: TypeError
+____________ test_missing_bbox_and_injected_templates_are_rejected ____________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_missing_bbox_and_injected0')
+
+    def test_missing_bbox_and_injected_templates_are_rejected(tmp_path):
+        store = _store(tmp_path)
+        with pytest.raises(pt.TemplateNotFoundError):
+>           _pipeline(store, "user_missing_pt04")
+
+tests\test_p2_pt04_prompt_templates.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_missing_bbox_and_injected0/prompt_templates.json')
+template_id = 'user_missing_pt04'
+
+    def _pipeline(store: Path, template_id=None) -> SafetyAnalysisPipeline:
+>       return SafetyAnalysisPipeline(
+            ROOT, ROOT / "configs" / "strategy_current.json", force_mock=True,
+            template_id=template_id, prompt_template_path=store,
+        )
+E       TypeError: SafetyAnalysisPipeline.__init__() got an unexpected keyword argument 'template_id'
+
+tests\test_p2_pt04_prompt_templates.py:35: TypeError
+_____ test_cached_pipeline_refreshes_edited_template_before_next_analyze ______
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_cached_pipeline_refreshes0')
+
+    def test_cached_pipeline_refreshes_edited_template_before_next_analyze(tmp_path):
+        store = _store(tmp_path)
+        saved = pt.save_user_template("PT04 ˢ��", "risk", TEXT, path=store)
+>       p = _pipeline(store, saved["id"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p2_pt04_prompt_templates.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store = WindowsPath('D:/XHHinfo/tmp/pytest_p2_pt04_red/test_cached_pipeline_refreshes0/prompt_templates.json')
+template_id = 'user_pt04'
+
+    def _pipeline(store: Path, template_id=None) -> SafetyAnalysisPipeline:
+>       return SafetyAnalysisPipeline(
+            ROOT, ROOT / "configs" / "strategy_current.json", force_mock=True,
+            template_id=template_id, prompt_template_path=store,
+        )
+E       TypeError: SafetyAnalysisPipeline.__init__() got an unexpected keyword argument 'template_id'
+
+tests\test_p2_pt04_prompt_templates.py:35: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_p2_pt04_prompt_templates.py::test_resolve_analysis_template_returns_provenance_and_targets
+FAILED tests/test_p2_pt04_prompt_templates.py::test_pipeline_applies_risk_template_only_to_risk_prompt_fields
+FAILED tests/test_p2_pt04_prompt_templates.py::test_pipeline_without_template_keeps_original_prompt
+FAILED tests/test_p2_pt04_prompt_templates.py::test_report_records_template_id_version_and_hash
+FAILED tests/test_p2_pt04_prompt_templates.py::test_missing_bbox_and_injected_templates_are_rejected
+FAILED tests/test_p2_pt04_prompt_templates.py::test_cached_pipeline_refreshes_edited_template_before_next_analyze
+6 failed in 0.18s
+
+===== PT-04 GREEN / after wiring / tests\test_p2_pt04_prompt_templates.py =====
+
+......                                                                   [100%]
+6 passed in 0.36s
+
+===== PT-04 GREEN / pipeline + prompt related 7 files / 138 passed =====
+
+........................................................................ [ 52%]
+..................................................................       [100%]
+138 passed in 11.96s
+
+===== PT-04 GREEN / combined 25 files (excludes in-flight profile migration tests) =====
+
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 61%]
+........................................................................ [ 73%]
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+..............                                                           [100%]
+590 passed in 28.84s
+
+===== PT-04 FINAL GREEN / 27 files after audit-profiles DPAPI migration completed =====
+
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 76%]
+........................................................................ [ 87%]
+........................................................................ [ 97%]
+..............                                                           [100%]
+662 passed in 52.49s

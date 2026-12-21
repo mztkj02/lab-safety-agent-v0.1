@@ -1,0 +1,215 @@
+.......................................................[mov,mp4,m4a,3gp,3g2,mj2 @ 000001c1d38a7480] moov atom not found
+
+[ WARN:0@2.441] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2035.275000 ms
+
+................. [ 20%]
+
+........................................................................ [ 41%]
+
+..................................................ss.................... [ 62%]
+
+........................................................................ [ 83%]
+
+.......................................................                  [100%]
+
+341 passed, 2 skipped in 53.17s
+
+
+
+=== P2 handoff 第二轮 UI3-16 / UI4-07：修前红基线（tests/test_p2_pagination_server_r896.py，18 failed / 6 passed） ===
+FFF..F.F.F.F.FFFFFFFFFFF                                                 [100%]
+================================== FAILURES ===================================
+E   KeyError: 'total'
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:54: KeyError: 'total'
+E   AssertionError: assert 250 == 205
+     +  where 250 = len(['evt_fe5cf4ec299d57769985496d', 'evt_4629210a23955310b6b9310c', 'evt_1d2381febd905b32ad57387d', 'evt_bdf878baae37596e955c7b6f', 'evt_e878b1cce0d258639ba3b595', 'evt_84d1826d3b605bc4b913b5b8', ...])
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:43: AssertionError: assert 250 == 205
+E   assert (200 == 200 and 1000 == 1005)
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:81: assert (200 == 200 and 1000 == 1005)
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events', query_string={'limit': '-1'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events', query_string={'limit': '0'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events', query_string={'offset': '-1'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events', query_string={'offset': 'abc'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events', query_string={'cursor': 'abc'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events/review-queue', query_string={'cursor': 'abc'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events', query_string={'cursor': '-3'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/events/review-queue', query_string={'cursor': '-3'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:104: AssertionError: assert 200 == 400
+E   KeyError: 'total'
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:114: KeyError: 'total'
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/analysis_records', query_string={'limit': 'abc'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:133: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/analysis_records', query_string={'limit': '-1'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:133: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/analysis_records', query_string={'limit': '0'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:133: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/analysis_records', query_string={'offset': '-1'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:133: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/analysis_records', query_string={'offset': 'abc'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:133: AssertionError: assert 200 == 400
+E   AssertionError: assert 200 == 400
+     +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+     +    where <WrapperTestResponse streamed [200 OK]> = get('/api/analysis_records', query_string={'cursor': 'abc'})
+     +      where get = <FlaskClient <Flask 'server'>>.get
+D:\XHHinfo\projects\lab-safety-agent-v0.1\tests\test_p2_pagination_server_r896.py:133: AssertionError: assert 200 == 400
+=========================== short test summary info ===========================
+FAILED tests/test_p2_pagination_server_r896.py::test_events_default_limit_keeps_contract_and_total_is_untruncated
+FAILED tests/test_p2_pagination_server_r896.py::test_events_offset_and_cursor_pages_no_dup_no_gap
+FAILED tests/test_p2_pagination_server_r896.py::test_events_review_queue_total_pagination_and_shared_queue_count
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query1-/api/events]
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query2-/api/events]
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query3-/api/events]
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query4-/api/events]
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query5-/api/events]
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query5-/api/events/review-queue]
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query6-/api/events]
+FAILED tests/test_p2_pagination_server_r896.py::test_events_pagination_rejects_invalid_values[query6-/api/events/review-queue]
+FAILED tests/test_p2_pagination_server_r896.py::test_analysis_records_total_and_offset_without_dup_or_gap
+FAILED tests/test_p2_pagination_server_r896.py::test_analysis_records_rejects_invalid_pagination[query0]
+FAILED tests/test_p2_pagination_server_r896.py::test_analysis_records_rejects_invalid_pagination[query1]
+FAILED tests/test_p2_pagination_server_r896.py::test_analysis_records_rejects_invalid_pagination[query2]
+FAILED tests/test_p2_pagination_server_r896.py::test_analysis_records_rejects_invalid_pagination[query3]
+FAILED tests/test_p2_pagination_server_r896.py::test_analysis_records_rejects_invalid_pagination[query4]
+FAILED tests/test_p2_pagination_server_r896.py::test_analysis_records_rejects_invalid_pagination[query5]
+18 failed, 6 passed in 3.00s
+
+=== 修后相关回归（21 文件，含 pagination 24 条 + test_events.py；386 passed, 2 skipped in 58.86s, exit 0） ===
+........................................................................ [ 18%]
+
+............................[mov,mp4,m4a,3gp,3g2,mj2 @ 00000228306168c0] moov atom not found
+
+[ WARN:0@2.442] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2042.815000 ms
+
+............................................ [ 37%]
+
+........................................................................ [ 55%]
+
+.......................ss............................................... [ 74%]
+
+........................................................................ [ 92%]
+
+............................                                             [100%]
+
+386 passed, 2 skipped in 58.86s
+
+
+
+=== P2 handoff S4-11：server 接 stream cancel_event 修前红基线（临时 stream_cancel_event=None 等价旧 server；1 failed） ===
+F                                                                        [100%]
+
+================================== FAILURES ===================================
+
+_____ test_s4_11_stop_cancels_blocked_stream_capture_and_returns_stopped ______
+
+tests\test_p2_stream_stop_server_r896.py:52: in test_s4_11_stop_cancels_blocked_stream_capture_and_returns_stopped
+
+    assert isinstance(seen.get("cancel_event"), threading.Event)
+
+E   AssertionError: assert False
+
+E    +  where False = isinstance(None, <class 'threading.Event'>)
+
+E    +    where None = <built-in method get of dict object at 0x000001D7BF423580>('cancel_event')
+
+E    +      where <built-in method get of dict object at 0x000001D7BF423580> = {'cancel_event': None, 'n': 5}.get
+
+E    +    and   <class 'threading.Event'> = threading.Event
+
+=========================== short test summary info ===========================
+
+FAILED tests/test_p2_stream_stop_server_r896.py::test_s4_11_stop_cancels_blocked_stream_capture_and_returns_stopped
+
+1 failed in 0.63s
+
+
+=== S4-11 server stop 测试修后（1 passed in 0.36s） ===
+.                                                                        [100%]
+1 passed in 0.36s
+
+=== S4-11 + pagination 最终相关回归（26 文件，484 passed, 2 skipped in 76.37s, exit 0） ===
+........................................................................ [ 14%]
+
+........................................................................ [ 29%]
+
+........................................................................ [ 44%]
+
+........................................................................ [ 59%]
+
+.................................................ss..................... [ 74%]
+
+........................................................................ [ 88%]
+
+......................................................                   [100%]
+
+484 passed, 2 skipped in 76.37s (0:01:16)
+
+
+
+=== fix-s105-test-compat：旧 fixture 按 S1-05/S1-06/S1-04 新契约更新 ===
+.                                                                        [100%]
+1 passed in 0.27s
+
+--- tests/test_gui_model_accuracy_r816.py 全文件 ---
+...................                                                      [100%]
+19 passed in 1.05s
+
+--- 相关 10 文件 207 passed in 25.72s ---
+........................................................................ [ 34%]
+.\.venv\Scripts\python.exe : [mov,mp4,m4a,3gp,3g2,mj2 @ 000001cac8516780] moov atom not found
+所在位置 行:1 字符: 177
++ ... gent-v0.1'; .\.venv\Scripts\python.exe -m pytest tests\test_gui_model ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([mov,mp4,m4a,3g... atom not found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[ WARN:0@2.404] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2054.83
+7000 ms
+........................................................................ [ 69%]
+...............................................................          [100%]
+207 passed in 25.72s

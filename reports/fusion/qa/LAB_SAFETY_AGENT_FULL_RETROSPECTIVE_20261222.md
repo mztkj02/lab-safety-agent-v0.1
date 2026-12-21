@@ -2,15 +2,17 @@
 
 **最终主文档 · `LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222`**
 
+> **v2.0 增补（2026-12-22 04:00）｜先看第 15 章。** 用户 01:37 要求把还没修的都修完；01:37–04:00 完成 P2 334 条处置（305 fixed / 21 already_fixed / 8 wontfix / 0 handoff）＋残余 P1/E2E 修复。当前全量 **4273 passed / 2 skipped / 6 warnings**，证据链 **0 xfailed**。第 1–14 章与附录 A/B.1–B.5 保留 00:40 基线，其中“P2 少量顺带修、3736 passed、2 xfailed”等是历史，当前状态以 §15 为准。
+
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v1.0 终稿（总编合并稿，替代各并行草稿作为对外阅读入口） |
+| 文档版本 | **v2.0 终稿**（v1.2 是 00:40 基线；v2.0 = v1.2 + 2026-12-22 04:00 的 P2 清零/残余修复增补，**以 §15 为最新口径**） |
 | 项目 | lab-safety-agent v0.1（工科导论课程项目） |
-| 工程终态 | 分支 `1221night`，HEAD `2edce92`（2026-12-22 00:39:18 +08:00，未 push） |
-| 回归终态 | **3736 passed, 2 skipped, 2 xfailed, 5 warnings, 125.78s**（`full_pytest_r896_round2.txt`） |
-| 数据截点 | 工程/报告：2026-12-22 00:40；聊天记录：00:20:44；Token：00:14:22–00:14:25（均为 Asia/Shanghai） |
+| 工程终态 | 分支 `1221night`，代码 HEAD **`8101ee2`**（2026-12-22 04:00 前，`r896 P2 cleanup`；未 push）；前有 `2edce92`（P1 清零）、`fc97d37`（v1.2 复盘稿） |
+| 回归终态 | **4273 passed, 2 skipped, 6 warnings, 165.12s，exit 0，0 xfailed**（`full_pytest_final_r896.txt`）；证据链审计另 133 passed / 0 xfailed；v1.2 的 3736 是 00:40 基线 |
+| 数据截点 | v1.2 基线：工程/报告 2026-12-22 00:40、聊天记录 00:20:44、Token 00:14:22–00:14:25；**v2.0 增补：2026-12-22 04:00（Asia/Shanghai）** |
 | 一句话结论 | 工程可信度显著提升、融合研究有真实探索价值；但**没有独立测试集、四条硬线无一按独立口径达标，整体自评约 62%，NO-GO**。 |
-| 性质 | 只读历史复盘；不新增实验、不改产品代码、不 commit。已脱敏：无 API key、cookie、学号、姓名、用户名、内网地址。 |
+| 性质 | v1.2 为 00:40 终稿的只读历史复盘；v2.0 §15 记录 01:37–04:00 的 P2 清零、残余修复与验证（已提交代码 `8101ee2`）。无 API key、cookie、学号、姓名、用户名、内网地址 |
 
 ## 怎么读
 
@@ -43,6 +45,7 @@
 | 12 | [路线图与答辩 10 问](#12-路线图与答辩-10-问) | 四条硬线现状、补实验、样本量、10 问 | 答辩 |
 | 13 | [多路草稿比较与校勘](#13-多路草稿比较与校勘) | 覆盖矩阵、冲突裁定、各路线独家内容 | 想知道稿子怎么合 |
 | 14 | [附录索引](#14-附录索引) | 附录 A 430 条名录、附录 B 复现与术语 | 查阅 |
+| 15 | **v2.0 增补：P2 清零与残余修复** | **当前终态（优先看）**：305 fixed/21 前修/8设计、4273 passed、0 xfailed、未做边界 | 复核最新 |
 | A | [附录 A：r896 审计 430 条完整名录](#附录-a-r896-审计-430-条完整名录) | P0 5 / P1 91 / P2 334 逐条 | 查缺陷 |
 | B | [附录 B：复现命令、自检与术语表](#附录-b-复现命令自检与术语表) | 命令、关键数字自检、术语 | 复核 |
 
@@ -50,7 +53,7 @@
 
 ## 0 执行摘要
 
-**200 字结论。** 我们用约两个月把一份课程作业做成了一套可运行、可配置、可审计的实验室安全分析研究原型：支持用户自配模型、多源融合、视频与监控流、证据链、预算门与人工复核，并用 28 路并行审计扫了约 7.38 万行代码。工程终态修完 5 个 P0、91 个 P1 ID（87 个独立问题）、6 个 UX P1，全量回归 3736 passed。但四条硬线没有一条能按独立口径宣称达标：**没有独立、干净、人工 gold 的测试集**，bbox 主口径是 in-sample AP50 .3984，风险 6.45% 的 Wilson 上限 20.72%。所以结论是**研究原型、完成度自评约 62%、NO-GO**；这既肯定工程与探索，也不把探索说成验收。
+**200 字结论。** 我们用约两个月把一份课程作业做成了一套可运行、可配置、可审计的实验室安全分析研究原型：支持用户自配模型、多源融合、视频/监控流独立分析入口、证据链、预算门与人工复核（单图走完整主链；视频/流是独立旁路，不走主链、不进分析记录），并用 28 路并行审计扫了约 7.38 万行代码。工程终态修完 5 个 P0、91 个 P1 ID（87 个独立问题）、6 个 UX P1，全量回归 3736 passed。但四条硬线没有一条能按独立口径宣称达标：**没有独立、干净、人工 gold 的测试集**，bbox 主口径是 in-sample AP50 .3984，风险 6.45% 的 Wilson 上限 20.72%。所以结论是**研究原型、完成度自评约 62%、NO-GO**；这既肯定工程与探索，也不把探索说成验收。
 
 **10 个必须记住的数字（每个都带口径）。**
 
@@ -99,9 +102,9 @@
 | 12-10～12-15 | 识别几乎全部仪器 + 少量试剂；多模型协作；“准确率 90 以上、漏报 10 以下” | 目标扩到仪器全谱；**试剂只凭标签 OCR+登记表，绝不靠瓶色形状猜**；CALD+CTG2.0+HeinSight 12,498 张 37 类、GPU 训练；讨论专家路由 | **mAP@50 91.61% 被当成“都识别对”**：YOLO 物体漏检约 11.53%，端到端风险漏报 25.0%；同天 val 才 .4503；GPU 显存爆/掉驱动 | 训练有进展，端到端仍差很远；专家路由停在思路 |
 | 12-16 | “训练集不干净，会不会前面没效果？” | 逐图人工裁决；要求每轮让 Kimi/DS/MiniMax/GLM 评审 | 助手承认“你的担心是对的”：风险部分高估，**0 漏报、0 误报、F1 .844 不能当最终成绩**；很多评测图是海报/非实验室/标签冲突 | 指标可信度转折 1：从“多少分”转问“数据集是谁、干不干净” |
 | 12-17 | PPE 口径松动；“图片哪里来的”；继续加强 | 未戴护目镜改警告，GUI 加“是否高危实验”；继续逐图校正 | 风险分级不只是技术，也要场景合理性；PPE 不能被 AI 默认豁免 | 进入“场景合理 + 来源追问”阶段 |
-| 12-18 | “这个准确率是认真的吗？”；swarm 群聊制度化；1218noon；合并队友 | 01:43 起“swarm it”，`team_chat`、`[接活]`、`[完成]`、可接活清单、广播重注入成制度；09:46 报 **blind_v1 漏 42.1%**；合并队友核心导致 **123 项测试失败**，改为只留新模块走闸门；`1218noon` 打包 | 旧 blind_v1 的 11 个 TP 约 **9 个来自 focused 直出 confirmed**，安全修复后旧召回不能继承；第一次 A/B 跑成 mock，明确“不把 0 分当性能结论”并重跑 | 全量 813→850 passed；**首次直接质疑准确率** |
+| 12-18 | “这个准确率是认真的吗？”；swarm 群聊制度化；1218noon；合并队友 | 01:43「就像 xqc 那样 swarm it！」起，`team_chat`、`[接活]`、`[完成]`、可接活清单、广播重注入成制度；09:46 报 **blind_v1 漏 42.1%**；合并队友核心导致 **123 项测试失败**，改为只留新模块走闸门；`1218noon` 打包 | 旧 blind_v1 的 11 个 TP 约 **9 个来自 focused 直出 confirmed**，安全修复后旧召回不能继承；第一次 A/B 跑成 mock，明确“不把 0 分当性能结论”并重跑 | 全量 813→850 passed；**首次直接质疑准确率** |
 | 12-19 | “离无人值守还差几步”；总攻并授权夜间 swarm | 17:57 回答：只是“能跑通、有护栏、可回滚的研究原型”，**不能当无人值守安全员**；18:03 “do it”，18:07 super mega swarm 8/8；04:48 夜间授权；20:50 问 token 总量 | round651 的 roles/second opinion/trigger shadow/canary **默认 off、未接 pipeline**；blind_v2 未冻结；快眼 RFC 9.2–9.4 FPS 但 R≈49%，热源最高 2/10 | 1356 passed；制度量化（team_claim_audit） |
-| 12-20 | “真的比 1218noon 好吗？”“准确率不可靠，要不要拿测试集？” | 20:36 起追问；清旧弱数据 722.9MB + lab-yolo 178GB 旧池（逻辑删 161.35GB、实际释放约 119.1GB）；**主路改 VLM**：5 路 Kimi 盲评 r785 71 张；开 fresh60 scout | 首个 Kimi 盲评**漏 21/31=67.7%**（auto 13/23），比想象差；DS V2 当晚 12/31=38.7%；fresh60/60b 后来无 gold 且被用；**早期主表漏了整天**，这一天是“看穿指标→转代码审计”的因果桥 | 四条硬线锁死；72h 冲刺开始；仍无 gold |
+| 12-20 | “真的比 1218noon 好吗？”“准确率不可靠，要不要拿测试集？” | 20:36 起追问；清旧弱数据 722.9MB + lab-yolo 178GB 旧池（逻辑删 161.35GB；旧池实际释放约 119.1GB，加旧弱集约 0.7GB 后合计约 119.8GB）；**主路改 VLM**：5 路 Kimi 盲评 r785 71 张；开 fresh60 scout | 首个 Kimi 盲评**漏 21/31=67.7%**（auto 13/23），比想象差；DS V2 当晚 12/31=38.7%；fresh60/60b 后来无 gold 且被用；**早期主表漏了整天**，这一天是“看穿指标→转代码审计”的因果桥 | 四条硬线锁死；72h 冲刺开始；仍无 gold |
 | 12-21 00:00–15:10 | “多路结合怎么准确率反而不高？”；试 1→4 个方法 | r813/r817/r836/r837；Kimi 授权入融合；GT v2 修尺；SoM/网格/qwen 探索 | **84.51% 只是 pilot15 同集搜索上界**；直搬 56 只有 .3980；oracle 66.08% 不是 AP；qwen 12 张 .3032 → 56 张 .0782；+3px .4852→.3032 | 多个“活的数字”被打回；仍有融合研究信号 |
 | 12-21 15:07–18:06 | 把识别→风险链路问清；“实用性和人性有哪些缺漏”；多 Key/多模型/视频/流/思考过程/测试连接/隐私/反馈微调 | 17:15 起续需求到 18:06；**17:58:01 才是“多 API key、按任务用途选模型”的真实原文**；17:58:58 隐私要求；18:01 反馈微调可行性 | 17:37 起逐行翻代码；17:58 A 报首轮代码审计 P0=1/P1=4；承认“统筹调度目前只是半成品、没接在线主流程” | 需求大爆发；为次日总攻定价 |
 | 12-21 20:05–21:57 | “都做完了吗”；复扫；连续崩后继续 | 21:08 renderer OOM（旧会话 294MB/98,318 行/1,709 轮）；21:13 新会话接手（`df5eb9e6`）；21:57 最终改向 | 21:56 汇报：risk71 真模型 16.13%、qwen 56/56 .0782、整体 **62% / NO-GO**；**21:57 用户说“准确率先不追求了……逐行逐行代码地查”** | 从“刷数字”转“查代码质量与人性化” |
@@ -518,14 +521,14 @@ auto_candidate && 独立新帧 && 非同 report：
 - “我们搭了 8 源、≤4 源、WBF + 逐源门控的多路融合运行时，以及多模型档案/用途路由/成本护栏”——有代码、有测试、有页面。
 - “在 pilot15 上，无 Kimi 旧默认 .7918，含 Kimi 新最佳 .8451（in-sample 探索上界）；LOO 去 Kimi 掉到 .7224。”
 - “换 56 张旧 GT、再到 GT v2，含 Kimi best 的 in-sample AP50 为 .4674 → .3984；无 Kimi 同预算重搜 .4290 → .3654；方向一致但幅度收窄。”
-- “GT v2 下 oracle 覆盖 66.08%，说明继续加源也到不了 90%；dense4 无 Kimi 反超，说明收益是结构性的而不是普适的。”
+- “GT v2 下 oracle 覆盖 66.08%，说明只在当前已有来源之间继续加票、融合或重排，不足以达到 90%；需要更准的新来源、人工框或小目标方法。dense4 无 Kimi 反超，说明收益是结构性的而不是普适的。”
 - “单模横评 Kimi .4044 最强，但仍不到硬线的一半，且 88.75s/req 不能在线。”
 - “用户自配多模型/Key、连通测试、按用途路由、预算门和失败回人审的接入层是真实做出来的资产。”
 
 **不可以报**：
 - “准确率 84.51%/85%”“加 Kimi 准确率提升 5.33pp”“已证明 Kimi 有效”“56 张 .3984 是验收成绩”“oracle 66% 可达到”“按这套配方换新图也差不多”。
 
-**探索价值也要如实肯定。** 它第一次把“单模型不行 → 多源融合”量化成可复现实验：哪些源互补（Kimi LOO −12.27pp）、上限在哪（oracle 66.08%）、换尺后掉多少（GT v2）、调参收益为何不能迁移（.3980）。这些“否定结果”是研究资产，逼出了 GT v2 与后来的逐行审计。
+**探索价值也要如实肯定。** 它第一次把“单模型不行 → 多源融合”量化成可复现实验：哪些源互补（Kimi LOO −12.27pp）、现有源覆盖诊断在哪（oracle 66.08%）、换尺后掉多少（GT v2）、调参收益为何不能迁移（.3980）。这些“否定结果”是研究资产，逼出了 GT v2 与后来的逐行审计。
 
 ### 5.5 Kimi 外部评审视角的要点（草稿 E）
 
@@ -595,7 +598,7 @@ auto_candidate && 独立新帧 && 非同 report：
 | C36 | LLM-01/PIPE-03：同 Process 复用累积 usage/routing，第二次串第一次 | 按 run 归零/拷贝；已修 |
 | C37 | ST-01/RT-01..03：VLM 挂死占槽、stop 阻塞、drain 无限等；adapter 不校验 schema | 所有并发路径要 timeout/cancel/槽回收；已修 84 passed |
 | C38 | 防抖三坑：默认 camera 跨上传共用；r893 锁补丁没落主线；缓存/合并帧重复计 streak | 锁跨实例、共享 state、独立新帧定义；r895 修（upload scope + 6 回归）；父 agent 必须主线复跑 |
-| C39 | W3-SH-03 verify 默认 recover_tail 先删坏尾；SH-02 rollback 先截 ledger；ORCH-01 只回滚 ledger | 验链只读、修复 opt-in；读全→备份→原子 replace；已修；完整 EA-08/09/10 仍有 xfail |
+| C39 | W3-SH-03 verify 默认 recover_tail 先删坏尾；SH-02 rollback 先截 ledger；ORCH-01 只回滚 ledger | 验链只读、修复 opt-in；读全→备份→原子 replace；已修；r900 evidence-audit 原自跑 19 passed / 3 xfailed（EA-08×2、EA-09、EA-10）；EA-10 后续已修，EA-08/09 未收口，修复后同口径复跑待补 |
 | C40 | A-02/SO-01/W3-MISC-03 rejected 被复核/降级/apply_rules 复活；S3-01 回滚旧版被当草案撤回 | rejected 单向终态；两阶段提交；UI 读回真实；已修 |
 | C41 | W3-SH-01 深度 6 先 str(dict) 漏 secret；EV-01 任一 false 即无危害；EV-04 裸对象判 ok | 脱敏覆盖任意深度；全看到 false 才 suppressed；已修 |
 | C42 | EV-09：adapter 只映射 items+reagent_checks，ppe/flammable/packaging/container 永远 no_rule_candidate | 不支持要显式 `adapter_unsupported_risk_type`；二轮已修 25 回归 |
@@ -696,7 +699,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 **（2）模型与融合。** GLM-4V-Flash bbox .0000、r865 风险 38.7%/80%、video .605 FPS；改默认 prompt 后 5/31、25/40，仍不能主判。Qwen2.5-VL:3B .0117、风险 FP 97.5%。Qwen3-VL:8B 12 张 .3032→56/56 GT v2 .0782、dense4 .0042、32m04s → 不建议投入。Qwen3.8-Omni .3049、18.8–20.5s/图；DeepSeek latest .1628（归一化 .2360）、vision-exp .2822；Kimi .4044 最强但 88.75s/req、p95 239s、56 张 43.5min、隐藏 reasoning 约 22.5 万 tokens；Gemini-3.5-Flash-Lite 12 张 .2001 容错/严格 .0279。**多源 WBF/权重搜索是 in-sample 上界**；oracle 66.08% 证伪“再融合一轮”——1/3 GT 没有任何源框到；多投票/重排/换权重无解；需更准的源/人工框/改目标。
 
-**（3）数据与评测死路。** 旧 GT 439 当基准；+3px 当改进；pilot15 当能力；经验包“+4~7pp”；旧训练集/旧弱标签还能用（清 119.8GB；旧 chemeq25 弱标在 pilot 仅 .03–.16）；应用内 benchmark 文档数字沿用；fresh60/60b 一致性当独立验证。**没有独立 test 是当时 bbox 与 risk 的共同卡点。**
+**（3）数据与评测死路。** 旧 GT 439 当基准；+3px 当改进；pilot15 当能力；经验包“+4~7pp”；旧训练集/旧弱标签还能用（清 119.8GB：旧弱集约 0.7GB + 旧池实际约 119.1GB；旧 chemeq25 弱标在 pilot 仅 .03–.16）；应用内 benchmark 文档数字沿用；fresh60/60b 一致性当独立验证。**没有独立 test 是当时 bbox 与 risk 的共同卡点。**
 
 **（4）自进化、第二意见、主动取证、OCR。** 早期“无门”把 macro F1 .500 拉到 .397 仍生效；auto_evolve 曾跳过漏报；闸门同配置两次 dev F1 .581 vs .613、test .361 vs .473、默认 margin=0；被拒草案不记失败样本 id；`approved_by=unspecified` 曾绕过。A4 独立视觉第二意见：normal30 仍 22/30 出候选（reagent 22/ppe 4/spill 2），clean v2 4/4→2/4，按预注册 stop；guard 回放 22→22；高置信语义 FP。A2 facts-only：2/2 执行、changed=False、tokens 1,596、无真实 finding 改变。A1-D crop→OCR：44 crop 仅 1/44 可读且 VLM 原已标，0 新事实、43/44 无字、55s。反馈调优真实输入 0（人审记录 0），30 条标签行全来自 `auto_dev_loop`；accuracy estimator 真实 n=0；mock 0.42 过 0.35 曾标 confirmed。
 
@@ -716,12 +719,20 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 > 来源：草稿 D、PROCESS §5、`team_claim_audit.md`、`swarm_round651_summary.md`、`swarm_gui_review.md`、`LEAD_SESSION_r902_LOG.md`、`CODE_AUDIT_r896_MASTER.md`，以及本机 profile 的 `team-chat.json` 只读统计（**profile 级当前 500 条滑动窗口，不等于项目全部历史**）。
 
+### 7.0 从 xQc 直播得到启发的 swarm：从灵感到工程化
+
+据用户本次补充，项目 swarm 的直接灵感来自 xQc 直播；当时聊天可核验的原话是 2026-12-18 01:43:22「你可以发出大量子代理来一起做事，DS和KIMI都可以，就像xqc那样swarm it！」（对外稿可省去粗口）。借入的是“大量子代理并行协作”的思路，不是引入某个框架。随后用户与团队才把 `team_chat`、接活/完成、文件 owner、proof/handoff、lead 去重和全量复验逐步工程化——这些是项目自己的制度，不能全部归给 xQc。
+
+12-19 20:31 用户又问「XQC-swarm这个仓库如何？」；评估记录只支持它是约 3.8KB 的提示词技能包，不是框架、无 license——只作原则/术语参考，没有作为代码依赖。这条“仓库参考”与 12-18 的直播启发相隔一天，三层要分开：① 直播/用户启发（大量子代理并行）；② 本项目自己的制度化（team_chat、接活/完成、独占写范围、去重、父验收、全量回归）；③ XQC-SWARM 仓库的次日参考（原则，不是框架依赖）。
+
+效率上，从 12-18 多线并行到 12-21 约 **65 分钟**完成 28 路审计回报（22:00–23:05；中间经历补漏与崩溃恢复），同时推进 qwen/risk71/UX/防抖/cacheguard 多条副线，支持“开发效率与产出吞吐大幅提升”的定性观察。没有同任务单 Agent A/B，不能给效率倍数或严格净因果收益；swarm 也带来重复发现、广播噪声和大量 cacheRead（见 7.4 节与第 8 章）。
+
 ### 7.1 从零星 teamwork 到硬制度
 
 | 时段 | 触发 | 组织方式 | 结果与制度 |
 |---|---|---|---|
 | 12-08、12-11 | 早期“用 teamwork 优化” | 少量子 agent | 还不是硬制度；没有 `[接活]` 硬门 |
-| 12-18 01:43 起 | “swarm it！”“群聊，两个 Kimi 两个 DS 两个你”“任何进展都要在群聊说出来”“接活要说别重复”“做完发可接活清单” | `team_chat` + `[接活]` + `[完成]` + 可接活清单 + 广播 + 子代理上下文重注入成为制度 | 用户亲手定的规则；同日 GUI 审查（4 条，无功能阻塞）、移动端 390×844 无横向溢出、blind_v2 147 条 ID/SHA 一致但 freeze_eligible 全 false——都是诊断 |
+| 12-18 01:43 起 | **「就像 xqc 那样 swarm it！」**（用户原话）；“群聊，两个 Kimi 两个 DS 两个你”“任何进展都要在群聊说出来”“接活要说别重复”“做完发可接活清单” | `team_chat` + `[接活]` + `[完成]` + 可接活清单 + 广播 + 子代理上下文重注入成为制度 | 用户亲手定的规则；同日 GUI 审查（4 条，无功能阻塞）、移动端 390×844 无横向溢出、blind_v2 147 条 ID/SHA 一致但 freeze_eligible 全 false——都是诊断 |
 | 12-19 round651 | “无人值守”总攻，“super mega swarm”8/8 | 10 多条并行任务（roles、second opinion、trigger shadow、canary、storage pilot、架构备选、提示词提案、失败数据计划…） | 首次统一回归 **1356 passed**；13:52 `team_claim_audit` 从 round652 起审计协议；新增模块默认 off、未接 pipeline |
 | 12-21 21:13–21:57 | 第 3 次 OOM 后新会话从 `HANDOFF_r901` 接手 | UX 61 张复扫、qwen 续跑、debounce 修复、docs 清理；加派 risk71 真跑、offline cacheguard | 每条线报告 + pytest；lead 复跑 6 passed / 6 passed；21:57 用户改向 |
 | 12-21 22:00–23:25 | 逐行查 bug/反人性/缺功能 | 第一波 22 路 → 补漏 6 路 = **28 路**；只读，各写自己的 `code_audit_r896_<key>.md/.json`；22:48 崩一次后补完第三波 | 覆盖约 **73,800 行**；430 条；P0 5 / P1 91（4 重复→87）/ P2 334 |
@@ -780,6 +791,12 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 ![开发进步与账本](RETRO_PROGRESS_r896.png)
 
 > 图注：四面板为“每日 token / Top3 模型占比 / 审计发现与修复 / 测试里程碑”。**token 为 2026-12-22 00:14:22–25 的本机 DSH 日志快照，不是账单；通过测试不等于验收；P2 334 未逐项清。** 源数据 `RETRO_PROGRESS_data_r896.json`。图 A 的 12-21 写 17,679 条是当日 assistant 消息总数，其中**有 usage 17,678 条**、无 usage 1 条；token 总数 3,563,897,265、204 个活跃会话。
+
+> **图 B 的「其他 19 组合」已经全部拆开**（你点名要的）：第 4–22 名每个 provider/model 的 inputTokens / cacheReadTokens / outputTokens / totalTokens / 占比逐项列出：
+
+![全部 22 个 provider / model 的 token 明细](RETRO_MODEL_TOKENS_ALL22_r896.png)
+
+> 图注：22 个组合按 totalTokens 降序；「有usage消息」合计 59,736 条（全量 assistant 59,748，差 12 条 interrupted 无 usage）。total = input + cacheRead + output；Top3 合计 91.49%，其余 19 组合合计 1,279,980,537（8.51%）已在表中逐项拆开。快照 2026-12-22 00:14:22–25；不是账单、不含 API 评测/CLI 直调；完整数字表也在 §8.2。
 
 > 本章以 `RETRO_TOKENS_r896.md` 为唯一主表。快照：2026-12-22 00:14:22–00:14:25（Asia/Shanghai），最大消息时间 00:14:20。扫描 987 个会话文件 → 关键词 + 会话树筛出 **881 个与 lab-safety 相关的 DSH 会话**（**12 个主会话 + 869 个子智能体**）；去重后 **59,748 条 assistant 消息**，其中 **59,736 条带 usage**。**以下所有数字仅属于这一次快照**，日志仍在追写，不能与别时点相加。
 
@@ -988,14 +1005,14 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 **读准分支。** `1221night` 是 **12-21 23:56:27** 才从 `3a7df0d` 创建并从 `1218noon` 切过去的（用户 23:55:53 之后）；所以 `d8d31e7`、`3a7df0d` 在 `1218noon` 上，`1221night` 只比它多 `2edce92` 一个提交。**截至截点未 push**；git status 仍有约 2017 条 dirty（复盘材料/未跟踪文件等，工作区不 clean），但第二轮修复已 commit。提交未带 3GB 模型/数据与凭据；`2edce92` 的 105 文件全是代码、测试、文档与 qa 记录。**写状态要带时间**——00:36 的“未 commit”是当时真实截点，但终态已被 00:39 取代。
 
-**数据不删、旧证据不覆盖。** 用户 21:13 说“这个会话的数据先留着，不要删，之后做总结的时候要用”。所有历史报告/截图/旧会话都保留；OOM 的旧会话 294MB/98,318 行/1,709 轮是归档不是删除。重放/重跑写新副本：r895 另存 `paced_gated_r834_r895.py`，旧 gate 不动；qwen 续跑 42→56 存 `.bak_r895.json`，写新文件不覆盖旧结果；旧 GT/旧分数退役但保留，换 GT v2 后重算并标新尺；HANDOFF/LEAD_SESSION 只追加。**唯一的删除是 12-20 用户授权的旧弱数据清理**（722.9MB 旧弱集 + lab-yolo 178GB→16.8GB；逻辑删 161.35GB、实际释放约 119.1GB，commit `96385f8`）。r901 之后保持只增不删。
+**数据不删、旧证据不覆盖。** 用户 21:13 说“这个会话的数据先留着，不要删，之后做总结的时候要用”。所有历史报告/截图/旧会话都保留；OOM 的旧会话 294MB/98,318 行/1,709 轮是归档不是删除。重放/重跑写新副本：r895 另存 `paced_gated_r834_r895.py`，旧 gate 不动；qwen 续跑 42→56 存 `.bak_r895.json`，写新文件不覆盖旧结果；旧 GT/旧分数退役但保留，换 GT v2 后重算并标新尺；HANDOFF/LEAD_SESSION 只追加。**唯一的删除是 12-20 用户授权的旧弱数据清理**（722.9MB 旧弱集 + lab-yolo 178GB→16.8GB；逻辑删 161.35GB、旧池实际释放约 119.1GB，加旧弱集约 0.7GB 后合计约 119.8GB；commit `96385f8`）。r901 之后保持只增不删。
 
 ### 9.4 还欠的质量债
 
 | 债 | 现状 | 为什么不能忽略 |
 |---|---|---|
 | **P2 334 未清** | 只有少量随批顺手修；UX P2 8 条无独立 FIX，UX-07/12 仅部分缓解 | 模板库不进流水线、告警升级/ack 未接、分析/视频无取消超时入口、无清除 API Key 入口、事件无分页、RiskLedger/IncidentService 零生产调用、model_policy 偏好无消费者——都是“用户以为有”的缺口 |
-| **2 skipped + 2 xfailed 两次都在** | 3585 与 3736 同样 2+2 | r900 evidence-audit 的 EA-08/09/10 strict 仍 xfail；完整 EA 项未逐条确认；不是“零欠账” |
+| **2 skipped + 2 xfailed 两次都在** | 3585 与 3736 同样 2+2 | r900 evidence-audit 原自跑 19 passed / 3 xfailed；EA-10 后续已修，EA-08/09 未收口，修复后同口径复跑未见落盘、待补；全量那 2 个 xfailed 是另外的旧项；不是“零欠账” |
 | **测试本身没被审计** | tests 未逐行审；只做相关回归 | 有旧断言按新语义改写、有只做子串断言的假保护；缺 test lint/覆盖门槛，也没有 CI |
 | **没有独立验收测试集** | 56/52/pilot15 in-sample；GT v2 AI 共识；fresh 无 gold 已用；r785 回溯；线上 n=0 | 绿色只证明不回归，四条硬线仍未按独立口径达标，约 62%、NO-GO |
 | **真实 E2E 未测** | 未连真 RTSP 摄像头；webhook 只在 mock 本地服务验过；FB-09 UI 用 Node 桩、未起 Flask 真往返；PIPE-01 只可选 camera_id；视频结果不进记录；MR-01 只 review.secondary shadow；accuracy 真实 n=0；未重启线上服务复验；Edge 45/45 是 headless 自动化的真浏览器检查，不是带真模型用户 E2E | “接通了”仍可能只是测试内接通；接线类修复要补 E2E 才算闭环 |
@@ -1151,10 +1168,10 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 | # | 硬线 | 当前最诚实的数字（必须带口径） | 距目标 | 独立验收？ | 结论 |
 |---|---|---|---|---|---|
-| 1 | 干净独立 test 检测 mAP@50 ≥90% | 56 张、GT v2 852 container（另 4 heat）：**AP50 .3984**（TP 446/852，preds 1424，Kimi 最佳融合；in-sample，AI 共识 GT，非 gold，非验收）；无 Kimi 重搜 .3654；dense4 .2712；20–40px 召回 37.9%、<20px 27.0%；6 源 oracle 覆盖 66.08%（全 10 源 73.9%，不是 AP） | **−50.2pp**；oracle 上限也差 23.9pp | 否 | 不达标，12/24 前不可达 |
+| 1 | 干净独立 test 检测 mAP@50 ≥90% | 56 张、GT v2 852 container（另 4 heat）：**AP50 .3984**（TP 446/852，preds 1424，Kimi 最佳融合；in-sample，AI 共识 GT，非 gold，非验收）；无 Kimi 重搜 .3654；dense4 .2712；20–40px 召回 37.9%、<20px 27.0%；6 源 oracle 覆盖 66.08%（全 10 源 73.9%，不是 AP） | **−50.2pp**；现有 6 源覆盖诊断也差 23.9pp | 否 | 不达标，12/24 前不可达 |
 | 2 | 端到端风险漏报 <10% | r785 回溯 gated zoom **2/31=6.45%**，Wilson 95% CI **[1.79%, 20.72%]**；auto 层 10/10（只 10/31 走 auto）、候选触达 29/31=93.5%、静默漏 2/31；auto FP 0/40，gated 阴性自动 FP 13/40=32.5%；标签 = 42 条 AI 三模型共识 + 29 条用户裁决，`human_double_annotated=false` | 点估计过线，**CI 上界超 10.7pp**；n=31 即使 0 漏报上界约 11.0% | 否 | 不可 claim <10% |
 | 3 | 监控流 ≥1FPS | w24 90 帧 in-stream **1.000**，含尾 **.817**；p95 **14.86s**、max 27.10s、排空 21.11s；w32 1.041/.875；w16 60 帧 .980/.873；3 摄 gated 1.207 次/s（r835） | 流内平均贴线；含尾 .82–.93 不达；p95 是 14.9 个采样间隔 | 否：循环实验视频、1/3 黑帧；未连真 RTSP、无长时 | 只能“流内平均贴线” |
-| 4 | 证据链可追溯、可回滚 | 有 ledger/hash、版本快照、rollback、复核写入链与大量回归；EA-10 已修（verify 只读）；**EA-08×2（alerts.jsonl 不在 hash 链）与 EA-09（rollback 不回卷在线告警 state）仍 strict xfail**；EA-05/06/07 提案未 apply。三个 EA 的 strict xfail 在 `evidence_audit/` 自跑（19 passed, 3 xfailed），**不在全量 tests 收集内**；全量那 2 个 xfailed 是另外的旧项 | 未收口 | 否 | 工程基础在，硬线未过 |
+| 4 | 证据链可追溯、可回滚 | 有 ledger/hash、版本快照、rollback、复核写入链与大量回归；EA-10 后续已修（verify 只读，recover_tail=False）；**EA-08×2（alerts.jsonl 不在 hash 链）与 EA-09（rollback 不回卷在线告警 state）仍 strict xfail**；EA-05/06/07 提案未 apply。r900 evidence-audit 原自跑 **19 passed / 3 xfailed**；修复后同口径复跑未见落盘、待补，且**不在全量 tests 收集内**；全量那 2 个 xfailed 是另外的旧项 | 未收口 | 否 | 工程基础在，硬线未过 |
 | 5 | 禁旧泄漏/伪标签冒充 GT；无独立证据不 claim 完成 | 对外主口径已换 GT v2；旧尺 .4674/+3px .4852 退役；自评 62% NO-GO；但应用内评测仍读旧 GT v1 439 框（侧车未接）；benchmark56 许可 15 条待回源、`external_release_ready=false`；仓库转 private 未见确认 | 材料发布与产品口径未就绪 | 否（口径自律项） | 过程合规大半做到，发布/产品口径仍待收口 |
 
 **读表三条纪律**：三把尺子（旧 GT v1 439 已废；GT v2 852 AI 共识非 gold；pilot15 71 框 in-sample）不能混；每个比例带 n、分母、CI、in-sample/回溯；oracle、auto 子集精度都不是总体准确率。
@@ -1163,7 +1180,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 | 可补项 | 现状 | 最小动作 | 完成定义 |
 |---|---|---|---|
-| 证据链 EA-08/09 | 改/删 alerts 后 verify 仍 ok；rollback 后 alert state/streak 不回卷 | alerts/state 与 hash 链绑定；rollback_to 级联回卷 alerts/state；3 条 strict xfail 转绿 | 3 条 XPASS、`evidence_audit/` 全绿、独立复跑原文（全量 2 旧 xfailed 另处置） |
+| 证据链 EA-08/09 | 改/删 alerts 后 verify 仍 ok；rollback 后 alert state/streak 不回卷 | alerts/state 与 hash 链绑定；rollback_to 级联回卷 alerts/state；EA-08/09 转绿（原 r900 套件 19 passed/3 xfailed，EA-10 后已修） | 同口径复跑 0 xfail、`evidence_audit/` 全绿、留独立复跑原文（全量 2 旧 xfailed 另处置） |
 | P2 334 | BUG 224 / DESIGN 62 / MISSING 27 / SECURITY 21；绝大多数未动 | 按“用户可见错误 > 数据正确性 > 安全 > 设计”排；先修 MB-01/02/07、S4-10/S4-16 | 逐条状态表（fixed/accepted/不做及理由）；不写“全部清零” |
 | 真 RTSP / 长时流 | 本机源/mediamtx 协议验证过；未连真实品牌摄像头；≤60 帧；先抓帧再分析；视频不进记录 | 接 1 台真 RTSP（含鉴权/编码/断流重连），连续 30–60min；视频结果入记录；补取消/总超时 | 现场日志 + 重连/丢帧/告警时延表 + 可回放录像；只叫“真机实测”仍非独立验收 |
 | 真实上传全链路 | 真模型+HTTP 视频有过；缺“真 key→上传→分析→记录→PDF→导出”完整留痕；FB-09 只 Node 桩；旧报告/PDF 不回填 | 起真实服务走全链并留审计日志/录屏 | 端到端一次通过（含 PDF），绑定 commit 与日志 |
@@ -1203,7 +1220,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 1. **mAP50 到 90% 了吗？.3984 是什么？** ——没有。是 56 张 GT v2 的 in-sample AP50，AI 共识 GT、非 gold、非验收，差 50.2pp；旧尺 .4674 已退役，不能当卖点。
 2. **风险漏报 6.45% 不是已经 <10% 了吗？** ——那是 r785 回溯 2/31 点估计；Wilson 95% 上限 20.72%；n=31 即使 0 漏报上界仍约 11%；标签不是人工双标 gold。不能 claim。
 3. **1 FPS 不是实测过了？** ——只有 w24 90 帧流内平均 1.000；含尾 .817、p95 14.86s、max 27.10s，循环实验视频，没有真 RTSP 长时。是贴线，不是稳定达标。
-4. **证据链怎么证明可追溯、可回滚？** ——有 ledger/hash、版本快照、rollback 和回归；但 EA-08/09 仍 xfail（alert 不进 hash 链、rollback 不撤 alert state），EA-10 刚修。硬线未收口。
+4. **证据链怎么证明可追溯、可回滚？** ——有 ledger/hash、版本快照、rollback 和回归；EA-10 已修（verify 只读），但 EA-08/09 仍未收口（alert 不进 hash 链、rollback 不撤 alert state）；修复后同口径复跑待补。硬线未收口。
 5. **28 路审计、P0/P1 全修、3736 passed，不就基本完成了吗？** ——修的是代码缺陷；验收看独立泛化。P1 清零≠硬线达标；P2 334 多数未动；整体 62% NO-GO。
 6. **有没有独立 test、人工 gold？调了多少次？** ——没有。56/52/pilot15 全 in-sample；pilot15 同集 74,637 次搜索；GT v2 是 AI 共识；fresh60/60b 无 gold 且已用；线上真实复核 n=0。
 7. **换个更强模型、多投票、加融合能不能到 90%？** ——不能靠堆票：6 源 oracle 覆盖只有 66.08%，20–40px 召回 37.9%，dense4 AP .2712；需要新数据、人工框或小目标专用模型，prompt/投票救不了。
@@ -1287,7 +1304,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 - **E 独家**：外部评审三层判定；主 claim / 探索性副 claim；7 项补实验；5 个审稿 Q&A；62% 不是可复现测量。
 - **G 独家**：死路细数（tile .1181、SAM .4180/.4504、SoM .1934、grid .1816/.0720、+3px .3032、WBF3 .0988）；替代架构全表（ChemEq25 域内 .9859 vs 真实 EHS 2.49%、COCO proxy R49.17%、V2 R63.75% 但 1.11 FPS、切块 R78.75% 掉帧 71–72%、蒸馏 F1 .698<.711）；A4/A2/A1-D 三连败；实时死结；负结果资产表。
 - **I 独家**：23 条资产；blind_v1 19 图全正漏 42.11%；blind_v2 177→147；许可与数据债务；ChemEq25 4,517 图；fresh60b 曾含 EXIF。
-- **J 独家**：813/850→1356→3585→3736；直接替换核心规则 123 项失败；中间 3704/4；命令与 GBK 环境坑；evidence_audit 19 passed/3 xfailed 不在 tests 里。
+- **J 独家**：813/850→1356→3585→3736；直接替换核心规则 123 项失败；中间 3704/4；命令与 GBK 环境坑；evidence_audit 原自跑 19 passed/3 xfailed 不在 tests 里，EA-10 后修复、同口径复跑待补。
 - **K 独家**：61 张截图方法（时间、尺寸、同哈希重复、OOM 后重派）；8 节点；3.4px 余量；手机 CSS order 只视觉；UI1-02/PIPE-01/FB-09 三笔未接通；P1 尾巴 K-1…K-10。
 - **L 独家**：威胁模型（单机 127.0.0.1、Host/Origin 非鉴权、全部写接口无 token、Origin:null 放行、302 带 Key、DNS 重绑定、账本无密钥/锚点、dispatcher ledger 含 text_preview）；发布前 5 项。
 - **M 独家**：四条硬线现状与权重；风险样本量表（n≥35 才谈上界<10%，建议 200–300；bbox ≥100–200 张、每层≥30）；10 问答；“12/24 不可达、交工程版+NO-GO”。
@@ -1300,7 +1317,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 - 修复有 FIX 报告 + 自写相关 pytest；lead 复跑只证明测试绿；**无独立评审/渗透**。
 - P2 334 与 UX P2 8 未逐条复验、无逐条 fixed/accepted 台账。
 - 未连真 RTSP、无长时/断流实测；真实上传全链路缺“真 key→上传→分析→记录→PDF→导出”留痕；FB-09 只 Node 桩；修后 61 张未复拍；3.4px 用 file:// 注入测。
-- EA-08/09 未收口；全量 2 skipped/2 xfailed 与 evidence_audit 的 3 xfailed 不是同一批。
+- EA-08/09 未收口（EA-10 后续已修；修复后同口径 evidence_audit 复跑未见落盘、待补）；全量 2 skipped/2 xfailed 与 r900 evidence_audit 原自跑的 3 xfailed 不是同一批。
 - 没有独立测试/人工 gold；GT v2 是 AI 共识、循环性未解；数据发布未合规；仓库转 private 未见确认。
 - 明文 Key 是用户接受；未做 prompt injection、无账号权限、无公网评估。
 - Token 是 00:14 单次快照，只本机 DSH assistant usage，含起点前 81 条，不能当成本/相加。
@@ -1341,6 +1358,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 | `RETRO_COMPARE_r896.md` | 覆盖矩阵、22 条裁定、30 条独家、18 条待核 | 并稿依据 |
 | 草稿 A/B/C/D/E/G/I/J/K/L/M/N | 编年/系统/坑与指标/swarm/外部/死路/数据/QA/UX/安全/路线/摘要 | 需要更深原文时 |
 | `RETRO_PROGRESS_r896.png` + `_data_r896.json` + `.md` | 四面板进步图与数据、图注 | 答辩/摘要 |
+| `RETRO_MODEL_TOKENS_ALL22_r896.png` | 全部 22 个 provider/model 的 token 明细图（input/cacheRead/output/total/占比，第4名起不折叠） | 手机看明细 |
 | `CODE_AUDIT_r896_MASTER.md` | 审计总表：状态、每路清点、FIX 证据 | 查“修了没、什么证据” |
 | `full_pytest_r896_round2.txt`、`full_pytest_r896.txt` | 两次全量原文（3736 / 3585） | 验证测试终态 |
 | 28 份 `code_audit_r896_*.md/.json`、`FIX_*_r896.md`、`fix_*_pytest.txt` | 逐路原始发现与每批修复 + 红→绿原文 | 深挖某条 |
@@ -1348,6 +1366,59 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 | `UX_REAUDIT_r894.md`、`ACCURACY_ESTIMATOR_r890.md`、`FEEDBACK_TUNING_r891.md`、`MULTIMODEL_r888.md` | UX 14 条、准确率估算、反馈调优、多模型 | 专题 |
 | `HANDOFF_r901.md`、`LEAD_SESSION_r902_LOG.md` | OOM 后交接与 20:33–00:40 现场流水 | 过程复核 |
 | `docs/失败案例记录.md`、`docs/EXPERIENCE_LADDER_REPORT.md`、`docs/DATASET_CARD.md`、`docs/EVALUATION_PROTOCOL.md` | 早期 E1–E11、经验阶梯、数据卡、评测协议 | 历史坑/数据口径 |
+
+## 15 v2.0 增补：P2 清零与残余修复（01:37–04:00）
+
+> **读者先看本节。** 第 1–14 章、附录 A 与附录 B.1–B.5 是 2026-12-22 00:40 的 v1.2 基线稿；其中“P2 334 只少量顺带修”“2 xfailed”“3736 passed”“P1 残余”等说的是**当时**。用户 01:37 要求“先把这些还没修的都修完……我要一个能用的不是能运行的 bug”后，从 01:37 到 04:00 做完了这一轮。**当前状态以本节为准；前文与本节冲突时，以本节为准。** 准确率/独立测试集结论没有变：仍是研究原型，四条硬线没有独立达标，约 62%、NO-GO。
+
+### 15.1 当前终态（04:00）
+
+| 项 | 终态 |
+|---|---|
+| 分支 / 代码提交 | `1221night`；代码 HEAD **`8101ee2`**（`r896 P2 cleanup: 334/334 dispositioned + residual P1/E2E; full pytest 4273 passed`）；未 push。此前 `2edce92`（P1 清零）、`fc97d37`（v1.2 复盘稿）。 |
+| 代码改动量 | `8101ee2`：**154 个文件，+19,457 / −2,121 行**（代码/测试/配置/UI/报告辅助，主要是逐条 P2 修复、红→绿测试和最后接线）。 |
+| 全量回归 | **`4273 passed, 2 skipped, 6 warnings in 165.12s`，exit 0，0 xfailed**（`full_pytest_final_r896.txt`；命令 `.venv\Scripts\python.exe -m pytest tests -q --tb=short`）。 |
+| 证据链审计 | `EVIDENCE_AUDIT_r921`：12 文件 **133 passed in 15.31s，0 xfailed**（`pytest_evidence_after_p2_final12.txt`，在最终 server 改动后复跑）。 |
+| P2 原 334 条 | **fixed 305 / already_fixed 21 / wontfix 8 / handoff 0 / missing 0**。逐条终账见 `P2_CLOSURE_LEDGER_r896.md/.json`。 |
+| 之前 P0/P1 | P0 5/5、P1 91/91 原始 ID（87 独立）、UX P1 6/6 的前轮结论不变；另补了 PF-03、CT-01、FB-09、PIPE-01、MR-01、EA 等残余（有边界，见 §15.4）。 |
+| 准确率 / 验收 | **没有新增独立测试集。** 无独立金标、无端到端真实 VLM/RTSP 验收；约 62%、NO-GO 的口径不变。测试转绿不等于验收。 |
+
+### 15.2 P2 334 条：全部有处置，0 条开放 handoff
+
+- 01:38 生成 `P2_TRIAGE_r896.md/.json`，按唯一 owner 分派 334 条；各 owner 写 `p2_status_audit-*.json`、`P2_FIX_audit-*_r896.md`、`p2_tests_audit-*.txt`，每条有 `fixed | already_fixed | wontfix | handoff` + 理由/测试。
+- **最终对账**：原 334 个 ID 统一去掉 `R896-` 前缀后归并（例：`R896-S3-03`=`S3-03`、`RULES-09`=`R896-RULES-09`），状态优先级 fixed > already_fixed > wontfix > handoff；**fixed 305（新增 300 + 最后 5 条 handoff 全部接完）、already_fixed 21、wontfix 8、handoff 0、missing 0**。见 `P2_CLOSURE_LEDGER_r896.md/.json`。
+- 最后 5 条 handoff 的收口：
+  - **PREFS-04 告警升级/值班确认**：新增 `src/alert_escalation_runtime.py`（RLock + 原子 `escalation.json`）；`/api/analyze` 触发告警后 ingest+tick；`GET /api/alerts/escalation`、`POST /api/alerts/escalation/<id>/ack|resolve`；事件复核页有值班确认/处置 UI 与 15s 轮询。边界：无独立 daemon 定时器，tick 靠 analyze 完成、`/api/alerts*` 读取与页面轮询。
+  - **PREFS-10 incident/风险台账**：`src/analysis_observers_r896.py`；`create_app` 建 `IncidentService`/`RiskLedger`，新报告 import 后 `observe_after_analyze`（observer 异常不影响 analyze）；`GET /api/incidents`、`GET /api/risk-ledger` 与事件页展示。ledger `container_id` 为 report 作用域 `report_id:instance_id`。
+  - **PT-04 模板接入分析**：pipeline 真消费用户模板（校验/注入拒绝/≤20k/记录 id version sha256）；`/api/analyze` 可选 `template_id`→`PIPELINE_POOL.analyze(...)`，异常→400，不暴露路径；`pipeline_wired=true`；UI 模板选择器只列 risk 模板，默认“策略默认”不传。报告 `config.prompt_template` 留痕（不存全文）。边界：模板正文直接用作 perception/baseline prompt，必须符合 findings JSON 契约；内置“风险盲评”模板口径不同，UI 已提示。
+  - **PF-06 orchestrator 档案消费**：feedback 侧 `orchestrator_profile_candidates` / `build_orchestrator_llm_call`；`/api/feedback-tuning/draft` 用它按 `profile_id` 选档案，未配置/无 key 安全 400；UI 可选用途为 orchestrator 的档案，文案改为“生成反馈 prompt 草案、opt-in、applied=False、需人工确认”。不联网的 fake 测试覆盖。
+  - **POLICY-03 risk policy 接线（限定范围）**：`evaluate_risk` 默认加载并校验 `configs/risk_policy_r746.json`，**41 个参数中 8 个已真影响默认规则**（flammable 4、spill 2、container 2），其余 33 个明确仍 shadow-only；`default_pipeline_wiring()` 只读契约 + 测试锁 wired 8/shadow 33，fully_wired False。不是“41 个全生效”。
+- 另外顺带接上的 P2 后续：**SO-03** 由既有 `review.secondary` shadow 接线 + 3 条 e2e 锁定；**PREFS-14** dispatcher 消费 `preferences.model_policy`；**LLM-07** 上游 usage；**PIPE-08/PREFS-08/R883-P3-11/12** 等已在前段收口；**W3-BR-12** 服务端/UI 同口径；**CT01-FLAKE-01** 同微秒输出目录碰撞。**LLM-10** 安全回归：非法 dispatch policy（如 `local-only/local_olny`）不再回退成无 policy 守卫的直连；补 12 条安全测试。
+- 8 条 `wontfix` 是经复核的**既定设计/非缺陷**，有既有契约测试锁定，不改（否则会改坏已冻结评分口径或旧配置语义）：
+  - `BF-01`（WBF n_boxes 含同源多个框是 r813 冻结口径）、`TR-03`（全局 min_confidence 是 tracker 前硬下限）、`R896-MD-08`（Dispatcher.max_attempts 是候选预算，单候选 fail-fast 有意）、`R896-POLICY-05`（param_sources 记初始来源，覆盖状态用 user_modified 等，按 schema）、`W3-EV-23`（6 个非 Qwen adapter 明示 enabled=false / inference not implemented，不是假装可用）、`W3-LAB-16`（`{}`/`normal`→全部视觉风险是 legacy 兼容）、`W3-LAB-17`（tracking 事件→视觉风险是明示映射）、`W3-MISC-13`（evidence_geometry 只作离线 dry-run 测量；上线要另接 pipeline，不是内部缺函数）。
+
+### 15.3 残余 P1 / E2E / 证据链（本轮补上）
+
+- **证据链 EA 全收口**：r921 起点仍是 5 个 strict xfail（EA-05/06/08×2/09；EA-07/10 早前已修）；本轮修 all to pass，并清历史 r870 的 2 个 xfail。**133 passed, 0 xfailed**。EA-05 加 `evidence_review_anchors` 双链锚；EA-06 验证 audit hash chain 再信 rollback 豁免；EA-08 run ledger 绑定 alert 行 canonical digest + 存在性（篡改/删除都检出）；EA-09 rollback 同时回卷 alerts.jsonl 与 AlertDebouncer state。server `/api/alerts` 也改为调 `verify_alert_bindings`：篡改/缺失行强制 `verified=false/not_trusted/invalid/confirmed=false`，正常 contract 不变。边界：锚与 events 同库，不是外部 witness；legacy review 无锚。
+- **PF-03 密钥静态加密**：新增 `src/secret_store_r896.py`，Windows DPAPI（CurrentUser，`dpapi:v1:` token）+ keyring/env 引用 fallback；`model_profiles.json` 与旧 `llm_config.json` 的 API key 首读自动迁移为密文，`.bak` 清空 key；损坏/跨用户密文视为空 key，不崩不误用；server `/api/settings` 改为**写盘前**加密，消除上轮“先明文落盘再加密”的极小崩溃窗口。边界：DPAPI 同机同用户；跨 Windows 用户不可解；Git 历史/旧备份仍可能含旧 key；非 Windows 无 keyring 拒写。
+- **CT-01 成本门**：`CostTracker.reserve_call/settle_reservation/release` 原子预留上界；未知价且无 `max_cost_usd` → 首请求前拒绝；server 的 `/api/analyze` 三个主 LLM 方法与 `/api/benchmark/run` wrapper 接 reserve→call→settle，异常/无 usage 必 release，`Dispatcher` 最坏上界先占。**残余边界**：video/stream 不走这个成本门；未知价上界仍是调用方承诺的最坏单次值。
+- **MR-01 模型角色独立性**：`perception.primary` 是主感知角色，不是 shadow reviewer；没有任何实际 primary 接线时，不允许给 `review.secondary` 声称独立（`_primary_source_wired=False`，`independence` 还需非空 reasons）。primary enabled 仍 loud 拒绝。默认 off、开启只写 shadow、异常 fail-open 不改 finding；新增 7 条测试。
+- **PIPE-01 camera_id 主链验收**：新增 3 条 Flask `create_app + test_client` multipart 集成：同 camera_id 两帧不同 PNG→第2帧 streak2、alert_triggered、/api/alerts 1 条；无 camera_id 仍 upload:<report_id> 独立 scope；不同 camera 不串。**未做真实摄像头/真实 VLM 的 E2E**，视频端仍不消费 camera_id。
+- **FB-09 真 Flask 往返**：新增 2 条 `tests/test_p1_fb09_e2e_r896.py`：真实 Flask test_client 全链 + 一条 `make_server(127.0.0.1:0)` + urllib 真 HTTP；opt-in→review-queue→change-type→feedback→preview→draft，fake provider，draft applied=False/pending，草稿前后除临时报告外配置字节不变。**残余**：仍是 fake provider，无真模型网络调用。
+- **UI1-02（尚未做）**：原审计是 `retention_days` 自动清理旧数据；本轮没有新增自动清理/定时删除 API，保留“如实说明 + 可复制手动清理命令”边界。本轮另实现的是 UI2-09 的“清除已保存 API Key”按钮/接口，不是 UI1-02，不能混称。
+- **UI4-18（尚未做）**：后端 outcome 修正后，历史旧报告/PDF 没回填。
+- **真实 E2E（尚未做）**：真 RTSP/HLS 摄像头、真实 VLM 全流程、真浏览器点击、独立测试集/独立金标、证据链外部 witness——均未验。`EA-05` 锚只是同库 anchor，不是第三方时间戳。
+- 新接线的更多回归证据：`P2_SERVER_FINAL_INTEGRATIONS_r896.md`（PT-04/PF-06/PF-03/clear-key）、`SERVER_FINAL2_r896.md`（告警验证/CT-01/retention 边界）、`EVIDENCE_AUDIT_r921.md`、`FIX_PF03_FINAL_r896.md`、`FIX_CT01_FINAL_r896.md`、`FIX_FB09_E2E_r896.md`、`FIX_PIPE01_VERIFY_r896.md`、`FIX_MR01_r896.md`。
+
+### 15.4 最终验证与仍不能说的话
+
+- 最终命令：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **4273 passed, 2 skipped, 6 warnings in 165.12s**（`reports/fusion/qa/full_pytest_final_r896.txt`）。这是从 v1.2 的 3736 passed 起的**同一 `tests/` 全量**；此前 4202、4255 是中间快照，不算终态。
+- 证据链 12 文件另跑 → **133 passed in 15.31s，0 xfailed**（`reports/fusion/qa/pytest_evidence_after_p2_final12.txt`）。该目录的 2 个历史 xfailed 与 5 个 strict xfail 均已不再存在。
+- 代码：**`8101ee2`，154 files, +19457/−2121**；未 push。文档 v2.0 更新另在 docs commit（不复用自己的 hash）；基线 docs commit 为 `fc97d37`。未重启活服务、未删数据。
+- **仍然不能说**：不能说“四条硬线都达标/通过验收/没有 bug”；不能说“真实 RTSP、真实模型、真浏览器端到端已验证”；不能说“独立测试集准确率”；不能说“所有 P2 都改成 fixed”——准确说是 **334 条全部有处置：305 修、21 前轮已修、8 经核为设计/非缺陷，0 open handoff**。不能说“UI1-02/UI4-18 已完成”；它们仍是上面的未做边界。
+- **下一步**：独立金标 + 真 RTSP/真 VLM 的端到端验收、UI1-02 retention 与 UI4-18 旧报告回填、真机 UI 走查。这些没有在本轮伪装成已完成。
+
+---
 
 ## 附录 A：r896 审计 430 条完整名录
 
@@ -2247,18 +2318,18 @@ git show --stat --oneline 2edce92
 | mock | 无 Key 时的模拟模式；全部 human，不得自动确认，不入 analysis_failed |
 | WBF | Weighted Boxes Fusion，多源 bbox 加权融合（离线研究，不在 `/api/analyze` 在线主链） |
 | in-stream / 含尾 | in-stream 是流内处理帧的平均 FPS；含尾包含排空/收尾后总 wall 的平均 FPS——后者更小（.817） |
-| strict xfail | 预期失败、未通过的严格验收项；证据链 EA-08/09 仍在此列 |
+| strict xfail | 预期失败、未通过的严格验收项；r900 evidence_audit 原 3 条（EA-08×2、EA-09、EA-10），EA-10 后已修，EA-08/09 仍未收口 |
 | 62% | 项目自评加权完成度（个人/团队判断），不是可复现测量；结论是 NO-GO |
 
 ### B.4 答辩 60 秒与 2 分钟稿
 
-**60 秒（约 250 字）。** 各位老师好。我们做的不是“准确率 85% 的识别器”，而是一个可运行、可审计的实验室安全分析研究原型。它支持用户自配模型、多源融合、视频与监控流、证据链和预算门。我们用 28 路审计扫了约 7.38 万行，修完 5 个 P0、91 个 P1 ID，全量回归 3736 passed。但必须说清：没有独立测试集，56 张的主口径 AP50 .3984 只是 in-sample 诊断，风险漏报 6.45% 的 95% 置信上限是 20.7%。所以我们的结论是完成度约 62%、NO-GO。下一步不是继续刷分，而是冻结配方、建未用池和人工金标去重测。谢谢。
+**60 秒（约 250 字）。** 各位老师好。我们做的不是“准确率 85% 的识别器”，而是一个可运行、可审计的实验室安全分析研究原型。它支持用户自配模型、多源融合、视频/监控流的独立分析入口、证据链和预算门；单图走完整主链，视频/流暂是独立旁路，不走判官/防抖、不进分析记录。我们用 28 路审计扫了约 7.38 万行，修完 5 个 P0、91 个 P1 ID，全量回归 3736 passed。但必须说清：没有独立测试集，56 张的主口径 AP50 .3984 只是 in-sample 诊断，风险漏报 6.45% 的 95% 置信上限是 20.7%。所以我们的结论是完成度约 62%、NO-GO。下一步不是继续刷分，而是冻结配方、建未用池和人工金标去重测。谢谢。
 
-**2 分钟（约 600 字）。** 各位老师好。这个项目从 10 月 25 日开始，目标是把化学、材料实验室的危险识别做成一个能真正运行、能追责的原型。系统从图片、视频或监控流进入：先做输入校验和抽帧，再用 YOLO、OCR 和视觉模型形成事实候选；规则负责生成风险，证据模块只能降级或驳回；最后才是三态判定、告警去抖、通知、报告和人工复核。模型输出不确定，但我们用确定性的门把它管住：没有证据、门状态冲突或分析失败，都进人工复核，绝不显示“无风险”。
+**2 分钟（约 650 字）。** 各位老师好。这个项目从 10 月 25 日开始，目标是把化学、材料实验室的危险识别做成一个能真正运行、能追责的原型。单张图片从上传进入完整主链：先做输入校验，再用 YOLO、OCR 和视觉模型形成事实候选；规则负责生成风险，证据模块只能降级或驳回；最后才是三态判定、告警去抖、通知、报告和人工复核。视频与监控流目前是独立的分析旁路（按帧采样、输出时间线），不走判官/防抖/events/账本，也不进分析记录；真实 RTSP 长时运行尚未验收。模型输出不确定，但我们用确定性的门把它管住：没有证据、门状态冲突或分析失败，都进人工复核，绝不显示“无风险”。
 
 这学期真正做出来的，是三件事。第一，多模型接入：用户可以用自己的 key 接 OpenAI 兼容、Anthropic 和本地模型，按用途配多个档案，有连通测试、失败回退和预算门。第二，多源融合：8 个来源、最多 4 源加权融合，在 56 张 GT v2 上把 in-sample AP50 从无 Kimi 的 .3654 提到 .3984，pilot15 上从 .7918 到 .8451。第三，也是我认为最重要的：我们逐渐学会不信自己的漂亮数字。pilot15 的 .8451 是 15 张图、约 7.5 万次搜索后的同集上界，直搬 56 张只剩 .3980；风险漏报 2/31=6.45%，但 95% 置信区间上限是 20.7%，而且这 31 张参与过方案设计。
 
-我们也踩了很多工程坑。后来 28 路审计覆盖约 7.38 万行，得到 430 条发现，修完了 5 个 P0 和 91 个 P1 ID，全量测试从 1356 涨到 3736 passed。但测试通过说明的是回归状态，不是准确率。四条硬线没有一条能按独立、干净的口径宣称达标，所以我们自评只有约 62%，结论是 NO-GO。下一步很清楚：冻结配方，找一批从没用过的图，做独立人工金标，跑一次完整的、带置信区间的验收。我的汇报就到这里，谢谢。
+我们也踩了很多工程坑。后来 28 路审计覆盖约 7.38 万行，得到 430 条发现，修完了 5 个 P0 和 91 个 P1 ID，全量测试从 1356 涨到 3736 passed。但测试通过说明的是回归状态，不是准确率。四条硬线没有一条能按独立、干净的口径宣称达标，所以我们自评只有约 62%，结论是 NO-GO。下一步很清楚：冻结配方，找一批从没用过的图，做独立人工金标，跑一次完整的、带置信区间的验收。受 xQc 直播启发，我们还把 swarm 并行协作工程化；真正起效的不是单纯多开，而是文件归属、证据回传和 lead 复验——开发吞吐明显提升，但没有严格 A/B，不报倍数。我的汇报就到这里，谢谢。
 
 ### B.5 一句话口径模板
 
@@ -2266,12 +2337,13 @@ git show --stat --oneline 2edce92
 
 ### B.6 本文自检与统计
 
-- **日期/commit**：项目指令起点 10-25 20:09:39；12-20 整天在位；多 Key/多模型真实原文 12-21 17:58:01；`d8d31e7`/`3a7df0d` 在 `1218noon` 23:25；`1221night` 23:56:27 建；`2edce92` 00:39:18；`3736 passed / 2 skipped / 2 xfailed`。
-- **数量**：P0 5/5、P1 91/91 原始 ID（87/87 去重）、UX P1 6/6；P2 334 仅少量顺带修、UX P2 8 未清单列；430 = 5 + 91 + 334。
+- **日期/commit（v1.2 基线）**：项目指令起点 10-25 20:09:39；12-20 整天在位；多 Key/多模型真实原文 12-21 17:58:01；`d8d31e7`/`3a7df0d` 在 `1218noon` 23:25；`1221night` 23:56:27 建；`2edce92` 00:39:18；`3736 passed / 2 skipped / 2 xfailed`。**v2.0：HEAD `8101ee2`，4273 passed / 2 skipped / 6 warnings，证据链 133 passed / 0 xfailed（§15）。**
+- **数量（v1.2 基线）**：P0 5/5、P1 91/91 原始 ID（87/87 去重）、UX P1 6/6；**v1.2 当时** P2 334 仅少量顺带修；**v2.0 §15 已 305 fixed / 21 already_fixed / 8 wontfix / 0 handoff。** 430 = 5 + 91 + 334。
 - **Token**：总 total 15,037,564,742 = input 322,424,091 + cacheRead 14,666,997,382 + output 48,143,269；22 个 provider-model 全表、8 provider 汇总、Top3 91.49%、按天 22 行、主/子、Top15、alternative 15,008,498,704 与 81 条说明全部在位；cacheRead 97.54%、不是账单、不含 API/CLI。
 - **准确率**：主口径 .3984（TP 446/852）、pilot15 .8451、clean52 .6954、旧 GT .4674、无 Kimi .3654、Kimi 单模 .4044、DS .1628/.2360、dense4 .2712 < .3077、oracle 66.08%、风险 6.45%（CI 上限 20.72%）、risk71 16.13%/22.58% 全部带条件。
-- **结构**：封面/版本/数据截点/怎么读/口径警告/目录/执行摘要齐；多路比较校勘单列第 13 章；附录 A 保留 430 条完整名录（原 H 稿全文、按等级与 28 路分组）；图 `RETRO_PROGRESS_r896.png` 已嵌入第 8 章并带图注。
+- **结构**：封面/版本/数据截点/怎么读/口径警告/目录/执行摘要齐；多路比较校勘单列第 13 章；附录 A 保留 430 条完整名录（原 H 稿全文、按等级与 28 路分组）；`RETRO_PROGRESS_r896.png` 与 `RETRO_MODEL_TOKENS_ALL22_r896.png` 均嵌入第 8 章并带图注。
 - **脱敏**：无 API key、cookie、学号、姓名、用户名、内网地址；会话只用 sha1 前 8 位；示例引用为用户原话的短摘录，不含凭据。
-- **文档统计**：**198,455 字符（含 Markdown 标记与表格）、2,278 行、汉字 47,904 个**（以 UTF-8 字符数含 Markdown 标记/表格计）。
+- **终审**：Kimi 独立终审 5 项必修已落实（EA 状态统一并注明修复后同口径复跑待补、答辩稿区分单图主链与视频/流旁路、xQc 三层归因、oracle 推论收窄、清理量 119.8GB=旧弱集约 0.7GB+旧池约 119.1GB）；见 `RETRO_FINAL_REVIEW_KIMI_r896.md`。
+- **文档统计**：**208,983 字符（含 Markdown 标记与表格）、2,349 行、汉字 50,492 个**（以 UTF-8 字符数含 Markdown 标记/表格计；v2.0 已并入 §15 增补后重算。v1.2 基线为 200,772 字符 / 2,294 行 / 汉字 48,841 个）。
 
 <!-- END -->

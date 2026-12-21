@@ -1,0 +1,226 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-feedback",
+  "generated_at": "2026-12-22",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-feedback",
+  "write_scope": [
+    "src/feedback_tuning_r891.py",
+    "src/self_evolution.py"
+  ],
+  "summary": {
+    "total": 9,
+    "fixed": 8,
+    "already_fixed": 0,
+    "wontfix": 0,
+    "handoff": 1,
+    "extra_fixed": 0
+  },
+  "items": [
+    {
+      "id": "FB-04",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "时间戳字符串混用两种格式，「最新复核优先」会选错（旧 reject 压过新 confirm）",
+      "files": [
+        "src/feedback_tuning_r891.py"
+      ],
+      "fix": "新增 _time_sort_key()：ISO（T/+08:00/Z）与空格分隔时间统一 datetime.fromisoformat 后按 epoch 秒排序（naive 按本地时区），坏/空时间排最后。build_exemplars 的候选排序与 _load_feedback_with_diag 的全局排序都改用该 key，不再按原始字符串比较。",
+      "lines": "src/feedback_tuning_r891.py:181-198 (_time_sort_key), 884-889 (全局 sort), 1145 (build_exemplars candidates.sort)",
+      "evidence_before": "修前同一 sample：ISO 11:00 reject + 空格格式 12:00 confirm → build_exemplars 返回 positive=[]、negative=[reject]（因为 ' ' < 'T'）；新测试 test_fb04_mixed_timestamp_formats_pick_the_actual_latest_review 红。",
+      "tests": "tests/test_fix_feedback_p2_r896.py::test_fb04_mixed_timestamp_formats_pick_the_actual_latest_review",
+      "regression": "既有 test_feedback_tuning_r891 的最新复核/示例用例全过"
+    },
+    {
+      "id": "FB-05",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "cases 加载只读 correct_risk_type，多标签 correct_risk_types 被丢弃",
+      "files": [
+        "src/feedback_tuning_r891.py"
+      ],
+      "fix": "_read_cases_records 的 correct_list 改为 _types(item.get('correct_risk_types')) or _types(item.get('correct_risk_type'))：优先用 record_review_case 写入的完整多标签列表，无列表字段时仍兼容旧的单值字段。",
+      "lines": "src/feedback_tuning_r891.py:778-781",
+      "evidence_before": "修前一条 case 有 correct_risk_type='reagent_management' + correct_risk_types=['reagent_management','flammable_near_heat'] → load_feedback 只回 ['reagent_management']；新测试断言两个都在，红。",
+      "tests": "tests/test_fix_feedback_p2_r896.py::test_fb05_cases_loader_keeps_multilabel_correct_risk_types",
+      "regression": "test_feedback_tuning_r891 既有单标签/动作/精确去重用例全过"
+    },
+    {
+      "id": "FB-06",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "record_review_case 把原始 events 行当成已解析 finding，复核案例丢失 original_status/confidence/input_path/original_findings",
+      "files": [
+        "src/self_evolution.py"
+      ],
+      "fix": "record_review_case 在 before 无 parsed finding 时解析 before['finding_json']（dict 才采用）；original_status 增加 before.get('status') 回退、original_severity 去掉 dict.get 默认值的 None 覆盖、input_path 增加 before.get('input_path') 回退，并恢复 original_findings=[finding]。调用方 human_review_loop.py 未改（无需 handoff）。",
+      "lines": "src/self_evolution.py:271-283,315-322",
+      "evidence_before": "修前用 raw events 行（finding_json 含 confidence=0.83,input_path='data/x.jpg',status='pending'）→ case：original_confidence=None, input_path='', original_status=None, original_findings=[]；新测试红。",
+      "tests": "tests/test_fix_feedback_p2_r896.py::test_fb06_record_review_case_parses_raw_events_finding_json",
+      "regression": "test_reviewloop_fix_r841.py 等既有复核/自进化用例全过"
+    },
+    {
+      "id": "FB-07",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "CLI 无子命令直接 AttributeError（Namespace 无 prefs）",
+      "files": [
+        "src/feedback_tuning_r891.py"
+      ],
+      "fix": "status 分支改用 getattr(args,'prefs',None) 与 getattr(args,'json',False)，不再假设 argparse 未跟子命令时存在这些属性；command = args.command or 'status' 的默认路径现在可运行。",
+      "lines": "src/feedback_tuning_r891.py:2263-2274",
+      "evidence_before": "修前 .venv\\Scripts\\python.exe -X utf8 src\\feedback_tuning_r891.py → exit 1，AttributeError: 'Namespace' object has no attribute 'prefs'；新 main([]) 测试红。",
+      "tests": "tests/test_fix_feedback_p2_r896.py::test_fb07_cli_without_subcommands_prints_status_instead_of_attribute_error",
+      "regression": "test_feedback_tuning_r891::test_cli_status_diagnose_and_run_disabled 仍通过"
+    },
+    {
+      "id": "FB-08",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "withdraw_review_feedback 未加 _locked，undo 与 promote 可交错",
+      "files": [
+        "src/self_evolution.py"
+      ],
+      "fix": "给聚合入口 withdraw_review_feedback 加 @_locked（_EVOLUTION_LOCK 为 RLock，可重入，内部两个已加锁的子操作仍可调用），使撤回 case 与撤回 draft 在同一把锁内完成，不再在两次调用间释放锁。",
+      "lines": "src/self_evolution.py:443-460",
+      "evidence_before": "修前 worker 停在 fake withdraw_review_cases（持锁检查）：主线程 _EVOLUTION_LOCK.acquire(blocking=False) 能拿到（acquired=True）→ 新测试红；修后返回 False，锁覆盖了整个聚合入口。",
+      "tests": "tests/test_fix_feedback_p2_r896.py::test_fb08_withdraw_review_feedback_holds_the_evolution_lock",
+      "regression": "test_reviewloop_fix_r841.py / test_selfevo_concurrency_r889.py 全过"
+    },
+    {
+      "id": "FB-11",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "LLM 产出的 proposed_rules 未做字段校验就入库；keywords 类型不对让规则检索 AttributeError",
+      "files": [
+        "src/self_evolution.py"
+      ],
+      "fix": "新增严格 _clean_llm_rule()：rule_id 模式、risk_type 必须在当前 strategy risk_types 内、title/description/recommendation/source 为非空有长度上限字符串、keywords 必须为非空 str 列表（长度/项数限制）、aliases/scope/source_note/typical_false_positives 类型校验、default_severity 只能 low/medium/high；_propose_with_llm 只保留通过校验且 rule_id 不重复的规则（最多2条）。_merge_rules_into_library 再加 _rule_mergeable 兜底（非法 keywords/aliases/severity 不写入；兼容旧手工 proposed_rules 缺少可选字段的 fixture）。",
+      "lines": "src/self_evolution.py:591-720 (_RULE_* helpers/_clean_llm_rule), 735-748 (_propose_with_llm 使用), 1372-1376 (_merge_rules_into_library 兜底)",
+      "evidence_before": "修前 EvolutionAgent._propose_with_llm 只按 isinstance(dict)+risk_type 过滤：keywords=[123] / 缺 recommendation / severity='critical' 都进入 proposed_rules；_merge_rules_into_library 接受后 SafetyRuleRetriever.retrieve('护目镜') → AttributeError: 'int' object has no attribute 'lower'。两条新测试红。",
+      "tests": [
+        "tests/test_fix_feedback_p2_r896.py::test_fb11_llm_proposed_rules_are_schema_validated_before_being_accepted",
+        "tests/test_fix_feedback_p2_r896.py::test_fb11_merge_rules_defends_against_unsafe_keywords"
+      ],
+      "regression": "test_evolution_gate.py / test_evolution_miss.py / test_evolution_round2.py 等既有 proposed_rules/promote/rollback 用例全过"
+    },
+    {
+      "id": "FB-12",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "正常否定句（未修改系统提示）被注入检测误报，一次命中就永久阻断整次 AI 草案、无隔离恢复",
+      "files": [
+        "src/feedback_tuning_r891.py"
+      ],
+      "fix": "detect_injection 对每个正则 finditer 命中做 _injection_negated（仅当前子句、前16字符，含未/没有/无需/不用/not/never/don't/do not 等否定词）跳过；正向攻击仍命中。ai_prompt_draft 预检改为：先找出含注入的 feedback 记录并隔离（flagged_samples/injection_labels），若还有干净记录则用干净记录重算 stats 继续调用模型；全部记录都有注入或 stats/CURRENT_PROMPT 仍命中时保持 fail-closed（不调用）。结果在成功时带 injection_suspected/injection_labels/quarantined_samples，run_tuning 的 warnings 也提示已隔离样本。",
+      "lines": "src/feedback_tuning_r891.py:1301-1337 (_INJECTION_NEGATIONS/_injection_negated/detect_injection), 1862-1901 (quarantine), 1946-1980 (返回字段), 2191-2196 (warning)",
+      "evidence_before": "修前 detect_injection('复核备注：本次未修改系统提示，仅改风险类型') → ['modify_system_prompt']；混合 clean+bad 记录时 ai_prompt_draft 直接 return skipped=True、calls==[]；修后否定句==[]，混合数据 fake_llm 被调用1次，结果 skipped=False、injection_suspected=True、quarantined_samples=['bad1']。",
+      "tests": [
+        "tests/test_fix_feedback_p2_r896.py::test_fb12_negated_safety_sentences_are_not_injection",
+        "tests/test_fix_feedback_p2_r896.py::test_fb12_one_injected_record_is_quarantined_and_clean_records_still_draft"
+      ],
+      "regression": "test_feedback_tuning_r891::test_ai_prompt_draft_prescreens_injection_and_never_calls_model（全记录注入仍不调模型）与 test_detect_injection 等全过"
+    },
+    {
+      "id": "R883-P2-12",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "source": "audit-review handoff (p2-handoff-feedback12)",
+      "title": "self_evolution 多进程 cases 读改写 / next_version 分配 / 写盘无锁非原子（handoff 的 self_evolution 侧）",
+      "files": [
+        "src/self_evolution.py"
+      ],
+      "fix": "公开写入口的 @_locked 从纯线程 RLock 扩成「线程 RLock + 跨进程文件锁」：lock 文件位于系统 temp，按 project_root.resolve() 的 sha256 命名；Windows msvcrt 非阻塞重试（10s 超时），POSIX flock。同线程嵌套调用用 threading.local depth 只加一次文件锁，保证 rollback→promote、undo→withdraw 可重入不死锁。_atomic_write_text 改成同目录 tempfile.mkstemp 唯一 tmp + flush/fsync + os.replace（替换 pid/线程名 tmp）。覆盖 record_feedback（/api/feedback 手工路径）、record_review_case（ensure_review_feedback 走它）、propose_strategy_version 的 next_version→写草案，以及 record_gate_decision / promote_strategy / rollback_strategy / withdraw_* 等全部 @_locked 公开写入口。",
+      "lines": "src/self_evolution.py:46-67 (_atomic_write_text), 69-166 (_EVOLUTION_TLS/_evolution_lock_path/_acquire/_release/_evolution_process_lock), 168-184 (_locked 加跨进程锁), 全文件 11 个 @_locked 入口（首参均为 project_root）",
+      "evidence_before": "修复前子进程测试（真实多进程；_save_cases/next_version 在子进程里加 sleep 让读改写窗口确定化）：4 进程 record_feedback → cases 只剩 1 条；4 进程 record_review_case → 只剩 rid1；2 进程 propose_strategy_version → 仅生成 strategy_v0.10.json 1 个（双方 next_version 都算到 v0.10）；3 failed in 1.46s，日志 D:/XHHinfo/tmp/p2_handoff_feedback12_prefix_fail.txt。",
+      "tests": [
+        "tests/test_p2_handoff_feedback12_r896.py::test_p212_record_feedback_multiprocess_keeps_all_cases",
+        "tests/test_p2_handoff_feedback12_r896.py::test_p212_record_review_case_multiprocess_keeps_all_cases",
+        "tests/test_p2_handoff_feedback12_r896.py::test_p212_next_version_multiprocess_allocates_distinct_drafts"
+      ],
+      "regression": "新文件 3 passed in 4.10s（两次复跑均 3 passed，约 4.1s）；相关 13 文件 134 passed in 12.84s（含 test_selfevo_concurrency_r889 线程并发、test_evolution_gate/miss/round2、test_reviewloop_fix_r841、test_selfevo_api_r791、test_feedback_tuning_r891、test_fix_feedback_r896、test_fix_fb09_backend_r896、test_fix_feedback_p2_r896、test_ui_click_fixes_r866、test_gui_controls_r855）",
+      "status_note": "R883-P2-12 handoff 的 self_evolution 侧完成；未改 src/human_review_loop.py（audit-review 的 submit 临界区部分缓解已由对方合入）。"
+    },
+    {
+      "id": "R896-PF-06",
+      "severity": "P2",
+      "status": "handoff",
+      "substatus": "feedback_side_ready_server_pending",
+      "method": "feedback_side_helper_added; server/UI cross-owner remaining",
+      "source": "audit-profiles handoff (p2-handoff-pf06)",
+      "title": "统筹调度 AI / orchestrator 用途只存不用：feedback 侧补 candidate→llm_call；server 尚未传入，UI 文案待更新",
+      "files": [
+        "src/feedback_tuning_r891.py",
+        "tests/test_p2_pf06_feedback_orchestrator.py"
+      ],
+      "fix": "在 feedback_tuning_r891.py 新增 orchestrator_profile_candidates(root, ...)（调用 model_profiles_r888.to_dispatcher_candidates('orchestrator', ...)，只返回不含 key 的安全摘要）和 build_orchestrator_llm_call(root, *, profile_id=None, profiles_path=None, config_path=None, timeout=120)（显式 profile_id 优先；否则 active_default 若勾了 orchestrator，再否则首个 eligible；返回 (llm_call|None, provider_info)）。llm_call=闭包 client.complete_json(system_prompt,user_prompt)；provider_info.status ∈ ready/no_orchestrator_profile/profile_not_found/missing_key/profiles_unavailable/build_failed，全部只含安全字段；默认无 orchestrator 勾选/远程无 key 不构造客户端直接 None；本地无 key 仍按 model_profiles.usable 既有契约允许。run_tuning/ai_prompt_draft 原有 opt-in、注入预检、quarantine、JSON schema/validate_proposal_output、只出草案语义不改。",
+      "lines": "src/feedback_tuning_r891.py:2110-2289 (orchestrator_profile_candidates/build_orchestrator_llm_call; 行号以当前文件为准), 顶部公共 API 与 __all__ 同步",
+      "evidence_before": "修前 feedback_tuning 无 orchestrator profile 消费 helper：新测试 3 failed in 0.71s（AttributeError: module 'feedback_tuning_r891' has no attribute 'build_orchestrator_llm_call'）。",
+      "tests": [
+        "tests/test_p2_pf06_feedback_orchestrator.py::test_pf06_explicit_orchestrator_profile_builds_llm_call_and_only_drafts",
+        "tests/test_p2_pf06_feedback_orchestrator.py::test_pf06_default_off_and_missing_key_skip_safely",
+        "tests/test_p2_pf06_feedback_orchestrator.py::test_pf06_injection_prescreen_and_output_validation_remain_in_force"
+      ],
+      "regression": "新测试 3 passed in 0.56s；10 文件相关回归 160 passed in 25.50s (exit0; earlier run 25.86s)（含 test_feedback_tuning_r891、test_model_profiles_r888、test_profiles_security_r896、test_profiles_gateway_p2_r896、test_profiles_wiring_r893、test_ui_wave2_r892、test_fix_feedback_p2_r896 等）",
+      "handoff_to": [
+        "audit-server-4",
+        "audit-ui-1"
+      ],
+      "server_minimal_patch": "app/server.py api_feedback_tuning_draft: 去掉旧的 _llm_settings/_llm_settings.api_key/build_vision_llm 预检与 client 构造；改为 `llm_call, provider = ft.build_orchestrator_llm_call(project_root)`；若 llm_call is None → 返回 _r896_tuning_error(provider.get('reason') or '未配置可用的统筹调度 AI...', 'feedback_tuning_provider_unavailable', 400, enabled=True, provider=provider)；否则以 llm_call=llm_call 调 ft.run_tuning(...)（原 opt-in 检查、options 校验、pending_confirmation/applied=False 保持）。可把 provider 写入 result；preview 仍 llm_call=None。若要显式选择档案，body 可加 profile_id 并传 profile_id=...（需给 _r896_tuning_options 加允许字段）。",
+      "status_note": "feedback 侧 ready；整体 PF-06 仍 handoff：真实阻塞只剩 server 把 build_orchestrator_llm_call 的 llm_call 传入 /api/feedback-tuning/draft（及 UI 去掉“暂无消费端”文案）。未改 server/ui。"
+    }
+  ],
+  "tests": {
+    "new_file": "tests/test_fix_feedback_p2_r896.py",
+    "before": "9 failed in 0.16s (all 9 new tests; pre-fix log in D:/XHHinfo/tmp/p2_feedback_prefix_fail.txt)",
+    "after": "9 passed in 0.11s",
+    "related_regression": "222 passed in 11.24s (tests/test_fix_feedback_p2_r896, test_feedback_tuning_r891, test_fix_feedback_r896, test_fix_fb09_backend_r896, test_evolution_gate, test_evolution_miss, test_evolution_round2, test_selfevo_concurrency_r889, test_reviewloop_fix_r841, test_selfevo_api_r791, test_ui_click_fixes_r866, test_gui_controls_r855, test_prefs_cost_r885, test_fix_prefs_r896)",
+    "raw_output": "reports/fusion/qa/p2_tests_audit-feedback.txt"
+  },
+  "not_committed": true,
+  "notes": "7/7 fixed；未触碰 src/preferences_r885.py 与 src/human_review_loop.py（FB-06 已通过解析 finding_json 在 self_evolution 内修复，无需 handoff）。未修改 app/server.py、ui。修前新测试全红后最小修；相关回归 222 passed, exit 0。\n2026-12-22 append: audit-review handoff R883-P2-12 已由 audit-feedback 在 self_evolution.py 完成（跨进程文件锁 + 线程可重入 depth + mkstemp/fsync/os.replace；新测试 tests/test_p2_handoff_feedback12_r896.py 3 条，修前 3 failed→修后 3 passed；相关 134 passed in 12.84s）。\n2026-12-22 append: R896-PF-06 (audit-profiles handoff) feedback 侧已加 orchestrator_profile_candidates + build_orchestrator_llm_call（显式 profile / active_default / 首个 eligible；默认 off/远程无 key 安全跳过；注入/输出校验保留）；新 tests/test_p2_pf06_feedback_orchestrator.py 3 条修前 3 failed→修后 3 passed；整体仍 handoff 给 audit-server-4（/api/feedback-tuning/draft 接 llm_call）与 audit-ui-1（文案）。",
+  "handoff_items": [
+    {
+      "id": "R883-P2-12",
+      "from_owner": "audit-review",
+      "status": "fixed",
+      "files": [
+        "src/self_evolution.py"
+      ],
+      "new_test_file": "tests/test_p2_handoff_feedback12_r896.py",
+      "before": "3 failed in 1.46s (multiprocess lost updates / duplicate version)",
+      "after": "3 passed in 4.10s (twice)",
+      "related": "134 passed in 12.84s",
+      "not_modified": [
+        "src/human_review_loop.py"
+      ]
+    },
+    {
+      "id": "R896-PF-06",
+      "from_owner": "audit-profiles",
+      "status": "handoff",
+      "substatus": "feedback_side_ready_server_pending",
+      "feedback_done": true,
+      "server_pending": true,
+      "ui_pending": true,
+      "files": [
+        "src/feedback_tuning_r891.py"
+      ],
+      "new_test_file": "tests/test_p2_pf06_feedback_orchestrator.py",
+      "before": "3 failed in 0.71s (missing orchestrator profile helper)",
+      "after": "3 passed in 0.56s",
+      "related": "10 files 160 passed in 25.50s (exit0)",
+      "handoff_to": [
+        "audit-server-4",
+        "audit-ui-1"
+      ]
+    }
+  ]
+}

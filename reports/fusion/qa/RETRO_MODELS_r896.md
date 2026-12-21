@@ -89,7 +89,7 @@
 - **W3-EV-01/02/03（calibration）**：只读顶层目录→所有按会话分层的报告读成 0 份；以“有报告的样本”为总体→漏报标签被静默丢掉、标签外报告当负样本；失败/空分析报告被当 100% 置信→失败风险样本可拿 ECE=0、Brier=0。CODE_AUDIT_r896_MASTER§2 写 23:25 时“未开工”；00:10 的 FIX_W3_EVAL_r896§二报已修（16 新回归、相关 473 passed），但仍只是修复报告、不是验收，且当时全量有 7 红属别批在改。§3.1 的 .4002/.3462/.3952/.4227 是修复后只读 smoke，不是准确率。
 - **W3-EXP-03**：experience eval 的 `miss_rate` 不把“失败的风险样本”算漏报，与“失败算答错”相反→低报漏报；总表记已修。
 - **S4-02**：真实 benchmark 的 usage 被适配器写死为 None→tokens 恒 0，台账把估算当实测（r895 API 复跑 tokens=0，估算 124,250）；总表记已修。
-- **P2 未清**：MB-01 坐标最大分量 900–1000 被误判为 0–1000 归一化；MB-02 合法空框 `{"boxes":[]}` 被判 parse 失败；MB-07 cost_estimate 与台账两套 est. 对不上；W3-SH-06/risk_forecast 只 glob 顶层报告。均未见验收。
+- **P2 轮（01:57 报告）**：audit-bench 报 17/17 处置（fixed 16 / already_fixed 1，新回归 16 passed，相关 313 passed、2 skipped）；MB-01 尺度双轴条件、MB-02 空框 parse、MB-04 error usage、MB-05 pilot 缓存复用、MB-07 实测 token 与台账同价等已先红后修。仍是修复报告，未验收；MB-09 库 API 已修但 scripts 的 `--pilot` 未接 before_full 回调。其他 P2 线仍在进行；00:15 截点曾写“P2 未清”，以本条为准。
 - **应用内旧尺**：B10 说明 benchmark 包先落盘旧 GT v1，读旧尺会把最佳值从 .3984 抬到 .4674、+3px 抬到 .4852→.3032。UI 虽已标注，数字仍是旧尺。
 - **第二轮修复**：CT-01 预算门在 00:10 另有 FIX_CT01 报告（9 新回归，13 文件 297 passed, 2 skipped），未经 lead 复验；W3-EV 同晚在修。**不要把这些“已修”写成“已验收”。**
 

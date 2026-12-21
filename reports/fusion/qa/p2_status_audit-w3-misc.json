@@ -1,0 +1,354 @@
+{
+  "schema": "p2_status_r896",
+  "owner": "audit-w3-misc",
+  "generated_at": "2026-12-22",
+  "triage_source": "reports/fusion/qa/P2_TRIAGE_r896.md#audit-w3-misc",
+  "write_scope": [
+    "src/lab_memory.py",
+    "src/evidence_geometry.py",
+    "src/zone_registry.py",
+    "src/evidence_rules.py",
+    "src/post_arbitration_audit.py"
+  ],
+  "summary": {
+    "total": 17,
+    "fixed": 16,
+    "already_fixed": 0,
+    "wontfix": 1,
+    "handoff": 0,
+    "extra_fixed": 0
+  },
+  "items": [
+    {
+      "id": "W3-MISC-05",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "_NEGATIVE_RE 的单字「无/非」任意位置命中：「通风橱1，无异常」→ unknown",
+      "files": [
+        "src/zone_registry.py"
+      ],
+      "fix": "否定判定从全句 `_NEGATIVE_RE.search(prepared)` 改为只在别名匹配点之前的小句窗口里判断（`_negated_before(prepared, match.start())`）；裸「无/非/没有/没有在/没在」用 `_NEGATIVE_TAIL_RE` 只在紧邻区域词前才生效；英文否定与 not/other/different… 及多字中文否定（不是/并非/不在/除了/其他…）仍在窗口内有效。另在标点处截断窗口，避免前一小句的否定污染后一小句。",
+      "lines": "src/zone_registry.py:22-45,219-252",
+      "evidence_before": "修前：normalize_location('通风橱1，无异常')=='unknown'、('非常靠近实验台2')=='unknown'、('没有发现异常，位于实验台2')=='unknown'、('无异常，在通风橱1')=='unknown'。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_05_negation_only_applies_to_adjacent_zone (5 例); ::test_w3_misc_05_real_negation_still_unknown (9 例，原否定语义回归)",
+      "regression": "tests/test_zone_registry.py 全过；475 passed 相关回归。"
+    },
+    {
+      "id": "W3-MISC-06",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "中文数字解析 _chinese_number 对「十十号/二十十号」抛 KeyError，normalize_location 直接崩",
+      "files": [
+        "src/zone_registry.py"
+      ],
+      "fix": "`_chinese_number` 加严格语法校验：只接受 `[零〇一二三四五六七八九]?十[零〇一二三四五六七八九]?` 或纯位数字符，多「十」/多位「十」两侧一律原样返回（不再索引 _CHINESE_DIGITS 越界），`_prepare_text` 不崩。合法输入（第十二号→12号、二十号→20号）行为不变。",
+      "lines": "src/zone_registry.py:48-76",
+      "evidence_before": "修前：_prepare_text('十十号') → KeyError: '十'；Registry.load().normalize_location('十十号通风橱') 抛 KeyError。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_06_malformed_chinese_number_does_not_crash",
+      "regression": "test_zone_registry 中文数字用例全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-07",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "精确匹配按 id→name→alias 三索引依次短路，同名跨索引冲突不判 ambiguous",
+      "files": [
+        "src/zone_registry.py"
+      ],
+      "fix": "精确匹配先把三个索引的全部命中合并进 `exact: Dict[zone_id, confidence]`（同 zone 取 max confidence）：恰好 1 个 zone 返回；>1 个 zone 直接 unknown，不再按索引顺序短路。别名子串扫描的既有歧义逻辑不变。",
+      "lines": "src/zone_registry.py:218-235",
+      "evidence_before": "修前（临时 zones.json：zone_a alias=共用、zone_b name=共用）：normalize_location('共用') == ('zone_b', 0.98)。修后 == ('unknown', 0.0)，且「甲区」「乙别名」仍正常解析。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_07_cross_index_same_text_is_ambiguous",
+      "regression": "test_zone_registry 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-08",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "post_arbitration 只有一个槽：多步后处理互相覆盖，早一步的 source/before/after 丢失，审计链断",
+      "files": [
+        "src/post_arbitration_audit.py"
+      ],
+      "fix": "新增 `record_post_arbitration(audit, record)`：写入最新 `post_arbitration` 前，把被覆盖的上一条 deepcopy 追加到 `post_arbitration_history`；downgrade / ensure / annotate 三处都改走它（downgrade/ensure 记录补 reason 字段；ensure 仍只在无旧 post_arbitration 时写，保持幂等）。最新记录结构不变，兼容既有读取方。",
+      "lines": "src/post_arbitration_audit.py:36-51,87-96,116-126,136-146",
+      "evidence_before": "修前：ensure(ppe_zoom) 后 downgrade(goggles) → audit['post_arbitration']['source']=='goggles_detected_veto'，前面 ppe_zoom:rule_reentry 的 source/before/after 无痕；downgrade(evidence_rule:R1) 后 annotate(temporal) 同样只剩最后一条。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_08_post_arbitration_keeps_history_on_ensure_then_downgrade; ::...on_downgrade_then_annotate",
+      "regression": "tests/test_post_arbitration_audit.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-09",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "match_rule 只返回第一个命中规则，apply_rules 再按 enabled 过滤 → 启 R4/R5 时被未启用的 R1/R3 抢先遮住，永不生效",
+      "files": [
+        "src/evidence_rules.py"
+      ],
+      "fix": "拆出 `_matched_rules()` 按原优先级返回全部命中；`match_rule()` 仍返回首个命中（旧 API 不变）；`apply_rules` 改用 `_matched_rules` 后取第一个 `in enabled` 的候选。说明：P1 的 R1_FLAMMABLE 修复后 R1 与 R4 已互斥，真正可复现的遮罩是 R3 抢先遮 R5；本次两个方向都补了测试（只启 R4 单独生效、只启 R5 不再被 R3 遮）。",
+      "lines": "src/evidence_rules.py:53-80,96-110",
+      "evidence_before": "修前：证据「锥形瓶装有不明液体，可能管理不当」match_rule=='R3'，apply_rules(enabled=('R5',)) → counts=={}、status 仍 confirmed。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_09_enabled_r4_still_applies_alone; ::test_w3_misc_09_enabled_r5_not_masked_by_r3",
+      "regression": "tests/test_evidence_rules.py + test_fix_w3_misc_r896.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-10",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "apply_rules 非幂等：同一 finding 再过一遍会重复追加同一条 uncertainty 并重复计数",
+      "files": [
+        "src/evidence_rules.py"
+      ],
+      "fix": "在 upsert 循环里，已经 `status=='uncertain' and review_verdict=='rule_downgraded'` 的 finding 直接 continue（不重复计数、不重复拼 note）。只对证据规则自己降级过的项生效，不改变其他状态的处理。",
+      "lines": "src/evidence_rules.py:96-105",
+      "evidence_before": "修前：同一 confirmed + R1 证据调两次 apply_rules → uncertainty 里出现两遍「证据规则降级（R1）」，两次 counts 都是 {'R1': 1}。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_10_apply_rules_is_idempotent（断言第二次 counts=={}、uncertainty 只出现 1 次、review_verdict 不变）",
+      "regression": "tests/test_evidence_rules.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-11",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "setdefault('bbox_xyxy') 保留已有的空/非法 bbox_xyxy，回填后两字段不一致",
+      "files": [
+        "src/evidence_geometry.py"
+      ],
+      "fix": "回填时把 `f.setdefault('bbox_xyxy', list(box))` 改成：仅当 `not valid_bbox(f.get('bbox_xyxy'))` 时显式覆盖为 `list(box)`。有效 bbox 优先顺序（bbox_xyxy → bbox）与不修改原输入的行为不变。",
+      "lines": "src/evidence_geometry.py:101-108",
+      "evidence_before": "修前：finding {bbox_xyxy: [], bbox: []} + facts 有效框 → 结果 bbox=[10,20,100,120] 但 bbox_xyxy=[]，enriched_count=1。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_11_enrich_replaces_invalid_bbox_xyxy",
+      "regression": "tests/test_evidence_geometry.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-12",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "文档承诺支持 ppe_checks/spills/obstructions，代码只读 facts.items",
+      "files": [
+        "src/evidence_geometry.py"
+      ],
+      "fix": "索引扩到 facts.items / ppe_checks / spills / obstructions，字段接受 instance_id / id / item_id / person_id（同一行多个 key 去重）。模块 docstring 同步改写。",
+      "lines": "src/evidence_geometry.py:1-9,59-75",
+      "evidence_before": "修前：facts={'items':[], 'ppe_checks':[{'person_id':'p1','bbox_xyxy':[...]}]} + finding instance_id='p1' → enriched_count=0, unresolved_count=1。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_12_enrich_indexes_ppe_checks_spills_obstructions（3 类各一条，全部 enriched）",
+      "regression": "tests/test_evidence_geometry.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-13",
+      "severity": "P2",
+      "status": "wontfix",
+      "method": "wontfix_intentional_offline_tool",
+      "title": "evidence_geometry 无生产调用者，只在离线 dry-run 里生效",
+      "files": [
+        "src/evidence_geometry.py"
+      ],
+      "fix": "不改 product 调用链：该模块在仓库里只有 tests 与 scripts/geometry_enrichment_dev_dry_run.py 两个调用方，dry-run 头部明确写 'Zero-API measurement: how much does exact instance-id geometry enrichment unlock for active evidence?'，报告结论也说「本 dry-run 不宣称召回提升」「下一步在感知提示词/检测器层输出 approx/person/spill bbox」，说明它是离线测量工具而非已承诺的生产环节；本轮写范围也不含 src/pipeline.py（其 owner 为 audit-pipeline）。若要上线，需要 audit-pipeline 在 findings 合并后调用 enrich_findings_from_facts 并把 dict 结果回填到报告（跨 owner handoff，不是 evidence_geometry 内部可修的缺函数）。",
+      "lines": "src/evidence_geometry.py:50（全文件）；scripts/geometry_enrichment_dev_dry_run.py:1-15",
+      "evidence_before": "grep：src/**/*.py 除 evidence_geometry.py 自身 0 命中，app/server.py 0 命中；只被 scripts/geometry_enrichment_dev_dry_run.py:15 与 tests/test_evidence_geometry.py:6 import。",
+      "tests": "无代码改动；本模块既有 11 条 tests 全过（475 passed 回归内）。",
+      "regression": "wontfix + 说明；如产品要求上线，handoff 给 audit-pipeline（src/pipeline.py）接线。"
+    },
+    {
+      "id": "W3-MISC-14",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "facts 重复 instance_id 时静默取第一条，可能错配框",
+      "files": [
+        "src/evidence_geometry.py"
+      ],
+      "fix": "`by_key` 从单行改为 List[候选行]（同一行同 id 多字段去重）；匹配时收集所有有效框：全相同则用，出现不同框即判歧义 → 不 enrich、unresolved_count += 1、不写 geometry_source。同 id 同框重复行仍可正常 enrich（老数据容忍）。",
+      "lines": "src/evidence_geometry.py:59-100",
+      "evidence_before": "修前：两项 instance_id=i1，框 [1,2,3,4] 与 [10,20,30,40] → 取第一瓶框、enriched_count=1，无歧义提示。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_14_duplicate_instance_id_is_not_guessed; ::test_w3_misc_14_duplicate_id_same_box_is_still_ok",
+      "regression": "tests/test_evidence_geometry.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-15",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "EMPTY_STORE 浅拷贝共享 items 列表：一次删表后的 upsert 会污染全局并传染新登记表",
+      "files": [
+        "src/lab_memory.py"
+      ],
+      "fix": "新增 `_empty_store()`（copy.deepcopy(EMPTY_STORE) + updated_at=_now()），__init__ 与 `_load_unlocked` 的 FileNotFound 分支都改用它，不再 `dict(EMPTY_STORE, ...)` 浅拷贝。",
+      "lines": "src/lab_memory.py:107-111,182-186（引用点）；原 112/124",
+      "evidence_before": "修前：临时目录 p1 构造后 unlink → a.upsert('乙醇') → 全局 EMPTY_STORE['items'] 变 ['乙醇']；新建 p2 的 LabInventory 自动含 ['乙醇']；再删 p1 后 a.load() 复活乙醇。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_15_empty_store_is_not_shared",
+      "regression": "tests/test_lab_memory.py、test_fix_server_r896.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-16",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "删除后新增会复用 item_id；更新返回值又缺 item_id",
+      "files": [
+        "src/lab_memory.py"
+      ],
+      "fix": "新增 `_next_item_id(items)`：扫描已有 item_### 取 max+1 并查重（不再 len+1）；新建分支用它；更新分支 `payload['item_id'] = item.get('item_id') or _next_item_id(...)`，旧条目缺 id 时补发，保证更新返回和新建同一形状。",
+      "lines": "src/lab_memory.py:400-422,465-475",
+      "evidence_before": "修前：A(item_001)、B(item_003) → remove(A) → upsert(C) 得 item_002 与已有重复（实测 stored ids ['item_001','item_003','item_003']）；更新返回 payload 无 item_id。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_16_item_id_not_reused_after_remove",
+      "regression": "tests/test_lab_memory.py、test_fix_server_r896.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-17",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "load 不校验 items 元素；缺 name 的行读得进但 prompt_block 立即 KeyError",
+      "files": [
+        "src/lab_memory.py"
+      ],
+      "fix": "`_load_unlocked` 在顶层 items 是 list 之后逐项校验：item 必须是 dict、name 必须是非空 str、aliases 若存在必须是 list[str]；不合格抛 InventoryDataError（带 items[index] 和「原文件未改动」），与 JSON 损坏同口径不覆盖原文件。",
+      "lines": "src/lab_memory.py:242-268",
+      "evidence_before": "修前：{'version':1,'items':[{'aliases':['x']}]} load 成功 → prompt_block KeyError: 'name'；元素为 str 时 upsert 里 candidate.get AttributeError；aliases='酒精' 也会漏过。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_17_malformed_item_rows_raise_inventory_data_error（4 类坏行，load()/prompt_block() 都抛 InventoryDataError 且原文件字节不变）",
+      "regression": "tests/test_lab_memory.py、test_fix_server_r896.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-18",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "可选字段用 x or old：空串清不掉 storage/hazard/notes",
+      "files": [
+        "src/lab_memory.py"
+      ],
+      "fix": "upsert 新增关键字 `clear_fields: Optional[Iterable[str]] = None`：把要清空的可选文本字段名传进来就置 ''（白名单 container/storage/hazard/annotated_by/notes，未知字段抛 ValueError）；未传时保持原有『空串=沿用旧值』语义，不改 Web/API 现有空表单行为。docstring 写明这条路径。**handoff**：app/server.py /api/inventory 尚未透传 clear_fields，UI 未做清空入口；要让 Web 用户真正能清空，需 server4（api_inventory_add 增加 clear_fields 参数）与 ui-1（清空按钮或显式空提交）接手。",
+      "lines": "src/lab_memory.py:315,324,332-337,400-401,456-462",
+      "evidence_before": "修前：upsert(storage='A柜', hazard='易挥发', notes='n1') 后再 upsert(storage='',hazard='',notes='') → 仍 'A柜 | 易挥发 | n1'；无任何清空 API。修后 clear_fields=('storage','hazard','notes') → 三字段变 ''；不传 clear_fields 的空串仍沿用旧值（回归测试钉住）。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_18_clear_fields_allows_empty_text",
+      "regression": "tests/test_lab_memory.py、test_fix_server_r896.py 全过；475 passed。",
+      "followup_handoff": "app/server.py (audit-server-4) 透传 clear_fields；ui/index.html (audit-ui-1) 加清空入口"
+    },
+    {
+      "id": "W3-MISC-19",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "doc_only_clarification",
+      "title": "文档说「别名互相包含就更新」，代码只做精确相等，重复条目录",
+      "files": [
+        "src/lab_memory.py"
+      ],
+      "fix": "核对语义后决定不改合并逻辑：子串合并会把「乙醇」与「无水乙醇」、「硫酸」与「硫酸铜」并成一条（正好与 W3-MISC-04 的假朋友过滤相反）。将 upsert docstring 改成「同名（或新给出的别名与已有名称/别名完全相同）就更新」，并明确写出『不做子串合并』及原因，消除了文档与行为矛盾；不新增测试断言该行为（现有 test_lab_memory 同名/别名合并且已有覆盖）。",
+      "lines": "src/lab_memory.py:306-315 (docstring)",
+      "evidence_before": "修前 docstring：『同名（或别名互相包含）就更新』；代码 line 219-220 只做 name/alelist 集合精确相等（name in names or any(a in names for a in alias_list)）。",
+      "tests": "无新增测试（doc-only）；tests/test_lab_memory.py::test_same_name_updates_instead_of_duplicating / ::test_alias_is_matched_and_merged 仍通过。",
+      "regression": "tests/test_lab_memory.py 全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-20",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "prompt_block(limit=12) 硬上限：第 13 条起登记了也没有提示词效果",
+      "files": [
+        "src/lab_memory.py"
+      ],
+      "fix": "`prompt_block(limit: int = 50)` 默认上限由 12 提到 50（仍可显式传更小 limit），超过上限的「另有 N 条未列出」提示保留。pipeline 仍调用无参 `prompt_block()`，自动拿到新上限。",
+      "lines": "src/lab_memory.py:480-497",
+      "evidence_before": "修前：登记 15 条 → prompt_block 只含前 12 条名称，后 3 条仅在「另有 3 条未列出」里被计数。修后 15 条全部出现；limit=2 时仍显示「另有 13 条未列出」。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_20_prompt_block_includes_more_than_12_items",
+      "regression": "tests/test_lab_memory.py::test_prompt_block_lists_items_and_boundary 等全过；475 passed。"
+    },
+    {
+      "id": "W3-MISC-21",
+      "severity": "P2",
+      "status": "fixed",
+      "method": "red_test_then_minimal_fix",
+      "title": "线程锁不跨进程：Web 请求与 CLI annotate 并发 upsert 仍会丢更新",
+      "files": [
+        "src/lab_memory.py"
+      ],
+      "fix": "在进程内 RLock 外再套同目录锁文件 `lab_inventory.json.lock` 的跨进程锁：Windows 用 msvcrt.locking(LK_NBLCK/LK_UNLCK) 0.02s 重试（60s 超时抛 InventoryDataError），非 Windows 走 fcntl.flock；`_inventory_guard` 用 thread-local 深度计数实现同线程嵌套只加一次文件锁（upsert→load→save 不会自锁死）。所有公开读写入口（__init__/load/save/upsert/remove）统一换用 `_inventory_guard`。",
+      "lines": "src/lab_memory.py:114-197, 220-226, 296, 338, 470, 478 等（with _inventory_guard 引用）",
+      "evidence_before": "修前：子进程 A 在 upsert 的 save 里停 1s（已读过旧 JSON），子进程 B 此时 upsert 并保存；A 随后保存覆盖 → 最终只剩 A 的条目。修后同一脚本最终同时有 A、B 两条（子进程测试 1.52s 内通过，无超时）。",
+      "tests": "tests/test_fix_p2_w3_misc_r896.py::test_w3_misc_21_cross_process_upsert_keeps_both（真实 subprocess，占位 marker 确保 B 在 A 持锁时启动）",
+      "regression": "tests/test_lab_memory.py、test_fix_server_r896.py::test_inventory_concurrent_upserts_are_not_lost 等全过；475 passed。"
+    }
+  ],
+  "tests": {
+    "new_test_file": "tests/test_fix_p2_w3_misc_r896.py",
+    "red": {
+      "failed": 25,
+      "passed": 10,
+      "seconds": 1.4,
+      "note": "实现前；其中 1 条是测试自身沿用了 P1 修复前的 R1 预置，已改为 R4 单独生效的用例"
+    },
+    "green": {
+      "passed": 35,
+      "seconds": 1.52,
+      "note": "tests/test_fix_p2_w3_misc_r896.py"
+    },
+    "p1_tests": {
+      "passed": 23,
+      "file": "tests/test_fix_w3_misc_r896.py"
+    },
+    "related": {
+      "passed": 475,
+      "files": 23,
+      "seconds": 10.75,
+      "file": "reports/fusion/qa/p2_tests_audit-w3-misc.txt"
+    },
+    "full_suite_observation": {
+      "passed": 3975,
+      "failed": 53,
+      "skipped": 2,
+      "seconds": 169.12,
+      "failed_files": [
+        "test_p2_llm_r896.py",
+        "test_p2_rules_r896.py",
+        "test_p2_evidence_r896.py",
+        "test_p2_audit_w3_shadow_r896.py",
+        "test_runtime_p2_r896.py",
+        "test_p2_video_r896.py",
+        "test_job_runtime_r882.py",
+        "test_model_benchmark_r878.py"
+      ],
+      "note": "全部失败文件为其他 owner 正在收尾的 P2 新测试（或无关的既有失败），经 grep 均不 import 本次 5 个模块；不作为本轮验收依据。"
+    }
+  },
+  "hashes_after": {
+    "src/lab_memory.py": {
+      "lines": 511,
+      "sha256": "D4513704F6FFBC111CED1CCAD640D119A2EED47F48621B492DF06E120914D4CB"
+    },
+    "src/evidence_geometry.py": {
+      "lines": 126,
+      "sha256": "0E2E5BA0D82F943267649A856CDD1576715296316FF7512925BE45D7FDBF2D2C"
+    },
+    "src/zone_registry.py": {
+      "lines": 279,
+      "sha256": "DC1798849EF1DB00E3A78E3269CBB26AA78629F4CE3CE14D330F96535A5791D2"
+    },
+    "src/evidence_rules.py": {
+      "lines": 148,
+      "sha256": "DFD854F8056E43AF0D5E75F0A6DBD3F3DF01FB1EBBB78D37C280AC9F8BC9B54D"
+    },
+    "src/post_arbitration_audit.py": {
+      "lines": 142,
+      "sha256": "DFC2676E7DF3E6899C425005DAB4BEFACDE46B9F8FC1674319550DB82CE6F211"
+    },
+    "tests/test_fix_p2_w3_misc_r896.py": {
+      "lines": 336,
+      "sha256": "DE380E1379B319902D94B0C585C42440A4F773761501CB401342E2974FA6C45B"
+    }
+  },
+  "not_committed": true,
+  "notes": [
+    "未改 app/server.py、ui/index.html、src/pipeline.py 或其他 owner 文件；未 commit、未重启、未删数据、未联网/调模型。",
+    "pytest 全程未设 PYTHONIOENCODING；p2_tests_audit-w3-misc.txt 是 PowerShell Tee(UTF-16) 后转 UTF-8 的原始绿色输出。",
+    "W3-MISC-13 为 wontfix（有据，见 item）；这是 17 条中唯一未改代码的。",
+    "W3-MISC-18 库层已支持 clear_fields；Web 端透传/UI 清空入口 handoff 给 audit-server-4 / audit-ui-1。",
+    "W3-MISC-09 说明：P1 的 R1_FLAMMABLE 修复后 R1 与 R4 已互斥，原『R4 被 R1 遮』不再可达；实际可复现为 R3 遮 R5，已修并测试。"
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "audit": "evidence-audit-r900",
+  "generated_at": "2026-12-21T20:01:46+08:00",
+  "scope": {
+    "network_calls": 0,
+    "live_server_contacted": false,
+    "live_post": false,
+    "flask": "create_app() on TemporaryDirectory + test_client + fake pipeline pool",
+    "note": "new online r884+ AlertDebouncer / run-level review ledger audit; not acceptance"
+  },
+  "source_sha256": {
+    "src/mainpath_wiring_r884.py": "a3a3714ca0b110514634790383a908317c4eed735a96e8f1de54554cd28f6326",
+    "app/server.py": "db1f2196a70b32a3e4eda9bab8c09f9ba43a213f62aab04b5dac0ea166c856d4",
+    "ui/index.html": "ea4f06247e7a5afd93eba72e42ac8f3ad89b53077f08c9a12ed8f7347bee1b3d",
+    "src/shadow_evidence_store.py": "e752611698e7195df0ab46713da731536439783ca8ba181bce1b597e3058ecaa",
+    "src/human_review_loop.py": "66a1adb5df60d264f1f37a5576d946ca313a8c18f85766e33a231a971deb1c86",
+    "src/self_evolution.py": "f65b8a8c8ba041d65322248509e213b2b6553ff27566fa13fc26ea972eab5063",
+    "configs/strategy_current.json": "f48d52be76c54a1ee6f8e0d72852ef21ff41e26b10bc687c165aa4cff00a4ee9",
+    "rules/lab_safety_rules.json": "0527839dfa6e15b1aea6733f18a5aa5751d80df84e38ce827d296973f57b6dff"
+  },
+  "inputs": {
+    "preferences_cam_default": "uses server default /api/analyze path without explicit camera in some probes; here camera_id=cam-x explicitly"
+  },
+  "positive_online_chain": {
+    "frame1": {
+      "ok": true,
+      "decision": "auto_candidate",
+      "alert": {
+        "alert_active": false,
+        "alert_candidate_after_debounce": false,
+        "alert_id": null,
+        "alert_status": null,
+        "alert_triggered": false,
+        "alert_triggered_this_frame": false,
+        "camera_id": "cam-x",
+        "consecutive_auto_frames": 1,
+        "decision": "auto_candidate",
+        "high_risk_immediate": false,
+        "idempotent": false,
+        "previous_streak": 0,
+        "report_id": "20261221_200147_188531_shot",
+        "required_frames": 2,
+        "shadow_only": true,
+        "state": "accumulating"
+      },
+      "ledger": {
+        "idempotent": false,
+        "index": 0,
+        "ok": true,
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "record_hash": "3e55c39210f79cbd590c9588a75808cfc327e26ba2b3ebaf11323d492cc36c01",
+        "record_type": "analysis_run_r884"
+      }
+    },
+    "frame2": {
+      "ok": true,
+      "decision": "auto_candidate",
+      "alert": {
+        "alert_active": true,
+        "alert_candidate_after_debounce": true,
+        "alert_id": "ALERT-fb086e0346f5",
+        "alert_status": "pending_human_confirmation",
+        "alert_triggered": true,
+        "alert_triggered_this_frame": true,
+        "camera_id": "cam-x",
+        "consecutive_auto_frames": 2,
+        "decision": "auto_candidate",
+        "high_risk_immediate": false,
+        "idempotent": false,
+        "previous_streak": 1,
+        "report_id": "20261221_200147_219416_shot",
+        "required_frames": 2,
+        "shadow_only": true,
+        "state": "alert_candidate"
+      },
+      "ledger": {
+        "idempotent": false,
+        "index": 1,
+        "ok": true,
+        "prev_hash": "3e55c39210f79cbd590c9588a75808cfc327e26ba2b3ebaf11323d492cc36c01",
+        "record_hash": "4a5268cbd880814c02a0259869fd78ac3c61a7a7134801d628f8e4aedb6b2444",
+        "record_type": "analysis_run_r884"
+      }
+    },
+    "ledger_links": [
+      {
+        "index": 0,
+        "record_type": "analysis_run_r884",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "record_hash": "3e55c39210f79cbd590c9588a75808cfc327e26ba2b3ebaf11323d492cc36c01",
+        "prev_matches": true,
+        "hash_recomputes": true,
+        "report_id": "20261221_200147_188531_shot",
+        "decision": "auto_candidate",
+        "alert": {
+          "alert_active": false,
+          "alert_id": null,
+          "alert_triggered": false,
+          "consecutive_auto_frames": 1,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      },
+      {
+        "index": 1,
+        "record_type": "analysis_run_r884",
+        "prev_hash": "3e55c39210f79cbd590c9588a75808cfc327e26ba2b3ebaf11323d492cc36c01",
+        "record_hash": "4a5268cbd880814c02a0259869fd78ac3c61a7a7134801d628f8e4aedb6b2444",
+        "prev_matches": true,
+        "hash_recomputes": true,
+        "report_id": "20261221_200147_219416_shot",
+        "decision": "auto_candidate",
+        "alert": {
+          "alert_active": true,
+          "alert_id": "ALERT-fb086e0346f5",
+          "alert_triggered": true,
+          "consecutive_auto_frames": 2,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      }
+    ],
+    "verify_endpoint": {
+      "ok": true,
+      "n_records": 2,
+      "head_hash": "4a5268cbd880814c02a0259869fd78ac3c61a7a7134801d628f8e4aedb6b2444",
+      "first_bad_index": null,
+      "read_only": true,
+      "store_recovery": {
+        "bytes": 3370,
+        "torn_tail_recovered": false,
+        "valid_lines": 2
+      },
+      "errors": []
+    },
+    "alerts": [
+      {
+        "alert_id": "ALERT-fb086e0346f5",
+        "auto_confirm": false,
+        "camera_id": "cam-x",
+        "confirmed": false,
+        "confirmed_findings": 0,
+        "consecutive_auto_frames": 2,
+        "created_at": "2026-12-21T20:01:47+08:00",
+        "high_risk_immediate": false,
+        "note": "r884 防抖告警候选：仅落盘/展示，不自动确认、不发送真实通知。",
+        "report_id": "20261221_200147_219416_shot",
+        "required_frames": 2,
+        "risk_types": [
+          "reagent_management"
+        ],
+        "schema": "alert-candidate-r884-v1",
+        "shadow_only": true,
+        "status": "pending_human_confirmation"
+      }
+    ],
+    "alerts_count_endpoint": 1,
+    "ledger_alert_id_equals_alert_store_id": true,
+    "ledger_alert_brief_keys": [
+      "alert_active",
+      "alert_id",
+      "alert_triggered",
+      "consecutive_auto_frames",
+      "required_frames",
+      "shadow_only"
+    ],
+    "alert_row_keys": [
+      "alert_id",
+      "auto_confirm",
+      "camera_id",
+      "confirmed",
+      "confirmed_findings",
+      "consecutive_auto_frames",
+      "created_at",
+      "high_risk_immediate",
+      "note",
+      "report_id",
+      "required_frames",
+      "risk_types",
+      "schema",
+      "shadow_only",
+      "status"
+    ],
+    "linked_record_hash_in_alert_row": false
+  },
+  "EA-08_alert_evidence_outside_hash_chain": {
+    "original_alert_row_fields": {
+      "alert_id": "ALERT-dcabfe897b89",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "status": "pending_human_confirmation",
+      "confirmed": false,
+      "auto_confirm": false,
+      "shadow_only": true
+    },
+    "after_tamper_served_first_row_fields": {
+      "alert_id": "ALERT-dcabfe897b89",
+      "risk_types": [
+        "forged_risk"
+      ],
+      "status": "confirmed_by_tamper",
+      "confirmed": true,
+      "auto_confirm": false,
+      "shadow_only": true
+    },
+    "verify_after_tamper": {
+      "ok": true,
+      "n_records": 2,
+      "errors": []
+    },
+    "ledger_trigger_alert": {
+      "alert_active": true,
+      "alert_id": "ALERT-dcabfe897b89",
+      "alert_triggered": true,
+      "consecutive_auto_frames": 2,
+      "required_frames": 2,
+      "shadow_only": true
+    },
+    "ledger_trigger_report_id": "20261221_200147_350187_shot",
+    "ledger_record_hash": "41ad102bfdd3de7398455a4cbbe0709ae609848a73e3cfcfde34007eebc9d622",
+    "after_delete": {
+      "alerts_count": 0,
+      "verify_ok": true,
+      "verify_n_records": 2
+    },
+    "severity": "medium-high (file-write tamper can forge pending_human_confirmation -> confirmed/forged risk or erase alert while verify/API reports success)"
+  },
+  "EA-09_rollback_leaves_alert_state_stale": {
+    "trigger_alert_id": "ALERT-baeeff50f3ea",
+    "rollback": {
+      "ok": true,
+      "kept": 1,
+      "removed": null,
+      "runtime_state_rewound": null
+    },
+    "verify_after_rollback": {
+      "ok": true,
+      "n_records": 1
+    },
+    "alerts_count_after_rollback": 1,
+    "state_cam_x_after_rollback": {
+      "streak": 2,
+      "alert_active": true,
+      "active_alert_id": "ALERT-baeeff50f3ea",
+      "last_report_id": "20261221_200147_665837_shot",
+      "last_decision": "auto_candidate",
+      "last_ts": "2026-12-21T20:01:47+08:00",
+      "high_risk_immediate": false
+    },
+    "next_new_report": {
+      "ok": true,
+      "report_id": "20261221_200147_708784_shot",
+      "ledger_index": 1,
+      "alert": {
+        "alert_triggered": false,
+        "alert_triggered_this_frame": false,
+        "alert_active": true,
+        "alert_id": "ALERT-baeeff50f3ea",
+        "consecutive_auto_frames": 3
+      }
+    },
+    "ledger_after_new_report": [
+      {
+        "index": 0,
+        "report_id": "20261221_200147_638331_shot",
+        "alert": {
+          "alert_active": false,
+          "alert_id": null,
+          "alert_triggered": false,
+          "consecutive_auto_frames": 1,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      },
+      {
+        "index": 1,
+        "report_id": "20261221_200147_708784_shot",
+        "alert": {
+          "alert_active": true,
+          "alert_id": "ALERT-baeeff50f3ea",
+          "alert_triggered": false,
+          "consecutive_auto_frames": 3,
+          "required_frames": 2,
+          "shadow_only": true
+        }
+      }
+    ],
+    "verify_after_new_report": {
+      "ok": true,
+      "n_records": 2
+    },
+    "alerts_count_after_new_report": 1,
+    "severity": "medium-high (rollback incomplete across evidence ledger and online alert state; stale alert active)"
+  },
+  "EA-10_verify_recovers_corrupt_tail": {
+    "http_status": 200,
+    "verify_ok": true,
+    "n_records": 1,
+    "first_bad_index": null,
+    "errors": [],
+    "read_only_flag": true,
+    "store_recovery": {
+      "bytes": 2507,
+      "torn_error": "JSONDecodeError: Invalid control character at: line 1 column 827 (char 826)",
+      "torn_tail_recovered": true,
+      "valid_lines": 1
+    },
+    "ledger_bytes_before_after": [
+      2507,
+      1678
+    ],
+    "ledger_sha_before_after": [
+      "2a9e0640f7d66dba35dea2e2aeb491f93b53c6bd1d923f4d7d3213de292d235e",
+      "37632890c80b08a964e8c7f63f930b130aaa0412ecdb80eb27cc0211c105643f"
+    ],
+    "ledger_lines_before_after": [
+      2,
+      1
+    ],
+    "get_mutated_ledger": true,
+    "quarantine_files": [
+      "ledger_torn_1797854507919.log"
+    ],
+    "quarantine_bytes": [
+      827
+    ],
+    "second_get": {
+      "ok": true,
+      "n_records": 1,
+      "store_recovery": {
+        "bytes": 1678,
+        "torn_tail_recovered": false,
+        "valid_lines": 1
+      }
+    },
+    "severity": "medium-high (verify returns ok=True after malformed tail; read_only GET rewrites ledger/quarantine)"
+  },
+  "observation_append_on_tampered_prefix": {
+    "response_ok": true,
+    "evidence_ledger": {
+      "idempotent": false,
+      "index": 1,
+      "ok": true,
+      "prev_hash": "06a15cda9befc330cbd4af3ccc08ce10b29322fe3299989013c6debb305b0e22",
+      "record_hash": "8132915728b6d2e84c9d938a0dc51938945b1852f36f6f3f440cb9a03623b62f",
+      "record_type": "analysis_run_r884"
+    },
+    "verify_ok": false,
+    "verify_first_bad_index": 0,
+    "note": "evidence_ledger.ok means append succeeded, not full-chain freshness; verify endpoint reports false; UI grep shows no evidence verify consumer"
+  },
+  "protected_state": {
+    "files": [
+      "src/mainpath_wiring_r884.py",
+      "app/server.py",
+      "ui/index.html",
+      "src/shadow_evidence_store.py",
+      "src/human_review_loop.py",
+      "src/self_evolution.py",
+      "configs/strategy_current.json",
+      "rules/lab_safety_rules.json"
+    ],
+    "unchanged": true,
+    "changed": []
+  },
+  "git": {
+    "head": "9ad232a"
+  }
+}

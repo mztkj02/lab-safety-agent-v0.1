@@ -1,0 +1,362 @@
+[
+  {
+    "id": "UI1-03",
+    "status": "fixed",
+    "reason": "新增 #uploadRouteHint（dropzone 下方）：renderEnv/uploadRouteHintText 按 live/mode/base_url/model 更新；真实 API 显示“本次素材将发送给 host · model，上传即同意发送”，mock/离线明确不会发云端。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI1-04",
+    "status": "fixed",
+    "reason": "选“实际正常（误报）”时禁用 #fbSeverity 并固定 low，切回风险类型恢复可选；提交时 normal 强制 correct_severity=low（UI 层收口；服务端未加白名单校验，direct API 仍可自相矛盾，属 server owner）。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form / tests/test_p2_ui_r896.py::test_p2_ui_feedback_severity_sync_and_note_count"
+  },
+  {
+    "id": "UI1-05",
+    "status": "fixed",
+    "reason": "#fbNote 加 maxlength=500；新增 #fbNoteCount 并监听 input 更新“n / 500”；错误仍就近显示在 #fbResult。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form / tests/test_p2_ui_r896.py::test_p2_ui_feedback_severity_sync_and_note_count"
+  },
+  {
+    "id": "UI1-06",
+    "status": "fixed",
+    "reason": "反馈表单加可见必填 #fbReviewer；submitFeedback 读取并校验，不再 window.prompt() 拦人；#fbResult 同时 aria-live。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI1-07",
+    "status": "fixed",
+    "reason": "loadEvents 中 queueOnly 仅在状态筛选为空时生效；eventStatus 非空自动取消 queueOnly，勾 queueOnly 自动清 status；dutyReviewBtn 同时清空 status/search 再进队列。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_event_filter_sync_and_open_detail_busy"
+  },
+  {
+    "id": "UI1-08",
+    "status": "already_fixed",
+    "reason": "前序 UX-01 已加 ≤640px `.topbar .page-name{display:none}`，390/320 不再折行；本轮仅在 test_p2_ui_already_fixed 里加守卫，未重复改。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_already_fixed_and_start_guide_text / tests/test_ux_p1_r896.py"
+  },
+  {
+    "id": "UI1-09",
+    "status": "fixed",
+    "reason": "给 11 个未命名控件补 label for=：invName/invHazard/invState/invStorage/invAliases/invBy/invNote + fbOriginal/fbCorrect/fbSeverity/fbNote（#fbReviewer 也带 label）。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI1-10",
+    "status": "fixed",
+    "reason": "三处低对比度色改为 #5f7185（分组标题）、#55697a（页脚）、#68788a（placeholder）；旧色值已消失。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI1-11",
+    "status": "fixed",
+    "reason": "role=tablist 下的 .group-title 与 .nav-bottom 加 role=presentation，tab 变成 tablist 的（presentational 忽略后）直接 owned 角色。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI1-12",
+    "status": "fixed",
+    "reason": "#invMsg 加 role=status aria-live=polite；#fbResult 加 role=status aria-live=polite。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI1-13",
+    "status": "fixed",
+    "reason": "streamUrl placeholder 去掉 user:pass@；新增 splitStreamUrlCredentials/migrateStreamUrlCredentials：blur/streamPayload 时把 URL 内凭据移到 #streamUser/#streamPass，URL 只留无凭据地址；请求时才重新拼。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_stream_url_credentials_are_moved_out_of_url"
+  },
+  {
+    "id": "UI1-14",
+    "status": "fixed",
+    "reason": "两处静态文字去掉“当前 .env/当前 GLM”断言，改“历史快照（2026-12-21）…不代表当前配置，当前模型见 /api/status”；动态状态由 ai_overview 提供。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_already_fixed_and_start_guide_text"
+  },
+  {
+    "id": "UI1-15",
+    "status": "already_fixed",
+    "reason": "前序 UX-03 已统一页面不再自相矛盾；本轮 PF-06 server 让“统筹调度AI”有真实消费端（feedback prompt 草案）后，UI 文案再从旧的“只保存用途/暂无消费端”更新为“用于生成反馈校准的 prompt 草案（可选 profile_id；需 opt-in；applied=False，仍需人工确认）”；当前源码无旧提示，仍无矛盾。原始 P2 状态保持 already_fixed。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_already_fixed_and_start_guide_text; tests/test_ui_final_integrations_r896.py::test_pf06_orchestrator_copy_selector_and_profile_id"
+  },
+  {
+    "id": "UI1-16",
+    "status": "fixed",
+    "reason": "基准旧 GT 439 在静态 option 与 loadBenchDatasets 的结果里改名为“旧 GT 439（已作废，仅回归）·56张/439框”，caveat 强调与 GT v2 852 不可比；评测结果仍带原警告，避免把它当 852 口径。真正换 GT v2 数据需 server owner，另列为残余。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI1-17",
+    "status": "fixed",
+    "reason": "body 顶部加 .skip-link“跳到主要内容”（:focus 出现）指向 <main id=mainContent tabindex=-1>。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI2-02",
+    "status": "fixed",
+    "reason": "fusionToggle/fusionSaveWeight/fusionRollback 成功后 await loadGatewayStatus(false)，弹窗内网关摘要/启用数在写操作后立即刷新。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI2-03",
+    "status": "fixed",
+    "reason": "saveSettings 成功分支检查 data.fusion_user_model.action==='error'，追加 banner warn 显示“设置已保存，但写入融合来源失败：…”。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI2-04",
+    "status": "fixed",
+    "reason": "新增 settingsDirty：表单 input/change 置脏；loadSettings 脏时跳过；renderSettings 清脏；迟到 GET（seq 不符）不再覆盖；保存成功才清空 Key。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI2-05",
+    "status": "fixed",
+    "reason": "loadAiOverview 加 state.aiOverviewSeq 序号；失败时 state.aiOverview=null + aiError，不再展示旧快照；renderAiGuide 显示“视觉模型状态读取失败…”。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_ai_overview_error_and_seq"
+  },
+  {
+    "id": "UI2-06",
+    "status": "fixed",
+    "reason": "fusionToggle/fusionSaveWeight 在 data.audit_error 非空时把“配置已改但审计记录失败”追加到消息；rollback 同样。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI2-07",
+    "status": "fixed",
+    "reason": "新增 fusionWeightText：0.30 仍显示 0.30，0.333→0.333（4 位内去尾零）；renderFusionItem/成功消息使用它；weight 保存成功消息使用 data.source.weight（服务端实际值）。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_usd_and_fusion_weight_format / tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI2-08",
+    "status": "fixed",
+    "reason": "toggle/weight 在 changed 为空时只显示 data.note 或“已是 X，未做改动”，不再称已写入/写前备份；仅 changed 非空才说已写入。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI2-09",
+    "status": "fixed",
+    "reason": "档案卡的“清除已保存 Key”仍走 clearProfileKey → PATCH /api/profiles/<id> {clear_key:true}（模型档案 Key）。本轮 final-integrations 又在设置页加 #clearSavedApiKey：仅当 settings.has_saved_key 时显示，二次确认后 POST /api/settings/clear_api_key 并 renderSettings(返回 settings) 重载 has_saved_key/placeholder/来源，只清 llm_config.json 保存 Key（保留地址/模型；不删环境变量/档案 Key）；无 key 隐藏/禁用。server 新路由见 P2_SERVER_FINAL_INTEGRATIONS_r896.md §4；未改 server。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_profile_save_preserves_disabled_and_protocol_auto; tests/test_ui_final_integrations_r896.py::test_settings_clear_saved_key_button_and_wiring; tests/test_ui_final_integrations_r896.py::test_settings_clear_saved_key_node_confirm_and_reload; tests/test_server_final_integrations_r896.py::test_ui2_09_clear_saved_api_key_post_delete_safe_idempotent_and_reconfigurable"
+  },
+  {
+    "id": "UI2-10",
+    "status": "fixed",
+    "reason": "loadModelRef 不再执行 state.fusionDraft = {}；刷新/重开弹窗保留未保存权重输入（rollback 清空保留）。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI2-11",
+    "status": "fixed",
+    "reason": "新增 settingsBusy 互斥；saveSettings 开始同时禁用 saveSettings/testSettings，finally 按 state.live 恢复，避免两请求并发覆盖提示。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_settings_dirty_busy_fusion_warning_and_no_draft_reset"
+  },
+  {
+    "id": "UI3-05",
+    "status": "fixed",
+    "reason": "runTwin 加 twinBusy 防重 + twinSeq 代次 + reportKey 绑定；响应仅在 seq/report 仍匹配时写 twinBox；clearReport 使旧 seq 失效。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_twin_seq_review_busy_413_and_poll_guards"
+  },
+  {
+    "id": "UI3-06",
+    "status": "fixed",
+    "reason": "approveBboxCorrection catch 不再把卡替换成错误横幅：renderBboxCorrection(errorText) 在原卡片前显示“批准失败…可重试”，重新渲染并重绑批准按钮。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_prompt_dirty_and_bbox_tokens"
+  },
+  {
+    "id": "UI3-07",
+    "status": "fixed",
+    "reason": "同报告切回 bbox tab 不再清 state.bboxCorrection（bboxLoadedKey 判别）；首次加载还 GET /api/yolo/corrections?status=pending 按 sample/report 匹配并恢复待确认卡/帧；卡片显示 frame、sample。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_prompt_dirty_and_bbox_tokens"
+  },
+  {
+    "id": "UI3-08",
+    "status": "fixed",
+    "reason": "submitEventReview 进入/离开设置 state.reviewBusy（与 quickReview 同一互斥）；quickReview 仍检查 state.reviewBusy||!live，详情提交与列表一键复核不再同时 POST。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_event_filter_sync_and_open_detail_busy / tests/test_p2_ui_r896.py::test_p2_ui_twin_seq_review_busy_413_and_poll_guards"
+  },
+  {
+    "id": "UI3-09",
+    "status": "fixed",
+    "reason": "openEvent 成功不再要求事件仍在当前筛选结果中（移除 state.events.some 条件），仅保留 request 代次；不在结果时 eventSummary 提示保留详情。失败改为在 #eventDetailBody 显示 banner err + 重试按钮。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_event_filter_sync_and_open_detail_busy"
+  },
+  {
+    "id": "UI3-10",
+    "status": "fixed",
+    "reason": "api() 的 413 分支现在构造 Error 后设置 err.status=413、err.code='bad_request' 再抛；uxErrorCode 能命中 bad_request，不再落内部错误。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_twin_seq_review_busy_413_and_poll_guards"
+  },
+  {
+    "id": "UI3-11",
+    "status": "fixed",
+    "reason": "renderStartGuide 先算 collapsed = configured && uxStartCollapsed()；未接入/离线始终展开，不再被隐藏的展开按钮卡死；已接入仍遵守折叠偏好。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_already_fixed_and_start_guide_text"
+  },
+  {
+    "id": "UI3-12",
+    "status": "fixed",
+    "reason": "submitInventory 成功后除名称/备注外还清空 invAliases/invStorage/invBy，并把 invHazard 重置 flammable、invState 重置 liquid。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_inventory_clear_and_reset"
+  },
+  {
+    "id": "UI3-13",
+    "status": "fixed",
+    "reason": "setProvider change 时先比对当前 base_url/model/imageformat 是否为空或等于任一预设；只有空白/预设值才覆盖，否则保留并显示“手填字段未覆盖”warn。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_upload_hint_and_accessible_feedback_form"
+  },
+  {
+    "id": "UI3-14",
+    "status": "fixed",
+    "reason": "新增 state.ptDirty：编辑器 input/change 置脏；openPromptEditor 切模板、closePromptEditor/#ptCancel 有 confirm；对话框 X 捕获阶段与 cancel(Esc) 也会 confirm；关闭时 closePromptEditor(true) 清场；保存成功不拦。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_prompt_dirty_and_bbox_tokens"
+  },
+  {
+    "id": "UI3-15",
+    "status": "fixed",
+    "reason": "runAnalysis 用 AbortController 包装 /api/analyze，10 分钟超时自动 abort；新增隐藏 #runCancel 按钮可取消等待；api() 透传 AbortError；catch 显示“已取消等待/超时”，finally 清 timer/句柄并解锁输入与按钮。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_analyze_cancel_and_signals"
+  },
+  {
+    "id": "UI3-16",
+    "status": "fixed",
+    "reason": "UI 已接 server 分页（audit-server-4 已给 /api/events 与 /api/events/review-queue total/queue_count/has_more/next_offset/next_cursor，支持 limit/offset/cursor）。loadEvents 发 limit=200 并记录 eventsEndpoint/eventsQuery；updateEventSummary 显示真实 total（共 N 条、已显示 M 条，不再用数组长度冒充）；renderEvents 增加 #eventsLoadMoreBtn/错误重试；loadMoreEvents 用 next_cursor 或 offset 取下一页、按 event_id 去重、失败可重试、加载完“已全部加载”；旧响应无 total/has_more 时仍可显示“显示 N 条事件”且不出现加载更多。",
+    "test": "tests/test_p2_ui_pagination_r896.py::test_p2_ui_event_pagination_total_dedupe_retry_and_all_loaded + test_p2_ui_pagination_legacy_response_compat"
+  },
+  {
+    "id": "UI3-18",
+    "status": "fixed",
+    "reason": "loadInventory catch 先清空 #invWarnings，再显示读取失败+重试按钮（self-bind）。成功 renderInventory 照旧写 warnings，不再旧卡残留。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_inventory_clear_and_reset"
+  },
+  {
+    "id": "UI3-19",
+    "status": "fixed",
+    "reason": "loadBboxSource/loadBboxImage 用 bboxLoadToken；submitBboxCorrection、approveBboxCorrection 捕获 token 并在 await 后检查；切帧清 state.bboxCorrection/#bboxResult；renderBboxCorrection 展示 frame/sample_id；批准成功只认当前 correction_id。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_prompt_dirty_and_bbox_tokens"
+  },
+  {
+    "id": "UI4-04",
+    "status": "fixed",
+    "reason": "pollBenchJob/pollVideoJob/pollStreamJob 全部加在途 pollBusy；await 后校验 job 对象/ID 仍是当前代次；bench 用 r892.bench.job !== j，video 用 r892.videoJob !== jid，stream 比较 job_id；finally 清 busy。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_twin_seq_review_busy_413_and_poll_guards"
+  },
+  {
+    "id": "UI4-05",
+    "status": "fixed",
+    "reason": "saveProfile 保存时取 existing=r892ProfileById(editing)：existing.enabled===false → body.enabled=false，即使 tasks 仍为 true 不再被 server 自动重新启用；新档案仍按 anyTask。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_profile_save_preserves_disabled_and_protocol_auto"
+  },
+  {
+    "id": "UI4-06",
+    "status": "fixed",
+    "reason": "新增 inferProfileProtocol(provider,base_url)（anthropic provider/claude 系、anthropic.com host、/messages 路径→anthropic，其余 openai）；protocol 选 auto 时保存发送推断后的值，不再是不生效的死控件。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_profile_save_preserves_disabled_and_protocol_auto"
+  },
+  {
+    "id": "UI4-07",
+    "status": "fixed",
+    "reason": "UI 已接 server 分页（/api/analysis_records 返回截断前 total、offset、has_more/next_offset/next_cursor，默认 limit=50、上限 200）。loadAnalysisRecords 记录 recordsTotal/recordsHasMore/next_*，updateRecordsMsg 显示“共 N 条分析记录，已显示 M 条”；renderRecords 加 #recordsLoadMoreBtn；loadMoreRecords 用 next_cursor 或 offset 取下一页、按 id 去重、失败可重试、加载完“已全部加载”；旧响应无 total 时退回“显示 N 条分析记录”。",
+    "test": "tests/test_p2_ui_pagination_r896.py::test_p2_ui_records_pagination_total_dedupe_retry_and_all_loaded"
+  },
+  {
+    "id": "UI4-08",
+    "status": "fixed",
+    "reason": "videoJobFailed 增加 $('waiting').hidden = true，失败后不再停在“正在分析素材 / 分析结束后会自动显示结果”。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-09",
+    "status": "fixed",
+    "reason": "finishReport 在 !state.live 时禁用 #dlPdf 并 title 提示“离线演示不生成 PDF”；downloadCurrentPdf 也离线 guard 显示 #downloadMsg，不再 window.open 不存在的 API。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-10",
+    "status": "fixed",
+    "reason": "selectTab 不再只在 state.live 才调用设置/评测/监控流/记录 loader；各 loader 自带离线提示；initStreamPage 离线还禁用 probe/snap/start 按钮（既有档案离线提示保留）。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-11",
+    "status": "fixed",
+    "reason": "renderStreamJob 标题映射加 stopping → “正在停止（等当前帧）…”，不再显示“—”。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-12",
+    "status": "fixed",
+    "reason": "refreshVersions 检查 res.ok、data.ok（false 抛出），catch 设置 state.versionsError 并 renderVersions；错误时只显示读取失败强提醒 + 重试按钮，不再把缺失 details 当“未过闸门/不可晋升”。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-13",
+    "status": "fixed",
+    "reason": "download('md') 记录 mdFallbackReason；服务端 md 失败或离线退回 buildMarkdown 时，在 #downloadMsg 显示“服务端 Markdown 下载失败…已退回前端简化版，不含 Agent 执行过程/工具证据”，不再静默。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-14",
+    "status": "fixed",
+    "reason": "loadCostSummary catch 记录 r892.costError，设置 #costPill “花费 est. 读取失败”/title 含原因+15 秒重试，并加 stale class；成功 renderCostPill 清 stale。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-15",
+    "status": "fixed",
+    "reason": "loadBenchDatasets catch 置 loaded=false/modelsLoaded=false/loadError；syncBenchStart 的 selOk 改为要求 loaded && modelsLoaded；updateBenchPlan catch 置 planError 并 sync（真实评测禁用，mock 可自检），不再用未加载模型名开跑。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-16",
+    "status": "fixed",
+    "reason": "saveProfile(withTest) 在 testProfileById 完成后把保存 warnings（旧 Key 清除/停用/端点变更）用 warnbox 追加到 #profilesMsg，不再被测试结果覆盖。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_profile_save_preserves_disabled_and_protocol_auto"
+  },
+  {
+    "id": "UI4-20",
+    "status": "fixed",
+    "reason": "r892Usd(0) → '$0'；|x|<0.01 → '<$0.01'（负号同理）；其余 toFixed(4)，不再六位小数；r892UsdShort/mobile 逻辑不变。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_usd_and_fusion_weight_format"
+  },
+  {
+    "id": "UI4-21",
+    "status": "fixed",
+    "reason": "pollBenchJob done 分支在 renderBenchResult 后把 #benchProgress 重写为“评测已完成：dataset · done/total · 用时 … 秒。成绩仅诊断、非验收”，不再标题停在“评测运行中”。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings"
+  },
+  {
+    "id": "UI4-22",
+    "status": "fixed",
+    "reason": "applyProfilePreset 在名称为空时自动填 preset.label/model；保存名称错误改为就近 #profileNameError 并显示，输入/换预设清错；不再把红条放 #profilesMsg 顶部。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_profile_save_preserves_disabled_and_protocol_auto"
+  },
+  {
+    "id": "UI4-23",
+    "status": "fixed",
+    "reason": "renderReport 读取 data.event_error / data.markdown_warning，生成 persistWarning 并追加到三个分支的 #resultBanner（banner warn role=alert，不把事件入库失败当成功）。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_versions_download_cost_bench_and_report_warnings / tests/test_p2_ui_r896.py::test_p2_ui_w3_br12_high_filter_and_mock_model_literal"
+  },
+  {
+    "id": "W3-BR-12",
+    "status": "fixed",
+    "reason": "跨路 handoff 已接（原不属就 56 条 UI P2）：renderResultSummary 的 high_risk 过滤改为排除 rejected/resolved/simulated/analysis_failed 且 risk_type != analysis_failed，与 src/models.py summary().high_risk 同口径。",
+    "test": "tests/test_p2_ui_r896.py::test_p2_ui_w3_br12_high_filter_and_mock_model_literal"
+  },
+  {
+    "id": "PT-04",
+    "status": "fixed",
+    "reason": "final-integrations（非原 P2 56 条，跨路 handoff）：server 已把 /api/analyze 接可选 multipart template_id、/api/prompt_templates.pipeline_wired=true。UI 在场景分析加 #analysisTemplate：默认“策略默认”（不传 template_id，使用 configs/strategy_current.json），只列 task=risk 的风险盲评模板（bbox 容器框模板被过滤，不能误选）；loadPromptTemplates 成功后刷新选项，选中后 updateAnalysisTemplateHint 明示会替换本次 perception/baseline 提示词、可能改变结果；runAnalysis 仅选中时 fd.append('template_id', id)，不发 prompt_template_path；后端 400 的提示词模板错误直接在结果横幅显示并可切回默认。",
+    "test": "tests/test_ui_final_integrations_r896.py::test_pt04_template_selector_risk_only_default_and_multipart; tests/test_ui_final_integrations_r896.py::test_pt04_template_options_node_filter_preserve_and_bbox_exclusion; tests/test_server_final_integrations_r896.py::test_pt04_analyze_accepts_template_id_and_reports_provenance"
+  },
+  {
+    "id": "PF-06",
+    "status": "fixed",
+    "reason": "final-integrations（非原 P2 56 条，跨路 handoff）：server 已让 /api/feedback-tuning/draft 用 orchestrator 档案（可选 profile_id），无可用档案时 400 provider_unavailable。UI 删除“只保存用途/暂无消费端/反馈→prompt 提案未接”，改为“统筹调度AI 用于生成反馈校准的 prompt 草案（仅显式 opt-in+手动点击，applied=False，仍需人工确认，不自动改 prompt/策略）”；反馈校准卡片新增 #feedbackTuningProfile（只列启用+可用且 tasks.orchestrator 的档案，自动选择不传 profile_id），requestFeedbackTuningDraft 在选中时发送 {profile_id}，结果展示服务端返回的草案模型/provider。",
+    "test": "tests/test_ui_final_integrations_r896.py::test_pf06_orchestrator_copy_selector_and_profile_id; tests/test_ui_final_integrations_r896.py::test_pf06_profile_filter_and_draft_body_node; tests/test_server_final_integrations_r896.py::test_pf06_feedback_draft_uses_orchestrator_profile_and_none_is_400"
+  },
+  {
+    "id": "UI1-02",
+    "status": "handoff",
+    "reason": "原 P1 UI1-02 是 retention_days 无运行时消费者/记录无删除入口（自动清理历史报告/上传原图），不是本批清除 API Key；前序 FIX_UI_ROUND2 已按“仅作为清理脚本参数、系统不会自动删除、复制手动命令”如实披露，属手工清理边界。本轮仅实现 UI2-09 的凭据清除（/api/settings/clear_api_key，只清 llm_config.json 的 api_key），没有把它冒充 UI1-02 自动清理；若仍需 retention_days 自动删除/单条删除/清空入口，需另立 server/pipeline/cleanup owner 任务（涉及 reports/uploads/events）。本记录仅注明范围，不计入原 P2 56 条。",
+    "test": "tests/test_ui_final_integrations_r896.py::test_ui1_02_retention_note_is_not_clear_key; reports/fusion/qa/FIX_UI_ROUND2_r896.md"
+  }
+]

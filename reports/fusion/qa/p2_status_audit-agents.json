@@ -1,0 +1,32 @@
+[
+  {
+    "id": "A-08",
+    "status": "fixed",
+    "reason": "已修。_retain_obstruction_uncertainty 现在把 missing_obstruction_precheck 占位同时写入 facts 与 result['obstructions']（避免后续 _merge_precheck_results 从 result 重建 facts 时丢失）；_merge_precheck_results 与 _merge_facts_after_tool 在后续补漏带回真实 obstructions 时移除该占位，避免占位与真实行并存。修改 src/agents.py:920-940,963-971,1042-1047；未改 risk_rules/pipeline。",
+    "test": "tests/test_p2_agents_r896.py::test_a08_obstruction_placeholder_survives_later_followup; tests/test_p2_agents_r896.py::test_a08_real_obstruction_after_placeholder_replaces_placeholder; 另既有 tests/test_risk_rules_integration.py::test_empty_obstruction_second_pass_retains_uncertain_candidate"
+  },
+  {
+    "id": "A-10",
+    "status": "fixed",
+    "reason": "已修。risk_policy_gate.main 把 --candidate-json 从 required 改为 default=None；先处理 --show-policy-hash：打印 effective_policy_hash(policy) 并 return 0，不需 candidate；未给 candidate 且未给该 flag 时用 ap.error 给出原意明确的提示。修改 src/risk_policy_gate.py:438-447；正常 candidate 评估与已修的 A-05/A-06 行为不变。",
+    "test": "tests/test_p2_agents_r896.py::test_a10_show_policy_hash_runs_without_candidate; tests/test_p2_agents_r896.py::test_a10_candidate_evaluation_still_works; 既有 tests/test_risk_policy_gate.py + tests/test_risk_policy_profile.py"
+  },
+  {
+    "id": "A-11",
+    "status": "already_fixed",
+    "reason": "已在前序 fix-ux05-agents-r896 修复（不在本轮重复改）。RiskAnalysisAgent._ask_llm/_ask_recommendations 返回 _AnalysisLLMOutcome，use_llm=false 或 mock 为 skipped_not_enabled（不再 None）；legacy 路径 conflicts 写「演示：未调用真实模型，按规则默认等级。」，真实异常仍写原文案；trace.to_dict() 增加 llm_status/llm_status_source/llm_attempted。见 FIX_UX05_AGENTS_r896.md；本轮再次运行相关测试确认。",
+    "test": "tests/test_ux05_agents_llm_status.py::test_legacy_disabled_shows_demo_text_not_failure; tests/test_ux05_agents_llm_status.py::test_legacy_mock_mode_skips_even_when_use_llm_true; tests/test_ux05_agents_llm_status.py::test_analysis_trace_to_dict_includes_llm_status_fields; tests/test_ux05_agents_llm_status.py（13 passed）"
+  },
+  {
+    "id": "A-07",
+    "status": "fixed",
+    "reason": "handoff 自 audit-w3-bridge：已修。RiskAnalysisAgent._rule_cache 的键由 risk_type 改为 (risk_type, evidence_key)，evidence 为 str 时即原 evidence；非 str 用 sort_keys JSON 归一，避免不可哈希。同类第二条不同 evidence 不再复用第一条检索结果；同 evidence 仍命中缓存。修改 src/agents.py:1657,1667-1673；未改 tools.py。",
+    "test": "tests/test_p2_agents_r896.py::test_a07_rule_cache_key_distinguishes_evidence（修复前 1 failed，修复后 passed；整文件 5 passed，2026-12-22 复核）"
+  },
+  {
+    "id": "A-09",
+    "status": "fixed",
+    "reason": "handoff 自 audit-pipeline：legacy _run_legacy 中把 PPE 预检查从 `if self.plan_tools and self.registry is not None:` 移出为外层 `if self.plan_tools:` 内，registry 缺失（use_agent_tools=false）时仍按 _ppe_check_enabled 调用 _ppe_check；registry 存在时的 _plan_tools 合并优化保持原样。修改 src/agents.py:1343-1366；未改其它 owner 文件。",
+    "test": "tests/test_p2_agents_r896.py::test_a09_legacy_ppe_check_runs_without_registry; tests/test_p2_agents_r896.py::test_a09_ppe_check_false_does_not_call; tests/test_p2_agents_r896.py::test_a09_ppe_check_still_requires_plan_tools（修前 1 failed / 2 passed → 修后 3 passed）"
+  }
+]

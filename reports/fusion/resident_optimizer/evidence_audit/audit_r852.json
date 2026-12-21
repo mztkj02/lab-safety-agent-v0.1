@@ -1,0 +1,117 @@
+{
+  "audit": "evidence-audit-r852",
+  "generated_at": "2026-12-21T10:59:50+08:00",
+  "scope": {
+    "network_calls": 0,
+    "live_server_contacted": false,
+    "live_post": false,
+    "flask": "test_client on disposable tempfile projects only",
+    "mainline_edits": "none by this round; r831 test file EA-01/02 xfail removal was not done by this round"
+  },
+  "source_sha256": {
+    "src/shadow_evidence_store.py": "e752611698e7195df0ab46713da731536439783ca8ba181bce1b597e3058ecaa",
+    "src/human_review_loop.py": "66a1adb5df60d264f1f37a5576d946ca313a8c18f85766e33a231a971deb1c86",
+    "src/self_evolution.py": "454edc45dfc7ac24209c2c4226e1717989622a2bad592b1c8bd677263154ddae",
+    "app/server.py": "6682d875483ecaae0933b00e32e354bfcf9a8e85b34fc8282283a9f1e2ab3605",
+    "ui/index.html": "0fe4e4b52b30f68fd3d99d2b906feefd30a6f59d1dbc38a8de00f4158791c74f",
+    "src/mainpath_orchestrator_r788.py": "cb9e5a4821ccb26a4f1086521d801b4aae1ebafd7353cd0ca0e1ce2b35d30367",
+    "src/alert_escalation.py": "d99cc58cdd98074ad2f95bd289c490b9981e23700a374d6ed396d6abda326ec4"
+  },
+  "prior_round_retest": {
+    "command": "pytest reports/fusion/resident_optimizer/evidence_audit/test_evidence_gap_r831.py -q -p no:cacheprovider -rxXx --tb=short",
+    "result": "15 passed, 2 xfailed in 0.69s",
+    "output_file": "pytest_gap_r852_on_mainline.txt",
+    "EA01_EA02_now_pass": true,
+    "EA03_EA04_still_xfail": true,
+    "note": "mainline fixed EA-01/02 in r841 and removed their strict xfail marks in our test; assertions remained."
+  },
+  "r841_positive_mirror": {
+    "n_records": 1,
+    "record_type": "review_action_mirror_r841",
+    "action": "confirm",
+    "review_id_matches_response": true,
+    "prev_is_genesis": true,
+    "hash_recomputes": true,
+    "verify_evidence_ok": true,
+    "review_bindings": {
+      "ok": true,
+      "checked": 1,
+      "review_mirrors": 1,
+      "feedback_mirrors": 0,
+      "events_covered": 1,
+      "coverage": {
+        "actions_in_db": 1,
+        "actions_covered": 1,
+        "rolled_back_by_store": 0,
+        "legacy_unmirrored": 0,
+        "missing_mirrors": []
+      },
+      "errors": []
+    },
+    "verify_audit_ok": true,
+    "feedback_api_evidence_ok": true
+  },
+  "EA-05_tail_truncation_both_ledgers": {
+    "removed_ledger_entries": 1,
+    "remaining_ledger_entries": 0,
+    "removed_audit_tail_rows": 1,
+    "verify_evidence": true,
+    "verify_audit": true,
+    "review_bindings_note": "no review/feedback mirror records in ledger",
+    "review_bindings_review_mirrors": 0,
+    "feedback_api_evidence_ok": true,
+    "feedback_api_evidence_records": 0,
+    "live_action_still_present": {
+      "action": "confirm",
+      "reviewer": "张三",
+      "undone_at": ""
+    },
+    "severity": "medium-high (tamper evidence; requires write access to ledger+audit files)"
+  },
+  "EA-06_forged_audit_waiver": {
+    "verify_evidence": true,
+    "verify_audit": false,
+    "coverage": {
+      "actions_in_db": 1,
+      "actions_covered": 0,
+      "rolled_back_by_store": 1,
+      "legacy_unmirrored": 0,
+      "missing_mirrors": []
+    },
+    "errors": [],
+    "feedback_api_evidence_ok": true,
+    "severity": "medium (verify_evidence ignores audit chain; a forged waiver passes)"
+  },
+  "EA-07_rollback_partial_after_queue_read_failure": {
+    "before_frames": [
+      "human_review_required",
+      "human_review_required",
+      "human_review_required"
+    ],
+    "before_ledger_entries": 3,
+    "rollback_ok": false,
+    "rollback_error": "queue_read_failed:corrupt JSONL at line 0: Expecting value: line 1 column 1 (char 0)",
+    "ledger_entries_after": 1,
+    "ledger_bytes_unchanged": false,
+    "queue_events_bytes_unchanged": true,
+    "backup_files_left": [
+      "ledger_before_rollback_1797821990632_08b1ff90.jsonl"
+    ],
+    "verify_ledger_after_failed_rollback_ok": true,
+    "severity": "medium (reported failure after non-atomic truncation; queue remains corrupt)"
+  },
+  "EA-01_fix_recheck": {
+    "verify_before_rollback": false,
+    "rollback_ok": false,
+    "rollback_error": "ledger_verify_failed",
+    "tampered_ledger_unchanged": true,
+    "backup_dir_created": false
+  },
+  "protected_state": {
+    "files_checked": 24,
+    "before_saved_here": true,
+    "after_matches_before": true,
+    "after_changed": [],
+    "scope": "configs/strategy_current.json + versions/** + rules/** + memory/**; all other configs are outside this narrow baseline"
+  }
+}
