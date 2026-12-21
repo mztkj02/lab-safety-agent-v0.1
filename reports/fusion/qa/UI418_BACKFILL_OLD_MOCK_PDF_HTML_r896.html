@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>synth_ppe_missing_02 · LabScope 实验室安全分析报告</title>
+<style>
+@page { size: A4; margin: 11mm 11mm 14mm 11mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC", "Hiragino Sans GB",
+               "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+  color: #1b1f24; font-size: 10pt; line-height: 1.5;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.sheet { width: 188mm; margin: 0 auto; padding-bottom: 12mm; }
+.hd { display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 2px solid #0f5c8c; padding-bottom: 2.6mm; }
+.brand { font-size: 17pt; font-weight: 700; letter-spacing: .5px; color: #0f5c8c; }
+.brand span { color: #1b1f24; font-size: 13.5pt; font-weight: 600; }
+.hd-right { text-align: right; font-size: 8.4pt; color: #5b6672; line-height: 1.62; }
+.hd-right b { color: #1b1f24; font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 1.2mm 5mm; margin: 1.8mm 0 0.4mm;
+        font-size: 8.2pt; color: #43505c; }
+.meta div { white-space: nowrap; }
+h2 { font-size: 10.5pt; margin: 2.2mm 0 1.1mm; padding-left: 2.6mm;
+     border-left: 3.2px solid #0f5c8c; color: #14364c; }
+.grid { display: flex; gap: 3mm; margin-bottom: 0.6mm; }
+.card { flex: 1; border: 1px solid #d7dde3; border-radius: 2mm; padding: 1.4mm 2.2mm; }
+.card .k { font-size: 7.8pt; color: #5b6672; }
+.card .v { font-size: 13.5pt; font-weight: 700; line-height: 1.2; }
+.card .v small { font-size: 8pt; font-weight: 400; color: #5b6672; }
+.danger { color: #c0392b; } .warn { color: #d68910; } .ok { color: #1f7a5a; } .mute { color: #5b6672; }
+.figure { margin: 0.8mm auto 0.4mm; text-align: center; }
+.shot { position: relative; display: inline-block; line-height: 0; }
+.shot img { display: block; max-width: 150mm; max-height: 44mm; border: 1px solid #d7dde3; }
+.box { position: absolute; border: 2px solid #c0392b; border-radius: 1mm;
+       box-shadow: 0 0 0 1px #fff, 0 0 2px 1px rgba(0,0,0,.35); }
+.box em { position: absolute; left: -2px; top: -2px; color: #fff; font-size: 7pt; font-style: normal;
+          padding: 0.3mm 1.1mm; border-radius: 0 0 1mm 0; line-height: 1.3; white-space: nowrap; }
+.cap { font-size: 7.6pt; color: #5b6672; margin-top: 0.9mm; }
+table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+th, td { border: 1px solid #d7dde3; padding: 1.2mm 1.8mm; vertical-align: top; text-align: left; }
+th { background: #eef3f7; font-weight: 600; color: #14364c; white-space: nowrap; }
+td.no { width: 8mm; text-align: center; color: #5b6672; }
+td.level { width: 16mm; white-space: nowrap; font-weight: 600; }
+td.state { width: 16mm; white-space: nowrap; color: #43505c; }
+td.loc { width: 17mm; color: #43505c; white-space: nowrap; }
+.sev { display: inline-block; padding: 0 1.6mm; border-radius: 1mm; color: #fff; font-size: 8pt; }
+ol.advice { margin: 0; padding-left: 5.5mm; font-size: 9.4pt; }
+ol.advice li { margin-bottom: 0.8mm; }
+ol.advice li b { color: #14364c; }
+.tag { display: inline-block; background: #fdf0e3; border: 1px solid #e8b678; color: #8a4b00;
+       border-radius: 1mm; padding: 0 1.2mm; font-size: 7.6pt; }
+ul.boundary { margin: 0; padding-left: 5mm; font-size: 8.3pt; color: #333c44; }
+ul.boundary li { margin-bottom: 0.5mm; }
+ul.boundary b { color: #c0392b; }
+.empty { border: 1px dashed #d7dde3; border-radius: 2mm; padding: 2.2mm; color: #5b6672;
+         font-size: 8.8pt; text-align: center; }
+.sign { width: 100%; border-collapse: collapse; margin-top: 1mm; font-size: 9pt; }
+.sign td { border: 1px solid #d7dde3; height: 8.6mm; padding: 1.1mm 2mm; color: #5b6672; }
+.sign td.lbl { width: 22mm; background: #f7f9fb; color: #14364c; font-weight: 600; }
+.note { font-size: 7.6pt; color: #7b8794; margin-top: 1mm; }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; border-top: 1px solid #d7dde3;
+        padding-top: 1.2mm; font-size: 7.5pt; color: #7b8794; background: #fff;
+        display: flex; justify-content: space-between; }
+.pagebreak { page-break-before: always; }
+.avoid { page-break-inside: avoid; break-inside: avoid; }
+</style></head><body>
+<div class="sheet">
+<div class="hd"><div>
+<div class="brand">LabScope <span>实验室安全分析报告</span></div>
+<div class="note">研究原型输出 · 仅供内部复核，不替代正式安全评估</div>
+</div><div class="hd-right">
+报告编号：<b>R875-20261211110059</b><br>
+生成时间：2026-12-11 11:00:59<br>
+分析样例：<b>synth_ppe_missing_02</b><br>
+记录编号：20261211_110058_348889_synth_ppe_missing_02
+</div></div>
+<div class="meta">
+<div>场景：化学实验室</div>
+<div>运行模式：模拟模式（mock，不构成真实识别结论）</div>
+<div>策略版本：v0.9-rules-fast</div>
+<div>分析方式：multi_agent</div>
+<div>帧数：1</div>
+<div>处理耗时：945 ms</div>
+<div>模拟调用：3 次（未真实调用）</div>
+</div>
+<h2>模型调用状态（与工作台同口径）</h2>
+<table class="avoid"><thead><tr><th>Agent</th><th>模型调用状态</th><th>真实调用</th><th>来源</th></tr></thead><tbody>
+<tr><td>风险分析 Agent</td><td>演示：未调用真实模型，按规则默认等级。</td><td>否</td><td>backfill_legacy_mock</td></tr>
+</tbody></table>
+<div class="note">
+<b>风险分析 Agent · 冲突/说明（已按状态归一显示）：</b>
+<div>↳ 演示：未调用真实模型，按规则默认等级。</div>
+</div>
+<h2>一、风险概览</h2>
+<div class="grid avoid">
+<div class="card"><div class="k">有效风险条目</div><div class="v">1 <small>/ 共 1 条</small></div></div>
+<div class="card"><div class="k">高风险</div><div class="v ok">0 <small>条</small></div></div>
+<div class="card"><div class="k">待人工复核</div><div class="v ok">0 <small>条</small></div></div>
+<div class="card"><div class="k">Agent 分歧 / 已驳回</div><div class="v mute">0 <small>处 / 0 条</small></div></div>
+</div>
+<h2>二、发现清单</h2>
+<table class="avoid">
+<thead><tr><th>#</th><th>风险类型</th><th>级别</th><th>证据（一句话）</th><th>位置</th><th>状态</th></tr></thead><tbody>
+<tr><td class="no">1</td><td>个人防护没穿齐</td><td class="level"><span class="sev" style="background:#d68910">中</span></td><td>模拟：文件名提示该样本涉及个人防护装备缺失场景。（置信度 0.45）</td><td class="loc">画面中央</td><td class="state">模拟</td></tr>
+</tbody></table>
+<h2>三、整改建议</h2>
+<ol class="advice avoid">
+<li><b>个人防护没穿齐</b>：进实验区先穿好实验服并扣上；护目镜戴上而不是挂着，近视镜不能代替护目镜；手套按试剂挑，破了湿了脏了立刻换；提醒同组的人，不要只提醒被拍到的那个人。</li>
+</ol>
+<div class="note">建议按「先隔离/停机 → 再纠正/清理 → 最后复核留痕」的顺序执行；涉及化学品的处置以 SDS 与本单位危化品管理流程为准。</div>
+<h2>四、边界声明（必读）</h2>
+<ul class="boundary avoid">
+<li>本报告由 LabScope <b>研究原型</b>（v0.1 系列）自动生成，尚未走完正式 EHS 评估流程，不具备合规文件效力。</li>
+<li>当前项目整体结论为 <b>NO-GO</b>（`strategy_current.json` 的 evaluation_status 仍为 pending_api_evaluation），本报告不构成可执行的放行依据。</li>
+<li>结果<b>仅供参考</b>：必须由持证安全员/实验室负责人结合现场情况人工复核后才能作为整改依据。</li>
+<li><b>不替代</b>正式安全评估、SDS 化学品安全技术说明书、法规审查与现场巡检。</li>
+<li>「未识别到风险」<b>不等于</b>「场景安全」；漏检始终存在，画面外与画面遮挡处不在检测范围内。</li>
+</ul>
+<div class="note">系统原始免责声明：本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。</div>
+<h2>五、签字确认</h2>
+<table class="sign avoid">
+<tr><td class="lbl">检查人</td><td>签字：</td><td class="lbl">日期</td><td>年&nbsp;&nbsp;月&nbsp;&nbsp;日</td></tr>
+<tr><td class="lbl">复核人</td><td>签字：</td><td class="lbl">日期</td><td>年&nbsp;&nbsp;月&nbsp;&nbsp;日</td></tr>
+<tr><td class="lbl">整改确认</td><td>签字：</td><td class="lbl">日期</td><td>年&nbsp;&nbsp;月&nbsp;&nbsp;日</td></tr>
+</table>
+<div class="note">本页签字仅表示已阅读并人工复核本报告结论，不代表通过正式安全评估。</div>
+<div class="foot">
+<span>LabScope · 研究原型 · 仅供内部复核 · 报告编号 R875-20261211110059</span><span>NO-GO · 不替代正式安全评估</span>
+</div>
+</div></body></html>

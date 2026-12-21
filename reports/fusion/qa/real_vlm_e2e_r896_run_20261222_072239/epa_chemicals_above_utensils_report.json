@@ -1,0 +1,316 @@
+{
+  "sample_id": "epa_chemicals_above_utensils",
+  "input_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\benchmark56\\images\\epa_chemicals_above_utensils.jpg",
+  "scenario": "chemistry_lab",
+  "mode": "api",
+  "analysis_mode": "baseline",
+  "strategy_version": "v0.9-rules-fast",
+  "generated_at": "2026-12-22 07:22:42",
+  "duration_ms": 2721,
+  "frame_count": 1,
+  "model_calls": 1,
+  "tool_calls": 0,
+  "config": {
+    "ablation": {
+      "use_rules": true,
+      "use_memory": true,
+      "use_review_agent": true,
+      "use_agent_tools": true,
+      "use_risk_rules": true
+    },
+    "max_video_frames": 4,
+    "model": "glm-4v-flash",
+    "dispatch": {
+      "schema": "dispatcher-llm-r884-v1",
+      "enabled": true,
+      "policy": "auto",
+      "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+      "max_attempts": 2,
+      "configured_model": "glm-4v-flash",
+      "model_used": "glm-4v-flash",
+      "calls": 1,
+      "attempts_total": 1,
+      "fallback_used": false,
+      "fallback_calls": 0,
+      "failed_calls": 0,
+      "fallback": null,
+      "ok": true,
+      "total_latency_s": 2.6987,
+      "candidate_order": [
+        "settings_llm"
+      ],
+      "excluded": [],
+      "model_options": [
+        {
+          "name": "settings_llm",
+          "kind": "api",
+          "model": "glm-4v-flash",
+          "capabilities": [
+            "vision"
+          ],
+          "cost_tier": "paid_api",
+          "health": "ok",
+          "key_env": "SAFETY_LLM_API_KEY",
+          "key_configured": true,
+          "note": "llm settings 当前模型"
+        }
+      ],
+      "candidate_sources": [
+        {
+          "backend": "settings_llm",
+          "kind": "api",
+          "model": "glm-4v-flash",
+          "base_url": "https://open.bigmodel.cn/api/paas/v4",
+          "source": "llm_settings",
+          "source_label": "settings 当前模型（.env / 模型设置）"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1175,
+        "completion_tokens": 131,
+        "total_tokens": 1306,
+        "calls_with_usage": 1,
+        "calls": 1
+      },
+      "usage_log": [
+        {
+          "ts": "2026-12-22T07:22:42+08:00",
+          "task": "baseline",
+          "model": "glm-4v-flash",
+          "prompt_tokens": 1175,
+          "completion_tokens": 131,
+          "total_tokens": 1306
+        }
+      ],
+      "routing_log": [
+        {
+          "schema": "model-dispatcher-r880-v1",
+          "ts": "2026-12-22T07:22:42+08:00",
+          "task": "baseline",
+          "policy": "auto",
+          "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+          "model_policy": "auto",
+          "candidates": [
+            "settings_llm"
+          ],
+          "excluded": [],
+          "attempt_budget": 1,
+          "attempts": [
+            {
+              "backend": "settings_llm",
+              "kind": "api",
+              "model": "glm-4v-flash",
+              "ok": true,
+              "latency_s": 2.6986,
+              "error_kind": null,
+              "error_kind_zh": "",
+              "error": null,
+              "usage": {
+                "prompt_tokens": 1175,
+                "completion_tokens": 131,
+                "total_tokens": 1306
+              }
+            }
+          ],
+          "tried": [
+            "settings_llm"
+          ],
+          "error_kinds": [
+            "ok"
+          ],
+          "chosen": "settings_llm",
+          "reason": "首个候选即成功",
+          "fallback_used": false,
+          "fallback": null,
+          "total_latency_s": 2.6987,
+          "text_chars": 319,
+          "usage": {
+            "prompt_tokens": 1175,
+            "completion_tokens": 131,
+            "total_tokens": 1306
+          },
+          "ok": true
+        }
+      ],
+      "notes": {
+        "schema": "dispatcher-llm-r884-v1",
+        "policy": "auto",
+        "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+        "settings_candidate": {
+          "included": true,
+          "backend": "settings_llm",
+          "model": "glm-4v-flash",
+          "base_url": "https://open.bigmodel.cn/api/paas/v4",
+          "protocol": "openai",
+          "kind": "api",
+          "key_env": "SAFETY_LLM_API_KEY",
+          "key_configured": true
+        },
+        "profiles": {
+          "enabled": true,
+          "task": "risk",
+          "source": "model_profiles_r888.profiles_for('risk')",
+          "built": [],
+          "skipped": [
+            {
+              "id": "default",
+              "source": "llm_profile",
+              "reason": "未配置 API Key（远程档案需填 Key；本机端点除外）"
+            }
+          ],
+          "error": null
+        },
+        "registry": {
+          "built": [],
+          "skipped": [
+            {
+              "id": "deepseek_vlm",
+              "reason": "未配置环境变量 COMMANDCODE_API_KEY（无 key 先跳过）"
+            },
+            {
+              "id": "coco_yolo_ens",
+              "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"
+            },
+            {
+              "id": "yolo_world",
+              "reason": "enabled=false（已停用）"
+            },
+            {
+              "id": "grounding_dino",
+              "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"
+            },
+            {
+              "id": "owlv2",
+              "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"
+            },
+            {
+              "id": "ctg2_yolo11s",
+              "reason": "enabled=false（已停用）"
+            }
+          ],
+          "error": null
+        },
+        "deduped": [],
+        "candidate_sources": [
+          {
+            "backend": "settings_llm",
+            "kind": "api",
+            "model": "glm-4v-flash",
+            "base_url": "https://open.bigmodel.cn/api/paas/v4",
+            "source": "llm_settings",
+            "source_label": "settings 当前模型（.env / 模型设置）"
+          }
+        ],
+        "candidate_order": [
+          "settings_llm"
+        ],
+        "candidate_count": 1
+      }
+    },
+    "analysis_mode": "baseline",
+    "lab_item_recognition": false,
+    "chemical_phase_recognition": false,
+    "deterministic_risk_rules": true,
+    "risk_facts": [],
+    "rule_findings": []
+  },
+  "summary": {
+    "total": 1,
+    "effective": 1,
+    "by_status": {
+      "confirmed": 1
+    },
+    "by_severity": {
+      "high": 1
+    },
+    "high_risk": 1,
+    "needs_human_review": 0,
+    "conflict_count": 0,
+    "analysis_failed": false,
+    "analysis_error_count": 0,
+    "lab_item_count": 0,
+    "instrument_count": 0,
+    "reagent_count": 0,
+    "unidentified_reagent_count": 0,
+    "process_state_count": 0,
+    "sensor_risk_count": 0
+  },
+  "findings": [
+    {
+      "risk_type": "food_or_drink",
+      "severity": "high",
+      "evidence": "在实验室内有食物或饮料存在（如洗碗机中的杯子）。",
+      "location": "水槽附近",
+      "time_range": "unknown",
+      "confidence": 0.5,
+      "recommendation": "应将所有食物和饮料物品移出实验室，以防止交叉污染和误用化学品。",
+      "uncertainty": "",
+      "status": "confirmed",
+      "source_image": "epa_chemicals_above_utensils.jpg",
+      "rule_ids": [],
+      "case_ids": [],
+      "rule_id": "",
+      "evidence_chain": [],
+      "rule_status": "",
+      "rule_facts": {},
+      "arbitration": {},
+      "bbox": [],
+      "track_id": "",
+      "instance_id": "",
+      "analysis_severity": "",
+      "review_verdict": "",
+      "disagreement": "",
+      "needs_human_review": false,
+      "fastpath": "",
+      "label_check_complete": null,
+      "human_review_reason": "",
+      "human_review_prompt": "",
+      "evidence_caveat": "",
+      "frames_seen": 1,
+      "frames_total": 1,
+      "persistence": 1.0,
+      "temporal_note": "单帧图像输入",
+      "fusion": {}
+    }
+  ],
+  "conflicts": [],
+  "inventory_hits": [],
+  "lab_items": [],
+  "lab_items_note": "",
+  "process_states": [],
+  "sensor_fusion": {},
+  "incompatibility": [
+    {
+      "items": [
+        "乙醇",
+        "丙酮"
+      ],
+      "storage": [
+        "试剂柜A-1"
+      ],
+      "same_storage": true,
+      "severity": "medium",
+      "kind": "class",
+      "consequence": "同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加",
+      "mechanism": "总量累积",
+      "advice": "同柜易燃液体总量建议 ≤ 5 L，并保证通风与防静电",
+      "source": "configs/reagent_compatibility.json",
+      "note": "同柜混存（试剂柜A-1），风险高于分柜存放",
+      "scope": "cabinet"
+    }
+  ],
+  "analysis_errors": [],
+  "risk_forecast": {},
+  "traces": [
+    {
+      "agent": "基础识别系统（单模型直出）",
+      "input_summary": "图片 epa_chemicals_above_utensils.jpg；场景 chemistry_lab",
+      "output_summary": "单次调用直接输出风险 1 个（无规则、无复核、无工具）",
+      "tool_calls": [],
+      "conflicts": [],
+      "duration_ms": 2698,
+      "error": ""
+    }
+  ],
+  "disclaimer": "本结果用于教学与辅助分析，必须人工复核；“未识别到风险”不等于“场景安全”。模拟(mock)模式的输出不构成任何真实识别结论。"
+}

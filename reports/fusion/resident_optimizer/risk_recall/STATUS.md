@@ -1,8 +1,23 @@
 # risk-recall STATUS（常驻·风险漏报）
 
-> 2026-12-22 00:20 更新（… → r905 引用核对 → **r910 终稿校验和清单**）。只写 `reports/fusion/resident_optimizer/risk_recall/`。r785 数字全是回溯调试，**非独立验收**。
+> 2026-12-22 06:15 更新（r920 → **r925 巡检：仍无变化**）。只写 `reports/fusion/resident_optimizer/risk_recall/`。r785 数字全是回溯调试，**非独立验收**。
 
-## 最新（r910，2026-12-22 00:15–00:20）：终稿清单（校验和）+ 状态冻结（0 模型调用）
+## 最新（r925，2026-12-22 06:15）：巡检仍无变化（0 模型调用）
+- 04:15 后无新 risk gold、无新池；别家只在自己目录收尾（flow/bbox/evidence 的 STATUS/终稿清单）。本线无新任务，状态与 `FINAL_MANIFEST_r910.json` 不变。
+- 仍 Blocked：缺独立 risk GT / 未用池；等资源，不在 r785/r853 继续调 prompt。
+
+## 最新（r920，2026-12-22 04:15）：巡检——主线终稿已收尾，risk 表述一致（0 模型调用，0 新文件）
+- 主线：P2 清零 305 fixed/21 already/8 wontfix；全量 pytest **4273 passed / 2 skipped**；commit `8101ee2`；复盘主文档 v2.0 `reports/fusion/qa/LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md`。
+- 抽查终稿的 risk 数字：写着「r785 回溯 gated zoom 2/31=6.45%，Wilson 95% CI [1.79%, 20.72%]；FP 13/40；auto10/10 只覆盖 10/31；非独立验收、不能 claim <10%」→ 与 r900/r895/fp-gate 一致，**无需更正**。
+- 00:20 后仍无新 risk gold、无新池。本线无新任务；状态不变：r834 gated zoom 回溯 6.45%（CI 上限 20.72%）、FP 13/40、gap0、r839 复现一致；NO-GO。
+- 下一步仍 Blocked：等独立 GT 评 `fresh60b_r859/predictions_final_fresh60b_r859.csv` 或另采新池先冻结协议。未改主线、未 commit。
+
+## （r915，2026-12-22 02:15）：巡检无变化（0 模型调用，0 新文件）
+- 00:20 以来：无新 risk gold、无新池（data 目录未变）；mainline 在跑 P2 审计修复（server/ui 等），QA 新文件未涉及 risk71 / risk_recall 的新缺陷或新任务。
+- 本线状态不变：r834 gated zoom，r785 回溯 2/31=6.45%（Wilson 95% CI 1.79–20.72%）、FP13/40、gap0；r839 复现一致；NO-GO；校验和见 `FINAL_MANIFEST_r910.json`。
+- Blocked：缺独立 risk GT / 未用池。等资源；不在 r785/r853 上继续调 prompt。未改主线、未 commit。
+
+## （r910，2026-12-22 00:15–00:20）：终稿清单（校验和）+ 状态冻结（0 模型调用）
 - 确认 22:20 之后**无新 risk gold / 无新池**（data 目录仍无新增）；mainline 已 commit d8d31e7、全量 pytest 3585 passed；risk-recall 无新任务分配。
 - 新增 `final_manifest_r910.py` → `FINAL_MANIFEST_r910.json/.md`：29 个主交付文件（HANDOFF、ADDENDUM、UNCERTAINTY、consistency、preregs、score/prediction CSV、summary）的 bytes+sha256；**missing=0**，用于最终报告引用完整性。
 - 对外口径（不变）：最终候选 = r834 gated zoom；r785 回溯 **2/31=6.45%（Wilson 95% CI 1.79–20.72%）**、阴性自动FP 13/40、gap0；r839 replicate 一致；**无独立 GT、非验收、非显著优于 union、整体 NO-GO**。

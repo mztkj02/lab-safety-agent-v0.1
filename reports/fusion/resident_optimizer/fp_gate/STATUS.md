@@ -1,6 +1,18 @@
 # fp-gate STATUS（常驻·误报控制与确认门）
 
-## 最近一轮 r911（2026-12-22 00:25，终稿清单）
+## 最近一轮 r914（2026-12-22 06:25，无变化复验）
+- 主仓仍 6e3055f；重跑 `audit_fp_gate_r873.py` **22/22 PASS**、`FINAL_MANIFEST_fp_gate_r911` 29 行 sha256 **0 mismatch**；fp-gate 文件本轮未改动，无新模型调用/新数字。
+- 终稿维持：见 `HANDOFF_FP_GATE_r873.md` 与 `FINAL_MANIFEST_fp_gate_r911.md`。等独立 risk GT；NO-GO 未变。
+
+## 上一轮 r913（2026-12-22 04:25，终稿指针）
+- 在 HANDOFF §6 加了终稿清单指针（`FINAL_MANIFEST_fp_gate_r911.md/.json` + r912 复验），并重跑 manifest 刷新 HANDOFF 的 sha256（仍 29/29、missing=0、0 mismatch）；重跑 audit 仍 22/22 PASS。
+- 主仓已到 6e3055f（4273 passed）；fp-gate 无新模型调用、无新数字。等独立 risk GT；NO-GO 未变，未改主线、未 commit。
+
+## 上一轮 r912（2026-12-22 02:25，最新 commit 后复验；无新产出）
+- 主线已 commit（到 fc97d37）：重跑 `audit_fp_gate_r873.py` 仍 **22/22 PASS**（当前 mainpath_orchestrator_r788.py 已干净入库）；FINAL_MANIFEST_fp_gate_r911 的 29 个主交付文件 sha256 **0 mismatch**。
+- 无新模型调用、无新数字；fp-gate 终稿维持 r911。等独立 risk GT；NO-GO 未变，未改主线、未 commit。
+
+## 上一轮 r911（2026-12-22 00:25，终稿清单）
 - 新增 `final_manifest_fp_gate_r911.py/.md/.json`（仿 risk_recall r910）：**29 个主交付文件全部存在、missing=0**，逐个记 bytes+sha256（HANDOFF、gate v1/v2/v3、6 份 REPORT、gated/restored CSV、审计/CI/一致性/refcheck 脚本与 JSON）。
 - 清单生成时核验：audit_fp_gate_r873 all_pass=True、verify_r880_statusfix_r881 all_pass=True、handoff_refcheck_r906 ok=True。
 - 权威口径不变：r785 回溯，DS v2 auto 12（TP9/FP3）→ gate v3 auto 9（TP9/FP0）、human32、none30、hit19/miss12 不变；union+zoom statusfixed r880 → auto10（TP10/FP0）、human32、hit29/miss2；fresh 池无 gold 仅描述；NO-GO。本线终稿，未改主线、未 commit、未碰活服务。

@@ -97,3 +97,9 @@ HEAD to_dict keys: ['agent', 'conflicts', 'duration_ms', 'error', 'input_summary
 - 未改其它 agent 的 trace（如 EvidenceReviewAgent）；本轮只覆盖 UX-05 所指的「风险分析 Agent」两个路径。
 - 未改变状态/等级的回退结果（仍按规则默认）；只修正“是否真的调用/失败”的口径与可读取字段。
 - 没有跑全仓 pytest（其它线在并发改别模块）；已跑与 agents / pipeline / rules / review / runtime 直接相关的 20 个文件全部通过。
+
+---
+
+## 后续 UI4-18 回填 final（2026-12-22）
+
+旧报告/PDF 的尾巴由 audit-agents 以 `FIX_UI418_BACKFILL_FINAL_r896.md` 收口：新增 `src/llm_trace_display_r896.py` 与 `src/report_pdf_r875.py` 的模型调用状态显示（与 UI 同口径），`scripts/backfill_ui418_llm_status_r896.py` 对 8 个旧报告实际回填（6 mock fixed 字段、2 api unknown 不改），PDF 旧 mock 不再显示「模型调用失败」。本文件原 UX-05 修复未回退。

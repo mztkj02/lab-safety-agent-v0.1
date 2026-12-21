@@ -2,17 +2,19 @@
 
 **最终主文档 · `LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222`**
 
+> **v2.1 最新（2026-12-22 07:50）｜先看 §15.5。** 用户 07:13 点名的 1–5 项已做：UI4-18 旧报告/PDF 回填、UI1-02 retention 自动清理、真浏览器 E2E、真 VLM E2E（glm-4v-flash）、模拟流 E2E；并修 r930 遗留 EA-11。**最终 4293 passed / 2 skipped / 6 warnings，证据链 135 passed / 0 xfailed，代码 HEAD `dab1725`。** 下方 v2.0 增补（04:00）保留为上一时点。
+
 > **v2.0 增补（2026-12-22 04:00）｜先看第 15 章。** 用户 01:37 要求把还没修的都修完；01:37–04:00 完成 P2 334 条处置（305 fixed / 21 already_fixed / 8 wontfix / 0 handoff）＋残余 P1/E2E 修复。当前全量 **4273 passed / 2 skipped / 6 warnings**，证据链 **0 xfailed**。第 1–14 章与附录 A/B.1–B.5 保留 00:40 基线，其中“P2 少量顺带修、3736 passed、2 xfailed”等是历史，当前状态以 §15 为准。
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | **v2.0 终稿**（v1.2 是 00:40 基线；v2.0 = v1.2 + 2026-12-22 04:00 的 P2 清零/残余修复增补，**以 §15 为最新口径**） |
+| 文档版本 | **v2.1 终稿**（v2.0/04:00 是上一时点；v2.1 追加 07:13–07:50 的用户点名 1–5 项与 EA-11，**以 §15.5 为最新口径**） |
 | 项目 | lab-safety-agent v0.1（工科导论课程项目） |
-| 工程终态 | 分支 `1221night`，代码 HEAD **`8101ee2`**（2026-12-22 04:00 前，`r896 P2 cleanup`；未 push）；前有 `2edce92`（P1 清零）、`fc97d37`（v1.2 复盘稿） |
-| 回归终态 | **4273 passed, 2 skipped, 6 warnings, 165.12s，exit 0，0 xfailed**（`full_pytest_final_r896.txt`）；证据链审计另 133 passed / 0 xfailed；v1.2 的 3736 是 00:40 基线 |
-| 数据截点 | v1.2 基线：工程/报告 2026-12-22 00:40、聊天记录 00:20:44、Token 00:14:22–00:14:25；**v2.0 增补：2026-12-22 04:00（Asia/Shanghai）** |
+| 工程终态 | 分支 `1221night`，代码 HEAD **`dab1725`**（07:13 follow-up）、前有 `8101ee2`（04:00 P2 清零）、`2edce92`、`fc97d37`；未 push |
+| 回归终态 | **最终 4293 passed, 2 skipped, 6 warnings, 174.90s，exit 0，0 xfailed**（`full_pytest_final_after_ea11_r896.txt`）；证据链 **135 passed / 0 xfailed**；v2.0 的 4273 是上一时点 |
+| 数据截点 | v1.2 00:40；v2.0 04:00；**v2.1 增补 2026-12-22 07:50（Asia/Shanghai）** |
 | 一句话结论 | 工程可信度显著提升、融合研究有真实探索价值；但**没有独立测试集、四条硬线无一按独立口径达标，整体自评约 62%，NO-GO**。 |
-| 性质 | v1.2 为 00:40 终稿的只读历史复盘；v2.0 §15 记录 01:37–04:00 的 P2 清零、残余修复与验证（已提交代码 `8101ee2`）。无 API key、cookie、学号、姓名、用户名、内网地址 |
+| 性质 | v1.2 为 00:40 终稿的只读历史复盘；v2.0 §15 是 04:00 P2 清零；**v2.1 §15.5 是 07:13 follow-up（已提交代码 dab1725）**。无 API key/cookie/学号/姓名/用户名/内网地址 |
 
 ## 怎么读
 
@@ -1367,7 +1369,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 | `HANDOFF_r901.md`、`LEAD_SESSION_r902_LOG.md` | OOM 后交接与 20:33–00:40 现场流水 | 过程复核 |
 | `docs/失败案例记录.md`、`docs/EXPERIENCE_LADDER_REPORT.md`、`docs/DATASET_CARD.md`、`docs/EVALUATION_PROTOCOL.md` | 早期 E1–E11、经验阶梯、数据卡、评测协议 | 历史坑/数据口径 |
 
-## 15 v2.0 增补：P2 清零与残余修复（01:37–04:00）
+## 15 v2.0–v2.1 增补：P2 清零与残余修复（01:37–04:00；§15.5 为 07:13 追加）
 
 > **读者先看本节。** 第 1–14 章、附录 A 与附录 B.1–B.5 是 2026-12-22 00:40 的 v1.2 基线稿；其中“P2 334 只少量顺带修”“2 xfailed”“3736 passed”“P1 残余”等说的是**当时**。用户 01:37 要求“先把这些还没修的都修完……我要一个能用的不是能运行的 bug”后，从 01:37 到 04:00 做完了这一轮。**当前状态以本节为准；前文与本节冲突时，以本节为准。** 准确率/独立测试集结论没有变：仍是研究原型，四条硬线没有独立达标，约 62%、NO-GO。
 
@@ -1405,9 +1407,9 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 - **MR-01 模型角色独立性**：`perception.primary` 是主感知角色，不是 shadow reviewer；没有任何实际 primary 接线时，不允许给 `review.secondary` 声称独立（`_primary_source_wired=False`，`independence` 还需非空 reasons）。primary enabled 仍 loud 拒绝。默认 off、开启只写 shadow、异常 fail-open 不改 finding；新增 7 条测试。
 - **PIPE-01 camera_id 主链验收**：新增 3 条 Flask `create_app + test_client` multipart 集成：同 camera_id 两帧不同 PNG→第2帧 streak2、alert_triggered、/api/alerts 1 条；无 camera_id 仍 upload:<report_id> 独立 scope；不同 camera 不串。**未做真实摄像头/真实 VLM 的 E2E**，视频端仍不消费 camera_id。
 - **FB-09 真 Flask 往返**：新增 2 条 `tests/test_p1_fb09_e2e_r896.py`：真实 Flask test_client 全链 + 一条 `make_server(127.0.0.1:0)` + urllib 真 HTTP；opt-in→review-queue→change-type→feedback→preview→draft，fake provider，draft applied=False/pending，草稿前后除临时报告外配置字节不变。**残余**：仍是 fake provider，无真模型网络调用。
-- **UI1-02（尚未做）**：原审计是 `retention_days` 自动清理旧数据；本轮没有新增自动清理/定时删除 API，保留“如实说明 + 可复制手动清理命令”边界。本轮另实现的是 UI2-09 的“清除已保存 API Key”按钮/接口，不是 UI1-02，不能混称。
-- **UI4-18（尚未做）**：后端 outcome 修正后，历史旧报告/PDF 没回填。
-- **真实 E2E（尚未做）**：真 RTSP/HLS 摄像头、真实 VLM 全流程、真浏览器点击、独立测试集/独立金标、证据链外部 witness——均未验。`EA-05` 锚只是同库 anchor，不是第三方时间戳。
+- **UI1-02（v2.0 时尚未做；v2.1 §15.5 已补自动清理）**：原审计是 `retention_days` 自动清理旧数据；本轮没有新增自动清理/定时删除 API，保留“如实说明 + 可复制手动清理命令”边界。本轮另实现的是 UI2-09 的“清除已保存 API Key”按钮/接口，不是 UI1-02，不能混称。
+- **UI4-18（v2.0 时尚未做；v2.1 §15.5 已回填旧报告/PDF）**：后端 outcome 修正后，历史旧报告/PDF 没回填。
+- **真实 E2E（v2.0 时未验；v2.1 §15.5 已验真浏览器、真 VLM baseline、模拟流；真 RTSP 仍未验）**：真 RTSP/HLS 摄像头、真实 VLM 全流程、真浏览器点击、独立测试集/独立金标、证据链外部 witness——均未验。`EA-05` 锚只是同库 anchor，不是第三方时间戳。
 - 新接线的更多回归证据：`P2_SERVER_FINAL_INTEGRATIONS_r896.md`（PT-04/PF-06/PF-03/clear-key）、`SERVER_FINAL2_r896.md`（告警验证/CT-01/retention 边界）、`EVIDENCE_AUDIT_r921.md`、`FIX_PF03_FINAL_r896.md`、`FIX_CT01_FINAL_r896.md`、`FIX_FB09_E2E_r896.md`、`FIX_PIPE01_VERIFY_r896.md`、`FIX_MR01_r896.md`。
 
 ### 15.4 最终验证与仍不能说的话
@@ -1415,8 +1417,29 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 - 最终命令：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **4273 passed, 2 skipped, 6 warnings in 165.12s**（`reports/fusion/qa/full_pytest_final_r896.txt`）。这是从 v1.2 的 3736 passed 起的**同一 `tests/` 全量**；此前 4202、4255 是中间快照，不算终态。
 - 证据链 12 文件另跑 → **133 passed in 15.31s，0 xfailed**（`reports/fusion/qa/pytest_evidence_after_p2_final12.txt`）。该目录的 2 个历史 xfailed 与 5 个 strict xfail 均已不再存在。
 - 代码：**`8101ee2`，154 files, +19457/−2121**；未 push。文档 v2.0 更新另在 docs commit（不复用自己的 hash）；基线 docs commit 为 `fc97d37`。未重启活服务、未删数据。
-- **仍然不能说**：不能说“四条硬线都达标/通过验收/没有 bug”；不能说“真实 RTSP、真实模型、真浏览器端到端已验证”；不能说“独立测试集准确率”；不能说“所有 P2 都改成 fixed”——准确说是 **334 条全部有处置：305 修、21 前轮已修、8 经核为设计/非缺陷，0 open handoff**。不能说“UI1-02/UI4-18 已完成”；它们仍是上面的未做边界。
-- **下一步**：独立金标 + 真 RTSP/真 VLM 的端到端验收、UI1-02 retention 与 UI4-18 旧报告回填、真机 UI 走查。这些没有在本轮伪装成已完成。
+- **仍然不能说**：不能说“四条硬线都达标/通过验收/没有 bug”；v2.1 已验真浏览器与真 VLM baseline（§15.5）；仍不能说“真实 RTSP 已验证”；不能说“独立测试集准确率”；不能说“所有 P2 都改成 fixed”——准确说是 **334 条全部有处置：305 修、21 前轮已修、8 经核为设计/非缺陷，0 open handoff**。UI1-02/UI4-18 已在 v2.1 §15.5 完成，不能再沿用 v2.0 的未做说法。
+- **下一步（v2.1 更新）**：独立金标、真 RTSP、真 VLM 默认全链；UI1-02/UI4-18 已在 §15.5 完成，但不能把这些补做冒充独立验收。
+
+---
+
+### 15.5 v2.1 追加（07:13–07:50）：用户点名的 1–5 项落地 + EA-11
+
+> 用户 07:13 直接指令：“1234，5做不了，模拟一下检查代码别出错”。即做 **1 UI4-18 旧报告/PDF 回填、2 UI1-02 retention 自动清理、3 真浏览器 E2E、4 真 VLM E2E**；真 RTSP 摄像头做不了，就做模拟流并检查代码。**本节覆盖 §15.3/§15.4 中“尚未做”的旧边界；以本节为最新。**
+
+| 项目 | 结果（07:13–07:50） |
+|---|---|
+| UI4-18 旧报告/PDF 回填 | **已做**。新增 `src/llm_trace_display_r896.py` 纯显示口径，`report_pdf_r875.py` 用同一语义并新增“模型调用状态”块；旧 mock PDF 不再显示误导的“模型调用失败”，mock 改为“模拟调用 N 次（未真实调用）”。实测 8 个旧 `_report.json`：**6 个 mock 回填** `llm_status=skipped_not_enabled` / `llm_attempted=false` / `llm_status_source=backfill_legacy_mock`；**2 个 api 无证据留 unknown，不写字段**。8 个 `.bak` + `UI418_BACKFILL_MANIFEST_r896.json`（sha before/after），二次跑 0 changed；原 findings/verdict/confidence 不变。新 test 10 条，相关 67 + 17 passed。 |
+| UI1-02 retention 自动清理 | **已做，默认关闭**。`scripts/retention_cleanup_r896.py`；`retention_auto=false` 默认不删；开启后 server daemon 启动立即 sweep + 默认每 3600s（`SAFETY_RETENTION_INTERVAL_S` 可调），`GET /api/retention/status`、`POST /api/retention/preview`、`POST /api/retention/run`（必须 `{confirm:true}`）；UI 有开关/真实预览/确认执行。只清具有可解析 `report_id` 的超期 `reports/sessions` 子目录和其无引用 uploads；保护 events/ledger 引用、active_paths、git tracked、未知/链接路径；DB/ledger/git 读坏 fail-closed；删除前复核并先原子改名到 `reports/logs/retention_trash_r896`，state/audit 在 logs 永不删。**只在 tmp_path 测试，未对真实数据 apply。** 边界：只清有 report 的 sessions；进程内 daemon，无跨进程 leader lock；停服时只在下次启动先扫一次。新 test 8 passed；相关 25 文件 415 passed。 |
+| 真浏览器 E2E | **通过 14/14 checks**。真 Flask 临时 root（mock pipeline） + **真 Edge headless 159.0.4402.55 / CDP**，1440×900：页面 200 → `DOM.setFileInputFiles` 上传 `flammable_01.png` → 点击运行 → `POST /api/analyze` 200 → **821ms** 结果摘要渲染；点 retention 预览 → `POST /api/retention/preview` 200 → **611ms** 真实预览文本（未确认删除）。`pageErrors=consoleErrors=logErrors=0`，7.03s；4 张截图。**是 mock、只桌面视口，未验移动，不是真 VLM。** 可重跑 `scripts/real_browser_e2e_r896.mjs`。 |
+| 真 VLM E2E | **成功，1 次真实调用**。用 `.env` 现有 `SAFETY_LLM_*`：模型 **`glm-4v-flash` @ `open.bigmodel.cn`**；`DispatcherLLM`、`mode=api`、`is_simulated=false`；usage 1175+131=1306 tokens；provider latency 2.6986s、pipeline 2.7307s；图 `epa_chemicals_above_utensils.jpg`，结果 1 条 finding `food_or_drink / high / confirmed / 0.5 / 水槽附近`。走真实 `SafetyAnalysisPipeline.analyze(analysis_mode="baseline")` **单发**，为省费/限 1–2 次未走 Flask `/api/analyze` multi_agent；13 项 checks true，key 扫描 leaks=0。**不冒称多 agent 全链。** |
+| RTSP 做不了 → 模拟流 | **模拟流 E2E 通过**。本机 ffmpeg 生成 12s 160×120 5fps H.264 MP4，在 127.0.0.1 临时 HTTP 服务提供；真 Flask `create_app` + test_client 的 `/api/stream/start` → 真 cv2 `grab_frames` 解码 → MockLLM 分析。起点 202，**3 帧**，processed/total=3、fps>0、status=done、各帧 simulated 无 error、帧 URL 可回 JPEG；stop 在阻塞 open 阶段 0.25s 触发后 **3 秒内 stopped/phase=done/error=已取消采集**、frames=[]、线程退出。tests `tests/test_sim_stream_e2e_r896.py` 2 passed；相关 4 文件 21 passed。尝试过 `ffmpeg -rtsp_flags listen` 本地 RTSP 但 probe 3 秒超时，所以**只叫模拟流，不叫真 RTSP 已验**。 |
+| 额外 EA-11 | r930（05:00）发现的未引用伪造告警：`verify_alert_bindings` 原先只查 ledger 引用的 alert，多出的伪造行被当 trusted。**r931 已修双向**：alerts 未引用行 `alert_unreferenced`，同时 `alert_row_invalid`/`alert_duplicate`；`/api/alerts` 标 `invalid_evidence` / `confirmed=false` / `trusted=verified=false`，`/api/evidence/verify` false。2 xfailed→2 passed；r930 11 文件 141 passed 0 xfailed；证据 12+r930 **135 passed**。 |
+
+**最新验证**：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **4293 passed, 2 skipped, 6 warnings in 174.90s**（`full_pytest_final_after_ea11_r896.txt`，EA-11 修后最终）。证据链 135 passed、0 xfailed。代码提交 **`dab1725`**（`r896 follow-up: UI1-02 retention, UI4-18 backfill, real browser/VLM E2E, sim stream, EA-11`；16 files, +2168/−58），文档另 docs commit；未 push。较 v2.0 的 4273 增加 20 条新 test。
+
+**仍然不能说的话 / 未做边界**：无独立金标/独立测试集，准确率仍是约 62%、**NO-GO**；真 RTSP/HLS 摄像头、长时间流、断流重连未验；真 VLM 只验 baseline 单发，不是默认 multi_agent Flask 全链；真浏览器只 1440×900、mock 模型；retention 默认关、只在临时目录测试、无跨进程 leader lock；UI4-18 的 2 个旧 api 报告无证据仍 unknown；旧 `_report.md` 历史归档未重写；EA-05 锚是同库 anchor 不是外部 witness；本地高权限攻击者不在证据 witness 范围。不能称“四条硬线达标/通过独立验收/无 bug”。
+
+**本轮产物**：`FIX_UI418_BACKFILL_FINAL_r896.md`、`FIX_UI102_RETENTION_FINAL_r896.md`、`REAL_BROWSER_E2E_r896.md/.json/_raw.txt` + 4 张截图、`REAL_VLM_E2E_r896.md/.json/_stdout.txt` + 真报告、`SIM_RTSP_E2E_r896.md/.txt`、`EVIDENCE_AUDIT_r931.md` / `audit_r931.*`、`full_pytest_final_after_ea11_r896.txt`。
 
 ---
 
@@ -2344,6 +2367,6 @@ git show --stat --oneline 2edce92
 - **结构**：封面/版本/数据截点/怎么读/口径警告/目录/执行摘要齐；多路比较校勘单列第 13 章；附录 A 保留 430 条完整名录（原 H 稿全文、按等级与 28 路分组）；`RETRO_PROGRESS_r896.png` 与 `RETRO_MODEL_TOKENS_ALL22_r896.png` 均嵌入第 8 章并带图注。
 - **脱敏**：无 API key、cookie、学号、姓名、用户名、内网地址；会话只用 sha1 前 8 位；示例引用为用户原话的短摘录，不含凭据。
 - **终审**：Kimi 独立终审 5 项必修已落实（EA 状态统一并注明修复后同口径复跑待补、答辩稿区分单图主链与视频/流旁路、xQc 三层归因、oracle 推论收窄、清理量 119.8GB=旧弱集约 0.7GB+旧池约 119.1GB）；见 `RETRO_FINAL_REVIEW_KIMI_r896.md`。
-- **文档统计**：**208,983 字符（含 Markdown 标记与表格）、2,349 行、汉字 50,492 个**（以 UTF-8 字符数含 Markdown 标记/表格计；v2.0 已并入 §15 增补后重算。v1.2 基线为 200,772 字符 / 2,294 行 / 汉字 48,841 个）。
+- **文档统计**：**213,615 字符（含 Markdown 标记与表格）、2,372 行、汉字 51,234 个**（以 UTF-8 字符数含 Markdown 标记/表格计；v2.1 已并入 §15.5 增补后重算。v2.0 为 208,983 字符 / 2,349 行 / 汉字 50,492 个）。
 
 <!-- END -->

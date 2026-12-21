@@ -1,0 +1,195 @@
+{
+  "schema": "real-vlm-e2e-r896-v1",
+  "status": "analyze_returned",
+  "created_at": "2026-12-22T07:22:39+08:00",
+  "purpose": "用户点名 4 真 VLM E2E：真实 provider 调用，不用 MockLLM；限 1 次视觉调用。",
+  "input_image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\benchmark56\\images\\epa_chemicals_above_utensils.jpg",
+  "input_image_bytes": 84647,
+  "input_image_sha256": "02ce783a243dd009bf7f717156caa846a508f32d5700097470c896c092db79ab",
+  "env_file_var_names": [
+    "SAFETY_LLM_API_KEY",
+    "SAFETY_LLM_BASE_URL",
+    "SAFETY_LLM_MODEL",
+    "SAFETY_LLM_IMAGE_FORMAT",
+    "SAFETY_LLM_TIMEOUT"
+  ],
+  "safe_settings": {
+    "provider": "openai",
+    "model": "glm-4v-flash",
+    "base_url_host": "open.bigmodel.cn",
+    "base_url_scheme": "https",
+    "image_format": "base64",
+    "override_env": false,
+    "has_api_key": true,
+    "timeout_env_present": true,
+    "dispatcher_env_present": false
+  },
+  "path_decision": {
+    "server_route": "/api/analyze -> PIPELINE_POOL -> SafetyAnalysisPipeline.analyze -> get_llm() -> DispatcherLLM",
+    "why_not_server_multipart": "默认 /api/analyze 是 multi_agent + combined_precheck，同一张图会做首次结构化感知+障碍物专项预检(至少2次)并可能补漏；为遵守用户最多 1–2 次调用预算，改用同一真实 SafetyAnalysisPipeline.analyze 的受支持 analysis_mode='baseline'（单模型直出，1 次调用）；未 monkeypatch LLM，未改 configs/server/ui。",
+    "analysis_mode_used": "baseline",
+    "server_route_exercised": false,
+    "real_llm_called": true
+  },
+  "llm_preflight": {
+    "llm_class": "DispatcherLLM",
+    "llm_module": "dispatcher_llm_r884",
+    "mode": "api",
+    "is_simulated": false,
+    "configured_model": "glm-4v-flash",
+    "model_property_before": "glm-4v-flash",
+    "calls_before": 0,
+    "dispatcher_policy": "auto",
+    "dispatcher_max_attempts": 2,
+    "model_policy": "auto",
+    "candidates": [
+      {
+        "backend": "settings_llm",
+        "kind": "api",
+        "model": "glm-4v-flash",
+        "cost_tier": "paid_api",
+        "health": "unknown"
+      }
+    ],
+    "dispatcher_enabled": true,
+    "password_or_key_logged": false
+  },
+  "checks": {
+    "real_llm_class": true,
+    "not_simulated": true,
+    "report_mode_not_mock": true,
+    "baseline_single_shot": true,
+    "model_calls_exactly_one": true,
+    "llm_calls_after_exactly_one": true,
+    "routing_calls_exactly_one": true,
+    "attempts_total_exactly_one": true,
+    "attempt_ok_true": true,
+    "real_model_used": true,
+    "usage_tokens_positive": true,
+    "no_analysis_errors": true,
+    "no_simulated_findings": true
+  },
+  "routing": {
+    "schema": "dispatcher-llm-r884-v1",
+    "enabled": true,
+    "policy": "auto",
+    "model_policy": "auto",
+    "configured_model": "glm-4v-flash",
+    "model_used": "glm-4v-flash",
+    "calls": 1,
+    "attempts_total": 1,
+    "fallback_used": false,
+    "failed_calls": 0,
+    "total_latency_s": 2.6987,
+    "usage": {
+      "prompt_tokens": 1175,
+      "completion_tokens": 131,
+      "total_tokens": 1306,
+      "calls": 1,
+      "calls_with_usage": 1
+    },
+    "usage_log": [
+      {
+        "ts": "2026-12-22T07:22:42+08:00",
+        "task": "baseline",
+        "model": "glm-4v-flash",
+        "prompt_tokens": 1175,
+        "completion_tokens": 131,
+        "total_tokens": 1306
+      }
+    ],
+    "attempts": [
+      {
+        "backend": "settings_llm",
+        "model": "glm-4v-flash",
+        "ok": true,
+        "error_kind": null,
+        "latency_s": 2.6986,
+        "usage": {
+          "prompt_tokens": 1175,
+          "completion_tokens": 131,
+          "total_tokens": 1306
+        }
+      }
+    ],
+    "routing_log_count": 1,
+    "model_options": [
+      {
+        "name": "settings_llm",
+        "kind": "api",
+        "model": "glm-4v-flash",
+        "capabilities": [
+          "vision"
+        ],
+        "cost_tier": "paid_api",
+        "health": "ok",
+        "key_env": "SAFETY_LLM_API_KEY",
+        "key_configured": true,
+        "note": "llm settings 当前模型"
+      }
+    ]
+  },
+  "findings_preview": [
+    {
+      "risk_type": "food_or_drink",
+      "severity": "high",
+      "status": "confirmed",
+      "confidence": 0.5,
+      "location": "水槽附近",
+      "evidence": "在实验室内有食物或饮料存在（如洗碗机中的杯子）。",
+      "recommendation": "应将所有食物和饮料物品移出实验室，以防止交叉污染和误用化学品。",
+      "source_image": "epa_chemicals_above_utensils.jpg"
+    }
+  ],
+  "trace_preview": [
+    {
+      "agent": "基础识别系统（单模型直出）",
+      "input_summary": "图片 epa_chemicals_above_utensils.jpg；场景 chemistry_lab",
+      "output_summary": "单次调用直接输出风险 1 个（无规则、无复核、无工具）",
+      "duration_ms": 2698,
+      "conflicts": [],
+      "error": ""
+    }
+  ],
+  "artifacts": {
+    "output_dir": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_r896_run_20261222_072239",
+    "report_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_r896_run_20261222_072239\\epa_chemicals_above_utensils_report.json",
+    "report_md": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_r896_run_20261222_072239\\epa_chemicals_above_utensils_report.md",
+    "report_json_bytes": 9618,
+    "report_md_bytes": 7879,
+    "input_image_copy": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_r896_run_20261222_072239\\input_evidence.jpg"
+  },
+  "elapsed_s": 2.7307,
+  "report": {
+    "sample_id": "epa_chemicals_above_utensils",
+    "analysis_mode": "baseline",
+    "mode": "api",
+    "model_calls": 1,
+    "frame_count": 1,
+    "duration_ms": 2721,
+    "generated_at": "2026-12-22 07:22:42",
+    "analysis_errors": [],
+    "findings_count": 1,
+    "status_counts": {
+      "confirmed": 1,
+      "uncertain": 0,
+      "rejected": 0,
+      "simulated": 0
+    },
+    "trace_count": 1,
+    "config_dispatch_present": true,
+    "config_model_roles_present": false,
+    "report_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_r896_run_20261222_072239\\epa_chemicals_above_utensils_report.json",
+    "report_md": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_r896_run_20261222_072239\\epa_chemicals_above_utensils_report.md"
+  },
+  "llm_after": {
+    "calls": 1,
+    "model": "glm-4v-flash",
+    "is_simulated": false,
+    "mode": "api",
+    "configured_model": "glm-4v-flash"
+  },
+  "input_image_format": "JPEG",
+  "input_image_width": 768,
+  "input_image_height": 1024
+}

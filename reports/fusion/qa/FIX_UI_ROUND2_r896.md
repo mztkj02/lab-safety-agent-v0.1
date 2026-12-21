@@ -91,3 +91,9 @@
 4. 结果摘要的「发现风险」数字仍按 server 的 post-exemption `summary.total` 显示（这是原口径）；豁免条目只在新的 warning + 明细显示，未改后端计数。`summary.ppe_exempted_count` 与服务端 `ppe_exempted_findings` 是唯一数据源，前端不自己重算豁免。
 5. mock/llm 文案归一依赖新 `llm_status/llm_attempted` 字段；旧报告 api 模式且无字段时保持原样（不误改真正的失败）。旧 `analysis_errors` 为空的真实失败仍只有 conflict 文本（本轮在思考块列出时间线冲突补上）。
 6. `buildMarkdown` 中 markdown 表格没有做完整 Markdown 转义（仅 `|` 与换行）；证据文本按纯文本放，不执行 HTML。HTML 摘要/明细全部 `esc()`。
+
+---
+
+## 5. UI4-18 回填 final（2026-12-22 07:xx，audit-agents 补）
+
+PDF / 旧报告尾巴已补：见 `FIX_UI418_BACKFILL_FINAL_r896.md`。新增纯显示 helper `src/llm_trace_display_r896.py`、PDF 的模型调用状态块（与 UI 同口径）、`scripts/backfill_ui418_llm_status_r896.py`；实测 8 个旧报告：6 个 mock 回填 `skipped_not_enabled / llm_attempted=false / llm_status_source=backfill_legacy_mock`，2 个 api 无证据留 unknown 不改；原 findings/verdict/冲突文本不变；旧 mock PDF 不再含「模型调用失败」。10 条新测试；干净回归 67 passed in 2.67s。

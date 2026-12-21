@@ -69,6 +69,7 @@
   },
   "p2_after_0040": "A separate P2 triage wave started after 00:40 (P2_TRIAGE_r896.md landed 01:38, then P2_FIX_audit-* reports); the P2 numbers in audit are the 00:40 snapshot. P0/P1 final counts are unaffected.",
   "pf03_final_at_0307": "After the user changed their mind, FIX_PF03_FINAL_r896.md (03:07) adds Windows DPAPI (CurrentUser) at-rest encryption for API keys, auto-migrates old profile and llm_config plaintext, writes no plaintext key in .bak, treats corrupt/cross-user ciphertext as empty key. It supersedes the 00:40 statement that plaintext main-file storage was accepted. 15 new tests, 277 passed across 14 files; server/ui untouched; a small crash window remains between /api/settings plaintext write and the following auto-encryption (noted in report).",
+  "ui102_retention_final_at_0731": "FIX_UI102_RETENTION_FINAL_r896.md: the earlier UI-only/manual-command UI1-02 grew an actual retention cleanup (scripts/retention_cleanup_r896.py; preferences.retention_auto false by default; server daemon + /api/retention endpoints; protection rules; 8 passed, 415 passed across 25 files). Only tmp-tested, no real apply, not committed; only old sessions with reports and their uploads are cleaned; in-process daemon, no cross-process lock. Not part of the 00:40 final state.",
   "audit_history": {
     "note": "intermediate numbers, superseded by audit final fields",
     "round1_p1_fixed_ids": 52,

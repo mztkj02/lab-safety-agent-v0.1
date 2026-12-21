@@ -116,3 +116,14 @@
 - 最终全量：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **4273 passed, 2 skipped, 6 warnings in 165.12s, exit 0**（`reports/fusion/qa/full_pytest_final_r896.txt`）。证据链 12 文件复跑 **133 passed in 15.31s, 0 xfailed**（`pytest_evidence_after_p2_final12.txt`）。
 - ✅ **commit `8101ee2`** on 1221night（154 files, +19457/−2121，未 push）：`r896 P2 cleanup: 334/334 dispositioned + residual P1/E2E; full pytest 4273 passed`。
 - 复盘主文档升级 **v2.0**：`reports/fusion/qa/LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md`，并入 `RETRO_P2_ADDENDUM_r896.md`（§15），全文 208,983 字符 / 2,349 行 / 汉字 50,492；文档 v2.0 更新单独 docs commit。准确率/独立测试集未变：约 62% NO-GO；不宣称验收。
+
+
+## 07:13–07:50 follow-up（用户：1234，5做不了，模拟检查代码）
+- UI4-18：`llm_trace_display_r896.py` + PDF 同口径；实测回填 8 个旧报告：6 mock 写 llm_status_attempted/source，2 api 无证据 unknown 不改；.bak+manifest/幂等/原 findings 不动。10 new tests，相关 67+17。
+- UI1-02：`scripts/retention_cleanup_r896.py` + server daemon + GET status / POST preview / POST run confirm + UI；retention_auto 默认 false；只清有 report_id 的超期 sessions 及无引用 uploads，events/ledger/active/git tracked/未知/symlink fail-closed；原子移到 logs trash；仅 tmp 测试未真实 apply。新 8 tests，相关 25 文件 415。
+- 真浏览器 E2E：真 Flask 临时 root（mock）+ Edge headless CDP 159.0.4402.55，14/14 checks，0 console/page/log error，7.03s；上传 flammable_01.png→/api/analyze 200→结果 821ms；retention preview 200→611ms；4 截图。脚本 `scripts/real_browser_e2e_r896.mjs`。
+- 真 VLM E2E：`.env` 现 provider glm-4v-flash @ open.bigmodel.cn，DispatcherLLM/mode=api/is_simulated=false，1 次真调用，usage 1306 tokens，latency 2.6986s；图 epa_chemicals_above_utensils.jpg→food_or_drink high confirmed 0.5；真实 SafetyAnalysisPipeline baseline 单发（未走 Flask multi_agent）。
+- 模拟流：ffmpeg 12s 160x120 5fps H264 MP4 本地 HTTP→真 create_app test_client /api/stream/start→真 cv2 grab_frames→MockLLM；3 帧 done；stop 阻塞 open 3s 内 stopped 无帧；2 new tests + 相关21 passed；仅模拟非真 RTSP。
+- 另修 r930 EA-11：verify_alert_bindings 双向，未引用伪造行 alert_unreferenced invalid，/api/alerts/verify 都不 trusted；2 xfail→2 pass，r930回归141，证据135 passed。
+- 最终：full pytest **4293 passed, 2 skipped, 6 warnings in 174.90s**（`full_pytest_final_after_ea11_r896.txt`）；代码 commit **dab1725**（16 files +2168/−58）；主复盘 v2.1（§15.5 追加），文档另 docs commit；未 push。
+- 未做/边界：无独立金标、准确率仍约62% NO-GO；真 RTSP/长时流未验；真 VLM baseline 非 multi_agent Flask 全链；真浏览器 mock+桌面；retention 默认关、仅 tmp、进程内 daemon 无跨进程 leader lock；UI4-18 api旧报告 unknown；旧 report.md 未重写；EA-05 anchor 非外部 witness。

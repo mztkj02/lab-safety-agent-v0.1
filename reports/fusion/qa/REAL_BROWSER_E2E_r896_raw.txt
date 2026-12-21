@@ -1,0 +1,44 @@
+START 2026-12-21T23:38:40.692Z upload D:\XHHinfo\tmp\real_browser_e2e_r896_a\ui\examples\flammable_01.png de53a3b46ae489d2
+PRECOND {"home_http_status":200,"home_content_type":"text/html; charset=utf-8","home_has_ui":true,"home_bytes":486812,"retention_status_http":200,"retention_status":{"last_preview":null,"last_run":null,"ok":true,"retention_auto":false,"retention_days":1,"scheduler_started":false}}
+PASS real_flask_home_200 {"status":200,"bytes":486812}
+PASS real_flask_retention_status_200
+PASS pre_retention_auto_false {"last_preview":null,"last_run":null,"ok":true,"retention_auto":false,"retention_days":1,"scheduler_started":false}
+BROWSER {"Browser":"Edg/159.0.4402.55","File-Path-Style":"windows","Protocol-Version":"1.3","User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0","V8-Version":"15.9.17.4","WebKit-Version":"537.36 (@981554cd2b984e60274c04ab7a6cbaaa34d644c7)","webSocketDebuggerUrl":"ws://127.0.0.1:49723/devtools/browser/3ea1f4ab-1
+REQ GET http://127.0.0.1:8836/api/settings
+REQ GET http://127.0.0.1:8836/api/cost/summary
+RESP 200 application/json http://127.0.0.1:8836/api/settings
+RESP 200 application/json http://127.0.0.1:8836/api/cost/summary
+REQ GET http://127.0.0.1:8836/api/retention/status
+RESP 200 application/json http://127.0.0.1:8836/api/retention/status
+SHOT 01_home_initial_1440 231088
+HOME {"title":"场景分析 · LabScope","url":"http://127.0.0.1:8836/","w":1440,"h":900,"bodyTextHead":"跳到主要内容\nLabScope\n实验室安全分析系统\n分析工作台\n场景分析\n分析过程\n监控流\n分析报告\n分析记录\n安全管理\n事件复核\n1\n试剂登记\n模型优化\n模型评测\n框选纠错\n纠错反馈\n策略版本\n模型设置\n本地服务在线\n策略版本 v0.9-rules-fast\n分析工作台\n场景分析\n本次 est. $0 · 累计 est. $0 · 剩余预算 $0.5000（上限 $0.5000）\n模拟模式\n使用帮助\n场景分析\n\n上传图片或视频，查看风险证据和处理建议。\n\n最近分析\n本地权重缺失，已跳过本地 YOLO（仅 VLM）；化学相检测同样跳过；缺失：models/lab_items_yolo.pt、m","hasFileInput":true,"hasRunBtn":true,"runDisabled":false,"sw":1425,"iw":1440,"visibleRetPreview":false}
+PASS home_has_no_pageerror_after_load 0
+PASS home_has_no_console_error_after_load []
+UPLOADED {"name":"flammable_01.png","size":1564083,"type":"image/png","runDisabled":false,"bodyHasName":true}
+PASS real_file_input_uploaded {"name":"flammable_01.png","size":1564083,"type":"image/png","runDisabled":false,"bodyHasName":true}
+SHOT 02_file_selected_1440 231293
+REQ POST http://127.0.0.1:8836/api/analyze
+RESP 200 application/json http://127.0.0.1:8836/api/analyze
+REQ GET http://127.0.0.1:8836/api/cost/summary
+RESP 200 application/json http://127.0.0.1:8836/api/cost/summary
+RESULT {"summary_len":77,"summary_head":"本次结论 · 请先看这里\n演示：发现 1 项线索，1 项需要复核\n\n立即停止所有可能引发火灾的操作，并疏散现场人员。\n\n高风险 0\n待复核 1\n需人工复核","headline":"演示：发现 1 项线索，1 项需要复核","status":"模拟结果","bodyHasMock":true,"bodyHasConclusion":true,"bodyHasRisk":true,"htmlSnippet":"<section id=\"resultSummary\" class=\"result-summary attention\" role=\"status\" aria-live=\"polite\" aria-labelledby=\"resultHeadline\">\n          <div><span class=\"summary-kicker\">本次结论 · 请先看这里</span><h3 id=\"resultHeadline\" tabindex=\"-1\">演示：发现 1 项线索，1 项需要复核</h3><p id=\"resultAdvice\">立即停止所有可能引发火灾的操作，并疏散现场人员。</"}
+PASS result_panel_rendered_after_real_http_analyze {"summary_len":77,"summary_head":"本次结论 · 请先看这里\n演示：发现 1 项线索，1 项需要复核\n\n立即停止所有可能引发火灾的操作，并疏散现场人员。\n\n高风险 0\n待复核 1\n需人工复核","headline":"演示：发现 1 项线索，1 项需要复核","status":"模拟结果","bodyHasMock":true,"bodyHasConclusion":true,"bodyHasRisk":true,"htmlSnippet":"<section id=\"resultSummary\" class=\"result-summary attention\" role=\"status\" aria-live=\"polite\" aria-labelledby=\"resultHeadline\">\n          <div><span class=\"summary-kicker\">本次结论 · 请先看这里</span><h3 id=\"resultHeadline\" tabindex=\"-1\">演示：发现 1
+PASS analyze_http_200 {"status":200,"mime":"application/json","url":"http://127.0.0.1:8836/api/analyze"}
+PASS analyze_via_real_http_saw_response
+SHOT 03_result_rendered_1440 292643
+REQ GET http://127.0.0.1:8836/api/settings
+REQ GET http://127.0.0.1:8836/api/cost/summary
+RESP 200 application/json http://127.0.0.1:8836/api/settings
+RESP 200 application/json http://127.0.0.1:8836/api/cost/summary
+REQ GET http://127.0.0.1:8836/api/retention/status
+RESP 200 application/json http://127.0.0.1:8836/api/retention/status
+REQ POST http://127.0.0.1:8836/api/retention/preview
+RESP 200 application/json http://127.0.0.1:8836/api/retention/preview
+RETENTION {"summaryText":"预览（未删除）：将清理 0 个旧报告目录、0 个上传目录（0 个文件，0 字节）；受保护 0，跳过 2。","msg":"预览完成，未删除任何东西。","applyDisabled":true}
+PASS retention_preview_http_200 {"status":200,"url":"http://127.0.0.1:8836/api/retention/preview"}
+PASS retention_preview_rendered_text "预览（未删除）：将清理 0 个旧报告目录、0 个上传目录（0 个文件，0 字节）；受保护 0，跳过 2。"
+SHOT 04_retention_preview_1440 121028
+PASS zero_page_errors_full_run []
+PASS zero_console_errors_full_run []
+PASS zero_log_errors_full_run []
+SUMMARY {"checks_total":14,"checks_passed":14,"checks_failed":0,"page_errors":0,"console_errors":0,"log_errors":0,"screenshots":4,"fatal":null}

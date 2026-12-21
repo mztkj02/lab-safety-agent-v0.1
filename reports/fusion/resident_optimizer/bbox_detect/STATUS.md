@@ -1,6 +1,15 @@
-# bbox-detect 常驻状态（更新 2026-12-22 00:05 CST，r897）
+# bbox-detect 常驻状态（更新 2026-12-22 06:05 CST，r900）
 
-- **本轮 r897（用户 21:57 改向代码审查）→ 审计 P2 MB-01 在 benchmark56 的实测影响** → `mb01_scale_impact_r897.md`。
+- **本轮 r900：终稿清单** → `FINAL_MANIFEST_bbox_detect_r900.md`（+ `final_manifest_bbox_detect_r900.py`）：27 个主交付文件 present 27/27、25 项数字断言 25/25 pass（数字取自 JSON 产物，未重跑模型）。
+- **r899：一页总账** → `BBOX_DETECT_SUMMARY_r899.md`（最终数字/边界/已排除方向/产物索引，给最终报告直接引用）。**没有新实验、没有调参。**
+  - 主尺 GT v2（852 container，AI 非 gold）：best_r837 .3984（TP446/852）；r826 .3420；r817 .3390；gdino_base .3233；owlv2 .2914；yolo-world .2892；Kimi .2732；v3 .2167；qwen3-vl:8b .0782；tile56 .1181。clean52 .6954；dense4 .2712；oracle：Kimi+v3 47.8% / 六方法 66.08% / 全源 73.9%。硬线 90% 未达、NO-GO。
+  - 旧尺（GT v1 439）已退役：.4674/.4852 仅作历史；+3px 在 GT v2 下 .3032（应关）。
+  - 团队 12-22 03:xx 已 commit 8101ee2（P2 cleanup，4273 passed）；bench 的 P2（含 MB-01）已全修；我 r897/r898 的 MB-01 影响/复验与 r886 benchmark GT 口径均已落档。
+- **r898：MB-01 修复后复验** → `mb01_fix_verify_r898.md`。
+  - 队友 P2 修复已改 `src/model_benchmark_r878.py::detect_coordinate_scale`（01:54）：加 `xmax>=900 and ymax>=900` 才判 norm_0_1000。
+  - 只读复验 56×3 套真实预测：v3/Kimi/best 都不再把 labshield_164_head 误判（修前 v3/Kimi 中招，AP −4.59pp/−3.99pp）；[950,100,990,200]@1920×1080 → pixel，[100,100,950,950] → norm。
+  - 残留小边界：max<900 的 0–1000 归一化输出仍按 pixel（启发式固有；可用 scale_mode 手工选）。队友回归 `p2_tests_audit-bench.txt` 313 passed/2 skipped。
+- **r897（用户 21:57 改向代码审查）→ 审计 P2 MB-01 在 benchmark56 的实测影响** → `mb01_scale_impact_r897.md`。
   - `src/model_benchmark_r878.py:154-176` detect_coordinate_scale 把合法像素框（整批 max∈[900,1000] 且长边>1000）误判 norm_0_1000；56 张中 10 张长边>1000 可能触发。
   - 实测：**v3 → labshield_164_head(max 991) 中招**：GT v2 AP50 .2157→.1698（−4.59pp），TP 242→221；**Kimi r837 同张** .2729→.2330（−3.99pp），TP 366→344；best_r837 不受影响。GT max 也 991。
   - 建议：修 MB-01（`mx<=longest` 即像素，别用 900–1000 判归一化）；对外「模型评测」准确率数字会被这张图自伤 ~4pp。未改 src。

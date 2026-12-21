@@ -1,4 +1,11 @@
-# evidence-audit STATUS（最近：r920，2026-12-22 02:05）
+# evidence-audit STATUS（最近：r930，2026-12-22 05:00）
+
+## r930 · HEAD 6e3055f：r921 已关闭 EA-05/06/07/08/09/10；新发现 EA-11（未引用伪造告警行被信任）
+- **本轮**：读 `EVIDENCE_AUDIT_r921.md`（他轮）：EA-05/06/08/09 已修（EA-07/10 在 r920 已修），并已在主目录更新 r831/r852/r900/r870 测试。本轮在 HEAD `6e3055f` 独立复跑这 4 个证据测试文件 → **31 passed, 0 xfailed in 2.36s**；server 03:44 也已接上 `/api/alerts` 校验（r921 遗留 handoff 已办）。报告 `EVIDENCE_AUDIT_r930.md`，原值 `audit_r930.json`（4162 B，sha256 `3cbebb4a…578df`），`audit_r930.py` 可重跑。
+- **新 EA-11（中高｜strict xfail×2）**：`verify_alert_bindings` 只遍历 ledger 引用过的 alert_id，不检查 alerts.jsonl 中追加的未引用行。正常 1 条有效告警后追加伪造行 → `/api/alerts count=2, evidence_ok=true, alert_bindings={ok:true,checked:1,referenced_alerts:1,errors:[]}`；伪造行被标 `verified/trusted/evidence_verified=true` 且显示 `confirmed=true,status=confirmed,shadow_only=false,risk_types=[forged_risk]`；`/api/evidence/verify ok=true,n_records=2,errors=[]`；feedback evidence ok=true。无任何 ledger 引用的预置伪造行同样被 `trusted=true`（refs 空 early ok，checked=0,referenced=0）。
+- **EA-11 根因/建议**：`shadow_evidence_store.verify_alert_bindings`（806-872）没有反向检查“alerts.jsonl 每行须被 ledger 引用”；server `/api/alerts`（4591-4642）仅把报错 id 标 untrusted。建议双向校验：未引用行报 `alert_unreferenced` 使整体 ok=false（refs 空但有行也失败），server 标 `invalid_evidence/confirmed=false`。新测试 `test_evidence_gap_r930.py` 2 条 strict xfail，修复后转正式断言。
+- **r921 已修项复验**：EA-05 anchors/双链截尾、EA-06 伪造 audit 豁免、EA-08 改/删被引用告警、EA-09 rollback 清 alerts/state 均通过现行测试；本轮独立 sanity：改被引用行 → `evidence_ok=false`、row `invalid_evidence/confirmed=false/trusted=false`、`alert_digest_mismatch`、verify ok=false，server 不再 raw 信任坏行。
+- **测试/边界**：新 r930 文件 `2 xfailed`；5 个证据测试文件 + `test_p2_audit_w3_shadow_r896` + `test_p2_evidence_r896` + wiring r884 + debounce r895 + shadow_store + reviewloop_fix r841 共 11 文件 → **139 passed, 2 xfailed in 15.53s**（`pytest_regression_r930.txt`；仅本轮新 EA-11 两条 xfail）。HEAD 6e3055f、相关源码 clean；audit 期间 7 关键文件 hash 未变；只新增自己目录文件，未改旧测试/主线、未 commit；真实 current `v0.9-rules-fast`。
 
 ## r920 · 主线 P2 存储修复后：EA-07/EA-10 已修，EA-05/06/08/09 仍开
 - **本轮**：HEAD `fc97d37`（r896 round2+retro commits）；01:50–01:55 工作区又落 P2 存储修复，shadow_store 912376d9…（01:52）、human_review_loop 63e717c3…（01:54）、mainpath_wiring aff900a1…（01:50）、server 305d5b4c…。报告 `EVIDENCE_AUDIT_r920.md`，原值 `audit_r920.json`（4322 B，sha256 `c4e16090…1dc7`），`audit_r920.py` 可重跑；全 temp+fake pool，无模型/网络。

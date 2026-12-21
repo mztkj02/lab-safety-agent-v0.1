@@ -1,0 +1,27 @@
+模拟监控流 E2E（非真 RTSP）原始输出
+command: .venv\Scripts\python.exe -m pytest tests/test_sim_stream_e2e_r896.py -v -s
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- D:\XHHinfo\projects\lab-safety-agent-v0.1\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\XHHinfo\projects\lab-safety-agent-v0.1
+plugins: anyio-4.15.1
+collecting ... collected 2 items
+
+tests/test_sim_stream_e2e_r896.py::test_sim_stream_http_ffmpeg_to_mock_analysis_e2e PASSED
+tests/test_sim_stream_e2e_r896.py::test_sim_stream_stop_during_blocked_capture_cancels_real_grab PASSED
+
+============================== 2 passed in 2.14s ==============================
+
+related: test_sim_stream_e2e_r896 + test_p2_stream_stop_server_r896 + test_ui_wave2_r892 + test_stream_cancel_s411_r896 -q
+.\.venv\Scripts\python.exe : [mov,mp4,m4a,3gp,3g2,mj2 @ 000001b3ceef19c0] moov atom not found
+所在位置 行:1 字符: 175
++ ... agent-v0.1; .\.venv\Scripts\python.exe -m pytest tests\test_sim_strea ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([mov,mp4,m4a,3g... atom not found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+[ WARN:0@6.673] global cap_ffmpeg_impl.hpp:435 _opencv_ffmpeg_interrupt_callback Stream timeout triggered after 2029.86
+7000 ms
+.....................                                                    [100%]
+21 passed in 8.59s

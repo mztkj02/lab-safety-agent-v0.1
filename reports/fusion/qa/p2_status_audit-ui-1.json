@@ -355,8 +355,8 @@
   },
   {
     "id": "UI1-02",
-    "status": "handoff",
-    "reason": "原 P1 UI1-02 是 retention_days 无运行时消费者/记录无删除入口（自动清理历史报告/上传原图），不是本批清除 API Key；前序 FIX_UI_ROUND2 已按“仅作为清理脚本参数、系统不会自动删除、复制手动命令”如实披露，属手工清理边界。本轮仅实现 UI2-09 的凭据清除（/api/settings/clear_api_key，只清 llm_config.json 的 api_key），没有把它冒充 UI1-02 自动清理；若仍需 retention_days 自动删除/单条删除/清空入口，需另立 server/pipeline/cleanup owner 任务（涉及 reports/uploads/events）。本记录仅注明范围，不计入原 P2 56 条。",
-    "test": "tests/test_ui_final_integrations_r896.py::test_ui1_02_retention_note_is_not_clear_key; reports/fusion/qa/FIX_UI_ROUND2_r896.md"
+    "status": "fixed",
+    "reason": "UI1-02 自动 retention 真落地：新增 scripts/retention_cleanup_r896.py + preferences.retention_auto（默认 false）+ 服务端启动时/周期 daemon 与 GET /api/retention/status、POST /api/retention/preview(dry-run)、POST /api/retention/run(confirm:true)；只清理超过 retention_days 的旧 sessions （需唯一可解析 *_report.json + report_id）及对应无引用 uploads，保护 events/ledger/active run/git tracked/未知目录，原子改名到 logs trash 后删除，state+audit 写 reports/logs。UI 偏好加 switch/预览/确认按钮并改旧“不会自动删除”文案；秘密凭据 clear key 仍是独立 UI2-09。边界：只删 reports/sessions 与对应 uploads，不动未知孤儿 uploads/旧实验目录；自动清理默认关闭，开启后由 daemon 执行。",
+    "test": "tests/test_ui102_retention_final_r896.py (8 passed; preview/apply, events/ledger/active/unknown/shared-upload/outside-path/corrupt-db protections, dashboard API confirm/idempotent, auto false, startup+toggle daemon); final related 415 passed in 44.24s; FIX_UI102_RETENTION_FINAL_r896.md + p2_tests_ui102_retention_final_r896.txt"
   }
 ]

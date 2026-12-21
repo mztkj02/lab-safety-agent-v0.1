@@ -151,7 +151,7 @@ cd D:\XHHinfo\projects\lab-safety-agent-v0.1
 - 对照（r855 历史）：11:27（GUI 改动前）为 2601 passed / 1 failed / 2 skipped / 3 xfailed（37.56s）；r855 新增 `tests/test_gui_controls_r855.py`
   16 项，G3 strict xfail 转通过，故 xfailed 3→2。中间两次全量出现过时序 flake（见 QA），单跑/复跑均通过。
 - 证据审计专项（在 `reports/.../evidence_audit/`，不在 `tests/`，需单独跑）：
-  r855 时 `test_evidence_gap_r831.py` + `test_evidence_gap_r852.py` → 20 passed, 3 xfailed（EA-05/06/07）；r900 又新增 EA-08/09/10（见 `METRICS_WEAK_r894.md`）。
+  r855 时 `test_evidence_gap_r831.py` + `test_evidence_gap_r852.py` → 20 passed, 3 xfailed（EA-05/06/07）；r900 evidence-audit 自跑 19 passed / 3 xfailed，新增 EA-08/09/10（见 `METRICS_WEAK_r894.md`）。**之后 EA-10 已修（verify 只读，`recover_tail=False`）、EA-08/09 未收口**；修复后同口径复跑未见落盘、待补（全量另 2 个旧 xfailed 是别的项，不能混为一谈；见 `RETRO_PROCESS_r896.md` §63）。
 - 少数测试会创建临时文件/改写 `reports/`；`SAFETY_TOOL_LOG` 已由 conftest 重定向到临时目录。
 
 ## 8. 目录结构（只列会碰到的）
@@ -179,7 +179,7 @@ legacy/ vision/ plugins/ candidates/ weights/ tmp*/  历史/子模块/临时目�
 | 1. 独立检测 mAP@50 ≥ 90% | pilot15 in-sample **.8451**（含 Kimi，同 pilot 选权重）；**56 张对外主口径 = GT v2（852 框）.3984**（TP 446/852，preds 1424，AI 共识 GT、非 gold、in-sample 诊断、**非验收**）；旧 GT 439 的 .4674 只作**旧尺**（与 GT v2 不可比）；+3px 旧 .4852 → GT v2 **.3032**（−9.52pp，**不应启用**）；52 clean .6954 不变；fresh60 仅 DS↔Kimi 互证 .4434/.4339（无 gold）；oracle：旧 GT 8 源并集 74.26%（326/439，旧尺）/ GT v2 6 方法 **66.08%**（563/852，并集覆盖上限，不是 AP） | **未达**，最大缺口 |
 | 2. 端到端风险漏报 <10% | r785 **回溯** union+zoom 保守漏报 **2/31=6.45%**（Wilson 95% CI 上限 **20.7%**；auto 10/10 TP、人审 32、none 29）；与设计同源、非独立、无独立 gold，**非验收**；fresh60 无 gold（union 阳性 29/60，仅描述） | 未独立验证 |
 | 3. 监控流 ≥1 FPS | v3.1 真实 1FPS paced：90 帧 w24 in-stream **1.000 FPS**、p95 **14.86s**、max 27.10s、**含尾 0.817 FPS**；60 帧 w32 1.041 FPS（含尾 .875）；w8/w16 统一重算 in_stream 均 .980；r835 3 摄 gated 16w 1.207 VLM 次/s | 无余量、长尾大，未 claim 达标 |
-| 4. 证据链可追溯/可回滚 | 防抖、ledger/hash 链、运行时与持久层回滚、复核写入链（r841；事件复核/撤销/ledger 镜像/草案）经审计 PASS——但**属有界复核**：复核结果不驱动告警、不自动入队/重跑，不是全链闭环（r881）；EA-03/EA-04 已由 r855 修复 | 部分：EA-05/06/07 仍未关（r900 又新增 EA-08/09/10 strict xfail） |
+| 4. 证据链可追溯/可回滚 | 防抖、ledger/hash 链、运行时与持久层回滚、复核写入链（r841；事件复核/撤销/ledger 镜像/草案）经审计 PASS——但**属有界复核**：复核结果不驱动告警、不自动入队/重跑，不是全链闭环（r881）；EA-03/EA-04 已由 r855 修复 | 部分：EA-05/06/07 仍未关；r900 又新增 EA-08/09/10，**EA-10 后已修（verify 只读），EA-08/09 仍未收口**（修复后同口径复跑未见落盘） |
 
 - 性能/吞吐为单 key 单时段实测（非 SLA）；成本约 $1.55–1.59/h @1FPS（peak 档，r855 时点）。
 - **不得写"90% 达标"**；pilot15 的 .8451 属 in-sample 探索性，不能当独立验收。`fresh60` 已被使用过，**不再是 blind/未触碰**。
@@ -190,7 +190,7 @@ legacy/ vision/ plugins/ candidates/ weights/ tmp*/  历史/子模块/临时目�
 > 以下 1–6 是 r855（12-21 中午前后）的缺口快照，**不是当前待办清单**。之后 r861 修了 self-test、r873/r875 补齐文档与工具、r881 指出主链边界、r884/r892/r893 已接线（细节见对应报告）。
 
 1. **硬线 1 与干净独立 GT（r895 校订）**：无用户确认的独立测试集；r855 时写的「56 张上限 74.3%」是**旧 GT 8 源并集**口径（旧尺）。现行主口径：GT v2 852 框，6 方法 oracle 覆盖 **66.08%**（563/852，并集覆盖上限、不是 AP）；最佳融合 **.3984**（in-sample 诊断、非验收）；+3px 旧 .4852 已作废（GT v2 .3032，不应启用）。不先提定位精度/换更准源，加投票无用。
-2. **取证/回滚遗留缺口**：EA-03 / EA-04 已由 r855 修复；EA-05/06/07（证据删除漏检、伪造豁免、回滚非原子）r855 时仍开，r900 又新增 EA-08/09/10（告警未进 hash 链、回滚不撤告警、verify 自动治好坏尾）strict xfail；未宣称闭环完整（`resident_optimizer/evidence_audit/EVIDENCE_AUDIT_r900.md`）。
+2. **取证/回滚遗留缺口**：EA-03 / EA-04 已由 r855 修复；EA-05/06/07（证据删除漏检、伪造豁免、回滚非原子）r855 时仍开；r900 又新增 EA-08/09/10（告警未进 hash 链、回滚不撤告警、verify 自动治好坏尾）strict xfail。**之后 EA-10 已修（verify 只读、`recover_tail=False`），EA-08/09 未收口；修复后同口径复跑未见落盘，待补**（全量另 2 个旧 xfailed 是别的项）。未宣称闭环完整（`resident_optimizer/evidence_audit/EVIDENCE_AUDIT_r900.md`、`RETRO_PROCESS_r896.md` §63）。
 3. ~~**`test_prelabel_guard_self_test` 失败**~~ —— **r861 已修**（`tests/test_prelabel_guard.py` 5 passed、`--self-test` OK；`reports/fusion/SMALL_GAPS_r861.md`）。以下为 r855 历史记录：训练门禁 `gate_training_data()` 依赖硬编码
    `D:\XHHinfo\datasets\lab-yolo\unified_v4_clean_strict_v2`（本机已不存在），而 self-test fixture 的 strict 目录
    在临时路径 → gate 报 `cannot build holdout index`；根因与修法见 `qa_r855_fulltest.md`。

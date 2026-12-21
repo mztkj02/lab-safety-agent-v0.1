@@ -272,6 +272,8 @@
 
 **03:07 补记（PF-03 升级）**：`FIX_PF03_FINAL_r896.md` 显示用户改口后已落地 **Windows DPAPI（CurrentUser）静态加密**：profile 主文件、旧 profile 明文、旧 llm_config 明文首读自动迁移，`.bak` 不存明文，损坏/跨用户密文当空 Key；新增 `src/secret_store_r896.py`，最小改 `src/model_profiles_r888.py`、`src/llm.py`；15 新回归、14 文件 277 passed。**它取代 00:40 的「主文件明文保留」结论**（旧 `FIX_PF03_r896.md` 已追加指针）；仍未改 server/ui，未 commit。
 
+**07:31 补记（UI1-02 后续）**：`FIX_UI102_RETENTION_FINAL_r896.md` 显示 00:40 时只做「如实说明 + 手动命令」的 UI1-02 已升级为真实保留期清理：新增 `scripts/retention_cleanup_r896.py`；`preferences.retention_auto` 默认 false；server 启动+周期 daemon（`SAFETY_RETENTION_INTERVAL_S` 默认 3600s，测试可调）+ `/api/retention/status|preview|run(confirm:true)`；analyze active/teardown 保护；保护 events/ledger/active/git/未知/共享 upload，DB 坏 fail-closed，删除先原子改名到 trash；state+audit 写 reports/logs。新测 8 passed、相关 25 文件 415 passed。**只 tmp 测试、未真实 apply；未 commit**；边界：只清有 report 的旧 sessions+对应 uploads，孤儿 uploads/其它实验目录不清；进程内 daemon，无跨进程锁。P0/P1 与 3736 passed 终态不变（该轮之后改动不在 00:40 终态内）。
+
 **提交链（终态）**：`d8d31e7`（828 files）→ `3a7df0d` 是 **23:25 在 `1218noon` 上**的两笔；`1221night` 于 **23:56:27** 从 HEAD 创建（用户 23:55:53 后），所以包含这两笔；**`2edce92`（00:39:18）在 `1221night` 上**，收尾第二轮（commit 信息写明 91/91 IDs、87/87 unique、tests 3736 passed）。`git status` 仍有未跟踪/未提交的复盘与材料文件（**工作区不是 clean**），但第二轮修复本身已经 commit。此前「第二轮未 commit / 未全量」均为中间态，已被本条取代。
 
 ### 6.2 还没完成 / 不可验收的事（与「P1 清零」不矛盾）

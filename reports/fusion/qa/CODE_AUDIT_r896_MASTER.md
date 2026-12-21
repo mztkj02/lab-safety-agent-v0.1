@@ -236,3 +236,10 @@
 ## v2.0 后记（2026-12-22 04:00）：P2 334 清零 + 残余修复
 
 本文件上文保留 00:40 的 P1 第二轮结论（`2edce92`，3736 passed）。01:37–04:00 之后：原 P2 334 条已 **305 fixed / 21 already_fixed / 8 wontfix / 0 handoff**（`P2_CLOSURE_LEDGER_r896.md/.json`）；残余 P1/E2E/证据链补修后最终全量 **4273 passed, 2 skipped, 6 warnings in 165.12s**（`full_pytest_final_r896.txt`），evidence_audit **133 passed / 0 xfailed**（`EVIDENCE_AUDIT_r921.md`）。代码 HEAD `8101ee2`（未 push）。主复盘终稿升级 v2.0，§15 是当前口径；仍是不独立验收、约 62% NO-GO；UI1-02 retention 自动清理与 UI4-18 旧报告回填未做。详见 `P2_CLOSURE_LEDGER_r896.md` 与主复盘 §15。
+
+
+---
+
+## v2.1 后记（2026-12-22 07:50）：用户点名 1–5 项落地 + EA-11
+
+07:13 用户要求做 1 UI4-18 旧报告/PDF 回填、2 UI1-02 retention 自动清理、3 真浏览器 E2E、4 真 VLM E2E；5 真 RTSP 做不了→模拟流。四项均已补做（详见主复盘 §15.5 / `RETRO_FOLLOWUP_0713_ADDENDUM_r896.md`）：旧报告 6 mock 回填/2 api unknown+PDF同口径；retention_auto 默认 false 的安全 daemon/API/UI（仅 tmp 测试，未真实 apply）；真 Flask+Edge headless 14/14；glm-4v-flash 真实 1 次调用成功；本地 HTTP+真 cv2 模拟流 3 帧/stop 3s 内已取消。另修 r930 EA-11 未引用伪造告警→双向绑定 invalid，证据 135 passed/0 xfailed。最终全量 **4293 passed, 2 skipped, 6 warnings in 174.90s**；代码 **dab1725**；未 push。准确率仍约 62% NO-GO，真 RTSP/独立金标未验。
