@@ -53,6 +53,13 @@ try:  # 复用 server/ui 的 report_id 口径；events 只依赖标准库，导�
 except Exception:  # pragma: no cover - 兜底：events 不可用时退化成目录名/散列
     _report_id_for_path = None
 
+# UI4-18 / UX-05：与 ui/index.html 的 traceLlmStatusText / traceUiConflicts 同口径（纯函数、不改原数据）
+from llm_trace_display_r896 import (  # noqa: E402
+    trace_display_conflicts,
+    trace_llm_attempted_label,
+    trace_llm_status_text,
+)
+
 MODULE_VERSION = "r875"
 REPORT_TITLE = "LabScope 实验室安全分析报告"
 UX_COPY_RELPATH = Path("configs") / "ux_copy_r875.json"
@@ -886,6 +893,9 @@ def build_report_html(
     parts.append(f"记录编号：{_esc(record_id)}")
     parts.append("</div></div>")
 
+    model_calls_n = int(_safe_float(result.get("model_calls")))
+    call_label = "模拟调用" if mode.lower() == "mock" else "模型调用"
+    call_value = f"{model_calls_n} 次（未真实调用）" if mode.lower() == "mock" else f"{model_calls_n} 次"
     meta_bits = [
         ("场景", SCENARIO_CN.get(scenario, scenario or "未标注")),
         ("运行模式", MODE_CN.get(mode, mode or "未标注")),
@@ -893,12 +903,56 @@ def build_report_html(
         ("分析方式", _text(result.get("analysis_mode")) or "未标注"),
         ("帧数", str(int(_safe_float(result.get("frame_count"), 1)))),
         ("处理耗时", f"{int(_safe_float(result.get('duration_ms')))} ms"),
-        ("模型调用", f"{int(_safe_float(result.get('model_calls')))} 次"),
+        (call_label, call_value),
     ]
     parts.append('<div class="meta">')
     for key, value in meta_bits:
         parts.append(f"<div>{_esc(key)}：{_esc(value)}</div>")
     parts.append("</div>")
+
+    # ---- 模型调用状态（UI4-18 / UX-05；只做显示层归一，不改报告数据）
+    traces = [t for t in (result.get("traces") or []) if isinstance(t, dict)]
+    display_traces = []
+    for trace in traces:
+        agent = str(trace.get("agent") or "")
+        has_llm_fields = ("llm_status" in trace) or ("llm_attempted" in trace)
+        has_failure_conflict = any(
+            isinstance(c, str) and "模型调用失败" in c for c in (trace.get("conflicts") or [])
+        )
+        if has_llm_fields or has_failure_conflict or agent == "风险分析 Agent":
+            display_traces.append(trace)
+    if display_traces:
+        parts.append("<h2>模型调用状态（与工作台同口径）</h2>")
+        parts.append(
+            '<table class="avoid"><thead><tr><th>Agent</th><th>模型调用状态</th>'
+            '<th>真实调用</th><th>来源</th></tr></thead><tbody>'
+        )
+        for trace in display_traces:
+            status_text = trace_llm_status_text(trace, mode) or "未记录（旧报告无该字段）"
+            attempted_text = trace_llm_attempted_label(trace, mode)
+            source = _text(trace.get("llm_status_source") or trace.get("llm_failure_source") or "—", 80)
+            parts.append(
+                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(
+                    _esc(_text(trace.get("agent") or "Agent", 60)),
+                    _esc(status_text),
+                    _esc(attempted_text),
+                    _esc(source or "—"),
+                )
+            )
+        parts.append("</tbody></table>")
+        for trace in display_traces:
+            conflicts = trace_display_conflicts(trace, mode)
+            if not conflicts:
+                continue
+            parts.append('<div class="note">')
+            parts.append(
+                f"<b>{_esc(_text(trace.get('agent') or 'Agent', 60))} · 冲突/说明（已按状态归一显示）：</b>"
+            )
+            for conflict in conflicts[:6]:
+                parts.append(f"<div>↳ {_esc(_text(conflict, 260))}</div>")
+            if len(conflicts) > 6:
+                parts.append(f"<div>…另有 {len(conflicts) - 6} 条</div>")
+            parts.append("</div>")
 
     # ---- 一、风险概览
     parts.append("<h2>一、风险概览</h2>")

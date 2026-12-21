@@ -27,7 +27,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from flask import Flask, jsonify, request, send_file, send_from_directory
+from flask import Flask, g, jsonify, request, send_file, send_from_directory
 
 PROJECT_ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 SRC_DIR = PROJECT_ROOT_DEFAULT / "src"
@@ -4175,6 +4175,9 @@ def create_app(project_root: Path | None = None) -> Flask:
         # 必须是（归一后的）原始文件名 stem —— 否则和标注 CSV 对不上，/api/compare 会把
         # 每个样本都算成"没有预测"，界面上显示 100% 漏报。
         out_dir = sessions_dir / f"{stamp}_{sample_id}"
+        # r896 UI1-02 final: retention must never touch the session/upload being produced
+        # by this request. Registration is per-request (g) and released on teardown.
+        _retention_mark_active((out_dir, upload_dir))
 
         if _ct01_run is not None:
             _CT01_BUDGET_LOCAL.run = _ct01_run
@@ -4611,10 +4614,12 @@ def create_app(project_root: Path | None = None) -> Flask:
                     continue
                 _code = str(_err.get("error") or "invalid")
                 # Only alert ids are safe/needed public detail; never leak filesystem paths.
+                _alert_detail_codes = ("alert_missing", "alert_digest_mismatch", "alert_unreferenced",
+                                       "alert_duplicate")
                 _detail = (str(_err.get("detail") or "")[:160]
-                           if _code in ("alert_missing", "alert_digest_mismatch") else "")
+                           if _code in _alert_detail_codes else "")
                 _safe_errors.append({"error": _code, "detail": _detail})
-                if _detail and _code in ("alert_missing", "alert_digest_mismatch"):
+                if _detail and _code in _alert_detail_codes:
                     _bad_alert_ids.add(_detail)
             _global_untrusted = (not alert_bindings.get("ok")) and not _bad_alert_ids
             _annotated_alerts: List[Any] = []
@@ -6133,6 +6138,10 @@ def create_app(project_root: Path | None = None) -> Flask:
                                   project_root=project_root)
             except Exception:  # noqa: BLE001 - 清理失败不影响偏好保存
                 pass
+        try:
+            _retention_after_preference_save(prefs)
+        except Exception:  # noqa: BLE001 - scheduler must never break preference save
+            logger.exception("retention scheduler preference hook failed")
         return jsonify({"ok": True, "prefs": prefs})
 
     @app.post("/api/preferences/reset")
@@ -6150,6 +6159,10 @@ def create_app(project_root: Path | None = None) -> Flask:
                               project_root=project_root)
         except Exception:  # noqa: BLE001
             pass
+        try:
+            _retention_after_preference_save(prefs)
+        except Exception:  # noqa: BLE001
+            logger.exception("retention scheduler preference hook failed")
         return jsonify({"ok": True, "prefs": prefs})
 
     # ---------------------------------------------------------------- r896 FB-09 反馈调优后端
@@ -7432,6 +7445,150 @@ def create_app(project_root: Path | None = None) -> Flask:
         except Exception as err:  # noqa: BLE001
             logger.exception("report pdf failed")
             return jsonify({"ok": False, "error": f"PDF 生成失败：{type(err).__name__}"}), 500
+
+    # ---------------------------------------------------------------- r896 UI1-02 自动 retention
+    _retention_module_cache: Dict[str, Any] = {}
+    _retention_active_lock = threading.Lock()
+    _retention_active_paths: set = set()
+
+    def _retention_module():
+        "Load scripts/retention_cleanup_r896.py without relying on scripts/ sys.path order."
+        if "mod" not in _retention_module_cache:
+            import importlib.util
+            path = PROJECT_ROOT_DEFAULT / "scripts" / "retention_cleanup_r896.py"
+            spec = importlib.util.spec_from_file_location("_retention_cleanup_r896", path)
+            if spec is None or spec.loader is None:
+                raise RuntimeError("retention_cleanup_r896 unavailable")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _retention_module_cache["mod"] = mod
+        return _retention_module_cache["mod"]
+
+    def _retention_mark_active(paths):
+        """Register the session/upload of the current analyze request until its teardown."""
+        try:
+            vals = {str(Path(p).resolve()) for p in paths}
+        except Exception:  # noqa: BLE001
+            return
+        with _retention_active_lock:
+            _retention_active_paths.update(vals)
+        try:
+            g._retention_active_paths = vals
+        except Exception:  # noqa: BLE001
+            pass
+
+    @app.teardown_request
+    def _retention_release_active(_exc=None):
+        vals = getattr(g, "_retention_active_paths", None) if g else None
+        if not vals:
+            return
+        with _retention_active_lock:
+            for p in vals:
+                _retention_active_paths.discard(p)
+
+    def _retention_prefs_snapshot() -> Dict[str, Any]:
+        try:
+            import preferences_r885 as prefs_mod
+            prefs, _warnings = prefs_mod.load_with_warnings(path=_r892_prefs_path)
+            return prefs if isinstance(prefs, dict) else {}
+        except Exception:  # noqa: BLE001 - 读不到偏好 = 不自动删
+            return {}
+
+    def _retention_interval_s() -> float:
+        try:
+            val = float(os.getenv("SAFETY_RETENTION_INTERVAL_S", "3600") or "3600")
+        except (TypeError, ValueError):
+            val = 3600.0
+        return max(0.05, min(val, 86400.0))
+
+    def _retention_execute(*, apply: bool, trigger: str) -> Dict[str, Any]:
+        prefs = _retention_prefs_snapshot()
+        try:
+            days = int(prefs.get("retention_days", 1))
+        except (TypeError, ValueError):
+            days = 1
+        with _retention_active_lock:
+            active = list(_retention_active_paths)
+        try:
+            return _retention_module().run(
+                project_root, days, apply=apply, active_paths=active, trigger=trigger
+            )
+        except Exception as err:  # noqa: BLE001 - background cleanup must not break analysis/API
+            logger.exception("retention cleanup failed")
+            return {"ok": False, "error": f"retention 执行失败：{type(err).__name__}",
+                    "trigger": str(trigger), "dry_run": not apply,
+                    "counts": {}, "deleted": {"sessions": 0, "uploads": 0, "files": 0, "bytes": 0},
+                    "protected": [], "skipped": [], "delete": {"sessions": [], "uploads": []},
+                    "errors": []}
+
+    _retention_runtime: Dict[str, Any] = {
+        "started": False, "thread": None, "stop": threading.Event(),
+        "wake": threading.Event(), "lock": threading.Lock(),
+    }
+
+    def _retention_loop():
+        while not _retention_runtime["stop"].is_set():
+            try:
+                if _retention_prefs_snapshot().get("retention_auto") is True:
+                    _retention_execute(apply=True, trigger="auto")
+            except Exception:  # noqa: BLE001 - daemon survives any single sweep failure
+                logger.exception("retention scheduler loop failed")
+            _retention_runtime["wake"].wait(_retention_interval_s())
+            _retention_runtime["wake"].clear()
+
+    def _retention_ensure_started():
+        if _retention_runtime["started"]:
+            return
+        with _retention_runtime["lock"]:
+            if _retention_runtime["started"]:
+                return
+            th = threading.Thread(target=_retention_loop, name="lab-safety-retention-r896",
+                                  daemon=True)
+            _retention_runtime["thread"] = th
+            _retention_runtime["started"] = True
+            th.start()
+
+    def _retention_after_preference_save(prefs: Any) -> None:
+        if isinstance(prefs, dict) and prefs.get("retention_auto") is True:
+            _retention_ensure_started()
+            _retention_runtime["wake"].set()
+
+    @app.get("/api/retention/status")
+    def api_retention_status():
+        prefs = _retention_prefs_snapshot()
+        try:
+            state = _retention_module().read_state(project_root)
+        except Exception:  # noqa: BLE001
+            state = {}
+        return jsonify({
+            "ok": True, "retention_auto": prefs.get("retention_auto") is True,
+            "retention_days": prefs.get("retention_days", 1),
+            "last_run": state.get("last_run") if isinstance(state, dict) else None,
+            "last_preview": state.get("last_preview") if isinstance(state, dict) else None,
+            "scheduler_started": bool(_retention_runtime.get("started")),
+        })
+
+    @app.post("/api/retention/preview")
+    def api_retention_preview():
+        # Dry-run is always safe and never deletes. It also works while retention_auto=false.
+        res = _retention_execute(apply=False, trigger="manual_preview")
+        return jsonify(res), (200 if res.get("ok") else 500)
+
+    @app.post("/api/retention/run")
+    def api_retention_run():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or data.get("confirm") is not True:
+            return jsonify({"ok": False,
+                            "error": "需要显式确认：请提交 JSON {\"confirm\": true} 后才会执行清理"}), 400
+        res = _retention_execute(apply=True, trigger="manual")
+        return jsonify(res), (200 if res.get("ok") else 500)
+
+    app.extensions["retention_r896"] = _retention_runtime
+    try:
+        if _retention_prefs_snapshot().get("retention_auto") is True:
+            _retention_ensure_started()
+    except Exception:  # noqa: BLE001 - scheduler startup must never block app creation
+        logger.exception("retention scheduler startup failed")
 
     @app.errorhandler(404)
     def not_found(_):

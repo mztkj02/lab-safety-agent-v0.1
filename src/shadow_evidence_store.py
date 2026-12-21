@@ -832,13 +832,14 @@ class ShadowEvidenceStore:
                 continue
             refs.setdefault(aid, []).append((e.get("index"), str(alert.get("record_digest") or "")))
         res["referenced_alerts"] = len(refs)
-        if not refs:
-            return res
         if alerts_path is None:
             root = self.project_root or (self.event_db.parent.parent if self.event_db else None)
             if root is None:
-                res["ok"] = False
-                res["errors"].append({"error": "alerts_path_unavailable"})
+                # No local alerts file can be inspected. Keep the old success for a legacy
+                # store with no event_db, but an explicit reference still needs a path.
+                if refs:
+                    res["ok"] = False
+                    res["errors"].append({"error": "alerts_path_unavailable"})
                 return res
             alerts_path = Path(root) / "reports" / "alerts_r884" / "alerts.jsonl"
         else:
@@ -846,12 +847,22 @@ class ShadowEvidenceStore:
         rows: dict[str, dict[str, Any]] = {}
         if alerts_path.exists():
             try:
-                for line in alerts_path.read_text(encoding="utf-8").splitlines():
+                for line_no, line in enumerate(alerts_path.read_text(encoding="utf-8").splitlines(), 1):
                     if not line.strip():
                         continue
                     row = json.loads(line)
-                    if isinstance(row, dict) and row.get("alert_id"):
-                        rows[str(row["alert_id"])] = row
+                    if not isinstance(row, dict) or not str(row.get("alert_id") or "").strip():
+                        res["ok"] = False
+                        res["errors"].append({"error": "alert_row_invalid", "detail": f"line:{line_no}"})
+                        continue
+                    aid = str(row["alert_id"]).strip()
+                    if aid in rows:
+                        # The alerts file is append-only; two rows with the same id would let
+                        # one forged copy ride on the other's ledger reference/digest.
+                        res["ok"] = False
+                        res["errors"].append({"error": "alert_duplicate", "detail": aid})
+                        continue
+                    rows[aid] = row
             except (OSError, ValueError, json.JSONDecodeError) as exc:
                 res["ok"] = False
                 res["errors"].append({"error": "alerts_read_failed", "detail": f"{type(exc).__name__}: {exc}"})
@@ -869,6 +880,13 @@ class ShadowEvidenceStore:
                 if actual not in expected:
                     res["ok"] = False
                     res["errors"].append({"error": "alert_digest_mismatch", "detail": aid})
+        # EA-11: reverse direction. Every alert row must be referenced by at least one
+        # analysis_run_r884 ledger record; a fresh forged row (or a preseeded file with
+        # no ledger at all) is never evidence and must not be reported as trusted.
+        for aid in rows:
+            if aid not in refs:
+                res["ok"] = False
+                res["errors"].append({"error": "alert_unreferenced", "detail": aid})
         return res
 
     def _plan_alert_rewind(self, removed: list[Mapping[str, Any]]) -> dict[str, Any]:

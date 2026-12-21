@@ -1513,23 +1513,26 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       </section>
       <section class="r892-card" id="prefsBox" aria-labelledby="prefsTitle">
         <h3 id="prefsTitle">偏好设置 · 实时花费 · 准确率自评</h3>
-        <p class="hint">保存后写入本机 <code>configs/ux_preferences.json</code>；除「保留天数」外，下一轮分析 / 评测生效（正在跑的 run 不追溯）。花费为 est. 估算，不是账单。</p>
+        <p class="hint">保存后写入本机 <code>configs/ux_preferences.json</code>；下一轮分析 / 评测生效（正在跑的 run 不追溯）。「保留天数」单独不会删任何东西，需同时开启下方“自动清理旧报告 / 上传（retention_auto）”或在下方预览后确认清理。花费为 est. 估算，不是账单。</p>
         <div class="r892-split">
           <div class="field"><label class="switch" for="prefHumanReview"><input id="prefHumanReview" type="checkbox" /> 人工复核开关（human_review_enabled）</label><p class="hint">关：需人审的线索降为 record_only（只记录、不入队、不告警、不自动升级 auto）。</p></div>
           <div class="field"><label class="switch" for="prefHighRiskImmediate"><input id="prefHighRiskImmediate" type="checkbox" /> 高风险立即告警（1 帧）</label><p class="hint">普通风险仍按防抖帧数。</p></div>
           <div class="field"><label for="prefDebounce">告警防抖帧数（1–10）</label><input id="prefDebounce" type="number" min="1" max="10" /></div>
           <div class="field"><label for="prefWorkers">workers 默认（1–32）</label><input id="prefWorkers" type="number" min="1" max="32" /></div>
           <div class="field"><label for="prefMaxCost">单次花费上限 USD（0–100，est.）</label><input id="prefMaxCost" type="number" min="0" max="100" step="0.01" /></div>
-          <div class="field"><label for="prefRetention">保留天数（1–365）</label><input id="prefRetention" type="number" min="1" max="365" /><p class="hint" style="margin:4px 0 0;">仅作为清理脚本的参数；系统不会自动删除，需在项目根目录手动运行清理脚本（默认只演练）。</p></div>
+          <div class="field"><label for="prefRetention">保留天数（1–365）</label><input id="prefRetention" type="number" min="1" max="365" /><p class="hint" style="margin:4px 0 0;">只有开启“自动清理旧报告 / 上传”后，服务端才会在启动时和周期清理超过这个天数且未被引用的旧 sessions 与对应 uploads。</p></div>
+          <div class="field"><label class="switch" for="prefRetentionAuto"><input id="prefRetentionAuto" type="checkbox" /> 自动清理旧报告 / 上传（retention_auto，默认关闭）</label><p class="hint">开启后服务端 daemon 在启动时与周期清理；不阻塞分析。被 events / ledger / 当前 run 引用、git 跟踪、未知目录、日志与配置永不删。</p></div>
         </div>
         <details class="cleanup-box" id="cleanupBox" style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;">
-          <summary style="font-weight:600;cursor:pointer;">清理旧分析记录 / 上传原图（手动，默认只演练）</summary>
-          <p class="hint">「保留天数」只是清理脚本的参数，系统不会自动删除。本页没有接后端删除 API，请按下面步骤在项目根目录终端手动清理：</p>
-          <p class="hint" style="margin:4px 0 2px;">① 先保存上面的「保留天数」；② 复制并运行预览命令（默认 dry-run，只列清单不删）；③ 确认清单后再运行执行命令。</p>
-          <pre class="cleanup-cmd" id="cleanupPreviewCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py</pre>
-          <pre class="cleanup-cmd" id="cleanupApplyCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py --apply</pre>
-          <div class="r892-row"><button type="button" class="secondary" id="copyCleanupPreview">复制预览命令</button><button type="button" class="secondary" id="copyCleanupApply">复制执行命令（真删）</button><span class="hint" id="cleanupCopyMsg" aria-live="polite"></span></div>
-          <p class="hint">这不是在本页执行删除：脚本先按白名单检查，再按 <code>--apply</code> 真删；不运行就什么都不会删。</p>
+          <summary style="font-weight:600;cursor:pointer;">自动 retention / 清理旧分析记录与上传原图（先预览，后确认）</summary>
+          <p class="hint">默认关闭；不点确认不会删。本页按钮接真实服务端 API：预览只列清单（dry-run，不删任何东西），执行需要显式确认。仅清理超过「保留天数」、带 <code>*_report.json</code> 的旧 sessions 与对应无引用 uploads；被 events / ledger / 当前 run 引用、git 跟踪、未知目录与日志/配置绝不自动删除。</p>
+          <div class="r892-row"><button type="button" class="secondary" id="retentionPreviewBtn">预览可清理项（不删除）</button><button type="button" class="secondary" id="retentionApplyBtn" disabled>确认清理…</button><span class="hint" id="retentionMsg" aria-live="polite"></span></div>
+          <pre class="cleanup-cmd" id="retentionSummary">尚未预览。</pre>
+          <p class="hint" id="retentionLast">上次清理：—</p>
+          <details><summary style="cursor:pointer;">旧版命令行（可选，等效命令）</summary>
+            <pre class="cleanup-cmd" id="cleanupPreviewCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py</pre>
+            <pre class="cleanup-cmd" id="cleanupApplyCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py --apply</pre>
+          </details>
         </details>
         <label class="switch" for="prefAccuracyOptin"><input id="prefAccuracyOptin" type="checkbox" /> 用我的复核反馈在本机估算这套配置的准确率</label>
         <p class="hint">只在本机计算，不上传云端；默认关闭；不开启时不会读取本地复核记录。</p>
@@ -1619,7 +1622,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
     </div>
 
     <div class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records" aria-hidden="true" tabindex="-1" hidden>
-      <p class="hint">来自本地 <code>reports/sessions</code> 的历史分析（按时间倒序）。点「打开」回到结果页查看；「下载 PDF」用本机 Edge 生成一页纸报告（需要本机安装 Edge；失败会给出原因）。<b>保留天数不会自动执行</b>：请在项目根目录手动运行 <code>scripts/cleanup_by_prefs_r885.py</code>（默认只演练，<code>--apply</code> 才真删）。 <button type="button" class="text-btn" id="recordsCleanupCopy">复制预览命令</button><span class="hint" id="recordsCleanupMsg" aria-live="polite"></span></p>
+      <p class="hint">来自本地 <code>reports/sessions</code> 的历史分析（按时间倒序）。点「打开」回到结果页查看；「下载 PDF」用本机 Edge 生成一页纸报告（需要本机安装 Edge；失败会给出原因）。保留天数默认不会自动删：到「偏好设置」开启 <b>retention_auto</b> 后由服务端启动时/周期清理（默认关闭），也可在那里预览并显式确认清理。 <button type="button" class="text-btn" id="recordsOpenCleanup">到偏好设置清理</button></p>
       <div class="r892-row"><button type="button" class="secondary" id="recordsRefresh">刷新记录</button><span class="hint" id="recordsMsg" aria-live="polite"></span></div>
       <div id="recordsList" class="records-list"><p class="r892-empty">正在读取分析记录…</p></div>
     </div>
@@ -5386,6 +5389,7 @@ async function loadPreferences() {
     const data = await api('/api/preferences');
     r892.prefs = data.prefs || {};
     fillPreferences(r892.prefs);
+    loadRetentionStatus();
     if ((data.warnings || []).length) r892SetMsg('prefMsg', `<span class="r892-badge warn">${data.warnings.map(esc).join('；')}</span>`);
   } catch (err) { $('prefMsg').textContent = '读取偏好失败：' + err.message; }
   loadAccuracyEstimate(false);
@@ -5397,6 +5401,7 @@ function fillPreferences(p) {
   $('prefWorkers').value = p.workers_default ?? 8;
   $('prefMaxCost').value = p.max_cost_usd_per_execution ?? 0.5;
   $('prefRetention').value = p.retention_days ?? 1;
+  $('prefRetentionAuto').checked = p.retention_auto === true;
   $('prefAccuracyOptin').checked = p.accuracy_optin === true;
   $('prefFeedbackTuning').checked = p.feedback_tuning_optin === true;
   syncFeedbackTuningState(p.feedback_tuning_optin === true, state.live);
@@ -5409,6 +5414,7 @@ function r892ReadPrefs() {
     workers_default: Number($('prefWorkers').value),
     max_cost_usd_per_execution: Number($('prefMaxCost').value),
     retention_days: Number($('prefRetention').value),
+    retention_auto: $('prefRetentionAuto').checked,
     accuracy_optin: $('prefAccuracyOptin').checked,
     feedback_tuning_optin: $('prefFeedbackTuning').checked,
   };
@@ -5422,6 +5428,7 @@ async function savePreferences() {
     r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
     loadAccuracyEstimate(false);
     loadCostSummary();
+    loadRetentionStatus();
   } catch (err) {
     r892SetMsg('prefMsg', `<span class="r892-badge err">保存失败：${esc(err.message)}</span>`);
   }
@@ -5435,6 +5442,7 @@ async function resetPreferences() {
     r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
     loadAccuracyEstimate(false);
     loadCostSummary();
+    loadRetentionStatus();
   } catch (err) { r892SetMsg('prefMsg', `<span class="r892-badge err">恢复失败：${esc(err.message)}</span>`); }
 }
 /* FB-09 本地反馈校准（非验收）：独立 opt-in；预览只读、草案仅待确认。 */
@@ -6470,12 +6478,86 @@ function bindR892() {
   on('streamStartBtn', 'click', streamStart);
   on('streamStopBtn', 'click', streamStop);
   on('recordsRefresh', 'click', loadAnalysisRecords);
-  on('copyCleanupPreview', 'click', () => copyCleanupCommand(true, 'cleanupCopyMsg'));
-  on('copyCleanupApply', 'click', () => copyCleanupCommand(false, 'cleanupCopyMsg'));
-  on('recordsCleanupCopy', 'click', () => copyCleanupCommand(true, 'recordsCleanupMsg'));
+  on('retentionPreviewBtn', 'click', previewRetention);
+  on('retentionApplyBtn', 'click', applyRetention);
+  on('recordsOpenCleanup', 'click', () => {
+    const box = $('cleanupBox'); if (box) box.open = true;
+    const pref = $('prefsBox'); if (pref && pref.scrollIntoView) pref.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
   on('dlPdf', 'click', downloadCurrentPdf);
   const pb = $('profilesBox'); if (pb) { pb.addEventListener('click', onProfilesClick); pb.addEventListener('change', onProfilesChange); }
   const rl = $('recordsList'); if (rl) rl.addEventListener('click', onRecordsClick);
+}
+
+function retentionBrief(r) {
+  if (!r) return '尚无清理结果。';
+  const c = r.counts || {};
+  if (r.ok === false) {
+    return '清理未执行：' + (r.error || ((r.errors || [])[0] || {}).error || '未知错误');
+  }
+  if (r.dry_run) {
+    return `预览（未删除）：将清理 ${c.sessions_to_delete || 0} 个旧报告目录、${c.uploads_to_delete || 0} 个上传目录（${c.files_to_delete || 0} 个文件，${c.bytes_to_delete || 0} 字节）；受保护 ${c.protected || 0}，跳过 ${c.skipped || 0}。`;
+  }
+  const d = r.deleted || {};
+  return `已清理 ${d.sessions || 0} 个旧报告目录、${d.uploads || 0} 个上传目录（${d.files || 0} 个文件，${d.bytes || 0} 字节）；受保护 ${c.protected || 0}，跳过 ${c.skipped || 0}。`;
+}
+function retentionLastText(st) {
+  const l = st && st.last_run;
+  if (!l) return '上次清理：尚未运行。';
+  const d = l.deleted || {};
+  return `上次清理：${l.at || '—'} · ${l.ok ? '成功' : '有错误'} · 删除 ${d.sessions || 0} 个报告目录 / ${d.uploads || 0} 个上传目录`;
+}
+async function loadRetentionStatus() {
+  if (!state.live || !$('retentionLast')) return null;
+  try {
+    const st = await api('/api/retention/status');
+    $('retentionLast').textContent = retentionLastText(st);
+    $('prefRetentionAuto').checked = st.retention_auto === true;
+    return st;
+  } catch (err) {
+    $('retentionLast').textContent = '读取 retention 状态失败：' + err.message;
+    return null;
+  }
+}
+function setRetentionPreview(r) {
+  state.retentionPreview = r;
+  $('retentionSummary').textContent = retentionBrief(r);
+  const c = (r && r.counts) || {};
+  const n = (c.sessions_to_delete || 0) + (c.uploads_to_delete || 0);
+  $('retentionApplyBtn').disabled = !(r && r.ok !== false && r.dry_run !== false && n > 0);
+}
+async function previewRetention() {
+  $('retentionMsg').textContent = '预览中…';
+  try {
+    const r = await r892Json('/api/retention/preview', 'POST', {});
+    setRetentionPreview(r);
+    $('retentionMsg').textContent = r.ok === false ? '预览失败，未执行清理。' : '预览完成，未删除任何东西。';
+  } catch (err) {
+    state.retentionPreview = null;
+    $('retentionApplyBtn').disabled = true;
+    $('retentionMsg').textContent = '预览失败：' + err.message;
+  }
+}
+async function applyRetention() {
+  const r = state.retentionPreview;
+  if (!r || r.ok === false || r.dry_run === false) {
+    $('retentionMsg').textContent = '请先预览并确认可清理项。';
+    return;
+  }
+  const c = r.counts || {};
+  const n = (c.sessions_to_delete || 0) + (c.uploads_to_delete || 0);
+  if (!n) { $('retentionMsg').textContent = '没有可清理项。'; return; }
+  if (!confirm(`确认删除 ${c.sessions_to_delete || 0} 个旧报告目录与 ${c.uploads_to_delete || 0} 个上传目录？此操作不可恢复；被引用的项目已保护。`)) return;
+  $('retentionMsg').textContent = '清理中…';
+  try {
+    const out = await r892Json('/api/retention/run', 'POST', {confirm: true});
+    setRetentionPreview(out);
+    $('retentionMsg').textContent = out.ok === false ? '清理有错误：' + (out.error || ((out.errors || [])[0] || {}).error || '未知错误') : '清理完成。';
+    await loadRetentionStatus();
+    if (typeof loadAnalysisRecords === 'function') loadAnalysisRecords();
+  } catch (err) {
+    $('retentionMsg').textContent = '清理失败：' + err.message;
+  }
 }
 
 function cleanupCommand(dryRun) {

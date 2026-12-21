@@ -75,6 +75,8 @@ DEFAULTS: dict[str, Any] = {
     "workers_default": 8,
     "max_cost_usd_per_execution": 0.5,
     "retention_days": 1,
+    # r896 UI1-02 final: default OFF; opt-in switch for the server-side retention scheduler.
+    "retention_auto": False,
     "notify_webhook": "",
     "notify_enabled": False,
     "model_policy": "auto",
@@ -86,7 +88,7 @@ DEFAULTS: dict[str, Any] = {
 PREF_KEYS: tuple[str, ...] = tuple(DEFAULTS)
 
 _BOOL_KEYS = ("human_review_enabled", "high_risk_immediate", "notify_enabled", "accuracy_optin",
-              "feedback_tuning_optin")
+              "feedback_tuning_optin", "retention_auto")
 _INT_RANGES: dict[str, tuple[int, int]] = {
     "alert_debounce_frames": (1, 10),
     "workers_default": (1, 32),

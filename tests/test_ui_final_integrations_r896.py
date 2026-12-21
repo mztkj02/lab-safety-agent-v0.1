@@ -228,5 +228,6 @@ global.humanErrorHtml = (e) => String(e && e.message || e);
 
 def test_ui1_02_retention_note_is_not_clear_key():
     # UI1-02 original is retention_days/manual cleanup; do not silently conflate with credential endpoint.
-    assert "保留天数" in HTML and "仅作为清理脚本的参数；系统不会自动删除" in HTML
+    assert "保留天数" in HTML and "retention_auto" in HTML and "自动清理旧报告 / 上传" in HTML
+    assert "仅作为清理脚本的参数；系统不会自动删除" not in HTML
     assert "清除已保存的 API Key" in HTML

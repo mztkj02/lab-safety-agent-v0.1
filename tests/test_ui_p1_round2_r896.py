@@ -110,37 +110,32 @@ assert.equal(ppeExemptionMarkdown({summary:{}, ppe_exempted_findings:[]}), '');
 
 
 # --------------------------------------------------------------------------- UI1-02
-def test_retention_copy_is_honest_and_has_manual_cleanup_entry():
-    assert "不会自动" in HTML or "需手动" in HTML
-    assert "仅作为清理脚本的参数" in HTML
-    assert "默认只演练" in HTML
-    assert "；下一轮分析 / 评测生效（正在跑的 run 不追溯）。花费为 est. 估算，不是账单" not in HTML, "旧的全量生效文案会误导保留天数"
-    assert "除「保留天数」外" in HTML
-    for eid in ("cleanupBox", "copyCleanupPreview", "copyCleanupApply", "cleanupPreviewCmd",
-                "cleanupApplyCmd", "recordsCleanupCopy", "recordsCleanupMsg"):
+def test_retention_auto_ui_has_real_cleanup_controls():
+    assert "prefRetentionAuto" in HTML and "retention_auto" in HTML
+    assert "自动清理旧报告 / 上传" in HTML
+    for eid in ("cleanupBox", "retentionPreviewBtn", "retentionApplyBtn",
+                "retentionSummary", "retentionMsg", "retentionLast", "recordsOpenCleanup"):
         assert f'id="{eid}"' in HTML, eid
-    # 记录页与偏好设置两处都明确：不会自动删；入口只是复制命令，不是假删除按钮。
-    assert "系统不会自动删除" in HTML
-    assert "在项目根目录" in HTML
-    assert "cleanup_by_prefs_r885.py" in HTML
-    assert "不是在本页执行删除" in HTML or "不代表可在网页里删除" in HTML
+    # No stale "manual only / no backend API" wording.
+    assert "系统不会自动删除" not in HTML
+    assert "仅作为清理脚本的参数" not in HTML
+    assert "本页没有接后端删除 API" not in HTML
+    assert "默认关闭" in HTML
 
 
-def test_cleanup_command_copy_helper_and_button_bindings(tmp_path):
-    assert "copyCleanupCommand" in _fn("bindR892")
-    script = _PRELUDE + _fn("cleanupCommand") + _fn("copyCleanupCommand") + r"""
-assert.equal(cleanupCommand(true), '.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py');
-assert.equal(cleanupCommand(false), '.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py --apply');
-let copied = null;
-Object.defineProperty(global, 'navigator', {value: {clipboard:{writeText: async (s) => { copied = s; }}}, configurable: true});
-(async () => {
-  await copyCleanupCommand(true, 'cleanupCopyMsg');
-  assert.equal(copied, cleanupCommand(true));
-  assert.match($('cleanupCopyMsg').textContent, /已复制/);
-  await copyCleanupCommand(false, 'cleanupCopyMsg');
-  assert.equal(copied, cleanupCommand(false));
-  assert.match($('cleanupCopyMsg').textContent, /已复制/);
-})();
+def test_retention_buttons_are_bound_to_real_api_helpers(tmp_path):
+    bind = _fn("bindR892")
+    for marker in ("retentionPreviewBtn", "retentionApplyBtn", "previewRetention", "applyRetention"):
+        assert marker in bind, marker
+    assert "/api/retention/preview" in HTML and "/api/retention/run" in HTML
+    assert "/api/retention/status" in HTML
+    script = _PRELUDE + _fn("retentionBrief") + _fn("retentionLastText") + r"""
+assert.match(retentionBrief({ok:true,dry_run:true,counts:{sessions_to_delete:1,uploads_to_delete:1,files_to_delete:2,bytes_to_delete:99,protected:3,skipped:4}}), /将清理 1 个旧报告目录、1 个上传目录/);
+assert.match(retentionBrief({ok:true,dry_run:true,counts:{sessions_to_delete:1,uploads_to_delete:1}}), /预览（未删除）/);
+assert.match(retentionBrief({ok:false,error:'nope'}), /清理未执行：nope/);
+assert.match(retentionBrief({ok:true,dry_run:false,deleted:{sessions:1,uploads:0,files:2,bytes:99},counts:{protected:0,skipped:0}}), /已清理 1 个旧报告目录/);
+assert.match(retentionLastText({last_run:{at:'2026-12-22T07:00:00+08:00',ok:true,deleted:{sessions:1,uploads:1}}}), /删除 1 个报告目录 \/ 1 个上传目录/);
+assert.match(retentionLastText({}), /尚未运行/);
 """
     _run_node(tmp_path, script)
 
