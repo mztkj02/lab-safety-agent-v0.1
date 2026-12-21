@@ -172,7 +172,10 @@ def test_profiles_crud_never_echoes_key_and_persists(project, client):
 
     # Key 只落本机 llm_profiles.json；旧 llm_config.json 不得被写入 Key。
     profiles_file = project / "configs" / "llm_profiles.json"
-    assert secret in profiles_file.read_text(encoding="utf-8")
+    profiles_text = profiles_file.read_text(encoding="utf-8")
+    assert secret not in profiles_text  # DPAPI 密文落盘，不是明文
+    stored_row = next(p for p in json.loads(profiles_text)["profiles"] if p["id"] == pid)
+    assert stored_row["api_key"] and stored_row["api_key"] != secret
     assert secret not in (project / "configs" / "llm_config.json").read_text(encoding="utf-8")
 
     # PATCH tasks：只留统筹 → 仍启用；三项全 false → 停用 + 警告。

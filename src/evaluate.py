@@ -663,13 +663,25 @@ def main() -> None:
     parser.add_argument("--out-md", default=None, help="把对比表写入 Markdown")
     args = parser.parse_args()
 
+    if args.names is not None:
+        names = [name.strip() for name in args.names.split(",")]
+        if len(names) != len(args.reports):
+            parser.error("--names 的数量必须与 --reports 相同")
+        if any(not name for name in names):
+            parser.error("--names 中不能有空名称")
+        if len(set(names)) != len(names):
+            parser.error("--names 不能有重复名称（会覆盖 out-json 中的结果）")
+    else:
+        names = [Path(report).name for report in args.reports]
+        if len(set(names)) != len(names):
+            parser.error("多个 --reports 目录同名，请用 --names 指定唯一实验组名称")
+
     labels = load_labels(Path(args.labels))
-    names = args.names.split(",") if args.names else None
 
     runs: List[Tuple[str, Path, Dict[str, Any]]] = []
     for idx, reports in enumerate(args.reports):
         reports_dir = Path(reports)
-        name = names[idx] if names and idx < len(names) else reports_dir.name
+        name = names[idx]
         predictions = load_predictions(reports_dir)
         runs.append((name, reports_dir, evaluate_run(labels, predictions, load_costs(reports_dir))))
 

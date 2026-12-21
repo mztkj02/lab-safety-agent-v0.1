@@ -230,7 +230,11 @@ def apply_rule_reentry(base_finding: Any, base_facts: Any, facts_patch: Any, *,
     new.rule_status, new.rule_id = cand["status"], rid
     new.evidence, new.uncertainty = str(row.get("evidence") or ""), str(row.get("uncertainty") or "")
     new.recommendation = str(row.get("recommendation") or new.recommendation or "")
-    new.location = str(row.get("location") or new.location or "unknown")
+    candidate_location = str(row.get("location") or "").strip()
+    if candidate_location and candidate_location.casefold() not in {"unknown", "未知"}:
+        new.location = candidate_location
+    elif not str(new.location or "").strip():
+        new.location = candidate_location or "unknown"
     new.source_image = new.source_image or str(row.get("source_image") or "")
     if isinstance(row.get("needs_human_review"), bool): new.needs_human_review = row["needs_human_review"]
     elif cand["status"] == "confirmed": new.needs_human_review = False

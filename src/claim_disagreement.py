@@ -6,6 +6,7 @@ uncertain / needs_human_review with a priority; one-sided claims are NOT confirm
 """
 import copy
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from urllib.parse import urlparse
 
 FEATURE_ENABLED = False  # pipeline integration stays off in this prototype
 
@@ -198,12 +199,32 @@ def from_facts_v2(payload_a: Any, payload_b: Any, *,
     return _compare_slot_maps(_facts_slots(copy.deepcopy(payload_a), c),
                               _facts_slots(copy.deepcopy(payload_b), c), [], c)
 
-_IDENTITY_AXES = (("provider", "provider"), ("host", "host"), ("base_url", "host"),
-                  ("family", "family"), ("model_family", "family"),
-                  ("credential", "credential"), ("credential_ref", "credential"))
+_IDENTITY_AXES = {
+    "provider": ("provider",),
+    "host": ("host", "endpoint_host", "base_url"),
+    "family": ("family", "model_family"),
+    "credential": ("credential", "credential_ref"),
+}
+
+
+def _identity_values(meta: Mapping[str, Any], axis: str) -> set[str]:
+    values: set[str] = set()
+    for field in _IDENTITY_AXES[axis]:
+        raw = meta.get(field)
+        if raw is None:
+            continue
+        value = str(raw).strip().casefold().rstrip(".")
+        if not value:
+            continue
+        if axis == "host":
+            candidate = value if "://" in value else "//" + value
+            value = str(urlparse(candidate).hostname or "").strip().casefold().rstrip(".")
+        if value:
+            values.add(value)
+    return values
 
 def independence_note(meta_a: Any, meta_b: Any, *, use_model_roles: bool = False) -> Dict[str, Any]:
-    """Coarse check: a shared identity factor => divergence is NOT independent evidence.
+    """Fail-closed check: a shared factor or missing metadata => NOT independent evidence.
     use_model_roles=True delegates to model_roles.assess_independence (lazy, optional)."""
     if use_model_roles and isinstance(meta_a, Mapping) and isinstance(meta_b, Mapping):
         try:
@@ -211,25 +232,41 @@ def independence_note(meta_a: Any, meta_b: Any, *, use_model_roles: bool = False
             return assess_independence(meta_a, meta_b)
         except Exception:
             pass
+    if not isinstance(meta_a, Mapping) or not isinstance(meta_b, Mapping):
+        return {"independent": False, "shared_factors": [],
+                "missing_factors": sorted(_IDENTITY_AXES),
+                "note": "metadata missing: cannot establish independence; NOT independent uncertainty evidence"}
     shared: List[str] = []
-    if isinstance(meta_a, Mapping) and isinstance(meta_b, Mapping):
-        seen = set()
-        for raw_key, axis in _IDENTITY_AXES:
-            if axis in seen:
-                continue
-            va = str(meta_a.get(raw_key) or "").strip().lower()
-            vb = str(meta_b.get(raw_key) or "").strip().lower()
-            if va and vb and va == vb:
-                shared.append(axis)
-                seen.add(axis)
-    independent = bool(meta_a and meta_b) and not shared
+    missing: List[str] = []
+    for axis in _IDENTITY_AXES:
+        va = _identity_values(meta_a, axis)
+        vb = _identity_values(meta_b, axis)
+        if not va or not vb:
+            missing.append(axis)
+        elif va & vb:
+            shared.append(axis)
+    independent = not shared and not missing
+    if independent:
+        note = "divergence is uncertainty evidence"
+    elif shared:
+        note = ("same provider/host/family/credential: divergence is correlated, "
+                "NOT independent uncertainty evidence")
+    else:
+        note = ("metadata missing for " + ",".join(missing) +
+                ": cannot establish independence; NOT independent uncertainty evidence")
     return {"independent": independent, "shared_factors": sorted(shared),
-            "note": ("divergence is uncertainty evidence" if independent else
-                     "same provider/host/family/credential: divergence is correlated, "
-                     "NOT independent uncertainty evidence")}
+            "missing_factors": sorted(missing), "note": note}
 
 def pipeline_gate(cfg: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """The only pipeline-facing helper: stays off unless explicitly enabled."""
-    enabled = bool(_merge_cfg(cfg)["enabled"])
+    raw = _merge_cfg(cfg)["enabled"]
+    if isinstance(raw, bool):
+        enabled = raw
+    elif isinstance(raw, (int, float)):
+        enabled = raw == 1
+    elif isinstance(raw, str):
+        enabled = raw.strip().lower() in {"1", "true", "on", "yes"}
+    else:
+        enabled = False
     return {"enabled": enabled, "action": "compare" if enabled else "skip",
             "reason": "A4 prototype off by default; divergence -> human review, never voting"}

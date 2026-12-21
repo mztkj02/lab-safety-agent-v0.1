@@ -1,8 +1,10 @@
 """Exact-geometry enrichment for findings from existing structured facts.
 
 No guessing: only match an existing instance id to a real numeric bbox already in
-``facts.items`` (or, for future producers, ppe_checks/spills/obstructions by id).
-Does not infer geometry from free-text location strings or filenames.
+``facts.items`` or in ppe_checks / spills / obstructions (by instance_id / id /
+item_id / person_id).  A duplicated id with conflicting boxes is treated as
+ambiguous and left unresolved.  Does not infer geometry from free-text location
+strings or filenames.
 """
 from __future__ import annotations
 
@@ -54,14 +56,23 @@ def enrich_findings_from_facts(findings: Iterable[Any], facts: Mapping[str, Any]
     ``provenance`` entries record source object id/name/box hashless fields.
     """
     facts = facts if isinstance(facts, Mapping) else {}
-    items = facts.get("items") if isinstance(facts.get("items"), list) else []
-    by_key: Dict[str, Mapping[str, Any]] = {}
-    for row in items:
-        if not isinstance(row, Mapping):
+    # W3-MISC-12：除 items 外，也索引 ppe_checks / spills / obstructions（按 id 精确匹配）。
+    # W3-MISC-14：同一 id 保留全部候选行，框冲突时判歧义（不猜第一条）。
+    by_key: Dict[str, List[Mapping[str, Any]]] = {}
+    for source_name in ("items", "ppe_checks", "spills", "obstructions"):
+        rows = facts.get(source_name)
+        if not isinstance(rows, list):
             continue
-        for key in ("instance_id", "id"):
-            if row.get(key) not in (None, ""):
-                by_key.setdefault(str(row[key]), row)
+        for row in rows:
+            if not isinstance(row, Mapping):
+                continue
+            keys = {
+                str(row.get(field))
+                for field in ("instance_id", "id", "item_id", "person_id")
+                if row.get(field) not in (None, "")
+            }
+            for key in keys:
+                by_key.setdefault(key, []).append(row)
 
     out: List[Dict[str, Any]] = []
     provenance: List[Dict[str, Any]] = []
@@ -73,11 +84,26 @@ def enrich_findings_from_facts(findings: Iterable[Any], facts: Mapping[str, Any]
             out.append(f)
             continue
         inst = str(f.get("instance_id") or "")
-        item = by_key.get(inst) if inst else None
-        box = _first_box(item) if isinstance(item, Mapping) else None
-        if box is not None:
+        candidates = by_key.get(inst) if inst else None
+        box = None
+        item = None
+        ambiguous = False
+        for candidate in candidates or ():
+            candidate_box = _first_box(candidate)
+            if candidate_box is None:
+                continue
+            if box is None:
+                box, item = candidate_box, candidate
+            elif list(box) != list(candidate_box):
+                ambiguous = True
+                break
+        if ambiguous:
+            unresolved += 1
+        elif box is not None and item is not None:
             f["bbox"] = box
-            f.setdefault("bbox_xyxy", list(box))
+            # W3-MISC-11：已有的空/非法 bbox_xyxy 必须被覆盖，不能 setdefault 留旧值。
+            if not valid_bbox(f.get("bbox_xyxy")):
+                f["bbox_xyxy"] = list(box)
             f["geometry_source"] = SOURCE
             enriched += 1
             provenance.append({

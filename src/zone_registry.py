@@ -19,10 +19,25 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple, Uni
 UNKNOWN_ZONE_ID = "unknown"
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "zones.json"
 _ZONE_ID_RE = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*\Z")
+#: 英文否定词带边界；中文多字否定词在「匹配到的区域词」之前一小段里才算数（W3-MISC-05）。
 _NEGATIVE_RE = re.compile(
     r"(?<![a-z0-9])(?:other|different|outside|not|except|excluding|another|non)(?![a-z0-9])"
-    r"|非|不是|并非|不在|没有|未在|除了|除外|其他|别的|不同|另一个|另外一个|无"
+    r"|不是|并非|不在|未在|除了|除外|其他|别的|不同|另一个|另外一个|没在"
 )
+#: 单字/短词否定（无/非/没有）只在紧邻区域提及之前才算：
+#: 「通风橱1，无异常」「非常靠近实验台2」不能因为一个无/非字就被打成 unknown。
+_NEGATIVE_TAIL_RE = re.compile(r"(?:没有在|没有|没在|无|非)\s*$")
+_NEGATION_WINDOW = 16
+
+
+def _negated_before(text: str, start: int) -> bool:
+    """start 之前的同一小句里是否在否定这个区域提及（W3-MISC-05）。"""
+    window = text[max(0, start - _NEGATION_WINDOW):start]
+    for separator in "，,。.;；!！?？\n":
+        window = window.rsplit(separator, 1)[-1]
+    if _NEGATIVE_RE.search(window):
+        return True
+    return bool(_NEGATIVE_TAIL_RE.search(window))
 _UNKNOWN_RE = re.compile(
     r"(?:^|\s)(?:unknown|none|null|n/?a|unregistered|不确定|未知|无法确定|无区域)(?:\s|$)",
     re.IGNORECASE,
@@ -36,14 +51,24 @@ _CHINESE_NUMBER_RE = re.compile(r"([零〇一二三四五六七八九十]+)号")
 _CHINESE_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
 
+_CHINESE_DIGIT_CHARS = "零〇一二三四五六七八九"
+
+
 def _chinese_number(value: str) -> str:
-    if "十" not in value:
-        return "".join(str(_CHINESE_DIGITS[char]) for char in value)
-    tens, ones = value.split("十", 1)
-    number = (_CHINESE_DIGITS.get(tens, 1) if tens else 1) * 10
-    if ones:
-        number += _CHINESE_DIGITS[ones]
-    return str(number)
+    """把规范中文数字转成阿拉伯数字；不规范（如「十十」）原样返回，不能崩（W3-MISC-06）。"""
+    if any(char not in _CHINESE_DIGIT_CHARS for char in value.replace("十", "")):
+        return value
+    if "十" in value:
+        if value.count("十") != 1:
+            return value
+        tens, ones = value.split("十", 1)
+        if len(tens) > 1 or len(ones) > 1:
+            return value
+        number = (_CHINESE_DIGITS[tens] if tens else 1) * 10
+        if ones:
+            number += _CHINESE_DIGITS[ones]
+        return str(number)
+    return "".join(str(_CHINESE_DIGITS[char]) for char in value)
 
 
 def _prepare_text(value: Any) -> str:
@@ -193,16 +218,19 @@ class ZoneRegistry:
 
     def normalize_location(self, text: Any) -> Tuple[str, float]:
         prepared = _prepare_text(text)
-        if (not prepared or _UNKNOWN_RE.search(prepared)
-                or _UNKNOWN_CJK_RE.search(prepared) or _NEGATIVE_RE.search(prepared)):
+        if not prepared or _UNKNOWN_RE.search(prepared) or _UNKNOWN_CJK_RE.search(prepared):
             return UNKNOWN_ZONE_ID, 0.0
         compact = _compact(prepared)
+        # W3-MISC-07：id/name/alias 三个索引先取并集再判歧义，不能按顺序短路。
+        exact: Dict[str, float] = {}
         for index, confidence in ((self._ids, 1.0), (self._names, 0.98), (self._aliases, 0.95)):
-            matches = index.get(compact, set())
-            if len(matches) == 1:
-                return next(iter(matches)), confidence
-            if len(matches) > 1:
-                return UNKNOWN_ZONE_ID, 0.0
+            for zone_id in index.get(compact, set()):
+                exact[zone_id] = max(exact.get(zone_id, 0.0), confidence)
+        if len(exact) == 1:
+            zone_id, confidence = next(iter(exact.items()))
+            return zone_id, confidence
+        if len(exact) > 1:
+            return UNKNOWN_ZONE_ID, 0.0
 
         matches: List[Tuple[int, int, str]] = []
         numbered_text = _has_number(prepared)
@@ -217,6 +245,9 @@ class ZoneRegistry:
                 suffix = r"(?![a-z0-9])" if end_char.isascii() and end_char.isalnum() else ""
                 pattern = re.compile(prefix + re.escape(alias_text) + suffix)
                 for match in pattern.finditer(prepared):
+                    # W3-MISC-05：否定只在它紧邻这个区域提及之前时才算，不能全句扫一个「无/非」。
+                    if _negated_before(prepared, match.start()):
+                        continue
                     matches.append((match.start(), match.end(), zone.zone_id))
         span_ids: Dict[Tuple[int, int], Set[str]] = {}
         for start, end, zone_id in matches:

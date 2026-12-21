@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from llm import BaseLLM
 from models import AgentTrace, RiskFinding
 from risk_registry import visual_risk_types
-from risk_rules import arbitrate_findings, evaluate_risk, normalize_item_rows
+from risk_rules import evaluate_risk, normalize_item_rows
 from toolkit import ToolRegistry
 from tools import CaseMemory, SafetyRuleRetriever
 
@@ -917,7 +917,7 @@ class PerceptionAgent:
             "纸箱", "篮子", "推车", "凳子", "椅子", "电线", "插排", "仪器箱", "黑色箱子",
         ) if cue in item_text), "")
         if path_cue and matched_cue:
-            facts.setdefault("obstructions", []).append({
+            placeholder = {
                 "id": "obstruction_precheck_unverified",
                 "kind": matched_cue,
                 "location": "通道",
@@ -928,7 +928,17 @@ class PerceptionAgent:
                 "blocks_exit": None,
                 "evidence": "专项预检未返回结构化障碍物，但画面存在通道与阻塞物线索",
                 "validation_error": "missing_obstruction_precheck",
-            })
+            }
+            facts.setdefault("obstructions", []).append(placeholder)
+            # 同步写入 result：之后的 _merge_precheck_results 都会从 result 重建 facts，
+            # 只写 facts 的话占位会被后续任何一次成功补漏悄悄抹掉。
+            result_obstructions = result.get("obstructions")
+            if not isinstance(result_obstructions, list):
+                result_obstructions = []
+                result["obstructions"] = result_obstructions
+            if not any(isinstance(row, dict) and row.get("id") == placeholder["id"]
+                       for row in result_obstructions):
+                result_obstructions.append(copy.deepcopy(placeholder))
 
     @staticmethod
     def _merge_precheck_results(first: Dict[str, Any], followup: Dict[str, Any]) -> Dict[str, Any]:
@@ -950,6 +960,15 @@ class PerceptionAgent:
                     if followup[key].get(child):
                         base[child] = list(base.get(child) or []) + list(followup[key][child])
                 merged[key] = base
+        # 后续补漏带回了真正的障碍物行时，去掉旧的“不确定占位”，避免与新行并存。
+        if any(followup.get(key) for key in ("obstructions", "obstruction_checks", "path_obstructions")):
+            for key in ("obstructions", "obstruction_checks", "path_obstructions"):
+                if isinstance(merged.get(key), list):
+                    merged[key] = [
+                        row for row in merged[key]
+                        if not (isinstance(row, dict)
+                                and row.get("validation_error") == "missing_obstruction_precheck")
+                    ]
         return merged
 
     @staticmethod
@@ -1020,6 +1039,12 @@ class PerceptionAgent:
                 current.get(kind) if isinstance(current, dict) else [],
                 kind,
             )
+        if isinstance(current, dict) and current.get("obstructions"):
+            merged["obstructions"] = [
+                row for row in merged.get("obstructions") or []
+                if not (isinstance(row, dict)
+                        and row.get("validation_error") == "missing_obstruction_precheck")
+            ]
         old_zones = previous.get("zones") if isinstance(previous, dict) else {}
         new_zones = current.get("zones") if isinstance(current, dict) else {}
         zones = dict(old_zones) if isinstance(old_zones, dict) else {}
@@ -1315,22 +1340,25 @@ class PerceptionAgent:
         ppe_note = ""
 
         # plan-then-act：先单独问「要调哪些工具」，执行后把观察结果附在提示词后面。
-        if self.plan_tools and self.registry is not None:
-            try:
-                plans, ppe_note = self._plan_tools(image_path, scenario)
-            except Exception as err:  # noqa: BLE001
-                plans, ppe_note = [], ""
-                plan_note = f"工具规划失败：{err}"
-            if plans:
-                observations, new_images, plan_calls = self.registry.execute_all(plans, image_path)
-                tool_calls.extend(plan_calls)
-                for img in new_images:
-                    if img not in images and len(images) < MAX_IMAGES_PER_CALL:
-                        images.append(img)
-                prompt = prompt + _tool_context(observations, 1, self.registry.max_rounds)
-                plan_note = f"先规划并执行 {len(plan_calls)} 次工具调用"
-            elif not plan_note:
-                plan_note = "工具规划阶段没有提出申请"
+        if self.plan_tools:
+            if self.registry is not None:
+                try:
+                    plans, ppe_note = self._plan_tools(image_path, scenario)
+                except Exception as err:  # noqa: BLE001
+                    plans, ppe_note = [], ""
+                    plan_note = f"工具规划失败：{err}"
+                if plans:
+                    observations, new_images, plan_calls = self.registry.execute_all(plans, image_path)
+                    tool_calls.extend(plan_calls)
+                    for img in new_images:
+                        if img not in images and len(images) < MAX_IMAGES_PER_CALL:
+                            images.append(img)
+                    prompt = prompt + _tool_context(observations, 1, self.registry.max_rounds)
+                    plan_note = f"先规划并执行 {len(plan_calls)} 次工具调用"
+                elif not plan_note:
+                    plan_note = "工具规划阶段没有提出申请"
+            # PPE 预检查本身不是工具：registry 缺失（use_agent_tools=false）时
+            # 仍应受 plan_tools + _ppe_check_enabled 约束，不能随工具一起被静默跳过。
             if not ppe_note and _ppe_check_enabled(self.strategy):
                 ppe_note = self._ppe_check(image_path)
             if ppe_note:
@@ -1629,7 +1657,7 @@ class RiskAnalysisAgent:
         self.use_rules = use_rules
         self.use_memory = use_memory
         self.use_risk_rules = use_risk_rules
-        self._rule_cache: Dict[str, List[Dict[str, Any]]] = {}
+        self._rule_cache: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
         #: 上游已核实的事实（PPE 逐人核查等），写入提示词供定级参考
         self.verified = ""
 
@@ -1639,7 +1667,12 @@ class RiskAnalysisAgent:
 
         rules: List[Dict[str, Any]] = []
         if self.use_rules:
-            cache_key = risk_type
+            # retrieve_for_finding 会在直配不足时用 evidence 补检索，因此 risk_type
+            # 不能单独作缓存键，否则同类第二条候选会复用第一条的证据。
+            evidence_key = evidence if isinstance(evidence, str) else json.dumps(
+                evidence, ensure_ascii=False, sort_keys=True, default=str,
+            )
+            cache_key = (risk_type, evidence_key)
             if cache_key not in self._rule_cache:
                 self._rule_cache[cache_key] = self.rule_retriever.retrieve_for_finding(
                     risk_type, evidence, top_k=2,
@@ -1667,15 +1700,9 @@ class RiskAnalysisAgent:
 
     def run(self, perception: Dict[str, Any]) -> Tuple[List[RiskFinding], AgentTrace]:
         started = time.time()
-        arbitration = perception.get("arbitration")
-        if self.use_risk_rules and isinstance(arbitration, dict):
-            rule_findings = arbitrate_findings(
-                arbitration.get("local") or arbitration.get("local_findings") or [],
-                arbitration.get("cloud") or arbitration.get("cloud_findings") or [],
-                review=perception.get("review_opinions") or arbitration.get("review"),
-                facts=perception.get("facts") or arbitration.get("facts"),
-            )
-            perception = {**perception, "rule_findings": rule_findings}
+        # RULES-09（r896 P2）：旧的 local/cloud 双候选 arbitrate_findings 分支已废弃并删除；
+        # 默认只消费 rule_findings（确定性规则候选），最终审计由 EvidenceReviewAgent
+        # 的 _finalize_rule_arbitration 写入。
         rule_findings = perception.get("rule_findings")
         if self.use_risk_rules and isinstance(rule_findings, list):
             return self._run_rule_candidates(perception, rule_findings, started)

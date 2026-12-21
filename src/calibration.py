@@ -147,7 +147,9 @@ def _binom_cdf(k: int, n: int) -> float:
 
 def mcnemar_test(a: Sequence[bool], b: Sequence[bool]) -> Dict[str, Any]:
     """配对 McNemar 精确检验：a/b 为两个系统在每个样本上是否正确（bool）。"""
-    n = min(len(a), len(b))
+    if len(a) != len(b):
+        raise ValueError(f"mcnemar_test 需要等长配对序列：a={len(a)}, b={len(b)}")
+    n = len(a)
     b01 = sum(1 for i in range(n) if not a[i] and b[i])  # A 错 B 对
     b10 = sum(1 for i in range(n) if a[i] and not b[i])  # A 对 B 错
     m = b01 + b10
@@ -174,9 +176,13 @@ def paired_bootstrap(
     alpha: float = 0.05,
 ) -> Dict[str, Any]:
     """配对 bootstrap：对逐样本指标差 (a-b) 重采样，给出均值差与置信区间。"""
+    if len(a_metric) != len(b_metric):
+        raise ValueError(
+            f"paired_bootstrap 需要等长配对序列：a={len(a_metric)}, b={len(b_metric)}"
+        )
     a = np.asarray(a_metric, dtype=np.float64)
     b = np.asarray(b_metric, dtype=np.float64)
-    n = min(len(a), len(b))
+    n = len(a)
     if n == 0:
         return {"mean_diff": 0.0, "ci_low": 0.0, "ci_high": 0.0, "p_two_sided": 1.0, "n": 0}
     diff = a[:n] - b[:n]

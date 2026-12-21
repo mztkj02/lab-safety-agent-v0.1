@@ -17,6 +17,7 @@
 import base64
 import io
 import json
+import logging
 import mimetypes
 import os
 import random
@@ -29,10 +30,20 @@ from pathlib import Path
 from urllib.parse import urlparse
 from typing import Any, Dict, List, Optional
 
+from secret_store_r896 import (
+    SecretDecryptError,
+    SecretStoreError,
+    looks_like_protected_secret,
+    protect_secret,
+    unprotect_secret,
+)
+
 #: 值得重试的 HTTP 状态码。429=限流，5xx=服务端临时故障，408/409/425=瞬时冲突，
 #: 529=Anthropic 的服务过载（overloaded_error，官方明确建议重试）。
 #: 其余 4xx 属于请求本身有问题（模型名写错、参数非法），重试只会浪费额度。
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
+
+logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LLM_CONFIG_PATH = PROJECT_ROOT / "configs" / "llm_config.json"
@@ -71,7 +82,15 @@ def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[
     if len(settings["provider"]) > 50:
         raise ValueError("provider 名称不能超过 50 字符")
     key = str(data.get("api_key") or "").strip()
-    if key in ("********",) or not key:
+    if key == "********":
+        key = ""
+    elif key and looks_like_protected_secret(key):
+        try:
+            key = unprotect_secret(key, account="llm_config")
+        except SecretDecryptError:
+            logger.warning("llm_config_api_key_unreadable reason=secret_decrypt_error")
+            key = ""
+    if not key:
         key = existing_key
     if len(key) > 4096:
         raise ValueError("API Key 过长")
@@ -81,13 +100,45 @@ def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[
     return settings
 
 
+def _migrate_plaintext_llm_config_key(path: Path, raw: Any) -> None:
+    """Old plaintext llm_config api_key -> DPAPI token (write backup first, no key in backup)."""
+    if not isinstance(raw, dict):
+        return
+    raw_key = raw.get("api_key")
+    if not isinstance(raw_key, str) or not raw_key.strip():
+        return
+    text = raw_key.strip()
+    if looks_like_protected_secret(text):
+        return
+    try:
+        token = protect_secret(text, account="llm_config")
+    except SecretStoreError:
+        logger.warning("llm_config_key_migration_failed reason=secret_store_unavailable")
+        return
+    new_data = dict(raw)
+    new_data["api_key"] = token
+    backup = path.with_name(path.name + ".bak")
+    try:
+        from model_profiles_r888 import _atomic_write_text
+        backup_data = dict(raw)
+        backup_data["api_key"] = ""
+        _atomic_write_text(backup, json.dumps(backup_data, ensure_ascii=False, indent=2) + "\n")
+        _atomic_write_text(path, json.dumps(new_data, ensure_ascii=False, indent=2) + "\n")
+    except OSError:
+        logger.warning("llm_config_key_migration_failed reason=write_error")
+        return
+    logger.info("llm_config_key_migrated scheme=%s", token.split(":", 1)[0])
+
+
 def load_llm_settings(project_root: Path | None = None) -> Dict[str, str]:
     """环境变量优先；未设置时读取 configs/llm_config.json。"""
     path = Path(project_root) / "configs" / "llm_config.json" if project_root else LLM_CONFIG_PATH
     saved: Dict[str, Any] = {}
+    raw_payload: Any = None
     if path.exists():
         try:
-            saved = validate_llm_settings(json.loads(path.read_text(encoding="utf-8")))
+            raw_payload = json.loads(path.read_text(encoding="utf-8"))
+            saved = validate_llm_settings(raw_payload)
         except (OSError, ValueError, TypeError):
             saved = {}
     settings = {key: saved.get(key, default) for key, default in LLM_DEFAULTS.items()}
@@ -111,6 +162,8 @@ def load_llm_settings(project_root: Path | None = None) -> Dict[str, str]:
         if not str(settings.get("model") or "").strip() or \
                 str(settings.get("model") or "").strip() == LLM_DEFAULTS["model"]:
             settings["model"] = ANTHROPIC_DEFAULT_MODEL
+    if raw_payload is not None:
+        _migrate_plaintext_llm_config_key(path, raw_payload)
     return settings
 
 
@@ -183,6 +236,16 @@ def _decode_error_body(raw: bytes, limit: int = 500) -> str:
     return data.decode("utf-8", "ignore")[:limit]
 
 
+def _scrub_error_text(text: Any, secrets: Any = ()) -> str:
+    """把错误文本中出现的真实凭据替换为星号（API Key 绝不进入异常/日志）。"""
+    out = str(text or "")
+    for secret in secrets or ():
+        value = str(secret or "")
+        if len(value) >= 4 and value in out:
+            out = out.replace(value, "********")
+    return out
+
+
 JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
 
 #: 校内网关（agi.tongji.edu.cn 解析到 10.67.x.x 内网地址）如果走系统代理，
@@ -222,8 +285,43 @@ def _is_intranet_host(host: str) -> bool:
     return False
 
 
+class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """只允许同源重定向；跨源的 30x 不转发 Authorization / x-api-key。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old = urllib.parse.urlsplit(req.full_url)
+        new = urllib.parse.urlsplit(urllib.parse.urljoin(req.full_url, newurl))
+
+        def origin(parts):
+            scheme = (parts.scheme or "").lower()
+            port = parts.port
+            if port is None:
+                port = 443 if scheme == "https" else 80 if scheme == "http" else None
+            return scheme, (parts.hostname or "").lower(), port
+
+        if origin(old) != origin(new):
+            reason = "拒绝跨源重定向（不转发 API Key/Authorization）"
+            raise urllib.error.HTTPError(
+                req.full_url, code, reason, headers,
+                io.BytesIO(reason.encode("utf-8")),
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _http_opener(url: str):
+    """带同源重定向保护的标准 opener；内网/本机地址自动不走系统代理。"""
+    try:
+        host = urllib.parse.urlparse(url).hostname or ""
+    except Exception:  # noqa: BLE001 - 解析失败就按默认走
+        host = ""
+    handlers = [_SameOriginRedirectHandler()]
+    if _is_intranet_host(host):
+        handlers.append(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener(*handlers)
+
+
 def _no_proxy_opener(url: str):
-    """内网地址返回一个不走代理的 opener，其余返回 None（沿用系统默认）。"""
+    """兼容旧契约：内网地址返回不走代理的 opener；其它地址返回 None。"""
     try:
         host = urllib.parse.urlparse(url).hostname or ""
     except Exception:  # noqa: BLE001 - 解析失败就按默认走
@@ -231,6 +329,11 @@ def _no_proxy_opener(url: str):
     if not _is_intranet_host(host):
         return None
     return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def _open_url(req: urllib.request.Request, timeout: Optional[float] = None):
+    """唯一的模型 HTTP 入口（同源重定向保护）；测试替换本函数，不联网。"""
+    return _http_opener(req.full_url).open(req, timeout=timeout)
 
 #: 项目根目录下的 .env（已在 .gitignore 中排除，不会进版本库）
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -676,8 +779,12 @@ class OpenAICompatibleVisionLLM(BaseLLM):
         不带 provider/base_url 构造时按生效配置判断（与 __init__ 同源），仍是原 OpenAI 路径。
         """
         if cls is OpenAICompatibleVisionLLM:
-            provider = kwargs.get("provider")
-            base_url = kwargs.get("base_url")
+            names = ("api_key", "base_url", "model", "timeout", "max_retries",
+                     "rate_limit_retries", "provider", "image_format")
+            bound = dict(zip(names, args))
+            bound.update(kwargs)
+            provider = bound.get("provider")
+            base_url = bound.get("base_url")
             if provider is None and base_url is None:
                 try:
                     settings = load_llm_settings()
@@ -701,15 +808,16 @@ class OpenAICompatibleVisionLLM(BaseLLM):
         max_retries: int = 2,
         rate_limit_retries: int = 6,
         provider: Optional[str] = None,
+        image_format: Optional[str] = None,
     ):
         settings = load_llm_settings()
         self.provider = str(provider or settings.get("provider") or "openai").strip() or "openai"
-        self.api_key = api_key or settings["api_key"]
+        self.api_key = api_key if api_key is not None else settings["api_key"]
         self.base_url = (base_url or settings["base_url"]).rstrip("/")
         self.model = model or settings["model"]
         # 图片传参格式：data_uri（OpenAI 标准，"data:image/jpeg;base64,..."）
         # 或 base64（只给裸 base64 串）。智谱 GLM-4V 等国内接口有的只吃后者。
-        self.image_format = settings["image_format"]
+        self.image_format = image_format if image_format is not None else settings["image_format"]
         # 超时可从环境变量覆盖：视觉模型遇到大图（长视频帧）会明显变慢，
         # 国内免费模型高峰期尤其明显，默认 120s 不设死。
         env_timeout = os.getenv("SAFETY_LLM_TIMEOUT")
@@ -777,17 +885,12 @@ class OpenAICompatibleVisionLLM(BaseLLM):
                 method="POST",
             )
             try:
-                _opener = _no_proxy_opener(f"{self.base_url}/chat/completions")
-                if _opener is not None:
-                    with _opener.open(req, timeout=self.timeout) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
-                else:
-                    with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
+                with _open_url(req, timeout=self.timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
                 self._count_call()  # 只统计真正成功的调用，成本数字才可信
                 return data
             except urllib.error.HTTPError as err:
-                detail = _decode_error_body(err.read())
+                detail = _scrub_error_text(_decode_error_body(err.read()), (self.api_key,))
                 last_err = RuntimeError(f"HTTP {err.code}: {detail}")
                 # 鉴权失败重试没有意义，立刻报错，避免浪费时间。
                 # 403 有两种常见成因，区分开写清楚，否则会误导人去反复改 Key：
@@ -824,7 +927,7 @@ class OpenAICompatibleVisionLLM(BaseLLM):
                     break
                 time.sleep(_backoff_seconds(attempt))
         raise RuntimeError(
-            f"调用模型失败（已重试 {attempt} 次）：{last_err}\n"
+            f"调用模型失败（已重试 {attempt} 次）：{_scrub_error_text(last_err, (self.api_key,))}\n"
             "若是 429，说明触发了免费模型的并发/频率限制，可稍等几分钟再跑，"
             "或把批量脚本的 --sleep 调大。"
         )
@@ -889,12 +992,30 @@ class AnthropicVisionLLM(BaseLLM):
         max_retries: int = 2,
         rate_limit_retries: int = 6,
         provider: Optional[str] = None,
+        image_format: Optional[str] = None,
     ):
         settings = load_llm_settings()
-        self.provider = str(provider or settings.get("provider") or "anthropic").strip() or "anthropic"
-        self.api_key = api_key or settings["api_key"]
-        self.base_url = (base_url or settings["base_url"] or ANTHROPIC_DEFAULT_BASE_URL).rstrip("/")
-        self.model = model or settings["model"]
+        settings_are_anthropic = is_anthropic_endpoint(
+            settings.get("provider"), settings.get("base_url"),
+        )
+        self.provider = str(
+            provider or (settings.get("provider") if settings_are_anthropic else "anthropic")
+            or "anthropic"
+        ).strip() or "anthropic"
+        self.api_key = api_key if api_key is not None else settings["api_key"]
+        if base_url:
+            self.base_url = base_url.rstrip("/")
+        elif settings_are_anthropic:
+            self.base_url = settings["base_url"].rstrip("/")
+        else:
+            self.base_url = ANTHROPIC_DEFAULT_BASE_URL.rstrip("/")
+        if model:
+            self.model = model
+        elif settings_are_anthropic:
+            self.model = settings["model"]
+        else:
+            self.model = ANTHROPIC_DEFAULT_MODEL
+        self.image_format = image_format or settings.get("image_format") or "data_uri"
         self.messages_url = anthropic_messages_url(self.base_url)
         env_timeout = os.getenv("SAFETY_LLM_TIMEOUT")
         if env_timeout and str(env_timeout).strip().isdigit():
@@ -943,17 +1064,12 @@ class AnthropicVisionLLM(BaseLLM):
                 self.messages_url, data=body, headers=self._headers(), method="POST",
             )
             try:
-                _opener = _no_proxy_opener(self.messages_url)
-                if _opener is not None:
-                    with _opener.open(req, timeout=self.timeout) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
-                else:
-                    with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
+                with _open_url(req, timeout=self.timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
                 self._count_call()  # 只统计真正成功的调用
                 return data
             except urllib.error.HTTPError as err:
-                detail = _decode_error_body(err.read())
+                detail = _scrub_error_text(_decode_error_body(err.read()), (self.api_key,))
                 last_err = RuntimeError(f"HTTP {err.code}: {detail}")
                 if err.code in (401, 403):
                     raise RuntimeError(
@@ -978,7 +1094,7 @@ class AnthropicVisionLLM(BaseLLM):
                     break
                 time.sleep(_backoff_seconds(attempt))
         raise RuntimeError(
-            f"调用 Anthropic 失败（已重试 {attempt} 次）：{last_err}\n"
+            f"调用 Anthropic 失败（已重试 {attempt} 次）：{_scrub_error_text(last_err, (self.api_key,))}\n"
             "若是 429/529，说明触发了限流或服务过载，稍后再试，或把批量脚本的 --sleep 调大。"
         )
 
@@ -1023,15 +1139,45 @@ def describe_backend(project_root: Path | None = None) -> Dict[str, Any]:
 def build_vision_llm(settings: Optional[Dict[str, str]] = None, **kwargs: Any) -> BaseLLM:
     """按生效配置选择协议：Anthropic Messages 或 OpenAI 兼容。
 
-    settings 缺省时读 `load_llm_settings()`；kwargs 里的 api_key/base_url/model 优先。
+    settings 缺省时读 `load_llm_settings()`；显式传入 settings 时整份使用（只补默认值，
+    不再回读全局配置）；kwargs 里的 api_key/base_url/model/provider/image_format 优先。
     GUI 保存、`.env`、环境变量三条路径最终都汇到这里，所以只有一处需要判断协议。
     """
-    settings = settings or load_llm_settings()
-    provider = kwargs.pop("provider", None) or settings.get("provider")
-    base_url = kwargs.get("base_url") or settings.get("base_url")
-    if is_anthropic_endpoint(provider, base_url):
-        return AnthropicVisionLLM(provider=provider, **kwargs)
-    return OpenAICompatibleVisionLLM(provider=provider, **kwargs)
+    supplied = dict(settings) if settings is not None else load_llm_settings()
+    for key in ("api_key", "base_url", "model", "timeout", "max_retries",
+                "rate_limit_retries", "provider", "image_format"):
+        if kwargs.get(key) is not None:
+            supplied[key] = kwargs[key]
+    provider = str(supplied.get("provider") or LLM_DEFAULTS["provider"]).strip() \
+        or LLM_DEFAULTS["provider"]
+    base_url = str(supplied.get("base_url") or "").strip()
+    anthropic = is_anthropic_endpoint(provider, base_url or None)
+    if anthropic:
+        if not base_url or base_url.rstrip("/") == LLM_DEFAULTS["base_url"].rstrip("/"):
+            base_url = ANTHROPIC_DEFAULT_BASE_URL
+        model = str(supplied.get("model") or "").strip()
+        if not model or model == LLM_DEFAULTS["model"]:
+            model = ANTHROPIC_DEFAULT_MODEL
+    else:
+        base_url = base_url or LLM_DEFAULTS["base_url"]
+        model = str(supplied.get("model") or "").strip() or LLM_DEFAULTS["model"]
+    ctor_kwargs: Dict[str, Any] = {
+        "api_key": supplied.get("api_key") or "",
+        "base_url": base_url,
+        "model": model,
+        "provider": provider,
+        "image_format": str(supplied.get("image_format") or LLM_DEFAULTS["image_format"]).strip()
+        or LLM_DEFAULTS["image_format"],
+    }
+    for key in ("timeout", "max_retries", "rate_limit_retries"):
+        if supplied.get(key) is not None:
+            ctor_kwargs[key] = supplied[key]
+    if anthropic:
+        return AnthropicVisionLLM(**ctor_kwargs)
+    return OpenAICompatibleVisionLLM(**ctor_kwargs)
+
+
+LAST_LLM_FALLBACK_REASON: Optional[str] = None
 
 
 def get_llm(force_mock: bool = False) -> BaseLLM:
@@ -1041,24 +1187,72 @@ def get_llm(force_mock: bool = False) -> BaseLLM:
     候选 = 当前生效配置模型（.env / 模型设置）+ registry 里 enabled 且有 key 的视觉模型，
     单图调用真走 ``model_dispatcher_r880.Dispatcher``（降级 / routing_log / 全失败抛错→人审）。
     没有任何可用候选（通常是没配 API Key）时回落 ``MockLLM``，由 server 明确标「未配置 key 的 mock」。
-    ``SAFETY_MODEL_DISPATCH=0`` 可一键回退到 r884 之前的单模型直连路径。
+    ``SAFETY_MODEL_DISPATCH=0`` 可一键回退到 r884 之前的单模型直连路径，但只有
+    ``SAFETY_MODEL_DISPATCH_POLICY=auto``（或缺省）时允许走旧直连回退；
+    受限策略（local_only/api_only/local_first）下 dispatcher 关闭、无候选或构造失败
+    必须 fail-closed，非法 policy 直接抛 ValueError，不能绕过策略去调旧单模型。
     """
+    global LAST_LLM_FALLBACK_REASON
+    LAST_LLM_FALLBACK_REASON = None
     if force_mock:
+        LAST_LLM_FALLBACK_REASON = "force_mock"
         return MockLLM()
     try:
-        from dispatcher_llm_r884 import build_dispatcher_llm, dispatcher_enabled
+        from dispatcher_llm_r884 import build_dispatcher_llm, dispatcher_enabled, normalize_policy
     except Exception:  # noqa: BLE001 - 适配层不可用时退回旧路径，不影响旧行为
         build_dispatcher_llm = None
         dispatcher_enabled = None
+        normalize_policy = None
+    policy_raw = str(os.environ.get("SAFETY_MODEL_DISPATCH_POLICY") or "").strip().lower()
+    try:
+        if callable(normalize_policy):
+            effective_policy = normalize_policy(policy_raw or "auto")
+        else:
+            if policy_raw and policy_raw not in {"auto", "local_only", "api_only", "local_first"}:
+                raise ValueError(f"未知 policy {policy_raw!r}")
+            effective_policy = policy_raw or "auto"
+    except ValueError:
+        LAST_LLM_FALLBACK_REASON = "policy 无效：拒绝回退旧直连"
+        raise
+    direct_fallback_allowed = effective_policy == "auto"
     if callable(dispatcher_enabled) and dispatcher_enabled():
         try:
             llm = build_dispatcher_llm()
-        except Exception:  # noqa: BLE001 - 构造失败退回旧直连（旧路径自己会处理无 key → Mock）
-            llm = None
-        if llm is not None:
-            return llm
+        except Exception as exc:  # noqa: BLE001 - 构造失败退回旧直连（旧路径自己会处理无 key → Mock）
+            if not direct_fallback_allowed:
+                LAST_LLM_FALLBACK_REASON = (
+                    f"dispatcher 构造失败：{type(exc).__name__}；"
+                    f"policy={effective_policy} 不允许回退旧直连"
+                )
+                logger.warning(
+                    "dispatcher LLM construction failed with restricted policy=%s; fail-closed: %s",
+                    effective_policy, type(exc).__name__,
+                )
+                raise
+            LAST_LLM_FALLBACK_REASON = f"dispatcher 构造失败：{type(exc).__name__}"
+            logger.warning("dispatcher LLM construction failed; falling back to direct client: %s",
+                           type(exc).__name__)
+        else:
+            if llm is not None:
+                return llm
+            if not direct_fallback_allowed:
+                LAST_LLM_FALLBACK_REASON = (
+                    f"dispatcher 无可用候选；policy={effective_policy} 不允许回退旧直连"
+                )
+                return MockLLM()
+            LAST_LLM_FALLBACK_REASON = "dispatcher 无可用候选"
+    elif not direct_fallback_allowed:
+        LAST_LLM_FALLBACK_REASON = (
+            f"dispatcher 已关闭；policy={effective_policy} 不允许回退旧直连"
+        )
         return MockLLM()
     try:
         return build_vision_llm()
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        direct_reason = f"旧直连构造失败：{type(exc).__name__}"
+        LAST_LLM_FALLBACK_REASON = (
+            f"{LAST_LLM_FALLBACK_REASON}；{direct_reason}"
+            if LAST_LLM_FALLBACK_REASON else direct_reason
+        )
+        logger.warning("direct LLM client construction failed; using mock: %s", type(exc).__name__)
         return MockLLM()

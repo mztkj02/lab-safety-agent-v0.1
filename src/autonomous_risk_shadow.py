@@ -321,7 +321,7 @@ def _project_candidate(
             "gate_frame_decision": str(gate_out.get("frame_decision") or ""),
             "gateway_decision_original": _json_safe(gate_out.get("gateway_decision_original")),
             "guard_status": str(gate_out.get("guard_status") or ""),
-            "gate_auto_confirm_allowed": gate_invariants.get("confirmed_emitted") is True,
+            "gate_confirmed_emitted": gate_invariants.get("confirmed_emitted") is True,
         },
     }
 
@@ -660,7 +660,8 @@ def run_autonomous_risk_shadow(
         elif not candidates and (gate_frame == _GATE_F_ABSTENTION or abstention):
             frame_decision = FRAME_NO_CANDIDATE_WITH_ABSTENTION
             frame_rule = "no candidates + gate abstention classes -> no_candidate_with_abstention"
-        elif any_auto_cand and not any_human_cand:
+        elif (any_auto_cand and not any_human_cand
+              and gate_frame == _GATE_F_REENTRY):
             frame_decision = FRAME_AUTO_CANDIDATE
             frame_rule = "all candidates auto_candidate and gate frame rule_reentry_required"
         elif not candidates and gate_frame == _GATE_F_NO_CANDIDATE and not gate_human and not abstention:

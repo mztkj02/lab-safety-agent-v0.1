@@ -361,7 +361,7 @@ def test_run_model_benchmark_all_fail():
 def test_run_with_pilot_then_full():
     calls = []
     res = run_with_pilot(_fake_llm(calls=calls), n_images=5, pilot_images=1, workers=2)
-    assert len(calls) == 6                      # 1 pilot + 5 全量
+    assert len(calls) == 5                      # r896 MB-05：pilot 的 1 张在全量里复用，不再重复调
     assert res["n_images"] == 5
     assert res["pilot"]["n"] == 1
     assert res["pilot"]["avg_latency_s"] == pytest.approx(0.01)

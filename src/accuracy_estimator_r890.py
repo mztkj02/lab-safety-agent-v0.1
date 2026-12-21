@@ -780,7 +780,10 @@ def estimate_accuracy(
     out = _under_root(output_path, root / "reports" / "accuracy_estimates_r890.json")
 
     records, diagnostics = load_reviewed_records(db, include_simulated=include_simulated)
-    result = compute_estimate(records)
+    _read_error = diagnostics.get("error") if isinstance(diagnostics, dict) else None
+    # r896 AE-02：读到一半的 SQLite 错误不能把已 append 的部分样本当成正常估算。
+    # 有 error 就不出示任何比例（n=0），明确 status=error；describe_result 会先报错。
+    result = compute_estimate([] if _read_error else records)
     result.update({
         "schema": SCHEMA,
         "generated_at": now or _now_iso(),
@@ -789,13 +792,20 @@ def estimate_accuracy(
         "generated_from": "local_events_sqlite_readonly",
         "diagnostics": diagnostics,
     })
-    if inspect_other:
+    if _read_error:
+        result.update({"status": "error", "error": str(_read_error),
+                       "warning": "读取复核库失败；未使用部分样本计算准确率。"})
+    if inspect_other and not _read_error:
         result["sources_checked"] = inspect_sources(
             root, db_path=db, cases_path=root / "memory" / "cases.json",
             ledger_dir=root / "reports" / "review_ledger",
         )
     if write:
-        write_estimate(result, output_path=out, project_root=root)
+        if _read_error:
+            # 不用错误结果覆盖上一份有效文件，返回结果里也标清楚没写。
+            result["write_skipped"] = True
+        else:
+            write_estimate(result, output_path=out, project_root=root)
     return result
 
 
@@ -841,7 +851,17 @@ def load_estimate(
         doc = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, ValueError, json.JSONDecodeError):
         return None
-    return doc if isinstance(doc, dict) else None
+    if not isinstance(doc, dict):
+        return None
+    # r896 AE-01：文件可能是关闭时 CLI 写的 disabled_status() 标记。只验证当前
+    # prefs 为开不够——必须同时确认文件本身就是一份“开启时的估算”，否则开启后
+    # UI 会一直把旧 not_enabled 标记当缓存结果展示。
+    if doc.get("optin") is not True or doc.get("status") == "not_enabled":
+        return None
+    schema = doc.get("schema")
+    if schema is not None and schema != SCHEMA:
+        return None
+    return doc
 
 
 def clear_estimate(path: Any = None, *, project_root: Any = None) -> bool:
@@ -869,8 +889,17 @@ def describe_result(result: Optional[Mapping[str, Any]]) -> str:
         return "未开启：准确率估算只在本机用你的复核反馈计算，默认关闭；开启后也不会上传任何数据。"
     if result.get("status") == "not_enabled":
         return str(result.get("note") or "未开启：准确率估算未开启。")
+    if result.get("status") == "error":
+        _err = result.get("error") or (result.get("diagnostics") or {}).get("error") or "未知读取错误"
+        return (f"读取复核库失败，未生成准确率估算：{_err}；请稍后重试，"
+                "或确认 reports/events.sqlite3 可读。")
     n = int(result.get("n_reviewed") or 0)
     lines = ["本地准确率估算（本地估算、非独立验收）"]
+    ci = result.get("ci") or {}
+    try:
+        _ci_label = f"{float(ci.get('level', CI_LEVEL)) * 100:g}% CI"
+    except (TypeError, ValueError):
+        _ci_label = "CI"
     if n == 0:
         lines.append("已开启，但还没有人工复核记录（n=0），暂时无法估算。")
     else:
@@ -878,14 +907,13 @@ def describe_result(result: Optional[Mapping[str, Any]]) -> str:
             f"已复核 n={n}：确认 {result.get('n_confirmed', 0)}，驳回 {result.get('n_rejected', 0)}，"
             f"改类型 {result.get('n_changed_type', 0)}"
         )
-        ci = result.get("ci") or {}
         for key, label in (("auto_precision", "自动判定精确率"), ("correction_rate", "人审纠正率")):
             point = result.get(key)
             block = ci.get(key) or {}
             if point is None:
                 lines.append(f"{label}：—")
             elif block:
-                lines.append(f"{label}：{point:.1%}（95% CI {block['low']:.1%}–{block['high']:.1%}）")
+                lines.append(f"{label}：{point:.1%}（{_ci_label} {block['low']:.1%}–{block['high']:.1%}）")
             else:
                 lines.append(f"{label}：{point:.1%}")
         if result.get("warning"):
@@ -894,7 +922,7 @@ def describe_result(result: Optional[Mapping[str, Any]]) -> str:
             block = (item.get("ci") or {}).get("auto_precision") or {}
             detail = f"{item['auto_precision']:.1%}" if item.get("auto_precision") is not None else "—"
             if block:
-                detail += f"（95% CI {block['low']:.1%}–{block['high']:.1%}）"
+                detail += f"（{_ci_label} {block['low']:.1%}–{block['high']:.1%}）"
             warn = " · " + SAMPLE_WARNING_TEXT if item.get("sample_warning") else ""
             lines.append(f"- {item['risk_type']}：n={item['n_reviewed']}，自动判定精确率 {detail}{warn}")
     lines.append("说明：" + str(result.get("note") or NOTE))

@@ -7,6 +7,7 @@ checked_not_found -> unable_to_check. Does not call models or alter pipeline.
 """
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
@@ -133,9 +134,15 @@ def _parse_inventory(raw_obj: Mapping[str, Any], violations: Dict[str, int]) -> 
         conf_raw = row.get("conf", row.get("confidence", 0.5))
         try:
             conf = float(conf_raw)
+            conf_valid = math.isfinite(conf) and 0.0 <= conf <= 1.0
         except (TypeError, ValueError):
-            conf = 0.5
-        if not any(abs(conf - a) < 1e-6 for a in CONF_ANCHORS):
+            conf, conf_valid = 0.0, False
+        if not conf_valid:
+            # NaN/Inf/out-of-range/invalid strings must never leak into normalized inventory
+            # (max()/round()/comparisons and strict JSON consumers choke on them).
+            conf = 0.0
+            violations["confidence_invalid"] += 1
+        elif not any(abs(conf - a) < 1e-6 for a in CONF_ANCHORS):
             violations["confidence_offanchor"] += 1
         flags = _flags_of(row, violations)
         label = _label_of(row)

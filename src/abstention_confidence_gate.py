@@ -390,13 +390,26 @@ def apply_confidence_and_abstention(guard_result: Any, gateway_result: Any = Non
     g_status = str(g.get("status") or "")
     g_ok = g_status == "ok"
     guard_nh = bool(g.get("needs_human_review"))
-    viol_raw = g.get("violations") if isinstance(g.get("violations"), Mapping) else {}
-    active_viol = sorted(str(k) for k, v in viol_raw.items() if _active_count(v))
+    violations_value = g.get("violations")
+    active_viol: List[str] = []
+    if isinstance(violations_value, Mapping):
+        active_viol = sorted(str(k) for k, v in violations_value.items() if _active_count(v))
+    elif isinstance(violations_value, (list, tuple, set)):
+        # 历史/上游形状漂移：list[str] 是活跃 violation 名，不得当空。
+        active_viol = sorted({str(v) for v in violations_value if _active_count(v)})
+        if violations_value and not active_viol:
+            active_viol = ["violations_malformed"]
+    elif violations_value not in (None, False, 0, ""):
+        active_viol = ["violations_malformed"]
     cc = g.get("class_checks") if isinstance(g.get("class_checks"), Mapping) else {}
     class_states: Dict[str, str] = {}
     for rt, cell in cc.items():
         if isinstance(cell, Mapping):
             class_states[str(rt)] = str(cell.get("state") or "")
+        else:
+            # 非 Mapping 的 class_check 不能静默跳过；用哨兵状态让 Gate 2
+            # 不可能把剩余 checked_not_found 当成 clean。
+            class_states[str(rt)] = "__invalid_class_check__"
     unable_classes = sorted(rt for rt, state in class_states.items() if state == "unable_to_check")
     guard_risk_raw = g.get("risk_candidates") if isinstance(g.get("risk_candidates"), (list, tuple)) else []
     guard_risk_candidates = _dedupe([str(x) for x in guard_risk_raw])

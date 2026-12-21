@@ -1,8 +1,13 @@
 """用户可调风险口径 profile（r746）：加载、校验、覆盖与确定性 hash。
 
-定位：本模块只把用户 2026-12-19 微信确认的 7 条风险口径做成可配置、可校验、
-可覆盖的 policy profile（策略输入）。它**不接入默认 pipeline、不做自动确认、
-不是验收/安全指标**；默认规则、blind、旧数据均不在此改动。
+定位：本模块把手动 2026-12-19 微信确认的 7 条风险口径做成可配置、可校验、
+可覆盖的 policy profile（策略输入）。默认确定性规则消费
+``DEFAULT_PIPELINE_WIRED_PARAMS`` 列出的 8 个参数（flammable 的距离阈值与
+require_active_heat_source / require_same_bench / require_no_barrier；spill 两类计数门；
+容器明显鼓胀/严重变形；由 risk_rules.evaluate_risk 从默认 profile 文件加载并校验）。
+其余 33 个参数仍只由 shadow 的 risk_policy_gate / heat_activity_state 等消费；
+可见 :func:`default_pipeline_wiring` 的只读契约。`wired_into_default_pipeline` 保持
+False 表示本 profile **尚未全部接入**默认 pipeline；不做自动确认、不是验收/安全指标。
 
 配置来源：``reports/fusion/risk_definition_user_confirmed_r746.json``（权威答复）。
 所有 7 类规则的口径/阈值/例外均 ``user_editable``；每项参数在 ``param_sources``
@@ -35,7 +40,9 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import sys
+import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
@@ -56,6 +63,36 @@ R1_DEPRECATED_STATUS = "deprecated_contradicts_user_2A"
 DEFAULT_POLICY_PATH = Path(__file__).resolve().parent.parent / "config" / "risk_policy_r746.json"
 # 兼容别名：默认 profile 路径。
 PROFILE_PATH = DEFAULT_POLICY_PATH
+
+#: 默认确定性规则 ``risk_rules.evaluate_risk`` 真正读取的参数（写死在这里做可审计契约）。
+#: 其余参数仍只由 shadow risk_policy_gate / heat_activity_state 等消费；不是“全部可调会生效”。
+DEFAULT_PIPELINE_WIRED_PARAMS: Dict[str, tuple[str, ...]] = {
+    "flammable_near_heat": (
+        "same_bench_max_distance_cm",
+        "require_active_heat_source",
+        "require_same_bench",
+        "require_no_barrier",
+    ),
+    "spill_or_obstruction": (
+        "visible_liquid_or_leak_counts",
+        "blocks_aisle_or_exit_counts",
+    ),
+    "container_bulging": (
+        "obvious_bulge_counts",
+        "severe_deformation_counts",
+    ),
+}
+
+#: 这些组里的其余参数为什么仍是 shadow-only（供只读展示/API 契约用）。
+DEFAULT_PIPELINE_SHADOW_ONLY_REASONS: Dict[str, str] = {
+    "ppe_missing": "evaluate_risk 没有任务/角色适用性、豁免、006 场景的结构化事实，required_ppe 也未接。",
+    "reagent_management": "缺远处/柜内标签政策、非普通/教学条件、damaged 等标签缺陷类型的事实，默认 risk_rules 未消费这些参数。",
+    "flammable_near_heat": "余热时间窗需要时序事实；未知液体计数、需可识别易燃物、仅热源计数属于定义性开关，需另定事实语义，未接。",
+    "food_or_drink": "qualifying_states 与既有 sealed 食品低风险分支冲突；柜内归属与空包装政策无对应结构化事实。",
+    "spill_or_obstruction": "陈旧干渍/生物安全柜残留缺事实；反光纹理与接液盘例外会与 RULES-05 矛盾分支交互，未接。",
+    "packaging_damage": "压皱/陈旧/仅标签损坏/仅外盒破损/胀袋改派缺少独立结构化事实；rupture/barrier 两个条件耦合，未接。",
+    "container_bulging": "applies_to 需可靠容器/密封包装分类；轻微凹陷、自然褶皱、遮挡/commons035 整帧人审无结构化事实。",
+}
 
 # 规范顺序 = 用户 1..7 的答复顺序（与 src/risk_rules.py 的 RISK_TYPES 同一集合）。
 RISK_TYPES = (
@@ -398,7 +435,8 @@ def validate_policy(policy: Any) -> bool:
     if policy["wired_into_default_pipeline"] is not False:
         _err(
             "policy.wired_into_default_pipeline",
-            "must be false for r746: this profile is not wired into the default pipeline",
+            "must be false for r746: only DEFAULT_PIPELINE_WIRED_PARAMS are consumed by "
+            "default risk_rules; this profile is not fully wired into the default pipeline",
         )
 
     for key in (
@@ -522,6 +560,46 @@ def to_effective_rules(policy: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
     }
 
 
+def default_pipeline_wiring(policy: Mapping[str, Any] | None = None) -> Dict[str, Any]:
+    """只读契约：哪些参数被默认 ``risk_rules.evaluate_risk`` 真正消费。
+
+    返回 ``wired_params`` / ``shadow_only_params`` / 两个计数 / ``fully_wired`` 与
+    每组 shadow-only 原因。``wired_params`` 是代码中的事实（见 risk_rules），
+    不是“用户可编辑”的同义词；当前 profile 并未全部接入默认 pipeline。
+    """
+    if policy is None:
+        policy = load_policy()
+    else:
+        validate_policy(policy)
+    all_params = {
+        risk_type: list(policy["rules"][risk_type]["params"].keys())
+        for risk_type in RISK_TYPES
+    }
+    wired = {risk_type: list(keys) for risk_type, keys in DEFAULT_PIPELINE_WIRED_PARAMS.items()}
+    for risk_type, keys in wired.items():
+        missing = [key for key in keys if key not in all_params.get(risk_type, [])]
+        if missing:
+            raise PolicyValidationError(
+                f"policy: wired params missing for {risk_type}: {', '.join(missing)}"
+            )
+    shadow = {
+        risk_type: [key for key in keys if key not in wired.get(risk_type, [])]
+        for risk_type, keys in all_params.items()
+    }
+    wired_count = sum(len(keys) for keys in wired.values())
+    total = sum(len(keys) for keys in all_params.values())
+    return {
+        "wired_params": wired,
+        "shadow_only_params": shadow,
+        "wired_count": wired_count,
+        "shadow_only_count": total - wired_count,
+        "total_param_count": total,
+        "fully_wired": wired_count == total,
+        "shadow_only_reasons": dict(DEFAULT_PIPELINE_SHADOW_ONLY_REASONS),
+        "source": "risk_rules.evaluate_risk (default deterministic pipeline)",
+    }
+
+
 def effective_policy(policy: Mapping[str, Any]) -> Dict[str, Any]:
     """“有效口径”投影：只含 schema/version/all_user_tunable、七类 params、R1 作废状态。
 
@@ -558,14 +636,35 @@ def effective_policy_hash(policy: Mapping[str, Any]) -> str:
 
 
 def save_policy(policy: Mapping[str, Any], path: str | os.PathLike[str]) -> Path:
-    """校验后把 profile 写为 UTF-8 JSON（2 空格缩进 + 末尾换行）；返回写入路径。"""
+    """校验后原子写入 UTF-8 JSON（2 空格缩进 + 末尾换行）；返回写入路径。
+
+    先写同目录临时文件 + fsync，再 ``os.replace``；替换失败时旧文件保持不变。
+    覆盖已有文件前先生成 ``<name>.bak`` 备份（可手工恢复），避免误覆盖丢 profile。
+    """
     validate_policy(policy)
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps(policy, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
+    data = json.dumps(policy, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    tmp_path: Path | None = None
+    try:
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent),
+        )
+        tmp_path = Path(tmp_name)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if target.exists():
+            shutil.copy2(target, target.with_name(target.name + ".bak"))
+        os.replace(tmp_path, target)
+        tmp_path = None
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
     return target
 
 

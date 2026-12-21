@@ -187,7 +187,9 @@ def test_forecast_hybrid_keeps_rule_confirmed_and_respects_uncertain(tmp_path):
     assert out2["overall_level"] == "high"
 
 
-def test_evaluate_forecast_hybrid_not_worse_than_rule(tmp_path):
+def test_evaluate_forecast_hybrid_fixture_observation_not_a_guarantee(tmp_path):
+    # 仅是本固定 fixture 上的观察：规则 ∪ 模型的并集可能因新增 FP 降低 F1；
+    # 不得把它当作「混合 F1 永远不低于规则」的保证（反例见 W3-SH-18）。
     reports = tmp_path / "reports"; reports.mkdir()
     labels = tmp_path / "labels.csv"
     labels.write_text(

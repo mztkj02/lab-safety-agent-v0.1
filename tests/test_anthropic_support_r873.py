@@ -68,7 +68,7 @@ def _http_error(code: int, body: bytes = b'{"error":"x"}') -> urllib.error.HTTPE
 
 
 def _capture(monkeypatch, responses):
-    """替换 urlopen，记录每次请求的 url/headers/body；responses 依次返回或抛错。"""
+    """替换 llm._open_url，记录每次请求的 url/headers/body；responses 依次返回或抛错。"""
     calls = []
 
     def fake_urlopen(req, timeout=None):
@@ -84,6 +84,16 @@ def _capture(monkeypatch, responses):
             raise item
         return _FakeResponse(item)
 
+    class _FakeOpener:
+        def add_handler(self, handler):
+            return None
+
+        def open(self, req, timeout=None):
+            return fake_urlopen(req, timeout=timeout)
+
+    monkeypatch.setattr("llm._open_url", fake_urlopen)
+    # /api/settings/test 走 llm._no_proxy_opener(...).open（server owner 的路径）；同一 fake 也接住它。
+    monkeypatch.setattr("llm._no_proxy_opener", lambda url: _FakeOpener())
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     return calls
 

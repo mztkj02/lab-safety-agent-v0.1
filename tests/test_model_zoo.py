@@ -237,6 +237,7 @@ def test_qwen_reuses_user_config_and_ignores_weights_override(tmp_path, monkeypa
         "api_key": settings["api_key"],
         "base_url": settings["base_url"],
         "model": settings["model"],
+        "provider": settings["provider"],
     }
     assert imports == ["llm"]
 

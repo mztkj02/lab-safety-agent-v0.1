@@ -158,7 +158,8 @@ def test_fb09_endpoints_and_no_auto_apply_paths():
     assert "/api/feedback-tuning/preview" in prev and "api(" in prev
     assert "renderFeedbackTuningPreview" in prev
     assert "/api/feedback-tuning/draft" in draft
-    assert "r892Json('/api/feedback-tuning/draft', 'POST', {})" in draft
+    # r896 final-integrations PF-06：可带 orchestrator profile_id；未选时不发 profile_id。
+    assert "r892Json('/api/feedback-tuning/draft', 'POST', pid ? { profile_id: pid } : {})" in draft
     assert "renderFeedbackTuningDraft" in draft
     # 不得出现自动应用请求（promote / rollback / 写回 prompt/threshold）。
     for bad in ("/api/rollback", "promote", "apply_feedback_tuning", "autoApply"):

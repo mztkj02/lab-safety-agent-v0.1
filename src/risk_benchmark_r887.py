@@ -194,11 +194,16 @@ def _balanced_objects(text: str) -> List[str]:
 
 
 def extract_json(text: str) -> Optional[Dict[str, Any]]:
-    """容错解析：先整体 json，再逐个顶层 {...} 尝试；失败返回 None。"""
+    """容错解析：整体不行时从后往前试顶层 {...}（最后出现的对象是最终答案）；失败返回 None。"""
     if not text:
         return None
     raw = text.strip()
-    for cand in [raw] + _balanced_objects(raw):
+    try:
+        obj = json.loads(raw)
+        return obj if isinstance(obj, dict) else None
+    except Exception:  # noqa: BLE001 - 整段带解释文本，改试顶层对象
+        pass
+    for cand in reversed(_balanced_objects(raw)):
         try:
             obj = json.loads(cand)
         except Exception:  # noqa: BLE001 - 任意解析失败继续试下一个
@@ -625,9 +630,10 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
 
     tk_in = tk_out = 0
     n_with_usage = 0
-    for r in ok:
+    # r896 MB-04：带 error 的响应也可能已计费并带回 usage，token 统计不能只取 ok。
+    for r in records:
         u = r.get("usage") or {}
-        if not u:
+        if not isinstance(u, dict) or not u:
             continue
         n_with_usage += 1
         tk_in += int(u.get("prompt_tokens") or u.get("input_tokens") or 0)

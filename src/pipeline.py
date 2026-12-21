@@ -3,12 +3,14 @@
 import copy
 import json
 import os
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
+import prompt_templates
 from agents import (
     DEFAULT_BASELINE_PROMPT,
     BaselineAnalyzer,
@@ -31,7 +33,7 @@ from chemical_phase import (
 )
 from reagent_rules import check_incompatibility, load_rules as load_compat_rules
 from reagent_rules import render_markdown as render_compat_markdown
-from risk_rules import arbitrate_findings, evaluate_risk, normalize_item_rows
+from risk_rules import evaluate_risk, normalize_item_rows
 from sensor_fusion import _parse_timestamp, fuse_events
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff"}
@@ -55,10 +57,21 @@ class SafetyAnalysisPipeline:
         max_video_frames: int = 4,
         analysis_mode: str = "multi_agent",
         sensor_events: Optional[Sequence[Any]] = None,
+        template_id: Optional[str] = None,
+        prompt_template_path: Optional[Path] = None,
     ):
         self.project_root = project_root
         self.strategy_path = strategy_path
         self.strategy = json.loads(strategy_path.read_text(encoding="utf-8"))
+        self.template_id = (
+            str(template_id).strip()
+            if template_id is not None and str(template_id).strip() else None
+        )
+        self.prompt_template_path = (
+            Path(prompt_template_path) if prompt_template_path is not None else None
+        )
+        self.prompt_template: Optional[Dict[str, Any]] = None
+        self._apply_prompt_template()
         # r896 MR-01：agents.roles 有 enabled 角色时不再静默无效；默认无 agents.roles → None。
         from dispatcher_llm_r884 import build_model_role_runtime
         self.model_role_runtime = build_model_role_runtime(self.strategy)
@@ -101,6 +114,29 @@ class SafetyAnalysisPipeline:
         self.compat_rules = load_compat_rules()
         self.chem_phase_detector = ChemicalPhaseDetector(default_chem_phase_weights(project_root))
 
+    def _apply_prompt_template(self) -> None:
+        """PT-04：只在显式 template_id 时把 risk 模板应用到风险感知/基线 prompt。
+
+        - 仅改 `strategy['prompts']['perception'|'baseline']`，analysis/review、ablation、
+          rules、flags 均保持原样（模板不能关闭证据复核/风险规则等安全检查）；
+        - 每次 analyze 前重读，PipelinePool 复用旧实例也能看到模板编辑；
+        - 模板不存在/任务不适用/注入信号 -> 直接抛 PromptTemplateError（服务端按 400 处理）。
+        """
+        if not self.template_id:
+            return
+        resolved = prompt_templates.resolve_analysis_template(
+            self.template_id, path=self.prompt_template_path, project_root=self.project_root,
+        )
+        prompts = dict(self.strategy.get("prompts") or {})
+        for key in resolved.get("targets") or ():
+            prompts[key] = resolved["text"]
+        self.strategy = {**self.strategy, "prompts": prompts}
+        self.prompt_template = {
+            key: resolved.get(key)
+            for key in ("id", "template_id", "name", "task", "version", "updated_at",
+                        "hash", "sha256", "chars", "targets", "builtin")
+        }
+
     # ------------------------------------------------------------ 主入口
     def analyze(
         self, input_path: Path, scenario: str, output_dir: Path,
@@ -111,6 +147,7 @@ class SafetyAnalysisPipeline:
         input_path = Path(input_path)
         if not input_path.exists():
             raise FileNotFoundError(f"输入文件不存在：{input_path}")
+        self._apply_prompt_template()
 
         # 复用同一个 pipeline 连续分析多个样本时，成本要按本次增量计算
         calls_before = int(getattr(self.llm, "calls", 0))
@@ -118,6 +155,11 @@ class SafetyAnalysisPipeline:
 
         output_dir.mkdir(parents=True, exist_ok=True)
         sample_id = input_path.stem
+        # r896 P2-PIPE-11：以下三个 self 上的统计只被累加、从未被读取/写入报告；
+        # 池复用同一实例时会跨样本累计。每次分析开始清零，保持“本次分析”语义。
+        self.rule_counts = {}
+        self.ppe_zoom_hits = 0
+        self.goggles_veto = 0
         traces: List[AgentTrace] = []
         image_paths = self._resolve_inputs(input_path, output_dir)
         sensor_rows, sensor_source, sensor_context = self._resolve_sensor_events(
@@ -134,6 +176,9 @@ class SafetyAnalysisPipeline:
         frame_rule_findings: List[Dict[str, Any]] = []
         lab_item_notes: List[str] = []
         self._inventory_items = self.inventory.items()
+        # r896 P2-PIPE-07：inventory_block 原只在 __init__ 生成，PipelinePool 复用实例时
+        # 新登记的试剂/物品进不了 Perception 提示词（最长 idle_ttl=300s 陈旧）。每次刷新。
+        self.inventory_block = self.inventory.prompt_block()
         self._frame_risk_facts = frame_risk_facts
         self._frame_rule_findings = frame_rule_findings
 
@@ -288,6 +333,8 @@ class SafetyAnalysisPipeline:
             sensor_fusion=sensor_fusion,
             incompatibility=scene_warnings + cabinet_warnings,
         )
+        if self.prompt_template is not None:
+            report.config["prompt_template"] = copy.deepcopy(self.prompt_template)
         if model_role_audit is not None:
             report.config["model_roles"] = model_role_audit
         if sensor_context:
@@ -406,23 +453,11 @@ class SafetyAnalysisPipeline:
         reviewed, trace = review_agent.run(analyzed, image_path=image_path)
         traces.append(trace)
 
-        arbitration = perception.get("arbitration")
-        if self.flags["use_risk_rules"] and isinstance(arbitration, dict):
-            final_rows = arbitrate_findings(
-                arbitration.get("local") or arbitration.get("local_findings") or [],
-                arbitration.get("cloud") or arbitration.get("cloud_findings") or [],
-                review=review_agent.last_opinions,
-                facts=facts,
-            )
-            reviewed = [_rule_finding_to_risk(row, image_path.name, facts) for row in final_rows]
-            traces.append(AgentTrace(
-                agent="调度 Agent",
-                input_summary="本地/云端规则候选 + 独立审核意见",
-                output_summary=f"完成最终仲裁 {len(final_rows)} 个",
-                conflicts=[f"仲裁：{row.get('arbitration', {}).get('reason', '')}" for row in final_rows],
-            ))
-            if self._frame_rule_findings:
-                self._frame_rule_findings[-1]["findings"] = final_rows
+        # RULES-09（r896 P2）：旧的本地/云端双候选 arbitrate_findings 通道已废弃，
+        # pipeline 不再读取 perception["arbitration"]（全库无任何生产者，死分支已删）。
+        # 默认单一规则候选链路的调度审计由 EvidenceReviewAgent._finalize_rule_arbitration
+        # 写入 finding.arbitration（selected_source 为 rules/review/simulated）。
+        # 详见 docs/AGENT_ARCHITECTURE.md §3 的 DEPRECATED 说明。
 
         from evidence_rules import DEFAULT_RULES, apply_rules
 
@@ -793,8 +828,48 @@ class SafetyAnalysisPipeline:
                 key = (finding.risk_type, finding.location, getattr(finding, "rule_id", ""))
                 buckets.setdefault(key, []).append((frame_index, frame_name, finding))
 
+        # r896 P2-PIPE-10：base key 在同一帧里撞到多个实例（例如同位置两处液流，
+        # 不同 bbox/evidence）时不能按 type/location/rule_id 合并成 1 条。只在该
+        # base bucket 确实存在同帧碰撞时才细分实例桶；每帧最多 1 条的常规场景
+        # 仍走旧的跨帧合并行为（大量存量测试/统计依赖它）。
+        def _instance_key(finding: RiskFinding, ordinal: int) -> Tuple[Any, ...]:
+            iid = str(getattr(finding, "instance_id", "") or "").strip()
+            if iid:
+                return ("instance_id", iid)
+            tid = str(getattr(finding, "track_id", "") or "").strip()
+            if tid:
+                return ("track_id", tid)
+            bbox = getattr(finding, "bbox", None)
+            if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
+                try:
+                    return ("bbox", tuple(round(float(v), 1) for v in bbox))
+                except (TypeError, ValueError):
+                    pass
+            evidence = str(getattr(finding, "evidence", "") or "").strip()
+            if evidence:
+                return ("evidence", evidence)
+            return ("ordinal", ordinal)
+
+        groups: List[List[Tuple[int, str, RiskFinding]]] = []
+        for _base_key, items in buckets.items():
+            per_frame: Dict[int, int] = {}
+            for frame_index, _frame_name, _finding_obj in items:
+                per_frame[frame_index] = per_frame.get(frame_index, 0) + 1
+            if not any(n > 1 for n in per_frame.values()):
+                groups.append(items)
+                continue
+            sub: Dict[Tuple[Any, ...], List[Tuple[int, str, RiskFinding]]] = {}
+            ordinals: Dict[int, int] = {}
+            for frame_index, frame_name, finding_obj in items:
+                ordinal = ordinals.get(frame_index, 0)
+                ordinals[frame_index] = ordinal + 1
+                sub.setdefault(_instance_key(finding_obj, ordinal), []).append(
+                    (frame_index, frame_name, finding_obj)
+                )
+            groups.extend(sub.values())
+
         merged: List[RiskFinding] = []
-        for (risk_type, _location, _rule_id), items in buckets.items():
+        for items in groups:
             best = max(items, key=lambda x: x[2].confidence)[2]
             item = RiskFinding.from_dict(best.to_dict())
             for attr in ("rule_id", "evidence_chain", "rule_status", "rule_facts", "arbitration"):
@@ -907,10 +982,12 @@ class SafetyAnalysisPipeline:
     def _save_report(self, report: AnalysisReport, output_dir: Path) -> None:
         json_path = output_dir / f"{report.sample_id}_report.json"
         md_path = output_dir / f"{report.sample_id}_report.md"
-        json_path.write_text(
-            json.dumps(report.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+        # r896 P2-PIPE-12：原 write_text 非原子，写一半/磁盘满会留下半截 JSON/MD；
+        # 改为同目录临时文件 + fsync + os.replace。失败时旧文件保持可读、临时文件清理。
+        _atomic_write_text(
+            json_path, json.dumps(report.to_dict(), ensure_ascii=False, indent=2)
         )
-        md_path.write_text(self._render_markdown(report), encoding="utf-8")
+        _atomic_write_text(md_path, self._render_markdown(report))
 
     @staticmethod
     def _render_markdown(report: AnalysisReport) -> str:
@@ -1272,6 +1349,24 @@ def _file_digest(path: Path) -> str:
         return hasher.hexdigest()
     except OSError:
         return ""
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """原子写文本：同目录 mkstemp → flush/fsync → os.replace；异常清 temp。"""
+    path = Path(path)
+    fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def _join(a: str, b: str) -> str:

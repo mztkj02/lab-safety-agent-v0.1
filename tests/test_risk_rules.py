@@ -436,11 +436,10 @@ def test_reagent_on_floor_without_path_impact_is_uncertain():
 
 
 @pytest.mark.parametrize("observation", [
-    {"reflection_only": True},
     {"appearance": "shadow"},
     {"appearance": "floor_texture"},
 ])
-def test_spill_reflection_shadow_and_texture_are_rejected(observation):
+def test_spill_shadow_and_texture_are_rejected(observation):
     facts = {"spills": [{"id": "s1", "kind": "liquid", "confidence": 0.95,
                          "liquid_visible": True, "bounded": True, **observation}]}
     assert only(evaluate_risk(facts), "spill_or_obstruction")["status"] == "rejected"

@@ -331,10 +331,15 @@ def test_sync_reports_uses_mtime_index(tmp_path):
     assert store.list_events()[0]["finding"]["evidence"] == "更新后的证据"
 
 
-def test_event_api_does_not_rescan_reports_on_each_request(api_project):
+def test_event_api_incrementally_syncs_new_report_without_restart(api_project):
+    # r896 S1-07：不再只启动时 sync；新报告在下次 /api/events 读取时经 mtime 索引增量入库
+    #（不会重新导入已同步且 mtime 没变的报告，避免重复/全量重扫）。
     app = create_app(api_project)
     _write_report(api_project, "late_report", _report(report_id="late_report"))
-    assert app.test_client().get("/api/events").get_json()["count"] == 0
+    client = app.test_client()
+    assert client.get("/api/events").get_json()["count"] == 1
+    # 再次读取仍只有 1 条（已同步 mtime 未变，不重复入库）。
+    assert client.get("/api/events").get_json()["count"] == 1
 
 
 def test_event_api_lists_details_queue_and_review_actions(api_project):

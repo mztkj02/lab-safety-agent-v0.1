@@ -331,7 +331,7 @@ def test_delete_removes_key_from_main_and_backup_and_handles_empty(store_path, c
     _write_cfg(cfg_path, api_key="sk-CFG-ORIGINAL-999")
     bak = store_path.with_name(store_path.name + ".bak")
     assert bak.is_file()
-    assert KEY_A in store_path.read_text(encoding="utf-8")
+    assert KEY_A not in store_path.read_text(encoding="utf-8")  # 磁盘是 DPAPI 密文
     assert KEY_A not in bak.read_text(encoding="utf-8")  # 备份从不保存明文 key
 
     removed = mp.delete_profile(a["id"], path=store_path)
@@ -340,8 +340,9 @@ def test_delete_removes_key_from_main_and_backup_and_handles_empty(store_path, c
     bak_text = bak.read_text(encoding="utf-8")
     assert KEY_A not in main_text and KEY_A not in bak_text
     assert a["id"] not in [p["id"] for p in json.loads(main_text)["profiles"]]
-    assert KEY_B in main_text  # 其它档案的 key 不受影响
+    assert KEY_B not in main_text  # 其它档案的 key 不受影响（但也是密文）
     assert mp.load_profiles(store_path)["active_default"] == b["id"]
+    assert mp.get_profile(b["id"], include_key=True, path=store_path)["api_key"] == KEY_B
     assert _file_key_occurrences(store_path.parent, KEY_A) == []
 
     removed_b = mp.delete_profile(b["id"], path=store_path)
@@ -637,34 +638,54 @@ def test_migrate_first_load_direct_call_and_keyless(store_path, cfg_path):
 
 
 def test_migrate_no_config_invalid_config_and_unknown_provider(store_path, cfg_path):
-    # 无旧配置：load 创建空档案，不抛
+    # 无旧配置：load 返回空 data、不写空 store，也不抛
     raw = mp.load_profiles(store_path)
-    assert raw["profiles"] == [] and raw["active_default"] is None and store_path.is_file()
+    assert raw["profiles"] == [] and raw["active_default"] is None
+    assert not store_path.exists()
     assert mp.summary(store_path)["total"] == 0
 
-    # 有旧配置但之前已经 load 过（空档案）→ 不自动迁移；显式 force 才迁
+    # 之后旧配置才出现：下次 load 仍会自动迁移（不被空 store 当哨兵卡死）
     _write_cfg(cfg_path, api_key="sk-LATE-CFG")
-    assert mp.load_profiles(store_path)["profiles"] == []
-    assert mp.migrate_from_llm_config(store_path, cfg_path)["reason"] == "store_empty"
+    late = mp.load_profiles(store_path)
+    assert [p["id"] for p in late["profiles"]] == ["default"]
+    assert late["profiles"][0]["api_key"] == "sk-LATE-CFG"
 
-    # 坏 JSON：不崩、不写坏旧配置、生成空档案
+    # 用户主动删空（store 存在且 profiles=[]）仍不自动复活；force 才迁
+    emptied = store_path.with_name("emptied.json")
+    mp.save_profiles({"schema": mp.SCHEMA, "profiles": [], "active_default": None}, emptied)
+    assert mp.load_profiles(emptied, cfg_path)["profiles"] == []
+    assert mp.migrate_from_llm_config(emptied, cfg_path)["reason"] == "store_empty"
+
+    # 坏 JSON：不崩、不写坏旧配置、不落空 store；修好后下一次 load 可重试成功
     bad_store = store_path.with_name("bad.json")
     bad_cfg = cfg_path.parent / "broken_config.json"
     bad_cfg.write_text("{not json", encoding="utf-8")
     assert mp.migrate_from_llm_config(bad_store, bad_cfg)["reason"] == "invalid_llm_config"
-    assert mp.load_profiles(bad_store)["profiles"] == []
+    assert not bad_store.exists()
+    assert mp.load_profiles(bad_store, bad_cfg)["profiles"] == []
+    assert not bad_store.exists()
     assert bad_cfg.read_text(encoding="utf-8") == "{not json"
+    _write_cfg(bad_cfg, api_key="sk-RETRY-BAD-CFG", base_url="https://api.example.com/v1")
+    retried_bad = mp.load_profiles(bad_store, bad_cfg)
+    assert [p["id"] for p in retried_bad["profiles"]] == ["default"]
+    assert retried_bad["profiles"][0]["api_key"] == "sk-RETRY-BAD-CFG"
 
-    # 缺 model / 空配置
-    empty_store = store_path.with_name("empty_cfg.json")
+    # 空配置：同样不落空 store，之后修好可重试
+    empty_cfg_store = store_path.with_name("empty_cfg.json")
     empty_cfg = cfg_path.parent / "empty_config.json"
     empty_cfg.write_text("{}", encoding="utf-8")
-    assert mp.migrate_from_llm_config(empty_store, empty_cfg)["reason"] == "empty_llm_config"
+    assert mp.migrate_from_llm_config(empty_cfg_store, empty_cfg)["reason"] == "empty_llm_config"
+    assert not empty_cfg_store.exists()
+    _write_cfg(empty_cfg, api_key="sk-RETRY-EMPTY-CFG", base_url="https://api.example.com/v1")
+    assert mp.load_profiles(empty_cfg_store, empty_cfg)["profiles"][0]["api_key"] == "sk-RETRY-EMPTY-CFG"
+
+    # 缺 model：不崩、不写 store
     nomodel_store = store_path.with_name("nomodel.json")
     nomodel_cfg = cfg_path.parent / "nomodel_config.json"
     nomodel_cfg.write_text(json.dumps({"provider": "openai", "base_url": "https://api.openai.com/v1"}),
                            encoding="utf-8")
     assert mp.migrate_from_llm_config(nomodel_store, nomodel_cfg)["reason"] == "invalid_llm_config"
+    assert not nomodel_store.exists()
 
     # 未知 provider：宽松归 custom，仍可迁移；不读取环境变量 key
     unk_store = store_path.with_name("unknown_provider.json")
@@ -694,10 +715,10 @@ def test_bad_store_file_raises_without_key_leak(store_path):
 def test_atomic_save_backup_and_invalid_save_does_not_corrupt(store_path):
     a = _add(store_path, name="A", key=KEY_A)
     bak = store_path.with_name(store_path.name + ".bak")
-    assert bak.is_file()
-    assert json.loads(bak.read_text(encoding="utf-8"))["profiles"] == []  # 首次 add 的旧文件是空档案
+    assert not bak.exists()  # 首次没有旧 store 可备份（也不再先造空 store 哨兵）
 
     b = _add(store_path, name="B", key=KEY_B)
+    assert bak.is_file()
     bak_data = json.loads(bak.read_text(encoding="utf-8"))
     assert [p["id"] for p in bak_data["profiles"]] == [a["id"]]
     assert bak_data["profiles"][0]["api_key"] == ""  # 备份保留上一版结构，但 key 一律脱敏

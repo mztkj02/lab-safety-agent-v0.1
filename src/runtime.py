@@ -188,10 +188,8 @@ class PipelinePool:
         wait_started = self._clock()
         try:
             try:
-                self._acquire_semaphore(
-                    self._global_semaphore, "全局", self.global_limit, deadline, timeout
-                )
-                global_acquired = True
+                # r896 P2-PREFS-05：先拿项目名额，再拿全局名额。等同一项目的线程
+                # 不能再占着全局许可（原顺序会让别的项目被“全局并发上限”假超时）。
                 with self._condition:
                     if self._closed:
                         raise PoolClosedError("运行池已经关闭")
@@ -203,6 +201,10 @@ class PipelinePool:
                     project_semaphore, f"项目 {root}", self.project_limit, deadline, timeout
                 )
                 project_acquired = True
+                self._acquire_semaphore(
+                    self._global_semaphore, "全局", self.global_limit, deadline, timeout
+                )
+                global_acquired = True
                 entry, pipeline = self._checkout(key, root, strategy, options, deadline)
             finally:
                 self._record_wait(self._clock() - wait_started)

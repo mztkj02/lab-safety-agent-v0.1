@@ -195,7 +195,8 @@ def test_fallback_missing_expert_config_returns_single_model_detections(tmp_path
     assert len(detections) == 1
     assert detections[0]["label"] == "beaker"
     assert detections[0]["source"] == "yolo"
-    assert "专家路由失败，已回退单模型" in detector.error
+    assert detector.error == ""
+    assert "专家路由失败，已回退单模型" in detector.fallback_reason
 
 
 def test_fallback_on_branch_inference_error_discards_partial_expert_and_uses_base(tmp_path, monkeypatch):
@@ -211,26 +212,27 @@ def test_fallback_on_branch_inference_error_discards_partial_expert_and_uses_bas
     assert len(detections) == 1
     assert detections[0]["source"] == "yolo"
     assert detections[0]["confidence"] == 0.72
-    assert "已回退单模型" in detector.error
+    assert detector.error == ""
+    assert "已回退单模型" in detector.fallback_reason
 
 
-@pytest.mark.xfail(strict=True, reason="LabYoloDetector._error is never cleared after a later successful expert call")
 def test_error_is_cleared_after_successful_expert_retry(tmp_path, monkeypatch):
     detector = _make_detector(tmp_path, monkeypatch)
     monkeypatch.setenv("SAFETY_LAB_YOLO_EXPERT_CONFIG", str(tmp_path / "missing_config.json"))
     base = _FakeModel([("beaker", 0.90, [0, 0, 50, 50])])
     monkeypatch.setattr(detector, "_load", lambda: base)
     detector.detect(tmp_path / "frame.jpg")
-    assert detector.error != ""
+    assert detector.error == ""
+    assert "已回退单模型" in detector.fallback_reason
 
     good = _FakeModel([("beaker", 0.90, [0, 0, 50, 50])])
     detector._expert_models = {"base90": ("yolo", good, {"beaker"}, False, 640)}
     out = detector.detect(tmp_path / "frame.jpg")
     assert out and out[0]["source"] == "expert:base90"
     assert detector.error == ""
+    assert detector.fallback_reason == ""
 
 
-@pytest.mark.xfail(strict=True, reason="expert success path never calls apply_override; hard overrides only work on the single-model path")
 def test_hard_override_is_applied_on_expert_success_path(tmp_path, monkeypatch):
     detector = _make_detector(tmp_path, monkeypatch, overrides={"beaker": "conical_flask"})
     base = _FakeModel([("beaker", 0.90, [0, 0, 100, 100])])

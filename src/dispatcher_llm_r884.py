@@ -46,6 +46,7 @@ try:  # 包内导入（python -m src.xxx）
         extract_json,
         is_anthropic_endpoint,
         load_llm_settings,
+        _scrub_error_text,
     )
     from .model_dispatcher_r880 import (
         VALID_POLICIES,
@@ -68,6 +69,7 @@ except ImportError:  # src/ 直接进 sys.path（server / pipeline 的用法）
         extract_json,
         is_anthropic_endpoint,
         load_llm_settings,
+        _scrub_error_text,
     )
     from model_dispatcher_r880 import (  # type: ignore[no-redef]
         VALID_POLICIES,
@@ -399,6 +401,16 @@ def _norm_usage(usage: Any) -> Dict[str, int]:
     return {"prompt_tokens": p, "completion_tokens": c, "total_tokens": p + c}
 
 
+def _attempt_usage(attempt: Any) -> Dict[str, int]:
+    """从一条 attempt 摘要取 usage（兼容已归一字段与嵌套原始 usage）。"""
+    if not isinstance(attempt, Mapping):
+        return {}
+    raw = attempt.get("usage")
+    if not isinstance(raw, Mapping):
+        return {}
+    return _norm_usage(raw) or _norm_usage(_usage_from_raw(raw))
+
+
 def _capture_client_usage(client: Any, sink: Dict[str, Any]) -> None:
     """包装客户端 ``_post`` 抓原始响应的 usage（多图直连路径用；不改 llm.py）。"""
     post = getattr(client, "_post", None)
@@ -488,12 +500,28 @@ class DispatcherLLM(BaseLLM):
     def is_simulated(self) -> bool:  # type: ignore[override]
         return False
 
+    def _secret_values(self) -> List[str]:
+        """错误落报告前需要擦除的当前凭据（settings + 所有后端，不输出）。"""
+        out: List[str] = []
+        for value in [self.settings.get("api_key")]:
+            if isinstance(value, str) and value and value not in out:
+                out.append(value)
+        for backend in self.backends:
+            try:
+                value = backend.resolve_api_key()
+            except Exception:  # noqa: BLE001
+                continue
+            if isinstance(value, str) and value and value not in out:
+                out.append(value)
+        return out
+
     def candidates(self) -> Dict[str, Any]:
         """纯查询（不发请求）：当前候选 / 被排除及原因。"""
         try:
             plan = self.dispatcher.candidates()
         except Exception as exc:  # noqa: BLE001
-            return {"selected": [], "excluded": [], "budget": 0, "error": f"{type(exc).__name__}: {exc}"[:200],
+            return {"selected": [], "excluded": [], "budget": 0,
+                     "error": _scrub_error_text(f"{type(exc).__name__}: {exc}", self._secret_values())[:200],
                     "policy": self.policy}
         return {
             "policy": plan.get("policy", self.policy),
@@ -602,14 +630,29 @@ class DispatcherLLM(BaseLLM):
         if not model_name and res.get("ok"):
             model_name = next((b.model for b in self.backends if b.name == res.get("model_used")), None) \
                 or res.get("model_used")
-        usage = _norm_usage(res.get("usage"))
+        usage_rows: List[tuple[str, Dict[str, int]]] = []
+        for attempt in attempts:
+            attempt_tokens = _attempt_usage(attempt)
+            if attempt_tokens:
+                usage_rows.append((
+                    str(attempt.get("model") or model_name or "unknown"), attempt_tokens,
+                ))
+        if usage_rows:
+            usage = {
+                key: sum(int(row[key]) for _, row in usage_rows)
+                for key in ("prompt_tokens", "completion_tokens", "total_tokens")
+            }
+        else:
+            usage = _norm_usage(res.get("usage"))
+            if usage:
+                usage_rows = [(str(model_name or res.get("model_used") or "unknown"), usage)]
         routing = res.get("routing_log")
         if usage and isinstance(routing, dict):
             routing["usage"] = dict(usage)
         log = self._record(task, routing, ok=bool(res.get("ok")), model_used=model_name)
-        if usage:
+        for usage_model, usage_row in usage_rows:
             # usage 已拿到 = 这次调用已计费；即使后续 JSON 解析失败也要记账。
-            self._record_usage(task, model_name, usage)
+            self._record_usage(task, usage_model, usage_row)
         if res.get("ok"):
             data = res.get("data")
             if isinstance(data, dict):
@@ -638,6 +681,7 @@ class DispatcherLLM(BaseLLM):
             )
         kinds = "/".join(dict.fromkeys(str(a.get("error_kind") or "unknown") for a in attempts)) or "unknown"
         first_err = next((str(a.get("error") or "") for a in attempts if a.get("error")), "")
+        first_err = _scrub_error_text(first_err, self._secret_values())
         msg = (
             f"模型调用失败（task={task}；{len(attempts)} 个候选均失败：{kinds}；"
             f"fallback=human_review）"
@@ -653,7 +697,9 @@ class DispatcherLLM(BaseLLM):
             plan = self.dispatcher.candidates()
         except Exception as exc:  # noqa: BLE001
             raise RuntimeError(
-                f"多图候选计算失败：{type(exc).__name__}: {exc}"[:200]
+                _scrub_error_text(
+                    f"多图候选计算失败：{type(exc).__name__}: {exc}", self._secret_values(),
+                )[:200]
             ) from exc
         selected = plan.get("selected") or []
         if not selected:
@@ -703,16 +749,19 @@ class DispatcherLLM(BaseLLM):
             self.calls += 1
             return data
         except Exception as exc:  # noqa: BLE001 - 统一折叠成明确错误
+            safe_error = _scrub_error_text(
+                f"{type(exc).__name__}: {exc}", self._secret_values(),
+            )
             log.update({
                 "ok": False, "fallback": "human_review",
                 "error_kind": classify_error(exc),
-                "error": f"{type(exc).__name__}: {exc}"[:300],
+                "error": safe_error[:300],
                 "total_latency_s": round(time.perf_counter() - started, 4),
             })
             self._record(task, log, ok=False)
             raise LLMCallError(
                 f"多图模型调用失败（task={task}；模型 {model}；fallback=human_review）："
-                f"{type(exc).__name__}: {exc}"[:400],
+                f"{safe_error}"[:400],
                 routing=log, task=task,
             ) from exc
 
@@ -736,7 +785,9 @@ class DispatcherLLM(BaseLLM):
             plan = self.dispatcher.candidates()
         except Exception as exc:  # noqa: BLE001
             plan = {"selected": [], "excluded": [], "budget": 0, "policy": self.policy}
-            plan_error = f"{type(exc).__name__}: {exc}"[:200]
+            plan_error = _scrub_error_text(
+                f"{type(exc).__name__}: {exc}", self._secret_values(),
+            )[:200]
         else:
             plan_error = None
         ordered = (plan.get("selected") or [])[: int(plan.get("budget") or 0)]
@@ -744,28 +795,38 @@ class DispatcherLLM(BaseLLM):
         chosen: Optional[VisionBackend] = None
         text = ""
         parsed: Optional[Dict[str, Any]] = None
-        chosen_usage: Dict[str, int] = {}
+        attempt_usages: List[tuple[str, Dict[str, int]]] = []
         for backend in ordered:
             attempt_started = time.perf_counter()
             raw: Any = None
+            attempt_usage: Dict[str, int] = {}
             try:
                 client = backend.make_client()
                 if isinstance(backend, AnthropicBackend):
                     raw = client._post(  # noqa: SLF001 - 同仓库内部协作
                         [{"role": "user", "content": [{"type": "text", "text": user}]}], system=system,
                     )
+                    attempt_usage = _norm_usage(
+                        _usage_from_raw(raw if isinstance(raw, Mapping) else None)
+                    )
+                    if attempt_usage:
+                        attempt_usages.append((backend.model, dict(attempt_usage)))
                     text = anthropic_response_text(raw)
                 else:
                     raw = client._post(  # noqa: SLF001
                         [{"role": "system", "content": system}, {"role": "user", "content": user}],
                         response_format=True,
                     )
+                    attempt_usage = _norm_usage(
+                        _usage_from_raw(raw if isinstance(raw, Mapping) else None)
+                    )
+                    if attempt_usage:
+                        attempt_usages.append((backend.model, dict(attempt_usage)))
                     text = client._content(raw)  # noqa: SLF001
                 candidate_data = extract_json(text)
                 if not isinstance(candidate_data, dict):
                     raise ValueError("模型返回的 JSON 不是对象")
                 parsed = candidate_data
-                attempt_usage = _norm_usage(_usage_from_raw(raw if isinstance(raw, Mapping) else None))
                 attempt_row: Dict[str, Any] = {
                     "backend": backend.name, "kind": backend.kind, "model": backend.model,
                     "ok": True, "latency_s": round(time.perf_counter() - attempt_started, 4),
@@ -775,16 +836,21 @@ class DispatcherLLM(BaseLLM):
                     attempt_row["usage"] = dict(attempt_usage)
                 attempts.append(attempt_row)
                 chosen = backend
-                chosen_usage = attempt_usage
                 break
             except Exception as exc:  # noqa: BLE001 - 换候选，不中断
                 kind = classify_error(exc)
-                attempts.append({
+                safe_error = _scrub_error_text(
+                    f"{type(exc).__name__}: {exc}", self._secret_values(),
+                )[:500]
+                attempt_row = {
                     "backend": backend.name, "kind": backend.kind, "model": backend.model,
                     "ok": False, "latency_s": round(time.perf_counter() - attempt_started, 4),
                     "error_kind": kind, "error_kind_zh": "",
-                    "error": f"{type(exc).__name__}: {exc}"[:500],
-                })
+                    "error": safe_error,
+                }
+                if attempt_usage:
+                    attempt_row["usage"] = dict(attempt_usage)
+                attempts.append(attempt_row)
         fallback_used = bool(chosen is not None and len(attempts) > 1)
         if chosen is not None:
             ok, fallback, reason = True, None, (
@@ -810,11 +876,15 @@ class DispatcherLLM(BaseLLM):
         }
         if plan_error:
             log["plan_error"] = plan_error
-        if chosen_usage:
-            log["usage"] = dict(chosen_usage)
+        total_usage: Dict[str, int] = {}
+        for _, usage in attempt_usages:
+            for usage_key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                total_usage[usage_key] = total_usage.get(usage_key, 0) + int(usage.get(usage_key) or 0)
+        if total_usage:
+            log["usage"] = dict(total_usage)
         self._record(task, log, ok=ok, model_used=chosen.model if chosen else None)
-        if chosen is not None and chosen_usage:
-            self._record_usage(task, chosen.model, chosen_usage)
+        for usage_model, usage in attempt_usages:
+            self._record_usage(task, usage_model or "unknown", usage)
         if ok and parsed is not None:
             self.calls += 1
             return parsed
@@ -913,8 +983,10 @@ def build_model_role_runtime(
     """按 strategy.agents.roles 建 review.secondary 的 shadow 运行时。
 
     - 没有 agents.roles / 无 enabled 角色 → 返回 None（默认策略完全不变）；
-    - agents.roles 有配置错误 / enabled 角色凭据引用不可解析 / 启用了本轮未接线的角色
+    - agents.roles 有配置错误 / enabled 角色凭据引用不可解析 / 启用了未接线的角色
       （perception.primary、review.focused）→ 抛 ModelRoleConfigError（启动校验，明确不静默）；
+      perception.primary 是主感知角色，不是 shadow reviewer：主报告仍来自既有 self.llm，
+      把它配在这里既不会执行主感知，也不能让 review.secondary 宣称独立证据；
     - review.secondary enabled → 返回 SecondaryReviewRuntime（真实 LLM 调用 + CallBudget，
       只产 shadow 审计，不改 findings）。
     """
@@ -932,7 +1004,8 @@ def build_model_role_runtime(
     unsupported = [role for role in enabled if role != REVIEW_SECONDARY]
     if unsupported:
         raise ModelRoleConfigError(
-            "以下角色 enabled=true 但本轮尚未接入运行时（只接入了 review.secondary shadow）："
+            "以下角色 enabled=true 但尚未接入运行时（只支持 review.secondary 的 shadow；"
+            "perception.primary 是主感知角色，不能当 shadow reviewer 或据此宣称独立）："
             + ", ".join(unsupported)
             + "；请关闭它们或移除 agents.roles 后再运行"
         )
@@ -980,6 +1053,10 @@ class SecondaryReviewRuntime:
         self.budget = CallBudget.from_role(self.role_config)
         self.env = env
         self._backend = backend
+        # P1 MR-01 收尾：本执行器只跑 review.secondary（shadow），没有承接
+        # perception.primary。主报告来自既有 self.llm，不代表 primary role 的输出；
+        # 因此即使角色元数据声称 distinct，也不能允许 independent_evidence_allowed。
+        self._primary_source_wired = False
 
     # ---- 组装 ----------------------------------------------------------
     def _get_backend(self):
@@ -1011,13 +1088,24 @@ class SecondaryReviewRuntime:
         return backend
 
     def _independence(self) -> Dict[str, Any]:
+        """返回 shadow 审计的独立性结论：independent=True 必须同时有可审计 reasons 且
+        primary role 真正执行了主感知。当前 primary 未接（见 build_model_role_runtime），
+        所以运行时一律 fail-closed 为非独立；同模型/同源配置也不能被当作独立。"""
         try:
             report = self.registry.independence_report()
             review = (report.get("reviews") or {}).get("review.secondary") or {}
             allowed = bool(review.get("independent_evidence_allowed"))
-            reasons = list(review.get("reasons") or [])
-            if review.get("independent") and not allowed:
-                reasons.append("primary_role_not_wired_or_not_enabled")
+            reasons = [str(reason) for reason in (review.get("reasons") or []) if str(reason).strip()]
+            if not self._primary_source_wired:
+                # 仅配置了独立元数据不够：本运行时没有实际执行 perception.primary。
+                allowed = False
+                if "primary_role_not_wired_or_not_enabled" not in reasons:
+                    reasons.append("primary_role_not_wired_or_not_enabled")
+            if allowed and not reasons:
+                allowed = False
+                reasons.append("independence_reasons_missing")
+            if not allowed and not reasons:
+                reasons.append("independence_not_established")
             return {"independent": allowed, "reasons": reasons}
         except Exception as exc:  # noqa: BLE001 - 独立性审计失败必须 fail-closed
             return {"independent": False, "reasons": [f"independence_error: {type(exc).__name__}"]}

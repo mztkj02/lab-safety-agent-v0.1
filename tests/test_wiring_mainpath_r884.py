@@ -641,6 +641,17 @@ def test_server_real_dispatch_unreachable_endpoint_fails_closed(tmp_path, monkey
     monkeypatch.setenv("SAFETY_MODEL_DISPATCH", "1")
     monkeypatch.setattr(md, "load_registry", lambda *a, **k: {"schema_version": 1, "models": []})
     proj = _project(tmp_path)
+    # r896 CT-01 final：未知价会在发请求前拒绝；本例要测不可达端点的 dispatch 失败路径，
+    # 给 fake-model 配一个已知价（测试价，非真实报价）。
+    price_path = proj / "configs" / "model_prices_r885.json"
+    if not price_path.exists():
+        shutil.copyfile(ROOT / "configs" / "model_prices_r885.json", price_path)
+    price_doc = json.loads(price_path.read_text(encoding="utf-8"))
+    price_doc.setdefault("models", {})["fake-model"] = {
+        "input_usd_per_1m": 0.2, "output_usd_per_1m": 0.8,
+        "confidence": "low", "source": "test_fixture", "note": "CT-01 reservation test price",
+    }
+    price_path.write_text(json.dumps(price_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     app = create_app(proj)
     client = app.test_client()
     res = _post(client, name="real_fail.png", scenario="chemistry_lab", high_risk_experiment="true")

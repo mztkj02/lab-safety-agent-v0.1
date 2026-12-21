@@ -78,7 +78,9 @@ def stratified_limit(records: List[Dict[str, Any]], limit: int) -> List[Dict[str
 
     eval_test.jsonl 是按 risk_type 排序写出的（normal 全在前 22 条），
     直接切片会让 --limit 冒烟测试只看到 normal，完全测不到风险判定能力。
-    这里按比例从每个类别里各取若干条，保证小样本也能覆盖全部 6 类。
+    按类别配额抽样，总数恰好是 min(limit, len(records))：
+    - limit >= 类别数：每类至少 1 条，余量按类别大小（最大除数法）分；
+    - limit < 类别数：取最大的 limit 个类各 1 条（类别数不够，无法覆盖全部）。
     """
     if limit <= 0 or limit >= len(records):
         return records
@@ -86,21 +88,29 @@ def stratified_limit(records: List[Dict[str, Any]], limit: int) -> List[Dict[str
     for record in records:
         buckets[record["gold"]["risk_type"]].append(record)
 
-    total = len(records)
+    k = min(limit, len(records))
+    labels = list(buckets)
+    quotas = {label: 0 for label in labels}
+    if k <= len(labels):
+        for label in sorted(labels, key=lambda l: -len(buckets[l]))[:k]:
+            quotas[label] = 1
+    else:
+        for label in labels:
+            quotas[label] = 1
+        remaining = k - len(labels)
+        while remaining > 0:
+            candidates = [l for l in labels if quotas[l] < len(buckets[l])]
+            if not candidates:
+                break
+            label = max(candidates, key=lambda l: (
+                len(buckets[l]) / (quotas[l] + 1), len(buckets[l])))
+            quotas[label] += 1
+            remaining -= 1
     picked: List[Dict[str, Any]] = []
-    # 先按比例分配，每类至少 1 条（保证 6 类都出现）
-    quotas = {label: max(1, round(limit * len(items) / total))
-              for label, items in buckets.items()}
-    # 配额之和可能超过 limit，从配额最多的类往回削，但不能削到 0
-    while sum(quotas.values()) > limit:
-        label = max(quotas, key=lambda k: quotas[k])
-        if quotas[label] <= 1:
-            break
-        quotas[label] -= 1
     for label, items in buckets.items():
         picked.extend(items[: quotas[label]])
     picked.sort(key=lambda r: r["id"])
-    return picked
+    return picked[:k]
 
 
 def load_eval_records() -> List[Dict[str, Any]]:
@@ -340,11 +350,27 @@ def render_markdown(payload: Dict[str, Any]) -> str:
                  f"规则 {meta['rules']} 条 / 提示块 {meta['prompt_chars']} 字符")
     lines.append(f"- 模型：{', '.join(r['model'] for r in payload['results'])}")
     lines.append("")
+    _totals = set()
+    _classes = set()
+    for _result in payload["results"]:
+        for _mode in MODES:
+            _block = _result["modes"].get(_mode)
+            if not _block:
+                continue
+            _m = _block.get("metrics") or {}
+            _totals.add(int(_m.get("total") or 0))
+            _classes.update(k for k, v in (_m.get("per_class") or {}).items()
+                            if v.get("support"))
+            break
+    _total = next(iter(_totals)) if len(_totals) == 1 else 0
     lines.append("指标说明：**fpr** = 正常画面被误报成风险的比例；"
                  "**miss_rate** = 真风险未被正确识别（判 normal 或调用失败）的比例；"
-                 "**macro_f1** 对全部 6 类求平均（本测试集 6 类均有样本，无类别被排除）。")
+                 f"**macro_f1** 对 {len(_classes)} 个有金标准样本的类别求平均（无类别被排除）。")
     lines.append("")
-    lines.append("> 失败调用按**答错**计入分母，分母恒为 43，因此各行 acc 可直接比较。")
+    if _total:
+        lines.append(f"> 失败调用按**答错**计入分母，分母恒为 {_total}，因此各行 acc 可直接比较。")
+    else:
+        lines.append("> 失败调用按**答错**计入分母；各条件分母见总表。")
     lines.append("")
 
     lines.append("## 总表")
@@ -388,7 +414,8 @@ def render_markdown(payload: Dict[str, Any]) -> str:
         # 配对 bootstrap：不配对会高估方差，两个条件跑的是同一批图
         observed, lo, hi = bootstrap_ci(zero["rows"], exp["rows"], "accuracy")
         mc = mcnemar(zero["rows"], exp["rows"])
-        verdict = _verdict(d_acc, d_f1, d_fpr, n_total, n_normal, n_risk, lo, hi, d_miss)
+        verdict = _verdict(d_acc, d_f1, d_fpr, n_total, n_normal, n_risk, lo, hi, d_miss,
+                           mc_p=mc["p_value"])
         acc_deltas.append(d_acc)
         ci = f"[{lo:+.3f}, {hi:+.3f}]" + (" ✱" if lo > 0 or hi < 0 else "")
         p_txt = f"{mc['p_value']:.3f}" + (" ✱" if mc["significant"] else "")
@@ -400,7 +427,8 @@ def render_markdown(payload: Dict[str, Any]) -> str:
         )
     lines.append("")
     lines.append("> `✱` 表示统计上站得住（CI 不含 0，或 McNemar p<0.05）。"
-                 "43 张图里多对 2 张就是 +0.046，看起来像提升，但重采样时这 2 张很可能不在样本里。")
+                 + (f"{_total} 张图里多对 2 张就是 {2 / _total:+.3f}，看起来像提升，"
+                    "但重采样时这 2 张很可能不在样本里。" if _total else ""))
     lines.append("")
 
     # 跨模型符号检验：单个模型的 +2 张可能是运气，但方向一致性本身是证据
@@ -496,7 +524,8 @@ def render_markdown(payload: Dict[str, Any]) -> str:
 def _verdict(d_acc: float, d_f1: float, d_fpr: float,
              n_total: int = 43, n_normal: int = 25, n_risk: int = 18,
              ci_lo: Optional[float] = None, ci_hi: Optional[float] = None,
-             d_miss: Optional[float] = None) -> str:
+             d_miss: Optional[float] = None,
+             mc_p: Optional[float] = None, alpha: float = 0.05) -> str:
     """给非技术读者的一句话结论。
 
     判据的第一关是**统计显著性**，不是「涨了多少」。
@@ -523,29 +552,32 @@ def _verdict(d_acc: float, d_f1: float, d_fpr: float,
     acc_noise = 1.5 * acc_step
     miss_noise = 1.5 * miss_step
 
-    # 第一关：置信区间跨 0 = 差异在噪声内，无论数字多大都不下结论
-    significant = (
-        ci_lo is not None and ci_hi is not None and (ci_lo > 0 or ci_hi < 0)
-    )
-    if not significant:
-        if ci_lo is None:
-            return "— 无置信区间，不下结论"
-        return "— 差异在噪声内（CI 跨 0）"
-
-    # 第二关（安全优先）：漏报变多直接判差，不因误报减少而豁免
+    # 安全优先（在任何显著性门槛之前）：漏报实质变多直接判差，
+    # 不能因为 accuracy CI 跨 0 就被「差异在噪声内」吞掉。
     if d_miss is not None and d_miss > miss_noise:
         extra = d_miss / miss_step
         return f"⚠ 漏报变多（+{extra:.0f} 张真风险被判正常），安全代价高于误报改善"
 
-    # 第三关：过了显著性检验，再看方向和幅度
+    # 统计显著性：accuracy CI 不含 0，或 McNemar 精确检验 p<alpha。
+    ci_significant = (
+        ci_lo is not None and ci_hi is not None and (ci_lo > 0 or ci_hi < 0)
+    )
+    mc_significant = mc_p is not None and mc_p < alpha
+    significant = ci_significant or mc_significant
+    if not significant:
+        if ci_lo is None and mc_p is None:
+            return "— 无置信区间，不下结论"
+        return "— 差异在噪声内（CI 跨 0）"
+
+    # 过了显著性检验，再看方向和幅度
     if d_fpr > fpr_noise and d_acc < acc_noise:
         return f"⚠ 误报变多（+{d_fpr / fpr_step:.0f} 张），且准确率未升"
     if d_acc >= 3 * acc_step and d_f1 >= 0.03:
-        return f"✅ 明显受益（+{d_acc / acc_step:.0f} 张，CI 不含 0）"
+        return f"✅ 明显受益（+{d_acc / acc_step:.0f} 张，统计显著）"
     if d_acc >= 2 * acc_step or d_f1 >= 0.02:
-        return f"✅ 小幅受益（+{d_acc / acc_step:.0f} 张，CI 不含 0）"
+        return f"✅ 小幅受益（+{d_acc / acc_step:.0f} 张，统计显著）"
     if d_acc <= -2 * acc_step:
-        return f"❌ 变差（{d_acc / acc_step:.0f} 张，CI 不含 0）"
+        return f"❌ 变差（{d_acc / acc_step:.0f} 张，统计显著）"
     return "— 有显著差异但幅度很小"
 
 

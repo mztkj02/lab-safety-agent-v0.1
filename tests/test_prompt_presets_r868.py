@@ -481,7 +481,8 @@ def test_api_get_list_summary_and_full(client):
     assert data["count"] == 7 and data["builtin_count"] == 7 and data["user_count"] == 0
     assert [t["id"] for t in data["templates"]] == REQUIRED_IDS
     assert data["max_text_len"] == pt.MAX_TEXT_LEN == 20000
-    assert data["pipeline_wired"] is False, "模板库不自动接管分析流水线提示词"
+    # r896 PT-04: /api/analyze 已接可选 template_id；未传模板时仍走 strategy_current 原提示词。
+    assert data["pipeline_wired"] is True, "模板库已接 /api/analyze 的可选 template_id"
     assert "strategy_current.json" in data["note"]
     for item in data["templates"]:
         assert "text" not in item, "默认摘要不给全文"
@@ -717,8 +718,9 @@ def test_gui_settings_entry_and_prompt_dialog_dom(client):
     # 弹窗内有关闭按钮（既有 data-close 机制）
     dialog_html = html[html.index('<dialog id="promptTemplates"'):html.index("</dialog>", html.index('<dialog id="promptTemplates"'))]
     assert "data-close" in dialog_html
-    assert "模板库仅用于参考与自定义保存" in dialog_html
-    assert "不会自动改变分析流水线" in dialog_html
+    # r896 final-integrations：server 已接 /api/analyze 的 template_id；旧“模板仅参考”文案过时。
+    assert "模板库不会自动改分析提示词" in dialog_html
+    assert "本次分析使用的提示词模板" in dialog_html
 
 
 def test_gui_prompt_templates_js_wiring_and_escaping(client):

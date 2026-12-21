@@ -369,25 +369,8 @@ class RiskForecaster:
                 pos_weight = max(1.0, (len(y) - y.sum()) / max(y.sum(), 1.0)) ** 0.5
                 models[rt] = LogisticModel.fit(X, y, l2=l2, pos_weight=pos_weight)
             thresholds[rt] = 0.5
-        # 在训练集上做阈值扫描：每个风险类型单独选使 F1 最大的阈值（只用于模型概率路径，
-        # 最终预测仍与规则 confirmed 取并集，保证不弱于规则）。
-        for rt in RISK_TYPES:
-            y = np.array([1.0 if rt in s[1] else 0.0 for s in samples], dtype=np.float64)
-            if y.sum() == 0:
-                continue
-            probs = models[rt].predict_proba(X)
-            best_t, best_f1 = 0.5, -1.0
-            for t in (0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7):
-                pred = (probs >= t).astype(np.float64)
-                tp = float(((pred > 0.5) & (y > 0.5)).sum())
-                fp = float(((pred > 0.5) & (y <= 0.5)).sum())
-                fn = float(((pred <= 0.5) & (y > 0.5)).sum())
-                prec = tp / (tp + fp) if tp + fp else 0.0
-                rec = tp / (tp + fn) if tp + fn else 0.0
-                f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
-                if f1 > best_f1:
-                    best_t, best_f1 = t, f1
-            thresholds[rt] = best_t
+        # 阈值固定 0.5：不再用同一批训练标签做 F1 择优（那会让在测试集上的
+        # 报告带乐观偏差）。如以后要调阈值，必须另用独立验证集。
         return cls(models, FEATURE_NAMES, thresholds)
 
     # -- inference --------------------------------------------------------
@@ -410,12 +393,13 @@ class RiskForecaster:
         overall = 1.0 - math.prod(1.0 - max(0.0, min(1.0, p)) for p in probs.values())
         level = "high" if overall >= 0.7 else ("medium" if overall >= 0.35 else "low")
         # 混合决策：确定性规则 confirmed 的结论永远保留（安全底线），模型概率只做增量
-        # （补充规则未确认但证据线索强的类型），因此混合后的 F1 不低于规则基线。
-        # 模型增量只在概率很高（>=0.9）且该类型未被规则明确判为 uncertain 时并入，
-        # 避免模型在规则已给出结论的类型上引入额外误报。
+        # （补充规则未确认但证据线索强的类型）。并集只保证规则结论不丢，不保证 F1
+        # 不低于规则基线：新增模型命中如果只是 FP，会降低 F1。
+        # 模型增量按训练时保存/默认的逐类阈值并入，且不覆盖规则 uncertain 的类型。
         predicted = list(rule_confirmed) + [
             rt for rt, p in top
-            if p >= 0.9 and rt not in rule_confirmed and rt not in rule_uncertain
+            if (p >= float(self.thresholds.get(rt, 0.5))
+                and rt not in rule_confirmed and rt not in rule_uncertain)
         ]
         if rule_confirmed:
             overall = max(overall, 0.85)
@@ -493,13 +477,50 @@ class RiskForecaster:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "RiskForecaster":
-        models = {rt: LogisticModel.from_dict((data.get("models") or {}).get(rt) or {}) for rt in RISK_TYPES}
-        return cls(
-            models,
-            list(data.get("feature_names") or FEATURE_NAMES),
-            dict(data.get("thresholds") or {}),
-            str(data.get("version") or "forecast-v1"),
-        )
+        if not isinstance(data, Mapping):
+            raise ValueError("model data must be a mapping")
+        raw_features = data.get("feature_names")
+        if raw_features is None:
+            feature_names = list(FEATURE_NAMES)
+        elif (isinstance(raw_features, (list, tuple)) and raw_features
+              and all(isinstance(name, str) and name for name in raw_features)):
+            feature_names = list(raw_features)
+        else:
+            raise ValueError("feature_names must be a non-empty list of strings")
+        models_raw = data.get("models")
+        if not isinstance(models_raw, Mapping):
+            raise ValueError("models must be a mapping")
+        models: Dict[str, LogisticModel] = {}
+        for rt in RISK_TYPES:
+            model_data = models_raw.get(rt)
+            if not isinstance(model_data, Mapping):
+                raise ValueError(f"missing or invalid model for {rt}")
+            weights = model_data.get("weights")
+            if not isinstance(weights, (list, tuple)) or len(weights) != len(feature_names):
+                raise ValueError(
+                    f"{rt} weights length must equal len(feature_names)={len(feature_names)}"
+                )
+            try:
+                wf = [float(w) for w in weights]
+                bias = float(model_data.get("bias") or 0.0)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"invalid weights/bias for {rt}: {exc}") from exc
+            if not all(math.isfinite(x) for x in [*wf, bias]):
+                raise ValueError(f"non-finite weights/bias for {rt}")
+            models[rt] = LogisticModel(wf, bias)
+        raw_thresholds = data.get("thresholds") or {}
+        if not isinstance(raw_thresholds, Mapping):
+            raise ValueError("thresholds must be a mapping")
+        thresholds: Dict[str, float] = {}
+        for rt in RISK_TYPES:
+            try:
+                threshold = float(raw_thresholds.get(rt, 0.5))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"invalid threshold for {rt}: {exc}") from exc
+            if not math.isfinite(threshold) or not 0.0 <= threshold <= 1.0:
+                raise ValueError(f"threshold for {rt} must be in [0, 1]")
+            thresholds[rt] = threshold
+        return cls(models, feature_names, thresholds, str(data.get("version") or "forecast-v1"))
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -569,6 +590,18 @@ def _load_report_index(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
     return reports
 
 
+def _split_labeled_reports(reports: Mapping[str, Dict[str, Any]],
+                           labels: Mapping[str, Any]) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Any]]:
+    """Drop reports with no label row; never treat a missing label as 'normal'."""
+    missing = sorted(sid for sid in reports if sid not in labels)
+    labeled = {sid: report for sid, report in reports.items() if sid in labels}
+    coverage = {
+        "reports_total": len(reports), "labeled": len(labeled),
+        "unlabeled": len(missing), "missing_sample_ids": missing,
+    }
+    return labeled, coverage
+
+
 def evaluate_forecast(
     reports_dir: Path,
     labels_path: Path,
@@ -577,14 +610,21 @@ def evaluate_forecast(
 ) -> Dict[str, Any]:
     """在给定报告目录上评估预测器；返回逐类 AUC/Brier/ECE/F1 与总体 Macro F1、选择性预测曲线。"""
     labels = load_labels(labels_path)
-    reports = _load_report_index(reports_dir)
+    all_reports = _load_report_index(reports_dir)
+    reports, coverage = _split_labeled_reports(all_reports, labels)
+    if not reports:
+        if coverage["reports_total"] == 0:
+            raise ValueError(f"no *_report.json found under {reports_dir}")
+        raise ValueError(
+            f"no labeled reports: {coverage['unlabeled']} report(s) have no label row"
+        )
 
     y_true: Dict[str, List[float]] = {rt: [] for rt in RISK_TYPES}
     y_prob: Dict[str, List[float]] = {rt: [] for rt in RISK_TYPES}
     rule_pos: Dict[str, List[float]] = {rt: [] for rt in RISK_TYPES}
     per_sample: List[Dict[str, Any]] = []
     for sid, report in reports.items():
-        truth = labels.get(sid, set())
+        truth = set(labels[sid])
         fc = forecaster.forecast(report)
         x = extract_features(report)
         # 规则结论
@@ -685,6 +725,7 @@ def evaluate_forecast(
 
     return {
         "sample_count": len(reports),
+        "label_coverage": coverage,
         "per_type": per_type,
         "macro_f1": round(macro_f1, 4),
         "rule_macro_f1": round(rule_macro_f1, 4),
@@ -700,20 +741,32 @@ def evaluate_forecast(
 # 训练/评估 CLI
 # --------------------------------------------------------------------------- #
 def _load_samples(reports_dir: Path, labels_path: Path) -> List[Tuple[np.ndarray, set]]:
-    labels = load_labels(labels_path)
-    samples: List[Tuple[np.ndarray, set]] = []
-    for sid, report in _load_report_index(reports_dir).items():
-        samples.append((extract_features(report), set(labels.get(sid, set()))))
+    samples, _ = _load_samples_with_coverage(reports_dir, labels_path)
     return samples
+
+
+def _load_samples_with_coverage(
+    reports_dir: Path, labels_path: Path,
+) -> Tuple[List[Tuple[np.ndarray, set]], Dict[str, Any]]:
+    labels = load_labels(labels_path)
+    reports, coverage = _split_labeled_reports(_load_report_index(reports_dir), labels)
+    samples = [
+        (extract_features(report), set(labels[sid]))
+        for sid, report in reports.items()
+    ]
+    return samples, coverage
 
 
 def cmd_train(args: argparse.Namespace) -> int:
     reports_dir = Path(args.reports)
     labels_path = Path(args.labels)
-    samples = _load_samples(reports_dir, labels_path)
+    samples, coverage = _load_samples_with_coverage(reports_dir, labels_path)
     if not samples:
-        print("no reports found")
+        print(f"no labeled reports found (reports={coverage['reports_total']}, "
+              f"unlabeled={coverage['unlabeled']})")
         return 1
+    if coverage["unlabeled"]:
+        print(f"ignored {coverage['unlabeled']} report(s) without a label row")
     forecaster = RiskForecaster.train(samples)
     out = Path(args.out) if args.out else ROOT / "models" / "risk_forecast.json"
     forecaster.save(out)
@@ -727,7 +780,12 @@ def cmd_eval(args: argparse.Namespace) -> int:
     metrics = evaluate_forecast(Path(args.reports), Path(args.labels), forecaster)
     out_dir = Path(args.out) if args.out else ROOT / "reports" / "iter_forecast"
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "metrics.json").write_text(
+        json.dumps(metrics, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
+    )
+    coverage = metrics.get("label_coverage") or {}
+    if coverage.get("unlabeled"):
+        print(f"ignored {coverage['unlabeled']} report(s) without a label row")
     print(f"macro_f1={metrics['macro_f1']} rule_macro_f1={metrics['rule_macro_f1']} delta={metrics['delta_macro_f1']} "
           f"hybrid={metrics['hybrid_macro_f1']} hybrid_delta={metrics['delta_hybrid_vs_rule']}")
     for rt, row in metrics["per_type"].items():

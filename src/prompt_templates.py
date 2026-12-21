@@ -8,9 +8,11 @@
 - 用户模板（``user_templates``）可新增、按 id 更新、删除；新建同名会被拒绝，不静默覆盖。
 - 所有写入为「同目录临时文件 + os.replace」原子替换，替换前把旧文件备份为
   ``prompt_templates.json.bak``。
-- 本模块只负责模板内容的读取、校验与持久化；**不接分析流水线**：GUI/API
-  保存的模板不会自动改变 pipeline / strategy_current.json 实际使用的提示词，
-  仅用于参考、复制与用户自定义保存。
+- 分析流水线可选择消费（PT-04）：Pipeline 显式传 ``template_id`` 时通过
+  ``resolve_analysis_template`` 读取；仅 ``task=risk`` 模板正文会用于
+  ``strategy.prompts.perception`` / ``prompts.baseline``，其余 prompts、ablation
+  与安全/证据/复核控制不变，报告 ``config.prompt_template`` 记 id/version/sha256。
+  未选模板时完全保持原 strategy_current 提示词；``task=bbox`` 不适用于分析流水线。
 
 ID 规则
 -------
@@ -21,6 +23,7 @@ ID 规则
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
 import json
@@ -28,14 +31,23 @@ import os
 import re
 import shutil
 import threading
+import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+if os.name == "nt":
+    import msvcrt
+else:  # pragma: no cover - Linux/macOS 兼容
+    import fcntl
+
 SCHEMA = "prompt_templates_v1"
 TASKS = ("risk", "bbox")
 TASK_LABELS = {"risk": "风险盲评", "bbox": "容器框"}
+#: 风险模板在分析流水线里可落到哪些 strategy.prompts 字段（仅风险感知/基线阶段，
+#: analysis/review 仍由原策略控制，模板不能替换它们）。
+ANALYSIS_PROMPT_TARGETS = {"risk": ("perception", "baseline")}
 MAX_TEXT_LEN = 20000
 MAX_NAME_LEN = 80
 MAX_FIELD_LEN = 120
@@ -46,6 +58,46 @@ _TZ = timezone(timedelta(hours=8))
 _LOCK = threading.RLock()
 _ID_RE = re.compile(r"^(?:user_)?[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 _WS_RE = re.compile(r"\s+", re.UNICODE)
+
+
+@contextlib.contextmanager
+def _file_lock(path: Path, timeout: float = 10.0):
+    """跨进程互斥锁（同目录 ``<name>.lock``）；超时抛 PromptTemplateError。"""
+    lock_path = path.with_name(path.name + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(lock_path, "a+b")
+    try:
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                fh.seek(0)
+                if os.name == "nt":
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                else:  # pragma: no cover
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as err:
+                if time.monotonic() >= deadline:
+                    raise PromptTemplateError("模板库正在被其他进程写入，请稍后重试") from err
+                time.sleep(0.05)
+        yield
+    finally:
+        try:
+            fh.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:  # pragma: no cover
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        fh.close()
+
+
+@contextlib.contextmanager
+def _write_guard(path: Path):
+    with _LOCK:
+        with _file_lock(path):
+            yield
 
 
 class PromptTemplateError(ValueError):
@@ -198,8 +250,14 @@ def _normalise_entry(raw: Any, *, builtin: bool) -> dict[str, Any] | None:
 def load_store(
     path: str | os.PathLike[str] | None = None,
     project_root: str | os.PathLike[str] | None = None,
+    *,
+    strict: bool = False,
 ) -> dict[str, Any]:
-    """读取模板库（不存在时返回空库；JSON 损坏时抛 PromptTemplateError）。"""
+    """读取模板库（不存在时返回空库；JSON 损坏时抛 PromptTemplateError）。
+
+    默认只读容错：单条坏记录跳过。写路径传 ``strict=True``，若有被跳过的
+    无效/重复条目则拒绝写盘，避免把整库重写后把它们静默删掉。
+    """
     p = _resolve_path(path, project_root)
     with _LOCK:
         if not p.is_file():
@@ -216,17 +274,27 @@ def load_store(
             raise PromptTemplateError(f"模板库文件格式错误：{p.name} 模板列表必须是数组")
         builtins: list[dict[str, Any]] = []
         seen: set[str] = set()
-        for item in builtins_raw:
+        bad: list[str] = []
+        for idx, item in enumerate(builtins_raw):
             entry = _normalise_entry(item, builtin=True)
             if entry and entry["id"] not in seen:
                 seen.add(entry["id"])
                 builtins.append(entry)
+            else:
+                bad.append(f"templates[{idx}]")
         users: list[dict[str, Any]] = []
-        for item in users_raw:
+        for idx, item in enumerate(users_raw):
             entry = _normalise_entry(item, builtin=False)
             if entry and entry["id"] not in seen:
                 seen.add(entry["id"])
                 users.append(entry)
+            else:
+                bad.append(f"user_templates[{idx}]")
+        if strict and bad:
+            raise PromptTemplateError(
+                f"模板库含 {len(bad)} 个无效/重复条目（{', '.join(bad[:5])}），"
+                f"拒绝写入以免静默丢失：{p.name}"
+            )
         return {
             "schema": raw.get("schema") or SCHEMA,
             "version": raw.get("version") or 1,
@@ -314,6 +382,62 @@ def get_template(
 
 # 便于调用方使用短名 get(id)
 get = get_template
+
+
+def resolve_analysis_template(
+    template_id: str,
+    path: str | os.PathLike[str] | None = None,
+    project_root: str | os.PathLike[str] | None = None,
+) -> dict[str, Any]:
+    """解析分析流水线要显式使用的模板，并给出不可伪造的 provenance。
+
+    仅接受 ``task=risk`` 模板（bbox 模板与 SafetyAnalysisPipeline 的 findings
+    契约不匹配，拒绝而不是假装生效）。模板正文先过长度/控制字符校验，再过
+    反馈侧的提示注入扫描；发现注入信号即拒绝，不把模板送进模型。返回的
+    ``version`` 取模板修订时间（无则以库更新时间为准），``sha256`` 是正文摘要。
+    """
+    tid = validate_template_id(template_id)
+    store = load_store(path=path, project_root=project_root)
+    entry = next(
+        (row for row in store["templates"] + store["user_templates"] if row["id"] == tid),
+        None,
+    )
+    if entry is None:
+        raise TemplateNotFoundError(f"模板不存在：{tid}")
+    task = validate_task(entry.get("task"))
+    targets = ANALYSIS_PROMPT_TARGETS.get(task)
+    if not targets:
+        raise PromptTemplateError(
+            f"模板 task={task} 不适用于分析流水线（仅支持 task=risk）"
+        )
+    text = validate_text(entry.get("text"))
+    try:
+        from feedback_tuning_r891 import detect_injection
+    except Exception as err:  # noqa: BLE001 - 没有注入扫描器时 fail-closed
+        raise PromptTemplateError("提示词注入扫描器不可用，拒绝把用户模板用于分析") from err
+    hits = detect_injection(text)
+    if hits:
+        labels = ",".join(sorted({str(hit.get("pattern") or "injection") for hit in hits}))[:120]
+        raise PromptTemplateError(f"模板含疑似指令注入（{labels}），拒绝用于分析")
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    version = str(
+        entry.get("updated_at") or store.get("updated_at") or store.get("version") or "1"
+    )
+    return {
+        "id": tid,
+        "template_id": tid,
+        "name": entry.get("name") or tid,
+        "task": task,
+        "version": version,
+        "updated_at": entry.get("updated_at") or store.get("updated_at"),
+        "hash": digest,
+        "sha256": digest,
+        "chars": len(text),
+        "text": text,
+        "targets": list(targets),
+        "builtin": bool(entry.get("builtin")),
+        "store_version": store.get("version") or 1,
+    }
 
 
 # --------------------------------------------------------------------------- 用户模板写入
@@ -457,8 +581,8 @@ def save_user_template(
         template_id = validate_template_id(template_id)
 
     p = _resolve_path(path, project_root)
-    with _LOCK:
-        store = load_store(path=p)
+    with _write_guard(p):
+        store = load_store(path=p, strict=True)
         entry, created = _upsert_user(
             store,
             name=name_v,
@@ -483,8 +607,8 @@ def delete_user_template(
     """删除一个用户模板；内置模板只读（抛 BuiltinTemplateError）。"""
     tid = validate_template_id(template_id)
     p = _resolve_path(path, project_root)
-    with _LOCK:
-        store = load_store(path=p)
+    with _write_guard(p):
+        store = load_store(path=p, strict=True)
         if any(t["id"] == tid for t in store["templates"]):
             raise BuiltinTemplateError("内置模板只读，不能删除；可以删除自己复制出来的用户模板")
         for idx, entry in enumerate(store["user_templates"]):
@@ -524,8 +648,8 @@ def copy_builtin_to_user(
     """
     tid = validate_template_id(template_id)
     p = _resolve_path(path, project_root)
-    with _LOCK:
-        store = load_store(path=p)
+    with _write_guard(p):
+        store = load_store(path=p, strict=True)
         builtin = next((t for t in store["templates"] if t["id"] == tid), None)
         if builtin is None:
             if any(t["id"] == tid for t in store["user_templates"]):

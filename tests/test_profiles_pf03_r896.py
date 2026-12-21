@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 import model_profiles_r888 as mp
+import secret_store_r896 as ss
 
 KEY_A = "FAKE-PF03-KEY-AAAA-1111"
 KEY_B = "FAKE-PF03-KEY-BBBB-2222"
@@ -80,9 +81,11 @@ def test_backup_never_contains_plaintext_keys(tmp_path):
     assert all(p.get("api_key", "") == "" for p in data["profiles"]), data["profiles"]
     assert KEY_A not in text
     assert KEY_B not in text
-    # main file still keeps real keys (accepted design)
+    # main file keeps the real key, but encrypted (PF-03 final DPAPI)
     main = json.loads(store.read_text(encoding="utf-8"))
-    assert {p["api_key"] for p in main["profiles"] if p.get("id") == data["profiles"][0]["id"]} == {KEY_A}
+    assert KEY_A not in store.read_text(encoding="utf-8")
+    stored = next(p for p in main["profiles"] if p.get("id") == data["profiles"][0]["id"])
+    assert ss.looks_like_protected_secret(stored["api_key"])
 
 
 def test_legacy_existing_backup_is_scrubbed_even_when_backup_not_rewritten(tmp_path):
@@ -152,7 +155,7 @@ def test_windows_dacl_of_legacy_backup_is_tightened_on_next_save(tmp_path):
     bak = _bak(store)
     # 用普通写重建一个带继承 ACL 的旧 .bak（模拟旧版留下的文件；先删测试临时副本，
     # 新建文件才会继承目录 ACL——直接 write_text 会保留上一轮已收紧的 DACL）。
-    bak.unlink()
+    bak.unlink(missing_ok=True)
     bak.write_text(json.dumps({
         "schema": mp.SCHEMA,
         "profiles": [{"id": "old", "api_key": LEGACY_KEY}],

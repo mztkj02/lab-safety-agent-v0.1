@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import ipaddress
 import json
 import mimetypes
@@ -67,6 +68,11 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping, Sequence
+
+# Windows 的 mimetypes 数据库可能没有 .webp（实测 guess_type → None）；注册后
+# OpenAI data URI 与 llm._anthropic_image_payload 的 media_type 才会是 image/webp。
+if mimetypes.guess_type("x.webp")[0] != "image/webp":
+    mimetypes.add_type("image/webp", ".webp")
 
 try:  # 包内导入
     from .llm import (
@@ -99,6 +105,9 @@ __all__ = [
     "VALID_POLICIES",
     "ERROR_KINDS",
     "HUMAN_REVIEW",
+    "MODEL_POLICIES",
+    "normalize_model_policy",
+    "load_model_policy_preference",
     "VisionBackend",
     "OpenAICompatBackend",
     "AnthropicBackend",
@@ -111,6 +120,8 @@ __all__ = [
     "append_ledger",
     "read_ledger",
     "verify_ledger",
+    "ledger_anchor",
+    "LEDGER_HMAC_ENV",
     "classify_error",
     "demo_single_model_mode",
 ]
@@ -119,7 +130,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "model-dispatcher-r880-v1"
 
 #: 调度台账默认落点（默认不写：``Dispatcher(ledger_path=...)`` 显式开启）。
-LEDGER_PATH = ROOT / "reports" / "fusion" / "qa" / "dispatcher_ledger_r880.jsonl"
+#: r896 MD-12：落仓库根的 tmp/（.gitignore 已忽略 /tmp*/），不再写进 QA 目录。
+LEDGER_PATH = ROOT / "tmp" / "dispatcher_ledger_r880.jsonl"
 
 #: 策略：auto=云端主路→本地兜底；local_only=只本地；api_only=只云端；local_first=本地主路→云端兜底。
 POLICIES = ("auto", "local_only", "api_only", "local_first")
@@ -154,6 +166,25 @@ VALID_HEALTH = ("ok", "unknown") + UNUSABLE_HEALTH
 
 #: 成本档位排序：同层级（本地/云端）内先试便宜的。
 COST_ORDER = {"free_local": 0, "free_api": 1, "paid_api": 2}
+#: PREFS-14：preferences.model_policy 的受支持取值；其它值/读取失败 fail-open 为 auto。
+MODEL_POLICIES = ("auto", "cheap", "quality")
+
+
+def normalize_model_policy(value: Any) -> str:
+    text = str(value or "").strip().lower()
+    return text if text in MODEL_POLICIES else "auto"
+
+
+def load_model_policy_preference() -> str:
+    """读 preferences 的 model_policy；缺文件/坏 JSON/非法值/任何异常都回 auto。"""
+    try:
+        import preferences_r885 as prefs  # 懒导入：偏好层坏了也不影响调度器导入
+        data = prefs.load()
+    except Exception:  # noqa: BLE001 - fail-open 到原来的 auto 选路
+        return "auto"
+    if not isinstance(data, Mapping):
+        return "auto"
+    return normalize_model_policy(data.get("model_policy"))
 
 _GENESIS = "0" * 64
 _CST = timezone(timedelta(hours=8))
@@ -207,6 +238,27 @@ def _scrub_obj(value: Any, secrets: Iterable[Any], depth: int = 0) -> Any:
 # ---------------------------------------------------------------------------
 
 
+def _image_suffix_for_bytes(data: bytes) -> str:
+    """Return a file suffix matching the image magic bytes (default .jpg).
+
+    r896 MD-02：bytes 以前一律写 .jpg，PNG/WebP bytes 会被 OpenAI data URI /
+    Anthropic media_type 标成 image/jpeg。后缀只影响 MIME 猜测，不需要完整解码。
+    """
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return ".gif"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp"
+    if data[:2] == b"BM":
+        return ".bmp"
+    if data[:4] in (b"II*\x00", b"MM\x00*"):
+        return ".tif"
+    return ".jpg"
+
+
 @contextmanager
 def as_image_path(image: Any) -> Iterator[Path]:
     """把 ``image``（路径或 bytes）变成一个可读的本地路径；bytes 用临时文件承载。"""
@@ -219,10 +271,11 @@ def as_image_path(image: Any) -> Iterator[Path]:
     if isinstance(image, (bytes, bytearray)):
         if not image:
             raise ValueError("图片 bytes 为空")
-        fd, name = tempfile.mkstemp(prefix="dispatcher_r880_", suffix=".jpg")
+        raw = bytes(image)
+        fd, name = tempfile.mkstemp(prefix="dispatcher_r880_", suffix=_image_suffix_for_bytes(raw))
         try:
             with os.fdopen(fd, "wb") as fh:
-                fh.write(bytes(image))
+                fh.write(raw)
             yield Path(name)
         finally:
             try:
@@ -298,8 +351,8 @@ def _tune_client(client: Any, timeout: int) -> Any:
     2. 客户端重试公式 ``max(max_retries + 1, 2) + rate_limit_retries`` 有 2 的下限，
        即使 ``max_retries=0`` 也会发 2 次 → ``rate_limit_retries=-1`` 让实际只发 1 次。
 
-    重试/换候选是调度器的职责：一次超时必须尽快让位给下一个候选，
-    而不是原地再等一个 timeout（单候选时也要尽快交人审）。
+    r896 MD-08 澄清：调度器**不做同后端重试/退避**——``max_attempts`` 只数候选，
+    每候选一次；单候选失败即 human_review（有意 fail-fast，不原地等 timeout）。
     """
     try:
         client.timeout = int(timeout)
@@ -379,6 +432,16 @@ class VisionBackend:
         self.capabilities = tuple(str(c) for c in capabilities) or ("vision",)
         self.note = note
         self._client_obj: Any = None
+        # r896 MD-09：client 是可变对象（invoke 会写 max_tokens/reasoning_effort）；
+        # 缓存必须按线程隔离，否则并发线程会互相串限。
+        self._client_local = threading.local()
+
+    def _cached_client(self) -> Any:
+        return getattr(self._client_local, "client", None)
+
+    def _cache_client(self, client: Any) -> Any:
+        self._client_local.client = client
+        return client
 
     # --- key 解析 ---------------------------------------------------------
     def resolve_api_key(self, env: Mapping[str, str] | None = None) -> str:
@@ -491,8 +554,9 @@ class OpenAICompatBackend(VisionBackend):
         super().__init__(name, model, **kwargs)
 
     def make_client(self) -> Any:
-        if self._client_obj is not None:
-            return self._client_obj
+        cached = self._cached_client()
+        if cached is not None:
+            return cached
         key = self.resolve_api_key()
         if not key:
             raise ValueError(
@@ -515,8 +579,7 @@ class OpenAICompatBackend(VisionBackend):
         if self.image_format:
             client.image_format = self.image_format
         _tune_client(client, self.timeout)
-        self._client_obj = client
-        return client
+        return self._cache_client(client)
 
     def invoke(self, client: Any, path: Path, prompt: str, max_tokens: int) -> tuple[str, Any]:
         image_format = self.image_format or getattr(client, "image_format", "data_uri")
@@ -553,8 +616,9 @@ class AnthropicBackend(VisionBackend):
         super().__init__(name, model, **kwargs)
 
     def make_client(self) -> Any:
-        if self._client_obj is not None:
-            return self._client_obj
+        cached = self._cached_client()
+        if cached is not None:
+            return cached
         key = self.resolve_api_key()
         if not key:
             raise ValueError(
@@ -570,8 +634,7 @@ class AnthropicBackend(VisionBackend):
             provider="anthropic",
         )
         _tune_client(client, self.timeout)
-        self._client_obj = client
-        return client
+        return self._cache_client(client)
 
     def invoke(self, client: Any, path: Path, prompt: str, max_tokens: int) -> tuple[str, Any]:
         media_type, data_b64 = _anthropic_image_payload(path)
@@ -639,6 +702,41 @@ class LocalBackend(OpenAICompatBackend):
 # AdaptivePool 会多线程同时 dispatch_vision；没有锁时两个 worker 读到同一个
 # prev_hash，第二条记录就断链。模块级锁覆盖所有 ledger 路径（写少、读多，不热）。
 _LEDGER_LOCK = threading.Lock()
+LEDGER_HMAC_ENV = "SAFETY_DISPATCH_LEDGER_HMAC_KEY"
+
+
+def _ledger_hmac_key(env: Mapping[str, str] | None = None) -> str:
+    source = os.environ if env is None else env
+    return str(source.get(LEDGER_HMAC_ENV) or "").strip()
+
+
+def _ledger_digest(prev_hash: str, body: Mapping[str, Any], hash_alg: str = "sha256") -> str:
+    """台账条目的摘要。sha256 兼容旧链；hmac-sha256 需环境变量密钥（r896 MD-11）。"""
+    payload = (str(prev_hash) + "|" + _canonical(body)).encode("utf-8")
+    if hash_alg == "hmac-sha256":
+        key = _ledger_hmac_key()
+        if not key:
+            raise ValueError(f"台账使用 hmac-sha256 但缺少环境变量 {LEDGER_HMAC_ENV}")
+        return hmac.new(key.encode("utf-8"), payload, hashlib.sha256).hexdigest()
+    if hash_alg != "sha256":
+        raise ValueError(f"未知台账 hash_alg={hash_alg!r}")
+    return _sha256(str(prev_hash) + "|" + _canonical(body))
+
+
+def _decode_ledger_entry(raw_line: bytes, line_no: int) -> dict:
+    """单行台账解码：合法对象原样返回；坏行（含非 UTF-8/非对象）转 _broken 记录，不抛。"""
+    try:
+        text = raw_line.decode("utf-8")
+    except UnicodeDecodeError:
+        return {"_broken": True, "_line": line_no, "_reason": "invalid_utf8",
+                "_raw": raw_line[:200].decode("utf-8", errors="replace")}
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError:
+        return {"_broken": True, "_line": line_no, "_reason": "invalid_json", "_raw": text[:200]}
+    if not isinstance(obj, dict):
+        return {"_broken": True, "_line": line_no, "_reason": "not_object", "_raw": text[:200]}
+    return obj
 
 
 def append_ledger(record: Mapping[str, Any], path: str | os.PathLike | None = None) -> dict:
@@ -650,27 +748,31 @@ def append_ledger(record: Mapping[str, Any], path: str | os.PathLike | None = No
     # 保证下一个线程读到的是已经落盘的完整一行。
     with _LEDGER_LOCK:
         prev_hash = _GENESIS
+        hash_alg = "hmac-sha256" if _ledger_hmac_key() else "sha256"
         if target.exists():
             try:
-                lines = target.read_text(encoding="utf-8").splitlines()
+                lines = target.read_bytes().splitlines()
             except OSError:
-                lines = []
-            for line in reversed(lines):
-                line = line.strip()
-                if not line:
+                raise
+            for raw_line in reversed(lines):
+                if not raw_line.strip():
                     continue
                 try:
-                    prev_hash = str(json.loads(line).get("hash") or _GENESIS)
-                except json.JSONDecodeError:
-                    prev_hash = _GENESIS
+                    tail = json.loads(raw_line.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    raise ValueError("台账尾行损坏，拒绝追加（请先修复/归档）") from exc
+                if not isinstance(tail, dict):
+                    raise ValueError("台账尾行不是 JSON 对象，拒绝追加（请先修复/归档）")
+                prev_hash = str(tail.get("hash") or _GENESIS)
                 break
 
         body = {k: v for k, v in dict(record).items() if k not in ("hash", "prev_hash")}
         body.setdefault("schema", SCHEMA)
         body.setdefault("ts", _now())
         body["prev_hash"] = prev_hash
+        body["hash_alg"] = hash_alg
         entry = dict(body)
-        entry["hash"] = _sha256(prev_hash + "|" + _canonical(body))
+        entry["hash"] = _ledger_digest(prev_hash, body, hash_alg)
         with target.open("a", encoding="utf-8") as fh:
             fh.write(_canonical(entry) + "\n")
             fh.flush()
@@ -686,36 +788,70 @@ def read_ledger(path: str | os.PathLike | None = None) -> list[dict]:
     target = Path(path) if path is not None else LEDGER_PATH
     if not target.exists():
         return []
+    try:
+        raw = target.read_bytes()
+    except OSError as exc:
+        return [{"_broken": True, "_line": 0, "_reason": "read_error",
+                 "_raw": f"{type(exc).__name__}"}]
     out: list[dict] = []
-    for index, line in enumerate(target.read_text(encoding="utf-8").splitlines()):
-        if not line.strip():
+    for index, raw_line in enumerate(raw.split(b"\n"), start=1):
+        raw_line = raw_line.rstrip(b"\r")
+        if not raw_line.strip():
             continue
-        try:
-            out.append(json.loads(line))
-        except json.JSONDecodeError:
-            out.append({"_broken": True, "_line": index + 1, "_raw": line[:200]})
+        out.append(_decode_ledger_entry(raw_line, index))
     return out
 
 
-def verify_ledger(path: str | os.PathLike | None = None) -> dict:
-    """逐条复算哈希链；返回 ``{"ok", "entries", "broken_at", "reason"}``。"""
+def verify_ledger(
+    path: str | os.PathLike | None = None,
+    *,
+    expected_entries: int | None = None,
+    expected_hash: str | None = None,
+) -> dict:
+    """逐条复算哈希链；返回 ``{"ok", "entries", "broken_at", "reason"}``。
+
+    r896 MD-11：设 ``SAFETY_DISPATCH_LEDGER_HMAC_KEY`` 后新条目用 HMAC-SHA256
+    （整链重写没有密钥就不通过）。链本身无长度锚点 —— 删尾必须由调用方把
+    :func:`ledger_anchor` 的结果存到外部，再传 ``expected_entries``/``expected_hash`` 校验。
+    无密钥时只是 tamper-evident（防误改），不是 tamper-proof。
+    """
     records = read_ledger(path)
     prev = _GENESIS
     for index, entry in enumerate(records):
         if entry.get("_broken"):
+            why = entry.get("_reason") or "invalid"
             return {"ok": False, "entries": len(records), "broken_at": index,
-                    "reason": f"第 {index + 1} 行不是合法 JSON"}
+                    "reason": f"第 {index + 1} 行不是合法 JSON 对象（{why}）"}
         body = {k: v for k, v in entry.items() if k != "hash"}
         expected_prev = body.get("prev_hash") or _GENESIS
         if expected_prev != prev:
             return {"ok": False, "entries": len(records), "broken_at": index,
                     "reason": f"第 {index + 1} 条 prev_hash 与上一条 hash 不接"}
-        recomputed = _sha256(prev + "|" + _canonical(body))
+        hash_alg = str(entry.get("hash_alg") or "sha256")
+        try:
+            recomputed = _ledger_digest(prev, body, hash_alg)
+        except ValueError as exc:
+            return {"ok": False, "entries": len(records), "broken_at": index,
+                    "reason": f"第 {index + 1} 条无法验证：{exc}"}
         if recomputed != entry.get("hash"):
             return {"ok": False, "entries": len(records), "broken_at": index,
                     "reason": f"第 {index + 1} 条内容被改过（hash 不符）"}
         prev = str(entry["hash"])
+    if expected_entries is not None and len(records) != int(expected_entries):
+        return {"ok": False, "entries": len(records), "broken_at": None,
+                "reason": f"台账条数 {len(records)} 与外部锚点 {expected_entries} 不符"}
+    if expected_hash is not None and prev != str(expected_hash):
+        return {"ok": False, "entries": len(records), "broken_at": None,
+                "reason": "台账尾 hash 与外部锚点不符（可能被删尾/换链）"}
     return {"ok": True, "entries": len(records), "broken_at": None, "reason": ""}
+
+
+def ledger_anchor(path: str | os.PathLike | None = None) -> dict:
+    """返回可另存外部锚点 ``{"entries": N, "hash": 尾 hash}``（r896 MD-11）。"""
+    records = read_ledger(path)
+    last = records[-1] if records else {}
+    tip = last.get("hash") if isinstance(last, dict) and not last.get("_broken") else _GENESIS
+    return {"entries": len(records), "hash": str(tip or _GENESIS)}
 
 
 # ---------------------------------------------------------------------------
@@ -770,6 +906,9 @@ class Dispatcher:
         ledger_path: str | os.PathLike | None = None,
         require_vision: bool = True,
         ledger_meta: Mapping[str, Any] | None = None,
+        model_policy: str | None = None,
+        failure_threshold: int = 1,
+        failure_cooldown_s: float = 60.0,
     ) -> None:
         key = str(policy or "auto").strip().lower()
         if key not in VALID_POLICIES:
@@ -780,6 +919,55 @@ class Dispatcher:
         self.ledger_path = Path(ledger_path) if ledger_path is not None else None
         self.require_vision = bool(require_vision)
         self.ledger_meta = dict(ledger_meta or {})
+        # PREFS-14：None = 每次候选排序时重读 preferences.model_policy（缺省/坏值→auto；
+        # 已缓存 pipeline 的旧 Dispatcher 也能感知修改）；显式参数则固定。
+        # auto 不改变原排序；cheap=健康优先后按成本档（可越过 auto 的云端主路层级）；
+        # quality=保留 locality 策略层级，同层先健康、再 paid_api 高档优先。
+        self._model_policy_explicit = model_policy is not None
+        self.model_policy = (
+            normalize_model_policy(model_policy) if self._model_policy_explicit
+            else load_model_policy_preference()
+        )
+        # r896 MD-06：调度失败回写 health + 短暂熔断（TTL 后自动恢复，可再探一次）。
+        self.failure_threshold = max(1, int(failure_threshold))
+        try:
+            self.failure_cooldown_s = max(0.0, float(failure_cooldown_s))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("failure_cooldown_s 必须是非负数字") from exc
+        self._health_restore: dict[int, tuple[VisionBackend, str, float]] = {}
+        self._failure_streak: dict[int, int] = {}
+
+    def _restore_expired_health(self, now: float | None = None) -> None:
+        current = time.monotonic() if now is None else now
+        for key in list(self._health_restore):
+            backend, previous, until = self._health_restore[key]
+            if current >= until:
+                if backend.health == "down":
+                    backend.health = previous
+                self._health_restore.pop(key, None)
+
+    def _record_backend_success(self, backend: VisionBackend) -> None:
+        """一次成功调用把后端标回 ok，并清掉连续失败/冷却状态。"""
+        if self.failure_cooldown_s <= 0:
+            return  # failure_cooldown_s=0 = 关闭此次健康回写/短熔断（兼容旧排序语义）
+        key = id(backend)
+        self._health_restore.pop(key, None)
+        self._failure_streak.pop(key, None)
+        backend.health = "ok"
+
+    def _record_backend_failure(self, backend: VisionBackend) -> None:
+        """连续失败达到阈值后把后端标 down 并进入冷却；candidates 开始时会恢复过期项。"""
+        if self.failure_cooldown_s <= 0:
+            return
+        key = id(backend)
+        streak = self._failure_streak.get(key, 0) + 1
+        self._failure_streak[key] = streak
+        if streak < self.failure_threshold:
+            return
+        current = time.monotonic()
+        previous = backend.health if backend.health != "down" else "unknown"
+        self._health_restore[key] = (backend, previous, current + self.failure_cooldown_s)
+        backend.health = "down"
 
     # --- 候选 -------------------------------------------------------------
     def _secrets(self) -> list[str]:
@@ -802,6 +990,11 @@ class Dispatcher:
 
     def candidates(self) -> dict:
         """只算候选/排除，不发请求。返回 ``{"selected", "excluded", "budget"}``。"""
+        # PREFS-14：未显式传参时每次算候选都重读偏好；同一 Dispatcher 在已缓存
+        # pipeline 里也能感知 preferences 修改（读失败仍是 auto，不抛）。
+        if not self._model_policy_explicit:
+            self.model_policy = load_model_policy_preference()
+        self._restore_expired_health()
         selected: list[tuple[tuple, int, VisionBackend]] = []
         excluded: list[dict] = []
         for order, backend in enumerate(self.backends):
@@ -826,7 +1019,7 @@ class Dispatcher:
                 continue
             health_rank = 0 if backend.health == "ok" else 1
             cost_rank = COST_ORDER.get(backend.cost_tier, len(COST_ORDER))
-            selected.append(((self._tier(backend), health_rank, cost_rank, order), order, backend))
+            selected.append((self._candidate_rank(backend, health_rank, cost_rank, order), order, backend))
 
         selected.sort(key=lambda item: item[0])
         ordered = [b for _, _, b in selected]
@@ -837,6 +1030,25 @@ class Dispatcher:
             "budget": budget,
             "policy": self.policy,
         }
+
+    def _candidate_rank(
+        self, backend: VisionBackend, health_rank: int, cost_rank: int, order: int,
+    ) -> tuple:
+        """PREFS-14 的排序键。auto 与旧实现逐项一致；policy 的硬约束仍先于 model_policy。"""
+        tier = self._tier(backend)
+        if self.model_policy == "cheap":
+            # 健康优先，其次成本档（free_local→free_api→paid_api），再 locality 层级。
+            return (health_rank, cost_rank, tier, order)
+        if self.model_policy == "quality":
+            # 保持 locality 策略层级（local_first/api_only/local_only 不被覆盖）；
+            # 同层健康优先，再 paid_api 高档优先（当前数据无独立质量分，成本档仅为代理）。
+            # 未知 cost_tier 不能因取负反而排到最前 → 单列放到所有已知档之后。
+            quality_rank = (
+                -COST_ORDER[backend.cost_tier] if backend.cost_tier in COST_ORDER
+                else len(COST_ORDER)
+            )
+            return (tier, health_rank, quality_rank, order)
+        return (tier, health_rank, cost_rank, order)
 
     # --- 执行 -------------------------------------------------------------
     def dispatch_vision(
@@ -872,7 +1084,6 @@ class Dispatcher:
                     image, prompt, max_tokens=max_tokens, expect_json=expect_json
                 )
             except Exception as exc:  # noqa: BLE001 - 第三方/自定义后端抛了也不许中断调度
-                safe_error = _scrub(f"{type(exc).__name__}: {exc}", self._secrets())[:500]
                 kind = classify_error(exc)
                 attempt = {
                     "backend": backend.name,
@@ -885,26 +1096,55 @@ class Dispatcher:
                     "usage": {},
                     "error_kind": kind,
                     "error_kind_zh": ERR_KIND_ZH.get(kind, ""),
-                    "error": safe_error,
+                    "error": f"{type(exc).__name__}: {exc}"[:500],
                 }
+            # r896 MD-05：自定义/第三方后端返回残缺 dict/None 也不能让 dispatch_vision 抛。
+            if not isinstance(attempt, Mapping):
+                attempt = {
+                    "ok": False, "error_kind": "unknown",
+                    "error": f"后端返回非 dict：{type(attempt).__name__}", "latency_s": 0.0,
+                }
+            ok_attempt = bool(attempt.get("ok"))
+            error_kind = attempt.get("error_kind")
+            if error_kind is not None and not isinstance(error_kind, str):
+                error_kind = str(error_kind)
+            if not ok_attempt and not error_kind:
+                error_kind = "unknown"
+            error_kind_zh = attempt.get("error_kind_zh")
+            if not isinstance(error_kind_zh, str) or not error_kind_zh:
+                error_kind_zh = ERR_KIND_ZH.get(str(error_kind), "") if error_kind else ""
+            raw_error = attempt.get("error")
+            error_text = None if raw_error is None else _scrub(str(raw_error), self._secrets())[:500]
+            try:
+                latency_s = float(attempt.get("latency_s") or 0.0)
+            except (TypeError, ValueError):
+                latency_s = 0.0
+            raw_usage = attempt.get("usage")
+            attempt_usage = dict(raw_usage) if isinstance(raw_usage, Mapping) else {}
             attempts.append(
                 {
-                    "backend": attempt["backend"],
-                    "kind": attempt["kind"],
-                    "model": attempt["model"],
-                    "ok": bool(attempt["ok"]),
-                    "latency_s": attempt["latency_s"],
-                    "error_kind": attempt["error_kind"],
-                    "error_kind_zh": attempt["error_kind_zh"],
-                    "error": attempt["error"],
+                    "backend": str(attempt.get("backend") or backend.name),
+                    "kind": str(attempt.get("kind") or backend.kind),
+                    "model": str(attempt.get("model") or backend.model),
+                    "ok": ok_attempt,
+                    "latency_s": latency_s,
+                    "error_kind": error_kind,
+                    "error_kind_zh": error_kind_zh,
+                    "error": error_text,
+                    # LLM-07 上游 handoff：每次尝试（含 parse/空正文等失败）的 usage 都要给下游记账；
+                    # dispatcher_llm._attempt_usage 兼容原始/归一两种字段名。
+                    "usage": attempt_usage,
                 }
             )
-            if attempt["ok"]:
+            if ok_attempt:
                 chosen = backend
-                text = attempt["text"]
-                data = attempt["data"]
-                usage = attempt["usage"]
+                raw_text = attempt.get("text")
+                text = raw_text if isinstance(raw_text, str) else ("" if raw_text is None else str(raw_text))
+                data = attempt.get("data")
+                usage = dict(attempt_usage)
+                self._record_backend_success(backend)
                 break
+            self._record_backend_failure(backend)
 
         fallback_used = bool(chosen is not None and len(attempts) > 1)
         if chosen is not None:
@@ -936,6 +1176,7 @@ class Dispatcher:
             "task": task_key,
             "policy": self.policy,
             "policy_hint": describe_policy(self.policy),
+            "model_policy": self.model_policy,
             "candidates": [b.name for b in plan["selected"]],
             "excluded": plan["excluded"],
             "attempt_budget": plan["budget"],
@@ -973,8 +1214,18 @@ class Dispatcher:
             record["routing_log"]["ledger"] = self._write_ledger(task_key, routing_log, text)
         return record
 
+    def _ledger_display_path(self) -> str | None:
+        """describe/返回值里不暴露本机绝对台账路径（r896 MD-12）。"""
+        if self.ledger_path is None:
+            return None
+        try:
+            return self.ledger_path.resolve().relative_to(ROOT.resolve()).as_posix()
+        except (OSError, ValueError):
+            return self.ledger_path.name
+
     def _write_ledger(self, task: str, routing_log: Mapping[str, Any], text: str) -> dict:
         """台账只记「怎么调度」+ 正文摘要，不落整段模型输出、不落图片。"""
+        display_path = self._ledger_display_path()
         body = {
             "kind": "dispatch",
             "task": task,
@@ -988,15 +1239,17 @@ class Dispatcher:
             "fallback_used": routing_log.get("fallback_used"),
             "total_latency_s": routing_log.get("total_latency_s"),
             "text_chars": _text_len(text),
-            "text_preview": (text or "")[:200],
+            # r896 MD-12：不再落正文前 200 字；留长度+摘要，仍可核对但不泄内容。
+            "text_sha256": _sha256(text or "")[:16],
             "meta": self.ledger_meta,
         }
         body = _scrub_obj(body, self._secrets())  # r883：台账不落 key（防上游回显）
         try:
             entry = append_ledger(body, self.ledger_path)
         except Exception as exc:  # noqa: BLE001 - 台账写失败不许影响判定结果
-            return {"ok": False, "path": str(self.ledger_path), "error": f"{type(exc).__name__}: {exc}"[:200]}
-        return {"ok": True, "path": str(self.ledger_path), "hash": entry["hash"],
+            safe_error = _scrub(f"{type(exc).__name__}: {exc}", self._secrets())[:200]
+            return {"ok": False, "path": display_path, "error": safe_error}
+        return {"ok": True, "path": display_path, "hash": entry["hash"],
                 "prev_hash": entry["prev_hash"], "ts": entry["ts"]}
 
     # --- 给 UI ------------------------------------------------------------
@@ -1006,13 +1259,16 @@ class Dispatcher:
             "schema": SCHEMA,
             "policy": self.policy,
             "policy_hint": describe_policy(self.policy),
+            "model_policy": self.model_policy,
             "max_attempts": self.max_attempts,
             "budget": plan["budget"],
             "backends": [b.describe() for b in self.backends],
-            "candidates": plan["selected"],
+            # r896 MD-04：只返回名字（可 JSON）；对象细节单独放 candidate_details。
+            "candidates": [b.name for b in plan["selected"]],
+            "candidate_details": [b.describe() for b in plan["selected"]],
             "order": [b.name for b in plan["selected"]],
             "excluded": plan["excluded"],
-            "ledger": str(self.ledger_path) if self.ledger_path else None,
+            "ledger": self._ledger_display_path(),
         }
 
 
@@ -1134,6 +1390,15 @@ def build_backends_from_registry(
     skipped: list[dict] = []
     built: list[dict] = []
 
+    def _registry_health(item: Mapping[str, Any]) -> str:
+        """r896 MD-07：registry 的 last_health.status 要被候选构造消费。"""
+        last = item.get("last_health")
+        if isinstance(last, Mapping):
+            status = str(last.get("status") or "").strip().lower()
+            if status in VALID_HEALTH:
+                return status
+        return "unknown"
+
     if include_llm_settings:
         try:
             settings_backend = backend_from_llm_settings(
@@ -1145,6 +1410,16 @@ def build_backends_from_registry(
             skipped.append({"id": llm_backend_name,
                             "reason": f"settings 后端构造失败：{type(exc).__name__}: {exc}"[:200]})
         else:
+            if (settings_backend is not None and require_key
+                    and settings_backend.kind != "local"):
+                try:
+                    settings_has_key = bool(settings_backend.resolve_api_key(env))
+                except Exception:  # noqa: BLE001
+                    settings_has_key = False
+                if not settings_has_key:
+                    skipped.append({"id": llm_backend_name,
+                                    "reason": "settings 当前模型无 API key（require_key=True 先跳过）"})
+                    settings_backend = None
             if settings_backend is not None:
                 backends.append(settings_backend)
                 built.append({"id": llm_backend_name, "backend": settings_backend.name,
@@ -1180,7 +1455,7 @@ def build_backends_from_registry(
                     entry_id, model, base_url=base_url, api_key=key or None,
                     api_key_env=key_env, timeout=timeout, max_tokens=max_tokens,
                     reasoning_effort=reasoning_effort,
-                    health="unknown", note=str(entry.get("display_name") or ""),
+                    health=_registry_health(entry), note=str(entry.get("display_name") or ""),
                 )
             else:
                 backend = OpenAICompatBackend(
@@ -1188,12 +1463,12 @@ def build_backends_from_registry(
                     api_key_env=key_env, timeout=timeout, max_tokens=max_tokens,
                     reasoning_effort=reasoning_effort,
                     image_format=(entry.get("image_format") or None),
-                    health="unknown", note=str(entry.get("display_name") or ""),
+                    health=_registry_health(entry), note=str(entry.get("display_name") or ""),
                 )
         elif kind == "local_endpoint":
             backend = LocalBackend(
                 entry_id, model, base_url=base_url or LocalBackend.DEFAULT_BASE_URL,
-                timeout=timeout, max_tokens=max_tokens, health="unknown",
+                timeout=timeout, max_tokens=max_tokens, health=_registry_health(entry),
                 note=str(entry.get("display_name") or ""),
             )
         else:

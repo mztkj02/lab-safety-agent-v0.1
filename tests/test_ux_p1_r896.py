@@ -219,5 +219,8 @@ def test_ux03_long_priority_explanation_folds_and_orchestrator_copy_is_consisten
     assert m and "调度候选顺序" in m.group(0)
     assert 'class="r892-warnbox">说明：多模型档案' not in HTML
     assert "用于反馈→prompt 提案、路由兜底等" not in HTML
-    assert "当前无消费端" in HTML
+    # r896 final-integrations：PF-06 已把 orchestrator 接到 feedback draft。
+    assert "当前无消费端" not in HTML and "暂无消费端" not in HTML
+    assert "用于生成反馈校准的 prompt 草案" in HTML
+    assert "applied=False" in HTML
     assert "统筹调度AI" in HTML

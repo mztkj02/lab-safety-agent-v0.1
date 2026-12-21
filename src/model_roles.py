@@ -32,7 +32,10 @@ from __future__ import annotations
 import copy
 import math
 import re
+import threading
+import time
 from dataclasses import dataclass, field, replace
+from functools import wraps
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 from urllib.parse import parse_qsl, urlsplit
 
@@ -836,8 +839,10 @@ class RoleRegistry:
                 "independent": assessed["independent"],
                 "reasons": assessed["reasons"],
                 "shared_factors": assessed["shared_factors"],
+                # P1 MR-01 收尾：独立证据必须带非空 reasons 才能被允许（不能只凭布尔）。
                 "independent_evidence_allowed": bool(
                     config.enabled and primary.enabled and assessed["independent"]
+                    and assessed["reasons"]
                 ),
             }
         enabled_reviews = [role for role in REVIEW_ROLES if self.roles[role].enabled]
@@ -1104,6 +1109,9 @@ def assess_independence(primary: Any, reviewer: Any) -> Dict[str, Any]:
     independent = not missing and not shared
     if independent:
         reasons = [f"distinct_{factor}" for factor in INDEPENDENCE_FACTORS]
+    if independent and not reasons:  # 防御：独立判断必须给出可审计理由
+        independent = False
+        reasons = ["independence_reasons_missing"]
     return {"independent": independent, "reasons": reasons, "shared_factors": shared}
 
 
@@ -1227,6 +1235,17 @@ def _nonneg_seconds(name: str, value: Any) -> float:
     return number
 
 
+def _budget_locked(method):
+    """r896 MR-02：CallBudget 的内存状态用可重入锁串行化（record_timeout → record_failure
+    会再次进入，所以必须是 RLock）。"""
+    @wraps(method)
+    def _wrapped(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+
+    return _wrapped
+
+
 class CallBudget:
     """单角色内存调用账本：每样本调用上限 + 总调用/token 预算 + 超时 + 熔断 + 降级计数。
 
@@ -1262,6 +1281,7 @@ class CallBudget:
         per_call_max_tokens: Optional[int] = None,
         max_consecutive_failures: int = 2,
         max_total_failures: Optional[int] = None,
+        cooldown_s: float = 30.0,
     ):
         if not isinstance(role, str):
             raise TypeError("role must be a string")
@@ -1283,6 +1303,13 @@ class CallBudget:
         self.max_total_failures = (
             None if max_total_failures is None else _positive_int("max_total_failures", max_total_failures)
         )
+        # r896 MR-04：熔断冷却 —— 到期后允许一次半开探测，失败立即重开。
+        self.cooldown_s = _nonneg_seconds("cooldown_s", cooldown_s)
+        self._lock = threading.RLock()
+        self._reserved_tokens = 0
+        self._pending_estimates: Dict[str, List[int]] = {}
+        self._circuit_opened_at: Optional[float] = None
+        self._half_open_probe = False
 
         # 用量
         self.tokens_used = 0
@@ -1320,6 +1347,7 @@ class CallBudget:
         *,
         max_consecutive_failures: int = 2,
         max_total_failures: Optional[int] = None,
+        cooldown_s: float = 30.0,
     ) -> "CallBudget":
         """由已启用且通过校验的 RoleConfig 构造账本；disabled 角色直接拒绝。"""
         if not isinstance(role_config, RoleConfig):
@@ -1341,6 +1369,7 @@ class CallBudget:
             per_call_max_tokens=role_config.max_tokens,
             max_consecutive_failures=max_consecutive_failures,
             max_total_failures=max_total_failures,
+            cooldown_s=cooldown_s,
         )
 
     # -- 内部工具 ---------------------------------------------------------
@@ -1417,16 +1446,22 @@ class CallBudget:
         self.failures_by_reason[reason] = self.failures_by_reason.get(reason, 0) + 1
         if timed_out:
             self.timed_out_calls += 1
+        cap_exceeded = self.per_call_max_tokens is not None and tokens > self.per_call_max_tokens
+        if cap_exceeded:
+            # MR-03：不管 timeout 先到还是 per-call cap 先到，只要 outcome 标 True 就计数。
+            self.per_call_cap_exceeded_count += 1
         opened = False
         if not self.circuit_open:
             consecutive_hit = self.consecutive_failures >= self.max_consecutive_failures
             total_hit = (
                 self.max_total_failures is not None and self.total_failures >= self.max_total_failures
             )
-            if consecutive_hit or total_hit:
+            if self._half_open_probe or consecutive_hit or total_hit:
                 self.circuit_open = True
                 self.circuit_open_count += 1
                 opened = True
+                self._circuit_opened_at = time.monotonic()
+        self._half_open_probe = False
         self.degradation_count += 1
         self.fallback_signals[self.fallback_target] = self.fallback_signals.get(self.fallback_target, 0) + 1
         self._event(
@@ -1458,20 +1493,45 @@ class CallBudget:
             total_failures=self.total_failures,
             tokens_used=self.tokens_used,
             total_budget_exceeded=self.tokens_used > self.max_total_tokens,
-            per_call_token_cap_exceeded=(
-                self.per_call_max_tokens is not None and tokens > self.per_call_max_tokens
-            ),
+            per_call_token_cap_exceeded=cap_exceeded,
             fallback_signal=self.fallback_target,
         )
 
     # -- 调用准入 ---------------------------------------------------------
 
+    def _maybe_half_open(self) -> None:
+        """MR-04：冷却到期后放行一次半开探测（不直接恢复满额）。"""
+        if not self.circuit_open or self._circuit_opened_at is None or self.cooldown_s <= 0:
+            return
+        if time.monotonic() - self._circuit_opened_at >= self.cooldown_s:
+            self.circuit_open = False
+            self._half_open_probe = True
+            self.consecutive_failures = 0
+            self._event("circuit_half_open", consecutive_failures=0, total_failures=self.total_failures)
+
+    def _take_admission(self, sample_id: str, action: str) -> None:
+        """MR-05：回执必须有对应的 begin_call 准入（每样本次序一一对应）。"""
+        pending = self._pending_estimates.get(sample_id)
+        if not pending:
+            raise ValueError(
+                f"no admitted call for sample '{sample_id}' before record_{action}; call begin_call first"
+            )
+        estimate = pending.pop(0)
+        if not pending:
+            self._pending_estimates.pop(sample_id, None)
+        self._reserved_tokens = max(0, self._reserved_tokens - int(estimate))
+        self._in_flight = max(0, self._in_flight - 1)
+
+    @_budget_locked
     def begin_call(self, sample_id: str = "default", *, estimated_tokens: int = 0) -> CallDecision:
         """在发起一次模型调用前申请预算；拒绝时不消耗次数并返回 fallback 信号。"""
         sample_id = self._validate_sample_id(sample_id)
         estimated_tokens = _nonneg_int("estimated_tokens", estimated_tokens)
 
+        self._maybe_half_open()
         if self.circuit_open:
+            return self._reject(sample_id, "circuit_open")
+        if self._half_open_probe and self._in_flight > 0:
             return self._reject(sample_id, "circuit_open")
         if self.per_sample_calls.get(sample_id, 0) >= self.sample_max_calls:
             return self._reject(sample_id, "sample_call_limit")
@@ -1479,12 +1539,15 @@ class CallBudget:
             return self._reject(sample_id, "total_call_limit")
         if self.per_call_max_tokens is not None and estimated_tokens > self.per_call_max_tokens:
             return self._reject(sample_id, "per_call_token_limit")
-        if self.tokens_used >= self.max_total_tokens or self.tokens_used + estimated_tokens > self.max_total_tokens:
+        if (self.tokens_used >= self.max_total_tokens
+                or self.tokens_used + self._reserved_tokens + estimated_tokens > self.max_total_tokens):
             return self._reject(sample_id, "token_budget_exhausted")
 
         self.per_sample_calls[sample_id] = self.per_sample_calls.get(sample_id, 0) + 1
         self.calls_allowed += 1
         self._in_flight += 1
+        self._reserved_tokens += estimated_tokens
+        self._pending_estimates.setdefault(sample_id, []).append(estimated_tokens)
         self._event(
             "call_allowed",
             sample_id=sample_id,
@@ -1506,15 +1569,15 @@ class CallBudget:
 
     # -- 回执 -------------------------------------------------------------
 
+    @_budget_locked
     def record_success(self, sample_id: str = "default", *, tokens: int = 0, elapsed_s: float = 0.0) -> CallOutcome:
         """回执一次成功调用；超时或 token 预算违规会被拒绝并给出 fallback 信号。"""
         sample_id = self._validate_sample_id(sample_id)
         tokens = _nonneg_int("tokens", tokens)
         elapsed_s = _nonneg_seconds("elapsed_s", elapsed_s)
 
+        self._take_admission(sample_id, "success")
         self.calls_recorded += 1
-        if self._in_flight > 0:
-            self._in_flight -= 1
         self._add_tokens(tokens)
 
         if elapsed_s > self.timeout_s:
@@ -1522,7 +1585,6 @@ class CallBudget:
                 sample_id, reason="timeout", timed_out=True, tokens=tokens, elapsed_s=elapsed_s
             )
         if self.per_call_max_tokens is not None and tokens > self.per_call_max_tokens:
-            self.per_call_cap_exceeded_count += 1
             return self._failure_outcome(
                 sample_id,
                 reason="per_call_token_cap_exceeded",
@@ -1541,6 +1603,7 @@ class CallBudget:
 
         self.successful_calls += 1
         self.consecutive_failures = 0
+        self._half_open_probe = False
         self._event(
             "call_success",
             sample_id=sample_id,
@@ -1564,6 +1627,7 @@ class CallBudget:
             fallback_signal=None,
         )
 
+    @_budget_locked
     def record_failure(
         self,
         sample_id: str = "default",
@@ -1580,9 +1644,8 @@ class CallBudget:
             raise ValueError("reason must be a string")
         reason = reason.strip()[:64] or "error"
 
+        self._take_admission(sample_id, "failure")
         self.calls_recorded += 1
-        if self._in_flight > 0:
-            self._in_flight -= 1
         self._add_tokens(tokens)
 
         timed_out = reason.casefold() == "timeout" or elapsed_s > self.timeout_s
@@ -1592,6 +1655,7 @@ class CallBudget:
             sample_id, reason=reason, timed_out=timed_out, tokens=tokens, elapsed_s=elapsed_s
         )
 
+    @_budget_locked
     def record_timeout(
         self,
         sample_id: str = "default",
@@ -1608,16 +1672,20 @@ class CallBudget:
             sample_id, reason="timeout", tokens=tokens, elapsed_s=elapsed_s
         )
 
+    @_budget_locked
     def reset_circuit(self) -> bool:
         """手动复位熔断（半开由接入层控制）；返回复位前是否处于打开状态。"""
         was_open = self.circuit_open
         self.circuit_open = False
         self.consecutive_failures = 0
+        self._circuit_opened_at = None
+        self._half_open_probe = False
         self._event("circuit_reset", was_open=was_open)
         return was_open
 
     # -- 统计 / 审计 -------------------------------------------------------
 
+    @_budget_locked
     def stats(self) -> Dict[str, Any]:
         """返回统计快照（纯 JSON 安全 dict，不含任何凭据）。"""
         return {
@@ -1658,10 +1726,16 @@ class CallBudget:
                 "fallback_signals": dict(self.fallback_signals),
                 "fallback_target": self.fallback_target,
             },
+            "reservations": {
+                "tokens": self._reserved_tokens,
+                "pending_by_sample": {k: list(v) for k, v in self._pending_estimates.items()},
+            },
+            "cooldown_s": self.cooldown_s,
             "events_total": self._event_seq,
             "events_dropped": self._events_dropped,
         }
 
+    @_budget_locked
     def audit_fragment(self, *, include_events: bool = True) -> Dict[str, Any]:
         """可嵌入调用审计/报告的片段（schema=model_role_call_audit/v1）。"""
         snapshot = self.stats()
@@ -1673,11 +1747,14 @@ class CallBudget:
             "usage": snapshot["usage"],
             "circuit": snapshot["circuit"],
             "degradation": snapshot["degradation"],
+            "reservations": snapshot["reservations"],
+            "cooldown_s": snapshot["cooldown_s"],
             "events_total": snapshot["events_total"],
             "events_dropped": snapshot["events_dropped"],
             "events": [dict(item) for item in self._events] if include_events else [],
         }
 
+    @_budget_locked
     def snapshot(self) -> Dict[str, Any]:
         return self.stats()
 

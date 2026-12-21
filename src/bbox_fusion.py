@@ -69,9 +69,16 @@ existing behaviour is unchanged.
 from __future__ import annotations
 
 import copy
+import functools
+import hashlib
 import json
 import math
 import os
+import tempfile
+import threading
+import time
+import uuid
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Mapping, MutableMapping, Sequence
@@ -246,8 +253,14 @@ def expand_boxes(
             if height is not None:
                 ny1 = max(0.0, ny1)
                 ny2 = min(height, ny2)
+            if nx2 <= nx1 or ny2 <= ny1:
+                # The whole box was outside the image (or clipped to zero area).
+                # Keeping it would produce an invalid x2<x1 / y2<y1 rectangle.
+                continue
             nb = dict(raw)
             nb["xyxy"] = [nx1, ny1, nx2, ny2]
+            if "bbox" in nb:
+                nb["bbox"] = list(nb["xyxy"])
             grown.append(nb)
         out[sid] = grown
     return out
@@ -558,6 +571,7 @@ def fuse_wbf(
                 sw = sum(ws)
                 base_conf = (sum(a * b for a, b in zip(scores, ws)) / sw) if sw > 0 else 0.0
             n_boxes = len(scores)
+            # r813 convention (documented): n_boxes counts every member box.
             factor = (min(n_boxes, K) / K) if (count_norm and K > 0) else 1.0
             final_conf = base_conf * factor
             sources_list, attribution = _public_attribution(names, c[5], c[6], params)
@@ -708,6 +722,25 @@ def load_config(path: str | os.PathLike[str] | None = None) -> dict[str, Any]:
     return raw
 
 
+_TRUE_STRINGS = frozenset({"1", "true", "yes", "on", "y"})
+_FALSE_STRINGS = frozenset({"0", "false", "no", "off", "n"})
+
+
+def _as_bool(value: Any, name: str) -> bool:
+    """Coerce an explicit boolean-like config value without bool("false")==True."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value)
+    if isinstance(value, str):
+        text = value.strip().casefold()
+        if text in _TRUE_STRINGS:
+            return True
+        if text in _FALSE_STRINGS:
+            return False
+    raise ValueError(f"{name} must be a boolean (true/false/1/0), got {value!r}")
+
+
 def _normalise_entry(
     entry: Mapping[str, Any],
     *,
@@ -729,8 +762,8 @@ def _normalise_entry(
     except (TypeError, ValueError):
         weight = float(default_weight)
     out["weight"] = weight if math.isfinite(weight) else float(default_weight)
-    out["enabled"] = bool(entry.get("enabled", True))
-    out["tested"] = bool(entry.get("tested", False))
+    out["enabled"] = _as_bool(entry.get("enabled", True), "enabled")
+    out["tested"] = _as_bool(entry.get("tested", False), "tested")
     ap = entry.get("tested_on_pilot15_ap50")
     out["tested_on_pilot15_ap50"] = float(ap) if _is_number(ap) else None
     out["notes"] = entry.get("notes") or ""
@@ -740,12 +773,12 @@ def _normalise_entry(
     out["weights_paths"] = _as_path_list(wpaths)
     out.setdefault("conf_thr", None)
     out.setdefault("iou_thr", None)
-    out.setdefault("excluded", False)
-    out["local"] = bool(entry.get("local", out["kind"] != "api"))
+    out["excluded"] = _as_bool(out.get("excluded", False), "excluded")
+    out["local"] = _as_bool(entry.get("local", out["kind"] != "api"), "local")
     if not out.get("status"):
         out["status"] = "pending" if out.get("excluded") else ("untested" if user_added else "ready")
     out["origin"] = origin
-    out["user_added"] = bool(user_added or out.get("user_added"))
+    out["user_added"] = bool(user_added) or _as_bool(out.get("user_added", False), "user_added")
     return out
 
 
@@ -798,7 +831,8 @@ def _registry_entries(
         # Match model_gateway.fusion_sources_from_registry: only an explicit
         # fusion_source=false opts a visual registry model out; a missing flag
         # is treated as eligible (user-added registry models set it to true).
-        if raw.get("fusion_source") is False:
+        fusion_source = raw.get("fusion_source")
+        if fusion_source is not None and not _as_bool(fusion_source, "fusion_source"):
             continue
         src_kind = str(raw.get("source", "")).lower()
         if raw.get("user_added") is True or src_kind == "user":
@@ -957,6 +991,84 @@ def active_sources(
     return out
 
 
+_CONFIG_WRITE_MUTEXES: dict[str, threading.RLock] = {}
+_CONFIG_WRITE_MUTEXES_GUARD = threading.Lock()
+_CONFIG_LOCK_TIMEOUT_S = 15.0
+
+
+def _config_write_mutex(key: str) -> threading.RLock:
+    with _CONFIG_WRITE_MUTEXES_GUARD:
+        lock = _CONFIG_WRITE_MUTEXES.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _CONFIG_WRITE_MUTEXES[key] = lock
+        return lock
+
+
+def _config_process_lock_path(target: Path) -> Path:
+    digest = hashlib.sha256(str(target.resolve()).encode("utf-8")).hexdigest()[:24]
+    return Path(tempfile.gettempdir()) / ("labscope-fusion-%s.lock" % digest)
+
+
+@contextmanager
+def _config_mutation_lock(path: str | os.PathLike[str] | None = None):
+    """Serialize a config read-modify-write across threads and processes."""
+    target = _resolve(path if path is not None else DEFAULT_CONFIG_PATH)
+    key = str(target.resolve())
+    with _config_write_mutex(key):
+        fd = os.open(str(_config_process_lock_path(target)), os.O_CREAT | os.O_RDWR, 0o600)
+        locked = False
+        try:
+            if os.name == "nt":
+                import msvcrt  # noqa: PLC0415 - Windows-only
+
+                if os.fstat(fd).st_size == 0:
+                    os.write(fd, b"\0")
+                deadline = time.monotonic() + _CONFIG_LOCK_TIMEOUT_S
+                while True:
+                    try:
+                        os.lseek(fd, 0, os.SEEK_SET)
+                        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                        locked = True
+                        break
+                    except OSError:
+                        if time.monotonic() >= deadline:
+                            raise RuntimeError("fusion config is being modified by another process")
+                        time.sleep(0.02)
+            else:
+                import fcntl  # noqa: PLC0415 - POSIX-only
+
+                fcntl.flock(fd, fcntl.LOCK_EX)
+                locked = True
+            yield
+        finally:
+            if locked:
+                try:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    if os.name == "nt":
+                        import msvcrt  # noqa: PLC0415
+
+                        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                    else:
+                        import fcntl  # noqa: PLC0415
+
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                except OSError:
+                    pass
+            os.close(fd)
+
+
+def _serialized_config_write(func):
+    """Lock add_user_model's load-modify-save without changing its signature."""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        config_path = kwargs.get("config_path")
+        with _config_mutation_lock(config_path):
+            return func(*args, **kwargs)
+    return wrapper
+
+
+@_serialized_config_write
 def add_user_model(
     name: str,
     weights_paths: str | Sequence[str] | None = None,
@@ -1049,9 +1161,16 @@ def add_user_model(
     raw.setdefault("schema_version", 1)
     raw.setdefault("defaults", dict(DEFAULT_DEFAULTS))
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
-    tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(tmp, p)
+    tmp = p.with_name(p.name + "." + str(os.getpid()) + "." + uuid.uuid4().hex + ".tmp")
+    try:
+        tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, p)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
     return copy.deepcopy(entry)
 
 
@@ -1103,7 +1222,7 @@ def fuse_sources(
         nm = str(name)
         spec = by_name.get(nm)
         if spec is not None:
-            if not spec.get("enabled", True) or spec.get("excluded"):
+            if not _as_bool(spec.get("enabled", True), "enabled") or _as_bool(spec.get("excluded", False), "excluded"):
                 continue
             w = (weights or {}).get(nm, spec.get("weight", defaults["user_model_weight"]))
         else:
@@ -1140,6 +1259,8 @@ def fuse_sources(
     max_det = int(max_det if max_det is not None else defaults.get("max_det", DEFAULT_MAX_DET))
     exp_px = expand_px if expand_px is not None else defaults.get("post_expand_px", DEFAULT_POST_EXPAND_PX)
     ml = str(m).lower().replace("-", "_")
+    if ml not in {"wbf", "weighted_boxes_fusion", "weighted", "union_nms", "unionnms", "nms"}:
+        raise ValueError(f"unsupported fusion method: {m!r} (use 'wbf' or 'union_nms')")
     if ml in ("union_nms", "unionnms", "nms"):
         return fuse_union_nms(
             srcs,
@@ -1157,7 +1278,10 @@ def fuse_sources(
         iou_thr=iou_thr,
         conf_thr=conf_thr,
         conf_type=str(conf_type if conf_type is not None else defaults.get("conf_type", "avg")),
-        count_norm=bool(count_norm if count_norm is not None else defaults.get("count_norm", True)),
+        count_norm=_as_bool(
+            count_norm if count_norm is not None else defaults.get("count_norm", True),
+            "count_norm",
+        ),
         max_det=max_det,
         source_params=source_params,
         label=label,

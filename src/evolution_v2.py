@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
 from src.evaluate import (  # noqa: E402
     ABSTAIN_STATUSES,
     POSITIVE_STATUSES,
+    RISK_TYPES as EVAL_RISK_TYPES,
     _iter_report_data,
     bootstrap_macro_f1,
     evaluate_run,
@@ -35,13 +36,7 @@ from src.evaluate import (  # noqa: E402
     normalize_sample_id,
 )
 
-RISK_TYPES = [
-    "flammable_near_heat",
-    "food_or_drink",
-    "ppe_missing",
-    "reagent_management",
-    "spill_or_obstruction",
-]
+RISK_TYPES = list(EVAL_RISK_TYPES)  # 与 evaluate 同一白名单（7 类，含包装破损/容器鼓胀）
 NORMAL = "normal"
 
 # 困难样本根因标签（与规则/提示词改进项一一对应，便于聚合统计）
@@ -223,9 +218,15 @@ def mcnemar_exact(a_correct: Sequence[bool], b_correct: Sequence[bool]) -> Dict[
 
 
 def _macro_f1(labels: Mapping[str, Set[str]], preds: Mapping[str, Set[str]]) -> float:
-    """样本级 Macro F1（与 evaluate_run 的 per-class F1 平均口径一致）。"""
+    """样本级 Macro F1（与 evaluate_run 的 per-class F1 平均口径一致）。
+
+    只平均有金标准支持的白名单类别；调用方把 failed/缺失报告的 preds 置空，
+    真风险失败自然计 FN（与 evaluate_run 对 failed 样本的处理一致）。
+    """
+    classes = sorted({rt for truth in labels.values() for rt in truth
+                      if rt in RISK_TYPES})
     scores: List[float] = []
-    for rt in RISK_TYPES:
+    for rt in classes:
         tp = fp = fn = 0
         for sid, truth in labels.items():
             t = rt in truth
@@ -262,13 +263,17 @@ def paired_gate(a_reports: Path, b_reports: Path, labels_path: Path,
     a_preds: Dict[str, Set[str]] = {}
     b_preds: Dict[str, Set[str]] = {}
     for sid in sids:
-        truth = set(labels.get(sid, set()))
-        a_pos = _report_positive(a_rep[sid]) if sid in a_rep else set()
-        b_pos = _report_positive(b_rep[sid]) if sid in b_rep else set()
+        # evaluate 口径：normal 不是风险标签，样本级正确 = 正例集合与真风险集合相等
+        truth = set(labels.get(sid, set())) - {"normal"}
+        a_ok = sid in a_rep and not _report_failed(a_rep[sid])
+        b_ok = sid in b_rep and not _report_failed(b_rep[sid])
+        # failed 报告的 findings 不计预测（evaluate_run 直接跳过 failed 样本）
+        a_pos = _report_positive(a_rep[sid]) if a_ok else set()
+        b_pos = _report_positive(b_rep[sid]) if b_ok else set()
         a_preds[sid] = a_pos
         b_preds[sid] = b_pos
-        a_correct.append(a_pos == truth and sid in a_rep and not _report_failed(a_rep[sid]))
-        b_correct.append(b_pos == truth and sid in b_rep and not _report_failed(b_rep[sid]))
+        a_correct.append(a_ok and a_pos == truth)
+        b_correct.append(b_ok and b_pos == truth)
 
     mcnemar = mcnemar_exact(a_correct, b_correct)
     a_macro = _macro_f1(labels, a_preds)

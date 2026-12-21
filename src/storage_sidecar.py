@@ -55,9 +55,15 @@ def _source_image(value: Any) -> str:
 
 
 def _bbox_number(value: Any) -> Union[int, float]:
-    if type(value) not in (int, float) or not math.isfinite(value):
+    if type(value) not in (int, float):
         raise SidecarError("zone.bbox_xyxy must contain only finite numbers")
-    rounded = round(float(value), 6)
+    try:
+        number = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise SidecarError("zone.bbox_xyxy must contain only finite numbers") from exc
+    if not math.isfinite(number):
+        raise SidecarError("zone.bbox_xyxy must contain only finite numbers")
+    rounded = round(number, 6)
     return int(rounded) if rounded.is_integer() else rounded
 
 
@@ -210,7 +216,7 @@ def load_sidecar(
     """Load and validate one sidecar, rejecting the whole file on any error."""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise SidecarError(f"cannot read sidecar: {exc}") from exc
     if not isinstance(data, Mapping):
         raise SidecarError("sidecar root must be an object")

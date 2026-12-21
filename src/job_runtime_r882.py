@@ -58,6 +58,7 @@ __all__ = [
     "DEFAULT_SCALE_INTERVAL_S",
     "DEFAULT_STALE_AFTER_S",
     "DEFAULT_JOB_TIMEOUT_S",
+    "DEFAULT_RETAIN_FRAMES",
 ]
 
 #: 并发上限：本机 12 路并行子进程的经验值再留一点余量；真实上限由调用方覆盖。
@@ -78,6 +79,9 @@ DEFAULT_SCALE_INTERVAL_S = 5.0
 #: 单次 analyze_fn 调用（含重试中的一次尝试）的默认超时。挂死调用要能释放 worker，
 #: 否则 stop()/drain() 会永远等它；None 表示关闭超时（由调用方自己保证客户端超时）。
 DEFAULT_JOB_TIMEOUT_S = 120.0
+#: 默认只保留最近这么多条已发射帧结果（summary/progress 仍按全量累计）；
+#: None 表示全量保留（旧行为，内存随帧数线性增长）。
+DEFAULT_RETAIN_FRAMES: Optional[int] = 10000
 
 
 # ================================================================ 任务与结果契约
@@ -123,8 +127,15 @@ class FrameJob:
         }
 
     @classmethod
-    def from_any(cls, raw: Any, *, camera_id: str = "cam-0", job_id: Optional[str] = None) -> "FrameJob":
-        """把 list/dict/tuple 归一化成 FrameJob（兼容 r876 sample_frames / grab_frames）。"""
+    def from_any(
+        cls, raw: Any, *, camera_id: str = "cam-0", job_id: Optional[str] = None,
+        position: Optional[int] = None,
+    ) -> "FrameJob":
+        """把 list/dict/tuple 归一化成 FrameJob（兼容 r876 sample_frames / grab_frames）。
+
+        两元组 ``(t_seconds, image_path)`` 不带帧号：JobRuntime._feed 用 position 补
+        序号；直接调用 from_any 仍默认 0（单个任务）。要显式帧号请用 3 元组或 dict。
+        """
         if isinstance(raw, FrameJob):
             return raw
         if isinstance(raw, Mapping):
@@ -146,7 +157,7 @@ class FrameJob:
             )
         if isinstance(raw, (tuple, list)):
             if len(raw) == 2:  # (t_seconds, image_path)
-                t, path, frame_no = raw[0], raw[1], 0
+                t, path, frame_no = raw[0], raw[1], 0 if position is None else int(position)
             elif len(raw) >= 3:  # (frame_no, t_seconds, image_path)
                 frame_no, t, path = raw[0], raw[1], raw[2]
             else:
@@ -334,7 +345,6 @@ class ReorderBuffer:
         self.stale_after_s = None if stale_after_s is None else max(0.0, float(stale_after_s))
         self._clock = clock
         self._pending: Dict[int, Tuple[FrameResult, float]] = {}
-        self._seen: set = set()
         self._emitted = 0
         self._emitted_skips = 0
         self._dropped = 0
@@ -353,7 +363,7 @@ class ReorderBuffer:
         now = self._clock()
         self._received += 1
         frame_no = int(res.frame_no)
-        if frame_no < self.next_frame_no or frame_no in self._seen or frame_no in self._pending:
+        if frame_no < self.next_frame_no or frame_no in self._pending:
             self._duplicates += 1
             self._dropped += 1
             return []
@@ -366,7 +376,7 @@ class ReorderBuffer:
         """显式把一个帧号标成 skip（例如上游告诉我这帧丢了）。"""
         frame_no = int(frame_no)
         now = self._clock()
-        if frame_no < self.next_frame_no or frame_no in self._seen:
+        if frame_no < self.next_frame_no:
             self._dropped += 1
             return []
         t = float(t_seconds) if t_seconds is not None else None
@@ -485,7 +495,6 @@ class ReorderBuffer:
         while True:
             while self.next_frame_no in self._pending:
                 res, _added_at = self._pending.pop(self.next_frame_no)
-                self._seen.add(self.next_frame_no)
                 if res.skipped:
                     self._emitted_skips += 1
                 else:
@@ -795,6 +804,8 @@ class AdaptivePool:
             scale_interval_s=scale_interval_s,
         )
         self._cond = threading.Condition()
+        # RT-04: observe/set_workers 的读-改-写必须串行，_latencies 只在 _cond 内读写。
+        self._scale_lock = threading.Lock()
         self._queue: Deque[FrameJob] = deque()
         self._threads: Dict[int, threading.Thread] = {}
         self._next_idx = 0
@@ -835,7 +846,9 @@ class AdaptivePool:
     def submit(self, job: FrameJob) -> bool:
         """入队一个任务；池已关闭或队列已满（不会发生，队列无界）返回 False。"""
         if not isinstance(job, FrameJob):
-            job = FrameJob.from_any(job)
+            with self._cond:
+                position = self._submitted
+            job = FrameJob.from_any(job, position=position)
         if not self._started:
             self.start()
         with self._cond:
@@ -930,7 +943,10 @@ class AdaptivePool:
                         self._on_result(result)
                     except Exception:  # noqa: BLE001 - 消费者回调坏了不许拖垮调度
                         pass
-                self._maybe_scale()
+                try:
+                    self._maybe_scale()
+                except Exception:  # noqa: BLE001 - 自适应失败不许弄死 worker 线程
+                    pass
         finally:
             with self._cond:
                 self._threads.pop(idx, None)
@@ -1052,18 +1068,24 @@ class AdaptivePool:
                 pass
 
     def _proxy_lag(self, queue_len: int, in_flight: int) -> float:
-        latencies = list(self._latencies)
+        with self._cond:
+            latencies = list(self._latencies)
+            workers = max(1, self._target)
         ema = _percentile(latencies, 0.5) or self._policy._latency_ema or (1.0 / self._policy.target_fps)
-        workers = max(1, self._target)
         return max(0.0, (queue_len + in_flight) * float(ema) / workers)
 
     def _maybe_scale(self) -> Optional[Dict[str, Any]]:
+        with self._scale_lock:
+            return self._maybe_scale_serialized()
+
+    def _maybe_scale_serialized(self) -> Optional[Dict[str, Any]]:
         with self._cond:
             if self._closed or not self._started:
                 return None
             workers = self._target
             queue_len = len(self._queue)
             in_flight = self._in_flight
+            latency = _percentile(list(self._latencies), 0.5) if self._latencies else None
         lag: Optional[float]
         if self._lag_provider is not None:
             try:
@@ -1072,7 +1094,6 @@ class AdaptivePool:
                 lag = None
         else:
             lag = self._proxy_lag(queue_len, in_flight)
-        latency = _percentile(self._latencies, 0.5) if self._latencies else None
         decision = self._policy.observe(
             now=self._clock(),
             queue_len=queue_len,
@@ -1124,15 +1145,31 @@ class AdaptivePool:
         if self._watch_thread is not None:
             self._watch_thread.join(max(0.05, min(2.0, float(timeout))))
         deadline = self._clock() + max(0.1, float(timeout))
+        current = threading.current_thread()
+        called_from_worker = any(thread is current for thread in list(self._threads.values()))
         for thread in list(self._threads.values()):
+            if thread is current:
+                # RT-10: on_progress 回调里 stop()/close() 会从 worker 调进来；
+                # join 自己会抛 RuntimeError，跳过它，当前 worker 返回后自行退出。
+                continue
+            if called_from_worker:
+                # 其他 worker 可能正等 _progress_lock（当前 worker 的 on_progress
+                # 还持着它）→ 在 worker 里 join 它们会等满 timeout/死锁。让它们
+                # 看到 _closed 后自行退出，由 run() 线程的最后一次 close 收尾。
+                continue
             thread.join(max(0.0, deadline - self._clock()))
-        return not self._threads
+        return not any(
+            thread.is_alive()
+            for thread in list(self._threads.values())
+            if thread is not current
+        )
 
     def stop(self, timeout: float = 10.0) -> bool:
         return self.close(timeout=timeout)
 
     def latency_stats(self) -> Dict[str, Optional[float]]:
-        values = list(self._latencies)
+        with self._cond:
+            values = list(self._latencies)
         mean = sum(values) / len(values) if values else None
         return {
             "count": len(values),
@@ -1207,6 +1244,7 @@ class JobRuntime:
         on_progress: Optional[Callable[[Dict[str, Any]], None]] = None,
         progress_interval_s: float = 0.0,
         lag_window_s: float = 60.0,
+        retain_frames: Optional[int] = DEFAULT_RETAIN_FRAMES,
         job_id: Optional[str] = None,
         camera_id: str = "cam-0",
         clock: Callable[[], float] = time.monotonic,
@@ -1225,6 +1263,14 @@ class JobRuntime:
         self._on_progress = on_progress
         self._progress_interval_s = max(0.0, float(progress_interval_s))
         self._lag_window_s = max(1.0, float(lag_window_s))
+        if retain_frames is None:
+            self._retain_frames: Optional[int] = None
+        else:
+            retain = int(retain_frames)
+            if retain < 1:
+                raise ValueError("retain_frames 必须是正整数或 None")
+            self._retain_frames = retain
+        self._progress_lock = threading.Lock()
         self._created_at = clock()
         self._run_started_at: Optional[float] = None
         self._lock = threading.RLock()
@@ -1246,9 +1292,19 @@ class JobRuntime:
         )
 
         self._buffer: Optional[ReorderBuffer] = None
-        self._emitted: List[FrameResult] = []
+        self._emitted: Deque[FrameResult] = deque(maxlen=self._retain_frames)
+        self._emitted_total = 0
         self._emit_times: Deque[float] = deque()
-        self._result_times: Deque[float] = deque()
+        self._sum_frames = 0
+        self._sum_ok = 0
+        self._sum_failed = 0
+        self._sum_skipped = 0
+        self._sum_with_risk = 0
+        self._sum_risk_counts: Counter = Counter()
+        self._sum_first_frame_no: Optional[int] = None
+        self._sum_last_frame_no: Optional[int] = None
+        self._sum_first_t: Optional[float] = None
+        self._sum_last_t: Optional[float] = None
         self._newest_ingested_t: Optional[float] = None
         self._latest_emitted_t: Optional[float] = None
         self._latest_emitted_frame_no: Optional[int] = None
@@ -1260,6 +1316,7 @@ class JobRuntime:
         self._stop_event = threading.Event()
         self._stop_reason: Optional[str] = None
         self._truncated = False
+        self._limit_reached = False
         self._cost_limit_hit = False
         # r889 (AUDIT_CODE_r883 P2-2): 解析失败被跳过的帧不能静默消失。
         self._invalid_jobs = 0
@@ -1339,10 +1396,13 @@ class JobRuntime:
                 "workers": pool_stats["workers"],
                 # --- 补充观测 ---
                 "camera_id": self.camera_id,
-                "emitted": len(self._emitted),
+                "emitted": self._emitted_total,
+                "emitted_retained": len(self._emitted),
                 "emitted_frame_no": self._latest_emitted_frame_no,
                 "pending": buffer_stats["pending"],
-                "dropped": buffer_stats["dropped"],
+                "dropped": buffer_stats["dropped"] + pool_stats["dropped"],
+                "buffer_dropped": buffer_stats["dropped"],
+                "pool_dropped": pool_stats["dropped"],
                 "duplicates": buffer_stats["duplicates"],
                 "newest_ingested_t": None if newest_t is None else round(float(newest_t), 4),
                 "submitted": self._submitted,
@@ -1358,6 +1418,7 @@ class JobRuntime:
                 "stopped": self._stop_event.is_set(),
                 "stop_reason": self._stop_reason,
                 "truncated": self._truncated,
+                "limit_reached": self._limit_reached,
                 "cost_limit_hit": self._cost_limit_hit,
                 "invalid_jobs": self._invalid_jobs,
                 "buffer": buffer_stats,
@@ -1367,6 +1428,8 @@ class JobRuntime:
     def run(self, reader: Iterable[Any], *, total: Optional[int] = None) -> Dict[str, Any]:
         """跑完 reader 里的所有帧（或被打断），返回有序时间线与汇总。"""
         with self._lock:
+            if self._run_started_at is not None:
+                raise RuntimeError("JobRuntime 单次使用：同一实例不能 run() 两次，请新建实例")
             self._run_started_at = self._clock()
             self._total = int(total) if total is not None else _guess_total(reader)
         self._pool.start()
@@ -1381,19 +1444,22 @@ class JobRuntime:
     # --- 内部 -------------------------------------------------------------
     def _feed(self, reader: Iterable[Any]) -> None:
         iterator: Iterator[Any] = iter(reader)
+        position = 0
         while True:
             if self._stop_event.is_set():
+                break
+            # RT-05 (r896 P2): 先判上限，再 next()——旧顺序会让已到预算的实时
+            # iterator 继续等下一帧（阻塞/多拉一帧/多副作用）。能由 len(reader)
+            # 知道还有更多物品时才标 truncated；未知长度的 iterator 只标 limit_reached。
+            if self._max_frames is not None and self._submitted >= self._max_frames:
+                self._limit_reached = True
+                self._truncated = bool(self._total is not None and self._total > self._submitted)
                 break
             try:
                 item = next(iterator)
             except StopIteration:
                 break
-            # r889 (AUDIT_CODE_r883 P1-3): 先确认「还有下一帧」再判上限。
-            # 帧数恰好 == max_frames 时不再误标 truncated；成本按「提交下一帧后
-            # 是否超过预算」判断，恰好花完预算不算超限，也绝不多花一帧。
-            if self._max_frames is not None and self._submitted >= self._max_frames:
-                self._truncated = True
-                break
+            position += 1  # 1-based 位置；两元组用它补 frame_no
             if (
                 self._max_cost_usd is not None
                 and (self._submitted + 1) * self._cost_per_frame_usd
@@ -1402,7 +1468,7 @@ class JobRuntime:
                 self._cost_limit_hit = True
                 break
             try:
-                job = FrameJob.from_any(item, camera_id=self.camera_id)
+                job = FrameJob.from_any(item, camera_id=self.camera_id, position=position - 1)
             except (TypeError, KeyError, ValueError) as exc:
                 self._invalid_jobs += 1
                 if len(self._invalid_job_reasons) < 3:
@@ -1440,7 +1506,6 @@ class JobRuntime:
             if not result.ok and not result.skipped:
                 self._failed += 1
             self._retries += max(0, int(result.attempts or 1) - 1)
-            self._result_times.append(now)
             if self._buffer is not None:
                 emitted = self._buffer.push(result)
                 # 超时占位：结果在 pending 里等缺口等太久（stale_after_s）就标 skip，
@@ -1452,6 +1517,24 @@ class JobRuntime:
 
     def _record_emitted(self, record: FrameResult, now: float) -> None:
         self._emitted.append(record)
+        self._emitted_total += 1
+        self._sum_frames += 1
+        if record.skipped:
+            self._sum_skipped += 1
+        elif record.ok:
+            self._sum_ok += 1
+            if record.risk_types:
+                self._sum_with_risk += 1
+                self._sum_risk_counts.update(record.risk_types)
+        else:
+            self._sum_failed += 1
+        if self._sum_first_frame_no is None:
+            self._sum_first_frame_no = record.frame_no
+        self._sum_last_frame_no = record.frame_no
+        if record.t_seconds is not None:
+            if self._sum_first_t is None:
+                self._sum_first_t = float(record.t_seconds)
+            self._sum_last_t = float(record.t_seconds)
         self._emit_times.append(now)
         self._last_emit_at = now
         self._latest_emitted_frame_no = record.frame_no
@@ -1469,13 +1552,17 @@ class JobRuntime:
         if self._on_progress is None:
             return
         now = self._clock()
-        if self._progress_interval_s > 0 and now - self._last_progress_at < self._progress_interval_s:
-            return
-        self._last_progress_at = now
-        try:
-            self._on_progress(self.progress())
-        except Exception:  # noqa: BLE001 - 进度回调坏了不许影响分析
-            pass
+        # RT-11: 多个 worker 会同时完成；用独立锁串行化回调 + 间隔判断，避免
+        # on_progress 被并发调用/收到乱序快照。锁内不拿 JobRuntime._lock（progress 自会拿）。
+        with self._progress_lock:
+            now = self._clock()
+            if self._progress_interval_s > 0 and now - self._last_progress_at < self._progress_interval_s:
+                return
+            self._last_progress_at = now
+            try:
+                self._on_progress(self.progress())
+            except Exception:  # noqa: BLE001 - 进度回调坏了不许影响分析
+                pass
 
     def _finish(self, *, flush: bool) -> None:
         leftover: List[FrameResult] = []
@@ -1488,9 +1575,11 @@ class JobRuntime:
             total = self._total
             elapsed = max(1e-9, self._clock() - (self._run_started_at or self._created_at))
             frames = list(self._emitted)
-            summary = self._summarize(frames)
+            summary = self._summary_snapshot()
             buffer_stats = self._buffer.stats() if self._buffer is not None else {}
             pool_stats = self._pool.stats()
+            buffer_dropped = buffer_stats.get("dropped", 0)
+            pool_dropped = pool_stats.get("dropped", 0)
             summary.update(
                 {
                     "submitted": self._submitted,
@@ -1502,9 +1591,12 @@ class JobRuntime:
                     "duplicates": buffer_stats.get("duplicates", 0),
                     "gap_skips": buffer_stats.get("gap_skips", 0),
                     "stale_skips": buffer_stats.get("stale_skips", 0),
-                    "dropped": buffer_stats.get("dropped", 0),
+                    "dropped": buffer_dropped + pool_dropped,
+                    "buffer_dropped": buffer_dropped,
+                    "pool_dropped": pool_dropped,
                     "pending": self._buffer.pending_count if self._buffer is not None else 0,
                     "truncated": self._truncated,
+                    "limit_reached": self._limit_reached,
                     "cost_limit_hit": self._cost_limit_hit,
                     "invalid_jobs": self._invalid_jobs,
                     "invalid_job_reasons": list(self._invalid_job_reasons),
@@ -1518,6 +1610,8 @@ class JobRuntime:
                 "job_id": self.job_id,
                 "camera_id": self.camera_id,
                 "frames": [record.to_dict() for record in frames],
+                "frames_retained": len(frames),
+                "retain_frames": self._retain_frames,
                 "summary": summary,
                 "progress": progress,
                 "pool": pool_stats,
@@ -1531,12 +1625,28 @@ class JobRuntime:
                 "stopped": self._stop_event.is_set(),
                 "stop_reason": self._stop_reason,
                 "truncated": self._truncated,
+                "limit_reached": self._limit_reached,
                 "cost_limit_hit": self._cost_limit_hit,
                 "completed": bool(
                     not self._stop_event.is_set() and not self._truncated and not self._cost_limit_hit
                 ),
                 "scaling_decisions": list(self._pool.decisions),
             }
+
+    def _summary_snapshot(self) -> Dict[str, Any]:
+        """全量已发射帧的聚合（不受 retain_frames 只保留最近 N 条影响）。"""
+        return {
+            "frames": self._sum_frames,
+            "ok": self._sum_ok,
+            "failed": self._sum_failed,
+            "skipped": self._sum_skipped,
+            "with_risk": self._sum_with_risk,
+            "risk_type_counts": dict(sorted(self._sum_risk_counts.items())),
+            "first_frame_no": self._sum_first_frame_no,
+            "last_frame_no": self._sum_last_frame_no,
+            "first_t": None if self._sum_first_t is None else round(float(self._sum_first_t), 4),
+            "last_t": None if self._sum_last_t is None else round(float(self._sum_last_t), 4),
+        }
 
     @staticmethod
     def _summarize(frames: Sequence[FrameResult]) -> Dict[str, Any]:
@@ -1760,6 +1870,7 @@ def run_stream_jobs(
     scale_interval_s: float = DEFAULT_SCALE_INTERVAL_S,
     max_retries: int = 1,
     job_timeout_s: Optional[float] = DEFAULT_JOB_TIMEOUT_S,
+    retain_frames: Optional[int] = DEFAULT_RETAIN_FRAMES,
     max_frames: Optional[int] = None,
     max_cost_usd: Optional[float] = None,
     cost_per_frame_usd: float = 0.0,
@@ -1798,6 +1909,7 @@ def run_stream_jobs(
         scale_interval_s=scale_interval_s,
         max_retries=max_retries,
         job_timeout_s=job_timeout_s,
+        retain_frames=retain_frames,
         max_frames=max_frames,
         max_cost_usd=max_cost_usd,
         cost_per_frame_usd=cost_per_frame_usd,

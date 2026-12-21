@@ -278,6 +278,15 @@ class _FakeOpenAIHandler(BaseHTTPRequestHandler):
 def test_benchmark_nonmock_profile_uses_profile_endpoint_model_key(client):
     """本地假 OpenAI 兼容端点：断言请求真的发到档案的 base_url，带档案 model 与 Key。"""
     _FakeOpenAIHandler.requests = []
+    # r896 CT-01 final：server 现在在发请求前按价格表 reserve；未知价会 preflight 拒绝。
+    # 本例测的是假端点的实际请求，先给假模型配置一个已知价（不代表真实报价）。
+    price_path = Path(client.application.config["PROJECT_ROOT"]) / "configs" / "model_prices_r885.json"
+    price_doc = json.loads(price_path.read_text(encoding="utf-8"))
+    price_doc.setdefault("models", {})["fake-vl-r893"] = {
+        "input_usd_per_1m": 0.2, "output_usd_per_1m": 0.8,
+        "confidence": "low", "source": "test_fixture", "note": "CT-01 reservation test price",
+    }
+    price_path.write_text(json.dumps(price_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     srv = ThreadingHTTPServer(("127.0.0.1", 0), _FakeOpenAIHandler)
     port = srv.server_address[1]
     th = threading.Thread(target=srv.serve_forever, daemon=True)

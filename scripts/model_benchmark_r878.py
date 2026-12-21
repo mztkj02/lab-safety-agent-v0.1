@@ -16,6 +16,7 @@
 
   # 先用 1 张 pilot 校准耗时，再跑 n 张
   python scripts/model_benchmark_r878.py --model glm-4v-flash --n 32 --pilot --yes
+  # --pilot 跑完 pilot 后会在 stdin 再问一次：y 才跑全量，n/回车/EOF 只停在 pilot。
 
   # 换别的 OpenAI 兼容端点（ollama / CommandCode / 自建）
   python scripts/model_benchmark_r878.py --base-url http://127.0.0.1:11434/v1 \
@@ -120,7 +121,8 @@ def main(argv=None) -> int:
                     help=f"并发 1..{MAX_WORKERS_UI}（默认=推荐值；用户可随意改小/改大）")
     ap.add_argument("--target-fps", type=float, default=1.0, help="目标帧率（默认 1 FPS）")
     ap.add_argument("--safety", type=float, default=1.5, help="并发安全系数（默认 1.5）")
-    ap.add_argument("--pilot", action="store_true", help="先跑 1 张 pilot 校准耗时/token 再跑全量")
+    ap.add_argument("--pilot", action="store_true",
+                    help="先跑 1 张 pilot 校准；跑全量前在 stdin 再确认一次（y 才继续）")
     ap.add_argument("--yes", action="store_true", help="确认花钱，真跑")
     ap.add_argument("--max-cost-usd", type=float, default=None,
                     help="费用上限（估算超过就拒跑，需要显式确认）")
@@ -158,6 +160,43 @@ def main(argv=None) -> int:
         print(f"（未真跑。确认无误后加 --yes；预估最坏耗时 {est['time']['worst_case_human']}）")
         return 0
 
+    def _pilot_full_estimate(pre_est: dict) -> dict:
+        """把库返回的 pilot 预估值换成 CLI 同口径（含 --price-in/out）的全量预估。"""
+        if not isinstance(pre_est, dict):
+            return {}
+        tm = pre_est.get("time") if isinstance(pre_est.get("time"), dict) else {}
+        rng = tm.get("avg_latency_s_range")
+        if isinstance(rng, (list, tuple)) and len(rng) == 2 and rng[0] is not None:
+            try:
+                return estimate_cost(
+                    n_images=n, model=model_name, workers=workers,
+                    target_fps=a.target_fps, safety=a.safety,
+                    avg_latency_s=float(rng[0]),
+                    usd_per_mtok_in=a.price_in, usd_per_mtok_out=a.price_out,
+                )
+            except (TypeError, ValueError):
+                pass
+        return pre_est
+
+    def _confirm_pilot_full(pre_est: dict) -> bool:
+        """MB-09：pilot 跑完、全量任何请求之前，用 stdin 做第二次确认。"""
+        calibrated = _pilot_full_estimate(pre_est) or est
+        print("\n" + "=" * 72)
+        print("pilot 已跑完；全量还一次都没开始。以下是校准后的全量预估：")
+        _print_cost_block(n, workers, model_name or a.model or "（.env 默认）", calibrated, rec)
+        mid = (calibrated.get("cost") or {}).get("usd_mid")
+        if (a.max_cost_usd is not None and isinstance(mid, (int, float))
+                and float(mid) > float(a.max_cost_usd)):
+            print(f"✗ pilot 校准后的预估 ${mid} 超过 --max-cost-usd ${a.max_cost_usd}，不跑全量。",
+                  file=sys.stderr)
+            return False
+        print("继续跑全量？输入 y 继续；其它 / 直接回车 / EOF 都停在 pilot：", end="", flush=True)
+        try:
+            answer = sys.stdin.readline()
+        except (EOFError, KeyboardInterrupt):
+            return False
+        return answer.strip().lower() in ("y", "yes")
+
     t0 = time.time()
     try:
         llm_call = build_llm_call(model=a.model, base_url=a.base_url,
@@ -182,7 +221,8 @@ def main(argv=None) -> int:
         if a.pilot:
             res = run_with_pilot(llm_call, n_images=n, pilot_images=1, workers=workers,
                                  target_fps=a.target_fps, safety=a.safety,
-                                 model_name=model_name, on_progress=_progress)
+                                 model_name=model_name, on_progress=_progress,
+                                 before_full=_confirm_pilot_full)
         else:
             res = run_model_benchmark(llm_call, n_images=n, workers=workers,
                                       model_name=model_name, target_fps=a.target_fps,
@@ -192,6 +232,8 @@ def main(argv=None) -> int:
         print("\n已中断（已完成的部分没保存）", file=sys.stderr)
         return 130
 
+    if res.get("stopped_before_full"):
+        print("\n已停在 pilot：未继续跑全量，未再调用模型。", flush=True)
     res["cli"] = {"args": {k: v for k, v in vars(a).items()},
                   "elapsed_s": round(time.time() - t0, 1)}
     _print_result(res)

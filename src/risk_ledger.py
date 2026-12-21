@@ -11,6 +11,7 @@ import copy
 import hashlib
 import json
 import sqlite3
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, Mapping, Optional
@@ -73,10 +74,13 @@ class RiskLedger:
         self._clock = clock or _utcnow
         self._path = str(path) if path else ":memory:"
         self._db: Optional[sqlite3.Connection] = None
+        self._lock = threading.RLock()
         if enabled:
             if self._path != ":memory:":
                 Path(self._path).parent.mkdir(parents=True, exist_ok=True)
-            self._db = sqlite3.connect(self._path)
+            # 跨线程使用由 self._lock 串行化；超时/轮询让多实例并发写等待而非报 locked。
+            self._db = sqlite3.connect(self._path, timeout=10.0, check_same_thread=False)
+            self._db.execute("PRAGMA busy_timeout = 10000")
             self._db.execute(
                 "CREATE TABLE IF NOT EXISTS ledger_current (container_id TEXT PRIMARY KEY, version INTEGER NOT NULL, payload TEXT NOT NULL)"
             )
@@ -86,9 +90,10 @@ class RiskLedger:
             self._db.commit()
 
     def close(self) -> None:
-        if self._db is not None:
-            self._db.close()
-            self._db = None
+        with self._lock:
+            if self._db is not None:
+                self._db.close()
+                self._db = None
 
     def _now(self) -> datetime:
         value = self._clock()
@@ -150,59 +155,108 @@ class RiskLedger:
             exp = now + timedelta(days=days)
         if last_decision is not None and not isinstance(last_decision, Mapping):
             raise ValueError("last_decision must be a mapping")
-        old_row = self._db.execute("SELECT version FROM ledger_current WHERE container_id=?", (cid,)).fetchone()
-        hist_row = self._db.execute("SELECT MAX(version) FROM ledger_history WHERE container_id=?", (cid,)).fetchone()
-        version = max(int(old_row[0]) if old_row else 0, int(hist_row[0]) if hist_row and hist_row[0] is not None else 0) + 1
-        payload = {
-            "container_id": cid, "ledger_registered_facts": reg, "visible_image_evidence": ev,
-            "last_decision": copy.deepcopy(dict(last_decision)) if last_decision is not None else None,
-            "registered_at": _iso(now), "expires_at": _iso(exp), "updated_at": _iso(now), "version": version,
-        }
-        blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
-        self._db.execute("INSERT INTO ledger_history(container_id,version,payload,created_at) VALUES(?,?,?,?)",
-                         (cid, version, blob, _iso(now)))
-        self._db.execute("INSERT OR REPLACE INTO ledger_current(container_id,version,payload) VALUES(?,?,?)",
-                         (cid, version, blob))
-        self._db.commit()
+        with self._lock:
+            db = self._db
+            if db is None:
+                return self._disabled()
+            try:
+                # 另一实例可能同时在写：拿写锁后再读 MAX(version)，保证版本不撞。
+                db.execute("BEGIN IMMEDIATE")
+                old_row = db.execute("SELECT version FROM ledger_current WHERE container_id=?", (cid,)).fetchone()
+                hist_row = db.execute("SELECT MAX(version) FROM ledger_history WHERE container_id=?", (cid,)).fetchone()
+                version = max(int(old_row[0]) if old_row else 0,
+                              int(hist_row[0]) if hist_row and hist_row[0] is not None else 0) + 1
+                payload = {
+                    "container_id": cid, "ledger_registered_facts": reg, "visible_image_evidence": ev,
+                    "last_decision": copy.deepcopy(dict(last_decision)) if last_decision is not None else None,
+                    "registered_at": _iso(now), "expires_at": _iso(exp), "updated_at": _iso(now),
+                    "version": version,
+                }
+                blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+                db.execute("INSERT INTO ledger_history(container_id,version,payload,created_at) VALUES(?,?,?,?)",
+                           (cid, version, blob, _iso(now)))
+                db.execute("INSERT OR REPLACE INTO ledger_current(container_id,version,payload) VALUES(?,?,?)",
+                           (cid, version, blob))
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
         return {"enabled": True, "applied": True, "reason": "stored", "container_id": cid,
                 "entry": copy.deepcopy(payload), "fingerprint": fingerprint(reg)}
 
     def get(self, container_id: str) -> Dict[str, Any]:
         cid = _check_container_id(container_id)
-        if not self.enabled or self._db is None:
-            return {"enabled": False, "status": "disabled", "entry": None, "stale": False,
-                    "prior_usable": False, "warnings": ["ledger_disabled"]}
-        row = self._db.execute("SELECT payload FROM ledger_current WHERE container_id=?", (cid,)).fetchone()
-        if not row:
-            return {"enabled": True, "container_id": cid, "status": "unknown", "entry": None, "stale": False,
-                    "prior_usable": False, "warnings": ["not_registered_do_not_fabricate"]}
-        entry = json.loads(row[0])
-        stale = _parse_ts(entry["expires_at"]) <= self._now()
-        warnings = ["ledger_entry_expired_prior_only"] if stale else []
-        return {
-            "enabled": True, "container_id": cid, "status": "stale" if stale else "ok",
-            "entry": copy.deepcopy(entry), "stale": stale, "prior_usable": not stale,
-            "visible_image_evidence": copy.deepcopy(entry.get("visible_image_evidence") or []),
-            "ledger_registered_facts": copy.deepcopy(entry.get("ledger_registered_facts") or {}),
-            "evidence_policy": {"ledger_facts_are_prior_only": True, "ledger_not_image_evidence": True,
-                                "usable_for_confirmation": False},
-            "warnings": warnings,
-        }
+        with self._lock:
+            if not self.enabled or self._db is None:
+                return {"enabled": False, "status": "disabled", "entry": None, "stale": False,
+                        "prior_usable": False, "warnings": ["ledger_disabled"]}
+            row = self._db.execute("SELECT payload FROM ledger_current WHERE container_id=?", (cid,)).fetchone()
+            if not row:
+                return {"enabled": True, "container_id": cid, "status": "unknown", "entry": None, "stale": False,
+                        "prior_usable": False, "warnings": ["not_registered_do_not_fabricate"]}
+            entry = json.loads(row[0])
+            stale = _parse_ts(entry["expires_at"]) <= self._now()
+            warnings = ["ledger_entry_expired_prior_only"] if stale else []
+            return {
+                "enabled": True, "container_id": cid, "status": "stale" if stale else "ok",
+                "entry": copy.deepcopy(entry), "stale": stale, "prior_usable": not stale,
+                "visible_image_evidence": copy.deepcopy(entry.get("visible_image_evidence") or []),
+                "ledger_registered_facts": copy.deepcopy(entry.get("ledger_registered_facts") or {}),
+                "evidence_policy": {"ledger_facts_are_prior_only": True, "ledger_not_image_evidence": True,
+                                    "usable_for_confirmation": False},
+                "warnings": warnings,
+            }
+
+    def merge_observation(
+        self,
+        container_id: str,
+        *,
+        visible_image_evidence: Optional[Iterable[Any]] = None,
+        last_decision: Optional[Mapping[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Add image evidence to an entry **without wiping its registered facts**.
+
+        ``put`` is a full replacement; this helper is the online producer entry:
+        it keeps any ledger_registered_facts already on file, merges new evidence
+        by fingerprint (first wins, stable order) and then writes one new version.
+        """
+        cid = _check_container_id(container_id)
+        new_items = list(visible_image_evidence or [])
+        if not new_items:
+            return self.get(cid)
+        with self._lock:
+            if not self.enabled or self._db is None:
+                return self._disabled()
+            current = self.get(cid)
+            reg = current.get("ledger_registered_facts") if current.get("status") in ("ok", "stale") else {}
+            merged: list = []
+            seen: set[str] = set()
+            for item in list(current.get("visible_image_evidence") or []) + new_items:
+                if not isinstance(item, Mapping):
+                    continue
+                fp = str(item.get("fingerprint") or item.get("image_sha256") or "").strip()
+                if not fp or fp in seen:
+                    continue
+                seen.add(fp)
+                merged.append(copy.deepcopy(dict(item)))
+            return self.put(cid, ledger_registered_facts=dict(reg or {}),
+                            visible_image_evidence=merged, last_decision=last_decision)
 
     def list_entries(self, *, include_stale: bool = True) -> Dict[str, Any]:
-        if not self.enabled or self._db is None:
-            return {"enabled": False, "entries": [], "count": 0}
-        rows = self._db.execute("SELECT container_id FROM ledger_current ORDER BY container_id").fetchall()
-        entries = []
-        for (cid,) in rows:
-            item = self.get(cid)
-            if item["status"] == "missing":
-                continue
-            if include_stale or not item["stale"]:
-                entries.append({"container_id": cid, "status": item["status"], "stale": item["stale"],
-                                "version": item["entry"]["version"], "expires_at": item["entry"]["expires_at"],
-                                "fingerprint": fingerprint(item["entry"].get("ledger_registered_facts") or {})})
-        return {"enabled": True, "entries": entries, "count": len(entries)}
+        with self._lock:
+            if not self.enabled or self._db is None:
+                return {"enabled": False, "entries": [], "count": 0}
+            rows = self._db.execute("SELECT container_id FROM ledger_current ORDER BY container_id").fetchall()
+            entries = []
+            for (cid,) in rows:
+                item = self.get(cid)  # RLock 可重入
+                if item["status"] == "missing":
+                    continue
+                if include_stale or not item["stale"]:
+                    entries.append({"container_id": cid, "status": item["status"], "stale": item["stale"],
+                                    "version": item["entry"]["version"], "expires_at": item["entry"]["expires_at"],
+                                    "fingerprint": fingerprint(item["entry"].get("ledger_registered_facts") or {})})
+            return {"enabled": True, "entries": entries, "count": len(entries)}
 
     def check_conflicts(self, container_id: str, observed_facts: Mapping[str, Any]) -> Dict[str, Any]:
         cid = _check_container_id(container_id)
@@ -234,24 +288,35 @@ class RiskLedger:
             return self._disabled()
         if not isinstance(version, int) or isinstance(version, bool) or version <= 0:
             raise ValueError("version must be positive int")
-        row = self._db.execute("SELECT payload FROM ledger_history WHERE container_id=? AND version=?", (cid, version)).fetchone()
-        if not row:
-            raise KeyError(f"no ledger snapshot for {cid} version {version}")
-        snap = json.loads(row[0])
-        cur = self._db.execute("SELECT version FROM ledger_current WHERE container_id=?", (cid,)).fetchone()
-        hist_max = self._db.execute("SELECT MAX(version) FROM ledger_history WHERE container_id=?", (cid,)).fetchone()
-        new_ver = max(int(cur[0]) if cur else 0, int(hist_max[0]) if hist_max and hist_max[0] is not None else 0) + 1
-        now = self._now()
-        snap["version"] = new_ver
-        snap["updated_at"] = _iso(now)
-        snap["registered_at"] = _iso(now)
-        snap["expires_at"] = _iso(now + self.ttl)
-        blob = json.dumps(snap, ensure_ascii=False, sort_keys=True)
-        self._db.execute("INSERT INTO ledger_history(container_id,version,payload,created_at) VALUES(?,?,?,?)",
-                         (cid, new_ver, blob, _iso(now)))
-        self._db.execute("INSERT OR REPLACE INTO ledger_current(container_id,version,payload) VALUES(?,?,?)",
-                         (cid, new_ver, blob))
-        self._db.commit()
+        with self._lock:
+            db = self._db
+            if db is None:
+                return self._disabled()
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                row = db.execute("SELECT payload FROM ledger_history WHERE container_id=? AND version=?",
+                                 (cid, version)).fetchone()
+                if not row:
+                    raise KeyError(f"no ledger snapshot for {cid} version {version}")
+                snap = json.loads(row[0])
+                cur = db.execute("SELECT version FROM ledger_current WHERE container_id=?", (cid,)).fetchone()
+                hist_max = db.execute("SELECT MAX(version) FROM ledger_history WHERE container_id=?", (cid,)).fetchone()
+                new_ver = max(int(cur[0]) if cur else 0,
+                              int(hist_max[0]) if hist_max and hist_max[0] is not None else 0) + 1
+                now = self._now()
+                snap["version"] = new_ver
+                snap["updated_at"] = _iso(now)
+                snap["registered_at"] = _iso(now)
+                snap["expires_at"] = _iso(now + self.ttl)
+                blob = json.dumps(snap, ensure_ascii=False, sort_keys=True)
+                db.execute("INSERT INTO ledger_history(container_id,version,payload,created_at) VALUES(?,?,?,?)",
+                           (cid, new_ver, blob, _iso(now)))
+                db.execute("INSERT OR REPLACE INTO ledger_current(container_id,version,payload) VALUES(?,?,?)",
+                           (cid, new_ver, blob))
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
         return {"enabled": True, "applied": True, "reason": "rolled_back", "container_id": cid,
                 "restored_from_version": version, "entry": copy.deepcopy(snap)}
 
@@ -259,8 +324,11 @@ class RiskLedger:
         cid = _check_container_id(container_id)
         if not self.enabled or self._db is None:
             return self._disabled()
-        cur = self._db.execute("DELETE FROM ledger_current WHERE container_id=?", (cid,))
-        self._db.commit()
+        with self._lock:
+            if self._db is None:
+                return self._disabled()
+            cur = self._db.execute("DELETE FROM ledger_current WHERE container_id=?", (cid,))
+            self._db.commit()
         return {"enabled": True, "applied": bool(cur.rowcount and cur.rowcount > 0), "reason": "deleted",
                 "container_id": cid, "deleted": bool(cur.rowcount and cur.rowcount > 0),
                 "history_preserved": True}

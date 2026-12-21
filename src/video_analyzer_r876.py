@@ -26,8 +26,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -61,6 +62,23 @@ SEEK_MODE_FRAMES = 9000
 MAX_DECODE_FRAMES = 300_000
 
 STATUS_VALUES = ("yes", "partial", "no", "abstain")
+
+
+class VideoAnalysisCancelled(RuntimeError):
+    """离线视频分析被取消或达到总超时；调用方不应把已收集的中间帧当结果。"""
+
+    def __init__(self, reason: str = "cancel_event"):
+        self.reason = reason
+        message = "离线视频分析已取消" if reason == "cancel_event" else "离线视频分析总超时"
+        super().__init__(message)
+
+
+def _check_analysis_stop(cancel_event: Any, deadline: Optional[float]) -> None:
+    """在采样/分析循环的检查点调用；cancel_event 或 wall deadline 触发即抛异常。"""
+    if cancel_event is not None and cancel_event.is_set():
+        raise VideoAnalysisCancelled("cancel_event")
+    if deadline is not None and time.monotonic() >= deadline:
+        raise VideoAnalysisCancelled("timeout")
 
 FRAME_PROMPT_HEADER = (
     "【本次任务：视频单帧】这是视频《{video}》第 {index}/{total} 个采样帧，"
@@ -115,19 +133,24 @@ def sample_frames(
     start_t: float = 0.0,
     seek_mode: Optional[bool] = None,
     cleanup: bool = True,
+    cancel_event: Any = None,
+    deadline: Optional[float] = None,
 ) -> Dict[str, Any]:
     """按时间戳采样，保证视频每 1 秒至少 1 帧（fps=1.0 时严格每 1s 取 1 帧）。
 
     参数：
         fps: 每秒取几帧，默认 1.0（= 1 帧/秒）；允许小数（如 2.0 取两帧/秒）。
         max_frames: 最多分析多少帧，超出即截断并在 `truncated` 里注明。
-        out_dir: 帧图片保存目录；默认 `runs/video_r876/<视频名>/`。
+        out_dir: 帧图片保存目录；默认 `runs/video_r876/<视频名>_<唯一>/`（每次运行独立，
+            避免同名视频/并发任务互相清理帧）。
         max_side: 保存前把长边压到该像素（默认 896）。原图 1.5MB PNG 直传会
             显著拖慢视觉模型，压到 896 长边对 v3.1 要看的「口沿/碎片/湿滩边界」
             仍然够用。
         start_t: 从第几秒开始采样（默认 0）。
         seek_mode: None=自动（长片 seek、短片顺序解码）；True/False 强制。
         cleanup: 写帧前清掉同目录上一轮的抽查帧，避免帧数变少时残留旧图。
+        cancel_event/deadline: 可选的 stop 标志与 time.monotonic() 绝对 deadline；
+            触发时抛 :class:`VideoAnalysisCancelled`，不返回半成品。
 
     返回 dict：`frames` 里每项是 `{index, t, frame_path, width, height}`，
     `t` 是**实际解到的那一帧**在视频里的时间戳（不是目标时间，避免假装精确）。
@@ -142,17 +165,23 @@ def sample_frames(
         raise ValueError(f"max_frames 必须 >= 1，收到 {max_frames}")
     if float(start_t) < 0:
         raise ValueError(f"start_t 不能为负，收到 {start_t}")
+    _check_analysis_stop(cancel_event, deadline)
 
     started = time.perf_counter()
     info = probe_video(path)
+    _check_analysis_stop(cancel_event, deadline)
     duration = float(info["duration_s"])
     native_fps = float(info["native_fps"])
     step = 1.0 / fps
     start_t = float(start_t)
 
-    out = Path(out_dir) if out_dir is not None else DEFAULT_FRAMES_ROOT / path.stem
-    out.mkdir(parents=True, exist_ok=True)
-    if cleanup:
+    if out_dir is None:
+        DEFAULT_FRAMES_ROOT.mkdir(parents=True, exist_ok=True)
+        out = Path(tempfile.mkdtemp(prefix=f"{path.stem}_", dir=str(DEFAULT_FRAMES_ROOT)))
+    else:
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+    if cleanup and out_dir is not None:
         for stale in out.glob("f?????_t*.jpg"):
             try:
                 stale.unlink()
@@ -177,6 +206,7 @@ def sample_frames(
     try:
         if seek_mode:
             for k in range(max_frames):
+                _check_analysis_stop(cancel_event, deadline)
                 target = start_t + k * step
                 if duration > 0 and target > duration + 1e-6:
                     break
@@ -193,10 +223,27 @@ def sample_frames(
             idx = 0
             next_target = start_t
             while k < max_frames:
+                _check_analysis_stop(cancel_event, deadline)
                 ok, frame = cap.read()
                 if not ok:
                     break
-                ts = idx / native_fps if native_fps > 0 else float(idx)
+                if native_fps > 0:
+                    ts = idx / native_fps
+                else:
+                    try:
+                        ts = float(cap.get(cv2.CAP_PROP_POS_MSEC) or 0.0) / 1000.0
+                    except Exception:  # noqa: BLE001 - 后端不支持 POS_MSEC
+                        ts = 0.0
+                    if not (ts > 0.0):
+                        if idx == 0 and start_t == 0:
+                            ts = 0.0
+                        else:
+                            # r896 VID-10: 帧率未知时绝不能把帧序号当秒，否则
+                            # 0.17s 的素材会被标成 0–119 秒、时间线全部错位。
+                            raise ValueError(
+                                "视频没有可用的帧率/PTS，无法可靠按 ≥1 FPS 标注时间；"
+                                "请先用 ffmpeg 转封装/补帧率"
+                            )
                 if ts + 1e-6 >= next_target:
                     raw.append((frame, ts))
                     k += 1
@@ -209,6 +256,7 @@ def sample_frames(
 
     frames: List[Dict[str, Any]] = []
     for frame, ts in raw:
+        _check_analysis_stop(cancel_event, deadline)
         h, w = frame.shape[:2]
         if max_side and max(h, w) > max_side:
             scale = float(max_side) / float(max(h, w))
@@ -490,7 +538,11 @@ def build_timeline(frames: List[Dict[str, Any]], step: float = 1.0) -> List[Dict
         failed = bool(record.get("error"))
 
         for risk_type in list(open_events):
-            if failed or risk_type not in types:
+            event = open_events[risk_type]
+            expected_t = event["last_t"] + step
+            tolerance = max(0.25 * step, 0.05)
+            # r896: 时间跳变/丢帧也必须断开——t=1 与 t=3 不能合成一个「持续 3 秒」。
+            if failed or risk_type not in types or abs(t - expected_t) > tolerance:
                 events.append(_finalize_event(open_events.pop(risk_type), step))
         if failed:
             continue
@@ -572,6 +624,8 @@ def analyze_video(
     start_t: float = 0.0,
     seek_mode: Optional[bool] = None,
     progress: Optional[Callable[[int, int], None]] = None,
+    cancel_event: Any = None,
+    total_timeout_s: Optional[float] = None,
 ) -> Dict[str, Any]:
     """对整段视频做「每秒至少 1 帧」的真实风险分析。
 
@@ -581,12 +635,27 @@ def analyze_video(
              默认 None 时按 `.env` 建客户端，没 Key 自动退 Mock 并标 simulated。
         prompt/prompt_path: 覆盖 v3.1 prompt 全文/路径（默认用 r816 的 v3.1）。
         progress: 可选回调 `(done, total)`，CLI 用来打进度。
+        cancel_event: 可选 event-like（``.is_set()``）；置位后在采样/等待/提交检查点
+            抛 :class:`VideoAnalysisCancelled`（reason="cancel_event"），并取消未开始
+            future、立刻释放线程池等待；不返回部分结果。
+        total_timeout_s: 可选总墙钟上限（秒，含采样）；超时抛
+            :class:`VideoAnalysisCancelled`（reason="timeout"）。
 
     返回 dict：`meta`（时长/采样帧数/fps/wall_s/measured_fps…）、`frames`（逐帧结论）、
     `timeline`（同类型连续帧合并的事件）、`summary`（类型计数/状态计数）。
     """
     workers = max(1, int(workers))
-    step = 1.0 / float(fps)
+    fps_value = float(fps)
+    if not math.isfinite(fps_value) or fps_value <= 0:
+        raise ValueError(f"fps 必须 > 0 且为有限数，收到 {fps!r}")
+    step = 1.0 / fps_value
+    deadline: Optional[float] = None
+    if total_timeout_s is not None:
+        total_timeout_s = float(total_timeout_s)
+        if not math.isfinite(total_timeout_s) or total_timeout_s <= 0:
+            raise ValueError(f"total_timeout_s 必须 > 0 且为有限数，收到 {total_timeout_s!r}")
+        deadline = time.monotonic() + total_timeout_s
+    _check_analysis_stop(cancel_event, deadline)
     started = time.perf_counter()
 
     sampled = sample_frames(
@@ -598,7 +667,10 @@ def analyze_video(
         jpeg_quality=jpeg_quality,
         start_t=start_t,
         seek_mode=seek_mode,
+        cancel_event=cancel_event,
+        deadline=deadline,
     )
+    _check_analysis_stop(cancel_event, deadline)
     sampled_at = time.perf_counter()
     frames = sampled["frames"]
 
@@ -606,13 +678,16 @@ def analyze_video(
     prompt_text = prompt if prompt is not None else load_prompt(prompt_path)
     prompt_info = prompt_meta(prompt_text, prompt_path)
     calls_before = int(getattr(llm_client, "calls", 0) or 0)
+    _check_analysis_stop(cancel_event, deadline)
 
     video_name = Path(video_path).name
     total = len(frames)
     records: Dict[int, Dict[str, Any]] = {}
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="video-r876") as pool:
-        futures = {}
+    pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="video-r876")
+    futures: Dict[Any, int] = {}
+    try:
         for frame in frames:
+            _check_analysis_stop(cancel_event, deadline)
             frame_prompt = build_frame_prompt(
                 prompt_text,
                 video_name=video_name,
@@ -623,15 +698,34 @@ def analyze_video(
             future = pool.submit(_analyze_one_frame, llm_client, frame, frame_prompt, llm_meta["simulated"])
             futures[future] = frame["index"]
         done = 0
-        for future in as_completed(futures):
-            record = future.result()
-            records[int(record["index"])] = record
-            done += 1
-            if progress is not None:
-                try:
-                    progress(done, total)
-                except Exception:  # noqa: BLE001 - 进度回调坏了不许影响分析
-                    pass
+        pending = set(futures)
+        while pending:
+            _check_analysis_stop(cancel_event, deadline)
+            wait_timeout = 0.1
+            if deadline is not None:
+                wait_timeout = max(0.0, min(wait_timeout, deadline - time.monotonic()))
+            completed, pending = wait(
+                pending, timeout=wait_timeout, return_when=FIRST_COMPLETED
+            )
+            for future in completed:
+                record = future.result()
+                records[int(record["index"])] = record
+                done += 1
+                if progress is not None:
+                    try:
+                        progress(done, total)
+                    except Exception:  # noqa: BLE001 - 进度回调坏了不许影响分析
+                        pass
+        _check_analysis_stop(cancel_event, deadline)
+    except BaseException:
+        # 不等待 in-flight 模型调用；未开始的 future 立即取消。旧结果只留在
+        # 局部 records，不会构造成 meta/timeline、也不会被写结果文件。
+        for future in futures:
+            future.cancel()
+        pool.shutdown(wait=False, cancel_futures=True)
+        raise
+    else:
+        pool.shutdown(wait=True)
     analyzed_at = time.perf_counter()
 
     ordered = [records[index] for index in sorted(records)]
@@ -640,6 +734,9 @@ def analyze_video(
     frame_count = len(ordered)
     ok_count = sum(1 for record in ordered if not record.get("error"))
     duration = float(sampled["probe"]["duration_s"] or 0.0)
+    wall_s_out = round(wall_s, 4)
+    analyze_wall_s_out = round(analyze_wall_s, 4)
+    measured_fps = round(frame_count / wall_s_out, 3) if wall_s_out > 0 else 0.0
     meta: Dict[str, Any] = {
         "video": str(video_path),
         "duration_s": sampled["probe"]["duration_s"],
@@ -658,13 +755,15 @@ def analyze_video(
         "workers": workers,
         "max_side": max_side,
         "sampling_wall_s": round(sampled_at - started, 3),
-        "analyze_wall_s": round(analyze_wall_s, 3),
-        "wall_s": round(wall_s, 3),
+        "analyze_wall_s": analyze_wall_s_out,
+        "wall_s": wall_s_out,
         # 口径就是任务书要求的：帧数 / 墙钟秒（含抽帧与写盘）
-        "measured_fps": round(frame_count / wall_s, 3) if wall_s > 0 else 0.0,
-        "measured_fps_analyze": round(frame_count / analyze_wall_s, 3) if analyze_wall_s > 0 else 0.0,
+        "measured_fps": measured_fps,
+        "measured_fps_analyze": (
+            round(frame_count / analyze_wall_s_out, 3) if analyze_wall_s_out > 0 else 0.0
+        ),
         "sample_coverage_fps": round(frame_count / duration, 3) if duration > 0 else None,
-        "meets_1fps": bool(wall_s > 0 and frame_count / wall_s >= 1.0),
+        "meets_1fps": bool(wall_s_out > 0 and measured_fps >= 1.0),
         "frames_dir": sampled["out_dir"],
         "simulated": bool(llm_meta["simulated"]),
     }

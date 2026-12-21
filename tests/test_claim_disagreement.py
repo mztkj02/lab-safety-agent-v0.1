@@ -164,8 +164,8 @@ def test_independence_note_same_provider_not_independent():
                              {"provider": "ark", "host": "y.com"})
     assert same["independent"] is False
     assert "provider" in same["shared_factors"]
-    diff = independence_note({"provider": "ark", "host": "a.com", "credential": "k1"},
-                             {"provider": "gemini", "host": "b.com", "credential": "k2"})
+    diff = independence_note({"provider": "ark", "host": "a.com", "family": "fa", "credential": "k1"},
+                             {"provider": "gemini", "host": "b.com", "family": "fb", "credential": "k2"})
     assert diff["independent"] is True
     assert diff["shared_factors"] == []
 

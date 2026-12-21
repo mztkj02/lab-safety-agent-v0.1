@@ -152,7 +152,10 @@ class AlertEscalationManager:
                      "reasons": frame_result.get("reasons"), "source_record_hash": frame_result.get("record_hash"),
                      "ledger_index": frame_result.get("ledger_index"), "seen_count": 1,
                      "confirmed": False, "confirmed_findings": 0, "auto_confirm": False,
-                     "shadow_only": True, "wired_into_default_pipeline": False}
+                     "shadow_only": True,
+                     "wired_into_default_pipeline": bool(frame_result.get("wired_into_default_pipeline", False)),
+                     "source_alert_id": frame_result.get("source_alert_id"),
+                     "source_report_id": frame_result.get("source_report_id")}
             self._alerts[aid] = alert; self._order.append(aid)
             self._audit_append("alert_created", t, {"alert_id": aid, "key": key, "source_record_hash": alert["source_record_hash"]})
             return {"ok": True, "events": ["created"], "created": True, "alert_id": aid}
@@ -235,6 +238,51 @@ class AlertEscalationManager:
     @property
     def audit(self) -> list[dict[str, Any]]:
         return copy.deepcopy(self._audit)
+
+    # ---- persistence hooks (used by the default-pipeline runtime) ----------
+    def export_state(self) -> dict[str, Any]:
+        """Serializable snapshot of every stateful field (for atomic JSON persistence)."""
+        return {
+            "schema": SCHEMA + "-state-v1",
+            "alerts": copy.deepcopy(self._alerts),
+            "order": list(self._order),
+            "seq": int(self._seq),
+            "audit": copy.deepcopy(self._audit),
+            "last_now": self._last_now,
+        }
+
+    def restore_state(self, state: Mapping[str, Any]) -> bool:
+        """Restore an export_state() snapshot; returns False on malformed input."""
+        try:
+            alerts = state.get("alerts")
+            order = state.get("order")
+            if not isinstance(alerts, Mapping) or not isinstance(order, list):
+                return False
+            clean: dict[str, dict[str, Any]] = {}
+            for alert_id in order:
+                alert = alerts.get(alert_id)
+                if not isinstance(alert, Mapping) or alert.get("alert_id") != alert_id:
+                    return False
+                clean[str(alert_id)] = copy.deepcopy(dict(alert))
+            # ignore orphan entries not listed in order (defensive)
+            seq = state.get("seq")
+            if isinstance(seq, bool) or not isinstance(seq, int) or seq < 0:
+                seq = 0
+                for alert_id in clean:
+                    try:
+                        seq = max(seq, int(str(alert_id).rsplit("-", 1)[-1]))
+                    except (TypeError, ValueError):
+                        pass
+            audit = state.get("audit")
+            self._alerts = clean
+            self._order = [str(x) for x in order]
+            self._seq = seq
+            self._audit = copy.deepcopy(audit) if isinstance(audit, list) else []
+            last_now = state.get("last_now")
+            self._last_now = float(last_now) if isinstance(last_now, (int, float)) else None
+            return True
+        except (TypeError, ValueError):
+            return False
 
     def summary(self) -> dict[str, Any]:
         from collections import Counter

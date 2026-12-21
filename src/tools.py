@@ -129,6 +129,8 @@ class CaseMemory:
         return case
 
     def retrieve(self, risk_type: str, limit: int = 3) -> List[Dict[str, Any]]:
+        if limit <= 0:
+            return []
         matched = [
             c for c in self.load()
             if c.get("correct_risk_type") == risk_type or c.get("original_risk_type") == risk_type
@@ -280,7 +282,7 @@ class ImageCropper:
         with Image.open(image_path) as img:
             w, h = img.size
             left, top, right, bottom = box
-            region = img.crop((int(left * w), int(top * h), int(right * w), int(bottom * h)))
+            region = img.crop((int(left * w), int(top * h), int(right * w), int(bottom * h))).convert("RGB")
             out = self.output_dir / f"{image_path.stem}_{tag}.jpg"
             region.save(out, "JPEG", quality=90)
             return out

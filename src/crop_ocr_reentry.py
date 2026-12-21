@@ -38,6 +38,8 @@ _PLACEHOLDER_TOKENS = (
     "无法辨认", "看不清", "不清晰", "模糊", "不可读", "无法读取", "unknown", "n/a", "none", "null",
     "无法识别", "不能辨认", "无标签", "空白", "未识别",
 )
+_PLACEHOLDER_TOKEN_SET = frozenset(token.casefold() for token in _PLACEHOLDER_TOKENS)
+_PLACEHOLDER_TRIM = " .,;:!?，。；：！？…—-_()（）[]【】{}<>\"'"
 
 
 def _load_image(image: Any) -> Tuple[Any, Optional[str]]:
@@ -78,10 +80,20 @@ def _as_float(v: Any) -> Optional[float]:
 
 def _normalize_pixel_bbox(req: Mapping[str, Any], width: int, height: int) -> Tuple[Optional[Tuple[float, float, float, float]], str]:
     """Validate crop bbox; fail closed on out-of-bounds / non-finite / degenerate boxes."""
-    raw = req.get("bbox_xyxy") if req.get("bbox_xyxy") is not None else req.get("bbox")
-    space = str(req.get("bbox_space") or ("norm_xyxy" if req.get("bbox_norm_xyxy") is not None else "pixel_xyxy")).strip().lower()
-    if raw is None and req.get("bbox_norm_xyxy") is not None:
-        raw = req.get("bbox_norm_xyxy"); space = "norm_xyxy"
+    bbox_xyxy = req.get("bbox_xyxy")
+    bbox_legacy = req.get("bbox")
+    bbox_norm = req.get("bbox_norm_xyxy")
+    requested_space = str(req.get("bbox_space") or "").strip().lower()
+    if requested_space == "norm_xyxy" and bbox_norm is not None:
+        raw, space = bbox_norm, "norm_xyxy"
+    elif bbox_xyxy is not None:
+        raw, space = bbox_xyxy, (requested_space or "pixel_xyxy")
+    elif bbox_legacy is not None:
+        raw, space = bbox_legacy, (requested_space or "pixel_xyxy")
+    elif bbox_norm is not None:
+        raw, space = bbox_norm, "norm_xyxy"
+    else:
+        raw, space = None, (requested_space or "pixel_xyxy")
     if not isinstance(raw, (list, tuple)) or len(raw) != 4:
         return None, "bbox_invalid"
     vals = [_as_float(v) for v in raw]
@@ -141,7 +153,7 @@ def _normalize_ocr_result(result: Any, min_confidence: float) -> Tuple[List[Dict
         clean = " ".join(text.split()).strip()
         if len(clean) > MAX_TEXT_CHARS:
             rejected["too_long"] += 1; continue
-        if any(tok in clean.lower() for tok in _PLACEHOLDER_TOKENS):
+        if clean.casefold().strip(_PLACEHOLDER_TRIM) in _PLACEHOLDER_TOKEN_SET:
             rejected["placeholder"] += 1; continue
         if conf < min_confidence:
             rejected["low_confidence"] += 1; continue

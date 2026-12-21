@@ -24,9 +24,10 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
+import threading
 import uuid
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Optional
@@ -37,6 +38,7 @@ from shadow_evidence_store import (
     FEEDBACK_MIRROR_TYPE,
     REVIEW_MIRROR_TYPE,
     ShadowEvidenceStore,
+    _exclusive_store_lock,
     case_core_digest,
     row_state_digest,
 )
@@ -59,6 +61,22 @@ _ABSTAIN_VALUES = {
 }
 _CORRECTION_ACTIONS = ("reject", "change-types")
 _VERDICT_ACTIONS = ("confirm", "reject", "change-types")
+
+# r896 R883-P3-11: the store's own RLock is per instance. Also share one RLock
+# per ledger path inside this process so two HumanReviewLoop instances do not
+# both predict the same next mirror index.
+_REVIEW_LEDGER_LOCKS: dict[str, threading.RLock] = {}
+_REVIEW_LEDGER_LOCKS_GUARD = threading.Lock()
+
+
+def _review_ledger_lock(path: Any) -> threading.RLock:
+    key = str(path)
+    with _REVIEW_LEDGER_LOCKS_GUARD:
+        lock = _REVIEW_LEDGER_LOCKS.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _REVIEW_LEDGER_LOCKS[key] = lock
+        return lock
 
 
 def _now() -> str:
@@ -150,6 +168,20 @@ class HumanReviewLoop:
                 "CREATE INDEX IF NOT EXISTS idx_human_review_actions_event "
                 "ON human_review_actions(event_id, created_at)"
             )
+            # EA-05: an independent anchor in the live events DB. Truncating both local
+            # ledger + store_audit tails still leaves this row, so a vanished review
+            # mirror is reported instead of being classified as legacy.
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS evidence_review_anchors (
+                    review_id TEXT PRIMARY KEY,
+                    event_id TEXT NOT NULL DEFAULT '',
+                    ledger_index INTEGER NOT NULL,
+                    record_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
 
     @staticmethod
     def _infer_project_root(db_path: Path) -> Optional[Path]:
@@ -176,6 +208,11 @@ class HumanReviewLoop:
 
     def _reasons(self, event: Mapping[str, Any]) -> tuple[list[str], float, str]:
         finding = _finding(event)
+        # r896 PIPE-08: record_only is the audited output of a frame that only
+        # arrived while human review was disabled. Re-enabling review must not
+        # surface those old rows as pending human work.
+        if _flag(finding.get("record_only")):
+            return [], 0.0, ""
         reasons: list[str] = []
         if _flag(finding.get("needs_human_review")) or _flag(event.get("needs_human_review")):
             reasons.append("needs_human_review")
@@ -216,13 +253,15 @@ class HumanReviewLoop:
         pending = []
         for row in rows:
             event = self.event_store._row_to_dict(row)
+            finding = _finding(event)
+            if _flag(finding.get("record_only")):
+                continue
             # A reviewed confirmed event stays closed even if its original confidence was low.
             if event["status"] == "confirmed" and (event["reviewed_at"] or event["reviewer"]):
                 continue
             reasons, confidence, confidence_problem = self._reasons(event)
             if not reasons:
                 continue
-            finding = _finding(event)
             reason_detail = str(finding.get("human_review_reason") or "").strip()
             suggestion = str(
                 finding.get("human_review_prompt") or finding.get("recommendation") or ""
@@ -274,6 +313,21 @@ class HumanReviewLoop:
             return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
         if not res.get("ok"):
             return {"ok": False, "error": str(res.get("error") or "mirror_append_failed")}
+        # EA-05: anchor a successful review mirror in the live events DB (not the two
+        # append-only local tail files that an attacker can truncate together).
+        if record.get("record_type") == REVIEW_MIRROR_TYPE:
+            review_id = str(record.get("review_id") or "").strip()
+            if review_id and res.get("index") is not None and res.get("record_hash"):
+                try:
+                    with self._connect() as conn:
+                        conn.execute(
+                            "INSERT OR REPLACE INTO evidence_review_anchors "
+                            "(review_id,event_id,ledger_index,record_hash,created_at) VALUES (?,?,?,?,?)",
+                            (review_id, str(record.get("event_id") or ""), int(res["index"]),
+                             str(res["record_hash"]), _now()),
+                        )
+                except Exception as exc:  # noqa: BLE001
+                    return {"ok": False, "error": f"anchor_write_failed: {type(exc).__name__}: {exc}"}
         return {
             "ok": True, "ledger_index": res.get("index"), "record_hash": res.get("record_hash"),
             "idempotent": bool(res.get("idempotent")),
@@ -287,11 +341,29 @@ class HumanReviewLoop:
         return {key: mp.get(key) for key in ("ledger_index", "record_hash", "queue_id", "alert_id",
                                              "route_origin") if mp.get(key) is not None}
 
-    def verify_evidence(self, *, event_db: str | Path | None = None) -> dict[str, Any]:
-        """Hash-chain + live-DB binding verification for review/feedback mirrors (r841 G2)."""
-        return self.evidence_store.verify_ledger(
+    def verify_evidence(self, *, event_db: str | Path | None = None,
+                        alert_state_dir: str | Path | None = None) -> dict[str, Any]:
+        """Hash-chain + live-DB binding + EA-08 alert row binding verification."""
+        result = self.evidence_store.verify_ledger(
             event_db=event_db if event_db is not None else self.event_store.path
         )
+        try:
+            entries, _ = self.evidence_store.load_ledger(recover_tail=False)
+        except Exception as exc:  # noqa: BLE001
+            result["ok"] = False
+            result.setdefault("errors", []).append({"error": "ledger_read_failed", "detail": str(exc)})
+            return result
+        path = None
+        if alert_state_dir is not None:
+            path = Path(alert_state_dir) / "alerts.jsonl"
+        elif self.project_root is not None:
+            path = self.project_root / "reports" / "alerts_r884" / "alerts.jsonl"
+        binding = self.evidence_store.verify_alert_bindings(entries=entries, alerts_path=path)
+        result["alert_bindings"] = binding
+        if not binding.get("ok"):
+            result["ok"] = False
+            result.setdefault("errors", []).append({"error": "alert_binding_failed", "detail": binding.get("errors")})
+        return result
 
     def _shadow_queue_item(self, queue_id: str) -> Optional[dict[str, Any]]:
         if not queue_id:
@@ -310,6 +382,26 @@ class HumanReviewLoop:
             return len(self.evidence_store.load_ledger(recover_tail=False)[0])
         except Exception:  # noqa: BLE001
             return None
+
+    @contextmanager
+    def _evidence_critical(self) -> Iterator[None]:
+        """Serialise predict-index -> queue mark -> mirror append (R883-P3-11).
+
+        Hold the per-path process RLock, the evidence store's new cross-process
+        ``_exclusive_store_lock`` and its own RLock (all reentrant) so no review
+        in this or another process can append between ``_next_ledger_index`` and
+        ``append_mirror_record``. shadow store owner added the OS file lock in
+        W3-SH-13; this is the audit-review side of that handoff.
+        """
+        store_lock = getattr(self.evidence_store, "_lock", None)
+        ledger_path = getattr(self.evidence_store, "ledger_path", None)
+        path_lock = _review_ledger_lock(ledger_path) if ledger_path is not None else None
+        store_root = getattr(self.evidence_store, "root", None)
+        store_os_lock = _exclusive_store_lock(store_root) if store_root is not None else None
+        with (path_lock or nullcontext()):
+            with (store_os_lock or nullcontext()):
+                with (store_lock or nullcontext()):
+                    yield
 
     def _mark_shadow_queue_closed(self, before: Mapping[str, Any], reviewer: str, note: str,
                                   action: str) -> dict[str, Any]:
@@ -536,6 +628,15 @@ class HumanReviewLoop:
                 return None
             before = dict(row)
             after = dict(before)
+            # r896 PREFS-08: a resolved disposition is terminal for submit too.
+            # The UI path updates events directly and does not go through
+            # EventStore.review_event, so enforce the same guard here. Notes and
+            # undo remain allowed; undo is the supported way to reopen.
+            if normalized != "note" and str(before.get("status") or "").strip().lower() == "resolved":
+                raise ValueError(
+                    "事件已处置（resolved），不能再 confirm/reject/change-types；"
+                    "请先撤销上次复核（undo）或重开后再操作"
+                )
             if normalized != "note":
                 status = "rejected" if normalized == "reject" else "confirmed"
                 finding = _finding(self.event_store._row_to_dict(row))
@@ -576,31 +677,32 @@ class HumanReviewLoop:
         # ---- r841: post-commit bridge (never half-written inside the SQLite txn) ----
         feedback: dict[str, Any] = {"ok": True, "skipped": True, "reason": "note_only"}
         shadow_queue: dict[str, Any] = {"ok": True, "skipped": "note_only"}
-        if normalized != "note":
-            feedback = self._apply_review_feedback(
-                before, after, normalized, review_id, reviewer, note, corrected_types
-            )
-            try:
-                shadow_queue = self._mark_shadow_queue_closed(before, reviewer, note, normalized)
-            except Exception as exc:  # noqa: BLE001
-                shadow_queue = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-        record = {
-            "record_type": REVIEW_MIRROR_TYPE,
-            "schema": "review-evidence-mirror-v1",
-            "action": normalized,
-            "review_id": review_id, "event_id": event_id,
-            "sample_id": after.get("sample_id"), "report_id": after.get("report_id"),
-            "reviewer": reviewer, "note": note, "reviewed_at": reviewed_at,
-            "before_sha256": row_state_digest(before), "after_sha256": row_state_digest(after),
-            "before_status": before.get("status"), "after_status": after.get("status"),
-            "before_risk_type": before.get("risk_type"), "after_risk_type": after.get("risk_type"),
-            "reviewed_risk_types": list(corrected_types),
-            "evidence_anchor": self._anchor(before),
-            "feedback": feedback,
-            "shadow_queue": shadow_queue,
-            "note_text": "post-hoc mirror of a human review action into the hash-chained evidence ledger",
-        }
-        evidence = self._append_mirror(record)
+        with self._evidence_critical():
+            if normalized != "note":
+                feedback = self._apply_review_feedback(
+                    before, after, normalized, review_id, reviewer, note, corrected_types
+                )
+                try:
+                    shadow_queue = self._mark_shadow_queue_closed(before, reviewer, note, normalized)
+                except Exception as exc:  # noqa: BLE001
+                    shadow_queue = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+            record = {
+                "record_type": REVIEW_MIRROR_TYPE,
+                "schema": "review-evidence-mirror-v1",
+                "action": normalized,
+                "review_id": review_id, "event_id": event_id,
+                "sample_id": after.get("sample_id"), "report_id": after.get("report_id"),
+                "reviewer": reviewer, "note": note, "reviewed_at": reviewed_at,
+                "before_sha256": row_state_digest(before), "after_sha256": row_state_digest(after),
+                "before_status": before.get("status"), "after_status": after.get("status"),
+                "before_risk_type": before.get("risk_type"), "after_risk_type": after.get("risk_type"),
+                "reviewed_risk_types": list(corrected_types),
+                "evidence_anchor": self._anchor(before),
+                "feedback": feedback,
+                "shadow_queue": shadow_queue,
+                "note_text": "post-hoc mirror of a human review action into the hash-chained evidence ledger",
+            }
+            evidence = self._append_mirror(record)
         result: dict[str, Any] = {
             "event": self.event_store.get_event(event_id), "review_id": review_id,
             "action": normalized, "self_evolution": feedback,
@@ -649,24 +751,25 @@ class HumanReviewLoop:
                 )
         except Exception as exc:  # noqa: BLE001
             action_row_error = f"{type(exc).__name__}: {exc}"
-        shadow_queue = self._mark_shadow_queue_closed(before, reviewer_text, note_text, "resolve")
-        record = {
-            "record_type": REVIEW_MIRROR_TYPE,
-            "schema": "review-evidence-mirror-v1",
-            "action": "resolve",
-            "review_id": review_id, "event_id": event_id,
-            "sample_id": after.get("sample_id"), "report_id": after.get("report_id"),
-            "reviewer": reviewer_text, "note": note_text, "reviewed_at": reviewed_at,
-            "before_sha256": row_state_digest(before), "after_sha256": row_state_digest(after),
-            "before_status": before.get("status"), "after_status": after.get("status"),
-            "before_risk_type": before.get("risk_type"), "after_risk_type": after.get("risk_type"),
-            "resolution": str(resolution or ""),
-            "evidence_anchor": self._anchor(before),
-            "feedback": {"ok": True, "skipped": True, "reason": "resolve_is_disposition_not_correction"},
-            "shadow_queue": shadow_queue,
-            "note_text": "post-hoc mirror of a human disposition action into the hash-chained evidence ledger",
-        }
-        evidence = self._append_mirror(record)
+        with self._evidence_critical():
+            shadow_queue = self._mark_shadow_queue_closed(before, reviewer_text, note_text, "resolve")
+            record = {
+                "record_type": REVIEW_MIRROR_TYPE,
+                "schema": "review-evidence-mirror-v1",
+                "action": "resolve",
+                "review_id": review_id, "event_id": event_id,
+                "sample_id": after.get("sample_id"), "report_id": after.get("report_id"),
+                "reviewer": reviewer_text, "note": note_text, "reviewed_at": reviewed_at,
+                "before_sha256": row_state_digest(before), "after_sha256": row_state_digest(after),
+                "before_status": before.get("status"), "after_status": after.get("status"),
+                "before_risk_type": before.get("risk_type"), "after_risk_type": after.get("risk_type"),
+                "resolution": str(resolution or ""),
+                "evidence_anchor": self._anchor(before),
+                "feedback": {"ok": True, "skipped": True, "reason": "resolve_is_disposition_not_correction"},
+                "shadow_queue": shadow_queue,
+                "note_text": "post-hoc mirror of a human disposition action into the hash-chained evidence ledger",
+            }
+            evidence = self._append_mirror(record)
         return {"event": after_event, "review_id": review_id, "action": "resolve",
                 "shadow_queue": shadow_queue, "evidence": evidence,
                 "action_row_error": action_row_error}
@@ -687,10 +790,28 @@ class HumanReviewLoop:
             exists = conn.execute("SELECT 1 FROM events WHERE event_id=?", (event_id,)).fetchone()
             if exists is None:
                 return None
-            latest = conn.execute(
-                "SELECT review_id FROM event_reviews WHERE event_id=? "
-                "ORDER BY reviewed_at DESC, rowid DESC LIMIT 1", (event_id,),
-            ).fetchone()
+            # r896 HR-01: undo rows are audit history, not an undoable review.
+            # Pick the latest non-undo event_reviews row whose action row has not
+            # already been undone. This lets successive undo walk the remaining
+            # effective reviews instead of getting stuck on the last undo row.
+            latest = None
+            for review_row in conn.execute(
+                "SELECT review_id FROM event_reviews WHERE event_id=? AND action<>'undo' "
+                "ORDER BY reviewed_at DESC, rowid DESC", (event_id,),
+            ).fetchall():
+                action_row = conn.execute(
+                    "SELECT undone_at FROM human_review_actions WHERE action_id=?",
+                    (review_row["review_id"],),
+                ).fetchone()
+                if action_row is None:
+                    # Legacy event_reviews row without an action snapshot: keep it
+                    # as the latest barrier (old behaviour) instead of skipping it.
+                    latest = review_row
+                    break
+                if action_row["undone_at"]:
+                    continue
+                latest = review_row
+                break
             target_id = requested_id or (latest["review_id"] if latest else "")
             if not target_id or (latest is not None and latest["review_id"] != target_id):
                 raise ValueError("只能撤销最新一条复核记录")
@@ -732,35 +853,34 @@ class HumanReviewLoop:
             except Exception as exc:  # noqa: BLE001
                 cascade = {"cases": [], "drafts": [], "error": f"{type(exc).__name__}: {exc}"}
         shadow_queue: dict[str, Any] = {"ok": True, "skipped": True}
-        if self.auto_evolve:
+        with self._evidence_critical():
             try:
                 shadow_queue = self._restore_shadow_queue(target_id, event_id, reviewer, note)
             except Exception as exc:  # noqa: BLE001
                 shadow_queue = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-
-        record = {
-            "record_type": REVIEW_MIRROR_TYPE,
-            "schema": "review-evidence-mirror-v1",
-            "action": "undo",
-            "review_id": undo_review_id, "undone_review_id": target_id, "event_id": event_id,
-            "sample_id": restored_row.get("sample_id"), "report_id": restored_row.get("report_id"),
-            "reviewer": reviewer, "note": note, "reviewed_at": undone_at,
-            "before_sha256": row_state_digest(current), "after_sha256": row_state_digest(restored_row),
-            "before_status": current.get("status"), "after_status": restored_row.get("status"),
-            "before_risk_type": current.get("risk_type"), "after_risk_type": restored_row.get("risk_type"),
-            "undo_of_action": action["action"], "undo_of_reviewer": action["reviewer"],
-            "withdrawn_cases": cascade.get("cases", []),
-            "withdrawn_drafts": [
-                {"version": d.get("version"), "path": d.get("path"),
-                 "already_withdrawn": d.get("already_withdrawn", False)}
-                for d in cascade.get("drafts", [])
-            ],
-            "cascade_error": cascade.get("error", ""),
-            "evidence_anchor": self._anchor(restored_row),
-            "shadow_queue": shadow_queue,
-            "note_text": "post-hoc mirror of a human review undo + cascade into the hash-chained evidence ledger",
-        }
-        evidence = self._append_mirror(record)
+            record = {
+                "record_type": REVIEW_MIRROR_TYPE,
+                "schema": "review-evidence-mirror-v1",
+                "action": "undo",
+                "review_id": undo_review_id, "undone_review_id": target_id, "event_id": event_id,
+                "sample_id": restored_row.get("sample_id"), "report_id": restored_row.get("report_id"),
+                "reviewer": reviewer, "note": note, "reviewed_at": undone_at,
+                "before_sha256": row_state_digest(current), "after_sha256": row_state_digest(restored_row),
+                "before_status": current.get("status"), "after_status": restored_row.get("status"),
+                "before_risk_type": current.get("risk_type"), "after_risk_type": restored_row.get("risk_type"),
+                "undo_of_action": action["action"], "undo_of_reviewer": action["reviewer"],
+                "withdrawn_cases": cascade.get("cases", []),
+                "withdrawn_drafts": [
+                    {"version": d.get("version"), "path": d.get("path"),
+                     "already_withdrawn": d.get("already_withdrawn", False)}
+                    for d in cascade.get("drafts", [])
+                ],
+                "cascade_error": cascade.get("error", ""),
+                "evidence_anchor": self._anchor(restored_row),
+                "shadow_queue": shadow_queue,
+                "note_text": "post-hoc mirror of a human review undo + cascade into the hash-chained evidence ledger",
+            }
+            evidence = self._append_mirror(record)
         return {
             "event": self.event_store.get_event(event_id), "review_id": undo_review_id,
             "undone_review_id": target_id, "cascade": cascade,

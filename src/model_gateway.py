@@ -38,6 +38,8 @@ import json
 import os
 import re
 import socket
+import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -111,6 +113,7 @@ _CST = timezone(timedelta(hours=8))
 _ENV_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _ALLOWED_HTTP_SCHEMES = ("http", "https")
 _WEIGHTS_KEYS = ("weights_paths", "weights_path", "weights")
+_REGISTRY_LOCK = threading.RLock()
 
 
 def _now() -> str:
@@ -127,6 +130,19 @@ def _scrub(text: Any, secrets: Iterable[Any]) -> str:
         if len(s) >= 3 and s in out:
             out = out.replace(s, "***")
     return out
+
+
+def _scrub_tree(value: Any, secrets: tuple[Any, ...]) -> Any:
+    """递归擦除所有字符串字段里的 secret（不仅 detail）。"""
+    if isinstance(value, str):
+        return _scrub(value, secrets)
+    if isinstance(value, Mapping):
+        return {k: _scrub_tree(v, secrets) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_scrub_tree(v, secrets) for v in value]
+    if isinstance(value, tuple):
+        return tuple(_scrub_tree(v, secrets) for v in value)
+    return value
 
 
 # ---------------------------------------------------------------------------
@@ -188,15 +204,27 @@ def load_registry(path: str | os.PathLike | None = None) -> dict:
 
 
 def save_registry(registry: Any, path: str | os.PathLike | None = None) -> Path:
-    """原子写注册表（同目录临时文件 + os.replace），返回写入路径。不修改入参。"""
+    """原子写注册表（同目录唯一临时文件 + os.replace + 进程内锁），返回写入路径。不修改入参。"""
     p = Path(path) if path is not None else REGISTRY_PATH
     reg = normalize_registry(copy.deepcopy(registry))
     reg["schema_version"] = SCHEMA_VERSION
     reg["updated_at"] = _now()
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(reg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(tmp, p)
+    with _REGISTRY_LOCK:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=p.name + ".", suffix=".tmp", dir=str(p.parent))
+        tmp = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(reg, ensure_ascii=False, indent=2) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, p)
+        except BaseException:
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+            raise
     return p
 
 
@@ -284,6 +312,7 @@ def _models_url(base_url: Any) -> str:
     - ``http://127.0.0.1:11434/v1``         -> ``.../v1/models``
     - ``https://api.commandcode.ai/provider/v1`` -> ``.../provider/v1/models``
     - ``https://host/api/paas/v4``          -> ``.../api/paas/v4/models``
+    - query 参数保留在 /models 之后，fragment 丢弃（不会拼进路径）。
     """
     base = str(base_url or "").strip()
     if not base:
@@ -291,13 +320,14 @@ def _models_url(base_url: Any) -> str:
     parts = urllib.parse.urlsplit(base)
     if parts.scheme.lower() not in _ALLOWED_HTTP_SCHEMES or not parts.netloc:
         return ""
-    base = base.rstrip("/")
-    if base.endswith("/models"):
-        return base
-    path = parts.path or ""
-    if path in ("", "/"):
-        return base + "/v1/models"
-    return base + "/models"
+    path = (parts.path or "").rstrip("/")
+    if path.endswith("/models"):
+        out_path = path
+    elif not path:
+        out_path = "/v1/models"
+    else:
+        out_path = path + "/models"
+    return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc, out_path, parts.query, ""))
 
 
 def _parse_model_ids(payload: Any) -> list[str]:
@@ -374,10 +404,11 @@ def _get_models(
 def _finish_health(
     result: dict, started: float, entry: Any, secrets: Iterable[Any] = ()
 ) -> dict:
+    secret_values = tuple(s for s in secrets if s is not None)
+    result = _scrub_tree(result, secret_values)
     result["latency_ms"] = round((time.perf_counter() - started) * 1000.0, 2)
     result["at"] = result.get("at") or _now()
     result["checked_at"] = result["at"]
-    result["detail"] = _scrub(result.get("detail", ""), secrets)
     if isinstance(entry, dict):
         # 结果缓存到 entry["last_health"]；不打印/不落盘 key。
         entry["last_health"] = copy.deepcopy(result)
@@ -828,26 +859,31 @@ def add_user_model(
         "notes": str(notes or ""),
     }
 
-    target_path: Path | None = None
-    if registry is None:
-        target_path = Path(registry_path) if registry_path is not None else REGISTRY_PATH
-        reg = load_registry(target_path)
-    else:
-        reg = _ensure_registry_dict(registry)
-        if registry_path is not None:
-            target_path = Path(registry_path)
+    # load→改→save 必须在同一把锁内：否则两个线程各自读旧盘再写回，会丢更新。
+    with _REGISTRY_LOCK:
+        target_path: Path | None = None
+        if registry is None:
+            target_path = Path(registry_path) if registry_path is not None else REGISTRY_PATH
+            reg = load_registry(target_path)
+        else:
+            reg = _ensure_registry_dict(registry)
+            if registry_path is not None:
+                target_path = Path(registry_path)
 
-    models = reg["models"]
-    existing = next((i for i, m in enumerate(models) if str(m.get("id")) == model_id), None)
-    if existing is not None:
-        if not replace:
-            raise ValueError(f"模型 id 已存在：{model_id}（如需覆盖请传 replace=True）")
-        models[existing] = entry
-    else:
-        models.append(entry)
+        models = reg["models"]
+        existing = next((i for i, m in enumerate(models) if str(m.get("id")) == model_id), None)
+        if existing is not None:
+            if not replace:
+                raise ValueError(f"模型 id 已存在：{model_id}（如需覆盖请传 replace=True）")
+            models[existing] = entry
+        else:
+            models.append(entry)
 
-    if save and target_path is not None:
-        save_registry(reg, target_path)
+        if isinstance(registry, list):
+            # 文档承诺“registry 传入时就地追加”；list 不能只改内部规范化副本。
+            registry[:] = models
+        if save and target_path is not None:
+            save_registry(reg, target_path)
     return entry
 
 

@@ -33,6 +33,22 @@ def _audit_with_input(finding: Any) -> Dict[str, Any]:
     return audit
 
 
+def record_post_arbitration(audit: Dict[str, Any], record: Dict[str, Any]) -> None:
+    """写最新一条 post_arbitration；被覆盖的上一条归档到 post_arbitration_history。
+
+    W3-MISC-08：后处理可以叠加（evidence_rule 降级 → temporal persistent 加分；
+    ppe_zoom 新增 → goggles veto），单槽会丢早一步的 source/before/after。
+    """
+    previous = audit.get("post_arbitration")
+    if isinstance(previous, dict) and previous:
+        history = audit.get("post_arbitration_history")
+        if not isinstance(history, list):
+            history = []
+            audit["post_arbitration_history"] = history
+        history.append(copy.deepcopy(previous))
+    audit["post_arbitration"] = record
+
+
 def downgrade_with_audit(
     finding: Any,
     *,
@@ -68,12 +84,13 @@ def downgrade_with_audit(
     }
     audit["selected_source"] = source
     audit["reason"] = reason
-    audit["post_arbitration"] = {
+    record_post_arbitration(audit, {
         "source": source,
         "action": "downgrade",
         "before": before,
         "after": _snapshot(finding),
-    }
+        "reason": reason,
+    })
     finding.arbitration = audit
     return finding
 
@@ -98,12 +115,14 @@ def ensure_post_arbitration_audit(
         audit["selected_source"] = source
     if not audit.get("reason"):
         audit["reason"] = reason
-    audit.setdefault("post_arbitration", {
-        "source": source,
-        "action": action,
-        "before": None,
-        "after": _snapshot(finding),
-    })
+    if not isinstance(audit.get("post_arbitration"), dict):
+        record_post_arbitration(audit, {
+            "source": source,
+            "action": action,
+            "before": None,
+            "after": _snapshot(finding),
+            "reason": reason,
+        })
     finding.arbitration = audit
     return finding
 
@@ -118,12 +137,12 @@ def annotate_post_arbitration(
 ) -> Any:
     """不改动状态/等级，只把风险后处理对置信度/持续性的修正记入审计。"""
     audit = _audit_with_input(finding)
-    audit["post_arbitration"] = {
+    record_post_arbitration(audit, {
         "source": source,
         "action": action,
         "before": before if before is not None else _snapshot(finding),
         "after": _snapshot(finding),
         "reason": reason,
-    }
+    })
     finding.arbitration = audit
     return finding

@@ -35,6 +35,39 @@ def normalize_experiment_risk(value: Any) -> str:
     return "unknown"
 
 
+def _policy_settings(policy: Mapping[str, Any] | None):
+    if policy is None:
+        try:
+            pol = load_policy()
+        except (OSError, ValueError):
+            pol = {}
+    else:
+        pol = policy
+    if not isinstance(pol, Mapping):
+        raise TypeError("policy must be mapping")
+    raw = pol.get("allowed_levels")
+    allowed = (
+        tuple(str(x).strip().lower() for x in raw if str(x).strip())
+        if isinstance(raw, (list, tuple)) else VALID_LEVELS
+    )
+    allowed = allowed or VALID_LEVELS
+    default = str(pol.get("default_level") or "unknown").strip().lower()
+    if default not in allowed:
+        default = "unknown" if "unknown" in allowed else allowed[0]
+    return pol, allowed, default
+
+
+def _normalize_with_policy(value: Any, allowed_levels: tuple[str, ...], default_level: str) -> str:
+    if value is None:
+        return default_level
+    level = str(value).strip().lower()
+    return level if level in allowed_levels else default_level
+
+
+def _level_counts(level: str, policy: Mapping[str, Any]) -> bool:
+    return level == "high" if bool(policy.get("high_only", True)) else True
+
+
 def apply_ppe_exemption(visual_status: str, risk_types: list[str] | tuple[str, ...], experiment_risk_level: Any = None, *, policy: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Return a new decision dict; never mutates inputs.
 
@@ -50,21 +83,28 @@ def apply_ppe_exemption(visual_status: str, risk_types: list[str] | tuple[str, .
             raise TypeError("risk_types entries must be strings")
         if t not in cleaned:
             cleaned.append(t)
-    level = normalize_experiment_risk(experiment_risk_level)
+    pol, allowed_levels, default_level = _policy_settings(policy)
+    level = _normalize_with_policy(experiment_risk_level, allowed_levels, default_level)
+    waived_cfg = pol.get("on_waived") if isinstance(pol.get("on_waived"), Mapping) else {}
+    remove_type = str(waived_cfg.get("remove_risk_type") or "ppe_missing")
+    empty_status = str(waived_cfg.get("if_no_remaining_risk_types_set_status") or "no")
+    waived_reason = str(waived_cfg.get("reason") or "ppe_exempt_unless_user_marks_high_risk")
     out = copy.deepcopy({"visual_status": visual_status, "risk_types": cleaned})
     has_ppe = "ppe_missing" in cleaned
     if not has_ppe:
         out.update({"experiment_risk_level": level, "ppe_waived": False, "ppe_counted": False, "policy": POLICY_TAG, "reason": "no_ppe_claim", "user_input_required": False, "authoritative_level": "not_applicable"})
         return out
-    if level == "high":
+    if _level_counts(level, pol):
         # user marked high-risk -> PPE missing counts; keep status/types
-        out.update({"experiment_risk_level": level, "ppe_waived": False, "ppe_counted": True, "policy": POLICY_TAG, "reason": "ppe_missing_counts_high_risk_user_marked", "user_input_required": False, "authoritative_level": "high_user_entered"})
+        reason = "ppe_missing_counts_high_risk_user_marked" if level == "high" else "ppe_missing_counts_user_level"
+        authoritative = "high_user_entered" if level == "high" else level
+        out.update({"experiment_risk_level": level, "ppe_waived": False, "ppe_counted": True, "policy": POLICY_TAG, "reason": reason, "user_input_required": False, "authoritative_level": authoritative})
         return out
-    remaining = [t for t in cleaned if t != "ppe_missing"]
+    remaining = [t for t in cleaned if t != remove_type]
     new_status = visual_status
     if not remaining:
-        new_status = "no"
-    out.update({"visual_status": new_status, "risk_types": remaining, "experiment_risk_level": level, "ppe_waived": True, "ppe_counted": False, "policy": POLICY_TAG, "reason": "ppe_exempt_unless_user_marks_high_risk", "user_input_required": True, "authoritative_level": level})
+        new_status = empty_status
+    out.update({"visual_status": new_status, "risk_types": remaining, "experiment_risk_level": level, "ppe_waived": True, "ppe_counted": False, "policy": POLICY_TAG, "reason": waived_reason, "user_input_required": True, "authoritative_level": level})
     return out
 
 
@@ -83,7 +123,9 @@ def apply_ppe_exemption_to_findings(findings: Any, experiment_risk_level: Any = 
     """
     if not isinstance(findings, (list, tuple)):
         raise TypeError("findings must be list/tuple")
-    level = normalize_experiment_risk(experiment_risk_level)
+    pol, allowed_levels, default_level = _policy_settings(policy)
+    level = _normalize_with_policy(experiment_risk_level, allowed_levels, default_level)
+    counted = _level_counts(level, pol)
     kept: list[dict[str, Any]] = []
     exempted: list[dict[str, Any]] = []
     for item in findings:
@@ -92,11 +134,11 @@ def apply_ppe_exemption_to_findings(findings: Any, experiment_risk_level: Any = 
             continue
         f = copy.deepcopy(dict(item))
         if f.get("risk_type") == "ppe_missing":
-            res = apply_ppe_exemption("yes", ["ppe_missing"], "high" if is_high_risk_user_marked(level) else "unknown", policy=policy)
+            res = apply_ppe_exemption("yes", ["ppe_missing"], level, policy=pol)
             if res["ppe_waived"]:
                 f["ppe_exempted"] = True
                 f["ppe_exemption_policy"] = POLICY_TAG
-                f["ppe_exemption_reason"] = "ppe_exempt_unless_user_marks_high_risk"
+                f["ppe_exemption_reason"] = str(res.get("reason") or "ppe_exempt_unless_user_marks_high_risk")
                 f["experiment_risk_level"] = level
                 exempted.append(f)
                 continue
@@ -110,5 +152,5 @@ def apply_ppe_exemption_to_findings(findings: Any, experiment_risk_level: Any = 
         "original_findings_count": len(findings),
         "returned_findings_count": len(kept),
         "exempted_count": len(exempted),
-        "user_input_required": any(isinstance(x, Mapping) and x.get("risk_type") == "ppe_missing" for x in findings) and not is_high_risk_user_marked(level),
+        "user_input_required": any(isinstance(x, Mapping) and x.get("risk_type") == "ppe_missing" for x in findings) and not counted,
     }

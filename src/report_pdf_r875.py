@@ -418,11 +418,28 @@ def resolve_report_image(
         try:
             if not candidate.is_absolute():
                 candidate = root / candidate
-            if candidate.is_file() and candidate.suffix.lower() in IMAGE_SUFFIXES:
-                return candidate.resolve()
+            resolved = candidate.resolve()
+            # r896: 报告 JSON 可被改写/伪造，绝不接受任意绝对路径图片（原 AUDIT P3-5）。
+            # 只允许项目根内（data / reports / uploads / runs）或当前报告目录内的图片。
+            allowed_roots = [root.resolve()]
+            if report_dir is not None:
+                allowed_roots.append(report_dir.resolve())
+            if not any(_path_within(resolved, allowed) for allowed in allowed_roots):
+                continue
+            if resolved.is_file() and resolved.suffix.lower() in IMAGE_SUFFIXES:
+                return resolved
         except OSError:
             continue
     return None
+
+
+def _path_within(path: Path, root: Path) -> bool:
+    """path 是否位于 root 之内（按解析后的真实路径，符号链接也不能越界）。"""
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
 
 
 def _image_size(path: Path) -> Optional[Tuple[int, int]]:
@@ -489,7 +506,12 @@ def _raw_data_uri(path: Optional[Path], mime: Optional[str] = None) -> str:
     return f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
 
 
-def _box_to_percent(raw: Any, size: Optional[Tuple[int, int]]) -> Optional[Tuple[float, float, float, float]]:
+def _box_to_percent(
+    raw: Any,
+    size: Optional[Tuple[int, int]],
+    *,
+    normalized: Optional[bool] = None,
+) -> Optional[Tuple[float, float, float, float]]:
     """bbox → (left, top, width, height) 百分比；支持像素 xyxy、归一化 xyxy、xywh。"""
     try:
         if isinstance(raw, dict):
@@ -516,7 +538,11 @@ def _box_to_percent(raw: Any, size: Optional[Tuple[int, int]]) -> Optional[Tuple
         x1, x2 = x2, x1
     if y2 < y1:
         y1, y2 = y2, y1
-    if max(abs(v) for v in box) <= 1.5:  # 归一化坐标
+    if normalized is None:
+        # 无来源标记的遗留调用：只有完全不知道图片尺寸时才保留启发式，避免
+        # 「小图左上角 [0,0,1,1] 像素框被当全图」（r896 S4-14）。
+        normalized = size is None and max(abs(v) for v in box) <= 1.5
+    if normalized:
         left, top, right, bottom = x1, y1, x2, y2
     else:
         if not size or size[0] <= 0 or size[1] <= 0:
@@ -555,19 +581,19 @@ def collect_boxes(
                 continue
         severity = _severity_key(finding)
         label = _esc(_risk_cn(finding.get("risk_type")))
-        raw_values: List[Any] = []
+        raw_values: List[Tuple[Any, Optional[bool]]] = []
         for key in ("bbox", "bbox_xyxy", "box"):
             value = finding.get(key)
             if isinstance(value, (list, tuple)) and len(value) == 4:
-                raw_values.append(value)
+                raw_values.append((value, False))  # 这些字段约定为像素 xyxy
         norm = finding.get("bbox_norm_xyxy")
         if isinstance(norm, (list, tuple)) and len(norm) == 4:
-            raw_values.append(norm)
+            raw_values.append((norm, True))
         for value in finding.get("boxes") or []:
             if isinstance(value, (list, tuple)) and len(value) == 4:
-                raw_values.append(value)
-        for raw in raw_values:
-            percent = _box_to_percent(raw, size)
+                raw_values.append((value, None))
+        for raw, is_normalized in raw_values:
+            percent = _box_to_percent(raw, size, normalized=is_normalized)
             if percent is None:
                 continue
             boxes.append({
@@ -809,13 +835,21 @@ def build_report_html(
 
     result = result if isinstance(result, dict) else {}
     counts = _summary_counts(result)
-    findings, rejected = _select_findings(result, max_findings)
-    advice = _advice_items(
+    all_findings, rejected = _select_findings(result, None)
+    if max_findings is None:
+        findings = all_findings
+        hidden_findings = 0
+    else:
+        findings = all_findings[: max(0, int(max_findings))]
+        hidden_findings = max(0, len(all_findings) - len(findings))
+    all_advice = _advice_items(
         findings, result, advice_map,
         labels=labels,
         coverage_map=ux_copy.get("coverage") or {},
         review_level_map=ux_copy.get("review_level") or {},
-    )[: max(1, max_advice)]
+    )
+    advice = all_advice[: max(1, int(max_advice))]
+    hidden_advice = max(0, len(all_advice) - len(advice))
     sample_id = _text(result.get("sample_id")) or "未命名样例"
     report_no = _report_number(result)
     record_id = _record_id(result, report_path)
@@ -880,7 +914,7 @@ def build_report_html(
     )
     parts.append(
         f'<div class="card"><div class="k">待人工复核</div>'
-        f'<div class="v {"warn" if counts["needs_review"] else "ok"}">{counts["needs_review"]} <small>条</small></div></div>'
+        f'<div class="v {"warn" if counts["pending_review"] else "ok"}">{counts["pending_review"]} <small>条</small></div></div>'
     )
     parts.append(
         f'<div class="card"><div class="k">Agent 分歧 / 已驳回</div>'
@@ -946,6 +980,11 @@ def build_report_html(
         parts.append("</tbody></table>")
         if rejected:
             parts.append(f'<div class="note">另有 {rejected} 条模型候选已被复核驳回，未列入本清单。</div>')
+        if hidden_findings:
+            parts.append(
+                f'<div class="note">另有 {hidden_findings} 条有效风险因篇幅限制未逐条列出；'
+                "请以完整报告 JSON 或工作台清单为准。</div>"
+            )
     else:
         parts.append('<div class="empty">本次没有可列出的风险条目。</div>')
 
@@ -962,6 +1001,10 @@ def build_report_html(
                 f"<li><b>{_esc(item['name'])}</b>：{_esc(item['advice'])}{note}</li>"
             )
         parts.append("</ol>")
+        if hidden_advice:
+            parts.append(
+                f'<div class="note">另有 {hidden_advice} 类整改建议因篇幅限制未列出；请查看完整报告。</div>'
+            )
         parts.append(
             '<div class="note">建议按「先隔离/停机 → 再纠正/清理 → 最后复核留痕」的顺序执行；'
             "涉及化学品的处置以 SDS 与本单位危化品管理流程为准。</div>"
@@ -1093,6 +1136,7 @@ def inspect_pdf(pdf_path: Path | str) -> Dict[str, Any]:
 def _stamp_page_numbers(pdf_path: Path) -> Dict[str, Any]:
     """在每页底部居中盖「第 i 页 / 共 n 页」；没有 PyMuPDF 就跳过。"""
     result: Dict[str, Any] = {"stamped": False, "pages": None, "reason": ""}
+    tmp: Optional[Path] = None
     try:
         import pymupdf  # type: ignore
     except Exception:
@@ -1120,7 +1164,8 @@ def _stamp_page_numbers(pdf_path: Path) -> Dict[str, Any]:
             except Exception:
                 page.insert_text((x, y), f"{index} / {pages}", fontsize=8,
                                  fontname="helv", color=(0.42, 0.47, 0.52))
-        tmp = pdf_path.with_name(pdf_path.stem + ".stamped.pdf")
+        # 同目录并发时绝不能共用固定临时名（r896 S4-16）
+        tmp = pdf_path.with_name(f".{pdf_path.stem}.{os.getpid()}.{os.urandom(4).hex()}.stamped.pdf")
         doc.save(str(tmp), garbage=3, deflate=True)
         doc.close()
         os.replace(tmp, pdf_path)
@@ -1132,6 +1177,11 @@ def _stamp_page_numbers(pdf_path: Path) -> Dict[str, Any]:
             doc.close()
         except Exception:
             pass
+        if tmp is not None:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
         return result
 
 
@@ -1164,73 +1214,80 @@ def generate_pdf(
         return out
     out["edge"] = browser
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
-    if pdf_path.exists():
-        try:
-            pdf_path.unlink()
-        except OSError:
-            pass
-
-    workdir = Path(tempfile.mkdtemp(prefix="labsafe_edge_"))
-    command = [
-        browser,
-        "--headless=new",
-        "--disable-gpu",
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--disable-extensions",
-        "--run-all-compositor-stages-before-draw",
-        "--virtual-time-budget=4000",
-        "--no-pdf-header-footer",
-        f"--user-data-dir={workdir / 'profile'}",
-        f"--print-to-pdf={pdf_path}",
-        html_path.as_uri(),
-        *extra_args,
-    ]
+    # r896 S4-16：先写同目录唯一临时文件，成功后 os.replace 覆盖旧 PDF。
+    # 失败/超时/并发都不会破坏上一份可用 PDF，也不会互相抢同一个输出文件。
+    tmp_pdf = pdf_path.with_name(f".{pdf_path.name}.{os.getpid()}.{os.urandom(4).hex()}.tmp.pdf")
     try:
-        proc = subprocess.run(
-            command,
-            capture_output=True,
-            timeout=timeout,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        out["returncode"] = proc.returncode
-        out["stderr"] = _text(proc.stderr or "", 600)
-        out["stdout"] = _text(proc.stdout or "", 400)
-    except subprocess.TimeoutExpired:
-        out["error"] = f"Edge 打印超时（>{timeout:.0f}s）"
-        shutil.rmtree(workdir, ignore_errors=True)
-        return out
-    except OSError as err:
-        out["error"] = f"Edge 启动失败：{err}"
-        shutil.rmtree(workdir, ignore_errors=True)
+        workdir = Path(tempfile.mkdtemp(prefix="labsafe_edge_"))
+        command = [
+            browser,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-extensions",
+            "--run-all-compositor-stages-before-draw",
+            "--virtual-time-budget=4000",
+            "--no-pdf-header-footer",
+            f"--user-data-dir={workdir / 'profile'}",
+            f"--print-to-pdf={tmp_pdf}",
+            html_path.as_uri(),
+            *extra_args,
+        ]
+        try:
+            proc = subprocess.run(
+                command,
+                capture_output=True,
+                timeout=timeout,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            out["returncode"] = proc.returncode
+            out["stderr"] = _text(proc.stderr or "", 600)
+            out["stdout"] = _text(proc.stdout or "", 400)
+        except subprocess.TimeoutExpired:
+            out["error"] = f"Edge 打印超时（>{timeout:.0f}s）"
+            return out
+        except OSError as err:
+            out["error"] = f"Edge 启动失败：{err}"
+            return out
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+        inspected = inspect_pdf(tmp_pdf)
+        out.update({
+            "bytes": inspected.get("bytes", 0),
+            "header_ok": inspected.get("header_ok", False),
+            "pages": inspected.get("pages"),
+            "reader": inspected.get("reader"),
+        })
+        if not inspected.get("exists"):
+            out["error"] = out.get("error") or "Edge 退出但没生成 PDF（检查 headless 参数/权限）"
+            return out
+        if not inspected.get("header_ok"):
+            out["error"] = "生成的文件不是 PDF（缺少 %PDF 头）"
+            return out
+        if int(inspected.get("bytes") or 0) < 1000:
+            out["error"] = f"PDF 体积异常（{inspected.get('bytes')} B）"
+            return out
+        if stamp_pages:
+            out["stamp"] = _stamp_page_numbers(tmp_pdf)
+            if out["stamp"].get("pages"):
+                out["pages"] = out["stamp"]["pages"]
+        try:
+            os.replace(tmp_pdf, pdf_path)
+        except OSError as err:
+            out["error"] = f"PDF 写入目标失败：{err}"
+            return out
+        out["ok"] = True
         return out
     finally:
-        shutil.rmtree(workdir, ignore_errors=True)
-
-    inspected = inspect_pdf(pdf_path)
-    out.update({
-        "bytes": inspected.get("bytes", 0),
-        "header_ok": inspected.get("header_ok", False),
-        "pages": inspected.get("pages"),
-        "reader": inspected.get("reader"),
-    })
-    if not inspected.get("exists"):
-        out["error"] = out.get("error") or "Edge 退出但没生成 PDF（检查 headless 参数/权限）"
-        return out
-    if not inspected.get("header_ok"):
-        out["error"] = "生成的文件不是 PDF（缺少 %PDF 头）"
-        return out
-    if int(inspected.get("bytes") or 0) < 1000:
-        out["error"] = f"PDF 体积异常（{inspected.get('bytes')} B）"
-        return out
-    if stamp_pages:
-        out["stamp"] = _stamp_page_numbers(pdf_path)
-        if out["stamp"].get("pages"):
-            out["pages"] = out["stamp"]["pages"]
-    out["ok"] = True
-    return out
+        if tmp_pdf.exists():
+            try:
+                tmp_pdf.unlink()
+            except OSError:
+                pass
 
 
 def render_report_pdf(
@@ -1341,7 +1398,7 @@ def _meta_from_report(
         "title": sample_id,
         "sample_id": sample_id,
         "summary": (
-            f"风险 {counts['effective']} 条（高 {counts['high']}，待复核 {counts['needs_review']}）"
+        f"风险 {counts['effective']} 条（高 {counts['high']}，待复核 {counts['pending_review']}）"
             if counts["total"]
             else "未识别到明确风险"
         ),

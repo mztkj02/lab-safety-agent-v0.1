@@ -7,11 +7,12 @@
 流水线跳过这一步，不影响其它功能——这是刻意的降级设计。
 
 配置（策略 JSON）：
-    agents.perception.ppe_zoom: true/false   # 默认 true
-环境变量覆盖：SAFETY_PPE_ZOOM=0 关闭
+    agents.perception.ppe_zoom: true/false   # 默认 false（需显式开启）
+环境变量覆盖：SAFETY_PPE_ZOOM=1 开启 / =0 关闭
 """
 
 import os
+import uuid
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -167,9 +168,11 @@ def scan_image(llm, image_path: Path, weights: Optional[Path] = None,
         crop = _head_crop(image, box)
         if crop is None:
             continue
-        crop_path = (work_dir or image_path.parent) / f"{image_path.stem}_head{index}.jpg"
-        crop.save(crop_path, quality=92)
+        crop_path = (work_dir or image_path.parent) / (
+            f"{image_path.stem}_{uuid.uuid4().hex}_head{index}.jpg"
+        )
         try:
+            crop.save(crop_path, quality=92)
             answer = llm.analyze_images(PROMPT, [crop_path], task="ppe_zoom")
             if isinstance(answer, dict):
                 face_visible = bool(answer.get("face_visible"))
@@ -185,6 +188,11 @@ def scan_image(llm, image_path: Path, weights: Optional[Path] = None,
         except Exception:  # noqa: BLE001
             verdicts.append(None)
             positions.append("unknown")
+        finally:
+            try:
+                crop_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     if not verdicts:
         return {"status": "no_people", "people": len(boxes), "any_without_goggles": False}

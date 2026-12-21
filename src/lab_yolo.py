@@ -111,11 +111,14 @@ class LabYoloDetector:
         self.review_queue = bool(review_queue) and self.review_queue_max_bytes > 0
         self._review_queue_error = ""
         self._review_lock = threading.Lock()
+        self._review_seen: set[str] = set()
 
         self._model = None
         self._expert_models = None
+        self._expert_errors: Dict[str, str] = {}
         self._lock = threading.Lock()
         self._error = ""
+        self._fallback_reason = ""
 
     @property
     def available(self) -> bool:
@@ -124,6 +127,11 @@ class LabYoloDetector:
     @property
     def error(self) -> str:
         return self._error
+
+    @property
+    def fallback_reason(self) -> str:
+        """单模型回退成功时不再污染 error，回退原因放这里。"""
+        return self._fallback_reason
 
     @property
     def override_error(self) -> str:
@@ -215,32 +223,42 @@ class LabYoloDetector:
             config_path = Path(os.getenv("SAFETY_LAB_YOLO_EXPERT_CONFIG") or default_config)
             config = json.loads(config_path.read_text(encoding="utf-8"))
             models = {}
+            expert_errors: Dict[str, str] = {}
             for name, spec in (config.get("branches") or {}).items():
                 classes = {_norm_label(value) for value in spec.get("classes") or []}
                 if not classes:
                     continue
-                # r864: expert-router weight paths in models/*.expert_router*.json are
-                # repo-relative (portable).  Resolve them against the project root,
-                # not the process CWD, so the GUI / CLI / tests behave the same.
-                weights = Path(spec["weights"]).expanduser()
-                if not weights.is_absolute():
-                    weights = PROJECT_ROOT / weights
-                if spec.get("kind") == "rfdetr":
-                    from rfdetr import RFDETRMedium, RFDETRNano, RFDETRSmall
+                try:
+                    # r864: expert-router weight paths in models/*.expert_router*.json are
+                    # repo-relative (portable).  Resolve them against the project root,
+                    # not the process CWD, so the GUI / CLI / tests behave the same.
+                    weights = Path(spec["weights"]).expanduser()
+                    if not weights.is_absolute():
+                        weights = PROJECT_ROOT / weights
+                    if spec.get("kind") == "rfdetr":
+                        from rfdetr import RFDETRMedium, RFDETRNano, RFDETRSmall
 
-                    cls = {"rf640": RFDETRNano, "rf704": RFDETRNano, "small": RFDETRSmall, "medium": RFDETRMedium}[name]
-                    model = cls(num_classes=90, device="cuda", resolution=int(spec.get("resolution") or 640), pretrain_weights=str(weights))
-                else:
-                    from ultralytics import YOLO
+                        cls = {"rf640": RFDETRNano, "rf704": RFDETRNano, "small": RFDETRSmall, "medium": RFDETRMedium}[name]
+                        model = cls(num_classes=90, device="cuda", resolution=int(spec.get("resolution") or 640), pretrain_weights=str(weights))
+                    else:
+                        from ultralytics import YOLO
 
-                    model = YOLO(str(weights))
+                        model = YOLO(str(weights))
+                except Exception as exc:  # noqa: BLE001 - 一个坏分支不应拖垮其它专家
+                    expert_errors[name] = f"{type(exc).__name__}: {exc}"
+                    continue
                 models[name] = (spec.get("kind") or "yolo", model, classes, bool(spec.get("augment")), int(spec.get("resolution") or 640))
+            self._expert_errors = expert_errors
+            if not models:
+                detail = "；".join(f"{name}={message}" for name, message in expert_errors.items())
+                raise RuntimeError(f"专家路由没有可用分支：{detail or '配置文件无有效 branches'}")
             self._expert_models = models
             return models
 
     def _detect_expert(self, image_path: Path) -> List[Dict[str, Any]]:
         models = self._load_expert()
         class_names = self._load().names
+        overrides = self._load_overrides()
         detections: List[Dict[str, Any]] = []
         for branch, (kind, model, classes, augment, resolution) in models.items():
             if kind == "rfdetr":
@@ -256,6 +274,9 @@ class LabYoloDetector:
                     continue
                 if xyxy[2] <= xyxy[0] or xyxy[3] <= xyxy[1]:
                     continue
+                # 人工硬覆盖与单模型路径同一口径；先按原 label 做 classes 过滤，
+                # 再做覆盖，避免覆盖后把原本不在本分支类表里的框带回来。
+                label = apply_override(label, overrides)
                 detections.append({"label": label, "confidence": confidence, "bbox_xyxy": xyxy, "source": f"expert:{branch}"})
         return self._postprocess(detections, image_path)
 
@@ -286,17 +307,33 @@ class LabYoloDetector:
                 "bbox_xyxy": suppressed_by.get("bbox_xyxy"),
             }
         line = (json.dumps(entry, ensure_ascii=False) + "\n").encode("utf-8")
+        signature = json.dumps(
+            {key: value for key, value in entry.items() if key != "timestamp"},
+            ensure_ascii=False, sort_keys=True, default=str,
+        )
         with self._review_lock:
             try:
+                if signature in self._review_seen:
+                    return
                 self.review_queue_path.parent.mkdir(parents=True, exist_ok=True)
                 size = self.review_queue_path.stat().st_size if self.review_queue_path.exists() else 0
-                if size + len(line) > self.review_queue_max_bytes:
+                if len(line) > self.review_queue_max_bytes:
                     self._review_queue_error = (
-                        f"复核队列已达大小上限 {self.review_queue_max_bytes} bytes，跳过新条目"
+                        f"单条复核记录 {len(line)} bytes 超过队列上限 {self.review_queue_max_bytes} bytes，跳过"
                     )
                     return
+                if size + len(line) > self.review_queue_max_bytes and size > 0:
+                    # 写满后轮转到 <queue>.1（只保留一份旧队列），当前文件重新开始；
+                    # 不再永久停写，也不丢当前新条目。
+                    backup = self.review_queue_path.with_name(self.review_queue_path.name + ".1")
+                    if backup.exists():
+                        backup.unlink()
+                    self.review_queue_path.replace(backup)
+                    size = 0
                 with self.review_queue_path.open("ab") as handle:
                     handle.write(line)
+                self._review_seen.add(signature)
+                self._review_queue_error = ""
             except OSError as exc:
                 self._review_queue_error = f"复核队列写入失败：{exc}"
 
@@ -310,23 +347,23 @@ class LabYoloDetector:
                 above.append(detection)
 
         if not self.nms:
-            return [self._format_detection(row) for row in above]
-
-        ordered = sorted(above, key=lambda row: row["confidence"], reverse=True)
-        deduped: List[Dict[str, Any]] = []
-        for detection in ordered:
-            duplicate = next((
-                kept for kept in deduped
-                if _norm_label(kept["label"]) == _norm_label(detection["label"])
-                and _bbox_iou(kept["bbox_xyxy"], detection["bbox_xyxy"]) >= self.nms_iou
-            ), None)
-            if duplicate is not None:
-                self._queue_review(
-                    image_path, detection, "duplicate_suppressed",
-                    threshold=self._threshold_for(detection["label"]), suppressed_by=duplicate,
-                )
-            else:
-                deduped.append(detection)
+            deduped = list(above)
+        else:
+            ordered = sorted(above, key=lambda row: row["confidence"], reverse=True)
+            deduped = []
+            for detection in ordered:
+                duplicate = next((
+                    kept for kept in deduped
+                    if _norm_label(kept["label"]) == _norm_label(detection["label"])
+                    and _bbox_iou(kept["bbox_xyxy"], detection["bbox_xyxy"]) >= self.nms_iou
+                ), None)
+                if duplicate is not None:
+                    self._queue_review(
+                        image_path, detection, "duplicate_suppressed",
+                        threshold=self._threshold_for(detection["label"]), suppressed_by=duplicate,
+                    )
+                else:
+                    deduped.append(detection)
 
         final: List[Dict[str, Any]] = []
         for detection in deduped:
@@ -357,18 +394,22 @@ class LabYoloDetector:
         }
 
     def detect(self, image_path: Path) -> List[Dict[str, Any]]:
+        self._error = ""
+        self._fallback_reason = ""
         if not self.available:
             return []
+        expert_error = ""
         if self._expert_enabled():
             try:
                 return self._detect_expert(image_path)
             except Exception as exc:  # noqa: BLE001 - 专家路由失败时回退单模型
-                self._error = f"实验室 YOLO 专家路由失败，已回退单模型：{exc}"
+                expert_error = f"专家路由失败，已回退单模型：{exc}"
         try:
             model = self._load()
             # 逐类阈值最低为 0.05；用同一地板预测，才能把低于阈值的框送复核队列。
             results = model.predict(str(image_path), conf=0.05, verbose=False)
         except Exception as exc:  # noqa: BLE001
+            self._fallback_reason = expert_error
             self._error = f"实验室 YOLO 检测失败：{exc}"
             return []
 
@@ -394,6 +435,7 @@ class LabYoloDetector:
                     "bbox_xyxy": xyxy,
                     "source": "yolo",
                 })
+        self._fallback_reason = expert_error
         return self._postprocess(detections, image_path)
 
 

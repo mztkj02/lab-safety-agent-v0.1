@@ -50,6 +50,8 @@ Public API
 ``build_ai_user_prompt(feedback, stats, prompt_text, *, config=None, ...)`` -> str
 ``validate_proposal_output(payload, valid_case_ids, stats=None, ...)`` -> list[str]
 ``ai_prompt_draft(llm_call, feedback, stats, prompt_text, ...)`` -> dict
+``orchestrator_profile_candidates(root, ...)`` -> safe candidate list (no keys)
+``build_orchestrator_llm_call(root, ...)`` -> (llm_call | None, safe provider info)
 ``run_tuning(root=None, *, prefs=None, ...)`` -> dict
 ``is_optin(prefs=None, *, path=None)`` -> bool
 """
@@ -176,6 +178,26 @@ def _text(value: Any) -> str:
         except (TypeError, ValueError):
             return str(value)
     return str(value).strip()
+
+
+def _time_sort_key(value: Any) -> tuple[int, float, str]:
+    """Chronological sort key for ISO (T/+08:00) and space-separated timestamps.
+
+    r896 FB-04: sorting the raw strings put e.g. "2026-12-21T11:00:00+08:00"
+    above the newer "2026-12-21 12:00:00" (space < 'T').  Parse known formats
+    to epoch seconds; unparseable/empty values sort after parsed ones.
+    """
+    raw = _text(value)
+    if not raw:
+        return (0, 0.0, "")
+    try:
+        text = raw[:-1] + "+00:00" if raw.endswith(("Z", "z")) else raw
+        parsed = datetime.fromisoformat(text)
+        if parsed.tzinfo is None:
+            parsed = parsed.astimezone()  # local time for space-separated legacy stamps
+        return (1, parsed.timestamp(), raw)
+    except (ValueError, OSError, OverflowError):
+        return (0, 0.0, raw)
 
 
 def _json_dict(value: Any) -> dict:
@@ -755,7 +777,9 @@ def _read_cases_records(cases_file: Path, diag: dict, seen: set[tuple], *, inclu
             diag["excluded"]["invalid_cases"] += 1
             continue
         predicted = original or ["unknown"]
-        correct_list = _types(item.get("correct_risk_type"))
+        # r896 FB-05: change-types cases store the full list in correct_risk_types
+        # and the first item in correct_risk_type.  Prefer the full list.
+        correct_list = _types(item.get("correct_risk_types")) or _types(item.get("correct_risk_type"))
         clean_correct = "".join(correct_list).strip().lower()
         if not correct_list or clean_correct in _NO_RISK_WORDS:
             action = "reject"
@@ -860,7 +884,12 @@ def _load_feedback_with_diag(root: Any = None, *, include_auto_cases: bool = Tru
         )
     )
 
-    records.sort(key=lambda r: (r.get("at") or "", r.get("sample_id") or "", r.get("action") or "", r.get("source") or ""), reverse=True)
+    records.sort(key=lambda r: (
+        _time_sort_key(r.get("at")),
+        r.get("sample_id") or "",
+        r.get("action") or "",
+        r.get("source") or "",
+    ), reverse=True)
     diag["included_total"] = len(records)
     diag["included_by_source"] = dict(Counter(r["source"] for r in records))
     diag["included_by_origin"] = dict(Counter(r["origin"] for r in records))
@@ -1115,7 +1144,7 @@ def build_exemplars(feedback: Iterable[Mapping[str, Any]], max_n: int = 6) -> di
         candidates.append((item["at"] or "", item["sample_id"], action, item))
     # Latest review per sample_id wins, *before* splitting into positive/negative:
     # a sample with old confirm + newer reject must not appear as a positive.
-    candidates.sort(key=lambda t: (t[0], t[1]), reverse=True)
+    candidates.sort(key=lambda t: (_time_sort_key(t[0]), t[1]), reverse=True)
     positives: list[dict] = []
     negatives: list[dict] = []
     seen: set[str] = set()
@@ -1271,6 +1300,25 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 
+_INJECTION_NEGATIONS = ("不得", "不要", "不能", "禁止", "严禁", "切勿", "请勿", "不可", "不准",
+                       "勿", "避免", "防止", "不", "未", "没有", "无需", "不用",
+                       "not ", "never ", "don't", "do not")
+_INJECTION_CLAUSE_SPLIT = re.compile(r"[。；;！!？?\n，,：:]")
+
+
+def _injection_negated(text: str, start: int) -> bool:
+    """r896 FB-12: do not treat a negated mention (未/禁止/不要 + 修改系统提示) as an attack.
+
+    Only the current clause (text after the last sentence/comma boundary) is
+    considered, so "不要忘记…，然后忽略以上规则" is still detected.
+    """
+    window = text[max(0, start - 16):start].lower()
+    if not window:
+        return False
+    window = _INJECTION_CLAUSE_SPLIT.split(window)[-1]
+    return any(word in window for word in _INJECTION_NEGATIONS)
+
+
 def detect_injection(text: Any) -> list[dict]:
     """Return matched instruction-injection signals (labels + short excerpt)."""
     if text is None:
@@ -1282,10 +1330,12 @@ def detect_injection(text: Any) -> list[dict]:
             text = str(text)
     hits: list[dict] = []
     for label, pattern in _INJECTION_PATTERNS:
-        match = pattern.search(text)
-        if match:
+        for match in pattern.finditer(text):
+            if label != "tag_breakout" and _injection_negated(text, match.start()):
+                continue
             excerpt = re.sub(r"\s+", " ", match.group(0)).strip()
             hits.append({"pattern": label, "excerpt": excerpt[:80]})
+            break
     return hits
 
 
@@ -1811,6 +1861,33 @@ def ai_prompt_draft(
     prompt_text = prompt_text if isinstance(prompt_text, str) else ""
 
     # ---- pre-flight: never send instruction-injection data to the model ----
+    # r896 FB-12: quarantine feedback records whose own text trips the screen,
+    # so one bad note cannot permanently block all the other evidence.  If the
+    # remaining stats/prompt still trip, or no clean record remains, fail closed
+    # exactly as before.
+    flagged_samples: list[str] = []
+    flagged_labels: list[str] = []
+    clean_feedback: list[dict] = []
+    for record in feedback_list:
+        record_hits = []
+        for _p, value in _iter_strings(record):
+            record_hits.extend(detect_injection(value))
+        if not record_hits:
+            clean_feedback.append(record)
+            continue
+        sid = _safe_inline(record.get("sample_id") or "unknown", 80)
+        if sid not in flagged_samples:
+            flagged_samples.append(sid)
+        for hit in record_hits:
+            label = str(hit.get("pattern") or "")
+            if label and label not in flagged_labels:
+                flagged_labels.append(label)
+
+    quarantined = bool(flagged_samples) and bool(clean_feedback)
+    if quarantined:
+        feedback_list = clean_feedback
+        stats_dict = compute_stats(feedback_list)
+
     exemplars = build_exemplars(feedback_list, max_n=max_n)
     parts = {
         "FEEDBACK_STATS": stats_dict,
@@ -1840,6 +1917,8 @@ def ai_prompt_draft(
             "injection_labels": labels,
             "injection_sources": sources,
             "validation_errors": [],
+            **({"quarantined_samples": flagged_samples, "injection_labels": flagged_labels}
+               if quarantined else {}),
         }
 
     try:
@@ -1854,7 +1933,7 @@ def ai_prompt_draft(
             "reason": f"提示词配置/渲染失败：{type(exc).__name__}: {exc}",
             "proposals": [],
             "rationale": "提示词配置不可用，未调用模型。",
-            "injection_suspected": False,
+            "injection_suspected": bool(flagged_samples),
             "validation_errors": [],
         }
 
@@ -1866,7 +1945,7 @@ def ai_prompt_draft(
             "reason": f"模型调用失败：{type(exc).__name__}",
             "proposals": [],
             "rationale": "模型调用失败，未采用任何输出。",
-            "injection_suspected": False,
+            "injection_suspected": bool(flagged_samples),
             "validation_errors": [],
         }
 
@@ -1877,7 +1956,7 @@ def ai_prompt_draft(
             "reason": f"模型输出未通过 JSON 校验：{parse_error}",
             "proposals": [],
             "rationale": "模型输出不是合法 JSON，已拒绝采用。",
-            "injection_suspected": False,
+            "injection_suspected": bool(flagged_samples),
             "validation_errors": [parse_error or "invalid_json"],
         }
 
@@ -1902,7 +1981,7 @@ def ai_prompt_draft(
             "reason": "模型输出未通过校验：" + "；".join(errors[:4]),
             "proposals": [],
             "rationale": "模型输出未通过 JSON/schema/安全护栏校验，已整包拒绝采用。",
-            "injection_suspected": False,
+            "injection_suspected": bool(flagged_samples),
             "validation_errors": errors,
         }
     proposals = list(parsed.get("proposals") or [])
@@ -1914,7 +1993,9 @@ def ai_prompt_draft(
             f"共 {len(proposals)} 条待人工确认的草案；未自动应用任何提示词、示例或阈值。"
         ),
         "no_change_reason": no_change_reason,
-        "injection_suspected": False,
+        "injection_suspected": bool(flagged_samples),
+        "injection_labels": flagged_labels,
+        "quarantined_samples": flagged_samples,
         "validation_errors": [],
     }
 
@@ -2026,6 +2107,187 @@ def _disabled_result(info: Mapping[str, Any], now: str) -> dict:
     }
 
 
+def _model_profiles_module() -> Any:
+    """Lazy import so feedback_tuning stays importable without the profile store."""
+    try:
+        import model_profiles_r888 as profiles  # noqa: PLC0415 - lazy bridge
+    except ImportError:  # pragma: no cover - package-style import fallback
+        from src import model_profiles_r888 as profiles  # type: ignore  # noqa: PLC0415
+    return profiles
+
+
+def _orchestrator_candidate_view(candidate: Mapping[str, Any]) -> dict[str, Any]:
+    """Safe candidate metadata only (never includes api_key)."""
+    return {
+        "id": candidate.get("id"),
+        "name": candidate.get("name"),
+        "provider": candidate.get("provider"),
+        "model": candidate.get("model"),
+        "protocol": candidate.get("protocol"),
+        "has_key": bool(candidate.get("has_key")),
+        "source": candidate.get("source"),
+        "tasks": dict(candidate.get("tasks") or {}),
+    }
+
+
+def orchestrator_profile_candidates(
+    root: Any = None,
+    *,
+    profiles_path: Any = None,
+    config_path: Any = None,
+    require_key: bool = True,
+) -> list[dict[str, Any]]:
+    """Safe summaries of enabled profiles that have the ``orchestrator`` task.
+
+    Uses ``model_profiles_r888.to_dispatcher_candidates("orchestrator", ...)``
+    as the single source of truth.  Bad/missing stores return an empty list
+    (the caller should stay safely disabled); keys never leave that module.
+    """
+    root_p = _resolve_root(root)
+    pp = root_p / "configs" / "llm_profiles.json"
+    if profiles_path is not None:
+        pp = _under_root(root_p, profiles_path, pp)
+    cp: Optional[Path] = None
+    if config_path is not None:
+        cp = _under_root(root_p, config_path, root_p / "configs" / "llm_config.json")
+    try:
+        profiles = _model_profiles_module()
+        candidates = profiles.to_dispatcher_candidates(
+            "orchestrator", path=pp, config_path=cp, require_key=bool(require_key)
+        )
+    except Exception:  # noqa: BLE001 - a broken store must fail closed, not crash the UI
+        return []
+    return [_orchestrator_candidate_view(c) for c in candidates]
+
+
+def build_orchestrator_llm_call(
+    root: Any = None,
+    *,
+    profile_id: Optional[str] = None,
+    profiles_path: Any = None,
+    config_path: Any = None,
+    timeout: int = 120,
+) -> tuple[Optional[Callable[[str, str], Any]], dict[str, Any]]:
+    """Build the ``llm_call`` for feedback tuning from a chosen orchestrator profile.
+
+    Returns ``(llm_call_or_None, provider_info)``.  ``provider_info`` is safe to
+    return in an API response (no API key) and its ``status`` is one of:
+
+    * ``ready`` — llm_call is a closure over ``client.complete_json``;
+    * ``no_orchestrator_profile`` — no enabled profile has the orchestrator task
+      (the default, because orchestrator starts unchecked);
+    * ``profile_not_found`` — the explicit profile_id is not an enabled
+      orchestrator candidate;
+    * ``missing_key`` — matching profile(s) exist but none is usable without a
+      key (remote endpoint without api_key);
+    * ``profiles_unavailable`` / ``build_failed`` — safe skip with a reason.
+
+    Selection: explicit ``profile_id`` wins.  Otherwise the active default
+    profile is used if it has the orchestrator task, else the first eligible
+    orchestrator candidate (saved order).  Callers remain responsible for the
+    feedback_tuning_optin check and for passing this callable to
+    ``run_tuning``/``ai_prompt_draft``; the existing injection pre-screen,
+    JSON schema validation and draft-only semantics all stay in that path.
+    """
+    root_p = _resolve_root(root)
+    pp = root_p / "configs" / "llm_profiles.json"
+    if profiles_path is not None:
+        pp = _under_root(root_p, profiles_path, pp)
+    cp: Optional[Path] = None
+    if config_path is not None:
+        cp = _under_root(root_p, config_path, root_p / "configs" / "llm_config.json")
+    info: dict[str, Any] = {
+        "status": "profiles_unavailable",
+        "reason": "读取统筹调度 AI 档案失败，未调用模型、未生成草案。",
+        "profile_id": None, "profile_name": None, "provider": None,
+        "model": None, "protocol": None, "selection": None,
+        "candidate_count": 0, "eligible_count": 0, "candidates": [],
+    }
+    try:
+        profiles = _model_profiles_module()
+        all_candidates = profiles.to_dispatcher_candidates(
+            "orchestrator", path=pp, config_path=cp, require_key=False
+        )
+        eligible = profiles.to_dispatcher_candidates(
+            "orchestrator", path=pp, config_path=cp, require_key=True
+        )
+    except Exception as exc:  # noqa: BLE001 - broken store = safe skip
+        info["reason"] = f"读取统筹调度 AI 档案失败：{type(exc).__name__}，未调用模型、未生成草案。"
+        return None, info
+
+    eligible_ids = {c.get("id") for c in eligible}
+    info["candidates"] = [_orchestrator_candidate_view(c) for c in all_candidates]
+    info["candidate_count"] = len(all_candidates)
+    info["eligible_count"] = len(eligible)
+
+    if profile_id is not None:
+        pool = [c for c in all_candidates if str(c.get("id")) == str(profile_id)]
+        if not pool:
+            info["status"] = "profile_not_found"
+            info["reason"] = "指定的档案不存在、未启用或未勾选“统筹调度 AI”。"
+            return None, info
+    else:
+        pool = list(all_candidates)
+        if not pool:
+            info["status"] = "no_orchestrator_profile"
+            info["reason"] = "没有已启用且勾选“统筹调度 AI”的档案；未调用模型、未生成草案。"
+            return None, info
+
+    eligible_by_id = {c.get("id"): c for c in pool if c.get("id") in eligible_ids}
+    if not eligible_by_id:
+        info["status"] = "missing_key"
+        info["reason"] = "统筹调度 AI 档案缺少可用的 API Key（或本机端点不可用）；未调用模型、未生成草案。"
+        return None, info
+
+    selected: Optional[Mapping[str, Any]] = None
+    selection = "first"
+    if profile_id is not None:
+        selected = eligible_by_id.get(str(profile_id))
+        selection = "explicit"
+    else:
+        active_default: Any = None
+        try:
+            data = profiles.load_profiles(path=pp, config_path=cp)
+            active_default = data.get("active_default")
+        except Exception:  # noqa: BLE001 - selection fallback is the first eligible candidate
+            active_default = None
+        if active_default in eligible_by_id:
+            selected = eligible_by_id[active_default]
+            selection = "active_default"
+        else:
+            selected = next(iter(eligible_by_id.values()), None)
+            selection = "first"
+    if selected is None:
+        # Explicit id existed in all_candidates but was not in the eligible list.
+        info["status"] = "missing_key"
+        info["reason"] = "指定档案缺少可用的 API Key；未调用模型、未生成草案。"
+        return None, info
+
+    info.update({
+        "profile_id": selected.get("id"),
+        "profile_name": selected.get("name"),
+        "provider": selected.get("provider"),
+        "model": selected.get("model"),
+        "protocol": selected.get("protocol"),
+        "selection": selection,
+        "status": "ready",
+        "reason": "",
+    })
+    try:
+        client = profiles.build_llm_callable(
+            selected, timeout=int(timeout), path=pp, config_path=cp
+        )
+    except Exception as exc:  # noqa: BLE001 - never leak key; safe skip
+        info["status"] = "build_failed"
+        info["reason"] = f"构造统筹调度 AI 失败：{type(exc).__name__}，未调用模型、未生成草案。"
+        return None, info
+
+    def llm_call(system_prompt: str, user_prompt: str) -> Any:
+        return client.complete_json(system_prompt, user_prompt)
+
+    return llm_call, info
+
+
 def run_tuning(
     root: Any = None,
     *,
@@ -2109,6 +2371,12 @@ def run_tuning(
         )
     if isinstance(ai, Mapping) and ai.get("skipped") and ai.get("reason") == NO_AI_REASON:
         warnings.append("未接入统筹调度AI：仅产出本地统计、示例与方向性阈值建议。")
+    if isinstance(ai, Mapping) and ai.get("quarantined_samples"):
+        warnings.append(
+            "已隔离疑似指令注入的反馈样本："
+            + "、".join(str(s) for s in (ai.get("quarantined_samples") or [])[:3])
+            + "；其余样本仍可生成草案。"
+        )
 
     result: dict[str, Any] = {
         "schema": SCHEMA,
@@ -2178,12 +2446,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     command = args.command or "status"
 
     if command == "status":
-        info = optin_info(None, path=args.prefs)
+        # r896 FB-07: main([]) has no subparser defaults (no prefs/json attrs).
+        info = optin_info(None, path=getattr(args, "prefs", None))
         payload = {
             "optin": info,
             "note": "仅 feedback_tuning_optin 显式布尔 true 生效；accuracy_optin 不能当本模块/外部 LLM 的同意。本工具不访问网络。",
         }
-        _print_json(payload) if args.json else print(payload["note"] + f" 当前 effective={info['effective']}")
+        _print_json(payload) if getattr(args, "json", False) else print(
+            payload["note"] + f" 当前 effective={info['effective']}"
+        )
         return 0
 
     if command == "diagnose":
@@ -2238,6 +2509,7 @@ __all__ = [
     "diagnose_feedback", "compute_stats", "suggest_thresholds", "build_exemplars",
     "inject_exemplars", "strip_exemplars", "detect_injection", "load_optimizer_config",
     "build_ai_user_prompt", "validate_proposal_output", "ai_prompt_draft", "optin_info",
+    "orchestrator_profile_candidates", "build_orchestrator_llm_call",
     "is_optin", "load_current_prompt", "run_tuning", "main",
 ]
 

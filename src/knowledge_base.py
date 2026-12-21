@@ -255,11 +255,16 @@ class KnowledgeBase:
             build(self.root)
             self.reload()
             return
-        built = self.data.get("meta", {}).get("built_at", "")
-        for rel in ("data/web_labels_test.csv", "memory/lab_inventory.json",
-                    "configs/reagent_compatibility.json"):
-            path = self.root / rel
-            if path.exists() and time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(path.stat().st_mtime)) > built:
+        meta = self.data.get("meta") or {}
+        if meta.get("schema_version") != SCHEMA_VERSION:
+            build(self.root)
+            self.reload()
+            return
+        sources = meta.get("sources") or {}
+        for info in sources.values():
+            if not isinstance(info, dict) or not info.get("path"):
+                continue
+            if _sha256(self.root / str(info["path"])) != str(info.get("sha256") or ""):
                 build(self.root)
                 self.reload()
                 return

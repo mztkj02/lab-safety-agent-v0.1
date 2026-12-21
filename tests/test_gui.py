@@ -17,6 +17,7 @@ pytest.importorskip("flask")
 from server import create_app  # noqa: E402
 from llm import load_llm_settings, public_llm_settings, validate_llm_settings  # noqa: E402
 from models import RiskFinding  # noqa: E402
+import secret_store_r896 as ss  # noqa: E402
 
 
 @pytest.fixture()
@@ -105,7 +106,8 @@ def test_settings_roundtrip_masks_key(gui_project):
     assert settings["api_key"] == "********"
     assert settings["model"] == "glm-4v-flash"
     saved = json.loads((gui_project / "configs" / "llm_config.json").read_text(encoding="utf-8"))
-    assert saved["api_key"] == "test-secret-value"
+    assert saved["api_key"] != "test-secret-value"
+    assert _disk_api_key(gui_project / "configs" / "llm_config.json") == "test-secret-value"
 
     # 空 Key / 掩码都表示保留，不会把已经保存的 Key 清空。
     client.post("/api/settings", json={**saved, "api_key": ""})
@@ -170,7 +172,7 @@ def test_settings_save_override_env_takes_effect_and_masks_key(gui_project, monk
     assert settings["api_key"] == "********"
     saved = json.loads((gui_project / "configs" / "llm_config.json").read_text(encoding="utf-8"))
     assert saved["override_env"] is True
-    assert saved["api_key"] == "new-key"
+    assert _disk_api_key(gui_project / "configs" / "llm_config.json") == "new-key"
     assert "new-key" not in response.get_data(as_text=True)
 
 
@@ -233,8 +235,19 @@ def _write_llm_config(project_root, **overrides):
     }
     saved.update(overrides)
     path = project_root / "configs" / "llm_config.json"
-    path.write_text(json.dumps(saved), encoding="utf-8")
+    disk = dict(saved)
+    if disk.get("api_key"):
+        disk["api_key"] = ss.protect_secret(disk["api_key"], account="llm_config")
+    path.write_text(json.dumps(disk), encoding="utf-8")
     return saved, path
+
+
+def _disk_api_key(path):
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    value = str(doc.get("api_key") or "")
+    if ss.looks_like_protected_secret(value):
+        return ss.unprotect_secret(value, account="llm_config")
+    return value
 
 
 class _ConnectionResponse:
@@ -303,7 +316,8 @@ def test_settings_save_new_key_allows_base_url_change_and_replaces_saved_key(gui
     assert saved["base_url"] == "https://moved.example.invalid/v1"
     assert saved["model"] == "moved-model"
     assert saved["image_format"] == "base64"
-    assert saved["api_key"] == "brand-new-key"
+    assert _disk_api_key(path) == "brand-new-key"
+    assert "brand-new-key" not in path.read_text(encoding="utf-8")
     body = response.get_data(as_text=True)
     assert "saved-secret" not in body and "brand-new-key" not in body
     assert response.get_json()["settings"]["api_key"] == "********"
@@ -321,7 +335,7 @@ def test_settings_save_mask_same_base_trailing_slash_keeps_saved_key(gui_project
     })
     assert response.status_code == 200
     on_disk = json.loads(path.read_text(encoding="utf-8"))
-    assert on_disk["api_key"] == "saved-secret"
+    assert _disk_api_key(path) == "saved-secret"
     assert on_disk["model"] == "saved-model-2"
     assert "saved-secret" not in response.get_data(as_text=True)
 
@@ -343,7 +357,7 @@ def test_settings_save_preserves_config_key_when_env_key_exists(gui_project, mon
         assert public["key_source"] == "env"
         assert public["api_key"] == "********"
         on_disk = json.loads(path.read_text(encoding="utf-8"))
-        assert on_disk["api_key"] == "saved-secret"
+        assert _disk_api_key(path) == "saved-secret"
         assert on_disk["model"] == model
     assert load_llm_settings(gui_project)["api_key"] == "env-secret"
     assert "env-secret" not in path.read_text(encoding="utf-8")
@@ -391,9 +405,10 @@ def test_settings_save_under_different_env_base_never_rebinds_saved_key(gui_proj
     assert load_llm_settings(gui_project)["api_key"] == "env-secret"
 
 
-def test_override_env_save_with_placeholder_never_persists_env_key(gui_project, monkeypatch):
+def test_override_env_save_with_placeholder_uses_saved_key_not_env_key(gui_project, monkeypatch):
+    # r896 S2-06：环境变量与 config 都有 Key 时，勾选 override_env 不应再强制重输；
+    # 留空/掩码沿用 config 里同 base_url 的 saved-secret（绝不把 env-secret 写盘）。
     saved, path = _write_llm_config(gui_project, override_env=True)
-    before = path.read_bytes()
     monkeypatch.setenv("SAFETY_LLM_API_KEY", "env-secret")
     monkeypatch.setenv("SAFETY_LLM_BASE_URL", "https://env.example.invalid/v1")
     client = create_app(gui_project).test_client()
@@ -403,10 +418,12 @@ def test_override_env_save_with_placeholder_never_persists_env_key(gui_project, 
             "model": "override-model", "api_key": api_key,
             "image_format": "data_uri", "override_env": True,
         })
-        assert response.status_code == 400
-        assert "重新输入 API Key" in response.get_json()["error"]
+        assert response.status_code == 200, response.get_data(as_text=True)
         assert "env-secret" not in response.get_data(as_text=True)
-        assert path.read_bytes() == before
+        saved_doc = json.loads(path.read_text(encoding="utf-8"))
+        assert _disk_api_key(path) == "saved-secret"
+        assert saved_doc["model"] == "override-model"
+        assert saved_doc["override_env"] is True
     assert "env-secret" not in path.read_text(encoding="utf-8")
 
 

@@ -12,6 +12,7 @@ build_triage_queue / A4 from_facts_v2 取路由与人审队列；任一外部依
 from __future__ import annotations
 
 import copy
+import math
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 SCHEMA = "fact-candidate-gateway.v1"
@@ -73,6 +74,19 @@ def _count(v: Any) -> bool:
 _VALID_CELL_STATES = frozenset({"candidate_objects", "checked_not_found", "unable_to_check"})
 _ALLOWED_DECISIONS = frozenset({D_HUMAN, D_REENTRY, D_BLOCKED})
 
+#: risk types with an actual semantic-basis branch + facts vocabulary in this gateway.
+#: Unknown / differently-cased names fail closed instead of silently skipping the basis gate.
+_KNOWN_RISK_TYPES = frozenset({
+    "ppe_missing", "reagent_management", "flammable_near_heat", "food_or_drink",
+    "spill_or_obstruction", "packaging_damage", "container_bulging",
+})
+
+
+def _valid_object_ids(cell: Any) -> List[Any]:
+    """Return valid_object_ids only when it is a real list/tuple (malformed guard safe)."""
+    raw = cell.get("valid_object_ids") if isinstance(cell, Mapping) else None
+    return list(raw) if isinstance(raw, (list, tuple)) else []
+
 
 def _risk_candidates(guard: Any) -> Tuple[bool, List[str]]:
     """Validate ``risk_candidates``: list/tuple of non-empty str, dedup preserving order.
@@ -130,7 +144,7 @@ def _candidate_signals(guard: Mapping[str, Any], rt: str, by_id: Dict[str, Mappi
         reasons.append("weak_evidence")
     if cell.get("state") == "unable_to_check":
         reasons.append("state_unable_to_check")
-    for oid in cell.get("valid_object_ids") or []:
+    for oid in _valid_object_ids(cell):
         obj = by_id.get(str(oid)) or {}
         if obj.get("evidence_missing"):
             reasons.append("evidence_missing")
@@ -148,7 +162,7 @@ def _semantic_basis_reasons(rt: str, guard: Mapping[str, Any],
     """候选必须绑到至少一个能支撑该 risk_type 的可见事实；仅“器皿盛液”不算 reagent 风险依据。"""
     cell = guard.get("class_checks", {}).get(rt) if isinstance(guard.get("class_checks"), Mapping) else None
     cell = cell if isinstance(cell, Mapping) else {}
-    objs = [by_id[str(o)] for o in (cell.get("valid_object_ids") or []) if str(o) in by_id]
+    objs = [by_id[str(o)] for o in _valid_object_ids(cell) if str(o) in by_id]
     if not objs:
         return []  # binding_missing 已由 _candidate_signals 处理
 
@@ -174,15 +188,28 @@ def _semantic_basis_reasons(rt: str, guard: Mapping[str, Any],
         if not ok:
             return ["candidate_basis_missing:spill_or_obstruction_fact"]
     elif rt == "ppe_missing":
-        ok = any(o.get("category") == "person" or any(w in ev_of(o) for w in ("护目镜", "手套", "实验服", "口罩", "未戴", "未穿")) for o in objs)
+        # category=person only says a person exists; require an actual missing-PPE fact.
+        ppe_words = ("护目镜", "手套", "实验服", "口罩", "防护镜", "防护用品", "防护装备")
+        missing_words = ("未戴", "未穿", "没戴", "没穿", "没有戴", "没有穿", "未佩戴", "未配戴",
+                         "没有佩戴", "没佩戴", "未使用", "没使用", "没有使用", "缺少", "缺失",
+                         "不戴", "不穿", "没有护目镜", "没有手套", "没有实验服", "无护目镜",
+                         "无手套", "无实验服")
+        ok = any(any(w in ev_of(o) for w in ppe_words) and
+                 any(w in ev_of(o) for w in missing_words) for o in objs)
         if not ok:
             return ["candidate_basis_missing:ppe_person_or_ppe_fact"]
     elif rt == "food_or_drink":
-        ok = any(o.get("category") == "food_drink" or any(w in ev_of(o) for w in ("饮料", "食品", "食物", "水瓶", "零食", "娃哈哈")) for o in objs)
+        # category=food_drink alone is the model's assertion, not an observed food fact.
+        food_words = ("饮料", "食品", "食物", "水瓶", "零食", "娃哈哈", "奶茶", "矿泉水",
+                      "水杯", "咖啡", "牛奶", "果汁", "水果", "面包", "饭盒", "奶茶杯")
+        ok = any(w in ev_of(o) for o in objs for w in food_words)
         if not ok:
             return ["candidate_basis_missing:food_drink_fact"]
     elif rt in ("packaging_damage", "container_bulging"):
-        ok = any(o.get("category") == "container" or any(w in ev_of(o) for w in ("破损", "鼓胀", "膨胀", "变形", "泄漏", "渗", "裂")) for o in objs)
+        # category=container alone says nothing about damage/bulging.
+        damage_words = ("破损", "鼓胀", "膨胀", "变形", "泄漏", "渗", "裂", "凹陷",
+                        "凸起", "内容物暴露", "包装损坏", "包装不完整", "开封", "受潮", "污染")
+        ok = any(w in ev_of(o) for o in objs for w in damage_words)
         if not ok:
             return ["candidate_basis_missing:container_damage_fact"]
     return []
@@ -193,7 +220,7 @@ def _category_consistency_reasons(rt: str, guard: Mapping[str, Any],
     """候选类型需与所绑对象类别一致：纸卷/设备上的“标签缺失”不能充当 reagent 候选依据。"""
     cell = guard.get("class_checks", {}).get(rt) if isinstance(guard.get("class_checks"), Mapping) else None
     cell = cell if isinstance(cell, Mapping) else {}
-    objs = [by_id[str(o)] for o in (cell.get("valid_object_ids") or []) if str(o) in by_id]
+    objs = [by_id[str(o)] for o in _valid_object_ids(cell) if str(o) in by_id]
     if not objs:
         return []
     if rt == "reagent_management":
@@ -260,18 +287,29 @@ def _triage(stubs: List[Mapping[str, Any]], c: Dict[str, Any]) -> Dict[str, Any]
                 "queue": queue, "ranks": [int(i.get("rank", 0)) for i in queue if isinstance(i, Mapping)],
                 "candidates": res.get("candidates"), "truncated": res.get("truncated")}
     except Exception:
+        try:
+            limit = max(0, int(c.get("max_items", 20)))
+        except (TypeError, ValueError):
+            limit = 20
+        limited = stubs[:limit]
         queue = [{"rank": r, "risk_type": s.get("risk_type"), "needs_human_review": True,
-                  "status": s.get("status")} for r, s in enumerate(stubs, start=1)]
+                  "status": s.get("status")} for r, s in enumerate(limited, start=1)]
         return {"source": "degraded", "enabled": True, "queue": queue,
-                "ranks": [i["rank"] for i in queue], "candidates": len(stubs), "truncated": 0}
+                "ranks": [i["rank"] for i in queue], "candidates": len(limited),
+                "truncated": max(0, len(stubs) - len(limited))}
 
 
 def _stub(rt: str, guard: Mapping[str, Any], by_id: Dict[str, Mapping[str, Any]],
           reasons: List[str], viol: List[str]) -> Dict[str, Any]:
     """候选 → A8/A5 可见的 uncertain stub；带 evidence_caveat=guard 弱证据原因；不改动输入。"""
     cell = guard.get("class_checks", {}).get(rt) if isinstance(guard.get("class_checks"), Mapping) else {}
-    confs = [by_id[str(o)].get("confidence", 0.0) for o in (cell or {}).get("valid_object_ids", [])
-             if str(o) in by_id]
+    cell = cell if isinstance(cell, Mapping) else {}
+    confs = []
+    for o in _valid_object_ids(cell):
+        obj = by_id.get(str(o))
+        conf = obj.get("confidence", 0.0) if isinstance(obj, Mapping) else None
+        if isinstance(conf, (int, float)) and not isinstance(conf, bool) and math.isfinite(float(conf)):
+            confs.append(float(conf))
     caveat = "、".join(reasons + [f"guard_violations:{k}" for k in viol]) or "候选需进一步核实"
     return {"risk_type": rt, "instance_id": f"guard-cand:{rt}", "status": "uncertain",
             "severity": "uncertain", "confidence": round(max(confs), 4) if confs else 0.0,
@@ -372,6 +410,7 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
         local = _candidate_signals(src_guard, rt, src_by_id)
         basis_missing = _semantic_basis_reasons(rt, src_guard, src_by_id)
         category_mismatch = _category_consistency_reasons(rt, src_guard, src_by_id)
+        unknown_rt = [] if rt in _KNOWN_RISK_TYPES else [f"unknown_risk_type:{rt}"]
         diverge = a4.get(rt.lower(), "") in {"differ", "only_a", "only_b", "missing"}
         # A4 divergence always routes to human_review. A second-only candidate is never
         # allowed to become a strong reentry candidate: if A4 is unavailable/missing it
@@ -383,6 +422,7 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
             local
             + basis_missing
             + category_mismatch
+            + unknown_rt
             + (["guard_needs_human_review"] if src_global_human else [])
             + ([f"guard_violations:{k}" for k in src_active_viol] if src_active_viol else [])
             + origin_reasons))
@@ -395,7 +435,7 @@ def gate_fact_candidates(guard_result: Any, second_guard_result: Any = None, *,
         cand = {
             "risk_type": rt, "decision": decision,
             "verification_required": True, "confirmed": False,
-            "weak_signals": local + basis_missing + category_mismatch, "a4_status": a4.get(rt.lower(), "") if a4 else "",
+            "weak_signals": local + basis_missing + category_mismatch + unknown_rt, "a4_status": a4.get(rt.lower(), "") if a4 else "",
             "guard_violations": src_active_viol, "needs_human_review": src_global_human,
             "reasons": reasons, "tier_hint": ("quarantine" if decision == D_BLOCKED
                                               else "tier3" if decision == D_HUMAN else "tier2"),

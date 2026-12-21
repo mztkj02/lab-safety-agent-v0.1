@@ -133,9 +133,9 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
     "RR-FLAMMABLE-HEAT-001": {
         "risk_type": "flammable_near_heat",
         "title": "已确认易燃物靠近工作中的热源",
-        "trigger": "工作中的热源与另一件已确认易燃/可燃物同台面、无有效防火隔挡，可靠距离不超过 50 cm 或清楚看到接触/紧贴。",
+        "trigger": "工作中的热源与另一件已确认易燃/可燃物同台面、无有效防火隔挡，可靠距离不超过 same_bench_max_distance_cm（默认 50 cm）或清楚看到接触/紧贴。",
         "exclusions": [
-            "热源未工作；距离超过 50 cm；不同台面；有有效防火隔挡。",
+            "热源未工作；距离超过当前 same_bench_max_distance_cm 阈值（默认 50 cm）；不同台面；有有效防火隔挡。",
             "未知液体、仅凭颜色/形状/位置猜测的名称、未确认危害类别。",
             "正在被正常加热的反应容器本身，未同时出现独立燃料、敞口溶剂或洒漏。",
         ],
@@ -156,8 +156,8 @@ RULE_CARDS: Dict[str, Dict[str, Any]] = {
     "RR-PPE-MISSING-001": {
         "risk_type": "ppe_missing",
         "title": "清晰可见人员缺少必需 PPE",
-        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7；实验区内未戴护目镜独立于任务类型，但仅护目镜缺失降为低风险警告，手套/实验服缺失要求化学操作上下文。",
-        "exclusions": ["人员或相应身体部位不可见；字段为 null；普通眼镜不能替代护目镜；自由文本 VLM 结论；非实验区域；仅手套/实验服缺失且明确为记录、显微镜观察或讨论等非化学操作任务。"],
+        "trigger": "逐人专用预检查确认人员及相应身体部位清晰可见，goggles/gloves/coat 至少一项明确为 false，且 confidence>=0.7；实验区内仅护目镜缺失=低风险 warning；实验区内仅实验服缺失=confirmed medium（不要求化学操作上下文）；active_chemical 时缺失护目镜/手套=confirmed high，其它化学操作缺失=confirmed medium；非化学上下文仅手套缺失等按实现判 rejected，任务上下文未知时不确认。",
+        "exclusions": ["人员或相应身体部位不可见；字段为 null；普通眼镜不能替代护目镜；自由文本 VLM 结论；非实验区域；明确非化学操作上下文下仅手套缺失；任务上下文未知；但实验区内仅实验服缺失和 active_chemical 下仅护目镜/手套缺失不适用本排除。"],
         "severity": "medium",
         "required_facts": ["ppe_precheck", "visible", "body_part_visible", "ppe_boolean", "confidence>=0.7"],
         "recommendation": "暂停操作，补齐缺失的护目镜、手套或实验服后再继续。",
@@ -689,18 +689,97 @@ def _link_spatial_ghs(items: List[Dict[str, Any]]) -> None:
                 break
 
 
+_REAGENT_STATE_KEYS = (
+    "open", "sealed", "container_state", "placement", "on_floor", "in_aisle",
+    "blocks_path", "blocks_exit", "near_people",
+)
+_REAGENT_LABEL_KEYS = (
+    "label_status", "label_check_complete", "label_region_visible", "all_sides_checked",
+    "label_text", "ghs_visible", "ocr_complete",
+)
+_REAGENT_OPEN_STATE_KEYS = ("open", "sealed", "container_state")
+
+
+def _merge_reagent_check_rows(
+    target: Dict[str, Any], checks: List[Dict[str, Any]], target_id: str,
+) -> None:
+    """Merge every per-container check row into target (shared by attached/orphan)."""
+    for row in checks:
+        for key in _REAGENT_STATE_KEYS:
+            if key in row:
+                target[key] = row[key]
+
+    # Multiple prechecks disagreeing on the same state key is a conflict: do
+    # not let the last row silently win and turn it into a confirmed/excluded fact.
+    conflicts: List[str] = []
+    for key in _REAGENT_OPEN_STATE_KEYS:
+        seen_values: List[Any] = []
+        for row in checks:
+            if key not in row or row.get(key) is None:
+                continue
+            value = row.get(key)
+            if not any(value == old for old in seen_values):
+                seen_values.append(value)
+        if len(seen_values) > 1:
+            conflicts.append(key)
+    if conflicts:
+        target["reagent_open_state_conflict"] = sorted(conflicts)
+
+    label_checks = [row for row in checks if any(key in row for key in _REAGENT_LABEL_KEYS)]
+    if label_checks:
+        # 审计溯源：记录该容器对应的原预检行 id（仅用于 shelf 快通道审计，不参与规则判定）。
+        target["_label_precheck_item_id"] = target_id
+        spatial_ghs = target.get("ghs_visible") is True
+        # OCR（_link_ocr）可能在预检前已给出可读 label_text；先保留，供冲突判定。
+        existing_readable = _readable_label_text(target.get("label_text"))
+        label_row = max(label_checks, key=lambda row: (
+            row.get("label_check_complete") is True,
+            row.get("label_region_visible") is True,
+            _confidence(row, 0.0),
+        ))
+        for key in _REAGENT_LABEL_KEYS:
+            if (key == "label_text" and existing_readable
+                    and not _readable_label_text(label_row.get(key))):
+                continue  # 不用空的 label_text 覆盖 OCR 已读到的标签正文
+            if key in label_row:
+                target[key] = label_row[key]
+        statuses = {_norm(row.get("label_status")) for row in label_checks}
+        statuses = {
+            {
+                "present/readable": "present", "readable/present": "present",
+                "missing/detached": "missing", "detached/missing": "missing",
+            }.get(status, status)
+            for status in statuses
+        }
+        positive = (bool(statuses & {"present", "readable", "clear"}) or any(
+            _readable_label_text(row.get("label_text")) for row in label_checks
+        ) or bool(existing_readable))
+        negative = bool(statuses & {"missing", "detached", "illegible", "unreadable"})
+        source = _source(label_row) or "reagent_precheck"
+        target["label_check_source"] = source
+        target["label_check_type"] = _norm(label_row.get("check_type")) or "label"
+        target["label_check_confidence"] = _confidence(label_row, 1.0)
+        if positive and negative:
+            target["label_status"] = "conflict"
+            target["label_check_complete"] = False
+            target["label_check_conflict"] = True
+            target["label_check_confidence"] = min(
+                _confidence(row, 1.0) for row in label_checks
+            )
+        if spatial_ghs:
+            target["ghs_visible"] = True
+    source = _source(checks[-1]) or "reagent_precheck"
+    target["reagent_check_source"] = source
+    target["reagent_check_type"] = _norm(checks[-1].get("check_type")) or "reagent"
+    target["reagent_check_confidence"] = _confidence(checks[-1], 1.0)
+    if checks[-1].get("location") and not target.get("location"):
+        target["location"] = checks[-1]["location"]
+
+
 def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     linked = [dict(item) for item in items]
     by_id = {_item_id(item, idx): item for idx, item in enumerate(linked)}
     _link_spatial_ghs(linked)
-    state_keys = (
-        "open", "sealed", "container_state", "placement", "on_floor", "in_aisle",
-        "blocks_path", "blocks_exit", "near_people",
-    )
-    label_keys = (
-        "label_status", "label_check_complete", "label_region_visible", "all_sides_checked",
-        "label_text", "ghs_visible", "ocr_complete",
-    )
     grouped: Dict[str, List[Dict[str, Any]]] = {}
     for row in rows:
         target_id = row.get("item_id") or row.get("container_id") or row.get("id")
@@ -722,54 +801,7 @@ def _link_reagent_checks(items: List[Dict[str, Any]], rows: List[Dict[str, Any]]
         )
         if _looks_like_reagent_container(target) or material_container:
             target["is_reagent"] = True
-        for row in checks:
-            for key in state_keys:
-                if key in row:
-                    target[key] = row[key]
-        label_checks = [row for row in checks if any(key in row for key in label_keys)]
-        if label_checks:
-            # 审计溯源：记录该容器对应的原预检行 id（仅用于 shelf 快通道审计，不参与规则判定）。
-            target["_label_precheck_item_id"] = target_id
-            spatial_ghs = target.get("ghs_visible") is True
-            label_row = max(label_checks, key=lambda row: (
-                row.get("label_check_complete") is True,
-                row.get("label_region_visible") is True,
-                _confidence(row, 0.0),
-            ))
-            for key in label_keys:
-                if key in label_row:
-                    target[key] = label_row[key]
-            statuses = {_norm(row.get("label_status")) for row in label_checks}
-            statuses = {
-                {
-                    "present/readable": "present", "readable/present": "present",
-                    "missing/detached": "missing", "detached/missing": "missing",
-                }.get(status, status)
-                for status in statuses
-            }
-            positive = bool(statuses & {"present", "readable", "clear"}) or any(
-                _readable_label_text(row.get("label_text")) for row in label_checks
-            )
-            negative = bool(statuses & {"missing", "detached", "illegible", "unreadable"})
-            source = _source(label_row) or "reagent_precheck"
-            target["label_check_source"] = source
-            target["label_check_type"] = _norm(label_row.get("check_type")) or "label"
-            target["label_check_confidence"] = _confidence(label_row, 1.0)
-            if positive and negative:
-                target["label_status"] = "conflict"
-                target["label_check_complete"] = False
-                target["label_check_conflict"] = True
-                target["label_check_confidence"] = min(
-                    _confidence(row, 1.0) for row in label_checks
-                )
-            if spatial_ghs:
-                target["ghs_visible"] = True
-        source = _source(checks[-1]) or "reagent_precheck"
-        target["reagent_check_source"] = source
-        target["reagent_check_type"] = _norm(checks[-1].get("check_type")) or "reagent"
-        target["reagent_check_confidence"] = _confidence(checks[-1], 1.0)
-        if checks[-1].get("location") and not target.get("location"):
-            target["location"] = checks[-1]["location"]
+        _merge_reagent_check_rows(target, checks, target_id)
     return linked
 
 
@@ -808,12 +840,6 @@ def _adopt_orphan_reagent_checks(
             continue
         if statuses & {"present", "readable", "clear", "conflict"}:
             continue
-        source = _source(group[0]) or "reagent_precheck"
-        if source not in TRUSTED_LABEL_SOURCES:
-            continue
-        placement = _norm(group[0].get("placement"))
-        if placement not in {"shelf", "reagent_shelf", "cabinet", "reagent_cabinet", "试剂架", "试剂柜"}:
-            continue
         pseudo = dict(group[0])
         pseudo["id"] = target_id
         # 审计溯源：标记这是由孤立预检行升格出的伪容器，并保留原预检 id。
@@ -821,10 +847,16 @@ def _adopt_orphan_reagent_checks(
         pseudo["_label_precheck_item_id"] = target_id
         pseudo.setdefault("name", f"容器 {target_id}")
         pseudo["is_reagent"] = True
+        # 与正常挂接路径同一套合并逻辑：选最完整 label_row、合并全部 state 行、
+        # 检测多行冲突并保留 OCR 可读文本（不再只看 group[0]）。
+        _merge_reagent_check_rows(pseudo, group, target_id)
+        source = str(pseudo.get("label_check_source") or _source(pseudo) or "reagent_precheck")
+        if source not in TRUSTED_LABEL_SOURCES:
+            continue
+        placement = _norm(pseudo.get("placement"))
+        if placement not in {"shelf", "reagent_shelf", "cabinet", "reagent_cabinet", "试剂架", "试剂柜"}:
+            continue
         pseudo.setdefault("source", source)
-        pseudo["label_check_source"] = source
-        pseudo["label_check_type"] = _norm(group[0].get("check_type")) or "label"
-        pseudo["label_check_confidence"] = _confidence(group[0], 1.0)
         adopted.append(pseudo)
     return items + adopted
 
@@ -994,7 +1026,9 @@ def _find_relation(rows: List[Dict[str, Any]], left: str, right: str) -> Optiona
 
 
 def _distance_verified(row: Mapping[str, Any]) -> bool:
-    return row.get("distance_verified") is True or _source(row) in TRUSTED_DISTANCE_SOURCES
+    if "distance_verified" in row:
+        return row.get("distance_verified") is True
+    return _source(row) in TRUSTED_DISTANCE_SOURCES
 
 
 def _detection_fields(row: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
@@ -1270,9 +1304,15 @@ def _flammable_rule(
     items: List[Dict[str, Any]],
     identities: Dict[str, Dict[str, Any]],
     relations: List[Dict[str, Any]],
+    max_heat_distance_cm: float = MAX_HEAT_DISTANCE_CM,
+    policy_params: Optional[Mapping[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     rule_id = "RR-FLAMMABLE-HEAT-001"
+    opts = policy_params or {}
+    require_active_heat_source = opts.get("require_active_heat_source", True) is not False
+    require_same_bench = opts.get("require_same_bench", True) is not False
+    require_no_barrier = opts.get("require_no_barrier", True) is not False
     heats = [(idx, item) for idx, item in enumerate(items) if _is_heat(item)]
     specific_heats = [
         (idx, item) for idx, item in heats
@@ -1337,8 +1377,8 @@ def _flammable_rule(
             if (
                 not touching and not _distance_verified(relation)
                 and distance is None
-                and relation.get("same_surface") is not False
-                and relation.get("protective_barrier") is not True
+                and (not require_same_bench or relation.get("same_surface") is not False)
+                and (not require_no_barrier or relation.get("protective_barrier") is not True)
             ):
                 # 像素级紧邻兜底：关系事实缺少可靠距离，但两侧归一化框几乎贴合时，
                 # 把图像平面紧邻当作"直接相邻"的空间证据；身份/active 门槛不变。
@@ -1379,7 +1419,7 @@ def _flammable_rule(
                     location, uncertainty, detection=fuel,
                 ))
 
-            if active is False:
+            if active is False and require_active_heat_source:
                 emit("rejected", "uncertain", "热源明确未工作，不构成加热附近的火灾风险")
                 continue
             if (
@@ -1389,31 +1429,31 @@ def _flammable_rule(
             ):
                 emit("rejected", "uncertain", "该容器是正常加热的反应容器，未发现独立燃料或洒漏")
                 continue
-            if relation.get("same_surface") is False:
+            if require_same_bench and relation.get("same_surface") is False:
                 emit("rejected", "uncertain", "热源与候选易燃物明确不在同一台面")
                 continue
-            if relation.get("protective_barrier") is True:
+            if require_no_barrier and relation.get("protective_barrier") is True:
                 emit("rejected", "uncertain", "两者之间存在有效防火隔挡")
                 continue
             distance_ok = distance_verified and (
                 (effective_distance is not None and effective_distance >= 0)
                 or (effective_distance is None and touching)
             )
-            if distance_ok and effective_distance is not None and effective_distance > MAX_HEAT_DISTANCE_CM:
-                emit("rejected", "uncertain", f"可靠距离 {effective_distance:g} cm 超过 {MAX_HEAT_DISTANCE_CM:g} cm 阈值")
+            if distance_ok and effective_distance is not None and effective_distance > max_heat_distance_cm:
+                emit("rejected", "uncertain", f"可靠距离 {effective_distance:g} cm 超过 {max_heat_distance_cm:g} cm 阈值")
                 continue
             if identity["verified"] and identity["hazard_class"] and identity["hazard_class"] not in COMBUSTIBLE_HAZARDS:
                 emit("rejected", "uncertain", f"已确认危害类别为 {identity['hazard_class']}，不是易燃/可燃物")
                 continue
 
             missing: List[str] = []
-            if active is not True:
+            if require_active_heat_source and active is not True:
                 missing.append("热源是否正在工作未知")
             if not distance_ok:
                 missing.append("缺少可靠的非负距离")
-            if relation.get("same_surface") is not True:
+            if require_same_bench and relation.get("same_surface") is not True:
                 missing.append("是否同一台面未知")
-            if protective_barrier is not False:
+            if require_no_barrier and protective_barrier is not False:
                 missing.append("是否存在有效防火隔挡未知")
             if not identity["verified"] or identity["hazard_class"] not in COMBUSTIBLE_HAZARDS:
                 missing.append(identity["uncertainty"] or "未确认该物品为易燃/可燃物")
@@ -1427,10 +1467,16 @@ def _flammable_rule(
                              else "直接接触/紧贴")
             if pixel_adjacency_gap is not None:
                 distance_text += f"（像素级紧邻，框间隙约 {pixel_adjacency_gap:.0%}）"
+            heat_text = ("工作中的" if active is True else "") + str(heat.get("name") or "热源")
+            relation_text = ""
+            if require_same_bench:
+                relation_text += "，同台面"
+            if require_no_barrier:
+                relation_text += "且无有效防火隔挡"
             emit(
                 "confirmed", "high",
-                f"工作中的{heat.get('name') or '热源'}与已确认易燃/可燃物{identity['name'] or fuel.get('name')}"
-                f"相距 {distance_text}，同台面且无有效防火隔挡",
+                f"{heat_text}与已确认易燃/可燃物{identity['name'] or fuel.get('name')}"
+                f"相距 {distance_text}{relation_text}",
             )
 
     return out
@@ -1483,7 +1529,26 @@ def _ppe_rows(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         if isinstance(raw, Mapping):
             raw = raw.get("people", [])
         rows.extend(_rows({"ppe_precheck": raw}, "ppe_precheck"))
-    return rows
+    # Both structures are accepted; when a caller supplies the same person in
+    # both, evaluate them once (prefer the explicit ppe_checks row, which comes
+    # first).  Dedupe by person_id/id, otherwise by identical payload.
+    deduped: List[Dict[str, Any]] = []
+    seen_person_ids: set[str] = set()
+    seen_payloads: set[str] = set()
+    for row in rows:
+        person_id = row.get("person_id") or row.get("id")
+        if person_id is not None and str(person_id).strip():
+            key = str(person_id).strip()
+            if key in seen_person_ids:
+                continue
+            seen_person_ids.add(key)
+        else:
+            payload = repr(sorted((str(key), repr(value)) for key, value in row.items()))
+            if payload in seen_payloads:
+                continue
+            seen_payloads.add(payload)
+        deduped.append(row)
+    return deduped
 
 
 def _precheck_trusted(source: str, check_type: str, trusted_sources: set[str]) -> bool:
@@ -1845,7 +1910,16 @@ def _reagent_rule(
         open_state = item.get("open")
         if open_state is None:
             open_state = {"open": True, "closed": False}.get(_norm(item.get("container_state")))
-        if open_state is True or item.get("sealed") is False:
+        if item.get("reagent_open_state_conflict"):
+            conflict_chain = [_fact("试剂容器状态预检查",
+                                    {"source": state_source, "check_type": state_type}, {
+                                        "conflict": item.get("reagent_open_state_conflict"),
+                                        "confidence": state_confidence,
+                                    })]
+            add("RR-REAGENT-OPEN-001", "uncertain", "uncertain",
+                "同一容器的多条试剂预检查对开闭状态给出矛盾事实", conflict_chain,
+                "open/sealed/container_state 预检查冲突", state_confidence)
+        elif open_state is True or item.get("sealed") is False:
             if "未确认" in _norm(item.get("name")):
                 add("RR-REAGENT-OPEN-001", "uncertain", "uncertain",
                     "容器试剂身份未确认，不能确认敞口风险", chain,
@@ -1930,7 +2004,9 @@ def _package_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         intact = row.get("packaging_intact")
         exposed = row.get("contents_exposed") is True or row.get("sterile_barrier_broken") is True
         trusted = _source(row) in TRUSTED_PACKAGE_SOURCES
-        if intact is False and exposed and _enough(confidence) and trusted:
+        if intact is True and exposed:
+            status, severity, evidence, uncertainty = "uncertain", "uncertain", "包装完整性与内容物暴露/屏障破损事实矛盾", "包装事实冲突"
+        elif intact is False and exposed and _enough(confidence) and trusted:
             status, severity, evidence, uncertainty = "confirmed", "medium", "包装破损且无菌屏障破坏或内容物暴露", ""
         elif intact is False and exposed:
             status, severity, evidence, uncertainty = "uncertain", "uncertain", "包装可能破损并暴露内容物，但来源或置信度不足", "来源或置信度不足"
@@ -1945,13 +2021,28 @@ def _package_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def _container_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _container_rule(
+    facts: Mapping[str, Any],
+    policy_params: Optional[Mapping[str, Any]] = None,
+) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
+    opts = policy_params or {}
+    bulge_counts = opts.get("obvious_bulge_counts", True) is not False
+    deformation_counts = opts.get("severe_deformation_counts", True) is not False
     for row in _rows(facts, "container_checks"):
         confidence = _confidence(row, 0.0)
         chain = [_fact("容器状态检查", row, dict(row))]
-        abnormal = row.get("bulging") is True or row.get("deformed") is True
-        normal = row.get("bulging") is False and row.get("deformed") is False
+        bulging = row.get("bulging")
+        deformed = row.get("deformed")
+        ignored_abnormal = (
+            (bulging is True and not bulge_counts)
+            or (deformed is True and not deformation_counts)
+        )
+        abnormal = (
+            (bulging is True and bulge_counts)
+            or (deformed is True and deformation_counts)
+        )
+        normal = bulging is False and deformed is False
         trusted = _source(row) in TRUSTED_CONTAINER_SOURCES
         if abnormal and _enough(confidence) and trusted:
             status, severity, evidence, uncertainty = "confirmed", "high", "容器明确鼓胀或严重变形", ""
@@ -1959,6 +2050,8 @@ def _container_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
             status, severity, evidence, uncertainty = "uncertain", "uncertain", "容器可能鼓胀或变形，但来源或置信度不足", "来源或置信度不足"
         elif normal:
             status, severity, evidence, uncertainty = "rejected", "uncertain", "容器形状正常", ""
+        elif ignored_abnormal:
+            status, severity, evidence, uncertainty = "rejected", "uncertain", "当前风险口径不把该鼓胀/变形计入容器风险", ""
         else:
             status, severity, evidence, uncertainty = "uncertain", "uncertain", "容器是否鼓胀或变形不明", "缺少可靠容器状态事实"
         out.append(_make_finding(
@@ -1968,8 +2061,15 @@ def _container_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _spill_rule(
+    facts: Mapping[str, Any],
+    items: List[Dict[str, Any]],
+    policy_params: Optional[Mapping[str, Any]] = None,
+) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
+    opts = policy_params or {}
+    visible_liquid_counts = opts.get("visible_liquid_or_leak_counts", True) is not False
+    blocks_route_counts = opts.get("blocks_aisle_or_exit_counts", True) is not False
     observations: List[Dict[str, Any]] = []
     for key in ("spills", "obstructions"):
         observations.extend(_rows(facts, key))
@@ -2009,10 +2109,15 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
             ))
 
         if rule_id == "RR-SPILL-OBSTRUCTION-001":
+            if not blocks_route_counts:
+                emit("rejected", "uncertain", "当前风险口径不把通道/出口阻塞计入本类风险")
+                continue
             if row.get("obstructs") is False:
                 emit("rejected", "uncertain", "该物品明确不构成通道阻塞")
                 continue
-            object_text = _norm(" ".join(str(row.get(key) or "") for key in ("id", "kind", "evidence")))
+            object_text = _norm(" ".join(str(row.get(key) or "") for key in (
+                "id", "kind", "name", "evidence", "observation",
+            )))
             object_cues = {cue for cue in OBSTRUCTION_OBJECT_CUES if cue in object_text}
             if "仪器箱" in object_cues:
                 object_cues.add("箱子")
@@ -2056,6 +2161,18 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
                 emit("uncertain", "uncertain", "障碍物是否阻塞通道或缺少路径影响事实", "缺少可靠路径影响事实")
             continue
 
+        if not visible_liquid_counts:
+            emit("rejected", "uncertain", "当前风险口径不把可见液体/泄漏计入本类风险")
+            continue
+        if row.get("reflection_only") is True and (
+                row.get("liquid_visible") is True or row.get("bounded") is True):
+            emit("uncertain", "uncertain", "反光/阴影排除与可见液体/边界事实冲突",
+                 "reflection_only 与 liquid_visible/bounded 冲突")
+            continue
+        if row.get("liquid_visible") is False and row.get("bounded") is True:
+            emit("uncertain", "uncertain", "看不到液体与有边界液体滩事实冲突",
+                 "liquid_visible 与 bounded 冲突")
+            continue
         if row.get("reflection_only") is True or _norm(row.get("appearance")) in {
             "reflection", "shadow", "texture", "floor_texture", "ground_texture",
         }:
@@ -2097,8 +2214,31 @@ def _spill_rule(facts: Mapping[str, Any], items: List[Dict[str, Any]]) -> List[D
     return out
 
 
-def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _risk_policy_params(risk_policy: Optional[Mapping[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """读取并校验 effective 参数（None → DEFAULT_POLICY_PATH 的默认 profile）。
+
+    非法 policy 由 risk_policy_profile.validate_policy 抛 PolicyValidationError
+    （fail-closed，不回退旧常量）。只有 risk_policy_profile.DEFAULT_PIPELINE_WIRED_PARAMS
+    列出的参数被 evaluate_risk 消费；其余参数仍在 shadow gate。
+    """
+    from risk_policy_profile import load_policy, to_effective_rules
+
+    policy = load_policy() if risk_policy is None else risk_policy
+    return to_effective_rules(policy)
+
+
+def evaluate_risk(
+    facts: Mapping[str, Any],
+    risk_policy: Optional[Mapping[str, Any]] = None,
+) -> List[Dict[str, Any]]:
     """对结构化事实运行全部规则，返回可审计的候选 finding 列表。
+
+    ``risk_policy`` 为 None 时从 ``risk_policy_profile.DEFAULT_POLICY_PATH`` 读取并
+    校验用户可调 profile。默认确定性路径消费
+    ``risk_policy_profile.DEFAULT_PIPELINE_WIRED_PARAMS`` 列出的参数（目前 8 个：
+    flammable 的同台/隔挡/active/距离阈值，spill 的两类计数门，容器鼓胀/严重变形），
+    其余参数仍只由 shadow gate 消费；可用 ``default_pipeline_wiring()`` 查看。
+    非法 profile 抛 ``PolicyValidationError``（fail-closed）。
 
     返回状态语义：
     - confirmed：所有关键事实齐全且通过排除条件；
@@ -2107,6 +2247,10 @@ def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     """
     if not isinstance(facts, Mapping):
         raise TypeError("facts 必须是对象")
+    policy_params = _risk_policy_params(risk_policy)
+    max_heat_distance_cm = float(
+        policy_params["flammable_near_heat"]["same_bench_max_distance_cm"]
+    )
     items = _link_ocr(normalize_item_rows(_rows(facts, "items")), _rows(facts, "ocr"))
     reagent_checks = _rows(facts, "reagent_checks") + _rows(facts, "reagent_prechecks")
     if "reagent_precheck" in facts:
@@ -2121,7 +2265,10 @@ def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     relations = _relations(facts)
 
     findings: List[Dict[str, Any]] = []
-    flammable_findings = _flammable_rule(facts, items, identities, relations)
+    flammable_findings = _flammable_rule(
+        facts, items, identities, relations, max_heat_distance_cm,
+        policy_params["flammable_near_heat"],
+    )
     reagent_findings = _reagent_rule(facts, items, identities, relations)
     if any(row.get("status") in {"confirmed", "uncertain"} for row in flammable_findings):
         for row in reagent_findings:
@@ -2152,9 +2299,9 @@ def evaluate_risk(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     findings.extend(_food_rule(facts, items))
     findings.extend(_ppe_rule(facts))
     findings.extend(reagent_findings)
-    findings.extend(_spill_rule(facts, items))
+    findings.extend(_spill_rule(facts, items, policy_params["spill_or_obstruction"]))
     findings.extend(_package_rule(facts))
-    findings.extend(_container_rule(facts))
+    findings.extend(_container_rule(facts, policy_params["container_bulging"]))
     order = {risk_type: idx for idx, risk_type in enumerate(RISK_TYPES)}
     findings.sort(key=lambda item: (
         order[item["risk_type"]], item["location"], item["rule_id"], item["evidence"],

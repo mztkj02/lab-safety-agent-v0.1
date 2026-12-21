@@ -3,6 +3,11 @@
 These tests use only synthetic scenes and a scripted fake tracker. They do not
 load models, access the network, or write outside pytest's tmp_path.
 """
+import json
+
+import pytest
+
+import bbox_fusion as bf
 import twin
 from tracking import EVENT_TYPES, TrackingEngine
 
@@ -162,3 +167,204 @@ def test_tr01_suppressed_reentry_does_not_fire_mid_stay_when_window_expires():
     reentry = engine.update([], timestamp=times[6])
     assert [event.event_type for event in reentry.events] == ["restricted_area_entry"]
     assert reentry.events[0].entered_at == "1970-01-01T00:00:11+00:00"
+
+
+# ---------------------------------------------------------------------------
+# r896 P2 audit-fusion regressions (13 items; keep each ID visible in a name)
+# ---------------------------------------------------------------------------
+
+
+class _EchoTracker:
+    def update(self, rows, timestamp=None):
+        return [dict(row) for row in rows]
+
+
+def test_tw03_bom_report_is_loaded_not_rejected(tmp_path):
+    path = tmp_path / "bom_report.json"
+    path.write_text(json.dumps(twin.DEMO_REPORT, ensure_ascii=False), encoding="utf-8-sig")
+
+    scene = twin.load_scene_from_report(path)
+
+    assert scene.sample_id == twin.DEMO_REPORT.get("sample_id")
+    assert scene.meta["report_encoding"] == "utf-8-sig"
+    assert len(scene.hazards) == len(twin.DEMO_REPORT["findings"])
+
+
+@pytest.mark.parametrize(("duration", "dt"), [(1.0, 0.3), (1.1, 0.4), (8.0, 0.3)])
+def test_tw04_last_step_ends_exactly_at_duration(duration, dt):
+    result = twin.simulate(twin.demo_scene(), duration_s=duration, dt=dt)
+
+    assert result.steps[-1].t == pytest.approx(duration, abs=1e-6)
+    assert result.duration_s == pytest.approx(duration, abs=1e-6)
+    assert all(step.t <= duration + 1e-6 for step in result.steps)
+
+
+def test_tw05_clipped_detour_reports_actual_offset_in_row_and_label():
+    data = {
+        "sample_id": "tw05",
+        "input_path": "synthetic",
+        "findings": [{"risk_type": "spill", "location": "sink"}],
+    }
+    scene = twin._build_scene(data, "synthetic")
+    cf = twin.counterfactual(scene, duration_s=8.0, dt=0.1)
+    row = next(r for r in cf["rows"] if (r.get("intervention") or {}).get("type") == "detour")
+    result = twin.simulate(scene, duration_s=8.0, dt=0.1, intervention=row["intervention"])
+
+    assert row["intervention"]["offset"] == 1.3
+    assert row["applied_detour_m"] == pytest.approx([0.65])
+    assert row["detour_requested_m"] == pytest.approx(1.3)
+    assert "0.65" in row["verdict"] and "1.30" in row["verdict"]
+    assert "0.65" in result.label
+
+
+def test_bf01_count_norm_keeps_documented_r813_box_count_contract():
+    """wontfix: r813 explicitly counts every member box (see fuse_wbf docstring).
+
+    Replacing this with distinct-source counting changes the frozen r813 anchor
+    (.7411 -> .7433), so the legacy convention is kept and pinned here.
+    """
+    sources = {
+        "A": {"s": [
+            {"xyxy": [0, 0, 10, 10], "conf": 0.9, "label": "container"},
+            {"xyxy": [0, 0, 10, 10], "conf": 0.8, "label": "container"},
+        ]},
+        "B": {"s": []},
+    }
+    out = bf.fuse_wbf(sources, iou_thr=0.5, conf_type="avg", count_norm=True)
+    box = out["s"][0]
+
+    assert box["n_sources"] == 1
+    assert box["source_counts"] == {"A": 2}
+    assert box["count_norm_factor"] == pytest.approx(1.0)
+    assert box["conf"] == pytest.approx(0.85)
+
+
+def test_bf02_expand_boxes_drops_boxes_clipped_to_negative_area():
+    out = bf.expand_boxes(
+        {"s": [{"xyxy": [200, 200, 220, 220], "conf": 0.9, "label": "container"}]},
+        0.0,
+        {"s": (100, 100)},
+    )
+    assert out == {"s": []}
+
+
+def test_bf03_fuse_sources_rejects_unknown_method_like_fuse():
+    preds = {"known": {"s": [{"xyxy": [0, 0, 10, 10], "conf": 0.9, "label": "container"}]}}
+    specs = [{"name": "known", "weight": 1.0, "enabled": True}]
+
+    with pytest.raises(ValueError, match="unsupported fusion method"):
+        bf.fuse_sources(preds, specs, method="typo_method")
+    with pytest.raises(ValueError, match="unsupported fusion method"):
+        bf.fuse(preds, method="typo_method")
+
+
+def test_bf04_concurrent_add_user_model_does_not_lose_updates(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+
+    cfg = tmp_path / "fusion_sources.json"
+    cfg.write_text(json.dumps({"sources": [], "user_models": []}), encoding="utf-8")
+    original = bf._load_raw_config
+
+    def slow_load(path):
+        data = original(path)
+        time.sleep(0.03)
+        return data
+
+    monkeypatch.setattr(bf, "_load_raw_config", slow_load)
+    names = ["concurrent_%02d" % i for i in range(12)]
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        list(pool.map(lambda name: bf.add_user_model(name, config_path=cfg), names))
+
+    loaded = bf.load_config(cfg)
+    assert {m["name"] for m in loaded.get("user_models", [])} == set(names)
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_bf05_false_strings_are_false_for_enabled_tested_excluded_local(tmp_path):
+    entry = bf._normalise_entry(
+        {
+            "name": "x",
+            "enabled": "false",
+            "tested": "false",
+            "excluded": "true",
+            "local": "false",
+        },
+        origin="config",
+        default_weight=0.3,
+        user_added=False,
+    )
+    assert entry["enabled"] is False
+    assert entry["tested"] is False
+    assert entry["excluded"] is True
+    assert entry["local"] is False
+
+    # count_norm's string "false" must not behave as bool("false") == True.
+    preds = {"a": {"s": [{"xyxy": [0, 0, 10, 10], "conf": 0.9, "label": "container"}]}}
+    specs = [{"name": "a", "weight": 1.0, "enabled": True}, {"name": "b", "weight": 1.0, "enabled": True}]
+    out = bf.fuse_sources(preds, specs, config_path=tmp_path / "none.json", count_norm="false")
+    assert out["s"][0]["count_norm_factor"] == pytest.approx(1.0)
+    assert out["s"][0]["conf"] == pytest.approx(0.9)
+
+
+def test_bf06_expand_boxes_keeps_supported_bbox_alias_in_sync():
+    out = bf.expand_boxes(
+        {"s": [{"bbox": [10, 10, 20, 20], "conf": 0.9, "label": "container"}]},
+        2.0,
+        {"s": (100, 100)},
+    )
+    box = out["s"][0]
+    assert box["xyxy"] == [8.0, 8.0, 22.0, 22.0]
+    assert box["bbox"] == [8.0, 8.0, 22.0, 22.0]
+
+
+def test_tr02_ppe_bbox_overlap_does_not_trigger_other_zone_rules():
+    config = _tracking_config(cooldown=0.0, dedup=0.0)
+    config["rules"]["persistent_ppe_missing"].update({"enabled": True, "min_confidence": 0.0})
+    config["zones"][0]["rules"] = ["persistent_ppe_missing", "restricted_area_entry"]
+    detection = {
+        "track_id": 1,
+        "class_name": "person",
+        # center y=-5 is outside [0,100]^2, but the box overlaps the zone top.
+        "bbox": [40, -20, 60, 10],
+        "confidence": 0.9,
+        "ppe_missing": ["goggles"],
+    }
+    engine = TrackingEngine(config=config, tracker=_FakeTracker([[detection]]))
+
+    result = engine.update([], timestamp=0)
+
+    assert [event.event_type for event in result.events] == ["persistent_ppe_missing"]
+
+
+def test_tr03_global_min_confidence_is_preserved_as_hard_prefilter():
+    """wontfix: the engine-level min_confidence is an explicit pre-tracker floor."""
+    config = _tracking_config(global_conf=0.5, rule_conf=0.2)
+    engine = TrackingEngine(config=config, tracker=_EchoTracker())
+
+    result = engine.update([_det(confidence=0.3)], timestamp=0)
+
+    assert result.events == []
+
+
+@pytest.mark.parametrize("timestamp", [1e300, 1e20, 1e12, float("inf")])
+def test_tr04_out_of_range_timestamp_returns_unavailable(timestamp):
+    engine = TrackingEngine(config=_tracking_config(), tracker=_FakeTracker([]))
+
+    result = engine.update([], timestamp=timestamp)
+
+    assert result.status == "unavailable"
+    assert "timestamp" in result.reason
+
+
+def test_tr05_tracking_config_with_utf8_bom_loads(tmp_path):
+    import tracking
+
+    path = tmp_path / "tracking_bom.json"
+    path.write_bytes(
+        b"\xef\xbb\xbf" + json.dumps(_tracking_config(), ensure_ascii=False).encode("utf-8")
+    )
+
+    config = tracking.load_tracking_config(path)
+
+    assert config["zones"][0]["name"] == "restricted"

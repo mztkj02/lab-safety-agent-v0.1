@@ -127,7 +127,7 @@ def test_fake_llm_success_outputs_only_facts_patch_and_no_evaluator_keeps_findin
     assert patch["facts"] == {"label_readable": True, "label_text": "丙酮"} and patch["source"] == "active_evidence"
     assert patch["finding_ref"] == seen[0]["finding_ref"] and "status" not in patch and "severity" not in patch
     res = out["results"][0]
-    assert res["status"] == "adopted" and res["calls"] == 1 and res["tokens"] == out["budget"]["tokens"] and res["tokens"] > 42
+    assert res["status"] == "adopted" and res["calls"] == 1 and res["tokens"] == out["budget"]["tokens"] and res["tokens"] == 42
     assert res["reentry"] == "none" and out["budget"]["calls"] == 1 and out["patches"] == [patch]
     adopt = [a for a in out["audit"] if a["event"] == "adopt"]
     assert len(adopt) == 1 and adopt[0]["source"] == "active_evidence" and adopt[0]["before"] == adopt[0]["after"]

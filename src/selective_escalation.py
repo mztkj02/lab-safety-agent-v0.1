@@ -124,11 +124,11 @@ def route_sample(sample: Any, cfg: Optional[EscalationConfig] = None, *,
     errors = list(_g(sample, "analysis_errors", []) or [])
     hits, human, reasons = 0, False, []
     for i, f in enumerate(findings):
-        rc = [c for c in finding_reasons(f, cfg) if c in allow]
-        if bool(_g(f, "needs_human_review", False)):
-            rc.append("needs_human_review")
-        hits += 1 if rc else 0
-        human = human or "needs_human_review" in rc
+        coded = [c for c in finding_reasons(f, cfg) if c in allow]
+        needs_human = bool(_g(f, "needs_human_review", False))
+        rc = coded + (["needs_human_review"] if needs_human else [])
+        hits += 1 if coded else 0
+        human = human or needs_human
         reasons.extend(rc)
         plans.append(FindingPlan(i, str(_g(f, "risk_type", "")), str(_g(f, "status", "")),
                                  str(_g(f, "severity", "")), _f(f, "confidence"), rc, bool(rc),

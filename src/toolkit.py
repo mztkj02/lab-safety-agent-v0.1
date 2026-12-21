@@ -48,7 +48,7 @@ TOOL_MANIFEST = """可用工具（需要时通过 tool_requests 主动申请调�
 如果当前信息已经足够，就不要申请工具，直接把 tool_requests 置为空数组。
 每次申请都要带上 reason 字段，用一句话说明「为什么需要这个工具、想确认什么」；
 没有 reason 的申请会被视为无效。
-最多允许 {max_rounds} 轮工具调用。"""
+最多允许 {max_rounds} 轮工具调用；单轮最多执行 4 个申请，多出的会收到拒绝说明。"""
 
 
 @dataclass
@@ -164,19 +164,35 @@ class ToolRegistry:
         observations: List[str] = []
         new_images: List[Path] = []
         calls: List[Dict[str, Any]] = []
-        for req in requests[:4]:  # 单轮最多 4 个，防止模型刷调用
-            result = self.execute(req, current_image)
+        for idx, req in enumerate(requests):
+            reason = str(req.get("reason") or "").strip()
+            tool_name = str(req.get("tool") or req.get("name") or "unknown").strip() or "unknown"
+            if idx >= 4:
+                # 单轮最多 4 个，防止模型刷调用；超出部分必须明确拒绝并回灌，
+                # 不能静默切片（否则模型以为申请已执行）。
+                result = self._finish(ToolResult(
+                    tool=tool_name, args=req.get("args") or {}, ok=False,
+                    observation="单轮最多执行 4 个工具申请；本申请未执行，请下一轮再申请。",
+                    summary="超出单轮 4 个工具申请上限",
+                ))
+            elif not reason:
+                # TOOL_MANIFEST 承诺“没有 reason 的申请会被视为无效”：这里真正拦下，
+                # 不再照常执行后只写一个 reason_missing 软标记。
+                result = self._finish(ToolResult(
+                    tool=tool_name, args=req.get("args") or {}, ok=False,
+                    observation="工具申请缺少 reason，本次未执行。请说明为什么需要这个工具后再申请。",
+                    summary="缺少 reason",
+                ))
+            else:
+                result = self.execute(req, current_image)
             observations.append(f"[{result.tool}] {result.observation}")
             new_images.extend(result.new_images)
-            reason = str(req.get("reason") or "").strip()
             calls.append({
                 "tool": result.tool,
                 "args": result.args,
                 "ok": result.ok,
                 "summary": result.summary,
                 # 申请里的 reason 原样留档：答辩最常问「为什么选这个工具」。
-                # 目前不强制丢弃缺理由的申请（会让演示与模拟模式直接失效），
-                # 但把缺失显式标出来，报告里能看到「未说明」。
                 "reason": reason,
                 "reason_missing": not reason,
             })
@@ -206,7 +222,13 @@ class ToolRegistry:
             )
 
         tag = re.sub(r"[^A-Za-z0-9_-]", "_", str(args.get("tag") or "region"))[:24]
-        out = self.cropper.crop(current_image, box, tag=tag)
+        try:
+            out = self.cropper.crop(current_image, box, tag=tag)
+        except OSError:
+            # tools.ImageCropper 直接把 RGBA region 存 JPEG 会报
+            # "cannot write mode RGBA as JPEG"；这里在 toolkit 侧提供 RGB 兜底，
+            # 不修改其它 owner 的 tools.py。
+            out = self._crop_rgb_jpeg_fallback(current_image, box, tag)
         if out is None:
             return ToolResult(
                 tool="crop_region", args=args, ok=False,
@@ -223,6 +245,32 @@ class ToolRegistry:
             new_images=[out],
             raw={"box": box, "path": str(out)},
         )
+
+    def _crop_rgb_jpeg_fallback(
+        self, current_image: Path, box: Tuple[float, float, float, float], tag: str,
+    ) -> Optional[Path]:
+        """RGBA/调色板图裁后转 RGB 存 JPEG（失败返回 None，让上层给干净 ToolResult）。"""
+        try:
+            from PIL import Image
+
+            with Image.open(current_image) as im:
+                width, height = im.size
+                left, top, right, bottom = box
+                region = im.crop((int(left * width), int(top * height), int(right * width), int(bottom * height)))
+                if "A" in region.getbands():
+                    rgba = region.convert("RGBA")
+                    background = Image.new("RGB", rgba.size, (255, 255, 255))
+                    background.paste(rgba, mask=rgba.getchannel("A"))
+                    region = background
+                elif region.mode != "RGB":
+                    region = region.convert("RGB")
+                out = Path(getattr(self.cropper, "output_dir", self.work_dir / "crops"))
+                out.mkdir(parents=True, exist_ok=True)
+                target = out / f"{Path(current_image).stem}_{tag}.jpg"
+                region.save(target, "JPEG", quality=90)
+                return target
+        except Exception:  # noqa: BLE001
+            return None
 
     # ------------------------------------------------------------ 视觉后端
 
@@ -265,14 +313,23 @@ class ToolRegistry:
         except Exception as err:  # noqa: BLE001
             return ToolResult(tool="read_text", args=args, ok=False,
                               observation=f"文字识别工具加载失败：{err}", summary="OCR 加载失败")
+        try:
+            min_score = float(args.get("min_score", 0.5))
+        except (TypeError, ValueError):
+            return ToolResult(tool="read_text", args=args, ok=False,
+                              observation="min_score 必须是 0~1 的数字。", summary="OCR 参数无效")
+        if not (0.0 <= min_score <= 1.0):
+            return ToolResult(tool="read_text", args=args, ok=False,
+                              observation="min_score 必须在 0~1 之间。", summary="OCR 参数无效")
         if getattr(self, "_ocr_engine", None) is None:
-            self._ocr_engine = ocr_cn.CnOcr(min_score=float(args.get("min_score", 0.5)))
+            self._ocr_engine = ocr_cn.CnOcr(min_score=min_score)
         if not self._ocr_engine.available:
             return ToolResult(tool="read_text", args=args, ok=False,
                               observation=f"OCR 引擎未就绪：{self._ocr_engine.load_error}",
                               summary="OCR 引擎未就绪")
         try:
-            blocks = self._ocr_engine.read(self._load_rgb(current_image))
+            # min_score 是逐次请求参数；不能只用第一次建引擎时的值。
+            blocks = self._ocr_engine.read(self._load_rgb(current_image), min_score=min_score)
         except Exception as err:  # noqa: BLE001
             return ToolResult(tool="read_text", args=args, ok=False,
                               observation=f"文字识别执行失败：{err}", summary="OCR 失败")
@@ -376,7 +433,7 @@ class ToolRegistry:
 
         # 权重优先用本地文件：ultralytics 找不到会去 GitHub 下载，本机直连被墙，
         # 每次工具调用白等 35 秒（3 次重试）——本地没有就快速失败。
-        weights = os.getenv("SAFETY_YOLO_WEIGHTS") or str(_default_yolo_weights())
+        weights = os.getenv("SAFETY_YOLO_WEIGHTS") or str(_default_yolo_weights(self.project_root))
         if not Path(weights).exists():
             return ToolResult(
                 tool="detect_objects", args=args, ok=False,
@@ -552,10 +609,10 @@ class ToolRegistry:
         return result
 
 
-def _default_yolo_weights() -> Path:
-    """本机已有的 YOLO 权重（沙箱里下载的那份），没有就返回一个本地路径以免联网。"""
-    candidate = Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")
-    return candidate
+def _default_yolo_weights(project_root: Optional[Path] = None) -> Path:
+    """项目相对的 COCO 回退权重路径（存在性由调用方检查；不写死本机沙箱目录）。"""
+    root = Path(project_root) if project_root is not None else Path(__file__).resolve().parents[1]
+    return root / "models" / "yolo26m.pt"
 
 
 def _load_yolo(weights: str):

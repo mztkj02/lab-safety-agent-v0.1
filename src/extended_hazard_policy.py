@@ -40,6 +40,7 @@ import copy
 import hashlib
 import json
 import os
+import tempfile
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
@@ -537,11 +538,26 @@ def effective_policy_hash(policy: Mapping[str, Any]) -> str:
 
 
 def save_policy(policy: Mapping[str, Any], path: str | os.PathLike[str]) -> Path:
-    """Validate then write UTF-8 JSON (2-space indent, trailing newline); returns path."""
+    """Validate then atomically write UTF-8 JSON (2-space indent, trailing newline); returns path."""
     validate_policy(policy)
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(policy, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    text = json.dumps(policy, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    # Write to a unique sibling temp file, fsync, then replace: a crash/disk-full/concurrent
+    # save can never leave the previously valid policy truncated in place.
+    fd, tmp_name = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_name, target)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
     return target
 
 
@@ -849,7 +865,10 @@ def evaluate_candidate(
             for k, v in context.items():
                 if k == "risk_type":
                     continue
-                merged.setdefault(k, copy.deepcopy(v))
+                # A null placeholder in the candidate means "not observed" (same as missing);
+                # let context fill it, while explicit True/False candidate values still win.
+                if k not in merged or merged[k] is None:
+                    merged[k] = copy.deepcopy(v)
 
         # pure_obstruction: always non-risk observation per user r761 (decision 1)
         observation = policy["observation_only_categories"]

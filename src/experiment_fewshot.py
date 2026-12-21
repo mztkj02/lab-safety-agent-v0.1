@@ -326,7 +326,8 @@ def metric_value(rows: Dict[str, Dict[str, Any]], ids: List[str], kind: str,
     if not subset:
         return 0.0
     if kind == "accuracy":
-        return sum(1 for r in subset if r["pred"] == r["gold"]) / len(subset)
+        return sum(1 for r in subset
+                   if r.get("ok") and r["pred"] == r["gold"]) / len(subset)
     if kind == "fpr":
         normal = [r for r in subset if r["gold"] == "normal"]
         if not normal:
@@ -336,11 +337,14 @@ def metric_value(rows: Dict[str, Dict[str, Any]], ids: List[str], kind: str,
         risk = [r for r in subset if r["gold"] != "normal"]
         if not risk:
             return 0.0
-        return sum(1 for r in risk if r["pred"] == "normal") / len(risk)
+        # 与 experience_eval.score() 一致：调用失败的风险样本也算漏报
+        return sum(1 for r in risk
+                   if (not r.get("ok")) or r["pred"] == "normal") / len(risk)
     if kind == "macro_f1":
         scores = []
         for label in labels:
-            tp = sum(1 for r in subset if r["gold"] == label and r["pred"] == label)
+            tp = sum(1 for r in subset
+                     if r.get("ok") and r["gold"] == label and r["pred"] == label)
             fp = sum(1 for r in subset if r["gold"] != label and r["pred"] == label)
             fn = sum(1 for r in subset if r["gold"] == label and r["pred"] != label)
             support = sum(1 for r in subset if r["gold"] == label)
@@ -433,8 +437,8 @@ def run_model(model: str, records: List[Dict[str, Any]], experience: Dict[str, A
 
         rows.sort(key=lambda r: r["id"])
         metrics = score(rows, labels)
-        # score() 只在 ok 的行上算 acc；失败一条就少一个分母，跨方式不可比。
-        # 这里补一个把失败当错的严格口径。
+        # experience_eval.score() 已把失败按答错计入分母（accuracy 含全部 rows）。
+        # accuracy_strict 与 accuracy 同值，保留用于显式核验旧口径。
         ok_rows = [r for r in rows if r["ok"]]
         strict_correct = sum(1 for r in ok_rows if r["pred"] == r["gold"])
         metrics["accuracy_strict"] = round(strict_correct / len(rows), 4) if rows else 0.0
@@ -904,13 +908,13 @@ def build_comparisons(results: List[Dict[str, Any]],
         base = result["modes"].get("zero_shot")
         if not base:
             continue
-        rows_a = {r["id"]: r for r in base["rows"] if r["ok"]}
+        rows_a = {r["id"]: r for r in base["rows"]}
         ids = sorted(rows_a)
         for mode in MODES[1:]:
             block = result["modes"].get(mode)
             if not block:
                 continue
-            rows_b = {r["id"]: r for r in block["rows"] if r["ok"]}
+            rows_b = {r["id"]: r for r in block["rows"]}
             ids_m = sorted(set(rows_a) & set(rows_b))
             ci_acc = paired_bootstrap(rows_a, rows_b, ids_m, "accuracy", labels)
             ci_f1 = paired_bootstrap(rows_a, rows_b, ids_m, "macro_f1", labels)
@@ -925,8 +929,8 @@ def build_comparisons(results: List[Dict[str, Any]],
             b_block = result["modes"].get("with_exp")
             if not block or not b_block:
                 continue
-            rows_b = {r["id"]: r for r in b_block["rows"] if r["ok"]}
-            rows_c = {r["id"]: r for r in block["rows"] if r["ok"]}
+            rows_b = {r["id"]: r for r in b_block["rows"]}
+            rows_c = {r["id"]: r for r in block["rows"]}
             ids_bc = sorted(set(rows_b) & set(rows_c))
             ci_acc = paired_bootstrap(rows_b, rows_c, ids_bc, "accuracy", labels)
             ci_f1 = paired_bootstrap(rows_b, rows_c, ids_bc, "macro_f1", labels)

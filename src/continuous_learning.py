@@ -12,6 +12,7 @@ import json
 import math
 import re
 import shutil
+import tempfile
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -62,6 +63,9 @@ class CorrectionRecord:
         self.corrected_label = str(self.corrected_label or "").strip()
         self.reviewer = str(self.reviewer or "").strip()
         self.status = str(self.status or "pending").strip().lower()
+        self.correction_id = str(self.correction_id or "").strip()
+        if not self.correction_id:
+            self.correction_id = f"corr_{uuid.uuid4().hex[:12]}"
         if not self.image_path:
             raise ValueError("image_path 不能为空")
         if not self.original_label:
@@ -96,7 +100,7 @@ class CorrectionRecord:
             reviewer=row.get("reviewer", ""),
             timestamp=row.get("timestamp", ""),
             status=row.get("status", "pending"),
-            correction_id=row.get("correction_id", ""),
+            correction_id=row.get("correction_id") or "",
             aliases=row.get("aliases", []),
             reviewed_at=row.get("reviewed_at", ""),
         )
@@ -154,6 +158,9 @@ class CorrectionStore:
         return record
 
     def _set_status(self, correction_id: str, status: str, reviewer: str) -> CorrectionRecord:
+        correction_id = str(correction_id or "").strip()
+        if not correction_id:
+            raise ValueError("correction_id 不能为空")
         reviewer = str(reviewer or "").strip()
         if not reviewer:
             raise ValueError("人工确认必须填写 reviewer")
@@ -242,8 +249,9 @@ def export_yolo_dataset(
         raise ValueError("没有已批准且 reviewer 非空的纠错，未导出")
 
     output_dir = Path(output_dir)
-    if output_dir.exists() and any(output_dir.iterdir()):
-        raise FileExistsError(f"输出目录必须为空：{output_dir}")
+    if output_dir.exists():
+        if not output_dir.is_dir() or any(output_dir.iterdir()):
+            raise FileExistsError(f"输出目录必须为空：{output_dir}")
 
     if class_names is None:
         by_norm = {_norm_label(row.corrected_label): row.corrected_label for row in rows}
@@ -256,52 +264,64 @@ def export_yolo_dataset(
     if len(normalized) != len(set(normalized)):
         raise ValueError("classes 存在重复类别")
 
-    images_dir = output_dir / "images" / "train"
-    labels_dir = output_dir / "labels" / "train"
-    images_dir.mkdir(parents=True, exist_ok=True)
-    labels_dir.mkdir(parents=True, exist_ok=True)
-
     try:
         from PIL import Image
     except ImportError as exc:  # pragma: no cover - 依赖缺失时给出明确错误
         raise RuntimeError("导出 YOLO 纠错需要 Pillow") from exc
 
-    copied: Dict[Path, Path] = {}
-    annotation_count = 0
-    for idx, record in enumerate(rows):
-        source = Path(record.image_path).expanduser()
-        if not source.exists():
-            raise FileNotFoundError(f"纠错图片不存在：{source}")
-        with Image.open(source) as image:
-            width, height = image.size
-        x1, y1, x2, y2 = record.bbox
-        if x1 < 0 or y1 < 0 or x2 > width or y2 > height:
-            raise ValueError(f"bbox 超出图片范围：{source} {record.bbox}")
+    # 先写同级暂存目录，全部成功后再替换输出目录；失败不留半成品，重试不被挡住。
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{output_dir.name}.export-", dir=str(output_dir.parent)))
+    try:
+        images_dir = staging / "images" / "train"
+        labels_dir = staging / "labels" / "train"
+        images_dir.mkdir(parents=True, exist_ok=True)
+        labels_dir.mkdir(parents=True, exist_ok=True)
 
-        if source not in copied:
-            dest = images_dir / f"{idx:04d}_{source.name}"
-            shutil.copy2(source, dest)
-            copied[source] = dest
-        dest = copied[source]
-        class_id = _class_index(classes, record.corrected_label)
-        cx = (x1 + x2) / 2 / width
-        cy = (y1 + y2) / 2 / height
-        bw = (x2 - x1) / width
-        bh = (y2 - y1) / height
-        line = f"{class_id} {cx:.6f} {cy:.6f} {bw:.6f} {bh:.6f}\n"
-        with (labels_dir / f"{dest.stem}.txt").open("a", encoding="utf-8") as handle:
-            handle.write(line)
-        annotation_count += 1
+        copied: Dict[Path, Path] = {}
+        annotation_count = 0
+        for idx, record in enumerate(rows):
+            source = Path(record.image_path).expanduser()
+            if not source.exists():
+                raise FileNotFoundError(f"纠错图片不存在：{source}")
+            with Image.open(source) as image:
+                width, height = image.size
+            x1, y1, x2, y2 = record.bbox
+            if x1 < 0 or y1 < 0 or x2 > width or y2 > height:
+                raise ValueError(f"bbox 超出图片范围：{source} {record.bbox}")
 
-    names = "\n".join(f"  {idx}: {json.dumps(name, ensure_ascii=False)}" for idx, name in enumerate(classes))
+            if source not in copied:
+                dest = images_dir / f"{idx:04d}_{source.name}"
+                shutil.copy2(source, dest)
+                copied[source] = dest
+            dest = copied[source]
+            class_id = _class_index(classes, record.corrected_label)
+            cx = (x1 + x2) / 2 / width
+            cy = (y1 + y2) / 2 / height
+            bw = (x2 - x1) / width
+            bh = (y2 - y1) / height
+            line = f"{class_id} {cx:.6f} {cy:.6f} {bw:.6f} {bh:.6f}\n"
+            with (labels_dir / f"{dest.stem}.txt").open("a", encoding="utf-8") as handle:
+                handle.write(line)
+            annotation_count += 1
+
+        names = "\n".join(f"  {idx}: {json.dumps(name, ensure_ascii=False)}" for idx, name in enumerate(classes))
+        (staging / "data.yaml").write_text(
+            "train: images/train\n"
+            "val: images/train\n"
+            f"names:\n{names}\n",
+            encoding="utf-8",
+        )
+        (staging / "classes.txt").write_text("\n".join(classes) + "\n", encoding="utf-8")
+        if output_dir.exists():
+            output_dir.rmdir()  # 已在入口确认是空目录；替换前再删，避免半成品残留
+        staging.replace(output_dir)
+        staging = None
+    finally:
+        if staging is not None:
+            shutil.rmtree(staging, ignore_errors=True)
+
     data_yaml = output_dir / "data.yaml"
-    data_yaml.write_text(
-        "train: images/train\n"
-        "val: images/train\n"
-        f"names:\n{names}\n",
-        encoding="utf-8",
-    )
-    (output_dir / "classes.txt").write_text("\n".join(classes) + "\n", encoding="utf-8")
     return {
         "output_dir": str(output_dir),
         "data_yaml": str(data_yaml),

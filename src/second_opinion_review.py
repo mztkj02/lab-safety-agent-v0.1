@@ -282,7 +282,11 @@ def should_trigger(finding: Any, cfg: Optional[Mapping[str, Any]] = None) -> boo
 # independence 归一化
 # ---------------------------------------------------------------------------
 def _normalize_independence(independence: Any) -> Dict[str, Any]:
-    """独立验证必须显式声明为 True；其他任何形态（含 None/缺键）都按非独立处理。"""
+    """独立验证必须显式声明为 ``{"independent": True, "reasons": [...]}``。
+
+    r896 SO-02: a bare bool (or a mapping without reasons) is NOT independent;
+    previously bare True granted ``second_opinion:independent``.
+    """
     if isinstance(independence, Mapping):
         independent = independence.get("independent") is True
         raw_reasons = independence.get("reasons")
@@ -293,15 +297,13 @@ def _normalize_independence(independence: Any) -> Dict[str, Any]:
         elif isinstance(raw_reasons, (list, tuple, set)):
             reasons = [str(item).strip() for item in raw_reasons if str(item).strip()]
         if independent and not reasons:
-            reasons = ["independent_declared"]
+            independent = False
+            reasons = ["independence_reasons_missing"]
         if not independent and not reasons:
             reasons = ["independence_not_established"]
         return {"independent": independent, "reasons": reasons}
     if isinstance(independence, bool):
-        return {
-            "independent": independence,
-            "reasons": ["independent_declared"] if independence else ["independence_not_established"],
-        }
+        return {"independent": False, "reasons": ["independence_must_be_declared_as_mapping"]}
     return {"independent": False, "reasons": ["independence_unspecified"]}
 
 
@@ -519,8 +521,8 @@ def evaluate_second_opinion(
         instance_id → rule_id → rule_ids 各项 → risk_type → str(index) →
         index；也接受与 findings 等长的答案序列（按位置）。
     independence:
-        推荐 ``{"independent": bool, "reasons": [...]}``；也接受裸 bool。
-        只有显式 ``True`` 才算独立验证。
+        必须显式 ``{"independent": True, "reasons": [...]}``（reasons 非空）；
+        裸 bool 或缺 reasons 一律按非独立处理。
     facts_evaluator:
         facts-only 答案的回调 ``facts_evaluator(finding, facts)``，返回
         ``{status, severity?, confidence?, evidence?, rule_id?}`` 或 None。

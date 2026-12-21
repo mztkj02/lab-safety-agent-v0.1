@@ -494,6 +494,9 @@ def test_fusion_sources_reads_model_registry_user_models(proj):
                 "id": "user_api_my-vlm", "display_name": "我的 API 视觉模型",
                 "family": "user", "kind": "api", "user_added": True, "source": "user",
                 "origin": "user_api", "enabled": True, "weight_for_fusion": 0.3,
+                # r896 S1-05: registry user entries must pass runtime eligibility
+                # (capabilities intersects {bbox, vision}; fusion_source is not false).
+                "capabilities": ["vision"],
                 "weights_paths": [], "baseURL": "https://example.invalid/v1",
                 "apiKeyEnv": "MY_VLM_API_KEY", "tested_accuracy_ref": {"tested": False},
                 "notes": "用户自加 API 模型；未实测",
@@ -502,6 +505,7 @@ def test_fusion_sources_reads_model_registry_user_models(proj):
                 "id": "user_weights_local", "display_name": "我的本地权重",
                 "family": "local", "kind": "local_weights", "user_added": True,
                 "source": "user", "origin": "user_weights", "enabled": False,
+                "capabilities": ["bbox"],
                 "weight_for_fusion": 0.3, "weights_paths": ["weights/mine.pt"],
                 "tested_accuracy_ref": {"tested": True, "pilot15_container_ap50": 0.41},
                 "notes": "用户自加本地权重",
@@ -510,6 +514,10 @@ def test_fusion_sources_reads_model_registry_user_models(proj):
     }
     (proj / "configs" / "model_registry.json").write_text(
         json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+    # r896 S1-06: status now follows runtime path availability; provide the declared weight
+    # file so the fixture's intended "tested + available" case still exercises that branch.
+    (proj / "weights").mkdir(exist_ok=True)
+    (proj / "weights" / "mine.pt").write_bytes(b"stub weights for availability check")
     client = create_app(proj).test_client()
     raw_response = client.get("/api/fusion_sources")
     assert raw_response.status_code == 200
@@ -531,7 +539,9 @@ def test_fusion_sources_reads_model_registry_user_models(proj):
 
     api_model = by_label["我的 API 视觉模型"]
     assert api_model["origin"] == "model_registry"
-    assert api_model["source_type"] == "user" and api_model["can_toggle"] is True
+    # r896 S1-04: this case deliberately has config_source=static-fallback (config missing/
+    # unreadable); writes would 409, so the view must not advertise an editable toggle.
+    assert api_model["source_type"] == "user" and api_model["can_toggle"] is False
     assert api_model["weight"] == pytest.approx(0.3)
     assert api_model["tested"] is False and api_model["status"] == "untested"
     assert api_model["local"] is False

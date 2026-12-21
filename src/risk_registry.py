@@ -45,7 +45,11 @@ def is_valid_risk_type(risk_type: Any) -> bool:
 
 
 def visual_risk_types(strategy: Optional[Mapping[str, Any]] = None) -> Tuple[str, ...]:
-    """返回策略启用且已注册的视觉风险类型；空配置回退到完整五类。"""
+    """返回策略启用且已注册的视觉风险类型；空/旧配置回退到完整七类。
+
+    旧 strategy 可能用 ["normal"] 表示默认；回退行为由
+    tests/test_risk_registry.py 固定，改动需单独产品决定。
+    """
     configured = (strategy or {}).get("risk_types")
     if not isinstance(configured, (list, tuple)):
         return VISUAL_RISK_TYPES

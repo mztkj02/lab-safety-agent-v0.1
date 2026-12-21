@@ -333,11 +333,13 @@ class EvidenceLedger:
         return len(self._entries)
 
     @property
-    def head_hash(self) -> str:
+    def head_hash(self) -> str | None:
         if not self._entries:
             return GENESIS_HASH
         head = self._entries[-1].get("record_hash") if isinstance(self._entries[-1], Mapping) else None
-        return head if isinstance(head, str) else GENESIS_HASH
+        # r896 ORCH-04: a corrupt tail must not masquerade as the valid GENESIS
+        # head of an empty ledger (verify() also reports None in this case).
+        return head if isinstance(head, str) else None
 
     def snapshot(self) -> list[dict[str, Any]]:
         return copy.deepcopy(self._entries)
@@ -440,6 +442,27 @@ def _norm_id(value: Any, default: str) -> str:
     except Exception:
         return default
     return s if s else default
+
+
+def _track_key(camera_id: str, track_id: str) -> str:
+    """Injective, readable track key: escape '%' and ':' before joining with '::'.
+
+    r896 ORCH-05: plain f"{camera}::{track}" lets ("a::b", "c") collide with
+    ("a", "b::c"). Normal IDs keep the historical "cam-a::ta" shape.
+    """
+    def esc(text: str) -> str:
+        return text.replace("%", "%25").replace(":", "%3A")
+    return f"{esc(camera_id)}::{esc(track_id)}"
+
+
+def _frame_cache_key(frame_id: Any) -> str | None:
+    """Canonical idempotency key for a frame_id; None means 'do not dedupe'."""
+    if frame_id is None:
+        return None
+    try:
+        return canonical_json(_json_safe(frame_id))
+    except Exception:
+        return None
 
 
 def _extract_timestamp(record: Mapping[str, Any]) -> tuple[float | None, str | None]:
@@ -609,6 +632,9 @@ class ShadowRiskOrchestrator:
         # Keyed by ledger index so a ledger rollback can restore heat/debounce/queue
         # together with the truncated evidence chain.
         self._runtime_checkpoints: dict[int, dict[str, Any]] = {}
+        # r896 ORCH-03: bounded per-track replay cache, keyed by canonical frame_id.
+        # It is not part of the rollback checkpoint; rollback clears it.
+        self._recent_frames: dict[str, dict[str, dict[str, Any]]] = {}
 
     # -- read-only views ---------------------------------------------------- #
     @property
@@ -708,6 +734,16 @@ class ShadowRiskOrchestrator:
             }
             self._tracks[key] = track
         return track
+
+    def _remember_frame_result(self, key: str, frame_id: Any, result: dict[str, Any]) -> None:
+        """Remember one processed frame so a same-frame replay is a no-op (ORCH-03)."""
+        frame_key = _frame_cache_key(frame_id)
+        if frame_key is None:
+            return
+        bucket = self._recent_frames.setdefault(key, {})
+        bucket[frame_key] = copy.deepcopy(result)
+        while len(bucket) > 64:
+            bucket.pop(next(iter(bucket)))
 
     def _transition_debounce(self, track: dict[str, Any], frame_decision: str,
                              evidence_reused: bool = False) -> dict[str, Any]:
@@ -918,7 +954,7 @@ class ShadowRiskOrchestrator:
         heat_state: Mapping[str, Any] | None = None,
         evidence_reused: bool = False,
     ) -> dict[str, Any]:
-        key = f"{camera_id}::{track_id}"
+        key = _track_key(camera_id, track_id)
         track = self._get_track(key, camera_id, track_id)
         debounce = self._transition_debounce(track, frame_decision, evidence_reused)
         alert = bool(debounce["alert_candidate_after_debounce"])
@@ -1111,7 +1147,7 @@ class ShadowRiskOrchestrator:
                 }
             candidate_results.append(_json_safe(placeholder))
 
-        key = f"{camera_id}::{track_id}"
+        key = _track_key(camera_id, track_id)
         existing = self._tracks.get(key)
         heat_state = existing["heat_state"].last_state if existing is not None else None
 
@@ -1159,8 +1195,21 @@ class ShadowRiskOrchestrator:
 
         camera_id = _norm_id(record.get("camera_id"), "unknown_camera")
         track_id = _norm_id(record.get("track_id"), "unknown_track")
-        key = f"{camera_id}::{track_id}"
+        key = _track_key(camera_id, track_id)
         track = self._get_track(key, camera_id, track_id)
+
+        # r896 ORCH-03: replay of an already-seen (camera, track, frame_id) is
+        # idempotent: return the previous result, do not append a ledger record
+        # and do not increment/reset the debounce streak.
+        frame_key = _frame_cache_key(frame_id)
+        if frame_key is not None:
+            cached = self._recent_frames.get(key, {}).get(frame_key)
+            if cached is not None:
+                duplicate = copy.deepcopy(cached)
+                duplicate["duplicate_ignored"] = True
+                duplicate["duplicate_of_ledger_index"] = cached.get("ledger_index")
+                duplicate["alert_triggered_this_frame"] = False
+                return duplicate
 
         # per-track non-decreasing timeline (frame clock + heat clock)
         last_ts = track["last_frame_ts"]
@@ -1189,7 +1238,7 @@ class ShadowRiskOrchestrator:
             candidate_results.append(self._eval_candidate(i, raw_candidate, track["heat_state"], ts))
 
         frame_decision, reasons = _aggregate_frame(candidate_results)
-        return _emit_safe(
+        result = _emit_safe(
             self,
             timestamp_s=ts,
             frame_id=frame_id,
@@ -1203,6 +1252,8 @@ class ShadowRiskOrchestrator:
             heat_state=heat_state_summary,
             evidence_reused=evidence_reused,
         )
+        self._remember_frame_result(key, frame_id, result)
+        return result
 
     def process_frame(self, record: Any) -> dict[str, Any]:
         """Process one structured frame record. Never raises; fail-closed on malformed input."""
@@ -1249,6 +1300,7 @@ class ShadowRiskOrchestrator:
             )
         result = self._ledger.rollback_to(record_index)
         self._restore_runtime_state(checkpoint)
+        self._recent_frames.clear()
         for index in [i for i in self._runtime_checkpoints if i > record_index]:
             del self._runtime_checkpoints[index]
         result["runtime_state_rewound"] = True

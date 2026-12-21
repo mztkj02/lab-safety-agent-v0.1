@@ -293,10 +293,18 @@ class Qwen3VLAdapter(BaseVisionAdapter):
         if not settings.get("api_key"):
             raise RuntimeError("Qwen3-VL requires the user's configured API key")
         self.model = str(settings.get("model") or "user-configured")
+        kwargs: Dict[str, Any] = {
+            "api_key": settings["api_key"],
+            "base_url": settings["base_url"],
+            "model": self.model,
+        }
+        # provider 必须一起传：自定义 Anthropic 兼容代理的域名通常不含
+        # anthropic.com，OpenAICompatibleVisionLLM.__new__ 只有拿到 provider
+        # 才能走对 Messages 协议（不传时 base_url 非空会跳过 settings 推断）。
+        if settings.get("provider"):
+            kwargs["provider"] = str(settings["provider"])
         return llm.OpenAICompatibleVisionLLM(
-            api_key=settings["api_key"],
-            base_url=settings["base_url"],
-            model=self.model,
+            **kwargs,
         )
 
 

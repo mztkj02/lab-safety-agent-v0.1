@@ -100,6 +100,7 @@ _EXCLUDED_OUTCOMES = {
     "all_candidates_excluded": True,
     "empty_patch": True,
     "adapter_unsupported_risk_type": True,
+    "guard_blocked_conclusion_field_leak": True,
 }
 
 
@@ -154,6 +155,12 @@ def build_facts_patch(guard_result: Mapping[str, Any], risk_type: str) -> Dict[s
     }
     if audit["guard_status"] != "ok":
         audit["outcome"] = "guard_rejected"
+        return audit
+    viol = guard_result.get("violations")
+    if isinstance(viol, Mapping) and viol.get("conclusion_field_leak"):
+        # Same isolation intent as gateway D_BLOCKED: a VLM output that smuggled verdict/
+        # status/findings must not be fed to the rule evaluator, even for an allowed type.
+        audit["outcome"] = "guard_blocked_conclusion_field_leak"
         return audit
     if risk_type not in SUPPORTED_RISK_TYPES:
         # Do not fabricate the missing facts (PPE values, distance, packaging/container checks).

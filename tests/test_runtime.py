@@ -218,22 +218,27 @@ def test_global_concurrency_limit_and_timeout_stats(tmp_path, strategy_path):
     )
     image = tmp_path / "sample.jpg"
     image.write_bytes(b"fake")
-    root = tmp_path / "project"
     strategies = []
+    roots = []
     for index in range(3):
         path = tmp_path / f"strategy_{index}.json"
         path.write_text("{}", encoding="utf-8")
         strategies.append(path)
+        one_root = tmp_path / f"project_{index}"
+        one_root.mkdir()
+        roots.append(one_root)
 
     with ThreadPoolExecutor(max_workers=2) as executor:
-        first = executor.submit(_analyze, pool, image, root, strategies[0])
-        second = executor.submit(_analyze, pool, image, root, strategies[1])
+        # r896 P2-PREFS-05：改成 3 个不同项目才真正测“全局并发上限”；
+        # 旧写法同项目会把第 3 个请求先卡在项目名额上（现在先拿项目名额）。
+        first = executor.submit(_analyze, pool, image, roots[0], strategies[0])
+        second = executor.submit(_analyze, pool, image, roots[1], strategies[1])
         try:
             started.get(timeout=2)
             started.get(timeout=2)
             assert pool.stats()["current_concurrency"] == 2
             with pytest.raises(PoolTimeoutError, match="全局并发上限 2"):
-                _analyze(pool, image, root, strategies[2], acquire_timeout=0.05)
+                _analyze(pool, image, roots[2], strategies[2], acquire_timeout=0.05)
             stats = pool.stats()
             assert stats["timeouts"] == 1
             assert stats["wait_seconds"] > 0

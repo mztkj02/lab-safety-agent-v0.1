@@ -448,7 +448,7 @@ def _read_text(path: Path) -> Tuple[str, str]:
     只把编码名记进 meta，让位置文本走「回退默认格位」的正常路径。
     """
     raw = path.read_bytes()
-    for enc in ("utf-8", "utf-8-sig", "gb18030", "gbk"):
+    for enc in ("utf-8-sig", "utf-8", "gb18030", "gbk"):
         try:
             return raw.decode(enc), enc
         except UnicodeDecodeError:
@@ -914,7 +914,7 @@ def simulate(scene: Scene, duration_s: float = 8.0, dt: float = 0.1,
         barrier = (applied["x"], applied["y"], applied["radius"])
 
     states = [_init_state(p, applied) for p in scene.persons]
-    n_steps = int(round(duration_s / dt))
+    n_steps = max(1, int(math.ceil(duration_s / dt - 1e-9)))
     steps: List[SimStep] = []
     first_entry: Dict[str, Optional[float]] = {}
     pair_min: Dict[str, float] = {}
@@ -925,10 +925,13 @@ def simulate(scene: Scene, duration_s: float = 8.0, dt: float = 0.1,
 
     safety_exit: Optional[float] = None
     for k in range(n_steps + 1):
-        t = round(k * dt, 6)
         if k > 0:
+            # Last step may be shorter so the simulation ends exactly at
+            # duration_s (never rounds past or short of it).
+            step_dt = dt if k < n_steps else duration_s - (n_steps - 1) * dt
             for st in states:
-                _advance(st, scene.hazards, dt, barrier)
+                _advance(st, scene.hazards, step_dt, barrier)
+        t = round(k * dt, 6) if k < n_steps else round(duration_s, 6)
         positions = {st["person_id"]: st["pos"] for st in states}
         distances: Dict[str, float] = {}
         in_danger = False
@@ -988,6 +991,13 @@ def simulate(scene: Scene, duration_s: float = 8.0, dt: float = 0.1,
         label, label_en = "不干预", "baseline"
     else:
         label, label_en = _intervention_label(applied)
+        if applied["type"] == "detour":
+            requested = abs(float(applied["offset"]))
+            actuals = [float(v) for v in params["detour_applied_m"]]
+            if any(abs(abs(v) - requested) > 1e-9 for v in actuals):
+                actual_text = ", ".join("%.2f" % v for v in sorted(set(actuals)))
+                label = "绕行（实际偏移 %s m）" % actual_text
+                label_en = "detour (applied %s m)" % actual_text
     return SimResult(
         duration_s=duration_s,
         dt=dt,
@@ -1077,6 +1087,8 @@ def _rows_from_results(results: Dict[str, SimResult]) -> List[Dict[str, Any]]:
     rows = []
     for name, res in results.items():
         delay = None
+        applied_detour_m = None
+        detour_requested_m = None
         # 「窗口内没触发」不等于「避免了触发」。这里先只如实记录窗口内结果；
         # counterfactual() 会对未触发的干预延长推演，确认是延迟还是真的不会触发。
         avoided = False
@@ -1096,6 +1108,14 @@ def _rows_from_results(results: Dict[str, SimResult]) -> List[Dict[str, Any]]:
             verdict = "触发时刻不变"
         else:
             verdict = "未能推迟"
+        if res.intervention and res.intervention.get("type") == "detour":
+            detour_requested_m = abs(float(res.intervention["offset"]))
+            applied_detour_m = [float(v) for v in res.params.get("detour_applied_m", [])]
+            if any(abs(abs(v) - detour_requested_m) > 1e-9 for v in applied_detour_m):
+                actual_text = ", ".join("%.2f" % v for v in sorted(set(applied_detour_m)))
+                verdict += "；场地边界把实际绕行偏移缩为 %s m（请求 %.2f m）" % (
+                    actual_text, detour_requested_m,
+                )
         rows.append({
             "name": name,
             "intervention": res.intervention,
@@ -1105,6 +1125,8 @@ def _rows_from_results(results: Dict[str, SimResult]) -> List[Dict[str, Any]]:
             "avoided": bool(avoided),
             "delayed_trigger_at_s": None,
             "avoidance_horizon_s": round(res.duration_s, 6),
+            "applied_detour_m": applied_detour_m,
+            "detour_requested_m": detour_requested_m,
             "min_distance_m": round(res.min_distance, 3),
             "min_distance_at_s": round(res.min_distance_at_s, 3),
             "verdict": verdict,

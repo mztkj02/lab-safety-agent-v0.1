@@ -468,7 +468,7 @@ class _TrackState:
 
 def load_tracking_config(path: Optional[Union[str, Path]] = None) -> Dict[str, Any]:
     config_path = Path(path or DEFAULT_CONFIG_PATH)
-    payload = json.loads(config_path.read_text(encoding="utf-8"))
+    payload = json.loads(config_path.read_text(encoding="utf-8-sig"))
     if not isinstance(payload, dict):
         raise ValueError("tracking config must be a JSON object")
     return payload
@@ -739,7 +739,7 @@ class TrackingEngine:
             return TrackingResult(status="unavailable", reason="disabled")
         try:
             now, _ = _timestamp(timestamp)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError, OSError) as exc:
             return TrackingResult(status="unavailable", reason=f"invalid timestamp: {exc}")
         try:
             size = _frame_size(frame_size)
@@ -755,7 +755,8 @@ class TrackingEngine:
             rows = _normalise_rows(detections, require_track_id=False)
             rows = [
                 row for row in rows
-                if row["class_name"].casefold() in self.classes and row["confidence"] + _EPSILON >= self.min_confidence
+                if row["class_name"].casefold() in self.classes
+                and row["confidence"] + _EPSILON >= self.min_confidence
             ]
             tracked_rows = _normalise_rows(tracker.update(rows, timestamp=now))
         except Exception as exc:  # noqa: BLE001 - tracker failures are an explicit degraded result
@@ -792,13 +793,15 @@ class TrackingEngine:
                 if _point_in_polygon(center_x, center_y, polygon)
             }
             # PPE zones describe a fixed area; full-body boxes need overlap rather than a center point.
+            ppe_overlap_inside = set()
             for name, zone in self._zones.items():
                 if "persistent_ppe_missing" not in zone.rules:
                     continue
                 if _bbox_zone_coverage(state.bbox, polygons[name]) > _EPSILON:
-                    center_inside.add(name)
+                    ppe_overlap_inside.add(name)
             area_rule_types = {"path_obstruction", "exit_blocked"}
             inside = []
+            area_inside = set()
             for name, zone in self._zones.items():
                 if name in center_inside:
                     inside.append(name)
@@ -810,6 +813,11 @@ class TrackingEngine:
                         coverage + _EPSILON >= rule.min_area_ratio for rule in enabled_rules
                     ):
                         inside.append(name)
+                        area_inside.add(name)
+            # A PPE zone reached only by bbox overlap is tracked for PPE only.
+            for name in ppe_overlap_inside:
+                if name not in inside:
+                    inside.append(name)
             for name in list(state.zones):
                 if name not in inside:
                     del state.zones[name]
@@ -821,6 +829,11 @@ class TrackingEngine:
                 zone = self._zones[zone_name]
                 for event_type in zone.rules:
                     rule = self._rules[event_type]
+                    if event_type == "persistent_ppe_missing":
+                        if zone_name not in center_inside and zone_name not in ppe_overlap_inside:
+                            continue
+                    elif zone_name not in center_inside and zone_name not in area_inside:
+                        continue
                     if event_type == "restricted_area_entry" and zone_state.entry_reported:
                         continue
                     if not rule.enabled or state.class_name.casefold() not in rule.classes:

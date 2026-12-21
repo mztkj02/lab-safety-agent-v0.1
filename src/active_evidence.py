@@ -1,6 +1,6 @@
 """不确定项驱动的主动取证原型（默认 off / DRY-RUN；无真实 API、无图片 IO）。
 - plan_active_evidence：纯规划；只对配置允许的 uncertain/低置信/证据边界(含遮挡)项出定向 crop 请求，无可靠 bbox/显式 zone 则 skip 不盲裁。
-- EvidenceBudget：每样本 max_requests、max_calls(含重试)、max_tokens、timeout、每请求重试上限 N。
+- EvidenceBudget：max_requests、max_calls(含重试)、max_tokens、timeout、每请求重试上限 N；默认每次 run 新建，同样本多次调用请传同一个 budget= 共享计数。
 - run_active_evidence：llm=None 只回计划；外部/fake 执行器只接受 {"facts":{...}} 或 {"observed":true|false|"unknown","evidence":...}，只作 structured facts_patch；不新增 finding、不让 LLM 直写 status/severity；异常/非法/超时/超 token 记失败、扣预算、fallback 原 finding；无 evaluator 不改 finding、无结论。
 - evaluator(finding_copy, facts_patch) 仅 rule_authoritative is True 时经 apply_rule_reentry 按规则结果标注 finding 副本；适配口待接 facts-only 桥/规则重入，不宣称真实模型或收益已验证；对应 crop_region 死代码改为不确定项驱动，本文件不改 pipeline。"""
 from __future__ import annotations
@@ -9,6 +9,12 @@ from collections.abc import Mapping
 from typing import Any, Dict, List, Optional, Tuple
 SOURCE = "active_evidence"
 _STATUSES, _SEVERITIES = {"confirmed", "warning", "uncertain", "rejected"}, {"high", "medium", "low", "uncertain"}
+_RULE_STATUS_RANK = {"rejected": 0, "uncertain": 1, "candidate": 1, "warning": 2, "confirmed": 3}
+_RULE_SEVERITY_RANK = {"uncertain": 0, "low": 1, "medium": 2, "high": 3}
+#: Bound the number of still-running timed-out LLM calls; on timeout the late thread keeps
+#: running (threads cannot be force-cancelled) but at most this many can be outstanding.
+_MAX_INFLIGHT_LLM_CALLS = 4
+_LLM_INFLIGHT = threading.BoundedSemaphore(_MAX_INFLIGHT_LLM_CALLS)
 OCCLUSION_MARKERS = ("遮挡", "被挡", "occluded", "occlusion", "obscured", "partially_visible")
 BOUNDARY_MARKERS = ("边界", "不可见", "看不清", "模糊", "无法确认", "不完整", "visible_region_only", "illegible", "unclear", "partially visible", "unknown")
 DEFAULT_CFG = {"enabled": False, "trigger_on_uncertain": True, "trigger_on_low_confidence": True, "trigger_on_evidence_boundary": True, "low_confidence_threshold": 0.85, "low_confidence_severities": ("high",), "risk_types": None, "max_requests": 2, "max_calls": 4, "max_tokens": 1200, "timeout_s": 8.0, "max_retries_per_request": 1, "sample_id": None, "questions": {}}
@@ -107,7 +113,11 @@ def plan_active_evidence(findings, image_size, *, cfg=None):
         out["requests"].append({"request_id": rid, "finding_ref": ref, "reason_code": reason, "risk_type": ref["risk_type"], "bbox": box, "zone": {"bbox": box, "space": "pixel_xyxy", "source": source}, "image_size": [int(size[0]), int(size[1])], "question": question, "budget_key": key, "expected_json": ["facts", "observed_evidence"], "source": SOURCE})
     return out
 class EvidenceBudget:
-    """每样本硬预算纯计数器：requests / calls（含重试）/ tokens / 单次 timeout / 每请求重试上限。"""
+    """预算计数器：requests / calls（含重试）/ tokens / 单次 timeout / 每请求重试上限。
+
+    可传给 run_active_evidence(budget=...) 跨同一个样本的多次调用共享计数；不传时
+    run_active_evidence 按 cfg 新建一个仅覆盖本次调用的预算。
+    """
     def __init__(self, max_requests=2, max_calls=4, max_tokens=1200, timeout_s=8.0, max_retries_per_request=1, *, timeout=None, max_retries=None):
         if timeout is not None: timeout_s = timeout
         if max_retries is not None: max_retries_per_request = max_retries
@@ -130,11 +140,22 @@ def _estimate_tokens(value):
     text = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str) if isinstance(value, (Mapping, list, tuple)) else str(value)
     return max(1, (len(text) + 3) // 4)
 def _call_with_timeout(fn, timeout_s):
+    # Do not create an unbounded number of lingering daemon threads when an LLM call hangs:
+    # at most _MAX_INFLIGHT_LLM_CALLS timed-out calls may still be running. A slot is released
+    # only when the late call actually finishes; once exhausted, new calls fail fast/timeout.
+    if not _LLM_INFLIGHT.acquire(blocking=False):
+        raise TimeoutError("active_evidence llm concurrency slots exhausted")
     box = {}
     def runner():
         try: box["value"] = fn()
         except BaseException as exc: box["error"] = exc
-    thread = threading.Thread(target=runner, daemon=True, name="active-evidence-llm"); thread.start(); thread.join(timeout_s)
+        finally: _LLM_INFLIGHT.release()
+    thread = threading.Thread(target=runner, daemon=True, name="active-evidence-llm")
+    try: thread.start()
+    except BaseException:
+        _LLM_INFLIGHT.release()
+        raise
+    thread.join(timeout_s)
     if thread.is_alive(): raise TimeoutError("active_evidence llm call timeout")
     if "error" in box: raise box["error"]
     return box.get("value")
@@ -148,6 +169,14 @@ def _load_json(raw):
     text = raw.strip()
     if text.startswith("```"): text = (text.split("\n", 1)[1] if "\n" in text else text).rsplit("```", 1)[0].strip()
     return json.loads(text)
+def _reported_usage_total(raw):
+    """Provider-reported total tokens for this response (None when unavailable/invalid)."""
+    obj = raw
+    if isinstance(raw, str):
+        try: obj = _load_json(raw)
+        except (TypeError, ValueError): return None
+    if not isinstance(obj, Mapping): return None
+    return _usage_tokens(obj)
 def _parse_result(raw):
     """只接受约定 JSON；返回 (patch 或 None, token 估计, 失败 reason)。"""
     if isinstance(raw, str):
@@ -164,7 +193,11 @@ def _parse_result(raw):
         return {"observed": observed, "evidence": copy.deepcopy(evidence)}, tokens, ""
     return None, tokens, "invalid_payload"
 def apply_rule_reentry(finding, evaluation):
-    """仅 rule_authoritative is True 才按规则结果标注 finding 副本；否则原样副本。不新增 finding。"""
+    """仅 rule_authoritative is True 才按规则结果标注 finding 副本；否则原样副本。不新增 finding。
+
+    写回层也守住「只升不降」：拒绝比原 finding 更弱的 status/severity/confidence，并拒绝
+    rule_id/risk_type 与 finding 明确不一致的跨规则结果（ValueError，由 run 记 invalid_rule_result）。
+    """
     new = copy.deepcopy(dict(finding))
     if not isinstance(evaluation, Mapping) or evaluation.get("rule_authoritative") is not True: return new
     rule = evaluation.get("result") if isinstance(evaluation.get("result"), Mapping) else evaluation
@@ -172,14 +205,36 @@ def apply_rule_reentry(finding, evaluation):
     if status not in _STATUSES: raise ValueError(f"invalid rule status: {status!r}")
     if severity not in _SEVERITIES: raise ValueError(f"invalid rule severity: {severity!r}")
     if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not math.isfinite(float(confidence)): raise ValueError("invalid rule confidence")
-    new.update(status=status, severity=severity, confidence=round(max(0.0, min(1.0, float(confidence))), 3), needs_human_review=status == "uncertain", rule_authoritative=True)
+    conf_value = max(0.0, min(1.0, float(confidence)))
+    new_conf = round(conf_value, 3)
+    old_status, old_severity = str(new.get("status") or "").strip().lower(), str(new.get("severity") or "").strip().lower()
+    if status in _RULE_STATUS_RANK and old_status in _RULE_STATUS_RANK and _RULE_STATUS_RANK[status] < _RULE_STATUS_RANK[old_status]:
+        raise ValueError(f"rule candidate weaker: status {status!r} < finding {old_status!r}")
+    if severity in _RULE_SEVERITY_RANK and old_severity in _RULE_SEVERITY_RANK and _RULE_SEVERITY_RANK[severity] < _RULE_SEVERITY_RANK[old_severity]:
+        raise ValueError(f"rule candidate weaker: severity {severity!r} < finding {old_severity!r}")
+    old_conf = new.get("confidence")
+    if isinstance(old_conf, (int, float)) and not isinstance(old_conf, bool) and math.isfinite(float(old_conf)) and conf_value < float(old_conf) - 1e-9:
+        raise ValueError(f"rule candidate weaker: confidence {conf_value!r} < finding {old_conf!r}")
+    f_rule_id, r_rule_id = str(new.get("rule_id") or "").strip(), str(rule.get("rule_id") or "").strip()
+    if f_rule_id and r_rule_id and f_rule_id != r_rule_id:
+        raise ValueError(f"rule_id mismatch: {r_rule_id!r} != finding {f_rule_id!r}")
+    f_risk_type, r_risk_type = str(new.get("risk_type") or "").strip(), str(rule.get("risk_type") or "").strip()
+    if f_risk_type and r_risk_type and f_risk_type != r_risk_type:
+        raise ValueError(f"risk_type mismatch: {r_risk_type!r} != finding {f_risk_type!r}")
+    new.update(status=status, severity=severity, confidence=new_conf, needs_human_review=status == "uncertain", rule_authoritative=True)
     for key in ("evidence", "uncertainty"):
         if key in rule: new[key] = str(rule[key] or "")
     return new
-def run_active_evidence(findings, image=None, llm=None, evaluator=None, *, cfg=None):
-    """规划 + 可选受预算执行 + 可选规则 evaluator 回灌；默认 off / llm=None 只 DRY-RUN。image 只读尺寸或 cfg["image_size"]，不打开/不裁像素。"""
+def run_active_evidence(findings, image=None, llm=None, evaluator=None, *, cfg=None, budget=None):
+    """规划 + 可选受预算执行 + 可选规则 evaluator 回灌；默认 off / llm=None 只 DRY-RUN。
+
+    image 只读尺寸或 cfg["image_size"]，不打开/不裁像素。budget 可传共享 EvidenceBudget：
+    同一样本多次调用（分块/重试）时用它把 requests/calls/tokens 跨调用累计；不传则每次调用
+    按 cfg 新建（单次调用预算）。budget_key 只是样本审计标签，不自动共享计数。
+    """
+    if budget is not None and not isinstance(budget, EvidenceBudget): raise TypeError("budget must be an EvidenceBudget or None")
     cfg = _merge_cfg(cfg); working = copy.deepcopy(list(findings or [])); plan = plan_active_evidence(working, _image_size(image, cfg), cfg=cfg)
-    budget = EvidenceBudget.from_cfg(cfg); audit, results, patches, facts_patch, changed = [], [], [], {}, False
+    budget = budget if budget is not None else EvidenceBudget.from_cfg(cfg); audit, results, patches, facts_patch, changed = [], [], [], {}, False
     mode = "disabled" if not plan["enabled"] else ("dry_run" if llm is None else "executed")
     def record(event, reason_code="", request_id="", ref=None, before=None, after=None, **extra):
         audit.append({"event": event, "source": SOURCE, "request_id": request_id, "finding_ref": copy.deepcopy(dict(ref)) if isinstance(ref, Mapping) else None, "reason_code": reason_code, "before": copy.deepcopy(dict(before)) if isinstance(before, Mapping) else before, "after": copy.deepcopy(dict(after)) if isinstance(after, Mapping) else after, "budget": budget.snapshot(), "budget_key": plan["budget_key"], **extra})
@@ -200,12 +255,20 @@ def run_active_evidence(findings, image=None, llm=None, evaluator=None, *, cfg=N
             while attempts <= retries and not stop:
                 if not budget.can_call(prompt_tokens):
                     reason = "max_tokens" if budget.calls < budget.max_calls else "max_calls"; result["failures"].append(reason); record("failure", reason, rid, ref, before, before, attempt=attempts); break
+                attempt_t0 = budget.tokens
                 attempts += 1; budget.charge_call(prompt_tokens)
                 try: raw = _call_with_timeout(lambda req=req: llm(copy.deepcopy(req)), budget.timeout_s)
                 except TimeoutError: err = "timeout"
                 except Exception: err = "llm_error"
                 else:
-                    parsed, resp_tokens, err = _parse_result(raw); budget.charge_tokens(resp_tokens)
+                    parsed, resp_tokens, err = _parse_result(raw)
+                    reported = _reported_usage_total(raw)
+                    if reported is not None:
+                        # usage.total_tokens is authoritative and already includes prompt tokens.
+                        # Replace this attempt's prompt pre-charge with the true total (do not add both).
+                        budget.tokens = attempt_t0 + reported
+                    else:
+                        budget.charge_tokens(resp_tokens)
                     if budget.tokens > budget.max_tokens: err = "token_budget_exceeded"; stop = True
                     elif not err: patch = parsed
                 if err:

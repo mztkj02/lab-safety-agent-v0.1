@@ -161,6 +161,9 @@ def cmd_review_queue(args) -> None:
             row = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if not isinstance(row, dict):
+            # 合法 JSON 但不是对象（123 / [] / null）= 坏行，不能让 .get 崩整条命令。
+            continue
         if args.reason and row.get("reason") != args.reason:
             continue
         rows.append(row)

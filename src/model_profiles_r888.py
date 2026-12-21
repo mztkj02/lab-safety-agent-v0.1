@@ -6,7 +6,7 @@
   哪些两者都做；可多选。18:02 又补充第三类可选角色 orchestrator（统筹调度 AI）：
   用于反馈→prompt 提案、路由/兜底决策等，**不是必须**——不配也能跑，主调度仍是本地确定性代码。
 
-存储：``configs/llm_profiles.json``（**含明文 api_key，已 gitignore，绝不提交/外传**）。
+存储：``configs/llm_profiles.json``（api_key 以 DPAPI/keyring 密文 token 落盘，已 gitignore，绝不提交/外传）。
     {
       "schema": "llm_profiles_v1",
       "profiles": [{
@@ -26,12 +26,13 @@
   ``c["api_key"]``/``c.get("api_key")``/``c.api_key`` 可取到 key（给 dispatcher 用），但底层 dict、
   ``repr``/``str``/``json.dumps`` 都不含 key；需要完整 settings dict 请显式调用 ``c.to_settings()``。
 - 所有写操作：锁内读改写 + 临时文件 fsync + os.replace 原子替换 + 一份 ``.bak`` 备份；
-  备份里**所有**档案的 api_key 一律清空（主文件仍按用户接受的设计明文保存）。
+  备份里**所有**档案的 api_key 一律清空；主文件里的 api_key 写盘前转 DPAPI/keyring token。
 - POSIX 用 chmod 0600；Windows 用 icacls 去继承，仅当前用户 + SYSTEM + Administrators。
   已有旧 ``.bak`` 在下次保存时也会脱敏并收紧 ACL。
 - 日志只记 id / provider / protocol / tasks / enabled / has_key 或字段名，**不记 key，也不记 key 片段**。
 - 首次 load 且档案文件不存在时，从 ``configs/llm_config.json`` 迁移出一个 id="default" 的档案；
-  **不改动原文件**。只有首次：用户删空档案后再次 load 不会自动“复活”。
+  档案迁移本身不改旧 llm_config（旧文件的 api_key 由 ``llm.load_llm_settings`` 首次读取时加密迁移）。
+  用户删空档案后再次 load 不会自动“复活”。
 """
 
 from __future__ import annotations
@@ -53,6 +54,14 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional
 from urllib.parse import urlsplit, urlunsplit
+
+from secret_store_r896 import (
+    SecretDecryptError,
+    SecretStoreError,
+    looks_like_protected_secret,
+    protect_secret,
+    unprotect_secret,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -190,11 +199,15 @@ def _would_auto_anthropic(provider: Any, base_url: Any) -> bool:
 def _origin(base_url: Any) -> tuple[str, str, Optional[int]]:
     try:
         parts = urlsplit(str(base_url or "").strip())
+        scheme = parts.scheme.lower()
         try:
             port = parts.port
         except ValueError:
             port = None
-        return (parts.scheme.lower(), (parts.hostname or "").lower(), port)
+        # None 与显式默认端口是同一源站（如 https://h / https://h:443）。
+        if port is None:
+            port = 443 if scheme == "https" else 80 if scheme == "http" else None
+        return (scheme, (parts.hostname or "").lower().rstrip("."), port)
     except ValueError:
         return ("", "", None)
 
@@ -542,6 +555,69 @@ def _dump_json(data: Mapping[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
+def _profile_secret_account(profile_id: Any) -> str:
+    return f"profile:{profile_id or 'unknown'}"
+
+
+def _decrypt_profile_api_key(value: Any, profile_id: Any) -> str:
+    """DPAPI/keyring/env token -> plaintext; damaged token -> '' (never ciphertext-as-key)."""
+    if not isinstance(value, str):
+        return value
+    token = value.strip()
+    if not token:
+        return ""
+    if not looks_like_protected_secret(token):
+        return token  # legacy plaintext, migrated by the caller
+    try:
+        return unprotect_secret(token, account=_profile_secret_account(profile_id))
+    except SecretDecryptError:
+        logger.warning("profile_api_key_unreadable id=%s reason=secret_decrypt_error", profile_id)
+        return ""
+
+
+def _decrypt_store_for_memory(data: Any) -> tuple[Any, bool]:
+    """Return a copy with api_key decrypted + whether the file had legacy plaintext keys."""
+    if not isinstance(data, dict):
+        return data, False
+    out = copy.deepcopy(data)
+    had_plaintext = False
+    profiles = out.get("profiles")
+    if isinstance(profiles, list):
+        for item in profiles:
+            if not isinstance(item, dict):
+                continue
+            key = item.get("api_key")
+            if isinstance(key, str) and key.strip():
+                text = key.strip()
+                if looks_like_protected_secret(text):
+                    item["api_key"] = _decrypt_profile_api_key(text, item.get("id"))
+                else:
+                    had_plaintext = True
+    return out, had_plaintext
+
+
+def _encrypt_store_for_disk(data: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a copy safe to write: every plaintext non-empty api_key becomes a token."""
+    out = copy.deepcopy(dict(data))
+    for item in out.get("profiles") or []:
+        if not isinstance(item, dict):
+            continue
+        key = item.get("api_key")
+        if not isinstance(key, str) or not key.strip():
+            continue
+        text = key.strip()
+        if looks_like_protected_secret(text):
+            item["api_key"] = text
+            continue
+        try:
+            item["api_key"] = protect_secret(text, account=_profile_secret_account(item.get("id")))
+        except SecretStoreError as exc:
+            raise ProfileError(
+                "无法安全保存 API Key：当前系统没有可用的加密存储（拒绝写入明文）"
+            ) from exc
+    return out
+
+
 @lru_cache(maxsize=1)
 def _current_windows_user_sid() -> str:
     """当前 Windows 用户的字符串 SID；查询失败返回空串。"""
@@ -677,7 +753,7 @@ def save_profiles(
                 _atomic_write_text(backup_path, btext)
             else:
                 logger.warning("profile_backup_skipped reason=invalid_or_unrecognized_json path=%s", backup_path)
-        _atomic_write_text(target, _dump_json(normalized))
+        _atomic_write_text(target, _dump_json(_encrypt_store_for_disk(normalized)))
         # 已有的旧 .bak 也要脱敏/收紧 ACL（即使本次 backup=False 未重写备份）。
         if backup_path.is_file():
             _scrub_existing_backup(backup_path)
@@ -719,7 +795,15 @@ def _read_store_file(target: Path) -> dict[str, Any]:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise ProfileError(f"模型档案不是合法 JSON：{target}（第 {exc.lineno} 行）") from None
-    return _validate_store(data)
+    memory_data, had_plaintext = _decrypt_store_for_memory(data)
+    normalized = _validate_store(memory_data)
+    if had_plaintext:
+        # 读旧明文 -> 写回加密（save_profiles 会把旧文的 key 从 .bak 清掉）
+        try:
+            save_profiles(normalized, target, backup=True)
+        except (SecretStoreError, OSError, ProfileError) as exc:
+            logger.warning("profile_key_migration_failed reason=%s", type(exc).__name__)
+    return normalized
 
 
 def _migrate_profile_from_config(cfg: Mapping[str, Any]) -> Optional[dict[str, Any]]:
@@ -745,7 +829,14 @@ def _migrate_profile_from_config(cfg: Mapping[str, Any]) -> Optional[dict[str, A
     # 会告警并置 unusable，调度/调用也会跳过），不要因此把整次迁移变成空档案。
     base_url = validate_base_url(base_text, allow_insecure_remote=True)
     # 只从 llm_config 文件迁移 key；**不把环境变量/.env 里的 key 写进新文件**
-    api_key = _clean_api_key(cfg.get("api_key"))
+    raw_key = cfg.get("api_key")
+    if isinstance(raw_key, str) and looks_like_protected_secret(raw_key.strip()):
+        try:
+            raw_key = unprotect_secret(raw_key, account="llm_config")
+        except SecretDecryptError:
+            logger.warning("profile_migration_key_unreadable reason=secret_decrypt_error")
+            raw_key = ""
+    api_key = _clean_api_key(raw_key)
     protocol_raw = cfg.get("protocol")
     if isinstance(protocol_raw, str) and protocol_raw.strip().lower() in PROTOCOLS:
         protocol = protocol_raw.strip().lower()
@@ -779,7 +870,9 @@ def migrate_from_llm_config(
     只在“首次 load”（档案文件不存在）时由 ``load_profiles`` 自动调用。规则：
     - 档案文件已有 profiles → 不迁移（reason="store_exists"），永远不覆盖/追加；
     - 档案文件存在但为空（用户删空）→ 不自动迁移（reason="store_empty"）；显式 ``force=True`` 才重建；
-    - 无旧配置 / 旧配置为空 / 旧配置非法 → 生成空档案并返回对应 reason，不抛错；
+    - 无旧配置 / 旧配置为空 / 旧配置非法 → **不写 store**（不生成空档案），返回对应 reason
+      且不抛错；下次 load 会再尝试迁移，直到旧配置可用或用户主动创建档案。
+    - 已存在且 ``profiles=[]`` 的 store（用户主动删空）仍返回 ``store_empty``，只有 force 才迁；
     - 旧配置文件只读，字节不变。
 
     返回：``{"migrated": bool, "reason": str, "profile_id": str|None, "total": int, ...}``。
@@ -811,8 +904,6 @@ def migrate_from_llm_config(
 
         def _finish_empty(reason: str) -> dict[str, Any]:
             result["reason"] = reason
-            if not existed:
-                save_profiles(data, target, backup=False)
             return result
 
         if not cfg_path.is_file():
@@ -856,6 +947,9 @@ def load_profiles(path: Optional[Any] = None, config_path: Optional[Any] = None)
     with _lock_for(target):
         if not target.exists():
             migrate_from_llm_config(target, _resolve_config_path(target, config_path))
+            if not target.exists():
+                # 迁移失败/无旧配置时不写空 store；仍返回空 data，之后可重试。
+                return {"schema": SCHEMA, "profiles": [], "active_default": None}
         _repair_existing_security_once(target)
         return _read_store_file(target)
 

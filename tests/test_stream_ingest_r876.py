@@ -408,16 +408,16 @@ def test_describe_to_dict_path_and_url_mask_query_token():
 
 def test_malformed_url_errors_redacted_in_grab_and_pull():
     raw = "rtsp:admin:TopSecretX@cam:554/live?token=QuerySecret77"
-    calls = (
-        lambda: si.grab_frames(raw, n=1, timeout=0.5),
-        lambda: si.pull_once(raw, timeout=0.5),
-    )
-    for call in calls:
-        with pytest.raises(ValueError) as excinfo:
-            call()
-        message = str(excinfo.value)
-        assert "TopSecretX" not in message and "QuerySecret77" not in message
-        assert "***" in message
+    with pytest.raises(ValueError) as excinfo:
+        si.grab_frames(raw, n=1, timeout=0.5)
+    message = str(excinfo.value)
+    assert "TopSecretX" not in message and "QuerySecret77" not in message
+    assert "***" in message
+    # r896 VID-19：pull_once 不再抛异常，改为结构化失败（仍不得回显凭据）。
+    pulled = si.pull_once(raw, timeout=0.5)
+    assert pulled["ok"] is False and pulled["error_code"] == "invalid_argument"
+    assert "TopSecretX" not in pulled["error"] and "QuerySecret77" not in pulled["error"]
+    assert "***" in pulled["error"]
 
 
 # --------------------------------------------------------------------------- 协议识别

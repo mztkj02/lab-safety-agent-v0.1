@@ -68,7 +68,7 @@ def test_retries_429_then_succeeds(llm, no_sleep, monkeypatch):
             raise errors.pop(0)
         return _FakeResponse(OK_BODY)
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("llm._open_url", fake_urlopen)
     result = llm._post(MESSAGES)
 
     assert result["choices"][0]["message"]["content"] == "{}"
@@ -86,7 +86,7 @@ def test_honors_retry_after_header(llm, no_sleep, monkeypatch):
             raise errors.pop(0)
         return _FakeResponse(OK_BODY)
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("llm._open_url", fake_urlopen)
     llm._post(MESSAGES)
     assert no_sleep == [7.0], "服务端给了 Retry-After 就该听它的"
 
@@ -99,7 +99,7 @@ def test_auth_error_fails_fast(llm, no_sleep, monkeypatch):
         calls["n"] += 1
         raise _http_error(401)
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("llm._open_url", fake_urlopen)
     with pytest.raises(RuntimeError, match="鉴权失败"):
         llm._post(MESSAGES)
     assert calls["n"] == 1, "鉴权失败不应重试"
@@ -114,7 +114,7 @@ def test_non_retryable_4xx_fails_fast(llm, no_sleep, monkeypatch):
         calls["n"] += 1
         raise _http_error(404)
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("llm._open_url", fake_urlopen)
     with pytest.raises(RuntimeError, match="不可重试"):
         llm._post(MESSAGES)
     assert calls["n"] == 1
@@ -132,7 +132,7 @@ def test_400_downgrades_response_format(llm, no_sleep, monkeypatch):
             raise _http_error(400)
         return _FakeResponse(OK_BODY)
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("llm._open_url", fake_urlopen)
     result = llm._post(MESSAGES)
 
     assert result["choices"][0]["message"]["content"] == "{}"
@@ -148,7 +148,7 @@ def test_gives_up_after_max_attempts(llm, no_sleep, monkeypatch):
         calls["n"] += 1
         raise _http_error(429)
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("llm._open_url", fake_urlopen)
     with pytest.raises(RuntimeError, match="429"):
         llm._post(MESSAGES)
     assert calls["n"] == 1 + llm.max_retries + llm.rate_limit_retries

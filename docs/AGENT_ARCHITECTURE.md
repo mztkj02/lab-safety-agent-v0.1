@@ -77,7 +77,7 @@ VLM 结构化感知
 - `selected_source`：默认链路中 `rules` 表示保留规则结论，`review` 表示复核改变了最终状态或等级，`simulated` 表示模拟模式未执行真实调度。
 - `reason`：调度最终裁决理由。
 
-旧的本地/云端双候选接口仍可能使用 `local/cloud/none` 作为 `selected_source`；默认单规则候选链路使用 `rules/review/simulated`。
+> **DEPRECATED（r896 RULES-09）**：`src/risk_rules.py` 的 `arbitrate_findings(local_findings, cloud_findings, review=..., facts=...)` 是旧的本地/云端双候选实验接口。全库没有任何生产代码产出 `perception["arbitration"]` 的 local/cloud 候选，因此它不是默认链路的“调度”。默认 `pipeline.py` / `RiskAnalysisAgent` 已删除该未接入的调用分支，不再 import 或调用 `arbitrate_findings`；函数本体及其单元测试保留仅为历史语义参考，新代码不得依赖。默认链路仍由 `EvidenceReviewAgent._finalize_rule_arbitration` 做规则型最终裁决，`selected_source` 只会是 `rules`/`review`/`simulated` 等该链路的值，不会出现旧接口的 `local/cloud/none`。
 
 ## 4. 统一风险类型注册表
 

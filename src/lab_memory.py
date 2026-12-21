@@ -16,11 +16,13 @@
 存储文件：`memory/lab_inventory.json`（默认），结构见 `EMPTY_STORE`。
 """
 
+import copy
 import json
 import os
 import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -82,17 +84,108 @@ _INVENTORY_LOCKS: Dict[str, threading.RLock] = {}
 _INVENTORY_LOCKS_GUARD = threading.Lock()
 
 
-def _inventory_lock(path: Path) -> threading.RLock:
+def _inventory_lock_key(path: Path) -> str:
     try:
-        key = str(Path(path).expanduser().resolve())
+        return str(Path(path).expanduser().resolve())
     except OSError:
-        key = str(Path(path).absolute())
+        return str(Path(path).absolute())
+
+
+def _inventory_lock(path: Path) -> threading.RLock:
+    key = _inventory_lock_key(path)
     with _INVENTORY_LOCKS_GUARD:
         lock = _INVENTORY_LOCKS.get(key)
         if lock is None:
             lock = threading.RLock()
             _INVENTORY_LOCKS[key] = lock
         return lock
+
+
+_INVENTORY_TLS = threading.local()
+
+
+def _empty_store() -> Dict[str, Any]:
+    """每次返回全新对象（W3-MISC-15：dict(EMPTY_STORE) 浅拷贝会共享 items 列表）。"""
+    data = copy.deepcopy(EMPTY_STORE)
+    data["updated_at"] = _now()
+    return data
+
+
+def _acquire_process_lock(path: Path):
+    """同一登记表的跨进程锁（W3-MISC-21）：Web 进程与 CLI annotate 共用 <name>.lock。"""
+    lock_path = path.parent / (path.name + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(lock_path, "a+b")
+    try:
+        try:
+            import msvcrt
+        except ImportError:  # pragma: no cover - 非 Windows
+            msvcrt = None
+        if msvcrt is not None:
+            handle.seek(0, os.SEEK_END)
+            if handle.tell() == 0:
+                handle.write(b"\0")
+                handle.flush()
+            deadline = time.monotonic() + 60.0
+            while True:
+                try:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise InventoryDataError("登记表正被另一个进程写入，等待超时，请稍后重试")
+                    time.sleep(0.02)
+            return handle
+        import fcntl  # pragma: no cover - 非 Windows
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        return handle
+    except BaseException:
+        handle.close()
+        raise
+
+
+def _release_process_lock(handle) -> None:
+    try:
+        try:
+            import msvcrt
+        except ImportError:  # pragma: no cover - 非 Windows
+            msvcrt = None
+        if msvcrt is not None:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:  # pragma: no cover - 非 Windows
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    except OSError:
+        pass
+    finally:
+        handle.close()
+
+
+@contextmanager
+def _inventory_guard(path: Path):
+    """线程锁 + 跨进程文件锁；同线程嵌套调用只加一次文件锁（W3-MISC-21）。"""
+    with _inventory_lock(path):
+        depths = getattr(_INVENTORY_TLS, "depths", None)
+        if depths is None:
+            depths = {}
+            _INVENTORY_TLS.depths = depths
+        key = _inventory_lock_key(path)
+        if depths.get(key):
+            depths[key] += 1
+            try:
+                yield
+            finally:
+                depths[key] -= 1
+            return
+        handle = _acquire_process_lock(path)
+        depths[key] = 1
+        try:
+            yield
+        finally:
+            depths.pop(key, None)
+            _release_process_lock(handle)
 
 
 class LabInventory:
@@ -106,14 +199,14 @@ class LabInventory:
 
     def __init__(self, path: Optional[Path] = None):
         self.path = Path(path or DEFAULT_PATH)
-        with _inventory_lock(self.path):
+        with _inventory_guard(self.path):
             if not self.path.exists():
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                self._save_unlocked(dict(EMPTY_STORE, updated_at=_now()))
+                self._save_unlocked(_empty_store())
 
     # ---------------------------------------------------------------- 读写
     def load(self) -> Dict[str, Any]:
-        with _inventory_lock(self.path):
+        with _inventory_guard(self.path):
             return self._load_unlocked()
 
     def _load_unlocked(self) -> Dict[str, Any]:
@@ -121,7 +214,7 @@ class LabInventory:
             raw = self.path.read_text(encoding="utf-8")
         except FileNotFoundError:
             # 初始化后文件被外部删了：按空表读（下一次 upsert 会创建），不算损坏。
-            return dict(EMPTY_STORE, updated_at=_now())
+            return _empty_store()
         except OSError as exc:
             raise InventoryDataError(
                 f"登记表读取失败（{self.path.name}）：{type(exc).__name__}；"
@@ -149,10 +242,30 @@ class LabInventory:
                 f"登记表 {self.path.name} 的 items 不是列表（文件损坏）；"
                 "原文件未改动，请修复或恢复备份后再保存"
             )
+        # W3-MISC-17：只校验 items 是 list 不够——缺 name 的行会让 prompt_block KeyError。
+        for index, item in enumerate(data["items"]):
+            if not isinstance(item, dict):
+                raise InventoryDataError(
+                    f"登记表 {self.path.name} 的 items[{index}] 不是对象（文件损坏）；"
+                    "原文件未改动，请修复或恢复备份后再保存"
+                )
+            if not isinstance(item.get("name"), str) or not item["name"].strip():
+                raise InventoryDataError(
+                    f"登记表 {self.path.name} 的 items[{index}] 缺少有效 name（文件损坏）；"
+                    "原文件未改动，请修复或恢复备份后再保存"
+                )
+            aliases = item.get("aliases", [])
+            if aliases is not None and (
+                not isinstance(aliases, list) or any(not isinstance(alias, str) for alias in aliases)
+            ):
+                raise InventoryDataError(
+                    f"登记表 {self.path.name} 的 items[{index}].aliases 不是字符串列表（文件损坏）；"
+                    "原文件未改动，请修复或恢复备份后再保存"
+                )
         return data
 
     def save(self, data: Dict[str, Any]) -> None:
-        with _inventory_lock(self.path):
+        with _inventory_guard(self.path):
             self._save_unlocked(data)
 
     def _save_unlocked(self, data: Dict[str, Any]) -> None:
@@ -199,11 +312,16 @@ class LabInventory:
         risk_types: Optional[Iterable[str]] = None,
         annotated_by: str = "",
         notes: str = "",
+        clear_fields: Optional[Iterable[str]] = None,
     ) -> Dict[str, Any]:
         """按名字新增或更新一条登记。
 
-        同名（或别名互相包含）就更新，不新增重复条目——否则登记表会被同一个试剂
-        的多条记录淹没，相容性检查也会重复报警。
+        同名（或新给出的别名与已有名称/别名完全相同）就更新，不新增重复条目——
+        否则登记表会被同一个试剂的多条记录淹没，相容性检查也会重复报警。
+        注意：不做子串合并（「乙醇」与「无水乙醇」是两条），这是有意的（见 find）。
+
+        可选文本字段（container/storage/hazard/annotated_by/notes）传 "" 仍表示沿用旧值
+        （兼容 Web/API 的空表单）；要清空请把字段名放进 clear_fields（W3-MISC-18）。
         """
         name = (name or "").strip()
         if not name:
@@ -211,7 +329,14 @@ class LabInventory:
         if hazard_class not in HAZARD_CLASSES:
             raise ValueError(f"未知危害类别 {hazard_class}，可选：{'、'.join(HAZARD_CLASSES)}")
 
-        with _inventory_lock(self.path):
+        clear = {str(field) for field in (clear_fields or ())}
+        unknown_clear = clear - set(self._CLEARABLE_FIELDS)
+        if unknown_clear:
+            raise ValueError(
+                f"clear_fields 只能包含：{'、'.join(self._CLEARABLE_FIELDS)}；未知：{'、'.join(sorted(unknown_clear))}"
+            )
+
+        with _inventory_guard(self.path):
             data = self.load()
             alias_list = [a.strip() for a in (aliases or []) if a and a.strip()]
             item = None
@@ -239,25 +364,27 @@ class LabInventory:
                 "aliases": sorted(a for a in merged_aliases if a),
                 "hazard_class": hazard_class,
                 "state": state,
-                "container": container or (item or {}).get("container", ""),
-                "storage": storage or (item or {}).get("storage", ""),
-                "hazard": hazard or (item or {}).get("hazard", ""),
+                "container": "" if "container" in clear else (container or (item or {}).get("container", "")),
+                "storage": "" if "storage" in clear else (storage or (item or {}).get("storage", "")),
+                "hazard": "" if "hazard" in clear else (hazard or (item or {}).get("hazard", "")),
                 "risk_types": risk_list,
-                "annotated_by": annotated_by or (item or {}).get("annotated_by", ""),
+                "annotated_by": "" if "annotated_by" in clear else (annotated_by or (item or {}).get("annotated_by", "")),
                 "annotated_at": _now(),
-                "notes": notes or (item or {}).get("notes", ""),
+                "notes": "" if "notes" in clear else (notes or (item or {}).get("notes", "")),
                 "times_updated": int((item or {}).get("times_updated", 0)) + 1,
             }
             if item is None:
-                payload["item_id"] = f"item_{len(data['items']) + 1:03d}"
+                payload["item_id"] = self._next_item_id(data["items"])
                 data["items"].append(payload)
             else:
+                # W3-MISC-16：更新路径也要返回 item_id（新建/更新形状一致）；旧条目缺 id 时补一个。
+                payload["item_id"] = item.get("item_id") or self._next_item_id(data["items"])
                 item.update(payload)
             self.save(data)
             return payload
 
     def remove(self, name: str) -> bool:
-        with _inventory_lock(self.path):
+        with _inventory_guard(self.path):
             data = self.load()
             before = len(data["items"])
             data["items"] = [
@@ -270,6 +397,27 @@ class LabInventory:
             return True
 
     # ---------------------------------------------------------------- 检索
+    #: W3-MISC-18：只有这些可选文本字段能通过 clear_fields 显式清空。
+    _CLEARABLE_FIELDS = ("container", "storage", "hazard", "annotated_by", "notes")
+
+    @staticmethod
+    def _next_item_id(items: Iterable[Dict[str, Any]]) -> str:
+        """用已有序号最大值 +1（W3-MISC-16：len+1 在删除后会复用已有 item_id）。"""
+        used = set()
+        maximum = 0
+        for row in items:
+            if not isinstance(row, dict):
+                continue
+            value = str(row.get("item_id") or "")
+            if value:
+                used.add(value)
+            if value.startswith("item_") and value[5:].isdigit():
+                maximum = max(maximum, int(value[5:]))
+        number = maximum + 1
+        while f"item_{number:03d}" in used:
+            number += 1
+        return f"item_{number:03d}"
+
     def items(self) -> List[Dict[str, Any]]:
         return list(self.load().get("items") or [])
 
@@ -329,8 +477,12 @@ class LabInventory:
         return grouped
 
     # ---------------------------------------------------------------- 提示词
-    def prompt_block(self, limit: int = 12) -> str:
-        """渲染成提示词里的一小段。没有登记时返回空串（不占 token）。"""
+    def prompt_block(self, limit: int = 50) -> str:
+        """渲染成提示词里的一小段。没有登记时返回空串（不占 token）。
+
+        W3-MISC-20：默认上限 50（原 12 会把第 13 条起的新登记静默挡在提示词外）；
+        超过上限仍显式写「另有 N 条未列出」。
+        """
         items = self.items()
         if not items:
             return ""

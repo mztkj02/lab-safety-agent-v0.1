@@ -15,11 +15,14 @@
   且 change_log 里保留“为什么这么改”的证据。
 """
 
+import hashlib
 import json
 import os
 import re
+import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -41,13 +44,19 @@ ROLLBACK_BASELINE_WHITELIST = frozenset({"v0.9-rules-fast"})
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
-    """同目录唯一临时文件 + os.replace：读者只会看到旧内容或完整新内容。"""
+    """同目录唯一临时文件 + fsync + os.replace：读者只会看到旧内容或完整新内容。
+
+    r896 P2-12: mkstemp 生成的唯一名字不再依赖 pid/线程（同一线程递归写同
+    路径也不会撞名），并在 replace 前 fsync。
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(
-        f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp"
-    )
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    tmp = Path(tmp_name)
     try:
-        tmp.write_text(text, encoding="utf-8")
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.replace(tmp, path)
     finally:
         try:
@@ -57,13 +66,122 @@ def _atomic_write_text(path: Path, text: str) -> None:
             pass
 
 
+_EVOLUTION_TLS = threading.local()
+_EVOLUTION_PROCESS_LOCK_TIMEOUT_S = 10.0
+
+
+def _evolution_lock_path(project_root: Any) -> Path:
+    """System-temp lock file keyed by the resolved project root (multi-instance)."""
+    root = str(Path(project_root).resolve())
+    digest = hashlib.sha256(root.encode("utf-8", "surrogatepass")).hexdigest()[:24]
+    return Path(tempfile.gettempdir()) / f"labscope-evolution-{digest}.lock"
+
+
+def _acquire_evolution_process_lock(project_root: Any) -> int:
+    lock_path = _evolution_lock_path(project_root)
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    locked = False
+    try:
+        if os.name == "nt":
+            import msvcrt  # noqa: PLC0415 - Windows-only
+
+            try:
+                if os.fstat(fd).st_size == 0:
+                    os.write(fd, b"\0")
+            except OSError:
+                # Another process may have just written the byte and locked it.
+                # The retry loop below waits for that lock normally.
+                pass
+            deadline = time.monotonic() + _EVOLUTION_PROCESS_LOCK_TIMEOUT_S
+            while True:
+                try:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                    locked = True
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("self_evolution 正被另一个进程修改，请稍后重试")
+                    time.sleep(0.02)
+        else:
+            import fcntl  # noqa: PLC0415 - POSIX-only
+
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            locked = True
+        return fd
+    except BaseException:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        raise
+
+
+def _release_evolution_process_lock(fd: int) -> None:
+    try:
+        if os.name == "nt":
+            import msvcrt  # noqa: PLC0415
+
+            try:
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass
+        else:
+            import fcntl  # noqa: PLC0415
+
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+
+@contextmanager
+def _evolution_process_lock(project_root: Any):
+    """Cross-process file lock with same-thread reentrancy (nested @_locked calls)."""
+    depths = getattr(_EVOLUTION_TLS, "depths", None)
+    if depths is None:
+        depths = {}
+        _EVOLUTION_TLS.depths = depths
+    key = str(Path(project_root).resolve())
+    if depths.get(key):
+        depths[key] += 1
+        try:
+            yield
+        finally:
+            depths[key] -= 1
+        return
+    fd = _acquire_evolution_process_lock(project_root)
+    depths[key] = 1
+    try:
+        yield
+    finally:
+        depths.pop(key, None)
+        _release_evolution_process_lock(fd)
+
+
 def _locked(fn):
-    """公开写入口统一串行化（可重入：rollback → promote、undo → withdraw）。"""
+    """公开写入口统一串行化（线程 RLock + 跨进程文件锁；可重入）。
+
+    r896 P2-12: the thread RLock only protects one process.  The file lock is
+    keyed by the project root and only acquired by the outermost @_locked call
+    in this thread, so nested public calls (rollback→promote, undo→withdraw)
+    do not deadlock.
+    """
 
     @wraps(fn)
     def wrapper(*args, **kwargs):
+        project_root = args[0] if args else kwargs.get("project_root")
         with _EVOLUTION_LOCK:
-            return fn(*args, **kwargs)
+            if project_root is None:
+                return fn(*args, **kwargs)
+            with _evolution_process_lock(project_root):
+                return fn(*args, **kwargs)
 
     return wrapper
 
@@ -269,6 +387,18 @@ def record_review_case(
     """
     original = str(before.get("risk_type") or "")
     finding = before.get("finding") if isinstance(before.get("finding"), dict) else {}
+    # r896 FB-06: human_review_loop passes the raw events row (finding_json is a
+    # string, no parsed "finding" dict).  Parse it so confidence/status/path and
+    # the original finding are not silently lost from review cases.
+    if not finding:
+        raw_finding = before.get("finding_json")
+        if isinstance(raw_finding, str) and raw_finding.strip():
+            try:
+                parsed_finding = json.loads(raw_finding)
+            except (ValueError, TypeError):
+                parsed_finding = None
+            if isinstance(parsed_finding, dict):
+                finding = parsed_finding
     if action == "reject":
         corrected = "normal"
         corrected_types = ["normal"]
@@ -300,11 +430,11 @@ def record_review_case(
         "case_id": case_id,
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "report_sample_id": before.get("sample_id") or "",
-        "input_path": finding.get("input_path") or "",
+        "input_path": finding.get("input_path") or before.get("input_path") or "",
         "strategy_version": finding.get("strategy_version") or strategy_version,
         "original_risk_type": original,
-        "original_severity": finding.get("severity", before.get("severity")),
-        "original_status": finding.get("status"),
+        "original_severity": finding.get("severity") or before.get("severity"),
+        "original_status": finding.get("status") or before.get("status"),
         "original_confidence": finding.get("confidence"),
         "correct_risk_type": corrected,
         "correct_risk_types": corrected_types,
@@ -426,6 +556,9 @@ def withdraw_feedback_drafts(
     return changed
 
 
+# r896 FB-08: the aggregate undo entry must hold the same RLock across BOTH
+# withdrawal steps; otherwise a promote can interleave after cases are withdrawn.
+@_locked
 def withdraw_review_feedback(
     project_root: Path, *, review_id: str, reviewer: str = "", note: str = "",
     undo_review_id: str = "",
@@ -573,6 +706,115 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
 # ---------------------------------------------------------------- 进化 Agent
 
 
+_RULE_SEVERITIES = frozenset({"low", "medium", "high"})
+_RULE_ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")
+
+
+def _rule_text_field(rule: Dict[str, Any], name: str, limit: int, *, required: bool) -> Optional[str]:
+    value = rule.get(name)
+    if value is None:
+        return None if required else ""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if len(value) > limit or (required and not value):
+        return None
+    return value
+
+
+def _rule_string_list(rule: Dict[str, Any], name: str, *, max_items: int,
+                      item_limit: int, required_nonempty: bool = False) -> Optional[List[str]]:
+    if name not in rule or rule.get(name) is None:
+        return None if required_nonempty else []
+    value = rule.get(name)
+    if not isinstance(value, list) or len(value) > max_items:
+        return None
+    out = []
+    for item in value:
+        if not isinstance(item, str):
+            return None
+        text = item.strip()
+        if not text or len(text) > item_limit:
+            return None
+        out.append(text)
+    if required_nonempty and not out:
+        return None
+    return out
+
+
+def _rule_mergeable(rule: Any) -> bool:
+    """Defense-in-depth type guard before anything enters the rule library.
+
+    r896 FB-11: SafetyRuleRetriever calls ``kw.lower()`` for every keyword and
+    alias, so a non-string item would crash analysis.  This guard is also
+    applied to hand-written/older proposed_rules that predate the strict LLM schema.
+    """
+    if not isinstance(rule, dict):
+        return False
+    rid = rule.get("rule_id")
+    risk = rule.get("risk_type")
+    if not isinstance(rid, str) or not rid.strip():
+        return False
+    if not isinstance(risk, str) or not risk.strip():
+        return False
+    for name in ("keywords", "aliases", "typical_false_positives"):
+        if name in rule and rule.get(name) is not None:
+            value = rule.get(name)
+            if not isinstance(value, list):
+                return False
+            if any(not isinstance(x, str) or not x.strip() for x in value):
+                return False
+    for name in ("title", "description", "scope", "recommendation", "source", "source_note"):
+        if name in rule and rule.get(name) is not None and not isinstance(rule.get(name), str):
+            return False
+    severity = rule.get("default_severity")
+    if severity is not None and severity not in _RULE_SEVERITIES:
+        return False
+    return True
+
+
+def _clean_llm_rule(rule: Any, valid_types: set) -> Optional[Dict[str, Any]]:
+    """Strict schema for ``EvolutionAgent._propose_with_llm`` output (r896 FB-11)."""
+    if not _rule_mergeable(rule):
+        return None
+    rid = str(rule.get("rule_id") or "").strip()
+    risk = str(rule.get("risk_type") or "").strip()
+    if not _RULE_ID_RE.fullmatch(rid) or risk not in valid_types:
+        return None
+    severity = rule.get("default_severity")
+    if severity not in _RULE_SEVERITIES:
+        return None
+    title = _rule_text_field(rule, "title", 200, required=True)
+    description = _rule_text_field(rule, "description", 2000, required=True)
+    recommendation = _rule_text_field(rule, "recommendation", 2000, required=True)
+    source = _rule_text_field(rule, "source", 500, required=True)
+    scope = _rule_text_field(rule, "scope", 1000, required=False)
+    source_note = _rule_text_field(rule, "source_note", 500, required=False)
+    keywords = _rule_string_list(rule, "keywords", max_items=40, item_limit=100,
+                                 required_nonempty=True)
+    aliases = _rule_string_list(rule, "aliases", max_items=40, item_limit=100)
+    false_positives = _rule_string_list(rule, "typical_false_positives", max_items=30,
+                                        item_limit=200)
+    if (title is None or description is None or recommendation is None or source is None
+            or scope is None or source_note is None or keywords is None
+            or aliases is None or false_positives is None):
+        return None
+    cleaned: Dict[str, Any] = {
+        "rule_id": rid, "risk_type": risk, "title": title, "description": description,
+        "keywords": keywords, "default_severity": severity,
+        "recommendation": recommendation, "source": source,
+    }
+    if scope:
+        cleaned["scope"] = scope
+    if source_note:
+        cleaned["source_note"] = source_note
+    if aliases:
+        cleaned["aliases"] = aliases
+    if false_positives:
+        cleaned["typical_false_positives"] = false_positives
+    return cleaned
+
+
 class EvolutionAgent:
     """策略进化 Agent：根据纠错案例提出具体的提示词 / 规则修改方案。"""
 
@@ -610,10 +852,15 @@ class EvolutionAgent:
             return None
 
         valid_types = set(self.strategy.get("risk_types", []))
-        rules = [
-            r for r in (data.get("proposed_rules") or [])
-            if isinstance(r, dict) and r.get("risk_type") in valid_types
-        ]
+        rules: List[Dict[str, Any]] = []
+        seen_ids: set[str] = set()
+        raw_rules = data.get("proposed_rules")
+        for item in (raw_rules if isinstance(raw_rules, list) else []):
+            cleaned = _clean_llm_rule(item, valid_types)
+            if cleaned is None or cleaned["rule_id"] in seen_ids:
+                continue
+            seen_ids.add(cleaned["rule_id"])
+            rules.append(cleaned)
         return {
             "diagnosis": str(data.get("diagnosis") or ""),
             "risk_type_notes": {
@@ -1242,6 +1489,8 @@ def _merge_rules_into_library(project_root: Path, new_rules: List[Dict[str, Any]
     known_ids = {r.get("rule_id") for r in existing}
     applied = []
     for rule in new_rules:
+        if not _rule_mergeable(rule):
+            continue
         rid = rule.get("rule_id")
         if not rid or rid in known_ids:
             continue

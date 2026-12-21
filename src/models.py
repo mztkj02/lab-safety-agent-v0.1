@@ -171,7 +171,12 @@ class AnalysisReport:
             "effective": sum(1 for f in self.findings if f.status in EFFECTIVE_STATUSES),
             "by_status": by_status,
             "by_severity": by_severity,
-            "high_risk": sum(1 for f in self.findings if f.severity == "high"),
+            "high_risk": sum(
+                1 for f in self.findings
+                if f.severity == "high"
+                and f.status not in {"rejected", "resolved", "simulated"}
+                and f.risk_type != "analysis_failed"
+            ),
             "needs_human_review": sum(1 for f in self.findings if f.needs_human_review),
             "conflict_count": len(self.conflicts),
             "analysis_failed": self.failed,

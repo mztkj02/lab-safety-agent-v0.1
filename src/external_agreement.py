@@ -475,6 +475,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     models = [m.strip() for m in args.models.split(",") if m.strip()]
+    if not models:
+        parser.error("--models 至少需要 1 个非空模型名")
+    if len(set(models)) != len(models):
+        parser.error("--models 不能包含重复模型名")
+    if args.limit < 0:
+        parser.error("--limit 必须 >= 0（0 表示全部）")
+    if args.concurrency < 1:
+        parser.error("--concurrency 必须 >= 1")
     records = load_external_records(limit=args.limit)
     if not records:
         print("没有可用的外部图片")
@@ -525,7 +533,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         distributions[model] = {}
         for mode in MODES:
             dist: Dict[str, int] = {}
-            for label in preds[model][mode].values():
+            # 只用主指标同一批 complete-case ids；不能用该模型本条件全部成功预测，
+            # 否则分布表各行分母不同、与 n_images 对不上。
+            for key in ids:
+                label = preds[model][mode][key]
                 dist[label] = dist.get(label, 0) + 1
             distributions[model][mode] = dist
 

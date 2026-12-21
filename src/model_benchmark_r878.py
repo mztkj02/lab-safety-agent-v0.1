@@ -25,6 +25,9 @@ import math
 import os
 import statistics
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,6 +45,31 @@ N_TOTAL = 56
 DEFAULT_N = 16          # 默认建议张数（成本可控，又比 8 张稳）
 MAX_WORKERS_UI = 16     # UI/CLI 允许的最大并发
 IOU_THRESHOLD = 0.5
+
+
+class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """r896 MB-03：拒绝跨 scheme/host 的重定向，绝不让 Authorization 跟着 302 走。
+
+    Python 默认 HTTPRedirectHandler 会在 cross-host redirect 后保留
+    Authorization/Bearer 头（r883 P2-11 已实测）。benchmark 的 API key 不该被
+    代理 / 网关 / SSO 的 302 带到另一个 host。
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old = urllib.parse.urlsplit(req.full_url)
+        new = urllib.parse.urlsplit(newurl)
+        if (old.scheme.lower(), old.netloc.lower()) != (new.scheme.lower(), new.netloc.lower()):
+            raise urllib.error.HTTPError(
+                req.full_url, code, "blocked cross-origin redirect", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _build_benchmark_opener(*, use_proxy: bool):
+    handlers = [_SameOriginRedirectHandler()]
+    if not use_proxy:
+        # 默认不走系统代理（国内端点直连更稳；要走代理传 use_proxy=True）
+        handlers.insert(0, urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener(*handlers)
 
 # 逐字沿用 r865 PROTOCOL.md §1 的统一 prompt（container-only tight），只换图。
 BBOX_PROMPT = """你是实验室图像容器标注员。只输出 JSON，不要解释。
@@ -132,11 +160,19 @@ def _balanced_objects(text: str) -> List[str]:
 
 
 def extract_json(text: str) -> Optional[dict]:
-    """容错解析：先整体 json，再逐个 {...} 尝试。解析不出返回 None。"""
+    """容错解析：整体 json 不行时，从后往前试顶层 {...}（最后出现的才像最终答案）。"""
     if not text:
         return None
     raw = text.strip()
-    for candidate in [raw] + _balanced_objects(raw):
+    try:
+        obj = json.loads(raw)
+        if isinstance(obj, dict):
+            return obj
+        if isinstance(obj, list):
+            return {"boxes": obj}
+    except Exception:  # noqa: BLE001 - 整段带解释文本，改试顶层对象
+        pass
+    for candidate in reversed(_balanced_objects(raw)):
         try:
             obj = json.loads(candidate)
         except Exception:  # noqa: BLE001 - 任意解析失败都往下试
@@ -160,6 +196,8 @@ def detect_coordinate_scale(coords: Sequence[float], width: int, height: int) ->
     if not vals:
         return "empty"
     mx = max(vals)
+    xmax = max(vals[0::2], default=0.0)
+    ymax = max(vals[1::2], default=0.0)
     longest = max(int(width), int(height), 1)
     if mx <= 1.5:
         return "norm_0_1"
@@ -171,7 +209,10 @@ def detect_coordinate_scale(coords: Sequence[float], width: int, height: int) ->
         if mx <= 1000.0 and mx / longest >= 1.15:
             return "norm_0_1000"
         return "out_of_range"
-    if 900.0 <= mx <= 1000.0 and longest > 1000:
+    # r896 MB-01：仅凭 mx 在 900–1000 不能判 0–1000（1920×1080 图里的像素框
+    # [950,100,990,200] 最大 x=990 但 y=200）。必须两个轴的框都铺到 900+ 才当作
+    # 归一化满版框；否则保持 pixel（prompt 协议要的是像素坐标）。
+    if 900.0 <= mx <= 1000.0 and longest > 1000 and xmax >= 900.0 and ymax >= 900.0:
         return "norm_0_1000"
     return "pixel"
 
@@ -508,7 +549,8 @@ def estimate_cost(n_images: int = N_TOTAL, model: Optional[str] = None,
                   usd_per_mtok_in: Optional[float] = None,
                   usd_per_mtok_out: Optional[float] = None,
                   safety: float = 1.5,
-                  target_fps: float = 1.0) -> Dict[str, Any]:
+                  target_fps: float = 1.0,
+                  tokens_measured: bool = False) -> Dict[str, Any]:
     """静态估算：token + 费用区间 + 耗时（按 workers）。价格一律「以实际计费为准」。
 
     avg_latency_s 为空时用经验值（VLM 单图 4–8s）给耗时区间。
@@ -518,6 +560,18 @@ def estimate_cost(n_images: int = N_TOTAL, model: Optional[str] = None,
     price = _model_price(model)
     p_in = usd_per_mtok_in if usd_per_mtok_in is not None else price.get("in")
     p_out = usd_per_mtok_out if usd_per_mtok_out is not None else price.get("out")
+    # r896 MB-07：跑完拿到实测 token 时，钱必须和 cost_tracker 台账用同一份
+    # configs/model_prices_r885.json 的 token 单价（deepseek PRICE_TABLE 只有每图经验价）。
+    if tokens_measured and p_in is None and p_out is None and model:
+        try:
+            import cost_tracker_r885 as _ct
+            _row = _ct._resolve_price(str(model), _ct.load_price_table())
+            _ti, _to = _row.get("input_usd_per_1m"), _row.get("output_usd_per_1m")
+            if (isinstance(_ti, (int, float)) and not isinstance(_ti, bool)
+                    and isinstance(_to, (int, float)) and not isinstance(_to, bool)):
+                p_in, p_out = float(_ti), float(_to)
+        except Exception:  # noqa: BLE001 - 取不到台账价时保留原经验估算
+            pass
     out_lo, out_hi = (int(out_tokens_range[0]), int(out_tokens_range[1]))
     in_total = n * int(in_tokens_per_image)
     tokens = {
@@ -539,6 +593,7 @@ def estimate_cost(n_images: int = N_TOTAL, model: Optional[str] = None,
                      "usd_per_image_range": [round(lo / n, 6) if n else 0.0,
                                              round(hi / n, 6) if n else 0.0],
                      "basis": (f"in ${p_in}/Mtok, out ${p_out}/Mtok"
+                               + ("（按实测 token）" if tokens_measured else "")
                                + ("（免费模型，钞票成本 0，只占配额）" if p_in == 0 and p_out == 0 else "")),
                      "note": price.get("note", "以实际计费为准")})
     elif price.get("usd_per_image") is not None:
@@ -760,12 +815,9 @@ def build_llm_call(model: Optional[str] = None, base_url: Optional[str] = None,
         out: Dict[str, Any] = {"text": "", "usage": None, "latency_s": None,
                                "model": model, "error": None}
         try:
-            if use_proxy:
-                resp_ctx = urllib.request.urlopen(req, timeout=timeout)
-            else:
-                # 默认不走系统代理（国内端点直连更稳；要走代理传 use_proxy=True）
-                resp_ctx = urllib.request.build_opener(
-                    urllib.request.ProxyHandler({})).open(req, timeout=timeout)
+            # r896 MB-03：无论是否 use_proxy，都经同源 redirect 校验（默认 opener
+            # 的 HTTPRedirectHandler 会保留 Authorization）。
+            resp_ctx = _build_benchmark_opener(use_proxy=use_proxy).open(req, timeout=timeout)
             with resp_ctx as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             out["text"] = (((data.get("choices") or [{}])[0].get("message") or {})
@@ -823,6 +875,13 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
                       "is_subset": len(images) < N_TOTAL,
                       "subset_note": f"调用方给了 {len(images)} 张"}
     if gt is not None:
+        gt = list(gt)
+        if len(gt) != len(images):
+            # r896 MB-11：zip 会静默取短，把多出的图丢掉还报 n_images=更小。
+            raise ValueError(
+                f"gt 数量（{len(gt)}）必须与 images 数量（{len(images)}）一致；"
+                "否则会在不报错的情况下截断样本。"
+            )
         images = [dict(it, gt_container=(g.get("gt_container")
                                         if isinstance(g, dict) else []) or
                        it.get("gt_container", []))
@@ -853,9 +912,16 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
                 resp = llm_call(img, prompt) or {}
             except Exception as err:  # noqa: BLE001 - 单张失败不炸整轮
                 resp = {"text": "", "error": f"{type(err).__name__}: {err}", "latency_s": None}
-            wall = time.perf_counter() - t0
+        wall = time.perf_counter() - t0
         lat = resp.get("latency_s")
-        lat = float(lat) if lat is not None else wall
+        if lat is not None:
+            try:
+                lat = float(lat)
+            except (TypeError, ValueError):
+                # r896 MB-10：一个脏 latency 字段不能把整轮评测/已花钱的结果弄丢。
+                lat = wall
+        else:
+            lat = wall
         width = int(it.get("width") or 0)
         height = int(it.get("height") or 0)
         if not width or not height:
@@ -876,8 +942,9 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
             "usage": usage if isinstance(usage, dict) else None,
             "boxes": parsed["boxes"],
             "scale": parsed["scale"],
-            "parse_ok": bool(parsed["ok"] and parsed["boxes"]),
-            "parse_error": parsed["raw_error"] if not parsed["boxes"] else None,
+            # r896 MB-02：空 boxes 是合法的“这张图没容器”，不是解析失败。
+            "parse_ok": bool(parsed["ok"]),
+            "parse_error": parsed["raw_error"] if not parsed["ok"] else None,
             "n_pred": len(parsed["boxes"]),
             "gt_container": it.get("gt_container", []),
             "budget_blocked": bool(blocked) or
@@ -902,8 +969,13 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
 
     ok = [r for r in results if r and not r.get("error")]
     latencies = [r["latency_s"] for r in ok if r.get("latency_s") is not None]
-    # 失败请求也记延迟（它们同样占时间），但只用于「耗时」统计
-    all_latencies = [r["latency_s"] for r in results if r.get("latency_s") is not None]
+    # 失败请求也占时间：它们进入 all_requests，也进入并发/滞后/吞吐的容量口径。
+    # r896 MB-08：旧版只用成功 latencies 做推荐，超时/失败越多反而推荐越乐观。
+    all_latencies = [r["latency_s"] for r in results
+                     if r.get("latency_s") is not None and not r.get("budget_blocked")]
+    capacity_latencies = list(all_latencies)
+    capacity_failures = sum(1 for r in results
+                            if r.get("error") and not r.get("budget_blocked"))
     parse_ok = [r for r in ok if r.get("parse_ok")]
     records = [{"gt": r.get("gt_container", []),
                 "preds": [{"xyxy": b["xyxy"], "conf": b["confidence"], "cls": 0}
@@ -924,9 +996,11 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
 
     tk_in = tk_out = 0
     n_with_usage = 0
-    for r in ok:
+    # r896 MB-04：错误响应也可能已经计费并带回 usage；token/钱统计按收到 usage
+    # 的全部结果累加，ok 列表只用于成功率 / 成功率相关统计。
+    for r in results:
         u = r.get("usage") or {}
-        if not u:
+        if not isinstance(u, dict) or not u:
             continue
         n_with_usage += 1
         tk_in += int(u.get("prompt_tokens") or u.get("input_tokens") or 0)
@@ -938,21 +1012,23 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         "n_images": total,
         "per_image_tokens": (round((tk_in + tk_out) / n_with_usage, 1)
                              if n_with_usage else (round((tk_in + tk_out) / total, 1) if total else None)),
-        "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准",
+        "note": "token 按所有带回 usage 的结果累计（含 error 响应）；provider 没回 usage 时为 0，实际以账单为准",
     }
 
     lat_stats = latency_stats(latencies)
-    conc = recommend_concurrency(latencies, target_fps=target_fps,
+    capacity_stats = latency_stats(capacity_latencies)
+    conc = recommend_concurrency(capacity_latencies, target_fps=target_fps,
                                  safety=safety, max_workers=max_workers)
-    lag = alert_lag(latencies, workers=w, target_fps=target_fps)
-    pfs = per_frame_seconds(latencies, workers=w)
-    fps_at_w = processing_fps(latencies, workers=w)
+    lag = alert_lag(capacity_latencies, workers=w, target_fps=target_fps)
+    pfs = per_frame_seconds(capacity_latencies, workers=w)
+    fps_at_w = processing_fps(capacity_latencies, workers=w)
     cost = estimate_cost(n_images=total, model=model_name, workers=w,
                          avg_latency_s=lat_stats["mean_s"],
                          in_tokens_per_image=int(tk_in / n_with_usage) if n_with_usage else 1000,
                          out_tokens_range=((max(1, int(tk_out / n_with_usage) - 100)),
                                            int(tk_out / n_with_usage) + 100) if n_with_usage else (500, 1000),
-                         safety=safety, target_fps=target_fps)
+                         safety=safety, target_fps=target_fps,
+                         tokens_measured=bool(n_with_usage))
 
     p50_lag = lag.get("p50_s")
     p95_lag = lag.get("p95_s")
@@ -978,6 +1054,16 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         "accuracy": acc,
         "latency": {**lat_stats, "all_requests": latency_stats(all_latencies),
                     "unit": "秒/次（单图单请求）"},
+        "capacity_latency_source": "all_attempts",
+        "capacity_advice": {
+            "latency_source": "all_attempts",
+            "failed_requests": capacity_failures,
+            "mean_s": capacity_stats["mean_s"],
+            "warning": (
+                f"本次有 {capacity_failures} 个失败/超时请求；并发、滞后与吞吐建议已按全部尝试的耗时计算"
+                if capacity_failures else ""
+            ),
+        },
         "tokens": tokens,
         "wall_s": round(wall_s, 2),
         "wall_human": _human_s(wall_s),
@@ -1029,19 +1115,60 @@ def run_with_pilot(llm_call: Callable[[str, str], Dict[str, Any]],
                    safety: float = 1.5, model_name: str = "",
                    on_progress: Optional[Callable[[int, int, Dict[str, Any]], None]] = None,
                    max_workers: int = MAX_WORKERS_UI,
-                   root: Path = ROOT) -> Dict[str, Any]:
-    """先用 1 张 pilot 量单张延迟/token（校准预估），再跑全量 n 张。"""
+                   root: Path = ROOT,
+                   before_full: Optional[Callable[[Dict[str, Any]], Any]] = None) -> Dict[str, Any]:
+    """先用 1 张 pilot 量单张延迟/token（校准预估），再跑全量 n 张。
+
+    r896：pilot 的响应会被全量复用（同一张图不重复调模型）；``before_full(pre_est)``
+    在花全量钱之前收到基于 pilot 的 ``pre_run_estimate``，返回 False 可只停在 pilot。
+    """
     bench = load_bench(n_images=n_images, root=root)
     items = bench["items"]
     pilot_n = max(1, min(int(pilot_images), len(items)))
-    pilot = run_model_benchmark(llm_call, images=items[:pilot_n], n_images=pilot_n,
+    raw_llm_call = llm_call
+    pilot_cache: Dict[Tuple[str, str], Dict[str, Any]] = {}
+
+    def _capture(image_path: str, prompt: str) -> Dict[str, Any]:
+        resp = raw_llm_call(image_path, prompt)
+        pilot_cache[(str(image_path), prompt)] = resp
+        return resp
+
+    pilot = run_model_benchmark(_capture, images=items[:pilot_n], n_images=pilot_n,
                                workers=1, model_name=model_name, target_fps=target_fps,
                                safety=safety, max_workers=max_workers, root=root)
     pilot_avg = (pilot.get("latency") or {}).get("mean_s")
     rest = items[pilot_n:]
+    pre_est = None
+    if pilot_avg is not None:
+        pre_est = estimate_cost(
+            n_images=len(items), model=model_name or "injected_llm",
+            workers=max(1, int(workers)), avg_latency_s=pilot_avg, safety=safety)
     full = None
     if rest:
-        full = run_model_benchmark(llm_call, images=items, n_images=len(items),
+        if callable(before_full):
+            try:
+                proceed = before_full(pre_est or {})
+            except Exception:
+                # 回调失败时不要悄悄替用户花钱；按“不确认”处理并让调用方看到异常。
+                raise
+            if proceed is False:
+                result = pilot
+                result["pilot"] = {
+                    "n": pilot_n, "avg_latency_s": pilot_avg,
+                    "tokens": pilot.get("tokens"),
+                    "cost_estimate_at_pilot": (
+                        (pilot.get("cost_estimate") or {}).get("cost") if pilot else None),
+                }
+                result["pre_run_estimate"] = pre_est
+                result["stopped_before_full"] = True
+                return result
+
+        def _reuse_pilot(image_path: str, prompt: str) -> Dict[str, Any]:
+            # r896 MB-05：pilot 已付过钱的响应直接复用，而不是在全量里再调一次。
+            cached = pilot_cache.get((str(image_path), prompt))
+            return cached if cached is not None else raw_llm_call(image_path, prompt)
+
+        full = run_model_benchmark(_reuse_pilot, images=items, n_images=len(items),
                                    workers=workers, model_name=model_name,
                                    target_fps=target_fps, safety=safety,
                                    max_workers=max_workers, on_progress=on_progress,
@@ -1056,11 +1183,9 @@ def run_with_pilot(llm_call: Callable[[str, str], Dict[str, Any]],
         }
     else:
         result = pilot
-    if pilot_avg:
+    if pilot_avg is not None:
         result.setdefault("cost_estimate", {})["pilot_calibrated_avg_latency_s"] = pilot_avg
-        result["pre_run_estimate"] = estimate_cost(
-            n_images=len(items), model=model_name or "injected_llm",
-            workers=max(1, workers), avg_latency_s=pilot_avg, safety=safety)
+        result["pre_run_estimate"] = pre_est
     return result
 
 

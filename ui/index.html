@@ -97,7 +97,7 @@
   .brandname{font-size:23px;line-height:1.17;letter-spacing:-.8px;font-weight:730;color:#102d36}
   .brandname span{display:block;font-weight:500;letter-spacing:.6px;font-size:11px;color:var(--muted);margin-top:4px}
   .tabs{padding:0 14px;display:flex;flex-direction:column;flex:1;gap:4px}
-  .group-title{font-size:12px;color:#7a899b;padding:23px 14px 6px;font-weight:500;letter-spacing:.4px}
+  .group-title{font-size:12px;color:#5f7185;padding:23px 14px 6px;font-weight:500;letter-spacing:.4px}
   .tab{position:relative;min-height:44px;flex:none;width:100%;padding:0 14px;justify-content:flex-start;gap:13px;
     border-radius:9px;color:#45576b;font-size:14px;letter-spacing:.1px}
   .tab:hover{background:#f4f7f9}
@@ -217,7 +217,7 @@
   #demoNotice button{margin-left:auto;color:var(--blue);font-size:12.5px;gap:2px}
   #demoNotice button .ico{height:14px;width:14px}
   .result-links{justify-content:flex-end}
-  footer{display:flex;align-items:center;justify-content:center;gap:6px;padding:20px 0;color:#6b7e90;font-size:12px;text-align:center}
+  footer{display:flex;align-items:center;justify-content:center;gap:6px;padding:20px 0;color:#55697a;font-size:12px;text-align:center}
   footer .ico{width:15px;height:15px}
 
   .field{margin:17px 0}
@@ -225,7 +225,9 @@
   input:not([type=checkbox]),select,textarea{width:100%;min-width:0;max-width:100%;padding:9px 12px;border:1px solid #d8e2e9;
     border-radius:8px;background:white;outline:none;color:var(--text);transition:border-color .15s,box-shadow .15s}
   input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #00857416}
-  ::placeholder{color:#8593a5}
+  ::placeholder{color:#68788a}
+  .skip-link{position:absolute;left:8px;top:-64px;z-index:100;padding:8px 12px;border-radius:8px;background:#fff;color:#0b5f59;font-weight:700;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+  .skip-link:focus{top:8px}
   textarea{min-height:88px;resize:vertical}
   .row{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin-top:16px}
   .row>div,.risk,.trace>div{min-width:0}
@@ -859,6 +861,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
 </style>
 </head>
 <body data-page="result">
+<a class="skip-link" href="#mainContent">跳到主要内容</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
   <symbol id="ic-scan" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18M7 8h10M7 16h10"/></symbol>
   <symbol id="ic-route" viewBox="0 0 24 24"><path d="M8 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM21 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8 5h8.5a3.5 3.5 0 1 1 0 7h-9a3.5 3.5 0 1 0 0 7H16"/></symbol>
@@ -901,21 +904,21 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
     <button id="closeNav" class="icon-only" aria-label="关闭导航"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button>
   </div>
   <div class="tabs" role="tablist" aria-label="功能页面" aria-orientation="vertical">
-    <div class="group-title">分析工作台</div>
+    <div class="group-title" role="presentation">分析工作台</div>
     <button class="tab active" aria-label="场景分析" title="场景分析" role="tab" aria-selected="true" aria-controls="panel-result" id="tab-result" data-panel="result" tabindex="0"><svg aria-hidden="true" class="ico"><use href="#ic-scan"/></svg><span>场景分析</span></button>
     <button class="tab" aria-label="分析过程" title="分析过程" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg><span>分析过程</span></button>
     <button class="tab" aria-label="监控流" title="监控流" role="tab" aria-selected="false" aria-controls="panel-stream" id="tab-stream" data-panel="stream" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg><span>监控流</span></button>
     <button class="tab" aria-label="分析报告" title="分析报告" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report" data-panel="report" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg><span>分析报告</span></button>
     <button class="tab" aria-label="分析记录" title="我的分析记录" role="tab" aria-selected="false" aria-controls="panel-records" id="tab-records" data-panel="records" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-history"/></svg><span>分析记录</span></button>
-    <div class="group-title">安全管理</div>
+    <div class="group-title" role="presentation">安全管理</div>
     <button class="tab" aria-label="事件复核" title="事件复核" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-panel="events" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg><span>事件复核</span><span class="count" id="eventPill" hidden></span></button>
     <button class="tab" aria-label="试剂登记" title="试剂登记" role="tab" aria-selected="false" aria-controls="panel-inventory" id="tab-inventory" data-panel="inventory" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-flask"/></svg><span>试剂登记</span></button>
-    <div class="group-title">模型优化</div>
+    <div class="group-title" role="presentation">模型优化</div>
     <button class="tab" aria-label="模型评测" title="模型评测" role="tab" aria-selected="false" aria-controls="panel-benchmark" id="tab-benchmark" data-panel="benchmark" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg><span>模型评测</span></button>
     <button class="tab" aria-label="框选纠错" title="框选纠错" role="tab" aria-selected="false" aria-controls="panel-bbox" id="tab-bbox" data-panel="bbox" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-bbox"/></svg><span>框选纠错</span></button>
     <button class="tab" aria-label="纠错反馈" title="纠错反馈" role="tab" aria-selected="false" aria-controls="panel-feedback" id="tab-feedback" data-panel="feedback" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-feedback"/></svg><span>纠错反馈</span></button>
     <button class="tab" aria-label="策略版本" title="策略版本" role="tab" aria-selected="false" aria-controls="panel-versions" id="tab-versions" data-panel="versions" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-versions"/></svg><span>策略版本</span></button>
-    <div class="nav-bottom"><button class="tab" aria-label="模型设置" title="模型设置" role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-panel="settings" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-settings"/></svg><span>模型设置</span></button></div>
+    <div class="nav-bottom" role="presentation"><button class="tab" aria-label="模型设置" title="模型设置" role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-panel="settings" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-settings"/></svg><span>模型设置</span></button></div>
   </div>
   <div class="connection">
     <span class="connection-icon"><svg aria-hidden="true" class="ico"><use href="#ic-server"/></svg></span>
@@ -936,7 +939,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <button type="button" id="help" class="text-btn" aria-label="使用帮助"><svg aria-hidden="true" class="ico"><use href="#ic-help"/></svg><span>使用帮助</span></button>
     </div>
   </header>
-  <main>
+  <main id="mainContent" tabindex="-1">
     <div class="page-head">
       <div><h1 id="pageTitle">场景分析</h1><p id="pageSub">上传图片或视频，查看风险证据和处理建议。</p></div>
       <button class="ghost" id="latestBtn"><svg aria-hidden="true" class="ico"><use href="#ic-history"/></svg><span>最近分析</span></button>
@@ -1033,6 +1036,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
             </div>
             <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,.mp4,.mov,.avi,.mkv,.webm" aria-label="选择图片或视频文件" hidden>
             <span id="dzHint" aria-live="polite" class="visually-hidden">未选择文件</span>
+            <p class="hint" id="uploadRouteHint" aria-live="polite" style="margin:8px 0 0;">素材处理：正在检测当前模型…</p>
             <div id="preview"></div>
             <div id="fileBar" hidden>
               <span id="fileName"></span>
@@ -1056,6 +1060,11 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
               <svg aria-hidden="true" class="ico"><use href="#ic-down"/></svg>
             </div>
           </div>
+          <div class="field" id="analysisTemplateField" style="margin-top:10px;">
+            <label for="analysisTemplate">本次分析使用的提示词模板</label>
+            <select id="analysisTemplate" aria-describedby="analysisTemplateHint"><option value="">策略默认（不传 template_id）</option></select>
+            <p class="hint" id="analysisTemplateHint">默认使用 configs/strategy_current.json 的原策略；只列出 task=risk 的风险盲评模板（bbox 容器框模板已排除，避免误选）。选中后会替换本次分析的 perception/baseline 提示词，可能改变识别与风险结果。</p>
+          </div>
           <div class="high-risk-field" style="margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line,#d9e5e4);border-radius:12px;background:#f5fbfa;">
             <label class="switch" for="highRiskExperiment" style="display:flex;align-items:center;gap:8px;font-weight:700;">
               <input type="checkbox" id="highRiskExperiment" aria-describedby="highRiskHint" checked />
@@ -1064,6 +1073,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
             <p class="hint" id="highRiskHint" style="margin:6px 0 0;">默认按高危管理：才要求PPE全套（手套+护目镜+实验服），未全套会计入 ppe_missing。只有你主动取消勾选，才会触发 PPE缺失豁免（把 PPE 缺失从结果 findings 中移出）；被豁免的条数会在结果摘要与报告里显眼提示并保留明细，不再静默。是否高危由你填写，系统不会仅凭图像自动判高危。</p>
           </div>
           <button class="primary" id="runBtn"><svg aria-hidden="true" class="ico"><use href="#ic-play"/></svg> 运行分析</button>
+          <button class="ghost" id="runCancel" type="button" hidden>取消等待</button>
           <details class="camera-session" id="cameraSessionBox" style="margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;">
             <summary style="font-weight:600;cursor:pointer;"><span id="cameraIdSummary">默认：每次上传独立（不共享防抖）</span></summary>
             <div class="field" style="margin:8px 0 4px;">
@@ -1146,7 +1156,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
             <span class="ai-guide-kicker">识别 + 风险分析 · 强烈建议</span>
             <h2 id="aiGuideTitle">接入带视觉识图能力的大模型，准确率会高很多</h2>
             <p class="ai-guide-lead">强烈建议接入带视觉识图能力的大模型（如 <b>Kimi K3.1 Pro</b>、<b>CommandCode DeepSeek V4.1 Flash</b>），走项目逻辑链路做识别与风险分析；<b>不接外接模型、只靠内置 YOLO 容易出错</b>（漏检 / 误报 / 域差，自训 YOLO11n 的 pilot15 容器 AP50 仅约 0.22）。</p>
-      <p class="ai-guide-evidence">探索性 / 非验收：含 Kimi 融合 pilot15 容器 AP50 84.51%（TP 63/71，in-sample）；56 张 GT v2 852 框 0.3984（旧 GT 439 的 .4674 已作废）；统一 prompt 单模型 Kimi 0.4044、Qwen3.8-Omni 0.3049、DS latest 0.1628/.2360；当前 .env 模型 GLM-4V-Flash bbox 0.0000。接入后仍须人工复核。</p>
+      <p class="ai-guide-evidence">探索性 / 非验收：含 Kimi 融合 pilot15 容器 AP50 84.51%（TP 63/71，in-sample）；56 张 GT v2 852 框 0.3984（旧 GT 439 的 .4674 已作废）；统一 prompt 单模型 Kimi 0.4044、Qwen3.8-Omni 0.3049、DS latest 0.1628/.2360；历史快照（2026-12-21）GLM-4V-Flash bbox 0.0000（不代表当前配置，当前模型见 /api/status）。接入后仍须人工复核。</p>
             <p class="ai-guide-status unknown" id="aiVisionStatus" role="status" aria-live="polite">正在检测是否已配置视觉模型…</p>
           </div>
         </div>
@@ -1166,7 +1176,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <div class="r892-card" id="streamBox">
         <h3>监控流接入</h3>
         <div class="field"><label for="streamUrl">直接粘贴监控流 URL（优先；支持 rtsp:// rtmp:// http(s):// 与本地视频文件路径）</label>
-          <input id="streamUrl" type="text" autocomplete="off" placeholder="rtsp://user:pass@192.168.1.64:554/Streaming/Channels/101 或 http://…/live.m3u8" /></div>
+          <input id="streamUrl" type="text" autocomplete="off" placeholder="rtsp://192.168.1.64:554/Streaming/Channels/101 或 http://…/live.m3u8（不要把 user:pass 写进 URL）" /></div>
         <p class="hint" style="margin:6px 0;">或者选品牌模板生成地址（上面的 URL 留空时生效）：</p>
         <div class="profile-form">
           <div class="field"><label for="streamVendor">品牌模板</label><select id="streamVendor"><option value="hikvision">海康 Hikvision</option><option value="dahua">大华 Dahua</option><option value="uniview">宇视 Uniview</option><option value="tplink">TP-LINK</option><option value="generic">通用（完整 URL / 自定义路径）</option><option value="tiandy">天地伟业 Tiandy</option></select></div>
@@ -1196,11 +1206,11 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <p class="hint">按名称或别名匹配试剂。登记信息会用于提示词和相容性检查。</p>
       <div class="row">
         <div style="flex:1; min-width:150px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">名称（必填）</label>
+          <label for="invName" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">名称（必填）</label>
           <input id="invName" placeholder="如 丙酮" />
         </div>
         <div style="flex:1; min-width:130px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">危害类别</label>
+          <label for="invHazard" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">危害类别</label>
           <select id="invHazard">
             <option value="flammable">易燃</option>
             <option value="oxidizer">氧化剂</option>
@@ -1214,7 +1224,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           </select>
         </div>
         <div style="flex:1; min-width:110px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">形态</label>
+          <label for="invState" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">形态</label>
           <select id="invState">
             <option value="liquid">液体</option>
             <option value="solid">固体</option>
@@ -1225,24 +1235,24 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       </div>
       <div class="row">
         <div style="flex:1; min-width:150px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">存放位置</label>
+          <label for="invStorage" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">存放位置</label>
           <input id="invStorage" placeholder="如 试剂柜A-1" />
         </div>
         <div style="flex:1; min-width:150px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">别名（逗号分隔）</label>
+          <label for="invAliases" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">别名（逗号分隔）</label>
           <input id="invAliases" placeholder="如 alcohol, ethanol" />
         </div>
         <div style="flex:1; min-width:130px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">登记人</label>
+          <label for="invBy" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">登记人</label>
           <input id="invBy" placeholder="如 张三" />
         </div>
       </div>
       <div class="field">
-        <label>危害备注（会写进提示词，如「闪点 -20℃，久置生成过氧化物」）</label>
+        <label for="invNote">危害备注（会写进提示词，如「闪点 -20℃，久置生成过氧化物」）</label>
         <input id="invNote" />
       </div>
       <button class="secondary" id="invAdd">登记 / 更新</button>
-      <div id="invMsg"></div>
+      <div id="invMsg" role="status" aria-live="polite"></div>
       <div id="invWarnings" style="margin-top:12px;"></div>
       <div id="invList" style="margin-top:12px;"></div>
     </div>
@@ -1309,6 +1319,24 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           <div id="eventReviewMsg" aria-live="polite"></div>
         </form>
       </section>
+      <section class="r892-card" id="alertEscalationBox" aria-labelledby="alertEscalationTitle" style="margin-top:16px;">
+        <h3 id="alertEscalationTitle">告警升级 / 值班确认</h3>
+        <p class="hint">真实主链触发的告警会进入值班升级：未确认时按阈值重复提醒并升级；确认（ack）后停止提醒，确认后再标记处置。此区域每次刷新/重新分析都会推进计时（默认首次提醒 30 秒、升级 120 秒，可用环境变量调整）。</p>
+        <div class="row">
+          <div style="flex:1;min-width:160px;"><label for="alertEscalationReviewer" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">确认人（必填）</label><input id="alertEscalationReviewer" type="text" maxlength="50" autocomplete="name" /></div>
+          <div style="flex:2;min-width:200px;"><label for="alertEscalationNote" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">备注 / 处置记录</label><input id="alertEscalationNote" type="text" maxlength="500" /></div>
+        </div>
+        <div id="alertEscalationBody" class="hint" aria-live="polite">正在读取告警升级…</div>
+        <div class="row"><button type="button" class="ghost" id="refreshAlertEscalation">刷新升级状态</button></div>
+        <div id="alertEscalationMsg" aria-live="polite"></div>
+      </section>
+      <section class="r892-card" id="incidentLedgerBox" aria-labelledby="incidentLedgerTitle" style="margin-top:16px;">
+        <h3 id="incidentLedgerTitle">事件生命周期与风险台账</h3>
+        <p class="hint">每次成功分析后自动写入：incidents 汇总同位置/同类型事件；风险台账只记可见图像证据，不覆盖已登记的台账事实。</p>
+        <div id="incidentLedgerBody" class="hint" aria-live="polite">正在读取…</div>
+        <div class="row"><button type="button" class="ghost" id="refreshIncidentLedger">刷新事件与台账</button></div>
+        <div id="incidentLedgerMsg" aria-live="polite"></div>
+      </section>
     </div>
 
     <div class="panel" id="panel-bbox" role="tabpanel" aria-labelledby="tab-bbox" aria-hidden="true" tabindex="-1" hidden>
@@ -1353,12 +1381,12 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
     <div class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" aria-hidden="true" tabindex="-1" hidden>
       <div id="casePill"></div>
       <div class="field">
-        <label>要纠正的风险类型</label>
+        <label for="fbOriginal">要纠正的风险类型</label>
         <select id="fbOriginal"></select>
       </div>
       <div class="row">
         <div style="flex:1; min-width:180px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">正确的风险类型</label>
+           <label for="fbCorrect" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">正确的风险类型</label>
           <select id="fbCorrect">
             <option value="normal">实际正常（误报）</option>
             <option value="ppe_missing">个人防护缺失</option>
@@ -1369,7 +1397,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           </select>
         </div>
         <div style="flex:1; min-width:140px;">
-          <label style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">正确等级</label>
+           <label for="fbSeverity" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">正确等级</label>
           <select id="fbSeverity">
             <option value="low">低风险</option>
             <option value="medium">中风险</option>
@@ -1379,11 +1407,16 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
         </div>
       </div>
       <div class="field">
-        <label>纠错说明（必填，将写入策略变更记录）</label>
-        <textarea id="fbNote" placeholder="请描述画面证据、系统判断与正确结论的差异。" required></textarea>
+        <label for="fbReviewer">纠错人（必填，会写进自进化依据）</label>
+        <input id="fbReviewer" type="text" maxlength="50" autocomplete="name" placeholder="填写你的姓名" />
+      </div>
+      <div class="field">
+        <label for="fbNote">纠错说明（必填，将写入策略变更记录）</label>
+        <textarea id="fbNote" maxlength="500" placeholder="请描述画面证据、系统判断与正确结论的差异。" required></textarea>
+        <p class="hint" id="fbNoteCount" aria-live="polite" style="margin:4px 0 0;">0 / 500</p>
       </div>
       <button class="secondary" id="fbBtn">提交纠错并生成策略草案</button>
-      <div id="fbResult"></div>
+      <div id="fbResult" role="status" aria-live="polite"></div>
     </div>
 
     <div class="panel" id="panel-versions" role="tabpanel" aria-labelledby="tab-versions" aria-hidden="true" tabindex="-1" hidden>
@@ -1397,7 +1430,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
         <h3>模型评测</h3>
         <div class="profile-form">
           <div class="field"><label for="benchModel">用哪个模型评测（当前模型 / 模型档案）</label><select id="benchModel"><option value="">当前生效模型（模型设置）</option></select></div>
-          <div class="field"><label for="benchDataset">基准（题集不同，分数不可互比）</label><select id="benchDataset"><option value="bbox56">容器识别基准 · 56张/439框（看 AP50）</option><option value="risk71">风险判读基准 · 71张（看漏报/FP）</option></select></div>
+          <div class="field"><label for="benchDataset">基准（题集不同，分数不可互比）</label><select id="benchDataset"><option value="bbox56">容器识别基准 · 旧 GT 439（已作废，仅回归）· 56张/439框</option><option value="risk71">风险判读基准 · 71张（看漏报/FP）</option></select></div>
           <div class="field"><label for="benchN">张数（越多越准，也越贵）</label><select id="benchN"><option value="8">8 张</option><option value="16" selected>16 张</option><option value="32">32 张</option><option value="56">56 张</option></select></div>
           <div class="field"><label for="benchWorkers">workers（建议 8，可改；1–16）</label><input id="benchWorkers" type="number" min="1" max="16" value="8" /></div>
         </div>
@@ -1420,7 +1453,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
     <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true" tabindex="-1" hidden>
       <p class="hint">主路径：在下方「多模型 / API Key 管理」添加模型档案（Key 只存本机、不回显）。旧的单模型配置已折叠到页面底部「高级兼容」。</p>
       <div class="pt-entry" id="settingsPromptEntry">
-        <div><b>提示词模板</b><p>内置 7 套提示词（风险盲评 / 容器框），也可「复制为我的模板」后编辑、保存自己的提示词。模板库仅用于参考与自定义保存，不会自动改变分析流水线实际使用的提示词。</p></div>
+        <div><b>提示词模板</b><p>内置 7 套提示词（风险盲评 / 容器框），也可「复制为我的模板」后编辑、保存自己的提示词。在「场景分析」的“本次分析使用的提示词模板”里选中 risk 模板后，它会替换该次分析的 perception/baseline 提示词；默认不选则仍用 configs/strategy_current.json。bbox 容器框模板不会出现在分析选择器里。</p></div>
         <button type="button" class="secondary" id="settingsOpenPrompts">查看提示词模板</button>
       </div>
       <div class="ai-status-panel warn" id="settingsAiPanel">
@@ -1443,14 +1476,14 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
         </div>
         <p id="profilesCurrent" class="r892-current" role="status" aria-live="polite">正在读取当前生效模型…</p>
         <p class="hint"><b>我们不给 Key</b>：需要你自己向模型服务商申请。Key 只存本机 <code>configs/llm_profiles.json</code>（已 gitignore），保存后<b>不回显</b>，页面只显示是否已配置（掩码 ***）。同一份档案可同时勾选 <b>识别 / 风险 / 统筹调度AI</b>（可多选；三项全不勾则该档案停用）。</p>
-        <details class="r892-warnbox"><summary>调度候选顺序与用途（点开看）</summary><p>在线「分析」的调度候选顺序：<b>模型设置 / 环境变量当前模型（settings）→ 勾了「风险分析 risk」的档案（profiles，按保存顺序）→ 注册表 enabled</b>；同一 base_url+model 只保留最靠前的一个，SAFETY_MODEL_DISPATCH=0 仍回退旧直连。「识别 recognition」用途用于「模型评测」的 bbox56，不直接改变在线识别模型；「统筹调度AI」目前只保存用途，暂无消费端（反馈→prompt 提案未接）。「模型评测」可选当前模型或对应用途的档案。</p></details>
+        <details class="r892-warnbox"><summary>调度候选顺序与用途（点开看）</summary><p>在线「分析」的调度候选顺序：<b>模型设置 / 环境变量当前模型（settings）→ 勾了「风险分析 risk」的档案（profiles，按保存顺序）→ 注册表 enabled</b>；同一 base_url+model 只保留最靠前的一个，SAFETY_MODEL_DISPATCH=0 仍回退旧直连。「识别 recognition」用途用于「模型评测」的 bbox56，不直接改变在线识别模型。「统筹调度AI」用于生成反馈校准的 prompt 草案（POST /api/feedback-tuning/draft，可选 profile_id）；仅在显式开启 feedback_tuning_optin 并手动点击时调用，只返回待确认建议（applied=False，仍需人工确认），不会自动改 prompt / 策略。「模型评测」可选当前模型或对应用途的档案。</p></details>
         <div id="profilesMsg" aria-live="polite"></div>
         <div id="profilesSummary" class="hint" style="margin:4px 0 8px;"></div>
         <div id="profileFormWrap" hidden>
           <h4 id="profileFormTitle">添加模型</h4>
           <div class="profile-form">
             <div class="field"><label for="profilePreset">预设（选一个自动填下面；也可自定义）</label><select id="profilePreset"><option value="">手动 / 自定义</option><option value="zhipu">智谱 GLM（glm-4v-flash）</option><option value="kimicode">Kimi Code（k3.1-pro）</option><option value="commandcode">CommandCode（deepseek/deepseek-v4.1-flash）</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude（Messages 协议）</option><option value="ollama">本机 Ollama</option></select></div>
-            <div class="field"><label for="profileName">名称（必填）</label><input id="profileName" type="text" maxlength="80" autocomplete="off" placeholder="如 我的 GLM 视觉模型" /></div>
+            <div class="field"><label for="profileName">名称（必填）</label><input id="profileName" type="text" maxlength="80" autocomplete="off" placeholder="如 我的 GLM 视觉模型" /><p class="hint" id="profileNameError" role="alert" hidden></p></div>
             <div class="field"><label for="profileProvider">provider</label><select id="profileProvider"><option value="openai">openai</option><option value="zhipu">zhipu</option><option value="kimicode">kimicode</option><option value="commandcode">commandcode</option><option value="anthropic">anthropic</option><option value="ollama">ollama</option><option value="custom">custom</option></select></div>
             <div class="field"><label for="profileBaseUrl">base_url</label><input id="profileBaseUrl" type="text" autocomplete="off" placeholder="https://…/v1" /></div>
             <div class="field"><label for="profileModel">model（必填）</label><input id="profileModel" type="text" autocomplete="off" placeholder="如 glm-4v-flash" /></div>
@@ -1473,7 +1506,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
         <div class="r892-grid2" style="margin-top:8px;">
           <div class="r892-col"><h4>识别模型（可多选）</h4><p class="hint" style="margin:0 0 4px;">用于「模型评测」的 bbox56。</p><div id="profilesRecognition"></div></div>
           <div class="r892-col"><h4>风险分析模型（可多选）</h4><p class="hint" style="margin:0 0 4px;">用于风险分析。</p><div id="profilesRisk"></div></div>
-          <div class="r892-col"><h4>统筹调度 AI（可选，可多选）</h4><p class="hint" style="margin:0 0 4px;">预留用途，当前无消费端；不选也能跑，主调度仍是本地确定性代码。</p><div id="profilesOrchestrator"></div></div>
+          <div class="r892-col"><h4>统筹调度 AI（可选，可多选）</h4><p class="hint" style="margin:0 0 4px;">用于生成反馈校准的 prompt 草案（需开启 feedback_tuning_optin 并手动点击）；只返回待确认建议（applied=False），不自动改策略。不选也能正常分析，主调度仍是本地确定性代码。</p><div id="profilesOrchestrator"></div></div>
         </div>
         <h4>全部模型档案</h4>
         <div id="profilesList"><p class="r892-empty">正在读取模型档案…</p></div>
@@ -1517,15 +1550,20 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           <h3 id="feedbackTuningTitle">本地反馈校准（非验收）</h3>
           <span class="r892-badge">只读预览 · 不自动应用</span>
         </div>
-        <p class="hint">使用本机复核反馈做描述性统计与阈值建议。这不是独立验收，也不代表准确率；独立同意开关是偏好设置里的 <b>feedback_tuning_optin</b>（与 accuracy_optin 互不代替）。未开启时按钮禁用；开启只允许预览与生成待确认草案，<b>不自动写回 prompt / threshold / 策略</b>。</p>
+        <p class="hint">使用本机复核反馈做描述性统计与阈值建议。这不是独立验收，也不代表准确率；独立同意开关是偏好设置里的 <b>feedback_tuning_optin</b>（与 accuracy_optin 互不代替）。未开启时按钮禁用；开启只允许预览与生成待确认草案。<b>生成草案会使用“统筹调度 AI”档案</b>（可在下方指定 profile_id，或自动选择），只返回 applied=False 的待确认建议，<b>不自动写回 prompt / threshold / 策略</b>。</p>
         <div id="feedbackTuningNotice" class="r892-current warn" role="status">未开启本地反馈调优：预览与草案按钮禁用。</div>
+        <div class="field" style="margin-top:8px;">
+          <label for="feedbackTuningProfile">反馈草案使用的“统筹调度 AI”档案（可选）</label>
+          <select id="feedbackTuningProfile"><option value="">自动选择（活跃 / 首个可用的统筹档案）</option></select>
+          <p class="hint" id="feedbackTuningProfileHint">只列出已启用、可用且用途含“统筹调度AI”的档案。生成草案只返回待确认建议（applied=False），仍需人工确认，不会自动修改 prompt / 策略。</p>
+        </div>
         <div class="r892-row" style="margin-top:8px;">
           <button type="button" class="secondary" id="feedbackTuningPreview" disabled>读取只读预览</button>
           <button type="button" class="primary" id="feedbackTuningDraft" disabled>生成待确认草案</button>
           <span class="hint" id="feedbackTuningMsg" aria-live="polite"></span>
         </div>
         <div id="feedbackTuningResult" class="r892-col" style="margin-top:6px;" aria-live="polite"></div>
-        <p class="hint">只读预览（GET /api/feedback-tuning/preview）不调用模型、不写文件；生成草案（POST /api/feedback-tuning/draft）需要 opt-in + 可用模型，只返回 pending_confirmation=true、applied=false 的待确认建议，没有任何自动应用按钮。</p>
+        <p class="hint">只读预览（GET /api/feedback-tuning/preview）不调用模型、不写文件；生成草案（POST /api/feedback-tuning/draft）需要 opt-in + 已启用的“统筹调度 AI”档案（未指定时自动选择），只返回 pending_confirmation=true、applied=false 的待确认建议，没有任何自动应用按钮。</p>
       </section>
       <details class="legacy-settings" id="legacySettings">
         <summary>高级兼容：旧单模型配置（环境变量 / llm_config.json）</summary>
@@ -1553,6 +1591,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <div class="row" style="align-items:center;">
         <button class="primary" id="testSettings">测试连接（先测再保存）</button>
         <button class="secondary" id="saveSettings">保存设置</button>
+        <button class="ghost" id="clearSavedApiKey" type="button" hidden>清除已保存的 API Key</button>
       </div>
       <p class="hint" id="testHint" style="margin:8px 0 0;">先点「测试连接」确认地址 / 模型 / Key 三者都对，再保存。测试通过只代表接口连通；是否真能吃图片，请用一张样例跑一次分析。</p>
       <div id="settingsMsg" aria-live="polite"></div>
@@ -1574,6 +1613,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
         <button class="ghost" id="dlPdf">下载 PDF（一页纸）</button>
         <button class="ghost" id="twinBtn">生成风险推演（示意）</button>
       </div>
+      <div id="downloadMsg" aria-live="polite"></div>
       <div id="twinBox"></div>
       <pre id="reportText">暂无报告。</pre>
     </div>
@@ -1646,7 +1686,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <button type="button" class="secondary" data-ai-preset="anthropic">预填 Anthropic Claude</button>
     </div>
     <p class="ai-soon">点“预填”只会把服务商、接口地址与模型名写入「模型设置」表单，API Key 仍需你自己填写；保存后才会写入配置。填好 Key 后先点「测试连接」——它会真的发一次极小请求验证地址 / 模型 / Key 三者是否都对（Anthropic 走 Messages 协议也支持）。</p>
-    <div class="banner info"><b>证据边界（探索性 / 非验收）：</b>含 Kimi 融合 pilot15 容器 AP50 84.51%（TP 63/71，in-sample）；56 张 GT v2 852 框 0.3984（旧 GT 439 的 .4674 已作废）；统一 prompt 单模型 Kimi 0.4044、Qwen3.8-Omni 0.3049、DS latest 0.1628（归一化 .2360）；当前 GLM-4V-Flash bbox 0.0000；风险：GLM 漏报 38.7% / 阴性自动 FP 80%，union+zoom 回溯 6.45%。接入 VLM 仍会漏报/误报，必须保留人工复核；未识别到风险不代表现场安全。</div>
+    <div class="banner info"><b>证据边界（探索性 / 非验收）：</b>含 Kimi 融合 pilot15 容器 AP50 84.51%（TP 63/71，in-sample）；56 张 GT v2 852 框 0.3984（旧 GT 439 的 .4674 已作废）；统一 prompt 单模型 Kimi 0.4044、Qwen3.8-Omni 0.3049、DS latest 0.1628（归一化 .2360）；历史快照（2026-12-21）GLM-4V-Flash bbox 0.0000（不代表当前配置）；风险：GLM 漏报 38.7% / 阴性自动 FP 80%，union+zoom 回溯 6.45%。接入 VLM 仍会漏报/误报，必须保留人工复核；未识别到风险不代表现场安全。</div>
   </div>
   <div class="dialog-foot"><button type="button" class="ghost" id="aiGuideModelRef">识别准确率 / 融合来源</button><button type="button" class="ghost" id="aiGuideOverview">查看 AI 透明总览</button><button type="button" class="ghost" data-close>稍后再说</button><button type="button" class="secondary" id="aiGuideTest">去测试连接</button><button type="button" class="primary" id="aiGuideGoSettings">去模型设置填写</button></div>
 </dialog>
@@ -1663,7 +1703,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
 <dialog id="promptTemplates" class="ai-dialog pt-dialog" aria-labelledby="ptTitle">
   <div class="dialog-head"><h2 id="ptTitle"><svg aria-hidden="true" class="ico"><use href="#ic-sliders"/></svg> 提示词模板 · 内置预设与我的模板</h2><button class="icon-only" type="button" data-close aria-label="关闭提示词模板"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
   <div class="dialog-body">
-    <p class="hint pt-lead">内置 7 套提示词（风险盲评 / 容器框）可直接看全文；点「复制为我的模板」会生成可编辑副本，保存后出现在「我的模板」。模板库仅用于参考与自定义保存，不会自动改变分析流水线实际使用的提示词（仍由 configs/strategy_current.json 等决定）。</p>
+    <p class="hint pt-lead">内置 7 套提示词（风险盲评 / 容器框）可直接看全文；点「复制为我的模板」会生成可编辑副本，保存后出现在「我的模板」。模板库不会自动改分析提示词：到「场景分析」顶部“本次分析使用的提示词模板”选择 risk 模板后，只替换该次分析的 perception/baseline 提示词；默认仍用 configs/strategy_current.json。bbox 模板不会出现在分析选择器里。</p>
     <div class="pt-toolbar">
       <div class="pt-filters" role="group" aria-label="筛选提示词模板">
         <button type="button" class="pt-filter" data-pt-filter="all" aria-pressed="true">全部 <span data-pt-count="all">0</span></button>
@@ -1684,16 +1724,19 @@ const state = {
   file: null, report: null, live: false, versions: [],
   events: [], selectedEvent: null, bbox: null, bboxNatural: null,
   queueCount: null, eventsLoaded: false, eventsError: '', reviewBusy: '',
+  eventsTotal: null, eventsHasMore: false, eventsNextOffset: null, eventsNextCursor: '',
+  eventsLoadingMore: false, eventsLoadMoreError: '', eventsEndpoint: '', eventsQuery: '',
+  analyzeAbort: null, analyzeTimedOut: false,
   dutyAlerts: null, dutyAlertsError: '', dutyAlertsSeq: 0,
-  bboxFrame: '', bboxDrawing: false, bboxStart: null, bboxCorrection: null, bboxLoadToken: 0,
-  aiOverview: null, aiError: '', pendingAiPreset: null,
-  settings: null,
+  bboxFrame: '', bboxDrawing: false, bboxStart: null, bboxCorrection: null, bboxLoadToken: 0, bboxLoadedKey: '',
+  aiOverview: null, aiError: '', pendingAiPreset: null, aiOverviewSeq: 0,
+  settings: null, settingsDirty: false, versionsError: '',
   modelAccuracy: null, fusionSources: null, modelRefError: '', modelRefSeq: 0,
   fusionBusy: '', fusionDraft: {}, fusionMsg: null,
   gatewayStatus: null, gatewayError: '', gatewayLoading: false, gatewaySeq: 0,
   localWeights: null,
   ptTemplates: [], ptLoaded: false, ptLoading: false, ptError: '', ptFilter: 'all',
-  ptViewId: '', ptEditing: null, ptBusy: false, ptMsg: null, ptDeleteId: '', ptSeq: 0,
+  ptViewId: '', ptEditing: null, ptBusy: false, ptMsg: null, ptDeleteId: '', ptSeq: 0, ptDirty: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -2072,10 +2115,14 @@ async function api(url, options = {}) {
   try {
     res = await fetch(url, options);
   } catch (err) {
+    if (err && err.name === 'AbortError') throw err;
     throw new Error('无法连接本地服务，请确认服务已启动后重试。');
   }
   if (res.status === 413) {
-    throw new Error('上传内容超过 64 MB 上限，请先压缩文件或截取片段后重试。');
+    const err = new Error('上传内容超过 64 MB 上限，请先压缩文件或截取片段后重试。');
+    err.status = 413;
+    err.code = 'bad_request';
+    throw err;
   }
   const data = await res.json().catch(() => ({ ok: false, error: `服务返回异常（HTTP ${res.status}）` }));
   if (!res.ok || data.ok === false) {
@@ -2172,6 +2219,8 @@ function focusResult(){
 }
 function clearReport() {
   state.report=null;
+  state.twinSeq = (state.twinSeq || 0) + 1;
+  state.twinBusy = false;
   state.bboxLoadToken++;
   for (const id of ['resultBanner','risks','twinBox','fbResult','bboxResult','fbOriginal']) $(id).replaceChildren();
   $('resultSummary').hidden=true;
@@ -2210,6 +2259,10 @@ function finishReport(data){
   for(const id of ['dlMd','dlJson','twinBtn','fbBtn','dlPdf']) $(id).disabled=false;
   $('twinBtn').disabled=!state.live;
   $('fbBtn').disabled=!state.live;
+  if (!state.live) {
+    $('dlPdf').disabled = true;
+    $('dlPdf').title = '离线演示不生成 PDF（需要本地后端）';
+  }
   $('twinBox').replaceChildren();
   $('fbResult').replaceChildren();
   $('fbNote').value='';
@@ -2357,13 +2410,22 @@ async function boot() {
     loadCostSummary();
     loadProfiles();
     loadPreferences();
+    loadPromptTemplates();
     clearInterval(r892.costTimer);
     r892.costTimer = setInterval(loadCostSummary, 15000);
   }
 }
 
+function uploadRouteHintText(backend, live) {
+  if (!live) return '离线演示：不会上传素材，也不会调用模型。';
+  if (!backend || backend.mode !== 'api') return '未配置 API Key：本次仅本机演示，不会把素材发给云端模型。';
+  const host = r892Host(backend.base_url || '');
+  return `本次素材将发送给：${host || '当前配置的服务商'} · ${backend.model || '未知模型'}。上传即表示同意发送给该服务商；不上传原图请改用本地 YOLO / 示例。`;
+}
 function renderEnv(backend, live) {
   const pill = $('modePill');
+  const routeHint = $('uploadRouteHint');
+  if (routeHint) routeHint.textContent = uploadRouteHintText(backend, live);
   state.real=live && backend.mode==='api';
   // r877：首屏三步引导与演示模式黄条跟随运行环境刷新。
   renderStartGuide(live ? backend : null, !!live);
@@ -2478,8 +2540,10 @@ const setPill = (id, text) => { $(id).textContent = text; };
 
 /* ---------------- 模型设置 ---------------- */
 let settingsLoadSeq = 0;
+let settingsBusy = false;
 async function loadSettings() {
   if (!state.live) return false;
+  if (state.settingsDirty) return false;
   const seq = ++settingsLoadSeq;
   try {
     const data = await api('/api/settings');
@@ -2519,6 +2583,7 @@ function pickProviderPreset(provider, baseUrl) {
 }
 
 function renderSettings(s) {
+  state.settingsDirty = false;
   state.settings = s;
   $('setProvider').value = pickProviderPreset(s.provider, s.base_url);
   $('setBaseUrl').value = s.base_url || '';
@@ -2529,6 +2594,14 @@ function renderSettings(s) {
   $('setOverrideEnv').checked = s.override_env === true;
   $('overrideHint').textContent = s.override_env ? '当前使用此页配置，已覆盖环境变量。' : '默认环境变量优先；勾选后，保存的页面配置才会接管当前分析。';
   $('settingsMsg').innerHTML = !s.has_api_key ? '' : `<div class="banner info">当前 Key 来源：${s.key_source === 'env' ? '环境变量（优先，GUI 修改不会覆盖它）' : '本地配置文件'}。</div>`;
+  const clearKeyBtn = $('clearSavedApiKey');
+  if (clearKeyBtn) {
+    clearKeyBtn.hidden = !s.has_saved_key;
+    clearKeyBtn.disabled = !s.has_saved_key || !state.live;
+    clearKeyBtn.title = s.key_source === 'env'
+      ? '只清除 configs/llm_config.json 中保存的 Key；环境变量中的 Key 仍生效'
+      : '清除 configs/llm_config.json 中保存的 Key（保留地址 / 模型 / 其它设置）';
+  }
   renderProfilesCurrent();
 }
 
@@ -2544,8 +2617,10 @@ function readSettings() {
 }
 
 async function saveSettings(testOnly = false) {
+  if (settingsBusy) return;
+  settingsBusy = true;
   const button = $(testOnly ? 'testSettings' : 'saveSettings');
-  button.disabled = true;
+  for (const id of ['saveSettings', 'testSettings', 'clearSavedApiKey']) if ($(id)) $(id).disabled = true;
   try {
     const data = await api(testOnly ? '/api/settings/test' : '/api/settings', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(readSettings()),
@@ -2553,8 +2628,11 @@ async function saveSettings(testOnly = false) {
     if (testOnly) {
       $('settingsMsg').innerHTML = `<div class="banner info" role="status">${esc(data.message)} 下一步：点「保存设置」让它生效；再用一张样例跑一次分析确认能吃图片。</div>`;
     } else {
+      state.settingsDirty = false;
       renderSettings(data.settings);
-      $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.settings.override_env ? '设置已保存，当前分析将使用此页配置（已覆盖环境变量）。' : '设置已保存；环境变量仍优先。如需此页接管，请勾选“允许此页配置覆盖环境变量”后重新保存。'}</div>`;
+      const fusionWarn = data.fusion_user_model && data.fusion_user_model.action === 'error'
+        ? `<div class="banner warn" role="alert">设置已保存，但写入融合来源失败：${esc(data.fusion_user_model.error || '未知错误')}。请检查 <code>configs/fusion_sources.json</code> 的读写权限。</div>` : '';
+      $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.settings.override_env ? '设置已保存，当前分析将使用此页配置（已覆盖环境变量）。' : '设置已保存；环境变量仍优先。如需此页接管，请勾选“允许此页配置覆盖环境变量”后重新保存。'}</div>` + fusionWarn;
       const res = await fetch('/api/status');
       if (res.ok) {
         const status = await res.json();
@@ -2567,7 +2645,38 @@ async function saveSettings(testOnly = false) {
     }
   } catch (err) {
     $('settingsMsg').innerHTML = `<div class="banner err" role="alert">${testOnly ? '测试连接失败' : '保存失败'}：${humanErrorHtml(err)}</div>`;
-  } finally { button.disabled = false; }
+  } finally {
+    settingsBusy = false;
+    for (const id of ['saveSettings', 'testSettings']) if ($(id)) $(id).disabled = !state.live;
+    const clearKeyBtn = $('clearSavedApiKey');
+    if (clearKeyBtn) clearKeyBtn.disabled = !state.live || !(state.settings && state.settings.has_saved_key);
+  }
+}
+
+async function clearSavedApiKey() {
+  if (!state.live || settingsBusy) return;
+  const btn = $('clearSavedApiKey');
+  if (!btn || btn.hidden || btn.disabled) return;
+  if (!confirm('确定清除 configs/llm_config.json 中已保存的 API Key？\n\n只清除这个旧单模型配置里保存的 Key（保留服务商 / 地址 / 模型等其它设置），不会删除模型档案或环境变量中的 Key。清除后本页将重新读取设置，若没有其它 Key 将进入演示模式。')) return;
+  settingsBusy = true;
+  for (const id of ['saveSettings', 'testSettings', 'clearSavedApiKey']) if ($(id)) $(id).disabled = true;
+  try {
+    const data = await api('/api/settings/clear_api_key', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+    });
+    renderSettings(data.settings || state.settings || {});
+    const envStill = !!(data.settings && data.settings.has_api_key);
+    $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.cleared ? '已清除 configs/llm_config.json 中保存的 API Key。' : '没有已保存的 API Key（幂等，无变化）。'}${envStill ? ' 环境变量中的 Key 仍然生效。' : ' 已重新读取设置；当前没有生效的 Key，将进入演示模式。'}${data.note ? ' ' + esc(data.note) : ''}</div>`;
+    loadAiOverview();
+    loadModelRef();
+    loadGatewayStatus(false);
+  } catch (err) {
+    $('settingsMsg').innerHTML = `<div class="banner err" role="alert">清除已保存的 API Key 失败：${humanErrorHtml(err)}</div>`;
+  } finally {
+    settingsBusy = false;
+    for (const id of ['saveSettings', 'testSettings']) if ($(id)) $(id).disabled = !state.live;
+    if (btn) btn.disabled = !state.live || !(state.settings && state.settings.has_saved_key);
+  }
 }
 
 /* ---------------- AI 透明 / 视觉模型引导 ---------------- */
@@ -2618,7 +2727,11 @@ function renderAiGuide() {
   const v = state.aiOverview && state.aiOverview.vision_model;
   if (!v) {
     box.className = 'ai-status-panel ' + (state.live ? 'warn' : '');
-    box.innerHTML = `<div><b>${state.live ? '正在检测当前视觉模型配置…' : '离线演示：无法检测当前视觉模型配置'}</b><p>${state.live ? '已配置会显示“已检测到：模型名 ✓”；未配置请按下面三步接入。' : '接入后需启动本地服务（python src/main.py serve），才能检测并让配置生效。'}</p></div>`;
+    if (state.live && state.aiError) {
+      box.innerHTML = `<div><b>视觉模型状态读取失败：${esc(state.aiError)}</b><p>点“刷新快照”或稍后重试；这不代表未配置模型。</p></div>`;
+    } else {
+      box.innerHTML = `<div><b>${state.live ? '正在检测当前视觉模型配置…' : '离线演示：无法检测当前视觉模型配置'}</b><p>${state.live ? '已配置会显示“已检测到：模型名 ✓”；未配置请按下面三步接入。' : '接入后需启动本地服务（python src/main.py serve），才能检测并让配置生效。'}</p></div>`;
+    }
     return;
   }
   box.className = 'ai-status-panel ' + (v.configured ? 'ok' : 'warn');
@@ -2665,10 +2778,15 @@ async function loadAiOverview() {
     renderAiOverview();
     return null;
   }
+  const seq = ++state.aiOverviewSeq;
   try {
-    state.aiOverview = await api('/api/ai_overview');
+    const data = await api('/api/ai_overview');
+    if (seq !== state.aiOverviewSeq) return null;
+    state.aiOverview = data;
     state.aiError = '';
   } catch (err) {
+    if (seq !== state.aiOverviewSeq) return null;
+    state.aiOverview = null;
     state.aiError = err.message;
   }
   renderAiVisionStatus();
@@ -2730,7 +2848,7 @@ function renderAccuracyTable(data) {
 function renderFusionItem(s) {
   const status = FUSION_STATUS_CLASS[s.status] ? s.status : 'untested';
   const statusLabel = s.status_label || ({ available: '可用', missing_weights: '权重缺失', cache_missing: '缓存缺失·需先跑预测', untested: '未实测', training: '在训', excluded: '已排除' })[status] || '未实测';
-  const weight = Number(s.weight != null ? s.weight : 0).toFixed(2);
+  const weight = fusionWeightText(s.weight != null ? s.weight : 0);
   const ap = typeof s.tested_on_pilot15_ap50 === 'number'
     ? ` · pilot15 容器 AP50 ${(s.tested_on_pilot15_ap50 * 100).toFixed(2)}%（探索性）` : '';
   const originText = s.source_type === 'user'
@@ -3066,7 +3184,6 @@ async function loadModelRef() {
   }
   const seq = ++state.modelRefSeq;
   state.fusionMsg = null;
-  state.fusionDraft = {};
   const [accRes, fusRes] = await Promise.allSettled([api('/api/model_accuracy'), api('/api/fusion_sources')]);
   if (seq !== state.modelRefSeq) return null;
   const errors = [];
@@ -3097,7 +3214,15 @@ async function fusionToggle(name) {
       body: JSON.stringify({ name, enabled: next, reviewer: 'gui' }),
     });
     if (data.fusion) state.fusionSources = data.fusion;
-    fusionSetMsg('info', `${next ? '已启用' : '已停用'}「${name}」；已写入 configs/fusion_sources.json（写前已备份，可点「回滚上次改动」撤销）。${data.warning ? ' ' + data.warning : ''}`);
+    if (!data.changed || !data.changed.length) {
+      fusionSetMsg('info', data.note || '值与当前一致，未写入、未产生新备份。');
+    } else {
+      let msg = `${next ? '已启用' : '已停用'}「${name}」；已写入 configs/fusion_sources.json（写前已备份，可点「回滚上次改动」撤销）。`;
+      msg += data.warning ? ' ' + data.warning : '';
+      if (data.audit_error) msg += ` 注意：配置已改，但审计记录失败：${data.audit_error}`;
+      fusionSetMsg('info', msg);
+    }
+    await loadGatewayStatus(false);
   } catch (err) {
     fusionSetMsg('err', '修改失败：' + ((err && err.message) || '未知错误'));
   } finally {
@@ -3127,9 +3252,16 @@ async function fusionSaveWeight(name) {
     });
     if (data.fusion) state.fusionSources = data.fusion;
     delete state.fusionDraft[name];
-    fusionSetMsg('info', data.changed && data.changed.length
-      ? `已把「${name}」权重设为 ${Number(w).toFixed(2)}；已写入 configs/fusion_sources.json（写前已备份，可回滚）。${data.warning ? ' ' + data.warning : ''}`
-      : `「${name}」权重已是 ${Number(w).toFixed(2)}，未做改动。`);
+    const shownW = data.source && data.source.weight != null ? data.source.weight : w;
+    if (!data.changed || !data.changed.length) {
+      fusionSetMsg('info', data.note || `「${name}」权重已是 ${fusionWeightText(shownW)}，未做改动。`);
+    } else {
+      let msg = `已把「${name}」权重设为 ${fusionWeightText(shownW)}；已写入 configs/fusion_sources.json（写前已备份，可回滚）。`;
+      msg += data.warning ? ' ' + data.warning : '';
+      if (data.audit_error) msg += ` 注意：配置已改，但审计记录失败：${data.audit_error}`;
+      fusionSetMsg('info', msg);
+    }
+    await loadGatewayStatus(false);
   } catch (err) {
     fusionSetMsg('err', '保存权重失败：' + ((err && err.message) || '未知错误'));
   } finally {
@@ -3151,7 +3283,8 @@ async function fusionRollback() {
     });
     if (data.fusion) state.fusionSources = data.fusion;
     state.fusionDraft = {};
-    fusionSetMsg('info', `已回滚上一次改动${data.restored_from ? '（恢复自 ' + data.restored_from + '）' : ''}；${data.remaining_rollbacks ? '还可继续回滚 ' + data.remaining_rollbacks + ' 次更早的改动。' : '没有更早的在线改动了。'}`);
+    fusionSetMsg('info', `已回滚上一次改动${data.restored_from ? '（恢复自 ' + data.restored_from + '）' : ''}；${data.remaining_rollbacks ? '还可继续回滚 ' + data.remaining_rollbacks + ' 次更早的改动。' : '没有更早的在线改动了。'}${data.audit_error ? ' 注意：审计记录失败：' + data.audit_error : ''}`);
+    await loadGatewayStatus(false);
   } catch (err) {
     fusionSetMsg('err', '回滚失败：' + ((err && err.message) || '未知错误'));
   } finally {
@@ -3212,7 +3345,9 @@ async function loadInventory() {
     if (!res.ok) throw new Error('bad inventory');
     renderInventory(await res.json());
   } catch (e) {
-    $('invList').innerHTML = '<p class="empty">登记表读取失败（后端未连接？）。</p>';
+    $('invWarnings').innerHTML = '';
+    $('invList').innerHTML = '<p class="empty">登记表读取失败（后端未连接？）。旧相容性提醒已清除，避免把过期结果当真。</p><button type="button" class="ghost" id="invRetry">重试</button>';
+    const retry = $('invRetry'); if (retry) retry.addEventListener('click', loadInventory);
   }
 }
 
@@ -3269,6 +3404,8 @@ async function submitInventory() {
     });
     $('invMsg').textContent = `已登记 ${data.item.name}（${HAZARD_LABELS[data.item.hazard_class] || data.item.hazard_class}）`;
     $('invName').value = ''; $('invNote').value = '';
+    $('invAliases').value = ''; $('invStorage').value = ''; $('invBy').value = '';
+    $('invHazard').value = 'flammable'; $('invState').value = 'liquid';
     renderInventory(data);
   } catch (err) {
     $('invMsg').innerHTML = `<div class="banner err" role="alert">登记失败：${esc(err.message)}</div>`;
@@ -3302,12 +3439,12 @@ function selectTab(tab) {
   });
   switchPage(tab);
   if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
-  if (tab.dataset.panel === 'settings' && state.live) { loadSettings(); loadAiOverview(); loadProfiles(); loadPreferences(); loadCostSummary(); }
-  if (tab.dataset.panel === 'events') loadEvents();
+  if (tab.dataset.panel === 'settings') { loadSettings(); loadAiOverview(); loadProfiles(); loadPreferences(); loadCostSummary(); }
+  if (tab.dataset.panel === 'events') { loadEvents(); loadAlertEscalation(); loadIncidentLedger(); }
   if (tab.dataset.panel === 'bbox' && state.live) loadBboxSource();
-  if (tab.dataset.panel === 'benchmark' && state.live) initBenchmark();
-  if (tab.dataset.panel === 'stream' && state.live) initStreamPage();
-  if (tab.dataset.panel === 'records' && state.live) loadAnalysisRecords();
+  if (tab.dataset.panel === 'benchmark') initBenchmark();
+  if (tab.dataset.panel === 'stream') initStreamPage();
+  if (tab.dataset.panel === 'records') loadAnalysisRecords();
   // r791：首次打开/刷新后版本页必须自己拉 details（闸门/审批人/可回滚），
   // 不能等跑完一次分析或反馈才刷新。
   if (tab.dataset.panel === 'versions' && state.live) refreshVersions();
@@ -3361,6 +3498,8 @@ async function loadEvents() {
     state.events = [];
     state.eventsLoaded = false;
     state.queueCount = null;
+    state.eventsTotal = null; state.eventsHasMore = false; state.eventsNextOffset = null; state.eventsNextCursor = '';
+    state.eventsLoadingMore = false; state.eventsLoadMoreError = ''; state.eventsEndpoint = ''; state.eventsQuery = '';
     state.dutyAlerts = null;
     state.dutyAlertsError = '';
     state.dutyAlertsSeq++;
@@ -3371,17 +3510,21 @@ async function loadEvents() {
   }
   const request = ++eventListRequest;
   state.eventsError = '';
+  state.eventsLoadingMore = false;
+  state.eventsLoadMoreError = '';
   // 全库告警计数独立于事件列表的筛选/分页/加载失败，单独取数并单独记错误。
   loadDutyAlertCount();
   $('eventSummary').textContent = '正在读取事件库…';
   const params = new URLSearchParams();
   if ($('eventStatus').value) params.set('status', $('eventStatus').value);
   if ($('eventSearch').value.trim()) params.set('q', $('eventSearch').value.trim());
-  const queueOnly = $('eventQueueOnly').checked;
+  const queueOnly = $('eventQueueOnly').checked && !$('eventStatus').value;
   // 专用队列端点只支持 limit。组合筛选由通用事件接口在数据库中完成。
   const queueEndpoint = queueOnly && !params.size;
   if (queueOnly && !queueEndpoint) params.set('review_queue', 'true');
+  params.set('limit', '200');
   const endpoint = queueEndpoint ? '/api/events/review-queue' : '/api/events';
+  let usedEndpoint = endpoint;
   try {
     let data;
     try {
@@ -3391,6 +3534,7 @@ async function loadEvents() {
       // 旧服务没有专用队列端点时，退回通用接口并按同一队列口径在前端过滤。
       params.set('review_queue', 'true');
       data = await api('/api/events?' + params.toString());
+      usedEndpoint = '/api/events';
       data.events = (data.events || []).filter(event => !event.reviewer && !['rejected', 'resolved'].includes(event.status));
       data.count = data.events.length;
       data.queue_count = data.queue_count ?? data.count;
@@ -3399,12 +3543,17 @@ async function loadEvents() {
     state.events = data.events || [];
     state.eventsLoaded = true;
     state.queueCount = Number.isFinite(Number(data.queue_count)) ? Number(data.queue_count)
-      : queueEndpoint || queueOnly ? Number(data.count ?? state.events.length) : state.queueCount;
-    const detailOutsideFilter = state.selectedEvent && !state.events.some(event => event.event_id === state.selectedEvent.event_id);
-    const countShown = data.count ?? state.events.length;
-    const queueCount = state.queueCount ?? '—';
-    $('eventSummary').textContent = `显示 ${countShown} 条事件，待复核队列 ${queueCount} 条。` +
-      (detailOutsideFilter ? ' 当前事件已不在当前筛选结果中，仍为你保留详情。' : '');
+      : queueEndpoint || queueOnly ? Number(data.total ?? data.count ?? state.events.length) : state.queueCount;
+    state.eventsTotal = Number.isFinite(Number(data.total)) ? Number(data.total) : null;
+    state.eventsHasMore = data.has_more === true || (state.eventsTotal !== null && state.events.length < state.eventsTotal);
+    state.eventsNextOffset = Number.isFinite(Number(data.next_offset)) ? Number(data.next_offset) : (state.eventsHasMore ? state.events.length : null);
+    state.eventsNextCursor = data.next_cursor ? String(data.next_cursor) : '';
+    if (state.eventsHasMore && state.eventsNextOffset == null && !state.eventsNextCursor) state.eventsHasMore = false;
+    if (!state.eventsHasMore) { state.eventsNextOffset = null; state.eventsNextCursor = ''; }
+    state.eventsEndpoint = usedEndpoint;
+    const _eq = new URLSearchParams(params); _eq.delete('offset'); _eq.delete('cursor');
+    state.eventsQuery = _eq.toString();
+    updateEventSummary();
     if (state.queueCount != null) {
       $('eventPill').hidden=!state.queueCount;
       $('eventPill').title='待复核事件';
@@ -3448,12 +3597,35 @@ function eventSuggestion(event) {
   return event.suggestion || event.finding?.recommendation || '请核对原始画面，并按现场安全规程处理。';
 }
 
+function updateEventSummary() {
+  const detailOutsideFilter = state.selectedEvent && !state.events.some(event => event.event_id === state.selectedEvent.event_id);
+  const loaded = state.events.length;
+  const total = state.eventsTotal;
+  const queueCount = state.queueCount ?? '—';
+  let text = total !== null ? `共 ${total} 条事件，已显示 ${loaded} 条，待复核队列 ${queueCount} 条。`
+    : `显示 ${loaded} 条事件，待复核队列 ${queueCount} 条。`;
+  if (state.eventsHasMore) text += ' 还有更多，可点“加载更多”。';
+  else if (total !== null && loaded >= total) text += ' 已全部加载。';
+  if (detailOutsideFilter) text += ' 当前事件已不在当前筛选结果中，仍为你保留详情。';
+  $('eventSummary').textContent = text;
+}
+
+function eventLoadMoreHtml() {
+  const more = state.eventsHasMore || (state.eventsTotal !== null && state.events.length < state.eventsTotal);
+  if (!more && !state.eventsLoadMoreError) return '';
+  const remaining = state.eventsTotal !== null ? `（已显示 ${state.events.length} / ${state.eventsTotal}）` : '';
+  const err = state.eventsLoadMoreError ? `<div class="banner err" role="alert" style="margin-bottom:8px;">加载更多事件失败：${esc(state.eventsLoadMoreError)}。可重试。</div>` : '';
+  const label = state.eventsLoadingMore ? '加载中…' : (state.eventsLoadMoreError ? '重试加载更多' : '加载更多');
+  return `<div style="margin-top:12px;">${err}<button type="button" class="secondary" id="eventsLoadMoreBtn" ${state.eventsLoadingMore ? 'disabled' : ''}>${label}${remaining}</button></div>`;
+}
+
 function renderEvents() {
   if (!state.events.length) {
     const emptyText = !state.live ? '离线模式没有可写回的复核记录。'
       : $('eventQueueOnly').checked ? '待复核已清空。可以切换“全部状态”查看历史记录。'
       : '没有符合条件的事件。运行一次分析后，这里会出现可复核记录。';
-    $('eventList').innerHTML = `<p class="empty review-empty"><svg aria-hidden="true" class="ico"><use href="#ic-shield"/></svg><span>${emptyText}</span></p>`;
+    $('eventList').innerHTML = `<p class="empty review-empty"><svg aria-hidden="true" class="ico"><use href="#ic-shield"/></svg><span>${emptyText}</span></p>` + eventLoadMoreHtml();
+    const emptyMore = $('eventsLoadMoreBtn'); if (emptyMore) emptyMore.addEventListener('click', loadMoreEvents);
     return;
   }
   const cards = state.events.map(event => {
@@ -3480,13 +3652,49 @@ function renderEvents() {
       </div>
     </article>`;
   }).join('');
-  $('eventList').innerHTML = `<div class="review-list" aria-label="安全事件复核列表">${cards}</div>`;
+  $('eventList').innerHTML = `<div class="review-list" aria-label="安全事件复核列表">${cards}</div>` + eventLoadMoreHtml();
   document.querySelectorAll('[data-event-open]').forEach(button =>
     button.addEventListener('click', () => openEvent(button.dataset.eventOpen)));
   document.querySelectorAll('[data-review-action]').forEach(button =>
     button.addEventListener('click', () => quickReview(button.dataset.reviewFor, button.dataset.reviewAction, button)));
   document.querySelectorAll('[data-review-type]').forEach(select =>
     select.addEventListener('change', () => quickReview(select.dataset.reviewFor, 'change-type', select, select.value)));
+  const moreBtn = $('eventsLoadMoreBtn'); if (moreBtn) moreBtn.addEventListener('click', loadMoreEvents);
+}
+
+async function loadMoreEvents() {
+  if (state.eventsLoadingMore || !state.eventsHasMore || !state.eventsEndpoint || !state.eventsQuery) return;
+  if (state.eventsNextCursor === '' && state.eventsNextOffset === null) return;
+  const request = eventListRequest;
+  state.eventsLoadingMore = true;
+  state.eventsLoadMoreError = '';
+  renderEvents();
+  try {
+    const params = new URLSearchParams(state.eventsQuery);
+    params.delete('offset'); params.delete('cursor');
+    if (state.eventsNextCursor) params.set('cursor', state.eventsNextCursor);
+    else params.set('offset', String(state.eventsNextOffset));
+    const data = await api(state.eventsEndpoint + '?' + params.toString());
+    if (request !== eventListRequest) return;
+    const seen = new Set(state.events.map(event => event.event_id));
+    for (const event of (data.events || [])) {
+      if (event && event.event_id && !seen.has(event.event_id)) { seen.add(event.event_id); state.events.push(event); }
+    }
+    if (Number.isFinite(Number(data.total))) state.eventsTotal = Number(data.total);
+    state.eventsNextOffset = Number.isFinite(Number(data.next_offset)) ? Number(data.next_offset) : null;
+    state.eventsNextCursor = data.next_cursor ? String(data.next_cursor) : '';
+    state.eventsHasMore = data.has_more === true || (state.eventsTotal !== null && state.events.length < state.eventsTotal);
+    if (state.eventsHasMore && state.eventsNextOffset === null && !state.eventsNextCursor) state.eventsHasMore = false;
+    if (!state.eventsHasMore) { state.eventsNextOffset = null; state.eventsNextCursor = ''; }
+  } catch (err) {
+    if (request === eventListRequest) state.eventsLoadMoreError = err.message;
+  } finally {
+    if (request === eventListRequest) {
+      state.eventsLoadingMore = false;
+      renderEvents();
+      updateEventSummary();
+    }
+  }
 }
 
 async function quickReview(eventId, action, trigger, correctRiskType = '') {
@@ -3536,17 +3744,26 @@ async function openEvent(eventId) {
   const request = eventDetailRequest;
   try {
     const data = await api('/api/events/' + encodeURIComponent(eventId));
-    if (request !== eventDetailRequest || !state.events.some(event => event.event_id === eventId)) return;
+    if (request !== eventDetailRequest) return;
     state.selectedEvent = data.event;
     $('eventDetail').style.display = 'block';
     renderEventDetail();
+    if (!state.events.some(event => event.event_id === eventId)) {
+      $('eventSummary').textContent = '当前事件已不在当前筛选结果中，仍为你保留详情。';
+    }
     $('eventDetail').focus({preventScroll: true});
     $('eventDetail').scrollIntoView({
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start',
     });
   } catch (err) {
-    if (request === eventDetailRequest) $('eventSummary').textContent = '无法打开事件：' + err.message;
+    if (request === eventDetailRequest) {
+      $('eventDetail').style.display = 'block';
+      $('eventDetailBody').innerHTML = `<div class="banner err" role="alert">无法打开事件：${esc(err.message)} <button type="button" class="ghost" data-event-retry="${esc(eventId)}">重试</button></div>`;
+      const retry = $('eventDetailBody').querySelector('[data-event-retry]');
+      if (retry) retry.addEventListener('click', () => openEvent(eventId));
+      $('eventDetail').focus({ preventScroll: true });
+    }
   }
 }
 
@@ -3622,6 +3839,7 @@ async function submitEventReview(e) {
   e.preventDefault();
   const event = state.selectedEvent;
   if (!event) return;
+  if (state.reviewBusy) return;
   const request = eventDetailRequest;
   const reviewer = $('eventReviewer').value.trim();
   const action = $('eventAction').value;
@@ -3629,6 +3847,7 @@ async function submitEventReview(e) {
   if (!reviewer) { $('eventReviewMsg').innerHTML = '<div class="banner err" role="alert">请填写复核人。</div>'; return; }
   if (action === 'resolve' && !resolution) { $('eventReviewMsg').innerHTML = '<div class="banner err" role="alert">请填写现场处置记录。</div>'; return; }
   const button = $('submitEventReview');
+  state.reviewBusy = event.event_id;
   button.disabled = true;
   try {
     const data = await api('/api/events/' + encodeURIComponent(event.event_id) + '/' + action, {
@@ -3644,7 +3863,7 @@ async function submitEventReview(e) {
   } catch (err) {
     if (request !== eventDetailRequest) return;
     $('eventReviewMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
-  } finally { button.disabled = false; }
+  } finally { state.reviewBusy = ''; button.disabled = false; }
 }
 
 /* ---------------- YOLO 画面框选纠错 ---------------- */
@@ -3656,8 +3875,12 @@ function bboxReportParams() {
 
 async function loadBboxSource() {
   const token = ++state.bboxLoadToken;
-  state.bboxCorrection = null;
-  $('bboxResult').innerHTML = '';
+  const reportKey = state.report ? (state.report.report_id || state.report.sample_id || '') : '';
+  if (state.bboxLoadedKey !== reportKey) {
+    state.bboxLoadedKey = reportKey;
+    state.bboxCorrection = null;
+    $('bboxResult').innerHTML = '';
+  }
   clearBbox();
   if (!state.live || !state.report) {
     $('bboxReportInfo').className = 'banner warn';
@@ -3675,8 +3898,19 @@ async function loadBboxSource() {
     $('bboxFrameField').style.display = frames.length ? 'block' : 'none';
     $('bboxFrame').innerHTML = frames.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
     state.bboxFrame = frames.includes(state.bboxFrame) ? state.bboxFrame : (frames[0] || '');
+    if (!state.bboxCorrection) {
+      try {
+        const pending = await api('/api/yolo/corrections?status=pending');
+        if (token !== state.bboxLoadToken) return;
+        const mine = (pending.corrections || []).filter(c => (!c.sample_id || c.sample_id === state.report.sample_id) &&
+          (!c.report_id || c.report_id === (state.report.report_id || '')));
+        if (mine.length) state.bboxCorrection = mine[0];
+      } catch (e) { /* pending 列表不可用时不影响主画面 */ }
+    }
+    if (state.bboxCorrection && state.bboxCorrection.frame && frames.includes(state.bboxCorrection.frame)) state.bboxFrame = state.bboxCorrection.frame;
     $('bboxFrame').value = state.bboxFrame;
     loadBboxImage();
+    if (state.bboxCorrection) renderBboxCorrection();
   } catch (err) {
     if (token !== state.bboxLoadToken) return;
     $('bboxReportInfo').className = 'banner err';
@@ -3826,6 +4060,7 @@ async function submitBboxCorrection(event) {
   const reviewer = $('bboxReviewer').value.trim();
   if (!original || !corrected || !reviewer) { $('bboxResult').innerHTML = '<div class="banner err">请填写原标签、正确标签和提交人。</div>'; return; }
   const button = $('submitBbox');
+  const token = state.bboxLoadToken;
   button.disabled = true;
   button.textContent = '记录中…';
   try {
@@ -3837,6 +4072,7 @@ async function submitBboxCorrection(event) {
         corrected_label: corrected, reviewer,
       }),
     });
+    if (token !== state.bboxLoadToken) return;
     state.bboxCorrection = data.correction;
     renderBboxCorrection();
   } catch (err) {
@@ -3847,15 +4083,17 @@ async function submitBboxCorrection(event) {
   }
 }
 
-function renderBboxCorrection() {
+function renderBboxCorrection(errorText = '') {
   const record = state.bboxCorrection;
   if (!record) return;
   const approved = record.status === 'approved';
-  $('bboxResult').innerHTML = `<div class="risk" style="border-color:#bfdbfe;background:var(--blue-soft);">
+  $('bboxResult').innerHTML = `${errorText ? `<div class="banner err" role="alert">${esc(errorText)}</div>` : ''}<div class="risk" style="border-color:#bfdbfe;background:var(--blue-soft);">
     <h3>YOLO 纠错 ${esc(record.correction_id)} <span class="badge ${approved ? 'low' : 'pending'}">${approved ? '已确认生效' : '待人工确认'}</span></h3>
     <dl>
       <dt>标签</dt><dd>${esc(record.original_label)} → ${esc(record.corrected_label)}</dd>
       <dt>bbox</dt><dd>${esc(formatBbox(record.bbox))}</dd>
+      <dt>帧</dt><dd>${esc(record.frame || '—')}</dd>
+      <dt>样本</dt><dd>${esc(record.sample_id || '—')}</dd>
       <dt>提交人</dt><dd>${esc(record.reviewer || '—')}</dd>
     </dl>
     ${approved ? '<p class="hint">该纠错已批准，下次 YOLO 识别会应用这条硬覆盖。</p>'
@@ -3867,6 +4105,7 @@ function renderBboxCorrection() {
 
 async function approveBboxCorrection() {
   const record = state.bboxCorrection;
+  const token = state.bboxLoadToken;
   const reviewer = $('bboxReviewer').value.trim();
   if (!record || !reviewer) { $('bboxResult').innerHTML = '<div class="banner err">请先填写提交人/复核人。</div>'; return; }
   const button = $('approveBbox');
@@ -3875,10 +4114,11 @@ async function approveBboxCorrection() {
     const data = await api('/api/yolo/corrections/' + encodeURIComponent(record.correction_id) + '/approve', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reviewer }),
     });
+    if (token !== state.bboxLoadToken || !state.bboxCorrection || state.bboxCorrection.correction_id !== record.correction_id) return;
     state.bboxCorrection = data.correction;
     renderBboxCorrection();
   } catch (err) {
-    $('bboxResult').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+    if (token === state.bboxLoadToken) renderBboxCorrection('批准失败：' + err.message + '。未改变状态，可重试。');
   } finally { if (button) button.disabled = false; }
 }
 
@@ -3904,13 +4144,17 @@ function bindEvents() {
   });
   input.addEventListener('change', () => { setFile(input.files[0]); input.value = ''; });
   $('runBtn').addEventListener('click', runAnalysis);
+  $('runCancel').addEventListener('click', () => { if (state.analyzeAbort) state.analyzeAbort.abort(); });
+  $('analysisTemplate').addEventListener('change', updateAnalysisTemplateHint);
   $('invAdd').addEventListener('click', submitInventory);
   $('refreshEvents').addEventListener('click', loadEvents);
-  $('eventStatus').addEventListener('change', loadEvents);
-  $('eventQueueOnly').addEventListener('change', loadEvents);
+  $('eventStatus').addEventListener('change', () => { if ($('eventStatus').value) $('eventQueueOnly').checked = false; loadEvents(); });
+  $('eventQueueOnly').addEventListener('change', () => { if ($('eventQueueOnly').checked) $('eventStatus').value = ''; loadEvents(); });
   $('eventSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadEvents(); } });
   $('eventReviewForm').addEventListener('submit', submitEventReview);
   $('dutyReviewBtn').addEventListener('click', () => {
+    $('eventStatus').value = '';
+    $('eventSearch').value = '';
     $('eventQueueOnly').checked = true;
     selectTab($('tab-events'));
   });
@@ -3920,17 +4164,25 @@ function bindEvents() {
     $('eventResolutionField').style.display = $('eventAction').value === 'resolve' ? 'block' : 'none';
     $('eventResolution').required = $('eventAction').value === 'resolve';
   });
-  $('bboxFrame').addEventListener('change', () => { state.bboxFrame = $('bboxFrame').value; loadBboxImage(); });
+  $('bboxFrame').addEventListener('change', () => {
+    state.bboxFrame = $('bboxFrame').value;
+    state.bboxCorrection = null;
+    $('bboxResult').innerHTML = '';
+    loadBboxImage();
+  });
   $('bboxForm').addEventListener('submit', submitBboxCorrection);
   $('clearBbox').addEventListener('click', clearBbox);
   ['bboxX1', 'bboxY1', 'bboxX2', 'bboxY2'].forEach(id => $(id).addEventListener('change', updateBboxFromInputs));
   bindBboxDrawing();
   $('fbBtn').addEventListener('click', submitFeedback);
+  $('fbCorrect').addEventListener('change', syncFeedbackSeverity);
+  $('fbNote').addEventListener('input', updateFbNoteCount);
   $('dlMd').addEventListener('click', () => download('md'));
   $('dlJson').addEventListener('click', () => download('json'));
   $('twinBtn').addEventListener('click', runTwin);
   $('saveSettings').addEventListener('click', () => saveSettings(false));
   $('testSettings').addEventListener('click', () => saveSettings(true));
+  $('clearSavedApiKey').addEventListener('click', clearSavedApiKey);
   $('openAiGuide').addEventListener('click', openAiGuide);
   $('openAiOverview').addEventListener('click', openAiOverview);
   $('settingsOpenAiOverview').addEventListener('click', openAiOverview);
@@ -3994,9 +4246,21 @@ function bindEvents() {
     };
     const preset = presets[$('setProvider').value];
     if (preset) {
-      [$('setBaseUrl').value, $('setModel').value, $('setImageFormat').value] = preset;
+      const cur = [$('setBaseUrl').value.trim(), $('setModel').value.trim(), $('setImageFormat').value];
+      const known = Object.values(presets).some(p => p[0] === cur[0] && p[1] === cur[1] && p[2] === cur[2]);
+      const blank = !cur[0] && !cur[1] && !cur[2];
+      if (blank || known) {
+        [$('setBaseUrl').value, $('setModel').value, $('setImageFormat').value] = preset;
+      } else {
+        $('settingsMsg').innerHTML = '<div class="banner warn" role="status">已切换服务商，但检测到你手填了接口地址 / 模型 / 图片格式，未覆盖这些字段。要套用新预设，请清空这三项后再选一次。</div>';
+      }
     }
   });
+  for (const id of ['setProvider', 'setBaseUrl', 'setModel', 'setApiKey', 'setImageFormat', 'setOverrideEnv']) {
+    const el = $(id); if (!el) continue;
+    el.addEventListener('input', () => { state.settingsDirty = true; });
+    el.addEventListener('change', () => { state.settingsDirty = true; });
+  }
   $('genCameraId').addEventListener('click', () => { generateCameraId(); $('cameraId').focus(); });
   $('clearCameraId').addEventListener('click', () => { saveCameraId(''); $('cameraId').focus(); });
   $('cameraId').addEventListener('input', () => saveCameraId($('cameraId').value));
@@ -4082,6 +4346,7 @@ async function loadPromptTemplates(force = false) {
     if (seq !== state.ptSeq) return;
     state.ptTemplates = Array.isArray(data.templates) ? data.templates : [];
     state.ptLoaded = true;
+    renderAnalysisTemplateOptions();
     if (state.ptViewId && !state.ptTemplates.some(t => t.id === state.ptViewId)) state.ptViewId = '';
     if (state.ptDeleteId && !state.ptTemplates.some(t => t.id === state.ptDeleteId && !t.builtin)) state.ptDeleteId = '';
   } catch (err) {
@@ -4092,6 +4357,26 @@ async function loadPromptTemplates(force = false) {
     if (seq === state.ptSeq) state.ptLoading = false;
   }
   if (seq === state.ptSeq) renderPromptTemplates();
+}
+
+function renderAnalysisTemplateOptions() {
+  const sel = $('analysisTemplate'); if (!sel) return;
+  const current = sel.value;
+  const risk = (state.ptTemplates || []).filter(t => t && t.task === 'risk' && t.id);
+  sel.innerHTML = '<option value="">策略默认（不传 template_id，使用 configs/strategy_current.json）</option>' +
+    risk.map(t => `<option value="${esc(t.id)}">${t.builtin ? '内置' : '我的'} · ${esc(t.name)}</option>`).join('');
+  sel.value = risk.some(t => t.id === current) ? current : '';
+  updateAnalysisTemplateHint();
+}
+
+function updateAnalysisTemplateHint() {
+  const sel = $('analysisTemplate'), hint = $('analysisTemplateHint');
+  if (!sel || !hint) return;
+  if (state.ptError) { hint.textContent = '模板列表读取失败：' + state.ptError + '。仍可使用“策略默认”分析。'; return; }
+  const t = (state.ptTemplates || []).find(x => x.id === sel.value);
+  hint.textContent = t
+    ? `已选择「${t.name}」：会替换本次分析的 perception/baseline 提示词（可能改变识别 / 风险结果）；请求只发送 template_id，不发送模板路径。切回“策略默认”可恢复原策略。`
+    : '默认使用 configs/strategy_current.json 的原策略；只列出 task=risk 的风险盲评模板（bbox 容器框模板已排除，避免误选）。选中后会替换本次分析的 perception/baseline 提示词，可能改变识别与风险结果。';
 }
 
 function openPromptTemplates() {
@@ -4112,13 +4397,17 @@ function updatePromptCount() {
   el.classList.toggle('over', n > PT_MAX_TEXT_LEN);
 }
 
-function closePromptEditor() {
+function closePromptEditor(force = false) {
+  if (!force && state.ptDirty && !confirm('提示词编辑器有未保存的修改，确定丢弃并关闭吗？')) return false;
+  state.ptDirty = false;
   state.ptEditing = null;
   const box = $('ptEditor');
   if (box) { box.hidden = true; box.innerHTML = ''; }
+  return true;
 }
 
 function openPromptEditor(template, opts = {}) {
+  if (state.ptEditing && state.ptDirty && !confirm('当前提示词编辑器有未保存的修改，确定丢弃并打开另一份吗？')) return;
   const t = template || {};
   const isNew = !!opts.isNew;
   state.ptEditing = {
@@ -4132,6 +4421,7 @@ function openPromptEditor(template, opts = {}) {
     text: t.text || '',
   };
   state.ptDeleteId = '';
+  state.ptDirty = false;
   const box = $('ptEditor');
   if (!box) return;
   const title = isNew ? '新建我的模板' : (t.builtin ? '编辑模板副本' : '编辑我的模板');
@@ -4153,6 +4443,8 @@ function openPromptEditor(template, opts = {}) {
       <div class="pt-editor-actions"><button type="submit" class="primary" id="ptSave">保存到「我的模板」</button><button type="button" class="ghost" id="ptCancel">取消</button><span class="pt-editor-hint" id="ptEditorHint"></span></div>
     </form>`;
   box.hidden = false;
+  box.oninput = () => { state.ptDirty = true; };
+  box.onchange = () => { state.ptDirty = true; };
   updatePromptCount();
   const name = $('ptName');
   if (name) name.focus();
@@ -4189,7 +4481,7 @@ async function submitPromptEditor() {
     state.ptFilter = 'user';
     state.ptViewId = '';
     state.ptDeleteId = '';
-    closePromptEditor();
+    closePromptEditor(true);
     state.ptMsg = { kind: 'ok', text: `已保存到「我的模板」：${(saved.template && saved.template.name) || name}（${saved.id}）` };
     await loadPromptTemplates(true);
     const card = document.querySelector(`[data-pt-card="${saved.id}"]`);
@@ -4288,6 +4580,14 @@ function bindPromptTemplates() {
     openPromptEditor({}, { isNew: true });
   });
   dlg.addEventListener('click', e => {
+    if (e.target.closest('[data-close]') && state.ptDirty && !confirm('提示词编辑器有未保存的修改，确定丢弃并关闭吗？')) {
+      e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+  }, true);
+  dlg.addEventListener('cancel', e => {
+    if (state.ptDirty && !confirm('提示词编辑器有未保存的修改，确定丢弃并关闭吗？')) e.preventDefault();
+  });
+  dlg.addEventListener('click', e => {
     const filterBtn = e.target.closest('[data-pt-filter]');
     if (filterBtn) {
       state.ptFilter = filterBtn.dataset.ptFilter || 'all';
@@ -4308,6 +4608,7 @@ function bindPromptTemplates() {
   dlg.addEventListener('close', () => {
     state.ptDeleteId = '';
     state.ptMsg = null;
+    closePromptEditor(true);
   });
 }
 
@@ -4318,7 +4619,13 @@ function bindPromptTemplates() {
  */
 async function runTwin() {
   if (!state.report) { alert('请先运行一次分析'); return; }
+  if (state.twinBusy) return;
+  const seq = (state.twinSeq || 0) + 1;
+  state.twinSeq = seq;
+  state.twinBusy = true;
+  const reportKey = state.report.report_id || state.report.sample_id || '';
   const box = $('twinBox');
+  $('twinBtn').disabled = true;
   box.innerHTML = '<p class="hint">推演中…（约 1~2 秒）</p>';
   try {
     const res = await fetch('/api/twin', {
@@ -4327,6 +4634,7 @@ async function runTwin() {
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '推演失败');
+    if (seq !== state.twinSeq || !state.report || (state.report.report_id || state.report.sample_id || '') !== reportKey) return;
     const rows = (data.rows || []).map(r => `
       <tr>
         <td>${esc(r.name)}</td>
@@ -4350,7 +4658,11 @@ async function runTwin() {
       </table></div>
       <p class="hint"><a href="${data.gif}" target="_blank" rel="noopener">打开推演动画（GIF）</a></p>`;
   } catch (err) {
+    if (seq !== state.twinSeq) return;
     box.innerHTML = `<p class="hint">推演失败：${esc(err.message)}</p>`;
+  } finally {
+    if (seq === state.twinSeq) state.twinBusy = false;
+    if (seq === state.twinSeq && state.report) $('twinBtn').disabled = false;
   }
 }
 
@@ -4516,6 +4828,7 @@ function renderStartGuide(backend, live) {
   const status = $('uxStartStatus');
   const collapse = $('startCollapse');
   const configured = live && !!backend && backend.mode === 'api';
+  const collapsed = configured && uxStartCollapsed();
   if (status) {
     status.className = 'ux-start-status' + (configured ? '' : ' warn');
     status.textContent = !live
@@ -4526,10 +4839,10 @@ function renderStartGuide(backend, live) {
   }
   if (collapse) {
     collapse.hidden = false;
-    collapse.textContent = uxStartCollapsed() ? '展开三步' : '收起三步';
-    collapse.setAttribute('aria-expanded', String(!uxStartCollapsed()));
+    collapse.textContent = collapsed ? '展开三步' : '收起三步';
+    collapse.setAttribute('aria-expanded', String(!collapsed));
   }
-  box.classList.toggle('collapsed', uxStartCollapsed());
+  box.classList.toggle('collapsed', collapsed);
 }
 
 function renderMockBanner(backend, live) {
@@ -4690,6 +5003,8 @@ async function runAnalysis() {
   const fd = new FormData();
   fd.append('file', state.file);
   fd.append('scenario', $('scenario').value);
+  const templateId = $('analysisTemplate') ? $('analysisTemplate').value : '';
+  if (templateId) fd.append('template_id', templateId);
   if (observedAt) fd.append('observed_at', observedAt);
   if (sensorRaw) fd.append('sensor_events', sensorRaw);
   fd.append('no_rules', $('noRules').checked);
@@ -4699,8 +5014,20 @@ async function runAnalysis() {
   fd.append('high_risk_experiment', $('highRiskExperiment').checked ? 'true' : 'false');
   appendCameraId(fd);
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  state.analyzeAbort = controller;
+  state.analyzeTimedOut = false;
+  let analyzeTimer = null;
+  if (controller) {
+    $('runCancel').hidden = false;
+    analyzeTimer = setTimeout(() => {
+      if (state.analyzeAbort === controller) { state.analyzeTimedOut = true; controller.abort(); }
+    }, 600000);
+  }
   try {
-    const data = await api('/api/analyze', { method: 'POST', body: fd });
+    const opts = { method: 'POST', body: fd };
+    if (controller) opts.signal = controller.signal;
+    const data = await api('/api/analyze', opts);
     state.report = data;
     renderReport(data);
     selectTab($('tab-result'));
@@ -4710,8 +5037,17 @@ async function runAnalysis() {
     loadCostSummary();  // r893：在线 analyze 已记 usage→花费，刷新 #costPill「本次 est.」
   } catch (err) {
     selectTab($('tab-result'));
-    $('resultBanner').innerHTML = `<div class="banner err" role="alert">分析失败：${humanErrorHtml(err)}</div>`;
+    if (err && err.name === 'AbortError') {
+      $('resultBanner').innerHTML = `<div class="banner warn" role="alert">${state.analyzeTimedOut ? '分析等待超时（10 分钟）' : '已取消等待'}：本页未取得结果。服务端可能仍在后台处理，稍后可到「分析记录」查看，或重试提交。</div>`;
+    } else if (err && err.status === 400 && /提示词模板/.test(String(err.message || ''))) {
+      $('resultBanner').innerHTML = `<div class="banner err" role="alert">${esc(err.message)} 请改选有效模板或切回“策略默认”后重试。</div>`;
+    } else {
+      $('resultBanner').innerHTML = `<div class="banner err" role="alert">分析失败：${humanErrorHtml(err)}</div>`;
+    }
   } finally {
+    if (analyzeTimer) clearTimeout(analyzeTimer);
+    state.analyzeAbort = null;
+    $('runCancel').hidden = true;
     btn.disabled = false;
     btn.removeAttribute('aria-busy');
     btn.innerHTML = idleRun;
@@ -4732,6 +5068,8 @@ const r892 = {
   videoJob: null, videoTimer: null,
   stream: { templates: [], loaded: false, job: null, timer: null },
   records: [], recordsLoaded: false,
+  recordsTotal: null, recordsHasMore: false, recordsNextOffset: null, recordsNextCursor: '',
+  recordsLoadingMore: false, recordsLoadMoreError: '', recordsSeq: 0,
 };
 const R892_TASK_LABELS = { recognition: '识别', risk: '风险', orchestrator: '统筹调度AI' };
 const R892_PROFILE_PRESETS = {
@@ -4748,7 +5086,15 @@ function r892Json(url, method, body) {
 function r892Usd(v) {
   if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return '未知';
   const n = Number(v);
-  return '$' + (Math.abs(n) >= 0.01 ? n.toFixed(4) : n.toFixed(6));
+  if (n === 0) return '$0';
+  if (Math.abs(n) < 0.01) return n < 0 ? '-<$0.01' : '<$0.01';
+  return '$' + n.toFixed(4);
+}
+function fusionWeightText(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '0.00';
+  const two = n.toFixed(2);
+  return Math.abs(Number(two) - n) < 1e-9 ? two : String(Number(n.toFixed(4)));
 }
 /* 手机顶栏只有约 60px 文字宽度：短金额；完整 est 数字仍放在 title。 */
 function r892UsdShort(v) {
@@ -4814,6 +5160,7 @@ function renderProfilesCurrent() {
   }
 }
 function renderProfiles() {
+  renderFeedbackTuningProfileOptions();
   const ps = r892.profiles || [];
   const sum = r892.profilesSummary || {};
   $('profilesSummary').textContent = `共 ${sum.total ?? ps.length} 个档案 · 启用 ${sum.enabled ?? 0} · 识别 ${sum.recognition ?? 0} · 风险 ${sum.risk ?? 0} · 统筹 ${sum.orchestrator ?? 0} · 已配 Key ${sum.with_key ?? 0}`;
@@ -4845,6 +5192,7 @@ function renderProfiles() {
         <button type="button" class="ghost" data-prof-action="toggle" data-prof-id="${esc(p.id)}">${p.enabled ? '停用' : '启用'}</button>
         <button type="button" class="secondary" data-prof-action="test" data-prof-id="${esc(p.id)}">测试</button>
         <button type="button" class="ghost" data-prof-action="edit" data-prof-id="${esc(p.id)}">编辑</button>
+        ${p.has_key ? `<button type="button" class="ghost" data-prof-action="clear-key" data-prof-id="${esc(p.id)}">清除已保存 Key</button>` : ''}
         <button type="button" class="ghost" data-prof-action="activate" data-prof-id="${esc(p.id)}">设为默认</button>
         <button type="button" class="ghost" data-prof-action="delete" data-prof-id="${esc(p.id)}">删除</button>
       </div>
@@ -4884,6 +5232,20 @@ function applyProfilePreset() {
   $('profileBaseUrl').value = preset.base_url;
   $('profileModel').value = preset.model;
   $('profileProtocol').value = preset.protocol;
+  if (!$('profileName').value.trim()) $('profileName').value = preset.label || preset.model || '';
+  const err = $('profileNameError');
+  if (err) { err.hidden = true; err.textContent = ''; }
+}
+function inferProfileProtocol(provider, baseUrl) {
+  const p = String(provider || '').trim().toLowerCase();
+  if (p === 'anthropic' || p === 'claude' || p.startsWith('anthropic')) return 'anthropic';
+  try {
+    const u = new URL(String(baseUrl || '').trim());
+    const host = (u.hostname || '').toLowerCase();
+    const path = (u.pathname || '').replace(/\/+$/, '').toLowerCase();
+    if (host === 'anthropic.com' || host.endsWith('.anthropic.com') || path.endsWith('/messages')) return 'anthropic';
+  } catch (e) { /* 无效 URL 交给服务端校验 */ }
+  return 'openai';
 }
 /* r896 UX-03：首屏推荐 / AI 指引的预填都落到这一条主路径（新档案表单）。 */
 function openRecommendedProfile(key) {
@@ -4903,15 +5265,23 @@ function openRecommendedProfile(key) {
 async function saveProfile(withTest) {
   const name = $('profileName').value.trim();
   const model = $('profileModel').value.trim();
-  if (!name) { r892SetMsg('profilesMsg', '<div class="banner err">请填写名称。</div>'); $('profileName').focus(); return; }
+  const nameErr = $('profileNameError');
+  if (nameErr) { nameErr.hidden = true; nameErr.textContent = ''; }
+  if (!name) {
+    if (nameErr) { nameErr.textContent = '请填写名称。'; nameErr.hidden = false; }
+    $('profileName').focus();
+    return;
+  }
   if (!model) { r892SetMsg('profilesMsg', '<div class="banner err">请填写模型名（model）。</div>'); $('profileModel').focus(); return; }
   const tasks = { recognition: $('profileTaskRec').checked, risk: $('profileTaskRisk').checked, orchestrator: $('profileTaskOrch').checked };
-  const body = { name, provider: $('profileProvider').value, base_url: $('profileBaseUrl').value.trim(), model, tasks, enabled: (tasks.recognition || tasks.risk || tasks.orchestrator) };
-  const protocol = $('profileProtocol').value;
-  if (protocol) body.protocol = protocol;
+  const editing = r892.profileEditing;
+  const existing = editing ? r892ProfileById(editing) : null;
+  const anyTask = (tasks.recognition || tasks.risk || tasks.orchestrator);
+  const body = { name, provider: $('profileProvider').value, base_url: $('profileBaseUrl').value.trim(), model, tasks,
+    enabled: existing && existing.enabled === false ? false : anyTask };
+  body.protocol = $('profileProtocol').value || inferProfileProtocol(body.provider, body.base_url);
   const key = $('profileApiKey').value.trim();
   if (key) body.api_key = key;
-  const editing = r892.profileEditing;
   try {
     const data = editing
       ? await r892Json('/api/profiles/' + encodeURIComponent(editing), 'PATCH', body)
@@ -4925,6 +5295,7 @@ async function saveProfile(withTest) {
     if (withTest) {
       $('profileFormTitle').textContent = '编辑模型：' + (saved.name || name);
       await testProfileById(saved.id, true);
+      if (warns) $('profilesMsg').insertAdjacentHTML('beforeend', `<div class="r892-warnbox">${warns}</div>`);
     } else {
       r892SetMsg('profilesMsg', `<div class="r892-infobox">已保存「${esc(saved.name || name)}」。${warns}</div>`);
       closeProfileForm();
@@ -4968,6 +5339,16 @@ async function setDefaultProfile(id) {
     r892SetMsg('profilesMsg', '<div class="r892-infobox">已设为默认档案（只影响表单默认选中，不改变调度候选顺序）。</div>');
   } catch (err) { r892SetMsg('profilesMsg', `<div class="banner err">操作失败：${esc(err.message)}</div>`); }
 }
+async function clearProfileKey(id) {
+  const p = r892ProfileById(id); if (!p) return;
+  if (!confirm(`清除「${p.name}」已保存的 API Key？档案会同时停用，需重新填 Key 才能启用；旧备份里的 Key 也会被清掉。`)) return;
+  try {
+    const res = await r892Json('/api/profiles/' + encodeURIComponent(id), 'PATCH', { clear_key: true });
+    await loadProfiles();
+    const w = (res.profile && res.profile.warnings) || ['已清除该档案的 API Key，并停用该档案'];
+    r892SetMsg('profilesMsg', `<div class="r892-warnbox">${w.map(esc).join('；')}</div>`);
+  } catch (err) { r892SetMsg('profilesMsg', `<div class="banner err">清除 Key 失败：${esc(err.message)}</div>`); }
+}
 async function toggleProfileTask(id, task, checked) {
   const p = r892ProfileById(id); if (!p) return;
   const tasks = { recognition: !!(p.tasks || {}).recognition, risk: !!(p.tasks || {}).risk, orchestrator: !!(p.tasks || {}).orchestrator };
@@ -4991,6 +5372,7 @@ function onProfilesClick(e) {
   else if (act === 'delete') deleteProfileById(id);
   else if (act === 'toggle') toggleProfileEnabled(id);
   else if (act === 'activate') setDefaultProfile(id);
+  else if (act === 'clear-key') clearProfileKey(id);
 }
 function onProfilesChange(e) {
   const cb = e.target.closest('input[data-prof-task]'); if (!cb) return;
@@ -5056,6 +5438,20 @@ async function resetPreferences() {
   } catch (err) { r892SetMsg('prefMsg', `<span class="r892-badge err">恢复失败：${esc(err.message)}</span>`); }
 }
 /* FB-09 本地反馈校准（非验收）：独立 opt-in；预览只读、草案仅待确认。 */
+function renderFeedbackTuningProfileOptions() {
+  const sel = $('feedbackTuningProfile'); if (!sel) return;
+  const current = sel.value;
+  const ps = (r892.profiles || []).filter(p => p && p.enabled && p.usable !== false && p.tasks && p.tasks.orchestrator);
+  sel.innerHTML = '<option value="">自动选择（活跃 / 首个可用的统筹档案）</option>' +
+    ps.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.model ? ' · ' + esc(p.model) : ''}</option>`).join('');
+  sel.value = ps.some(p => p.id === current) ? current : '';
+  const hint = $('feedbackTuningProfileHint');
+  if (hint) {
+    hint.textContent = ps.length
+      ? `只列出已启用、可用且用途含“统筹调度AI”的档案（当前 ${ps.length} 个）。生成草案只返回待确认建议（applied=False），仍需人工确认，不会自动修改 prompt / 策略。`
+      : '当前没有已启用且可用的“统筹调度AI”档案；仍可点生成草案由服务端自动选择（若没有合规档案会返回不可用）。主分析不受影响。';
+  }
+}
 function syncFeedbackTuningState(optin, live) {
   const on = !!(optin && live);
   const pb = $('feedbackTuningPreview'), db = $('feedbackTuningDraft'), notice = $('feedbackTuningNotice');
@@ -5065,7 +5461,7 @@ function syncFeedbackTuningState(optin, live) {
     notice.className = 'r892-current' + (on ? '' : ' warn');
     notice.textContent = !live
       ? '离线演示：连不上本机服务，无法读取本地反馈校准。'
-      : (on ? '已开启本地反馈调优同意：可读取只读预览；草案仍需手动点击生成，结果只待确认、不自动应用。'
+      : (on ? '已开启本地反馈调优同意：可读取只读预览；配置好“统筹调度 AI”档案后可手动生成草案（可选 profile），结果只待确认、applied=False，不自动应用。'
             : '未开启本地反馈调优：预览与草案按钮禁用。请在「偏好设置」勾选 feedback_tuning_optin 并点「保存偏好」。');
   }
   if (!on) {
@@ -5124,6 +5520,10 @@ function renderFeedbackTuningDraft(data) {
   }
   let h = `<div class="banner warn" role="status"><b>待确认草案（未应用，不自动生效）</b> · pending_confirmation=${pending} · applied=${applied} · 这里没有自动应用按钮</div>`;
   const ai = data.ai || {};
+  const prov = data.provider || {};
+  if (prov && (prov.profile_id || prov.profile_name || prov.model || prov.status)) {
+    h += `<p class="hint"><b>草案使用的统筹调度 AI 档案：</b>${esc(prov.profile_name || prov.profile_id || '自动选择')}${prov.model ? ' · ' + esc(prov.model) : ''} · status=${esc(prov.status || '—')}</p>`;
+  }
   if (ai.skipped === true) {
     h += `<div class="banner err" role="status"><b>模型没有生成草案：</b>reason: ${esc(ai.reason || '—')}${ai.rationale ? ' · ' + esc(ai.rationale) : ''}${(Array.isArray(ai.validation_errors) && ai.validation_errors.length) ? ' · 校验错误：' + esc(ai.validation_errors.join('；')) : ''}</div>`;
   }
@@ -5159,7 +5559,8 @@ async function requestFeedbackTuningDraft() {
   if (db) db.disabled = true;
   $('feedbackTuningMsg').textContent = '正在请求模型生成待确认草案（可能产生少量费用）…';
   try {
-    const data = await r892Json('/api/feedback-tuning/draft', 'POST', {});
+    const pid = $('feedbackTuningProfile') ? $('feedbackTuningProfile').value : '';
+    const data = await r892Json('/api/feedback-tuning/draft', 'POST', pid ? { profile_id: pid } : {});
     renderFeedbackTuningDraft(data);
     $('feedbackTuningMsg').textContent = data && data.ai && data.ai.skipped ? '没有生成草案（见下方 reason）。' : '已返回待确认草案：未应用、未写回任何文件。';
   } catch (err) {
@@ -5204,13 +5605,24 @@ async function loadCostSummary() {
   try {
     const data = await api('/api/cost/summary');
     r892.cost = data;
+    r892.costError = '';
     renderCostPill(data);
-  } catch (err) { /* 花费只是提示，失败不打断页面 */ }
+  } catch (err) {
+    r892.costError = (err && err.message) || '读取失败';
+    const pill = $('costPill');
+    const text = $('costPillText');
+    if (text) text.textContent = '花费 est. 读取失败';
+    if (pill) {
+      pill.title = `花费汇总读取失败：${r892.costError}。上次显示可能已过期；每 15 秒会重试。`;
+      pill.classList.add('stale');
+    }
+  }
 }
 function renderCostPill(data) {
   const ex = data.execution || {}, all = data.all || {};
   const bg = data.budget || {};
   const pill = $('costPill'); if (!pill) return;
+  pill.classList.remove('stale');
   let txt = `本次 est. ${r892Usd(ex.est_cost_usd)} · 累计 est. ${r892Usd(all.est_cost_usd)}`;
   if (Number(ex.unknown_cost_calls) > 0) txt += ` · 未知 ${ex.unknown_cost_calls} 次`;
   const hasBudget = bg.budget_usd !== undefined && bg.budget_usd !== null && Number.isFinite(Number(bg.budget_usd));
@@ -5246,15 +5658,25 @@ async function initBenchmark() {
 async function loadBenchDatasets() {
   try {
     const data = await api('/api/benchmark/datasets');
-    r892.bench.datasets = data.datasets || [];
+    r892.bench.datasets = (data.datasets || []).map(d => d.id === 'bbox56'
+      ? Object.assign({}, d, { name: '旧 GT 439（已作废，仅回归）· 56张/439框', caveat: '旧 GT 439 已作废；与 GT v2 852 框口径不可对比，不是 gold / 非验收。' })
+      : d);
     r892.bench.modelOptions = data.model_options || {};
     r892.bench.modelsLoaded = true;
     r892.bench.loaded = true;
+    r892.bench.loadError = '';
     const sel = $('benchDataset'); const cur = sel.value;
     sel.innerHTML = (r892.bench.datasets || []).map(d => `<option value="${esc(d.id)}">${esc(d.name)}（${esc(d.metric_label || d.metric || '')}）</option>`).join('');
     if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
     onBenchDatasetChange(true);
-  } catch (err) { $('benchMsg').textContent = '读取评测基准失败：' + err.message; }
+  } catch (err) {
+    r892.bench.loaded = false;
+    r892.bench.modelsLoaded = false;
+    r892.bench.loadError = err.message;
+    $('benchMsg').textContent = '读取评测基准失败：' + err.message + '（开始评测已禁用，请刷新重试）';
+    $('benchModelHint').textContent = '读取评测基准失败：' + err.message;
+    syncBenchStart();
+  }
 }
 function benchModelOptions() {
   const ds = $('benchDataset') ? ($('benchDataset').value || 'bbox56') : 'bbox56';
@@ -5329,6 +5751,7 @@ async function updateBenchPlan() {
     const data = await api(`/api/benchmark/plan?${qs}`);
     if (seq !== r892PlanSeq) return;
     r892.bench.plan = data;
+    r892.bench.planError = '';
     const c = data.cost || {}, t = data.time || {}, tok = data.tokens || {};
     const costTxt = c.price_known
       ? `约 ${r892Usd(c.usd_low)}–${r892Usd(c.usd_high)}（中位 ${r892Usd(c.usd_mid)}；${esc(c.basis || '')}）`
@@ -5338,16 +5761,24 @@ async function updateBenchPlan() {
       ? `档案「${esc(data.profile_name || data.profile_id)}」 · ${esc(data.model || '—')}（用途 ${taskTxt}；按该档案的 base_url / model / key 真跑）`
       : `当前生效模型 · ${esc(data.model || '—')}（模型设置）`;
     $('benchEstimate').innerHTML = `<b>预计费用</b>（est.）：${costTxt}<br><b>预计耗时</b>：约 ${esc((t.wall_human_range || []).join('–') || '—')}（${w} workers；最坏 ${esc(t.worst_case_human || '—')}）<br><b>评测模型</b>：${modelTxt}${data.model_configured ? '' : ' <span class="r892-badge warn">当前未配置 API Key</span>'} · <b>n</b>=${n} · 实际以 provider 账单为准。`;
-  } catch (err) { if (seq === r892PlanSeq) $('benchEstimate').textContent = '费用估算失败：' + err.message; }
+  } catch (err) {
+    if (seq === r892PlanSeq) {
+      r892.bench.plan = null;
+      r892.bench.planError = err.message;
+      $('benchEstimate').textContent = '费用估算失败：' + err.message + '（真实评测已禁用，可勾选 mock 自检）';
+      syncBenchStart();
+    }
+  }
 }
 function syncBenchStart() {
   const running = !!(r892.bench.job && r892.bench.job.status === 'running');
   const okConfirm = $('benchConfirm').checked || $('benchMock').checked;
   const mockOn = $('benchMock').checked;
   const selOpt = benchSelectedModel();
-  const selOk = !r892.bench.modelsLoaded || !!(selOpt && selOpt.selectable !== false);
+  const selOk = !!r892.bench.loaded && !!r892.bench.modelsLoaded && !!(selOpt && selOpt.selectable !== false);
   const usableOk = mockOn || !selOpt || selOpt.usable !== false;
-  $('benchStart').disabled = !state.live || running || !okConfirm || !selOk || !usableOk;
+  const planOk = mockOn || !r892.bench.planError;
+  $('benchStart').disabled = !state.live || running || !okConfirm || !selOk || !usableOk || !planOk;
   $('benchStart').textContent = running ? '评测中…' : '开始评测';
 }
 async function startBenchmark() {
@@ -5383,8 +5814,11 @@ async function startBenchmark() {
 }
 async function pollBenchJob() {
   const j = r892.bench.job; if (!j) return;
+  if (r892.bench.pollBusy) return;
+  r892.bench.pollBusy = true;
   try {
     const data = await api('/api/benchmark/jobs/' + encodeURIComponent(j.job_id));
+    if (r892.bench.job !== j) return;
     const job = data.job || {};
     if (r892.bench.pollErrors) { r892.bench.pollErrors = 0; $('benchMsg').textContent = ''; }
     const done = Number(job.done || 0), total = Number(job.total || j.n || 1);
@@ -5395,6 +5829,7 @@ async function pollBenchJob() {
       clearInterval(r892.bench.timer); r892.bench.timer = null;
       r892.bench.job = job;
       renderBenchResult(job.result || {}, job);
+      $('benchProgress').innerHTML = `<div class="r892-infobox"><b>评测已完成</b>：${esc(job.dataset || j.dataset || '')} · 已跑 ${done} / ${total} · 用时 ${r892Num(job.elapsed_s ?? job.elapsed, 1)} 秒。成绩仅诊断、非验收。</div>`;
       syncBenchStart();
       loadCostSummary();
     } else if (job.status === 'error') {
@@ -5405,6 +5840,7 @@ async function pollBenchJob() {
       syncBenchStart();
     }
   } catch (err) {
+    if (r892.bench.job !== j) return;
     if (err && err.status === 404) {
       // 任务确实已不在服务端：才清掉句柄、允许重新发起。
       clearInterval(r892.bench.timer); r892.bench.timer = null;
@@ -5416,6 +5852,8 @@ async function pollBenchJob() {
       r892.bench.pollErrors = Number(r892.bench.pollErrors || 0) + 1;
       $('benchMsg').innerHTML = `<span class="r892-badge warn">读取评测进度失败（第 ${r892.bench.pollErrors} 次）：${esc(err.message)}。任务可能仍在后台运行，正在自动重试…</span>`;
     }
+  } finally {
+    r892.bench.pollBusy = false;
   }
 }
 function renderBenchResult(result, job) {
@@ -5542,6 +5980,7 @@ function renderVideoProgress(job) {
 function videoJobFailed(message) {
   clearInterval(r892.videoTimer); r892.videoTimer = null;
   r892.videoJob = null;
+  $('waiting').hidden = true;
   $('videoBox').hidden = false;
   $('videoBox').innerHTML = `<div class="banner err" role="alert">视频分析失败：${esc(message)}</div>`;
   setStatus('分析失败', 'failed');
@@ -5549,8 +5988,11 @@ function videoJobFailed(message) {
 }
 async function pollVideoJob() {
   const jid = r892.videoJob; if (!jid) return null;
+  if (r892.videoPollBusy) return null;
+  r892.videoPollBusy = true;
   try {
     const data = await api('/api/video/jobs/' + encodeURIComponent(jid));
+    if (r892.videoJob !== jid) return null;
     const job = data.job || {};
     if (job.status === 'done') {
       clearInterval(r892.videoTimer); r892.videoTimer = null;
@@ -5566,6 +6008,7 @@ async function pollVideoJob() {
     }
     renderVideoProgress(job);
   } catch (err) {
+    if (r892.videoJob !== jid) return null;
     if (err && err.status === 404) {
       // 任务确实已不在服务端：才结束本地等待。
       videoJobFailed(err.message);
@@ -5574,6 +6017,8 @@ async function pollVideoJob() {
       $('videoBox').hidden = false;
       $('videoBox').innerHTML = `<div class="banner warn" role="status">读取视频分析进度失败：${esc(err.message)}。分析可能仍在后台运行，正在自动重试…</div>`;
     }
+  } finally {
+    r892.videoPollBusy = false;
   }
   return null;
 }
@@ -5629,7 +6074,11 @@ function renderVideoResult(job) {
 
 /* ---------------- 监控流 ---------------- */
 async function initStreamPage() {
-  if (!state.live) { $('streamMsg').textContent = '离线演示：连不上本机服务。'; return; }
+  if (!state.live) {
+    $('streamMsg').textContent = '离线演示：连不上本机服务。';
+    for (const id of ['streamProbeBtn', 'streamSnapBtn', 'streamStartBtn']) if ($(id)) $(id).disabled = true;
+    return;
+  }
   if (r892.stream.loaded) return;
   try {
     const data = await api('/api/stream/templates');
@@ -5642,9 +6091,40 @@ async function initStreamPage() {
   } catch (err) { $('streamMsg').textContent = '读取模板失败：' + err.message; }
 }
 function streamPayload() {
+  migrateStreamUrlCredentials();
   const url = $('streamUrl').value.trim();
-  if (url) return { url };
+  if (url) {
+    const user = $('streamUser').value, pass = $('streamPass').value;
+    if (user || pass) {
+      try {
+        const u = new URL(url);
+        u.username = user; u.password = pass;
+        return { url: u.toString() };
+      } catch (e) { /* URL 无效交给服务端校验 */ }
+    }
+    return { url };
+  }
   return { vendor: $('streamVendor').value, host: $('streamHost').value.trim(), user: $('streamUser').value, password: $('streamPass').value, channel: Number($('streamChannel').value || 1), stream: $('streamWhich').value, path: $('streamPath').value.trim() };
+}
+function splitStreamUrlCredentials(raw) {
+  const text = String(raw || '').trim();
+  try {
+    const u = new URL(text);
+    if (!u.username && !u.password) return { url: text, user: '', password: '' };
+    const user = decodeURIComponent(u.username || '');
+    const password = decodeURIComponent(u.password || '');
+    u.username = ''; u.password = '';
+    return { url: u.toString(), user, password };
+  } catch (e) { return { url: text, user: '', password: '' }; }
+}
+function migrateStreamUrlCredentials() {
+  const el = $('streamUrl'); if (!el) return;
+  const c = splitStreamUrlCredentials(el.value);
+  if (!c.user && !c.password) return;
+  el.value = c.url;
+  if (c.user) $('streamUser').value = c.user;
+  if (c.password) $('streamPass').value = c.password;
+  r892SetMsg('streamMsg', '<span class="r892-badge on">已把 URL 中的用户名/密码移到下方输入框；密码框不回显、不保存。</span>');
 }
 async function streamProbe() {
   r892SetMsg('streamMsg', '<div class="r892-infobox">正在测试连接：打开流并读一帧…</div>');
@@ -5693,7 +6173,10 @@ function renderStreamJob(job) {
   const p = job.progress || {};
   const pr = Number(p.processed || 0), tot = Number(p.total || 0);
   const pct = tot ? Math.round(100 * pr / tot) : 0;
-  $('streamProgress').innerHTML = `<div class="r892-infobox"><b>${job.status === 'running' ? (job.phase === 'capturing' ? '采集中…' : '分析中…') : (job.status === 'done' ? '采集分析完成' : (job.status === 'stopped' ? '已停止' : (job.status === 'error' ? '失败' : '—')))}</b> · 已处理 <b>${pr}</b> / ${tot || '—'} · 吞吐 ${r892Num(p.fps, 2)} FPS · 落后实时 ${r892Num(p.lag_s, 1)} 秒 · 已用 ${r892Num(p.elapsed_s, 1)} 秒<div class="r892-progress"><i style="width:${pct}%"></i></div><span class="hint">打码地址：${esc(job.masked_url || '')}</span></div>`;
+  const statusTitle = job.status === 'running'
+    ? (job.phase === 'capturing' ? '采集中…' : '分析中…')
+    : (job.status === 'stopping' ? '正在停止（等当前帧）…' : (job.status === 'done' ? '采集分析完成' : (job.status === 'stopped' ? '已停止' : (job.status === 'error' ? '失败' : '—'))));
+  $('streamProgress').innerHTML = `<div class="r892-infobox"><b>${statusTitle}</b> · 已处理 <b>${pr}</b> / ${tot || '—'} · 吞吐 ${r892Num(p.fps, 2)} FPS · 落后实时 ${r892Num(p.lag_s, 1)} 秒 · 已用 ${r892Num(p.elapsed_s, 1)} 秒<div class="r892-progress"><i style="width:${pct}%"></i></div><span class="hint">打码地址：${esc(job.masked_url || '')}</span></div>`;
   const frames = job.frames || [], tl = job.timeline || [], sm = job.summary || {};
   if (frames.length || tl.length || job.status === 'done') {
     $('streamResult').innerHTML = `${(job.meta && job.meta.simulated) ? '<div class="r892-warnbox">演示/模拟帧：未配置 API Key（或 mock），结果不是真实识别。</div>' : ''}
@@ -5704,8 +6187,11 @@ function renderStreamJob(job) {
 }
 async function pollStreamJob() {
   const j = r892.stream.job; if (!j) return;
+  if (r892.stream.pollBusy) return;
+  r892.stream.pollBusy = true;
   try {
     const data = await api('/api/stream/jobs/' + encodeURIComponent(j.job_id));
+    if (!r892.stream.job || r892.stream.job.job_id !== j.job_id) return;
     const job = data.job || {};
     r892.stream.job = job;
     renderStreamJob(job);
@@ -5716,6 +6202,7 @@ async function pollStreamJob() {
       else r892SetMsg('streamMsg', '<span class="r892-badge on">采集结束：时间线已在下方</span>');
     }
   } catch (err) {
+    if (!r892.stream.job || r892.stream.job.job_id !== j.job_id) return;
     if (err && err.status === 404) {
       // 任务确实已不在服务端：清句柄、允许重新开始。
       clearInterval(r892.stream.timer); r892.stream.timer = null;
@@ -5726,28 +6213,58 @@ async function pollStreamJob() {
       // 瞬时轮询失败：不动 job/timer，不禁用停止按钮，继续自动重试。
       r892SetMsg('streamMsg', `<div class="banner warn" role="status">读取采集进度失败：${esc(err.message)}。任务可能仍在后台运行，正在自动重试…（可继续点「停止采集」）</div>`);
     }
+  } finally {
+    r892.stream.pollBusy = false;
   }
 }
 
 /* ---------------- 我的分析记录 + PDF ---------------- */
 async function loadAnalysisRecords() {
   if (!state.live) { $('recordsList').innerHTML = '<p class="r892-empty">离线演示：连不上本机服务。</p>'; return; }
+  const seq = ++r892.recordsSeq;
+  r892.recordsLoadingMore = false;
+  r892.recordsLoadMoreError = '';
   $('recordsMsg').textContent = '读取中…';
   try {
     const data = await api('/api/analysis_records?limit=50');
+    if (seq !== r892.recordsSeq) return;
     r892.records = data.records || [];
     r892.recordsLoaded = true;
+    r892.recordsTotal = Number.isFinite(Number(data.total)) ? Number(data.total) : null;
+    r892.recordsHasMore = data.has_more === true || (r892.recordsTotal !== null && r892.records.length < r892.recordsTotal);
+    r892.recordsNextOffset = Number.isFinite(Number(data.next_offset)) ? Number(data.next_offset) : (r892.recordsHasMore ? r892.records.length : null);
+    r892.recordsNextCursor = data.next_cursor ? String(data.next_cursor) : '';
+    if (r892.recordsHasMore && r892.recordsNextOffset === null && !r892.recordsNextCursor) r892.recordsHasMore = false;
+    if (!r892.recordsHasMore) { r892.recordsNextOffset = null; r892.recordsNextCursor = ''; }
     renderRecords();
-    $('recordsMsg').textContent = `共 ${data.count ?? r892.records.length} 条`;
+    updateRecordsMsg();
   } catch (err) {
+    if (seq !== r892.recordsSeq) return;
     $('recordsMsg').textContent = '';
     $('recordsList').innerHTML = `<p class="r892-empty">读取分析记录失败：${esc(err.message)}</p>`;
   }
 }
+function updateRecordsMsg() {
+  const loaded = (r892.records || []).length;
+  const total = r892.recordsTotal;
+  let text = total !== null ? `共 ${total} 条分析记录，已显示 ${loaded} 条。` : `显示 ${loaded} 条分析记录。`;
+  if (r892.recordsHasMore) text += ' 还有更多，可点“加载更多”。';
+  else if (total !== null && loaded >= total) text += ' 已全部加载。';
+  $('recordsMsg').textContent = text;
+}
+function recordsLoadMoreHtml() {
+  const more = r892.recordsHasMore || (r892.recordsTotal !== null && r892.records.length < r892.recordsTotal);
+  if (!more && !r892.recordsLoadMoreError) return '';
+  const remaining = r892.recordsTotal !== null ? `（已显示 ${r892.records.length} / ${r892.recordsTotal}）` : '';
+  const err = r892.recordsLoadMoreError ? `<div class="banner err" role="alert" style="margin-bottom:8px;">加载更多记录失败：${esc(r892.recordsLoadMoreError)}。可重试。</div>` : '';
+  const label = r892.recordsLoadingMore ? '加载中…' : (r892.recordsLoadMoreError ? '重试加载更多' : '加载更多');
+  return `<div style="margin-top:12px;">${err}<button type="button" class="secondary" id="recordsLoadMoreBtn" ${r892.recordsLoadingMore ? 'disabled' : ''}>${label}${remaining}</button></div>`;
+}
 function renderRecords() {
   const list = $('recordsList');
   if (!(r892.records || []).length) {
-    list.innerHTML = '<p class="r892-empty">还没有分析记录。回到「场景分析」跑一次分析，再回来刷新即可。</p>';
+    list.innerHTML = '<p class="r892-empty">还没有分析记录。回到「场景分析」跑一次分析，再回来刷新即可。</p>' + recordsLoadMoreHtml();
+    const emptyMore = $('recordsLoadMoreBtn'); if (emptyMore) emptyMore.addEventListener('click', loadMoreRecords);
     return;
   }
   list.innerHTML = r892.records.map(r => `<div class="r892-rec">
@@ -5759,7 +6276,41 @@ function renderRecords() {
     <div class="r892-actions" style="margin:0;">
       <button type="button" class="secondary" data-rec-open="${esc(r.id)}">打开</button>
       <button type="button" class="ghost" data-rec-pdf="${esc(r.id)}">下载 PDF</button>
-    </div></div>`).join('');
+    </div></div>`).join('') + recordsLoadMoreHtml();
+  const moreBtn = $('recordsLoadMoreBtn'); if (moreBtn) moreBtn.addEventListener('click', loadMoreRecords);
+}
+async function loadMoreRecords() {
+  if (r892.recordsLoadingMore || !r892.recordsHasMore) return;
+  if (!r892.recordsNextCursor && r892.recordsNextOffset === null) return;
+  const seq = r892.recordsSeq;
+  r892.recordsLoadingMore = true;
+  r892.recordsLoadMoreError = '';
+  renderRecords();
+  try {
+    const params = new URLSearchParams({ limit: '50' });
+    if (r892.recordsNextCursor) params.set('cursor', r892.recordsNextCursor);
+    else params.set('offset', String(r892.recordsNextOffset));
+    const data = await api('/api/analysis_records?' + params.toString());
+    if (seq !== r892.recordsSeq) return;
+    const seen = new Set((r892.records || []).map(r => r.id));
+    for (const rec of (data.records || [])) {
+      if (rec && rec.id && !seen.has(rec.id)) { seen.add(rec.id); r892.records.push(rec); }
+    }
+    if (Number.isFinite(Number(data.total))) r892.recordsTotal = Number(data.total);
+    r892.recordsNextOffset = Number.isFinite(Number(data.next_offset)) ? Number(data.next_offset) : null;
+    r892.recordsNextCursor = data.next_cursor ? String(data.next_cursor) : '';
+    r892.recordsHasMore = data.has_more === true || (r892.recordsTotal !== null && r892.records.length < r892.recordsTotal);
+    if (r892.recordsHasMore && r892.recordsNextOffset === null && !r892.recordsNextCursor) r892.recordsHasMore = false;
+    if (!r892.recordsHasMore) { r892.recordsNextOffset = null; r892.recordsNextCursor = ''; }
+  } catch (err) {
+    if (seq === r892.recordsSeq) r892.recordsLoadMoreError = err.message;
+  } finally {
+    if (seq === r892.recordsSeq) {
+      r892.recordsLoadingMore = false;
+      renderRecords();
+      updateRecordsMsg();
+    }
+  }
 }
 async function openAnalysisRecord(id) {
   $('recordsMsg').textContent = '正在打开…';
@@ -5783,6 +6334,10 @@ function openRecordPdf(id) {
   window.open('/api/report/' + encodeURIComponent(id) + '/pdf?record_id=' + encodeURIComponent(id), '_blank', 'noopener');
 }
 function downloadCurrentPdf() {
+  if (!state.live) {
+    $('downloadMsg').innerHTML = '<div class="banner warn" role="status">离线演示不生成 PDF：PDF 需要本地后端与 Edge。请连接本地服务后再试。</div>';
+    return;
+  }
   const rep = state.report || {};
   const rid = rep.report_id || rep.sample_id || '';
   if (!rid) { $('resultBanner').insertAdjacentHTML('beforeend', '<div class="banner warn">当前没有可导出的报告。</div>'); return; }
@@ -5893,6 +6448,7 @@ function bindR892() {
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   on('profilesAddToggle', 'click', () => { if (!$('profileFormWrap').hidden && !r892.profileEditing) { closeProfileForm(); } else { openProfileForm(null); } });
   on('profilePreset', 'change', applyProfilePreset);
+  on('profileName', 'input', () => { const err = $('profileNameError'); if (err && !$('profileName').value.trim()) { err.hidden = true; err.textContent = ''; } });
   on('profileSaveTest', 'click', () => saveProfile(true));
   on('profileSaveOnly', 'click', () => saveProfile(false));
   on('profileCancel', 'click', closeProfileForm);
@@ -5909,6 +6465,7 @@ function bindR892() {
   on('benchMock', 'change', () => { updateBenchPlan(); syncBenchStart(); });
   on('benchStart', 'click', startBenchmark);
   on('streamProbeBtn', 'click', streamProbe);
+  on('streamUrl', 'blur', migrateStreamUrlCredentials);
   on('streamSnapBtn', 'click', streamSnapshot);
   on('streamStartBtn', 'click', streamStart);
   on('streamStopBtn', 'click', streamStop);
@@ -6004,7 +6561,7 @@ function mainpathNoteHtml(data) {
   }
   if (mp.alert_candidate_after_debounce || mp.alert_triggered_this_frame) {
     const a = mp.alert || {};
-    html += `<div class="banner warn" role="status"><b>告警候选（待人工确认）</b>：同一相机连续 ${esc(a.consecutive_auto_frames ?? '—')} 帧 auto_candidate（阈值 ${esc(a.required_frames ?? '—')} 帧）→ 已生成 shadow 告警候选 ${esc(a.alert_id || '')}。<b>不自动确认、不发送真实通知</b>。</div>`;
+html += `<div class="banner warn" role="status"><b>告警候选（待人工确认）</b>：同一相机连续 ${esc(a.consecutive_auto_frames ?? '—')} 帧 auto_candidate（阈值 ${esc(a.required_frames ?? '—')} 帧）→ 已生成 shadow 告警候选 ${esc(a.alert_id || '')}。<b>不自动确认</b>；仅开启 notify_enabled 后异步发送摘要 webhook，值班升级/确认见「事件复核」页。</div>`;
   }
   if (r.fallback_used || Number(r.failed_calls) > 0) {
     html += `<div class="banner warn" role="status"><b>模型调度：已发生降级/失败</b> · ${esc(routingBrief(r))}${r.fallback ? ' → ' + esc(r.fallback) : ''}。</div>`;
@@ -6047,7 +6604,7 @@ function ppeExemptionMarkdown(data) {
 function renderResultSummary(data) {
   const findings = data.findings || [];
   const failed = !!(data.analysis_failed || data.summary?.analysis_failed);
-  const high = findings.filter(f => f.severity === 'high' && f.status !== 'rejected' && f.risk_type !== 'analysis_failed');
+  const high = findings.filter(f => f.severity === 'high' && !['rejected', 'resolved', 'simulated', 'analysis_failed'].includes(f.status) && f.risk_type !== 'analysis_failed');
   const reviewCount = reportReviewCount(data);
   const priority = high[0] || findings.find(f => f.needs_human_review || ['pending', 'uncertain'].includes(f.status)) || findings[0];
   const prefix = data.mode === 'mock' ? '演示：' : '';
@@ -6099,17 +6656,19 @@ function renderReport(data) {
         已按保守原则仲裁并记录，详见下方「Agent 意见冲突与仲裁」。</div>` : '';
   const errorsHtml = analysisErrorsHtml(data);
   const routeNote = mainpathNoteHtml(data);
+  const persistWarning = (data.event_error || data.markdown_warning)
+    ? `<div class="banner warn" role="alert"><b>报告已生成，但落盘 / 事件入库没有完全成功：</b>${data.event_error ? ' 事件入库失败：' + esc(data.event_error) + '。' : ''}${data.markdown_warning ? ' Markdown 重渲染警告：' + esc(data.markdown_warning) + '。' : ''} 原始报告仍在本地，请按此提示处理，不要把本页当作已入库 / 已同步。</div>` : '';
   const failed = !!(data.analysis_failed || data.summary?.analysis_failed);
   if (data.mode === 'mock') {
     const unconfigured = data.llm_unconfigured || data.routing?.unconfigured;
     banner.innerHTML = `<div class="banner warn" role="status">${unconfigured ? '未配置 API Key：本次按<b>演示模式</b>运行，结果是模拟的，<b>不是真实识别</b>，不能用于现场安全判断。' : (data.strategy_version==='offline'?'当前显示固定样例':'当前按文件名模拟分析') + '，<b>不能用于现场安全判断。</b>'}</div>`
-      + conflictNote + errorsHtml;
+      + conflictNote + errorsHtml + persistWarning;
   } else if (failed) {
     banner.innerHTML = `<div class="banner warn" role="status">本次分析未能形成可靠的视觉结论：<b>分析未完成</b>。请先处理下方错误并重试；<b>不要当作「未发现风险」</b>。</div>`
-      + conflictNote + errorsHtml;
+      + conflictNote + errorsHtml + persistWarning;
   } else {
     banner.innerHTML = `<div class="banner info" role="status">分析已完成，处理 ${data.frame_count || 1} 帧。<b>结果仍需人工复核。</b></div>`
-      + conflictNote + errorsHtml + routeNote;
+      + conflictNote + errorsHtml + routeNote + persistWarning;
   }
 
   const findings = data.findings || [];
@@ -6178,6 +6737,8 @@ function renderReport(data) {
   $('fbOriginal').innerHTML = findings.map(f =>
     `<option value="${esc(f.risk_type)}">${esc(RISK_LABELS[f.risk_type] || f.risk_type)}（${SEV_LABELS[f.severity] || f.severity}）</option>`
   ).join('') || '<option value="">无风险条目可纠正</option>';
+  syncFeedbackSeverity();
+  updateFbNoteCount();
 
   $('reportText').textContent = buildMarkdown(data);
   renderThinking(data);
@@ -6312,6 +6873,16 @@ function buildMarkdown(data) {
 }
 
 /* ---------------- 人工纠错 ---------------- */
+function syncFeedbackSeverity() {
+  const normal = $('fbCorrect') && $('fbCorrect').value === 'normal';
+  if (!$('fbSeverity')) return;
+  $('fbSeverity').disabled = normal;
+  if (normal) $('fbSeverity').value = 'low';
+}
+function updateFbNoteCount() {
+  const note = $('fbNote'), out = $('fbNoteCount');
+  if (note && out) out.textContent = `${String(note.value || '').length} / 500`;
+}
 async function submitFeedback() {
   if (!state.live) {
     $('fbResult').innerHTML = '<div class="banner info">离线模式下不写文件。启动后端后再试。</div>';
@@ -6321,8 +6892,8 @@ async function submitFeedback() {
 
   if (!$('fbNote').value.trim()) { $('fbNote').focus(); $('fbResult').textContent='请填写纠错说明。'; return; }
   // r790：纠错是自进化的依据，必须留名（以前这里没传 reviewer，日志里是空）。
-  const reviewer = (prompt('请填写纠错/复核人姓名（会写进自进化依据）：', '') || '').trim();
-  if (!reviewer) { $('fbResult').textContent = '未填写纠错人，已取消。'; return; }
+  const reviewer = $('fbReviewer').value.trim();
+  if (!reviewer) { $('fbReviewer').focus(); $('fbResult').textContent = '请填写纠错人（会写进自进化依据）。'; return; }
   const btn = $('fbBtn');
   btn.disabled = true; btn.textContent = '生成中…';
   try {
@@ -6333,7 +6904,7 @@ async function submitFeedback() {
         report_id: state.report.report_id || '',
         original_risk_type: $('fbOriginal').value,
         correct_risk_type: $('fbCorrect').value,
-        correct_severity: $('fbSeverity').value,
+        correct_severity: $('fbCorrect').value === 'normal' ? 'low' : $('fbSeverity').value,
         note: $('fbNote').value,
         reviewer
       })
@@ -6389,17 +6960,29 @@ async function refreshVersions() {
   if (!state.live) { renderVersions(); return; }
   try {
     const res = await fetch('/api/versions');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    if (data.ok === false) throw new Error(data.error || '版本列表读取失败');
     state.versions = data.versions || [];
     state.versionDetails = data.details || [];
     state.currentVersion = data.current;
+    state.versionsError = '';
     setPill('versionPill', '策略版本 ' + (data.current || '—'));
     renderVersions();
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    state.versionsError = (e && e.message) || '读取失败';
+    renderVersions();
+  }
 }
 
 function renderVersions() {
   const box = $('versions');
+  if (state.versionsError) {
+    box.innerHTML = `<div class="banner err" role="alert"><b>策略版本列表读取失败：</b>${esc(state.versionsError)}。当前不能据此判断“未过闸门”或“不可晋升”；请点重试。<div style="margin-top:6px;"><button type="button" class="ghost" data-versions-retry>重试读取版本</button></div></div>`;
+    const retry = box.querySelector('[data-versions-retry]');
+    if (retry) retry.addEventListener('click', refreshVersions);
+    return;
+  }
   if (!state.versions.length) { box.innerHTML = '<p class="empty">暂无版本记录。</p>'; return; }
   const byVersion = new Map((state.versionDetails || []).map(d => [d.version, d]));
   box.innerHTML = state.versions.map(v => {
@@ -6511,6 +7094,7 @@ function reportDownloadBaseName(sampleId, reportId) {
 
 async function download(kind) {
   if (!state.report) { alert('请先运行一次分析'); return; }
+  $('downloadMsg').innerHTML = '';
   const sampleId = state.report.sample_id;
   const reportId = state.report.report_id || '';
   const baseName = reportDownloadBaseName(sampleId, reportId);
@@ -6519,6 +7103,7 @@ async function download(kind) {
 
   // Markdown 优先下载“服务端生成的那一份”：它含 Agent 执行过程、工具调用理由与
   // 跨帧时间维度；前端 buildMarkdown 只是简化版，两者内容曾经不一致。
+  let mdFallbackReason = '';
   if (kind === 'md' && state.live && sampleId) {
     try {
       params.set('format', 'md');
@@ -6534,7 +7119,8 @@ async function download(kind) {
         URL.revokeObjectURL(url);
         return;
       }
-    } catch (err) { /* 退回本地拼装 */ }
+      mdFallbackReason = `HTTP ${res.status}`;
+    } catch (err) { mdFallbackReason = (err && err.message) || '请求失败'; }
   }
 
   let content, name, type;
@@ -6551,6 +7137,13 @@ async function download(kind) {
   const a = document.createElement('a');
   a.href = url; a.download = name; a.click();
   URL.revokeObjectURL(url);
+  if (kind === 'md') {
+    if (mdFallbackReason) {
+      $('downloadMsg').innerHTML = `<div class="banner warn" role="status">服务端 Markdown 下载失败（${esc(mdFallbackReason)}），已退回<b>前端简化版</b>：不含 Agent 执行过程、工具调用理由与跨帧时间维度；完整报告请到「分析记录」重试或查看本机报告文件。</div>`;
+    } else if (!state.live) {
+      $('downloadMsg').innerHTML = '<div class="banner info" role="status">当前为离线演示：下载的是前端简化版 Markdown，不含服务端 Agent 执行过程。</div>';
+    }
+  }
 }
 
 /* ---------------- 离线演示 ---------------- */
@@ -6607,6 +7200,76 @@ function runOfflineDemo() {
   renderReport(demo);
   renderVersions();
 }
+
+/* r896 PREFS-04 / PREFS-10: 告警升级（ack/resolve）与 incidents / RiskLedger 只读视图 */
+const ALERT_ESC_STATUS_LABELS = {pending_ack:'待确认', reminded:'已提醒', escalated:'已升级', acknowledged:'已确认', resolved:'已处置'};
+function _escTime(ts) {
+  const n = Number(ts);
+  if (!Number.isFinite(n) || n <= 0) return '—';
+  try { return new Date(n * 1000).toLocaleString(); } catch (_) { return String(ts); }
+}
+async function loadAlertEscalation() {
+  const box = $('alertEscalationBody');
+  if (!box) return;
+  try {
+    const d = await api('/api/alerts/escalation');
+    const rows = Array.isArray(d.alerts) ? d.alerts.slice().reverse() : [];
+    if (!rows.length) { box.innerHTML = '<p class="hint">暂无告警升级记录。出现告警后这里会自动出现。</p>'; return; }
+    box.innerHTML = rows.map(a => {
+      const st = String(a.status || 'pending_ack');
+      const status = ALERT_ESC_STATUS_LABELS[st] || st;
+      const kinds = Array.isArray(a.risk_type) ? a.risk_type.join('、') : (a.risk_type || '—');
+      const buttons = [];
+      if (st !== 'acknowledged' && st !== 'resolved') buttons.push(`<button type="button" class="secondary" data-esc-action="ack" data-esc-id="${esc(a.alert_id)}">确认收到（停止提醒）</button>`);
+      if (st === 'acknowledged') buttons.push(`<button type="button" class="secondary" data-esc-action="resolve" data-esc-id="${esc(a.alert_id)}">标记已处置</button>`);
+      return `<div class="event-detail" style="display:block;margin-top:8px;" data-esc-card="${esc(a.alert_id)}">
+        <div><b>${esc(a.alert_id)}</b> · ${esc(status)} · ${esc(kinds)}</div>
+        <div class="hint">相机 ${esc(a.camera_id || '—')} · 创建 ${esc(_escTime(a.created_at))} · 提醒 ${esc(a.reminders ?? 0)} 次${a.escalated_at ? ' · 升级于 ' + esc(_escTime(a.escalated_at)) : ''}</div>
+        <div class="hint">${a.acknowledged_by ? '确认人 ' + esc(a.acknowledged_by) + ' · ' + esc(_escTime(a.acknowledged_at)) : '尚未确认'}${a.source_alert_id ? ' · 原告警 ' + esc(a.source_alert_id) : ''}</div>
+        <div class="row">${buttons.join('')}</div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('button[data-esc-action]').forEach(btn => btn.addEventListener('click', () => alertEscalationAction(btn.dataset.escId, btn.dataset.escAction)));
+  } catch (err) { box.innerHTML = `<div class="banner err" role="alert">读取告警升级失败：${esc(err.message || err)}</div>`; }
+}
+async function alertEscalationAction(alertId, action) {
+  const who = String(($('alertEscalationReviewer') || {}).value || '').trim();
+  if (!who) { $('alertEscalationMsg').innerHTML = '<div class="banner err" role="alert">请先填写“确认人”。</div>'; if ($('alertEscalationReviewer')) $('alertEscalationReviewer').focus(); return; }
+  const note = String(($('alertEscalationNote') || {}).value || '').trim();
+  try {
+    await api('/api/alerts/escalation/' + encodeURIComponent(alertId) + '/' + action, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({reviewer: who, note}),
+    });
+    $('alertEscalationMsg').innerHTML = `<div class="banner info" role="status">已保存：${esc(alertId)} ${action === 'ack' ? '确认（提醒停止）' : '已标记处置'}。</div>`;
+    await loadAlertEscalation();
+  } catch (err) { $('alertEscalationMsg').innerHTML = `<div class="banner err" role="alert">操作失败：${esc(err.message || err)}</div>`; }
+}
+async function loadIncidentLedger() {
+  const box = $('incidentLedgerBody');
+  if (!box) return;
+  try {
+    const [inc, led] = await Promise.all([api('/api/incidents?limit=100'), api('/api/risk-ledger')]);
+    const incRows = Array.isArray(inc.incidents) ? inc.incidents : [];
+    const ledRows = Array.isArray(led.entries) ? led.entries : [];
+    let html = `<h4>事件生命周期（${esc(inc.count ?? incRows.length)}）</h4>`;
+    if (!incRows.length) html += '<p class="hint">暂无 incident 记录。</p>';
+    else html += incRows.map(x => `<div class="event-detail" style="display:block;margin-top:8px;"><b>${esc(x.incident_id)}</b> · ${esc(x.state)} · ${esc(x.risk_type)} · ${esc(x.severity)}<div class="hint">区域 ${esc(x.zone || '—')} · 次数 ${esc(x.event_count ?? 0)} · 最近事件 ${esc(x.last_event_id || '—')}</div></div>`).join('');
+    html += `<h4 style="margin-top:14px;">风险台账（${esc(led.count ?? ledRows.length)}）</h4>`;
+    if (!ledRows.length) html += '<p class="hint">暂无台账记录。</p>';
+    else html += ledRows.slice(0, 100).map(x => {
+      const ev = Array.isArray(x.visible_image_evidence) ? x.visible_image_evidence : [];
+      const dec = x.last_decision || {};
+      return `<div class="event-detail" style="display:block;margin-top:8px;"><b>${esc(x.container_id)}</b> · ${esc(x.status)} · v${esc(x.version)} · 证据 ${ev.length} 条<div class="hint">风险 ${esc(dec.risk_type || '—')} · 状态 ${esc(dec.status || '—')} · 指纹 ${esc(x.fingerprint || '—')}</div></div>`;
+    }).join('');
+    box.innerHTML = html;
+  } catch (err) { box.innerHTML = `<div class="banner err" role="alert">读取事件/台账失败：${esc(err.message || err)}</div>`; }
+}
+if ($('refreshAlertEscalation')) $('refreshAlertEscalation').addEventListener('click', loadAlertEscalation);
+if ($('refreshIncidentLedger')) $('refreshIncidentLedger').addEventListener('click', loadIncidentLedger);
+setInterval(() => {
+  const _ep = $('panel-events');
+  if (_ep && !_ep.hidden) { loadAlertEscalation(); loadIncidentLedger(); }
+}, 15000);
 
 boot();
 </script>

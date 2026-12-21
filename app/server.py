@@ -12,6 +12,8 @@ import logging
 import math
 import os
 import re
+import shutil
+import socket
 import sys
 import ipaddress
 import threading
@@ -34,8 +36,8 @@ if str(SRC_DIR) not in sys.path:
 
 from continuous_learning import CorrectionStore  # noqa: E402
 from evaluate import evaluate_run, load_costs, load_labels, load_predictions  # noqa: E402
-from events import EventStore, STATUSES, report_id_for_path  # noqa: E402
-from human_review_loop import HumanReviewLoop  # noqa: E402
+from events import EventStore, STATUSES, _finding_identity, report_id_for_path  # noqa: E402
+from human_review_loop import HumanReviewLoop, _finding as _review_finding  # noqa: E402
 from lab_memory import HAZARD_CLASSES, InventoryDataError, LabInventory  # noqa: E402
 from llm import (  # noqa: E402
     anthropic_headers,
@@ -65,6 +67,10 @@ import bbox_fusion  # noqa: E402
 import prompt_templates  # noqa: E402
 import mainpath_wiring_r884 as mainpath_wiring  # noqa: E402
 import cost_tracker_r885  # noqa: E402
+from alert_escalation_runtime import EscalationRuntime  # noqa: E402
+from analysis_observers_r896 import observe_after_analyze  # noqa: E402
+from incidents import IncidentService  # noqa: E402
+from risk_ledger import RiskLedger  # noqa: E402
 
 ALLOWED_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
 
@@ -892,13 +898,59 @@ FUSION_METHOD_NOTE = (
 
 #: 配置里的 notes 可能夹带本机绝对路径（如 D:/XHHinfo/...），展示前统一打码。
 _LOCAL_PATH_RE = re.compile(
-    r"(?<![\w:/])[A-Za-z]:[\\/][^\s，,；;。)\u4e00-\u9fff\"'<>]+"
+    r"(?<![A-Za-z0-9_:/\\])[A-Za-z]:[\\/][^\s，,；;。)\u4e00-\u9fff\"'<>]+"
 )
+#: UNC（\\server\share\file）。r896 S1-03。
+_UNC_PATH_RE = re.compile(
+    r"\\\\[^\\/\s]+[\\/][^\s，,；;。)\u4e00-\u9fff\"'<>]+"
+)
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """r896 S2-11：设置页「测试连接」不跟随 3xx，避免 Authorization 被带去别的地址。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class _DispatchPreviewSkip(Exception):
+    """调度器关闭时跳过真实候选预览（已写入 enabled:false 的 dispatch 块）。"""
+
+
+_SETTINGS_TEST_OPENER_LOCK = threading.Lock()
+_YOLO_CORRECTION_LOCK = threading.RLock()
+_PDF_RENDER_LOCK = threading.Lock()
 
 
 def _sanitize_note(text: str) -> str:
     """把 notes 里的本机 Windows 绝对路径替换为占位词（不隐藏相对仓库路径）。"""
-    return _LOCAL_PATH_RE.sub("（本机路径）", text or "")
+    value = _LOCAL_PATH_RE.sub("（本机路径）", text or "")
+    return _UNC_PATH_RE.sub("（本机路径）", value)
+
+
+def _pagination_args(default_limit: int = 200, max_limit: int = 1000) -> tuple[int, int]:
+    """r896 UI3-16/UI4-07：解析 limit/offset（cursor 是 offset 的整数字符串别名）。
+
+    非法/负数 raise ValueError，由调用方转 400。limit 超过 max_limit 时收敛，保持旧上限。
+    """
+    raw_limit = request.args.get("limit")
+    raw_offset = request.args.get("offset")
+    raw_cursor = request.args.get("cursor")
+    try:
+        limit = default_limit if raw_limit in (None, "") else int(raw_limit)
+        if raw_offset not in (None, ""):
+            offset = int(raw_offset)
+        elif raw_cursor not in (None, ""):
+            offset = int(raw_cursor)
+        else:
+            offset = 0
+    except (TypeError, ValueError):
+        raise ValueError("limit / offset 必须是整数")
+    if limit < 1:
+        raise ValueError("limit 必须 >= 1")
+    if offset < 0:
+        raise ValueError("offset 不能为负")
+    return min(limit, max_limit), offset
 
 
 def _fusion_weights_health(item: Dict[str, Any], project_root: Path) -> tuple:
@@ -981,7 +1033,7 @@ def _local_weights_info(project_root: Path) -> Dict[str, Any]:
     }
 
 
-def _pending_review_count(findings: Any) -> int:
+def _pending_review_count(findings: Any, review_loop: Any = None) -> int:
     """r864: 「待复核」的统一口径 = 会进入复核队列的线索条数。
 
     Mirrors ``EventStore.list_events(review_queue=True)``: no reviewer yet and
@@ -995,14 +1047,34 @@ def _pending_review_count(findings: Any) -> int:
     if not isinstance(findings, (list, tuple)):
         return 0
     n = 0
+    seen: set = set()
     for finding in findings:
         if not isinstance(finding, dict):
             continue
-        if str(finding.get("reviewer") or "").strip():
+        # 与 EventStore.import_report 同一套身份：同 finding_id/同稳定签名只入一条。
+        identity = _finding_identity(finding)
+        if identity in seen:
             continue
+        seen.add(identity)
+        # import_report 并不把 finding.reviewer 写进 events（events.reviewer 只能由复核动作写），
+        # 所以这里不能再按 finding.reviewer 过滤，否则 summary 会比 /api/events 队列少。
         status = str(finding.get("status") or "pending").strip().lower()
         if status in {"rejected", "resolved"}:
             continue
+        # r896 R883-P2-6 handoff：传入 review_loop 时套用与 /api/events/review-queue
+        # 完全相同的 _reasons（含 record_only、abstain、低置信度）口径。
+        if review_loop is not None:
+            try:
+                _reasons, _, _ = review_loop._reasons({
+                    "finding": finding,
+                    "status": finding.get("status"),
+                    "confidence": finding.get("confidence", finding.get("conf")),
+                    "needs_human_review": finding.get("needs_human_review"),
+                })
+            except Exception:  # noqa: BLE001 - 口径函数异常时退回旧计数，不让分析失败
+                _reasons = ["fallback"]
+            if not _reasons:
+                continue
         n += 1
     return n
 
@@ -1172,7 +1244,8 @@ def _fusion_source_view(
         label = FUSION_SOURCE_LABELS.get(name) or (f"我的视觉模型 · {item.get('model')}" if item.get("model") else name.replace("_", " "))
     kind = str(item.get("kind") or ("user" if is_user else "local"))
     notes = _sanitize_note(str(item.get("notes") or item.get("note") or ""))
-    can_edit = (is_user or config_loaded) and status != "excluded"
+    # r896 S1-04：config 不可读时写接口会 409，界面不能再把行标成可编辑。
+    can_edit = bool(config_loaded) and status != "excluded"
     return {
         "name": name,
         "label": label,
@@ -1249,6 +1322,16 @@ def _load_registry_user_models(project_root: Path, user_weight: float = 0.3) -> 
         )
         if not is_user:
             continue
+        # 与 bbox_fusion._registry_entries / model_gateway.fusion_sources_from_registry 同一套
+        # eligibility：capabilities 不含 bbox/vision、或显式 fusion_source=false 的条目不加载。
+        # r896 S1-05 / S2-03。
+        caps = entry.get("capabilities") or []
+        if isinstance(caps, str):
+            caps = [caps]
+        if not ({"bbox", "vision"} & {str(c).lower() for c in caps}):
+            continue
+        if entry.get("fusion_source") is False:
+            continue
         ref = entry.get("tested_accuracy_ref")
         ref = ref if isinstance(ref, dict) else {}
         tested = bool(ref.get("tested"))
@@ -1268,18 +1351,22 @@ def _load_registry_user_models(project_root: Path, user_weight: float = 0.3) -> 
                 f"来自模型注册表（configs/model_registry.json）；{'已实测' if tested else '未实测'}；"
                 f"权重 {user_weight:g}；可启用/停用；仅登记注册状态，不保证推理已跑通。"
             )
-        raw_weight = entry.get("weight_for_fusion")
+        # 与 bbox_fusion._normalise_entry 同优先级：weight 优先于 weight_for_fusion。r896 S2-10。
+        raw_weight = entry.get("weight") if entry.get("weight") is not None else entry.get("weight_for_fusion")
         try:
             weight = float(raw_weight) if raw_weight is not None else user_weight
         except (TypeError, ValueError):
             weight = user_weight
+        excluded = entry.get("excluded") is True or str(entry.get("status") or "").strip().lower() == "excluded"
         kind = str(entry.get("kind") or "local_weights")
         out.append({
             # r838 G6：registry 源名与运行时（bbox_fusion.load_sources / WBF 归因）一致，直接用 <id>；
             # 否则按页面提示用同名去 configs/fusion_sources.json:user_models 覆盖时，GUI 会出现两行。
             "name": eid or f"user_registry:{len(out)}",
             "label": label,
-            "family": "user", "kind": "user", "source_type": "user",
+            # r896 S1-06：保留原始 kind（api/local_weights/local_endpoint），
+            # _fusion_source_view 才能用与 runtime 相同的路径判断 runtime_available。
+            "family": "user", "kind": kind, "source_type": "user",
             "origin": "model_registry",
             "weight": weight,
             "enabled": entry.get("enabled", True) is not False,
@@ -1287,7 +1374,8 @@ def _load_registry_user_models(project_root: Path, user_weight: float = 0.3) -> 
             "tested": tested,
             "tested_on_pilot15_ap50": ap,
             "pilot15_exploratory": True,
-            "status": "available" if tested else "untested",
+            "status": "excluded" if excluded else ("available" if tested else "untested"),
+            "excluded": excluded,
             "model": str(entry.get("model") or ""),
             "provider": str(entry.get("provider") or entry.get("baseURL") or ""),
             "notes": notes,
@@ -1307,19 +1395,60 @@ def safe_sample_id(value: Any) -> str:
 
 def validate_llm_base_url(value: str) -> str:
     parsed = urlparse(value)
-    host = (parsed.hostname or "").lower()
+    host = (parsed.hostname or "").lower().rstrip(".")
     if parsed.scheme not in {"http", "https"} or not host:
         raise ValueError("接口地址必须是完整的 http(s) URL")
     if os.getenv("SAFETY_ALLOW_PRIVATE_LLM") == "1":
         return value
-    if host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".local"):
+    if host == "localhost" or host.endswith(".local"):
         raise ValueError("默认禁止 localhost/链路本地接口；如确需本地模型请设置 SAFETY_ALLOW_PRIVATE_LLM=1")
+
+    def _blocked(ip: "ipaddress._BaseAddress") -> bool:
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        return bool(ip.is_private or ip.is_loopback or ip.is_link_local
+                    or ip.is_reserved or ip.is_multicast or ip.is_unspecified or not ip.is_global)
+
+    def _reject() -> None:
+        raise ValueError("默认禁止私网/链路本地接口；如确需本地模型请设置 SAFETY_ALLOW_PRIVATE_LLM=1")
+
+    # 字面量 IP（含 ::ffff:127.0.0.1）。r896 S1-01。
     try:
         ip = ipaddress.ip_address(host)
     except ValueError:
         ip = None
-    if ip is not None and (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved):
-        raise ValueError("默认禁止私网/链路本地接口；如确需本地模型请设置 SAFETY_ALLOW_PRIVATE_LLM=1")
+    if ip is not None:
+        if _blocked(ip):
+            _reject()
+        return value
+
+    # 整数/十六进制/八进制/省略段 IPv4（如 2130706433、0x7f000001、127.1）——
+    # ipaddress.ip_address 拒绝它们，但系统解析器/浏览器会当 127.0.0.1。
+    try:
+        literal = socket.inet_ntoa(socket.inet_aton(host))
+    except (OSError, ValueError):
+        literal = ""
+    if literal:
+        if _blocked(ipaddress.ip_address(literal)):
+            _reject()
+        return value
+
+    # 域名：解析到的**每一个**地址都必须是公网，否则拒绝（防 localhost./nip.io/内网 DNS）。
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except OSError:
+        infos = []
+    for info in infos:
+        try:
+            addr = info[4][0].split("%", 1)[0]
+        except (ValueError, IndexError, TypeError):
+            continue
+        try:
+            ip_from_dns = ipaddress.ip_address(addr)
+        except ValueError:
+            continue
+        if _blocked(ip_from_dns):
+            _reject()
     return value
 
 
@@ -1505,6 +1634,61 @@ def create_app(project_root: Path | None = None) -> Flask:
     review_loop = HumanReviewLoop(event_store, project_root=project_root)
     app.config["EVENT_DB"] = str(event_store.path)
     app.config["REVIEW_LOOP"] = review_loop
+
+    def _all_pending_review_events() -> list:
+        """r896 UI3-16：完整复核队列（旧 list_pending 内部 cap 1000，会让 total 截断）。
+
+        分页扫 EventStore（稳定 ORDER BY created_at DESC, rowid DESC），逐条套
+        review_loop._reasons / confirmed 已复核 / record_only 的同一成员规则并补齐视图字段。
+        """
+        pending: list = []
+        _off = 0
+        while True:
+            chunk = event_store.list_events(limit=1000, offset=_off)
+            if not chunk:
+                break
+            for event in chunk:
+                if str(event.get("status") or "") in ("rejected", "resolved"):
+                    continue
+                if event.get("status") == "confirmed" and (event.get("reviewed_at") or event.get("reviewer")):
+                    continue
+                reasons, confidence, confidence_problem = review_loop._reasons(event)
+                if not reasons:
+                    continue
+                finding = _review_finding(event)
+                reason_detail = str(finding.get("human_review_reason") or "").strip()
+                suggestion = str(
+                    finding.get("human_review_prompt") or finding.get("recommendation") or ""
+                ).strip() or "请核对原始证据，然后确认、驳回或修改风险类型。"
+                event.update({
+                    "confidence": confidence,
+                    "confidence_problem": confidence_problem,
+                    "review_reasons": reasons,
+                    "review_reason": reason_detail or ", ".join(reasons),
+                    "suggestion": suggestion,
+                    "review_suggestion": suggestion,
+                    "evidence_chain": finding.get("evidence_chain") or [],
+                })
+                pending.append(event)
+            _off += len(chunk)
+            if len(chunk) < 1000:
+                break
+        return pending
+
+    def _filter_pending_events(pending: list, *, status: str, sample_id: str,
+                               severity: str, query: str) -> list:
+        def _ok(event: dict) -> bool:
+            if status and event.get("status") != status:
+                return False
+            if sample_id and event.get("sample_id") != sample_id:
+                return False
+            if severity and event.get("severity") != severity:
+                return False
+            if query and query.lower() not in str(event.get("sample_id") or "").lower():
+                return False
+            return True
+        return [event for event in pending if _ok(event)]
+
     _ct01_pool = PipelinePool(
         max_size=int(os.getenv("SAFETY_PIPELINE_MAX_SIZE", "4")),
         global_limit=int(os.getenv("SAFETY_PIPELINE_GLOBAL_LIMIT", "2")),
@@ -1527,6 +1711,83 @@ def create_app(project_root: Path | None = None) -> Flask:
     _ct01_pool._factory = _ct01_pool_factory
     app.config["PIPELINE_POOL"] = _ct01_pool
 
+    # ---- r896 P2 handoff (PREFS-04/PREFS-10): default-path escalation + incident/ledger producers ----
+    try:
+        app.config["INCIDENT_SERVICE"] = IncidentService(project_root / "reports" / "incidents.sqlite3")
+    except Exception:  # noqa: BLE001 - a broken optional observer must not block app startup
+        logger.exception("incident service init failed")
+        app.config["INCIDENT_SERVICE"] = None
+    try:
+        app.config["RISK_LEDGER"] = RiskLedger(
+            enabled=True, path=str(project_root / "reports" / "risk_ledger.sqlite3")
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("risk ledger init failed")
+        app.config["RISK_LEDGER"] = None
+    _esc_runtimes: Dict[str, Any] = {}
+    _esc_runtimes_lock = threading.Lock()
+
+    def _esc_env_number(name: str, default: float) -> float:
+        try:
+            value = float(os.getenv(name, "") or default)
+        except (TypeError, ValueError):
+            return default
+        return value if math.isfinite(value) and value >= 0 else default
+
+    def _deliver_escalation_message(message: Dict[str, Any]) -> bool:
+        """Optional PREFS-01 webhook delivery for reminder/escalation messages.
+
+        If notifications are disabled (or no webhook is configured) the reminder is
+        still visible in the in-app alert feed, so return True (accepted by the
+        in-app channel).  Never include the webhook URL in the message/audit.
+        """
+        try:
+            prefs = mainpath_wiring.effective_prefs()
+            url = str(prefs.get("notify_webhook") or "")
+            if prefs.get("notify_enabled") is not True or not url:
+                return True
+            kind = str(message.get("kind") or "reminder")
+            alert_id = str(message.get("alert_id") or "")
+            risk = str(message.get("risk_type") or "")
+            event = {
+                "title": ("LabScope 告警升级：" if kind == "escalation" else "LabScope 告警提醒：") + alert_id,
+                "message": (f"告警 {alert_id} 已升级（超过确认时限），请立即人工处理。"
+                            if kind == "escalation" else
+                            f"告警 {alert_id} 尚未确认，请查看告警升级面板并确认/处置。"),
+                "risk_type": risk, "risk_types": [risk] if risk else [],
+                "report_id": str(message.get("source_report_id") or ""), "alert_id": alert_id,
+            }
+            return bool(mainpath_wiring._notification_queue().submit(
+                event, {"notify_enabled": True, "notify_webhook": url}))
+        except Exception:  # noqa: BLE001 - a delivery error must not kill the escalation worker
+            return True
+
+    def _escalation_runtime():
+        base = Path(app.config.get("ALERT_STATE_DIR") or (project_root / "reports" / "alerts_r884"))
+        key = os.path.normcase(os.path.abspath(str(base)))
+        with _esc_runtimes_lock:
+            runtime = _esc_runtimes.get(key)
+            if runtime is None:
+                first = _esc_env_number("SAFETY_ALERT_FIRST_REMINDER_S", 30.0)
+                escalate = _esc_env_number("SAFETY_ALERT_ESCALATE_AFTER_S", 120.0)
+                interval_raw = os.getenv("SAFETY_ALERT_REMINDER_INTERVAL_S")
+                interval = _esc_env_number("SAFETY_ALERT_REMINDER_INTERVAL_S", first) if interval_raw else None
+                try:
+                    max_reminders = max(0, int(os.getenv("SAFETY_ALERT_MAX_REMINDERS", "3")))
+                except (TypeError, ValueError):
+                    max_reminders = 3
+                try:
+                    max_attempts = max(1, int(os.getenv("SAFETY_ALERT_MAX_SEND_ATTEMPTS", "3")))
+                except (TypeError, ValueError):
+                    max_attempts = 3
+                runtime = EscalationRuntime(
+                    base, first_reminder_s=first, escalate_after_s=escalate,
+                    max_reminders=max_reminders, reminder_interval_s=interval,
+                    sender=_deliver_escalation_message, max_send_attempts=max_attempts,
+                )
+                _esc_runtimes[key] = runtime
+            return runtime
+
     current_strategy = project_root / "configs" / "strategy_current.json"
     llm_config_path = project_root / "configs" / "llm_config.json"
     prompt_templates_file = project_root / "configs" / "prompt_templates.json"
@@ -1542,7 +1803,9 @@ def create_app(project_root: Path | None = None) -> Flask:
         host = (request.host or "").split(":")[0].lower()
         origin = request.headers.get("Origin")
         origin_host = urlparse(origin).hostname if origin else ""
-        if host not in allowed_hosts or (origin_host and origin_host.lower() not in allowed_hosts):
+        # r896 S2-13：Origin: null（sandboxed iframe / data: / file:）的 hostname 为 None，
+        # 旧写法 (origin_host and ...) 会把它当「没有 Origin」放过。有 Origin 就必须是允许的主机。
+        if host not in allowed_hosts or (origin is not None and (not origin_host or origin_host.lower() not in allowed_hosts)):
             return jsonify({"ok": False, "error": "Host/Origin 不在允许列表"}), 403
 
     # ------------------------------------------------------------ 基础页面
@@ -1564,7 +1827,9 @@ def create_app(project_root: Path | None = None) -> Flask:
         只用于把识别结论讲清楚：不是物理仿真，不能作为预测正确的证据，
         边界写在 twin.json 的 schematic / physics 字段里。
         """
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
         try:
             sample_id = safe_sample_id(data.get("sample_id"))
         except ValueError as err:
@@ -1659,10 +1924,16 @@ def create_app(project_root: Path | None = None) -> Flask:
     def _same_base_url(left: str, right: str) -> bool:
         return str(left or "").rstrip("/") == str(right or "").rstrip("/")
 
+    def _settings_public_view() -> Dict[str, Any]:
+        """公共设置 + 是否配置了“已保存 Key”（env Key 与实际生效 has_api_key 分开）。"""
+        view = public_llm_settings(_llm_settings())
+        view["has_saved_key"] = bool(_saved_llm_settings().get("api_key"))
+        return view
+
     @app.get("/api/settings")
     def api_settings_get():
         settings = _llm_settings()
-        return jsonify({"ok": True, "settings": public_llm_settings(settings)})
+        return jsonify({"ok": True, "settings": _settings_public_view()})
 
     @app.post("/api/settings")
     def api_settings_save():
@@ -1690,12 +1961,28 @@ def create_app(project_root: Path | None = None) -> Flask:
                 if not same_as_saved:
                     # 没有旧 Key 可保留（如仅 env 配置后的首次保存），绝不把 env Key 写入 config。
                     settings["api_key"] = ""
-            if settings.get("override_env") and os.getenv("SAFETY_LLM_API_KEY") and placeholder:
+            # 只有最终 Key 会来自环境变量时才要求重输；config 已有同 base_url 的 saved_key
+            # 时，勾选「覆盖环境变量」只是让页面配置生效，Key 仍是已保存的那把。r896 S2-06。
+            if (settings.get("override_env") and os.getenv("SAFETY_LLM_API_KEY")
+                    and placeholder and not saved_key):
                 raise ValueError("启用页面覆盖环境变量时必须重新输入 API Key，避免把环境变量中的 Key 复制到配置文件")
+            # r896 PF-03 FINAL：写盘前就加密（llm_config 的 key 从不以明文落盘/落 .tmp）。
+            # 用与 llm.load_llm_settings 相同的 secret_store/account，读路径自动解密；
+            # 旧明文迁移与 .bak 处理仍由 llm._migrate_plaintext_llm_config_key 保留。
+            _disk_settings = dict(settings)
+            if _disk_settings.get("api_key"):
+                try:
+                    from secret_store_r896 import protect_secret
+                    _disk_settings["api_key"] = protect_secret(
+                        _disk_settings["api_key"], account="llm_config"
+                    )
+                except Exception as err:  # noqa: BLE001 - 加密不可用绝不降级写明文
+                    logger.warning("llm settings encryption unavailable: %s", type(err).__name__)
+                    raise ValueError("安全存储不可用，未能加密保存 API Key；未写入配置") from err
             llm_config_path.parent.mkdir(parents=True, exist_ok=True)
             tmp_path = llm_config_path.with_suffix(llm_config_path.suffix + ".tmp")
             tmp_path.write_text(
-                json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                json.dumps(_disk_settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
             if hasattr(os, "chmod"):
                 os.chmod(tmp_path, 0o600)
@@ -1723,9 +2010,49 @@ def create_app(project_root: Path | None = None) -> Flask:
         # 环境变量仍优先；界面明确提示当前实际生效的来源。
         return jsonify({
             "ok": True,
-            "settings": public_llm_settings(_llm_settings()),
+            "settings": _settings_public_view(),
             "fusion_user_model": fusion_user_model,
         })
+
+    def _clear_saved_llm_api_key():
+        """UI2-09/UI1-02 文字误编号：只清 configs/llm_config.json 的已保存 api_key。
+
+        不清环境变量、不动 provider/base_url/model，也不碰模型档案的 Key（档案已有
+        PATCH clear_key）。空 Key 写入是幂等的；任何回显只有布尔值。
+        """
+        if not llm_config_path.exists():
+            return jsonify({"ok": True, "cleared": False, "had_saved_key": False,
+                            "settings": _settings_public_view()})
+        try:
+            raw = json.loads(llm_config_path.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict):
+                raise ValueError("not an object")
+        except (OSError, ValueError, TypeError):
+            return jsonify({"ok": False, "error": "已保存设置文件损坏，未做清除；请手工检查"}), 500
+        had_key = bool(str(raw.get("api_key") or "").strip())
+        if had_key:
+            raw["api_key"] = ""
+            try:
+                llm_config_path.parent.mkdir(parents=True, exist_ok=True)
+                tmp_path = llm_config_path.with_suffix(llm_config_path.suffix + ".tmp")
+                tmp_path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                if hasattr(os, "chmod"):
+                    os.chmod(tmp_path, 0o600)
+                tmp_path.replace(llm_config_path)
+            except OSError as err:
+                logger.warning("clear saved api key failed: %s", type(err).__name__)
+                return jsonify({"ok": False, "error": "清除已保存 API Key 失败，请查看服务端日志"}), 500
+        return jsonify({"ok": True, "cleared": had_key, "had_saved_key": had_key,
+                        "settings": _settings_public_view(),
+                        "note": "只清除了 llm_config 中保存的 Key；环境变量 SAFETY_LLM_API_KEY（若设置）仍然生效。"})
+
+    @app.post("/api/settings/clear_api_key")
+    def api_settings_clear_api_key():
+        return _clear_saved_llm_api_key()
+
+    @app.delete("/api/settings/api_key")
+    def api_settings_delete_api_key():
+        return _clear_saved_llm_api_key()
 
     @app.post("/api/settings/test")
     def api_settings_test():
@@ -1782,8 +2109,26 @@ def create_app(project_root: Path | None = None) -> Flask:
                 headers = {"Authorization": f"Bearer {settings['api_key']}",
                            "Content-Type": "application/json"}
             req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                result = json.loads(resp.read().decode("utf-8"))
+            # r896 S2-11：与 llm.py 一致——内网端点不走系统代理；并且关闭自动重定向，
+            # 3xx 会作为 HTTPError 进入原有错误分支（不把 Authorization 带给 Location）。
+            try:
+                from llm import _no_proxy_opener as _test_no_proxy_opener
+                opener = _test_no_proxy_opener(settings["base_url"])
+            except Exception:  # noqa: BLE001
+                opener = None
+            if opener is None:
+                opener = urllib.request.build_opener()
+            opener.add_handler(_NoRedirectHandler())
+            # 仍调用 urllib.request.urlopen（测试会 monkeypatch 它）；临时替换它使用的全局
+            # opener 为已关闭重定向/内网绕过代理的实例，用完恢复。
+            with _SETTINGS_TEST_OPENER_LOCK:
+                _old_urlopen_opener = urllib.request._opener
+                urllib.request._opener = opener
+                try:
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        result = json.loads(resp.read().decode("utf-8"))
+                finally:
+                    urllib.request._opener = _old_urlopen_opener
             if protocol == "anthropic":
                 blocks = result.get("content")
                 if not isinstance(blocks, list) or not any(
@@ -1835,9 +2180,9 @@ def create_app(project_root: Path | None = None) -> Flask:
             "max_name_len": prompt_templates.MAX_NAME_LEN,
             "max_user_templates": prompt_templates.MAX_USER_TEMPLATES,
             "tasks": [{"id": key, "label": label} for key, label in prompt_templates.TASK_LABELS.items()],
-            # 如实声明边界：模板库只做参考/自定义保存，不自动接管分析流水线提示词。
-            "pipeline_wired": False,
-            "note": "模板库仅用于参考与自定义保存；分析流水线实际使用的提示词仍由 configs/strategy_current.json 等配置决定，不会因这里的模板而自动切换。",
+            # r896 PT-04：/api/analyze 传 template_id 已真接线；不传时仍用 strategy_current。
+            "pipeline_wired": True,
+            "note": "模板库可用于参考与自定义保存；/api/analyze 传入 template_id 时使用所选 risk 模板（仅感知/基线提示词）；未传时分析流水线仍使用 configs/strategy_current.json 等配置的原文。",
         })
 
     @app.post("/api/prompt_templates")
@@ -1888,6 +2233,10 @@ def create_app(project_root: Path | None = None) -> Flask:
     def api_prompt_templates_copy(template_id: str):
         """复制内置模板 → 我的模板（user_* 副本），默认名「原名（副本）」，不覆盖已有副本。"""
         data = request.get_json(silent=True)
+        # 浏览器跨站「简单请求」可不带 JSON 体（text/plain / 表单）就能打到这里；
+        # 没声明 Content-Type 的本机 CLI/test_client 仍兼容。r896 S2-13。
+        if data is None and request.content_type and not request.is_json:
+            return _json_no_store({"ok": False, "error": "请求体必须是 JSON 对象"}, 400)
         if data is None:
             data = {}
         if not isinstance(data, dict):
@@ -2154,6 +2503,31 @@ def create_app(project_root: Path | None = None) -> Flask:
                         h for h in history
                         if isinstance(h, str) and h and (project_root / h).is_file()
                     ]
+                    # r896 S2-05：history 改按 target 保存（histories），另一目标的历史不再被覆盖。
+                    histories_raw = meta.get("histories")
+                    histories: Dict[str, list] = {}
+                    if isinstance(histories_raw, dict):
+                        for _t, _lst in histories_raw.items():
+                            if isinstance(_lst, list):
+                                _v = [h for h in _lst if isinstance(h, str) and h and (project_root / h).is_file()]
+                                if _v:
+                                    histories[str(_t)] = _v
+                    if histories:
+                        # 以栈顶备份文件的 mtime 选最近一次改动（回滚后的下一次回滚会弹另一个目标）。
+                        latest_target, latest_mtime = None, -1
+                        for _t, _h in histories.items():
+                            try:
+                                _m = (project_root / _h[-1]).stat().st_mtime_ns
+                            except OSError:
+                                _m = -1
+                            if _m > latest_mtime:
+                                latest_target, latest_mtime = _t, _m
+                        meta["histories"] = histories
+                        if latest_target:
+                            meta["target"] = latest_target
+                            meta["history"] = histories[latest_target]
+                            meta["backup"] = histories[latest_target][-1]
+                            return meta
                     if valid:
                         meta["history"] = valid
                         meta["backup"] = valid[-1]
@@ -2198,6 +2572,31 @@ def create_app(project_root: Path | None = None) -> Flask:
             hist = [h for h in history if isinstance(h, str) and h and (project_root / h).is_file()]
         out = dict(meta)
         out.pop("backup_copy", None)
+        # 保留两个目标各自的历史栈；history/backup 仍是「本次写入目标」的兼容视图。
+        prev_histories: Dict[str, list] = {}
+        if isinstance(prev, dict):
+            if isinstance(prev.get("histories"), dict):
+                for _t, _lst in prev["histories"].items():
+                    if isinstance(_lst, list):
+                        _v = [h for h in _lst if isinstance(h, str) and h and (project_root / h).is_file()]
+                        if _v:
+                            prev_histories[str(_t)] = _v
+            _pt = str(prev.get("target") or "fusion_sources")
+            if _pt not in prev_histories and isinstance(prev.get("history"), list):
+                _v = [h for h in prev["history"] if isinstance(h, str) and h and (project_root / h).is_file()]
+                if _v:
+                    prev_histories[_pt] = _v
+        _target = str(meta.get("target") or "fusion_sources")
+        if history is None:
+            # 目标没变的旧逻辑只看 prev["target"]==新 target；现在 histories 里也保留
+            # 另一目标的旧栈，必须从 prev_histories[_target] 续接，不能覆盖成只剩本次。
+            hist = list(prev_histories.get(_target, []))
+            _copy = meta.get("backup_copy")
+            if isinstance(_copy, str) and _copy and (project_root / _copy).is_file():
+                hist.append(_copy)
+            hist = hist[-30:]
+        prev_histories[_target] = hist
+        out["histories"] = prev_histories
         out["history"] = hist
         out["backup"] = hist[-1] if hist else ""
         try:
@@ -2261,7 +2660,8 @@ def create_app(project_root: Path | None = None) -> Flask:
             en = str(e.get("name") or e.get("id") or "")
             em = str(e.get("model") or "").strip().lower()
             el = str(e.get("label") or e.get("display_name") or "").lower()
-            if en.lower() == name or (em and em == low_model) or low_model in en.lower() or low_model in el:
+            # 只认精确同名/同 model（不再用子串：glm-4v-flash 不能吞掉 glm-4v-flash-9b 的条目）。r896 S2-04。
+            if en.lower() == name or (em and em == low_model):
                 match = e
                 break
         if match is not None and str(match.get("origin") or "") != "settings":
@@ -2270,7 +2670,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         for item in registry_user_raw:
             iname = str(item.get("name") or "").strip().lower()
             imodel = str(item.get("model") or "").strip().lower()
-            if (imodel and imodel == low_model) or (iname and (iname == name or low_model in iname)):
+            if (imodel and imodel == low_model) or (iname and iname == name):
                 return {"action": "kept", "name": str(item.get("name") or ""), "reason": "existing_registry_entry"}
 
         builtin_hint = _builtin_for_settings_model(model, provider)
@@ -2310,6 +2710,10 @@ def create_app(project_root: Path | None = None) -> Flask:
                    "当前已启用：请确认内置同源来源已停用，避免重复计权。")
             )
         try:
+            # r896 S2-09：换模型会写 config 两次（add entries + 停用 stale）。第二次写前备份会
+            # 把 .bak 覆盖成「两次写之间」的中间态（旧模型+新模型都启用）。留一份改动前字节，
+            # 第二次写完后把 .bak 还原成真正的本次改前快照，manual restore 不会再双重计权。
+            _original_cfg_bytes = fusion_config_path.read_bytes() if fusion_config_path.is_file() else None
             snapshot = _fusion_backup_file(
                 fusion_config_path, fusion_backup_path, "fusion_sources"
             )
@@ -2350,6 +2754,10 @@ def create_app(project_root: Path | None = None) -> Flask:
             if stale:
                 try:
                     _fusion_write_config(raw2)
+                    if _original_cfg_bytes is not None:
+                        _bak_tmp = fusion_backup_path.with_name(fusion_backup_path.name + ".restore.tmp")
+                        _bak_tmp.write_bytes(_original_cfg_bytes)
+                        os.replace(_bak_tmp, fusion_backup_path)
                 except OSError:
                     pass
         action = "updated" if match is not None else "added"
@@ -2458,8 +2866,12 @@ def create_app(project_root: Path | None = None) -> Flask:
                 saved_model = str(_saved_llm_settings().get("model") or "").strip()
             except (OSError, ValueError, TypeError):
                 saved_model = ""
-        settings_added = bool(settings_model) and (
-            settings_has_key or (bool(saved_model) and saved_model != "gpt-4o-mini")
+        # r896 S2-07：只在「当前模型确实已保存进 llm_config」时才把它合成融合来源。
+        # 仅环境变量提供（saved_model 为空/不同）时，bbox_fusion 不会加载它，不能显示为 enabled
+        # 并计入 counts.enabled。
+        settings_added = (
+            bool(settings_model) and settings_has_key
+            and bool(saved_model) and saved_model == settings_model
         )
         if settings_added:
             target_name = f"user_model:{settings_provider}:{settings_model}".lower()
@@ -2469,9 +2881,6 @@ def create_app(project_root: Path | None = None) -> Flask:
                 if (
                     str(entry.get("model") or "").strip().lower() == low_model
                     or str(entry.get("name") or "").strip().lower() == target_name
-                    or low_model in str(entry.get("name") or "").lower()
-                    or low_model in str(entry.get("label") or "").lower()
-                    or low_model in str(entry.get("display_name") or "").lower()
                 ):
                     matched = entry
                     break
@@ -2646,13 +3055,26 @@ def create_app(project_root: Path | None = None) -> Flask:
             fusion_warnings.append(
                 "本地权重缺失，已跳过：" + "、".join(missing_local_names)
             )
+        # r896 S2-08：免责声明/开关字段跟实际配置走，不再写死“默认启用”。
+        _kimi_source = next(
+            (item for item in sources if item.get("name") == "kimi_vlm"), None
+        )
+        kimi_in_config = bool(
+            loaded is not None and _kimi_source
+            and _kimi_source.get("enabled") and _kimi_source.get("status") != "excluded"
+        )
+        _kimi_note = (
+            "Kimi Code 已获授权纳入融合（当前 config 已启用 kimi_vlm）；"
+            if kimi_in_config else
+            "Kimi Code 已获授权可纳入融合，但当前 config 未启用 kimi_vlm；"
+        )
         return {
             "ok": True,
             "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "exploratory": True,
             "independent_acceptance": False,
             "disclaimer": (
-                "融合来源与权重为工程默认/探索性配置，未独立验收；Kimi Code 已获授权纳入融合（当前 config 默认启用 kimi_vlm）；"
+                "融合来源与权重为工程默认/探索性配置，未独立验收；" + _kimi_note +
                 "「我的模型」默认未实测（权重 0.3）；保存视觉模型后会持久化到 user_models 并进入融合运行时，"
                 "但不代表已实测或验收通过，也不保证推理已跑通。"
             ),
@@ -2672,7 +3094,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             "params": params,
             "user_model_weight": user_weight,
             "exploratory_pilot15": exploratory_view,
-            "kimi_in_default_fusion": bool(exploratory_view and exploratory_view.get("includes_kimi")),
+            "kimi_in_default_fusion": kimi_in_config,
             "builtin_sources": builtin_views,
             "user_models": user_views,
             "sources": sources,
@@ -2886,6 +3308,15 @@ def create_app(project_root: Path | None = None) -> Flask:
                 return _result(target, before, after, changed, backup, audit_err)
 
             # registry 用户自加模型：API 展示的是 enabled / weight_for_fusion；写回 registry。
+            # r896 S2-02：excluded 的 registry 条目运行时永远跳过，不能再在线启用/调权。
+            if _fusion_status(entry, project_root) == "excluded" or entry.get("excluded") is True:
+                return {
+                    "ok": False,
+                    "error": (
+                        f"{name} 已排除（excluded），不能在线启用或调权；"
+                        "如确需修改请手工编辑 config 并说明原因。"
+                    ),
+                }, 400
             before = {
                 "enabled": entry.get("enabled", True) is not False,
                 "weight": entry.get("weight_for_fusion", entry.get("weight")),
@@ -2902,6 +3333,10 @@ def create_app(project_root: Path | None = None) -> Flask:
                 old_weight_f = 0.3
             if new_weight is not None and abs(old_weight_f - new_weight) > 1e-9:
                 entry["weight_for_fusion"] = new_weight
+                # bbox_fusion._normalise_entry 优先读 weight；两字段都在时一起改，避免页面调权
+                # 后运行时权重不变（r896 S2-10）。
+                if "weight" in entry:
+                    entry["weight"] = new_weight
                 changed.append("weight")
             after = {
                 "enabled": entry.get("enabled", True) is not False,
@@ -3345,14 +3780,35 @@ def create_app(project_root: Path | None = None) -> Flask:
         # 模型档案（profiles_for('risk')，按保存顺序）→ registry 里 enabled 且有 key 的（同
         # base_url+model 去重）。老的 auto/local_only 注册表预览保留兼容；看「实际会先调谁」请读 dispatch 块。
         try:
-            from dispatcher_llm_r884 import build_candidate_backends, normalize_policy
+            from dispatcher_llm_r884 import (
+                DEFAULT_MAX_ATTEMPTS as _DEFAULT_MAX_ATTEMPTS,
+                build_candidate_backends, dispatcher_enabled, normalize_policy,
+            )
             from model_dispatcher_r880 import Dispatcher as _R880Dispatcher, describe_policy as _describe_policy
             _disp_policy = normalize_policy(os.getenv("SAFETY_MODEL_DISPATCH_POLICY") or "auto")
+            # r896 S3-04：/api/analyze 在 SAFETY_MODEL_DISPATCH=0 时不走调度器；预览必须一致。
+            if not dispatcher_enabled():
+                route_preview["dispatch"] = {
+                    "schema": "mainpath-wiring-r884-dispatch-preview",
+                    "enabled": False, "reason": "SAFETY_MODEL_DISPATCH=0",
+                    "policy": _disp_policy, "primary": None, "candidates": [], "order": [],
+                    "budget": 0, "max_attempts": 0, "excluded": [], "fallback_chain": [],
+                    "note": "当前 /api/analyze 走旧单模型直连；此块不生效。",
+                }
+                raise _DispatchPreviewSkip()
+            try:
+                _max_attempts = int(str(os.getenv("SAFETY_MODEL_DISPATCH_ATTEMPTS", "")).strip())
+            except ValueError:
+                _max_attempts = _DEFAULT_MAX_ATTEMPTS
+            if _max_attempts < 0:
+                _max_attempts = _DEFAULT_MAX_ATTEMPTS
+            _max_attempts = max(1, _max_attempts)
             _disp_backends, _disp_notes = build_candidate_backends(policy=_disp_policy)
-            _disp = _R880Dispatcher(_disp_backends, policy=_disp_policy, max_attempts=2)
+            _disp = _R880Dispatcher(_disp_backends, policy=_disp_policy, max_attempts=_max_attempts)
             _plan = _disp.candidates()
             _sel = list(_plan.get("selected") or [])
-            _order = [b.name for b in _sel]
+            _budget = int(_plan.get("budget") or 0)
+            _order = [b.name for b in _sel[:_budget]]
             _cand_rows = []
             _profile_names = {}
             try:
@@ -3380,17 +3836,19 @@ def create_app(project_root: Path | None = None) -> Flask:
                     "health_status": _b.health,
                     "key_configured": bool(_desc.get("key_configured")),
                     "source": _src, "profile_id": _pid, "reason": _reason,
+                    "will_attempt": _idx <= _budget,
                 })
             _settings_candidate = _disp_notes.get("settings_candidate") if isinstance(_disp_notes, dict) else None
             route_preview["dispatch"] = {
                 "schema": "mainpath-wiring-r884-dispatch-preview",
+                "enabled": True,
                 "policy": _disp_policy,
                 "policy_hint": _describe_policy(_disp_policy),
                 "primary": _order[0] if _order else None,
                 "candidates": _cand_rows,
                 "order": _order,
-                "budget": _plan.get("budget", 0),
-                "max_attempts": 2,
+                "budget": _budget,
+                "max_attempts": _max_attempts,
                 "excluded": [
                     {"id": _e.get("backend"), "kind": _e.get("kind"), "model": _e.get("model"),
                      "reasons": list(_e.get("reasons") or [])}
@@ -3408,6 +3866,8 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "dispatch 块是按当前配置（load_llm_settings）+ profiles(risk) + registry 算出的真实调度候选（/api/analyze 实际走这条）；candidate.source=llm_settings / llm_profile（带 profile_id） / registry。auto/local_only 的注册表预览保留兼容。",
                 "旧 route_preview 只按注册表 last_health 排序、未包含 .env 当前模型；看真实候选请读 route_preview.dispatch。",
             ]
+        except _DispatchPreviewSkip:
+            pass
         except Exception as err:  # noqa: BLE001 - 预览失败不影响网关其它区块
             route_preview["dispatch"] = {"error": f"真实候选预览失败（{type(err).__name__}）", "candidates": [], "order": []}
 
@@ -3621,6 +4081,12 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         scenario = request.form.get("scenario", "chemistry_lab")
         force_mock = request.form.get("mock", "false").lower() == "true"
+        # r896 PT-04：可选提示词模板 id（表单字段；JSON 请求体也兼容）。空 = 原 strategy 提示词。
+        template_id = str(request.form.get("template_id") or "").strip()
+        if not template_id and request.is_json:
+            _tj = request.get_json(silent=True)
+            if isinstance(_tj, dict):
+                template_id = str(_tj.get("template_id") or "").strip()
         # r773: GUI toggle "此时为高危实验". False/absent => PPE missing waived (not counted);
         # only explicit user toggle true => require full PPE and keep ppe_missing findings.
         high_risk_experiment = request.form.get("high_risk_experiment", "false").strip().lower() in ("true", "1", "yes", "on")
@@ -3652,6 +4118,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 ablation[key] = False
 
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        _base_stamp = stamp
         safe_name = Path(upload.filename).name
         # r884 P1-4：上传文件名先归一成 [\w.-]+（空格/括号/# → _），并让落盘文件名与
         # sample_id 用同一个 stem —— 否则 `IMG_1234 (1).jpg` 分析成功但按 ID 寻址全 404。
@@ -3661,8 +4128,22 @@ def create_app(project_root: Path | None = None) -> Flask:
         saved_name = f"{sample_id}{safe_suffix}"
         # 时间戳放目录名，文件名用归一后的 stem：pipeline 用文件名 stem 作 sample_id，
         # 加了前缀就会和标注 CSV 对不上（评测全漏报的根因）。
-        upload_dir = uploads_dir / stamp
-        upload_dir.mkdir(parents=True, exist_ok=True)
+        # r896 CT01-FLAKE-01：两个并发 analyze 可能落在同一微秒 → 同一个 stamp/out_dir，
+        # 后写报告 .tmp 被另一个线程 replace 时 PermissionError。用 mkdir(exist_ok=False)
+        # 原子抢 stamp；碰撞时追加 _1/_2，upload 和 report 目录都用抢到的唯一 stamp。
+        _stamp_try = 0
+        while True:
+            _candidate_stamp = _base_stamp if _stamp_try == 0 else f"{_base_stamp}_{_stamp_try}"
+            _candidate_upload = uploads_dir / _candidate_stamp
+            try:
+                _candidate_upload.mkdir(parents=True, exist_ok=False)
+                stamp = _candidate_stamp
+                upload_dir = _candidate_upload
+                break
+            except FileExistsError:
+                _stamp_try += 1
+                if _stamp_try > 1000:
+                    raise
         saved = upload_dir / saved_name
         upload.save(saved)
 
@@ -3698,17 +4179,20 @@ def create_app(project_root: Path | None = None) -> Flask:
         if _ct01_run is not None:
             _CT01_BUDGET_LOCAL.run = _ct01_run
         try:
-            report = app.config["PIPELINE_POOL"].analyze(
-                saved,
-                project_root=project_root,
-                strategy_path=current_strategy,
-                scenario=scenario,
-                output_dir=out_dir,
-                force_mock=force_mock,
-                ablation=ablation or None,
-                sensor_events=sensor_events,
-                timestamp=observed_at,
-            )
+            _pool_kwargs: Dict[str, Any] = {
+                "project_root": project_root,
+                "strategy_path": current_strategy,
+                "scenario": scenario,
+                "output_dir": out_dir,
+                "force_mock": force_mock,
+                "ablation": ablation or None,
+                "sensor_events": sensor_events,
+                "timestamp": observed_at,
+            }
+            if template_id:
+                # 只传 template_id；prompt_template_path 绝不从请求读取/返回。
+                _pool_kwargs["template_id"] = template_id
+            report = app.config["PIPELINE_POOL"].analyze(saved, **_pool_kwargs)
         except cost_tracker_r885.BudgetExhausted as err:
             _resp = error_payload("budget_exhausted", str(err), detail="budget_exhausted")
             if _ct01_run is not None and _ct01_run.get("blocked"):
@@ -3717,6 +4201,9 @@ def create_app(project_root: Path | None = None) -> Flask:
         except (PoolTimeoutError, PoolCapacityError, PoolClosedError) as err:
             logger.warning("analyze rejected by pool: %s", err)
             return jsonify(error_payload("busy", str(err), detail="")), 503
+        except prompt_templates.PromptTemplateError as err:
+            # PromptTemplateError 是 ValueError 子类：先给出明确的模板不可用 400。
+            return jsonify(error_payload("bad_request", f"提示词模板不可用：{err}", detail=str(err))), 400
         except ValueError as err:
             return jsonify(error_payload("bad_request", f"分析参数无效：{err}", detail=str(err))), 400
         except Exception as err:  # noqa: BLE001
@@ -3760,7 +4247,14 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "effective": sum(1 for _f in _fs if _f.get("status") in EFFECTIVE_STATUSES),
                 "by_status": _bs,
                 "by_severity": _bv,
-                "high_risk": sum(1 for _f in _fs if _f.get("severity") == "high"),
+                # r896 W3-BR-12 handoff：与 models.summary().high_risk 同语义
+                # （排除 rejected/resolved/simulated 与 analysis_failed）。
+                "high_risk": sum(
+                    1 for _f in _fs
+                    if _f.get("severity") == "high"
+                    and str(_f.get("status") or "").lower() not in {"rejected", "resolved", "simulated"}
+                    and _f.get("risk_type") != "analysis_failed"
+                ),
                 "needs_human_review": sum(1 for _f in _fs if _f.get("needs_human_review")),
                 "ppe_exempted_count": ppe_result["exempted_count"],
                 "high_risk_experiment": high_risk_experiment,
@@ -3787,9 +4281,17 @@ def create_app(project_root: Path | None = None) -> Flask:
         payload["report_id"] = out_dir.name
         # r895: 未显式给 camera_id 的单图上传 → 每次上传独立防抖 scope（不再共用 'default'，
         # 否则两张无关上传会被算成同一摄像头连续 2 帧）。显式 camera_id（视频/监控多帧）仍共享 debounce。
-        camera_id = request.form.get("camera_id", "").strip()
-        if (not camera_id or len(camera_id) > 120
-                or any(ord(ch) < 32 for ch in camera_id)):
+        raw_camera_id = str(request.form.get("camera_id") or "").strip()
+        if raw_camera_id and (len(raw_camera_id) > 120
+                              or any(ord(ch) < 32 for ch in raw_camera_id)):
+            # r896 S3-10：显式给了非法 camera_id 就 400，不能悄悄变成「本次上传独立 scope」，
+            # 否则用户以为同一摄像头在连续防抖，实际永远不累计。
+            return jsonify({
+                "ok": False,
+                "error": "camera_id 非法：必须是 1–120 个字符且不能含控制字符；请修正或留空",
+            }), 400
+        camera_id = raw_camera_id
+        if not camera_id:
             camera_id = mainpath_wiring.upload_debounce_camera(payload["report_id"])
         alerts_dir = app.config.get("ALERT_STATE_DIR") or (project_root / "reports" / "alerts_r884")
         _prefs_override = app.config.get("UX_PREFERENCES") if isinstance(app.config.get("UX_PREFERENCES"), dict) else None
@@ -3864,7 +4366,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         # count in the report so both cards and /api/events agree.  The old
         # needs_human_review flag keeps its original per-finding meaning.
         # r884：人工复核开关关掉时，不再把线索算进待复核队列（decision 见 mainpath）。
-        _pending = _pending_review_count(payload.get("findings")) if _hr_enabled else 0
+        _pending = _pending_review_count(payload.get("findings"), review_loop=review_loop) if _hr_enabled else 0
         payload["pending_review"] = _pending
         if not isinstance(payload.get("summary"), dict):
             payload["summary"] = {}
@@ -3903,7 +4405,42 @@ def create_app(project_root: Path | None = None) -> Flask:
         try:
             event_store.import_report(payload, report_id=payload["report_id"])
         except Exception as err:  # noqa: BLE001 - 事件库故障不应隐藏已生成的分析报告
+            logger.exception("event import failed")
             payload["event_error"] = f"事件入库失败：{err}"
+            # r896 S1-07：event_error 之前只在本次内存响应里（UI 也不读），重启就丢。
+            # 写回报告 JSON，下一次 /api/events 增量 sync 可见/可重试。
+            try:
+                report_path.write_text(
+                    json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                )
+            except OSError:
+                logger.exception("event_error writeback failed")
+        # PREFS-10: only this freshly-written report feeds IncidentService / RiskLedger.
+        # Best-effort: any failure is logged and never changes the analyze response.
+        try:
+            _p2_obs = observe_after_analyze(
+                payload, event_store,
+                app.config.get("INCIDENT_SERVICE"), app.config.get("RISK_LEDGER"),
+            )
+            payload["p2_observers"] = {
+                "incidents": {"ok": bool((_p2_obs.get("incidents") or {}).get("ok")),
+                              "seen_events": (_p2_obs.get("incidents") or {}).get("seen_events", 0)},
+                "ledger": {"ok": bool((_p2_obs.get("ledger") or {}).get("ok")),
+                           "observed": (_p2_obs.get("ledger") or {}).get("observed", 0)},
+            }
+        except Exception:  # noqa: BLE001
+            logger.exception("post-analyze incident/ledger observers failed")
+            payload["p2_observers"] = {"ok": False, "error": "observer_exception"}
+        # PREFS-04: drive the persistent on-call state machine in the default path.
+        try:
+            _esc_rt = _escalation_runtime()
+            _mp = payload.get("mainpath") if isinstance(payload.get("mainpath"), dict) else {}
+            _alert_rec = _mp.get("alert") if isinstance(_mp.get("alert"), dict) else {}
+            if _alert_rec.get("alert_triggered"):
+                _esc_rt.ingest_alert(_alert_rec, payload)
+            _esc_rt.tick()
+        except Exception:  # noqa: BLE001
+            logger.exception("alert escalation runtime failed")
         payload["ok"] = True
         payload["report_dir"] = str(out_dir)
         payload["event_count"] = len(payload.get("findings") or [])
@@ -3913,41 +4450,74 @@ def create_app(project_root: Path | None = None) -> Flask:
 
     @app.get("/api/events")
     def api_events():
+        try:
+            # r896 S1-07：不再只在启动时 sync；上次 import 失败的报告在这里可自愈。
+            event_store.sync_reports(sessions_dir)
+        except Exception:  # noqa: BLE001 - 同步失败不影响读取历史事件
+            logger.exception("event store sync before /api/events failed")
         status = request.args.get("status", "")
         if status and status not in STATUSES:
             return jsonify({"ok": False, "error": "非法事件状态"}), 400
         try:
-            limit = int(request.args.get("limit", "200"))
-        except ValueError:
-            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+            limit, offset = _pagination_args(default_limit=200, max_limit=1000)
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
         review_queue_only = request.args.get("review_queue", "false").lower() == "true"
         _hr_enabled = bool(mainpath_wiring.effective_prefs().get("human_review_enabled", True))
         if review_queue_only and not _hr_enabled:
-            return jsonify({"ok": True, "events": [], "count": 0, "queue_count": 0,
+            return jsonify({"ok": True, "events": [], "count": 0, "total": 0, "queue_count": 0,
+                            "offset": offset, "limit": limit, "has_more": False,
+                            "next_offset": None, "cursor": str(offset), "next_cursor": None,
                             "disabled": True, "note": "人工复核已在偏好设置中关闭"})
-        events = event_store.list_events(
-            status=status,
-            sample_id=request.args.get("sample_id", ""),
-            severity=request.args.get("severity", ""),
-            query=request.args.get("q", ""),
-            review_queue=review_queue_only,
-            limit=limit,
-        )
-        queue_count = len(event_store.list_events(review_queue=True, limit=1000)) if _hr_enabled else 0
-        return jsonify({"ok": True, "events": events, "count": len(events), "queue_count": queue_count})
+        # r896 S3-07 + UI3-16：review_queue 与专用队列共用完整 pending 列表（含 _reasons
+        # 成员规则），有 total 且不受 1000 cap；queue_count 仍是全局待复核总数。
+        _pending_all = _all_pending_review_events() if _hr_enabled else []
+        _queue_count = len(_pending_all)
+        _filter_kwargs = dict(status=status, sample_id=request.args.get("sample_id", ""),
+                              severity=request.args.get("severity", ""), query=request.args.get("q", ""))
+        if review_queue_only:
+            _filtered = _filter_pending_events(
+                _pending_all, status=status, sample_id=_filter_kwargs["sample_id"],
+                severity=_filter_kwargs["severity"], query=_filter_kwargs["query"],
+            )
+            total = len(_filtered)
+            events = _filtered[offset:offset + limit]
+        else:
+            total = event_store.count_events(review_queue=False, **_filter_kwargs)
+            events = event_store.list_events(review_queue=False, limit=limit, offset=offset, **_filter_kwargs)
+        _has_more = offset + len(events) < total
+        _next = offset + len(events) if _has_more else None
+        return jsonify({"ok": True, "events": events, "count": len(events), "total": total,
+                        "queue_count": _queue_count, "offset": offset, "limit": limit,
+                        "has_more": _has_more, "next_offset": _next,
+                        "cursor": str(offset),
+                        "next_cursor": str(_next) if _next is not None else None})
 
     @app.get("/api/events/review-queue")
     def api_event_review_queue():
         try:
-            limit = int(request.args.get("limit", "200"))
-        except ValueError:
-            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+            event_store.sync_reports(sessions_dir)
+        except Exception:  # noqa: BLE001
+            logger.exception("event store sync before review-queue failed")
+        try:
+            limit, offset = _pagination_args(default_limit=200, max_limit=1000)
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
         # r884：人工复核可在偏好里关掉（默认开）；关掉后队列为空，线索仍可在全部事件里查看。
         if not mainpath_wiring.effective_prefs().get("human_review_enabled", True):
             return jsonify({"ok": True, "events": [], "count": 0, "disabled": True,
                             "note": "人工复核已在偏好设置中关闭（human_review_enabled=false）"})
-        events = review_loop.list_pending(limit=limit)
-        return jsonify({"ok": True, "events": events, "count": len(events)})
+        # r896 S3-08 + UI3-16：完整 pending 列表（无 1000 cap），给真实 total/offset/limit。
+        all_pending = _all_pending_review_events()
+        total = len(all_pending)
+        page = all_pending[offset:offset + limit]
+        _has_more = offset + len(page) < total
+        _next = offset + len(page) if _has_more else None
+        return jsonify({"ok": True, "events": page, "count": len(page), "returned": len(page),
+                        "total": total, "offset": offset, "limit": limit,
+                        "has_more": _has_more, "next_offset": _next,
+                        "cursor": str(offset),
+                        "next_cursor": str(_next) if _next is not None else None})
 
     @app.get("/api/events/<event_id>")
     def api_event_detail(event_id: str):
@@ -3980,6 +4550,11 @@ def create_app(project_root: Path | None = None) -> Flask:
                 return {k: _scrub(v) for k, v in obj.items() if k not in ("event_db", "path", "quarantine_file")}
             if isinstance(obj, list):
                 return [_scrub(v) for v in obj]
+            if isinstance(obj, str):
+                # r896 S3-09：旧版只删 key 不清值，error detail 里的 db 绝对路径会原样回给浏览器。
+                cleaned = _sanitize_note(obj)
+                cleaned = re.sub(r"/(?:Users|home|root|tmp|var|etc)/[^\s\"'<>]+", "（本机路径）", cleaned)
+                return cleaned
             return obj
 
         result = _scrub(result)
@@ -4008,12 +4583,167 @@ def create_app(project_root: Path | None = None) -> Flask:
             # snapshot() 自带的 alerts 固定只取最近 50 条；接口承诺 1..200，必须按 limit 重读。
             # limit=0 返回空数组（旧代码 max(1, ...) 会静默变成 1）；负值已在上面 400。
             alerts = debouncer.recent_alerts(limit) if limit > 0 else []
+            try:
+                # PREFS-04: every read drives pending reminders/escalations for the default path.
+                _escalation_runtime().tick()
+            except Exception:  # noqa: BLE001 - timing state must not break the legacy alert list
+                logger.exception("alert escalation tick failed")
+            # r921 EA-08 server 接点：用 evidence ledger 的 run record alert digest 校验
+            # alerts.jsonl 每一行；不通过的行不能把 confirmed/status 当可信结果展示。
+            alert_bindings = {"ok": False, "checked": 0, "referenced_alerts": 0,
+                              "errors": [{"error": "alert_verify_failed"}]}
+            try:
+                _ev_store = getattr(review_loop, "evidence_store", None)
+                if _ev_store is None:
+                    raise RuntimeError("evidence_store_unavailable")
+                _raw_binding = _ev_store.verify_alert_bindings(
+                    alerts_path=base / "alerts.jsonl"
+                )
+                alert_bindings = (_raw_binding if isinstance(_raw_binding, dict)
+                                  else {"ok": False, "checked": 0, "referenced_alerts": 0,
+                                        "errors": [{"error": "alert_verify_invalid_result"}]})
+            except Exception as err:  # noqa: BLE001 - verification must not break alert listing
+                logger.warning("alert evidence binding verify failed: %s", type(err).__name__)
+            _bad_alert_ids = set()
+            _safe_errors: List[Dict[str, str]] = []
+            for _err in alert_bindings.get("errors") or []:
+                if not isinstance(_err, dict):
+                    continue
+                _code = str(_err.get("error") or "invalid")
+                # Only alert ids are safe/needed public detail; never leak filesystem paths.
+                _detail = (str(_err.get("detail") or "")[:160]
+                           if _code in ("alert_missing", "alert_digest_mismatch") else "")
+                _safe_errors.append({"error": _code, "detail": _detail})
+                if _detail and _code in ("alert_missing", "alert_digest_mismatch"):
+                    _bad_alert_ids.add(_detail)
+            _global_untrusted = (not alert_bindings.get("ok")) and not _bad_alert_ids
+            _annotated_alerts: List[Any] = []
+            for _row in alerts:
+                if not isinstance(_row, dict):
+                    _annotated_alerts.append(_row)
+                    continue
+                _out = dict(_row)
+                _aid = str(_row.get("alert_id") or "")
+                if _global_untrusted or _aid in _bad_alert_ids:
+                    _out.update({
+                        "verified": False, "trusted": False, "evidence_verified": False,
+                        "not_trusted": True, "invalid": True, "status": "invalid_evidence",
+                        "confirmed": False, "auto_confirm": False,
+                    })
+                else:
+                    _out.update({"verified": True, "trusted": True, "evidence_verified": True})
+                _annotated_alerts.append(_out)
+            alerts = _annotated_alerts
+            _binding_public = {
+                "ok": bool(alert_bindings.get("ok")),
+                "checked": int(alert_bindings.get("checked") or 0),
+                "referenced_alerts": int(alert_bindings.get("referenced_alerts") or 0),
+                "errors": _safe_errors,
+            }
             return jsonify({"ok": True, "schema": snap.get("schema"), "debounce_frames": snap.get("debounce_frames"),
                             "cameras": snap.get("cameras") or {}, "alerts": alerts,
                             "count": len(alerts), "shadow_only": True,
-                            "note": "告警候选仅落盘/展示，pending_human_confirmation；不自动确认，不发送真实通知。"})
+                            "evidence_ok": bool(alert_bindings.get("ok")),
+                            "alert_bindings": _binding_public,
+                            "note": "告警候选仅落盘/展示，pending_human_confirmation，不自动确认；"
+                                    "仅用户开启 notify_enabled 后异步发送摘要通知；ack/升级见 /api/alerts/escalation。"})
         except Exception as err:  # noqa: BLE001
             return jsonify({"ok": False, "error": f"告警状态读取失败：{type(err).__name__}"}), 200
+
+    def _escalation_error_response(res: Dict[str, Any]):
+        err = str(res.get("error") or "escalation_action_failed")
+        code = 404 if err == "unknown_alert_id" else 409
+        return jsonify({"ok": False, "error": err}), code
+
+    @app.get("/api/alerts/escalation")
+    def api_alert_escalation():
+        """PREFS-04: default-path on-call reminders/escalation (tick on read)."""
+        try:
+            snap = _escalation_runtime().snapshot()
+            return jsonify({"ok": True, **snap})
+        except Exception as err:  # noqa: BLE001
+            logger.exception("alert escalation snapshot failed")
+            return jsonify({"ok": False, "error": f"读取告警升级状态失败：{type(err).__name__}"}), 500
+
+    @app.post("/api/alerts/escalation/<alert_id>/ack")
+    def api_alert_escalation_ack(alert_id: str):
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
+        reviewer = str(data.get("reviewer") or data.get("by") or "").strip()
+        if not reviewer:
+            return jsonify({"ok": False, "error": "请填写确认人 reviewer"}), 400
+        try:
+            runtime = _escalation_runtime()
+            result = runtime.acknowledge(alert_id, reviewer, str(data.get("note") or ""))
+        except Exception as err:  # noqa: BLE001
+            logger.exception("alert escalation ack failed")
+            return jsonify({"ok": False, "error": f"确认失败：{type(err).__name__}"}), 500
+        if not result.get("ok"):
+            return _escalation_error_response(result)
+        return jsonify({"ok": True, "result": result, "alert": runtime.manager.get_alert(alert_id)})
+
+    @app.post("/api/alerts/escalation/<alert_id>/resolve")
+    def api_alert_escalation_resolve(alert_id: str):
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
+        reviewer = str(data.get("reviewer") or data.get("by") or "").strip()
+        if not reviewer:
+            return jsonify({"ok": False, "error": "请填写确认人 reviewer"}), 400
+        try:
+            runtime = _escalation_runtime()
+            result = runtime.resolve(alert_id, reviewer, str(data.get("note") or data.get("resolution") or ""))
+        except Exception as err:  # noqa: BLE001
+            logger.exception("alert escalation resolve failed")
+            return jsonify({"ok": False, "error": f"处置失败：{type(err).__name__}"}), 500
+        if not result.get("ok"):
+            return _escalation_error_response(result)
+        return jsonify({"ok": True, "result": result, "alert": runtime.manager.get_alert(alert_id)})
+
+    @app.get("/api/incidents")
+    def api_incidents():
+        """PREFS-10: read-only incident lifecycle records produced after analyze."""
+        service = app.config.get("INCIDENT_SERVICE")
+        if service is None:
+            return jsonify({"ok": False, "error": "incident service unavailable"}), 503
+        state = str(request.args.get("state") or "").strip()
+        try:
+            limit = int(request.args.get("limit", "100"))
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        if limit <= 0:
+            return jsonify({"ok": False, "error": "limit 必须是正整数"}), 400
+        try:
+            rows = service.list_incidents(state=state, limit=min(limit, 500))
+            return jsonify({"ok": True, "count": len(rows), "incidents": rows, "health": service.health()})
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
+        except Exception as err:  # noqa: BLE001
+            logger.exception("incidents list failed")
+            return jsonify({"ok": False, "error": f"读取事件生命周期失败：{type(err).__name__}"}), 500
+
+    @app.get("/api/risk-ledger")
+    def api_risk_ledger():
+        """PREFS-10: read-only RiskLedger entries produced after analyze (image evidence + priors)."""
+        ledger = app.config.get("RISK_LEDGER")
+        if ledger is None:
+            return jsonify({"ok": False, "error": "risk ledger unavailable"}), 503
+        try:
+            listed = ledger.list_entries(include_stale=True)
+            entries = []
+            for row in listed.get("entries") or []:
+                detail = ledger.get(str(row.get("container_id") or ""))
+                item = dict(row)
+                item["ledger_registered_facts"] = detail.get("ledger_registered_facts") or {}
+                item["visible_image_evidence"] = detail.get("visible_image_evidence") or []
+                item["last_decision"] = (detail.get("entry") or {}).get("last_decision")
+                entries.append(item)
+            return jsonify({"ok": True, "enabled": bool(listed.get("enabled")),
+                            "count": len(entries), "entries": entries})
+        except Exception as err:  # noqa: BLE001
+            logger.exception("risk ledger list failed")
+            return jsonify({"ok": False, "error": f"读取风险台账失败：{type(err).__name__}"}), 500
 
     @app.post("/api/events/<event_id>/review")
     @app.post("/api/events/<event_id>/<action>")
@@ -4134,14 +4864,17 @@ def create_app(project_root: Path | None = None) -> Flask:
         if not isinstance(aliases, list):
             return jsonify({"ok": False, "error": "aliases 必须是字符串或列表"}), 400
         try:
-            record = _correction_store().record(
-                source,
-                original,
-                corrected,
-                [x1, y1, x2, y2],
-                reviewer=reviewer,
-                aliases=aliases,
-            )
+            # r896 S3-05：CorrectionStore 是无锁读改写 + 固定 .tmp；同进程并发提交会丢台账。
+            # server 是唯一 HTTP 写者，这里串行化 record/approve/reject（底层原子写仍 handoff）。
+            with _YOLO_CORRECTION_LOCK:
+                record = _correction_store().record(
+                    source,
+                    original,
+                    corrected,
+                    [x1, y1, x2, y2],
+                    reviewer=reviewer,
+                    aliases=aliases,
+                )
         except (ValueError, OSError) as err:
             return jsonify({"ok": False, "error": str(err)}), 400
         return jsonify({"ok": True, "correction": record.to_dict()})
@@ -4157,10 +4890,11 @@ def create_app(project_root: Path | None = None) -> Flask:
         if not reviewer:
             return jsonify({"ok": False, "error": "人工确认必须填写复核人"}), 400
         try:
-            store = _correction_store()
-            record = store.approve(correction_id, reviewer) if action == "approve" else store.reject(
-                correction_id, reviewer
-            )
+            with _YOLO_CORRECTION_LOCK:
+                store = _correction_store()
+                record = store.approve(correction_id, reviewer) if action == "approve" else store.reject(
+                    correction_id, reviewer
+                )
         except KeyError as err:
             return jsonify({"ok": False, "error": str(err)}), 404
         except ValueError as err:
@@ -4450,13 +5184,38 @@ def create_app(project_root: Path | None = None) -> Flask:
 
     @app.post("/api/inventory")
     def api_inventory_add():
-        data = request.get_json(silent=True) or {}
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
         name = str(data.get("name") or "").strip()
         if not name:
             return jsonify({"ok": False, "error": "试剂名称不能为空"}), 400
         aliases = data.get("aliases") or []
         if isinstance(aliases, str):
             aliases = [a for a in aliases.replace("，", ",").split(",") if a.strip()]
+        elif not isinstance(aliases, list):
+            return jsonify({"ok": False, "error": "aliases 必须是字符串或字符串列表"}), 400
+        # r896 S3-06：list 里混入数字/对象/嵌套数组时旧代码在 lab_memory 里 .strip() 抛
+        # AttributeError → 500。入口统一收敛成非空 short 字符串；非法就 400 且不写盘。
+        clean_aliases = []
+        for alias in aliases:
+            if not isinstance(alias, str):
+                return jsonify({"ok": False, "error": "aliases 只能包含字符串"}), 400
+            alias = alias.strip()
+            if not alias:
+                continue
+            if len(alias) > 100:
+                return jsonify({"ok": False, "error": "单个别名最长 100 个字符"}), 400
+            if alias not in clean_aliases:
+                clean_aliases.append(alias)
+        if len(clean_aliases) > 32:
+            return jsonify({"ok": False, "error": "aliases 最多 32 个"}), 400
+        aliases = clean_aliases
+        # r896 W3-MISC-18 handoff：lab_memory.upsert 已支持 clear_fields（空字符串仍=沿用旧值），
+        # Web 入口把请求的显式清空字段透传下去，未知字段让 lab_memory 抛 ValueError→400。
+        clear_fields = data.get("clear_fields") or []
+        if not isinstance(clear_fields, list) or any(not isinstance(x, str) for x in clear_fields):
+            return jsonify({"ok": False, "error": "clear_fields 必须是字符串列表"}), 400
         try:
             item = _inventory().upsert(
                 name,
@@ -4468,6 +5227,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 hazard=str(data.get("hazard") or ""),
                 annotated_by=str(data.get("by") or ""),
                 notes=str(data.get("notes") or ""),
+                clear_fields=clear_fields,
             )
         except ValueError as err:
             return jsonify({"ok": False, "error": str(err)}), 400
@@ -4621,7 +5381,9 @@ def create_app(project_root: Path | None = None) -> Flask:
     # 所有新路由都沿用本文件既有约定：只读本地、Host/Origin 守卫、错误不泄 Key/凭据。
     _R892_BENCH_JOBS: Dict[str, Dict[str, Any]] = {}
     _R892_VIDEO_JOBS: Dict[str, Dict[str, Any]] = {}
+    _R892_VIDEO_CANCELS: Dict[str, threading.Event] = {}
     _R892_STREAM_JOBS: Dict[str, Dict[str, Any]] = {}
+    _R892_STREAM_CANCELS: Dict[str, threading.Event] = {}
     _R892_LOCK = threading.Lock()
     _R892_COST_WRITE_LOCK = threading.Lock()  # 所有独立 tracker 共用：串行化同一 ledger 的 append
     _R892_MAX_JOBS = 24
@@ -4664,6 +5426,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             _r892_latest_tracker = tracker
 
     def _r892_prune(jobs: Dict[str, Dict[str, Any]]) -> None:
+        evicted: list = []
         with _R892_LOCK:
             if len(jobs) <= _R892_MAX_JOBS:
                 return
@@ -4672,7 +5435,23 @@ def create_app(project_root: Path | None = None) -> Flask:
                 key=lambda k: jobs[k].get("created_ts") or 0.0,
             )
             for key in finished[: max(0, len(jobs) - _R892_MAX_JOBS)]:
-                jobs.pop(key, None)
+                _job = jobs.pop(key, None)
+                if isinstance(_job, dict):
+                    evicted.append((key, _job))
+        # r896 S4-08：被内存淘汰的 job 产物一起清（只清本服务自己生成、以 job_id 命名的
+        # runs/ 子目录和 benchmark 结果文件；不碰用户上传之外的数据）。
+        for _key, _job in evicted:
+            try:
+                if _job.get("masked_url") is not None:
+                    _R892_STREAM_CANCELS.pop(_key, None)
+                    shutil.rmtree(project_root / "runs" / "stream_r892" / _key, ignore_errors=True)
+                elif _job.get("dataset") is not None:
+                    (project_root / "reports" / "benchmark_r892" / f"{_key}_{_job.get('dataset')}.json").unlink(missing_ok=True)
+                elif isinstance(_job.get("video"), dict):
+                    _R892_VIDEO_CANCELS.pop(_key, None)
+                    shutil.rmtree(project_root / "runs" / "video_r892" / _key, ignore_errors=True)
+            except OSError:
+                logger.exception("r892 prune artifact cleanup failed")
 
     # ---------------------------------------------------------------- r896 CT-01：单次花费预算门
     _CT01_BUDGET_LOCAL = threading.local()
@@ -4711,36 +5490,152 @@ def create_app(project_root: Path | None = None) -> Flask:
                    "按保守策略已停止继续调用模型。请先在 configs/model_prices_r885.json 配置该模型单价。")
         return {"allowed": False, "reason": reason, "message": msg, "budget": budget}
 
-    def _ct01_record_from_llm_usage(run: Dict[str, Any], llm: Any) -> None:
-        """把 llm.usage_log 的新条目立刻记入本轮的独立 tracker（供下一次请求前 check_budget）。"""
+    # CT-01 server 接线（final）：请求前 reserve_call 需要保守 token 上界。
+    # 说明：文本按字符数（中/英文均不低于常见 tokenizer 的保守上界）计；
+    # 每张图固定 8192 token 上界（覆盖高分辨率多 tile）；补 1024 系统开销。
+    _CT01_PROMPT_OVERHEAD_TOKENS = 1024
+    _CT01_IMAGE_TOKEN_BOUND = 8192
+    _CT01_COMPLETION_TOKEN_BOUND = 4096
+
+    def _ct01_token_bounds(method_name: str, args: tuple, kwargs: Dict[str, Any], llm: Any):
+        """给一次 LLM 方法调用保守 prompt/completion token 上界（不读取实际响应）。"""
+        if method_name == "complete_json":
+            system = kwargs.get("system", args[0] if len(args) > 0 else "")
+            user = kwargs.get("user", args[1] if len(args) > 1 else "")
+            text = str(system or "") + "\n" + str(user or "")
+            n_images = 0
+        else:
+            prompt = kwargs.get("prompt", args[0] if len(args) > 0 else "")
+            text = str(prompt or "")
+            if method_name == "analyze_images":
+                imgs = kwargs.get("image_paths", args[1] if len(args) > 1 else [])
+                if isinstance(imgs, (str, bytes, os.PathLike)):
+                    imgs = [imgs]
+                n_images = len(list(imgs or []))
+            elif method_name == "analyze_image":
+                img = kwargs.get("image_path", args[1] if len(args) > 1 else None)
+                n_images = 1 if img is not None else 0
+            else:
+                n_images = 0
+        prompt_bound = (_CT01_PROMPT_OVERHEAD_TOKENS + len(text)
+                        + n_images * _CT01_IMAGE_TOKEN_BOUND)
+        try:
+            mt = int(getattr(llm, "max_tokens", 0) or 0)
+        except (TypeError, ValueError):
+            mt = 0
+        completion_bound = mt if mt > 0 else _CT01_COMPLETION_TOKEN_BOUND
+        return max(1, int(prompt_bound)), max(1, int(completion_bound))
+
+    def _ct01_reserve_for_llm_call(tracker, llm: Any, prompt_bound: int, completion_bound: int) -> Dict[str, Any]:
+        """reserve one top-level LLM call; Dispatcher 按全部候选尝试的最坏情况先占。"""
+        prefs = _ct01_prefs()
+        # 普通 LLM 有单一 model；DispatcherLLM 可能在一次顶层调用中依次尝试多个候选。
+        is_dispatcher = bool(getattr(llm, "backends", None)) or hasattr(llm, "dispatcher")
+        try:
+            if not is_dispatcher:
+                model = str(getattr(llm, "model", "") or getattr(llm, "configured_model", "") or "unknown")
+                return tracker.reserve_call(
+                    prefs, model, max_prompt_tokens=prompt_bound,
+                    max_completion_tokens=completion_bound,
+                )
+            plan = llm.dispatcher.candidates()
+            selected = list(plan.get("selected") or [])
+            try:
+                budget = int(plan.get("budget") or 0)
+            except (TypeError, ValueError):
+                budget = 0
+            ordered = selected[:max(0, budget)]
+            if not ordered:
+                # 无候选时原调用会抛 LLMCallError，不会花钱；不虚占预算。
+                return {"allowed": True, "reason": "", "reservation_id": None,
+                        "reserved_usd": 0.0, "budget": {}, "message": ""}
+            total_bound = 0.0
+            for backend in ordered:
+                model = str(getattr(backend, "model", "") or "")
+                price = tracker.price_for(model)
+                bound = cost_tracker_r885._compute_cost(prompt_bound, completion_bound, price)
+                if bound is None:
+                    # 未知单价：让 reserve_call 统一给出 unknown_price（拒绝在花钱前）。
+                    return tracker.reserve_call(
+                        prefs, model, max_prompt_tokens=prompt_bound,
+                        max_completion_tokens=completion_bound,
+                    )
+                total_bound += float(bound)
+            # 传显式总上界（最大尝试次数 × 每次候选最坏价）；不用 token_bound 防止只按第一个候选计。
+            return tracker.reserve_call(
+                prefs, str(getattr(ordered[0], "model", "") or "dispatcher"),
+                max_cost_usd=round(total_bound, 10),
+            )
+        except Exception as err:  # noqa: BLE001 - 预算判断本身失败就保守停
+            return {"allowed": False, "reason": "budget_check_error",
+                    "message": f"预算预留失败（{type(err).__name__}），已按保守策略停止调用模型。",
+                    "budget": {}}
+
+    def _ct01_append_record(run: Dict[str, Any], entry: Dict[str, Any], rec: Dict[str, Any]) -> None:
+        run.setdefault("records", []).append({
+            "model": str(entry.get("model") or rec.get("model") or "unknown"),
+            "task": entry.get("task"),
+            "prompt_tokens": rec.get("prompt_tokens"),
+            "completion_tokens": rec.get("completion_tokens"),
+            "est_cost_usd": rec.get("est_cost_usd"),
+            "price_known": rec.get("price_known"),
+            "ledger_written": rec.get("ledger_written"),
+            "reservation_id": rec.get("reservation_id"),
+        })
+
+    def _ct01_settle_llm_usage(run: Dict[str, Any], llm: Any, reservation_id: Optional[str]) -> None:
+        """请求返回后 settle 一次性 usage；无 usage / 异常则 release；多尝试逐条记但全程持预留。"""
         log = getattr(llm, "usage_log", None)
-        if not isinstance(log, list):
-            return
-        seen = int(run.get("usage_seen") or 0)
-        if seen > len(log):
-            seen = 0
-        new_entries = [entry for entry in log[seen:] if isinstance(entry, dict)]
-        run["usage_seen"] = len(log)
+        entries: List[Dict[str, Any]] = []
+        if isinstance(log, list):
+            seen = int(run.get("usage_seen") or 0)
+            if seen > len(log):
+                seen = 0
+            entries = [entry for entry in log[seen:] if isinstance(entry, dict)]
+            run["usage_seen"] = len(log)
         tracker = run.get("tracker")
         if tracker is None:
             return
-        for entry in new_entries:
-            usage = {"prompt_tokens": int(entry.get("prompt_tokens") or 0),
-                     "completion_tokens": int(entry.get("completion_tokens") or 0)}
-            model = str(entry.get("model") or "unknown")
-            try:
-                rec = tracker.record(usage, model)
-            except Exception as err:  # noqa: BLE001 - 下一轮 gate 仍会按已记金额判断
-                logger.warning("ct01 budget usage record failed: %s", type(err).__name__)
-                continue
-            run.setdefault("records", []).append({
-                "model": model, "task": entry.get("task"),
-                "prompt_tokens": rec.get("prompt_tokens"),
-                "completion_tokens": rec.get("completion_tokens"),
-                "est_cost_usd": rec.get("est_cost_usd"),
-                "price_known": rec.get("price_known"),
-                "ledger_written": rec.get("ledger_written"),
-            })
+        try:
+            if not entries:
+                if reservation_id:
+                    tracker.release_reservation(reservation_id)
+                return
+            usage_rows = [
+                ({"prompt_tokens": int(e.get("prompt_tokens") or 0),
+                  "completion_tokens": int(e.get("completion_tokens") or 0)},
+                 str(e.get("model") or "unknown"), e)
+                for e in entries
+            ]
+            if len(usage_rows) == 1 and reservation_id:
+                usage, model, entry = usage_rows[0]
+                try:
+                    rec = tracker.settle_reservation(reservation_id, usage, model=model)
+                except Exception as err:  # noqa: BLE001 - 结算失败释放预留，不影响响应
+                    logger.warning("ct01 budget reservation settle failed: %s", type(err).__name__)
+                    try:
+                        tracker.release_reservation(reservation_id)
+                    except Exception:  # noqa: BLE001
+                        pass
+                    return
+                if rec.get("settled"):
+                    _ct01_append_record(run, entry, rec)
+                return
+            # Dispatcher 多候选尝试：预留覆盖了最坏总上界，仍在占住时逐条按各自模型 record，
+            # 避免把不同单价的 usage 错记到一个模型；最后 release 未用部分。
+            for usage, model, entry in usage_rows:
+                try:
+                    rec = tracker.record(usage, model)
+                except Exception as err:  # noqa: BLE001
+                    logger.warning("ct01 budget usage record failed: %s", type(err).__name__)
+                    continue
+                _ct01_append_record(run, entry, rec)
+        finally:
+            if reservation_id and len(entries) != 1:
+                try:
+                    tracker.release_reservation(reservation_id)
+                except Exception:  # noqa: BLE001
+                    pass
 
     def _ct01_install_budget_llm(llm: Any) -> Any:
         """在 pipeline 的 LLM 实例上包一层：每个顶层请求前 gate，成功后立刻记 usage。
@@ -4762,16 +5657,31 @@ def create_app(project_root: Path | None = None) -> Flask:
                     run = getattr(_CT01_BUDGET_LOCAL, "run", None)
                     if run is None or int(getattr(_CT01_BUDGET_LOCAL, "depth", 0) or 0) > 0:
                         return original_callable(*args, **kwargs)
-                    gate = _ct01_gate(run["tracker"])
-                    if not gate["allowed"]:
-                        run["blocked"] = gate
-                        raise cost_tracker_r885.BudgetExhausted(gate["message"])
+                    prompt_bound, completion_bound = _ct01_token_bounds(method_name, args, kwargs, llm)
+                    gate = _ct01_reserve_for_llm_call(
+                        run["tracker"], llm, prompt_bound, completion_bound
+                    )
+                    if not gate.get("allowed"):
+                        reason = str(gate.get("reason") or "")
+                        msg = str(gate.get("message") or "预算检查未通过，未调用模型。")
+                        if "未调用模型" not in msg:
+                            if reason == "unknown_price":
+                                msg += "。未调用模型；请先在 configs/model_prices_r885.json 配置该模型单价。"
+                            elif reason == "exceeded":
+                                msg += "。已停止继续调用模型；请提高单次花费上限，或开始新一轮执行后再试。"
+                            else:
+                                msg += "。未调用模型。"
+                        run["blocked"] = {
+                            "allowed": False, "reason": reason, "message": msg,
+                            "budget": gate.get("budget") or {},
+                        }
+                        raise cost_tracker_r885.BudgetExhausted(msg)
                     _CT01_BUDGET_LOCAL.depth = 1
                     try:
                         return original_callable(*args, **kwargs)
                     finally:
                         _CT01_BUDGET_LOCAL.depth = 0
-                        _ct01_record_from_llm_usage(run, llm)
+                        _ct01_settle_llm_usage(run, llm, gate.get("reservation_id"))
                 return _budget_guarded
 
             try:
@@ -4786,6 +5696,8 @@ def create_app(project_root: Path | None = None) -> Flask:
 
     def _ct01_make_benchmark_guard(tracker, state: Dict[str, Any]):
         def _guard():
+            if state.get("blocked"):
+                return str(state["blocked"].get("message") or "预算已阻止继续调用模型")
             gate = _ct01_gate(tracker)
             if gate["allowed"]:
                 return None
@@ -4794,24 +5706,64 @@ def create_app(project_root: Path | None = None) -> Flask:
         return _guard
 
     def _ct01_wrap_benchmark_call(call, tracker, model: str, state: Dict[str, Any]):
-        """每个 benchmark 模型请求前 gate；返回 usage 后立刻入本轮 tracker。"""
+        """每个 benchmark 模型请求前原子 reserve；返回 usage 后 settle；异常/无 usage 必 release。"""
         def _wrapped(image_path: str, prompt: str) -> Dict[str, Any]:
-            gate = _ct01_gate(tracker)
-            if not gate["allowed"]:
-                state["blocked"] = gate
-                raise cost_tracker_r885.BudgetExhausted(gate["message"])
-            resp = call(image_path, prompt)
+            prompt_bound, completion_bound = _ct01_token_bounds(
+                "analyze_image", (prompt, image_path), {}, call
+            )
+            try:
+                gate = tracker.reserve_call(
+                    _ct01_prefs(), model, max_prompt_tokens=prompt_bound,
+                    max_completion_tokens=completion_bound,
+                )
+            except Exception as err:  # noqa: BLE001 - 预算失败保守停
+                gate = {"allowed": False, "reason": "budget_check_error",
+                        "message": f"预算预留失败（{type(err).__name__}），已按保守策略停止调用模型。",
+                        "budget": {}}
+            if not gate.get("allowed"):
+                reason = str(gate.get("reason") or "")
+                msg = str(gate.get("message") or "预算检查未通过，未调用模型。")
+                if "未调用模型" not in msg:
+                    if reason == "unknown_price":
+                        msg += "。未调用模型；请先在 configs/model_prices_r885.json 配置该模型单价。"
+                    else:
+                        msg += "。未调用模型。"
+                state["blocked"] = {"allowed": False, "reason": reason, "message": msg,
+                                    "budget": gate.get("budget") or {}}
+                raise cost_tracker_r885.BudgetExhausted(msg)
+            rid = gate.get("reservation_id")
+            try:
+                resp = call(image_path, prompt)
+            except BaseException:
+                if rid:
+                    try:
+                        tracker.release_reservation(rid)
+                    except Exception:  # noqa: BLE001
+                        pass
+                raise
             usage = resp.get("usage") if isinstance(resp, dict) else None
             if isinstance(usage, dict) and usage:
                 try:
-                    rec = tracker.record({
+                    rec = tracker.settle_reservation(rid, {
                         "prompt_tokens": int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0),
                         "completion_tokens": int(usage.get("completion_tokens") or usage.get("output_tokens") or 0),
-                    }, model)
-                    state["recorded"] = int(state.get("recorded") or 0) + 1
-                    state.setdefault("records", []).append(rec)
+                    }, model=model)
+                    if rec.get("settled"):
+                        state["recorded"] = int(state.get("recorded") or 0) + 1
+                        state.setdefault("records", []).append(rec)
                 except Exception as err:  # noqa: BLE001 - 下一轮 gate 仍会保守判断
                     logger.warning("ct01 benchmark usage record failed: %s", type(err).__name__)
+                    if rid:
+                        try:
+                            tracker.release_reservation(rid)
+                        except Exception:  # noqa: BLE001
+                            pass
+            else:
+                if rid:
+                    try:
+                        tracker.release_reservation(rid)
+                    except Exception:  # noqa: BLE001
+                        pass
             return resp
         _wrapped.model = model  # type: ignore[attr-defined]
         return _wrapped
@@ -5212,15 +6164,15 @@ def create_app(project_root: Path | None = None) -> Flask:
         payload.update(extra)
         return jsonify(payload), status
 
-    def _r896_tuning_options(raw: Any, *, from_query: bool) -> Dict[str, int]:
-        """Validate optional min_n/max_n (JSON: int only; query: ASCII digits)."""
+    def _r896_tuning_options(raw: Any, *, from_query: bool) -> Dict[str, Any]:
+        """Validate optional min_n/max_n/profile_id (JSON: int only; query: ASCII digits)."""
         import feedback_tuning_r891 as ft
 
         defaults = {"min_n": int(ft.MIN_N), "max_n": 6}
         if not hasattr(raw, "get"):
             raw = {}
         if not from_query:
-            unknown = sorted(str(k) for k in raw if k not in ("min_n", "max_n"))
+            unknown = sorted(str(k) for k in raw if k not in ("min_n", "max_n", "profile_id"))
             if unknown:
                 raise ValueError("只接受 min_n / max_n；收到未知字段：" + "、".join(unknown[:5]))
         out: Dict[str, int] = {}
@@ -5241,6 +6193,17 @@ def create_app(project_root: Path | None = None) -> Flask:
             if parsed < lo or parsed > hi:
                 raise ValueError(f"{key} 必须在 {lo}..{hi} 之间")
             out[key] = parsed
+        # r896 PF-06：显式选择 orchestrator profile；None=自动选 active/first eligible。
+        profile_id = raw.get("profile_id") if hasattr(raw, "get") else None
+        if profile_id is not None:
+            if not isinstance(profile_id, str):
+                raise ValueError("profile_id 必须是字符串")
+            profile_id = profile_id.strip()
+            if len(profile_id) > 120 or any(ord(ch) < 32 for ch in profile_id):
+                raise ValueError("profile_id 不合法")
+            out["profile_id"] = profile_id or None
+        else:
+            out["profile_id"] = None
         return out
 
     def _r896_tuning_prefs() -> Dict[str, Any]:
@@ -5331,32 +6294,27 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "反馈调优未开启：只有显式设置 feedback_tuning_optin=true 才能生成 AI 草案。",
                 "feedback_tuning_not_enabled", 403, enabled=False, optin=info,
             )
+        # r896 PF-06：不再读旧 _llm_settings 直连 provider；改从模型档案里选
+        # task=orchestrator 的 profile（显式 profile_id 或 active/first eligible），
+        # fake/无网络由 model_profiles.build_llm_callable 负责。None → 安全 400。
         try:
-            settings = _llm_settings()
-        except Exception:  # noqa: BLE001
-            logger.exception("feedback tuning provider settings failed")
-            return _r896_tuning_error(
-                "读取统筹调度 AI 配置失败，未调用模型、未生成草案。",
-                "feedback_tuning_provider_unavailable", 400, enabled=True,
+            llm_call, provider_info = ft.build_orchestrator_llm_call(
+                project_root, profile_id=options.get("profile_id")
             )
-        if not str(settings.get("api_key") or "").strip():
-            return _r896_tuning_error(
-                "未配置可用的统筹调度 AI（缺少 API Key），未调用模型、未生成草案。",
-                "feedback_tuning_provider_unavailable", 400, enabled=True,
-            )
-        try:
-            from llm import build_vision_llm  # noqa: PLC0415
-
-            client = build_vision_llm(settings)
         except Exception as err:  # noqa: BLE001
-            logger.exception("feedback tuning provider build failed")
+            logger.exception("feedback tuning orchestrator build failed")
             return _r896_tuning_error(
-                f"构造统筹调度 AI 失败：{type(err).__name__}，未调用模型。",
+                f"构造统筹调度 AI 失败：{type(err).__name__}，未调用模型、未生成草案。",
                 "feedback_tuning_provider_unavailable", 400, enabled=True,
             )
-
-        def llm_call(system_prompt: str, user_prompt: str) -> Any:
-            return client.complete_json(system_prompt, user_prompt)
+        if llm_call is None:
+            _why = str(provider_info.get("reason") or provider_info.get("status") or "") if isinstance(provider_info, dict) else ""
+            return _r896_tuning_error(
+                "未配置可用的统筹调度 AI" + (f"（{_why}）" if _why else "")
+                + "，请先在模型档案中勾选“统筹调度 AI”并配置可用 Key；未调用模型、未生成草案。",
+                "feedback_tuning_provider_unavailable", 400, enabled=True,
+                provider=provider_info,
+            )
 
         try:
             result = ft.run_tuning(
@@ -5372,6 +6330,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         result["applied"] = False
         result["pending_confirmation"] = True
         result["preview_only"] = False
+        result["provider"] = provider_info
         return jsonify({"ok": True, **_r896_tuning_sanitize(result, project_root)})
 
     @app.get("/api/cost/summary")
@@ -5736,7 +6695,9 @@ def create_app(project_root: Path | None = None) -> Flask:
                     cur = _R892_BENCH_JOBS.get(job_id)
                     if cur is not None:
                         cur.update({"status": "done", "done": n, "total": n, "result": result,
-                                    "result_path": str(result_path), "finished_at": _r892_now(),
+                                    # r896 S4-04：与 history 行一致用仓库相对路径，不回传本机绝对路径。
+                                    "result_path": f"reports/benchmark_r892/{job_id}_{dataset}.json",
+                                    "finished_at": _r892_now(),
                                     "cost_recorded": cost_recorded,
                                     "budget_exhausted": bool(result.get("budget_exhausted")),
                                     "budget_exhausted_message": result.get("budget_exhausted_message", "")})
@@ -5754,6 +6715,38 @@ def create_app(project_root: Path | None = None) -> Flask:
                         "source": source, "profile_id": profile_id,
                         "profile_name": (profile_view or {}).get("name"),
                         "mock": mock_flag, "status": "running"}), 202
+
+    @app.get("/api/benchmark/history")
+    def api_benchmark_history():
+        """r896 S4-09：history_r893.jsonl 之前只写不读；提供只读历史（新→旧），失效行跳过。"""
+        try:
+            limit = max(1, min(int(request.args.get("limit", "50")), 500))
+        except ValueError:
+            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        hist_path = project_root / "reports" / "benchmark_r892" / "history_r893.jsonl"
+        records: List[Dict[str, Any]] = []
+        skipped = 0
+        if hist_path.is_file():
+            try:
+                for line in hist_path.read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError:
+                        skipped += 1
+                        continue
+                    if isinstance(row, dict):
+                        records.append(row)
+                    else:
+                        skipped += 1
+            except OSError:
+                return jsonify({"ok": False, "error": "评测历史读取失败"}), 500
+        total = len(records)
+        page = list(reversed(records[-limit:]))
+        return jsonify({"ok": True, "records": page, "count": len(page), "total": total,
+                        "skipped": skipped, "read_only": True,
+                        "source": "reports/benchmark_r892/history_r893.jsonl"})
 
     @app.get("/api/benchmark/jobs/<job_id>")
     def api_benchmark_job(job_id: str):
@@ -5784,6 +6777,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         max_frames = max(1, min(max_frames, 600))
         force_mock = str(request.form.get("mock") or "").strip().lower() in ("1", "true", "yes", "on")
         job_id = uuid.uuid4().hex[:12]
+        cancel_event = threading.Event()
         job_dir = project_root / "runs" / "video_r892" / job_id
         job_dir.mkdir(parents=True, exist_ok=True)
         saved = job_dir / f"input{suffix}"
@@ -5793,6 +6787,8 @@ def create_app(project_root: Path | None = None) -> Flask:
 
             info = va.probe_video(saved)
         except Exception as err:  # noqa: BLE001 - 坏文件/缺 opencv 立即 400
+            # r896 S4-08：probe 失败的上传/自建 job 目录立刻清掉，不留下一个永远 404 的目录。
+            shutil.rmtree(job_dir, ignore_errors=True)
             return jsonify({"ok": False, "error": f"无法读取视频：{type(err).__name__}: {str(err)[:160]}"}), 400
         job: Dict[str, Any] = {
             "job_id": job_id, "status": "running", "created_ts": time.time(), "started_at": _r892_now(),
@@ -5804,6 +6800,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         }
         with _R892_LOCK:
             _R892_VIDEO_JOBS[job_id] = job
+            _R892_VIDEO_CANCELS[job_id] = cancel_event
         _r892_prune(_R892_VIDEO_JOBS)
 
         def _runner() -> None:
@@ -5842,6 +6839,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 result = va.analyze_video(
                     saved, fps=fps, workers=workers, max_frames=max_frames, llm=llm,
                     prompt=prompt_text, out_dir=job_dir / "frames", progress=_progress,
+                    cancel_event=cancel_event, total_timeout_s=900.0,
                 )
                 result["job_id"] = job_id
                 result["file_name"] = Path(upload.filename).name
@@ -5863,6 +6861,23 @@ def create_app(project_root: Path | None = None) -> Flask:
                             },
                         })
             except Exception as err:  # noqa: BLE001
+                try:
+                    from video_analyzer_r876 import VideoAnalysisCancelled
+                    _is_cancelled = isinstance(err, VideoAnalysisCancelled)
+                except Exception:  # noqa: BLE001
+                    _is_cancelled = False
+                if _is_cancelled:
+                    _reason = str(getattr(err, "reason", "cancel_event"))
+                    with _R892_LOCK:
+                        cur = _R892_VIDEO_JOBS.get(job_id)
+                        if cur is not None:
+                            cur.update({
+                                "status": "stopped" if _reason == "cancel_event" else "error",
+                                "error": ("离线视频分析已取消" if _reason == "cancel_event"
+                                          else "离线视频分析总超时"),
+                                "finished_at": _r892_now(),
+                            })
+                    return
                 logger.exception("video analyze failed")
                 with _R892_LOCK:
                     cur = _R892_VIDEO_JOBS.get(job_id)
@@ -5879,12 +6894,41 @@ def create_app(project_root: Path | None = None) -> Flask:
         payload = {k: v for k, v in job.items() if k != "created_ts"}
         if isinstance(job.get("result"), dict):
             res = copy.deepcopy(job["result"])
+            # r896 S4-04：只剥 frame_path 不够；va.analyze_video 还带 video/meta.frames_dir/
+            # prompt.path 等本机绝对路径。这些字段 UI 不用，直接删。
+            res.pop("video", None)
+            _meta = res.get("meta")
+            if isinstance(_meta, dict):
+                for _key in ("video", "frames_dir", "input_path", "out_dir", "prompt_path"):
+                    _meta.pop(_key, None)
+            _prompt = res.get("prompt")
+            if isinstance(_prompt, dict):
+                _prompt.pop("path", None)
             for fr in res.get("frames") or []:
                 if isinstance(fr, dict):
                     fr.pop("frame_path", None)
                     fr["frame_url"] = f"/api/video/jobs/{job_id}/frame/{fr.get('index')}"
             payload["result"] = res
         return payload
+
+    @app.post("/api/video/jobs/<job_id>/stop")
+    def api_video_job_stop(job_id: str):
+        """r896 VID-07 server handoff：置 cancel_event，analyzer 在下个检查点抛
+        VideoAnalysisCancelled；不等待在途模型调用。幂等。"""
+        with _R892_LOCK:
+            job = _R892_VIDEO_JOBS.get(job_id)
+            if job is None:
+                return jsonify({"ok": False, "error": "找不到这次视频分析任务"}), 404
+            _status = str(job.get("status") or "")
+            event = _R892_VIDEO_CANCELS.get(job_id)
+            if _status in {"done", "error", "stopped"}:
+                return jsonify({"ok": True, "stopping": False, "status": _status,
+                                "note": "任务已结束，无需停止"})
+            if event is None:
+                return jsonify({"ok": False, "error": "该任务不支持停止"}), 409
+            event.set()
+            job["stop_requested"] = True
+        return jsonify({"ok": True, "stopping": True, "status": _status})
 
     @app.get("/api/video/jobs/<job_id>")
     def api_video_job(job_id: str):
@@ -6000,14 +7044,32 @@ def create_app(project_root: Path | None = None) -> Flask:
             timeout = max(2.0, min(float(body.get("timeout") or 8.0), 25.0))
         except (TypeError, ValueError):
             timeout = 8.0
-        result = si.pull_once(url, timeout=timeout, out_dir=snap_dir, save=True)
+        try:
+            result = si.pull_once(url, timeout=timeout, out_dir=snap_dir, save=True)
+        except Exception as err:  # noqa: BLE001 - 非法 URL 的 ValueError 等给结构化 400，不再 500
+            # r896 S4-06：pull_once 只 catch StreamIngestError；describe_stream 的 ValueError
+            # （如端口非数字）会穿透。与 probe 一样返回可读错误，不回 traceback。
+            msg = str(err)[:160]
+            try:
+                msg = msg.replace(url, si.mask_url(url))
+            except Exception:  # noqa: BLE001
+                pass
+            return jsonify({"ok": False, "error": f"抓帧失败：{type(err).__name__}: {msg}"}), 400
         path = result.pop("path", None)
         if result.get("ok") and path:
             name = Path(path).name
             try:
-                Path(path).resolve().relative_to(snap_dir.resolve())
+                resolved = Path(path).resolve()
+                resolved.relative_to(snap_dir.resolve())
             except (OSError, ValueError):
                 return jsonify({"ok": False, "error": "抓帧路径不合法"}), 500
+            # r896 S4-05：pull_once 的 prefix="pull"+POS_MSEC=0 让本地/HTTP 文件永远同名，
+            # 第二次抓帧会覆盖第一次且 frame_url 相同。落盘后改成唯一名（旧文件保留不删）。
+            name = f"snap_{uuid.uuid4().hex[:16]}{Path(path).suffix.lower() or '.jpg'}"
+            try:
+                os.replace(resolved, snap_dir / name)
+            except OSError:
+                return jsonify({"ok": False, "error": "快照保存失败"}), 500
             result["frame_url"] = f"/api/stream/snapshots/{name}"
             result["saved"] = True
         return jsonify(result)
@@ -6041,6 +7103,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "max_frames 必须是整数"}), 400
         force_mock = body.get("mock") is True or str(body.get("mock") or "").strip().lower() in ("1", "true", "yes", "on")
         job_id = uuid.uuid4().hex[:12]
+        stream_cancel_event = threading.Event()
         masked = si.mask_url(url)
         job: Dict[str, Any] = {
             "job_id": job_id, "status": "running", "phase": "capturing", "created_ts": time.time(),
@@ -6051,6 +7114,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         }
         with _R892_LOCK:
             _R892_STREAM_JOBS[job_id] = job
+            _R892_STREAM_CANCELS[job_id] = stream_cancel_event
         _r892_prune(_R892_STREAM_JOBS)
         job_dir = project_root / "runs" / "stream_r892" / job_id
 
@@ -6072,7 +7136,8 @@ def create_app(project_root: Path | None = None) -> Flask:
                     )
                 # 1) 采集：按 1 FPS 抓取帧（一条连接内连续采样；失败不抛给界面）
                 grabbed = si.grab_frames(url, n=max_frames, fps=1.0, out_dir=job_dir,
-                                         prefix="s", timeout=10.0)
+                                         prefix="s", timeout=10.0,
+                                         cancel_event=stream_cancel_event)
                 try:
                     prompt_text = va.load_prompt()
                 except Exception:  # noqa: BLE001
@@ -6134,6 +7199,20 @@ def create_app(project_root: Path | None = None) -> Flask:
                                        "meets_1fps": bool(len(frames) / elapsed >= 1.0)}
                         cur["finished_at"] = _r892_now()
             except Exception as err:  # noqa: BLE001
+                try:
+                    from stream_ingest_r876 import StreamCancelledError
+                    _is_stream_cancelled = isinstance(err, StreamCancelledError)
+                except Exception:  # noqa: BLE001
+                    _is_stream_cancelled = False
+                if _is_stream_cancelled:
+                    # r896 S4-11：采集阻塞（open/read）被 cancel_event 唤醒，不返回部分帧，
+                    # 明确置 stopped（不是 error，也不伪装 done）。
+                    with _R892_LOCK:
+                        cur = _R892_STREAM_JOBS.get(job_id)
+                        if cur is not None:
+                            cur.update({"status": "stopped", "phase": "done",
+                                        "error": "已取消采集", "finished_at": _r892_now()})
+                    return
                 logger.exception("stream job failed")
                 with _R892_LOCK:
                     cur = _R892_STREAM_JOBS.get(job_id)
@@ -6174,9 +7253,14 @@ def create_app(project_root: Path | None = None) -> Flask:
             if job is None:
                 return jsonify({"ok": False, "error": "找不到这次监控流任务"}), 404
             job["stop_requested"] = True
+            _stream_cancel = _R892_STREAM_CANCELS.get(job_id)
+            if _stream_cancel is not None:
+                # r896 S4-11：采集阶段也立即取消（stream_ingest.grab_frames 0.1s 轮询）
+                _stream_cancel.set()
             if job.get("status") == "running":
                 job["status"] = "stopping"
-        return jsonify({"ok": True, "job_id": job_id, "note": "会在当前帧分析完后停止（采集阶段需等采集结束）"})
+        return jsonify({"ok": True, "job_id": job_id, "stopping": True,
+                        "note": "已请求停止：当前帧分析完后停止；采集阶段约 0.1s 内退出"})
 
     @app.get("/api/stream/jobs/<job_id>/frame/<int:index>")
     def api_stream_job_frame(job_id: str, index: int):
@@ -6219,20 +7303,28 @@ def create_app(project_root: Path | None = None) -> Flask:
         import report_pdf_r875 as rp
 
         try:
-            limit = max(1, min(int(request.args.get("limit") or 50), 200))
-        except (TypeError, ValueError):
-            limit = 50
+            # r896 UI4-07：默认 50 保持不变；非法/负数 400；total 是截断前的全部记录数。
+            limit, offset = _pagination_args(default_limit=50, max_limit=200)
+        except ValueError as err:
+            return jsonify({"ok": False, "error": str(err)}), 400
         try:
-            records = rp.list_analysis_records(root=project_root, limit=limit)
+            records = rp.list_analysis_records(root=project_root, limit=None)
         except Exception as err:  # noqa: BLE001
             logger.exception("analysis records failed")
             return jsonify({"ok": False, "error": f"读取分析记录失败：{type(err).__name__}"}), 500
+        total = len(records)
+        records = records[offset:offset + limit]
         safe = []
         for rec in records:
             item = dict(rec)
             item.pop("report_path", None)
             safe.append(item)
-        return jsonify({"ok": True, "records": safe, "count": len(safe)})
+        _has_more = offset + len(safe) < total
+        _next = offset + len(safe) if _has_more else None
+        return jsonify({"ok": True, "records": safe, "count": len(safe), "total": total,
+                        "offset": offset, "limit": limit, "has_more": _has_more,
+                        "next_offset": _next, "cursor": str(offset),
+                        "next_cursor": str(_next) if _next is not None else None})
 
     @app.get("/api/analysis_records/<path:record_id>")
     def api_analysis_record_detail(record_id: str):
@@ -6273,15 +7365,68 @@ def create_app(project_root: Path | None = None) -> Flask:
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", rid)[:80] or "report"
         digest = hashlib.sha1(rid.encode("utf-8")).hexdigest()[:8]
         out_pdf = out_dir / f"{safe}_{digest}.pdf"
+        meta_path = out_pdf.with_suffix(".meta.json")
+
+        def _stat_sig(path: Any) -> str:
+            try:
+                st = Path(path).stat()
+                return f"{st.st_mtime_ns}:{st.st_size}"
+            except (OSError, TypeError, ValueError):
+                return "-"
+
+        def _cache_fingerprint() -> str:
+            # r896 S4-10：不能只看 report mtime。模板代码/ux_copy/strategy/图片任何一项变了
+            # 都应重生成；内容 hash 也更稳（同秒写回同一 mtime 不会误命中）。
+            rec = loaded.get("record") or {}
+            paths = [
+                rec.get("report_path"),
+                project_root / "configs" / "ux_copy_r875.json",
+                project_root / "configs" / "strategy_current.json",
+                getattr(rp, "__file__", ""),
+                rec.get("input_path"), rec.get("image_path"),
+            ]
+            parts = [_stat_sig(p) for p in paths]
+            try:
+                rep = Path(rec["report_path"])
+                parts.append(hashlib.sha256(rep.read_bytes()).hexdigest())
+            except (OSError, KeyError, TypeError):
+                parts.append("-")
+            return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
         try:
-            src_mtime = Path(loaded["record"]["report_path"]).stat().st_mtime
-            stale = (not out_pdf.is_file()) or out_pdf.stat().st_mtime < src_mtime
+            fingerprint = _cache_fingerprint()
+            old_fp = ""
+            try:
+                old_fp = str(json.loads(meta_path.read_text(encoding="utf-8")).get("fingerprint") or "")
+            except (OSError, json.JSONDecodeError, AttributeError, TypeError):
+                old_fp = ""
+            stale = (not out_pdf.is_file()) or old_fp != fingerprint
             if stale:
-                res = rp.render_record_pdf(rid, out_pdf, root=project_root)
-                if not isinstance(res, dict) or not res.get("ok") or not out_pdf.is_file():
-                    err = (res or {}).get("error") if isinstance(res, dict) else "未知原因"
-                    return jsonify({"ok": False,
-                                    "error": f"PDF 生成失败：{str(err or '未知原因')[:200]}"}), 500
+                with _PDF_RENDER_LOCK:
+                    # 并发请求只渲染一次；拿到锁后再确认一次缓存（可能已被前一个请求生成）。
+                    if not out_pdf.is_file() or old_fp != fingerprint:
+                        tmp_pdf = out_dir / f".{safe}_{digest}.{uuid.uuid4().hex[:10]}.tmp.pdf"
+                        try:
+                            res = rp.render_record_pdf(rid, tmp_pdf, root=project_root)
+                            if not isinstance(res, dict) or not res.get("ok") or not tmp_pdf.is_file():
+                                err = (res or {}).get("error") if isinstance(res, dict) else "未知原因"
+                                return jsonify({"ok": False,
+                                                "error": f"PDF 生成失败：{str(err or '未知原因')[:200]}"}), 500
+                            # 成功后才替换缓存文件；失败/并发不会留下坏 PDF。
+                            os.replace(tmp_pdf, out_pdf)
+                            tmp_meta = meta_path.with_name(meta_path.name + f".{uuid.uuid4().hex[:8]}.tmp")
+                            try:
+                                tmp_meta.write_text(json.dumps({"fingerprint": fingerprint}), encoding="utf-8")
+                                os.replace(tmp_meta, meta_path)
+                            finally:
+                                try:
+                                    tmp_meta.unlink(missing_ok=True)
+                                except OSError:
+                                    pass
+                        finally:
+                            try:
+                                tmp_pdf.unlink(missing_ok=True)
+                            except OSError:
+                                pass
             return send_file(out_pdf, mimetype="application/pdf", as_attachment=True,
                              download_name=f"LabScope_{safe}.pdf")
         except Exception as err:  # noqa: BLE001

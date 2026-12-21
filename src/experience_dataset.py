@@ -138,6 +138,7 @@ def _load_cases(root: Path) -> List[Dict[str, Any]]:
             "reviewer": item.get("reviewer") or "",
             "created_at": item.get("created_at") or "",
             "strategy_version": item.get("strategy_version") or "",
+            "input_path": (item.get("input_path") or "").strip(),
         })
     return out
 
@@ -644,11 +645,18 @@ def build_correction_records(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]
     """
     out: List[Dict[str, Any]] = []
     for i, case in enumerate(cases, 1):
+        input_path = (case.get("input_path") or "").strip()
+        try:
+            image_available = bool(input_path) and Path(input_path).is_file()
+        except OSError:
+            image_available = False
         out.append({
             "id": f"correction_{i:03d}",
             "task": "correction",
             "case_id": case["case_id"],
             "sample_id": case["sample_id"],
+            "input_path": input_path,
+            "image_available": image_available,
             "system_prediction": case["original_risk_type"],
             "human_correction": case["correct_risk_type"],
             "note": case["note"],
@@ -682,6 +690,85 @@ def _sha256(path: Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
     except OSError:
         return ""
+
+
+def _count_jsonl(path: Path) -> int:
+    try:
+        with path.open(encoding="utf-8") as fh:
+            return sum(1 for line in fh if line.strip())
+    except OSError:
+        return 0
+
+
+def _write_manifest(root: Path, experience: Dict[str, Any], dev: List[Dict[str, Any]],
+                    test: List[Dict[str, Any]], overlap: set,
+                    counts: Dict[str, int]) -> Dict[str, Any]:
+    """按当前落盘文件重算 dataset/manifest.json；build 与 record_correction 共用。"""
+    out_dir = root / "dataset"
+    names = ("experience.json", "experience_prompt.md", "sft_dev.jsonl",
+             "eval_test.jsonl", "corrections.jsonl")
+    for name in names:
+        if not (out_dir / name).exists():
+            raise FileNotFoundError(f"manifest 不能生成：缺 {out_dir / name}")
+
+    def _file_info(name: str, desc: str, records: int) -> Dict[str, Any]:
+        path = out_dir / name
+        return {
+            "records": records,
+            "bytes": path.stat().st_size,
+            "sha256": _sha256(path),
+            "desc": desc,
+        }
+
+    manifest = {
+        "schema_version": SCHEMA_VERSION,
+        "built_at": experience["meta"]["built_at"],
+        "task": TASK_NAME,
+        "files": {
+            "experience.json": _file_info(
+                "experience.json", "结构化经验包，推理时可直接注入，无需微调", 1
+            ),
+            "experience_prompt.md": _file_info(
+                "experience_prompt.md",
+                "经验包的纯文本版，任何 Agent 都能直接粘进 system prompt",
+                1,
+            ),
+            "sft_dev.jsonl": _file_info(
+                "sft_dev.jsonl",
+                f"dev {len(dev)} 张的 chat messages 训练样本（system 内含经验包）",
+                counts["sft_dev.jsonl"],
+            ),
+            "eval_test.jsonl": _file_info(
+                "eval_test.jsonl",
+                f"test {len(test)} 张留出题，无答案；gold 在 gold 字段",
+                counts["eval_test.jsonl"],
+            ),
+            "corrections.jsonl": _file_info(
+                "corrections.jsonl",
+                f"{counts['corrections.jsonl']} 条人工纠错的机读版，可做偏好/纠错微调",
+                counts["corrections.jsonl"],
+            ),
+        },
+        "splits": {
+            "dev": len(dev),
+            "test": len(test),
+            "disjoint": not overlap,
+        },
+        "counts": experience["meta"]["source_counts"],
+        "sources": {
+            "web_labels_dev.csv": _sha256(root / "data" / "web_labels_dev.csv"),
+            "web_labels_test.csv": _sha256(root / "data" / "web_labels_test.csv"),
+            "cases.json": _sha256(root / "memory" / "cases.json"),
+            "lab_safety_rules.json": _sha256(root / "rules" / "lab_safety_rules.json"),
+            "lab_inventory.json": _sha256(root / "memory" / "lab_inventory.json"),
+            "reagent_compatibility.json": _sha256(root / "configs" / "reagent_compatibility.json"),
+        },
+        "no_leakage_check": "passed",
+    }
+    (out_dir / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    return manifest
 
 
 def check_no_leakage(experience: Dict[str, Any], test_ids: set) -> None:
@@ -736,63 +823,7 @@ def build(root: Optional[Path] = None, verbose: bool = True) -> Dict[str, Any]:
         "corrections.jsonl": _write_jsonl(out_dir / "corrections.jsonl", corrections),
     }
 
-    def _file_info(name: str, desc: str, records: int) -> Dict[str, Any]:
-        path = out_dir / name
-        return {
-            "records": records,
-            "bytes": path.stat().st_size,
-            "sha256": _sha256(path),
-            "desc": desc,
-        }
-
-    manifest = {
-        "schema_version": SCHEMA_VERSION,
-        "built_at": experience["meta"]["built_at"],
-        "task": TASK_NAME,
-        "files": {
-            "experience.json": _file_info(
-                "experience.json", "结构化经验包，推理时可直接注入，无需微调", 1
-            ),
-            "experience_prompt.md": _file_info(
-                "experience_prompt.md",
-                "经验包的纯文本版，任何 Agent 都能直接粘进 system prompt",
-                1,
-            ),
-            "sft_dev.jsonl": _file_info(
-                "sft_dev.jsonl",
-                f"dev {len(dev)} 张的 chat messages 训练样本（system 内含经验包）",
-                counts["sft_dev.jsonl"],
-            ),
-            "eval_test.jsonl": _file_info(
-                "eval_test.jsonl",
-                f"test {len(test)} 张留出题，无答案；gold 在 gold 字段",
-                counts["eval_test.jsonl"],
-            ),
-            "corrections.jsonl": _file_info(
-                "corrections.jsonl",
-                f"{len(corrections)} 条人工纠错的机读版，可做偏好/纠错微调",
-                counts["corrections.jsonl"],
-            ),
-        },
-        "splits": {
-            "dev": len(dev),
-            "test": len(test),
-            "disjoint": not overlap,
-        },
-        "counts": experience["meta"]["source_counts"],
-        "sources": {
-            "web_labels_dev.csv": _sha256(root / "data" / "web_labels_dev.csv"),
-            "web_labels_test.csv": _sha256(root / "data" / "web_labels_test.csv"),
-            "cases.json": _sha256(root / "memory" / "cases.json"),
-            "lab_safety_rules.json": _sha256(root / "rules" / "lab_safety_rules.json"),
-            "lab_inventory.json": _sha256(root / "memory" / "lab_inventory.json"),
-            "reagent_compatibility.json": _sha256(root / "configs" / "reagent_compatibility.json"),
-        },
-        "no_leakage_check": "passed",
-    }
-    (out_dir / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8"
-    )
+    manifest = _write_manifest(root, experience, dev, test, overlap, counts)
 
     if verbose:
         print(f"数据集已生成：{out_dir}")
@@ -808,7 +839,8 @@ def build(root: Optional[Path] = None, verbose: bool = True) -> Dict[str, Any]:
 def record_correction(root: Optional[Path] = None) -> Dict[str, Any]:
     """人工纠错后调用：把新纠错并进数据集。
 
-    只重写与纠错相关的那几个文件，不重跑整套（快且不易出错）。
+    重写 experience/prompt/sft/corrections/eval_test，并按当前落盘重算 manifest
+    （不重跑整套，快且不易出错）。
     返回汇总，供 CLI / Web 反馈接口回显。
     """
     root = Path(root or PROJECT_ROOT)
@@ -818,7 +850,8 @@ def record_correction(root: Optional[Path] = None) -> Dict[str, Any]:
     cases = _load_cases(root)
     experience = build_experience(root)
     dev = _load_labels(root, "dev")
-    test_ids = {item["sample_id"] for item in _load_labels(root, "test")}
+    test = _load_labels(root, "test")
+    test_ids = {item["sample_id"] for item in test}
     check_no_leakage(experience, test_ids)
 
     (out_dir / "experience.json").write_text(
@@ -832,6 +865,15 @@ def record_correction(root: Optional[Path] = None) -> Dict[str, Any]:
         out_dir / "sft_dev.jsonl",
         build_sft_records(experience, dev),
     )
+    eval_zero, _ = build_eval_records(test)
+    n_eval = _write_jsonl(out_dir / "eval_test.jsonl", eval_zero)
+    counts = {
+        "sft_dev.jsonl": n_sft,
+        "eval_test.jsonl": n_eval,
+        "corrections.jsonl": n_corr,
+    }
+    overlap = {item["sample_id"] for item in dev} & test_ids
+    _write_manifest(root, experience, dev, test, overlap, counts)
     return {
         "dataset_dir": str(out_dir),
         "corrections": n_corr,

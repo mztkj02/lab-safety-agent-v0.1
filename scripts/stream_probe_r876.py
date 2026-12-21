@@ -158,9 +158,10 @@ def command_probe(args: argparse.Namespace) -> int:
     except (TypeError, ValueError) as exc:
         return _fail(str(exc), EXIT_BAD_ARGS)
     result = _redact_output(result)
+    invalid_arg = result.get("error_code") == "invalid_argument"
     if args.json:
         _print_json(result)
-        return EXIT_OK if result["reachable"] else EXIT_UNREACHABLE
+        return EXIT_BAD_ARGS if invalid_arg else (EXIT_OK if result["reachable"] else EXIT_UNREACHABLE)
     print(f"地址    : {result['url']}")
     print(f"协议    : {result['protocol']} — {result['protocol_label']}")
     if result["reachable"]:
@@ -174,7 +175,7 @@ def command_probe(args: argparse.Namespace) -> int:
         print(f"原因    : {result['error']}")
     for note in result["notes"]:
         print(f"注意    : {note}")
-    return EXIT_OK if result["reachable"] else EXIT_UNREACHABLE
+    return EXIT_BAD_ARGS if invalid_arg else (EXIT_OK if result["reachable"] else EXIT_UNREACHABLE)
 
 
 def command_grab(args: argparse.Namespace) -> int:
@@ -218,9 +219,10 @@ def command_pull(args: argparse.Namespace) -> int:
     except (TypeError, ValueError) as exc:
         return _fail(str(exc), EXIT_BAD_ARGS)
     result = _redact_output(result)
+    invalid_arg = result.get("error_code") == "invalid_argument"
     if args.json:
         _print_json(result)
-        return EXIT_OK if result["ok"] else EXIT_UNREACHABLE
+        return EXIT_BAD_ARGS if invalid_arg else (EXIT_OK if result["ok"] else EXIT_UNREACHABLE)
     if result["ok"]:
         print(
             f"单帧验证：可用（{result['width']}x{result['height']}，t={result['timestamp']}s，"
@@ -231,7 +233,7 @@ def command_pull(args: argparse.Namespace) -> int:
     else:
         print(f"单帧验证：不可用（耗时 {result['elapsed_ms']:.0f} ms）")
         print(f"原因    : {result['error']}")
-    return EXIT_OK if result["ok"] else EXIT_UNREACHABLE
+    return EXIT_BAD_ARGS if invalid_arg else (EXIT_OK if result["ok"] else EXIT_UNREACHABLE)
 
 
 def build_parser() -> argparse.ArgumentParser:

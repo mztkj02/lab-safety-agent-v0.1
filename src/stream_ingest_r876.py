@@ -211,6 +211,10 @@ class StreamReadError(StreamIngestError):
     """流能打开但抽不到帧 / 抽帧超时。"""
 
 
+class StreamCancelledError(StreamIngestError):
+    """调用方显式取消采集（cancel_event）；不返回已抓到的一半帧。"""
+
+
 class StreamPolicyError(StreamIngestError, ValueError):
     """地址被安全策略拒绝（本地文件、回环/内网/元数据地址等）。
 
@@ -915,6 +919,7 @@ def _with_deadline(
     *,
     cancel_event: Optional[threading.Event] = None,
     on_timeout: Optional[Callable[[], None]] = None,
+    external_cancel_event: Optional[Any] = None,
 ) -> Tuple[bool, Any, Optional[BaseException]]:
     """在守护线程里跑 ``func``，最多等 ``timeout`` 秒（cv2 的 open 超时不一定生效）。
 
@@ -922,6 +927,8 @@ def _with_deadline(
     守护线程丢下不管——这里会置位 ``cancel_event`` 并调用 ``on_timeout``（由调用方
     释放已经打开的 capture、叫醒阻塞的 read），再给 worker 一个很短的收尾窗口。
     调用方的 worker 在拿到 capture / read 返回后必须检查 ``cancel_event`` 并释放。
+    ``external_cancel_event``（可选，event-like）由调用方置位时同样立刻取消并
+    ``on_timeout``；调用方凭它区分「外部取消」与「超时」。
     """
     box: Dict[str, Any] = {}
     cancel = cancel_event if cancel_event is not None else threading.Event()
@@ -934,7 +941,18 @@ def _with_deadline(
 
     thread = threading.Thread(target=runner, name="stream-ingest-io", daemon=True)
     thread.start()
-    thread.join(timeout)
+    deadline = time.monotonic() + timeout
+    while thread.is_alive() and time.monotonic() < deadline:
+        if external_cancel_event is not None and external_cancel_event.is_set():
+            cancel.set()
+            if on_timeout is not None:
+                try:
+                    on_timeout()
+                except Exception:  # noqa: BLE001
+                    pass
+            thread.join(0.2)
+            return False, None, None
+        thread.join(min(0.1, max(0.0, deadline - time.monotonic())))
     if thread.is_alive():
         cancel.set()
         if on_timeout is not None:
@@ -1054,6 +1072,30 @@ def _ffprobe_media(url: str, timeout: float) -> Dict[str, Any]:
 # --------------------------------------------------------------------------- probe
 
 
+def _probe_failed_result(
+    url: str, started: float, error: str, *, error_code: str = ""
+) -> Dict[str, Any]:
+    """probe 在解析/顺序参数阶段失败时的完整返回值（不抛异常）。"""
+    return {
+        "url": redact_url(url),
+        "protocol": "",
+        "protocol_label": "",
+        "vendor": "",
+        "reachable": False,
+        "frame_read": False,
+        "opened": False,
+        "width": 0,
+        "height": 0,
+        "fps": 0.0,
+        "codec": "",
+        "backend": "",
+        "elapsed_ms": round((time.perf_counter() - started) * 1000.0, 1),
+        "error": _sanitize_error(error),
+        "notes": [],
+        "error_code": error_code,
+    }
+
+
 def probe(
     url: str,
     timeout: float = 5.0,
@@ -1079,30 +1121,25 @@ def probe(
     默认拒绝本地文件及未列入 ``SAFETY_STREAM_ALLOWED_HOSTS`` 的内网/回环/元数据地址；
     本机 CLI 读取本地视频时传 ``allow_local=True``（HTTP 路由永远用默认 False）。
     """
-    timeout = _positive_float("timeout", timeout)
     started = time.perf_counter()
+    try:
+        timeout = _positive_float("timeout", timeout)
+    except (TypeError, ValueError) as exc:
+        return _probe_failed_result(
+            url, started, _sanitize_error(str(exc)), error_code="invalid_argument"
+        )
     try:
         source = describe_stream(url, allow_local=allow_local)
     except StreamPolicyError as exc:
         # 本地文件在解析阶段就被拒绝；仍返回 probe 的完整 dict 形状，server 路由
         # 会把 error 原样带回 200，而不是把策略原因吞成异常类名。
-        return {
-            "url": redact_url(url),
-            "protocol": "",
-            "protocol_label": "",
-            "vendor": "",
-            "reachable": False,
-            "frame_read": False,
-            "opened": False,
-            "width": 0,
-            "height": 0,
-            "fps": 0.0,
-            "codec": "",
-            "backend": "",
-            "elapsed_ms": round((time.perf_counter() - started) * 1000.0, 1),
-            "error": _sanitize_error(str(exc)),
-            "notes": [],
-        }
+        return _probe_failed_result(url, started, _sanitize_error(str(exc)), error_code="blocked")
+    except (TypeError, ValueError) as exc:
+        # r896 VID-19: 文档承诺 probe 不抛异常 -> 畸形 URL 也返回结构化失败，
+        # CLI 靠 error_code 保持 BAD_ARGS 退出码。
+        return _probe_failed_result(
+            url, started, _sanitize_error(str(exc)), error_code="invalid_argument"
+        )
     notes = list(source.notes)
 
     result: Dict[str, Any] = {
@@ -1243,7 +1280,12 @@ def probe(
                 "fps": float(fallback["fps"] or result["fps"]),
                 "codec": str(fallback["codec"] or result["codec"]),
                 "backend": "ffprobe",
-                "error": "",
+                # 元数据可达 != 可抽帧（r896 VID-05）：绝不能把 error 清空，否则
+                # server 会把 ok=false 的响应变成无原因的「HTTP 200」。
+                "error": (
+                    "流元数据可达，但 cv2 未能解码/抽取视频帧；"
+                    "请检查编码格式或先转码（如 H.264/MJPEG）"
+                ),
             })
             notes.append(
                 "cv2 未取到帧但 ffprobe 能读元数据：流本身可达，抽帧仍需 cv2 能解码。"
@@ -1273,8 +1315,11 @@ def probe(
 
 
 def _default_out_dir() -> Path:
-    """默认输出目录：项目 tmp/ 下按时间戳分目录，避免互相覆盖。"""
-    stamp = time.strftime("%Y%m%d_%H%M%S")
+    """默认输出目录：时间戳含微秒/纳秒 + 随机后缀，同秒并发也不会互相覆盖。"""
+    stamp = (
+        time.strftime("%Y%m%d_%H%M%S")
+        + f"_{time.time_ns() % 1_000_000_000:09d}_{os.urandom(3).hex()}"
+    )
     return DEFAULT_OUT_DIR / stamp
 
 
@@ -1297,6 +1342,7 @@ def grab_frames(
     prefix: str = "frame",
     timeout: float = 10.0,
     allow_local: bool = False,
+    cancel_event: Any = None,
 ) -> List[Dict[str, Any]]:
     """从流里按 ≥1 FPS 采样抓 ``n`` 帧存成 jpg，返回路径与时间戳。
 
@@ -1307,6 +1353,9 @@ def grab_frames(
     * 一帧都没取到 -> :class:`StreamReadError`；取到一部分则原样返回（调用方比对 len）。
     * 默认拒绝本地文件与未白名单的内网/回环/元数据地址；本机 CLI 需显式
       ``allow_local=True``。
+    * ``cancel_event``（可选、event-like，``.is_set()``）：采集阻塞在 open/read 时
+      也能在约 0.1 秒内被打断；触发后抛 :class:`StreamCancelledError`，关闭 capture，
+      不返回部分帧（r896 S4-11 handoff）。
     """
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
         raise ValueError("n 必须是不小于 1 的整数")
@@ -1325,9 +1374,13 @@ def grab_frames(
     ):
         # prefix 直接参与文件名：../escape、绝对路径、PATH 分隔符一律拒绝。
         raise ValueError("prefix 只能包含字母、数字、下划线、点和连字符，且不能含 ..")
+    if cancel_event is not None and cancel_event.is_set():
+        raise StreamCancelledError("监控流采集已取消")
 
     source = describe_stream(url, allow_local=allow_local)
     _validate_stream_network(source, allow_local=allow_local)
+    if cancel_event is not None and cancel_event.is_set():
+        raise StreamCancelledError("监控流采集已取消")
     cv2 = _cv2_module()
 
     open_lock = threading.Lock()
@@ -1365,8 +1418,11 @@ def grab_frames(
         timeout + 2.0,
         cancel_event=open_cancel,
         on_timeout=release_pending_open,
+        external_cancel_event=cancel_event,
     )
     open_seconds = time.perf_counter() - open_started
+    if cancel_event is not None and cancel_event.is_set():
+        raise StreamCancelledError("监控流采集已取消")
     if not finished:
         raise StreamNotReachableError(
             f"打开视频流超时：{timeout:.1f} 秒内没有连上 {source.masked_url}"
@@ -1390,25 +1446,69 @@ def grab_frames(
 
     # 打开成功后才建目录：连不上的地址不该在磁盘上留下空目录。
     target_dir = Path(out_dir) if out_dir is not None else _default_out_dir()
-    target_dir.mkdir(parents=True, exist_ok=True)
+    if cancel_event is not None and cancel_event.is_set():
+        raise StreamCancelledError("监控流采集已取消")
 
     frames: List[Dict[str, Any]] = []
     interval = 1.0 / fps
     started = time.perf_counter()
+    deadline_at = open_started + max_seconds
+    read_lock = threading.Lock()
+    read_box: Dict[str, Any] = {}
+    read_cancel = threading.Event()
+
+    def read_with_cancel() -> Tuple[Any, Any]:
+        pair = capture.read()
+        with read_lock:
+            if not read_cancel.is_set():
+                read_box["value"] = pair
+        return pair
+
+    def abort_read() -> None:
+        read_cancel.set()
+        try:
+            capture.release()
+        except Exception:  # noqa: BLE001
+            pass
+
     index = 0
     last_ts = 0.0
     first_ts: Optional[float] = None
     next_target_at: Optional[float] = None
     offset: Optional[float] = None
     try:
+        # r896: mkdir 失败也必须进 finally 释放已打开的 capture（VID-03）。
+        target_dir.mkdir(parents=True, exist_ok=True)
         source_fps = float(capture.get(5) or 0.0)  # CAP_PROP_FPS
         file_like = source.protocol in ("file", "http-file") and source_fps > 0
         while len(frames) < n:
-            if time.perf_counter() - started > max_seconds:
+            if cancel_event is not None and cancel_event.is_set():
+                raise StreamCancelledError("监控流采集已取消")
+            remaining = deadline_at - time.perf_counter()
+            if remaining <= 0:
                 break
-            ok, frame = capture.read()
+            # r896: max_seconds 是硬上限。cv2.read() 可被后端读超时拖住；用
+            # _with_deadline 让每个 read 最多等「剩余预算」，超时就 release 跳出。
+            read_finished, read_value, read_error = _with_deadline(
+                read_with_cancel,
+                remaining,
+                cancel_event=read_cancel,
+                on_timeout=abort_read,
+                external_cancel_event=cancel_event,
+            )
+            if cancel_event is not None and cancel_event.is_set():
+                raise StreamCancelledError("监控流采集已取消")
+            if not read_finished:
+                break
+            if read_error is not None:
+                raise StreamReadError(
+                    f"读取视频流失败：{_short(_sanitize_error(str(read_error)))}"
+                )
+            ok, frame = read_value if read_value is not None else (False, None)
             if not ok or frame is None:
                 break  # 流结束 / 断流；已抓到的照常返回
+            if cancel_event is not None and cancel_event.is_set():
+                raise StreamCancelledError("监控流采集已取消")
             wall = time.perf_counter() - started
             position = 0.0
             try:
@@ -1431,6 +1531,8 @@ def grab_frames(
                 # 用绝对时间当基准会连丢前几帧；文件/HTTP 源首帧就是 0 秒，行为不变。
                 next_target_at = timestamp
             if timestamp + 1e-3 >= next_target_at:
+                if cancel_event is not None and cancel_event.is_set():
+                    raise StreamCancelledError("监控流采集已取消")
                 sequence = len(frames) + 1
                 name = f"{prefix}_{sequence:03d}_{timestamp:09.2f}s.jpg"
                 path = target_dir / name
@@ -1454,6 +1556,9 @@ def grab_frames(
         except Exception:  # noqa: BLE001
             pass
 
+    # 取消时不返回已经抓到的部分帧（调用方应按 cancelled 处理，而不是把一半当结果）。
+    if cancel_event is not None and cancel_event.is_set():
+        raise StreamCancelledError("监控流采集已取消")
     if not frames:
         elapsed = time.perf_counter() - started
         raise StreamReadError(
@@ -1473,9 +1578,9 @@ def pull_once(
     """抓一帧验证「这条流现在能不能用」；安全策略/连接失败返回结构化结果。
 
     默认拒绝本地文件与未白名单的内网/回环/元数据地址；本机 CLI 显式
-    ``allow_local=True``。URL 语法错误仍按既有约定抛 ValueError（参数错误）。
+    ``allow_local=True``。异常一律转为结构化 ``ok=False`` + ``error``/``error_code``
+    （r896 VID-19：文档本就不该抛异常；server snapshot 因此不会再 500）。
     """
-    timeout = _positive_float("timeout", timeout)
     started = time.perf_counter()
     result: Dict[str, Any] = {
         "ok": False,
@@ -1489,12 +1594,25 @@ def pull_once(
         "elapsed_ms": 0.0,
         "error": "",
         "saved": False,
+        "error_code": "",
     }
     try:
+        timeout = _positive_float("timeout", timeout)
         source = describe_stream(url, allow_local=allow_local)
-    except StreamIngestError as exc:
-        # StreamPolicyError（本地文件被禁）按结构化失败返回，server snapshot 不再 500。
+    except StreamPolicyError as exc:
+        # StreamPolicyError（本地文件被禁/内网被拒）按结构化失败返回。
         result["error"] = _short(_sanitize_error(str(exc))) or "抓帧失败"
+        result["error_code"] = "blocked"
+        result["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 1)
+        return result
+    except StreamIngestError as exc:
+        result["error"] = _short(_sanitize_error(str(exc))) or "抓帧失败"
+        result["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 1)
+        return result
+    except (TypeError, ValueError) as exc:
+        # 畸形 URL / 非正 timeout：同样是调用参数错误，不再抛 ValueError。
+        result["error"] = _short(_sanitize_error(str(exc))) or "抓帧失败"
+        result["error_code"] = "invalid_argument"
         result["elapsed_ms"] = round((time.perf_counter() - started) * 1000.0, 1)
         return result
     result["url"] = source.masked_url
@@ -1550,6 +1668,7 @@ __all__ = [
     "VENDOR_LABELS",
     "VENDORS",
     "StreamIngestError",
+    "StreamCancelledError",
     "StreamNotReachableError",
     "StreamPolicyError",
     "StreamReadError",

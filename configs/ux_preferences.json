@@ -21,7 +21,7 @@
     "retention_days": "reports/ 等运行产物的保留天数，整数 1-365；默认 1。清理脚本默认只预览（dry-run），加 --apply 才删除。",
     "notify_webhook": "通知 webhook URL；留空=不发。支持 http/https；企业微信/钉钉机器人 URL 含密钥，切勿提交到 git 或发到公开渠道。",
     "notify_enabled": "通知总开关；默认 false。只有 true 且 notify_webhook 非空时才 POST。",
-    "model_policy": "模型选择策略标签（自由字符串，当前默认 auto；由模型调度/角色层解释，例如 auto / cheap / quality）。",
+    "model_policy": "模型选择策略，支持 auto / cheap / quality（其它值按 auto 处理），由 model_dispatcher_r880.Dispatcher 在候选排序时读取：auto=保持原选路不变；cheap=健康优先后按成本档优先（可用时 free_local 先于 free_api/paid_api，可越过 auto 的云端主路）；quality=保留 local_first/api_only/local_only 的策略层级，同层健康优先后 paid_api 优先（当前用成本档作质量代理，不代表准确率保证）。缺文件/坏值/读取失败回退 auto；不改变 local_only 的本地约束。",
     "accuracy_optin": "是否愿意用你自己的复核/反馈在本地估算这套配置的准确率；默认 false（关）。只在本机计算，不上传云端。",
     "feedback_tuning_optin": "是否允许本地反馈调优读取复核记录并把统计/示例/当前提示词交给用户自己配置的模型生成待确认草案；默认 false（关）。独立同意，accuracy_optin 不能替代；不会自动改写提示词/阈值，也不会自动应用。"
   },

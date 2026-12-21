@@ -50,27 +50,34 @@ def _hit(text: str, words) -> bool:
     return any(word in text for word in words)
 
 
-def match_rule(risk_type: str, evidence: str) -> str:
-    """返回命中的规则编号；没命中返回空串。"""
+def _matched_rules(risk_type: str, evidence: str) -> List[str]:
+    """按优先级返回全部命中的规则（W3-MISC-09：apply_rules 需要跳过未启用的前序规则）。"""
     evidence = evidence or ""
+    rules: List[str] = []
     if risk_type == "flammable_near_heat":
         if (_hit(evidence, HEAT) and _hit(evidence, VESSEL)
                 and not _hit(evidence, NEAR) and not _hit(evidence, R1_FLAMMABLE)):
-            return "R1"
+            rules.append("R1")
     if risk_type == "spill_or_obstruction":
         if _hit(evidence, SPILL_WEAK) and _hit(evidence, SPILL_MAYBE) \
                 and not _hit(evidence, SPILL_STRONG):
-            return "R2"
+            rules.append("R2")
     if risk_type == "flammable_near_heat":
         if _hit(evidence, GUESS_SUBSTANCE) and not _hit(evidence, VISIBLE_FUEL_CUE):
-            return "R4"
+            rules.append("R4")
     if risk_type == "reagent_management":
         if _hit(evidence, INFER):
-            return "R3"
+            rules.append("R3")
     if risk_type == "reagent_management":
         if _hit(evidence, REAGENT_GUESS) and not _hit(evidence, REAGENT_CONCRETE):
-            return "R5"
-    return ""
+            rules.append("R5")
+    return rules
+
+
+def match_rule(risk_type: str, evidence: str) -> str:
+    """返回命中的规则编号（按优先级取第一个）；没命中返回空串。"""
+    rules = _matched_rules(risk_type, evidence)
+    return rules[0] if rules else ""
 
 
 #: 只默认启用经验证可减少误报的 R1/R2；R3（误伤真阳性）与 R4/R5 需显式开启。
@@ -89,9 +96,15 @@ def apply_rules(findings: List, enabled=DEFAULT_RULES) -> Tuple[List, Dict[str, 
         # W3-MISC-03：已被人审/复核判为 rejected 的项不能「降级」复活成 uncertain+人审。
         if getattr(finding, "status", "") == "rejected":
             continue
-        rule = match_rule(getattr(finding, "risk_type", ""),
-                          getattr(finding, "evidence", "") or "")
-        if not rule or rule not in enabled:
+        # W3-MISC-10：本规则已经降过一次的项不再重复追加说明/重复计数。
+        if (getattr(finding, "status", "") == "uncertain"
+                and getattr(finding, "review_verdict", "") == "rule_downgraded"):
+            continue
+        # W3-MISC-09：只取「启用了的」命中规则；不能让未启用的 R1/R3 遮住 R4/R5。
+        candidates = _matched_rules(getattr(finding, "risk_type", ""),
+                                    getattr(finding, "evidence", "") or "")
+        rule = next((candidate for candidate in candidates if candidate in enabled), "")
+        if not rule:
             continue
         counts[rule] = counts.get(rule, 0) + 1
         note = f"证据规则降级（{rule}）：{RULE_DESCRIPTIONS[rule]}"

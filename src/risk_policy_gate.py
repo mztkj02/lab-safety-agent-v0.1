@@ -435,10 +435,16 @@ def main(argv: Sequence[str] | None = None) -> int:  # tiny CLI for interactive 
     import json
     ap = argparse.ArgumentParser(description="Shadow policy gate: evaluate a candidate JSON against the user-tunable r746 policy.")
     ap.add_argument("--policy", default=None)
-    ap.add_argument("--candidate-json", required=True, help="JSON object or list of candidate objects")
-    ap.add_argument("--show-policy-hash", action="store_true")
+    ap.add_argument("--candidate-json", default=None, help="JSON object or list of candidate objects")
+    ap.add_argument("--show-policy-hash", action="store_true",
+                    help="print the effective policy hash and exit; no candidate is required")
     args = ap.parse_args(argv)
     policy = load_policy(args.policy) if args.policy else load_policy()
+    if args.show_policy_hash:
+        print(effective_policy_hash(policy))
+        return 0
+    if args.candidate_json is None:
+        ap.error("--candidate-json is required unless --show-policy-hash is used")
     payload = json.loads(args.candidate_json)
     if isinstance(payload, list):
         out = evaluate_candidates(policy, payload)

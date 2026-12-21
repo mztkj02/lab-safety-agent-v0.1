@@ -21,7 +21,15 @@ class ChemicalPhaseDetector:
 
     @property
     def available(self) -> bool:
-        return self.weights.exists()
+        if not self.weights.exists() or self._error:
+            return False
+        if self._model is not None:
+            return True
+        try:
+            import importlib.util
+            return importlib.util.find_spec("ultralytics") is not None
+        except Exception:  # noqa: BLE001
+            return False
 
     @property
     def error(self) -> str:
@@ -76,22 +84,76 @@ def default_weights(project_root: Path) -> Path:
     return Path(project_root) / "models" / "heinsight_chemical.pt"
 
 
+def _bbox_iou(a: Any, b: Any) -> float:
+    try:
+        ax1, ay1, ax2, ay2 = (float(v) for v in a)
+        bx1, by1, bx2, by2 = (float(v) for v in b)
+    except (TypeError, ValueError):
+        return 0.0
+    ix1, iy1 = max(ax1, bx1), max(ay1, by1)
+    ix2, iy2 = min(ax2, bx2), min(ay2, by2)
+    if ix2 <= ix1 or iy2 <= iy1:
+        return 0.0
+    inter = (ix2 - ix1) * (iy2 - iy1)
+    area_a = max(0.0, (ax2 - ax1) * (ay2 - ay1))
+    area_b = max(0.0, (bx2 - bx1) * (by2 - by1))
+    return inter / max(1e-9, area_a + area_b - inter)
+
+
 def merge_frame_states(frame_results) -> List[Dict[str, Any]]:
-    merged: Dict[str, Dict[str, Any]] = {}
+    """Merge per-container phase states across frames.
+
+    Same-frame detections are distinct containers: never merge two detections
+    from the same frame. Across frames, match the same phase only when their
+    bbox overlaps (or neither has a bbox); otherwise keep a new instance.
+    `frames_seen` is the number of unique source frames, not detection count.
+    """
+    merged: List[Dict[str, Any]] = []
     for frame_name, detections in frame_results:
+        candidates = []
+        new_rows = []
         for det in detections:
             phase = str(det.get("phase") or "").strip()
             if not phase:
                 continue
-            if phase not in merged:
-                merged[phase] = {**det, "source_images": [frame_name], "frames_seen": 1}
+            det = {**det, "phase": phase}
+            bbox = det.get("bbox_xyxy")
+            best_index, best_score = -1, -1.0
+            for row_index, row in enumerate(merged):
+                if row.get("phase") != phase:
+                    continue
+                row_bbox = row.get("bbox_xyxy")
+                if bbox and row_bbox:
+                    score = _bbox_iou(bbox, row_bbox)
+                    if score <= 0:
+                        continue
+                elif not bbox and not row_bbox:
+                    score = 0.0
+                else:
+                    continue
+                if score > best_score:
+                    best_index, best_score = row_index, score
+            if best_index < 0:
+                new_rows.append(det)
+            else:
+                candidates.append((best_score, best_index, det))
+
+        candidates.sort(key=lambda item: item[0], reverse=True)
+        used_rows = set()
+        for _score, row_index, det in candidates:
+            if row_index in used_rows:
+                new_rows.append(det)
                 continue
-            row = merged[phase]
+            used_rows.add(row_index)
+            row = merged[row_index]
             row["confidence"] = max(float(row.get("confidence") or 0), float(det.get("confidence") or 0))
-            row["frames_seen"] = int(row.get("frames_seen") or 0) + 1
-            if frame_name not in row["source_images"]:
-                row["source_images"].append(frame_name)
-    return sorted(merged.values(), key=lambda x: -float(x.get("confidence") or 0))
+            images = row.setdefault("source_images", [])
+            if frame_name not in images:
+                images.append(frame_name)
+            row["frames_seen"] = len(images)
+        for det in new_rows:
+            merged.append({**det, "source_images": [frame_name], "frames_seen": 1})
+    return sorted(merged, key=lambda x: -float(x.get("confidence") or 0))
 
 
 def render_prompt_block(states: List[Dict[str, Any]]) -> str:

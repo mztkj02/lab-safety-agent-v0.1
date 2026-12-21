@@ -14,6 +14,7 @@ import copy
 import json
 import math
 import queue
+import re
 import threading
 import time
 from collections import Counter, deque
@@ -33,6 +34,8 @@ DEFAULT_TRACKING_CONFIG_PATH = PROJECT_ROOT / "configs" / "tracking.json"
 _STOP = object()
 #: 慢路径单个 callable（VLM/OCR/chemical_phase）的默认超时；<=0/None 关闭超时。
 DEFAULT_SLOW_TASK_TIMEOUT_S = 120.0
+#: event_sink 队列的默认上限；0 表示不设上限（旧行为）。满了丢新事件并计数/降级。
+DEFAULT_EVENT_QUEUE_MAXSIZE = 10000
 
 
 class _SlowTaskTimeout(TimeoutError):
@@ -112,6 +115,9 @@ def _validate_config(payload: Mapping[str, Any]) -> Dict[str, Any]:
     classes = events.get("detector_event_classes", ["smoke", "flame"])
     if not isinstance(classes, list) or any(not str(item).strip() for item in classes):
         raise ValueError("events.detector_event_classes must be a list of non-empty names")
+    sink_maxsize = events.get("sink_queue_maxsize", DEFAULT_EVENT_QUEUE_MAXSIZE)
+    if isinstance(sink_maxsize, bool) or not isinstance(sink_maxsize, int) or sink_maxsize < 0:
+        raise ValueError("events.sink_queue_maxsize must be a non-negative integer")
     _nonnegative_float("sensor_fusion.time_window_seconds", sensors.get("time_window_seconds", 30.0))
     _nonnegative_float("sensor_fusion.alarm_cooldown_seconds", sensors.get("alarm_cooldown_seconds", 60.0))
     _nonnegative_float("runtime.duration_seconds", runtime.get("duration_seconds", 0.0))
@@ -138,6 +144,26 @@ def _percentile(values: Sequence[float], fraction: float) -> float:
     upper = min(lower + 1, len(ordered) - 1)
     weight = position - lower
     return ordered[lower] * (1.0 - weight) + ordered[upper] * weight
+
+
+def _later_timestamp(existing: Any, incoming: Any) -> Any:
+    """ST-03: 事件时间字段只增不减；解析失败时退回字符串比较。"""
+    if incoming is None or incoming == "":
+        return existing
+    if existing is None or existing == "":
+        return incoming
+    try:
+        return incoming if _parse_timestamp(incoming) >= _parse_timestamp(existing) else existing
+    except (TypeError, ValueError, OverflowError):
+        return incoming if str(incoming) > str(existing) else existing
+
+
+_URL_USERINFO_RE = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*://)([^\s/@:]+)(?::[^\s/@]*)?@")
+
+
+def _redact_url_credentials(text: Any) -> str:
+    """ST-04: 错误文本/ stats 里不要把 rtsp://user:pass@... 的 userinfo 原样带出去。"""
+    return _URL_USERINFO_RE.sub(r"\1***:***@", str(text))
 
 
 def _jsonable(value: Any) -> Any:
@@ -416,7 +442,14 @@ class StreamingAnalyzer:
         self._latencies_ms: Deque[float] = deque(maxlen=10000)
         self._slow_latencies_ms: Deque[float] = deque(maxlen=1000)
         self._counters: Counter[str] = Counter()
-        self._event_queue: queue.Queue[tuple[Optional[Dict[str, Any]], Optional[threading.Event]]] = queue.Queue()
+        self._event_sink_maxsize = int(
+            self.config["events"].get("sink_queue_maxsize", DEFAULT_EVENT_QUEUE_MAXSIZE)
+        )
+        self._event_queue: queue.Queue[tuple[Optional[Dict[str, Any]], Optional[threading.Event]]] = (
+            queue.Queue(maxsize=self._event_sink_maxsize)
+            if self._event_sink_maxsize > 0
+            else queue.Queue()
+        )
         self._event_state_lock = threading.Lock()
         self._event_closed = False
         self._event_thread: Optional[threading.Thread] = None
@@ -483,7 +516,10 @@ class StreamingAnalyzer:
             ):
                 return
             barrier = threading.Event()
-            self._event_queue.put((None, barrier))
+            try:
+                self._event_queue.put((None, barrier), timeout=timeout)
+            except queue.Full:
+                raise TimeoutError("event dispatcher queue full before flush timeout")
         if not barrier.wait(timeout):
             raise TimeoutError("event dispatcher did not flush before timeout")
 
@@ -553,10 +589,10 @@ class StreamingAnalyzer:
                     raise RuntimeError(f"video/camera source requires opencv-python: {exc}") from exc
                 target = source if isinstance(source, int) else str(source)
                 if isinstance(source, (str, Path)) and "://" not in str(source) and not Path(source).is_file():
-                    raise FileNotFoundError(f"video not found: {source}")
+                    raise FileNotFoundError(f"video not found: {_redact_url_credentials(source)}")
                 capture = cv2.VideoCapture(target)
                 if not capture.isOpened():
-                    raise RuntimeError(f"cannot open video/camera source: {source}")
+                    raise RuntimeError(f"cannot open video/camera source: {_redact_url_credentials(source)}")
                 if isinstance(source, int):
                     try:
                         capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)
@@ -620,7 +656,7 @@ class StreamingAnalyzer:
                 if duration > 0 and frame.timestamp >= duration:
                     break
         except Exception as exc:  # noqa: BLE001 - source failures are explicit degraded results
-            self._source_error = f"{type(exc).__name__}: {exc}"
+            self._source_error = _redact_url_credentials(f"{type(exc).__name__}: {exc}")
             self._degrade("source", self._source_error)
         finally:
             if capture is not None:
@@ -1069,7 +1105,9 @@ class StreamingAnalyzer:
                     )
                 )
                 count = int(existing.get("count", 1)) + 1
-                existing["last_seen_at"] = row.get("timestamp", existing["last_seen_at"])
+                newest_seen = _later_timestamp(existing.get("last_seen_at"), row.get("timestamp"))
+                newest_ts = _later_timestamp(existing.get("timestamp"), incoming.get("timestamp"))
+                existing["last_seen_at"] = newest_seen
                 existing["count"] = count
                 self._last_event_at[key] = now
                 if not upgraded:
@@ -1077,7 +1115,10 @@ class StreamingAnalyzer:
                 event_id = existing["event_id"]
                 first_seen_at = existing["first_seen_at"]
                 existing.update(incoming)
-                existing.update({"event_id": event_id, "first_seen_at": first_seen_at, "count": count})
+                existing.update({
+                    "event_id": event_id, "first_seen_at": first_seen_at,
+                    "last_seen_at": newest_seen, "timestamp": newest_ts, "count": count,
+                })
                 self._count("event_upgrades")
                 sink_row = dict(existing)
             else:
@@ -1096,7 +1137,16 @@ class StreamingAnalyzer:
                 sink_row = dict(public)
             if self.event_sink is not None:
                 # Enqueue while holding the event lock so dispatcher order matches update order.
-                self._event_queue.put((sink_row, None))
+                try:
+                    self._event_queue.put_nowait((sink_row, None))
+                except queue.Full:
+                    # ST-02: 有界队列满了丢新事件（不阻塞 fast worker / 不丢 flush barrier）。
+                    self._count("events_dropped")
+                    self._count("event_sink_queue_full")
+                    self._degrade(
+                        "event_sink",
+                        f"queue full (maxsize={self._event_sink_maxsize}); dropped new event",
+                    )
         return [sink_row]
 
     def _count(self, name: str, amount: int = 1) -> None:
@@ -1122,7 +1172,7 @@ class StreamingAnalyzer:
             fps = processed / elapsed if elapsed > 0 else 0.0
             return {
                 "status": "degraded" if self._degradations or self._source_error else "ok",
-                "source_error": self._source_error,
+                "source_error": _redact_url_credentials(self._source_error),
                 "elapsed_seconds": round(elapsed, 6),
                 "pacing": "realtime" if self._realtime else "as_fast_as_possible",
                 "analysis_fps": round(fps, 6),
@@ -1141,11 +1191,14 @@ class StreamingAnalyzer:
                 "queue": self._queue.stats(),
                 "event_count": len(events),
                 "event_sink_queue_depth": self._event_queue.qsize(),
+                "event_sink_queue_maxsize": self._event_sink_maxsize,
                 "events_by_type": dict(event_types),
                 "events": events,
                 "slow_results": list(self._slow_results),
                 "counters": counters,
-                "degradations": dict(self._degradations),
+                "degradations": {
+                    key: _redact_url_credentials(value) for key, value in self._degradations.items()
+                },
                 "workers": {
                     "reader_thread": self._reader_thread.name if self._reader_thread else None,
                     "fast_thread": self._worker_thread.name if self._worker_thread else None,

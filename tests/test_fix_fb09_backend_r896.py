@@ -216,6 +216,9 @@ def test_fb09_draft_rejects_bad_input_with_400(tmp_path):
 def test_fb09_draft_requires_configured_provider_without_calling_model(tmp_path, monkeypatch):
     root = _project(tmp_path)
     _set_prefs(root, feedback_tuning_optin=True)
+    # r896 PF-06: provider selection is now orchestrator-profile based; no eligible profile.
+    monkeypatch.setattr(ft, "build_orchestrator_llm_call",
+                        lambda *_a, **_k: (None, {"status": "no_orchestrator_profile", "reason": "none"}))
     monkeypatch.setattr(server_mod, "load_llm_settings",
                         lambda _root=None: dict(_SETTINGS_NO_KEY))
     import llm as llm_mod
@@ -243,6 +246,14 @@ def test_fb09_draft_with_optin_and_provider_returns_pending_draft_and_never_writ
     import llm as llm_mod
 
     monkeypatch.setattr(llm_mod, "build_vision_llm", lambda settings: fake)
+    # r896 PF-06: the draft route now consumes an orchestrator-profile llm_call (fake, no network).
+    monkeypatch.setattr(
+        ft, "build_orchestrator_llm_call",
+        lambda *_a, **_k: (
+            lambda system_prompt, user_prompt: fake.complete_json(system_prompt, user_prompt),
+            {"status": "ready", "profile_id": "fake-orch", "provider": "fake", "model": "fake-model"},
+        ),
+    )
     app = server_mod.create_app(root)
     client = _client(app)
     before = _snapshot(root)

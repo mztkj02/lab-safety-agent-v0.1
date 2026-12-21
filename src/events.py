@@ -302,7 +302,7 @@ class EventStore:
                     old_finding = {}
                 if _finding_signature(old_finding) != signatures[row[0]]:
                     raise ValueError(f"已复核事件的 finding 身份发生变化：{row[0]}")
-            conn.executemany(
+            cursor = conn.executemany(
                 """
                 INSERT INTO events
                     (event_id, report_id, sample_id, risk_type, severity, status,
@@ -327,7 +327,10 @@ class EventStore:
                 """,
                 rows,
             )
-        return len(rows)
+            # executemany 的 rowcount 只计真正 INSERT/UPDATE 的行；已复核行被
+            # 上面 WHERE 守卫跳过时不计入（PREFS-09：不再把 skipped 当 imported）。
+            changed = cursor.rowcount
+        return int(changed) if changed is not None and changed >= 0 else len(rows)
 
     def sync_reports(self, sessions_dir: Path) -> int:
         """启动/显式同步时按 mtime 增量导入；损坏报告跳过，下次仍可重试。"""
@@ -357,6 +360,7 @@ class EventStore:
         query: str = "",
         review_queue: bool = False,
         limit: int = 200,
+        offset: int = 0,
     ) -> List[Dict[str, Any]]:
         clauses, params = [], []
         if status:
@@ -376,12 +380,43 @@ class EventStore:
             clauses.append("reviewer = '' AND status NOT IN ('rejected', 'resolved')")
         where = " WHERE " + " AND ".join(clauses) if clauses else ""
         limit = max(1, min(int(limit), 1000))
+        offset = max(0, int(offset))
         with self._connect() as conn:
             rows = conn.execute(
-                "SELECT * FROM events" + where + " ORDER BY created_at DESC, rowid DESC LIMIT ?",
-                (*params, limit),
+                "SELECT * FROM events" + where + " ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?",
+                (*params, limit, offset),
             ).fetchall()
         return [self._row_to_dict(row) for row in rows]
+
+    def count_events(
+        self,
+        status: str = "",
+        sample_id: str = "",
+        severity: str = "",
+        query: str = "",
+        review_queue: bool = False,
+    ) -> int:
+        """r896 UI3-16：与 list_events 同筛选条件的 total（不受 limit/offset 截断）。"""
+        clauses, params = [], []
+        if status:
+            clauses.append("status = ?")
+            params.append(status)
+        if sample_id:
+            clauses.append("sample_id = ?")
+            params.append(sample_id)
+        if severity:
+            clauses.append("severity = ?")
+            params.append(severity)
+        if query:
+            escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            clauses.append("sample_id LIKE ? ESCAPE '\\'")
+            params.append(f"%{escaped}%")
+        if review_queue:
+            clauses.append("reviewer = '' AND status NOT IN ('rejected', 'resolved')")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._connect() as conn:
+            row = conn.execute("SELECT COUNT(*) FROM events" + where, params).fetchone()
+        return int(row[0] if row is not None else 0)
 
     def get_event(self, event_id: str) -> Optional[Dict[str, Any]]:
         with self._connect() as conn:
@@ -416,6 +451,9 @@ class EventStore:
             row = conn.execute("SELECT * FROM events WHERE event_id = ?", (event_id,)).fetchone()
             if row is None:
                 return None
+            if row["status"] == "resolved" and action != "resolve":
+                # PREFS-08：直接 API 也把 resolved 视为终态；要改判须由上层先撤销。
+                raise ValueError("事件已处置（resolved），不能再 confirm/reject；请先撤销上次复核")
             conn.execute(
                 """
                 INSERT INTO event_reviews

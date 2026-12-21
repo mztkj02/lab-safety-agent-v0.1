@@ -51,8 +51,12 @@ def test_routing_summary_is_per_run_and_resets_sticky_fallback(tmp_path):
         {"ok": True, "data": {"ok": "backup"}, "usage": {"prompt_tokens": 30, "completion_tokens": 7}},
         {"ok": True, "data": {"ok": "backup-again"}, "usage": {"prompt_tokens": 99, "completion_tokens": 99}},
     ])
+    # 本测试验证的是「按轮汇总」；把 r896 的健康冷却设为 0，避免 primary 首次 429 后在第二次
+    # 调用被熔断（那是 MD-06 的独立行为，不是本轮 routing_summary 的范围）。
     llm = dl.DispatcherLLM(
-        settings=_SETTINGS, policy="api_only", max_attempts=2, backends=[primary, backup],
+        settings=_SETTINGS, policy="api_only", max_attempts=2,
+        dispatcher=md.Dispatcher([primary, backup], policy="api_only", max_attempts=2,
+                                 failure_cooldown_s=0),
     )
     img = _img(tmp_path)
 
@@ -67,6 +71,8 @@ def test_routing_summary_is_per_run_and_resets_sticky_fallback(tmp_path):
     assert llm._usage_totals == {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     assert llm.calls == 1
 
+    # 本测试只验证 routing 窗口；把 MD-06 的健康冷却结果归零，第二轮重新由 primary 开始。
+    primary.health = backup.health = "unknown"
     assert llm.analyze_images("p", [img], task="perception") == {"ok": "primary"}
     second = llm.routing_summary()
     assert second["calls"] == 1 and second["attempts_total"] == 1

@@ -12,7 +12,7 @@ from risk_rules import MAX_HEAT_DISTANCE_CM, MIN_FACT_CONFIDENCE
 CALIBRATED_DISTANCE_CONFIDENCE = 0.85
 MIN_REAGENT_LIQUID_CONFIDENCE = 0.8
 
-REAGENT_PROMPT = "只检查明确装有化学试剂的容器：1)标签是否缺失、脱落或无法辨认；2)是否明显未分类混放、易燃/腐蚀性试剂放入不兼容柜体、或试剂堆积溢出。不要检查空玻璃器皿、试管、烧杯、容量瓶、样本瓶、显微镜载玻片、食品/药品包装，也不要把只有品牌/容量标签的空瓶当试剂。只输出 JSON：{\"has_label_issue\":true/false,\"has_storage_issue\":true/false,\"containers\":[{\"is_chemical_reagent\":true/false,\"label_status\":\"missing|illegible|present|unknown\",\"storage_issue\":true/false,\"evidence\":\"\"}],\"evidence\":\"\"}。"
+REAGENT_PROMPT = "只检查明确装有化学试剂的容器：1)标签是否缺失、脱落或无法辨认；2)是否明显未分类混放、易燃/腐蚀性试剂放入不兼容柜体、或试剂堆积溢出。不要检查空玻璃器皿、试管、烧杯、容量瓶、样本瓶、显微镜载玻片、食品/药品包装，也不要把只有品牌/容量标签的空瓶当试剂。只输出 JSON：{\"has_label_issue\":true/false,\"has_storage_issue\":true/false,\"containers\":[{\"is_chemical_reagent\":true/false,\"label_status\":\"missing|illegible|present|unknown\",\"storage_issue\":true/false,\"confidence\":0.0,\"evidence\":\"\"}],\"evidence\":\"\"}。"
 
 REAGENT_LIQUID_PROMPT = (
     "只检查实验区内明显装有液体的容器，以及明确装有化学试剂的容器。"
@@ -39,9 +39,9 @@ PROMPTS = {
     "flammable_near_heat": "检查图中正在工作的热源（加热板、加热套、本生灯、酒精灯等）周围是否有纸巾、纸盒、纸张、塑料瓶、塑料量筒、洗瓶等可燃物。逐对报告候选关系：仅同一台面、无有效防火隔挡且可靠距离不超过 50 cm 或直接接触/紧贴的组合才合格；正在正常加热的反应容器本身不算。只输出 JSON：{\"has_heat_source\":true/false,\"has_combustible_near_heat\":true/false,\"pairs\":[{\"heat\":\"本生灯\",\"heat_active\":true/false/null,\"fuel\":\"纸巾\",\"is_combustible\":true/false/null,\"same_surface\":true/false/null,\"distance_cm\":10,\"distance_verified\":true/false,\"touching\":true/false,\"protective_barrier\":true/false/null,\"confidence\":0.0,\"evidence\":\"\"}],\"evidence\":\"\"}。",
     "food_or_drink": "只检查位于实验区、实验台或实验操作区内的食物、饮料、水杯、餐盒等；明确在休息区、办公室、室外等非实验区的不算，培养物、谷物/粉末样品等非食用实验样本也不算。逐项输出；仅实验区内的非实验样本才把 is_food_or_drink 置 true。只输出 JSON：{\"has_food_or_drink\":true/false,\"food_items\":[{\"name\":\"香蕉\",\"is_food_or_drink\":true/false/null,\"in_lab_area\":true/false/null,\"is_lab_sample\":true/false/null,\"confidence\":0.0,\"evidence\":\"\"}],\"evidence\":\"\"}。",
     "reagent_management": REAGENT_PROMPT,
-    "spill_or_obstruction": "检查图中通道、过道、门口是否有纸箱、塑料筐、推车等障碍物阻塞，或地面是否有明显液体洒漏。只输出 JSON：{\"has_spill_or_obstruction\":true/false,\"kind\":\"spill|obstruction|none\",\"evidence\":\"\"}。",
-    "packaging_damage": "只检查食品、药品、试剂或医疗用品的包装是否破损，并导致无菌屏障破坏或内容物暴露。破碎玻璃器皿、破裂容器、鼓胀容器、普通纸盒/塑料袋不算。只输出 JSON：{\"has_packaging_damage\":true/false,\"items\":[{\"is_packaging\":true/false,\"sterile_barrier_damaged\":true/false,\"evidence\":\"\"}],\"evidence\":\"\"}。",
-    "container_bulging": "检查图中罐头、瓶罐或其他容器是否鼓胀、歪斜或严重变形；不要因为标签卷曲或包装皱褶判断。只输出 JSON：{\"has_container_bulging\":true/false,\"items\":[],\"evidence\":\"\"}。",
+    "spill_or_obstruction": "检查图中通道、过道、门口是否有纸箱、塑料筐、推车等障碍物阻塞，或地面是否有明显液体洒漏。只输出 JSON：{\"has_spill_or_obstruction\":true/false,\"kind\":\"spill|obstruction|none\",\"confidence\":0.0,\"evidence\":\"\"}。",
+    "packaging_damage": "只检查食品、药品、试剂或医疗用品的包装是否破损，并导致无菌屏障破坏或内容物暴露。破碎玻璃器皿、破裂容器、鼓胀容器、普通纸盒/塑料袋不算。只输出 JSON：{\"has_packaging_damage\":true/false,\"items\":[{\"is_packaging\":true/false,\"sterile_barrier_damaged\":true/false,\"confidence\":0.0,\"evidence\":\"\"}],\"evidence\":\"\"}。",
+    "container_bulging": "检查图中罐头、瓶罐或其他容器是否鼓胀、歪斜或严重变形；不要因为标签卷曲或包装皱褶判断。逐项输出，只有明确是容器且明确鼓胀才算；只输出 JSON：{\"has_container_bulging\":true/false,\"items\":[{\"is_container\":true/false,\"bulging\":true/false,\"confidence\":0.0,\"evidence\":\"\"}],\"evidence\":\"\"}。",
 }
 
 FLAMMABLE_STORAGE_PROMPT = "只检查图中加热设备（加热板、烘箱、干燥箱、加热套等）的门、表面或紧贴位置是否放有或粘贴纸张、滤纸、纸巾、纸盒、泡沫等可燃物。只看是否放置，不管设备是否点亮，也不判断距离。只输出 JSON：{\"heating_equipment\":true/false,\"combustible_on_equipment\":true/false,\"items\":[{\"item\":\"纸张\",\"is_combustible\":true/false,\"on_or_touching_equipment\":true/false,\"evidence\":\"\"}]}。"
@@ -174,17 +174,42 @@ def _hit(risk_type: str, answer: Dict[str, Any]) -> bool:
         explicit = any(
             row.get("is_chemical_reagent") is True
             and (row.get("label_status") in {"missing", "illegible"} or row.get("storage_issue") is True)
+            and not isinstance(row.get("confidence"), bool)
+            and isinstance(row.get("confidence"), (int, float))
+            and row.get("confidence") >= MIN_FACT_CONFIDENCE
+            and str(row.get("evidence") or "").strip()
             for row in (answer.get("containers") or []) if isinstance(row, dict)
         )
         return explicit or _reagent_liquid_hit(answer)
     if risk_type == "packaging_damage":
         return any(
             row.get("is_packaging") is True and row.get("sterile_barrier_damaged") is True
+            and not isinstance(row.get("confidence"), bool)
+            and isinstance(row.get("confidence"), (int, float))
+            and row.get("confidence") >= MIN_FACT_CONFIDENCE
+            and str(row.get("evidence") or "").strip()
             for row in (answer.get("items") or []) if isinstance(row, dict)
         )
     if risk_type == "container_bulging":
-        return answer.get("has_container_bulging") is True
-    return answer.get("has_spill_or_obstruction") is True
+        if answer.get("has_container_bulging") is not True:
+            return False
+        return any(
+            row.get("is_container") is True and row.get("bulging") is True
+            and not isinstance(row.get("confidence"), bool)
+            and isinstance(row.get("confidence"), (int, float))
+            and row.get("confidence") >= MIN_FACT_CONFIDENCE
+            and str(row.get("evidence") or "").strip()
+            for row in (answer.get("items") or []) if isinstance(row, dict)
+        )
+    if answer.get("has_spill_or_obstruction") is not True:
+        return False
+    confidence = answer.get("confidence")
+    return (
+        not isinstance(confidence, bool)
+        and isinstance(confidence, (int, float))
+        and confidence >= MIN_FACT_CONFIDENCE
+        and bool(str(answer.get("evidence") or "").strip())
+    )
 
 
 def _ppe_status_severity(answer: Dict[str, Any]) -> tuple[str, str]:

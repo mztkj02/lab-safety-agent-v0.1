@@ -22,6 +22,11 @@ Public API
         ``exceeded`` True once this execution's est. spend has reached
         ``max_cost_usd_per_execution`` (``prefs`` may be the prefs dict or a
         number).  ``unknown_cost_calls`` / ``budget_status`` surface uncertainty.
+    ``reserve_call(prefs, model, ...)`` -> dict
+        Atomic pre-request budget hold (``reserved_usd``); then
+        ``settle_reservation(id, usage)`` or ``release_reservation(id)``.
+        Unknown model price requires an explicit positive ``max_cost_usd``
+        ceiling, otherwise it is refused before any request is sent.
     ``start_execution(execution_id=None)`` -> new execution id (resets counters)
     ``reload_prices()`` -> reload the price table
 ``estimate_cost(usage, model, price_hints=None, prices=None)`` -> dict
@@ -317,7 +322,14 @@ def estimate_cost(
 ) -> dict[str, Any]:
     """Pure cost estimate (no ledger write): tokens + ``est_cost_usd`` or ``None``."""
     prompt, completion = normalize_usage(usage)
-    table = prices if isinstance(prices, Mapping) and _looks_like_table(prices) else load_price_table(prices_path)
+    # r896 CT-04：显式 prices（哪怕只是 {}）就是调用方的完整价格表，不能因
+    # _looks_like_table 判空而回退去读磁盘的默认表（否则无法把某个部署全标未知）。
+    if prices is None:
+        table = load_price_table(prices_path)
+    elif isinstance(prices, Mapping):
+        table = prices
+    else:
+        raise TypeError("prices 必须是价格表 Mapping（或 None 才读磁盘默认表）")
     price = _resolve_price(str(model or ""), table, price_hints)
     cost = _compute_cost(prompt, completion, price)
     return {
@@ -378,9 +390,36 @@ def _empty_bucket() -> dict[str, Any]:
     }
 
 
+def _ledger_token_count(value: Any) -> Optional[int]:
+    """Lenient but safe coercion for hand-edited/legacy ledger JSON.
+
+    Missing/null is 0 (older rows did not always store both fields), digit
+    strings and integral floats are accepted; negatives, booleans, lists,
+    arbitrary strings and non-finite floats are rejected so a corrupt row can
+    not add fake spend or crash the whole cumulative summary.
+    """
+    if value is None:
+        return 0
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value >= 0 else None
+    if isinstance(value, float):
+        if not math.isfinite(value) or value < 0 or not value.is_integer():
+            return None
+        return int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if text.isdigit():
+            return int(text)
+    return None
+
+
 def _add_to_bucket(bucket: dict[str, Any], record: Mapping[str, Any]) -> None:
-    prompt = int(record.get("prompt_tokens") or 0)
-    completion = int(record.get("completion_tokens") or 0)
+    prompt = _ledger_token_count(record.get("prompt_tokens"))
+    completion = _ledger_token_count(record.get("completion_tokens"))
+    if prompt is None or completion is None:
+        raise ValueError("invalid token fields in ledger record")
     bucket["calls"] += 1
     bucket["prompt_tokens"] += prompt
     bucket["completion_tokens"] += completion
@@ -434,6 +473,9 @@ class CostTracker:
         self._bucket: dict[str, Any] = _empty_bucket()
         self._by_model: dict[str, dict[str, Any]] = {}
         self._last_ledger_error: Optional[str] = None
+        # CT-01 final：已放行但还没返回 usage 的在途调用预留。与 _bucket 同锁。
+        self._reservations: dict[str, dict[str, Any]] = {}
+        self._reservation_seq = 0
 
     # --- execution lifecycle ------------------------------------------------
     @property
@@ -450,6 +492,9 @@ class CostTracker:
             self._execution_id = str(execution_id) if execution_id else _new_execution_id(self._clock())
             self._bucket = _empty_bucket()
             self._by_model = {}
+            # 旧 execution 的预留属于旧调用；不要让它扣住新 execution 的预算。
+            self._reservations = {}
+            self._reservation_seq = 0
             return self._execution_id
 
     # --- prices -------------------------------------------------------------
@@ -555,16 +600,22 @@ class CostTracker:
         if scope in ("all", "ledger", "total"):
             bucket = _empty_bucket()
             by_model: dict[str, dict[str, Any]] = {}
+            invalid_records = 0
             for item in read_ledger(self.ledger_path):
-                _add_to_bucket(bucket, item)
-                name = str(item.get("model") or "unknown")
-                model_bucket = by_model.get(name)
-                if model_bucket is None:
-                    model_bucket = _empty_bucket()
-                    by_model[name] = model_bucket
-                _add_to_bucket(model_bucket, item)
+                try:
+                    _add_to_bucket(bucket, item)
+                    name = str(item.get("model") or "unknown")
+                    model_bucket = by_model.get(name)
+                    if model_bucket is None:
+                        model_bucket = _empty_bucket()
+                        by_model[name] = model_bucket
+                    _add_to_bucket(model_bucket, item)
+                except (TypeError, ValueError, OverflowError):
+                    invalid_records += 1
+                    continue
             result = _finish_summary(bucket, by_model, scope="all", execution_id=None)
             result["ledger_path"] = str(self.ledger_path)
+            result["invalid_records"] = invalid_records
             return result
         raise ValueError("scope must be 'execution' or 'all'")
 
@@ -572,10 +623,15 @@ class CostTracker:
         """Is this execution's estimated spend at/over the per-execution budget?
 
         ``prefs`` is the preferences mapping (``max_cost_usd_per_execution``) or
-        a bare budget number.  ``exceeded`` becomes True once est. spend has
-        *reached* the budget (the next call would go over), and immediately for a
-        zero budget.  Unknown-cost calls never count as $0: they set
-        ``budget_status="unknown"`` / ``at_risk=True`` and ``cost_complete=False``.
+        a bare budget number.  ``exceeded`` becomes True once est. spend plus
+        active budget reservations has reached the budget (the next call would
+        go over), and immediately for a zero budget.  Unknown-cost calls never
+        count as $0: they set ``budget_status="unknown"`` / ``at_risk=True`` and
+        ``cost_complete=False``.
+
+        r896 CT-01 final: ``reserved_usd`` / ``committed_usd`` / ``available_usd``
+        make reservations visible.  Reservation-aware callers must use
+        :meth:`reserve_call` atomically instead of a check-then-call sequence.
         """
         if isinstance(prefs, Mapping):
             raw = prefs.get("max_cost_usd_per_execution", DEFAULT_BUDGET_USD)
@@ -594,46 +650,224 @@ class CostTracker:
         if not math.isfinite(budget) or budget < 0:
             raise ValueError("max_cost_usd_per_execution 必须是有限非负数字")
 
-        summary = self.summary("execution")
-        spent = float(summary["est_cost_usd"])
-        unknown = int(summary["unknown_cost_calls"])
-        complete = unknown == 0
-        exceeded = spent >= budget - 1e-12
-        remaining = round(max(0.0, budget - spent), 8)
-        budget_text = f"{budget:.2f}" if budget >= 0.01 else f"{budget:.6f}"
-        if exceeded:
-            status = "exceeded"
-            message = f"est. 花费 ${spent:.6f} 已达单次上限 ${budget_text}，应停止继续调用"
-        elif not complete:
-            status = "unknown"
-            message = (f"est. 已花 ${spent:.6f} / ${budget_text}；另有 {unknown} 次调用单价未知，"
-                       f"无法确认是否超限（只统计 token）")
-        else:
-            status = "ok"
-            message = f"est. 已花 ${spent:.6f} / ${budget_text}，剩余 ${remaining:.6f}"
-        # r896 CT-01：给预算门一个可执行的判定，别让调用方自己拼 exceeded/unknown 三态。
-        # 未知单价不允许继续（fail-closed）：看不到价格就不能声称“还在预算内”。
-        can_proceed = bool((not exceeded) and complete)
-        blocked_reason = "exceeded" if exceeded else ("unknown_price" if not complete else "")
-        if not exceeded and not complete:
-            message += "；未知单价的调用不允许继续（请先配置价格）"
-        return {
-            "exceeded": bool(exceeded),
-            "at_risk": bool((not exceeded) and not complete),
-            "can_proceed": can_proceed,
-            "blocked_reason": blocked_reason,
-            "budget_status": status,
-            "spent_usd": round(spent, 8),
-            "budget_usd": round(budget, 8),
-            "remaining_usd": remaining,
-            "utilization": (round(spent / budget, 6) if budget > 0 else None),
-            "calls": summary["calls"],
-            "unknown_cost_calls": unknown,
-            "cost_complete": complete,
-            "cost_label": COST_LABEL,
-            "currency": CURRENCY,
-            "message": message,
-        }
+        # 读 summary 与预留总额必须在同一把锁里，否则预留/结算窗口会看到撕裂快照。
+        with self._lock:
+            summary = self.summary("execution")
+            spent = float(summary["est_cost_usd"])
+            unknown = int(summary["unknown_cost_calls"])
+            reserved = round(sum(float(r.get("reserved_usd") or 0.0)
+                                 for r in self._reservations.values()), 10)
+            active_reservations = len(self._reservations)
+            complete = unknown == 0
+            committed = round(spent + reserved, 10)
+            spent_exceeded = spent >= budget - 1e-12
+            reservation_full = (not spent_exceeded) and committed >= budget - 1e-12
+            exceeded = bool(spent_exceeded or reservation_full)
+            available = round(max(0.0, budget - committed), 8)
+            budget_text = f"{budget:.2f}" if budget >= 0.01 else f"{budget:.6f}"
+            if spent_exceeded:
+                status = "exceeded"
+                message = f"est. 花费 ${spent:.6f} 已达单次上限 ${budget_text}，应停止继续调用"
+            elif reservation_full:
+                status = "exceeded"
+                message = (f"est. 已花 ${spent:.6f} + 在途预留 ${reserved:.6f} = ${committed:.6f}，"
+                           f"已达单次上限 ${budget_text}，应等待在途结算或停止继续调用")
+            elif not complete:
+                status = "unknown"
+                message = (f"est. 已花 ${spent:.6f} / ${budget_text}；另有 {unknown} 次调用单价未知，"
+                           f"无法确认是否超限（只统计 token）")
+            else:
+                status = "ok"
+                message = f"est. 已花 ${spent:.6f} / ${budget_text}，剩余 ${available:.6f}"
+            # r896 CT-01：给预算门一个可执行的判定，别让调用方自己拼 exceeded/unknown 三态。
+            # 未知单价不允许继续（fail-closed）：看不到价格就不能声称“还在预算内”。
+            can_proceed = bool((not exceeded) and complete)
+            blocked_reason = "exceeded" if exceeded else ("unknown_price" if not complete else "")
+            if not exceeded and not complete:
+                message += "；未知单价的调用不允许继续（请先配置价格）"
+            return {
+                "exceeded": exceeded,
+                "spent_exceeded": bool(spent_exceeded),
+                "reservation_full": bool(reservation_full),
+                "at_risk": bool((not spent_exceeded) and not complete),
+                "can_proceed": can_proceed,
+                "blocked_reason": blocked_reason,
+                "budget_status": status,
+                "spent_usd": round(spent, 8),
+                "reserved_usd": reserved,
+                "committed_usd": round(committed, 8),
+                "active_reservations": active_reservations,
+                "budget_usd": round(budget, 8),
+                "remaining_usd": available,
+                "available_usd": available,
+                "utilization": (round(spent / budget, 6) if budget > 0 else None),
+                "calls": summary["calls"],
+                "unknown_cost_calls": unknown,
+                "cost_complete": complete,
+                "cost_label": COST_LABEL,
+                "currency": CURRENCY,
+                "message": message,
+            }
+
+    # --- atomic budget reservations (CT-01 final) --------------------------
+    def reserve_call(
+        self,
+        prefs: Any = None,
+        model: str = "",
+        *,
+        max_prompt_tokens: Optional[int] = None,
+        max_completion_tokens: Optional[int] = None,
+        max_cost_usd: Optional[float] = None,
+        price_hints: Any = None,
+    ) -> dict[str, Any]:
+        """Atomically reserve budget for one in-flight model call *before* it is sent.
+
+        The caller MUST:
+          1. call ``reserve_call``; only send the request if ``allowed`` is True;
+          2. after the response call ``settle_reservation(id, usage, model=...)``;
+          3. if the request failed before usage existed call ``release_reservation(id)``.
+
+        The bound is ``max(token_limits_cost, max_cost_usd)``.  Token limits are
+        priced with the same price table/hints as ``record``; for an unknown
+        model price a caller-provided positive ``max_cost_usd`` is required (an
+        explicit conservative per-call ceiling) or the reservation is denied
+        *before* any request.  ``max_cost_usd=0`` cannot bound an unknown price.
+        Reservations are counted by :meth:`check_budget` (``reserved_usd`` /
+        ``committed_usd``) and cleared by ``start_execution``.
+        """
+        try:
+            prompt_bound = 0 if max_prompt_tokens is None else int(max_prompt_tokens)
+            completion_bound = 0 if max_completion_tokens is None else int(max_completion_tokens)
+            if (isinstance(max_prompt_tokens, bool) or isinstance(max_completion_tokens, bool)
+                    or prompt_bound < 0 or completion_bound < 0):
+                raise ValueError
+            if max_prompt_tokens is not None and prompt_bound != max_prompt_tokens:
+                raise ValueError
+            if max_completion_tokens is not None and completion_bound != max_completion_tokens:
+                raise ValueError
+            explicit_bound: Optional[float] = None
+            if max_cost_usd is not None:
+                if isinstance(max_cost_usd, bool):
+                    raise ValueError
+                explicit_bound = float(max_cost_usd)
+                if not math.isfinite(explicit_bound) or explicit_bound < 0:
+                    raise ValueError
+        except (TypeError, ValueError):
+            with self._lock:
+                snap = self.check_budget(prefs)
+            return {"allowed": False, "reason": "invalid_bound", "reservation_id": None,
+                    "reserved_usd": 0.0, "budget": snap, "message": "预算预留上界无效"}
+
+        with self._lock:
+            snap = self.check_budget(prefs)
+            model_name = str(model or "").strip() or "unknown"
+            price = self.price_for(model_name, price_hints)
+            price_known = _compute_cost(1, 1, price) is not None
+            token_bound: Optional[float] = None
+            if max_prompt_tokens is not None or max_completion_tokens is not None:
+                token_bound = _compute_cost(prompt_bound, completion_bound, price)
+            candidates = [v for v in (token_bound, explicit_bound) if v is not None]
+            bound = round(max(candidates), 10) if candidates else None
+            if bound is None:
+                reason = "unknown_price" if not price_known else "missing_bound"
+                msg = ("该模型单价未知；请先在 configs/model_prices_r885.json 配置价格，"
+                       "或给 reserve_call 传保守的 max_cost_usd 上界") if reason == "unknown_price" else (
+                    "需要 max_prompt_tokens/max_completion_tokens 或 max_cost_usd 才能预留")
+                return {"allowed": False, "reason": reason, "reservation_id": None,
+                        "reserved_usd": 0.0, "budget": snap, "message": msg}
+            if not price_known and bound <= 0:
+                return {"allowed": False, "reason": "unknown_price", "reservation_id": None,
+                        "reserved_usd": 0.0, "budget": snap,
+                        "message": "未知单价必须用正的 max_cost_usd 上界，零上界不能放行"}
+            if not snap["cost_complete"]:
+                return {"allowed": False, "reason": "unknown_price", "reservation_id": None,
+                        "reserved_usd": 0.0, "budget": snap,
+                        "message": "已有调用的单价未知，无法确认剩余预算；拒绝新预留"}
+            available = float(snap.get("available_usd", snap.get("remaining_usd", 0.0)))
+            if snap["exceeded"] or bound > available + 1e-12:
+                return {"allowed": False, "reason": "exceeded", "reservation_id": None,
+                        "reserved_usd": 0.0, "budget": snap,
+                        "message": (f"本次预留 ${bound:.6f} 超过剩余可预留 "
+                                    f"${available:.6f}，不放行")}
+            self._reservation_seq += 1
+            rid = f"resv-{self._execution_id}-{self._reservation_seq}"
+            self._reservations[rid] = {
+                "reservation_id": rid,
+                "execution_id": self._execution_id,
+                "model": model_name,
+                "reserved_usd": bound,
+                "max_prompt_tokens": max_prompt_tokens,
+                "max_completion_tokens": max_completion_tokens,
+                "max_cost_usd": explicit_bound,
+                "price_known": bool(price_known),
+                "created_ts": round(float(self._clock()), 3),
+            }
+            after = self.check_budget(prefs)
+            kind = ("token_limits" if token_bound is not None
+                    and (explicit_bound is None or token_bound >= explicit_bound)
+                    else "max_cost_usd")
+            return {"allowed": True, "reason": "", "reservation_id": rid,
+                    "reserved_usd": bound, "bound_kind": kind, "model": model_name,
+                    "budget": after, "message": ""}
+
+    def settle_reservation(
+        self,
+        reservation_id: str,
+        usage: Any = None,
+        *,
+        model: Optional[str] = None,
+        price_hints: Any = None,
+    ) -> dict[str, Any]:
+        """Convert an in-flight reservation into a recorded usage row.
+
+        ``usage is None`` means the call never produced usage (cancelled/failed):
+        the reservation is released without a ledger row.  A settled call is
+        recorded with the same ``record`` path as before; ``over_reserved_usd``
+        is surfaced (never hidden) if the actual estimate exceeded the bound.
+        """
+        rid = str(reservation_id or "")
+        with self._lock:
+            reservation = self._reservations.get(rid)
+            if reservation is None:
+                return {"settled": False, "released": False,
+                        "reason": "unknown_reservation", "reservation_id": rid}
+            if usage is None:
+                self._reservations.pop(rid, None)
+                return {"settled": False, "released": True,
+                        "reason": "released_without_usage", "reservation_id": rid,
+                        "reserved_usd": reservation["reserved_usd"],
+                        "model": reservation["model"]}
+            self._reservations.pop(rid, None)
+            try:
+                rec = self.record(usage, model or reservation["model"],
+                                  price_hints=price_hints)
+            except Exception:
+                # e.g. malformed usage: keep the reservation so the caller can
+                # still release it explicitly (does not silently lose the hold).
+                self._reservations[rid] = reservation
+                raise
+            actual = rec.get("est_cost_usd")
+            over = (max(0.0, float(actual) - float(reservation["reserved_usd"]))
+                    if isinstance(actual, (int, float)) else 0.0)
+            out = dict(rec)
+            out.update({
+                "settled": True, "released": True, "reservation_id": rid,
+                "reserved_usd": reservation["reserved_usd"],
+                "over_reserved_usd": round(over, 10),
+            })
+            return out
+
+    def release_reservation(self, reservation_id: str) -> dict[str, Any]:
+        """Release an in-flight hold without a ledger row (call failed/cancelled)."""
+        rid = str(reservation_id or "")
+        with self._lock:
+            reservation = self._reservations.pop(rid, None)
+            if reservation is None:
+                return {"released": False, "reservation_id": rid,
+                        "reason": "unknown_reservation"}
+            return {"released": True, "reservation_id": rid,
+                    "reserved_usd": reservation["reserved_usd"],
+                    "model": reservation["model"]}
 
 
 __all__ = [

@@ -35,8 +35,10 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
 try:  # 包内
     from .risk_judge_mainpath import CORE7, judge_risks
+    from .shadow_evidence_store import alert_record_digest
 except ImportError:  # src/ 在 sys.path
     from risk_judge_mainpath import CORE7, judge_risks  # type: ignore[no-redef]
+    from shadow_evidence_store import alert_record_digest  # type: ignore[no-redef]
 
 SCHEMA = "mainpath-wiring-r884-v1"
 AUTO = "auto_candidate"
@@ -217,6 +219,33 @@ def _dedupe(items: Iterable[Any]) -> List[Any]:
     return out
 
 
+def _prefs_human_review_gate(decision: Mapping[str, Any], human_review_enabled: bool) -> Dict[str, Any]:
+    """PREFS-13：human_review gate 单一来源 = preferences_r885.apply_human_review_gate。
+
+    函数内 import（而不是模块顶部别名）保证测试可 monkeypatch 到真实调用；同时
+    兼容 ``src`` 目录直接加入 sys.path 和包内相对导入两种方式。
+    """
+    try:
+        from .preferences_r885 import apply_human_review_gate
+    except ImportError:  # src/ 在 sys.path
+        from preferences_r885 import apply_human_review_gate
+    return apply_human_review_gate(decision, {"human_review_enabled": bool(human_review_enabled)})
+
+
+def _prefs_effective_debounce_frames(
+    base_frames: int, high_risk_immediate: bool, high_risk: bool
+) -> int:
+    """PREFS-13：防抖所需帧数单一来源 = preferences_r885.effective_debounce_frames。"""
+    try:
+        from .preferences_r885 import effective_debounce_frames
+    except ImportError:  # src/ 在 sys.path
+        from preferences_r885 import effective_debounce_frames
+    return int(effective_debounce_frames(
+        {"alert_debounce_frames": int(base_frames), "high_risk_immediate": bool(high_risk_immediate)},
+        high_risk=bool(high_risk),
+    ))
+
+
 def _claim_for(finding: Mapping[str, Any], index: int) -> Dict[str, Any]:
     status = str(finding.get("status") or "").strip().lower()
     auto_gate = bool(
@@ -295,20 +324,25 @@ def judge_and_annotate(
         decision = HUMAN if any(f.get("frame_decision") == HUMAN for f in out) else NONE
         reasons = ["mock_simulated_output_not_confirmable"] if decision == HUMAN else ["no_risk_candidates"]
         human_review_gate = None
-        if decision == HUMAN and not human_review_enabled:
-            # 与 prefs-cost-r885 apply_human_review_gate 对齐：关人审 → record_only（不升级 auto）
-            for f2 in out:
-                if f2.get("frame_decision") == HUMAN:
-                    f2["frame_decision"] = "record_only"
-                    f2["decision"] = "record_only"
-                    f2["record_only"] = True
-                    f2["decision_reasons"] = _dedupe(list(f2.get("decision_reasons") or []) + ["human_review_disabled:record_only"])
-            decision = "record_only"
-            reasons = ["mock_simulated_output_not_confirmable", "human_review_disabled:record_only"]
-            human_review_gate = {"enabled": False, "applied": True, "original_decision": HUMAN,
-                                 "effective_decision": "record_only",
-                                 "rule": "human_review_disabled_human_required_to_record_only",
-                                 "human_review_required": True, "promoted_to_auto_candidate": False}
+        if decision == HUMAN:
+            # PREFS-13：gate 判定与 gate 记录都来自 preferences_r885.apply_human_review_gate，
+            # 这里只按它返回的结果同步各 finding（不再自写 enabled/applied 规则）。
+            gated = _prefs_human_review_gate(
+                {"frame_decision": decision, "decision": decision, "reasons": list(reasons),
+                 "human_review_required": True},
+                human_review_enabled,
+            )
+            human_review_gate = gated.get("human_review_gate")
+            if gated.get("frame_decision") == "record_only":
+                marker = "human_review_disabled:record_only"
+                for f2 in out:
+                    if f2.get("frame_decision") == HUMAN:
+                        f2["frame_decision"] = "record_only"
+                        f2["decision"] = "record_only"
+                        f2["record_only"] = True
+                        f2["decision_reasons"] = _dedupe(list(f2.get("decision_reasons") or []) + [marker])
+                decision = "record_only"
+                reasons = list(gated.get("reasons") or [])
         return {
             "findings": out, "decision": decision, "decision_reasons": reasons,
             "counts": _decision_counts(out),
@@ -431,27 +465,31 @@ def judge_and_annotate(
         reasons = ["no_risk_candidate"] + (["judge:" + str(judge_raw.get("decision") or "none")] if claims or judge_error else [])
     reasons.append("frame_route:" + decision)
 
-    # ---- 人工复核关掉时（prefs human_review_enabled=false）：与 apply_human_review_gate 对齐 ----
-    # human_review_required → record_only（只记录、不入队、不告警、绝不自动升级为 auto_candidate）。
+    # ---- 人工复核 gate：PREFS-13 起调用 preferences_r885.apply_human_review_gate（唯一来源）----
+    # human_review_enabled=false 时 human_review_required → record_only
+    # （只记录、不入队、不告警、绝不自动升级为 auto_candidate）。本文件只负责把
+    # prefs 的帧级结论同步到各 finding / reasons，不再自写 enabled/applied 规则。
     human_review_gate = None
-    if decision == HUMAN and not human_review_enabled:
-        for f2 in out:
-            if f2.get("frame_decision") == HUMAN:
-                f2["frame_decision"] = "record_only"
-                f2["decision"] = "record_only"
-                f2["record_only"] = True
-                f2["needs_human_review"] = False
-                f2["mainpath_human_review"] = True
-                f2["decision_reasons"] = _dedupe(list(f2.get("decision_reasons") or []) + ["human_review_disabled:record_only"])
-        reasons = ["human_review_disabled:record_only"] + [r for r in reasons if r != "frame_route:" + HUMAN] + ["frame_route:record_only"]
-        decision = "record_only"
-        human_review_gate = {"enabled": False, "applied": True, "original_decision": HUMAN,
-                             "effective_decision": "record_only",
-                             "rule": "human_review_disabled_human_required_to_record_only",
-                             "human_review_required": True, "promoted_to_auto_candidate": False}
-    elif decision == HUMAN:
-        human_review_gate = {"enabled": True, "applied": False, "original_decision": HUMAN,
-                             "effective_decision": HUMAN, "rule": "human_review_enabled_unchanged"}
+    if decision == HUMAN:
+        base_reasons = [r for r in reasons if not str(r).startswith("frame_route:")]
+        gated = _prefs_human_review_gate(
+            {"frame_decision": decision, "decision": decision, "reasons": base_reasons,
+             "human_review_required": True},
+            human_review_enabled,
+        )
+        human_review_gate = gated.get("human_review_gate")
+        if gated.get("frame_decision") == "record_only":
+            marker = "human_review_disabled:record_only"
+            for f2 in out:
+                if f2.get("frame_decision") == HUMAN:
+                    f2["frame_decision"] = "record_only"
+                    f2["decision"] = "record_only"
+                    f2["record_only"] = True
+                    f2["needs_human_review"] = False
+                    f2["mainpath_human_review"] = True
+                    f2["decision_reasons"] = _dedupe(list(f2.get("decision_reasons") or []) + [marker])
+            reasons = [marker] + base_reasons + ["frame_route:record_only"]
+            decision = "record_only"
     return {
         "findings": out, "decision": decision, "decision_reasons": _dedupe(reasons),
         "counts": _decision_counts(out),
@@ -465,6 +503,9 @@ def _decision_counts(findings: Sequence[Mapping[str, Any]]) -> Dict[str, int]:
     for f in findings:
         if f.get("risk_type") == ANALYSIS_FAILED:
             counts["analysis_failed"] += 1
+            # r896 P2-PIPE-09：analysis_failed 是独立类别，不是 HUMAN 的又一次计数。
+            # 否则 1 条失败伪 finding 会让 counts 合计 = 2（各 bucket 必须互斥）。
+            continue
         key = str(f.get("frame_decision") or "")
         if key in counts:
             counts[key] += 1
@@ -582,7 +623,9 @@ class AlertDebouncer:
         report = str(report_id or "").strip()
         decision = str(decision or NONE)
         base_frames = max(1, int(debounce_frames if debounce_frames is not None else self.debounce_frames))
-        required = 1 if (high_risk_immediate and high_risk) else base_frames
+        # PREFS-13：所需帧数只由 preferences_r885.effective_debounce_frames 决定；
+        # 这里不再复写 `1 if (high_risk_immediate and high_risk) else base_frames`。
+        required = _prefs_effective_debounce_frames(base_frames, high_risk_immediate, high_risk)
         now_iso = now or _now_iso()
         risk_types = sorted({str(x) for x in (risk_types or []) if str(x).strip()})
         frame_hash = str(content_hash or "").strip()[:128]
@@ -608,6 +651,7 @@ class AlertDebouncer:
                     "alert_triggered_this_frame": False,
                     "alert_candidate_after_debounce": prev_active,
                     "alert_status": "pending_human_confirmation" if prev_active else None,
+                    "record_digest": str(cam.get("active_alert_digest") or "") if prev_active else "",
                     "state": "alert_candidate" if prev_active else ("accumulating" if prev_streak else "reset"),
                     "high_risk_immediate": bool(high_risk_immediate), "shadow_only": True,
                     "idempotent": idempotent, "counted": False, "duplicate_frame": duplicate,
@@ -643,6 +687,7 @@ class AlertDebouncer:
             alert_active = bool(decision == AUTO and streak >= required)
             triggered = bool(alert_active and not prev_active)
             alert_id = cam.get("active_alert_id") if alert_active else None
+            alert_digest = ""
             if triggered:
                 alert_id = "ALERT-" + hashlib.sha1(f"{camera}|{report}|{now_iso}".encode("utf-8")).hexdigest()[:12]
                 record = {
@@ -663,13 +708,19 @@ class AlertDebouncer:
                     "content_hash": frame_hash,
                     "note": "r884 防抖告警候选：待人工确认，不自动确认；仅用户开启 notify_enabled 后异步发送摘要 webhook。",
                 }
+                # EA-08: the ledger run record stores this digest; later alert row edits
+                # no longer verify against the immutable run evidence.
+                alert_digest = alert_record_digest(record)
                 self.base_dir.mkdir(parents=True, exist_ok=True)
                 with self.alerts_path.open("a", encoding="utf-8", newline="\n") as fh:
                     fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+            elif alert_active:
+                alert_digest = str(cam.get("active_alert_digest") or "")
             if not alert_active:
                 alert_id = None
             cam.update({
                 "streak": streak, "alert_active": alert_active, "active_alert_id": alert_id,
+                "active_alert_digest": alert_digest if alert_active else None,
                 "last_report_id": report or cam.get("last_report_id") or "",
                 "last_decision": decision, "last_ts": now_iso,
                 "high_risk_immediate": bool(high_risk_immediate),
@@ -690,6 +741,7 @@ class AlertDebouncer:
             "alert_candidate_after_debounce": alert_active,
             "alert_id": alert_id,
             "alert_status": "pending_human_confirmation" if alert_active else None,
+            "record_digest": alert_digest if alert_active else "",
             "state": "alert_candidate" if alert_active else ("accumulating" if streak else "reset"),
             "high_risk_immediate": bool(high_risk_immediate), "shadow_only": True,
             "idempotent": False, "counted": bool(decision == AUTO), "duplicate_frame": False,
@@ -1163,6 +1215,9 @@ def build_run_record(payload: Mapping[str, Any], report_id: str, routing: Option
             "alert_active": bool(alert.get("alert_active")),
             "alert_triggered": bool(alert.get("alert_triggered")),
             "alert_id": alert.get("alert_id"),
+            "camera_id": alert.get("camera_id"),
+            "risk_types": alert.get("risk_types"),
+            "record_digest": alert.get("record_digest"),
             "consecutive_auto_frames": alert.get("consecutive_auto_frames"),
             "required_frames": alert.get("required_frames"),
             "notification": alert.get("notification"),
