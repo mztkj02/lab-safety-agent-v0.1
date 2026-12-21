@@ -64,6 +64,7 @@ import model_gateway  # noqa: E402
 import bbox_fusion  # noqa: E402
 import prompt_templates  # noqa: E402
 import mainpath_wiring_r884 as mainpath_wiring  # noqa: E402
+import cost_tracker_r885  # noqa: E402
 
 ALLOWED_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
 
@@ -97,6 +98,11 @@ _EXTRA_ERROR_HINTS: Dict[str, Dict[str, str]] = {
         "label": "系统内部出错",
         "reason": "分析流程里出现了未预期的异常，这次没有产出结果。",
         "action": "先重试一次；反复失败请把这一条截图发给维护者（详细堆栈只在日志里）。",
+    },
+    "budget_exhausted": {
+        "label": "单次花费预算已停",
+        "reason": "本次估算花费已达「单次花费上限」，或模型单价未知无法确认预算；已停止继续调用模型。",
+        "action": "到「偏好设置」提高单次花费上限（或减少评测张数/换已知单价的模型）后再试；未知单价请先配置 model_prices_r885.json。",
     },
 }
 
@@ -1499,13 +1505,27 @@ def create_app(project_root: Path | None = None) -> Flask:
     review_loop = HumanReviewLoop(event_store, project_root=project_root)
     app.config["EVENT_DB"] = str(event_store.path)
     app.config["REVIEW_LOOP"] = review_loop
-    app.config["PIPELINE_POOL"] = PipelinePool(
+    _ct01_pool = PipelinePool(
         max_size=int(os.getenv("SAFETY_PIPELINE_MAX_SIZE", "4")),
         global_limit=int(os.getenv("SAFETY_PIPELINE_GLOBAL_LIMIT", "2")),
         project_limit=int(os.getenv("SAFETY_PIPELINE_PROJECT_LIMIT", "1")),
         acquire_timeout=float(os.getenv("SAFETY_PIPELINE_ACQUIRE_TIMEOUT", "5")),
         factory=lambda *args, **kwargs: SafetyAnalysisPipeline(*args, **kwargs),
     )
+    # r896 CT-01：pipeline 的 llm 在真正发请求前要经过预算门（用线程局部 run 识别本次 analyze）。
+    # 放在池的 factory 上而不是 runtime.py：validate 阶段拿到的每个 pipeline 都装一次 wrapper。
+    _ct01_base_factory = _ct01_pool._factory
+
+    def _ct01_pool_factory(*args, **kwargs):
+        _pipe = _ct01_base_factory(*args, **kwargs)
+        try:
+            _ct01_install_budget_llm(getattr(_pipe, "llm", None))
+        except Exception:  # noqa: BLE001 - 守卫装不上不能弄坏正常分析（分析入口另有 preflight）
+            logger.warning("ct01 budget guard install failed")
+        return _pipe
+
+    _ct01_pool._factory = _ct01_pool_factory
+    app.config["PIPELINE_POOL"] = _ct01_pool
 
     current_strategy = project_root / "configs" / "strategy_current.json"
     llm_config_path = project_root / "configs" / "llm_config.json"
@@ -3646,11 +3666,37 @@ def create_app(project_root: Path | None = None) -> Flask:
         saved = upload_dir / saved_name
         upload.save(saved)
 
+        # r896 CT-01：真实模型 analyze 是新一轮 per-execution 预算桶；在调任何模型前
+        # 先 start_execution + check_budget（budget=0 时这里就带 budget_exhausted 拒绝）。
+        _ct01_run = None
+        if not force_mock:
+            try:
+                _ct01_tracker = _r892_new_tracker()
+                _ct01_execution_id = _ct01_tracker.start_execution()
+                _r892_mark_latest_tracker(_ct01_tracker)
+            except Exception as err:  # noqa: BLE001 - 预算初始化失败按保守策略停
+                logger.exception("ct01 budget tracker init failed")
+                return jsonify(error_payload(
+                    "budget_exhausted",
+                    f"预算检查初始化失败（{type(err).__name__}），已按保守策略停止，未调用模型。",
+                    detail="budget_check_error",
+                )), 402
+            _ct01_pre = _ct01_gate(_ct01_tracker)
+            if not _ct01_pre["allowed"]:
+                return jsonify(error_payload(
+                    "budget_exhausted", _ct01_pre["message"],
+                    detail=str(_ct01_pre.get("reason") or ""),
+                )), 402
+            _ct01_run = {"tracker": _ct01_tracker, "execution_id": _ct01_execution_id,
+                         "records": [], "usage_seen": 0, "blocked": None}
+
         # 目录名带时间戳（避免同图多次上传互相覆盖），但 report 里的 sample_id
         # 必须是（归一后的）原始文件名 stem —— 否则和标注 CSV 对不上，/api/compare 会把
         # 每个样本都算成"没有预测"，界面上显示 100% 漏报。
         out_dir = sessions_dir / f"{stamp}_{sample_id}"
 
+        if _ct01_run is not None:
+            _CT01_BUDGET_LOCAL.run = _ct01_run
         try:
             report = app.config["PIPELINE_POOL"].analyze(
                 saved,
@@ -3663,6 +3709,11 @@ def create_app(project_root: Path | None = None) -> Flask:
                 sensor_events=sensor_events,
                 timestamp=observed_at,
             )
+        except cost_tracker_r885.BudgetExhausted as err:
+            _resp = error_payload("budget_exhausted", str(err), detail="budget_exhausted")
+            if _ct01_run is not None and _ct01_run.get("blocked"):
+                _resp["budget"] = _ct01_run["blocked"].get("budget")
+            return jsonify(_resp), 402
         except (PoolTimeoutError, PoolCapacityError, PoolClosedError) as err:
             logger.warning("analyze rejected by pool: %s", err)
             return jsonify(error_payload("busy", str(err), detail="")), 503
@@ -3676,6 +3727,9 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "分析失败：内部错误，已记入本地日志",
                 detail="",
             )), 500
+        finally:
+            if _ct01_run is not None:
+                _CT01_BUDGET_LOCAL.run = None
 
         payload = report.to_dict()
         if safe_name != saved_name:
@@ -3780,13 +3834,29 @@ def create_app(project_root: Path | None = None) -> Flask:
             payload["wiring_error"] = _wiring_err
         # ---- r893：在线 usage → 花费台账（拿不到 usage 时 est_cost_usd=null，不编 0）----
         try:
-            _r893_attach_online_cost(payload)
+            _r893_attach_online_cost(payload, _ct01_run)
         except Exception as err:  # noqa: BLE001 - 记账失败不影响分析结果
             logger.exception("online cost attach failed")
             payload["est_cost_usd"] = None
             payload["usage"] = None
             payload["cost"] = {"recorded": False, "error": f"{type(err).__name__}"[:120],
                                "note": "在线花费记账失败（不影响分析结果）；以 provider 账单为准。"}
+        if _ct01_run is not None and _ct01_run.get("blocked"):
+            _ct01_blk = _ct01_run["blocked"]
+            _ct01_msg = str(_ct01_blk.get("message") or "预算已到上限，停止继续调用模型")
+            payload["budget_exhausted"] = True
+            payload["budget_warning"] = _ct01_msg
+            payload["budget"] = _ct01_blk.get("budget") or {}
+            # 预算停下 = 分析不完整，绝不能当作“未发现风险”；沿用现有 analysis_failed 通道。
+            payload["analysis_failed"] = True
+            if not isinstance(payload.get("summary"), dict):
+                payload["summary"] = {}
+            payload["summary"]["analysis_failed"] = True
+            _ct01_errs = payload.setdefault("analysis_errors", [])
+            if isinstance(_ct01_errs, list):
+                _ct01_line = "budget_exhausted: " + _ct01_msg
+                if _ct01_line not in _ct01_errs:
+                    _ct01_errs.append(_ct01_line)
         _hr_enabled = bool((payload.get("mainpath") or {}).get("human_review_enabled", True))
         # r864: unify the 「待复核」 number.  The result card used to read
         # summary.needs_human_review (explicit flag: 1) while the duty overview
@@ -4604,8 +4674,150 @@ def create_app(project_root: Path | None = None) -> Flask:
             for key in finished[: max(0, len(jobs) - _R892_MAX_JOBS)]:
                 jobs.pop(key, None)
 
+    # ---------------------------------------------------------------- r896 CT-01：单次花费预算门
+    _CT01_BUDGET_LOCAL = threading.local()
+
+    def _ct01_prefs() -> Dict[str, Any]:
+        """与设置页 / /api/cost/summary 读同一份 preferences。"""
+        try:
+            import preferences_r885 as prefs_mod
+            prefs, _warnings = prefs_mod.load_with_warnings(path=_r892_prefs_path)
+            return prefs if isinstance(prefs, dict) else {}
+        except Exception:  # noqa: BLE001 - 读不到偏好时 check_budget 用默认值
+            return {}
+
+    def _ct01_gate(tracker) -> Dict[str, Any]:
+        """调用 CostTracker.check_budget，把 exceeded / 未知单价统一成 allowed+可读原因。"""
+        try:
+            budget = tracker.check_budget(_ct01_prefs())
+        except Exception as err:  # noqa: BLE001 - 预算判断本身失败就保守停
+            return {"allowed": False, "reason": "budget_check_error",
+                    "message": f"预算检查失败（{type(err).__name__}），已按保守策略停止调用模型。",
+                    "budget": {}}
+        allowed = bool(budget.get(
+            "can_proceed",
+            (not budget.get("exceeded")) and int(budget.get("unknown_cost_calls") or 0) == 0,
+        ))
+        if allowed:
+            return {"allowed": True, "reason": "", "message": "", "budget": budget}
+        if budget.get("exceeded"):
+            reason = "exceeded"
+            msg = str(budget.get("message") or "本次估算花费已达单次花费上限")
+            msg += "。已停止继续调用模型；请提高单次花费上限，或开始新一轮执行后再试。"
+        else:
+            reason = "unknown_price"
+            n_unknown = int(budget.get("unknown_cost_calls") or 0)
+            msg = (f"本次有 {n_unknown} 次调用的单价未知，无法确认是否超出单次花费上限；"
+                   "按保守策略已停止继续调用模型。请先在 configs/model_prices_r885.json 配置该模型单价。")
+        return {"allowed": False, "reason": reason, "message": msg, "budget": budget}
+
+    def _ct01_record_from_llm_usage(run: Dict[str, Any], llm: Any) -> None:
+        """把 llm.usage_log 的新条目立刻记入本轮的独立 tracker（供下一次请求前 check_budget）。"""
+        log = getattr(llm, "usage_log", None)
+        if not isinstance(log, list):
+            return
+        seen = int(run.get("usage_seen") or 0)
+        if seen > len(log):
+            seen = 0
+        new_entries = [entry for entry in log[seen:] if isinstance(entry, dict)]
+        run["usage_seen"] = len(log)
+        tracker = run.get("tracker")
+        if tracker is None:
+            return
+        for entry in new_entries:
+            usage = {"prompt_tokens": int(entry.get("prompt_tokens") or 0),
+                     "completion_tokens": int(entry.get("completion_tokens") or 0)}
+            model = str(entry.get("model") or "unknown")
+            try:
+                rec = tracker.record(usage, model)
+            except Exception as err:  # noqa: BLE001 - 下一轮 gate 仍会按已记金额判断
+                logger.warning("ct01 budget usage record failed: %s", type(err).__name__)
+                continue
+            run.setdefault("records", []).append({
+                "model": model, "task": entry.get("task"),
+                "prompt_tokens": rec.get("prompt_tokens"),
+                "completion_tokens": rec.get("completion_tokens"),
+                "est_cost_usd": rec.get("est_cost_usd"),
+                "price_known": rec.get("price_known"),
+                "ledger_written": rec.get("ledger_written"),
+            })
+
+    def _ct01_install_budget_llm(llm: Any) -> Any:
+        """在 pipeline 的 LLM 实例上包一层：每个顶层请求前 gate，成功后立刻记 usage。
+
+        只包 analyze_images / analyze_image / complete_json；depth 保证 analyze_image 内部
+        再调 analyze_images 时不会重复 gate / 重复记账。mock 不拦截（它不发模型请求、不花钱）。
+        """
+        if llm is None or getattr(llm, "_ct01_budget_llm", False):
+            return llm
+        if str(getattr(llm, "mode", "") or "").strip().lower() == "mock":
+            return llm
+        for method_name in ("analyze_images", "analyze_image", "complete_json"):
+            original = getattr(llm, method_name, None)
+            if not callable(original):
+                continue
+
+            def _make_guarded(original_callable):
+                def _budget_guarded(*args, **kwargs):
+                    run = getattr(_CT01_BUDGET_LOCAL, "run", None)
+                    if run is None or int(getattr(_CT01_BUDGET_LOCAL, "depth", 0) or 0) > 0:
+                        return original_callable(*args, **kwargs)
+                    gate = _ct01_gate(run["tracker"])
+                    if not gate["allowed"]:
+                        run["blocked"] = gate
+                        raise cost_tracker_r885.BudgetExhausted(gate["message"])
+                    _CT01_BUDGET_LOCAL.depth = 1
+                    try:
+                        return original_callable(*args, **kwargs)
+                    finally:
+                        _CT01_BUDGET_LOCAL.depth = 0
+                        _ct01_record_from_llm_usage(run, llm)
+                return _budget_guarded
+
+            try:
+                setattr(llm, method_name, _make_guarded(original))
+            except Exception:  # noqa: BLE001 - 个别 LLM 对象不可写时退回 preflight/请求后检查
+                logger.warning("ct01 budget guard could not wrap %s", method_name)
+        try:
+            llm._ct01_budget_llm = True
+        except Exception:  # noqa: BLE001
+            pass
+        return llm
+
+    def _ct01_make_benchmark_guard(tracker, state: Dict[str, Any]):
+        def _guard():
+            gate = _ct01_gate(tracker)
+            if gate["allowed"]:
+                return None
+            state["blocked"] = gate
+            return gate["message"]
+        return _guard
+
+    def _ct01_wrap_benchmark_call(call, tracker, model: str, state: Dict[str, Any]):
+        """每个 benchmark 模型请求前 gate；返回 usage 后立刻入本轮 tracker。"""
+        def _wrapped(image_path: str, prompt: str) -> Dict[str, Any]:
+            gate = _ct01_gate(tracker)
+            if not gate["allowed"]:
+                state["blocked"] = gate
+                raise cost_tracker_r885.BudgetExhausted(gate["message"])
+            resp = call(image_path, prompt)
+            usage = resp.get("usage") if isinstance(resp, dict) else None
+            if isinstance(usage, dict) and usage:
+                try:
+                    rec = tracker.record({
+                        "prompt_tokens": int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0),
+                        "completion_tokens": int(usage.get("completion_tokens") or usage.get("output_tokens") or 0),
+                    }, model)
+                    state["recorded"] = int(state.get("recorded") or 0) + 1
+                    state.setdefault("records", []).append(rec)
+                except Exception as err:  # noqa: BLE001 - 下一轮 gate 仍会保守判断
+                    logger.warning("ct01 benchmark usage record failed: %s", type(err).__name__)
+            return resp
+        _wrapped.model = model  # type: ignore[attr-defined]
+        return _wrapped
+
     # ---------------------------------------------------------------- r893：在线花费 / 评测按 profile+用途
-    def _r893_attach_online_cost(payload: Dict[str, Any]) -> None:
+    def _r893_attach_online_cost(payload: Dict[str, Any], budget_run: Optional[Dict[str, Any]] = None) -> None:
         """把本次 analyze 调度层拿到的 token usage 记入 cost_tracker 台账，并在响应里写明 est. 花费。
 
         数据来源：``report.config.dispatch``（DispatcherLLM.routing_summary）的 ``usage_log`` /
@@ -4632,14 +4844,23 @@ def create_app(project_root: Path | None = None) -> Flask:
                          "est_cost_usd=null 不是 0。"),
             }
             return
-        tracker = _r892_new_tracker()
-        try:
-            execution_id = tracker.start_execution()  # 一次 analyze = 一次执行（「本次」花费）
-            _r892_mark_latest_tracker(tracker)
-        except Exception:  # noqa: BLE001
-            execution_id = None
         records: List[Dict[str, Any]] = []
-        for entry in entries:
+        if budget_run is not None and budget_run.get("tracker") is not None:
+            # r896 CT-01：analyze 开始时就建了独立 tracker 并在每次模型请求后立刻记账；
+            # 这里绝不能再次 start_execution（会清掉预算桶）或重复记同一笔 usage。
+            tracker = budget_run["tracker"]
+            execution_id = budget_run.get("execution_id")
+            records = [dict(r) for r in (budget_run.get("records") or []) if isinstance(r, dict)]
+        else:
+            tracker = _r892_new_tracker()
+            try:
+                execution_id = tracker.start_execution()  # 一次 analyze = 一次执行（「本次」花费）
+                _r892_mark_latest_tracker(tracker)
+            except Exception:  # noqa: BLE001
+                execution_id = None
+        # 已由请求前 wrapper 记过的 records 不再记；剩余的（例如测试用假 pool 直接回放 usage_log）补记。
+        # 正常真实路径 len(records) == len(entries)，这里循环为空。
+        for entry in entries[len(records):]:
             usage = {
                 "prompt_tokens": int(entry.get("prompt_tokens") or 0),
                 "completion_tokens": int(entry.get("completion_tokens") or 0),
@@ -4979,6 +5200,180 @@ def create_app(project_root: Path | None = None) -> Flask:
             pass
         return jsonify({"ok": True, "prefs": prefs})
 
+    # ---------------------------------------------------------------- r896 FB-09 反馈调优后端
+    _R896_TUNING_SECRET_KEY_RE = re.compile(
+        r"(api[_-]?key|authorization|secret|password|credential|access[_-]?token|refresh[_-]?token|bearer)",
+        re.I,
+    )
+
+    def _r896_tuning_error(message: str, code: str = "invalid_feedback_tuning_request",
+                           status: int = 400, **extra: Any):
+        payload = {"ok": False, "error": message, "error_code": code}
+        payload.update(extra)
+        return jsonify(payload), status
+
+    def _r896_tuning_options(raw: Any, *, from_query: bool) -> Dict[str, int]:
+        """Validate optional min_n/max_n (JSON: int only; query: ASCII digits)."""
+        import feedback_tuning_r891 as ft
+
+        defaults = {"min_n": int(ft.MIN_N), "max_n": 6}
+        if not hasattr(raw, "get"):
+            raw = {}
+        if not from_query:
+            unknown = sorted(str(k) for k in raw if k not in ("min_n", "max_n"))
+            if unknown:
+                raise ValueError("只接受 min_n / max_n；收到未知字段：" + "、".join(unknown[:5]))
+        out: Dict[str, int] = {}
+        for key, lo, hi in (("min_n", 1, 10000), ("max_n", 0, 100)):
+            value = raw.get(key)
+            if value is None:
+                out[key] = defaults[key]
+                continue
+            if from_query:
+                text = str(value).strip()
+                if not re.fullmatch(r"\d{1,6}", text):
+                    raise ValueError(f"{key} 必须是非负整数")
+                parsed = int(text)
+            else:
+                if isinstance(value, bool) or not isinstance(value, int):
+                    raise ValueError(f"{key} 必须是整数")
+                parsed = value
+            if parsed < lo or parsed > hi:
+                raise ValueError(f"{key} 必须在 {lo}..{hi} 之间")
+            out[key] = parsed
+        return out
+
+    def _r896_tuning_prefs() -> Dict[str, Any]:
+        import preferences_r885 as prefs_mod
+
+        try:
+            prefs_doc, _warnings = prefs_mod.load_with_warnings(path=_r892_prefs_path)
+        except Exception:  # noqa: BLE001 - fail closed as disabled, never 500 on bad prefs
+            prefs_doc = {}
+        return prefs_doc if isinstance(prefs_doc, dict) else {}
+
+    def _r896_tuning_sanitize(value: Any, root: Any) -> Any:
+        """Drop secret-named fields and make the local project path relative-free."""
+        if isinstance(value, dict):
+            return {
+                str(k): _r896_tuning_sanitize(v, root)
+                for k, v in value.items()
+                if not _R896_TUNING_SECRET_KEY_RE.search(str(k))
+            }
+        if isinstance(value, (list, tuple)):
+            return [_r896_tuning_sanitize(v, root) for v in value]
+        if isinstance(value, str):
+            try:
+                for needle in {str(root), str(Path(root).resolve())}:
+                    if needle and needle not in (".", ".."):
+                        value = value.replace(needle, ".")
+            except Exception:  # noqa: BLE001
+                pass
+        return value
+
+    @app.get("/api/feedback-tuning/preview")
+    def api_feedback_tuning_preview():
+        """Read-only local preview: opt-in -> stats/exemplars/advice; never calls a model."""
+        import feedback_tuning_r891 as ft
+
+        try:
+            options = _r896_tuning_options(request.args, from_query=True)
+        except ValueError as exc:
+            return _r896_tuning_error(str(exc))
+        prefs_doc = _r896_tuning_prefs()
+        try:
+            result = ft.run_tuning(
+                project_root, prefs=prefs_doc, llm_call=None,
+                min_n=options["min_n"], max_n=options["max_n"], write=False,
+            )
+        except Exception as err:  # noqa: BLE001
+            logger.exception("feedback tuning preview failed")
+            return _r896_tuning_error(
+                f"读取反馈调优预览失败：{type(err).__name__}",
+                "feedback_tuning_preview_failed", 500,
+            )
+        if result.get("enabled"):
+            result["ai"] = {"skipped": True, "reason": "preview_only"}
+            result["warnings"] = [
+                w for w in (result.get("warnings") or [])
+                if "未接入统筹调度AI" not in str(w)
+            ]
+        else:
+            result.setdefault("stats", {})
+            result.setdefault("exemplars", {"positive": [], "negative": []})
+            result.setdefault("exemplar_block", "")
+            result.setdefault("prompt_with_exemplars", "")
+            result.setdefault("prompt_source", "")
+            result.setdefault("n_feedback", 0)
+            result.setdefault("local_only", True)
+            result.setdefault("applied", False)
+        result["preview_only"] = True
+        result["draft_endpoint"] = "/api/feedback-tuning/draft"
+        return jsonify({"ok": True, **_r896_tuning_sanitize(result, project_root)})
+
+    @app.post("/api/feedback-tuning/draft")
+    def api_feedback_tuning_draft():
+        """Opt-in + configured provider -> validated pending draft. Never applies/writes anything."""
+        import feedback_tuning_r891 as ft
+
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return _r896_tuning_error("请求体必须是 JSON 对象")
+        try:
+            options = _r896_tuning_options(body, from_query=False)
+        except ValueError as exc:
+            return _r896_tuning_error(str(exc))
+
+        prefs_doc = _r896_tuning_prefs()
+        info = ft.optin_info(prefs_doc)
+        if not info.get("effective"):
+            return _r896_tuning_error(
+                "反馈调优未开启：只有显式设置 feedback_tuning_optin=true 才能生成 AI 草案。",
+                "feedback_tuning_not_enabled", 403, enabled=False, optin=info,
+            )
+        try:
+            settings = _llm_settings()
+        except Exception:  # noqa: BLE001
+            logger.exception("feedback tuning provider settings failed")
+            return _r896_tuning_error(
+                "读取统筹调度 AI 配置失败，未调用模型、未生成草案。",
+                "feedback_tuning_provider_unavailable", 400, enabled=True,
+            )
+        if not str(settings.get("api_key") or "").strip():
+            return _r896_tuning_error(
+                "未配置可用的统筹调度 AI（缺少 API Key），未调用模型、未生成草案。",
+                "feedback_tuning_provider_unavailable", 400, enabled=True,
+            )
+        try:
+            from llm import build_vision_llm  # noqa: PLC0415
+
+            client = build_vision_llm(settings)
+        except Exception as err:  # noqa: BLE001
+            logger.exception("feedback tuning provider build failed")
+            return _r896_tuning_error(
+                f"构造统筹调度 AI 失败：{type(err).__name__}，未调用模型。",
+                "feedback_tuning_provider_unavailable", 400, enabled=True,
+            )
+
+        def llm_call(system_prompt: str, user_prompt: str) -> Any:
+            return client.complete_json(system_prompt, user_prompt)
+
+        try:
+            result = ft.run_tuning(
+                project_root, prefs=prefs_doc, llm_call=llm_call,
+                min_n=options["min_n"], max_n=options["max_n"], write=False,
+            )
+        except Exception as err:  # noqa: BLE001
+            logger.exception("feedback tuning draft failed")
+            return _r896_tuning_error(
+                f"生成反馈调优草案失败：{type(err).__name__}",
+                "feedback_tuning_draft_failed", 500,
+            )
+        result["applied"] = False
+        result["pending_confirmation"] = True
+        result["preview_only"] = False
+        return jsonify({"ok": True, **_r896_tuning_sanitize(result, project_root)})
+
     @app.get("/api/cost/summary")
     def api_cost_summary():
         import preferences_r885 as prefs_mod
@@ -5187,6 +5582,45 @@ def create_app(project_root: Path | None = None) -> Flask:
             except ValueError as exc:
                 return jsonify({"ok": False, "error": str(exc)}), 400
 
+        # r896 CT-01：本次评测独占 per-execution 花费桶；在起线程/调模型前先做预算门。
+        tracker = _r892_new_tracker()
+        _ct01_budget_state: Dict[str, Any] = {"recorded": 0, "blocked": None, "records": []}
+        _ct01_bench_guard = None
+        if not mock_flag:
+            try:
+                tracker.start_execution()
+                _r892_mark_latest_tracker(tracker)
+            except Exception as err:  # noqa: BLE001 - 预算初始化失败按保守策略停
+                logger.exception("ct01 benchmark budget tracker init failed")
+                return jsonify(error_payload(
+                    "budget_exhausted",
+                    f"预算检查初始化失败（{type(err).__name__}），已按保守策略停止，未调用模型。",
+                    detail="budget_check_error",
+                )), 402
+            _ct01_pre = _ct01_gate(tracker)
+            if not _ct01_pre["allowed"]:
+                return jsonify(error_payload(
+                    "budget_exhausted", _ct01_pre["message"],
+                    detail=str(_ct01_pre.get("reason") or ""),
+                )), 402
+            # plan 阶段：明显超过单次上限的评测在起线程前就拒掉（不花一分钱）。
+            try:
+                _pre_est = mb.estimate_cost(n_images=n, model=model, workers=workers)
+                _pre_budget = (_ct01_pre.get("budget") or {}).get("budget_usd")
+                _pre_mid = ((_pre_est or {}).get("cost") or {}).get("usd_mid")
+                if (_pre_mid is not None and _pre_budget is not None
+                        and float(_pre_mid) > float(_pre_budget)):
+                    return jsonify(error_payload(
+                        "budget_exhausted",
+                        f"预估本轮约 ${float(_pre_mid):.6f}，超过单次花费上限 ${float(_pre_budget):.6f}；"
+                        "未调用模型。请调小 n / 换更便宜的模型，或提高单次花费上限。",
+                        detail="budget_plan_precheck",
+                    )), 402
+            except Exception:  # noqa: BLE001 - 估算失败不阻挡（请求前每步 gate 仍会拦）
+                logger.debug("ct01 benchmark plan precheck estimate failed", exc_info=True)
+            _ct01_bench_guard = _ct01_make_benchmark_guard(tracker, _ct01_budget_state)
+            call = _ct01_wrap_benchmark_call(call, tracker, model, _ct01_budget_state)
+
         job_id = uuid.uuid4().hex[:12]
         job: Dict[str, Any] = {
             "job_id": job_id, "dataset": dataset, "status": "running", "done": 0, "total": n,
@@ -5198,13 +5632,6 @@ def create_app(project_root: Path | None = None) -> Flask:
         with _R892_LOCK:
             _R892_BENCH_JOBS[job_id] = job
         _r892_prune(_R892_BENCH_JOBS)
-        tracker = _r892_new_tracker()
-        try:
-            if not mock_flag:
-                tracker.start_execution()  # 本次评测独占一个 execution bucket
-                _r892_mark_latest_tracker(tracker)  # 「本次花费」= 最近一次真实计量
-        except Exception:  # noqa: BLE001
-            pass
 
         def _progress(done: int, total: int, _item: Any = None) -> None:
             with _R892_LOCK:
@@ -5221,6 +5648,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                     result = mb.run_model_benchmark(
                         call, n_images=n, workers=workers, on_progress=_progress,
                         model_name=model, keep_items=False, root=bench_root,
+                        budget_guard=_ct01_bench_guard,
                     )
                 else:
                     doc = rb.load_benchmark(root=bench_root)
@@ -5228,6 +5656,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                     result = rb.run_risk_benchmark(
                         call, items=items, workers=workers, model_name=model,
                         on_progress=_progress, keep_items=True, root=bench_root,
+                        budget_guard=_ct01_bench_guard,
                     )
                     lats = [float(it["latency_s"]) for it in (result.get("items") or [])
                             if isinstance(it, dict) and it.get("latency_s") is not None]
@@ -5252,6 +5681,12 @@ def create_app(project_root: Path | None = None) -> Flask:
                 result["finished_at"] = _r892_now()
                 result["saved_at"] = _r892_now()
                 result["wall_s_total"] = round(time.perf_counter() - started, 2)
+                if _ct01_budget_state.get("blocked") or result.get("budget_exhausted"):
+                    result["budget_exhausted"] = True
+                    _ct01_msg = str((_ct01_budget_state.get("blocked") or {}).get("message")
+                                    or result.get("budget_exhausted_message") or "")
+                    if _ct01_msg:
+                        result["budget_exhausted_message"] = _ct01_msg
                 out_dir = project_root / "reports" / "benchmark_r892"
                 out_dir.mkdir(parents=True, exist_ok=True)
                 result_path = out_dir / f"{job_id}_{dataset}.json"
@@ -5260,17 +5695,22 @@ def create_app(project_root: Path | None = None) -> Flask:
                 cost_recorded = False
                 if not mock_flag:
                     try:
-                        tokens = result.get("tokens") or {}
-                        tk_in = int(tokens.get("prompt_tokens") or 0)
-                        tk_out = int(tokens.get("completion_tokens") or 0)
-                        if tk_in + tk_out <= 0:
-                            est_tokens = (result.get("cost_estimate") or {}).get("tokens") or {}
-                            rng = est_tokens.get("out_total_range") or [0, 0]
-                            tk_in = int(est_tokens.get("in_total") or 0)
-                            tk_out = int((int(rng[0]) + int(rng[1])) / 2) if len(rng) == 2 else 0
-                        if tk_in + tk_out > 0:
-                            tracker.record({"prompt_tokens": tk_in, "completion_tokens": tk_out}, model)
+                        if int(_ct01_budget_state.get("recorded") or 0) > 0:
+                            # r896 CT-01：每张成功请求的 usage 已在 wrapper 里立刻入 tracker；
+                            # 再按总量 record 一次会双倍计费，这里只确认“已记过”。
                             cost_recorded = True
+                        else:
+                            tokens = result.get("tokens") or {}
+                            tk_in = int(tokens.get("prompt_tokens") or 0)
+                            tk_out = int(tokens.get("completion_tokens") or 0)
+                            if tk_in + tk_out <= 0:
+                                est_tokens = (result.get("cost_estimate") or {}).get("tokens") or {}
+                                rng = est_tokens.get("out_total_range") or [0, 0]
+                                tk_in = int(est_tokens.get("in_total") or 0)
+                                tk_out = int((int(rng[0]) + int(rng[1])) / 2) if len(rng) == 2 else 0
+                            if tk_in + tk_out > 0:
+                                tracker.record({"prompt_tokens": tk_in, "completion_tokens": tk_out}, model)
+                                cost_recorded = True
                     except Exception:  # noqa: BLE001 - 记账失败不影响评测结果
                         logger.exception("benchmark cost record failed")
                 # 本地评测历史索引（只追加一行摘要；完整结果在上面 result_path 的 JSON 里）
@@ -5297,7 +5737,9 @@ def create_app(project_root: Path | None = None) -> Flask:
                     if cur is not None:
                         cur.update({"status": "done", "done": n, "total": n, "result": result,
                                     "result_path": str(result_path), "finished_at": _r892_now(),
-                                    "cost_recorded": cost_recorded})
+                                    "cost_recorded": cost_recorded,
+                                    "budget_exhausted": bool(result.get("budget_exhausted")),
+                                    "budget_exhausted_message": result.get("budget_exhausted_message", "")})
             except Exception as err:  # noqa: BLE001
                 logger.exception("benchmark run failed")
                 with _R892_LOCK:

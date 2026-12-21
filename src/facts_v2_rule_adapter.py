@@ -8,6 +8,10 @@
 Fail-closed 纪律：
 - guard 非 ok（截断/空/解析失败）→ 不产 patch、不重入；
 - evidence_missing / unsupported_properties 的对象一律排除并留原因，不送规则；
+- 只对 SUPPORTED_RISK_TYPES 中「B1e compact 真有对应字段」的 risk_type 运行规则。
+  ppe_missing / flammable_near_heat / packaging_damage / container_bulging（及未知
+  risk_type）所需事实不在 compact schema 中：直接 outcome='adapter_unsupported_risk_type'
+  + unsupported_reason，不产 patch、不调 evaluator，不拿 no_rule_candidate 冒充规则结论；
 - 只映射规则已有词汇表中的字段；来源固定标 "second_opinion_vlm"，不伪装
   label_precheck/structured_fact 等 TRUSTED 来源，不编造 identity/hazard/active；
 - label_check_complete 恒为 False（通用第二意见无法证明所有可见面已查且 OCR 已执行）；
@@ -65,11 +69,37 @@ LABEL_STATUS = {
     "back_or_occluded": "back_facing",
 }
 _LABEL_CUE_FIELDS = ("evidence", "observation", "name", "label_text")
+
+#: risk_type whose required rule facts can actually be mapped from the B1e compact guard.
+#: ppe_missing / flammable_near_heat / packaging_damage / container_bulging are deliberately
+#: absent: compact facts has no ppe_checks / package_checks / container_checks and no
+#: active/identity/hazard_class/distance fields, so mapping them would mean inventing facts.
+SUPPORTED_RISK_TYPES = frozenset({"reagent_management", "spill_or_obstruction", "food_or_drink"})
+
+#: Rationale for the unsupported risk types (also used as the explicit outcome reason).
+UNSUPPORTED_RISK_TYPE_REASONS = {
+    "ppe_missing": "B1e compact facts 没有 ppe_checks 字段（visible/face_visible/hands_visible/body_visible、goggles/gloves/coat、chemical_handling/task_type）；category=person 不等于 PPE 缺失事实",
+    "flammable_near_heat": "B1e compact facts 没有 active/verified_identity/hazard_class/distance_cm/distance_verified/same_surface/protective_barrier 字段；flags heat/comb 不足以证明规则前提",
+    "packaging_damage": "B1e compact facts 没有 package_checks 字段（packaging_intact/sterile_barrier_broken/contents_exposed）",
+    "container_bulging": "B1e compact facts 没有 container_checks 字段（bulging/deformed）",
+}
+
+
+def _unsupported_risk_type_reason(risk_type: Any) -> str:
+    rt = str(risk_type or "")
+    known = UNSUPPORTED_RISK_TYPE_REASONS.get(rt)
+    if known:
+        return f"adapter_unsupported_risk_type:{rt}: {known}"
+    return (f"adapter_unsupported_risk_type:{rt}: "
+            f"no verified B1e compact fact mapping for this risk_type; supported={sorted(SUPPORTED_RISK_TYPES)}")
+
+
 _EXCLUDED_OUTCOMES = {
     "guard_rejected": True,
     "no_bound_candidates": True,
     "all_candidates_excluded": True,
     "empty_patch": True,
+    "adapter_unsupported_risk_type": True,
 }
 
 
@@ -119,10 +149,17 @@ def build_facts_patch(guard_result: Mapping[str, Any], risk_type: str) -> Dict[s
         "binding": None,
         "excluded_objects": [],
         "outcome": "",
+        "unsupported_reason": "",
         "patch": {},
     }
     if audit["guard_status"] != "ok":
         audit["outcome"] = "guard_rejected"
+        return audit
+    if risk_type not in SUPPORTED_RISK_TYPES:
+        # Do not fabricate the missing facts (PPE values, distance, packaging/container checks).
+        # Fail with a distinct outcome so callers cannot read no_rule_candidate as a rule verdict.
+        audit["outcome"] = "adapter_unsupported_risk_type"
+        audit["unsupported_reason"] = _unsupported_risk_type_reason(risk_type)
         return audit
     cell = (guard_result.get("class_checks") or {}).get(risk_type)
     if not isinstance(cell, Mapping) or cell.get("state") != "candidate_objects":
@@ -274,10 +311,13 @@ def run_rule_reentry_shadow(
         "bridge_reason": str((bridge_audit or {}).get("reason") or ""),
         "rule_authoritative": bool((bridge_audit or {}).get("rule_authoritative")),
         "rule": rule_summary,
+        "unsupported_reason": str(audit.get("unsupported_reason") or ""),
+        "supported_risk_types": sorted(SUPPORTED_RISK_TYPES),
     }
 
 
 __all__ = [
     "MODE", "SOURCE_TAG", "PATCH_PREFIX", "CATEGORY_KIND", "CATEGORY_NAME", "LABEL_STATUS",
+    "SUPPORTED_RISK_TYPES", "UNSUPPORTED_RISK_TYPE_REASONS",
     "normalize_facts_input", "build_facts_patch", "run_rule_reentry_shadow",
 ]

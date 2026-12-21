@@ -459,6 +459,15 @@ def apply_confidence_and_abstention(guard_result: Any, gateway_result: Any = Non
         # ---------------- 2) 正常候选路径 / 保守候选路径 ----------------
         specs: List[Tuple[str, Mapping[str, Any], Optional[str]]] = []
         gateway_unrecognized = False
+        candidate_set_mismatch = False
+
+        def _add_guard_only_specs(present: set) -> None:
+            """不一致时，guard 提到但 gateway 漏掉的候选也要保守补成 human。"""
+            for raw in _guard_conservative_specs(
+                    [rt for rt in guard_risk_candidates if rt not in present],
+                    REASON_GATEWAY_MISMATCH):
+                specs.append((str(raw["risk_type"]), raw, raw["_fail_closed_reason"]))
+
         if gw_enabled and gw_decision_raw not in ("", "candidates_processed", "no_candidate"):
             gateway_unrecognized = True
             notes.append(f"gateway decision={gw_decision_raw!r} unrecognized → fail-closed human_review")
@@ -468,10 +477,38 @@ def apply_confidence_and_abstention(guard_result: Any, gateway_result: Any = Non
                 for raw in _guard_conservative_specs(guard_risk_candidates,
                                                      "gateway_decision_unrecognized_fail_closed"):
                     specs.append((str(raw["risk_type"]), raw, raw["_fail_closed_reason"]))
-        elif gw_enabled and gw_decision_raw in ("", "candidates_processed") and gw_cands_raw:
-            # 正常：直接用 gateway candidates（保持其顺序）
+            elif gw_cands_raw:
+                gw_risks = {str(c.get("risk_type") or "") for c in gw_cands_raw}
+                if gw_risks != set(guard_risk_candidates):
+                    candidate_set_mismatch = True
+                    notes.append("gateway candidate set != guard risk_candidates → conservative guard candidates")
+                    _add_guard_only_specs(gw_risks)
+        elif gw_enabled and gw_decision_raw == "no_candidate" and gw_cands_raw:
+            # decision 与候选数组自相矛盾：不能落进 Gate 2 的 clean 分支把候选丢掉。
+            candidate_set_mismatch = True
+            notes.append("gateway decision=no_candidate but candidates non-empty → fail-closed human_review")
+            gw_risks = set()
             for c in gw_cands_raw:
-                specs.append((str(c.get("risk_type") or ""), c, None))
+                rt = str(c.get("risk_type") or "")
+                gw_risks.add(rt)
+                kind, _display, _forbidden = _orig_decision(c)
+                specs.append((rt, c, REASON_GATEWAY_MISMATCH if kind != D_HUMAN else None))
+            _add_guard_only_specs(gw_risks)
+        elif gw_enabled and gw_decision_raw in ("", "candidates_processed") and gw_cands_raw:
+            # 正常：gateway candidates 必须与 guard.risk_candidates 集合一致；否则
+            # 未被 guard 授权的候选（或漏掉的候选）一律 fail-closed 到 human。
+            gw_risks = {str(c.get("risk_type") or "") for c in gw_cands_raw}
+            mismatch = gw_risks != set(guard_risk_candidates)
+            if mismatch:
+                candidate_set_mismatch = True
+                notes.append("gateway candidate set != guard risk_candidates → fail-closed human_review")
+            for c in gw_cands_raw:
+                rt = str(c.get("risk_type") or "")
+                kind, _display, _forbidden = _orig_decision(c)
+                fc_next = REASON_GATEWAY_MISMATCH if (mismatch and kind != D_HUMAN) else None
+                specs.append((rt, c, fc_next))
+            if mismatch:
+                _add_guard_only_specs(gw_risks)
         elif gw_enabled and gw_decision_raw in ("", "candidates_processed", "no_candidate") \
                 and not gw_cands_raw and guard_risk_candidates:
             # gateway 说没候选 / 没给候选，但 guard 有 risk_candidates → 不一致，保守人审
@@ -496,16 +533,25 @@ def apply_confidence_and_abstention(guard_result: Any, gateway_result: Any = Non
                 _build_candidate(rt, raw, g, thr, fail_closed_reason=fc_next)
                 for rt, raw, fc_next in specs
             ]
+            if candidate_set_mismatch:
+                for candidate in candidates:
+                    if REASON_GATEWAY_MISMATCH not in candidate["reasons"]:
+                        candidate["reasons"] = _dedupe(
+                            candidate["reasons"] + [REASON_GATEWAY_MISMATCH]
+                        )
+            guard_flagged = bool(guard_nh or active_viol)
             if gateway_unrecognized:
                 frame_decision = F_HUMAN
             else:
                 any_human = any(c["needs_human_review"] for c in candidates)
-                frame_decision = F_HUMAN if any_human else F_REENTRY
+                frame_decision = F_HUMAN if (any_human or guard_flagged) else F_REENTRY
             frame_reasons = _dedupe(
                 guard_flag_reasons
                 + [r for c in candidates if c["needs_human_review"] for r in c["reasons"]]
             )
-            human_required = any(c["needs_human_review"] for c in candidates)
+            human_required = bool(
+                any(c["needs_human_review"] for c in candidates) or guard_flagged
+            )
             if frame_decision == F_HUMAN and not human_required:
                 # gateway_decision_unrecognized_fail_closed 的候选必然是 human；保险
                 human_required = True

@@ -332,7 +332,7 @@ def test_delete_removes_key_from_main_and_backup_and_handles_empty(store_path, c
     bak = store_path.with_name(store_path.name + ".bak")
     assert bak.is_file()
     assert KEY_A in store_path.read_text(encoding="utf-8")
-    assert KEY_A in bak.read_text(encoding="utf-8")  # 删除前备份里确实还有旧 key
+    assert KEY_A not in bak.read_text(encoding="utf-8")  # 备份从不保存明文 key
 
     removed = mp.delete_profile(a["id"], path=store_path)
     assert removed["id"] == a["id"] and "api_key" not in removed
@@ -700,7 +700,7 @@ def test_atomic_save_backup_and_invalid_save_does_not_corrupt(store_path):
     b = _add(store_path, name="B", key=KEY_B)
     bak_data = json.loads(bak.read_text(encoding="utf-8"))
     assert [p["id"] for p in bak_data["profiles"]] == [a["id"]]
-    assert bak_data["profiles"][0]["api_key"] == KEY_A  # 备份保留上一版（用于恢复，权限 0600）
+    assert bak_data["profiles"][0]["api_key"] == ""  # 备份保留上一版结构，但 key 一律脱敏
     current = json.loads(store_path.read_text(encoding="utf-8"))
     assert [p["id"] for p in current["profiles"]] == [a["id"], b["id"]]
 

@@ -59,6 +59,15 @@ COST_LABEL = "est."
 CURRENCY = "USD"
 DEFAULT_BUDGET_USD = 0.5  # mirrors configs/ux_preferences.json DEFAULTS
 
+
+class BudgetExhausted(RuntimeError):
+    """Raised by a server budget guard *before* a model request is sent.
+
+    It is deliberately distinct from provider/network failures: the request
+    was not made and must not be counted as a model attempt.
+    """
+
+
 _INPUT_KEYS = ("input_usd_per_1m", "usd_per_1m_input", "usd_per_mtok_in", "in", "input")
 _OUTPUT_KEYS = ("output_usd_per_1m", "usd_per_1m_output", "usd_per_mtok_out", "out", "output")
 _ALL_PRICE_KEYS = _INPUT_KEYS + _OUTPUT_KEYS
@@ -602,9 +611,17 @@ class CostTracker:
         else:
             status = "ok"
             message = f"est. 已花 ${spent:.6f} / ${budget_text}，剩余 ${remaining:.6f}"
+        # r896 CT-01：给预算门一个可执行的判定，别让调用方自己拼 exceeded/unknown 三态。
+        # 未知单价不允许继续（fail-closed）：看不到价格就不能声称“还在预算内”。
+        can_proceed = bool((not exceeded) and complete)
+        blocked_reason = "exceeded" if exceeded else ("unknown_price" if not complete else "")
+        if not exceeded and not complete:
+            message += "；未知单价的调用不允许继续（请先配置价格）"
         return {
             "exceeded": bool(exceeded),
             "at_risk": bool((not exceeded) and not complete),
+            "can_proceed": can_proceed,
+            "blocked_reason": blocked_reason,
             "budget_status": status,
             "spent_usd": round(spent, 8),
             "budget_usd": round(budget, 8),
@@ -626,6 +643,7 @@ __all__ = [
     "DEFAULT_LEDGER_PATH",
     "DEFAULT_PRICES_PATH",
     "DEFAULT_BUDGET_USD",
+    "BudgetExhausted",
     "load_price_table",
     "read_ledger",
     "normalize_usage",

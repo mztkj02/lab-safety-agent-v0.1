@@ -843,6 +843,7 @@
 .r892-warnbox{border:1px solid #f5d48a;background:var(--amber-soft);border-radius:8px;padding:7px 10px;font-size:12.5px;margin:6px 0;}
 .r892-current{border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:7px;padding:7px 10px;margin:6px 0;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere;}
 .r892-current.warn{border-left-color:#d99320;background:var(--amber-soft);color:var(--amber);}
+pre.cleanup-cmd{padding:6px 9px;margin:4px 0;font-size:12px;line-height:1.6;max-height:none;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;}
 details.r892-warnbox>summary{font-weight:600;cursor:pointer;}
 details.r892-warnbox>p{margin:5px 0 0;}
 details.legacy-settings{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:12px;background:#fff;}
@@ -1057,12 +1058,24 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           </div>
           <div class="high-risk-field" style="margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line,#d9e5e4);border-radius:12px;background:#f5fbfa;">
             <label class="switch" for="highRiskExperiment" style="display:flex;align-items:center;gap:8px;font-weight:700;">
-              <input type="checkbox" id="highRiskExperiment" aria-describedby="highRiskHint" />
+              <input type="checkbox" id="highRiskExperiment" aria-describedby="highRiskHint" checked />
               此时为高危实验
             </label>
-            <p class="hint" id="highRiskHint" style="margin:6px 0 0;">默认关闭：<b>PPE缺失豁免、不计风险</b>（不算大问题）。只有你勾选“此时为高危实验”才要求PPE全套（手套+护目镜+实验服），未全套才计ppe_missing；是否高危由你填写，系统不会仅凭图像自动判高危。</p>
+            <p class="hint" id="highRiskHint" style="margin:6px 0 0;">默认按高危管理：才要求PPE全套（手套+护目镜+实验服），未全套会计入 ppe_missing。只有你主动取消勾选，才会触发 PPE缺失豁免（把 PPE 缺失从结果 findings 中移出）；被豁免的条数会在结果摘要与报告里显眼提示并保留明细，不再静默。是否高危由你填写，系统不会仅凭图像自动判高危。</p>
           </div>
           <button class="primary" id="runBtn"><svg aria-hidden="true" class="ico"><use href="#ic-play"/></svg> 运行分析</button>
+          <details class="camera-session" id="cameraSessionBox" style="margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;">
+            <summary style="font-weight:600;cursor:pointer;"><span id="cameraIdSummary">默认：每次上传独立（不共享防抖）</span></summary>
+            <div class="field" style="margin:8px 0 4px;">
+              <label for="cameraId">监测会话 / camera_id（可选）</label>
+              <div class="r892-row" style="flex-wrap:wrap;gap:8px;">
+                <input id="cameraId" type="text" maxlength="120" autocomplete="off" placeholder="如 lab-cam-01（留空 = 每次上传独立）" style="min-width:180px;flex:1;" />
+                <button type="button" class="secondary" id="genCameraId">一键生成</button>
+                <button type="button" class="ghost" id="clearCameraId">清除</button>
+              </div>
+              <p class="hint">仅同一监测会话的连续独立帧 ≥阈值才可能产生告警；换会话（修改或清除 camera_id）会重置防抖。留空（默认）时每次上传都是独立 scope，不同上传不会累计 streak。值保存在本机 localStorage，可复用。</p>
+            </div>
+          </details>
         </div>
       </section>
       <section class="card results" id="results" aria-label="分析结果">
@@ -1071,6 +1084,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           <div><span class="summary-kicker">本次结论 · 请先看这里</span><h3 id="resultHeadline" tabindex="-1"></h3><p id="resultAdvice"></p></div>
           <div id="resultFlags" class="result-flags"></div>
         </section>
+        <div id="ppeExemptionNotice" hidden></div>
         <div class="metrics">
           <div class="metric"><span class="metric-icon risk-ico"><svg aria-hidden="true" class="ico"><use href="#ic-warning"/></svg></span><div><span>发现风险</span><b id="mRisk">—</b></div></div>
           <div class="metric"><span class="metric-icon calls-ico"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg></span><div><span>需要复核</span><b id="mCalls">—</b></div></div>
@@ -1466,17 +1480,28 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       </section>
       <section class="r892-card" id="prefsBox" aria-labelledby="prefsTitle">
         <h3 id="prefsTitle">偏好设置 · 实时花费 · 准确率自评</h3>
-        <p class="hint">保存后写入本机 <code>configs/ux_preferences.json</code>；下一轮分析 / 评测生效（正在跑的 run 不追溯）。花费为 est. 估算，不是账单。</p>
+        <p class="hint">保存后写入本机 <code>configs/ux_preferences.json</code>；除「保留天数」外，下一轮分析 / 评测生效（正在跑的 run 不追溯）。花费为 est. 估算，不是账单。</p>
         <div class="r892-split">
           <div class="field"><label class="switch" for="prefHumanReview"><input id="prefHumanReview" type="checkbox" /> 人工复核开关（human_review_enabled）</label><p class="hint">关：需人审的线索降为 record_only（只记录、不入队、不告警、不自动升级 auto）。</p></div>
           <div class="field"><label class="switch" for="prefHighRiskImmediate"><input id="prefHighRiskImmediate" type="checkbox" /> 高风险立即告警（1 帧）</label><p class="hint">普通风险仍按防抖帧数。</p></div>
           <div class="field"><label for="prefDebounce">告警防抖帧数（1–10）</label><input id="prefDebounce" type="number" min="1" max="10" /></div>
           <div class="field"><label for="prefWorkers">workers 默认（1–32）</label><input id="prefWorkers" type="number" min="1" max="32" /></div>
           <div class="field"><label for="prefMaxCost">单次花费上限 USD（0–100，est.）</label><input id="prefMaxCost" type="number" min="0" max="100" step="0.01" /></div>
-          <div class="field"><label for="prefRetention">保留天数（1–365）</label><input id="prefRetention" type="number" min="1" max="365" /></div>
+          <div class="field"><label for="prefRetention">保留天数（1–365）</label><input id="prefRetention" type="number" min="1" max="365" /><p class="hint" style="margin:4px 0 0;">仅作为清理脚本的参数；系统不会自动删除，需在项目根目录手动运行清理脚本（默认只演练）。</p></div>
         </div>
+        <details class="cleanup-box" id="cleanupBox" style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;">
+          <summary style="font-weight:600;cursor:pointer;">清理旧分析记录 / 上传原图（手动，默认只演练）</summary>
+          <p class="hint">「保留天数」只是清理脚本的参数，系统不会自动删除。本页没有接后端删除 API，请按下面步骤在项目根目录终端手动清理：</p>
+          <p class="hint" style="margin:4px 0 2px;">① 先保存上面的「保留天数」；② 复制并运行预览命令（默认 dry-run，只列清单不删）；③ 确认清单后再运行执行命令。</p>
+          <pre class="cleanup-cmd" id="cleanupPreviewCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py</pre>
+          <pre class="cleanup-cmd" id="cleanupApplyCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py --apply</pre>
+          <div class="r892-row"><button type="button" class="secondary" id="copyCleanupPreview">复制预览命令</button><button type="button" class="secondary" id="copyCleanupApply">复制执行命令（真删）</button><span class="hint" id="cleanupCopyMsg" aria-live="polite"></span></div>
+          <p class="hint">这不是在本页执行删除：脚本先按白名单检查，再按 <code>--apply</code> 真删；不运行就什么都不会删。</p>
+        </details>
         <label class="switch" for="prefAccuracyOptin"><input id="prefAccuracyOptin" type="checkbox" /> 用我的复核反馈在本机估算这套配置的准确率</label>
         <p class="hint">只在本机计算，不上传云端；默认关闭；不开启时不会读取本地复核记录。</p>
+        <label class="switch" for="prefFeedbackTuning"><input id="prefFeedbackTuning" type="checkbox" /> 本地反馈调优同意（feedback_tuning_optin）</label>
+        <p class="hint">与上面的「本机准确率估算」独立：允许读取本地复核记录，并把必要摘要交给已配置模型生成待确认建议；默认关闭；不自动写回 prompt / threshold / 策略。</p>
         <div class="r892-row" style="margin-top:8px;">
           <button type="button" class="primary" id="prefSave">保存偏好</button>
           <button type="button" class="ghost" id="prefReset">恢复默认</button>
@@ -1486,6 +1511,21 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           <div class="r892-row" style="justify-content:space-between;"><b>本机准确率估算（用你的复核反馈）</b><button type="button" class="ghost" id="accuracyRefresh">刷新估算</button></div>
           <div id="accuracyBody" class="hint">未开启。</div>
         </div>
+      </section>
+      <section class="r892-card" id="feedbackTuningCard" aria-labelledby="feedbackTuningTitle">
+        <div class="r892-row" style="justify-content:space-between;">
+          <h3 id="feedbackTuningTitle">本地反馈校准（非验收）</h3>
+          <span class="r892-badge">只读预览 · 不自动应用</span>
+        </div>
+        <p class="hint">使用本机复核反馈做描述性统计与阈值建议。这不是独立验收，也不代表准确率；独立同意开关是偏好设置里的 <b>feedback_tuning_optin</b>（与 accuracy_optin 互不代替）。未开启时按钮禁用；开启只允许预览与生成待确认草案，<b>不自动写回 prompt / threshold / 策略</b>。</p>
+        <div id="feedbackTuningNotice" class="r892-current warn" role="status">未开启本地反馈调优：预览与草案按钮禁用。</div>
+        <div class="r892-row" style="margin-top:8px;">
+          <button type="button" class="secondary" id="feedbackTuningPreview" disabled>读取只读预览</button>
+          <button type="button" class="primary" id="feedbackTuningDraft" disabled>生成待确认草案</button>
+          <span class="hint" id="feedbackTuningMsg" aria-live="polite"></span>
+        </div>
+        <div id="feedbackTuningResult" class="r892-col" style="margin-top:6px;" aria-live="polite"></div>
+        <p class="hint">只读预览（GET /api/feedback-tuning/preview）不调用模型、不写文件；生成草案（POST /api/feedback-tuning/draft）需要 opt-in + 可用模型，只返回 pending_confirmation=true、applied=false 的待确认建议，没有任何自动应用按钮。</p>
       </section>
       <details class="legacy-settings" id="legacySettings">
         <summary>高级兼容：旧单模型配置（环境变量 / llm_config.json）</summary>
@@ -1539,7 +1579,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
     </div>
 
     <div class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records" aria-hidden="true" tabindex="-1" hidden>
-      <p class="hint">来自本地 <code>reports/sessions</code> 的历史分析（按时间倒序）。点「打开」回到结果页查看；「下载 PDF」用本机 Edge 生成一页纸报告（需要本机安装 Edge；失败会给出原因）。</p>
+      <p class="hint">来自本地 <code>reports/sessions</code> 的历史分析（按时间倒序）。点「打开」回到结果页查看；「下载 PDF」用本机 Edge 生成一页纸报告（需要本机安装 Edge；失败会给出原因）。<b>保留天数不会自动执行</b>：请在项目根目录手动运行 <code>scripts/cleanup_by_prefs_r885.py</code>（默认只演练，<code>--apply</code> 才真删）。 <button type="button" class="text-btn" id="recordsCleanupCopy">复制预览命令</button><span class="hint" id="recordsCleanupMsg" aria-live="polite"></span></p>
       <div class="r892-row"><button type="button" class="secondary" id="recordsRefresh">刷新记录</button><span class="hint" id="recordsMsg" aria-live="polite"></span></div>
       <div id="recordsList" class="records-list"><p class="r892-empty">正在读取分析记录…</p></div>
     </div>
@@ -1874,6 +1914,11 @@ const UX_COPY = {
    "reason": "这次跑到一半，额度用完了。",
    "action": "已经出的结果仍然可以看；补上额度后重跑，或者先少跑几张。"
   },
+  "budget_exhausted": {
+   "label": "单次花费预算已停",
+   "reason": "本次估算花费已达「单次花费上限」，或模型单价未知无法确认预算；已停止继续调用模型。",
+   "action": "到「偏好设置」提高单次花费上限，或减少评测张数、换已知单价的模型后再试；未知单价请先配置 model_prices_r885.json。"
+  },
   "model_not_found": {
    "label": "模型不存在",
    "reason": "这个名字服务商那边没有。",
@@ -2133,6 +2178,7 @@ function clearReport() {
   $('resultTechnical').hidden=true;
   $('resultTechnicalBody').replaceChildren();
   $('videoBox').hidden=true; $('videoBox').replaceChildren();
+  $('ppeExemptionNotice').hidden=true; $('ppeExemptionNotice').replaceChildren();
   $('thinkingBox').hidden=true; $('thinkingBox').replaceChildren();
   $('traces').innerHTML='<p class="empty">请先在“场景分析”中运行一次分析。</p>';
   $('reportText').textContent='暂无报告。请先运行分析，或在“场景分析”中打开最近分析。';
@@ -2265,6 +2311,7 @@ async function boot() {
   bindWorkspace();
   bindEvents();
   bindR892();
+  initCameraId();
   lockInput(true);
   try {
     const res = await fetch('/api/status');
@@ -3950,6 +3997,9 @@ function bindEvents() {
       [$('setBaseUrl').value, $('setModel').value, $('setImageFormat').value] = preset;
     }
   });
+  $('genCameraId').addEventListener('click', () => { generateCameraId(); $('cameraId').focus(); });
+  $('clearCameraId').addEventListener('click', () => { saveCameraId(''); $('cameraId').focus(); });
+  $('cameraId').addEventListener('input', () => saveCameraId($('cameraId').value));
 }
 
 /* ---------------- 提示词模板（r868）：内置预设 + 我的模板 ----------------
@@ -4565,6 +4615,44 @@ function normalizeObservedAt(value) {
   return date.toISOString();
 }
 
+/* PIPE-01：camera_id 只由用户显式输入/生成；留空绝不提交（r895 每次上传独立 scope）。 */
+const CAMERA_ID_KEY = 'labscope.cameraId';
+function normalizeCameraId(value) {
+  return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120);
+}
+function readCameraId() {
+  const el = $('cameraId');
+  return normalizeCameraId(el ? el.value : '');
+}
+function saveCameraId(value) {
+  const id = normalizeCameraId(value);
+  const el = $('cameraId');
+  if (el) el.value = id;
+  try {
+    if (id) localStorage.setItem(CAMERA_ID_KEY, id);
+    else localStorage.removeItem(CAMERA_ID_KEY);
+  } catch (e) { /* 隐私模式/存储禁用时仍在本次输入生效 */ }
+  const sum = $('cameraIdSummary');
+  if (sum) sum.textContent = id
+    ? `当前监测会话：${id}（修改/清除会换会话并重置防抖）`
+    : '默认：每次上传独立（不共享防抖）';
+}
+function initCameraId() {
+  let saved = '';
+  try { saved = localStorage.getItem(CAMERA_ID_KEY) || ''; } catch (e) { /* ignore */ }
+  saveCameraId(saved);
+}
+function generateCameraId() {
+  const rnd = Math.floor(Math.random() * 0xffffffff).toString(36).padStart(6, '0');
+  const id = `monitor-${Date.now().toString(36)}-${rnd}`;
+  saveCameraId(id);
+  return id;
+}
+function appendCameraId(fd) {
+  const id = readCameraId();
+  if (id) fd.append('camera_id', id);
+}
+
 async function runAnalysis() {
   if ($('runBtn').disabled) return;
   if (!state.live) { runOfflineDemo(); focusResult(); return; }
@@ -4609,6 +4697,7 @@ async function runAnalysis() {
   fd.append('no_review', $('noReview').checked);
   fd.append('no_agent_tools', $('noAgentTools').checked);
   fd.append('high_risk_experiment', $('highRiskExperiment').checked ? 'true' : 'false');
+  appendCameraId(fd);
 
   try {
     const data = await api('/api/analyze', { method: 'POST', body: fd });
@@ -4927,6 +5016,8 @@ function fillPreferences(p) {
   $('prefMaxCost').value = p.max_cost_usd_per_execution ?? 0.5;
   $('prefRetention').value = p.retention_days ?? 1;
   $('prefAccuracyOptin').checked = p.accuracy_optin === true;
+  $('prefFeedbackTuning').checked = p.feedback_tuning_optin === true;
+  syncFeedbackTuningState(p.feedback_tuning_optin === true, state.live);
 }
 function r892ReadPrefs() {
   return {
@@ -4937,6 +5028,7 @@ function r892ReadPrefs() {
     max_cost_usd_per_execution: Number($('prefMaxCost').value),
     retention_days: Number($('prefRetention').value),
     accuracy_optin: $('prefAccuracyOptin').checked,
+    feedback_tuning_optin: $('prefFeedbackTuning').checked,
   };
 }
 async function savePreferences() {
@@ -4953,7 +5045,7 @@ async function savePreferences() {
   }
 }
 async function resetPreferences() {
-  if (!confirm('恢复为出厂默认偏好（accuracy_optin 也会关闭，并清掉本机估算结果）？')) return;
+  if (!confirm('恢复为出厂默认偏好（accuracy_optin 与 feedback_tuning_optin 也会关闭，并清掉本机估算结果）？')) return;
   try {
     const data = await r892Json('/api/preferences/reset', 'POST', {});
     r892.prefs = data.prefs || {};
@@ -4962,6 +5054,122 @@ async function resetPreferences() {
     loadAccuracyEstimate(false);
     loadCostSummary();
   } catch (err) { r892SetMsg('prefMsg', `<span class="r892-badge err">恢复失败：${esc(err.message)}</span>`); }
+}
+/* FB-09 本地反馈校准（非验收）：独立 opt-in；预览只读、草案仅待确认。 */
+function syncFeedbackTuningState(optin, live) {
+  const on = !!(optin && live);
+  const pb = $('feedbackTuningPreview'), db = $('feedbackTuningDraft'), notice = $('feedbackTuningNotice');
+  if (pb) pb.disabled = !on;
+  if (db) db.disabled = !on;
+  if (notice) {
+    notice.className = 'r892-current' + (on ? '' : ' warn');
+    notice.textContent = !live
+      ? '离线演示：连不上本机服务，无法读取本地反馈校准。'
+      : (on ? '已开启本地反馈调优同意：可读取只读预览；草案仍需手动点击生成，结果只待确认、不自动应用。'
+            : '未开启本地反馈调优：预览与草案按钮禁用。请在「偏好设置」勾选 feedback_tuning_optin 并点「保存偏好」。');
+  }
+  if (!on) {
+    const res = $('feedbackTuningResult');
+    if (res) res.innerHTML = '';
+    const msg = $('feedbackTuningMsg');
+    if (msg) msg.textContent = '';
+  }
+  return on;
+}
+function feedbackTuningProvenance(item) {
+  return (item && item.human_reviewed === true) ? '人工复核' : '自动回路（非人审）';
+}
+function renderFeedbackTuningPreview(data) {
+  const box = $('feedbackTuningResult'); if (!box) return;
+  if (!data || data.enabled === false || data.status === 'not_enabled') {
+    const ws = (data && Array.isArray(data.warnings)) ? data.warnings : [];
+    box.innerHTML = `<div class="banner warn"><b>未启用本地反馈调优：没有读取本地反馈。</b>${ws.length ? ' ' + esc(ws.join('；')) : ''}</div>`;
+    return;
+  }
+  const stats = data.stats || {};
+  const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+  const ex = data.exemplars || {};
+  const pos = Array.isArray(ex.positive) ? ex.positive : [];
+  const neg = Array.isArray(ex.negative) ? ex.negative : [];
+  const sug = Array.isArray(data.threshold_suggestions) ? data.threshold_suggestions : [];
+  const per = (stats.per_type && typeof stats.per_type === 'object') ? stats.per_type : {};
+  const pct = v => Number.isFinite(Number(v)) ? (Number(v) * 100).toFixed(1) + '%' : '—';
+  let h = `<div class="banner info"><b>只读预览 · 不自动应用</b> · status ${esc(data.status || '—')} · n_feedback ${esc(data.n_feedback ?? stats.n_records ?? '—')} · preview_only=${data.preview_only === true}</div>`;
+  if (warnings.length) h += `<div class="banner warn" role="status"><b>警告（${warnings.length}）：</b><ul style="margin:5px 0 0;padding-left:18px;">${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  h += `<h4>复核统计（stats）</h4><dl class="r892-kv"><dt>记录 / 纠正率</dt><dd>n=${esc(stats.n_records ?? '—')} · confirmed ${esc(stats.n_confirmed ?? '—')} · rejected ${esc(stats.n_rejected ?? '—')} · changed ${esc(stats.n_changed ?? '—')} · correction_rate ${esc(pct(stats.correction_rate))} · human_reviewed ${esc(stats.human_reviewed ?? stats.n_human_reviewed ?? '—')} · auto_case ${esc(stats.auto_case ?? '—')}</dd></dl>`;
+  const perKeys = Object.keys(per);
+  if (perKeys.length) {
+    h += `<div class="table-wrap"><table class="r892-table"><thead><tr><th>风险类型</th><th>n</th><th>confirmed</th><th>rejected</th><th>changed</th><th>纠正率</th></tr></thead><tbody>${perKeys.map(k => {
+      const b = per[k] || {};
+      return `<tr><td>${esc(k)}</td><td>${esc(b.n ?? '—')}</td><td>${esc(b.confirmed ?? '—')}</td><td>${esc(b.rejected ?? '—')}</td><td>${esc(b.changed ?? '—')}</td><td>${esc(pct(b.correction_rate))}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  }
+  const exItem = it => `<li><b>${esc(it.sample_id || 'unknown')}</b> · ${esc((it.predicted_types || []).join('/') || '—')}${(it.corrected_types || []).length ? ' → ' + esc(it.corrected_types.join('/')) : ''} · action ${esc(it.action || '—')} · 来源：${esc(feedbackTuningProvenance(it))}${it.origin ? ' · origin=' + esc(it.origin) : ''}${it.at ? ' · ' + esc(it.at) : ''}</li>`;
+  h += `<h4>示例（exemplars；不作为验收样本）</h4>`;
+  h += pos.length ? `<p><b>正例（${pos.length}）</b></p><ul style="margin:4px 0 0;padding-left:18px;">${pos.map(exItem).join('')}</ul>` : '<p class="hint">没有正例。</p>';
+  h += neg.length ? `<p><b>负例（${neg.length}）</b></p><ul style="margin:4px 0 0;padding-left:18px;">${neg.map(exItem).join('')}</ul>` : '<p class="hint">没有负例。</p>';
+  h += `<h4>阈值建议（threshold_suggestions；只读、不写入）</h4>`;
+  h += sug.length ? `<ul style="margin:4px 0 0;padding-left:18px;">${sug.map(s => `<li><b>${esc(s.risk_type || '未知')}</b> · n=${esc(s.n ?? '—')}${s.direction ? ' · ' + esc(s.direction) : ''}：${esc(s.advice || s.recommendation || s.note || '—')}</li>`).join('')}</ul>`
+    : '<p class="hint">当前没有阈值建议。</p>';
+  h += `<details style="margin-top:6px;"><summary>完整 JSON（只读数据）</summary><pre class="r892-pre">${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+  box.innerHTML = h;
+}
+function renderFeedbackTuningDraft(data) {
+  const box = $('feedbackTuningResult'); if (!box) return;
+  const pending = data.pending_confirmation === true;
+  const applied = data.applied === true;
+  if (applied) {
+    box.innerHTML = '<div class="banner err" role="alert"><b>异常：服务端返回 applied=true。</b>本地反馈校准只应返回待确认草案；本页不会应用任何更改。</div>';
+    return;
+  }
+  let h = `<div class="banner warn" role="status"><b>待确认草案（未应用，不自动生效）</b> · pending_confirmation=${pending} · applied=${applied} · 这里没有自动应用按钮</div>`;
+  const ai = data.ai || {};
+  if (ai.skipped === true) {
+    h += `<div class="banner err" role="status"><b>模型没有生成草案：</b>reason: ${esc(ai.reason || '—')}${ai.rationale ? ' · ' + esc(ai.rationale) : ''}${(Array.isArray(ai.validation_errors) && ai.validation_errors.length) ? ' · 校验错误：' + esc(ai.validation_errors.join('；')) : ''}</div>`;
+  }
+  const props = Array.isArray(data.proposals) ? data.proposals : [];
+  if (props.length) h += `<h4>待人审的建议（${props.length} 条；不是已应用）</h4><ul style="margin:4px 0 0;padding-left:18px;">${props.map(p => `<li><pre class="r892-pre">${esc(JSON.stringify(p, null, 2))}</pre></li>`).join('')}</ul>`;
+  else if (ai.skipped !== true) h += '<p class="hint">本次没有新提案。</p>';
+  if (data.rationale) h += `<p class="hint"><b>理由：</b>${esc(data.rationale)}</p>`;
+  if (Array.isArray(data.warnings) && data.warnings.length) h += `<div class="banner warn"><b>警告：</b>${esc(data.warnings.join('；'))}</div>`;
+  h += '<div class="banner info"><b>applied=false：没有写回 prompt / threshold / 策略，也没有保存为版本。</b>统计/示例/阈值建议请点「读取只读预览」查看。</div>';
+  box.innerHTML = h;
+}
+async function loadFeedbackTuningPreview(explicit) {
+  if (!state.live || !(r892.prefs && r892.prefs.feedback_tuning_optin === true)) return;
+  const pb = $('feedbackTuningPreview'), db = $('feedbackTuningDraft');
+  if (pb) pb.disabled = true;
+  if (db) db.disabled = true;
+  try {
+    const data = await api('/api/feedback-tuning/preview');
+    renderFeedbackTuningPreview(data);
+    if (explicit) $('feedbackTuningMsg').textContent = '已读取只读预览（未调用模型、未写文件）。';
+  } catch (err) {
+    $('feedbackTuningResult').innerHTML = `<div class="banner err" role="alert">读取只读预览失败：${esc(err.message)}</div>`;
+  } finally {
+    const on = !!(state.live && r892.prefs && r892.prefs.feedback_tuning_optin === true);
+    if (pb) pb.disabled = !on;
+    if (db) db.disabled = !on;
+  }
+}
+async function requestFeedbackTuningDraft() {
+  if (!state.live || !(r892.prefs && r892.prefs.feedback_tuning_optin === true)) return;
+  const pb = $('feedbackTuningPreview'), db = $('feedbackTuningDraft');
+  if (pb) pb.disabled = true;
+  if (db) db.disabled = true;
+  $('feedbackTuningMsg').textContent = '正在请求模型生成待确认草案（可能产生少量费用）…';
+  try {
+    const data = await r892Json('/api/feedback-tuning/draft', 'POST', {});
+    renderFeedbackTuningDraft(data);
+    $('feedbackTuningMsg').textContent = data && data.ai && data.ai.skipped ? '没有生成草案（见下方 reason）。' : '已返回待确认草案：未应用、未写回任何文件。';
+  } catch (err) {
+    $('feedbackTuningResult').innerHTML = `<div class="banner err" role="alert">生成待确认草案失败：${esc(err.message)}</div>`;
+    $('feedbackTuningMsg').textContent = '';
+  } finally {
+    const on = !!(state.live && r892.prefs && r892.prefs.feedback_tuning_optin === true);
+    if (pb) pb.disabled = !on;
+    if (db) db.disabled = !on;
+  }
 }
 async function loadAccuracyEstimate(refresh) {
   if (!state.live) return;
@@ -5001,14 +5209,29 @@ async function loadCostSummary() {
 }
 function renderCostPill(data) {
   const ex = data.execution || {}, all = data.all || {};
+  const bg = data.budget || {};
   const pill = $('costPill'); if (!pill) return;
   let txt = `本次 est. ${r892Usd(ex.est_cost_usd)} · 累计 est. ${r892Usd(all.est_cost_usd)}`;
   if (Number(ex.unknown_cost_calls) > 0) txt += ` · 未知 ${ex.unknown_cost_calls} 次`;
+  const hasBudget = bg.budget_usd !== undefined && bg.budget_usd !== null && Number.isFinite(Number(bg.budget_usd));
+  let budgetTxt = '';
+  if (hasBudget) {
+    if (bg.can_proceed === false) {
+      budgetTxt = bg.blocked_reason === 'unknown_price'
+        ? ` · 预算待确认（未知价 ${Number(bg.unknown_cost_calls || ex.unknown_cost_calls || 0)} 次）`
+        : ` · 预算已用尽（${r892Usd(bg.spent_usd)} / ${r892Usd(bg.budget_usd)}）`;
+    } else {
+      budgetTxt = ` · 剩余预算 ${r892Usd(bg.remaining_usd)}（上限 ${r892Usd(bg.budget_usd)}）`;
+    }
+    txt += budgetTxt;
+  }
   pill.title = '估算花费（est.），不是账单；本次=本次服务会话最近一次评测计量，累计来自本机台账 cost_ledger_r885.jsonl。' + (data.note || '');
   if (Number(ex.unknown_cost_calls) > 0) pill.title += ` 本次有 ${Number(ex.unknown_cost_calls)} 次调用费用未知。`;
-  const shown = window.matchMedia('(max-width:640px)').matches
+  if (hasBudget) pill.title += ' ' + (bg.message || budgetTxt);
+  let shown = window.matchMedia('(max-width:640px)').matches
     ? `本次 ${r892UsdShort(ex.est_cost_usd)}`
     : txt;
+  if (hasBudget && bg.can_proceed === false) shown += (bg.blocked_reason === 'unknown_price' ? ' · 预算待确认' : ' · 预算已用尽');
   const textEl = $('costPillText');
   if (textEl) textEl.textContent = shown; else pill.textContent = shown;
 }
@@ -5219,6 +5442,10 @@ function renderBenchResult(result, job) {
     ? `<div class="table-wrap"><table class="r892-table"><thead><tr><th>风险类型</th><th>n</th><th>保守漏报率</th><th>提示</th></tr></thead><tbody>${perType.map(t => `<tr><td>${esc(RISK_LABELS[t.risk_type] || t.risk_type)}</td><td>${t.n ?? t.total ?? '—'}</td><td>${r892Pct((t.miss_rate_conservative ?? t.miss_rate), 1)}</td><td>${esc(t.sample_warning || t.note || '')}</td></tr>`).join('')}</tbody></table></div>`
     : '';
   const warnings = [];
+  if (result.budget_exhausted || job.budget_exhausted) {
+    warnings.push('预算已用尽或模型单价未知，评测中途停止：未执行/未调用的样本按失败计入，结果是部分结果，不能当完整评测。'
+      + (result.budget_exhausted_message || job.budget_exhausted_message || ''));
+  }
   const profId = result.profile_id || job.profile_id || '';
   const profName = result.profile_name || job.profile_name || '';
   if (result.mock_selfcheck || job.mock) warnings.push('mock 自检（未调用真实模型）：以下数字只验证流程，不代表任何模型能力。');
@@ -5288,6 +5515,7 @@ async function runVideoAnalysis() {
   fd.append('workers', String((r892.prefs && r892.prefs.workers_default) || 8));
   fd.append('max_frames', '120');
   fd.append('mock', state.real ? 'false' : 'true');
+  appendCameraId(fd);
   try {
     const data = await api('/api/video/analyze', { method: 'POST', body: fd });
     r892.videoJob = data.job_id;
@@ -5374,6 +5602,7 @@ function renderVideoResult(job) {
   $('resultFlags').innerHTML = `<span class="r892-badge ${simulated ? 'warn' : 'on'}">${simulated ? '演示/模拟帧' : '1FPS 真分析'}</span><span class="r892-badge">帧 ${sm.frames_ok ?? '—'}/${sm.frames_total ?? '—'} 成功</span><span class="r892-badge">事件 ${tl.length}</span><span class="r892-badge ${sm.meets_1fps ? 'on' : 'warn'}">吞吐 ${r892Num(meta.measured_fps, 2)} FPS ${sm.meets_1fps ? '（≥1 达标）' : '（<1，未达标）'}</span>`;
   $('resultSummary').hidden = false;
   $('resultSummary').className = 'result-summary' + (tl.length ? ' attention' : '');
+  $('ppeExemptionNotice').hidden = true; $('ppeExemptionNotice').replaceChildren();
   $('mRisk').textContent = tl.length; $('mCalls').textContent = '—';
   $('mMs').textContent = meta.wall_s !== null && meta.wall_s !== undefined ? r892Num(meta.wall_s, 1) + ' s' : '—';
   const s = res.llm || {};
@@ -5567,11 +5796,37 @@ function onRecordsClick(e) {
 }
 
 /* ---------------- 模型思考 / 判定过程（来自 analyze 响应） ---------------- */
+/* UI4-18 / UX-05：mock/策略未启用不是失败；真实失败仍原样保留。 */
+function traceLlmStatusText(t) {
+  const s = t && t.llm_status;
+  if (s === 'skipped_not_enabled') return '演示：未调用真实模型，按规则默认等级。';
+  if (s === 'failed_exception') return '模型调用失败（真实调用异常）。';
+  if (s === 'invalid_json') return '模型返回无法解析（已尝试调用）。';
+  if (s === 'ok') return '已调用成功。';
+  if (t && t.llm_attempted === true) return '已尝试调用模型。';
+  if (t && t.llm_attempted === false) return '演示：未调用真实模型，按规则默认等级。';
+  return '';
+}
+function traceUiConflicts(t, data) {
+  // 新 payload 看 llm_status/llm_attempted；旧报告没有字段时，仅在 mock 模式做保守归一化。
+  const skipped = !!(t && (t.llm_status === 'skipped_not_enabled' || t.llm_attempted === false ||
+    (!t.llm_status && t.llm_attempted === undefined && data && data.mode === 'mock')));
+  return (t && Array.isArray(t.conflicts) ? t.conflicts : []).map(c => {
+    if (!skipped || typeof c !== 'string' || !c.includes('模型调用失败')) return c;
+    return c.includes('处置建议')
+      ? '演示：未调用真实模型，保留确定性规则建议。'
+      : '演示：未调用真实模型，按规则默认等级。';
+  });
+}
 function renderThinking(data) {
   const box = $('thinkingBox'); if (!box) return;
   const r = data.routing || {}, mp = data.mainpath || {}, judge = mp.judge || {}, gate = mp.human_review_gate || {};
   const errors = Array.isArray(data.analysis_errors) ? data.analysis_errors.filter(Boolean) : [];
   const findings = Array.isArray(data.findings) ? data.findings : [];
+  const traces = Array.isArray(data.traces) ? data.traces : [];
+  const llmTraces = traces.filter(t => t.llm_status || t.llm_attempted !== undefined || (t.conflicts || []).length);
+  const traceConflicts = [];
+  traces.forEach(t => traceUiConflicts(t, data).forEach(c => traceConflicts.push({ agent: t.agent || 'Agent', text: c })));
   const d = data.decision || data.frame_decision || '';
   let h = `<section class="r892-card"><div class="card-head"><h3>模型思考 / 判定过程</h3><span class="hint">这里是系统记录的判定依据（routing / 判官三态 / findings / analysis_errors），<b>不是模型的原始思维链</b>。</span></div>`;
   h += `<h4>1. 本次用了哪个模型（routing）</h4><dl class="r892-kv">
@@ -5585,6 +5840,9 @@ function renderThinking(data) {
     h += `<div class="table-wrap"><table class="r892-table"><thead><tr><th>#</th><th>任务</th><th>选中</th><th>尝试</th><th>错误类型</th><th>降级</th><th>耗时</th></tr></thead><tbody>${calls.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.task || '—')}</td><td>${esc(c.chosen || '—')}</td><td>${esc((c.tried || []).join(' → ') || '—')}（${c.attempts ?? '—'}）</td><td>${esc((c.error_kinds || []).join(', ') || '—')}</td><td>${c.fallback_used ? '是' + (c.fallback ? ' → ' + esc(c.fallback) : '') : '否'}</td><td>${r892Num(c.latency_s, 2)} s</td></tr>`).join('')}</tbody></table></div>`;
   } else if (r.mode !== 'mock' && !r.simulated) {
     h += '<p class="hint">没有 call_log（单模型直连或未启用调度时可能为空）。</p>';
+  }
+  if (llmTraces.length) {
+    h += `<h4>1b. 各 Agent 的模型调用状态（与「分析过程 → 时间线」同源）</h4><div class="table-wrap"><table class="r892-table"><thead><tr><th>Agent</th><th>模型调用状态</th><th>真实调用</th><th>来源</th></tr></thead><tbody>${llmTraces.map(t => `<tr><td>${esc(t.agent || 'Agent')}</td><td>${esc(traceLlmStatusText(t) || '未记录')}</td><td>${t.llm_attempted === true ? '是' : (t.llm_attempted === false ? '否' : '未记录')}</td><td>${esc(t.llm_status_source || '—')}</td></tr>`).join('')}</tbody></table></div>`;
   }
   h += `<h4>2. 判官三态与理由</h4>`;
   if (d) h += `<p><b>最终判定：</b><span class="r892-badge ${d === 'auto_candidate' ? 'on' : (d === 'no_candidate' ? '' : 'warn')}">${esc(r892DecisionLabel(d))}</span> ${r892ReasonChips(data.decision_reasons, '')}</p>`;
@@ -5620,7 +5878,10 @@ function renderThinking(data) {
   if (errors.length) {
     h += `<div class="banner err" role="alert"><b>本次记录 ${errors.length} 个错误${data.analysis_failed ? '（分析未完成）' : ''}：</b><ul style="margin:6px 0 0;padding-left:18px;">${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
   } else {
-    h += `<p class="r892-empty">本次没有 analysis_errors（未记录到模型调用失败 / 超时 / 限流或内部错误）。${r.fallback_used ? '但发生了模型降级 → ' + esc(r.fallback || '') : ''}</p>`;
+    h += `<p class="r892-empty">本次没有 analysis_errors（模型调度层未记录错误；若有 Agent 降级/失败，以上方时间线与冲突为准）。${r.fallback_used ? '但发生了模型降级 → ' + esc(r.fallback || '') : ''}</p>`;
+  }
+  if (traceConflicts.length) {
+    h += `<div class="banner warn" role="status"><b>时间线的 Agent 冲突 / 降级（${traceConflicts.length} 条）：</b><ul style="margin:6px 0 0;padding-left:18px;">${traceConflicts.map(x => `<li><b>${esc(x.agent)}</b>：${esc(x.text)}</li>`).join('')}</ul></div>`;
   }
   if (data.analysis_failed) h += '<div class="r892-warnbox">analysis_failed=true：本次不能当作「未发现风险」，已生成「分析失败」事件进人工复核队列。</div>';
   h += '<p class="hint">说明：以上为系统记录的判定依据与证据，不是模型的原始思维链；自动候选（auto_candidate）也不是已确认结论，高风险一律人工复核。</p></section>';
@@ -5637,6 +5898,8 @@ function bindR892() {
   on('profileCancel', 'click', closeProfileForm);
   on('prefSave', 'click', savePreferences);
   on('prefReset', 'click', resetPreferences);
+  on('feedbackTuningPreview', 'click', () => loadFeedbackTuningPreview(true));
+  on('feedbackTuningDraft', 'click', requestFeedbackTuningDraft);
   on('accuracyRefresh', 'click', () => loadAccuracyEstimate(true));
   on('benchDataset', 'change', () => onBenchDatasetChange(false));
   on('benchModel', 'change', onBenchModelChange);
@@ -5650,9 +5913,29 @@ function bindR892() {
   on('streamStartBtn', 'click', streamStart);
   on('streamStopBtn', 'click', streamStop);
   on('recordsRefresh', 'click', loadAnalysisRecords);
+  on('copyCleanupPreview', 'click', () => copyCleanupCommand(true, 'cleanupCopyMsg'));
+  on('copyCleanupApply', 'click', () => copyCleanupCommand(false, 'cleanupCopyMsg'));
+  on('recordsCleanupCopy', 'click', () => copyCleanupCommand(true, 'recordsCleanupMsg'));
   on('dlPdf', 'click', downloadCurrentPdf);
   const pb = $('profilesBox'); if (pb) { pb.addEventListener('click', onProfilesClick); pb.addEventListener('change', onProfilesChange); }
   const rl = $('recordsList'); if (rl) rl.addEventListener('click', onRecordsClick);
+}
+
+function cleanupCommand(dryRun) {
+  return '.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py' + (dryRun ? '' : ' --apply');
+}
+async function copyCleanupCommand(dryRun, msgId) {
+  const msg = $(msgId || 'cleanupCopyMsg');
+  const cmd = cleanupCommand(dryRun);
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard unavailable');
+    await navigator.clipboard.writeText(cmd);
+    if (msg) msg.textContent = dryRun
+      ? '已复制预览命令：请在项目根目录终端粘贴运行（默认 dry-run，只列清单不删）。'
+      : '已复制执行命令：请在项目根目录终端粘贴运行（会真删；请先跑预览确认清单）。';
+  } catch (e) {
+    if (msg) msg.textContent = `复制失败，请手动复制：${cmd}`;
+  }
 }
 
 /* ---------------- 渲染结果 ---------------- */
@@ -5729,6 +6012,38 @@ function mainpathNoteHtml(data) {
   return html;
 }
 
+function ppeExemptInfo(data) {
+  const rows = Array.isArray(data && data.ppe_exempted_findings) ? data.ppe_exempted_findings : [];
+  const raw = data && data.summary ? data.summary.ppe_exempted_count : undefined;
+  const n = Number(raw);
+  return { count: Number.isFinite(n) ? n : rows.length, rows };
+}
+function ppeExemptionHtml(data) {
+  const info = ppeExemptInfo(data);
+  if (!(info.count > 0)) return '';
+  const rows = info.rows.length
+    ? `<details class="ppe-exempt-details" style="margin-top:8px;"><summary>查看被豁免的 ${esc(info.count)} 条 PPE 缺失明细</summary><ul style="margin:6px 0 0;padding-left:20px;">` +
+      info.rows.map(f => `<li style="margin:4px 0;"><b>${esc(f.severity || '未给等级')} · ${esc(f.status || '—')}</b>：${esc(f.evidence || '（无证据文本）')}${f.location ? ` · 位置：${esc(f.location)}` : ''}${f.recommendation ? ` · 建议：${esc(f.recommendation)}` : ''}</li>`).join('') +
+      `</ul></details>`
+    : `<p class="hint" style="margin:6px 0 0;">明细未随报告保存（旧报告只留了计数）。</p>`;
+  return `<div class="banner warn ppe-exempt-banner" role="status" style="margin:10px 0 0;"><b>已豁免 ${esc(info.count)} 条 PPE 缺失（当前未标记高危）</b>：这些条目没有计入 findings、发现风险数和复核队列。若本次其实是高危实验，请勾选“此时为高危实验”后重跑分析。</div>${rows}`;
+}
+function ppeExemptionMarkdown(data) {
+  const info = ppeExemptInfo(data);
+  if (!(info.count > 0)) return '';
+  let out = `> **⚠ 已豁免 ${info.count} 条 PPE 缺失（当前未标记高危）**\n> 这些条目没有计入 findings、发现风险数和复核队列；若本次其实是高危实验，请勾选“此时为高危实验”后重跑分析。\n`;
+  if (info.rows.length) {
+    out += '\n## PPE 豁免明细\n\n| # | 等级 | 状态 | 证据 | 位置 | 建议 |\n| --- | --- | --- | --- | --- | --- |';
+    info.rows.forEach((f, i) => {
+      const cell = v => String(v == null ? '' : v).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+      out += `\n| ${i + 1} | ${cell(f.severity)} | ${cell(f.status)} | ${cell(f.evidence)} | ${cell(f.location)} | ${cell(f.recommendation)} |`;
+    });
+    out += '\n';
+  } else {
+    out += '\n（明细未随报告保存，旧报告只留了计数。）\n';
+  }
+  return out;
+}
 function renderResultSummary(data) {
   const findings = data.findings || [];
   const failed = !!(data.analysis_failed || data.summary?.analysis_failed);
@@ -5751,6 +6066,12 @@ function renderResultSummary(data) {
     `<span class="badge ${high.length ? 'high' : 'low'}">高风险 ${high.length}</span>` +
     `<span class="badge ${reviewCount ? 'pending' : 'confirmed'}" title="进入复核队列的线索数（无复核人且状态非已驳回/已处置），与值班总览同一口径">待复核 ${reviewCount}</span>` +
     (data.decision ? `<span class="badge ${data.decision === 'auto_candidate' ? 'medium' : 'pending'}" title="r884 主链三态（auto_candidate 不是已确认）">${esc(decisionLabel(data.decision))}</span>` : '');
+  const ppeNotice = $('ppeExemptionNotice');
+  if (ppeNotice) {
+    const ppeHtml = ppeExemptionHtml(data);
+    ppeNotice.innerHTML = ppeHtml;
+    ppeNotice.hidden = !ppeHtml;
+  }
   $('resultSummary').className = 'result-summary' + ((failed || high.length) ? ' urgent' : reviewCount ? ' attention' : '');
   $('resultSummary').hidden = false;
   $('mCalls').textContent = reviewCount;
@@ -5758,7 +6079,7 @@ function renderResultSummary(data) {
     <dt>报告</dt><dd>${esc(data.report_id || '旧报告')}</dd>
     <dt>策略版本</dt><dd>${esc(data.strategy_version || '—')}</dd>
     <dt>处理帧数</dt><dd>${esc(data.frame_count || 1)}</dd>
-    <dt>模型调用</dt><dd>${esc(data.model_calls ?? '—')} 次</dd>
+    <dt>模型调用</dt><dd>${data.mode === 'mock' ? `模拟调用 ${esc(data.model_calls ?? '—')} 次（未真实调用）` : `${esc(data.model_calls ?? '—')} 次`}</dd>
     <dt>主链决策</dt><dd>${esc(decisionLabel(data.decision || '—'))}${Array.isArray(data.decision_reasons) && data.decision_reasons.length ? ' · ' + esc(data.decision_reasons.join('、')) : ''}</dd>
     <dt>调度路由</dt><dd>${esc(routingBrief(data.routing))}${data.routing?.candidate_order?.length ? '；候选顺序：' + esc(data.routing.candidate_order.join(' → ')) : ''}</dd>
     <dt>生成时间</dt><dd>${esc(data.generated_at || '—')}</dd>`;
@@ -5845,11 +6166,12 @@ function renderReport(data) {
     ? data.traces.map(t => `
       <div class="trace"><div class="dot"></div><div>
         <b>${esc(t.agent)}${t.duration_ms ? ` · ${t.duration_ms} ms` : ''}</b>
+        ${traceLlmStatusText(t) ? `<span class="r892-badge${t.llm_status === 'failed_exception' || t.llm_status === 'invalid_json' ? ' warn' : ''}">${esc(traceLlmStatusText(t))}</span>` : ''}
         <span>输入：${esc(t.input_summary)}</span><br/>
         <span>输出：${esc(t.output_summary)}</span>
         ${(t.tool_calls || []).filter(c => c.tool && c.enabled === undefined).map(c =>
           `<div class="conflict ${c.ok ? '' : 'attention'}">↳ 工具调用 ${esc(c.tool)}：${c.ok ? '成功' : '失败'}${c.summary ? '（' + esc(c.summary) + '）' : ''}</div>`).join('')}
-        ${(t.conflicts || []).map(c => `<div class="conflict attention">↳ ${esc(c)}</div>`).join('')}
+        ${traceUiConflicts(t, data).map(c => `<div class="conflict attention">↳ ${esc(c)}</div>`).join('')}
       </div></div>`).join('')
     : '<p class="empty">暂无执行记录。</p>';
 
@@ -5962,10 +6284,15 @@ function renderRisk(f, i) {
 }
 
 function buildMarkdown(data) {
+  const callsLine = data.mode === 'mock'
+    ? `- 模拟调用 ${data.model_calls} 次（未真实调用）｜工具调用：${data.tool_calls} 次`
+    : `- 模型调用：${data.model_calls} 次｜工具调用：${data.tool_calls} 次`;
   const lines = [`# 安全分析报告：${data.sample_id}`, '',
     `- 报告 ID：${data.report_id || '旧报告'}`, `- 场景：${data.scenario}`, `- 模式：${data.mode}`, `- 系统形态：${data.analysis_mode}`,
     `- 策略版本：${data.strategy_version}`, `- 生成时间：${data.generated_at}`,
-    `- 模型调用：${data.model_calls} 次｜工具调用：${data.tool_calls} 次`, '', '## 风险明细'];
+    callsLine, '', '## 风险明细'];
+  const ppeMd = ppeExemptionMarkdown(data);
+  if (ppeMd) lines.splice(2, 0, ...ppeMd.split('\n'), '');
   (data.findings || []).forEach((f, i) => {
     lines.push('', `### ${i + 1}. ${f.risk_type}`,
       `- 等级：${f.severity}`, `- 状态：${f.status}`,
@@ -6197,7 +6524,10 @@ async function download(kind) {
       params.set('format', 'md');
       const res = await fetch(`/api/report/${encodeURIComponent(sampleId)}?${params.toString()}`);
       if (res.ok) {
-        const blob = await res.blob();
+        let mdText = await res.text();
+        const ppeMd = ppeExemptionMarkdown(state.report);
+        if (ppeMd && !/已豁免\s*\d+\s*条 PPE 缺失/.test(mdText)) mdText = ppeMd + '\n\n' + mdText;
+        const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = `${baseName}_report.md`; a.click();

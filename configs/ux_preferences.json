@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T18:05:00+08:00",
+  "updated_at": "2026-12-22T00:20:00+08:00",
   "human_review_enabled": true,
   "alert_debounce_frames": 2,
   "high_risk_immediate": false,
@@ -11,6 +11,7 @@
   "notify_enabled": false,
   "model_policy": "auto",
   "accuracy_optin": false,
+  "feedback_tuning_optin": false,
   "_notes": {
     "human_review_enabled": "人工复核总开关。true=保留复核队列；false=human_review_required 的帧在 apply_human_review_gate 中降为 record_only（只记录、不自动告警、不自动升级为 auto_candidate）。",
     "alert_debounce_frames": "同一 track 连续多少帧 auto_candidate 才触发告警候选；整数 1-10，默认 2。",
@@ -21,7 +22,8 @@
     "notify_webhook": "通知 webhook URL；留空=不发。支持 http/https；企业微信/钉钉机器人 URL 含密钥，切勿提交到 git 或发到公开渠道。",
     "notify_enabled": "通知总开关；默认 false。只有 true 且 notify_webhook 非空时才 POST。",
     "model_policy": "模型选择策略标签（自由字符串，当前默认 auto；由模型调度/角色层解释，例如 auto / cheap / quality）。",
-    "accuracy_optin": "是否愿意用你自己的复核/反馈在本地估算这套配置的准确率；默认 false（关）。只在本机计算，不上传云端。"
+    "accuracy_optin": "是否愿意用你自己的复核/反馈在本地估算这套配置的准确率；默认 false（关）。只在本机计算，不上传云端。",
+    "feedback_tuning_optin": "是否允许本地反馈调优读取复核记录并把统计/示例/当前提示词交给用户自己配置的模型生成待确认草案；默认 false（关）。独立同意，accuracy_optin 不能替代；不会自动改写提示词/阈值，也不会自动应用。"
   },
   "_disclaimer": "单机单人使用，不要直接暴露公网。本地优先、无遥测：本应用除调用用户自己配置的模型 API（以及用户主动开启并填写 webhook 后的通知 POST）外，不上传任何数据到云端；accuracy_optin 也只在本机估算。花费字段是估算（est.），以模型服务商账单为准；未知单价只统计 token，不编造费用。本文件默认不含任何密钥。"
 }

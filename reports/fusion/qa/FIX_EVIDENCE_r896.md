@@ -111,3 +111,7 @@ evidence_missing = not ev
 - 未改 `facts_v2_rule_adapter.py`（EV-09 只给方案）；未修 EV-01/EV-04 之外的其他 12 条 P2。
 - 未动 `app/`、`ui/`、`config/`、`src/agents.py` 等其他文件；未 commit、未重启、未删数据、未调模型、未查准确率。
 - line 号是修后当前工作树；EV-01 的修后行号相对审计报告整体 +3。
+
+## 附：EV-09 后续修复（2026-12-21 23:5x）
+
+后续任务 `fix-ev09-r896` 已实施 §4 方案 1：无法映射的 risk_type 现在返回 `outcome='adapter_unsupported_risk_type'` + `unsupported_reason`，不产 patch、不调用 evaluator；详见 `FIX_EV09_r896.md`。

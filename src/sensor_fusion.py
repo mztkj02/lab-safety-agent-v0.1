@@ -23,6 +23,9 @@ SEVERITIES = {"low", "medium", "high", "uncertain"}
 MIN_FUSION_QUALITY = 0.7
 MIN_FUSION_TIME_QUALITY = 0.7
 MAX_UNCERTAIN_CONFIDENCE = 0.49
+# Only a confirmed visual conclusion is strong corroboration. candidate /
+# warning / analyzed / simulated / unknown are weaker, not confirmation-grade.
+_STRONG_VISUAL_STATUSES = frozenset({"confirmed"})
 RAPID_RISE_C_PER_MIN = 5.0
 DEFAULT_ALARM_COOLDOWN_SECONDS = 60.0
 
@@ -315,7 +318,7 @@ def _visual_support(
         strong = (
             visual["quality"] >= MIN_FUSION_QUALITY
             and visual.get("timestamp_quality_score", 1.0) >= MIN_FUSION_TIME_QUALITY
-            and visual.get("status") not in {"uncertain", "rejected"}
+            and visual.get("status") in _STRONG_VISUAL_STATUSES
             and visual["severity"] != "uncertain"
         )
         matched.append({**visual, "_strong": strong})
@@ -553,14 +556,20 @@ def _generic_high_risk(sensor: Mapping[str, Any], visuals: Sequence[Mapping[str,
     )
 
 
-def _visual_only_risk(visual: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+def _visual_only_risk(visual: Mapping[str, Any], *,
+                      has_sensor_events: bool = False) -> Optional[Dict[str, Any]]:
     if not _is_visual_candidate(visual):
         return None
     severity = visual["severity"] if visual["severity"] in {"low", "medium", "high"} else "uncertain"
+    missing = (
+        "未提供传感器事件，无法验证视觉不可见风险"
+        if not has_sensor_events
+        else "未关联到同区同时窗传感器事件，无法验证视觉不可见风险"
+    )
     return _risk(
         "HF-VISUAL-ONLY-001", "visual_inferred_risk", severity, "uncertain",
         visual["quality"], visual["zone"], [visual["event_id"]],
-        ["未提供传感器事件，无法验证视觉不可见风险", *visual.get("_issues", [])],
+        [missing, *visual.get("_issues", [])],
         "人工复核视觉异常，并补充气体、温度等传感器数据。",
         visual_type=visual["type"],
     )
@@ -643,7 +652,6 @@ def fuse_events(
 
     if not sensors:
         missing.append("未提供传感器事件，视觉推断无法覆盖视觉不可见风险")
-        risks.extend(risk for visual in visuals if (risk := _visual_only_risk(visual)))
     elif not visuals and any(_is_alarm(sensor) for sensor in risk_sensors):
         missing.append("未提供视觉事件，传感器报警缺少现场视觉佐证")
 
@@ -651,6 +659,13 @@ def fuse_events(
     for visual in visuals:
         if sensors and visual["event_id"] not in associated_visuals:
             missing.append(f"视觉事件 {visual['event_id']} 未关联到同区同时窗传感器，未参与融合")
+        # Visual anomalies must not vanish just because some benign (or
+        # unrelated) sensor event exists. Any visual not already bound to a
+        # sensor-backed risk stays as its own uncertain visual-only risk.
+        if visual["event_id"] not in associated_visuals:
+            risk = _visual_only_risk(visual, has_sensor_events=bool(sensors))
+            if risk is not None:
+                risks.append(risk)
 
     for zone in dict.fromkeys(visual["zone"] for visual in visuals if visual["zone"] != "unknown"):
         if _scene_profile(zone, scene_model, registry)["gas_monitoring_expected"]:

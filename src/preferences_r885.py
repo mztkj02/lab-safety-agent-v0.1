@@ -79,10 +79,14 @@ DEFAULTS: dict[str, Any] = {
     "notify_enabled": False,
     "model_policy": "auto",
     "accuracy_optin": False,
+    # r896 FB-09: independent consent for local feedback tuning (default off).
+    # accuracy_optin is local-accuracy-only and must not enable this module.
+    "feedback_tuning_optin": False,
 }
 PREF_KEYS: tuple[str, ...] = tuple(DEFAULTS)
 
-_BOOL_KEYS = ("human_review_enabled", "high_risk_immediate", "notify_enabled", "accuracy_optin")
+_BOOL_KEYS = ("human_review_enabled", "high_risk_immediate", "notify_enabled", "accuracy_optin",
+              "feedback_tuning_optin")
 _INT_RANGES: dict[str, tuple[int, int]] = {
     "alert_debounce_frames": (1, 10),
     "workers_default": (1, 32),

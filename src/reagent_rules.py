@@ -43,21 +43,21 @@ def _names_of(item: Dict[str, Any]) -> List[str]:
 
 
 def _named_match(item: Dict[str, Any], keywords: Iterable[str]) -> bool:
-    """具体物质对的匹配：短关键词（如「水」）只认完全相等，避免误伤。
+    """具体物质对匹配：整名或白名单限定词变体，不做任意子串包含。
 
-    早前对「水」做子串匹配，会把「双氧水」当成水——金属钠 + 双氧水本来是
-    氧化剂/遇水反应的类别对，却被贴成「金属钠遇水」的具体物质对，机理说错了。
-    两个字符以上的关键词才做子串匹配（允许「稀盐酸」命中「盐酸」）。
+    复用 lab_items 的 `_alias_hit`：中文必须是完整的化学名（仅剥无水/稀/
+    溶液等白名单限定词），英文/化学式用词边界。这样「水」不会命中
+    「双氧水」，「乙醇胺」不会当成「乙醇」，「丙酮酸」不会当成「丙酮」，
+    同时「无水乙醇」「稀盐酸」「Ethanol 95%」仍能命中。
     """
-    names = [n.lower() for n in _names_of(item)]
-    for keyword in keywords:
-        key = keyword.lower()
-        for name in names:
-            if name == key:
-                return True
-            if len(key) >= 2 and (key in name or name in key):
-                return True
-    return False
+    from lab_items import _alias_hit
+
+    names = _names_of(item)
+    return any(
+        _alias_hit(str(name), str(keyword))
+        for keyword in keywords
+        for name in names
+    )
 
 
 def _pair_key(a: Dict[str, Any], b: Dict[str, Any]) -> Tuple[str, str]:

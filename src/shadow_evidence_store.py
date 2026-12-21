@@ -299,9 +299,15 @@ class ShadowEvidenceStore:
         return {"ok": True, "noop": True, "reason": "no_human_review_enqueued"}
 
     def verify_ledger(self, *, event_db: Optional[str | os.PathLike[str]] = None,
-                      verify_bindings: bool = True) -> dict[str, Any]:
+                      verify_bindings: bool = True, recover_tail: bool = False) -> dict[str, Any]:
+        """Verify the hash chain without rewriting the ledger by default.
+
+        A torn tail is corruption evidence for verification. Callers that really
+        want the legacy quarantine/repair behaviour must opt in with
+        ``recover_tail=True`` (``load_ledger(recover_tail=True)`` does that).
+        """
         try:
-            entries, info = self.load_ledger(recover_tail=True)
+            entries, info = self.load_ledger(recover_tail=recover_tail)
         except Exception as exc:
             return {"ok": False, "error": str(exc), "n": 0}
         if _orch_verify_ledger is not None:
@@ -650,7 +656,7 @@ class ShadowEvidenceStore:
         """
         with self._lock:
             try:
-                entries, _ = self.load_ledger(recover_tail=True)
+                entries, _ = self.load_ledger(recover_tail=False)
             except Exception as exc:
                 return {"ok": False, "error": str(exc)}
             if not isinstance(record_index, int) or isinstance(record_index, bool) or record_index < -1:
@@ -663,10 +669,15 @@ class ShadowEvidenceStore:
                 # EA-01: never "repair" a broken chain by silently truncating it.
                 return {"ok": False, "error": "ledger_verify_failed", "verify": chain,
                         "note": "refusing to roll back a ledger that does not verify"}
-            self.backup_dir.mkdir(parents=True, exist_ok=True)
-            stamp = f"{int(time.time() * 1000)}_{uuid.uuid4().hex[:8]}"
-            bak = self.backup_dir / f"ledger_before_rollback_{stamp}.jsonl"
-            shutil.copy2(self.ledger_path, bak)
+            # Read + validate every input before touching any live file. A
+            # corrupt queue used to return an error after the ledger had
+            # already been truncated, leaving ledger/queue inconsistent.
+            try:
+                q_before, _ = self._read_lines(self.queue_path, recover_tail=False)
+                ev_before, _ = self._read_lines(self.queue_events_path, recover_tail=False)
+            except Exception as exc:
+                return {"ok": False, "error": f"queue_read_failed:{exc}", "verify": chain}
+
             keep = [e for e in entries if e.get("index", -1) <= record_index]
             removed = [e for e in entries if e.get("index", -1) > record_index]
             removed_review_ids = sorted({
@@ -681,9 +692,6 @@ class ShadowEvidenceStore:
                 and e["record"].get("record_type") == FEEDBACK_MIRROR_TYPE
                 and e["record"].get("feedback_id")
             })
-            tmp = self.ledger_path.with_suffix(".jsonl.tmp")
-            tmp.write_bytes(b"".join(_canon(e).encode("utf-8") + b"\n" for e in keep)); os.replace(tmp, self.ledger_path)
-
             # ---- rewind human-review queue + status events to the same point ----
             def _anchor(item: Mapping[str, Any], default: int) -> int:
                 for key in ("_ledger_head_index", "ledger_index"):
@@ -692,21 +700,54 @@ class ShadowEvidenceStore:
                         return value
                 return default
 
-            try:
-                q_before, _ = self._read_lines(self.queue_path, recover_tail=True)
-                ev_before, _ = self._read_lines(self.queue_events_path, recover_tail=True)
-            except Exception as exc:
-                return {"ok": False, "error": f"queue_read_failed:{exc}", "verify": chain}
             q_keep = [q for q in q_before if _anchor(q, old_head) <= record_index]
             ev_keep = [e for e in ev_before if _anchor(e, old_head) <= record_index]
+
+            stamp = f"{int(time.time() * 1000)}_{uuid.uuid4().hex[:8]}"
+            bak = self.backup_dir / f"ledger_before_rollback_{stamp}.jsonl"
             q_bak = self.backup_dir / f"queue_before_rollback_{stamp}.jsonl"
             ev_bak = self.backup_dir / f"queue_events_before_rollback_{stamp}.jsonl"
-            shutil.copy2(self.queue_path, q_bak)
-            shutil.copy2(self.queue_events_path, ev_bak)
-            for path, rows in ((self.queue_path, q_keep), (self.queue_events_path, ev_keep)):
-                tmp = path.with_suffix(path.suffix + ".tmp")
-                tmp.write_bytes(b"".join(_canon(r).encode("utf-8") + b"\n" for r in rows))
-                os.replace(tmp, path)
+            try:
+                self.backup_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(self.ledger_path, bak)
+                shutil.copy2(self.queue_path, q_bak)
+                shutil.copy2(self.queue_events_path, ev_bak)
+            except OSError as exc:
+                return {"ok": False, "error": f"backup_failed:{exc}", "verify": chain}
+
+            # Stage all three replacements first, then swap them in. This
+            # keeps read/parse failures from partially rolling back the store.
+            staged = [
+                (self.ledger_path, self.ledger_path.with_suffix(".jsonl.tmp"), keep),
+                (self.queue_path, self.queue_path.with_suffix(".jsonl.tmp"), q_keep),
+                (self.queue_events_path, self.queue_events_path.with_suffix(".jsonl.tmp"), ev_keep),
+            ]
+            try:
+                for _path, tmp, rows in staged:
+                    tmp.write_bytes(b"".join(_canon(r).encode("utf-8") + b"\n" for r in rows))
+            except OSError as exc:
+                for _path, tmp, _rows in staged:
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+                return {"ok": False, "error": f"rollback_stage_failed:{exc}", "verify": chain}
+            try:
+                for path, tmp, _rows in staged:
+                    os.replace(tmp, path)
+            except OSError as exc:
+                for src, dst in ((bak, self.ledger_path), (q_bak, self.queue_path),
+                                 (ev_bak, self.queue_events_path)):
+                    try:
+                        shutil.copy2(src, dst)
+                    except OSError:
+                        pass
+                for _path, tmp, _rows in staged:
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+                return {"ok": False, "error": f"rollback_replace_failed:{exc}", "verify": chain}
             self._audit("ledger_rolled_back", {
                 "record_index": record_index, "kept": len(keep), "backup": str(bak),
                 "removed_review_ids": removed_review_ids,

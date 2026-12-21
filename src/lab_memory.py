@@ -276,6 +276,16 @@ class LabInventory:
     #: 别名后面跟这些字时，说明是器具/耗材而不是试剂本身。
     #: 典型例子：「酒精灯」是加热器具，不能据此判定画面里有乙醇。
     _UTENSIL_SUFFIX = ("灯", "棉", "棉球", "炉", "喷灯", "温度计")
+    #: W3-MISC-04：别名紧邻这些字时说的已经是另一种化合物——
+    #: 硫酸→硫酸铜/硫酸钠/硫酸铵，乙醇→乙醇胺/乙醇钠，丙酮→丙酮酸。
+    #: 只判断紧邻字符（tail 的前 1–3 个字），不看整句，避免把「硫酸和铜反应」误吞。
+    _COMPOUND_SUFFIX = (
+        "铜", "亚铜", "钠", "钾", "钙", "镁", "铵", "锌", "铁", "亚铁", "铝", "钡", "铅",
+        "银", "锰", "铬", "镍", "钴", "锶", "锂", "铯", "铷", "氢", "盐", "酯", "胺",
+        "酐", "根", "酸", "醛", "酮", "醚", "酚",
+    )
+    #: 另一类：乙酸→乙酸乙酯/乙酸甲酯（紧邻两个是「烷基+酯」）。
+    _ESTER_ALKYL = ("甲", "乙", "丙", "丁", "异丙", "异丁", "正丁", "叔丁", "苯", "苄")
 
     def find(self, text: str) -> List[Dict[str, Any]]:
         """在一段文本里找登记过的试剂（名称或别名出现即算命中）。
@@ -294,11 +304,18 @@ class LabInventory:
         return hits
 
     @classmethod
+    def _is_false_friend_tail(cls, tail: str) -> bool:
+        """别名后面紧跟的是器具或另一个化合物词尾（W3-MISC-04）？"""
+        if tail.startswith(cls._UTENSIL_SUFFIX) or tail.startswith(cls._COMPOUND_SUFFIX):
+            return True
+        return len(tail) >= 2 and tail[1] == "酯" and tail[0] in cls._ESTER_ALKYL
+
+    @classmethod
     def _match_name(cls, text: str, name: str) -> bool:
         start = text.find(name)
         while start != -1:
             tail = text[start + len(name): start + len(name) + 3]
-            if not tail.startswith(cls._UTENSIL_SUFFIX):
+            if not cls._is_false_friend_tail(tail):
                 return True
             start = text.find(name, start + len(name))
         return False

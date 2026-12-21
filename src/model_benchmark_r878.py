@@ -803,7 +803,8 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
                         safety: float = 1.5,
                         max_workers: int = MAX_WORKERS_UI,
                         keep_items: bool = True,
-                        root: Path = ROOT) -> Dict[str, Any]:
+                        root: Path = ROOT,
+                        budget_guard: Optional[Callable[[], Optional[str]]] = None) -> Dict[str, Any]:
     """跑一遍测试：每张图调用户模型 → 解析框 → 算 AP50 + 延迟/ token / 并发建议。
 
     images 为空时自动 load_bench(n_images)。gt 可单独给（与 images 同序、同长度）。
@@ -835,12 +836,24 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
     def _one(idx: int) -> None:
         it = images[idx]
         img = it["image"]
+        blocked = None
+        if budget_guard is not None:
+            try:
+                blocked = budget_guard()
+            except Exception as err:  # noqa: BLE001 - 预算检查失败也不能放任继续花钱
+                blocked = f"budget_check_error: {type(err).__name__}: {err}"
         t0 = time.perf_counter()
-        try:
-            resp = llm_call(img, prompt) or {}
-        except Exception as err:  # noqa: BLE001 - 单张失败不炸整轮
-            resp = {"text": "", "error": f"{type(err).__name__}: {err}", "latency_s": None}
-        wall = time.perf_counter() - t0
+        if blocked:
+            # r896 CT-01：每个 worker 取下一张、真正发请求之前先过预算门。
+            # 这里记 error 但不调 llm_call，也就不会产生 provider 费用。
+            resp = {"text": "", "error": f"budget_exhausted: {blocked}", "latency_s": 0.0}
+            wall = 0.0
+        else:
+            try:
+                resp = llm_call(img, prompt) or {}
+            except Exception as err:  # noqa: BLE001 - 单张失败不炸整轮
+                resp = {"text": "", "error": f"{type(err).__name__}: {err}", "latency_s": None}
+            wall = time.perf_counter() - t0
         lat = resp.get("latency_s")
         lat = float(lat) if lat is not None else wall
         width = int(it.get("width") or 0)
@@ -867,6 +880,9 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
             "parse_error": parsed["raw_error"] if not parsed["boxes"] else None,
             "n_pred": len(parsed["boxes"]),
             "gt_container": it.get("gt_container", []),
+            "budget_blocked": bool(blocked) or
+                              ("budget_exhausted" in str(resp.get("error") or "").lower()) or
+                              ("BudgetExhausted" in str(resp.get("error") or "")),
         }
         if on_progress:
             try:
@@ -882,6 +898,7 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         with ThreadPoolExecutor(max_workers=w) as pool:
             list(pool.map(_one, range(total)))
     wall_s = time.perf_counter() - t_start
+    budget_blocked = [r for r in results if r.get("budget_blocked")]
 
     ok = [r for r in results if r and not r.get("error")]
     latencies = [r["latency_s"] for r in ok if r.get("latency_s") is not None]
@@ -971,6 +988,11 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         "processing_fps_at_workers": fps_at_w,
         "alert_lag_seconds": lag,
         "cost_estimate": cost,
+        "budget_exhausted": bool(budget_blocked),
+        "budget_blocked_calls": len(budget_blocked),
+        "budget_exhausted_message": (
+            next((str(r.get("error") or "") for r in budget_blocked if r.get("error")), "")
+            if budget_blocked else ""),
         "human_summary": human,
         "limits": [
             "GT 是 AI 预标（merged_boxes_r786），非人工确认，也不是验收标准。",
@@ -984,7 +1006,7 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         out["items"] = [
             {k: r.get(k) for k in ("sample_id", "latency_s", "wall_s", "error",
                                    "n_pred", "scale", "parse_ok", "parse_error",
-                                   "usage", "boxes")}
+                                   "usage", "boxes", "budget_blocked")}
             for r in results
         ]
     return out

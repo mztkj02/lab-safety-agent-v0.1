@@ -68,6 +68,7 @@ def _reagent_observation_visible(row: Dict[str, Any]) -> bool:
 
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+OCR_MIN_CONFIDENCE = 0.7  # 与 crop_ocr_reentry 的默认最低置信度一致
 # OCR 标签常在名称前后带形态/等级描述。这些词可以被安全剥离；
 # 其余未知汉字一律不剥，避免把「硫酸铜」误认成「硫酸」。
 _CN_ALIAS_PREFIX_QUALIFIERS = tuple(sorted({
@@ -241,7 +242,10 @@ def _compatible_items(a: Any, b: Any) -> bool:
     if _item_category(a) != _item_category(b):
         return False
     if _item_category(a) == "试剂":
-        return True
+        # 同名，或一方尚未确认，才可能指向同一瓶；两个已确认的不同试剂
+        # 即使框重叠（跨帧误识别/不同标签）也不能合并。
+        names = {_item_name(a), _item_name(b)}
+        return len(names) == 1 or "未确认试剂" in names
     return _item_name(a) == _item_name(b)
 
 
@@ -475,6 +479,37 @@ class LabItemRecognizer:
             for key in [item.get("name"), *(item.get("aliases") or [])]:
                 if key:
                     self._instrument_map[_taxonomy_norm(key)] = item
+
+        # 登记表可扩展内置试剂词表：用户新登记的试剂名/不冲突别名也参与
+        # OCR 匹配与归一；只补 taxonomy 中没有的键，避免覆盖内置别名。
+        known_reagent_keys = {
+            _norm(key)
+            for item in self.reagents
+            for key in [item.get("name"), *(item.get("aliases") or [])]
+            if key
+        }
+        for inv in self.inventory:
+            if not isinstance(inv, dict):
+                continue
+            name = str(inv.get("name") or "").strip()
+            if not name or _norm(name) in known_reagent_keys:
+                continue
+            own_keys = {_norm(name)}
+            aliases: List[str] = []
+            for alias in inv.get("aliases") or []:
+                alias = str(alias).strip()
+                norm_alias = _norm(alias)
+                if alias and norm_alias not in known_reagent_keys and norm_alias not in own_keys:
+                    aliases.append(alias)
+                    own_keys.add(norm_alias)
+            self.reagents.append({
+                "name": name,
+                "aliases": aliases,
+                "hazard_class": inv.get("hazard_class") or "",
+                "source": "inventory",
+            })
+            known_reagent_keys.update(own_keys)
+
         self._reagent_map: Dict[str, Dict[str, Any]] = {}
         for item in self.reagents:
             for key in [item.get("name"), *(item.get("aliases") or [])]:
@@ -560,7 +595,7 @@ class LabItemRecognizer:
                 box, text, score = row[0], str(row[1]).strip(), float(row[2])
             except Exception:  # noqa: BLE001
                 continue
-            if text:
+            if text and score >= OCR_MIN_CONFIDENCE:
                 blocks.append((box, text, score))
 
         items: List[LabItem] = []
@@ -819,7 +854,8 @@ def merge_frame_items(frame_results: Iterable[Tuple[str, List[LabItem]]]) -> Lis
         for row_index, row in enumerate(rows):
             instance_id = str(row.get("instance_id") or "")
             for old_index, old in enumerate(merged):
-                if instance_id and old.get("instance_id") == instance_id:
+                if (instance_id and old.get("instance_id") == instance_id
+                        and _compatible_items(old, row)):
                     pairs.append(((4, 0.0, 0.0, 0.0, 0.0), row_index, old_index))
                     continue
                 if not _compatible_items(old, row):

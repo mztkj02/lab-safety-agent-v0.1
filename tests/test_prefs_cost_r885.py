@@ -39,6 +39,7 @@ def test_shipped_config_matches_defaults_and_has_notes():
         "human_review_enabled", "alert_debounce_frames", "high_risk_immediate",
         "workers_default", "max_cost_usd_per_execution", "retention_days",
         "notify_webhook", "notify_enabled", "model_policy", "accuracy_optin",
+        "feedback_tuning_optin",
     }
     assert set(doc["_notes"]) == set(prefs_mod.PREF_KEYS)
     prefs = prefs_mod.load(SHIPPED_PREFS, strict=True)
@@ -50,6 +51,7 @@ def test_shipped_config_matches_defaults_and_has_notes():
     assert prefs["max_cost_usd_per_execution"] == 0.5
     assert prefs["retention_days"] == 1
     assert prefs["accuracy_optin"] is False
+    assert prefs["feedback_tuning_optin"] is False
     assert "无遥测" in doc["_disclaimer"] and "本地优先" in doc["_disclaimer"]
     assert "不上传" in doc["_notes"]["accuracy_optin"]
 

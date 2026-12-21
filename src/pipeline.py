@@ -59,6 +59,9 @@ class SafetyAnalysisPipeline:
         self.project_root = project_root
         self.strategy_path = strategy_path
         self.strategy = json.loads(strategy_path.read_text(encoding="utf-8"))
+        # r896 MR-01：agents.roles 有 enabled 角色时不再静默无效；默认无 agents.roles → None。
+        from dispatcher_llm_r884 import build_model_role_runtime
+        self.model_role_runtime = build_model_role_runtime(self.strategy)
         self.llm = get_llm(force_mock=force_mock)
         self.max_video_frames = max_video_frames
         self.analysis_mode = analysis_mode
@@ -224,6 +227,30 @@ class SafetyAnalysisPipeline:
                 except Exception:  # noqa: BLE001 - 兜底失败也不能丢 analysis_errors（仍会写进报告）
                     pass
 
+        # r896 MR-01：review.secondary 的 shadow 第二意见（默认 off）。真调 + CallBudget；
+        # 只写 report.config["model_roles"] 审计，不把评估副本写回 findings。
+        model_role_audit = None
+        role_runtime = getattr(self, "model_role_runtime", None)
+        if role_runtime is not None:
+            try:
+                model_role_audit = role_runtime.review(
+                    sample_id, merged, [p for p, _ in image_paths],
+                )
+            except Exception as exc:  # noqa: BLE001 - 影子失败不能拖垮主分析
+                model_role_audit = {
+                    "schema": "model-role-runtime-r896-v1",
+                    "role": "review.secondary",
+                    "wired": True,
+                    "mode": "shadow_only",
+                    "applied": False,
+                    "error": f"{type(exc).__name__}: {exc}"[:300],
+                }
+        secondary_role_calls = 0
+        if isinstance(model_role_audit, dict):
+            role_call = model_role_audit.get("call")
+            if isinstance(role_call, dict) and role_call.get("attempted"):
+                secondary_role_calls = 1
+
         report = AnalysisReport(
             sample_id=sample_id,
             input_path=str(input_path),
@@ -249,7 +276,8 @@ class SafetyAnalysisPipeline:
             frame_count=total_frames,
             generated_at=time.strftime("%Y-%m-%d %H:%M:%S"),
             duration_ms=int((time.time() - started) * 1000),
-            model_calls=int(getattr(self.llm, "calls", 0)) - calls_before,
+            # 主 LLM 调用增量 + 本轮 review.secondary shadow 真调次数（默认 off 时为 0）
+            model_calls=int(getattr(self.llm, "calls", 0)) - calls_before + secondary_role_calls,
             tool_calls=self._agent_tool_count(tools_before),
             conflicts=conflicts,
             analysis_errors=analysis_errors,
@@ -260,6 +288,8 @@ class SafetyAnalysisPipeline:
             sensor_fusion=sensor_fusion,
             incompatibility=scene_warnings + cabinet_warnings,
         )
+        if model_role_audit is not None:
+            report.config["model_roles"] = model_role_audit
         if sensor_context:
             report.config.update({
                 "sensor_events_source": sensor_source,

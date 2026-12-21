@@ -65,12 +65,29 @@ def _person_boxes(image, weights: Path) -> List[Tuple[float, float, float, float
 _person_boxes.cache = {}
 
 
-def has_goggles(image_path: Path, weights: Optional[Path] = None) -> Optional[bool]:
-    """检测器在画面里是否看到护目镜（用于否决 PPE 结论）。
+def _goggles_overlap_head(
+    goggles: Tuple[float, float, float, float],
+    person: Tuple[float, float, float, float],
+    width: int,
+    height: int,
+) -> bool:
+    """goggles 框是否与 person 的头部裁剪区相交（与 `_head_crop` 同一几何）。"""
+    x1, y1, x2, y2 = person
+    box_w, box_h = x2 - x1, y2 - y1
+    left = max(0.0, x1 - 0.05 * box_w)
+    right = min(float(width), x2 + 0.05 * box_w)
+    top = max(0.0, y1 - 0.05 * box_h)
+    bottom = min(float(height), y1 + 0.6 * box_h)
+    gx1, gy1, gx2, gy2 = goggles
+    return min(right, gx2) > max(left, gx1) and min(bottom, gy2) > max(top, gy1)
 
-    返回 None 表示检测器不可用（调用方应保持原判）。
-    依据：9243751 里有人把护目镜推到额头上，模型判「没戴」，
-    但检测器能检到 goggles——这类样本靠模型自证不可靠，用检测结果兜一道。
+
+def has_goggles(image_path: Path, weights: Optional[Path] = None) -> Optional[bool]:
+    """检测器是否在某个已检出人物的头部区域看到护目镜（用于否决 PPE 结论）。
+
+    只有 goggles 框与同一张图里的 person 框头部区域相交才算佩戴证据；全图
+    任意位置（例如桌上的备用护目镜）不能再否决。返回 None 表示检测器不可用/
+    输出异常（调用方保持原判）；没有 person 框或没有头部关联时返回 False。
     """
     try:
         from ultralytics import YOLO
@@ -90,10 +107,29 @@ def has_goggles(image_path: Path, weights: Optional[Path] = None) -> Optional[bo
             return None
     model = cache[key]
     try:
-        result = model(Image.open(image_path).convert("RGB"), conf=0.25, verbose=False)[0]
+        with Image.open(image_path) as opened:
+            image = opened.convert("RGB")
+            width, height = image.size
+        result = model(image, conf=0.25, verbose=False)[0]
     except Exception:  # noqa: BLE001
         return None
-    return any(result.names[int(box.cls)] == "goggles" for box in result.boxes)
+    names = getattr(result, "names", {}) or {}
+    people: List[Tuple[float, float, float, float]] = []
+    goggles: List[Tuple[float, float, float, float]] = []
+    try:
+        for box in result.boxes:
+            label = names[int(box.cls)]
+            if label not in ("person", "goggles"):
+                continue
+            xyxy = tuple(float(v) for v in box.xyxy[0])
+            (people if label == "person" else goggles).append(xyxy)
+    except Exception:  # noqa: BLE001
+        return None
+    return any(
+        _goggles_overlap_head(g, p, width, height)
+        for g in goggles
+        for p in people
+    )
 
 
 has_goggles.cache = {}

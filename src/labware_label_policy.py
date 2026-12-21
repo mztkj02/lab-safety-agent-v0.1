@@ -1,7 +1,8 @@
 """Labware label exemption policy r781 (user: unlabeled in-experiment glassware is normal).
 
 - In-experiment glassware (Erlenmeyer flask, beaker, test tube, vial, round-bottom flask,
-  graduated cylinder, etc.) without labels -> exempt (NOT reagent_management risk).
+  graduated cylinder, etc.) without labels -> exempt only when in_experiment is True
+  (NOT reagent_management risk); False/None/other -> human review, never exempt.
 - Reagent storage containers/bottles/cabinet stock: missing/illegible label + clearly visible
   -> reagent label risk; readable -> no label issue; otherwise human review.
 - Ambiguous vessels (wash bottle, reagent reservoir, instrument bottle, stoppered bottle,
@@ -32,7 +33,10 @@ def classify_labware(vessel_type: Any = None, *, in_experiment: Any = None, labe
     lv = None if label_visibility is None else str(label_visibility).strip().lower()
     out = {"vessel_type": vt, "in_experiment": in_experiment, "label_state": ls, "label_visibility": lv, "policy": POLICY_TAG}
     if vt in exp:
-        out.update({"decision": "exempt_no_risk", "risk_type": None, "reason": "unlabeled_in_experiment_glassware_is_normal", "auto_positive_allowed": False})
+        if in_experiment is True:
+            out.update({"decision": "exempt_no_risk", "risk_type": None, "reason": "unlabeled_in_experiment_glassware_is_normal", "auto_positive_allowed": False})
+            return out
+        out.update({"decision": "human_review", "risk_type": None, "reason": "in_experiment_flag_missing_or_false_not_exempt"})
         return out
     if vt in sto:
         if ls in ("missing", "illegible") and lv == "clearly_visible":

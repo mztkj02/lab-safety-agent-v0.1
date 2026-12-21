@@ -550,6 +550,25 @@ def _ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> float:
     return float(total)
 
 
+def _load_report_index(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
+    """Recursively load ``*_report.json`` keyed by report sample_id.
+
+    Mirrors evaluate._iter_report_data: Web sessions live below
+    ``reports/sessions/<id>/`` and must not be missed; duplicate normalized
+    sample_ids are an error instead of silently overwriting one report.
+    """
+    reports: Dict[str, Dict[str, Any]] = {}
+    seen: Dict[str, Path] = {}
+    for path in sorted(Path(reports_dir).rglob("*_report.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        sid = normalize_sample_id(data.get("sample_id") or path.stem.replace("_report", ""))
+        if sid in reports:
+            raise ValueError(f"duplicate sample_id={sid!r}: {seen[sid]} 与 {path}")
+        reports[sid] = data
+        seen[sid] = path
+    return reports
+
+
 def evaluate_forecast(
     reports_dir: Path,
     labels_path: Path,
@@ -558,10 +577,7 @@ def evaluate_forecast(
 ) -> Dict[str, Any]:
     """在给定报告目录上评估预测器；返回逐类 AUC/Brier/ECE/F1 与总体 Macro F1、选择性预测曲线。"""
     labels = load_labels(labels_path)
-    reports: Dict[str, Dict[str, Any]] = {}
-    for p in sorted(reports_dir.glob("*_report.json")):
-        sid = normalize_sample_id(p.name.replace("_report.json", ""))
-        reports[sid] = json.loads(p.read_text(encoding="utf-8"))
+    reports = _load_report_index(reports_dir)
 
     y_true: Dict[str, List[float]] = {rt: [] for rt in RISK_TYPES}
     y_prob: Dict[str, List[float]] = {rt: [] for rt in RISK_TYPES}
@@ -686,9 +702,7 @@ def evaluate_forecast(
 def _load_samples(reports_dir: Path, labels_path: Path) -> List[Tuple[np.ndarray, set]]:
     labels = load_labels(labels_path)
     samples: List[Tuple[np.ndarray, set]] = []
-    for p in sorted(reports_dir.glob("*_report.json")):
-        sid = normalize_sample_id(p.name.replace("_report.json", ""))
-        report = json.loads(p.read_text(encoding="utf-8"))
+    for sid, report in _load_report_index(reports_dir).items():
         samples.append((extract_features(report), set(labels.get(sid, set()))))
     return samples
 

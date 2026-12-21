@@ -11,7 +11,9 @@
 3. **三态**：``auto_candidate`` / ``human_review_required`` / ``no_candidate``。
    auto_candidate **不是 confirmed**：不改 finding.status，不设 confirmed，只作路由标签。
 4. **告警防抖**：同一 camera 连续 ``alert_debounce_frames``（默认 2；高风险可 1 帧）帧
-   auto_candidate → 产生 shadow 告警候选（pending_human_confirmation，不自动确认、不真发通知），
+   auto_candidate → 产生 shadow 告警候选（pending_human_confirmation，不自动确认）；
+   用户开启 ``notify_enabled`` 并填写 webhook 时，``alert_triggered`` 会经后台队列 POST
+   一条仅摘要的通知（PREFS-01），投递结果写入 ``alerts.jsonl`` / ``notifications.jsonl``。
    状态落 ``reports/alerts_r884/state.json``，候选落 ``alerts.jsonl``，并写进响应。
 5. **偏好读取**：若 ``src/preferences.py`` 已落盘，读 human_review_enabled /
    alert_debounce_frames / high_risk_immediate；读不到用默认（True / 2 / False）。
@@ -25,6 +27,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -123,6 +126,8 @@ def effective_prefs(overrides: Optional[Mapping[str, Any]] = None) -> Dict[str, 
         ),
         "alert_debounce_frames": DEFAULT_DEBOUNCE_FRAMES,
         "high_risk_immediate": _bool(prefs.get("high_risk_immediate"), DEFAULT_HIGH_RISK_IMMEDIATE),
+        "notify_enabled": _bool(prefs.get("notify_enabled"), False),
+        "notify_webhook": str(prefs.get("notify_webhook") or ""),
         "source": "defaults" if not prefs else "preferences",
     }
     try:
@@ -141,6 +146,11 @@ def effective_prefs(overrides: Optional[Mapping[str, Any]] = None) -> Dict[str, 
                 pass
         if overrides.get("high_risk_immediate") is not None:
             out["high_risk_immediate"] = _bool(overrides["high_risk_immediate"], out["high_risk_immediate"])
+        if overrides.get("notify_enabled") is not None:
+            out["notify_enabled"] = _bool(overrides["notify_enabled"], out["notify_enabled"])
+        if overrides.get("notify_webhook") is not None:
+            hook = overrides["notify_webhook"]
+            out["notify_webhook"] = hook if isinstance(hook, str) else ""
     return out
 
 
@@ -651,7 +661,7 @@ class AlertDebouncer:
                     "required_frames": required,
                     "high_risk_immediate": bool(high_risk_immediate),
                     "content_hash": frame_hash,
-                    "note": "r884 防抖告警候选：仅落盘/展示，不自动确认、不发送真实通知。",
+                    "note": "r884 防抖告警候选：待人工确认，不自动确认；仅用户开启 notify_enabled 后异步发送摘要 webhook。",
                 }
                 self.base_dir.mkdir(parents=True, exist_ok=True)
                 with self.alerts_path.open("a", encoding="utf-8", newline="\n") as fh:
@@ -827,6 +837,147 @@ def _refresh_summary(payload: Dict[str, Any], *, simulated: bool, errors: Sequen
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# PREFS-01：真实 alert_triggered → 后台 webhook 摘要通知 + 告警审计
+# ---------------------------------------------------------------------------
+_NOTIFY_QUEUE: Any = None
+_NOTIFY_QUEUE_LOCK = threading.Lock()
+NOTIFY_AUDIT_SCHEMA = "alert-notification-r885-v1"
+
+
+def _notification_queue() -> Any:
+    """Lazily create the process-wide AsyncNotifier (optional import)."""
+    global _NOTIFY_QUEUE
+    with _NOTIFY_QUEUE_LOCK:
+        if _NOTIFY_QUEUE is None:
+            from notifier_r885 import AsyncNotifier
+
+            _NOTIFY_QUEUE = AsyncNotifier()
+        return _NOTIFY_QUEUE
+
+
+def wait_for_notifications(timeout: float = 5.0) -> bool:
+    """Wait for accepted notification jobs (tests / graceful shutdown only)."""
+    queue_obj = _NOTIFY_QUEUE
+    if queue_obj is None:
+        return True
+    return bool(queue_obj.wait_idle(timeout))
+
+
+def _notify_audit_result(result: Any) -> Dict[str, Any]:
+    """Keep only delivery-result fields (never the webhook URL / credential)."""
+    if not isinstance(result, Mapping):
+        return {"ok": False, "status": "error", "reason": "invalid_notify_result", "host": ""}
+    out: Dict[str, Any] = {
+        "ok": bool(result.get("ok")), "status": str(result.get("status") or "error"),
+        "attempted": bool(result.get("attempted")), "host": str(result.get("host") or ""),
+    }
+    for key in ("reason", "http_status", "error", "format"):
+        if key in result:
+            out[key] = result.get(key)
+    if isinstance(out.get("error"), str):
+        out["error"] = out["error"][:500]
+    return out
+
+
+def _record_notification_result(alerts_dir: Any, alert_id: str, report_id: str,
+                                 camera_id: str, result: Any) -> None:
+    """Patch the alert record (alerts.jsonl) and append notifications.jsonl."""
+    base = Path(alerts_dir)
+    audit = _notify_audit_result(result)
+    try:
+        with _shared_debounce_lock(base / "state.json"):
+            base.mkdir(parents=True, exist_ok=True)
+            record = {
+                "schema": NOTIFY_AUDIT_SCHEMA, "alert_id": str(alert_id or ""),
+                "report_id": str(report_id or ""), "camera_id": str(camera_id or ""),
+                "recorded_at": _now_iso(), "notification": audit,
+            }
+            with (base / "notifications.jsonl").open("a", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+            alerts_path = base / "alerts.jsonl"
+            try:
+                lines = alerts_path.read_text(encoding="utf-8").splitlines()
+            except OSError:
+                return
+            changed = False
+            out_lines: List[str] = []
+            for line in lines:
+                try:
+                    row = json.loads(line)
+                except (json.JSONDecodeError, ValueError):
+                    out_lines.append(line)
+                    continue
+                if isinstance(row, dict) and row.get("alert_id") == alert_id:
+                    row["notification"] = audit
+                    changed = True
+                    out_lines.append(json.dumps(row, ensure_ascii=False, sort_keys=True))
+                else:
+                    out_lines.append(line)
+            if not changed:
+                return
+            fd, tmp_name = tempfile.mkstemp(prefix=".alerts.", suffix=".tmp", dir=str(base))
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write("\n".join(out_lines) + "\n")
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                os.replace(tmp_name, alerts_path)
+            finally:
+                try:
+                    if os.path.exists(tmp_name):
+                        os.remove(tmp_name)
+                except OSError:
+                    pass
+    except OSError:
+        return
+
+
+def _notification_summary(alert: Mapping[str, Any], report_id: Any) -> Dict[str, Any]:
+    """Summary-only webhook event: no evidence, no bbox, no image path, no URL."""
+    types = [str(t) for t in (alert.get("risk_types") or []) if str(t).strip()]
+    frames = alert.get("consecutive_auto_frames")
+    return {
+        "title": "LabScope 告警：待人工确认",
+        "message": (f"连续 {frames} 帧自动候选达到阈值；风险类型：{', '.join(types) or '未标注'}。"
+                    "这是待人工确认的告警候选（未自动确认），请人工复核。"),
+        "risk_type": ", ".join(types) or "unknown",
+        "risk_types": types,
+        "report_id": str(report_id or ""),
+        "alert_id": str(alert.get("alert_id") or ""),
+    }
+
+
+def _enqueue_alert_notification(alert: Dict[str, Any], payload: Mapping[str, Any],
+                                prefs: Mapping[str, Any], alerts_dir: Any) -> None:
+    """On a real alert_triggered with notify_enabled=true, queue one summary POST."""
+    if not alert.get("alert_triggered") or prefs.get("notify_enabled") is not True:
+        return
+    alert_id = str(alert.get("alert_id") or "")
+    report_id = str(payload.get("report_id") or alert.get("report_id") or "")
+    camera_id = str(alert.get("camera_id") or "")
+    if not alert_id or alerts_dir is None:
+        return
+    event = _notification_summary(alert, report_id)
+    notify_prefs = {"notify_enabled": True, "notify_webhook": prefs.get("notify_webhook") or ""}
+
+    def _done(result: Any) -> None:
+        _record_notification_result(alerts_dir, alert_id, report_id, camera_id, result)
+
+    try:
+        accepted = bool(_notification_queue().submit(event, notify_prefs, callback=_done))
+    except Exception as exc:  # noqa: BLE001 - notification must not break analysis
+        alert["notification"] = {"status": "error", "reason": "notification_enqueue_failed",
+                                 "error": type(exc).__name__}
+        return
+    if accepted:
+        alert["notification"] = {"status": "queued", "alert_id": alert_id}
+    else:
+        alert["notification"] = {"status": "dropped", "reason": "notification_queue_full"}
+        _record_notification_result(alerts_dir, alert_id, report_id, camera_id,
+                                    {"ok": False, "status": "dropped", "reason": "notification_queue_full"})
+
+
 def wire_analysis(
     payload: Dict[str, Any],
     *,
@@ -934,6 +1085,9 @@ def wire_analysis(
         except Exception as exc:  # noqa: BLE001 - 告警状态写失败不能影响主响应
             alert = {"error": f"{type(exc).__name__}: {exc}"[:200], "alert_active": False, "alert_triggered": False}
 
+    # 4b) PREFS-01：真实 trigger 才通知；仅摘要、后台队列、结果写告警审计
+    _enqueue_alert_notification(alert, payload, prefs, alerts_dir)
+
     # 5) 汇总字段 + 响应块
     payload["routing"] = routing
     payload["decision"] = decision
@@ -952,6 +1106,7 @@ def wire_analysis(
         "human_review_enabled": bool(prefs["human_review_enabled"]),
         "preferences": {"alert_debounce_frames": prefs["alert_debounce_frames"],
                         "high_risk_immediate": prefs["high_risk_immediate"],
+                        "notify_enabled": bool(prefs.get("notify_enabled")),
                         "source": prefs["source"]},
         "debounce_scope": scope_camera,
         "alert": alert,
@@ -966,10 +1121,12 @@ def wire_analysis(
     payload["summary"]["decision"] = decision
     if alert:
         payload["summary"]["alert_candidate"] = bool(alert.get("alert_active"))
+    public_prefs = {key: value for key, value in prefs.items() if key != "notify_webhook"}
+    public_prefs["notify_webhook_configured"] = bool(prefs.get("notify_webhook"))
     return {
         "routing": routing, "decision": decision, "decision_reasons": reasons,
         "mainpath": payload["mainpath"], "failed_finding_added": failed_added,
-        "alert": alert, "preferences": prefs,
+        "alert": alert, "preferences": public_prefs,
     }
 
 
@@ -1008,6 +1165,7 @@ def build_run_record(payload: Mapping[str, Any], report_id: str, routing: Option
             "alert_id": alert.get("alert_id"),
             "consecutive_auto_frames": alert.get("consecutive_auto_frames"),
             "required_frames": alert.get("required_frames"),
+            "notification": alert.get("notification"),
             "shadow_only": True,
         }
     return {
@@ -1088,4 +1246,5 @@ __all__ = [
     "build_analysis_failed_finding", "judge_and_annotate", "wire_analysis",
     "compact_routing", "compact_routing_from_routing", "load_preferences", "effective_prefs",
     "build_run_record", "append_run_evidence",
+    "NOTIFY_AUDIT_SCHEMA", "wait_for_notifications",
 ]

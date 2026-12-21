@@ -130,22 +130,29 @@ def test_evaluator_error_falls_back():
     assert "evaluator_error" in out["blocked_reasons"] and out["applied"] is False
 
 
+_RULE_ID_BY_RISK_TYPE = {
+    "reagent_management": "RR-REAGENT-LABEL-001",
+    "ppe_missing": "RR-PPE-MISSING-001",
+}
+
+
 def _authoritative_row(risk_type):
-    return {"risk_type": risk_type, "rule_id": "RR-PPE-MISSING-001", "status": "confirmed",
-            "severity": "high", "confidence": 0.95, "evidence": "规则确认证据",
+    return {"risk_type": risk_type, "rule_id": _RULE_ID_BY_RISK_TYPE.get(risk_type, "RR-PPE-MISSING-001"),
+            "status": "confirmed", "severity": "high", "confidence": 0.95, "evidence": "规则确认证据",
             "evidence_chain": [{"fact": "injected", "source": "structured_fact"}]}
 
 
 def test_rule_upgrade_disabled_by_default_and_honoured_when_allowed():
-    compact = {"inv": [{"id": "o1", "region": "center", "category": "container", "ev": "桶", "conf": 0.9}],
-               "cls": {"ppe_missing": "candidate_objects:o1"}}
-    base = _base_finding("ppe_missing")
-    ev = lambda facts: [_authoritative_row("ppe_missing")]
+    # EV-09: ppe_missing is explicitly unsupported (no real field mapping). Use a
+    # supported risk_type here so this test still covers the allow_rule_upgrade gate.
+    compact = _compact()
+    base = _base_finding("reagent_management")
+    ev = lambda facts: [_authoritative_row("reagent_management")]
     off = run_rule_reentry_shadow(base, {}, compact, evaluator=ev)
     assert off["outcome"] == "rule_upgrade_disabled" and off["applied"] is False
     on = run_rule_reentry_shadow(base, {}, compact, evaluator=ev, allow_rule_upgrade=True)
     assert on["outcome"] == "rule_upgrade_applied" and on["applied"] is True
-    assert on["rule"]["rule_id"] == "RR-PPE-MISSING-001"
+    assert on["rule"]["rule_id"] == "RR-REAGENT-LABEL-001"
     assert base.status == "uncertain"  # 输入未被改写
 
 

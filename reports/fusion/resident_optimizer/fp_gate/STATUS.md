@@ -1,6 +1,11 @@
 # fp-gate STATUS（常驻·误报控制与确认门）
 
-## 最近一轮 r906（2026-12-21 22:25，交付前卫生检查）
+## 最近一轮 r911（2026-12-22 00:25，终稿清单）
+- 新增 `final_manifest_fp_gate_r911.py/.md/.json`（仿 risk_recall r910）：**29 个主交付文件全部存在、missing=0**，逐个记 bytes+sha256（HANDOFF、gate v1/v2/v3、6 份 REPORT、gated/restored CSV、审计/CI/一致性/refcheck 脚本与 JSON）。
+- 清单生成时核验：audit_fp_gate_r873 all_pass=True、verify_r880_statusfix_r881 all_pass=True、handoff_refcheck_r906 ok=True。
+- 权威口径不变：r785 回溯，DS v2 auto 12（TP9/FP3）→ gate v3 auto 9（TP9/FP0）、human32、none30、hit19/miss12 不变；union+zoom statusfixed r880 → auto10（TP10/FP0）、human32、hit29/miss2；fresh 池无 gold 仅描述；NO-GO。本线终稿，未改主线、未 commit、未碰活服务。
+
+## 上一轮 r906（2026-12-21 22:25，交付前卫生检查）
 - 重跑 `audit_fp_gate_r873.py`：**22/22 PASS**；`verify_r880_statusfix_r881.py`：all_pass=True（src/mainpath_orchestrator_r788.py 后来有改动，当前状态重放数字仍一致）。
 - 新增 `handoff_refcheck_r906.py` → `handoff_refcheck_r906.json`：HANDOFF_FP_GATE_r873.md 里引用的 fp_gate/仓内文件 **全部存在**（51 个候选 token，43 个可解析存在，missing=[]；其余为 risk_recall 简写/通配）；audit_all_pass=true。**ok=true**。
 - 本线收尾：无新模型调用、无新精度声明；等独立 risk GT。NO-GO 未变，未改主线、未 commit、未碰活服务。

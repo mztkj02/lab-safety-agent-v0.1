@@ -45,9 +45,6 @@ def clean(
     kept: List[Box] = []
     by_class: Dict[str, List[Box]] = {}
     for box in boxes:
-        area_ratio = ((box[2] - box[0]) * (box[3] - box[1])) / image_area
-        if area_ratio < min_area or area_ratio > max_area:
-            continue
         by_class.setdefault(box[5], []).append(box)
 
     for cls, items in by_class.items():

@@ -18,6 +18,12 @@ from typing import Dict, List, Tuple
 HEAT = ("加热", "酒精灯", "电热套", "加热板", "电炉", "回流", "蒸馏")
 VESSEL = ("烧杯", "烧瓶", "锥形瓶", "试管", "反应瓶", "圆底瓶")
 NEAR = ("周围", "旁边", "附近", "易燃物", "纸张", "溶剂瓶", "试剂瓶", "敞口", "洒", "泄漏")
+#: W3-MISC-02：证据直接写明正在加热的是乙醇/丙酮等易燃物时，R1「未见周围易燃物」
+#: 不成立。只靠 NEAR 的「旁边/周围」词会漏掉「酒精灯直热乙醇烧杯」这类真风险。
+R1_FLAMMABLE = (
+    "乙醇", "丙酮", "甲醇", "乙醚", "异丙醇", "乙酸乙酯", "有机溶剂",
+    "易燃液体", "可燃液体", "易燃", "可燃",
+)
 SPILL_WEAK = ("水渍", "反光", "阴影", "光斑")
 SPILL_MAYBE = ("可能", "疑似", "也许", "似乎")
 SPILL_STRONG = ("液流", "大面积", "倾倒", "破碎", "液体滩")
@@ -48,7 +54,8 @@ def match_rule(risk_type: str, evidence: str) -> str:
     """返回命中的规则编号；没命中返回空串。"""
     evidence = evidence or ""
     if risk_type == "flammable_near_heat":
-        if _hit(evidence, HEAT) and _hit(evidence, VESSEL) and not _hit(evidence, NEAR):
+        if (_hit(evidence, HEAT) and _hit(evidence, VESSEL)
+                and not _hit(evidence, NEAR) and not _hit(evidence, R1_FLAMMABLE)):
             return "R1"
     if risk_type == "spill_or_obstruction":
         if _hit(evidence, SPILL_WEAK) and _hit(evidence, SPILL_MAYBE) \
@@ -79,6 +86,9 @@ def apply_rules(findings: List, enabled=DEFAULT_RULES) -> Tuple[List, Dict[str, 
     enabled = tuple(enabled)
     counts: Dict[str, int] = {}
     for finding in findings:
+        # W3-MISC-03：已被人审/复核判为 rejected 的项不能「降级」复活成 uncertain+人审。
+        if getattr(finding, "status", "") == "rejected":
+            continue
         rule = match_rule(getattr(finding, "risk_type", ""),
                           getattr(finding, "evidence", "") or "")
         if not rule or rule not in enabled:

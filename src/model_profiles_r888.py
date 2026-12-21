@@ -26,7 +26,9 @@
   ``c["api_key"]``/``c.get("api_key")``/``c.api_key`` 可取到 key（给 dispatcher 用），但底层 dict、
   ``repr``/``str``/``json.dumps`` 都不含 key；需要完整 settings dict 请显式调用 ``c.to_settings()``。
 - 所有写操作：锁内读改写 + 临时文件 fsync + os.replace 原子替换 + 一份 ``.bak`` 备份；
-  删除档案时备份里的对应 api_key 也会被清空，主文件/备份/临时文件都不留旧 key。
+  备份里**所有**档案的 api_key 一律清空（主文件仍按用户接受的设计明文保存）。
+- POSIX 用 chmod 0600；Windows 用 icacls 去继承，仅当前用户 + SYSTEM + Administrators。
+  已有旧 ``.bak`` 在下次保存时也会脱敏并收紧 ACL。
 - 日志只记 id / provider / protocol / tasks / enabled / has_key 或字段名，**不记 key，也不记 key 片段**。
 - 首次 load 且档案文件不存在时，从 ``configs/llm_config.json`` 迁移出一个 id="default" 的档案；
   **不改动原文件**。只有首次：用户删空档案后再次 load 不会自动“复活”。
@@ -35,16 +37,19 @@
 from __future__ import annotations
 
 import copy
+import csv
 import ipaddress
 import json
 import logging
 import os
 import re
 import secrets
+import subprocess
 import tempfile
 import threading
 import time
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional
 from urllib.parse import urlsplit, urlunsplit
@@ -75,6 +80,7 @@ _ANTHROPIC_PROVIDERS = {"anthropic", "claude", "anthropic_api", "anthropic-messa
 
 _LOCKS: dict[str, threading.RLock] = {}
 _LOCKS_GUARD = threading.Lock()
+_REPAIRED_PATHS: set[str] = set()
 
 
 class ProfileError(ValueError):
@@ -536,24 +542,76 @@ def _dump_json(data: Mapping[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
+@lru_cache(maxsize=1)
+def _current_windows_user_sid() -> str:
+    """当前 Windows 用户的字符串 SID；查询失败返回空串。"""
+    if os.name != "nt":
+        return ""
+    try:
+        proc = subprocess.run(
+            ["whoami", "/user", "/fo", "csv", "/nh"],
+            capture_output=True, text=True, errors="replace", timeout=10,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=False,
+        )
+        for line in (proc.stdout or "").splitlines():
+            row = next(csv.reader([line]), [])
+            if len(row) >= 2 and row[1].strip().startswith("S-1-"):
+                return row[1].strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return ""
+
+
+def _harden_windows_acl(path: Path) -> None:
+    """去掉继承，只给当前用户、SYSTEM、Administrators 完全控制（避免 chmod 在 Windows 失效）。"""
+    sid = _current_windows_user_sid()
+    principal = f"*{sid}" if sid else ""
+    if not principal:
+        domain = (os.environ.get("USERDOMAIN") or "").strip()
+        user = (os.environ.get("USERNAME") or "").strip()
+        if user:
+            principal = f"{domain}\\{user}" if domain else user
+    if not principal:
+        raise OSError("无法确定当前 Windows 用户，拒绝写入未收紧 ACL 的模型档案")
+    args = [
+        "icacls", str(path), "/inheritance:r", "/grant:r",
+        f"{principal}:(F)", "*S-1-5-18:(F)", "*S-1-5-32-544:(F)",
+    ]
+    try:
+        proc = subprocess.run(
+            args, capture_output=True, text=True, errors="replace", timeout=20,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise OSError("icacls 调用失败，无法收紧模型档案 ACL") from exc
+    if proc.returncode != 0:
+        raise OSError(f"icacls 收紧模型档案 ACL 失败（exit {proc.returncode}）")
+
+
+def _restrict_file_access(path: Path, mode: int = 0o600) -> None:
+    """POSIX 用 chmod；Windows 用 icacls 设置真实 DACL（chmod 在那里不收紧 ACL）。"""
+    if os.name == "nt":
+        _harden_windows_acl(path)
+        return
+    try:
+        os.chmod(path, mode)
+    except OSError:
+        pass
+
+
 def _atomic_write_text(target: Path, text: str, mode: int = 0o600) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f"{target.name}.", suffix=".tmp", dir=str(target.parent))
     tmp = Path(tmp_name)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            # 先收紧临时文件 ACL，再往里面写可能含明文 Key 的内容，避免竞态窗口。
+            _restrict_file_access(tmp, mode)
             fh.write(text)
             fh.flush()
             os.fsync(fh.fileno())
-        try:
-            os.chmod(tmp, mode)
-        except OSError:
-            pass
         os.replace(tmp, target)
-        try:
-            os.chmod(target, mode)
-        except OSError:
-            pass
+        _restrict_file_access(target, mode)
     except BaseException:
         try:
             tmp.unlink()
@@ -562,34 +620,31 @@ def _atomic_write_text(target: Path, text: str, mode: int = 0o600) -> None:
         raise
 
 
-def _backup_text_for(old_text: str, redact_ids: set[str]) -> Optional[str]:
-    """生成备份文本；若需要脱敏但旧内容不是合法 JSON，返回 None（宁可不留备份）。"""
+def _backup_text_for(old_text: str, redact_ids: Iterable[str] = ()) -> Optional[str]:
+    """生成备份文本：清空**所有**档案的 api_key；旧内容不是档案 JSON 时返回 None。"""
     try:
         old_data = json.loads(old_text)
     except (ValueError, TypeError):
-        return None if redact_ids else old_text
-    if redact_ids and isinstance(old_data, dict) and isinstance(old_data.get("profiles"), list):
-        for item in old_data["profiles"]:
-            if isinstance(item, dict) and str(item.get("id")) in redact_ids:
-                item["api_key"] = ""
-        return _dump_json(old_data)
-    return old_text
+        return None
+    if not isinstance(old_data, dict) or not isinstance(old_data.get("profiles"), list):
+        return None
+    for item in old_data["profiles"]:
+        if isinstance(item, dict) and item.get("api_key"):
+            item["api_key"] = ""
+    return _dump_json(old_data)
 
 
-def _scrub_existing_backup(backup_path: Path, redact_ids: set[str]) -> None:
-    """删除档案后兜底：若旧 .bak 里还有被删 id 的 key，也清掉。"""
-    if not redact_ids or not backup_path.is_file():
+def _scrub_existing_backup(backup_path: Path, redact_ids: Iterable[str] = ()) -> None:
+    """兜底清理已存在的旧 .bak（包括 backup=False 的迁移路径）：清掉其明文 key。"""
+    if not backup_path.is_file():
         return
     try:
         text = backup_path.read_text(encoding="utf-8")
-        cleaned = _backup_text_for(text, redact_ids)
+        cleaned = _backup_text_for(text)
     except OSError:
         return
     if cleaned is not None and cleaned != text:
-        try:
-            _atomic_write_text(backup_path, cleaned if cleaned.endswith("\n") else cleaned + "\n")
-        except OSError:
-            pass
+        _atomic_write_text(backup_path, cleaned)
 
 
 def save_profiles(
@@ -601,12 +656,13 @@ def save_profiles(
 ) -> dict[str, Any]:
     """校验后原子写盘；写前把旧文件备份为 ``<name>.bak``。
 
-    ``redact_ids``：这些 id 的 api_key 在备份里会被清空（删除档案时必须传，避免旧 key 留在备份里）。
+    备份文本会清空**所有**档案的 api_key；主文件仍保留明文 key（用户接受的设计）。
+    ``redact_ids`` 仅为兼容旧调用保留，不再依赖具体 id。
     返回规范化后的 data（含 key，仅内部用）。
     """
     target = _resolve_path(path)
     normalized = _validate_store(data)
-    redact = {str(x) for x in (redact_ids or ())}
+    _ = redact_ids  # compatibility: all profiles' keys are redacted from backups now
     with _lock_for(target):
         old_text: Optional[str] = None
         try:
@@ -615,16 +671,43 @@ def save_profiles(
         except OSError:
             old_text = None
         backup_path = target.with_name(target.name + ".bak")
-        backup_written = False
         if backup and old_text is not None:
-            btext = _backup_text_for(old_text, redact)
+            btext = _backup_text_for(old_text)
             if btext is not None:
-                _atomic_write_text(backup_path, btext if btext.endswith("\n") else btext + "\n")
-                backup_written = True
+                _atomic_write_text(backup_path, btext)
+            else:
+                logger.warning("profile_backup_skipped reason=invalid_or_unrecognized_json path=%s", backup_path)
         _atomic_write_text(target, _dump_json(normalized))
-        if redact and (not backup_written or old_text is None):
-            _scrub_existing_backup(backup_path, redact)
+        # 已有的旧 .bak 也要脱敏/收紧 ACL（即使本次 backup=False 未重写备份）。
+        if backup_path.is_file():
+            _scrub_existing_backup(backup_path)
+            _restrict_file_access(backup_path, 0o600)
     return normalized
+
+
+def _repair_existing_security_once(target: Path) -> None:
+    """升级兼容：旧版写出的主文件/.bak 是继承 ACL，首次读取时补收紧并脱敏旧 .bak。
+
+    每个进程、每个 store 路径只做一次；失败只记录 warning，不让读取失败。
+    """
+    if os.name != "nt":
+        return
+    cache_key = str(target)
+    with _LOCKS_GUARD:
+        if cache_key in _REPAIRED_PATHS:
+            return
+    try:
+        if target.is_file():
+            _restrict_file_access(target, 0o600)
+        backup_path = target.with_name(target.name + ".bak")
+        if backup_path.is_file():
+            _scrub_existing_backup(backup_path)
+            _restrict_file_access(backup_path, 0o600)
+    except OSError as exc:
+        logger.warning("profile_acl_repair_failed path=%s detail=%s", target, exc)
+        return
+    with _LOCKS_GUARD:
+        _REPAIRED_PATHS.add(cache_key)
 
 
 def _read_store_file(target: Path) -> dict[str, Any]:
@@ -773,6 +856,7 @@ def load_profiles(path: Optional[Any] = None, config_path: Optional[Any] = None)
     with _lock_for(target):
         if not target.exists():
             migrate_from_llm_config(target, _resolve_config_path(target, config_path))
+        _repair_existing_security_once(target)
         return _read_store_file(target)
 
 

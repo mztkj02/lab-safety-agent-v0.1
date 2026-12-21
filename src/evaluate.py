@@ -131,6 +131,11 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
                     f"{path}: sample_id={sample_id!r} 未知风险状态 {status!r}"
                     f"（risk_type={risk_type!r}）"
                 )
+            if status == "rejected":
+                # 复核驳回的条目已经不算系统预测：即使 risk_type 有拼写错误，
+                # 也只进 rejected 计数，不能当 invalid prediction / 样本级误报。
+                rejected.add(risk_type)
+                continue
             if risk_type not in RISK_TYPE_WHITELIST:
                 invalid.add(risk_type)
                 continue
@@ -140,10 +145,6 @@ def load_predictions(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
                 warning.add(risk_type)
             elif status in ABSTAIN_STATUSES:
                 abstain.add(risk_type)
-            elif status == "rejected":
-                # 复核驳回的条目早前被彻底忽略：既不算误报也不计数，
-                # 于是「复核到底压掉了多少结论」在指标里完全看不见。
-                rejected.add(risk_type)
         predictions[sample_id] = {
             "positive": positive,
             "abstain": abstain,
@@ -177,17 +178,19 @@ def _clean_types(values: Any) -> Set[str]:
 
 
 def _prediction_sets(pred_all: Optional[Dict[str, Any]]) -> Tuple[Set[str], Set[str], Set[str], Set[str]]:
-    """返回合法的 positive/abstain/rejected，以及独立的无效预测集合。"""
+    """返回合法的 positive/abstain、原始 rejected（驳回不是预测），以及独立的无效预测集合。"""
     pred = pred_all or {}
     positive = _clean_types(pred.get("positive"))
     abstain = _clean_types(pred.get("abstain"))
     rejected = _clean_types(pred.get("rejected"))
     invalid = _clean_types(pred.get("invalid"))
-    invalid |= (positive | abstain | rejected) - RISK_TYPE_WHITELIST
+    # rejected 是复核后的否决记录，不参与“无效预测/误报”口径；其中的 risk_type
+    # 可能是拼写错误，但驳回本身说明系统没有把它当结论输出。
+    invalid |= (positive | abstain) - RISK_TYPE_WHITELIST
     return (
         positive & RISK_TYPE_WHITELIST,
         abstain & RISK_TYPE_WHITELIST,
-        rejected & RISK_TYPE_WHITELIST,
+        rejected,
         invalid,
     )
 

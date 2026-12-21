@@ -509,7 +509,8 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
                        model_name: str = "",
                        on_progress: Optional[Callable[[int, int, Dict[str, Any]], None]] = None,
                        keep_items: bool = True,
-                       root: Optional[str | Path] = None) -> Dict[str, Any]:
+                       root: Optional[str | Path] = None,
+                       budget_guard: Optional[Callable[[], Optional[str]]] = None) -> Dict[str, Any]:
     """对 71 条基准逐图调模型 → 解析 → 按 r817 口径评分 + 延迟/token 统计。
 
     ``llm_call(image_path, prompt) -> {"text","usage","latency_s","error"}``；
@@ -550,12 +551,23 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
             img_abs = str(img)
         else:
             img_abs = str((base / str(img)).resolve())
+        blocked = None
+        if budget_guard is not None:
+            try:
+                blocked = budget_guard()
+            except Exception as err:  # noqa: BLE001 - 预算检查失败也不能放任继续花钱
+                blocked = f"budget_check_error: {type(err).__name__}: {err}"
         t0 = time.perf_counter()
-        try:
-            resp = llm_call(img_abs, prompt) or {}
-        except Exception as err:  # noqa: BLE001 - 单张失败不炸整轮
-            resp = {"text": "", "error": f"{type(err).__name__}: {err}", "latency_s": None}
-        wall = time.perf_counter() - t0
+        if blocked:
+            # r896 CT-01：每个 worker 取下一张、真正发请求之前先过预算门。
+            resp = {"text": "", "error": f"budget_exhausted: {blocked}", "latency_s": 0.0}
+            wall = 0.0
+        else:
+            try:
+                resp = llm_call(img_abs, prompt) or {}
+            except Exception as err:  # noqa: BLE001 - 单张失败不炸整轮
+                resp = {"text": "", "error": f"{type(err).__name__}: {err}", "latency_s": None}
+            wall = time.perf_counter() - t0
         lat = resp.get("latency_s")
         try:
             lat = float(lat) if lat is not None else wall
@@ -584,6 +596,9 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
             "parse_ok": parsed["parse_ok"],
             "parse_error": parsed["parse_error"],
             "raw_text": text if not parsed["parse_ok"] else None,
+            "budget_blocked": bool(blocked) or
+                              ("budget_exhausted" in str(resp.get("error") or "").lower()) or
+                              ("BudgetExhausted" in str(resp.get("error") or "")),
         }
         if on_progress:
             try:
@@ -599,6 +614,7 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         with ThreadPoolExecutor(max_workers=w) as pool:
             list(pool.map(_one, range(total)))
     wall_s = time.perf_counter() - t_start
+    budget_blocked = [r for r in records if r.get("budget_blocked")]
 
     score = score_risk(work_items, records)
 
@@ -688,6 +704,11 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
                   "parse_rate": round(parse_ok_n / total, 4) if total else None,
                   "failed_requests": failed_requests,
                   "n_images": total},
+        "budget_exhausted": bool(budget_blocked),
+        "budget_blocked_calls": len(budget_blocked),
+        "budget_exhausted_message": (
+            next((str(r.get("error") or "") for r in budget_blocked if r.get("error")), "")
+            if budget_blocked else ""),
         "notes": [
             "gold = 42 AI consensus + 29 user adjudications; not independent human double annotation; not acceptance gold.",
             "holdout lineage: evaluation/regression only; NEVER train/fine-tune/tune thresholds on these 71 items.",

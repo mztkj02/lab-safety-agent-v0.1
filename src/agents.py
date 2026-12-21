@@ -1536,6 +1536,77 @@ def evidence_recheck(llm, findings: List[RiskFinding], image_path: Path) -> List
             )
     return findings
 
+
+_LLM_SKIPPED_DEMO_MESSAGE = "演示：未调用真实模型，按规则默认等级。"
+_LLM_ANALYSIS_FAILED_MESSAGE = "风险分析 Agent 的模型调用失败，已回退为规则默认等级。"
+_LLM_ANALYSIS_INVALID_MESSAGE = "风险分析 Agent 的模型返回不是有效 JSON，已回退为规则默认等级。"
+_LLM_RECOMMEND_FAILED_MESSAGE = "处置建议模型调用失败，保留确定性规则建议。"
+_LLM_RECOMMEND_INVALID_MESSAGE = "处置建议模型返回不是有效 JSON，保留确定性规则建议。"
+
+
+class _AnalysisLLMOutcome(dict):
+    """风险分析 LLM 结果（index→result）附带状态；不再用 None 表示所有未成功。"""
+
+    def __init__(
+        self, results: Optional[Dict[int, Dict[str, Any]]] = None, *,
+        status: str = "ok", failure_source: str = "", attempted: bool = False,
+    ):
+        super().__init__(results or {})
+        self.status = status
+        self.failure_source = failure_source
+        self.attempted = attempted
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "ok"
+
+
+class _AnalysisAgentTrace(AgentTrace):
+    """AgentTrace + 风险分析 LLM 状态字段，随 to_dict() 进入分析结果 JSON。"""
+
+    def __init__(
+        self, *args: Any, llm_status: str = "", llm_status_source: str = "",
+        llm_attempted: bool = False, **kwargs: Any,
+    ):
+        super().__init__(*args, **kwargs)
+        self.llm_status = llm_status
+        self.llm_status_source = llm_status_source
+        #: 兼容“失败来源”的读法；值同 llm_status_source。
+        self.llm_failure_source = llm_status_source
+        self.llm_attempted = llm_attempted
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = super().to_dict()
+        data.update({
+            "llm_status": self.llm_status,
+            "llm_status_source": self.llm_status_source,
+            "llm_failure_source": self.llm_failure_source,
+            "llm_attempted": self.llm_attempted,
+        })
+        return data
+
+
+def _is_analysis_json_parse_error(err: Exception) -> bool:
+    if isinstance(err, json.JSONDecodeError):
+        return True
+    text = str(err)
+    return "无法从模型返回中解析 JSON" in text or "模型返回为空" in text
+
+
+def _analysis_llm_outcome(data: Any) -> _AnalysisLLMOutcome:
+    """把模型返回分类成 ok 或 invalid_json（不含成功调用的异常）。"""
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+        return _AnalysisLLMOutcome(
+            status="invalid_json", failure_source="invalid_json:missing_results", attempted=True,
+        )
+    indexed = _index_results(data.get("results"))
+    if not indexed:
+        return _AnalysisLLMOutcome(
+            status="invalid_json", failure_source="invalid_json:empty_results", attempted=True,
+        )
+    return _AnalysisLLMOutcome(indexed, status="ok", attempted=True)
+
+
 class RiskAnalysisAgent:
     """确定性规则分析角色；可选 LLM 仅补充处置建议，不改变规则状态与等级。"""
 
@@ -1632,9 +1703,15 @@ class RiskAnalysisAgent:
                                      for c in ctx["cases"]],
             })
 
-        llm_results = self._ask_llm(payload_candidates)
-        if llm_results is None and payload_candidates:
-            conflicts.append("风险分析 Agent 的模型调用失败，已回退为规则默认等级。")
+        llm_outcome = self._ask_llm(payload_candidates)
+        llm_results = llm_outcome if llm_outcome.ok else {}
+        if payload_candidates:
+            if llm_outcome.status == "skipped_not_enabled":
+                conflicts.append(_LLM_SKIPPED_DEMO_MESSAGE)
+            elif llm_outcome.status == "failed_exception":
+                conflicts.append(_LLM_ANALYSIS_FAILED_MESSAGE)
+            elif llm_outcome.status == "invalid_json":
+                conflicts.append(_LLM_ANALYSIS_INVALID_MESSAGE)
 
         findings: List[RiskFinding] = []
         for idx, item in enumerate(candidates):
@@ -1679,7 +1756,7 @@ class RiskAnalysisAgent:
                 case_ids=ctx["case_ids"],
             ))
 
-        trace = AgentTrace(
+        trace = _AnalysisAgentTrace(
             agent=self.name,
             input_summary=f"候选风险 {len(candidates)} 个；规则检索={'开' if self.use_rules else '关'}；"
                           f"案例记忆={'开' if self.use_memory else '关'}",
@@ -1690,6 +1767,9 @@ class RiskAnalysisAgent:
             ],
             conflicts=conflicts,
             duration_ms=int((time.time() - started) * 1000),
+            llm_status=llm_outcome.status,
+            llm_status_source=llm_outcome.failure_source,
+            llm_attempted=llm_outcome.attempted,
         )
         return findings, trace
 
@@ -1708,9 +1788,15 @@ class RiskAnalysisAgent:
             "location": item.get("location", "unknown"),
             "recommendation": item.get("recommendation", ""),
         } for idx, item in enumerate(candidates)]
-        llm_results = self._ask_recommendations(payload) if payload else {}
-        if llm_results is None and payload:
-            conflicts.append("处置建议模型调用失败，保留确定性规则建议。")
+        llm_outcome = self._ask_recommendations(payload)
+        llm_results = llm_outcome if llm_outcome.ok else {}
+        if payload:
+            if llm_outcome.status == "skipped_not_enabled":
+                conflicts.append(_LLM_SKIPPED_DEMO_MESSAGE)
+            elif llm_outcome.status == "failed_exception":
+                conflicts.append(_LLM_RECOMMEND_FAILED_MESSAGE)
+            elif llm_outcome.status == "invalid_json":
+                conflicts.append(_LLM_RECOMMEND_INVALID_MESSAGE)
 
         findings: List[RiskFinding] = []
         for idx, item in enumerate(candidates):
@@ -1756,7 +1842,7 @@ class RiskAnalysisAgent:
             item["arbitration"] = copy.deepcopy(finding.arbitration)
             findings.append(finding)
 
-        trace = AgentTrace(
+        trace = _AnalysisAgentTrace(
             agent=self.name,
             input_summary=f"确定性规则候选 {len(candidates)} 个；LLM 仅补充处置建议",
             output_summary=f"保留规则状态与等级 {len(findings)} 个",
@@ -1768,16 +1854,28 @@ class RiskAnalysisAgent:
             ],
             conflicts=conflicts,
             duration_ms=int((time.time() - started) * 1000),
+            llm_status=llm_outcome.status,
+            llm_status_source=llm_outcome.failure_source,
+            llm_attempted=llm_outcome.attempted,
         )
         return findings, trace
 
+    def _analysis_llm_skip_source(self) -> str:
+        """返回未调用 LLM 的原因；空串表示应当真实调用。"""
+        if getattr(self.llm, "is_simulated", False):
+            return "mock_mode"
+        if not self.strategy.get("agents", {}).get("analysis", {}).get("use_llm", True):
+            return "policy_disabled"
+        return ""
+
     def _ask_recommendations(
         self, payload_candidates: List[Dict[str, Any]],
-    ) -> Optional[Dict[int, Dict[str, Any]]]:
+    ) -> _AnalysisLLMOutcome:
         if not payload_candidates:
-            return {}
-        if not self.strategy.get("agents", {}).get("analysis", {}).get("use_llm", True):
-            return {}
+            return _AnalysisLLMOutcome(status="skipped_no_candidates", failure_source="no_candidates")
+        skip_source = self._analysis_llm_skip_source()
+        if skip_source:
+            return _AnalysisLLMOutcome(status="skipped_not_enabled", failure_source=skip_source)
         user = (
             "下面候选的 risk_type、rule_id、severity、status、confidence 已由确定性规则确定，不得修改。"
             "只能为每项补充可执行 recommendation，并可用一句话解释。只输出 JSON："
@@ -1786,15 +1884,24 @@ class RiskAnalysisAgent:
         )
         try:
             data = self.llm.complete_json(ANALYSIS_SYSTEM, user)
-        except Exception:  # noqa: BLE001
-            return None
-        return _index_results(data.get("results"))
+        except Exception as err:  # noqa: BLE001
+            if _is_analysis_json_parse_error(err):
+                return _AnalysisLLMOutcome(
+                    status="invalid_json", failure_source="invalid_json:parse_error",
+                    attempted=True,
+                )
+            return _AnalysisLLMOutcome(
+                status="failed_exception", failure_source=f"exception:{type(err).__name__}",
+                attempted=True,
+            )
+        return _analysis_llm_outcome(data)
 
-    def _ask_llm(self, payload_candidates: List[Dict[str, Any]]) -> Optional[Dict[int, Dict[str, Any]]]:
+    def _ask_llm(self, payload_candidates: List[Dict[str, Any]]) -> _AnalysisLLMOutcome:
         if not payload_candidates:
-            return {}
-        if not self.strategy.get("agents", {}).get("analysis", {}).get("use_llm", True):
-            return None
+            return _AnalysisLLMOutcome(status="skipped_no_candidates", failure_source="no_candidates")
+        skip_source = self._analysis_llm_skip_source()
+        if skip_source:
+            return _AnalysisLLMOutcome(status="skipped_not_enabled", failure_source=skip_source)
         prompt_template = _prompt(self.strategy, "analysis", DEFAULT_ANALYSIS_PROMPT)
         user = _format_prompt(
             prompt_template, risk_levels=json.dumps(_risk_level_definition(), ensure_ascii=False)
@@ -1805,9 +1912,17 @@ class RiskAnalysisAgent:
             user = "【已核实事实】\n" + self.verified + "\n\n" + user
         try:
             data = self.llm.complete_json(ANALYSIS_SYSTEM, user)
-        except Exception:  # noqa: BLE001
-            return None
-        return _index_results(data.get("results"))
+        except Exception as err:  # noqa: BLE001
+            if _is_analysis_json_parse_error(err):
+                return _AnalysisLLMOutcome(
+                    status="invalid_json", failure_source="invalid_json:parse_error",
+                    attempted=True,
+                )
+            return _AnalysisLLMOutcome(
+                status="failed_exception", failure_source=f"exception:{type(err).__name__}",
+                attempted=True,
+            )
+        return _analysis_llm_outcome(data)
 
 
 # ------------------------------------------------------------------ 证据复核

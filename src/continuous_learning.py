@@ -296,7 +296,6 @@ def export_yolo_dataset(
     names = "\n".join(f"  {idx}: {json.dumps(name, ensure_ascii=False)}" for idx, name in enumerate(classes))
     data_yaml = output_dir / "data.yaml"
     data_yaml.write_text(
-        "path: .\n"
         "train: images/train\n"
         "val: images/train\n"
         f"names:\n{names}\n",

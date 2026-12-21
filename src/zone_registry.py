@@ -27,6 +27,11 @@ _UNKNOWN_RE = re.compile(
     r"(?:^|\s)(?:unknown|none|null|n/?a|unregistered|不确定|未知|无法确定|无区域)(?:\s|$)",
     re.IGNORECASE,
 )
+#: 中文没有空格，不能沿用 _UNKNOWN_RE 的 (?:^|\s)…(?:\s|$) 边界：
+#: 「不确定在通风橱1」「不清楚是否在通风橱1」同样必须判 unknown（W3-MISC-01）。
+_UNKNOWN_CJK_RE = re.compile(
+    r"不确定|不清楚|未知|无法确定|无法判断|难以确认|难以确定|说不准|无区域"
+)
 _CHINESE_NUMBER_RE = re.compile(r"([零〇一二三四五六七八九十]+)号")
 _CHINESE_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
@@ -188,7 +193,8 @@ class ZoneRegistry:
 
     def normalize_location(self, text: Any) -> Tuple[str, float]:
         prepared = _prepare_text(text)
-        if not prepared or _UNKNOWN_RE.search(prepared) or _NEGATIVE_RE.search(prepared):
+        if (not prepared or _UNKNOWN_RE.search(prepared)
+                or _UNKNOWN_CJK_RE.search(prepared) or _NEGATIVE_RE.search(prepared)):
             return UNKNOWN_ZONE_ID, 0.0
         compact = _compact(prepared)
         for index, confidence in ((self._ids, 1.0), (self._names, 0.98), (self._aliases, 0.95)):

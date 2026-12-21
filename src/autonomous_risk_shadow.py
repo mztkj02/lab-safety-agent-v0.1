@@ -176,7 +176,9 @@ def _sanitize_meta(value: Any, depth: int = 0) -> Any:
     if isinstance(value, float):
         return value if math.isfinite(value) else None
     if depth >= 6:
-        return str(value)[:300]
+        # Never stringify containers here: str(dict/list) would include keys
+        # (and values) that the recursive forbidden-key filter has not seen.
+        return "<max-depth>"
     if isinstance(value, Mapping):
         out: Dict[str, Any] = {}
         for k, v in value.items():

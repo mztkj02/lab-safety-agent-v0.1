@@ -332,7 +332,22 @@ class ToolRegistry:
             from lab_yolo import LabYoloDetector, default_weights as default_lab_yolo_weights
             lab_weights = default_lab_yolo_weights(self.project_root)
             if Path(lab_weights).exists():
-                detections = LabYoloDetector(lab_weights).detect(current_image)
+                detector = LabYoloDetector(lab_weights)
+                detections = detector.detect(current_image)
+                detector_error = str(getattr(detector, "error", "") or "").strip()
+                if not detections and detector_error:
+                    # detect() 在加载/推理失败时吞异常并返回 []；这里必须把失败与
+                    # “真的没检出物体”分开，否则模型会把工具故障当成阴性证据。
+                    return ToolResult(
+                        tool="detect_objects", args=args, ok=False,
+                        observation=f"实验室 YOLO 执行失败：{detector_error}",
+                        summary="实验室 YOLO 执行失败",
+                        raw={
+                            "error": detector_error,
+                            "weights": str(lab_weights),
+                            "model": "lab_items_yolo",
+                        },
+                    )
                 if not detections:
                     text = "实验室 YOLO 未发现任何已标注类别的物体。"
                 else:

@@ -383,10 +383,19 @@ def test_time_or_zone_mismatch_never_uses_visual_evidence(
         sensor_events=[gas_event(seconds=seconds, zone=zone)],
     )
 
-    finding = only_fusion_finding(report)
+    rows = [row for row in report.findings if row.fusion]
+    gas_rows = [row for row in rows if row.risk_type == "gas_exposure"]
+    assert len(gas_rows) == 1, rows
+    finding = gas_rows[0]
     assert (finding.severity, finding.status) == ("high", "uncertain")
     assert finding.fusion["evidence_ids"] == ["sensor_1:gas-1"]
     assert any("未关联到同区同时窗传感器" in item for item in report.sensor_fusion["missing_evidence"])
+    # 时间/区域不匹配的视觉异常不再因「有传感器」而被静默丢弃：作为独立的
+    # uncertain 视觉风险保留，但绝不能并入 gas 证据。
+    visual_rows = [row for row in rows if row.risk_type == "visual_inferred_risk"]
+    assert len(visual_rows) == 1, rows
+    assert visual_rows[0].status == "uncertain"
+    assert "sensor_1:gas-1" not in visual_rows[0].fusion["evidence_ids"]
 
 
 def test_normal_vlm_result_does_not_downgrade_high_sensor_alarm(

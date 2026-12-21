@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import sys
 import threading
@@ -145,7 +146,13 @@ def run_mode(
         with lock:
             done += 1
             if outcome["ok"]:
-                preds[record["id"]] = outcome["answer"].get("risk_type", "")
+                label = str(outcome["answer"].get("risk_type", "") or "").strip()
+                if label not in RISK_TYPES:
+                    # 模型回一个类别外字符串（拼写错误/旧 prompt 类别）不能算一票，
+                    # 否则 Fleiss κ 的分母与类别总数会不一致。
+                    errors[record["id"]] = f"invalid risk_type: {label!r}"
+                else:
+                    preds[record["id"]] = label
             else:
                 errors[record["id"]] = outcome["error"][:200]
             if progress and done % 20 == 0:
@@ -165,10 +172,11 @@ def run_mode(
 def fleiss_kappa(ratings: List[List[str]], categories: List[str]) -> float:
     """Fleiss' κ：多评分者、名义类别的信度。
 
-    `ratings` 每行是一张图被各模型给出的类别。只统计所有模型都给出
-    有效判断的图（缺任何一票就整行剔除），否则 P_i 的分母会不一致。
+    `ratings` 每行是一张图被各模型给出的类别。每行票数必须相同（== 评分者数），
+    且每个标签必须在 `categories` 中；否则抛 ValueError——缺票/未知类别的
+    行会把 P_i 与 P_e 的分母算错，绝不能静默参与 κ。
     """
-    rows = [r for r in ratings if len(r) == len(set(r)) or True]
+    rows = list(ratings)
     n_subjects = len(rows)
     if n_subjects == 0:
         return float("nan")
@@ -177,6 +185,16 @@ def fleiss_kappa(ratings: List[List[str]], categories: List[str]) -> float:
         return float("nan")
 
     index = {c: i for i, c in enumerate(categories)}
+    for row_index, row in enumerate(rows):
+        if len(row) != k:
+            raise ValueError(
+                f"ratings[{row_index}] has {len(row)} votes, expected {k}"
+            )
+        unknown = sorted({label for label in row if label not in index})
+        if unknown:
+            raise ValueError(
+                f"ratings[{row_index}] has labels outside categories: {unknown}"
+            )
     # n_ij：第 i 张图被判为第 j 类的票数
     counts: List[List[int]] = []
     for row in rows:
@@ -275,6 +293,89 @@ def bootstrap_kappa_ci(
     return (round(lo, 4), round(hi, 4))
 
 
+def paired_kappa_delta_ci(
+    preds_by_model_mode: Dict[str, Dict[str, Dict[str, str]]],
+    ids: List[str],
+    n_boot: int = 2000,
+    seed: int = 20261204,
+) -> Tuple[float, float]:
+    """配对 bootstrap：两条件对同一批图同一次重采样，给出 Δκ=with_exp-zero_shot 的 95% CI。"""
+    models = list(preds_by_model_mode)
+    if len(models) < 2 or len(ids) < 5:
+        return (float("nan"), float("nan"))
+    if any(
+        key not in preds_by_model_mode[model][mode]
+        for key in ids for model in models for mode in MODES
+    ):
+        raise ValueError("ids must be complete for every model and both modes")
+    rng = random.Random(seed)
+    values: List[float] = []
+    for _ in range(n_boot):
+        sample = [rng.choice(ids) for _ in ids]
+        scores: Dict[str, float] = {}
+        for mode in MODES:
+            ratings = [
+                [preds_by_model_mode[model][mode][key] for model in models]
+                for key in sample
+            ]
+            kappa = fleiss_kappa(ratings, list(RISK_TYPES))
+            if not math.isfinite(kappa):
+                break
+            scores[mode] = kappa
+        else:
+            values.append(scores["with_exp"] - scores["zero_shot"])
+    if not values:
+        return (float("nan"), float("nan"))
+    values.sort()
+    lo = values[int(0.025 * len(values))]
+    hi = values[min(len(values) - 1, int(0.975 * len(values)))]
+    return (round(lo, 4), round(hi, 4))
+
+
+def build_interpretation(
+    summary: Dict[str, Any],
+    delta_kappa_ci: Tuple[float, float],
+    n_images: int,
+) -> str:
+    """根据配对差 CI（而不是仅点差）生成主解读；CI 跨 0 时明确写不足以判定。"""
+    zero = summary["zero_shot"]
+    exp = summary["with_exp"]
+    d_kappa = exp["kappa"] - zero["kappa"]
+    d_risky = exp["non_normal"] - zero["non_normal"]
+    lo, hi = delta_kappa_ci
+    ci_usable = math.isfinite(lo) and math.isfinite(hi)
+
+    if exp["non_normal"] < 0.02:
+        return (
+            "⚠ **退化警告**：带经验包时预测为非 normal 的比例低于 2%，"
+            "说明模型集体摆烂成「全报正常」。此时即使 κ 上升也是假共识，不能算经验传承成功。"
+        )
+    if ci_usable and lo > 0:
+        return (
+            f"经验包让模型间一致性上升 {d_kappa:+.4f}（κ），"
+            f"配对差 95% CI [{lo:+.4f}, {hi:+.4f}] 不含 0；"
+            f"同时非 normal 比例变化 {d_risky:+.4f}（未退化）。"
+            "这说明在这批外部图片上，读过经验包后模型对同类画面的判断更趋一致——"
+            "这是“经验可传承”的统计证据，但仍不等于经验本身正确。"
+            "**注意：一致不等于正确**，若经验包有系统偏差，模型会更一致地犯错。"
+        )
+    if ci_usable and hi < 0:
+        return (
+            f"经验包让模型间一致性下降 {d_kappa:+.4f}（κ），"
+            f"配对差 95% CI [{lo:+.4f}, {hi:+.4f}] 不含 0。"
+            "这削弱了「经验可传承」的说法——读过同一份经验后模型反而更分歧。"
+        )
+    ci_text = (
+        f"配对差 95% CI [{lo:+.4f}, {hi:+.4f}] 跨 0"
+        if ci_usable else "配对差 95% CI 不可用（重采样样本不足或 κ 退化）"
+    )
+    return (
+        f"经验包对模型间一致性的点估计变化是 {d_kappa:+.4f}（κ），"
+        f"但 {ci_text}。在 n={n_images} 下，这次数据不足以判断变化是否真实，"
+        "不能据此宣称经验可传承或经验无效。"
+    )
+
+
 # --------------------------------------------------------------------- 报告
 
 
@@ -315,16 +416,31 @@ def render_report(payload: Dict[str, Any]) -> str:
 
     kz = payload["zero_shot"]
     ez = payload["with_exp"]
-    lines.append("### κ 的 95% 置信区间（对图重采样）")
+    lines.append("### κ 的 95% 边际置信区间（对图重采样）")
     lines.append("")
     lines.append(f"- 零样本：κ = {kz['kappa']:.4f}，95% CI [{kz['kappa_lo']:+.4f}, {kz['kappa_hi']:+.4f}]")
     lines.append(f"- 带经验：κ = {ez['kappa']:.4f}，95% CI [{ez['kappa_lo']:+.4f}, {ez['kappa_hi']:+.4f}]")
     overlap = not (ez["kappa_lo"] > kz["kappa_hi"] or ez["kappa_hi"] < kz["kappa_lo"])
+    comparison = payload.get("comparison") or {}
+    delta_ci = comparison.get("delta_kappa_ci") or []
     lines.append("")
-    lines.append(
-        f"两个区间的**{'重叠' if overlap else '不重叠'}**，"
-        + ("因此 κ 的变化在噪声内。" if overlap else "因此 κ 的变化站得住。")
-    )
+    if len(delta_ci) == 2 and all(math.isfinite(float(v)) for v in delta_ci):
+        lines.append(
+            f"- 配对差 Δκ = {comparison.get('delta_kappa', ez['kappa'] - kz['kappa']):+.4f}，"
+            f"95% CI [{float(delta_ci[0]):+.4f}, {float(delta_ci[1]):+.4f}]"
+            "（同一批图、两条件共用重采样的配对 bootstrap）。"
+        )
+    else:
+        lines.append("- 未提供可用的配对差 Δκ 置信区间，不能仅凭边际区间下结论。")
+    if overlap:
+        lines.append(
+            "两个边际区间**有重叠**；区间重叠本身不能证明差异为 0，"
+            "是否变化以配对差 Δκ 的 95% CI 为准。"
+        )
+    else:
+        lines.append(
+            "两个边际区间**不重叠**；是否变化仍以配对差 Δκ 的 95% CI 为准。"
+        )
     lines.append("")
 
     lines.append("## 逐模型预测分布")
@@ -414,32 +530,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             distributions[model][mode] = dist
 
     d_kappa = summary["with_exp"]["kappa"] - summary["zero_shot"]["kappa"]
-    d_risky = summary["with_exp"]["non_normal"] - summary["zero_shot"]["non_normal"]
-    degenerate = summary["with_exp"]["non_normal"] < 0.02
-
-    if degenerate:
-        interpretation = (
-            "⚠ **退化警告**：带经验包时预测为非 normal 的比例低于 2%，"
-            "说明模型集体摆烂成「全报正常」。此时即使 κ 上升也是假共识，不能算经验传承成功。"
-        )
-    elif d_kappa > 0.05:
-        interpretation = (
-            f"经验包让模型间一致性上升 {d_kappa:+.4f}（κ），"
-            f"同时非 normal 比例变化 {d_risky:+.4f}（未退化）。"
-            "这说明经验包确实编码了一套可传承的判断标准——"
-            "不同厂商的模型读过同一份经验后，对同一批真实照片的判断更趋一致。"
-            "**但注意：一致不等于正确**，若经验包本身有系统偏差，模型会更一致地犯错。"
-        )
-    elif d_kappa < -0.05:
-        interpretation = (
-            f"经验包让模型间一致性下降 {d_kappa:+.4f}（κ）。"
-            "这削弱了「经验可传承」的说法——读过同一份经验后模型反而更分歧。"
-        )
-    else:
-        interpretation = (
-            f"经验包对模型间一致性的影响是 {d_kappa:+.4f}（κ），幅度很小。"
-            "在 n=%d 下这个变化可能与噪声同量级，不宜下结论。" % len(ids)
-        )
+    delta_lo, delta_hi = paired_kappa_delta_ci(preds, ids)
+    comparison = {
+        "delta_kappa": round(d_kappa, 4),
+        "delta_kappa_ci": [delta_lo, delta_hi],
+    }
+    interpretation = build_interpretation(summary, (delta_lo, delta_hi), len(ids))
 
     payload = {
         "meta": {
@@ -464,6 +560,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         },
         "zero_shot": summary["zero_shot"],
         "with_exp": summary["with_exp"],
+        "comparison": comparison,
         "distributions": distributions,
         "errors": {
             m: {mode: len(errors[m][mode]) for mode in MODES} for m in models

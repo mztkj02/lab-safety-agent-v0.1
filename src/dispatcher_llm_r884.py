@@ -29,6 +29,7 @@ r881 审计的结论：``model_dispatcher_r880.Dispatcher`` 只能单图 ``dispa
 
 from __future__ import annotations
 
+import json
 import os
 import threading
 import time
@@ -851,6 +852,360 @@ def build_dispatcher_llm(
     )
 
 
+# ---------------------------------------------------------------------------
+# r896 MR-01：把 model_roles 的 review.secondary 接成真实（默认 off）的 shadow 执行器
+# ---------------------------------------------------------------------------
+
+MODEL_ROLE_RUNTIME_SCHEMA = "model-role-runtime-r896-v1"
+SECONDARY_REVIEW_SYSTEM_PROMPT = (
+    "你是独立第二意见复核模型，只做证据核验，不修改主分析。下面 JSON 是主分析给出的待复核 finding 列表（按顺序）。"
+    "逐项判断：confirm=图像与证据足以支持原结论；downgrade=证据不足或结论过强应降低；"
+    "reject=原结论明显不成立；uncertain=无法判断。"
+    "只返回 JSON 对象，不要 markdown："
+    '{"answers":[{"verdict":"confirm|downgrade|reject|uncertain","reason":"..."}]}；'
+    "answers 长度必须等于待复核数量并保持顺序。无图像证据时不要 confirm。"
+)
+
+
+class ModelRoleConfigError(ValueError):
+    """agents.roles 配置无效 / 启用了尚未接入运行时的角色（启动即报错，不静默）。"""
+
+
+def _credential_env_name(credential_ref: Any) -> str:
+    """credential_ref 的运行时约定：环境变量名，或 ``env:NAME``。
+
+    model_roles.py 自己仍只做“引用名”结构校验、不读环境变量；这里由接线层解析。
+    """
+    text = str(credential_ref or "").strip()
+    if text[:4].lower() == "env:":
+        text = text[4:].strip()
+    return text
+
+
+def resolve_role_credential(credential_ref: Any, *, env: Optional[Mapping[str, str]] = None) -> str:
+    """返回 credential_ref 对应的凭据值（只来自环境变量；找不到返回空串，不报错、不回显）。"""
+    name = _credential_env_name(credential_ref)
+    if not name:
+        return ""
+    source: Mapping[str, str] = os.environ if env is None else env
+    return str(source.get(name) or "").strip()
+
+
+def _role_error_preview(errors: Sequence[Any], limit: int = 8) -> str:
+    parts: List[str] = []
+    for item in list(errors or [])[:limit]:
+        if isinstance(item, Mapping):
+            code = str(item.get("code") or "error")
+            role = str(item.get("role") or "-")
+            field = str(item.get("field") or "-")
+            parts.append(f"{code}(role={role}, field={field})")
+        else:
+            parts.append(str(item)[:120])
+    return "; ".join(parts) or "unknown"
+
+
+def build_model_role_runtime(
+    strategy: Any,
+    *,
+    env: Optional[Mapping[str, str]] = None,
+    backend: Any = None,
+):
+    """按 strategy.agents.roles 建 review.secondary 的 shadow 运行时。
+
+    - 没有 agents.roles / 无 enabled 角色 → 返回 None（默认策略完全不变）；
+    - agents.roles 有配置错误 / enabled 角色凭据引用不可解析 / 启用了本轮未接线的角色
+      （perception.primary、review.focused）→ 抛 ModelRoleConfigError（启动校验，明确不静默）；
+    - review.secondary enabled → 返回 SecondaryReviewRuntime（真实 LLM 调用 + CallBudget，
+      只产 shadow 审计，不改 findings）。
+    """
+    from model_roles import REVIEW_SECONDARY, load_role_config
+
+    registry = load_role_config(
+        strategy,
+        credential_resolver=lambda ref: bool(resolve_role_credential(ref, env=env)),
+    )
+    if registry.errors:
+        raise ModelRoleConfigError(
+            "agents.roles 配置无效（fail-closed，未启动审查）：" + _role_error_preview(registry.errors)
+        )
+    enabled = list(registry.enabled_roles())
+    unsupported = [role for role in enabled if role != REVIEW_SECONDARY]
+    if unsupported:
+        raise ModelRoleConfigError(
+            "以下角色 enabled=true 但本轮尚未接入运行时（只接入了 review.secondary shadow）："
+            + ", ".join(unsupported)
+            + "；请关闭它们或移除 agents.roles 后再运行"
+        )
+    if not registry.is_enabled(REVIEW_SECONDARY):
+        return None
+    return SecondaryReviewRuntime(registry, env=env, backend=backend)
+
+
+def _usage_tokens_total(usage: Any) -> int:
+    if not isinstance(usage, Mapping):
+        return 0
+    direct = usage.get("total_tokens")
+    if isinstance(direct, (int, float)) and not isinstance(direct, bool) and direct >= 0:
+        return int(direct)
+    total = 0
+    for pair in (("prompt_tokens", "completion_tokens"), ("input_tokens", "output_tokens")):
+        left = usage.get(pair[0])
+        right = usage.get(pair[1])
+        if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+            total = int(left) + int(right)
+            break
+    if total:
+        return total
+    for key in ("input_tokens", "output_tokens", "prompt_tokens", "completion_tokens"):
+        value = usage.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            total += int(value)
+    return max(0, int(total))
+
+
+class SecondaryReviewRuntime:
+    """review.secondary 的 shadow 执行器（默认不创建；由 build_model_role_runtime 创建）。
+
+    每次 analyze 只对 ``should_trigger(finding, {"enabled": True})`` 的 finding 发一次
+    视觉复核调用（同一张图 + 该批触发 finding 的摘要）；每次调用前 ``begin_call``，
+    返回后 ``record_success/record_failure``。结果通过 ``evaluate_second_opinion`` 只做
+    影子评估（``applied=False``），**不写回**调用方 findings。
+    """
+
+    def __init__(self, registry: Any, *, env: Optional[Mapping[str, str]] = None, backend: Any = None):
+        from model_roles import CallBudget, REVIEW_SECONDARY
+
+        self.registry = registry
+        self.role_config = registry[REVIEW_SECONDARY]
+        self.budget = CallBudget.from_role(self.role_config)
+        self.env = env
+        self._backend = backend
+
+    # ---- 组装 ----------------------------------------------------------
+    def _get_backend(self):
+        if self._backend is not None:
+            return self._backend
+        from model_dispatcher_r880 import backend_from_llm_settings
+
+        key = resolve_role_credential(self.role_config.credential_ref, env=self.env)
+        if not key:
+            raise ModelRoleConfigError(
+                f"review.secondary 的 credential_ref 无法解析（需要环境变量名或 env:NAME）"
+            )
+        timeout = max(1, int(self.role_config.timeout_s or 1))
+        backend = backend_from_llm_settings(
+            {
+                "provider": self.role_config.provider,
+                "base_url": self.role_config.base_url,
+                "model": self.role_config.model,
+                "api_key": key,
+            },
+            name="role:review.secondary",
+            timeout=timeout,
+            max_tokens=int(self.role_config.max_tokens or 1024),
+            env=self.env,
+        )
+        if backend is None:
+            raise ModelRoleConfigError("review.secondary 无法构造 LLM 后端（model 为空或配置无效）")
+        self._backend = backend
+        return backend
+
+    def _independence(self) -> Dict[str, Any]:
+        try:
+            report = self.registry.independence_report()
+            review = (report.get("reviews") or {}).get("review.secondary") or {}
+            allowed = bool(review.get("independent_evidence_allowed"))
+            reasons = list(review.get("reasons") or [])
+            if review.get("independent") and not allowed:
+                reasons.append("primary_role_not_wired_or_not_enabled")
+            return {"independent": allowed, "reasons": reasons}
+        except Exception as exc:  # noqa: BLE001 - 独立性审计失败必须 fail-closed
+            return {"independent": False, "reasons": [f"independence_error: {type(exc).__name__}"]}
+
+    @staticmethod
+    def _pick_image(triggered: Sequence[Any], image_paths: Sequence[Any]) -> Optional[Path]:
+        paths = [Path(p) for p in (image_paths or []) if p is not None]
+        if not paths:
+            return None
+        wanted = [str(getattr(f, "source_image", "") or "").strip() for f in triggered]
+        for name in wanted:
+            if not name:
+                continue
+            for path in paths:
+                if path.name == name or str(path) == name:
+                    return path
+        return paths[0]
+
+    @staticmethod
+    def _prompt_payload(finding: Any) -> Dict[str, Any]:
+        def _field(name: str, default: Any = "") -> Any:
+            value = getattr(finding, name, default)
+            return value if isinstance(value, (str, int, float, bool, list, dict, type(None))) else str(value)
+
+        return {
+            "risk_type": _field("risk_type"),
+            "severity": _field("severity"),
+            "status": _field("status"),
+            "confidence": _field("confidence"),
+            "evidence": _field("evidence"),
+            "location": _field("location"),
+            "uncertainty": _field("uncertainty"),
+            "recommendation": _field("recommendation"),
+        }
+
+    def _build_prompt(self, triggered: Sequence[Any]) -> str:
+        return (
+            SECONDARY_REVIEW_SYSTEM_PROMPT
+            + "\n待复核 findings：\n"
+            + json.dumps([self._prompt_payload(f) for f in triggered], ensure_ascii=False)
+        )
+
+    @staticmethod
+    def _compact_evaluation(evaluation: Any) -> Dict[str, Any]:
+        if not isinstance(evaluation, Mapping):
+            return {"counts": {}, "evaluations": []}
+        rows = []
+        for item in list(evaluation.get("evaluations") or []):
+            if not isinstance(item, Mapping):
+                continue
+            rows.append({
+                "index": item.get("index"),
+                "primary_key": item.get("primary_key"),
+                "verdict": item.get("verdict"),
+                "outcome": item.get("outcome"),
+                "action": item.get("action"),
+                "applied": item.get("applied"),
+                "fallback": item.get("fallback"),
+                "fallback_reasons": item.get("fallback_reasons"),
+                "reason": item.get("reason"),
+            })
+        return {
+            "counts": dict(evaluation.get("counts") or {}),
+            "failure_counts": dict(evaluation.get("failure_counts") or {}),
+            "outcome_counts": dict(evaluation.get("outcome_counts") or {}),
+            "evaluations": rows,
+            "applied_to_report": False,
+        }
+
+    # ---- 执行 ----------------------------------------------------------
+    def review(
+        self,
+        sample_id: str,
+        findings: Sequence[Any],
+        image_paths: Sequence[Any] = (),
+    ) -> Dict[str, Any]:
+        from second_opinion_review import evaluate_second_opinion, should_trigger
+
+        items = list(findings or [])
+        triggered = [
+            finding for finding in items
+            if str(getattr(finding, "risk_type", "") or "") != "analysis_failed"
+            and should_trigger(finding, {"enabled": True})
+        ]
+        independence = self._independence()
+        audit: Dict[str, Any] = {
+            "schema": MODEL_ROLE_RUNTIME_SCHEMA,
+            "role": "review.secondary",
+            "wired": True,
+            "mode": "shadow_only",
+            "applied": False,
+            "candidate_count": len(items),
+            "triggered": len(triggered),
+            "independence": independence,
+            "budget": self.budget.audit_fragment(include_events=False),
+        }
+        if not triggered:
+            audit["skipped"] = "no_triggered_findings"
+            return audit
+
+        image = self._pick_image(triggered, image_paths)
+        if image is None or not image.exists():
+            audit["skipped"] = "no_image"
+            evaluation = evaluate_second_opinion(
+                triggered, None, independence=independence, timeout=False, budget_exhausted=False,
+            )
+            audit["evaluation"] = self._compact_evaluation(evaluation)
+            return audit
+
+        try:
+            backend = self._get_backend()
+        except Exception as exc:  # noqa: BLE001 - 影子执行失败不能拖垮主分析
+            audit["skipped"] = "backend_unavailable"
+            audit["error"] = f"{type(exc).__name__}: {exc}"[:300]
+            evaluation = evaluate_second_opinion(
+                triggered, None, independence=independence, timeout=False, budget_exhausted=False,
+            )
+            audit["evaluation"] = self._compact_evaluation(evaluation)
+            return audit
+
+        decision = self.budget.begin_call(sample_id)
+        audit["decision"] = decision.to_dict()
+        if not decision.allowed:
+            audit["skipped"] = "budget_denied"
+            audit["fallback_signal"] = decision.fallback_signal
+            evaluation = evaluate_second_opinion(
+                triggered, None, independence=independence, budget_exhausted=True,
+            )
+            audit["evaluation"] = self._compact_evaluation(evaluation)
+            return audit
+
+        prompt = self._build_prompt(triggered)
+        try:
+            raw = backend.call_vision(
+                str(image), prompt, max_tokens=int(self.role_config.max_tokens), expect_json=True,
+            )
+            if not isinstance(raw, Mapping):
+                raw = {"ok": False, "error_kind": "invalid_response", "error": "backend returned non-mapping",
+                       "latency_s": 0.0, "usage": {}}
+        except Exception as exc:  # noqa: BLE001 - 真调边界不抛
+            raw = {"ok": False, "error_kind": "unknown", "error": f"{type(exc).__name__}: {exc}"[:300],
+                   "latency_s": 0.0, "usage": {}}
+
+        usage = raw.get("usage") if isinstance(raw.get("usage"), Mapping) else {}
+        tokens = _usage_tokens_total(usage)
+        try:
+            elapsed = float(raw.get("latency_s") or 0.0)
+        except (TypeError, ValueError):
+            elapsed = 0.0
+        ok = bool(raw.get("ok"))
+        if ok:
+            outcome = self.budget.record_success(sample_id, tokens=tokens, elapsed_s=elapsed)
+        else:
+            outcome = self.budget.record_failure(
+                sample_id, reason=str(raw.get("error_kind") or "error"), tokens=tokens, elapsed_s=elapsed,
+            )
+        audit["call"] = {
+            "attempted": True,
+            "ok": ok,
+            "backend": str(raw.get("backend") or getattr(backend, "name", "")),
+            "model": str(raw.get("model") or getattr(backend, "model", "")),
+            "error_kind": raw.get("error_kind"),
+            "latency_s": elapsed,
+            "usage": dict(usage),
+            "tokens": tokens,
+        }
+        audit["outcome"] = outcome.to_dict()
+        audit["budget"] = self.budget.audit_fragment(include_events=False)
+        if not outcome.ok:
+            audit["skipped"] = "budget_outcome_failed"
+        answers = None
+        if ok and outcome.ok:
+            data = raw.get("data")
+            if isinstance(data, Mapping) and isinstance(data.get("answers"), list):
+                answers = data.get("answers")
+            else:
+                audit["skipped"] = "invalid_review_json"
+        evaluation = evaluate_second_opinion(
+            triggered,
+            answers,
+            independence=independence,
+            timeout=bool(outcome.timed_out),
+            budget_exhausted=(not outcome.ok and outcome.reason == "token_budget_exhausted"),
+        )
+        audit["evaluation"] = self._compact_evaluation(evaluation)
+        return audit
+
+
 __all__ = [
     "SCHEMA",
     "LLMCallError",
@@ -859,4 +1214,9 @@ __all__ = [
     "build_dispatcher_llm",
     "dispatcher_enabled",
     "normalize_policy",
+    "MODEL_ROLE_RUNTIME_SCHEMA",
+    "ModelRoleConfigError",
+    "SecondaryReviewRuntime",
+    "build_model_role_runtime",
+    "resolve_role_credential",
 ]

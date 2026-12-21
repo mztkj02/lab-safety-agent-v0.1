@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from evaluate import load_labels, normalize_sample_id  # noqa: E402
+from evaluate import ABSTAIN, load_labels, normalize_sample_id, _iter_report_data  # noqa: E402
 
 RISK_TYPES: Tuple[str, ...] = (
     "flammable_near_heat",
@@ -208,19 +208,21 @@ def paired_bootstrap(
 # 端到端运行评估
 # --------------------------------------------------------------------------- #
 def _load_run(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
+    """读整个报告目录树；sample_id 以报告内字段为准，重复 ID / 坏 JSON 显式失败。"""
     out: Dict[str, Dict[str, Any]] = {}
-    for p in sorted(Path(reports_dir).glob("*_report.json")):
-        sid = normalize_sample_id(p.name.replace("_report.json", ""))
-        try:
-            report = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            continue
+    for _path, report, sid in _iter_report_data(Path(reports_dir)):
         out[sid] = report
     return out
 
 
-def _sample_confidence(report: Mapping[str, Any]) -> float:
-    """样本级置信度：最终 confirmed findings 的最高置信度；无 confirmed 时取 1-最高 uncertain 置信度。"""
+def _sample_confidence(report: Mapping[str, Any]) -> Optional[float]:
+    """样本级置信度：最终 confirmed findings 的最高置信度；无 confirmed 时取 1-最高 uncertain 置信度。
+
+    分析失败（``analysis_errors`` 非空）没有可用的样本级结论，返回 None；调用方必须剔除，
+    不能把失败当成 100% 置信。
+    """
+    if report.get("analysis_errors"):
+        return None
     findings = report.get("findings") or []
     confs = [float(f.get("confidence") or 0.0) for f in findings
              if isinstance(f, dict) and f.get("status") in {"confirmed", "simulated", "analyzed"}]
@@ -244,16 +246,33 @@ def _sample_positive(report: Mapping[str, Any]) -> List[str]:
 
 
 def evaluate_calibration(reports_dir: Path, labels_path: Path) -> Dict[str, Any]:
-    """样本级校准：把"是否存在任一风险"作为二分类，置信度取 finding 最高置信度。"""
+    """样本级校准：把"是否存在任一风险"作为二分类，置信度取 finding 最高置信度。
+
+    总体是 labels（不是碰巧有报告的样本）：缺报告与失败报告单列，labels 外报告忽略。
+    """
     labels = load_labels(Path(labels_path))
     reports = _load_run(Path(reports_dir))
+    abstain_ids = sorted(sid for sid, true_set in labels.items() if true_set == {ABSTAIN})
+    abstain_set = set(abstain_ids)
+    label_ids = [sid for sid in sorted(labels) if sid not in abstain_set]
+    label_set = set(label_ids)
+    report_ids = set(reports)
+    missing_ids = sorted(label_set - report_ids)
+    ignored_ids = sorted(report_ids - label_set)
     y_true: List[float] = []
     y_prob: List[float] = []
     per_sample: List[Dict[str, Any]] = []
-    for sid, report in reports.items():
-        truth = labels.get(sid, set())
-        positive = any(t != "normal" for t in truth)
+    failed_ids: List[str] = []
+    for sid in label_ids:
+        report = reports.get(sid)
+        if report is None:
+            continue
         conf = _sample_confidence(report)
+        if conf is None:
+            failed_ids.append(sid)
+            continue
+        truth = labels[sid]
+        positive = any(t != "normal" for t in truth)
         y_true.append(1.0 if positive else 0.0)
         y_prob.append(conf)
         per_sample.append({
@@ -266,6 +285,15 @@ def evaluate_calibration(reports_dir: Path, labels_path: Path) -> Dict[str, Any]
     yp = np.array(y_prob)
     return {
         "sample_count": len(y_true),
+        "label_samples": len(label_ids),
+        "missing_samples": len(missing_ids),
+        "missing_sample_ids": missing_ids,
+        "failed_samples": len(failed_ids),
+        "failed_sample_ids": sorted(failed_ids),
+        "ignored_report_samples": len(ignored_ids),
+        "ignored_report_ids": ignored_ids,
+        "abstain_label_samples": len(abstain_ids),
+        "abstain_label_ids": abstain_ids,
         "ece": round(expected_calibration_error(yt, yp), 4),
         "mce": round(maximum_calibration_error(yt, yp), 4),
         "brier": round(brier_score(yt, yp), 4),
@@ -280,7 +308,9 @@ def _per_type_correct(labels: Mapping[str, set], reports: Mapping[str, Mapping[s
     """每个风险类型上，每个样本的样本级判断是否正确（truth 是否含该类型 vs pred 是否含该类型）。"""
     out: Dict[str, List[bool]] = {rt: [] for rt in RISK_TYPES}
     for sid in sorted(reports):
-        truth = labels.get(sid, set())
+        if sid not in labels or labels[sid] == {ABSTAIN}:
+            continue
+        truth = labels[sid]
         pred = set(_sample_positive(reports[sid]))
         for rt in RISK_TYPES:
             t = rt in truth
@@ -300,9 +330,16 @@ def compare_runs(
     labels = load_labels(Path(labels_path))
     ra = _load_run(Path(reports_a))
     rb = _load_run(Path(reports_b))
-    common = sorted(set(ra) & set(rb) & set(labels))
+    eligible = {sid for sid, true_set in labels.items() if true_set != {ABSTAIN}}
+    common = sorted(set(ra) & set(rb) & eligible)
     if not common:
-        return {"error": "no common samples", "n": 0}
+        return {
+            "error": "no common samples", "n": 0,
+            "label_samples": len(eligible),
+            "missing_in_a": len(eligible - set(ra)),
+            "missing_in_b": len(eligible - set(rb)),
+            "excluded_unlabeled_reports": len((set(ra) | set(rb)) - eligible),
+        }
 
     def exact_correct(reports: Mapping[str, Mapping[str, Any]]) -> List[bool]:
         out = []
@@ -325,6 +362,10 @@ def compare_runs(
         }
     return {
         "n": len(common),
+        "label_samples": len(eligible),
+        "missing_in_a": len(eligible - set(ra)),
+        "missing_in_b": len(eligible - set(rb)),
+        "excluded_unlabeled_reports": len((set(ra) | set(rb)) - eligible),
         "name_a": name_a,
         "name_b": name_b,
         "exact_match_accuracy_a": round(sum(ca) / len(ca), 4),

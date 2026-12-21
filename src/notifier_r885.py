@@ -27,8 +27,10 @@ Security notes
 from __future__ import annotations
 
 import json
+import queue
 import re
 import socket
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Mapping, Optional
@@ -340,9 +342,86 @@ def notify(
                        error=_redact(f"{type(exc).__name__}: {exc}", url))
 
 
+class AsyncNotifier:
+    """Bounded single-worker queue so callers never block on a webhook timeout.
+
+    The daemon worker calls ``sender(event, prefs)`` (default :func:`notify`) and
+    then the optional ``callback(result)``.  ``submit`` uses ``put_nowait`` and
+    returns False when the queue is full; ``wait_idle`` is for tests/graceful
+    shutdown and is not used by the request path.
+    """
+
+    def __init__(self, sender: Any = None, *, max_queue: int = 100,
+                 name: str = "labscope-notify"):
+        self._sender = sender or notify
+        self._queue: "queue.Queue[tuple[Any, Any, Any]]" = queue.Queue(maxsize=max(1, int(max_queue)))
+        self._name = name
+        self._thread: Optional[threading.Thread] = None
+        self._state_lock = threading.Lock()
+        self._idle = threading.Condition(self._state_lock)
+        self._pending = 0
+        self._dropped = 0
+
+    def submit(self, event: Any, prefs: Any, *, callback: Any = None) -> bool:
+        """Enqueue one notification without waiting; False means queue full."""
+        with self._idle:
+            if self._thread is None or not self._thread.is_alive():
+                self._thread = threading.Thread(target=self._run, name=self._name, daemon=True)
+                self._thread.start()
+            try:
+                self._queue.put_nowait((event, prefs, callback))
+            except queue.Full:
+                self._dropped += 1
+                return False
+            self._pending += 1
+            return True
+
+    def _run(self) -> None:
+        while True:
+            event, prefs, callback = self._queue.get()
+            try:
+                try:
+                    result = self._sender(event, prefs)
+                except Exception as exc:  # noqa: BLE001 - sender must never kill the worker
+                    result = {"ok": False, "status": "error", "reason": "notify_exception",
+                              "attempted": False, "error": f"{type(exc).__name__}: {exc}"[:300]}
+                if callback is not None:
+                    try:
+                        callback(result)
+                    except Exception:  # noqa: BLE001 - audit failure must not kill the worker
+                        pass
+            finally:
+                self._queue.task_done()
+                with self._idle:
+                    self._pending -= 1
+                    self._idle.notify_all()
+
+    def wait_idle(self, timeout: Optional[float] = None) -> bool:
+        """Wait until every accepted job (including its callback) has finished."""
+        deadline = None if timeout is None else time.monotonic() + max(0.0, float(timeout))
+        with self._idle:
+            while self._pending > 0:
+                remaining = None if deadline is None else deadline - time.monotonic()
+                if remaining is not None and remaining <= 0:
+                    return False
+                self._idle.wait(remaining)
+            return True
+
+    @property
+    def pending(self) -> int:
+        with self._idle:
+            return self._pending
+
+    @property
+    def dropped(self) -> int:
+        with self._idle:
+            return self._dropped
+
+
 __all__ = [
     "DEFAULT_TIMEOUT_S",
     "SUPPORTED_FORMATS",
     "notify",
     "build_payload",
+    "AsyncNotifier",
 ]

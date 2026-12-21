@@ -1,8 +1,14 @@
 # risk-recall STATUS（常驻·风险漏报）
 
-> 2026-12-21 22:20 更新（… → r900 统计不确定性 → **r905 交接引用核对/状态冻结**）。只写 `reports/fusion/resident_optimizer/risk_recall/`。r785 数字全是回溯调试，**非独立验收**。
+> 2026-12-22 00:20 更新（… → r905 引用核对 → **r910 终稿校验和清单**）。只写 `reports/fusion/resident_optimizer/risk_recall/`。r785 数字全是回溯调试，**非独立验收**。
 
-## 最新（r905，22:15–22:20，DSH 新会话）：状态冻结 + 交接链接核对（0 模型调用）
+## 最新（r910，2026-12-22 00:15–00:20）：终稿清单（校验和）+ 状态冻结（0 模型调用）
+- 确认 22:20 之后**无新 risk gold / 无新池**（data 目录仍无新增）；mainline 已 commit d8d31e7、全量 pytest 3585 passed；risk-recall 无新任务分配。
+- 新增 `final_manifest_r910.py` → `FINAL_MANIFEST_r910.json/.md`：29 个主交付文件（HANDOFF、ADDENDUM、UNCERTAINTY、consistency、preregs、score/prediction CSV、summary）的 bytes+sha256；**missing=0**，用于最终报告引用完整性。
+- 对外口径（不变）：最终候选 = r834 gated zoom；r785 回溯 **2/31=6.45%（Wilson 95% CI 1.79–20.72%）**、阴性自动FP 13/40、gap0；r839 replicate 一致；**无独立 GT、非验收、非显著优于 union、整体 NO-GO**。
+- 下一步仍是等独立 risk GT（评 `fresh60b_r859/predictions_final_fresh60b_r859.csv`）或另采新池先冻结协议；本轮无模型调用、未改主线、未 commit。
+
+## （r905，22:15–22:20，DSH 新会话）：状态冻结 + 交接链接核对（0 模型调用）
 - 读完 `reports/fusion/HANDOFF_r901.md` 与本目录 STATUS；确认 20:22 之后**无新 risk gold、无新池**（data 目录最新仍是 benchmark_risk_r785 / benchmark56 / r853 / r801）；risk-recall 数字与 r872 audit / r900 uncertainty 一致，无需重算。
 - 新 `handoff_refcheck_r905.py`：`HANDOFF_RISK_RECALL_r872.md` 里 37 个路径引用 → **35 resolvable、0 missing**（2 个 skipped：一条命令串、`scripts/evaluate_holdout_r777.score` 是函数名）。`handoff_refcheck_r905.json`。
 - 看到别的 lane 的 `reports/fusion/qa/risk71_real_r895.md`（glm-4v-flash 跑 risk71：主跑 A 5/31 漏、FP 25/40；API 复跑 7/31、27/40）→ 不同模型/不同 prompt（benchmark mini），**不是本线 DS v3.1/v3.2 的数字，不可混比**；它再次印证同配置两次跑有波动。

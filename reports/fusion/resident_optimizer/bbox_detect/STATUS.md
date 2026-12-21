@@ -1,6 +1,11 @@
-# bbox-detect 常驻状态（更新 2026-12-21 22:05 CST，r896）
+# bbox-detect 常驻状态（更新 2026-12-22 00:05 CST，r897）
 
-- **本轮 r896：heat_source GT 缺框候选 sidecar** → `heat_gt_candidates_r896.json/.md/.py`。
+- **本轮 r897（用户 21:57 改向代码审查）→ 审计 P2 MB-01 在 benchmark56 的实测影响** → `mb01_scale_impact_r897.md`。
+  - `src/model_benchmark_r878.py:154-176` detect_coordinate_scale 把合法像素框（整批 max∈[900,1000] 且长边>1000）误判 norm_0_1000；56 张中 10 张长边>1000 可能触发。
+  - 实测：**v3 → labshield_164_head(max 991) 中招**：GT v2 AP50 .2157→.1698（−4.59pp），TP 242→221；**Kimi r837 同张** .2729→.2330（−3.99pp），TP 366→344；best_r837 不受影响。GT max 也 991。
+  - 建议：修 MB-01（`mx<=longest` 即像素，别用 900–1000 判归一化）；对外「模型评测」准确率数字会被这张图自伤 ~4pp。未改 src。
+  - 主线状态（23:30）：全量 pytest 3585 passed，commit d8d31e7 已做；用户不再追准确率，主线=逐行审计修 bug/UX。
+- **r896：heat_source GT 缺框候选 sidecar** → `heat_gt_candidates_r896.json/.md/.py`。
   - 56 的 heat GT 仍只有 4 框（= GT v2 heat，r871 未改）；预测在 4 框外还有 2 个候选：**commons_308 bunsen_burner [70,480,190,580]**（目检清晰，high）与 **commons_321 白色方盒设备 [333,230,400,285]**（疑似 hot_plate，medium/low 需人判）。
   - **候选非 GT、未确认、不进任何 AP/验收**；人工确认 commons_308 后 heat GT → 5 框，heat AP 需重算。
   - 其他线状态：r895 qwen3-vl:8b 56/56 完成（GT v2 AP50 .0782 / TP115）；r886 benchmark56 仍内嵌旧 GT v1（UI r892 已注明并加入 GT v2 .3984；`data/benchmark56/benchmark.json` mtime 仍 17:25）。

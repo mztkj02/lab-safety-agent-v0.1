@@ -68,7 +68,7 @@ needs_human_review 7/8；candidate_weak_evidence 5/8。
    B1e 回放在这一步之前即被 guard 证据门拦住，**连 uncertain 候选都未产生**——即现有口径下第二意见无法触发任何规则确认。
 2. 回放瓶颈其实在上游：6/8 条的 label 声明（illegible/absent）与 ev 文本线索词不匹配被 guard 判证据不足。
    需要评审：B1e prompt 是否要求 ev 必须含标签/字迹线索词，或 CUES 词表按 pilot 实际用语校准；二者都属口径决策，不由本适配器裁断。
-3. 规则要升级还需 identity/distance/zone 等结构化事实，B1e 紧凑 schema 不提供，属预期行为而非缺陷。
+3. 规则要升级还需 identity/distance/zone 等结构化事实，B1e 紧凑 schema 不提供，属预期行为而非缺陷。（r896 / EV-09 起，这 4 类不再静默返回 `no_rule_candidate`，而是显式 `adapter_unsupported_risk_type`，见文末更新。）
 
 ## 后续清单（评审后）
 
@@ -76,3 +76,12 @@ needs_human_review 7/8；candidate_weak_evidence 5/8。
 - 评审 B：B1e prompt/CUES 对齐回放中 `evidence_property_mismatch` 高频词，重跑本回放看有多少对象能进 patch。
 - 用真实 A1 base_facts（含 scene_zone/zones/relations）替换本回放的 `{}`，观察 no_rule_candidate→uncertain 分布。
 - 若进入 shadow 灰度：把本适配器挂到 second_opinion 批跑（默认 off 开关 + 审计字段已备），只做统计不做改判。
+
+## r896 / EV-09 更新：不支持的 risk_type 显式失败
+
+`build_facts_patch` 现在只对 `SUPPORTED_RISK_TYPES = {reagent_management, spill_or_obstruction, food_or_drink}` 走映射。
+
+- `ppe_missing` / `flammable_near_heat` / `packaging_damage` / `container_bulging` 以及任何未知 risk_type：guard status 为 ok 时直接返回 `outcome='adapter_unsupported_risk_type'`、`unsupported_reason`（写明缺哪些事实）、空 patch，**不调用 evaluator**。`run_rule_reentry_shadow` 也透传 `unsupported_reason` / `supported_risk_types`。
+- 原因：B1e compact schema 没有 ppe_checks、package_checks、container_checks，以及 active/identity/hazard_class/distance 等字段；adapter 不编造字段。`no_rule_candidate` 不再用来冒充这些类型的规则结论。
+- guard 非 ok（截断/解析失败等）仍优先返回 `guard_rejected`，不被 unsupported 分支遮蔽。
+- 真补全映射需先扩 prompt+guard 数据结构（见 `FIX_EV09_r896.md` §3），不在本次最小修内。
