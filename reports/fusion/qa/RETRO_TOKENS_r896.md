@@ -31,6 +31,8 @@
 
 去重前 881 个相关会话日志里有 59,908 条 assistant/message；按 message id 去掉 160 条 `isSeeded` 副本后为 59,748 条。12 条无 usage 的消息四值按 0 计入。
 
+**项目起点口径提示（与 retro-chatlog 对齐）**：项目真正起点是 **2026-10-25 20:09:39 (+08)**。按本表的『整会话相关』口径，第 1 名主会话在项目起点前还有 **81 条**（10-24 19:22 至 10-25 01:03，均为 deepseek-account / deepseek-flash；input 1,073,030 + cacheRead 27,916,800 + output 76,208 = total 29,066,038），是 DSH 工作区/配置类对话，不是 lab-safety 开发。若严格按项目起点截断，另一套同快照数为：assistant **59,667** 条、有 usage **59,655** 条、inputTokens 321,351,061、cacheReadTokens 14,639,080,582、outputTokens 48,067,061、totalTokens **15,008,498,704**。**两套数只差这 81 条，不能混用**；下文各表均为整会话相关口径（含这 81 条），JSON 另有 `alternative_project_start_cut`。
+
 ## 2. 按 provider / model
 
 条数 = 去重后有 usage 的 assistant/message 条数；四个 token 值取自记录的 `data.usage`；按 totalTokens 降序。**12 条无 usage 的 assistant 消息不在下表条数中**（commandcode `deepseek/deepseek-v4.1-flash` 8 条、deepseek-account `deepseek-flash` 2 条、stepfun `step-5` 2 条）。
@@ -164,4 +166,4 @@ Top 15 合计 **8,913,170,970 tokens，占全部的 59.27%**（消息条数占 3
 
 ---
 
-生成时间：2026-12-22T00:18:11+08:00 · 数据快照：2026-12-22T00:14:22 → 2026-12-22T00:14:25 · 仅本机 DSH 会话日志
+生成时间：2026-12-22T00:45:52+08:00 · 数据快照：2026-12-22T00:14:22 → 2026-12-22T00:14:25 · 仅本机 DSH 会话日志

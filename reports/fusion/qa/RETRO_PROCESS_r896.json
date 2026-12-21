@@ -1,15 +1,34 @@
 {
   "schema": "lab-safety-agent-retro-process-v1",
   "report": "reports/fusion/qa/RETRO_PROCESS_r896.md",
-  "kind": "read-only retrospective; no product code changed, no commit",
-  "cutoff": "2026-12-22T00:07:00+08:00",
-  "notes": "Numbers are report-scope / at-the-time status, not final acceptance. Second-round additions through 00:10 are marked separately in the MD.",
+  "status": "final",
+  "status_time": "2026-12-22T00:40:00+08:00",
+  "updated_at": "2026-12-22T00:46:00+08:00",
+  "kind": "read-only retrospective; the report author changed no product code and made no commit",
+  "notes": "Final state per lead update at 00:46 and verified against git/pytest: branch 1221night, HEAD 2edce92, full pytest 3736 passed. The 00:07 intermediate snapshot remains in the MD as process only.",
   "privacy": "no API keys, tokens, cookies, student IDs, real names, local usernames, or intranet addresses",
   "overall": {
     "status": "NO-GO",
     "self_rated_completion": "about 62% (report scope)",
     "independent_test_set": false,
     "hard_lines_met": false
+  },
+  "final_code_state": {
+    "branch": "1221night",
+    "head": "2edce92",
+    "head_time": "2026-12-22T00:39:18+08:00",
+    "head_subject": "r896 round2: fix all remaining P1s (91/91 IDs, 87/87 unique); tests 3736 passed",
+    "previous_commits_on_1218noon": [
+      "d8d31e7 2026-12-21T23:25:28+08:00 (828 files)",
+      "3a7df0d 2026-12-21T23:25:53+08:00"
+    ],
+    "branch_created": "2026-12-21T23:56:27+08:00 from HEAD (3a7df0d), after user message at 23:55:53; 1221night therefore contains d8d31e7 and 3a7df0d",
+    "second_round_committed": true,
+    "full_pytest": "3736 passed, 2 skipped, 2 xfailed in 125.78s",
+    "full_pytest_output": "reports/fusion/qa/full_pytest_r896_round2.txt",
+    "first_round_checkpoint": "3585 passed, 2 skipped, 2 xfailed in 135.23s (process only)",
+    "first_round_checkpoint_output": "reports/fusion/qa/full_pytest_r896.txt",
+    "working_tree_note": "git status still shows untracked retrospective material files; the second-round fixes themselves are committed"
   },
   "key_numbers": {
     "bbox_gt_v2_ap50": 0.3984,
@@ -23,10 +42,7 @@
     "throughput_w24": "in-stream 1.000 FPS / with tail 0.817 / p95 14.86s / max 27.10s",
     "pilot15_ap50": "84.51% (15-image in-sample weight selection, not acceptance)",
     "qwen3_vl_8b_gt_v2_ap50": 0.0782,
-    "qwen3_vl_8b_old_gt_ap50": 0.1486,
-    "full_pytest_checkpoint": "3585 passed, 2 skipped, 2 xfailed in 135.23s",
-    "commit_head": "3a7df0d (previous d8d31e7; 828 files)",
-    "branch": "1221night"
+    "qwen3_vl_8b_old_gt_ap50": 0.1486
   },
   "audit": {
     "date": "2026-12-21 22:00-23:25 (Asia/Shanghai)",
@@ -40,32 +56,38 @@
     "p1_duplicate_pairs": 4,
     "p1_unique_approx": 87,
     "p2": 334,
-    "p0_fixed": 5,
-    "p1_fixed_round1_ids": 52,
-    "p1_not_started_at_master": 39,
+    "p0_fixed_final": 5,
+    "p1_fixed_final_ids": 91,
+    "p1_unique_fixed_final": 87,
+    "p1_not_started_final": 0,
+    "p2_fixed": "only a small number fixed incidentally with P1 batches; most P2 unfixed",
     "ux_total": 14,
     "ux_p1": 6,
+    "ux_p1_fixed_final": 6,
     "ux_p2": 8,
-    "ux_p1_complete_fixed": 5,
-    "ux_p1_partial": "UX-05 agents root fixed 00:01; UI side pending",
     "ux_p2_fixed": 0
   },
-  "round2": {
-    "p1_ids_with_fix_or_root_cause_reports_through_0010": 34,
-    "p1_ids_with_complete_fix_reports_through_0010": 33,
-    "p1_ids_fixed_reported_before_0007": 25,
-    "ids_fixed_before_0007": [
-      "W3-BR-01", "EV-09", "W3-MISC-01..04", "W3-SH-01..06", "UX-05/UI4-18", "PREFS-01", "MR-01", "W3-EV-01..10"
-    ],
-    "ids_fixed_after_0007_through_0010": ["W3-LAB-03..10", "CT-01"],
-    "remaining_after_0010": ["FB-09", "PF-03", "PIPE-01", "UI1-01", "UI1-02", "UX-05/UI4-18 UI side"],
-    "remaining_dispatched_after_0007": ["FB-09 backend", "PF-03 DACL/.bak", "UI1-01/02"],
-    "new_full_suite_green_after_round2": false,
-    "late_updates_0023": "FIX_FB09_BACKEND landed (UI cards pending); FIX_UI_ROUND2 landed (UI1-01, UI1-02, UX-05 UI side; 7 failed->7 passed; 426 passed, 2 skipped); PF-03 pytest only, FIX report not seen; PIPE-01 remains a design tradeoff; second-round full pytest and commit still pending.",
-    "late_updates_0035": "FIX_PF03 landed at 00:26 (Windows DACL + .bak no plaintext key; main file plaintext kept by user-accepted design; 6 new tests, 140 passed). FIX_UI_FINAL landed at 00:35 (FB-09 UI card and optional PIPE-01 camera_id; 8 failed->8 passed; 440 passed, 2 skipped). All six P1 items pending at 00:10 now have fix reports; second-round full pytest and commit still pending as of 00:36."
+  "audit_history": {
+    "note": "intermediate numbers, superseded by audit final fields",
+    "round1_p1_fixed_ids": 52,
+    "round1_p1_not_started": 39,
+    "round1_p0_fixed": 5,
+    "round1_ux_p1_fixed": 5,
+    "round2_p1_reports_through_0010": 34,
+    "round2_p1_complete_reports_through_0010": 33,
+    "round2_remaining_after_0010": ["FB-09", "PF-03", "PIPE-01", "UI1-01", "UI1-02", "UX-05/UI4-18 UI side"]
+  },
+  "timeline_corrections": {
+    "source": "reports/fusion/qa/RETRO_CHAT_DIGEST_r896.md",
+    "project_first_user_instruction": "2026-10-25 20:09:39 +08:00 (10-24 is only session creation)",
+    "missing_day_added": "2026-12-20 (94 user messages, 82 deduplicated mainline; cleanup of 178GB old pool, commit 96385f8, main path changed to VLM)",
+    "earlier_questioning": ["2026-12-16 18:11 (training set not clean)", "2026-12-18 09:46 (is this accuracy serious?)"],
+    "date_correction": "multi-API-key/multi-model request is 2026-12-21 17:58:01, not 12-18 17:55",
+    "branch_correction": "d8d31e7/3a7df0d are 23:25 commits on 1218noon; 1221night was created 23:56:27 after 23:55:53",
+    "swarm_institutionalized": "2026-12-18; 12-08/12-11 were only early teamwork usage"
   },
   "swarm": {
-    "first_evidence": "2026-12-18 swarm_*.md reports; team_claim_audit from round652",
+    "first_evidence": "2026-12-18 swarm_*.md reports and user-defined team_chat protocol; team_claim_audit from round652",
     "team_chat_messages": 500,
     "claim": 240,
     "done": 221,
@@ -95,13 +117,19 @@
     "reports/fusion/qa/CODE_AUDIT_r896_MASTER.md",
     "reports/fusion/qa/METRICS_WEAK_r894.md",
     "reports/fusion/qa/UX_REAUDIT_r894.md",
+    "reports/fusion/qa/RETRO_CHAT_DIGEST_r896.md",
     "reports/fusion/LEAD_SESSION_r902_LOG.md",
     "reports/fusion/HANDOFF_r901.md",
     "reports/fusion/GOALS_r879.md",
+    "reports/fusion/qa/full_pytest_r896_round2.txt",
     "reports/fusion/qa/SECURITY_FIX_S4-01_r896.md",
     "reports/fusion/qa/FIX_W3_EVAL_r896.md",
     "reports/fusion/qa/FIX_CT01_r896.md",
     "reports/fusion/qa/FIX_W3_LAB_r896.md",
+    "reports/fusion/qa/FIX_FB09_BACKEND_r896.md",
+    "reports/fusion/qa/FIX_PF03_r896.md",
+    "reports/fusion/qa/FIX_UI_ROUND2_r896.md",
+    "reports/fusion/qa/FIX_UI_FINAL_r896.md",
     "reports/fusion/team_claim_audit.md",
     "reports/fusion/qa/RETRO_TOKENS_r896.md",
     "reports/fusion/qa/RETRO_MODELS_r896.md"

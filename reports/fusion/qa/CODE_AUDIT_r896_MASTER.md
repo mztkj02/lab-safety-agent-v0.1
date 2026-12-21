@@ -225,7 +225,7 @@
 | w3_shadow | 18 | 0/6/12 | code_audit_r896_w3_shadow.md |
 
 - **第二轮后全量回归**：`pytest tests -q --tb=short` → **3736 passed, 2 skipped, 2 xfailed in 125.78s (exit 0)**；原始输出 `full_pytest_r896_round2.txt`（不设 `PYTHONIOENCODING`；整仓 pytest 会误收第三方 tests）。
-- **Git**：分支 `1221night`；第一轮 commit `d8d31e7`、`3a7df0d`；第二轮收口 commit 见下（执行后回填）。
+- **Git**：分支 `1221night`；第一轮 commit `d8d31e7`、`3a7df0d`；第二轮收口 commit `2edce92`（`r896 round2: fix all remaining P1s (91/91 IDs, 87/87 unique); tests 3736 passed`）。未 push。
 
 > 说明：以上为静态审查 + 子智能体 tmp 下的最小复现；不是独立验收、不是安全认证。未重启线上服务、未删任何数据。旧报告/旧会话全部保留。
 

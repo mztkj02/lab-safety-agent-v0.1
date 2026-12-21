@@ -100,6 +100,6 @@
 - 一句话给用户：**“加 Kimi 后 84.51%”只是 15 张 pilot 的同集探索，不是准确率；真实可对外的是“56 张 GT v2 in-sample AP50 .3984（AI 共识 GT，非 gold，非验收），离 90% 硬线还差 50.2pp”。**
 - 要真正说“达标”，最低需要：新未用池、预注册指标与阈值、独立人工双标 gold（或至少独立人审抽样）、冻结配方后不再看 test；风险样本要大到 Wilson 上限 <10%（约百例级），bbox 要有足够的 dense / 小框样本。拿到这些之前，继续在同一批 56 / 71 上调参只是过拟合，不能叫提升。本复盘未重跑任何模型请求或测试，除注明 FIX 报告外均按落盘文本。
 
-状态补记（00:36，retro-process 广播 / RETRO_PROCESS_r896 §6）：00:10 的 6 项收尾均有落盘修复报告，但第二轮尚无新的全量 pytest、未 commit（HEAD 3a7df0d）；PIPE-01 仍只有 UI 侧可选 camera_id（默认 per-upload scope），真 RTSP / 完整摄像头会话未验。本文件主体仍按 00:15 的模型与口径证据。
+状态补记（00:39 后更新）：00:10 的 6 项收尾均有落盘修复报告；随后第二轮全量 pytest（`full_pytest_r896_round2.txt`，125.78s）为 **3736 passed, 2 skipped, 2 xfailed**，commit `2edce92`（2026-12-22 00:39:18，分支 1221night，提交说明“91/91 IDs, 87/87 unique”）已落盘。但 PIPE-01 仍只有 UI 侧可选 camera_id（默认 per-upload scope），真 RTSP / 完整摄像头会话未验；**没有新增独立测试集，模型准确率口径与 NO-GO 结论不变**。本文件主体仍按 00:15 的模型与口径证据。
 
 主要依据：HANDOFF_r901、GOALS_r879 §0、MODEL_ACCESS_r873 §5、LEAD_SESSION_r902_LOG、CODE_AUDIT_r896_MASTER §0–§2、FIX_W3_EVAL_r896 §二/§四、METRICS_WEAK_r894 §1（B1–B10/M1–M4/R1/R2/R6/T1/T2）、vlm_bench_r865 各 REPORT（kimi/ds/qwen_local/glm4v/gemini_lite/local_big §10/cc_vision TABLE_r872）、qa/risk71_real_r895 §0/§7/§8、e2e_union_zoom_r834、alt_vlm/glm56 与 minimax56、blind_v2_model_consensus_gold_r761、RETRO_TOKENS_r896 §2（开发会话模型名单）、RETRO_PROCESS_r896 §6（00:36 状态补记）。

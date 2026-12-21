@@ -1,7 +1,7 @@
 {
  "report": "RETRO_TOKENS_r896",
  "title": "开发 Token 用量与模型统计（只读审计本机 DSH 会话日志）",
- "generated_at": "2026-12-22T00:18:11+08:00",
+ "generated_at": "2026-12-22T00:45:52+08:00",
  "snapshot": {
   "scan_start": "2026-12-22T00:14:22",
   "scan_end": "2026-12-22T00:14:25"
@@ -860,6 +860,32 @@
    "share_pct": 0.41
   }
  ],
+ "alternative_project_start_cut": {
+  "reference": "项目起点 2026-10-25 20:09:39 +08:00（见 retro-chatlog / RETRO_CHAT_DIGEST_r896）",
+  "same_snapshot": true,
+  "excluded_pre_start_messages": 81,
+  "excluded_pre_start_with_usage": 81,
+  "excluded_pre_start_tokens": {
+   "inputTokens": 1073030,
+   "cacheReadTokens": 27916800,
+   "outputTokens": 76208,
+   "totalTokens": 29066038
+  },
+  "excluded_pre_start_provider_model": [
+   {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash",
+    "messages": 81
+   }
+  ],
+  "assistant_messages_unique": 59667,
+  "assistant_messages_with_usage": 59655,
+  "inputTokens": 321351061,
+  "cacheReadTokens": 14639080582,
+  "outputTokens": 48067061,
+  "totalTokens": 15008498704,
+  "note": "仅排除主会话在项目起点前的 81 条（DSH 工作区/配置类、非 lab-safety 开发）；其余 880 个会话不变。本报告正文的表均为『整会话相关』口径，与本替代口径不可混用。"
+ },
  "checks": {
   "dedupe_removed": 160,
   "dedupe_duplicate_ids": 160,

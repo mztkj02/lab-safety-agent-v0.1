@@ -1,7 +1,7 @@
 # lab-safety-agent 工科导论开发全流程复盘（RETRO_PROCESS_r896）
 
-> 性质：**只读历史复盘**，只新增本报告；未改产品代码、未 commit、未删数据。
-> 状态截点：**2026-12-22 00:07（Asia/Shanghai）**，00:07 之后新落盘的变更另标「补记」（最新补记 00:23）。
+> 性质：**只读历史复盘**，只新增本报告；本文作者未改产品代码、未 commit、未删数据。
+> 状态：**终态，2026-12-22 00:40 左右（00:46 按 lead 更新核对）**——分支 `1221night`，HEAD `2edce92`，全量 **3736 passed, 2 skipped, 2 xfailed**。文中 00:07 的中间快照（首轮 52 P1 等）只作过程，不再当结论。
 > 所有数字均为**报告口径 / 当时状态**，不是最终验收；引用处尽量写报告名与 §。文件名均在 `reports/fusion/` 或 `reports/fusion/qa/` 下（另注者除外）。
 > 隐私：不写 API key、token、cookie、学号、真实姓名、本机用户名、内网地址；只说「本机」「微信」。
 > 模型与 token 的量化统计见同目录 `RETRO_TOKENS_r896.md`（由 retro-tokens 线从本机会话日志统计）；本报告只写模型选型与和流程有关的 token 事实。
@@ -25,8 +25,8 @@
 - **bbox 主口径是 GT v2 .3984**（56 张 / 852 框，TP 446/852，preds 1424，in-sample、AI 共识 GT、非 gold、非验收）。旧 GT 439 的 .4674 只是旧尺；+3px 外扩旧 .4852 → GT v2 .3032，**不应启用**。oracle 66.08% 是「6 源并集覆盖上限」，**不是 AP、不是模型能力**（`gt_v2_r871.md` §0/§3；`METRICS_WEAK_r894.md` B1–B4）。
 - **风险 r785 回溯漏 2/31=6.45%**，Wilson 95% 上限 20.7%，FP 13/40，无独立 gold，**非验收**（`METRICS_WEAK_r894.md` R1；`risk71_real_r895.md`）。
 - 21:57 用户改向：**不追准确率，逐行查代码**。22:00 起 28 路独立审计，覆盖 src/server/ui 约 **73,800 行**快照；原始 **430 条（P0 5 / P1 91 含 4 组重复 / P2 334）**，去重约 **87 个独立 P1**；另有 UX 复审 **14 条（P1 6 / P2 8）**（`CODE_AUDIT_r896_MASTER.md` §0；`UX_REAUDIT_r894.md` §0）。
-- **5 个 P0 全部已修**；到 r896 总表写就时 **52 个 P1 ID 已修（原始计数，含重复）、39 个未开工**；UX 6 个 P1 中 5 个已修。第二轮（23:30–00:10）继续修（33 个 P1 完整报告；UX-05 仅 agents 根因、UI 侧仍在修），见 §6。
-- **里程碑全量**：`pytest tests -q --tb=short` → **3585 passed, 2 skipped, 2 xfailed in 135.23s**；commit **d8d31e7**（828 files）→ **3a7df0d**（总表 + 会话日志）；分支 **1221night**。这是 r896 第一轮后的口径；第二轮尚无新的全量绿（`CODE_AUDIT_r896_MASTER.md` §0；`LEAD_SESSION_r902_LOG.md` 23:20–23:30）。
+- **终态修复**：**P0 5/5、P1 91/91 个 ID（去重 87/87）、UX P1 6/6 已修**；**P2 334 仅少量顺带修**（绝大多数未动）。总表已更新为「已修 91 / 在修 0 / 未开工 0」（`CODE_AUDIT_r896_MASTER.md` §0）。首轮 52 P1、第二轮 33+1 等只是过程数，见 §6。
+- **里程碑全量**：第一轮 3585 passed / 2 skipped / 2 xfailed in 135.23s（23:23，过程里程碑）；**终态全量 3736 passed, 2 skipped, 2 xfailed in 125.78s**（`full_pytest_r896_round2.txt`，00:40 左右）。**终态提交链**：`d8d31e7`（828 files）→ `3a7df0d` 是 23:25 在 `1218noon` 上的两步；`1221night` 于 **23:56:27** 从 HEAD 创建（用户 23:55:53 后）并包含它们；**`2edce92`（00:39:18）在 `1221night` 上**（`r896 round2: fix all remaining P1s ...; tests 3736 passed`）。此前「第二轮未全量/未 commit」只是中间态（`CODE_AUDIT_r896_MASTER.md` §0；`RETRO_CHAT_DIGEST_r896.md` §5.2）。
 - **三份最该先读的报告**：`CODE_AUDIT_r896_MASTER.md`（审计总表）、`METRICS_WEAK_r894.md`（口径/差距体检）、`LEAD_SESSION_r902_LOG.md`（当晚会话流水）。
 
 ---
@@ -34,21 +34,25 @@
 ## 2. 全流程时间线
 
 > 早期日期来自 `git log`（本机仓库）与 `docs/初版方案.md`、`docs/失败案例记录.md`、`docs/EXPERIENCE_LADDER_REPORT.md`；12-18 以后来自 `reports/fusion/` 各报告。表中数字均为当时口径。
+> **时间线校正**（以 `RETRO_CHAT_DIGEST_r896.md` 为准；只读 DSH 用户消息，截点 00:20）：项目第一条人类指令是 **10-25 20:09:39**（10-24 只是会话创建，无项目指令）；补回被漏掉的 **12-20** 整天；「多 Key / 多模型 / 按任务用途」的真实发言是 **12-21 17:58:01**（原误记为 12-18 17:55）；`1221night` 是 **23:56:27** 才创建，不是 23:20–23:30 的里程碑。
 
 | 时间 | 目标 / 硬约束 | 做了什么 | 发现的问题 / 转折 | 验收或状态 | 证据 |
 |---|---|---|---|---|---|
-| 10-16 起（v0.2） | 高校化学/材料实验室危险场景识别 + 自进化 Agent；多 Agent、工具调用、保守仲裁、模拟不冒充真实 | 初版方案 → 三 Agent + 工具申请 + 冲突表 + 版本化策略 + 成本 | 早期「模拟结果被标 confirmed」「基础对照组永远 0 分」等可信度/对照组病 | 修 `simulated` 状态；对比实验恢复 | `docs/初版方案.md`；`docs/失败案例记录.md` E1/E2 |
+| 10-16 代码 / **10-25 20:09 项目指令起点** | 高校化学/材料实验室危险场景识别 + 自进化 Agent；多 Agent、工具调用、保守仲裁、模拟不冒充真实 | 10-25 20:09:39 首条项目人类指令：下载仓库、读课程 PDF，写开题报告/答辩 PPT；初版方案 → 三 Agent + 工具申请 + 冲突表 + 版本化策略 + 成本 | 早期「模拟结果被标 confirmed」「基础对照组永远 0 分」等可信度/对照组病 | 修 `simulated` 状态；对比实验恢复 | `RETRO_CHAT_DIGEST_r896.md` §0/§1.2；`docs/初版方案.md`；`docs/失败案例记录.md` E1/E2 |
 | 10-23–10-25 | 真模型、真数据 | 公开数据集导入；GLM-4V 接入；84 样本三组对比；修标注与评测口径、指标全部重算 | 指标曾算错；clone 后路径失效 | 修后重算，补仓库自检 | `git log` 10-23/10-25；`docs/失败案例记录.md` |
 | 11-29 | 补硬伤、开发集闸门 | 修 10 处硬伤；试剂长期记忆/相容性/准实时；晋升强制确认人；`/api/latest` | 17/41 报告读不到（`web_` 前缀）；Web 评测非递归 glob 全漏报；审批缺 `approved_by` | 修 + 回归；后来这些类别仍是重点 | `docs/失败案例记录.md` 开头；11-29 commits |
 | 12-04 | 经验包做成模型无关数据集 | `dataset/` 6 文件；experience 16 条教训/23 条硬负样本；防泄漏 `check_no_leakage`；四模型「经验阶梯」 | 早期 7 模型×43 张「经验包涨 4~7pp」被审计否掉：59% 收益来自 3 张图、功效仅 1.5%；阶梯实验后增益约 0.5 张（1.2pp），**在噪声内** | 诚实结论：增益来自任务说明，不是「继承人工经验」 | `docs/EXPERIENCE_LADDER_REPORT.md` §0；`docs/DATASET_CARD.md` §5 |
-| 12-18 | 用户 17:55 要求：多 Key、多模型、按任务用途；评测、视频、监控流、UX | ChemEq25 YOLO 独立 test mAP@50 .9859；blind_v1 19 张漏 42.1%（未达标）；流式 9.711 FPS / p95 29.67ms（**用 benchmark GT，不代表真 PPE 精度**）；swarm 多路开工 | 旧数字/旧说法很多；swarm 接活协议开始有审计 | 12-18 起有 `swarm_*` 报告；`README.md` 12-18 块后来被标为历史 | `README.md` 旧版块；`swarm_gui_review.md`；`team_claim_audit.md`（round652） |
+| 12-16 | 用户先质疑训练集与准确率 | 18:11「训练集不干净，会不会前面其实没有效果」 | 这是 12-18/12-20 追问的起点；此前报告没有落点 | 用户质疑，非正式验收 | `RETRO_CHAT_DIGEST_r896.md` §3（12-16） |
+| 12-18 | 用户 01:43「swarm it」、09:46 直问「这个准确率是认真的吗」；多 Agent 制度化 | ChemEq25 YOLO 独立 test mAP@50 .9859；blind_v1 19 张漏 42.1%（未达标）；流式 9.711 FPS / p95 29.67ms（**用 benchmark GT，不代表真 PPE 精度**）；swarm 接活/完成/可接活清单规则成形 | 旧数字/旧说法很多；注意：多 Key/按任务用途需求其实是 **12-21 17:58:01**，不是 12-18 17:55 | 当日 1218noon 打包推送；12-18 起有 `swarm_*` 报告 | `RETRO_CHAT_DIGEST_r896.md` §3；`README.md` 旧版块；`swarm_gui_review.md`；`team_claim_audit.md`（round652） |
 | 12-19 | 多 Agent 协同、盲测 v2 准备 | round651 汇总：roles、second opinion、trigger shadow、canary、storage pilot；全量 **1356 passed / 2 skipped / 2 xfailed** | focused 直出 confirmed 是旧 blind_v1 召回来源 → 已改 uncertain，旧召回不能继承；crop 在 blind_v1 是死代码（调用 0） | **全部新增模块默认 off / 未接 pipeline**；blind_v2 未冻结 | `swarm_round651_summary.md`；`team_claim_audit.md` |
-| 12-21 17:24–19:25 | 用户新增：模型横评、应用内评测、视频 ≥1FPS、常见监控流、一页纸 PDF、我的记录、3 步引导、mock 横幅、诚实边界 | r865 VLM 横评；r875 PDF/记录；r876 视频/监控流；r878 benchmark；r884 主链接线；r888 多模型档案；r892 UI 第二波（多模型/评测/偏好/思考过程/记录/PDF/数字刷新） | 视频/监控流/PDF 等**先做引擎、后接线**；r892 前主链未真接 | r892 新测 14 passed、683 passed、Edge 45/45；**真 GLM n=8 AP50 0.0** | `MODEL_BENCHMARK_r878.md`；`UI_WAVE2_r892.md` §0；`VIDEO_ANALYSIS_r876.md`；`STREAM_INGEST_r876.md` |
+| 12-20 | 用户追问「真的比之前好吗」、要求拿测试集；四条硬线锁死 | 20:36「真的比之前好吗」、23:10「要不要拿一个测试集试试看」。20:37–20:44 清旧弱数据 722.9MB + lab-yolo 178GB 旧池（逻辑删 161.35GB、实际释放约 119.1GB、D 盘 53.5→172.6GB），commit 96385f8；主路改大模型（VLM），5 路 Kimi 盲评 r785 71 张 | 首个 Kimi 盲评保守漏报 21/31=67.7%；当日 **94 条人类消息、去重主线 82 条**（原表漏整天）；硬线不许改 | 20:45:24「硬性要求不许改变」；四条硬线锁死 | `RETRO_CHAT_DIGEST_r896.md` §0/§3（12-20）；`GOALS_r879.md` §0 |
+| 12-21 17:24–19:25 | 用户新增：模型横评、应用内评测、视频 ≥1FPS、常见监控流、一页纸 PDF、我的记录、3 步引导、mock 横幅、诚实边界；17:58:01 多 Key/按任务用途 | r865 VLM 横评；r875 PDF/记录；r876 视频/监控流；r878 benchmark；r884 主链接线；r888 多模型档案；r892 UI 第二波（多模型/评测/偏好/思考过程/记录/PDF/数字刷新） | 视频/监控流/PDF 等**先做引擎、后接线**；r892 前主链未真接 | r892 新测 14 passed、683 passed、Edge 45/45；**真 GLM n=8 AP50 0.0** | `MODEL_BENCHMARK_r878.md`；`UI_WAVE2_r892.md` §0；`VIDEO_ANALYSIS_r876.md`；`STREAM_INGEST_r876.md`；`RETRO_CHAT_DIGEST_r896.md` §3 |
 | 12-21 19:25–21:12 | 收口前把指标、UX、文档都校准 | r871 GT v2 修尺；r883 代码/安全/一致性审计；r890 accuracy estimator；r891 feedback tuning；r893 profiles 接线；r894 metrics weak + UX 复审；r895 文档 D01–D09 | **20:33–20:42 61 张实拍**后 UX 报告缺失（崩溃）；r894 指出所有硬线不达标；D01–D09 文档 7 份全过期；`max_cost` 等仍只存不读 | 9/9 文档旧口径改完（未复跑全量）；UX 61 张逐张读完 → 14 条 | `AUDIT_CONSISTENCY_r883.md`；`METRICS_WEAK_r894.md`；`UX_REAUDIT_r894.md` §0；`DOCS_CONSISTENCY_r895.md` §0 |
 | 12-21 21:12–21:57 | 第 3 次 DSH 崩溃后继续；先修最伤的 | `HANDOFF_r901`：旧会话 294MB/98,318 行/1,709 轮 → 21:08 renderer OOM；新会话 21:13 接手；21:20 派 4 线；21:25 debounce 修；21:28 risk71 真跑；21:40 offline cacheguard；21:48 qwen3-vl 续完 56/56 | risk71 真模型 5/31=16.13% 漏、25/40=62.5% auto FP；API 复跑 7/31、27/40（同模型同样本波动）；API 丢 usage `tokens=0`；qwen AP50 .0782；**84.51% 只是 pilot15 in-sample** | 4 线都带报告 + pytest；r895 改 7 份文档；**无独立验收** | `HANDOFF_r901.md` §0–§3；`risk71_real_r895.md` §0/§2.2；`DEBOUNCE_FIX_r895.md`；`OFFLINE_CACHEGUARD_R895.md` |
 | 12-21 21:57–23:25 | **用户改向：逐行查 bug / 反人性 / 缺失功能** | 22:00 首波 15 路 → 28 路（22+6 补漏）；22:23 派 S4-01；P0/P1 分批修；22:48 又崩一次，归档会话、补完第三波；23:16 UX P1 修复落盘 | 任意本机 JSON 读取；crop 复检把已确认 PPE 清空；test 涌入 experience；别名子串；VLM 自报就确认试剂；预算/接线/状态机/并发坑成批出现 | 430 条；5 P0 全修；52 P1 ID 已修；39 未开工；**tests 未逐行审** | `CODE_AUDIT_r896_MASTER.md` §0–§3；`LEAD_SESSION_r902_LOG.md` 22:00–23:17 |
-| 23:20–23:30 | 里程碑收口 | 全量 `pytest tests` | 整仓 pytest 会误收第三方测试；设 `PYTHONIOENCODING=utf-8` 会让 video CLI 子进程 gbk 解码 fail | **3585 passed, 2 skipped, 2 xfailed in 135.23s**；commit **d8d31e7** → **3a7df0d**；分支 **1221night** | `CODE_AUDIT_r896_MASTER.md` §0；`LEAD_SESSION_r902_LOG.md` 23:20–23:30 |
-| 23:30–00:07 | **第二轮：清剩余 P1** | 逐个补 W3-BR / EV-09 / W3-MISC / W3-SH / UX-05(agents) / PREFS-01 / MR-01 / W3-EV 等；随后 W3-LAB、CT-01；00:10 后又派 FB-09、PF-03、UI1-01/02、UX-05(UI) | 修复仍只在相关工作区，**未 commit、未重启、未再跑全量**；一个中间全量观察 **3704 passed / 4 failed**（3 个 CT-01 预算 + 1 个已知 GBK flake） | 截至 00:10 第二轮落盘 34 个 P1 ID 的报告（33 个完整 + UX-05 部分）；待收尾 6 项；**全量绿要重跑** | `LEAD_SESSION_r902_LOG.md` 末尾；`FIX_W3_BRIDGE_r896.md`…`FIX_CT01_r896.md`；`FIX_W3_LAB_r896.md`；team_chat 00:07–00:15 广播 |
+| 23:20–23:30 | 里程碑收口 | 全量 `pytest tests` | 整仓 pytest 会误收第三方测试；设 `PYTHONIOENCODING=utf-8` 会让 video CLI 子进程 gbk 解码 fail | **3585 passed, 2 skipped, 2 xfailed in 135.23s**；在 **`1218noon`** 上 commit **d8d31e7** → **3a7df0d**（23:25）。**23:56:27** 才从 3a7df0d 建 `1221night`（用户 23:55:53 之后） | `CODE_AUDIT_r896_MASTER.md` §0；`LEAD_SESSION_r902_LOG.md` 23:20–23:30；`RETRO_CHAT_DIGEST_r896.md` §5.2 |
+| 23:30–00:07（中间态） | **第二轮：清剩余 P1** | 逐个补 W3-BR / EV-09 / W3-MISC / W3-SH / UX-05(agents) / PREFS-01 / MR-01 / W3-EV 等；随后 W3-LAB、CT-01；00:10 后又派 FB-09、PF-03、UI1-01/02、UX-05(UI) | 当时尚未 commit、尚未全量；中间观察 **3704 passed / 4 failed**（3 个 CT-01 预算 + 1 个已知 GBK flake，后归因） | 中间数（已被下一行终态取代）：00:10 只有 34 个 P1 ID 的报告（33 个完整 + UX-05 部分），待收尾 6 项 | `LEAD_SESSION_r902_LOG.md` 末尾；`FIX_W3_BRIDGE_r896.md`…`FIX_CT01_r896.md`；`FIX_W3_LAB_r896.md`；team_chat 00:07–00:15 广播 |
+| 00:07–00:40 | **收尾、全量、提交** | 继续落盘 FB-09/FB09 后端、PF-03（仅 DACL/.bak）、UI1-01/02、PIPE-01、UX-05(UI)，以及 `FIX_UI_FINAL_r896.md`；00:39:18 提交 | 中间态「未 commit/未全量」到此结束；全量 3736 passed / 2 skipped / 2 xfailed in 125.78s | **P0 5/5、P1 91/91 IDs（87/87 独立）、UX P1 6/6 已修**；**commit 2edce92 在 1221night**；P2 334 仅少量顺带修 | `full_pytest_r896_round2.txt`；`git log`/`git show 2edce92`；`CODE_AUDIT_r896_MASTER.md` §0；`FIX_PF03_r896.md`、`FIX_UI_FINAL_r896.md` |
 
 ---
 
@@ -150,7 +154,7 @@
 36. **政策「全部可调」名不副实（A-05/POLICY-01；A-06/POLICY-02）。** → 41 个 params 中 26 个 gate 根本没读；`DECISION_POLICIES` 允许 `risk`，唯一消费者把除 human_review 外全映 suppressed。→ 教训：配置字段要 grep 消费者；枚举语义要在唯一入口兑现。→ 现在：已修（+56 新回归，447 passed）；`FIX_RULES_r896.md`。
 37. **local_only 的三种绕过（LLM-03/MD-01/PF-01/PF-02）。** → 多图直连绕过 local_only；只看 `kind==local` 不校验 host；`127.` 前缀被当本机域名；远程 http 无警告，Key 与图片明文出网。→ 教训：container 的「本机」必须 URL 解析后的 host 精确判定 + scheme 限制，不能字符串前缀。→ 现在：已修（PF-01/02、MD-01、LLM-03）；`FIX_PROFILES_r896.md`、`FIX_MODEL_r896.md`、`FIX_PIPELINE_R896.md`。
 38. **上传 SSRF/任意本地视频读（VID-01）。** → 监控流 API 接受任意 URL/本地路径 → 内网探测 + 任意本地视频抓帧；URL 里的密码还会进 repr/日志。→ 教训：监控流要 host allowlist/内网拒绝，本地 path 要 session 根；日志打码。→ 现在：已修（+VID-02/04/06 顺手），123 passed；`FIX_VIDEO_r896.md`；`stream_ingest_r876.py` redact。
-39. **PPE 被默认豁免（UI1-01）。** → 「高危实验」默认不勾 → 静默豁免 PPE 缺失，结果页从不回显被豁免项。→ 教训：安全开关默认值必须保守；豁免要显示在结果里。→ 现在：第二轮 00:10 后 audit-ui-1 在修；`CODE_AUDIT_r896_MASTER.md` UI1-01。
+39. **PPE 被默认豁免（UI1-01）。** → 「高危实验」默认不勾 → 静默豁免 PPE 缺失，结果页从不回显被豁免项。→ 教训：安全开关默认值必须保守；豁免要显示在结果里。→ 现在：终态已修（UI：高危默认 checked、豁免明细回显）——`FIX_UI_ROUND2_r896.md`；`CODE_AUDIT_r896_MASTER.md` UI1-01。
 40. **文本别名子串/反向包含（W3-LAB-01 P0；W3-LAB-06；W3-MISC-04；W3-LAB-03）。** → 无水硫酸铜→硫酸、丙酮酸→丙酮、乙醇胺→乙醇；反向包含「水」命中「双氧水」；登记表「硫酸」命中硫酸铜/硫酸钠；跨帧合并旧名保留却把 source 升 OCR。→ 根因：没词界/整名匹配；合并只看几何不看名称冲突。→ 教训：中文实体匹配用整名 + 限定词/白名单，不能 in；别名要有负例测试。→ 现在：W3-LAB-01 已修；06/03/04/07/08/09/10 第二轮已修；`FIX_W3_LAB_P0_r896.md`、`FIX_W3_LAB_r896.md`。
 41. **VLM 自报+「瓶」+库存名=确认试剂（W3-LAB-02，P0）。** → 模型说名称 + 任意含「瓶」证据 + 库存名命中，就 confirmed 并伪造 label_text。→ 教训：VLM 自报不是 OCR 标签；来源和确认级别要分开。→ 现在：VLM 分支一律 `vlm_unconfirmed`；`FIX_W3_LAB_P0_r896.md`。
 42. **OCR 置信没有下限（W3-LAB-10）；护目镜任意一个框就豁免（W3-LAB-09）。** → 0.11 分文本仍以 ocr_label 确认；桌上闲置护目镜也能否决高危 PPE 缺失。→ 教训：低置信 OCR 不得走「看清标签」的确认路径；PPE 要看同一个人头部区域。→ 现在：第二轮已修（OCR 最低 0.7；同图 person 头部相交）；`FIX_W3_LAB_r896.md`。
@@ -167,7 +171,7 @@
 53. **慢任务/在飞任务没有超时（ST-01/RT-03/RT-01/RT-02）。** → VLM 挂死永久占 `_slow_pending` 槽，慢路径停摆、close 无限等；JobRuntime stop 阻塞、drain 无限等；缺失的下一帧不触发 stale；adapter 不校验 schema（字符串 risk_types→单字符）。→ 教训：所有并发路径要超时+取消+槽位回收；外部结构 schema 校验。→ 现在：RT-01..03/ST-01 均修（84 passed）；`FIX_RUNTIME_R896.md`。
 54. **告警防抖三坑（DEBOUNCE_FIX_r895）。** → 默认 camera 跨上传共用（A→streak1，B→streak2 误触，r891 实测 alerts=1）；r893 共享锁补丁没落到主文件（8 线程×12 轮 12/12 丢 streak）；缓存/合并帧重复计 streak（r834 7 次 trigger 全在 `neardup_coalesce`）。→ 教训：防抖的「独立帧」定义要显式；锁要跨实例；多实例必须共享 state。→ 现在：r895 3 处修（6 新回归、40 passed）；上传用 `upload:<report_id>` scope；r834 重放 alert 7→0、去重 6→0（`OFFLINE_CACHEGUARD_R895.md`）。
 55. **CLI 绕过主链失败兜底（PIPE-02）；判官 `record_only` 仍进 pending（PIPE 类 P2）。** → `main.py analyze` 绕过 r884 的失败兜底/判官/防抖，模型失败还显示「未识别到明确风险、待复核 0」；关人审时 `record_only` finding 仍被 `_reasons` 列为待复核。→ 教训：两个入口必须同一后处理；`record_only` 要显式跳过。→ 现在：PIPE-02 已修（274 passed）；record_only 类在 P2 清单。
-56. **「接通了」其实没接（CT-01、PREFS-01、FB-09、MR-01、UI1-02）。** → 预算、webhook、feedback_tuning、model_roles、保留天数都只存/只读不消费；用户配置以为生效。→ 教训：新字段要 grep 消费者、看 UI→API→运行时的全链路；接线要有 E2E 测试。→ 现在：PREFS-01、MR-01、CT-01 第二轮已修；FB-09 第二轮后端在修；UI1-02 在修；`FIX_PREFS01_r896.md`、`FIX_MR01_r896.md`、`FIX_CT01_r896.md`。
+56. **「接通了」其实没接（CT-01、PREFS-01、FB-09、MR-01、UI1-02）。** → 预算、webhook、feedback_tuning、model_roles、保留天数都只存/只读不消费；用户配置以为生效。→ 教训：新字段要 grep 消费者、看 UI→API→运行时的全链路；接线要有 E2E 测试。→ 现在：PREFS-01、MR-01、CT-01、FB-09（后端 + UI）、UI1-02 均已修；`FIX_PREFS01_r896.md`、`FIX_MR01_r896.md`、`FIX_CT01_r896.md`、`FIX_FB09_BACKEND_r896.md`、`FIX_UI_FINAL_r896.md`。
 57. **回滚先改规则后校验（FB-03）；回滚到旧版被当草案撤回（S3-01）。** → 校验失败的回滚也把规则库改成旧版；界面报成功但当前版本没变。→ 教训：两阶段提交：校验→替换；界面状态读回真实版本。→ 现在：已修（115 passed）；`FIX_FEEDBACK_R896.md`、`FIX_SERVER_r896.md`。
 58. **反馈的「同意」串用（FB-02）；示例块假称来自用户反馈（FB-01）。** → `accuracy_optin`「仅本机、不上传」被当 feedback_tuning/外部模型同意；auto_case 自动回路写成「来自你的复核反馈」并去 origin。→ 教训：同意按用途分开存；数据来源标签不能美化。→ 现在：已修；`FIX_FEEDBACK_R896.md`。
 59. **同名模板静默覆盖（PT-01/S2-01）。** → 新建同名「我的模板」直接覆盖旧正文，UI 只说已保存。→ 教训：create 不能当 upsert；覆盖要有版本/确认/恢复。→ 现在：已修（231 passed）；`FIX_LLM_r896.md`。
@@ -186,11 +190,11 @@
 69. **文档数字长期不同步（D01–D09）。** → r883 一致性审计指出 7 份文档 9 项旧数字/旧声明（如 2618 passed/1 failed、旧 GT .4674、oracle 74.3%、「无 LICENSE」）；到 r895 才 9/9 改完。→ 教训：数字改完要同步出处（§/文件/哈希）；文档需要「口径负责人」。→ 现在：`DOCS_CONSISTENCY_r895.md` §0；README 顶部标「历史记录（已过时）」，当前状态以 12-21 块为准。
 70. **硬编码报告数字（W3-EXP-02）。** → 见 25；换 `--limit` 后正文与表矛盾。→ 教训：一切统计从运行结果算，报告模板只写结构。
 71. **旧断言被改写以配合新 UI。** → r892 称「为数字刷新/新增 tab 同步了 6 个既有测试的断言」；W3-SH 修复也改了两条旧 `test_sensor_fusion_integration` 预期。→ 有的是合理行为变更，但必须显式列 diff、说明原因、不能悄悄弱化。→ 现在：报告要写「改前/改后语义」；`FIX_W3_SHADOW_r896.md` 顶部、`UI_WAVE2_r892.md` §7。
-72. **只跑相关测试，不跑全量。** → 每批修只跑 43/115/231/821 passed 等；只有 23:23 一次全量 3585 passed；第二轮目前没有新的全量绿。→ 教训：小改可相关回归，**里程碑必须全量**；跨文件共享状态/接线/全局默认值改动尤其要全量。→ 现在：`CODE_AUDIT_r896_MASTER.md` §0 写明「tests 未逐行审，只做相关回归」；第二轮结束必须重跑全量。
+72. **只跑相关测试，不跑全量。** → 每批修只跑 43/115/231/821 passed 等；第一轮只在 23:23 跑一次全量 3585 passed，第二轮在 00:07 前也没有新全量；**终态 00:40 已补 3736 passed 全量**。→ 教训：小改可相关回归，**里程碑必须全量**；跨文件共享状态/接线/全局默认值改动尤其要全量。→ 现在：`CODE_AUDIT_r896_MASTER.md` §0 写明「tests 未逐行审，只做相关回归」；终态已用 `full_pytest_r896_round2.txt` 复验。
 73. **`pytest` 整仓误收集第三方测试。** → 不带 `tests` 会收 `reports/fusion/resident_optimizer/special_model/ul_lga_pkg/tests`；ultralytics 版本缺 `IS_PYTHON_3_13`，collection 阶段 AttributeError 中断，与产品无关。→ 教训：固定 `.venv\Scripts\python.exe -m pytest tests`，并写进 README/CI。→ 现在：`CODE_AUDIT_r896_MASTER.md` §0。
 74. **`PYTHONIOENCODING=utf-8` 反而让子进程 gbk 解码失败。** → `tests/test_video_analyzer_r876.py::test_cli_mock_end_to_end` 的 `text=True` 子进程输出用 gbk 解码；设了 utf-8 全量失败，不设全绿。→ 教训：测试环境变量也是依赖；修测试要兼容，不要只设环境绕。→ 现在：总表写明「不要设该变量跑全量」；第二轮 W3-LAB 观察里 1 条 GBK flake 与此同源。
 75. **「全量观察 3704 passed / 4 failed」不能只看 passed 数。** → 3 条是当时 CT-01 budget 未修、1 条 GBK flake。→ 教训：失败清单先按归因分组，修掉后重跑；不要把「大部分绿」当可交付。→ 现在：`FIX_W3_LAB_r896.md` 顶部观察；CT-01 已于 00:10 落报告；需再跑。
-76. **未提交 / 旧 commit 混合。** → 21:13 HEAD 9ad232a + 大量未提交；23:30 才 d8d31e7（828 files）、3a7df0d；第二轮又在 dirty 上改。→ 教训：里程碑要 commit + 全量；dirty 上多个 agent 并行时用 SHA256 快照与独占范围保护。→ 现在：`LEAD_SESSION_r902_LOG.md` 21:13/23:30；第二轮未 commit（截点）。
+76. **未提交 / 旧 commit 混合。** → 21:13 HEAD 9ad232a + 大量未提交；23:30 才 d8d31e7（828 files）、3a7df0d；第二轮又在 dirty 上改。→ 教训：里程碑要 commit + 全量；dirty 上多个 agent 并行时用 SHA256 快照与独占范围保护。→ 现在：`LEAD_SESSION_r902_LOG.md` 21:13/23:30；第二轮 00:07 前未 commit，**终态 00:39 已以 2edce92 提交**（本次教训没有成为终局）。
 77. **历史数据不能覆盖。** → r895 续跑 qwen 时先备份 `.bak_r895.json`；cacheguard 用新副本 `paced_gated_r834_r895.py`，旧 42 条未动。→ 教训：新跑写新文件，旧证据保留。→ 现在：`LEAD_SESSION_r902_LOG.md` 21:52；`OFFLINE_CACHEGUARD_R895.md` §0。
 78. **文档里挂「正在跑」的活数字。** → qwen 42/56→47→53→56 的过程值曾同步到文档；r895 之后改为 56/56 终值。→ 教训：不要对外写进行中的数，或明确标「过程值」。→ 现在：`DOCS_CONSISTENCY_r895.md` §0 标「qwen 待跑完回填」。
 
@@ -200,14 +204,14 @@
 80. **手机顶栏塌陷（UX-01）。** → 390/360 下面包屑一字一行、花费/模式药丸被裁、每页横向滚动。→ 根因：640 媒体查询只藏 `.crumb` 没藏 `.page-name`，药丸 `nowrap` 撑宽。→ 教训：窄屏用「删信息」而非硬挤；测 `scrollWidth <= innerWidth`。→ 现在：已修；六个 tab 实测通过。
 81. **两套模型/Key 入口打架（UX-03）。** → 旧「模型设置→API Key」和新「多模型/API Key 管理」并存，推荐按钮只落到旧单模型。→ 教训：只留一条主路径 + 显示当前生效模型与来源。→ 现在：已修（UX-03 修）；新 profiles 与旧设置关系仍需 UI 继续收敛（`UI_WAVE2_r892` 已做）。
 82. **点记录回页首（UX-04 = UI4-17）。** → 桌面端 `record_opened_1440.png` 与首页同哈希；`focusResult` 只在手机滚动。→ 教训：跳转后的可见结果才是「打开成功」。→ 现在：已修（桌面也 scrollIntoView 结果）。
-83. **mock 文案自相矛盾（UX-05 = UI4-18）。** → 同一屏：思考块「未降级·尝试 0 次」、时间线「模型调用失败，已回退」、报告「模型调用 3 次」。→ 根因：mock 未启用、真实异常、空输出都返回 None，用同一句「失败」；`_ask_llm` 分类缺失。→ 教训：mock / 未启用 / 真失败 / 空输出要分开说；mock 的调用数标「模拟」。→ 现在：第二轮 00:01 修（agents 侧 `_AnalysisLLMOutcome` 状态多类；6 passed）；**UI 侧 00:10 后 UI1/UX05 在收尾**；`FIX_UX05_AGENTS_r896.md`。
+83. **mock 文案自相矛盾（UX-05 = UI4-18）。** → 同一屏：思考块「未降级·尝试 0 次」、时间线「模型调用失败，已回退」、报告「模型调用 3 次」。→ 根因：mock 未启用、真实异常、空输出都返回 None，用同一句「失败」；`_ask_llm` 分类缺失。→ 教训：mock / 未启用 / 真失败 / 空输出要分开说；mock 的调用数标「模拟」。→ 现在：agents 侧 00:01 修（`_AnalysisLLMOutcome` 状态多类；6 passed），UI 侧 00:23 修完（`FIX_UI_ROUND2_r896.md`）；`FIX_UX05_AGENTS_r896.md`。
 84. **最终判定 vs guard 自相矛盾（UX-06 = UI4-19）。** → 「最终判定：需人工复核」旁边直接打印 guard `auto_decision_allowed 是 · needs_human_review 否`，不解释哪个生效。→ 教训：UI 读 effective decision，原始字段要标「闸门前且被覆盖」。→ 现在：已修。
 85. **失败还标「分析已完成」（UI4-01）。** → analysis_failed 时「分析已完成」与红色「分析未完成」并存。→ 教训：一个状态只给一个真相；错误优先。→ 现在：已修。
 86. **视频把「有风险帧数」写成「需要复核」（UI4-02）。** → 口径错位。→ 教训：指标 label 与算法字段一一对应，单测断言文案。→ 现在：已修。
 87. **轮询失败一次丢任务句柄（UI4-03）。** → 无法恢复/停止，可重复发起付费任务。→ 教训：失败重试要保留 id，付费动作要幂等。→ 现在：已修。
 88. **选了被拒文件，旧文件还在（UI3-01）；260ms 抢跑（UI3-03）；坏 bbox 仍提交旧框（UI3-04）。** → 状态没 reset；用固定 setTimeout 等 loadSettings；校验失败只写提示不改 state。→ 教训：失效即清 state；异步用 await 不用猜时间；校验失败阻止提交。→ 现在：均修。
 89. **花费药丸 6 位小数（UX-07）；评测完了还写运行中（UX-08）；名称为空红条离框很远（UX-09）；旧接入指引（UX-11）；权重黄条每个 tab 都弹（UX-12）；试剂相容性提醒与图像风险同级（UX-13）；无风险同一句说三遍（UX-14）。** → 这些都是 P2 打磨，仍存在（没有对应 FIX 报告）。→ 教训：信息密度/层级也是安全的一部分，噪声会淹掉真警告。→ 现在：未修，列在 `UX_REAUDIT_r894.md` §1、`CODE_AUDIT_r896_MASTER.md` §5。
-90. **「高危实验」默认不勾的静默豁免（UI1-01）与保留天数无消费者（UI1-02）。** → 见 39；保留天数只存在 UI、记录页无删除/清空入口。→ 教训：安全相关默认值保守；设置项必须有运行时消费者。→ 现在：第二轮 00:10 后在修。
+90. **「高危实验」默认不勾的静默豁免（UI1-01）与保留天数无消费者（UI1-02）。** → 见 39；保留天数只存在 UI、记录页无删除/清空入口。→ 教训：安全相关默认值保守；设置项必须有运行时消费者。→ 现在：终态已修（UI1-01 默认保守；UI1-02 如实说明保留天数只作脚本参数并给手动命令；无自动删除 API）——`FIX_UI_ROUND2_r896.md`。
 
 ---
 
@@ -217,7 +221,7 @@
 
 ### 5.1 何时开始、如何派活
 
-- **不晚于 12-18** 已在用 swarm：`swarm_gui_review.md`、`swarm_forecast_tests.md`、`swarm_hard25_triage*.md` 等在 12-18 14:46 左右落盘。12-19 的 round651 汇总已包含 10 多条并行任务与统一回归（1356 passed）。12-19 13:52 的 `team_claim_audit` 从 **round652** 起审计接活协议。
+- **不晚于 12-18** 已在用 swarm：`swarm_gui_review.md`、`swarm_forecast_tests.md`、`swarm_hard25_triage*.md` 等在 12-18 14:46 左右落盘。`RETRO_CHAT_DIGEST_r896.md` §3 显示 12-08/12-11 只是用 teamwork 优化，**12-18** 用户才把 `team_chat`、`[接活]/[完成]`、聊天室广播、可接活清单定为硬制度（当天 01:43「swarm it」等）。12-19 的 round651 汇总已包含 10 多条并行任务与统一回归（1356 passed）。12-19 13:52 的 `team_claim_audit` 从 **round652** 起审计接活协议。
 - **协议**：read 聊天 → 自己发 `team_chat post [接活] 任务名` 才算接活（只回 lead 私聊不算）→ 独占写范围干活 → 做完发 `[完成]` + **可接活清单** → lead 验收、复验、汇总。`team_claim_audit.md` 的硬门禁明确：缺接活/缺完成/缺可接活清单任一按未交付；同一可写文件禁止多 Agent 并发写；回执 member 必须真实子 agent 名，不许署名 user/lead。
 - **派活粒度**：每条都带目标、写范围、只读或可写、输出文件名、证据要求、禁止事项（不 commit、不打印 key、不改别人文件/旧数据）。例如 r896 第一波把 server 1–1500/1501–3000/3001–4500/4501–5946、ui 1–1525/1526–3050/3051–4575/4576–6098 分四段，src 按模块分 14 路；每路只写自己的 `code_audit_r896_<key>.md/.json`；第二轮再把修复按 owner 独占重派（`LEAD_SESSION_r902_LOG.md` 22:00/23:57 以后）。
 - **并发/上下文**：子 agent 并发上限 16；r896 的 28 路实际按 **22 + 6** 两波（总表 §0）。22:48 崩溃后补完第三波；lead 新会话只带 `HANDOFF_r901` 继续，不再全文引旧会话（`HANDOFF_r901.md` 顶部）。
@@ -242,7 +246,7 @@
 - **inactive 不等于失败**：子 agent 可能只是当前没在跑；可再 `send_message` 续派，本轮同一名字（audit-ui-1 先修 UX P1，后接第二轮 UI P1）就是续用的。→ 别急着重派造成重复。
 - **子 agent 无父上下文**：不写「同上」「see file」；每轮 prompt 要带目标、文件、范围、边界、验收、已有结论链接；本轮 28 路全部能独立开工就是因为 prompt 自包含（看 `LEAD_SESSION_r902_LOG.md` 的派工表）。→ 给子 agent 的 prompt 就是交接文档。
 - **文件冲突**：同一时间多 agent 改 `app/server.py`/`ui/index.html` 的风险，r892 靠「独占改动面」避开；第二轮更严格地「本轮不动 ui / 别人在改 server」。→ 写范围表 + owner 独占是必要，不是官僚。
-- **「相关测试全绿」被当「全量绿」**：各子线只有相关 pytest；只有 lead 在 23:23 跑全量；第二轮没有新的全量。→ 把关门权收在 lead；子 agent 交的只是局部证据。
+- **「相关测试全绿」被当「全量绿」**：各子线只有相关 pytest；第一轮只有 lead 在 23:23 跑全量；第二轮在 00:07 前也没有新全量（终态 00:40 才补 3736 passed）。→ 把关门权收在 lead；子 agent 交的只是局部证据。
 - **子 agent 的完整回归数字会变**：audit-w3-lab 报「全量观察 3704 passed/4 failed」时，CT-01 还在修、一条是 GBK flake。→ 子 agent 的观察不是最终；父 agent 要重跑、归因、再报。
 - **只读审计被误当修复**：审计线不该改源码；总表明确「每路只写自己的报告，未改源码」。→ 只读与修复必须分两波/两种 agent，报告里写清。
 
@@ -250,34 +254,30 @@
 
 ---
 
-## 6. 当前状态与未完成（截至 00:07，含补记）
+## 6. 当前状态与未完成
 
-### 6.1 数量表（均为原始计数，P1 含重复）
+> **终态**（用户 00:46 更新，已核对 git 与 pytest 原文）：分支 **1221night**，HEAD **commit 2edce92**（00:39:18，`r896 round2: fix all remaining P1s (91/91 IDs, 87/87 unique); tests 3736 passed`）；全量 **3736 passed, 2 skipped, 2 xfailed in 125.78s**（`full_pytest_r896_round2.txt`，00:38 落盘）。**00:07 的中间快照（首轮 52 P1、第二轮 33+1）只作过程，不再当结论。**
 
-| 类别 | 总数 | 已修（到本报告截点） | 未修 / 在修 |
+### 6.1 数量表（原始计数，P1 含重复）
+
+| 类别 | 总数 | 终态 | 备注 |
 |---|---:|---|---|
-| r896 P0 | 5 | **5 全修**（S4-01、A-01、W3-EXP-01、W3-LAB-01、W3-LAB-02） | 0 |
-| r896 P1 | 91 个 ID（4 组重复 → 约 87 个独立） | 第一轮 **52 个 ID**；第二轮落盘 **34 个 ID 的报告**（33 个完整修复 + UX-05 的 agents 根因；其中 25 个在 00:07 前，W3-LAB-03..10 + CT-01 在 00:08–00:10 补记） | 截点前 39 个未开工；00:10 后待收尾 **6 项**：`FB-09`、`PF-03`、`PIPE-01`、`UI1-01`、`UI1-02`、`UX-05/UI4-18` 的 UI 侧（均已派/在修） |
-| r896 P2 | 334 | 少数随 P1 批次顺手修（如 PIPE-04/05/06、VID-02/04/06、S4-03、S3-03、PREFS-03/06/07） | **绝大多数未逐条修**；`CODE_AUDIT_r896_MASTER.md` §2 |
-| UX 复审 | 14（P1 6 / P2 8） | **5 个 P1 完整已修**：UX-01/02/03/04/06；**UX-05 第二轮 00:01 只修 agents 根因**，UI 侧 00:10 后仍在修（派 audit-ui-1） | **8 个 P2 全部未修**（UX-07..14）；`FIX_*` 无对应条目 |
-| 全量回归 | — | **3585 passed, 2 skipped, 2 xfailed**（23:23，第一轮后）→ commit d8d31e7、3a7df0d | 第二轮后**尚无新的全量绿**；中间观察 3704 passed/4 failed（后归因） |
+| r896 P0 | 5 | **5/5 已修**（S4-01、A-01、W3-EXP-01、W3-LAB-01、W3-LAB-02） | `CODE_AUDIT_r896_MASTER.md` §1 |
+| r896 P1 | 91 个 ID（4 组重复 → 87 个独立） | **91/91 IDs、去重 87/87 已修** | 总表已更新为「已修 91 / 在修 0 / 未开工 0」 |
+| r896 P2 | 334 | **仅少量随 P1 批次顺手修**（如 PIPE-04/05/06、VID-02/04/06、S4-03、S3-03、PREFS-03/06/07 等） | **绝大多数 P2 未逐条修**；`CODE_AUDIT_r896_MASTER.md` §2 |
+| UX 复审 | 14（P1 6 / P2 8） | **P1 6/6 已修**（含 UX-05/UI4-18：agents 根因 00:01 + UI 侧 00:23） | **8 个 P2 仍未修**（UX-07..14）；`FIX_*` 无对应条目 |
+| 全量回归 | — | **3736 passed, 2 skipped, 2 xfailed in 125.78s**（00:40 左右；`full_pytest_r896_round2.txt`） | 第一轮 3585 passed 只是过程里程碑 |
 
-> P1 第二轮的 34 个 = W3-BR-01(1) + EV-09(1) + W3-MISC-01..04(4) + W3-SH-01..06(6) + UX-05/UI4-18(1) + PREFS-01(1) + MR-01(1) + W3-EV-01..10(10) + W3-LAB-03..10(8) + CT-01(1)。四个重复对（PT-01=S2-01 等）在第一轮已修，未重复计。
-> 00:10 后派活：FB-09 后端（app/server.py）、PF-03（Windows DACL/.bak，profiles）、UI1-01/02 与 UX-05/UI4-18 的 UI 侧（ui，独占）——这些属于「第二轮正在修」而非已完成；它们若成功，未修 P1 可能归零，但**本报告截点只能写「在修」**。其中 UX-05 的 agents 根因（00:01）已修，但 UX-05 这条要等 UI 侧落地才算完整关闭；所以 34 个 ID 里是「33 个完整 + 1 个部分」。
+**提交链（终态）**：`d8d31e7`（828 files）→ `3a7df0d` 是 **23:25 在 `1218noon` 上**的两笔；`1221night` 于 **23:56:27** 从 HEAD 创建（用户 23:55:53 后），所以包含这两笔；**`2edce92`（00:39:18）在 `1221night` 上**，收尾第二轮（commit 信息写明 91/91 IDs、87/87 unique、tests 3736 passed）。`git status` 仍有未跟踪/未提交的复盘与材料文件（**工作区不是 clean**），但第二轮修复本身已经 commit。此前「第二轮未 commit / 未全量」均为中间态，已被本条取代。
 
-> **补记（00:20–00:23 新落盘，超出 00:07 截点）**：`FIX_FB09_BACKEND_r896.md`（00:20；7 failed→7 passed；preview/draft 仅 opt-in、applied=false、无 opt-in 403；UI 卡片待后续）；`FIX_UI_ROUND2_r896.md`（00:23；UI1-01 高危默认 checked、豁免明细回显；UI1-02 如实写「仅脚本参数」并给手动命令；UX-05 的 mock/未调用/真失败分文案；7 failed→7 passed，32 文件 426 passed/2 skipped）；PF-03 只有 `fix_pf03_r896_pytest.txt`（00:22），0:23 时未见 FIX 报告。按此，上表 00:10 的 6 项待收尾里，UI1-01、UI1-02、UX-05（UI 侧）与 FB-09 后端已有落盘报告；仍待收尾：`PIPE-01`（设计取舍）、`PF-03`（测试过、报告/验收待）、`FB-09` 的 UI 卡片。**第二轮全量仍须重跑；第二轮仍未 commit。** 另在 00:24 左右，audit-ui-1 接 `fix-ui-final`（独占 ui/index.html + tests）：A) FB-09 本地反馈校准卡片（feedback_tuning_optin、preview 只读、draft 待确认不应用）；B) PIPE-01 可选 `camera_id`（默认空、localStorage 生成/清除、同会话才 streak，替代默认共用 camera）。**尚未落盘，待其 FIX_UI_FINAL_r896.md 与 pytest；成功则 PIPE-01 与 FB-09 的 UI 侧可再收口。**
-
-> **补记（00:26–00:35）**：`FIX_PF03_r896.md`（00:26；只修 Windows DACL + `.bak` 不落明文，**用户接受的主文件明文保留**；6 新回归、相关 8 文件 140 passed）；`FIX_UI_FINAL_r896.md`（00:35；FB-09 本地反馈校准卡片 opt-in/preview 只读/draft 不应用，PIPE-01 可选 camera_id 默认空且同会话才 streak；8 failed→8 passed；34 文件 440 passed/2 skipped；未改 server/src）。至此 00:10 的 6 项待收尾 P1 均有落盘修复：FB-09 前后端 + UI 卡片、UI1-01/02、UX-05/UI4-18、PIPE-01、PF-03。**但截至 00:36：第二轮仍无新全量 pytest、仍未 commit（HEAD 3a7df0d）**；PIPE-01 只是可选 camera_id 的 UI 侧补齐（默认仍是 per-upload scope），完整摄像头会话/真 RTSP 未验。
-
-### 6.2 还没完成 / 不可验收的事
+### 6.2 还没完成 / 不可验收的事（与「P1 清零」不矛盾）
 
 - **没有独立测试集**：bbox 与 risk 同一卡点；无人工确认 gold、无未用池；GT v2 仍是 AI 共识；fresh60/60b 无 gold 且已用；r785 回溯。任何「达标」都不可 claim（`METRICS_WEAK_r894.md` §3；`GOALS_r879.md` §0）。
-- **硬线未达**：bbox .3984（距 90% 差 50.2pp）；风险 6.45% 但 CI 上限 20.7%；吞吐 w24 in-stream 1.000、含尾 .817、p95 14.86s/max 27.10s（平均贴线、尾部无余量）；证据链 EA-08/09/10 仍有 xfail（`METRICS_WEAK_r894.md` R1/T1/T2/§3.5）。
-- **第二轮验证债**：新建/改测试很多，但没有第二轮全量；CT-01 后全量未再跑；`git status` 仍有大量未提交改动（第二轮未 commit）；截点 HEAD 仍是 3a7df0d。收尾至少需要：全量 pytest → 复验 → commit。
-- **功能缺口（与本轮修不冲突）**：视频结果不进「分析记录」；监控流未连真 RTSP 摄像头；webhook 此前从未接线（第二轮已做但只在测试内验）；feedback_tuning 此前模块未接 UI/API（第二轮后端在修）；model_roles 只接 `review.secondary` shadow，其他 enable 角色仍报错；accuracy_estimator 真实 n=0；事件级评测不可用；无 cancellation/timeout 的 UI 入口仍是 P2；`RiskLedger/IncidentService` 零生产调用（`CODE_AUDIT_r896_MASTER.md` §4、`LEAD_SESSION_r902_LOG.md` 待办）。
-- **安全边界**：r896 是静态审查 + 子 agent 最小复现，**不是独立安全认证**；S4-01 等修复有回归仍不等于全站安全。PF-03（明文 Key 落盘、.bak、Windows ACL）此前被用户接受为设计取舍；第二轮开始做 DACL/.bak 加强，但「明文落主文件」这个用户选择未被推翻。
+- **硬线未达**：bbox .3984（距 90% 差 50.2pp）；风险 6.45% 但 CI 上限 20.7%；吞吐 w24 in-stream 1.000、含尾 .817、p95 14.86s/max 27.10s（平均贴线、尾部无余量）。证据链硬线**未见本轮单独验收/收口结论**（r900 evidence-audit 曾把 EA-08/09/10 标 strict xfail）；**P1 清零不等于四条硬线达标**（`METRICS_WEAK_r894.md` R1/T1/T2/§3.5；`GOALS_r879.md` §0）。
+- **功能边界仍在**：视频结果不进「分析记录」；监控流未连真 RTSP 摄像头；webhook 已接但只在测试内验（无真实外部通道）；feedback_tuning 默认 off、只读 preview / 待确认 draft、不自动应用（UI 已接）；model_roles 只接 `review.secondary` shadow；accuracy_estimator 真实 n=0；事件级评测不可用；cancel/timeout 的 UI 入口仍是 P2；`RiskLedger/IncidentService` 零生产调用（`CODE_AUDIT_r896_MASTER.md` §4、`LEAD_SESSION_r902_LOG.md` 待办）。
+- **安全边界**：r896 是静态审查 + 子 agent 最小复现，**不是独立安全认证**；S4-01 等修复有回归仍不等于全站安全。PF-03 的终态是「主文件明文按用户接受保留；只收紧 Windows DACL，并在 `.bak` 不落明文」（`FIX_PF03_r896.md`）。
 - **数据发布**：benchmark56 许可 15 条待回源、`external_release_ready=false`；仓库转 private 是用户侧待办，报告里未见完成确认（`LEAD_SESSION_r902_LOG.md` 待办；`METRICS_WEAK_r894.md` §3.4）。
-
+- **P2 未清**：r896 P2 334 条绝大多数仍未逐条修；UX 8 条 P2 仍未修。说「P1 全修」时不要顺带说成「全部 430 条都修完」。
 ### 6.3 不建议继续做的
 
 - **在 in-sample 上继续刷 bbox/risk 准确率**：用户已说「准确率先不追求」；且没有独立 GT 时，继续调只会过拟合。先弄新未用 test + 人工 gold（`METRICS_WEAK_r894.md` §4）。
@@ -291,14 +291,15 @@
 
 ## 7. 证据索引与读法
 
-- **先读**：`CODE_AUDIT_r896_MASTER.md`（审计总表，209 行）、`LEAD_SESSION_r902_LOG.md`（当晚流水）、`HANDOFF_r901.md`（崩溃交接与对外权威数字）、`GOALS_r879.md`（四条硬线/现状）、`METRICS_WEAK_r894.md`（口径体检）。
+- **先读**：`CODE_AUDIT_r896_MASTER.md`（审计总表，终态已更新 91/91）、`LEAD_SESSION_r902_LOG.md`（当晚流水）、`HANDOFF_r901.md`（崩溃交接与对外权威数字）、`GOALS_r879.md`（四条硬线/现状）、`METRICS_WEAK_r894.md`（口径体检）。
 - **审计明细**：`code_audit_r896_*.md/.json` 28 份；P0 三份修复 `SECURITY_FIX_S4-01_r896.md`、`FIX_A_AGENTS_r896.md`、`FIX_W3_EXP_r896.md`、`FIX_W3_LAB_P0_r896.md`。
 - **第一轮修复**：`FIX_MODEL/PROFILES/FEEDBACK/RULES/REVIEW/PIPELINE/RUNTIME/LLM/VIDEO/SERVER/UI_LOGIC/PREFS/FUSION/UX_P1_*_r896.md` 等 + 对应 `fix_*_r896_pytest.txt`。
-- **第二轮修复（23:30–00:10）**：`FIX_W3_BRIDGE_r896.md`、`FIX_EV09_r896.md`、`FIX_W3_MISC_r896.md`、`FIX_W3_SHADOW_r896.md`、`FIX_UX05_AGENTS_r896.md`、`FIX_PREFS01_r896.md`、`FIX_MR01_r896.md`、`FIX_W3_EVAL_r896.md`、`FIX_W3_LAB_r896.md`、`FIX_CT01_r896.md`；00:10 后在写：FB-09/PF-03/UI1-01/02。
+- **第二轮修复（23:30–00:40）**：`FIX_W3_BRIDGE_r896.md`、`FIX_EV09_r896.md`、`FIX_W3_MISC_r896.md`、`FIX_W3_SHADOW_r896.md`、`FIX_UX05_AGENTS_r896.md`、`FIX_PREFS01_r896.md`、`FIX_MR01_r896.md`、`FIX_W3_EVAL_r896.md`、`FIX_W3_LAB_r896.md`、`FIX_CT01_r896.md`；收尾：`FIX_FB09_BACKEND_r896.md`、`FIX_PF03_r896.md`、`FIX_UI_ROUND2_r896.md`、`FIX_UI_FINAL_r896.md`。
 - **指标口径**：`METRICS_WEAK_r894.md` §0–§3；`bbox_methods_r871/gt_repair/gt_v2_r871.md` §0/§3；`vlm_bench_r865/local_big/REPORT.md` §10；`risk71_real_r895.md` §0；`risk71_real_r895_api_rerun.json`；`DOCS_CONSISTENCY_r895.md` §0。
 - **视频/流/UX**：`VIDEO_ANALYSIS_r876.md`、`STREAM_INGEST_r876.md`、`STREAM_INGEST` 的 SSRF 见 `FIX_VIDEO_r896.md`；`UX_REAUDIT_r894.md` §1（14 条表）、§2（方法论局限）、`ux_reaudit_r894_findings.json`；`UI_WAVE2_r892.md` §7、`PROFILES_WIRING_r893.md` §0。
 - **Swarm**：`team_claim_audit.md`（89 条审计）、`swarm_round651_summary.md`（任务/边界/可接活清单）、`swarm_gui_review.md`（只读审查）、`team-chat.json`（只读统计 500 条：240/221/39）。
-- **原始测试**：`full_pytest_r896.txt`（3585 passed 原文）、每批 `fix_*_pytest.txt`；命令固定 `.venv\Scripts\python.exe -m pytest tests -q --tb=short`。
-- **读法提醒**：① 每个数字带 n、GT 版本、是否 in-sample；② 「已修」= 有对应 FIX 报告 + 相关 pytest（不自动等于全量）；③ 「报告口径/当时状态」≠ 最终验收；④ 第二轮之后的变化以 00:10 后的 FIX 报告/新 commit 为准，本报告截点不冒充终局。
+- **原始测试**：**`full_pytest_r896_round2.txt`（3736 passed, 2 skipped, 2 xfailed in 125.78s，终态）**、`full_pytest_r896.txt`（3585 passed，第一轮）、每批 `fix_*_pytest.txt`；命令固定 `.venv\Scripts\python.exe -m pytest tests -q --tb=short`。
+- **提交/分支**：`1221night` HEAD **`2edce92`**（00:39:18）；`d8d31e7`→`3a7df0d` 是 23:25 在 `1218noon` 上的前两步，`1221night` 23:56:27 创建后包含它们（`git log`/`git show -s`；`RETRO_CHAT_DIGEST_r896.md` §5.2）。
+- **读法提醒**：① 每个数字带 n、GT 版本、是否 in-sample；② 「已修」= 有对应 FIX 报告 + 相关 pytest，**终态已由全量 3736 passed 复验**；③ 「报告口径/当时状态」≠ 最终验收，P1 清零 ≠ 硬线达标；④ **终态以 2edce92 + `full_pytest_r896_round2.txt` 为准**，00:07 中间快照只作过程。
 
-> 本报告为只读复盘；未改产品代码、未 commit、未删除任何历史材料。隐私敏感项（API key、token、cookie、学号、真实姓名、本机用户名、内网地址）均未写入。
+> 本报告为只读复盘；本文作者未改产品代码、未 commit、未删除任何历史材料。隐私敏感项（API key、token、cookie、学号、真实姓名、本机用户名、内网地址）均未写入。

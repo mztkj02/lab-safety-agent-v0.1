@@ -85,3 +85,23 @@
 - ✅ **commit `d8d31e7`**：`r896: line-by-line audit (28 routes) + P0/P1 fixes; tests 3585 passed`（828 files；代码+测试+文档+qa 报告；未 push；3GB 模型/数据未入库仍在工作区）。
 - 最终交付：`CODE_AUDIT_r896_MASTER.md`（总表）+ 28 份 code_audit + 24 份 FIX/报告/原始 pytest + `UX_REAUDIT_r894.md`。所有旧数据/旧会话保留未删。
 - 尚未修（未开工 P1 等）：W3-SH-01..06、W3-LAB-03..10、W3-MISC-01..04、W3-EV-01..10、W3-BR-01、CT-01 预算门、FB-09 feedback_tuning 未接线、MR-01 model_roles 未接线、PF-03 明文 Key（用户接受的设计）、PIPE-01 上传独立 scope 后 UI 多帧告警不可达（设计权衡）、PREFS-01 webhook 未接线、UI1-01/02、UI4-18/UX-05 mock 文案矛盾、EV-09。详见总表。
+
+## 23:50–00:40 第二轮：把剩余 39 个 P1 修完；分支 1221night
+- 用户 23:50「继续修把」→ 逐条派发；用户 23:56 指示「都修完先汇报，然后提交到新分支 1221night」→ `git switch -c 1221night`。
+- 已修（39 个 P1 ID）：W3-EV-01..10、W3-LAB-03..10、W3-MISC-01..04、W3-SH-01..06、W3-BR-01、CT-01、EV-09、MR-01、PREFS-01、UX-05/UI4-18、FB-09、PF-03、UI1-01/02、PIPE-01。
+- 结果：**P0 5/5、P1 91/91 个原始 ID（去重 87/87）、UX P1 6/6 已修**；P2 334 条只有少量顺手修复。
+- ✅ **第二轮后全量 pytest**：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **3736 passed, 2 skipped, 2 xfailed in 125.78s (exit 0)**；原始输出 `reports/fusion/qa/full_pytest_r896_round2.txt`。不要设 `PYTHONIOENCODING=utf-8`。
+- ✅ **commit `2edce92`** on **1221night**：`r896 round2: fix all remaining P1s (91/91 IDs, 87/87 unique); tests 3736 passed`（105 files，+11538/-543）。
+- 残余/边界（要如实说）：CT-01 并发 overshoot ≤ workers−1、未知价首请求后才 fail-closed、不含 video/stream/pilot；MR-01 只接 review.secondary 的 shadow，perception.primary 未接、独立性 false；PF-03 主文件明文与旧 llm_config 保留（用户接受）、只修 ACL 和 .bak；UI1-02 仅改文案+可复制手动清理命令（未做自动删除 API）；PIPE-01 只在 UI 加可选 camera_id（默认空不变，真实摄像头会话未验）；FB-09 UI 用 Node 桩验证，未起 Flask 真往返；UI4-18 后端 outcome 已修、旧报告/PDF 未回填。
+- 复盘材料（只读，未作为验收）：`RETRO_PROCESS_r896.md`（全流程/系统流程/90 坑/swarm 发现）、`RETRO_TOKENS_r896.md`（00:14 快照：881 会话、15.04B tokens、8 provider/22 组合、97.5% cacheRead）、`RETRO_MODELS_r896.md`（模型与独立测试集问题）、`RETRO_CHAT_DIGEST_r896.md`（已完成）。
+- 全量后还有：生成「开发全流程 + 踩坑 + 模型/token + 独立测试集 + 系统流程 + swarm」汇总 md + 进步图；**不要删旧数据/旧会话**。
+
+## 00:42–01:10 多路并行复盘 → 比较 → 最终文档
+- 用户要求：全流程事无巨细、包括弯路；开几路并行写、再比较补充；可以叫 Kimi 也写一份；token 既要总账也要按模型分账；图出进步。
+- 生产了 4 份底稿（PROCESS/CHAT_DIGEST/MODELS/TOKENS）+ 13 份并行草稿（A 编年史/B 系统/C 坑与指标/D swarm账/E Kimi 外部/G 死路/H 430条/I 数据账/J QA/K UX/L 安全/M 路线图/N 摘要）+ 独立比较稿 + 进步图。文案全部脱敏（不含 key/cookie/学号/姓名/用户名/内网地址）。
+- **最终主文档**：`reports/fusion/qa/LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md` — **198,455 字符 / 2,277 行 / 汉字 47,904**（sha256 `815fa3c0…9a67e`），封面+口径+目录+一页摘要+1–14 章+附录 A（430条全文）/B（术语/复现）。合稿统一终态：**1221night / 2edce92；3736 passed,2 skipped,2 xfailed；P0 5/5、P1 91/91 IDs(独立87/87)、UX P1 6/6；P2 334 只少量顺带修；约 62% NO-GO，无独立测试集**。
+- 比较关键裁决：项目起点 10-25 20:09:39（10-16 只是 v0.2 文档）；12-18 17:55 大需求聊天不存在→多 Key原文 12-21 17:58:01；补回 12-20；1221night 23:56:27 才创建（d8d31e7/3a7df0d 在 1218noon），2edce92 是 1221night 上的第二轮修复 commit；CORE7=7 类；oracle 66.08% 是并集覆盖不是 AP；1.000 是流内 FPS、含尾 .817；视频/监控流走独立旁路，不进 wire_analysis/records/events；17,679 条 assistant 消息含 17,678 有 usage。
+- Token：总 **15,037,564,742** = input 322,424,091 + cacheRead 14,666,997,382 + output 48,143,269；881 会话/59,736 有 usage；8 provider/22 组合全表在终稿 §8.2（每模型 input/cacheRead/output/total 都有）；cacheRead 97.54%；整会话主口径含起点前 81 条=29,066,038，扣除口径 15,008,498,704；不是账单、不含 API 评测/CLI 直调。
+- 进步图：`RETRO_PROGRESS_r896.png`（2000×1400，四面板：每日 token/模型占比/审计收口/测试里程碑 1356→3585→3736 passed；图注明确非验收）；数据 `RETRO_PROGRESS_data_r896.json`，说明 `RETRO_PROGRESS_r896.md`。
+- 比较稿：`RETRO_COMPARE_r896.md`（矩阵/22条裁决K01–K22/独家/待核）；所有草稿保留（`RETRO_DRAFT_*.md`）。
+- 注：总 token 里最大单个旧主会话贡献 7.17B=47.67%（跨阶段老会话，含非项目聊天），不能当纯项目成本；全量日志 00:14 快照，不可与后续时点相加。**不声称验收、不删旧数据**。
