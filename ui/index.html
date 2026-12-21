@@ -333,6 +333,74 @@
   .ai-status-compact{display:none}
   .ai-guide-actions{display:flex;flex-direction:column;gap:8px;flex:none;min-width:190px}
   .ai-guide-actions button{min-height:40px;height:auto;white-space:normal;padding:7px 14px;line-height:1.35}
+  /* r877 首屏前门：三步开始 / 诚实边界 / 演示模式黄条 / 简单·专家模式 */
+  #startGuide,#honestyBar,#mockBanner{grid-column:1/-1}
+  #startGuide{border:1px solid #cfe6e2;border-left:4px solid var(--blue);border-radius:16px;padding:15px 18px;
+    background:linear-gradient(100deg,#f4fcfb,#fff 66%);box-shadow:0 3px 7px #223f5704,0 1px 2px #223f5704}
+  .ux-start-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .ux-start-head>div{min-width:0}
+  .ux-start-head h2{font-size:16.5px;line-height:1.45}
+  .ux-start-head p{font-size:12.5px;line-height:1.65;color:#4a6377;margin:3px 0 0;overflow-wrap:anywhere}
+  .ux-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}
+  .ux-step{display:flex;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;min-width:0}
+  .ux-step-n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--deep);font-weight:700;font-size:13px}
+  .ux-step b{display:block;font-size:13.5px;line-height:1.45}
+  .ux-step-detail{display:block;font-size:12.5px;line-height:1.65;color:#4a6377;margin-top:2px;overflow-wrap:anywhere}
+  .ux-start-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+  .ux-start-actions button{min-height:40px;height:auto;white-space:normal;padding:8px 14px;line-height:1.35}
+  .ux-start-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px;padding:9px 12px;border-radius:10px;
+    background:var(--green-soft);color:#075f53;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+  .ux-start-status.warn{background:var(--amber-soft);color:#8c5211}
+  .ux-start-status>span{min-width:0}
+  .ux-start-status button{margin-left:auto;flex:none;min-height:34px;height:auto;padding:5px 11px;font-size:12.5px}
+  #startGuide.collapsed{padding:8px 15px}
+  #startGuide.collapsed .ux-steps{display:none}
+  #startGuide.collapsed .ux-start-head>div>p{display:none}
+  #startGuide.collapsed .ux-start-head h2{font-size:15px}
+  #startGuide.collapsed .ux-start-pointer{display:none}
+  #startGuide.collapsed .ux-start-actions{margin-top:6px}
+  #startGuide.collapsed .ux-start-actions button:not(#startGoSettings){display:none}
+  #startGuide.collapsed .ux-start-status{margin-top:5px;padding:4px 9px;font-size:12.5px;line-height:1.5}
+  #localWeightsNotice{padding:7px 12px;font-size:12px;line-height:1.55}
+  #localWeightsNotice summary{font-weight:600;cursor:pointer}
+  #localWeightsNotice .local-weights-detail{margin-top:4px}
+  .ux-mode-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#4a6377;flex:none;max-width:100%}
+  .ux-mode-toggle{display:inline-flex;align-items:center;gap:6px;min-height:32px;height:auto;padding:5px 11px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;font-size:12.5px;color:#33546a}
+  .ux-mode-toggle[aria-pressed="true"]{border-color:#8ed4c7;background:var(--green-soft);color:#075f53}
+  #honestyBar{border:1px solid #e8dfc8;border-left:4px solid #b9913f;border-radius:14px;background:#fffdf6;padding:12px 16px}
+  #honestyBar .ux-honest-line{font-size:13px;line-height:1.7;color:#6b5227;overflow-wrap:anywhere}
+  #honestyBar .ux-honest-badge{display:inline-block;padding:1px 7px;border-radius:6px;background:#f6ead2;color:#7d5312;font-size:11.5px;font-weight:700;margin-right:6px}
+  #honestyBar details{margin-top:8px;font-size:12.5px;line-height:1.7;color:#5c4a2a}
+  #honestyBar summary{cursor:pointer;font-weight:600;color:#7d5312;min-height:28px;display:flex;align-items:center}
+  #honestyBar ul{margin:8px 0 0;padding-left:18px}
+  #honestyBar li{margin-bottom:8px;overflow-wrap:anywhere}
+  #honestyBar li b{display:block;color:#6b3b08}
+  #honestyBar li span{display:block}
+  #mockBanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 15px;border-radius:12px;
+    border:1px solid #eccd7d;border-left:5px solid #c99613;background:#fff8e1;color:#7a5310;font-size:13.5px;line-height:1.6}
+  #mockBanner>span{min-width:0;overflow-wrap:anywhere}
+  #mockBanner button{margin-left:auto;min-height:36px;height:auto;padding:6px 13px;flex:none;background:#a9760a;color:#fff;border:1px solid #a9760a}
+  #mockBanner button:hover:not(:disabled){background:#8a6008;border-color:#8a6008}
+  .risk .ux-what{font-size:13px;line-height:1.7;color:#3f5768;margin:-2px 0 9px}
+  .risk .ux-fixes{margin:2px 0 10px;padding:10px 12px;border-radius:10px;background:#f4fbf9;border:1px solid #bfe7dc}
+  .risk .ux-fixes b{display:block;font-size:13px;color:#075f53;margin-bottom:4px}
+  .risk .ux-fixes ol{margin:0;padding-left:19px;font-size:13px;line-height:1.7;color:#33504a}
+  .risk .ux-fixes li{margin-bottom:2px;overflow-wrap:anywhere}
+  body.ux-simple .expert-only{display:none!important}
+  body.ux-simple .shelf-audit{display:none!important}
+  .err-human{display:block}
+  .err-human b{display:block;font-size:13px}
+  .err-human span{display:block;font-size:12.5px;line-height:1.65;margin-top:3px;overflow-wrap:anywhere}
+  .modelrec{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdfd}
+  .modelrec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:9px;margin-top:9px}
+  .modelrec-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:12.5px;line-height:1.6;min-width:0;overflow-wrap:anywhere}
+  .modelrec-card .tier{display:inline-block;font-size:11px;font-weight:700;color:#33546a;background:var(--gray-soft);border-radius:5px;padding:1px 6px;margin-bottom:4px}
+  .modelrec-card.recommended{border-color:#8ed4c7;background:#f4fcfa}
+  .modelrec-card b{font-size:13px}
+  .modelrec-caveat{font-size:12px;color:#7d4a0c;background:var(--amber-soft);border-radius:7px;padding:6px 9px;margin:8px 0 0;line-height:1.6}
+  .mock-text{color:#8c5211;font-weight:600}
+  .ux-hidden{display:none!important}
   dialog.ai-dialog{width:min(730px,94vw)}
   dialog.ai-overview-dialog{width:min(1000px,96vw)}
   .ai-dialog .dialog-foot{flex-wrap:wrap}
@@ -636,16 +704,32 @@
     .ai-guide-ico{width:34px;height:34px}
     .ai-guide-actions{flex-direction:row;flex-wrap:wrap;min-width:0}
     .ai-guide-actions button{flex:1 1 160px}
+    #startGuide,#honestyBar{padding:12px 13px}
+    .ux-start-actions button{flex:1 1 150px}
+    .ux-start-status button{margin-left:0}
+    #mockBanner{padding:10px 12px;font-size:13px}
+    #mockBanner button{margin-left:0}
+    .risk .ux-fixes{padding:9px 10px}
   }
   @media (max-width: 640px){
     :root{--pad:13px;--space:15px}
     .topbar .crumb,.crumb-chevron,#help span{display:none}
     /* 手机顶栏帮助只有图标：44×44 热区，靠负 margin-left 吸收新增宽度，图标仍贴右缘、模式药丸位置不变。 */
     #help{min-width:44px;min-height:44px;justify-content:flex-end;padding:0;margin:-10px 0 -10px -27px}
-    .topbar{padding:0 17px}
-    .top-actions{gap:8px}
+    .topbar{padding:0 17px;min-width:0}
+    .topbar>*{min-width:0}
+    .top-actions{gap:8px;min-width:0;flex-wrap:nowrap}
+    #costPill{width:94px;flex:none;overflow:hidden;padding-left:8px;padding-right:8px}
+    #costPill .pill-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+    #modePill{flex:none}
     .pill{font-size:12px;padding:6px 10px}
-    .page-name{font-weight:600}
+    .topbar .page-name{display:none}
+    /* r896 UX-02：手机先让上传区进入首屏；值班总览/长引导排在素材之后（桌面保持原顺序）。 */
+    #panel-result #dutyCockpit{order:2}
+    #panel-result #aiVisionGuide{order:3}
+    #startGuide.collapsed{padding:8px 12px}
+    #startGuide.collapsed .ux-start-status{margin-top:5px;padding:4px 8px;font-size:12px}
+    #startGuide.collapsed .ux-start-actions{margin-top:5px}
     .input-body{gap:14px}
     .card,.panel:not(#panel-result){border-radius:13px}
     .panel:not(#panel-result){padding:16px}
@@ -662,6 +746,8 @@
     .risk h3{font-size:14px}
     .sample{font-size:12px}
     #demoNotice{flex-wrap:wrap}
+    .ux-steps{grid-template-columns:minmax(0,1fr)}
+    .modelrec-grid{grid-template-columns:minmax(0,1fr)}
     #reportText{padding:13px}
     .ver{padding:8px;flex-wrap:wrap}
     .nav-bottom{padding-top:12px}
@@ -721,6 +807,55 @@
   }
 
 </style>
+<style id="r892-style">
+/* r892 UI 第二波：多模型管理 / 模型评测 / 偏好与花费 / 思考过程 / 视频 / 监控流 / 分析记录 */
+.r892-card{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px;margin:0 0 14px;}
+.r892-card h3{margin:0 0 6px;font-size:15px;}
+.r892-card h4{margin:10px 0 4px;font-size:13px;}
+.r892-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;}
+.r892-col{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--gray-soft);min-height:46px;}
+.r892-prof{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;margin:6px 0;}
+.r892-prof.off{opacity:.6;}
+.r892-badges{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0;}
+.r892-badge{font-size:11px;border-radius:999px;padding:1px 8px;background:#eef3f7;color:#33475b;display:inline-block;}
+.r892-badge.on{background:var(--blue-soft);color:var(--deep);}
+.r892-badge.warn{background:var(--amber-soft);color:var(--amber);}
+.r892-badge.err{background:var(--red-soft);color:var(--red);}
+.r892-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.r892-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.r892-actions button,.r892-actions a{font-size:12px;padding:0 10px;min-height:30px;height:30px;}
+.r892-mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:11.5px;word-break:break-all;}
+.r892-progress{height:8px;background:#e8eef3;border-radius:999px;overflow:hidden;margin:6px 0;}
+.r892-progress>i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s;}
+.r892-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.r892-table th,.r892-table td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top;}
+.r892-table th{color:var(--muted);font-weight:600;}
+.r892-empty{color:var(--muted);font-size:12.5px;}
+.r892-pre{white-space:pre-wrap;word-break:break-word;background:#f7fafc;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;max-height:260px;overflow:auto;}
+.r892-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:760px){.r892-split{grid-template-columns:1fr;}.r892-card{padding:11px 12px;}}
+.r892-rec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;align-items:center;}
+.r892-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.r892-thumbs img{width:96px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);}
+.r892-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;margin:4px 0;}
+.r892-kv dt{color:var(--muted);}
+.r892-kv dd{margin:0;word-break:break-word;}
+.r892-warnbox{border:1px solid #f5d48a;background:var(--amber-soft);border-radius:8px;padding:7px 10px;font-size:12.5px;margin:6px 0;}
+.r892-current{border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:7px;padding:7px 10px;margin:6px 0;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere;}
+.r892-current.warn{border-left-color:#d99320;background:var(--amber-soft);color:var(--amber);}
+details.r892-warnbox>summary{font-weight:600;cursor:pointer;}
+details.r892-warnbox>p{margin:5px 0 0;}
+details.legacy-settings{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:12px;background:#fff;}
+details.legacy-settings>summary{font-weight:600;cursor:pointer;line-height:1.7;}
+details.legacy-settings[open]>summary{margin-bottom:8px;}
+.r892-infobox{border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;padding:7px 10px;font-size:12.5px;margin:6px 0;}
+#costPill{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.profile-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 12px;margin-top:8px;}
+.profile-form .field{margin:0;}
+.profile-form .field input,.profile-form .field select{width:100%;}
+.r892-checkline{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin:6px 0;}
+.r892-checkline label{display:inline-flex;gap:5px;align-items:center;}
+</style>
 </head>
 <body data-page="result">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -768,11 +903,14 @@
     <div class="group-title">分析工作台</div>
     <button class="tab active" aria-label="场景分析" title="场景分析" role="tab" aria-selected="true" aria-controls="panel-result" id="tab-result" data-panel="result" tabindex="0"><svg aria-hidden="true" class="ico"><use href="#ic-scan"/></svg><span>场景分析</span></button>
     <button class="tab" aria-label="分析过程" title="分析过程" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace" data-panel="trace" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-route"/></svg><span>分析过程</span></button>
+    <button class="tab" aria-label="监控流" title="监控流" role="tab" aria-selected="false" aria-controls="panel-stream" id="tab-stream" data-panel="stream" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg><span>监控流</span></button>
     <button class="tab" aria-label="分析报告" title="分析报告" role="tab" aria-selected="false" aria-controls="panel-report" id="tab-report" data-panel="report" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg><span>分析报告</span></button>
+    <button class="tab" aria-label="分析记录" title="我的分析记录" role="tab" aria-selected="false" aria-controls="panel-records" id="tab-records" data-panel="records" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-history"/></svg><span>分析记录</span></button>
     <div class="group-title">安全管理</div>
     <button class="tab" aria-label="事件复核" title="事件复核" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-panel="events" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg><span>事件复核</span><span class="count" id="eventPill" hidden></span></button>
     <button class="tab" aria-label="试剂登记" title="试剂登记" role="tab" aria-selected="false" aria-controls="panel-inventory" id="tab-inventory" data-panel="inventory" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-flask"/></svg><span>试剂登记</span></button>
     <div class="group-title">模型优化</div>
+    <button class="tab" aria-label="模型评测" title="模型评测" role="tab" aria-selected="false" aria-controls="panel-benchmark" id="tab-benchmark" data-panel="benchmark" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg><span>模型评测</span></button>
     <button class="tab" aria-label="框选纠错" title="框选纠错" role="tab" aria-selected="false" aria-controls="panel-bbox" id="tab-bbox" data-panel="bbox" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-bbox"/></svg><span>框选纠错</span></button>
     <button class="tab" aria-label="纠错反馈" title="纠错反馈" role="tab" aria-selected="false" aria-controls="panel-feedback" id="tab-feedback" data-panel="feedback" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-feedback"/></svg><span>纠错反馈</span></button>
     <button class="tab" aria-label="策略版本" title="策略版本" role="tab" aria-selected="false" aria-controls="panel-versions" id="tab-versions" data-panel="versions" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-versions"/></svg><span>策略版本</span></button>
@@ -791,6 +929,7 @@
     <span class="crumb-chevron"><svg aria-hidden="true" class="ico"><use href="#ic-right"/></svg></span>
     <span class="page-name" id="crumbName">场景分析</span>
     <div class="top-actions">
+      <button type="button" id="costPill" class="pill" data-go="settings" title="估算花费（est.），不是账单；累计来自本机台账"><span id="costPillText" class="pill-text">花费 est. —</span></button>
       <button type="button" id="modePill" class="pill" data-go="settings" title="查看模型设置">检查运行环境…</button>
       <span class="divider"></span>
       <button type="button" id="help" class="text-btn" aria-label="使用帮助"><svg aria-hidden="true" class="ico"><use href="#ic-help"/></svg><span>使用帮助</span></button>
@@ -804,22 +943,42 @@
     </div>
     <div class="banner warn" id="localWeightsNotice" role="status" aria-live="polite" hidden></div>
     <div id="panel-result" role="tabpanel" aria-labelledby="tab-result" aria-hidden="false" class="panel active" tabindex="0">
-      <section id="aiVisionGuide" aria-labelledby="aiGuideTitle">
-        <div class="ai-guide-main">
-          <span class="ai-guide-ico" aria-hidden="true"><svg class="ico"><use href="#ic-shield"/></svg></span>
-          <div class="ai-guide-copy">
-            <span class="ai-guide-kicker">识别 + 风险分析 · 强烈建议</span>
-            <h2 id="aiGuideTitle">接入带视觉识图能力的大模型，准确率会高很多</h2>
-            <p class="ai-guide-lead">强烈建议接入带视觉识图能力的大模型（如 <b>Kimi K3.1 Pro</b>、<b>CommandCode DeepSeek V4.1 Flash</b>），走项目逻辑链路做识别与风险分析；<b>不接外接模型、只靠内置 YOLO 容易出错</b>（漏检 / 误报 / 域差，自训 YOLO11n 的 pilot15 容器 AP50 仅约 0.22）。</p>
-            <p class="ai-guide-evidence">探索性 / pilot15 / 非验收：VLM 直接标框 容器 AP50 69.2% · 热源 95.7% · mAP50 82.4%；56 张独立确认 0.3366（未站住）；现成 COCO YOLO 集成 0.5665。接入后仍须人工复核。</p>
-            <p class="ai-guide-status unknown" id="aiVisionStatus" role="status" aria-live="polite">正在检测是否已配置视觉模型…</p>
+      <section id="startGuide" class="collapsed" aria-labelledby="startGuideTitle">
+        <div class="ux-start-head">
+          <div>
+            <h2 id="startGuideTitle">三步开始<span class="ux-start-pointer">：接入模型 → 选素材 → 开始分析</span></h2>
+            <p>第一次用就按这三步走。没配模型也能点「运行分析」，但那是演示模式，结果不是真实识别。</p>
+          </div>
+          <div class="ux-mode-wrap">
+            <span id="uxModeLabel">简单模式</span>
+            <button type="button" class="ux-mode-toggle" id="uxModeToggle" aria-pressed="false" title="切换简单 / 专家模式：简单模式隐藏技术细节（融合权重、证据账本、置信度数值等），专家模式全部展开">切到专家模式</button>
+            <button type="button" class="ux-mode-toggle" id="startCollapse" aria-controls="startGuideSteps" aria-expanded="false">展开三步</button>
           </div>
         </div>
-        <div class="ai-guide-actions">
-          <button type="button" class="primary" id="openAiGuide">查看接入指引 / 配置视觉模型</button>
-          <button type="button" class="ghost" id="openAiOverview"><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg> AI 透明：能力与边界</button>
+        <ol class="ux-steps" id="startGuideSteps">
+          <li class="ux-step"><span class="ux-step-n" aria-hidden="true">1</span><div><b>接入视觉模型</b><span class="ux-step-detail">模型设置 → 选服务商 → 填 Key → 点「测试连接」→ 保存。</span></div></li>
+          <li class="ux-step"><span class="ux-step-n" aria-hidden="true">2</span><div><b>选样例或传图</b><span class="ux-step-detail">先用自带样例跑通一遍，再传你自己的照片（小于 64 MB）。</span></div></li>
+          <li class="ux-step"><span class="ux-step-n" aria-hidden="true">3</span><div><b>开始分析</b><span class="ux-step-detail">点「运行分析」，结果在下方；重大风险一律人工复核。</span></div></li>
+        </ol>
+        <p class="ux-start-status warn" id="uxStartStatus" role="status" aria-live="polite">正在检测是否已接入视觉模型…</p>
+        <div class="ux-start-actions">
+          <button type="button" class="primary" id="startGoSettings">去配置模型</button>
+          <button type="button" class="secondary" id="startUseRecommended">用推荐模型（CommandCode DeepSeek V4.1 Flash）直接去填</button>
+          <button type="button" class="ghost" id="startOpenAiGuide">看接入指引 / 测试连接</button>
         </div>
       </section>
+      <section id="honestyBar" aria-label="诚实边界与已知失效场景">
+        <p class="ux-honest-line"><span class="ux-honest-badge">研究原型 · 独立验收未通过（NO-GO）</span><span id="honestyLine">结果仅供参考，不得替代正式安全评估；重大风险一律以人工复核为准。</span></p>
+        <details id="honestyMore">
+          <summary>它什么时候会不准（点开看实测依据）</summary>
+          <ul id="honestyModes"></ul>
+          <p class="ux-honest-line" id="honestyStop" style="margin-top:8px;"></p>
+        </details>
+      </section>
+      <div id="mockBanner" role="status" aria-live="polite" hidden>
+        <span><b>演示模式（未配置 API Key）：下面结果是模拟的，不是真实识别。</b></span>
+        <button type="button" class="primary" data-go="settings">→ 去配置模型</button>
+      </div>
       <section id="dutyCockpit" aria-label="值班总览">
         <div class="duty-head">
           <div><h2>值班总览</h2><p>先看告警，再处理需要人工判断的记录。</p></div>
@@ -909,7 +1068,7 @@
       <section class="card results" id="results" aria-label="分析结果">
         <div class="card-head"><h2><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg> 分析结果</h2><span id="progress" role="status">等待分析</span></div>
         <section id="resultSummary" class="result-summary" role="status" aria-live="polite" aria-labelledby="resultHeadline" hidden>
-          <div><span class="summary-kicker">本次结论 · 请先看这里</span><h3 id="resultHeadline"></h3><p id="resultAdvice"></p></div>
+          <div><span class="summary-kicker">本次结论 · 请先看这里</span><h3 id="resultHeadline" tabindex="-1"></h3><p id="resultAdvice"></p></div>
           <div id="resultFlags" class="result-flags"></div>
         </section>
         <div class="metrics">
@@ -917,9 +1076,10 @@
           <div class="metric"><span class="metric-icon calls-ico"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg></span><div><span>需要复核</span><b id="mCalls">—</b></div></div>
           <div class="metric"><span class="metric-icon time-ico"><svg aria-hidden="true" class="ico"><use href="#ic-clock"/></svg></span><div><span>分析用时</span><b id="mMs">—</b></div></div>
         </div>
-        <details id="resultTechnical" class="result-technical" hidden><summary>技术详情（供排查）</summary><dl class="kv" id="resultTechnicalBody"></dl></details>
+        <details id="resultTechnical" class="result-technical expert-only" hidden><summary>技术详情（供排查）</summary><dl class="kv" id="resultTechnicalBody"></dl></details>
         <div class="result-body">
           <div id="resultBanner"></div>
+          <div id="videoBox" class="r892-card" hidden></div>
           <div class="waiting" id="waiting">
 
 <svg class="scanner" viewBox="0 0 260 176" fill="none" aria-hidden="true">
@@ -965,10 +1125,57 @@
           <button class="secondary" data-go="report"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg> 查看报告</button>
         </div>
       </section>
+      <section id="aiVisionGuide" aria-labelledby="aiGuideTitle">
+        <div class="ai-guide-main">
+          <span class="ai-guide-ico" aria-hidden="true"><svg class="ico"><use href="#ic-shield"/></svg></span>
+          <div class="ai-guide-copy">
+            <span class="ai-guide-kicker">识别 + 风险分析 · 强烈建议</span>
+            <h2 id="aiGuideTitle">接入带视觉识图能力的大模型，准确率会高很多</h2>
+            <p class="ai-guide-lead">强烈建议接入带视觉识图能力的大模型（如 <b>Kimi K3.1 Pro</b>、<b>CommandCode DeepSeek V4.1 Flash</b>），走项目逻辑链路做识别与风险分析；<b>不接外接模型、只靠内置 YOLO 容易出错</b>（漏检 / 误报 / 域差，自训 YOLO11n 的 pilot15 容器 AP50 仅约 0.22）。</p>
+      <p class="ai-guide-evidence">探索性 / 非验收：含 Kimi 融合 pilot15 容器 AP50 84.51%（TP 63/71，in-sample）；56 张 GT v2 852 框 0.3984（旧 GT 439 的 .4674 已作废）；统一 prompt 单模型 Kimi 0.4044、Qwen3.8-Omni 0.3049、DS latest 0.1628/.2360；当前 .env 模型 GLM-4V-Flash bbox 0.0000。接入后仍须人工复核。</p>
+            <p class="ai-guide-status unknown" id="aiVisionStatus" role="status" aria-live="polite">正在检测是否已配置视觉模型…</p>
+          </div>
+        </div>
+        <div class="ai-guide-actions">
+          <button type="button" class="primary" id="openAiGuide">查看接入指引 / 配置视觉模型</button>
+          <button type="button" class="ghost" id="openAiOverview"><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg> AI 透明：能力与边界</button>
+        </div>
+      </section>
     </div>
-        <div class="panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" aria-hidden="true" tabindex="-1" hidden>
-
+    <div class="panel" id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" aria-hidden="true" tabindex="-1" hidden>
+      <section id="thinkingBox" aria-label="模型思考与判定过程" hidden></section>
       <div id="traces"><p class="empty">暂无执行记录。</p></div>
+    </div>
+
+    <div class="panel" id="panel-stream" role="tabpanel" aria-labelledby="tab-stream" aria-hidden="true" tabindex="-1" hidden>
+      <p class="hint">接入 RTSP / RTMP / HLS / HTTP-FLV / MJPEG 监控流：先「测试连接」→「抓一帧预览」→「开始采集」按 1 FPS 抓帧并逐帧分析（最多 60 帧，需本机 OpenCV）。摄像头密码只用于本次连接，<b>不回显、不写日志、不保存</b>；页面与结果只显示打码后的地址。</p>
+      <div class="r892-card" id="streamBox">
+        <h3>监控流接入</h3>
+        <div class="field"><label for="streamUrl">直接粘贴监控流 URL（优先；支持 rtsp:// rtmp:// http(s):// 与本地视频文件路径）</label>
+          <input id="streamUrl" type="text" autocomplete="off" placeholder="rtsp://user:pass@192.168.1.64:554/Streaming/Channels/101 或 http://…/live.m3u8" /></div>
+        <p class="hint" style="margin:6px 0;">或者选品牌模板生成地址（上面的 URL 留空时生效）：</p>
+        <div class="profile-form">
+          <div class="field"><label for="streamVendor">品牌模板</label><select id="streamVendor"><option value="hikvision">海康 Hikvision</option><option value="dahua">大华 Dahua</option><option value="uniview">宇视 Uniview</option><option value="tplink">TP-LINK</option><option value="generic">通用（完整 URL / 自定义路径）</option><option value="tiandy">天地伟业 Tiandy</option></select></div>
+          <div class="field"><label for="streamHost">主机（IP 或域名，可带端口）</label><input id="streamHost" type="text" autocomplete="off" placeholder="192.168.1.64" /></div>
+          <div class="field"><label for="streamUser">用户名</label><input id="streamUser" type="text" autocomplete="off" placeholder="如 admin" /></div>
+          <div class="field"><label for="streamPass">密码（不回显、不保存）</label><input id="streamPass" type="password" autocomplete="new-password" placeholder="只用于本次连接" /></div>
+          <div class="field"><label for="streamChannel">通道号（从 1 开始）</label><input id="streamChannel" type="number" min="1" max="64" value="1" /></div>
+          <div class="field"><label for="streamWhich">码流</label><select id="streamWhich"><option value="main">主码流 main</option><option value="sub">子码流 sub</option></select></div>
+          <div class="field"><label for="streamPath">自定义 RTSP 路径（可选，覆盖模板）</label><input id="streamPath" type="text" autocomplete="off" placeholder="如 /media/video2" /></div>
+          <div class="field"><label for="streamMaxFrames">采集帧数（1 FPS，最多 60）</label><select id="streamMaxFrames"><option value="6">6 帧（约 6 秒）</option><option value="12" selected>12 帧（约 12 秒）</option><option value="24">24 帧（约 24 秒）</option></select></div>
+        </div>
+        <div class="r892-row" style="margin-top:8px;">
+          <button type="button" class="secondary" id="streamProbeBtn">测试连接</button>
+          <button type="button" class="ghost" id="streamSnapBtn">抓一帧预览</button>
+          <button type="button" class="primary" id="streamStartBtn">开始采集（1 FPS）</button>
+          <button type="button" class="ghost" id="streamStopBtn" disabled>停止采集</button>
+        </div>
+        <div id="streamMsg" aria-live="polite" style="margin-top:6px;"></div>
+        <div id="streamPreview" style="margin-top:8px;"></div>
+        <div id="streamProgress" style="margin-top:8px;"></div>
+        <div id="streamResult" style="margin-top:8px;"></div>
+      </div>
+      <p class="hint">边界：1 FPS 是采样粒度，0.5 秒级瞬时事件可能落在两帧之间；时间线事件仅表示「连续采样帧同类型」，无标注 GT，不是验收。RTSP 需本机 ffmpeg/cv2；浏览器不直连 RTSP。</p>
     </div>
 
     <div class="panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory" aria-hidden="true" tabindex="-1" hidden>
@@ -1170,8 +1377,34 @@
       <div id="versions"></div>
     </div>
 
+    <div class="panel" id="panel-benchmark" role="tabpanel" aria-labelledby="tab-benchmark" aria-hidden="true" tabindex="-1" hidden>
+      <p class="hint">用当前生效模型（或指定的多模型档案）在固定基准上真跑一遍：看准确率 / 延迟 / 建议并发 / 预警滞后秒数 / 估算花费。<b>评测会真实调用模型、消耗 token / 费用</b>；结果仅诊断参考，非 gold、非验收。档案按用途可选：bbox56 → 勾了「识别 recognition」的档案，risk71 → 勾了「风险分析 risk」的档案。</p>
+      <div class="r892-card" id="benchBox">
+        <h3>模型评测</h3>
+        <div class="profile-form">
+          <div class="field"><label for="benchModel">用哪个模型评测（当前模型 / 模型档案）</label><select id="benchModel"><option value="">当前生效模型（模型设置）</option></select></div>
+          <div class="field"><label for="benchDataset">基准（题集不同，分数不可互比）</label><select id="benchDataset"><option value="bbox56">容器识别基准 · 56张/439框（看 AP50）</option><option value="risk71">风险判读基准 · 71张（看漏报/FP）</option></select></div>
+          <div class="field"><label for="benchN">张数（越多越准，也越贵）</label><select id="benchN"><option value="8">8 张</option><option value="16" selected>16 张</option><option value="32">32 张</option><option value="56">56 张</option></select></div>
+          <div class="field"><label for="benchWorkers">workers（建议 8，可改；1–16）</label><input id="benchWorkers" type="number" min="1" max="16" value="8" /></div>
+        </div>
+        <div class="hint" id="benchModelHint">下拉来自 /api/benchmark/datasets 的 model_options：当前生效模型 + 已启用模型档案；每个选项写明名字 / 用途 / 是否可用，不可用的档案置灰并标原因（未配 Key 或未勾所选基准的用途）。</div>
+        <div class="r892-infobox" id="benchEstimate">正在估算费用与耗时…</div>
+        <div class="r892-checkline">
+          <label><input type="checkbox" id="benchConfirm" /> 我确认：评测会真实调用模型并消耗 token / 费用</label>
+          <label style="color:var(--muted);"><input type="checkbox" id="benchMock" /> 用 mock 自检（不调用真实模型，仅验证流程，数字无意义）</label>
+        </div>
+        <div class="r892-row">
+          <button type="button" class="primary" id="benchStart" disabled>开始评测</button>
+          <span class="hint" id="benchMsg" aria-live="polite"></span>
+        </div>
+        <div id="benchProgress" style="margin-top:8px;"></div>
+        <div id="benchResult" style="margin-top:8px;"></div>
+      </div>
+      <p class="hint">bbox56：GT 为 AI 预标（旧 439 框）、非 gold；GT v2 852 框口径（.3984）见「识别准确率（参考）」。risk71：基准 = AI 共识（42）+ 用户裁决（29），非独立人工双标、非 gold、非验收；holdout 禁止训练/调参。两者题集/任务不同，不能拿 AP50 与漏报率互比。</p>
+    </div>
+
     <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true" tabindex="-1" hidden>
-      <p class="hint">API Key 仅保存在本机。默认环境变量优先；只有勾选“覆盖环境变量”后，此页配置才接管分析。</p>
+      <p class="hint">主路径：在下方「多模型 / API Key 管理」添加模型档案（Key 只存本机、不回显）。旧的单模型配置已折叠到页面底部「高级兼容」。</p>
       <div class="pt-entry" id="settingsPromptEntry">
         <div><b>提示词模板</b><p>内置 7 套提示词（风险盲评 / 容器框），也可「复制为我的模板」后编辑、保存自己的提示词。模板库仅用于参考与自定义保存，不会自动改变分析流水线实际使用的提示词。</p></div>
         <button type="button" class="secondary" id="settingsOpenPrompts">查看提示词模板</button>
@@ -1184,6 +1417,79 @@
       <div class="row" style="margin:8px 0 0;">
         <button type="button" class="ghost" id="settingsOpenGateway">模型网关 / 本地模型发现</button>
       </div>
+      <div class="modelrec" id="modelRecBox" aria-labelledby="modelRecTitle">
+        <div><b id="modelRecTitle">选哪个模型？三档参考</b> <span class="hint" style="font-size:12px;">准确率仅供参考，以你自己的实际测试为准</span></div>
+        <div class="modelrec-grid" id="modelRecCards"></div>
+        <p class="modelrec-caveat" id="modelRecCaveat">即使目前最好的单模型，标框也只有 0.40 左右，离独立检测 90% 的硬线差得很远；换更强的模型会明显变好，但不会让它变成可以不用人的工具。</p>
+      </div>
+      <section class="r892-card" id="profilesBox" aria-labelledby="profilesTitle">
+        <div class="r892-row" style="justify-content:space-between;">
+          <h3 id="profilesTitle">多模型 / API Key 管理</h3>
+          <button type="button" class="secondary" id="profilesAddToggle">＋ 添加模型</button>
+        </div>
+        <p id="profilesCurrent" class="r892-current" role="status" aria-live="polite">正在读取当前生效模型…</p>
+        <p class="hint"><b>我们不给 Key</b>：需要你自己向模型服务商申请。Key 只存本机 <code>configs/llm_profiles.json</code>（已 gitignore），保存后<b>不回显</b>，页面只显示是否已配置（掩码 ***）。同一份档案可同时勾选 <b>识别 / 风险 / 统筹调度AI</b>（可多选；三项全不勾则该档案停用）。</p>
+        <details class="r892-warnbox"><summary>调度候选顺序与用途（点开看）</summary><p>在线「分析」的调度候选顺序：<b>模型设置 / 环境变量当前模型（settings）→ 勾了「风险分析 risk」的档案（profiles，按保存顺序）→ 注册表 enabled</b>；同一 base_url+model 只保留最靠前的一个，SAFETY_MODEL_DISPATCH=0 仍回退旧直连。「识别 recognition」用途用于「模型评测」的 bbox56，不直接改变在线识别模型；「统筹调度AI」目前只保存用途，暂无消费端（反馈→prompt 提案未接）。「模型评测」可选当前模型或对应用途的档案。</p></details>
+        <div id="profilesMsg" aria-live="polite"></div>
+        <div id="profilesSummary" class="hint" style="margin:4px 0 8px;"></div>
+        <div id="profileFormWrap" hidden>
+          <h4 id="profileFormTitle">添加模型</h4>
+          <div class="profile-form">
+            <div class="field"><label for="profilePreset">预设（选一个自动填下面；也可自定义）</label><select id="profilePreset"><option value="">手动 / 自定义</option><option value="zhipu">智谱 GLM（glm-4v-flash）</option><option value="kimicode">Kimi Code（k3.1-pro）</option><option value="commandcode">CommandCode（deepseek/deepseek-v4.1-flash）</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude（Messages 协议）</option><option value="ollama">本机 Ollama</option></select></div>
+            <div class="field"><label for="profileName">名称（必填）</label><input id="profileName" type="text" maxlength="80" autocomplete="off" placeholder="如 我的 GLM 视觉模型" /></div>
+            <div class="field"><label for="profileProvider">provider</label><select id="profileProvider"><option value="openai">openai</option><option value="zhipu">zhipu</option><option value="kimicode">kimicode</option><option value="commandcode">commandcode</option><option value="anthropic">anthropic</option><option value="ollama">ollama</option><option value="custom">custom</option></select></div>
+            <div class="field"><label for="profileBaseUrl">base_url</label><input id="profileBaseUrl" type="text" autocomplete="off" placeholder="https://…/v1" /></div>
+            <div class="field"><label for="profileModel">model（必填）</label><input id="profileModel" type="text" autocomplete="off" placeholder="如 glm-4v-flash" /></div>
+            <div class="field"><label for="profileApiKey">API Key（password；保存后不回显；编辑时留空=不改）</label><input id="profileApiKey" type="password" autocomplete="new-password" placeholder="只存本机，不会显示" /></div>
+            <div class="field"><label for="profileProtocol">protocol</label><select id="profileProtocol"><option value="">auto（按 provider/地址推断）</option><option value="openai">openai</option><option value="anthropic">anthropic（Messages 协议）</option></select></div>
+          </div>
+          <div class="r892-checkline">
+            <span class="hint">用途（可多选）：</span>
+            <label><input type="checkbox" id="profileTaskRec" checked /> 识别（bbox）</label>
+            <label><input type="checkbox" id="profileTaskRisk" checked /> 风险分析</label>
+            <label><input type="checkbox" id="profileTaskOrch" /> 统筹调度AI（可选）</label>
+          </div>
+          <div class="r892-row">
+            <button type="button" class="primary" id="profileSaveTest">保存并测试连接</button>
+            <button type="button" class="secondary" id="profileSaveOnly">仅保存</button>
+            <button type="button" class="ghost" id="profileCancel">取消</button>
+            <span class="hint">测试连接会向该模型发一次最小请求（可能产生少量费用）；「测试」需先保存档案。</span>
+          </div>
+        </div>
+        <div class="r892-grid2" style="margin-top:8px;">
+          <div class="r892-col"><h4>识别模型（可多选）</h4><p class="hint" style="margin:0 0 4px;">用于「模型评测」的 bbox56。</p><div id="profilesRecognition"></div></div>
+          <div class="r892-col"><h4>风险分析模型（可多选）</h4><p class="hint" style="margin:0 0 4px;">用于风险分析。</p><div id="profilesRisk"></div></div>
+          <div class="r892-col"><h4>统筹调度 AI（可选，可多选）</h4><p class="hint" style="margin:0 0 4px;">预留用途，当前无消费端；不选也能跑，主调度仍是本地确定性代码。</p><div id="profilesOrchestrator"></div></div>
+        </div>
+        <h4>全部模型档案</h4>
+        <div id="profilesList"><p class="r892-empty">正在读取模型档案…</p></div>
+      </section>
+      <section class="r892-card" id="prefsBox" aria-labelledby="prefsTitle">
+        <h3 id="prefsTitle">偏好设置 · 实时花费 · 准确率自评</h3>
+        <p class="hint">保存后写入本机 <code>configs/ux_preferences.json</code>；下一轮分析 / 评测生效（正在跑的 run 不追溯）。花费为 est. 估算，不是账单。</p>
+        <div class="r892-split">
+          <div class="field"><label class="switch" for="prefHumanReview"><input id="prefHumanReview" type="checkbox" /> 人工复核开关（human_review_enabled）</label><p class="hint">关：需人审的线索降为 record_only（只记录、不入队、不告警、不自动升级 auto）。</p></div>
+          <div class="field"><label class="switch" for="prefHighRiskImmediate"><input id="prefHighRiskImmediate" type="checkbox" /> 高风险立即告警（1 帧）</label><p class="hint">普通风险仍按防抖帧数。</p></div>
+          <div class="field"><label for="prefDebounce">告警防抖帧数（1–10）</label><input id="prefDebounce" type="number" min="1" max="10" /></div>
+          <div class="field"><label for="prefWorkers">workers 默认（1–32）</label><input id="prefWorkers" type="number" min="1" max="32" /></div>
+          <div class="field"><label for="prefMaxCost">单次花费上限 USD（0–100，est.）</label><input id="prefMaxCost" type="number" min="0" max="100" step="0.01" /></div>
+          <div class="field"><label for="prefRetention">保留天数（1–365）</label><input id="prefRetention" type="number" min="1" max="365" /></div>
+        </div>
+        <label class="switch" for="prefAccuracyOptin"><input id="prefAccuracyOptin" type="checkbox" /> 用我的复核反馈在本机估算这套配置的准确率</label>
+        <p class="hint">只在本机计算，不上传云端；默认关闭；不开启时不会读取本地复核记录。</p>
+        <div class="r892-row" style="margin-top:8px;">
+          <button type="button" class="primary" id="prefSave">保存偏好</button>
+          <button type="button" class="ghost" id="prefReset">恢复默认</button>
+          <span class="hint" id="prefMsg" aria-live="polite"></span>
+        </div>
+        <div id="accuracyCard" class="r892-col" style="margin-top:10px;">
+          <div class="r892-row" style="justify-content:space-between;"><b>本机准确率估算（用你的复核反馈）</b><button type="button" class="ghost" id="accuracyRefresh">刷新估算</button></div>
+          <div id="accuracyBody" class="hint">未开启。</div>
+        </div>
+      </section>
+      <details class="legacy-settings" id="legacySettings">
+        <summary>高级兼容：旧单模型配置（环境变量 / llm_config.json）</summary>
+        <p class="hint">仅兼容旧配置或排查问题时展开；新接入请使用上方「多模型 / API Key 管理」，无需在这里重复填 Key。</p>
       <div class="field" style="margin-top:0;">
         <label for="setProvider">服务商预设</label>
         <select id="setProvider">
@@ -1191,19 +1497,24 @@
           <option value="zhipu">智谱 GLM</option>
           <option value="kimicode">Kimi K3.1 Pro（Kimi Code）</option>
           <option value="commandcode">CommandCode DeepSeek V4.1 Flash</option>
+          <option value="anthropic">Anthropic Claude（Anthropic 兼容）</option>
           <option value="custom">自定义 OpenAI 兼容接口</option>
         </select>
       </div>
       <div class="field"><label for="setBaseUrl">接口地址（base_url）</label><input id="setBaseUrl" type="text" placeholder="https://api.openai.com/v1" /></div>
-      <div class="field"><label for="setModel">模型名称</label><input id="setModel" type="text" placeholder="如 glm-4v-flash" /></div>
+      <div class="field"><label for="setModel">模型名称</label><input id="setModel" type="text" placeholder="如 glm-4v-flash / claude-sonnet-4-5" /></div>
       <div class="field"><label for="setApiKey">API Key</label><input id="setApiKey" type="password" autocomplete="new-password" placeholder="留空则保留已保存的 Key" /></div>
       <div class="field">
-        <label for="setImageFormat">图片传参格式</label>
+        <label for="setImageFormat">图片传参格式（Anthropic 协议固定用 base64，此项忽略）</label>
         <select id="setImageFormat"><option value="data_uri">data_uri（OpenAI 标准）</option><option value="base64">base64（部分国内接口）</option></select>
       </div>
       <label class="switch" for="setOverrideEnv"><input id="setOverrideEnv" type="checkbox" /> 允许此页配置覆盖环境变量</label>
       <p class="hint" id="overrideHint">默认环境变量优先；勾选后，保存的页面配置才会接管当前分析。</p>
-      <div class="row"><button class="secondary" id="saveSettings">保存设置</button><button class="ghost" id="testSettings">测试连接</button></div>
+      <div class="row" style="align-items:center;">
+        <button class="primary" id="testSettings">测试连接（先测再保存）</button>
+        <button class="secondary" id="saveSettings">保存设置</button>
+      </div>
+      <p class="hint" id="testHint" style="margin:8px 0 0;">先点「测试连接」确认地址 / 模型 / Key 三者都对，再保存。测试通过只代表接口连通；是否真能吃图片，请用一张样例跑一次分析。</p>
       <div id="settingsMsg" aria-live="polite"></div>
       <div class="env"><h3>运行环境</h3>
       <dl class="kv" id="envKv">
@@ -1213,16 +1524,24 @@
       </dl>
       <p class="hint" id="envTip">若显示“模拟模式”，说明未配置 API Key，结果仅供演示流程。</p>
       </div>
+      </details>
     </div>
 
     <div class="panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" aria-hidden="true" tabindex="-1" hidden>
       <div class="row" style="margin:0 0 12px;">
         <button class="ghost" id="dlMd">下载 Markdown 报告</button>
         <button class="ghost" id="dlJson">下载 JSON 结果</button>
+        <button class="ghost" id="dlPdf">下载 PDF（一页纸）</button>
         <button class="ghost" id="twinBtn">生成风险推演（示意）</button>
       </div>
       <div id="twinBox"></div>
       <pre id="reportText">暂无报告。</pre>
+    </div>
+
+    <div class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records" aria-hidden="true" tabindex="-1" hidden>
+      <p class="hint">来自本地 <code>reports/sessions</code> 的历史分析（按时间倒序）。点「打开」回到结果页查看；「下载 PDF」用本机 Edge 生成一页纸报告（需要本机安装 Edge；失败会给出原因）。</p>
+      <div class="r892-row"><button type="button" class="secondary" id="recordsRefresh">刷新记录</button><span class="hint" id="recordsMsg" aria-live="polite"></span></div>
+      <div id="recordsList" class="records-list"><p class="r892-empty">正在读取分析记录…</p></div>
     </div>
 
     <footer><svg aria-hidden="true" class="ico"><use href="#ic-shield"/></svg> <span>本系统仅用于教学与辅助分析，结果须经人工复核。未识别到风险不代表场景安全。</span></footer>
@@ -1284,11 +1603,12 @@
     <div class="ai-preset-row">
       <button type="button" class="secondary" data-ai-preset="kimicode">预填 Kimi K3.1 Pro</button>
       <button type="button" class="secondary" data-ai-preset="commandcode">预填 CommandCode DeepSeek V4.1 Flash</button>
+      <button type="button" class="secondary" data-ai-preset="anthropic">预填 Anthropic Claude</button>
     </div>
-    <p class="ai-soon">点“预填”只会把服务商、接口地址与模型名写入「模型设置」表单，API Key 仍需你自己填写；保存后才会写入配置。</p>
-    <div class="banner info"><b>证据边界（探索性 / pilot15 / 非验收）：</b>VLM 直接标框 pilot15 容器 AP50 69.2%、热源 95.7%、mAP50 82.4%；56 张独立确认 0.3366（未站住）；现成 COCO YOLO 集成 0.5665；VLM 风险回放保守漏报 38.7%、阴性自动误报 45%。接入 VLM 仍会漏报/误报，必须保留人工复核；未识别到风险不代表现场安全。</div>
+    <p class="ai-soon">点“预填”只会把服务商、接口地址与模型名写入「模型设置」表单，API Key 仍需你自己填写；保存后才会写入配置。填好 Key 后先点「测试连接」——它会真的发一次极小请求验证地址 / 模型 / Key 三者是否都对（Anthropic 走 Messages 协议也支持）。</p>
+    <div class="banner info"><b>证据边界（探索性 / 非验收）：</b>含 Kimi 融合 pilot15 容器 AP50 84.51%（TP 63/71，in-sample）；56 张 GT v2 852 框 0.3984（旧 GT 439 的 .4674 已作废）；统一 prompt 单模型 Kimi 0.4044、Qwen3.8-Omni 0.3049、DS latest 0.1628（归一化 .2360）；当前 GLM-4V-Flash bbox 0.0000；风险：GLM 漏报 38.7% / 阴性自动 FP 80%，union+zoom 回溯 6.45%。接入 VLM 仍会漏报/误报，必须保留人工复核；未识别到风险不代表现场安全。</div>
   </div>
-  <div class="dialog-foot"><button type="button" class="ghost" id="aiGuideModelRef">识别准确率 / 融合来源</button><button type="button" class="ghost" id="aiGuideOverview">查看 AI 透明总览</button><button type="button" class="ghost" data-close>稍后再说</button><button type="button" class="primary" id="aiGuideGoSettings">去模型设置填写</button></div>
+  <div class="dialog-foot"><button type="button" class="ghost" id="aiGuideModelRef">识别准确率 / 融合来源</button><button type="button" class="ghost" id="aiGuideOverview">查看 AI 透明总览</button><button type="button" class="ghost" data-close>稍后再说</button><button type="button" class="secondary" id="aiGuideTest">去测试连接</button><button type="button" class="primary" id="aiGuideGoSettings">去模型设置填写</button></div>
 </dialog>
 <dialog id="aiOverview" class="ai-dialog ai-overview-dialog" aria-labelledby="aiOverviewTitle">
   <div class="dialog-head"><h2 id="aiOverviewTitle"><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg> AI 透明 · 能力与边界</h2><button class="icon-only" type="button" data-close aria-label="关闭 AI 透明总览"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
@@ -1324,8 +1644,10 @@ const state = {
   file: null, report: null, live: false, versions: [],
   events: [], selectedEvent: null, bbox: null, bboxNatural: null,
   queueCount: null, eventsLoaded: false, eventsError: '', reviewBusy: '',
+  dutyAlerts: null, dutyAlertsError: '', dutyAlertsSeq: 0,
   bboxFrame: '', bboxDrawing: false, bboxStart: null, bboxCorrection: null, bboxLoadToken: 0,
   aiOverview: null, aiError: '', pendingAiPreset: null,
+  settings: null,
   modelAccuracy: null, fusionSources: null, modelRefError: '', modelRefSeq: 0,
   fusionBusy: '', fusionDraft: {}, fusionMsg: null,
   gatewayStatus: null, gatewayError: '', gatewayLoading: false, gatewaySeq: 0,
@@ -1341,6 +1663,9 @@ const RISK_LABELS = {
   flammable_near_heat: '热源附近易燃物',
   food_or_drink: '实验区饮食',
   spill_or_obstruction: '洒漏或通道阻塞',
+  packaging_damage: '容器或包装破损',
+  container_bulging: '容器鼓包 / 膨胀',
+  analysis_failed: '分析失败（需人工复核）',
   normal: '正常',
   unknown: '未知类型'
 };
@@ -1349,6 +1674,324 @@ const STATUS_LABELS = {
   simulated: '模拟结果', analyzed: '已分析', candidate: '候选', resolved: '已处置'
 };
 const SEV_LABELS = { high: '高风险', medium: '中风险', low: '低风险', uncertain: '不确定' };
+/* r877：人话文案快照，源文件 configs/ux_copy_r875.json（由 reports/fusion/qa/ui_frontdoor_r877_embed_ux.py 生成，别手改）。
+   内嵌是为了离线/断网时首屏也能显示诚实边界与人话错误。 */
+const UX_COPY = {
+ "risk_types": {
+  "ppe_missing": {
+   "name": "个人防护没穿齐",
+   "one_liner": "图里有人在动手做实验，但手套、护目镜或实验服没穿齐。",
+   "fixes": [
+    "进实验区先穿好实验服并扣上，别搭在肩上",
+    "护目镜戴上，不是挂着；近视镜不能代替护目镜",
+    "手套按试剂挑，不要一副手套做到底，见试剂标签或本单位 SOP",
+    "手套破了、湿了、脏了立刻换"
+   ],
+   "review_level": "建议复核",
+   "report_level": "不用上报，当场提醒改过来即可",
+   "coverage": "policy_waived"
+  },
+  "reagent_management": {
+   "name": "试剂管理：标签与存放",
+   "one_liner": "试剂瓶的标签、盖子或位置出了问题——说不清里面装的是什么，或者放错了地方。",
+   "fixes": [
+    "没标签或标签看不清，立刻重贴：名称、浓度、配制日期、责任人四项写全",
+    "真不知道里面是什么的，按不明化学品处理：不要倒、不要混、不要加热，单独隔离并上报",
+    "敞口的瓶随手加盖，用完放回原位",
+    "按配伍禁忌分区：酸碱分开，氧化剂远离有机物，见本单位 SOP 的存放表"
+   ],
+   "review_level": "必须复核",
+   "report_level": "报实验室安全员 / 试剂管理员",
+   "coverage": "covered"
+  },
+  "flammable_near_heat": {
+   "name": "易燃物靠近热源",
+   "one_liner": "易燃试剂和明火或电热设备挨得太近。",
+   "fixes": [
+    "加热前先把 30 厘米内的易燃试剂移走或收进柜",
+    "能用加热套、水浴的，就别用明火",
+    "必须用明火时，先查这种试剂的闪点（看标签或 SOP）",
+    "操作时保持通风，别在密闭空间做"
+   ],
+   "review_level": "必须复核",
+   "report_level": "高风险：边上有人就当场处理，同时报安全员",
+   "coverage": "covered_weak"
+  },
+  "spill_or_obstruction": {
+   "name": "泄漏或通道堵塞",
+   "one_liner": "地上或台面有液体（漏了、洒了），或者走道、门口、灭火器前被东西挡住。",
+   "fixes": [
+    "先围堵再清理：用吸附棉或沙土围住，不要先冲水（冲水可能扩大范围，也可能和试剂反应）",
+    "戴手套、护目镜再处理，按这种试剂的 SDS 清理",
+    "不知道是什么液体、或者量很大，隔离现场并上报，别自己擦",
+    "通道和消防设施前清空 1 米，长期保持"
+   ],
+   "review_level": "建议复核",
+   "report_level": "不明液体或量大的，报实验室安全员",
+   "coverage": "covered_weak"
+  },
+  "packaging_damage": {
+   "name": "容器或包装破损",
+   "one_liner": "瓶子、烧杯、试管有裂纹、缺口或已经碎了；外包装破了漏了。",
+   "fixes": [
+    "有裂纹的玻璃器皿直接停用，不要用胶带凑合",
+    "破损容器连里面的东西一起转移（双层袋 + 托盘），按危废交出去",
+    "温度计破了（特别是水银的）按危险化学品处理，不要用吸尘器吸",
+    "搬之前先看一眼，用托盘端，不要手抱"
+   ],
+   "review_level": "建议复核",
+   "report_level": "破损同时有内容物泄漏时上报",
+   "coverage": "covered_weak"
+  },
+  "food_or_drink": {
+   "name": "实验区出现食品饮料",
+   "one_liner": "实验室台面或货架上出现了吃的、喝的。",
+   "fixes": [
+    "实验区不喝水、不吃东西，去休息区",
+    "水杯不进实验室，更不要放台面",
+    "饮料瓶绝不进试剂区，要带就带专用密封杯",
+    "看到就把东西拿走，顺便提醒本人"
+   ],
+   "review_level": "必须人工确认（系统不自动判定，只提示）",
+   "report_level": "不用上报",
+   "coverage": "coverage_gap"
+  },
+  "container_bulging": {
+   "name": "容器鼓包 / 膨胀",
+   "one_liner": "瓶子鼓起来了，盖子被顶起，或者内壁有明显压力迹象。",
+   "fixes": [
+    "不要拧开、不要摇、不要加热——这三件事最容易直接引发喷溅",
+    "远离热源和人员，放到通风橱或防爆柜",
+    "马上报管理员，由管理员决定怎么处置，不要自己开",
+    "记下发现时间和当时外观，拍张照更好"
+   ],
+   "review_level": "必须人工确认（系统不自动判定，只提示）；看到就按高风险处理",
+   "report_level": "必须报实验室安全员",
+   "coverage": "coverage_gap"
+  }
+ },
+ "failure_modes": [
+  {
+   "scene": "密集货架、成排小瓶",
+   "why": "一排十几支试管挤在一起，模型分不开，框会合并成一团或者直接漏掉。",
+   "evidence": "人工确认的 15 张 GT 里，71 个容器框短边中位数只有 47 像素，45%（32/71）短边不到 40 像素，最小 10 像素。",
+   "todo": "一排瓶子当「一片」处理，不要指望逐瓶编号；要逐瓶确认就开柜门把瓶子分开单独拍。"
+  },
+  {
+   "scene": "反光、透明玻璃",
+   "why": "玻璃杯、透明瓶没有稳定边缘，框容易偏大或偏小。",
+   "evidence": "容器检测模型在人工确认 GT 上是探索性 AP50 0.1873；透明、反光件是主要失效来源。",
+   "todo": "换个角度，避开强反光，或者垫个深色背景。"
+  },
+  {
+   "scene": "遮挡",
+   "why": "前面的瓶子挡住后面的；手、仪器挡住目标。",
+   "evidence": "同一份 GT 里「多支试管在架子上太挤、互相遮挡、框不可靠」被明确列为不确定项（整份 GT 共 14 个 uncertain 项之一），连人工标注都承认这块标不准。",
+   "todo": "只对看得见的负责。被挡住的部分，系统没报不等于不存在。"
+  },
+  {
+   "scene": "低清、模糊、远拍",
+   "why": "手机远景、微信压缩图、视频抽帧糊掉，细节全没了。",
+   "evidence": "56 张统一提示词下最强的单模型 Kimi 3.1 Pro 也只有 0.4044；换成更严的 GT v2 口径，融合后掉到 0.3984。",
+   "todo": "靠近拍、对焦清楚、发原图不要发压缩过的。"
+  },
+  {
+   "scene": "视频里动作很快",
+   "why": "视频是抽帧看的，帧之间发生的事会整个错过。",
+   "evidence": "1 FPS 抽帧、60 帧、8 路并发，实测 1.02 FPS，延迟是秒级的。",
+   "todo": "只适合停留型风险（一直没盖盖子、一直堵着通道）；手一伸一收这种快速动作它看不到。"
+  },
+  {
+   "scene": "没配密钥（演示模式）",
+   "why": "没配密钥时跑出来的是流程演示，不是识别结果。",
+   "evidence": "系统里明确规定，演示模式产生的结果永远不能冒充真实识别结论。",
+   "todo": "看到「演示模式」就当它是走流程，别当检测结论，更不要写进报告。"
+  }
+ ],
+ "honesty": {
+  "badge": "研究原型 · 独立验收未通过",
+  "status": "NO-GO",
+  "one_line": "研究原型，独立验收未通过（NO-GO），准确率仅供参考，不得替代正式安全评估，重大风险请以人工复核为准。",
+  "short_lines": [
+   "这是一个研究原型，还不是能直接用的产品。",
+   "独立验收没有通过，整体结论是 NO-GO。",
+   "页面上的准确率都是我们自己小样本实测的参考值，换个实验室、换个拍法不一定成立。",
+   "7 类风险里，只有 4 类有像样的判定能力；另有 1 类要靠你勾选「高危实验」才会严格判；剩下 2 类系统只提示、不判定。",
+   "涉及易燃、泄漏、破损、鼓包这类重大风险，一律以人工复核为准。"
+  ],
+  "must_stop": [
+   "看到鼓包、冒烟、异常发热、不明液体。",
+   "不知道瓶子里装的是什么。",
+   "有人在加热易燃溶剂，且火没关。",
+   "系统说「看不准」，而你又确实看到有东西不对。",
+   "出了任何已经发生的事故（洒了、破了、烧了、扎了）。"
+  ],
+  "must_stop_action": "不要再靠系统判断，直接找实验室安全员。"
+ },
+ "errors": {
+  "401": {
+   "label": "密钥不被接受",
+   "reason": "接口不认这个密钥：可能是没填、填错、或者被删了。",
+   "action": "去「模型设置」重新贴一次密钥，点「测试连接」确认。"
+  },
+  "403": {
+   "label": "没有权限",
+   "reason": "密钥是对的，但这个账号没有权限用这个模型；也可能是当前网络被拦了。",
+   "action": "先换一个模型名再试；还不行就换服务商，或者换个网络。"
+  },
+  "402": {
+   "label": "额度不足",
+   "reason": "这个账号的余额或额度用完了。",
+   "action": "充值，或者换一个服务商 / 换便宜的模型。"
+  },
+  "404": {
+   "label": "地址或模型名写错了",
+   "reason": "接口地址或模型名写错了，最常见的是地址多了或少了 /v1。",
+   "action": "照服务商文档核对「接口地址」和「模型名」两个框。"
+  },
+  "429": {
+   "label": "请求太快被限流",
+   "reason": "请求太快，被限流了。",
+   "action": "等 1–2 分钟再试；批量跑就把并发调小。"
+  },
+  "timeout": {
+   "label": "超时",
+   "reason": "对方太久没回。大图、网络慢、模型排队都会这样。",
+   "action": "先重试一次；还不行就换更快的模型，或把图片压小一点。"
+  },
+  "network": {
+   "label": "断网",
+   "reason": "本机连不上外网。",
+   "action": "查网络或代理；用本地模型的话，看本地服务起没起。"
+  },
+  "json_parse": {
+   "label": "返回格式不对",
+   "reason": "模型回了话，但不是要求的格式，有时候会夹一句解释文字。",
+   "action": "重试一次；连续失败就换模型——便宜的小模型更容易这样。"
+  },
+  "quota_exhausted": {
+   "label": "跑到一半额度用完",
+   "reason": "这次跑到一半，额度用完了。",
+   "action": "已经出的结果仍然可以看；补上额度后重跑，或者先少跑几张。"
+  },
+  "model_not_found": {
+   "label": "模型不存在",
+   "reason": "这个名字服务商那边没有。",
+   "action": "照服务商的「模型列表」复制准确名字，注意大小写和版本后缀。"
+  },
+  "missing_weights": {
+   "label": "本地权重缺失",
+   "reason": "本地模型文件不在，models/ 下没有对应的权重文件。",
+   "action": "把权重文件放回去，或者改用云端接口。"
+  },
+  "demo_mode": {
+   "label": "演示模式",
+   "reason": "没配密钥，现在跑的是流程演示。",
+   "action": "填上密钥再重跑；演示结果不要写进报告。"
+  },
+  "missing_key": {
+   "label": "还没填密钥",
+   "reason": "这个接口需要 Key，但当前没有可用的 Key。",
+   "action": "去「模型设置」把 Key 贴进 API Key 框，再点「测试连接」。"
+  },
+  "key_change_guard": {
+   "label": "换了接口地址",
+   "reason": "换了接口地址却沿用了旧 Key，程序拒绝把旧 Key 发到新地址。",
+   "action": "在新地址那一栏重新贴一次 Key，再点「测试连接」。"
+  },
+  "bad_request": {
+   "label": "请求内容不对",
+   "reason": "参数或文件不合规，服务端没有受理这次请求。",
+   "action": "换一张 jpg/png 图片重试；持续失败就重启本地服务再看提示。"
+  },
+  "internal": {
+   "label": "系统内部出错",
+   "reason": "分析流程里出现了未预期的异常，这次没有产出结果。",
+   "action": "先重试一次；反复失败请把这一条截图发给维护者（详细堆栈只在日志里）。"
+  },
+  "offline": {
+   "label": "连不上本地服务",
+   "reason": "页面连不到本机后端，可能服务没启动或端口变了。",
+   "action": "重新运行 python src/main.py serve 后刷新页面。"
+  }
+ },
+ "model_recommendations": [
+  {
+   "tier": "budget",
+   "tier_label": "省钱 / 免费",
+   "model_name": "qwen2.5vl:3b（本地 Ollama）",
+   "cost": "不花钱，图片不出本机",
+   "ap50": 0.0117,
+   "note": "56 张图只命中 13 个框，基本不可用；长提示词还受 4096 上下文限制",
+   "best_for": "只适合演示界面流程"
+  },
+  {
+   "tier": "budget",
+   "tier_label": "省钱 / 免费",
+   "model_name": "glm-4v-flash（智谱）",
+   "cost": "有免费额度",
+   "ap50": 0.0,
+   "note": "56 张只命中 1 个框；风险侧漏报 38.7%、误报 80%",
+   "best_for": "只适合问「这张图大致是什么」，不能判定风险"
+  },
+  {
+   "tier": "recommended",
+   "tier_label": "推荐 / 性价比",
+   "model_name": "CommandCode DeepSeek V4.1 Flash（latest）",
+   "cost": "便宜",
+   "ap50": 0.1628,
+   "note": "fast 变体 0.1712 只差 0.0084，统计上分不开，选便宜的即可",
+   "best_for": "日常批量过图，先把明显问题筛出来"
+  },
+  {
+   "tier": "strongest",
+   "tier_label": "最强 / 较贵",
+   "model_name": "Kimi K3.1 Pro（Kimi Code 识图）",
+   "cost": "较贵，且慢",
+   "ap50": 0.4044,
+   "note": "融合 0.4674 的权重是在同一批 56 张图上挑的，属于 in-sample，不是独立验证",
+   "best_for": "低比例抽帧，只看关键画面；不适合全量跑"
+  }
+ ],
+ "model_caveat": "以上准确率仅供参考，以你自己的实际测试为准；建议先用你自己的 20–50 张图跑一遍再决定。",
+ "model_verdict": "即使目前最好的单模型，标框也只有 0.40 左右，离独立检测 90% 的硬线差得很远。换个更强的模型会明显变好，但不会让它变成可以不用人的工具。",
+ "onboarding": {
+  "title": "三步开始",
+  "steps": [
+   {
+    "n": 1,
+    "title": "选服务商",
+    "detail": "打开「模型设置」，从预设里选一家（OpenAI 兼容的都可以），接口地址和模型名会自动填好。收不到预填就照服务商文档手填——注意地址要带 /v1，这是最常见的错。"
+   },
+   {
+    "n": 2,
+    "title": "贴密钥并测试",
+    "detail": "把密钥粘进「API Key」框（不回显、只存在本机），先点「测试连接」，通过了再点「保存设置」。然后一定要跑一张带图片的样例：很多模型名字对、但根本不吃图片，只有跑样例才知道。"
+   },
+   {
+    "n": 3,
+    "title": "先跑样例，再跑自己的图",
+    "detail": "先用自带样图跑通一遍，确认能出报告；再传 1 张你自己的图，看结果对不对。小步验证过了，再上批量。"
+   }
+  ],
+  "sample_check_hint": "名字对但模型不吃图片，是最常见的坑。必须用一张真实的图验证。"
+ },
+ "severity_labels": {
+  "high": "高",
+  "medium": "中",
+  "low": "低",
+  "uncertain": "看不准"
+ },
+ "status_labels": {
+  "candidate": "刚发现，还没分析",
+  "analyzed": "已分析",
+  "confirmed": "已确认",
+  "warning": "低风险提示",
+  "uncertain": "看不准，证据不足",
+  "rejected": "复核后判定为误报",
+  "simulated": "演示模式（不是真的识别结果）"
+ }
+};
 const SENSOR_KIND_LABELS = {
   gas: '气体', temperature: '温度', temp: '温度', humidity: '湿度', pressure: '压力',
   smoke: '烟雾', flame: '火焰', motion: '移动', door: '门磁', unknown: '未知传感器'
@@ -1390,7 +2033,14 @@ async function api(url, options = {}) {
     throw new Error('上传内容超过 64 MB 上限，请先压缩文件或截取片段后重试。');
   }
   const data = await res.json().catch(() => ({ ok: false, error: `服务返回异常（HTTP ${res.status}）` }));
-  if (!res.ok || data.ok === false) throw new Error(data.error || `请求失败（HTTP ${res.status}）`);
+  if (!res.ok || data.ok === false) {
+    // r877：服务端附带的人话错误（error_code / error_hint）一并带上，界面直接渲染「原因 + 怎么办」。
+    const err = new Error(data.error || `请求失败（HTTP ${res.status}）`);
+    err.status = res.status;
+    err.code = data.error_code || '';
+    err.hint = data.error_hint || null;
+    throw err;
+  }
   return data;
 }
 
@@ -1404,6 +2054,9 @@ const pages = {
   bbox: ['模型优化', '在原图或视频帧中框选目标，提交需要修正的 YOLO 标签。'],
   feedback: ['模型优化', '纠正风险判断，生成可供团队审核的新策略草案。'],
   versions: ['模型优化', '查看现行策略和历史版本，确认后可切换或回退。'],
+  benchmark: ['模型优化', '用当前模型在固定基准上真跑一遍：准确率、延迟、建议并发、预警滞后与估算花费。'],
+  stream: ['分析工作台', '接入 RTSP/RTMP/HLS 等监控流：测试连接、抓帧预览、按 1 FPS 采集并逐帧分析。'],
+  records: ['分析工作台', '浏览本机历史分析记录，打开查看或生成一页纸 PDF 报告。'],
   settings: ['系统设置', '配置视觉模型接口，查看当前运行环境。']
 };
 const examples = [
@@ -1479,13 +2132,15 @@ function clearReport() {
   $('resultSummary').hidden=true;
   $('resultTechnical').hidden=true;
   $('resultTechnicalBody').replaceChildren();
+  $('videoBox').hidden=true; $('videoBox').replaceChildren();
+  $('thinkingBox').hidden=true; $('thinkingBox').replaceChildren();
   $('traces').innerHTML='<p class="empty">请先在“场景分析”中运行一次分析。</p>';
   $('reportText').textContent='暂无报告。请先运行分析，或在“场景分析”中打开最近分析。';
   $('fbNote').value='';
   $('resultLinks').hidden=true;
   $('demoNotice').hidden=state.real === true;
   for (const id of ['mRisk','mCalls','mMs']) $(id).textContent='—';
-  for (const id of ['dlMd','dlJson','twinBtn','fbBtn']) $(id).disabled=true;
+  for (const id of ['dlMd','dlJson','twinBtn','fbBtn','dlPdf']) $(id).disabled=true;
   if(state.file){
     setStatus('素材就绪','ready');
     setWaiting('素材已就绪','确认分析场景后，点击“运行分析”');
@@ -1506,13 +2161,14 @@ function finishReport(data){
   $('waiting').hidden=true;
   $('demoNotice').hidden=true;
   $('resultLinks').hidden=false;
-  for(const id of ['dlMd','dlJson','twinBtn','fbBtn']) $(id).disabled=false;
+  for(const id of ['dlMd','dlJson','twinBtn','fbBtn','dlPdf']) $(id).disabled=false;
   $('twinBtn').disabled=!state.live;
   $('fbBtn').disabled=!state.live;
   $('twinBox').replaceChildren();
   $('fbResult').replaceChildren();
   $('fbNote').value='';
-  setStatus(data.mode === 'mock' ? '模拟结果' : '已完成',data.mode === 'mock' ? 'mock' : 'done');
+  const failed = !!(data.analysis_failed || data.summary?.analysis_failed);
+  setStatus(failed ? '分析未完成' : (data.mode === 'mock' ? '模拟结果' : '已完成'), failed ? 'failed' : (data.mode === 'mock' ? 'mock' : 'done'));
   const ms=Number(data.duration_ms);
   if(Number.isFinite(ms)) $('mMs').innerHTML=ms>=1000 ? (ms/1000).toFixed(1)+'<small>秒</small>' : ms+'<small>ms</small>';
   renderDutyOverview();
@@ -1600,8 +2256,15 @@ function bindWorkspace() {
 
 /* ---------------- 启动 ---------------- */
 async function boot() {
+  // r877：简单模式是默认；用户切到专家模式后写 localStorage，下次打开保持。
+  let savedUxMode = 'simple';
+  try { savedUxMode = localStorage.getItem(UX_MODE_KEY) || 'simple'; } catch (e) { /* 隐私模式读不了 */ }
+  applyUxMode(savedUxMode, false);
+  renderHonesty();
+  renderModelRecCards();
   bindWorkspace();
   bindEvents();
+  bindR892();
   lockInput(true);
   try {
     const res = await fetch('/api/status');
@@ -1643,15 +2306,27 @@ async function boot() {
     } catch (e) { /* 没有历史结果就算了 */ }
   }
   if (state.live) loadEvents();
+  if (state.live) {
+    loadCostSummary();
+    loadProfiles();
+    loadPreferences();
+    clearInterval(r892.costTimer);
+    r892.costTimer = setInterval(loadCostSummary, 15000);
+  }
 }
 
 function renderEnv(backend, live) {
   const pill = $('modePill');
   state.real=live && backend.mode==='api';
+  // r877：首屏三步引导与演示模式黄条跟随运行环境刷新。
+  renderStartGuide(live ? backend : null, !!live);
+  renderMockBanner(live ? backend : null, !!live);
   document.body.classList.toggle('online',live);
   $('serverStatus').textContent=live?'本地服务在线':'本地服务离线';
   $('demoNotice').hidden=state.real || !!state.report;
-  $('demoText').textContent=live ? '当前为模拟模式，结果仅供流程演示。' : '离线模式仅展示固定样例，无法识别上传内容。';
+  $('demoText').textContent=live
+    ? '演示模式（未配置 API Key）：这些结果是模拟的，不是真实识别，别写进报告。'
+    : '离线演示：只展示固定样例，无法识别上传内容。';
   $('demoNotice').querySelector('button').hidden=!live;
   for(const id of ['saveSettings','testSettings','invAdd','refreshEvents']) $(id).disabled=!live;
   if (!live) {
@@ -1697,26 +2372,57 @@ function renderLocalWeightsNotice(payload) {
     return;
   }
   const text = lw.warnings[0] || '本地权重缺失，已跳过本地 YOLO（仅 VLM）';
-  box.innerHTML = `<b>${esc(text)}</b> <span>当前不启用本地 YOLO / 化学相检测${state.real ? '' : '；未配置 VLM API 时仅能演示流程'}。请将权重放入 models/ 或改用 VLM API。</span>`;
+  box.innerHTML = `<details><summary>${esc(text)}（点开看影响与处理）</summary><div class="local-weights-detail"><b>${esc(text)}</b>：当前不启用本地 YOLO / 化学相检测${state.real ? '' : '；未配置 VLM API 时仅能演示流程'}。请将权重放入 models/ 或改用 VLM API。</div></details>`;
   box.hidden = false;
+}
+
+function dutyAlertEvent(event) {
+  return event.severity === 'high' || event.severity === 'uncertain' || event.status === 'uncertain' || event.finding?.needs_human_review;
+}
+
+/**
+ * 值班台「需关注告警」必须是全库口径：事件页的筛选/分页结果会写进 state.events，
+ * 不能用它来数告警。这里单独拉一次不带筛选的事件（limit 取大值），并单独记错误，
+ * 读取失败时保留上一次读数、在界面写明可能过期，绝不把失败当成 0。
+ */
+async function loadDutyAlertCount() {
+  if (!state.live) { state.dutyAlerts = null; state.dutyAlertsError = ''; state.dutyAlertsSeq++; return; }
+  const seq = ++state.dutyAlertsSeq;
+  try {
+    const data = await api('/api/events?limit=100000');
+    if (seq !== state.dutyAlertsSeq) return;
+    state.dutyAlerts = (data.events || []).filter(dutyAlertEvent).length;
+    state.dutyAlertsError = '';
+    renderDutyOverview();
+  } catch (err) {
+    if (seq !== state.dutyAlertsSeq) return;
+    state.dutyAlertsError = err.message;
+    renderDutyOverview();
+  }
 }
 
 function renderDutyOverview() {
   let pending = state.queueCount;
   let alerts = null;
-  if (state.eventsLoaded) {
-    alerts = state.events.filter(event => event.severity === 'high' || event.severity === 'uncertain' || event.status === 'uncertain' || event.finding?.needs_human_review).length;
-  } else if (state.report) {
-    const findings = state.report.findings || [];
-    if (!state.live) pending = reportReviewCount(state.report);
-    alerts = findings.filter(f => f.severity === 'high' || f.severity === 'uncertain' || f.status === 'uncertain' || f.needs_human_review).length;
+  if (!state.live) {
+    if (state.report) {
+      pending = reportReviewCount(state.report);
+      alerts = (state.report.findings || []).filter(f => f.severity === 'high' || f.severity === 'uncertain' || f.status === 'uncertain' || f.needs_human_review).length;
+    }
+  } else {
+    alerts = state.dutyAlerts;
   }
   $('dutyPending').textContent = pending == null ? '—' : String(pending);
   $('dutyAlerts').textContent = alerts == null ? '—' : String(alerts);
   $('dutyPendingNote').textContent = state.eventsError ? '队列暂不可用，请稍后刷新'
     : !state.live ? (state.report ? '离线演示，不会写入复核记录' : '启动服务后读取复核队列')
     : pending == null ? '正在读取复核队列' : pending ? '这些记录需要值班人员判断' : '待复核已清空';
-  $('dutyAlertNote').textContent = alerts == null ? '高风险与证据不足' : alerts ? '优先核对高风险与证据不足' : '当前没有需关注告警';
+  let alertNote;
+  if (!state.live) alertNote = state.report ? '离线演示：按当前报告线索统计' : '启动服务后读取告警计数';
+  else if (state.dutyAlertsError) alertNote = state.dutyAlerts == null ? '告警计数读取失败，请稍后刷新' : '告警计数可能过期（最近读取失败）';
+  else if (alerts == null) alertNote = '正在读取全库告警…';
+  else alertNote = alerts ? '全库高风险与证据不足（不受筛选影响）' : '全库当前没有需关注告警';
+  $('dutyAlertNote').textContent = alertNote;
   $('dutySystem').textContent = state.live ? '在线' : '离线';
   $('dutySystemNote').textContent = state.live ? (state.real ? '真实模型已配置，结果仍需复核' : '模拟模式，结果仅供演示') : '可浏览界面，复核写回不可用';
 }
@@ -1726,20 +2432,22 @@ const setPill = (id, text) => { $(id).textContent = text; };
 /* ---------------- 模型设置 ---------------- */
 let settingsLoadSeq = 0;
 async function loadSettings() {
-  if (!state.live) return;
+  if (!state.live) return false;
   const seq = ++settingsLoadSeq;
   try {
     const data = await api('/api/settings');
-    if (seq !== settingsLoadSeq) return;
+    if (seq !== settingsLoadSeq) return false;
     renderSettings(data.settings);
     if (state.pendingAiPreset) {
       const preset = state.pendingAiPreset;
       state.pendingAiPreset = null;
       applyAiPresetFields(preset);
     }
+    return true;
   } catch (err) {
-    if (seq !== settingsLoadSeq) return;
-    $('settingsMsg').innerHTML = `<div class="banner err" role="alert">设置读取失败：${esc(err.message)}</div>`;
+    if (seq !== settingsLoadSeq) return false;
+    $('settingsMsg').innerHTML = `<div class="banner err" role="alert">设置读取失败：${humanErrorHtml(err)}</div>`;
+    return false;
   }
 }
 
@@ -1750,6 +2458,7 @@ function pickProviderPreset(provider, baseUrl) {
     zhipu: 'https://open.bigmodel.cn/api/paas/v4',
     kimicode: 'https://api.kimi.com/coding/v1',
     commandcode: 'https://api.commandcode.ai/provider/v1',
+    anthropic: 'https://api.anthropic.com/v1',
   };
   const norm = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
   const options = Array.from($('setProvider').options).map(o => o.value);
@@ -1763,6 +2472,7 @@ function pickProviderPreset(provider, baseUrl) {
 }
 
 function renderSettings(s) {
+  state.settings = s;
   $('setProvider').value = pickProviderPreset(s.provider, s.base_url);
   $('setBaseUrl').value = s.base_url || '';
   $('setModel').value = s.model || '';
@@ -1772,6 +2482,7 @@ function renderSettings(s) {
   $('setOverrideEnv').checked = s.override_env === true;
   $('overrideHint').textContent = s.override_env ? '当前使用此页配置，已覆盖环境变量。' : '默认环境变量优先；勾选后，保存的页面配置才会接管当前分析。';
   $('settingsMsg').innerHTML = !s.has_api_key ? '' : `<div class="banner info">当前 Key 来源：${s.key_source === 'env' ? '环境变量（优先，GUI 修改不会覆盖它）' : '本地配置文件'}。</div>`;
+  renderProfilesCurrent();
 }
 
 function readSettings() {
@@ -1793,7 +2504,7 @@ async function saveSettings(testOnly = false) {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(readSettings()),
     });
     if (testOnly) {
-      $('settingsMsg').innerHTML = `<div class="banner info" role="status">${esc(data.message)}</div>`;
+      $('settingsMsg').innerHTML = `<div class="banner info" role="status">${esc(data.message)} 下一步：点「保存设置」让它生效；再用一张样例跑一次分析确认能吃图片。</div>`;
     } else {
       renderSettings(data.settings);
       $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.settings.override_env ? '设置已保存，当前分析将使用此页配置（已覆盖环境变量）。' : '设置已保存；环境变量仍优先。如需此页接管，请勾选“允许此页配置覆盖环境变量”后重新保存。'}</div>`;
@@ -1808,7 +2519,7 @@ async function saveSettings(testOnly = false) {
       loadGatewayStatus(false);
     }
   } catch (err) {
-    $('settingsMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+    $('settingsMsg').innerHTML = `<div class="banner err" role="alert">${testOnly ? '测试连接失败' : '保存失败'}：${humanErrorHtml(err)}</div>`;
   } finally { button.disabled = false; }
 }
 
@@ -1821,6 +2532,10 @@ const AI_PRESETS = {
   commandcode: {
     provider: 'commandcode', name: 'CommandCode DeepSeek V4.1 Flash',
     base_url: 'https://api.commandcode.ai/provider/v1', model: 'deepseek/deepseek-v4.1-flash', image_format: 'data_uri',
+  },
+  anthropic: {
+    provider: 'anthropic', name: 'Anthropic Claude（Messages 协议）',
+    base_url: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', image_format: 'data_uri',
   },
 };
 
@@ -2094,6 +2809,32 @@ function renderGatewayRoute(data, policy, task) {
   return `<article class="gw-route" data-policy="${esc(policy)}" data-task="${esc(task)}"><div class="gw-route-head"><b>${esc(policy)} · ${esc(task)}</b>${primaryTag}</div><div class="gw-chain" aria-label="${esc(policy)} ${esc(task)} 候选顺序">${hops || '<span class="gw-empty">无候选</span>'}</div><p class="fusion-meta">直接候选 ${cands.length} 个 · 已排除 ${excluded.length} 个${cands.length ? ' · 顺序即优先级' : ''}</p>${excl}${err}</article>`;
 }
 
+function renderGatewayDispatch(disp) {
+  // r884 D：当前配置真实调度候选（settings 当前模型优先 + registry enabled）；与 /api/analyze 同一构造。
+  if (!disp || typeof disp !== 'object') return '';
+  if (disp.error) return `<div class="banner warn"><b>真实调度候选预览失败：</b>${esc(disp.error)}。下方注册表预览仍可用。</div>`;
+  const cands = Array.isArray(disp.candidates) ? disp.candidates : [];
+  const excl = Array.isArray(disp.excluded) ? disp.excluded : [];
+  const order = Array.isArray(disp.order) ? disp.order : [];
+  const sc = disp.settings_candidate || {};
+  const chain = Array.isArray(disp.fallback_chain) ? disp.fallback_chain : order.concat(['human_review']);
+  const hops = chain.map((token, idx) => {
+    const isTerminal = token === 'human_review';
+    const label = isTerminal ? '人工复核（全失败兜底）' : ((cands.find(c => c.id === token) || {}).display_name || token);
+    return `<span class="gw-hop${isTerminal ? ' terminal' : ''}${idx === 0 && !isTerminal ? ' first' : ''}" title="${esc(token)}">${esc(label)}</span>`;
+  }).join('<span class="gw-arrow" aria-hidden="true">→</span>');
+  const rows = cands.map(c => `<li><b>${esc(c.display_name || c.id)}</b>（${esc(c.id)} · ${esc(c.kind)} · ${esc(c.model || '—')}${c.key_configured ? ' · key 已配置' : ''}）</li>`).join('');
+  const excluded = excl.length
+    ? `<details class="gw-excluded"><summary>不进入候选 ${excl.length} 个：${esc(excl.map(e => e.id).join('、'))}</summary><ul>${excl.map(e => `<li><b>${esc(e.id || '')}</b>：${esc((Array.isArray(e.reasons) ? e.reasons : []).join('；'))}</li>`).join('')}</ul></details>`
+    : '<p class="gw-meta">没有候选被排除</p>';
+  return `<article class="gw-route" data-dispatch="true" style="grid-column:1/-1;"><div class="gw-route-head"><b>当前配置实际调度候选（/api/analyze 走这条）</b><span class="gw-route-tag">${disp.primary ? '首选 ' + esc(disp.primary) : '无直接候选'}</span></div>
+    <p class="fusion-meta">策略 ${esc(disp.policy || 'auto')}（${esc(disp.policy_hint || '')}） · 候选预算 ${esc(disp.max_attempts ?? 2)} 个 · 当前配置模型 ${esc(disp.configured_model || '未配置')}${sc.included ? '' : '（未配 Key）'}</p>
+    <div class="gw-chain" aria-label="真实调度候选顺序">${hops || '<span class="gw-empty">无候选</span>'}</div>
+    ${rows ? `<ol style="margin:6px 0 0;padding-left:18px;font-size:12.5px;">${rows}</ol>` : '<p class="gw-meta">当前没有可用的真实候选（通常是未配置 API Key）。</p>'}
+    ${excluded}
+    <p class="gw-meta">${esc(disp.note || '只读候选，不发请求。')}</p></article>`;
+}
+
 function renderGatewaySection() {
   const out = [];
   out.push('<section class="modelref modelref-head2" id="gatewaySection" aria-labelledby="gatewayTitle">');
@@ -2131,12 +2872,17 @@ function renderGatewaySection() {
 
   out.push(renderGatewayDiscovery(data));
 
-  out.push('<div class="gw-subhead"><h4>路由预览（候选顺序）</h4><span>auto / local_only × bbox / risk · 只看不调用</span></div>');
   const rp = data.route_preview || {};
   const policies = Array.isArray(rp.policies) ? rp.policies : ['auto', 'local_only'];
   const tasks = Array.isArray(rp.tasks) ? rp.tasks : ['bbox', 'risk'];
   const routeCards = [];
   policies.forEach(policy => tasks.forEach(task => routeCards.push(renderGatewayRoute(data, policy, task))));
+  const disp = rp.dispatch;
+  if (disp) {
+    out.push('<div class="gw-subhead"><h4>真实调度候选（当前配置优先）</h4><span>与 /api/analyze 的 DispatcherLLM 同一构造 · 只看不调用</span></div>');
+    out.push(renderGatewayDispatch(disp));
+  }
+  out.push('<div class="gw-subhead"><h4>注册表路由预览（兼容，仅按 registry last_health）</h4><span>auto / local_only × bbox / risk · 未含 .env 当前模型</span></div>');
   out.push(`<div class="gw-route-grid">${routeCards.join('')}</div>`);
 
   const fus = data.fusion || {};
@@ -2408,13 +3154,8 @@ function applyAiPreset(key) {
   const preset = AI_PRESETS[key];
   if (!preset) return;
   closeAiGuide();
-  if (!state.live) {
-    selectTab($('tab-settings'));
-    applyAiPresetFields(preset);
-    return;
-  }
-  state.pendingAiPreset = preset;
-  selectTab($('tab-settings'));
+  // r896 UX-03：主路径统一走「多模型 / API Key 管理」的新档案表单。
+  openRecommendedProfile(key);
 }
 
 /* ---------------- 试剂登记表 ---------------- */
@@ -2514,9 +3255,12 @@ function selectTab(tab) {
   });
   switchPage(tab);
   if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
-  if (tab.dataset.panel === 'settings' && state.live) { loadSettings(); loadAiOverview(); }
+  if (tab.dataset.panel === 'settings' && state.live) { loadSettings(); loadAiOverview(); loadProfiles(); loadPreferences(); loadCostSummary(); }
   if (tab.dataset.panel === 'events') loadEvents();
   if (tab.dataset.panel === 'bbox' && state.live) loadBboxSource();
+  if (tab.dataset.panel === 'benchmark' && state.live) initBenchmark();
+  if (tab.dataset.panel === 'stream' && state.live) initStreamPage();
+  if (tab.dataset.panel === 'records' && state.live) loadAnalysisRecords();
   // r791：首次打开/刷新后版本页必须自己拉 details（闸门/审批人/可回滚），
   // 不能等跑完一次分析或反馈才刷新。
   if (tab.dataset.panel === 'versions' && state.live) refreshVersions();
@@ -2568,8 +3312,11 @@ function closeEventDetail(restoreFocus = true) {
 async function loadEvents() {
   if (!state.live) {
     state.events = [];
-    state.queueCount = null;
     state.eventsLoaded = false;
+    state.queueCount = null;
+    state.dutyAlerts = null;
+    state.dutyAlertsError = '';
+    state.dutyAlertsSeq++;
     $('eventSummary').textContent = '离线模式不能读取或写回复核记录。启动本地服务后，这里会显示待办队列。';
     renderEvents();
     renderDutyOverview();
@@ -2577,6 +3324,8 @@ async function loadEvents() {
   }
   const request = ++eventListRequest;
   state.eventsError = '';
+  // 全库告警计数独立于事件列表的筛选/分页/加载失败，单独取数并单独记错误。
+  loadDutyAlertCount();
   $('eventSummary').textContent = '正在读取事件库…';
   const params = new URLSearchParams();
   if ($('eventStatus').value) params.set('status', $('eventStatus').value);
@@ -2678,7 +3427,7 @@ function renderEvents() {
         ${needsReview ? `<button class="secondary" type="button" data-review-action="confirm" data-review-for="${esc(event.event_id)}">确认成立</button>
         <button class="ghost" type="button" data-review-action="reject" data-review-for="${esc(event.event_id)}">驳回误报</button>
         <label class="type-action">改类型<select data-review-type data-review-for="${esc(event.event_id)}" aria-label="修改${esc(RISK_LABELS[event.risk_type] || '事件')}的类型">
-          <option value="">选择正确类型…</option>${Object.entries(RISK_LABELS).filter(([type]) => type !== 'unknown').map(([type,label]) => `<option value="${type}">${label}</option>`).join('')}
+          <option value="">选择正确类型…</option>${Object.entries(RISK_LABELS).filter(([type]) => !['unknown', 'normal', 'analysis_failed'].includes(type)).map(([type,label]) => `<option value="${type}">${label}</option>`).join('')}
         </select></label>` : ''}
         <button class="ghost detail-action" type="button" data-event-open="${esc(event.event_id)}">查看详情</button>
       </div>
@@ -2780,6 +3529,8 @@ function renderEventDetail() {
     <dt>处理建议</dt><dd>${esc(finding.recommendation || '—')}</dd>
     <dt>不确定性</dt><dd>${esc(finding.uncertainty || '无')}</dd>
     <dt>规则 ID</dt><dd>${esc(finding.rule_id || (finding.rule_ids || []).join('、') || '—')}</dd>
+    <dt>主链决策</dt><dd>${esc(decisionLabel(finding.frame_decision || finding.decision || '—'))}${(finding.decision_reasons || []).length ? ' · ' + esc((finding.decision_reasons || []).join('、')) : ''}${finding.human_review_reason ? ' · 人审原因 ' + esc(finding.human_review_reason) : ''}</dd>
+    <dt>调度路由</dt><dd>${esc(routingBrief(finding.routing))}</dd>
     <dt>调度仲裁</dt><dd>${esc(arbitration.reason || '—')}${arbitration.selected_source ? '（来源：' + esc(ARBITRATION_SOURCE_LABELS[arbitration.selected_source] || arbitration.selected_source) + '）' : ''}</dd>
     <dt>融合规则</dt><dd>${esc(fusion.rule_id || '—')}${(fusion.evidence_ids || []).length ? '；证据：' + esc((fusion.evidence_ids || []).join('、')) : ''}</dd>
     <dt>bbox</dt><dd>${esc(formatBbox(event.bbox || finding.bbox || finding.bbox_xyxy))}</dd>
@@ -2961,14 +3712,20 @@ function updateBboxFromInputs() {
   const box = values.map(Number);
   const natural = state.bboxNatural;
   if (!natural || !box.every(Number.isFinite)) {
+    state.bbox = null;
+    $('bboxSelection').style.display = 'none';
     $('bboxHint').textContent = '请输入有效数字。';
     return;
   }
   if (box[2] <= box[0] || box[3] <= box[1]) {
+    state.bbox = null;
+    $('bboxSelection').style.display = 'none';
     $('bboxHint').textContent = '框选需满足 X2 > X1 且 Y2 > Y1。';
     return;
   }
   if (box[0] < 0 || box[1] < 0 || box[2] > natural.width || box[3] > natural.height) {
+    state.bbox = null;
+    $('bboxSelection').style.display = 'none';
     $('bboxHint').textContent = `框选不能超出原图范围（${natural.width}×${natural.height}）。`;
     return;
   }
@@ -3158,6 +3915,15 @@ function bindEvents() {
   $('modelRefGoSettings').addEventListener('click', () => { closeModelRef(); selectTab($('tab-settings')); });
   $('aiGuideModelRef').addEventListener('click', () => { closeAiGuide(); openModelRef(); });
   $('aiGuideGoSettings').addEventListener('click', () => { closeAiGuide(); selectTab($('tab-settings')); });
+  $('aiGuideTest').addEventListener('click', runConnectionTestFromGuide);
+  $('startGoSettings').addEventListener('click', () => goModelSettings());
+  $('startUseRecommended').addEventListener('click', () => goModelSettings('commandcode'));
+  $('startOpenAiGuide').addEventListener('click', openAiGuide);
+  $('startCollapse').addEventListener('click', () => {
+    const box = $('startGuide');
+    setUxStartCollapsed(!(box && box.classList.contains('collapsed')));
+  });
+  $('uxModeToggle').addEventListener('click', () => applyUxMode(uxMode === 'expert' ? 'simple' : 'expert'));
   $('aiGuideOverview').addEventListener('click', () => { closeAiGuide(); openAiOverview(); });
   $('aiGuide').addEventListener('click', e => {
     const btn = e.target.closest('[data-ai-preset]');
@@ -3177,6 +3943,7 @@ function bindEvents() {
       zhipu: ['https://open.bigmodel.cn/api/paas/v4', 'glm-4v-flash', 'base64'],
       kimicode: ['https://api.kimi.com/coding/v1', 'k3.1-pro', 'data_uri'],
       commandcode: ['https://api.commandcode.ai/provider/v1', 'deepseek/deepseek-v4.1-flash', 'data_uri'],
+      anthropic: ['https://api.anthropic.com/v1', 'claude-sonnet-4-5', 'data_uri'],
     };
     const preset = presets[$('setProvider').value];
     if (preset) {
@@ -3560,15 +4327,18 @@ function setFile(file) {
   const isImage = /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
   const isVideo = /\.(mp4|mov|avi|webm|mkv)$/i.test(name);
   if (!isImage && !isVideo) {
+    resetFileSelection();
     showResultError('文件类型不支持：请选择系统支持的图片或视频格式（jpg / png / webp / gif / bmp / tiff / mp4 / mov / avi / mkv / webm）。');
     return;
   }
   if (!file.size) {
+    resetFileSelection();
     showResultError('所选文件为空，请重新选择图片或视频。');
     return;
   }
   // Flask 的上限包含 multipart 表单字段和文件头。
   if (file.size >= 64 * 1024 * 1024) {
+    resetFileSelection();
     showResultError('文件须小于 64 MB，请先压缩或截取片段后再上传。');
     return;
   }
@@ -3599,6 +4369,188 @@ function showMedia(file,isVideo) {
 }
 
 /* ---------------- 运行分析 ---------------- */
+/* ---------------- r877 前门：三步开始 / 诚实边界 / 人话错误 / 简单·专家 ----------------
+ * 文案来自 configs/ux_copy_r875.json 的内嵌紧凑快照（UX_COPY），断网也能显示。
+ * 简单模式（默认）只留人话；专家模式才显示置信度数值、规则/案例依据、证据账本等技术字段。
+ */
+const UX_MODE_KEY = 'labscope.uxMode';
+const UX_START_COLLAPSED_KEY = 'labscope.uxStartCollapsed';
+let uxMode = 'simple';
+
+function applyUxMode(mode, persist = true) {
+  uxMode = mode === 'expert' ? 'expert' : 'simple';
+  document.body.classList.toggle('ux-simple', uxMode === 'simple');
+  document.body.classList.toggle('ux-expert', uxMode === 'expert');
+  const btn = $('uxModeToggle');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(uxMode === 'expert'));
+    btn.textContent = uxMode === 'expert' ? '切到简单模式' : '切到专家模式';
+  }
+  const label = $('uxModeLabel');
+  if (label) label.textContent = uxMode === 'expert' ? '专家模式' : '简单模式';
+  if (persist) { try { localStorage.setItem(UX_MODE_KEY, uxMode); } catch (e) { /* 隐私模式写不了 */ } }
+}
+
+function uxRisk(type) {
+  return (typeof UX_COPY !== 'undefined' && UX_COPY.risk_types && UX_COPY.risk_types[type]) || null;
+}
+
+function uxErrorEntry(code) {
+  return (typeof UX_COPY !== 'undefined' && UX_COPY.errors && UX_COPY.errors[code]) || null;
+}
+
+/* 错误码识别：先信服务端 error_code，再按消息特征兜底（旧服务端没有 error_code）。 */
+function uxErrorCode(err) {
+  const msg = String((err && err.message) || err || '');
+  const code = (err && err.code) || '';
+  if (code && uxErrorEntry(code)) return code;
+  if (err && err.status === 413) return 'bad_request';
+  const m = msg.match(/HTTP\s*(\d{3})/);
+  if (m) {
+    if (uxErrorEntry(m[1])) return m[1];
+    if (m[1] === '529') return '429';
+  }
+  if (/请先填写 API Key/.test(msg)) return 'missing_key';
+  if (/重新输入 API Key/.test(msg)) return 'key_change_guard';
+  if (/无法连接本地服务|Failed to fetch|NetworkError/.test(msg)) return 'offline';
+  if (/超时|timed out|timeout/i.test(msg)) return 'timeout';
+  if (/JSON|解析|不是有效/.test(msg)) return 'json_parse';
+  if (/额度|余额/.test(msg)) return '402';
+  if (/429|限流|too many/i.test(msg)) return '429';
+  return 'internal';
+}
+
+function uxErrorParts(err) {
+  const code = uxErrorCode(err);
+  const entry = uxErrorEntry(code) || {};
+  const raw = String((err && err.message) || err || '');
+  return {
+    code,
+    label: entry.label || '出错了',
+    reason: entry.reason || raw || '这次请求没有成功。',
+    action: entry.action || '重试一次；持续失败请联系维护者。',
+  };
+}
+
+/* 人话错误块：一句原因 + 一句怎么办；英文原文收进「技术细节」（专家模式可见）。 */
+function humanErrorHtml(err, extraDetail = '') {
+  const p = uxErrorParts(err);
+  const detail = String(extraDetail || (err && err.hint && err.hint.detail) || (err && err.message) || '');
+  return `<span class="err-human"><b>${esc(p.label)}：${esc(p.reason)}</b><span>怎么办：${esc(p.action)}</span></span>` +
+    (detail ? `<details class="expert-only" style="margin-top:6px;"><summary>技术细节（专家排查用）</summary><p class="hint" style="margin:4px 0 0;">${esc(detail)}</p></details>` : '');
+}
+
+function uxStartCollapsed() {
+  // r896 UX-02：默认折叠三步，把首屏让给上传区；只有用户明确点开（存 '0'）才展开。
+  try {
+    const saved = localStorage.getItem(UX_START_COLLAPSED_KEY);
+    return saved === null ? true : saved === '1';
+  } catch (e) { return true; }
+}
+
+function setUxStartCollapsed(v) {
+  try { localStorage.setItem(UX_START_COLLAPSED_KEY, v ? '1' : '0'); } catch (e) { /* ignore */ }
+  const box = $('startGuide');
+  const btn = $('startCollapse');
+  if (box) box.classList.toggle('collapsed', !!v);
+  if (btn) {
+    btn.textContent = v ? '展开三步' : '收起三步';
+    btn.setAttribute('aria-expanded', String(!v));
+  }
+}
+
+/* 三步开始：已配置 → ✓ 已接入：<model>；默认折叠，状态条与主 CTA 始终可见。 */
+function renderStartGuide(backend, live) {
+  const box = $('startGuide');
+  if (!box) return;
+  const status = $('uxStartStatus');
+  const collapse = $('startCollapse');
+  const configured = live && !!backend && backend.mode === 'api';
+  if (status) {
+    status.className = 'ux-start-status' + (configured ? '' : ' warn');
+    status.textContent = !live
+      ? '离线演示：连不上本机服务，配置模型与真实识别都不可用。'
+      : configured
+        ? `✓ 已接入：${backend.model || '未知模型'}`
+        : '还没接入视觉模型：现在点「运行分析」只会出演示结果，不是真实识别。';
+  }
+  if (collapse) {
+    collapse.hidden = false;
+    collapse.textContent = uxStartCollapsed() ? '展开三步' : '收起三步';
+    collapse.setAttribute('aria-expanded', String(!uxStartCollapsed()));
+  }
+  box.classList.toggle('collapsed', uxStartCollapsed());
+}
+
+function renderMockBanner(backend, live) {
+  const box = $('mockBanner');
+  if (!box) return;
+  // r896 UX-02：startGuide 的状态条已明确写“只会出演示结果，不是真实识别”，
+  // 首屏不再叠第二道同义黄条；元素保留给老测试/将来复用。
+  box.hidden = true;
+}
+
+function renderHonesty() {
+  if (typeof UX_COPY === 'undefined') return;
+  const hon = UX_COPY.honesty || {};
+  const line = $('honestyLine');
+  if (line && hon.one_line) line.title = hon.one_line;
+  const modes = $('honestyModes');
+  if (modes && Array.isArray(UX_COPY.failure_modes)) {
+    modes.innerHTML = UX_COPY.failure_modes.map(m =>
+      `<li><b>${esc(m.scene)}</b><span>${esc(m.why)}</span><span>实测：${esc(m.evidence)}</span><span>你该：${esc(m.todo)}</span></li>`).join('');
+  }
+  const stop = $('honestyStop');
+  if (stop && hon.must_stop && hon.must_stop.length) {
+    stop.textContent = `出现这些情况请停下来找人（${hon.must_stop_action || '直接找实验室安全员'}）：${hon.must_stop.slice(0, 4).join(' ')}`;
+  }
+}
+
+function renderModelRecCards() {
+  const box = $('modelRecCards');
+  if (!box || typeof UX_COPY === 'undefined') return;
+  const recs = UX_COPY.model_recommendations || [];
+  box.innerHTML = recs.map(r => {
+    const ap = typeof r.ap50 === 'number' ? `标框 AP50 ${r.ap50.toFixed(4)}（探索性）` : '未测标框';
+    const tierCls = r.tier === 'recommended' ? ' recommended' : (r.tier === 'strongest' ? ' strongest' : '');
+    return `<article class="modelrec-card${tierCls}">
+      <span class="tier">${esc(r.tier_label || '')}</span>
+      <b>${esc(r.model_name || '')}</b>
+      <p style="margin:4px 0 0;">${esc(ap)}</p>
+      <p style="margin:2px 0 0;">${esc(r.cost || '')}${r.note ? ' · ' + esc(r.note) : ''}</p>
+      <p style="margin:2px 0 0;color:#4a6377;">适合：${esc(r.best_for || '')}</p>
+    </article>`;
+  }).join('');
+  const caveat = $('modelRecCaveat');
+  if (caveat) {
+    caveat.textContent = `${UX_COPY.model_caveat || '准确率仅供参考，以你自己的实际测试为准。'} ${UX_COPY.model_verdict || ''}`.trim();
+  }
+}
+
+/* 首屏直达：去模型设置；可预填推荐模型 / 直接触发测试连接。 */
+function goModelSettings(presetKey) {
+  if (presetKey) { openRecommendedProfile(presetKey); return; }
+  selectTab($('tab-settings'));
+  openProfileForm(null);
+  $('profileName').focus();
+}
+
+async function runConnectionTestFromGuide() {
+  closeAiGuide();
+  selectTab($('tab-settings'));
+  const button = $('testSettings');
+  const wasDisabled = button.disabled;
+  // 不用固定延时赌 loadSettings 已返回：显式 await，失败时绝不拿空/旧表单去测。
+  button.disabled = true;
+  try {
+    const loaded = await loadSettings();
+    if (!loaded) return;
+    await saveSettings(true);
+  } finally {
+    button.disabled = wasDisabled;
+  }
+}
+
 function showResultError(message) {
   setStatus('检查输入','failed');
   selectTab($('tab-result'));
@@ -3617,6 +4569,7 @@ async function runAnalysis() {
   if ($('runBtn').disabled) return;
   if (!state.live) { runOfflineDemo(); focusResult(); return; }
   if (!state.file) { showResultError('请先选择一张图片或一段视频'); return; }
+  if (isVideoFile(state.file)) { await runVideoAnalysis(); return; }
   let observedAt = '';
   try {
     observedAt = normalizeObservedAt($('observedAt').value);
@@ -3665,9 +4618,10 @@ async function runAnalysis() {
     focusResult();
     refreshVersions();
     loadEvents();
+    loadCostSummary();  // r893：在线 analyze 已记 usage→花费，刷新 #costPill「本次 est.」
   } catch (err) {
     selectTab($('tab-result'));
-    $('resultBanner').innerHTML = `<div class="banner err" role="alert">分析失败：${esc(err.message)}</div>`;
+    $('resultBanner').innerHTML = `<div class="banner err" role="alert">分析失败：${humanErrorHtml(err)}</div>`;
   } finally {
     btn.disabled = false;
     btn.removeAttribute('aria-busy');
@@ -3676,9 +4630,1029 @@ async function runAnalysis() {
     lockInput(false);
     if(!state.report) {
       setStatus('分析失败','failed');
-      setWaiting('还没有生成结果','请检查提示后重试');
+      setWaiting('还没有生成结果','请看上方红框：里面写了这次失败的原因和下一步怎么做。');
     }
   }
+}
+
+/* ================= r892：多模型 / 评测 / 偏好与花费 / 思考过程 / 视频 / 监控流 / 记录 ================= */
+const r892 = {
+  profiles: [], profilesSummary: null, profilesLoaded: false, profileEditing: '',
+  prefs: null, cost: null,
+  bench: { datasets: [], loaded: false, job: null, timer: null, plan: null, modelOptions: {}, modelsLoaded: false },
+  videoJob: null, videoTimer: null,
+  stream: { templates: [], loaded: false, job: null, timer: null },
+  records: [], recordsLoaded: false,
+};
+const R892_TASK_LABELS = { recognition: '识别', risk: '风险', orchestrator: '统筹调度AI' };
+const R892_PROFILE_PRESETS = {
+  zhipu: { label: '智谱 GLM-4V-Flash', provider: 'zhipu', base_url: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4v-flash', protocol: 'openai' },
+  kimicode: { label: 'Kimi K3.1 Pro', provider: 'kimicode', base_url: 'https://api.kimi.com/coding/v1', model: 'k3.1-pro', protocol: 'openai' },
+  commandcode: { label: 'CommandCode DeepSeek V4.1 Flash', provider: 'commandcode', base_url: 'https://api.commandcode.ai/provider/v1', model: 'deepseek/deepseek-v4.1-flash', protocol: 'openai' },
+  openai: { label: 'OpenAI GPT-4o mini', provider: 'openai', base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini', protocol: 'openai' },
+  anthropic: { label: 'Anthropic Claude', provider: 'anthropic', base_url: 'https://api.anthropic.com', model: 'claude-sonnet-4-5', protocol: 'anthropic' },
+  ollama: { label: '本机 Ollama', provider: 'ollama', base_url: 'http://localhost:11434/v1', model: 'qwen2.5vl:3b', protocol: 'openai' },
+};
+function r892Json(url, method, body) {
+  return api(url, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+}
+function r892Usd(v) {
+  if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return '未知';
+  const n = Number(v);
+  return '$' + (Math.abs(n) >= 0.01 ? n.toFixed(4) : n.toFixed(6));
+}
+/* 手机顶栏只有约 60px 文字宽度：短金额；完整 est 数字仍放在 title。 */
+function r892UsdShort(v) {
+  if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return '未知';
+  const n = Number(v);
+  if (n === 0) return '$0';
+  if (n > 0 && n < 0.01) return '<$0.01';
+  return '$' + n.toFixed(2);
+}
+function r892Num(v, d) {
+  if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return '—';
+  return Number(v).toFixed(d === undefined ? 2 : d);
+}
+function r892Pct(v, d) {
+  if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return '—';
+  return (Number(v) * 100).toFixed(d === undefined ? 1 : d) + '%';
+}
+function r892Host(u) { try { return new URL(u).host; } catch (e) { return String(u || ''); } }
+function r892DecisionLabel(v) {
+  if (v === 'record_only') return '仅记录（record_only：不入队、不告警）';
+  if (v === 'suppressed') return '已抑制（上游驳回）';
+  return decisionLabel(v);
+}
+function r892ReasonChips(list, cls) {
+  return (list || []).map(r => `<span class="r892-badge ${cls || ''}">${esc(r)}</span>`).join(' ');
+}
+function r892SetMsg(id, html) { const el = $(id); if (el) el.innerHTML = html; }
+
+/* ---------------- 多模型 / API Key 管理 ---------------- */
+function r892ProfileById(id) { return (r892.profiles || []).find(p => p.id === id) || null; }
+async function loadProfiles() {
+  if (!state.live) { $('profilesList').innerHTML = '<p class="r892-empty">离线演示：连不上本机服务。</p>'; return; }
+  try {
+    const data = await api('/api/profiles');
+    r892.profiles = data.profiles || [];
+    r892.profilesSummary = data.summary || null;
+    r892.profilesLoaded = true;
+    renderProfiles();
+  } catch (err) {
+    $('profilesList').innerHTML = `<p class="r892-empty">读取模型档案失败：${esc(err.message)}</p>`;
+  }
+}
+function renderProfilesCurrent() {
+  const el = $('profilesCurrent');
+  if (!el) return;
+  if (!state.live) {
+    el.textContent = '离线演示：无法读取当前生效模型与来源。';
+    el.className = 'r892-current warn';
+    return;
+  }
+  const s = state.settings || {};
+  const risk = (r892.profiles || []).find(p => p && p.enabled && p.usable && p.tasks && p.tasks.risk);
+  if (s.has_api_key) {
+    const src = s.key_source === 'env' ? '环境变量' : '本机配置文件';
+    el.textContent = `当前生效（优先）：模型设置中的 ${s.model || '未知模型'} · 来源：模型设置 / settings（Key：${src}）`;
+    el.className = 'r892-current';
+  } else if (risk) {
+    el.textContent = `当前生效（优先）：模型档案 ${risk.name || '未命名档案'}（${risk.model || '—'}） · 来源：风险分析档案`;
+    el.className = 'r892-current';
+  } else {
+    el.textContent = '当前生效：无可用模型 — 未配置 API Key 时只会走模拟模式';
+    el.className = 'r892-current warn';
+  }
+}
+function renderProfiles() {
+  const ps = r892.profiles || [];
+  const sum = r892.profilesSummary || {};
+  $('profilesSummary').textContent = `共 ${sum.total ?? ps.length} 个档案 · 启用 ${sum.enabled ?? 0} · 识别 ${sum.recognition ?? 0} · 风险 ${sum.risk ?? 0} · 统筹 ${sum.orchestrator ?? 0} · 已配 Key ${sum.with_key ?? 0}`;
+  renderProfilesCurrent();
+  const colIds = { recognition: 'profilesRecognition', risk: 'profilesRisk', orchestrator: 'profilesOrchestrator' };
+  ['recognition', 'risk', 'orchestrator'].forEach(task => {
+    const rows = ps.filter(p => (p.tasks || {})[task]);
+    $(colIds[task]).innerHTML = rows.length
+      ? rows.map(p => `<label class="r892-row" style="gap:6px;font-size:12.5px;"><input type="checkbox" data-prof-task="${task}" data-prof-id="${esc(p.id)}" checked /> <span>${esc(p.name)}</span> <span class="hint">${esc(p.model)}</span>${p.enabled ? '' : ' <span class="r892-badge warn">停用</span>'}</label>`).join('')
+      : '<p class="r892-empty">还没有勾选此用途的模型。</p>';
+  });
+  const list = $('profilesList');
+  if (!ps.length) {
+    list.innerHTML = '<p class="r892-empty">还没有模型档案。点「＋ 添加模型」：填名称、地址、模型名与 Key，勾选用途后保存。Key 只存本机，不回显。</p>';
+    return;
+  }
+  list.innerHTML = ps.map(p => {
+    const tasks = ['recognition', 'risk', 'orchestrator'].map(t => `<label style="display:inline-flex;gap:3px;align-items:center;"><input type="checkbox" data-prof-task="${t}" data-prof-id="${esc(p.id)}" ${((p.tasks || {})[t]) ? 'checked' : ''}/> ${R892_TASK_LABELS[t]}</label>`).join(' ');
+    const warn = (p.warnings || []).map(w => `<span class="r892-badge warn">${esc(w)}</span>`).join(' ');
+    return `<div class="r892-prof ${p.enabled ? '' : 'off'}">
+      <div class="r892-row" style="justify-content:space-between;">
+        <div><b>${esc(p.name)}</b> <span class="r892-badge ${p.enabled ? 'on' : ''}">${p.enabled ? '启用' : '停用'}</span> ${(r892.profilesSummary && r892.profilesSummary.active_default === p.id) ? '<span class="r892-badge">默认</span>' : ''} <span class="r892-badge">${esc(p.protocol || '—')}</span> <span class="r892-badge">${esc(p.provider || '—')}</span></div>
+        <div class="hint">${esc(p.model)}</div>
+      </div>
+      <div class="hint r892-mono">${esc(r892Host(p.base_url))}</div>
+      <div class="r892-row" style="gap:6px;margin:4px 0;"><span class="hint">Key：</span>${p.has_key ? `<span class="r892-badge on">已配置 · ${esc(p.api_key_masked || '***')}</span>` : '<span class="r892-badge warn">未配置 Key</span>'}<span class="hint">用途：</span>${tasks}</div>
+      ${warn ? `<div class="r892-badges">${warn}</div>` : ''}
+      <div class="r892-actions">
+        <button type="button" class="ghost" data-prof-action="toggle" data-prof-id="${esc(p.id)}">${p.enabled ? '停用' : '启用'}</button>
+        <button type="button" class="secondary" data-prof-action="test" data-prof-id="${esc(p.id)}">测试</button>
+        <button type="button" class="ghost" data-prof-action="edit" data-prof-id="${esc(p.id)}">编辑</button>
+        <button type="button" class="ghost" data-prof-action="activate" data-prof-id="${esc(p.id)}">设为默认</button>
+        <button type="button" class="ghost" data-prof-action="delete" data-prof-id="${esc(p.id)}">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openProfileForm(id) {
+  const wrap = $('profileFormWrap');
+  wrap.hidden = false;
+  const p = id ? r892ProfileById(id) : null;
+  r892.profileEditing = p ? p.id : '';
+  $('profileFormTitle').textContent = p ? ('编辑模型：' + p.name) : '添加模型';
+  $('profilePreset').value = p ? '' : 'zhipu';
+  $('profileName').value = p ? (p.name || '') : '';
+  $('profileProvider').value = p ? (p.provider || 'openai') : 'zhipu';
+  $('profileBaseUrl').value = p ? (p.base_url || '') : 'https://open.bigmodel.cn/api/paas/v4';
+  $('profileModel').value = p ? (p.model || '') : 'glm-4v-flash';
+  $('profileProtocol').value = p ? (p.protocol || '') : '';
+  $('profileApiKey').value = '';
+  $('profileApiKey').placeholder = (p && p.has_key) ? '已保存，留空不改（不回显）' : '只存本机，不会显示';
+  $('profileTaskRec').checked = p ? !!(p.tasks || {}).recognition : true;
+  $('profileTaskRisk').checked = p ? !!(p.tasks || {}).risk : true;
+  $('profileTaskOrch').checked = p ? !!(p.tasks || {}).orchestrator : false;
+  $('profilesMsg').innerHTML = '';
+  try { wrap.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 忽略 */ }
+  $('profileName').focus();
+}
+function closeProfileForm() {
+  r892.profileEditing = '';
+  $('profileFormWrap').hidden = true;
+  $('profileApiKey').value = '';
+}
+function applyProfilePreset() {
+  const preset = R892_PROFILE_PRESETS[$('profilePreset').value];
+  if (!preset) return;
+  $('profileProvider').value = preset.provider;
+  $('profileBaseUrl').value = preset.base_url;
+  $('profileModel').value = preset.model;
+  $('profileProtocol').value = preset.protocol;
+}
+/* r896 UX-03：首屏推荐 / AI 指引的预填都落到这一条主路径（新档案表单）。 */
+function openRecommendedProfile(key) {
+  const presets = (typeof R892_PROFILE_PRESETS !== 'undefined') ? R892_PROFILE_PRESETS : {};
+  const presetKey = presets[key] ? key : 'commandcode';
+  const preset = presets[presetKey] || {};
+  selectTab($('tab-settings'));
+  openProfileForm(null);
+  $('profilePreset').value = presetKey;
+  applyProfilePreset();
+  $('profileName').value = preset.label || ((typeof AI_PRESETS !== 'undefined' && AI_PRESETS[presetKey]) ? AI_PRESETS[presetKey].name : '') || '推荐视觉模型';
+  $('profilesMsg').innerHTML = `<div class="banner info" role="status">已按推荐预填：<b>${esc(preset.label || presetKey)}</b>。粘贴 API Key 后点「保存并测试连接」；Key 只存本机、不回显。</div>`;
+  const wrap = $('profileFormWrap');
+  try { wrap.scrollIntoView({ block: 'start' }); } catch (e) { /* 忽略 */ }
+  $('profileApiKey').focus();
+}
+async function saveProfile(withTest) {
+  const name = $('profileName').value.trim();
+  const model = $('profileModel').value.trim();
+  if (!name) { r892SetMsg('profilesMsg', '<div class="banner err">请填写名称。</div>'); $('profileName').focus(); return; }
+  if (!model) { r892SetMsg('profilesMsg', '<div class="banner err">请填写模型名（model）。</div>'); $('profileModel').focus(); return; }
+  const tasks = { recognition: $('profileTaskRec').checked, risk: $('profileTaskRisk').checked, orchestrator: $('profileTaskOrch').checked };
+  const body = { name, provider: $('profileProvider').value, base_url: $('profileBaseUrl').value.trim(), model, tasks, enabled: (tasks.recognition || tasks.risk || tasks.orchestrator) };
+  const protocol = $('profileProtocol').value;
+  if (protocol) body.protocol = protocol;
+  const key = $('profileApiKey').value.trim();
+  if (key) body.api_key = key;
+  const editing = r892.profileEditing;
+  try {
+    const data = editing
+      ? await r892Json('/api/profiles/' + encodeURIComponent(editing), 'PATCH', body)
+      : await r892Json('/api/profiles', 'POST', body);
+    const saved = data.profile || {};
+    r892.profileEditing = saved.id || '';
+    $('profileApiKey').value = '';
+    $('profileApiKey').placeholder = '已保存，留空不改（不回显）';
+    await loadProfiles();
+    const warns = (saved.warnings || []).length ? ` 提示：${saved.warnings.map(esc).join('；')}` : '';
+    if (withTest) {
+      $('profileFormTitle').textContent = '编辑模型：' + (saved.name || name);
+      await testProfileById(saved.id, true);
+    } else {
+      r892SetMsg('profilesMsg', `<div class="r892-infobox">已保存「${esc(saved.name || name)}」。${warns}</div>`);
+      closeProfileForm();
+    }
+  } catch (err) {
+    r892SetMsg('profilesMsg', `<div class="banner err">保存失败：${esc(err.message)}</div>`);
+  }
+}
+async function testProfileById(id, quiet) {
+  if (!quiet) r892SetMsg('profilesMsg', '<div class="r892-infobox">正在测试连接：会向该模型发一次最小请求（可能产生少量费用）…</div>');
+  try {
+    const res = await r892Json('/api/profiles/' + encodeURIComponent(id) + '/test', 'POST', {});
+    r892SetMsg('profilesMsg', `<div class="r892-infobox"><b>连接成功</b> · ${esc(res.latency_ms ?? '—')} ms · ${esc(res.model || '')} / ${esc(res.protocol || '')}</div>`);
+  } catch (err) {
+    r892SetMsg('profilesMsg', `<div class="banner err"><b>连接失败</b>：${esc(err.message)}</div>`);
+  }
+}
+async function deleteProfileById(id) {
+  const p = r892ProfileById(id);
+  if (!confirm(`删除后该档案的 API Key 与全部用途将一并撤销，且不可恢复（备份中的 Key 也会清掉）。确认删除「${p ? p.name : id}」？`)) return;
+  try {
+    await api('/api/profiles/' + encodeURIComponent(id), { method: 'DELETE' });
+    if (r892.profileEditing === id) closeProfileForm();
+    await loadProfiles();
+    r892SetMsg('profilesMsg', '<div class="r892-infobox">已删除该模型档案（Key 与用途一并移除）。</div>');
+  } catch (err) { r892SetMsg('profilesMsg', `<div class="banner err">删除失败：${esc(err.message)}</div>`); }
+}
+async function toggleProfileEnabled(id) {
+  const p = r892ProfileById(id); if (!p) return;
+  try {
+    const res = await r892Json('/api/profiles/' + encodeURIComponent(id), 'PATCH', { enabled: !p.enabled });
+    await loadProfiles();
+    const w = (res.profile && res.profile.warnings) || [];
+    if (w.length) r892SetMsg('profilesMsg', `<div class="r892-warnbox">${w.map(esc).join('；')}</div>`);
+  } catch (err) { r892SetMsg('profilesMsg', `<div class="banner err">操作失败：${esc(err.message)}</div>`); }
+}
+async function setDefaultProfile(id) {
+  try {
+    await r892Json('/api/profiles/' + encodeURIComponent(id) + '/activate', 'POST', {});
+    await loadProfiles();
+    r892SetMsg('profilesMsg', '<div class="r892-infobox">已设为默认档案（只影响表单默认选中，不改变调度候选顺序）。</div>');
+  } catch (err) { r892SetMsg('profilesMsg', `<div class="banner err">操作失败：${esc(err.message)}</div>`); }
+}
+async function toggleProfileTask(id, task, checked) {
+  const p = r892ProfileById(id); if (!p) return;
+  const tasks = { recognition: !!(p.tasks || {}).recognition, risk: !!(p.tasks || {}).risk, orchestrator: !!(p.tasks || {}).orchestrator };
+  tasks[task] = !!checked;
+  try {
+    const res = await r892Json('/api/profiles/' + encodeURIComponent(id) + '/tasks', 'PATCH', tasks);
+    await loadProfiles();
+    if (res.profile && res.profile.enabled === false) {
+      r892SetMsg('profilesMsg', '<div class="r892-warnbox">该模型已停用：至少勾选一项用途（识别 / 风险 / 统筹调度AI）。</div>');
+    } else { r892SetMsg('profilesMsg', `<div class="r892-infobox">用途已更新：${esc((res.profile && res.profile.selected_tasks || []).map(t => R892_TASK_LABELS[t] || t).join('、') || '—')}</div>`); }
+  } catch (err) {
+    r892SetMsg('profilesMsg', `<div class="banner err">更新用途失败：${esc(err.message)}</div>`);
+    await loadProfiles();
+  }
+}
+function onProfilesClick(e) {
+  const btn = e.target.closest('[data-prof-action]'); if (!btn) return;
+  const id = btn.dataset.profId, act = btn.dataset.profAction;
+  if (act === 'edit') openProfileForm(id);
+  else if (act === 'test') testProfileById(id);
+  else if (act === 'delete') deleteProfileById(id);
+  else if (act === 'toggle') toggleProfileEnabled(id);
+  else if (act === 'activate') setDefaultProfile(id);
+}
+function onProfilesChange(e) {
+  const cb = e.target.closest('input[data-prof-task]'); if (!cb) return;
+  toggleProfileTask(cb.dataset.profId, cb.dataset.profTask, cb.checked);
+}
+
+/* ---------------- 偏好 / 准确率估算 / 花费 ---------------- */
+async function loadPreferences() {
+  if (!state.live) return;
+  try {
+    const data = await api('/api/preferences');
+    r892.prefs = data.prefs || {};
+    fillPreferences(r892.prefs);
+    if ((data.warnings || []).length) r892SetMsg('prefMsg', `<span class="r892-badge warn">${data.warnings.map(esc).join('；')}</span>`);
+  } catch (err) { $('prefMsg').textContent = '读取偏好失败：' + err.message; }
+  loadAccuracyEstimate(false);
+}
+function fillPreferences(p) {
+  $('prefHumanReview').checked = p.human_review_enabled !== false;
+  $('prefHighRiskImmediate').checked = p.high_risk_immediate === true;
+  $('prefDebounce').value = p.alert_debounce_frames ?? 2;
+  $('prefWorkers').value = p.workers_default ?? 8;
+  $('prefMaxCost').value = p.max_cost_usd_per_execution ?? 0.5;
+  $('prefRetention').value = p.retention_days ?? 1;
+  $('prefAccuracyOptin').checked = p.accuracy_optin === true;
+}
+function r892ReadPrefs() {
+  return {
+    human_review_enabled: $('prefHumanReview').checked,
+    high_risk_immediate: $('prefHighRiskImmediate').checked,
+    alert_debounce_frames: Number($('prefDebounce').value),
+    workers_default: Number($('prefWorkers').value),
+    max_cost_usd_per_execution: Number($('prefMaxCost').value),
+    retention_days: Number($('prefRetention').value),
+    accuracy_optin: $('prefAccuracyOptin').checked,
+  };
+}
+async function savePreferences() {
+  $('prefMsg').textContent = '保存中…';
+  try {
+    const data = await r892Json('/api/preferences', 'POST', { patch: r892ReadPrefs() });
+    r892.prefs = data.prefs || {};
+    fillPreferences(r892.prefs);
+    r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
+    loadAccuracyEstimate(false);
+    loadCostSummary();
+  } catch (err) {
+    r892SetMsg('prefMsg', `<span class="r892-badge err">保存失败：${esc(err.message)}</span>`);
+  }
+}
+async function resetPreferences() {
+  if (!confirm('恢复为出厂默认偏好（accuracy_optin 也会关闭，并清掉本机估算结果）？')) return;
+  try {
+    const data = await r892Json('/api/preferences/reset', 'POST', {});
+    r892.prefs = data.prefs || {};
+    fillPreferences(r892.prefs);
+    r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
+    loadAccuracyEstimate(false);
+    loadCostSummary();
+  } catch (err) { r892SetMsg('prefMsg', `<span class="r892-badge err">恢复失败：${esc(err.message)}</span>`); }
+}
+async function loadAccuracyEstimate(refresh) {
+  if (!state.live) return;
+  try {
+    const data = await api('/api/accuracy/estimate' + (refresh ? '?refresh=1' : ''));
+    renderAccuracy(data);
+  } catch (err) { $('accuracyBody').innerHTML = `<span class="r892-badge warn">估算不可用：${esc(err.message)}</span>`; }
+}
+function renderAccuracy(data) {
+  const body = $('accuracyBody');
+  if (!data || data.optin !== true || data.status === 'not_enabled') {
+    body.innerHTML = '<span class="hint">未开启：勾选上面的「用我的复核反馈在本机估算…」并保存后，才会在本机读取你的复核记录计算；不上传。</span>';
+    return;
+  }
+  if (data.status === 'no_reviewed_data' || Number(data.n_reviewed || 0) === 0) {
+    body.innerHTML = '<div class="r892-infobox">已开启，但还没有人工复核记录（n=0），暂时无法估算；不会显示 0% / 100%。</div>';
+    return;
+  }
+  const ci = (data.ci || {}).auto_precision || {};
+  const ciC = (data.ci || {}).correction_rate || {};
+  const pct = v => (v === null || v === undefined || !Number.isFinite(Number(v))) ? '—' : (Number(v) * 100).toFixed(1) + '%';
+  const rows = (data.per_type || []).map(t => `<tr><td>${esc(RISK_LABELS[t.risk_type] || t.risk_type)}</td><td>${t.n_reviewed}</td><td>${pct(t.auto_precision)}</td><td>${pct(t.correction_rate)}</td><td>${esc(t.sample_warning || '')}</td></tr>`).join('');
+  body.innerHTML = `<div class="hint">n=${data.n_reviewed} · 生成于 ${esc(data.generated_at || '—')}${data.sample_warning ? ' · ' + esc(data.sample_warning) : ''}</div>
+    <div class="r892-kv"><dt>精确率（复核确认）</dt><dd>${pct(data.auto_precision)}（95% CI ${pct(ci.low)}–${pct(ci.high)}）</dd>
+    <dt>纠正率（驳回+改类型）</dt><dd>${pct(data.correction_rate)}（95% CI ${pct(ciC.low)}–${pct(ciC.high)}）</dd></div>
+    ${rows ? `<div class="table-wrap"><table class="r892-table"><thead><tr><th>风险类型</th><th>n</th><th>精确率</th><th>纠正率</th><th>提示</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    <p class="hint" style="margin-top:4px;">${esc(data.note || '本地估算、非独立验收')}</p>
+    <p class="hint">漏报不可估计：${esc((data.missed_detections || {}).reason || '没有模型未报告风险的数据')}</p>`;
+}
+async function loadCostSummary() {
+  if (!state.live) return;
+  try {
+    const data = await api('/api/cost/summary');
+    r892.cost = data;
+    renderCostPill(data);
+  } catch (err) { /* 花费只是提示，失败不打断页面 */ }
+}
+function renderCostPill(data) {
+  const ex = data.execution || {}, all = data.all || {};
+  const pill = $('costPill'); if (!pill) return;
+  let txt = `本次 est. ${r892Usd(ex.est_cost_usd)} · 累计 est. ${r892Usd(all.est_cost_usd)}`;
+  if (Number(ex.unknown_cost_calls) > 0) txt += ` · 未知 ${ex.unknown_cost_calls} 次`;
+  pill.title = '估算花费（est.），不是账单；本次=本次服务会话最近一次评测计量，累计来自本机台账 cost_ledger_r885.jsonl。' + (data.note || '');
+  if (Number(ex.unknown_cost_calls) > 0) pill.title += ` 本次有 ${Number(ex.unknown_cost_calls)} 次调用费用未知。`;
+  const shown = window.matchMedia('(max-width:640px)').matches
+    ? `本次 ${r892UsdShort(ex.est_cost_usd)}`
+    : txt;
+  const textEl = $('costPillText');
+  if (textEl) textEl.textContent = shown; else pill.textContent = shown;
+}
+
+/* ---------------- 模型评测 ---------------- */
+async function initBenchmark() {
+  if (!state.live) { $('benchMsg').textContent = '离线演示：连不上本机服务。'; return; }
+  if (!r892.bench.loaded) await loadBenchDatasets();
+  updateBenchPlan();
+  syncBenchStart();
+}
+async function loadBenchDatasets() {
+  try {
+    const data = await api('/api/benchmark/datasets');
+    r892.bench.datasets = data.datasets || [];
+    r892.bench.modelOptions = data.model_options || {};
+    r892.bench.modelsLoaded = true;
+    r892.bench.loaded = true;
+    const sel = $('benchDataset'); const cur = sel.value;
+    sel.innerHTML = (r892.bench.datasets || []).map(d => `<option value="${esc(d.id)}">${esc(d.name)}（${esc(d.metric_label || d.metric || '')}）</option>`).join('');
+    if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    onBenchDatasetChange(true);
+  } catch (err) { $('benchMsg').textContent = '读取评测基准失败：' + err.message; }
+}
+function benchModelOptions() {
+  const ds = $('benchDataset') ? ($('benchDataset').value || 'bbox56') : 'bbox56';
+  return ((r892.bench.modelOptions || {})[ds]) || [];
+}
+function benchSelectedModel() {
+  const el = $('benchModel'); if (!el) return null;
+  return benchModelOptions().find(o => String(o.value ?? '') === String(el.value || '')) || null;
+}
+function renderBenchModels() {
+  const sel = $('benchModel'); if (!sel) return;
+  const opts = benchModelOptions();
+  const want = sel.value || '';
+  sel.innerHTML = opts.map(o => {
+    const val = String(o.value || '');
+    const off = o.selectable === false;
+    return `<option value="${esc(val)}"${off ? ' disabled' : ''}>${esc(o.label || val || '当前生效模型（模型设置）')}</option>`;
+  }).join('');
+  if (opts.some(o => String(o.value || '') === want && o.selectable !== false)) sel.value = want;
+  else {
+    // 换了基准后原档案用途不匹配：优先落到第一个可用的模型档案，其次才是当前模型（无 Key 时仅 mock）。
+    const first = opts.find(o => o.profile_id && o.selectable !== false) || opts.find(o => o.selectable !== false);
+    sel.value = first ? String(first.value || '') : '';
+  }
+  renderBenchModelHint();
+}
+function renderBenchModelHint() {
+  const box = $('benchModelHint'); if (!box) return;
+  const o = benchSelectedModel();
+  if (!o) {
+    box.textContent = '正在读取评测模型选项…（来自 /api/benchmark/datasets 的 model_options）';
+    return;
+  }
+  const taskTxt = Object.keys(o.tasks || {}).filter(k => (o.tasks || {})[k]).map(k => R892_TASK_LABELS[k] || k).join('、') || '—';
+  const srcTxt = o.source === 'current_settings' ? '模型设置（当前生效模型）' : `模型档案 ${esc(o.profile_id || '')}`;
+  const usable = o.usable !== false && o.task_match !== false;
+  const stateTxt = usable
+    ? '<span class="r892-badge on">可用</span>'
+    : `<span class="r892-badge err">不可用：${esc(o.disabled_reason || o.hint || '')}</span>${o.selectable !== false ? ' <span class="r892-badge warn">仅 mock 自检可跑</span>' : ''}`;
+  box.innerHTML = `<b>已选</b>：${esc(o.name || o.label || '')} · <b>模型</b> ${esc(o.model || '—')} · <b>用途</b> ${esc(taskTxt)} · <b>来源</b> ${srcTxt} · ${stateTxt}<br><span class="hint">${esc(o.hint || '')} 评测按所选档案的 base_url / model / key 真跑；用途校验：bbox56 → 识别 recognition，risk71 → 风险分析 risk。不可用项置灰并写明原因。</span>`;
+}
+function onBenchModelChange() {
+  renderBenchModelHint();
+  updateBenchPlan();
+  syncBenchStart();
+}
+function onBenchDatasetChange(keepN) {
+  const ds = (r892.bench.datasets || []).find(d => d.id === $('benchDataset').value);
+  if (ds) {
+    const sel = $('benchN'); const cur = sel.value;
+    sel.innerHTML = (ds.n_options || [8, 16, 32, 56]).map(n => `<option value="${n}">${n} 张</option>`).join('');
+    if (keepN && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    else if ([...sel.options].some(o => o.value === '16')) sel.value = '16';
+  }
+  renderBenchModels();
+  updateBenchPlan();
+  syncBenchStart();
+}
+let r892PlanSeq = 0;
+async function updateBenchPlan() {
+  if (!r892.bench.loaded) return;
+  const dataset = $('benchDataset').value;
+  const profileId = $('benchModel') ? $('benchModel').value : '';
+  const n = Number($('benchN').value || 16);
+  let w = Number($('benchWorkers').value || 8);
+  if (!Number.isFinite(w)) w = 8;
+  w = Math.max(1, Math.min(Math.round(w), 16));
+  $('benchWorkers').value = w;
+  const seq = ++r892PlanSeq;
+  try {
+    const qs = `dataset=${encodeURIComponent(dataset)}&n=${n}&workers=${w}` + (profileId ? `&profile_id=${encodeURIComponent(profileId)}` : '');
+    const data = await api(`/api/benchmark/plan?${qs}`);
+    if (seq !== r892PlanSeq) return;
+    r892.bench.plan = data;
+    const c = data.cost || {}, t = data.time || {}, tok = data.tokens || {};
+    const costTxt = c.price_known
+      ? `约 ${r892Usd(c.usd_low)}–${r892Usd(c.usd_high)}（中位 ${r892Usd(c.usd_mid)}；${esc(c.basis || '')}）`
+      : `价格未知 → 只报 token：约 ${(tok.total_range || []).join('–') || '—'} tokens（${esc(c.basis || '')}）`;
+    const taskTxt = data.task === 'recognition' ? '识别 recognition' : '风险分析 risk';
+    const modelTxt = data.profile_id
+      ? `档案「${esc(data.profile_name || data.profile_id)}」 · ${esc(data.model || '—')}（用途 ${taskTxt}；按该档案的 base_url / model / key 真跑）`
+      : `当前生效模型 · ${esc(data.model || '—')}（模型设置）`;
+    $('benchEstimate').innerHTML = `<b>预计费用</b>（est.）：${costTxt}<br><b>预计耗时</b>：约 ${esc((t.wall_human_range || []).join('–') || '—')}（${w} workers；最坏 ${esc(t.worst_case_human || '—')}）<br><b>评测模型</b>：${modelTxt}${data.model_configured ? '' : ' <span class="r892-badge warn">当前未配置 API Key</span>'} · <b>n</b>=${n} · 实际以 provider 账单为准。`;
+  } catch (err) { if (seq === r892PlanSeq) $('benchEstimate').textContent = '费用估算失败：' + err.message; }
+}
+function syncBenchStart() {
+  const running = !!(r892.bench.job && r892.bench.job.status === 'running');
+  const okConfirm = $('benchConfirm').checked || $('benchMock').checked;
+  const mockOn = $('benchMock').checked;
+  const selOpt = benchSelectedModel();
+  const selOk = !r892.bench.modelsLoaded || !!(selOpt && selOpt.selectable !== false);
+  const usableOk = mockOn || !selOpt || selOpt.usable !== false;
+  $('benchStart').disabled = !state.live || running || !okConfirm || !selOk || !usableOk;
+  $('benchStart').textContent = running ? '评测中…' : '开始评测';
+}
+async function startBenchmark() {
+  if (r892.bench.job && r892.bench.job.status === 'running') return;
+  const dataset = $('benchDataset').value;
+  const profileId = $('benchModel') ? ($('benchModel').value || '') : '';
+  const n = Number($('benchN').value || 16);
+  let w = Number($('benchWorkers').value || 8);
+  if (!Number.isFinite(w)) w = 8;
+  w = Math.max(1, Math.min(Math.round(w), 16)); $('benchWorkers').value = w;
+  const mock = $('benchMock').checked;
+  if (!mock && !$('benchConfirm').checked) { $('benchMsg').textContent = '请先勾选确认：评测会消耗 token / 费用。'; return; }
+  clearInterval(r892.bench.timer); r892.bench.timer = null;
+  $('benchResult').innerHTML = '';
+  $('benchProgress').innerHTML = '<div class="r892-infobox">正在提交评测任务…</div>';
+  $('benchMsg').textContent = '';
+  $('benchStart').disabled = true;
+  try {
+    const body = { dataset, n, workers: w, confirm: true, mock };
+    if (profileId) body.profile_id = profileId;
+    const data = await r892Json('/api/benchmark/run', 'POST', body);
+    r892.bench.job = { job_id: data.job_id, status: 'running', done: 0, total: n, dataset, n, workers: w, model: data.model, mock: !!data.mock, profile_id: data.profile_id || '', profile_name: data.profile_name || '' };
+    const profTxt = data.profile_id ? ` · 档案 ${esc(data.profile_name || data.profile_id)}` : '';
+    $('benchProgress').innerHTML = `<div class="r892-infobox">评测运行中：${esc(data.dataset)} · n=${n} · ${w} workers · 模型 ${esc(data.model || '—')}${profTxt}${data.mock ? '（mock 自检）' : ''}<div class="r892-progress"><i style="width:0%"></i></div><span id="benchProgressText">已跑 0 / ${n}…</span></div>`;
+    syncBenchStart();
+    r892.bench.timer = setInterval(pollBenchJob, 1000);
+    pollBenchJob();
+  } catch (err) {
+    $('benchProgress').innerHTML = '';
+    $('benchMsg').innerHTML = `<span class="r892-badge err">${esc(err.message)}</span>`;
+    syncBenchStart();
+  }
+}
+async function pollBenchJob() {
+  const j = r892.bench.job; if (!j) return;
+  try {
+    const data = await api('/api/benchmark/jobs/' + encodeURIComponent(j.job_id));
+    const job = data.job || {};
+    if (r892.bench.pollErrors) { r892.bench.pollErrors = 0; $('benchMsg').textContent = ''; }
+    const done = Number(job.done || 0), total = Number(job.total || j.n || 1);
+    const bar = document.querySelector('#benchProgress .r892-progress>i');
+    if (bar) bar.style.width = Math.round(100 * done / Math.max(1, total)) + '%';
+    const pt = $('benchProgressText'); if (pt) pt.textContent = `已跑 ${done} / ${total}…${job.status === 'done' ? '（完成）' : ''}`;
+    if (job.status === 'done') {
+      clearInterval(r892.bench.timer); r892.bench.timer = null;
+      r892.bench.job = job;
+      renderBenchResult(job.result || {}, job);
+      syncBenchStart();
+      loadCostSummary();
+    } else if (job.status === 'error') {
+      clearInterval(r892.bench.timer); r892.bench.timer = null;
+      r892.bench.job = job;
+      $('benchProgress').innerHTML = '';
+      $('benchMsg').innerHTML = `<span class="r892-badge err">${esc(job.error || '评测失败')}</span>`;
+      syncBenchStart();
+    }
+  } catch (err) {
+    if (err && err.status === 404) {
+      // 任务确实已不在服务端：才清掉句柄、允许重新发起。
+      clearInterval(r892.bench.timer); r892.bench.timer = null;
+      r892.bench.job = null;
+      syncBenchStart();
+      $('benchMsg').innerHTML = `<span class="r892-badge err">${esc(err.message)}</span>`;
+    } else {
+      // 瞬时轮询失败：任务仍在后台跑，保留句柄和开始按钮的禁用态，继续按原节奏重试。
+      r892.bench.pollErrors = Number(r892.bench.pollErrors || 0) + 1;
+      $('benchMsg').innerHTML = `<span class="r892-badge warn">读取评测进度失败（第 ${r892.bench.pollErrors} 次）：${esc(err.message)}。任务可能仍在后台运行，正在自动重试…</span>`;
+    }
+  }
+}
+function renderBenchResult(result, job) {
+  const ds = (r892.bench.datasets || []).find(d => d.id === job.dataset) || {};
+  const acc = result.accuracy || {}, lat = result.latency || {}, lag = result.alert_lag_seconds || {};
+  const c = (result.cost_estimate || {}).cost || {}, conc = result.concurrency || {};
+  const model = result.model || job.model || '—';
+  const n = result.n_images ?? result.n ?? job.n;
+  const w = result.workers_used ?? job.workers;
+  const costTxt = c.price_known === false ? '未知（只报 token）' : `${r892Usd(c.usd_low)}–${r892Usd(c.usd_high)}（est.，中位 ${r892Usd(c.usd_mid)}）`;
+  const lagP50 = (lag.p50_s === null || lag.p50_s === undefined) ? '—' : r892Num(lag.p50_s, 1) + ' 秒';
+  const lagP95 = (lag.p95_s === null || lag.p95_s === undefined) ? '—' : r892Num(lag.p95_s, 1) + ' 秒';
+  let metricRows = '';
+  if (job.dataset === 'bbox56') {
+    metricRows = `<dt>容器 AP50</dt><dd><b>${r892Pct(acc.ap50, 1)}</b>（TP ${acc.tp ?? '—'} / GT ${acc.gt ?? '—'}；preds ${acc.preds ?? '—'}）</dd>
+      <dt>解析成功率</dt><dd>${r892Pct(acc.parse_rate, 1)} · 失败请求 ${acc.failed_requests ?? '—'} · 平均框/图 ${acc.avg_preds_per_image ?? '—'}</dd>`;
+  } else {
+    metricRows = `<dt>保守漏报率</dt><dd><b>${r892Pct(acc.miss_rate_conservative, 1)}</b>（${acc.misses_conservative ?? '—'} / ${acc.positives_total ?? '—'} 阳性）</dd>
+      <dt>阴性自动 FP</dt><dd>${acc.auto_false_positive_samples ?? '—'} / ${acc.negatives_total ?? '—'}（${r892Pct(acc.fp_rate, 1)}）</dd>
+      <dt>严格 auto 漏报率</dt><dd>${r892Pct(acc.miss_rate_auto_only, 1)} · gap 守卫 ${acc.gap_type_guard_ok ? '通过' : '未通过/未知'}</dd>`;
+  }
+  const perType = job.dataset === 'risk71' && Array.isArray(result.per_type) ? result.per_type : [];
+  const perTypeHtml = perType.length
+    ? `<div class="table-wrap"><table class="r892-table"><thead><tr><th>风险类型</th><th>n</th><th>保守漏报率</th><th>提示</th></tr></thead><tbody>${perType.map(t => `<tr><td>${esc(RISK_LABELS[t.risk_type] || t.risk_type)}</td><td>${t.n ?? t.total ?? '—'}</td><td>${r892Pct((t.miss_rate_conservative ?? t.miss_rate), 1)}</td><td>${esc(t.sample_warning || t.note || '')}</td></tr>`).join('')}</tbody></table></div>`
+    : '';
+  const warnings = [];
+  const profId = result.profile_id || job.profile_id || '';
+  const profName = result.profile_name || job.profile_name || '';
+  if (result.mock_selfcheck || job.mock) warnings.push('mock 自检（未调用真实模型）：以下数字只验证流程，不代表任何模型能力。');
+  if ((result.mock_selfcheck || job.mock) && profId) warnings.push(`mock 自检已收到所选档案「${profName || profId}」（profile_id=${profId}）：只做用途/可用性校验与传参记录，未按该档案真实调用。`);
+  if (job.dataset === 'bbox56') warnings.push('bbox56 用的是旧 GT 439（AI 预标）；GT v2 852 框口径的 .3984 见「识别准确率（参考）」。非 gold、非验收。');
+  else warnings.push('risk71 = AI 共识 + 用户裁决标签，非独立人工双标、非 gold、非验收；holdout 禁止训练/调参。');
+  if (Number(lat.failed_requests || acc.failed_requests || 0) > 0) warnings.push(`有 ${lat.failed_requests ?? acc.failed_requests} 次请求失败/解析失败；延迟只统计成功请求。`);
+  const rf = (job.result_path || '').split(/[\\/]/).pop();
+  $('benchResult').innerHTML = `<div class="r892-card" style="margin:0;background:var(--gray-soft);">
+    <h3>评测结果 <span class="r892-badge">${esc(ds.name || job.dataset)}</span> <span class="r892-badge">${esc(model)}</span>${profId ? ` <span class="r892-badge">档案 ${esc(profName || profId)}</span>` : ''}</h3>
+    ${warnings.map(x => `<div class="r892-warnbox">${esc(x)}</div>`).join('')}
+    <div class="r892-split">
+      <div><dl class="r892-kv">${metricRows}
+        <dt>平均 / p50 / p95 延迟</dt><dd>${r892Num(lat.mean_s, 2)} / ${r892Num(lat.p50_s, 2)} / ${r892Num(lat.p95_s, 2)} 秒（n=${lat.n ?? '—'}）</dd>
+        <dt>建议并发（1 FPS）</dt><dd><b>${result.recommended_workers ?? conc.recommended_workers ?? '—'} workers</b>${conc.capped_by_max_workers ? '（触到上限 16，仍可能达不到 1 FPS）' : ''} · 1FPS 最少 ${result.min_workers_for_1fps ?? conc.min_workers_for_1fps ?? '—'}</dd>
+        <dt>预警滞后（p50 / p95）</dt><dd><b>${lagP50} / ${lagP95}</b>${lag.saturated ? ' · <span class="r892-badge warn">当前 workers 不够，会持续排队</span>' : ''}</dd>
+        <dt>费用 est.</dt><dd>${costTxt}${result.mock_selfcheck ? '（mock，不计费）' : ''}</dd>
+      </dl></div>
+      <div><dl class="r892-kv">
+        <dt>n / workers / 墙钟</dt><dd>${n} · ${w} · ${r892Num(result.wall_s ?? result.wall_s_total, 1)} 秒</dd>
+        <dt>tokens</dt><dd>${result.tokens && result.tokens.total_tokens ? Number(result.tokens.total_tokens).toLocaleString() : '客户端未回传 usage（按估算 token 记账）'}</dd>
+        <dt>评测模型 / 来源</dt><dd>${esc(model)}${profId ? ` · 档案「${esc(profName || profId)}」(${esc(profId)})` : ''} · ${esc(job.source || result.source || 'current_settings')} · 用途 ${esc(result.task || job.task || '')}</dd>
+        <dt>结果文件</dt><dd class="r892-mono">${esc(rf || '—')}</dd>
+      </dl></div>
+    </div>
+    ${perTypeHtml}
+    <p class="hint">${esc((result.limits || []).slice(0, 2).join(' '))}</p>
+  </div>`;
+}
+
+/* ---------------- 视频 1FPS 分析 ---------------- */
+function isVideoFile(f) { return !!f && /\.(mp4|mov|avi|mkv|webm)$/i.test(String(f.name || '')); }
+function r892EvidenceFor(ev, frames) {
+  const out = [], seen = {};
+  (frames || []).forEach(f => {
+    const i = Number(f.index);
+    if (i < Number(ev.start_index) || i > Number(ev.end_index)) return;
+    if (!(f.risk_types || []).includes(ev.type)) return;
+    const text = String(f.evidence || '').trim();
+    if (text && !seen[text]) { seen[text] = 1; out.push(text); }
+  });
+  return out;
+}
+function r892TimelineHtml(timeline, frames) {
+  if (!(timeline || []).length) return '<p class="r892-empty">没有形成风险事件（未识别到风险 ≠ 安全；1 FPS 采样可能漏掉瞬时事件）。</p>';
+  return `<div class="table-wrap"><table class="r892-table"><thead><tr><th>时间（秒）</th><th>风险类型</th><th>帧数</th><th>最大置信</th><th>证据</th></tr></thead><tbody>${(timeline || []).map(ev => {
+    const evs = r892EvidenceFor(ev, frames).slice(0, 2).map(esc).join('；') || '—';
+    return `<tr><td>${r892Num(ev.start_t, 1)}–${r892Num(ev.end_t, 1)} s</td><td>${esc(RISK_LABELS[ev.type] || ev.type)}</td><td>${ev.count ?? '—'}</td><td>${r892Num(ev.max_conf, 2)}</td><td>${evs}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function r892FramesHtml(frames) {
+  if (!(frames || []).length) return '';
+  return `<details><summary>逐帧记录（${frames.length} 帧，点开看证据与缩略图）</summary>
+    <div class="r892-thumbs">${(frames || []).map(f => f.frame_url ? `<a href="${esc(f.frame_url)}" target="_blank" rel="noopener" title="t=${r892Num(f.t, 1)}s"><img loading="lazy" src="${esc(f.frame_url)}" alt="t=${r892Num(f.t, 1)}s" /></a>` : '').join('')}</div>
+    <div class="table-wrap"><table class="r892-table"><thead><tr><th>t（秒）</th><th>状态</th><th>风险</th><th>证据</th></tr></thead><tbody>${(frames || []).map(f => `<tr><td>${r892Num(f.t, 1)}</td><td>${esc(f.error ? ('失败：' + f.error) : (f.status || '—'))}${f.simulated ? ' <span class="r892-badge warn">模拟</span>' : ''}</td><td>${(f.risk_types || []).length ? (f.risk_types || []).map(t => esc(RISK_LABELS[t] || t)).join('、') : '—'}</td><td>${esc(f.evidence || '—')}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+async function runVideoAnalysis() {
+  const btn = $('runBtn');
+  beginAnalysis();
+  btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.innerHTML = '<span class="spin"></span> 1FPS 分析中…';
+  selectTab($('tab-result'));
+  $('resultBanner').innerHTML = '<div class="banner info" role="status">正在按 1 FPS 采样并逐帧分析视频；帧数多时可能要几分钟，请勿重复提交。</div>';
+  renderVideoProgress({ status: 'uploading', progress: { processed: 0, total: 0, fps: 0, lag_s: 0, elapsed_s: 0 } });
+  const fd = new FormData();
+  fd.append('file', state.file);
+  fd.append('fps', '1');
+  fd.append('workers', String((r892.prefs && r892.prefs.workers_default) || 8));
+  fd.append('max_frames', '120');
+  fd.append('mock', state.real ? 'false' : 'true');
+  try {
+    const data = await api('/api/video/analyze', { method: 'POST', body: fd });
+    r892.videoJob = data.job_id;
+    clearInterval(r892.videoTimer);
+    r892.videoTimer = setInterval(pollVideoJob, 1000);
+    await pollVideoJob();
+  } catch (err) {
+    $('videoBox').hidden = false;
+    $('videoBox').innerHTML = `<div class="banner err" role="alert">视频分析失败：${esc(err.message)}</div>`;
+    setStatus('分析失败', 'failed');
+    lockInput(false); btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = idleRun; $('results').classList.remove('busy');
+  }
+}
+function renderVideoProgress(job) {
+  const box = $('videoBox'); box.hidden = false;
+  const p = job.progress || {};
+  const pr = Number(p.processed || 0), tot = Number(p.total || 0);
+  const pct = tot > 0 ? Math.round(100 * pr / tot) : 0;
+  box.innerHTML = `<b>1FPS 视频分析进行中…</b>${job.status === 'uploading' ? '（上传中）' : ''}
+    <div class="r892-progress"><i style="width:${pct}%"></i></div>
+    <div class="hint">已处理 <b>${pr}</b> / ${tot || '—'} 帧 · 吞吐 ${r892Num(p.fps, 2)} FPS · 落后实时 ${r892Num(p.lag_s, 1)} 秒 · 已用 ${r892Num(p.elapsed_s, 1)} 秒</div>
+    <p class="hint">lag_s = max(0, 已耗时 − 已处理帧 / 1FPS)，按 1× 实时折算的落后秒数（估算，不是 SLA）。</p>`;
+}
+function videoJobFailed(message) {
+  clearInterval(r892.videoTimer); r892.videoTimer = null;
+  r892.videoJob = null;
+  $('videoBox').hidden = false;
+  $('videoBox').innerHTML = `<div class="banner err" role="alert">视频分析失败：${esc(message)}</div>`;
+  setStatus('分析失败', 'failed');
+  lockInput(false); const btn = $('runBtn'); btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = idleRun; $('results').classList.remove('busy');
+}
+async function pollVideoJob() {
+  const jid = r892.videoJob; if (!jid) return null;
+  try {
+    const data = await api('/api/video/jobs/' + encodeURIComponent(jid));
+    const job = data.job || {};
+    if (job.status === 'done') {
+      clearInterval(r892.videoTimer); r892.videoTimer = null;
+      r892.videoJob = null;
+      renderVideoResult(job);
+      selectTab($('tab-result')); focusResult();
+      lockInput(false); const btn = $('runBtn'); btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = idleRun; $('results').classList.remove('busy');
+      return job;
+    }
+    if (job.status === 'error') {
+      videoJobFailed(job.error || '视频分析失败');
+      return null;
+    }
+    renderVideoProgress(job);
+  } catch (err) {
+    if (err && err.status === 404) {
+      // 任务确实已不在服务端：才结束本地等待。
+      videoJobFailed(err.message);
+    } else {
+      // 瞬时轮询失败：保留 job/timer 与输入锁定，继续自动重试，不把分析误报成失败。
+      $('videoBox').hidden = false;
+      $('videoBox').innerHTML = `<div class="banner warn" role="status">读取视频分析进度失败：${esc(err.message)}。分析可能仍在后台运行，正在自动重试…</div>`;
+    }
+  }
+  return null;
+}
+function renderVideoThinking(res) {
+  const box = $('thinkingBox'); if (!box) return;
+  const meta = res.meta || {}, sm = res.summary || {}, llm = res.llm || {};
+  box.hidden = false;
+  box.innerHTML = `<section class="r892-card"><h3>模型思考 / 判定过程（视频 · 1 FPS）</h3>
+    <dl class="r892-kv"><dt>本次模型</dt><dd>${esc(llm.model || '—')} · mode ${esc(llm.mode || '—')} · 调用 ${llm.calls ?? '—'} 次</dd>
+    <dt>采样</dt><dd>${r892Num(meta.duration_s, 1)} 秒视频 → ${meta.sampled_frames ?? '—'} 帧 @ ${r892Num(meta.sample_fps, 1)} FPS；覆盖 ${r892Num(meta.sample_coverage_fps, 2)} 帧/秒（1 FPS = 每一秒都被分析过，不等于不漏）</dd>
+    <dt>吞吐 / 失败</dt><dd>${r892Num(meta.measured_fps, 2)} FPS（含抽帧）；失败 ${sm.frames_failed ?? 0} 帧；失败帧会强制断开时间线（不把没看清的秒拼成持续风险）</dd>
+    <dt>类型计数</dt><dd>${Object.keys(sm.risk_type_frame_counts || {}).length ? Object.entries(sm.risk_type_frame_counts || {}).map(([k, v]) => esc(RISK_LABELS[k] || k) + ' ' + v + ' 帧').join(' · ') : '—'} ${Object.keys(sm.gap_type_frame_counts || {}).length ? ' · gap 观察：' + Object.entries(sm.gap_type_frame_counts || {}).map(([k, v]) => esc(k) + ' ' + v).join('、') : ''}</dd>
+    <dt>边界</dt><dd>逐帧结论来自视觉模型 JSON；1 FPS 采样、无标注 GT、非准确率、非验收。模拟帧（simulated）不可作为结论。</dd></dl>
+    ${llm.fallback_reason ? `<div class="r892-warnbox">模型回落：${esc(llm.fallback_reason)}</div>` : ''}
+  </section>`;
+}
+function renderVideoResult(job) {
+  const res = job.result || {}, meta = res.meta || {}, sm = res.summary || {}, tl = res.timeline || [], frames = res.frames || [];
+  const box = $('videoBox'); box.hidden = false;
+  const simulated = !!(meta.simulated || res.mock_selfcheck);
+  const riskFrames = frames.filter(f => (f.risk_types || []).length).length;
+  const types = Object.keys(sm.risk_type_frame_counts || {});
+  $('waiting').hidden = true;
+  $('resultHeadline').textContent = tl.length ? `视频分析完成：${frames.length} 帧，发现 ${tl.length} 个风险事件（${types.length} 类）` : `视频分析完成：${frames.length} 帧，未形成风险事件`;
+  $('resultAdvice').textContent = '时间线是 1 FPS 采样粒度，0.5 秒级瞬时事件可能落在两帧之间；未识别到风险不代表安全。请人工复核原始视频。';
+  $('resultFlags').innerHTML = `<span class="r892-badge ${simulated ? 'warn' : 'on'}">${simulated ? '演示/模拟帧' : '1FPS 真分析'}</span><span class="r892-badge">帧 ${sm.frames_ok ?? '—'}/${sm.frames_total ?? '—'} 成功</span><span class="r892-badge">事件 ${tl.length}</span><span class="r892-badge ${sm.meets_1fps ? 'on' : 'warn'}">吞吐 ${r892Num(meta.measured_fps, 2)} FPS ${sm.meets_1fps ? '（≥1 达标）' : '（<1，未达标）'}</span>`;
+  $('resultSummary').hidden = false;
+  $('resultSummary').className = 'result-summary' + (tl.length ? ' attention' : '');
+  $('mRisk').textContent = tl.length; $('mCalls').textContent = '—';
+  $('mMs').textContent = meta.wall_s !== null && meta.wall_s !== undefined ? r892Num(meta.wall_s, 1) + ' s' : '—';
+  const s = res.llm || {};
+  box.innerHTML = `${simulated ? `<div class="r892-warnbox"><b>演示/模拟模式：</b>${meta.simulated ? '未配置 API Key，逐帧结果是模拟的，不是真实识别。' : '本次为 mock 自检，不是真实识别。'}不能当作安全结论。</div>` : ''}
+    <h3>视频分析结果 <span class="r892-badge">${esc(job.file_name || res.file_name || '')}</span></h3>
+    <dl class="r892-kv">
+      <dt>视频</dt><dd>${r892Num(meta.duration_s, 1)} 秒 · ${esc(meta.resolution || '—')} · 采样 ${r892Num(meta.sample_fps, 1)} FPS · 分析 ${frames.length} 帧${meta.truncated ? '（已截断，仅前 ' + frames.length + ' 帧）' : ''}</dd>
+      <dt>吞吐 / 实时性</dt><dd>measured_fps <b>${r892Num(meta.measured_fps, 2)}</b> · 采样覆盖 ${r892Num(meta.sample_coverage_fps, 2)} 帧/秒 · ${sm.meets_1fps ? '≥1 FPS 达标' : '<1 FPS 未达标'} · 墙钟 ${r892Num(meta.wall_s, 1)} 秒（含抽帧）</dd>
+      <dt>模型</dt><dd>${esc(s.model || '—')} · mode ${esc(s.mode || '—')}${s.base_url ? ' · ' + esc(r892Host(s.base_url)) : ''}</dd>
+      <dt>风险帧 / 事件</dt><dd>${riskFrames} 帧有风险 · ${tl.length} 个事件 · 失败 ${sm.frames_failed ?? 0} 帧</dd>
+    </dl>
+    <h4>时间线（时间 · 风险 · 证据）</h4>
+    ${r892TimelineHtml(tl, frames)}
+    ${r892FramesHtml(frames)}
+    <p class="hint">边界：1 FPS 采样粒度、无标注 GT、非准确率、非验收；事件 = 同类型连续采样帧合并，中间断一帧就拆开。演示/模拟帧不可作为结论。</p>`;
+  renderVideoThinking(res);
+  $('traces').innerHTML = frames.length ? frames.map(f => `<div class="trace"><div class="dot"></div><div><b>t=${r892Num(f.t, 1)} s · 帧 #${f.index ?? '—'} · ${esc(f.error ? '失败' : (f.status || '—'))}</b><span>风险：${(f.risk_types || []).map(t => esc(RISK_LABELS[t] || t)).join('、') || '—'} · 置信 ${r892Num(f.confidence, 2)}</span><br/><span>证据：${esc(f.evidence || '—')}</span>${f.error ? `<div class="conflict attention">↳ ${esc(f.error)}</div>` : ''}</div></div>`).join('') : '<p class="empty">没有逐帧记录。</p>';
+  $('reportText').textContent = `# 视频分析（1 FPS）\n\n- 文件：${job.file_name || ''}\n- 时长：${meta.duration_s ?? '—'} s；采样 ${meta.sample_fps ?? '—'} FPS；帧数 ${frames.length}\n- 吞吐：${meta.measured_fps ?? '—'} FPS；达标 ≥1FPS：${sm.meets_1fps ? '是' : '否'}\n- 模拟：${simulated ? '是（不可作为结论）' : '否'}\n\n## 时间线\n${tl.map(e => `- ${r892Num(e.start_t, 1)}–${r892Num(e.end_t, 1)} s · ${RISK_LABELS[e.type] || e.type} · ${e.count} 帧 · max_conf ${e.max_conf}`).join('\n') || '（无风险事件）'}\n`;
+  $('resultLinks').hidden = false;
+  $('demoNotice').hidden = true;
+  for (const id of ['dlMd', 'dlJson', 'twinBtn', 'fbBtn', 'dlPdf']) $(id).disabled = true;
+  setStatus('已完成 · 视频 1FPS', 'done');
+}
+
+/* ---------------- 监控流 ---------------- */
+async function initStreamPage() {
+  if (!state.live) { $('streamMsg').textContent = '离线演示：连不上本机服务。'; return; }
+  if (r892.stream.loaded) return;
+  try {
+    const data = await api('/api/stream/templates');
+    r892.stream.templates = data.vendors || [];
+    r892.stream.loaded = true;
+    const sel = $('streamVendor');
+    const order = ['hikvision', 'dahua', 'uniview', 'tplink', 'generic', 'tiandy'];
+    const rows = (data.vendors || []).slice().sort((a, b) => order.indexOf(a.vendor) - order.indexOf(b.vendor));
+    sel.innerHTML = rows.map(v => `<option value="${esc(v.vendor)}">${esc(v.label)}</option>`).join('');
+  } catch (err) { $('streamMsg').textContent = '读取模板失败：' + err.message; }
+}
+function streamPayload() {
+  const url = $('streamUrl').value.trim();
+  if (url) return { url };
+  return { vendor: $('streamVendor').value, host: $('streamHost').value.trim(), user: $('streamUser').value, password: $('streamPass').value, channel: Number($('streamChannel').value || 1), stream: $('streamWhich').value, path: $('streamPath').value.trim() };
+}
+async function streamProbe() {
+  r892SetMsg('streamMsg', '<div class="r892-infobox">正在测试连接：打开流并读一帧…</div>');
+  try {
+    const data = await r892Json('/api/stream/probe', 'POST', streamPayload());
+    r892SetMsg('streamMsg', `<div class="r892-infobox"><b>连接成功</b> · ${esc(data.url || '')} · ${data.width}×${data.height} · ${r892Num(data.fps, 1)} fps · ${esc(data.codec || '—')} · ${r892Num(data.elapsed_ms, 0)} ms ${data.backend ? '· ' + esc(data.backend) : ''}${(data.notes || []).length ? '<br><span class="hint">' + data.notes.map(esc).join('；') + '</span>' : ''}</div>`);
+  } catch (err) {
+    r892SetMsg('streamMsg', `<div class="banner err"><b>连接失败</b>：${esc(err.message)}</div>`);
+  }
+}
+async function streamSnapshot() {
+  r892SetMsg('streamMsg', '<div class="r892-infobox">正在抓一帧…</div>');
+  try {
+    const data = await r892Json('/api/stream/snapshot', 'POST', streamPayload());
+    $('streamPreview').innerHTML = `<div class="r892-row"><img src="${esc(data.frame_url)}" alt="监控流抓帧预览" style="max-width:320px;max-height:220px;border-radius:8px;border:1px solid var(--line);" /><div class="hint">${data.width}×${data.height} · ${r892Num(data.elapsed_ms, 0)} ms · 打码地址：${esc(data.url || '')}</div></div>`;
+    r892SetMsg('streamMsg', '<span class="r892-badge on">抓帧成功</span>');
+  } catch (err) {
+    $('streamPreview').innerHTML = '';
+    r892SetMsg('streamMsg', `<div class="banner err"><b>抓帧失败</b>：${esc(err.message)}</div>`);
+  }
+}
+async function streamStart() {
+  clearInterval(r892.stream.timer); r892.stream.timer = null;
+  const max_frames = Number($('streamMaxFrames').value || 12);
+  r892SetMsg('streamMsg', '<div class="r892-infobox">正在采集：按 1 FPS 抓帧 → 逐帧分析…（采集阶段的进度在抓完后更新）</div>');
+  $('streamResult').innerHTML = '';
+  $('streamStartBtn').disabled = true; $('streamStopBtn').disabled = false;
+  try {
+    const data = await r892Json('/api/stream/start', 'POST', Object.assign(streamPayload(), { max_frames, mock: !state.real }));
+    r892.stream.job = { job_id: data.job_id, status: 'running' };
+    r892.stream.timer = setInterval(pollStreamJob, 1000);
+    await pollStreamJob();
+  } catch (err) {
+    r892SetMsg('streamMsg', `<div class="banner err"><b>启动失败</b>：${esc(err.message)}</div>`);
+    $('streamStartBtn').disabled = false; $('streamStopBtn').disabled = true;
+  }
+}
+async function streamStop() {
+  const j = r892.stream.job; if (!j || !j.job_id) return;
+  try {
+    await r892Json('/api/stream/jobs/' + encodeURIComponent(j.job_id) + '/stop', 'POST', {});
+    r892SetMsg('streamMsg', '<span class="r892-badge warn">已请求停止：当前帧分析完后停止（采集阶段需等采集结束）。</span>');
+  } catch (err) { r892SetMsg('streamMsg', `<div class="banner err">停止失败：${esc(err.message)}</div>`); }
+}
+function renderStreamJob(job) {
+  const p = job.progress || {};
+  const pr = Number(p.processed || 0), tot = Number(p.total || 0);
+  const pct = tot ? Math.round(100 * pr / tot) : 0;
+  $('streamProgress').innerHTML = `<div class="r892-infobox"><b>${job.status === 'running' ? (job.phase === 'capturing' ? '采集中…' : '分析中…') : (job.status === 'done' ? '采集分析完成' : (job.status === 'stopped' ? '已停止' : (job.status === 'error' ? '失败' : '—')))}</b> · 已处理 <b>${pr}</b> / ${tot || '—'} · 吞吐 ${r892Num(p.fps, 2)} FPS · 落后实时 ${r892Num(p.lag_s, 1)} 秒 · 已用 ${r892Num(p.elapsed_s, 1)} 秒<div class="r892-progress"><i style="width:${pct}%"></i></div><span class="hint">打码地址：${esc(job.masked_url || '')}</span></div>`;
+  const frames = job.frames || [], tl = job.timeline || [], sm = job.summary || {};
+  if (frames.length || tl.length || job.status === 'done') {
+    $('streamResult').innerHTML = `${(job.meta && job.meta.simulated) ? '<div class="r892-warnbox">演示/模拟帧：未配置 API Key（或 mock），结果不是真实识别。</div>' : ''}
+      <h4>时间线（时间 · 风险 · 证据）</h4>${r892TimelineHtml(tl, frames)}
+      <p class="hint">帧 ${sm.frames_ok ?? frames.length}/${sm.frames_total ?? frames.length} 成功 · ${tl.length} 个事件${sm.meets_1fps === false ? ' · 吞吐 <1 FPS（未达标）' : ''}</p>
+      ${r892FramesHtml(frames)}`;
+  } else { $('streamResult').innerHTML = ''; }
+}
+async function pollStreamJob() {
+  const j = r892.stream.job; if (!j) return;
+  try {
+    const data = await api('/api/stream/jobs/' + encodeURIComponent(j.job_id));
+    const job = data.job || {};
+    r892.stream.job = job;
+    renderStreamJob(job);
+    if (['done', 'error', 'stopped'].includes(job.status)) {
+      clearInterval(r892.stream.timer); r892.stream.timer = null;
+      $('streamStartBtn').disabled = false; $('streamStopBtn').disabled = true;
+      if (job.status === 'error') r892SetMsg('streamMsg', `<div class="banner err">${esc(job.error || '采集失败')}</div>`);
+      else r892SetMsg('streamMsg', '<span class="r892-badge on">采集结束：时间线已在下方</span>');
+    }
+  } catch (err) {
+    if (err && err.status === 404) {
+      // 任务确实已不在服务端：清句柄、允许重新开始。
+      clearInterval(r892.stream.timer); r892.stream.timer = null;
+      r892.stream.job = null;
+      $('streamStartBtn').disabled = false; $('streamStopBtn').disabled = true;
+      r892SetMsg('streamMsg', `<div class="banner err">${esc(err.message)}</div>`);
+    } else {
+      // 瞬时轮询失败：不动 job/timer，不禁用停止按钮，继续自动重试。
+      r892SetMsg('streamMsg', `<div class="banner warn" role="status">读取采集进度失败：${esc(err.message)}。任务可能仍在后台运行，正在自动重试…（可继续点「停止采集」）</div>`);
+    }
+  }
+}
+
+/* ---------------- 我的分析记录 + PDF ---------------- */
+async function loadAnalysisRecords() {
+  if (!state.live) { $('recordsList').innerHTML = '<p class="r892-empty">离线演示：连不上本机服务。</p>'; return; }
+  $('recordsMsg').textContent = '读取中…';
+  try {
+    const data = await api('/api/analysis_records?limit=50');
+    r892.records = data.records || [];
+    r892.recordsLoaded = true;
+    renderRecords();
+    $('recordsMsg').textContent = `共 ${data.count ?? r892.records.length} 条`;
+  } catch (err) {
+    $('recordsMsg').textContent = '';
+    $('recordsList').innerHTML = `<p class="r892-empty">读取分析记录失败：${esc(err.message)}</p>`;
+  }
+}
+function renderRecords() {
+  const list = $('recordsList');
+  if (!(r892.records || []).length) {
+    list.innerHTML = '<p class="r892-empty">还没有分析记录。回到「场景分析」跑一次分析，再回来刷新即可。</p>';
+    return;
+  }
+  list.innerHTML = r892.records.map(r => `<div class="r892-rec">
+    <div style="min-width:220px;flex:1;">
+      <div><b>${esc(r.title || r.sample_id || r.id)}</b> <span class="r892-badge">${esc(r.time || '—')}</span> ${r.high_risk ? `<span class="r892-badge err">高风险 ${r.high_risk}</span>` : ''} ${r.needs_human_review ? `<span class="r892-badge warn">待复核 ${r.needs_human_review}</span>` : ''} ${r.mode ? `<span class="r892-badge">${esc(r.mode)}</span>` : ''}</div>
+      <div class="hint">${esc(r.summary || '')}${r.top_risk_cn ? ' · 首要：' + esc(r.top_risk_cn) : ''}</div>
+      <div class="hint r892-mono">${esc(r.id || '')}</div>
+    </div>
+    <div class="r892-actions" style="margin:0;">
+      <button type="button" class="secondary" data-rec-open="${esc(r.id)}">打开</button>
+      <button type="button" class="ghost" data-rec-pdf="${esc(r.id)}">下载 PDF</button>
+    </div></div>`).join('');
+}
+async function openAnalysisRecord(id) {
+  $('recordsMsg').textContent = '正在打开…';
+  try {
+    const data = await api('/api/analysis_records/' + encodeURIComponent(id));
+    if (data.report && data.report.sample_id) {
+      openReport(data.report); selectTab($('tab-result')); focusResult();
+      // r896 UI4-17：focusResult 只在移动端滚动（且 selectTab 会把页面滚回顶部）；
+      // 桌面端从记录页打开后也要立刻看到结果摘要，并把键盘焦点交给结果标题。
+      const summary = $('resultSummary');
+      const target = summary && !summary.hidden ? summary : $('results');
+      if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start' });
+      const headline = $('resultHeadline');
+      if (headline && typeof headline.focus === 'function') headline.focus({ preventScroll: true });
+      $('recordsMsg').textContent = '';
+    } else throw new Error('报告内容为空');
+  } catch (err) { $('recordsMsg').textContent = '打开失败：' + err.message; }
+}
+function openRecordPdf(id) {
+  if (!id) return;
+  window.open('/api/report/' + encodeURIComponent(id) + '/pdf?record_id=' + encodeURIComponent(id), '_blank', 'noopener');
+}
+function downloadCurrentPdf() {
+  const rep = state.report || {};
+  const rid = rep.report_id || rep.sample_id || '';
+  if (!rid) { $('resultBanner').insertAdjacentHTML('beforeend', '<div class="banner warn">当前没有可导出的报告。</div>'); return; }
+  openRecordPdf(rid);
+}
+function onRecordsClick(e) {
+  const o = e.target.closest('[data-rec-open]');
+  if (o) { openAnalysisRecord(o.dataset.recOpen); return; }
+  const p = e.target.closest('[data-rec-pdf]');
+  if (p) openRecordPdf(p.dataset.recPdf);
+}
+
+/* ---------------- 模型思考 / 判定过程（来自 analyze 响应） ---------------- */
+function renderThinking(data) {
+  const box = $('thinkingBox'); if (!box) return;
+  const r = data.routing || {}, mp = data.mainpath || {}, judge = mp.judge || {}, gate = mp.human_review_gate || {};
+  const errors = Array.isArray(data.analysis_errors) ? data.analysis_errors.filter(Boolean) : [];
+  const findings = Array.isArray(data.findings) ? data.findings : [];
+  const d = data.decision || data.frame_decision || '';
+  let h = `<section class="r892-card"><div class="card-head"><h3>模型思考 / 判定过程</h3><span class="hint">这里是系统记录的判定依据（routing / 判官三态 / findings / analysis_errors），<b>不是模型的原始思维链</b>。</span></div>`;
+  h += `<h4>1. 本次用了哪个模型（routing）</h4><dl class="r892-kv">
+    <dt>路由摘要</dt><dd><b>${esc(routingBrief(r))}</b>${r.policy ? ' · 策略 ' + esc(r.policy) : ''}${r.configured_model ? ' · 配置模型 ' + esc(r.configured_model) : ''}</dd>
+    ${(r.candidate_order || []).length ? `<dt>候选顺序</dt><dd class="r892-mono">${esc((r.candidate_order || []).join(' → '))}</dd>` : ''}
+    <dt>降级 / 失败</dt><dd>${r.fallback_used ? '<span class="r892-badge warn">已降级</span> ' + (r.fallback ? '→ ' + esc(r.fallback) : '') : '未降级'}${Number(r.failed_calls) > 0 ? ` · <span class="r892-badge err">失败 ${r.failed_calls} 次</span>` : ''} · 尝试 ${r.attempts_total ?? '—'} 次 · 成功调用 ${r.calls ?? '—'} 次${r.ok === false ? ' · <span class="r892-badge err">本次未成功</span>' : ''}</dd>
+    ${r.reason ? `<dt>说明</dt><dd>${esc(r.reason)}</dd>` : ''}
+  </dl>`;
+  const calls = Array.isArray(r.call_log) ? r.call_log : [];
+  if (calls.length) {
+    h += `<div class="table-wrap"><table class="r892-table"><thead><tr><th>#</th><th>任务</th><th>选中</th><th>尝试</th><th>错误类型</th><th>降级</th><th>耗时</th></tr></thead><tbody>${calls.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.task || '—')}</td><td>${esc(c.chosen || '—')}</td><td>${esc((c.tried || []).join(' → ') || '—')}（${c.attempts ?? '—'}）</td><td>${esc((c.error_kinds || []).join(', ') || '—')}</td><td>${c.fallback_used ? '是' + (c.fallback ? ' → ' + esc(c.fallback) : '') : '否'}</td><td>${r892Num(c.latency_s, 2)} s</td></tr>`).join('')}</tbody></table></div>`;
+  } else if (r.mode !== 'mock' && !r.simulated) {
+    h += '<p class="hint">没有 call_log（单模型直连或未启用调度时可能为空）。</p>';
+  }
+  h += `<h4>2. 判官三态与理由</h4>`;
+  if (d) h += `<p><b>最终判定：</b><span class="r892-badge ${d === 'auto_candidate' ? 'on' : (d === 'no_candidate' ? '' : 'warn')}">${esc(r892DecisionLabel(d))}</span> ${r892ReasonChips(data.decision_reasons, '')}</p>`;
+  if (gate && gate.applied) h += `<div class="r892-warnbox">人工复核开关关闭：原判定 <b>${esc(r892DecisionLabel(gate.original_decision))}</b> → <b>${esc(r892DecisionLabel(gate.effective_decision))}</b>；不会自动升级为 auto_candidate、不入队、不告警（规则 ${esc(gate.rule || '—')}）。</div>`;
+  h += `<dl class="r892-kv"><dt>判官调用</dt><dd>${judge.called ? '已调用' : '未调用'} · ${esc(judge.mode || '—')} · claims ${judge.claims ?? 0}${judge.error ? ` · <span class="r892-badge err">判官出错：${esc(judge.error)}</span>` : ''}</dd>
+    <dt>判官结论</dt><dd>${esc(judge.decision || '—')}${(judge.reasons || []).length ? ' · ' + r892ReasonChips(judge.reasons, '') : ''}${judge.requires_human === true ? ' · <span class="r892-badge warn">要求人工</span>' : ''}</dd>
+    <dt>复核开关</dt><dd>${mp.human_review_enabled === false ? '<span class="r892-badge warn">关闭（record_only）</span>' : '开启'}${gate && gate.applied ? ' · gate 已生效' : ''}</dd></dl>`;
+  const pt = (judge.per_type && typeof judge.per_type === 'object') ? Object.entries(judge.per_type) : [];
+  if (pt.length) {
+    h += `<div class="table-wrap"><table class="r892-table"><thead><tr><th>风险类型</th><th>判官结论</th><th>理由</th></tr></thead><tbody>${pt.map(([k, v]) => `<tr><td>${esc(RISK_LABELS[k] || k)}</td><td>${esc((v && v.decision) || '—')}</td><td>${esc(((v && v.reasons) || []).join('、') || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  h += `<h4>3. 各风险类型的证据 / guard 判定</h4>`;
+  if (!findings.length) {
+    h += '<p class="r892-empty">本次没有风险条目（未识别到风险 ≠ 安全）。</p>';
+  } else {
+    h += findings.map(f => {
+      const fd = f.frame_decision || f.decision || '';
+      const guardOverridden = f.auto_decision_allowed === true && fd && fd !== 'auto_candidate';
+      return `<div class="r892-prof"><div class="r892-row"><b>${esc(RISK_LABELS[f.risk_type] || f.risk_type || '未知')}</b>
+        <span class="r892-badge">${esc(SEV_LABELS[f.severity] || f.severity || '—')}</span>
+        <span class="r892-badge ${fd === 'auto_candidate' ? 'on' : (fd === 'human_review_required' || fd === 'record_only' ? 'warn' : '')}">${esc(r892DecisionLabel(fd))}</span>
+        ${f.judge_decision ? `<span class="r892-badge">judge: ${esc(f.judge_decision)}</span>` : ''}${f.record_only ? '<span class="r892-badge warn">仅记录 record_only</span>' : ''}</div>
+        <dl class="r892-kv">
+          ${(f.judge_reasons || []).length ? `<dt>判官理由</dt><dd>${r892ReasonChips(f.judge_reasons, '')}</dd>` : ''}
+          ${(f.decision_reasons || []).length ? `<dt>决策理由</dt><dd>${r892ReasonChips(f.decision_reasons, '')}</dd>` : ''}
+          <dt>闸门前 guard（上游原始，仅供排查）</dt><dd>auto_decision_allowed <b>${f.auto_decision_allowed === true ? '是' : '否/未给'}</b> · needs_human_review ${f.needs_human_review ? '是' : '否'} · status ${esc(f.status || '—')}${f.coverage_status ? ' · coverage ' + esc(f.coverage_status) : ''}${f.coverage_gap ? ' · <span class="r892-badge warn">coverage_gap → 只能人审</span>' : ''}${guardOverridden ? ` · <span class="r892-badge warn">不生效：最终判决为「${esc(r892DecisionLabel(fd))}」</span>` : ''}</dd>
+          <dt>证据</dt><dd>${esc(f.evidence || '—')}</dd>
+          ${f.location ? `<dt>位置 / 置信</dt><dd>${esc(f.location)} · ${r892Num(f.confidence, 2)}</dd>` : ''}
+        </dl></div>`;
+    }).join('');
+  }
+  h += `<h4>4. 失败 / 降级信息</h4>`;
+  if (errors.length) {
+    h += `<div class="banner err" role="alert"><b>本次记录 ${errors.length} 个错误${data.analysis_failed ? '（分析未完成）' : ''}：</b><ul style="margin:6px 0 0;padding-left:18px;">${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+  } else {
+    h += `<p class="r892-empty">本次没有 analysis_errors（未记录到模型调用失败 / 超时 / 限流或内部错误）。${r.fallback_used ? '但发生了模型降级 → ' + esc(r.fallback || '') : ''}</p>`;
+  }
+  if (data.analysis_failed) h += '<div class="r892-warnbox">analysis_failed=true：本次不能当作「未发现风险」，已生成「分析失败」事件进人工复核队列。</div>';
+  h += '<p class="hint">说明：以上为系统记录的判定依据与证据，不是模型的原始思维链；自动候选（auto_candidate）也不是已确认结论，高风险一律人工复核。</p></section>';
+  box.innerHTML = h;
+  box.hidden = false;
+}
+
+function bindR892() {
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+  on('profilesAddToggle', 'click', () => { if (!$('profileFormWrap').hidden && !r892.profileEditing) { closeProfileForm(); } else { openProfileForm(null); } });
+  on('profilePreset', 'change', applyProfilePreset);
+  on('profileSaveTest', 'click', () => saveProfile(true));
+  on('profileSaveOnly', 'click', () => saveProfile(false));
+  on('profileCancel', 'click', closeProfileForm);
+  on('prefSave', 'click', savePreferences);
+  on('prefReset', 'click', resetPreferences);
+  on('accuracyRefresh', 'click', () => loadAccuracyEstimate(true));
+  on('benchDataset', 'change', () => onBenchDatasetChange(false));
+  on('benchModel', 'change', onBenchModelChange);
+  on('benchN', 'change', updateBenchPlan);
+  on('benchWorkers', 'change', updateBenchPlan);
+  on('benchConfirm', 'change', syncBenchStart);
+  on('benchMock', 'change', () => { updateBenchPlan(); syncBenchStart(); });
+  on('benchStart', 'click', startBenchmark);
+  on('streamProbeBtn', 'click', streamProbe);
+  on('streamSnapBtn', 'click', streamSnapshot);
+  on('streamStartBtn', 'click', streamStart);
+  on('streamStopBtn', 'click', streamStop);
+  on('recordsRefresh', 'click', loadAnalysisRecords);
+  on('dlPdf', 'click', downloadCurrentPdf);
+  const pb = $('profilesBox'); if (pb) { pb.addEventListener('click', onProfilesClick); pb.addEventListener('change', onProfilesChange); }
+  const rl = $('recordsList'); if (rl) rl.addEventListener('click', onRecordsClick);
 }
 
 /* ---------------- 渲染结果 ---------------- */
@@ -3695,23 +5669,89 @@ function reportReviewCount(data) {
   return findings.filter(f => !f.reviewer && !['rejected', 'resolved'].includes(f.status || 'pending')).length;
 }
 
+/* r884：主链决策 / 调度路由 / 分析失败 的展示辅助 */
+const DECISION_LABELS = {
+  auto_candidate: '自动候选（未确认）',
+  human_review_required: '需人工复核',
+  no_candidate: '无风险候选（不代表安全）',
+  record_only: '仅记录（人工复核已关闭）'
+};
+function decisionLabel(value) { return DECISION_LABELS[value] || value || '—'; }
+function routingBrief(routing) {
+  const r = routing || {};
+  if (r.mode === 'mock' || r.simulated) {
+    return r.unconfigured ? '演示模式（未配置 API Key，未调用真实模型）' : '演示模式（未调用真实模型）';
+  }
+  const parts = [];
+  parts.push('模型 ' + (r.model_used || r.configured_model || '—'));
+  if (r.policy) parts.push('策略 ' + r.policy);
+  if (Number.isFinite(Number(r.attempts_total))) parts.push('尝试 ' + Number(r.attempts_total) + ' 次');
+  if (r.fallback_used) parts.push('已降级' + (r.fallback ? ' → ' + r.fallback : ''));
+  else if (Number.isFinite(Number(r.calls))) parts.push(Number(r.calls) + ' 次调用');
+  if (Number(r.failed_calls) > 0) parts.push('失败 ' + Number(r.failed_calls) + ' 次');
+  return parts.join(' · ');
+}
+function analysisErrorsHtml(data) {
+  const errors = Array.isArray(data.analysis_errors) ? data.analysis_errors.filter(Boolean) : [];
+  if (!errors.length) return '';
+  if (data.analysis_failed || data.summary?.analysis_failed) {
+    const reviewOff = data.mainpath && data.mainpath.human_review_enabled === false;
+    return `<div class="banner err" role="alert"><b>分析未完成（${errors.length} 个错误）</b>：模型调用失败 / 超时 / 限流或内部错误，<b>本次不能当作“未发现风险”</b>。${reviewOff ? '已记录「分析失败」事件（人工复核已在偏好设置中关闭：仅记录，不入队）。' : '已生成「分析失败」事件进入人工复核队列。'}
+      <ul style="margin:6px 0 0;padding-left:18px;">${errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+      <p style="margin:6px 0 0;"><b>怎么办：</b>检查「模型设置」与网络后重试；或人工直接查看原图 / 视频。不要据此判定现场安全。</p></div>`;
+  }
+  return `<div class="banner warn" role="status"><b>本次记录 ${errors.length} 个错误：</b>${errors.map(e => esc(e)).join('；')}</div>`;
+}
+function mainpathNoteHtml(data) {
+  const d = data.decision || data.frame_decision;
+  if (!d || data.analysis_failed) return '';
+  if (data.mode === 'mock') return '';
+  const reason = Array.isArray(data.decision_reasons) && data.decision_reasons.length ? `（${data.decision_reasons.slice(0, 4).join('、')}）` : '';
+  const r = data.routing || {};
+  const mp = data.mainpath || {};
+  let html = '';
+  if (d === 'auto_candidate') {
+    html += `<div class="banner info" role="status"><b>主链判定：自动候选（未确认）</b>${esc(reason)}。自动候选不是已确认结论；${esc(routingBrief(r))}。</div>`;
+  } else if (d === 'human_review_required') {
+    html += `<div class="banner warn" role="status"><b>主链判定：需人工复核</b>${esc(reason)}。${esc(routingBrief(r))}。</div>`;
+  } else if (d === 'no_candidate') {
+    html += `<div class="banner info" role="status"><b>主链判定：无风险候选</b>${esc(reason)}。这不等于现场安全。${esc(routingBrief(r))}。</div>`;
+  } else if (d === 'record_only') {
+    html += `<div class="banner warn" role="status"><b>主链判定：仅记录（人工复核已关闭）</b>${esc(reason)}。human_review_required 被降为 record_only：不入队、不告警、不自动升级为 auto_candidate。${esc(routingBrief(r))}。</div>`;
+  }
+  if (mp.alert_candidate_after_debounce || mp.alert_triggered_this_frame) {
+    const a = mp.alert || {};
+    html += `<div class="banner warn" role="status"><b>告警候选（待人工确认）</b>：同一相机连续 ${esc(a.consecutive_auto_frames ?? '—')} 帧 auto_candidate（阈值 ${esc(a.required_frames ?? '—')} 帧）→ 已生成 shadow 告警候选 ${esc(a.alert_id || '')}。<b>不自动确认、不发送真实通知</b>。</div>`;
+  }
+  if (r.fallback_used || Number(r.failed_calls) > 0) {
+    html += `<div class="banner warn" role="status"><b>模型调度：已发生降级/失败</b> · ${esc(routingBrief(r))}${r.fallback ? ' → ' + esc(r.fallback) : ''}。</div>`;
+  }
+  return html;
+}
+
 function renderResultSummary(data) {
   const findings = data.findings || [];
-  const high = findings.filter(f => f.severity === 'high' && f.status !== 'rejected');
+  const failed = !!(data.analysis_failed || data.summary?.analysis_failed);
+  const high = findings.filter(f => f.severity === 'high' && f.status !== 'rejected' && f.risk_type !== 'analysis_failed');
   const reviewCount = reportReviewCount(data);
   const priority = high[0] || findings.find(f => f.needs_human_review || ['pending', 'uncertain'].includes(f.status)) || findings[0];
   const prefix = data.mode === 'mock' ? '演示：' : '';
   let headline;
-  if (!findings.length) headline = '未识别到明确风险';
+  if (failed) headline = '分析未完成：模型调用失败，不能当作“未发现风险”';
+  else if (!findings.length) headline = '未识别到明确风险';
   else if (high.length) headline = `发现 ${high.length} 项高风险，请优先处理`;
   else if (reviewCount) headline = `发现 ${findings.length} 项线索，${reviewCount} 项需要复核`;
   else headline = `发现 ${findings.length} 项安全线索`;
   $('resultHeadline').textContent = prefix + headline;
-  $('resultAdvice').textContent = !findings.length ? '这不代表现场安全，请继续按日常巡检要求确认。'
-    : priority?.recommendation || '请结合原始画面和现场情况人工核对。';
-  $('resultFlags').innerHTML = `<span class="badge ${high.length ? 'high' : 'low'}">高风险 ${high.length}</span>` +
-    `<span class="badge ${reviewCount ? 'pending' : 'confirmed'}" title="进入复核队列的线索数（无复核人且状态非已驳回/已处置），与值班总览同一口径">待复核 ${reviewCount}</span>`;
-  $('resultSummary').className = 'result-summary' + (high.length ? ' urgent' : reviewCount ? ' attention' : '');
+  $('resultAdvice').textContent = failed
+    ? '本次没有形成可靠的视觉结论。请检查「模型设置」与网络后重试，或人工直接查看原图 / 视频。'
+    : (!findings.length ? '这不代表现场安全，请继续按日常巡检要求确认。'
+      : priority?.recommendation || '请结合原始画面和现场情况人工核对。');
+  $('resultFlags').innerHTML = (failed ? '<span class="badge high">分析失败</span>' : '') +
+    `<span class="badge ${high.length ? 'high' : 'low'}">高风险 ${high.length}</span>` +
+    `<span class="badge ${reviewCount ? 'pending' : 'confirmed'}" title="进入复核队列的线索数（无复核人且状态非已驳回/已处置），与值班总览同一口径">待复核 ${reviewCount}</span>` +
+    (data.decision ? `<span class="badge ${data.decision === 'auto_candidate' ? 'medium' : 'pending'}" title="r884 主链三态（auto_candidate 不是已确认）">${esc(decisionLabel(data.decision))}</span>` : '');
+  $('resultSummary').className = 'result-summary' + ((failed || high.length) ? ' urgent' : reviewCount ? ' attention' : '');
   $('resultSummary').hidden = false;
   $('mCalls').textContent = reviewCount;
   $('resultTechnicalBody').innerHTML = `<dt>样本</dt><dd>${esc(data.sample_id || '—')}</dd>
@@ -3719,6 +5759,8 @@ function renderResultSummary(data) {
     <dt>策略版本</dt><dd>${esc(data.strategy_version || '—')}</dd>
     <dt>处理帧数</dt><dd>${esc(data.frame_count || 1)}</dd>
     <dt>模型调用</dt><dd>${esc(data.model_calls ?? '—')} 次</dd>
+    <dt>主链决策</dt><dd>${esc(decisionLabel(data.decision || '—'))}${Array.isArray(data.decision_reasons) && data.decision_reasons.length ? ' · ' + esc(data.decision_reasons.join('、')) : ''}</dd>
+    <dt>调度路由</dt><dd>${esc(routingBrief(data.routing))}${data.routing?.candidate_order?.length ? '；候选顺序：' + esc(data.routing.candidate_order.join(' → ')) : ''}</dd>
     <dt>生成时间</dt><dd>${esc(data.generated_at || '—')}</dd>`;
   $('resultTechnical').hidden = false;
 }
@@ -3728,16 +5770,25 @@ function renderReport(data) {
   $('mRisk').textContent = summary.total ?? (data.findings || []).length;
   $('mMs').textContent = data.duration_ms ?? '—';
   renderResultSummary(data);
+  $('videoBox').hidden = true; $('videoBox').replaceChildren();
 
   const banner = $('resultBanner');
   const conflictNote = summary.conflict_count
     ? `<div class="banner warn"><b>Agent 意见分歧 ${summary.conflict_count} 处</b>：风险分析 Agent 与证据复核 Agent 结论不一致，
         已按保守原则仲裁并记录，详见下方「Agent 意见冲突与仲裁」。</div>` : '';
+  const errorsHtml = analysisErrorsHtml(data);
+  const routeNote = mainpathNoteHtml(data);
+  const failed = !!(data.analysis_failed || data.summary?.analysis_failed);
   if (data.mode === 'mock') {
-    banner.innerHTML = `<div class="banner warn" role="status">${data.strategy_version==='offline'?'当前显示固定样例':'当前按文件名模拟分析'}，<b>不能用于现场安全判断。</b></div>` + conflictNote;
+    const unconfigured = data.llm_unconfigured || data.routing?.unconfigured;
+    banner.innerHTML = `<div class="banner warn" role="status">${unconfigured ? '未配置 API Key：本次按<b>演示模式</b>运行，结果是模拟的，<b>不是真实识别</b>，不能用于现场安全判断。' : (data.strategy_version==='offline'?'当前显示固定样例':'当前按文件名模拟分析') + '，<b>不能用于现场安全判断。</b>'}</div>`
+      + conflictNote + errorsHtml;
+  } else if (failed) {
+    banner.innerHTML = `<div class="banner warn" role="status">本次分析未能形成可靠的视觉结论：<b>分析未完成</b>。请先处理下方错误并重试；<b>不要当作「未发现风险」</b>。</div>`
+      + conflictNote + errorsHtml;
   } else {
     banner.innerHTML = `<div class="banner info" role="status">分析已完成，处理 ${data.frame_count || 1} 帧。<b>结果仍需人工复核。</b></div>`
-      + conflictNote;
+      + conflictNote + errorsHtml + routeNote;
   }
 
   const findings = data.findings || [];
@@ -3807,6 +5858,7 @@ function renderReport(data) {
   ).join('') || '<option value="">无风险条目可纠正</option>';
 
   $('reportText').textContent = buildMarkdown(data);
+  renderThinking(data);
   finishReport(data);
 }
 
@@ -3865,13 +5917,23 @@ function renderRisk(f, i) {
   const sevCls = ['high', 'medium', 'low'].includes(sev) ? sev : 'uncertain';
   const stCls = ['confirmed', 'uncertain', 'rejected', 'simulated'].includes(st) ? st : 'uncertain';
   const shelfAudit = f.fastpath === 'shelf_visible_region' && f.label_check_complete === false && f.needs_human_review === true;
+  // r877：先用中文人话说清「是什么 + 怎么改」，技术字段（置信度 / 规则案例 / 证据账本）留给专家模式。
+  const ux = uxRisk(f.risk_type);
+  const isAnalysisFailed = f.risk_type === 'analysis_failed' || f.analysis_failed === true;
+  const uxName = ux && ux.name ? ux.name : (RISK_LABELS[f.risk_type] || f.risk_type);
+  const uxFixes = ux && Array.isArray(ux.fixes) ? ux.fixes.slice(0, 4) : [];
+  const confidenceText = f.confidence != null && Number.isFinite(+f.confidence) ? Math.round(+f.confidence*100)+'%' : '—';
   return `<div class="risk">
-    <h3>${i + 1}. ${esc(RISK_LABELS[f.risk_type] || f.risk_type)}
+    <h3>${i + 1}. ${esc(uxName)}
       <span class="badge ${sevCls}">${esc(SEV_LABELS[sev] || sev)}</span>
       <span class="badge ${stCls}">${esc(STATUS_LABELS[st] || st)}</span>
+      ${isAnalysisFailed ? '<span class="badge high">分析失败事件</span>' : ''}
       ${f.needs_human_review ? '<span class="badge high">优先复核</span>' : ''}</h3>
+    ${isAnalysisFailed ? '<p class="ux-what"><b>这是什么：</b>模型调用失败 / 超时 / 限流或内部错误，本次没有形成视觉结论。<b>它不是“未发现风险”。</b>该事件已进入人工复核队列。</p>' : ''}
+    ${ux ? `<p class="ux-what"><b>是什么：</b>${esc(ux.one_liner)}</p>` : ''}
+    ${uxFixes.length ? `<div class="ux-fixes"><b>整改建议 · ${esc(ux.review_level || '先整改再复核')}</b><ol>${uxFixes.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
     <dl>
-      <dt>系统把握</dt><dd>${f.confidence != null && Number.isFinite(+f.confidence) ? Math.round(+f.confidence*100)+'%' : '—'}</dd>
+      <dt class="expert-only">系统把握</dt><dd class="expert-only">${confidenceText}${ux && ux.report_level ? ' · 上报：' + esc(ux.report_level) : ''}</dd>
       <dt>位置</dt><dd>${esc(f.location)}${f.time_range && f.time_range !== 'unknown' ? ' · ' + esc(f.time_range) : ''}</dd>
       ${f.temporal_note ? `<dt>时间维度</dt><dd>${esc(f.temporal_note)}</dd>` : ''}
       <dt>证据</dt><dd>${esc(f.evidence)}</dd>
@@ -3891,7 +5953,7 @@ function renderRisk(f, i) {
         <dt>证据限制 evidence_caveat</dt><dd>${esc(f.evidence_caveat || '—')}</dd>
       </dl>
     </details>` : ''}
-    <details><summary>规则与案例依据</summary><dl>
+    <details class="expert-only"><summary>规则与案例依据</summary><dl>
       <dt>规则</dt><dd>${esc((f.rule_ids || []).join('、') || '无')}</dd>
       <dt>案例</dt><dd>${esc((f.case_ids || []).join('、') || '无')}</dd>
       ${st==='simulated' && f.uncertainty ? `<dt>模拟说明</dt><dd>${esc(f.uncertainty)}</dd>` : ''}

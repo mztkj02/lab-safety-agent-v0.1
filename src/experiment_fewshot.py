@@ -523,6 +523,17 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     meta = payload["meta"]
     lines: List[str] = []
     add = lines.append
+    total_records = int(meta.get("total_records") or 0)
+    normal_records = 0
+    for _result in payload.get("results", []):
+        for _mode in MODES:
+            _block = _result["modes"].get(_mode)
+            if _block and _block.get("rows"):
+                normal_records = sum(1 for r in _block["rows"]
+                                     if r.get("gold") == "normal")
+                break
+        if normal_records:
+            break
 
     add("# 经验注入方式对照实验：经验包 vs 少样本示例")
     add("")
@@ -534,16 +545,18 @@ def render_markdown(payload: Dict[str, Any]) -> str:
         f"C 少样本（{meta['fewshot_chars']} 字符，{meta['fewshot_count']} 条）/ D 混合")
     add(f"- 并发 {meta['concurrency']}，温度 {meta['temperature']}，总耗时 {meta['elapsed_seconds']}s")
     add("")
-    add("指标：**acc** 总体正确率；**macro-F1** 六类平均（acc 会被 25/43 的 normal 掩盖）；"
+    add(f"指标：**acc** 总体正确率；**macro-F1** {len(meta.get('labels') or [])} 类平均"
+        f"（acc 会被 {normal_records}/{total_records} 的 normal 掩盖）；"
         "**fpr** 正常画面被误报成风险的比例；**miss_rate** 真风险被漏成 normal 的比例。")
     add("")
-    add(f"> 噪声尺子：测试集 {N_TOTAL} 张里 normal 占 {N_NORMAL} 张，"
-        f"**1 张图误报 = fpr 变动 {1 / N_NORMAL:.3f}，1 张图判错 = acc 变动 "
-        f"{1 / N_TOTAL:.3f}**。差值小于这个量级的，不能当结论。")
-    add("")
+    if total_records and normal_records:
+        add(f"> 噪声尺子：测试集 {total_records} 张里 normal 占 {normal_records} 张，"
+            f"**1 张图误报 = fpr 变动 {1 / normal_records:.3f}，1 张图判错 = acc 变动 "
+            f"{1 / total_records:.3f}**。差值小于这个量级的，不能当结论。")
+        add("")
 
     # ---- 总表
-    add("## 1. 四种方式指标对比")
+    add("## 1. 各方式指标对比")
     add("")
     add("| 模型 | 方式 | acc | acc(严格) | macro-F1 | fpr | miss_rate | 平均耗时 | 失败 |")
     add("|---|---|---|---|---|---|---|---|---|")
@@ -617,8 +630,8 @@ def render_markdown(payload: Dict[str, Any]) -> str:
             f"{row['prompt_tokens']} | {row['image_tokens']} | {row['completion_tokens']} | "
             f"{row['reasoning_tokens']} |")
     add("")
-    add("`prompt_tokens` 是两次模型 × 43 张的实测均值；`图像` 是其中图片占的 token，"
-        "四个方式一样，属于固定成本，比较注入方式时应扣掉看文本部分。")
+    add(f"`prompt_tokens` 是 {len(payload['results'])} 个模型 × {total_records} 张的实测均值；"
+        "`图像` 是其中图片占的 token，各方式一样，属于固定成本，比较注入方式时应扣掉看文本部分。")
     add("")
 
     add("### 3.1 性价比")
@@ -678,7 +691,7 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     add("## 5. 逐图判定结果（方便复查）")
     add("")
     add("完整逐条记录（含预测 evidence、usage、耗时）见 `fewshot_raw.json`。"
-        "下表只列**在四种方式之间判读不一致**的图。")
+        "下表只列**在已跑方式之间判读不一致**的图。")
     add("")
     for result in payload["results"]:
         modes_present = [m for m in MODES if m in result["modes"]]
@@ -695,7 +708,7 @@ def render_markdown(payload: Dict[str, Any]) -> str:
         add(f"### {result['model']}（{len(flips)} 张不一致）")
         add("")
         if not flips:
-            add("四种方式判读完全一致。")
+            add(f"{len(modes_present)} 种方式判读完全一致。")
             add("")
             continue
         add("| 样本 | 真实 | " + " | ".join(MODE_LABEL[m] for m in modes_present) + " |")
@@ -767,7 +780,7 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     if len(ablations) > 1:
         add("## 8.5 few-shot 选例策略消融")
         add("")
-        add("同一批 43 张图、只换示例集合，看结果对选例有多敏感。"
+        add(f"同一批 {total_records} 张图、只换示例集合，看结果对选例有多敏感。"
             "**这一节是判断 C 组成绩可信度的关键**：如果换一组示例成绩就大幅波动，"
             "那 S1 的优势就只是「挑到了好例子」，而不是「少样本这个方法好」。")
         add("")
@@ -784,17 +797,25 @@ def render_markdown(payload: Dict[str, Any]) -> str:
                 cell = ab["models"].get(model)
                 if not cell:
                     continue
-                zs, fs = cell["zero_shot"], cell["few_shot"]
-                add(f"| {ab['set']} | {model} | {_fmt(zs['accuracy'])} | "
-                    f"{_fmt(fs['accuracy'])} | {cell['delta_acc']:+.3f} | "
-                    f"{_fmt(fs['fpr'])} | {_fmt(fs['miss_rate'])} |")
+                zs_cell, fs_cell = cell["zero_shot"], cell["few_shot"]
+                add(f"| {ab['set']} | {model} | {_fmt(zs_cell['accuracy'])} | "
+                    f"{_fmt(fs_cell['accuracy'])} | {cell['delta_acc']:+.3f} | "
+                    f"{_fmt(fs_cell['fpr'])} | {_fmt(fs_cell['miss_rate'])} |")
         add("")
         add("> 读法：**同模型不同集合之间的差距，就是这个方法的方差**。"
             "若它比 Δacc 本身还大，说明选例比方法更重要。")
         add("")
-        add("注意表里 **A 零样本 acc 在三个批次之间自己就在变**（GLM 出现 0.814 / 0.837 / 0.861）。"
-            "同一份提示词、温度 0，重跑一次就漂 1~2 张图。所以每个批次的 Δacc "
-            "必须跟自己批次的零样本比（表里就是这么算的），不能拿 S2 的 C 去减 S1 的 A。"
+        zs_by_model: Dict[str, List[str]] = {}
+        for ab in ablations:
+            for model, cell in ab["models"].items():
+                zs_by_model.setdefault(model, []).append(
+                    f"{cell['zero_shot']['accuracy']:.3f}")
+        drift_text = "；".join(f"{m} {' / '.join(vals)}"
+                              for m, vals in zs_by_model.items())
+        add(f"注意表里 **A 零样本 acc 在 {len(ablations)} 个批次之间自己就在变**"
+            f"（{drift_text}）。同一份提示词、温度 0，重跑一次也可能漂 1~2 张图。"
+            "所以每个批次的 Δacc 必须跟自己批次的零样本比（表里就是这么算的），"
+            "不能拿其它集合/批次的 C 去减本批次的 A。"
             "这也意味着：**上面这些 Δacc 里有一部分是漂移，不是选例的功劳**。")
         add("")
 
@@ -802,35 +823,61 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     add("")
     add("### 9.1 结论")
     add("")
-    add("- **对 Qwen3.8-27B，少样本（C）是本实验里唯一四项指标同时最优的方式**："
-        "acc 0.930 / F1 0.943 / fpr 0.120 / miss 0.000，且比经验包（B）高 4.6 个点。"
-        "经验包对它完全无效（B − A = 0.000，逐张判定几乎不变）。")
-    add("- **对 GLM-5.3-Flash，经验包（B）仍然最好**（acc 0.907 / F1 0.928 / miss 0），"
-        "少样本（C）只有 0.861，且重新引入了 1 条漏报。")
-    add("- 因此**没有一种方式对两个模型都最优**——这本身就是结论："
-        "注入方式的最优解依赖模型，不能当成模型无关的固定配方。")
-    add("- **token 性价比**：少样本块 1149 字符 / 实测文本 prompt 约 1269 token，"
-        "只有经验包（3699 字符 / 2793 token）的 **45%**，却在 Qwen 上拿到了更好的效果。")
+    for result in payload["results"]:
+        present = [m for m in MODES if m in result["modes"]]
+        if not present:
+            continue
+        best = max(present, key=lambda m: (
+            result["modes"][m]["metrics"]["accuracy"],
+            result["modes"][m]["metrics"]["macro_f1"],
+        ))
+        m = result["modes"][best]["metrics"]
+        add(f"- **{result['model']}**：本次 acc 最高的是 {MODE_LABEL[best]}"
+            f"（acc {m['accuracy']:.3f} / macro-F1 {m['macro_f1']:.3f} / "
+            f"fpr {m['fpr']:.3f} / miss {m['miss_rate']:.3f}）。")
+    for result in payload["results"]:
+        comp = payload.get("comparisons", {}).get(result["model"], {}).get(
+            "few_shot_vs_with_exp")
+        if comp:
+            ci = comp["accuracy"]
+            add(f"- {result['model']} 的 C−B Δacc = {ci[0]:+.3f}，"
+                f"95% CI [{ci[1]:+.3f}, {ci[2]:+.3f}]，判读：{comp['verdict']}。")
+    add("")
+    add("> 以上由本次 payload 现算；不同批次或不同 --limit 的数字不可混比。")
     add("")
     add("### 9.2 局限")
     add("")
     add("- **只传文本、不传示例图**：这是最硬的限制。示例里 `gold.evidence` 是人工写的"
         "画面描述，模型学到的是「这段文字描述→这个标签」的映射，而推理时要面对的是"
         "**像素**。中间的模态鸿沟靠模型自己脑补，等于假设它的图像理解与人工描述一致。"
-        "C 组在 `eval_test_zs_002`（护目镜带子正确跨越头部）和 `eval_test_zs_023`"
-        "（近视镜≠护目镜）上的失误很可能就源于此——这两类边界靠文字很难讲清"
-        "「带子在头后」和「镜片形状」的视觉差别。若网关支持多图输入，"
-        "把示例图一起传进去是应当优先尝试的改进。")
-    add("- **样本量小**：43 张测试图、25 张 normal，1 张图就能让 acc 动 0.023、"
-        "fpr 动 0.040。所有 CI 都很宽（多数跨 0），本报告只能给出方向性判断，"
-        "不足以支撑「显著优于」的强结论。")
-    add("- **温度 0 仍有漂移**：见第 8 节，A/B 重跑与基线有 1~3 张不一致，"
-        "与要检测的效应同量级。")
-    add("- **Qwen 的图像 token 未计入**：网关对 Qwen 返回的 `multimodal_tokens` 为 0，"
-        "它的 prompt_tokens 里实际含图但无法拆出。因此第 3 节「其中图像」"
-        "只有 GLM 的数字可信，跨模型比较文本 token 时 Qwen 的绝对值偏低。")
-    add("- **few-shot 选例只有一套主集合 + 两套消融**，选例策略本身是个超参数，"
-        "没有做穷举；6 条示例的效果不能外推到「少样本一定好」。")
+        "若网关支持多图输入，把示例图一起传进去是应当优先尝试的改进。")
+    if total_records and normal_records:
+        add(f"- **样本量小**：{total_records} 张测试图、{normal_records} 张 normal，"
+            f"1 张图就能让 acc 动 {1 / total_records:.3f}、fpr 动 "
+            f"{1 / normal_records:.3f}。所有 CI 都很宽（多数跨 0），本报告只能给出"
+            "方向性判断，不足以支撑「显著优于」的强结论。")
+    if payload.get("reproducibility"):
+        drifts = [item["n"] - item["agree"] for item in payload["reproducibility"]]
+        add(f"- **温度 0 仍有漂移**：见第 8 节，A/B 重跑与基线的判读不一致为 "
+            f"{min(drifts)}~{max(drifts)} 张（共 {len(drifts)} 组对比），"
+            "与要检测的效应同量级。")
+    zero_img_models: List[str] = []
+    for result in payload["results"]:
+        for mode in MODES:
+            block = result["modes"].get(mode)
+            if not block:
+                continue
+            usage = block.get("usage_avg") or {}
+            if usage.get("prompt_tokens", 0) > 0 and usage.get("image_tokens", 0) == 0:
+                zero_img_models.append(result["model"])
+                break
+    if zero_img_models:
+        names = "、".join(dict.fromkeys(zero_img_models))
+        add(f"- **{names} 的图像 token 未计入**：网关返回的 `multimodal_tokens` 为 0，"
+            "它的 prompt_tokens 里实际含图但无法拆出。因此第 3 节「其中图像」"
+            "只有返回了图像 token 的模型可信，跨模型比较文本 token 时这些模型的绝对值偏低。")
+    add(f"- **few-shot 选例只有 {len(FEWSHOT_SETS)} 套候选（本次用 {fs['set']}）**，"
+        "选例策略本身是个超参数，没有做穷举；示例的效果不能外推到「少样本一定好」。")
     add("- **单轮 user 消息**：为兼容视觉模型，system 与 user 被拼成一条消息，"
         "经验包/示例与任务说明在同一个语境里，可能削弱「这是背景知识」的边界感。")
     add("")

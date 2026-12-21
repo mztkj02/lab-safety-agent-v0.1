@@ -60,14 +60,15 @@ def test_ai_overview_returns_structured_transparency_snapshot(ai_project):
     assert list(sections) == ["data", "vlm-bbox", "yolo", "vlm-risk", "throughput", "evidence"]
 
     blob = json.dumps(data, ensure_ascii=False)
-    # 数据量、两套 VLM 口径、三档 YOLO、风险回放数字都必须在总览里可见。
+    # r892 数字刷新：GT v2 .3984 / 含 Kimi pilot15 .8451 / 单模型横评 / glm 风险 38.7%·80% /
+    # r833 in_stream 1.000·w32 1.041 / r835 1.207 次/s / 视频 r876 1.042·1.247 / 完成度 62%。
     for expected in (
-        "335 图 / 3100 框", "15 图 / 94 框", "56 图 / 439 容器框",
-        "82.44%", "69.23%", "95.65%", "0.3366",
+        "335 图 / 3100 框", "15 图 / 94 框", "56 图 · 旧 GT 439 框 → GT v2 852 框",
+        ".8451", ".3984", ".4044", ".3049", ".1628", ".2360", ".0117", "0.0000",
         "0.2199", "0.5210", "0.5665",
-        "38.7%", "45%", "12 / 29 / 30", "9 个 gold 阳性",
-        "71 / 71", "measured_fps=null",
-        "0.232 请求/s", "2.440 FPS", "0.203/s", "尚未验收",
+        "38.7%", "80.0%", "6.45%", "12.9%", "9.68%",
+        "71 / 71", "1.207 次/s", "1.042", "1.247", "1.000 FPS", "0.817", "0.605 FPS",
+        "尚未验收", "62%",
     ):
         assert expected in blob, f"AI 总览缺少关键口径：{expected}"
 
@@ -167,9 +168,10 @@ def test_ai_overview_is_no_store_and_stable_across_calls(ai_project):
 def test_gui_has_first_screen_vision_guide_and_ai_transparency_dialogs():
     html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
 
-    # 首屏：引导卡在值班总览之前、分析素材之前，打开页面即可看到。
+    # r896 UX-02：AI 接入长引导降级到结果之后（仍可访问）；浮层里的状态/指引按钮仍须存在。
     card_at = html.index('id="aiVisionGuide"')
-    assert card_at < html.index('id="dutyCockpit"') < html.index('class="card source"')
+    assert html.index('class="card source"') < card_at
+    assert html.index('id="dutyCockpit"') < html.index('class="card source"')
     for element_id in (
         "aiVisionGuide", "aiVisionStatus", "openAiGuide", "openAiOverview",
         "aiGuide", "aiGuideStatus", "aiGuideGoSettings", "aiGuideOverview",
@@ -190,11 +192,13 @@ def test_gui_has_first_screen_vision_guide_and_ai_transparency_dialogs():
     assert "不接外接模型、只靠内置 YOLO 容易出错" in html
     assert "自训 YOLO11n" in html and "AP50 仅约 0.22" in html
 
-    # 探索性数字必须带边界标签；pilot15 与 56 张独立确认不能混为一谈。
-    assert "探索性 / pilot15 / 非验收" in html
-    assert "56 张独立确认 0.3366（未站住）" in html
-    assert "现成 COCO YOLO 集成 0.5665" in html
-    assert "容器 AP50 69.2%" in html and "热源 95.7%" in html and "mAP50 82.4%" in html
+    # 探索性数字必须带边界标签；r892 起首屏 / 接入指引改为最新口径（不再印旧数 0.3366 / 82.4%）。
+    assert "探索性 / 非验收" in html
+    assert "56 张 GT v2 852 框 0.3984" in html
+    assert "统一 prompt 单模型 Kimi 0.4044" in html
+    assert "84.51%" in html and "0.3049" in html and "0.1628" in html
+    for stale in ("56 张独立确认 0.3366", "mAP50 82.4%", "容器 AP50 69.2%"):
+        assert stale not in html, f"首屏 / 接入指引仍印旧数：{stale}"
 
     # 接入指引：provider / Key 填哪里 / 怎么检测已配置。
     for phrase in (
@@ -216,8 +220,8 @@ def test_gui_has_first_screen_vision_guide_and_ai_transparency_dialogs():
     ):
         assert handler in html, f"缺少前端接线：{handler}"
 
-    # 没有新增侧栏 tab（既有导航是 8 个分组 tab + 模型设置，共 9 个），总览用对话框呈现。
-    assert html.count('role="tab"') == 9
+    # r892 第二波新增 模型评测 / 监控流 / 分析记录 3 个侧栏 tab（共 12 个）；总览仍用对话框呈现。
+    assert html.count('role="tab"') == 12
 
     # 两个新对话框都有关闭按钮、可访问名称与可滚动内容；移动端宽度不得溢出。
     assert 'dialog id="aiGuide" class="ai-dialog" aria-labelledby="aiGuideTitleDlg"' in html

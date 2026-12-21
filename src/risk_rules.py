@@ -396,17 +396,28 @@ def _alias_hit(text: Any, alias: Any) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])", text) is not None
 
 
+_NEGATED_FLAME_RE = re.compile(
+    r"(?:无|没有|没|未见|未发现|不含|并非|不是)\s*(?:明显|可见|任何)?\s*(?:明火|火焰)"
+)
+
+
+def _without_negated_flame_cues(text: str) -> str:
+    """去掉“无明火/没有火焰”等否定短语，避免正向子串把否定读成肯定。"""
+    return _NEGATED_FLAME_RE.sub(" ", text)
+
+
 def _is_heat(row: Mapping[str, Any]) -> bool:
     name_id = _norm(f"{row.get('name') or ''} {row.get('id') or ''}")
     observation = _norm(f"{row.get('evidence') or ''} {row.get('observation') or ''}")
+    positive_observation = _without_negated_flame_cues(observation)
     return (
         _norm(row.get("kind")) in HEAT_KINDS
         or _norm(row.get("category")) in {"加热与温控", "热源", "heating", "heat_source"}
         or _norm(row.get("name")) in HEAT_NAMES
         or _norm(row.get("id")) in HEAT_NAMES
         or any(cue in name_id for cue in ("点燃的蜡烛", "燃烧的蜡烛", "明火", "正在燃烧", "燃烧器"))
-        or any(cue in observation for cue in ("燃烧的火焰", "明火", "正在燃烧"))
-        or ("火焰" in observation and not any(cue in name_id for cue in (
+        or any(cue in positive_observation for cue in ("燃烧的火焰", "明火", "正在燃烧"))
+        or ("火焰" in positive_observation and not any(cue in name_id for cue in (
             "纸", "文件", "抹布", "毛巾", "塑料", "量筒", "洗瓶", "离心管",
         )))
     )
@@ -418,8 +429,9 @@ def _heat_active(row: Mapping[str, Any]) -> Optional[bool]:
     text = _norm(" ".join(str(row.get(key) or "") for key in ("name", "id", "evidence", "observation")))
     if any(cue in text for cue in ("未点燃", "没有点燃", "未工作", "断电", "冷却", "面板全暗", "熄灭")):
         return False
-    if any(cue in text for cue in ("点燃的火焰", "明火", "正在加热", "加热中", "发红", "工作中",
-                                   "点燃的蜡烛", "燃烧的蜡烛", "正在燃烧")):
+    positive_text = _without_negated_flame_cues(text)
+    if any(cue in positive_text for cue in ("点燃的火焰", "明火", "正在加热", "加热中", "发红", "工作中",
+                                            "点燃的蜡烛", "燃烧的蜡烛", "正在燃烧")):
         return True
     return None
 
@@ -1660,7 +1672,7 @@ def _reagent_rule(
             uncertain = [candidate for candidate in candidates if candidate["status"] == "uncertain"]
             rejected = [candidate for candidate in candidates if candidate["status"] == "rejected"]
             selected_group = confirmed or uncertain or rejected
-            primary = max(selected_group, key=lambda candidate: SEVERITY_RANK[candidate["severity"]])
+            primary = min(selected_group, key=lambda candidate: SEVERITY_RANK[candidate["severity"]])
             status = primary["status"]
             severity = primary["severity"] if status == "confirmed" else "uncertain"
             conf = min(candidate["confidence"] for candidate in selected_group)

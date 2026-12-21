@@ -1,0 +1,291 @@
+﻿FFFFFFFFF...FF.F                                                         [100%]
+================================== FAILURES ===================================
+_________ test_routing_summary_is_per_run_and_resets_sticky_fallback __________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_routing_summary_is_per_ru0')
+
+    def test_routing_summary_is_per_run_and_resets_sticky_fallback(tmp_path):
+        """同一 DispatcherLLM 连续两次 analyze：每次 routing_summary 只含本轮，并清空窗口。"""
+        primary = _scripted("primary", model="m-primary", script=[
+            {"ok": False, "error_kind": "rate_limit", "error": "HTTP 429"},
+            {"ok": True, "data": {"ok": "primary"}, "usage": {"prompt_tokens": 10, "completion_tokens": 5}},
+        ])
+        backup = _scripted("backup", model="m-backup", script=[
+            {"ok": True, "data": {"ok": "backup"}, "usage": {"prompt_tokens": 30, "completion_tokens": 7}},
+            {"ok": True, "data": {"ok": "backup-again"}, "usage": {"prompt_tokens": 99, "completion_tokens": 99}},
+        ])
+        llm = dl.DispatcherLLM(
+            settings=_SETTINGS, policy="api_only", max_attempts=2, backends=[primary, backup],
+        )
+        img = _img(tmp_path)
+    
+        assert llm.analyze_images("p", [img], task="perception") == {"ok": "backup"}
+        first = llm.routing_summary()
+        assert first["calls"] == 1 and first["attempts_total"] == 2
+        assert first["fallback_used"] is True and first["model_used"] == "m-backup"
+        assert len(first["usage_log"]) == 1 and first["usage"]["total_tokens"] == 37
+        assert len(first["routing_log"]) == 1
+        # 读后窗口清空，下一轮从零开始（总调用计数 calls 保留为累计值）
+>       assert llm.routing_logs == [] and llm.usage_log == []
+E       AssertionError: assert ([{'schema': '...i_only', ...}] == []
+E         
+E         Left contains one more item: {'schema': 'model-dispatcher-r880-v1', 'ts': '2026-12-21T22:31:19+08:00', 'task': 'perception', 'policy': 'api_only', ...}
+E         Use -v to get more diff)
+
+tests\test_llm_r896_fixes.py:66: AssertionError
+_______________ test_routing_summary_without_new_call_is_empty ________________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_routing_summary_without_n0')
+
+    def test_routing_summary_without_new_call_is_empty(tmp_path):
+        one = _scripted("one", model="m1", script=[
+            {"ok": True, "data": {"ok": True}, "usage": {"prompt_tokens": 3, "completion_tokens": 2}},
+        ])
+        llm = dl.DispatcherLLM(settings=_SETTINGS, policy="api_only", backends=[one])
+        llm.analyze_images("p", [_img(tmp_path)], task="perception")
+        assert llm.routing_summary()["calls"] == 1
+        empty = llm.routing_summary()
+>       assert empty["calls"] == 0 and empty["attempts_total"] == 0
+E       assert (1 == 0)
+
+tests\test_llm_r896_fixes.py:89: AssertionError
+_________________ test_extract_json_prefers_last_fenced_block _________________
+
+    def test_extract_json_prefers_last_fenced_block():
+        text = (
+            "先给一个示例（不是答案）：\n```json\n{\"example\": 1}\n```\n"
+            "最终答案：\n```json\n{\"findings\": [{\"risk_type\": \"spill_or_obstruction\"}]}\n```\n"
+            "以上。"
+        )
+        data = llm_mod.extract_json(text)
+>       assert "findings" in data and data["findings"][0]["risk_type"] == "spill_or_obstruction"
+E       AssertionError: assert ('findings' in {'example': 1})
+
+tests\test_llm_r896_fixes.py:103: AssertionError
+___________ test_multi_image_local_only_uses_allowed_local_backend ____________
+
+args = ()
+kwargs = {'api_key': 'fake-key', 'base_url': 'https://cloud.invalid/v1', 'model': 'cloud-v1', 'timeout': 90, ...}
+
+    def _forbidden_cloud_client(*args, **kwargs):
+        calls.append(kwargs)
+>       raise AssertionError("local_only 不应构造 settings/云端客户端")
+E       AssertionError: local_only 不应构造 settings/云端客户端
+
+tests\test_llm_r896_fixes.py:141: AssertionError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_multi_image_local_only_us0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002BFCF1C7B60>
+
+    def test_multi_image_local_only_uses_allowed_local_backend(tmp_path, monkeypatch):
+        cloud = _MultiBackend("cloud", "cloud-m", kind="api")
+        local = _MultiBackend("local", "local-m", kind="local")
+        llm = dl.DispatcherLLM(settings=_SETTINGS, policy="local_only", backends=[cloud, local])
+    
+        calls: list[dict] = []
+    
+        def _forbidden_cloud_client(*args, **kwargs):
+            calls.append(kwargs)
+            raise AssertionError("local_only 不应构造 settings/云端客户端")
+    
+        # 旧实现的 _build_direct_client 走全局 OpenAICompatibleVisionLLM(settings=cloud)；
+        # 把它替换成断言，红灯时不会真的发出网络请求。
+        monkeypatch.setattr(dl, "OpenAICompatibleVisionLLM", _forbidden_cloud_client)
+        monkeypatch.setattr(llm_mod, "OpenAICompatibleVisionLLM", _forbidden_cloud_client)
+    
+>       out = llm.analyze_images("look", [_img(tmp_path, "a.jpg"), _img(tmp_path, "b.jpg")], task="perception")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_llm_r896_fixes.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\dispatcher_llm_r884.py:698: in analyze_images
+    return self._direct_multi_image(task, prompt, paths)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <dispatcher_llm_r884.DispatcherLLM object at 0x000002BFCF1C6A80>
+task = 'perception', prompt = 'look'
+paths = [WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_multi_image_local_only_us0/a.jpg'), WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_multi_image_local_only_us0/b.jpg')]
+
+    def _direct_multi_image(self, task: str, prompt: str, paths: Sequence[Path]) -> Dict[str, Any]:
+        started = time.perf_counter()
+        model = str(self.settings.get("model") or "").strip()
+        name = "settings_llm"
+        log: Dict[str, Any] = {
+            "schema": SCHEMA, "ts": _now_iso(), "task": task, "mode": "direct_multi_image",
+            "policy": self.policy, "candidates": [name], "chosen": None, "attempts": [],
+            "fallback_used": False, "fallback": None,
+            "reason": "多图调用（整图+裁剪图）超出 r880 Dispatcher 单图接口，直连当前配置模型（不降级）",
+            "total_latency_s": 0.0,
+        }
+        try:
+            client = self._build_direct_client()
+            usage_sink: Dict[str, Any] = {}
+            _capture_client_usage(client, usage_sink)
+            data = client.analyze_images(prompt, list(paths), task=task)
+            if not isinstance(data, dict):
+                raise ValueError("模型返回不是 JSON 对象")
+            usage = _norm_usage(usage_sink.get("usage"))
+            log.update({
+                "ok": True, "chosen": name,
+                "total_latency_s": round(time.perf_counter() - started, 4),
+            })
+            if usage:
+                log["usage"] = dict(usage)
+            self._record(task, log, ok=True, model_used=model)
+            if usage:
+                self._record_usage(task, model, usage)
+            self.calls += 1
+            return data
+        except Exception as exc:  # noqa: BLE001 - 统一折叠成明确错误
+            log.update({
+                "ok": False, "fallback": "human_review",
+                "error_kind": classify_error(exc),
+                "error": f"{type(exc).__name__}: {exc}"[:300],
+                "total_latency_s": round(time.perf_counter() - started, 4),
+            })
+            self._record(task, log, ok=False)
+>           raise LLMCallError(
+                f"多图模型调用失败（task={task}；模型 {model}；fallback=human_review）："
+                f"{type(exc).__name__}: {exc}"[:400],
+                routing=log, task=task,
+            ) from exc
+E           dispatcher_llm_r884.LLMCallError: 多图模型调用失败（task=perception；模型 cloud-v1；fallback=human_review）：AssertionError: local_only 不应构造 settings/云端客户端
+
+src\dispatcher_llm_r884.py:682: LLMCallError
+______ test_multi_image_local_only_without_local_candidate_fails_closed _______
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_multi_image_local_only_wi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002BFCF130EF0>
+
+    def test_multi_image_local_only_without_local_candidate_fails_closed(tmp_path, monkeypatch):
+        cloud = _MultiBackend("cloud", "cloud-m", kind="api")
+        llm = dl.DispatcherLLM(settings=_SETTINGS, policy="local_only", backends=[cloud])
+        constructed: list[dict] = []
+    
+        class _CloudClient:
+            def analyze_images(self, prompt, paths, task="perception"):
+                return {"should_not": "happen"}
+    
+        def _fake_cloud_ctor(*args, **kwargs):
+            constructed.append(kwargs)
+            return _CloudClient()
+    
+        monkeypatch.setattr(dl, "OpenAICompatibleVisionLLM", _fake_cloud_ctor)
+        monkeypatch.setattr(llm_mod, "OpenAICompatibleVisionLLM", _fake_cloud_ctor)
+    
+>       with pytest.raises(dl.LLMCallError) as err:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE LLMCallError
+
+tests\test_llm_r896_fixes.py:175: Failed
+___ test_invalid_policy_raises_instead_of_falling_back_to_auto[local-only] ____
+
+bad = 'local-only'
+
+    @pytest.mark.parametrize("bad", ["local-only", "local_olny", "cloud-first", "local"])
+    def test_invalid_policy_raises_instead_of_falling_back_to_auto(bad):
+>       with pytest.raises(ValueError, match="支持"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_llm_r896_fixes.py:186: Failed
+___ test_invalid_policy_raises_instead_of_falling_back_to_auto[local_olny] ____
+
+bad = 'local_olny'
+
+    @pytest.mark.parametrize("bad", ["local-only", "local_olny", "cloud-first", "local"])
+    def test_invalid_policy_raises_instead_of_falling_back_to_auto(bad):
+>       with pytest.raises(ValueError, match="支持"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_llm_r896_fixes.py:186: Failed
+___ test_invalid_policy_raises_instead_of_falling_back_to_auto[cloud-first] ___
+
+bad = 'cloud-first'
+
+    @pytest.mark.parametrize("bad", ["local-only", "local_olny", "cloud-first", "local"])
+    def test_invalid_policy_raises_instead_of_falling_back_to_auto(bad):
+>       with pytest.raises(ValueError, match="支持"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_llm_r896_fixes.py:186: Failed
+______ test_invalid_policy_raises_instead_of_falling_back_to_auto[local] ______
+
+bad = 'local'
+
+    @pytest.mark.parametrize("bad", ["local-only", "local_olny", "cloud-first", "local"])
+    def test_invalid_policy_raises_instead_of_falling_back_to_auto(bad):
+>       with pytest.raises(ValueError, match="支持"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_llm_r896_fixes.py:186: Failed
+____________________ test_invalid_policy_env_fails_closed _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002BFCF133020>
+
+    def test_invalid_policy_env_fails_closed(monkeypatch):
+        monkeypatch.setenv("SAFETY_MODEL_DISPATCH_POLICY", "local-only")
+>       with pytest.raises(ValueError, match="支持"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_llm_r896_fixes.py:199: Failed
+_________ test_new_same_name_template_is_rejected_without_overwriting _________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_new_same_name_template_is0')
+
+    def test_new_same_name_template_is_rejected_without_overwriting(tmp_path):
+        store = tmp_path / "prompt_templates.json"
+        first = pt.save_user_template("Mine", "risk", "ORIGINAL", path=store)
+        before = store.read_bytes()
+    
+>       with pytest.raises(pt.PromptTemplateError) as err:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PromptTemplateError
+
+tests\test_llm_r896_fixes.py:210: Failed
+_____________ test_explicit_copy_name_conflict_does_not_overwrite _____________
+
+tmp_path = WindowsPath('D:/XHHinfo/tmp/pytest_llm_r896_red/test_explicit_copy_name_confli0')
+
+    def test_explicit_copy_name_conflict_does_not_overwrite(tmp_path):
+        store = tmp_path / "prompt_templates.json"
+        shutil.copyfile(ROOT / "configs" / "prompt_templates.json", store)
+        first = pt.copy_builtin_to_user("bbox_gemini_norm", name="Gemini 小样本", path=store)
+        original = pt.get_template(first["id"], path=store)["text"]
+        before = store.read_bytes()
+    
+>       with pytest.raises(pt.PromptTemplateError) as err:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PromptTemplateError
+
+tests\test_llm_r896_fixes.py:237: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_llm_r896_fixes.py::test_routing_summary_is_per_run_and_resets_sticky_fallback
+FAILED tests/test_llm_r896_fixes.py::test_routing_summary_without_new_call_is_empty
+FAILED tests/test_llm_r896_fixes.py::test_extract_json_prefers_last_fenced_block
+FAILED tests/test_llm_r896_fixes.py::test_multi_image_local_only_uses_allowed_local_backend
+FAILED tests/test_llm_r896_fixes.py::test_multi_image_local_only_without_local_candidate_fails_closed
+FAILED tests/test_llm_r896_fixes.py::test_invalid_policy_raises_instead_of_falling_back_to_auto[local-only]
+FAILED tests/test_llm_r896_fixes.py::test_invalid_policy_raises_instead_of_falling_back_to_auto[local_olny]
+FAILED tests/test_llm_r896_fixes.py::test_invalid_policy_raises_instead_of_falling_back_to_auto[cloud-first]
+FAILED tests/test_llm_r896_fixes.py::test_invalid_policy_raises_instead_of_falling_back_to_auto[local]
+FAILED tests/test_llm_r896_fixes.py::test_invalid_policy_env_fails_closed - F...
+FAILED tests/test_llm_r896_fixes.py::test_new_same_name_template_is_rejected_without_overwriting
+FAILED tests/test_llm_r896_fixes.py::test_explicit_copy_name_conflict_does_not_overwrite
+12 failed, 4 passed in 0.37s
+
+
+===== GREEN / 相关回归：test_llm_r896_fixes + prompt + wiring + profiles + anthropic + safety_agent + dispatcher =====
+
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+...............                                                          [100%]
+231 passed in 20.10s

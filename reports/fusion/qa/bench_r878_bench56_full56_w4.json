@@ -1,0 +1,1521 @@
+{
+  "schema": "model-benchmark-r878-v1",
+  "model": "glm-4v-flash",
+  "workers_used": 4,
+  "n_images": 56,
+  "bench": {
+    "source": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\benchmark56\\benchmark.json",
+    "n_requested": 56,
+    "n_loaded": 56,
+    "n_total_available": 56,
+    "is_subset": false,
+    "subset_note": "56 张全量"
+  },
+  "accuracy": {
+    "ap50": 0.0,
+    "tp": 0,
+    "gt": 439,
+    "preds": 41,
+    "recall": 0.0,
+    "precision": 0.0,
+    "parse_ok": 25,
+    "parse_rate": 0.4464,
+    "failed_requests": 0,
+    "n_images": 56,
+    "avg_preds_per_image": 0.73,
+    "detected_scales": {
+      "pixel": 19,
+      "unknown": 17,
+      "norm_0_1000": 8,
+      "empty": 8,
+      "out_of_range": 4
+    },
+    "prompt": "r865 PROTOCOL §1 container-only tight（逐字）",
+    "note": "GT 是 AI 预标（r786），非人工确认；诊断用，不是验收"
+  },
+  "latency": {
+    "n": 56,
+    "mean_s": 3.313,
+    "p50_s": 2.391,
+    "p95_s": 8.136,
+    "max_s": 16.732,
+    "min_s": 0.56,
+    "total_s": 185.523,
+    "all_requests": {
+      "n": 56,
+      "mean_s": 3.313,
+      "p50_s": 2.391,
+      "p95_s": 8.136,
+      "max_s": 16.732,
+      "min_s": 0.56,
+      "total_s": 185.523
+    },
+    "unit": "秒/次（单图单请求）"
+  },
+  "tokens": {
+    "prompt_tokens": 37093,
+    "completion_tokens": 6736,
+    "total_tokens": 43829,
+    "n_with_usage": 56,
+    "n_images": 56,
+    "per_image_tokens": 782.7,
+    "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准"
+  },
+  "wall_s": 49.66,
+  "wall_human": "50 秒",
+  "concurrency": {
+    "avg_latency_s": 3.313,
+    "p50_latency_s": 2.391,
+    "p95_latency_s": 8.136,
+    "target_fps": 1.0,
+    "safety": 1.5,
+    "required_workers": 5,
+    "required_workers_uncapped": 5,
+    "recommended_workers": 6,
+    "min_workers_for_1fps": 4,
+    "expected_fps_at_workers": 1.811047,
+    "capped_by_max_workers": false,
+    "note": "平均 3.313s/次 × 1.0FPS × 安全系数 1.5 ≈ 需 5.0 个并发 → 取整到 6"
+  },
+  "recommended_workers": 6,
+  "min_workers_for_1fps": 4,
+  "per_frame_seconds": {
+    "mean": 0.828,
+    "p50": 0.598,
+    "p95": 2.034
+  },
+  "processing_fps_at_workers": 1.207,
+  "alert_lag_seconds": {
+    "workers": 4,
+    "method": "erlang_c_mmN（1FPS 到达，排队等待用 Erlang-C 近似）",
+    "saturated": true,
+    "target_fps": 1.0,
+    "p50_s": 2.813,
+    "p50_saturated": false,
+    "p50_queue_wait_s": 0.422,
+    "p95_s": null,
+    "p95_saturated": true,
+    "note": "当前 workers 不够：按中位/最差延迟算都会持续排队，lag 收敛不了；请加大 workers 或降帧率"
+  },
+  "cost_estimate": {
+    "tokens": {
+      "n_images": 56,
+      "in_per_image": 662,
+      "out_per_image_range": [
+        20,
+        220
+      ],
+      "in_total": 37072,
+      "out_total_range": [
+        1120,
+        12320
+      ],
+      "total_range": [
+        38192,
+        49392
+      ],
+      "note": "token 估算按 prompt+图 ≈1000 in、JSON 输出 ≈500–1000 out/张；实际以 provider 账单为准"
+    },
+    "cost": {
+      "price_known": true,
+      "currency": "USD",
+      "usd_low": 0.0,
+      "usd_high": 0.0,
+      "usd_mid": 0.0,
+      "usd_per_image_range": [
+        0.0,
+        0.0
+      ],
+      "basis": "in $0.0/Mtok, out $0.0/Mtok（免费模型，钞票成本 0，只占配额）",
+      "note": "智谱免费模型，钞票成本 0；仍占 token 配额",
+      "disclaimer": "估算仅供参考，最终以 provider 实际账单为准；测前请先告知用户会消耗 token/费用"
+    },
+    "time": {
+      "workers": 4,
+      "avg_latency_s_range": [
+        3.313,
+        3.313
+      ],
+      "latency_basis": "实测单次延迟",
+      "wall_seconds_range": [
+        47,
+        47
+      ],
+      "wall_human_range": [
+        "47 秒",
+        "47 秒"
+      ],
+      "worst_case_seconds": 70,
+      "worst_case_human": "1.2 分钟",
+      "worst_case_note": "最坏情况 = 全部按 3.313s/张 × 安全系数 1.5（超时/重试未计）",
+      "sequential_seconds": 186
+    },
+    "target_fps": 1.0,
+    "model": "glm-4v-flash",
+    "note": "测前告知价：token 是硬成本，钱以账单为准，耗时按 workers 摊"
+  },
+  "human_summary": "当前 workers=4：平均每次识别 3.313 秒，摊到每帧约 0.828 秒 ≈ 1.207 FPS；你看到的预警约 2.813 秒前的画面；最差情况（p95）当前并发扛不住，会排队",
+  "limits": [
+    "GT 是 AI 预标（merged_boxes_r786），非人工确认，也不是验收标准。",
+    "AP50 与 workers 无关；workers 只影响吞吐/排队，测得越接近真实并发越准。",
+    "推荐并发只是建议，用户可自行改（1–16）；改小会排队、改大可能被 provider 限流。",
+    "延迟含网络与 provider 排队；同一模型不同时段会波动。",
+    "token/钱以 provider 实际账单为准。"
+  ],
+  "items": [
+    {
+      "sample_id": "risk_044",
+      "latency_s": 1.879,
+      "wall_s": 1.936,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 56,
+        "prompt_tokens": 710,
+        "total_tokens": 766
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            237.0,
+            275.0,
+            410.0,
+            498.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_052",
+      "latency_s": 1.519,
+      "wall_s": 1.575,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 52,
+        "prompt_tokens": 710,
+        "total_tokens": 762
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            100.0,
+            150.0,
+            300.0,
+            450.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_057",
+      "latency_s": 5.737,
+      "wall_s": 5.792,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 340,
+        "prompt_tokens": 512,
+        "total_tokens": 852
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_068",
+      "latency_s": 2.454,
+      "wall_s": 2.509,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 97,
+        "prompt_tokens": 512,
+        "total_tokens": 609
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            1.5,
+            158.62,
+            137.5,
+            255.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            143.5,
+            159.75,
+            199.0,
+            185.62
+          ],
+          "confidence": 0.9,
+          "type": "玻璃瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_074",
+      "latency_s": 2.894,
+      "wall_s": 2.894,
+      "error": null,
+      "n_pred": 2,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 92,
+        "prompt_tokens": 494,
+        "total_tokens": 586
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            440.0,
+            200.0,
+            480.0,
+            300.0
+          ],
+          "confidence": 0.9,
+          "type": "烧杯"
+        },
+        {
+          "xyxy": [
+            100.0,
+            50.0,
+            150.0,
+            250.0
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_066",
+      "latency_s": 1.381,
+      "wall_s": 1.381,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 53,
+        "prompt_tokens": 764,
+        "total_tokens": 817
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            10.0,
+            10.0,
+            290.0,
+            470.0
+          ],
+          "confidence": 1.0,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_104",
+      "latency_s": 2.37,
+      "wall_s": 2.37,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 100,
+        "prompt_tokens": 377,
+        "total_tokens": 477
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            138.0,
+            99.45,
+            153.0,
+            114.75
+          ],
+          "confidence": 0.9,
+          "type": "锥形瓶"
+        },
+        {
+          "xyxy": [
+            156.0,
+            102.0,
+            165.0,
+            122.4
+          ],
+          "confidence": 0.8,
+          "type": "锥形瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_072",
+      "latency_s": 1.281,
+      "wall_s": 1.281,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 51,
+        "prompt_tokens": 710,
+        "total_tokens": 761
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            100.0,
+            150.0,
+            250.0,
+            450.0
+          ],
+          "confidence": 0.9,
+          "type": "试管"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_245",
+      "latency_s": 16.732,
+      "wall_s": 16.732,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 1024,
+        "prompt_tokens": 530,
+        "total_tokens": 1554
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_093",
+      "latency_s": 0.894,
+      "wall_s": 0.894,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 548,
+        "total_tokens": 560
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_099",
+      "latency_s": 2.156,
+      "wall_s": 2.157,
+      "error": null,
+      "n_pred": 0,
+      "scale": "out_of_range",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 95,
+        "prompt_tokens": 548,
+        "total_tokens": 643
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_100",
+      "latency_s": 2.824,
+      "wall_s": 2.824,
+      "error": null,
+      "n_pred": 2,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 93,
+        "prompt_tokens": 674,
+        "total_tokens": 767
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            460.0,
+            390.0,
+            500.0,
+            450.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            480.0,
+            370.0,
+            500.0,
+            420.0
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_108",
+      "latency_s": 4.254,
+      "wall_s": 4.254,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 100,
+        "prompt_tokens": 746,
+        "total_tokens": 846
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_109",
+      "latency_s": 7.815,
+      "wall_s": 7.815,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 92,
+        "prompt_tokens": 494,
+        "total_tokens": 586
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_115",
+      "latency_s": 2.671,
+      "wall_s": 2.671,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 93,
+        "prompt_tokens": 548,
+        "total_tokens": 641
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            220.0,
+            240.12,
+            240.0,
+            256.68
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            250.0,
+            248.4,
+            275.0,
+            269.1
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_308",
+      "latency_s": 2.525,
+      "wall_s": 2.525,
+      "error": null,
+      "n_pred": 2,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 92,
+        "prompt_tokens": 710,
+        "total_tokens": 802
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            440.0,
+            300.0,
+            500.0,
+            450.0
+          ],
+          "confidence": 0.9,
+          "type": "烧瓶"
+        },
+        {
+          "xyxy": [
+            200.0,
+            350.0,
+            260.0,
+            500.0
+          ],
+          "confidence": 0.8,
+          "type": "量筒"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_331",
+      "latency_s": 2.528,
+      "wall_s": 2.528,
+      "error": null,
+      "n_pred": 0,
+      "scale": "out_of_range",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 93,
+        "prompt_tokens": 458,
+        "total_tokens": 551
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_334",
+      "latency_s": 1.827,
+      "wall_s": 1.827,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 92,
+        "prompt_tokens": 512,
+        "total_tokens": 604
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            100.0,
+            300.0,
+            140.0,
+            350.0
+          ],
+          "confidence": 0.8,
+          "type": "量筒"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_335",
+      "latency_s": 2.657,
+      "wall_s": 2.657,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 95,
+        "prompt_tokens": 494,
+        "total_tokens": 589
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            235.0,
+            179.82,
+            250.0,
+            206.46
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            240.0,
+            173.16,
+            255.0,
+            199.8
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_141",
+      "latency_s": 3.594,
+      "wall_s": 3.594,
+      "error": null,
+      "n_pred": 4,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 177,
+        "prompt_tokens": 512,
+        "total_tokens": 689
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            235.0,
+            202.5,
+            250.0,
+            232.5
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            260.0,
+            198.75,
+            275.0,
+            228.75
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            280.0,
+            196.88,
+            295.0,
+            225.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            300.0,
+            195.0,
+            315.0,
+            223.12
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_345",
+      "latency_s": 5.114,
+      "wall_s": 5.114,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 160,
+        "prompt_tokens": 494,
+        "total_tokens": 654
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_321",
+      "latency_s": 3.2,
+      "wall_s": 3.201,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 129,
+        "prompt_tokens": 476,
+        "total_tokens": 605
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_324",
+      "latency_s": 2.289,
+      "wall_s": 2.289,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 93,
+        "prompt_tokens": 494,
+        "total_tokens": 587
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            220.0,
+            188.5,
+            240.0,
+            201.5
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            210.0,
+            195.0,
+            225.0,
+            211.25
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_353",
+      "latency_s": 1.918,
+      "wall_s": 1.918,
+      "error": null,
+      "n_pred": 0,
+      "scale": "pixel",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 98,
+        "prompt_tokens": 458,
+        "total_tokens": 556
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_355",
+      "latency_s": 1.89,
+      "wall_s": 1.89,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 512,
+        "total_tokens": 608
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            220.0,
+            217.5,
+            240.0,
+            232.5
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            250.0,
+            213.75,
+            275.0,
+            228.75
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_356",
+      "latency_s": 2.153,
+      "wall_s": 2.153,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 93,
+        "prompt_tokens": 710,
+        "total_tokens": 803
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_357",
+      "latency_s": 2.067,
+      "wall_s": 2.067,
+      "error": null,
+      "n_pred": 0,
+      "scale": "pixel",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 98,
+        "prompt_tokens": 458,
+        "total_tokens": 556
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_110",
+      "latency_s": 2.15,
+      "wall_s": 2.15,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 53,
+        "prompt_tokens": 692,
+        "total_tokens": 745
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            440.0,
+            300.0,
+            480.0,
+            380.0
+          ],
+          "confidence": 0.9,
+          "type": "烧瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_111",
+      "latency_s": 5.678,
+      "wall_s": 5.678,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 257,
+        "prompt_tokens": 530,
+        "total_tokens": 787
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_124",
+      "latency_s": 1.104,
+      "wall_s": 1.104,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 764,
+        "total_tokens": 776
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_136",
+      "latency_s": 4.189,
+      "wall_s": 4.189,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 494,
+        "total_tokens": 622
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_167",
+      "latency_s": 8.187,
+      "wall_s": 8.187,
+      "error": null,
+      "n_pred": 2,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 91,
+        "prompt_tokens": 494,
+        "total_tokens": 585
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            440.0,
+            300.0,
+            450.0,
+            320.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            480.0,
+            290.0,
+            500.0,
+            310.0
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_170",
+      "latency_s": 4.232,
+      "wall_s": 4.232,
+      "error": null,
+      "n_pred": 0,
+      "scale": "out_of_range",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 93,
+        "prompt_tokens": 494,
+        "total_tokens": 587
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_177",
+      "latency_s": 2.413,
+      "wall_s": 2.413,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 92,
+        "prompt_tokens": 458,
+        "total_tokens": 550
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "commons_293",
+      "latency_s": 3.108,
+      "wall_s": 3.108,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 84,
+        "prompt_tokens": 512,
+        "total_tokens": 596
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_154",
+      "latency_s": 4.307,
+      "wall_s": 4.307,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 53,
+        "prompt_tokens": 494,
+        "total_tokens": 547
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            440.0,
+            200.0,
+            480.0,
+            240.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_163",
+      "latency_s": 1.791,
+      "wall_s": 1.791,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 56,
+        "prompt_tokens": 764,
+        "total_tokens": 820
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            434.0,
+            316.0,
+            500.0,
+            396.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_095",
+      "latency_s": 11.267,
+      "wall_s": 11.267,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 579,
+        "prompt_tokens": 512,
+        "total_tokens": 1091
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_164",
+      "latency_s": 1.873,
+      "wall_s": 1.873,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 98,
+        "prompt_tokens": 494,
+        "total_tokens": 592
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_210",
+      "latency_s": 2.15,
+      "wall_s": 2.151,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 56,
+        "prompt_tokens": 494,
+        "total_tokens": 550
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            434.0,
+            324.0,
+            456.0,
+            333.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_001",
+      "latency_s": 0.778,
+      "wall_s": 0.778,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 413,
+        "total_tokens": 426
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "extkimi_003",
+      "latency_s": 1.021,
+      "wall_s": 1.021,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 390,
+        "total_tokens": 402
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "extkimi_004",
+      "latency_s": 1.236,
+      "wall_s": 1.236,
+      "error": null,
+      "n_pred": 0,
+      "scale": "out_of_range",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 56,
+        "prompt_tokens": 390,
+        "total_tokens": 446
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "extkimi_005",
+      "latency_s": 0.56,
+      "wall_s": 0.56,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 390,
+        "total_tokens": 402
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "extkimi_009",
+      "latency_s": 1.972,
+      "wall_s": 1.972,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 52,
+        "prompt_tokens": 1240,
+        "total_tokens": 1292
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            100.0,
+            200.0,
+            300.0,
+            400.0
+          ],
+          "confidence": 0.9,
+          "type": "试管"
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_010",
+      "latency_s": 1.747,
+      "wall_s": 1.747,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 413,
+        "total_tokens": 509
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            1.65,
+            0.76,
+            113.58,
+            72.86
+          ],
+          "confidence": 0.9,
+          "type": "体温计"
+        },
+        {
+          "xyxy": [
+            122.66,
+            49.84,
+            204.85,
+            100.69
+          ],
+          "confidence": 0.9,
+          "type": "体温计"
+        }
+      ]
+    },
+    {
+      "sample_id": "epa_chemicals_above_utensils",
+      "latency_s": 6.116,
+      "wall_s": 6.116,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 129,
+        "prompt_tokens": 1277,
+        "total_tokens": 1406
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "epa_mercury_jars_above_sink",
+      "latency_s": 2.641,
+      "wall_s": 2.641,
+      "error": null,
+      "n_pred": 2,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 98,
+        "prompt_tokens": 1277,
+        "total_tokens": 1375
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            434.0,
+            324.0,
+            458.0,
+            356.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        },
+        {
+          "xyxy": [
+            467.0,
+            323.0,
+            495.0,
+            361.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "labshield_164_head",
+      "latency_s": 8.119,
+      "wall_s": 8.119,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 398,
+        "prompt_tokens": 1055,
+        "total_tokens": 1453
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "epaextra_004",
+      "latency_s": 3.556,
+      "wall_s": 3.556,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1277,
+        "total_tokens": 1290
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "epaextra_007",
+      "latency_s": 1.287,
+      "wall_s": 1.287,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 1277,
+        "total_tokens": 1289
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "epaextra_011",
+      "latency_s": 1.627,
+      "wall_s": 1.627,
+      "error": null,
+      "n_pred": 0,
+      "scale": "empty",
+      "parse_ok": false,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1277,
+        "total_tokens": 1290
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "epa_big_piney_mercury_spill",
+      "latency_s": 2.362,
+      "wall_s": 2.362,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 84,
+        "prompt_tokens": 1277,
+        "total_tokens": 1361
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "labshield_082_head",
+      "latency_s": 2.021,
+      "wall_s": 2.021,
+      "error": null,
+      "n_pred": 2,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 91,
+        "prompt_tokens": 1055,
+        "total_tokens": 1146
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            200.0,
+            300.0,
+            400.0,
+            500.0
+          ],
+          "confidence": 0.9,
+          "type": "金属托盘"
+        },
+        {
+          "xyxy": [
+            450.0,
+            350.0,
+            500.0,
+            420.0
+          ],
+          "confidence": 0.9,
+          "type": "玻璃杯"
+        }
+      ]
+    },
+    {
+      "sample_id": "epaextra_002",
+      "latency_s": 3.918,
+      "wall_s": 3.918,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 93,
+        "prompt_tokens": 669,
+        "total_tokens": 762
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            470.0,
+            200.0,
+            480.0,
+            250.0
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "labshield_055_head",
+      "latency_s": 5.49,
+      "wall_s": 5.491,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 246,
+        "prompt_tokens": 1055,
+        "total_tokens": 1301
+      },
+      "boxes": []
+    }
+  ],
+  "cli": {
+    "args": {
+      "model": "glm-4v-flash",
+      "base_url": null,
+      "api_key_env": "SAFETY_LLM_API_KEY",
+      "image_format": null,
+      "n": 16,
+      "all": true,
+      "workers": 4,
+      "target_fps": 1.0,
+      "safety": 1.5,
+      "pilot": false,
+      "yes": true,
+      "max_cost_usd": null,
+      "price_in": null,
+      "price_out": null,
+      "json": "reports\\fusion\\qa\\bench_r878_bench56_full56_w4.json",
+      "keep_items": false,
+      "no_items": false,
+      "dry_run": false
+    },
+    "elapsed_s": 49.7
+  }
+}

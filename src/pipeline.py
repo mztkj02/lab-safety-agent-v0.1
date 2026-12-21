@@ -212,6 +212,17 @@ class SafetyAnalysisPipeline:
         analysis_errors = [
             f"{t.agent}：{t.error}" for t in traces if getattr(t, "error", "")
         ]
+        # r896 PIPE-02：失败兜底下沉到 pipeline（此前只在 server 的 wire_analysis 里）。
+        # CLI `main.py analyze` / 直接调 analyze() 不走 server，模型失败时这里也要落成
+        # analysis_failed 伪 finding，不能只留 analysis_errors 让主结论显示 0 条。
+        # mock 模式不造 fallback（server 的 wire_analysis 也只在非 mock 时追加）。
+        if analysis_errors and str(getattr(self.llm, "mode", "") or "").strip().lower() != "mock":
+            if not any(getattr(f, "risk_type", "") == "analysis_failed" for f in merged):
+                try:
+                    from mainpath_wiring_r884 import build_analysis_failed_finding
+                    merged.append(RiskFinding.from_dict(build_analysis_failed_finding(analysis_errors)))
+                except Exception:  # noqa: BLE001 - 兜底失败也不能丢 analysis_errors（仍会写进报告）
+                    pass
 
         report = AnalysisReport(
             sample_id=sample_id,
@@ -226,6 +237,8 @@ class SafetyAnalysisPipeline:
                 "ablation": self.flags,
                 "max_video_frames": self.max_video_frames,
                 "model": getattr(self.llm, "model", "mock"),
+                # r884：DispatcherLLM 的 routing_log 汇总（候选/尝试/降级/耗时）；旧直连/Mock 为 None
+                "dispatch": (self.llm.routing_summary() if hasattr(self.llm, "routing_summary") else None),
                 "analysis_mode": self.analysis_mode,
                 "lab_item_recognition": self.analysis_mode != "baseline",
                 "chemical_phase_recognition": self.analysis_mode != "baseline" and self.chem_phase_detector.available,
@@ -789,7 +802,10 @@ class SafetyAnalysisPipeline:
                         item.uncertainty,
                         "视频各帧为同一画面，无法提供时间维度证据，本结论只代表单张画面",
                     )
-                elif unique_seen <= 1 and unique_total >= 3:
+                elif unique_seen * 2 <= unique_total:
+                    # 只出现在一半及以下的不同画面 = 不构成「多数」，按瞬时/弱证据降级。
+                    # r896 PIPE-04：原条件只覆盖 unique_total>=3 的单帧；2 个画面的 1/2
+                    # 会被下面的 persistence>=0.5 误加成（还写「多数帧持续」）。
                     prior_confidence = item.confidence
                     prior_status = item.status
                     prior_severity = item.severity
@@ -814,7 +830,8 @@ class SafetyAnalysisPipeline:
                                 "confidence": prior_confidence,
                                 "needs_human_review": False,
                             }
-                elif item.persistence >= 0.5:
+                elif unique_seen * 2 > unique_total:
+                    # 严格多数（>1/2）才加持续置信度；恰好一半（如 2/4）走瞬态分支。
                     prior_confidence = item.confidence
                     item.confidence = round(min(item.confidence + PERSISTENT_BONUS, 1.0), 3)
                     item.uncertainty = _join(item.uncertainty, "该风险在多数帧中持续出现，证据较强")
@@ -889,20 +906,35 @@ class SafetyAnalysisPipeline:
             "",
             "## 结论概览",
             "",
+        ]
+        if report.analysis_errors:
+            lines.extend([
+                "> **⚠ 本次分析失败（未完成）**：模型调用失败/超时/限流或内部错误。"
+                "以下内容不能当作「未发现风险」，请先修复模型或人工直接复核原图。",
+                "",
+            ])
+        lines.extend([
             f"- 风险条目：{s['total']}（其中高风险 {s['high_risk']}）",
             f"- 状态分布：{_fmt_counter(s['by_status'])}",
             f"- 等级分布：{_fmt_counter(s['by_severity'])}",
             f"- 需人工优先复核：{s['needs_human_review']} 条",
             f"- Agent 意见分歧：{s['conflict_count']} 处",
             "",
-            "## 风险明细",
-        ]
+        ])
+        if report.analysis_errors:
+            lines.extend(["## 分析失败 / 分析错误", ""])
+            lines.extend(f"- {str(e).replace(chr(10), ' ')}" for e in report.analysis_errors)
+            lines.append("")
+        lines.append("## 风险明细")
 
         effective = [f for f in report.findings if f.status != "rejected"]
         rejected = [f for f in report.findings if f.status == "rejected"]
 
         if not effective:
-            lines.extend(["", "未识别到明确风险。注意：这不等于场景安全。"])
+            if report.analysis_errors:
+                lines.extend(["", "本次分析失败，未形成有效风险结论（不能理解为「未发现风险」）。"])
+            else:
+                lines.extend(["", "未识别到明确风险。注意：这不等于场景安全。"])
 
         for idx, item in enumerate(effective, 1):
             flags = []

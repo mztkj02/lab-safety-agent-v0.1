@@ -1,4 +1,30 @@
-# evidence-audit STATUS（最近：r870，2026-12-21 14:00）
+# evidence-audit STATUS（最近：r910，2026-12-21 23:05）
+
+## r910 · r895/r896 后重验（修过期测试前提；EA-08/09/10 仍开）
+- **本轮**：按 `HANDOFF_r901.md` 续；最新工作区 mainpath_wiring 22:38 / orchestrator 22:35 / alert_escalation 22:42 / server 22:44 / ui 22:47（HEAD 仍 `9ad232a`）；报告 `EVIDENCE_AUDIT_r910.md`，原值 `audit_r910.json`（11934 B，sha256 `865d1ebc…79f8`），`audit_r910.py` 可重跑；temp `create_app+fake pool`，无模型/无网络。
+- **测试过时修正（重要）**：r895 加 content_hash guard 后，r900 同字节 PNG 两帧不再计 streak；不是回归而是输入过时。已改自己目录测试：`test_evidence_gap_r900.py` 每帧不同 PNG 字节 + 新增同字节不涨 streak 的 guard 测试；`test_evidence_gap_r831.py` 原 O-01 characterization 改成 r896 PIPE-05 新语义（disjoint 类型重置 streak=1，连续两次同类型才告新 alert）。`audit_r900.*` 保留历史不改。
+- **新代码正常 PASS**：不同字节两帧 → streaks 1→2、第二帧 triggered=true、`ALERT-34571ab84dea`、pending_human_confirmation；ledger 2 条 hash 重算/prev 匹配，verify ok n=2，alert row 带 content_hash。同字节重复帧 → duplicate_frame=true/counted=false/streak 仍 1/alerts 0；再独立新帧 → streak2 triggers，alerts 1。r896 PIPE-05：四帧 ppe,ppe,spill,packaging → triggered [F,T,F,F]、streaks [1,2,1,1]、只 ALERT-0001；再两帧 spill → 第二帧 ALERT-0002。
+- **EA-08 仍开**：独立帧触发后改 alerts.jsonl risk_types/status/confirmed→forged_risk/confirmed_by_tamper/true，`/api/alerts` 原样返回伪造已确认，verify 仍 ok=true n=2；删除 alert 行后 alerts count=0、verify 仍 ok=true n=2，ledger 仍 triggered=true。row 的 content_hash 是图片哈希，不是记录签名。strict xfail×2。
+- **EA-09 仍开**：两帧触发 → rollback_to(0) ok kept=1 verify n=1；alerts 仍 1、state cam-x 仍 streak2/active/old alert id；再发不同字节新帧 → streak3 active=true triggered=false 旧 alert_id，ledger index1 仍引用它，verify ok n=2。strict xfail。
+- **EA-10 仍开**：坏尾截断后 GET `/api/evidence/verify` → 200、ok=true,n=1,errors=[],read_only=true 且 store_recovery.torn_tail_recovered=true；ledger 2507→1678 B、2→1 行、quarantine 留 827 B；第二次 GET recovery=false。shadow_evidence_store e752… 未变，根因仍 load_ledger(recover_tail=True)。strict xfail。
+- **测试/边界**：r900(6)+r831(17) → **19 passed, 4 xfailed in 4.23s**（`pytest_gap_r910.txt`）；再加 test_debounce_r895、test_orchestrator_cacheguard_r895、test_wiring_mainpath_r884、shadow_store、reviewloop_fix_r841、selfevo_api_r791 → **96 passed, 7 xfailed in 19.67s**（`pytest_regression_r910.txt`）。7 xfail=EA05/06/07+EA08×2+EA09+EA10。10 个关键源码/规则文件 hash 前后 unchanged；只改自己目录测试/报告，未 commit；EA-06/07 r870 补丁仍未合入。
+
+## r900 · r884 在线告警证据链 / 回滚 / verify 缺口审计
+- **本轮**：审计 r880 后主线新接的 r884 在线总装（`src/mainpath_wiring_r884.py` 18:12，`app/server.py` 19:09，HEAD 仍 `9ad232a` 未提交）；全部 `create_app(tmp_path)+fake pipeline pool`，无模型/无网络。报告 `EVIDENCE_AUDIT_r900.md`，原值 `audit_r900.json`（12187 B，sha256 `bc6360b2…05244`），可重跑 `audit_r900.py`。
+- **正常在线链 PASS**：fake pool 两次 auto（camera_id=cam-x）→ streak 1→2，第二帧 triggered=true、`ALERT-fb086e…`、pending_human_confirmation；ledger 两条 `analysis_run_r884` prev/hash 逐条重算通过；`/api/evidence/verify ok=true,n_records=2`；ledger/alert 的 alert_id 一致。
+- **EA-08（中高｜告警记录不在 hash 链）**：改 `reports/alerts_r884/alerts.jsonl` 的 risk_types/status/confirmed→`forged_risk/confirmed_by_tamper/true` 后 `/api/alerts` 原样返回伪造已确认，`/api/evidence/verify` 仍 ok=true,n=2；删除 alert 行后 /api/alerts count=0、verify 仍 ok=true，而 ledger 仍 `alert_triggered=true,alert_id=…`。ledger 的 alert 摘要无 alert row digest/record hash。两条 strict xfail。
+- **EA-09（中高｜证据回滚不回卷告警状态）**：2 帧触发后 `store.rollback_to(0)` → ok, kept=1, verify ok n=1；但 alerts 仍 1 条、state cam-x 仍 streak=2/active/旧 alert_id；再提交新报告→ streak=3、triggers=false、active=true、沿用被回滚的 alert id，新 ledger index1 仍引用它，verify ok n=2。strict xfail。
+- **EA-10（中高｜verify 自动修坏尾且 GET 非只读）**：截断 ledger 最后一行成坏 JSON → GET `/api/evidence/verify` 返回 **ok=true,n=1,errors=[],read_only=true**，同时 `store_recovery.torn_tail_recovered=true`；ledger 2507→1678 B（2→1 行），quarantine 留 827 B；第二次 GET recovery=false。根因 verify_ledger `load_ledger(recover_tail=True)`。strict xfail。
+- **O-02（低优观察）**：先篡改 ledger 前缀再 `/api/analyze` → `evidence_ledger.ok=true`（只是 append 成功），但 `/api/evidence/verify` 会 ok=false/first_bad=0；UI grep 无 evidence verify 消费者，不能把 `evidence_ledger.ok` 当全链校验。
+- **测试/边界**：新 `test_evidence_gap_r900.py` → **1 passed, 4 xfailed（1.97s）**；r831+r852+r900 + r884 wiring + shadow_store + reviewloop_fix_r841 + selfevo_api_r791 → **83 passed, 7 xfailed（15.48s）**（`pytest_regression_r900.txt`）；7 xfail=EA05/06/07+EA08×2+EA09+EA10。8 个关键源码/规则文件 hash 前后不变；仅写本目录、未 commit、无阻塞。r880 GUI 低优闭环不变；EA-06/07 的 r870 补丁仍未合入。
+
+## r880 · 真实浏览器 GUI 回归（temp-copy server；EA-03/04 + r799 低优闭环）
+- **本轮**：补 r855 未做的一步——真实 headless Edge 对**临时副本 Flask 服务**做 GUI 回归；真实 8001 未访问，浏览器 3 个 POST 只到 temp 回环端口。真实项目 `src/app/ui/configs/versions/rules` 前后 hash 全同。报告 `EVIDENCE_AUDIT_r880.md`，原始 `gui_verify_r880.json`（49327 B，sha256 `a197403c…b37`）、`gui_probe_r880_raw.json`、8 张截图。最新 HEAD 已 `9ad232a`（r865–r869 commit），非 r870 时的 `96b4c6a`。
+- **EA-03 真实浏览器 PASS**：真鼠标点 `[data-promote="v0.8"]` → POST `/api/promote` 200；current=v0.8，卡仍 **14** 张，`v0.9-rules-fast` 卡在且有“回滚到此版本”(100×33)；再真点该回滚 → POST `/api/rollback` 200，current 回基线，14 卡。截图 `gui_verify_r880_desktop_1440_after_promote_v08.png` / `_after_rollback_baseline.png`。
+- **EA-04 真实浏览器 PASS**：页面 `rollback('v0.9-rules-fast')` 走真实 fetch → 400，alert 精确“v0.9-rules-fast 已是当前生效版本，无需回滚。”；current 未变。
+- **r799 低优闭环**：v0.13 徽标“待人工验收”；v0.1/v0.2“历史生效 · 未过闸门”（不再叫历史版本）；版本卡 CSS `flex-wrap:wrap`，括号短语不断开；设置页 `providerSelect=zhipu/智谱 GLM`、base_url bigmodel、model glm-4v-flash（不再 OpenAI 预设）。r799 第 5 条过时（r791 已在 48f2075）；第 6 条白名单为既有政策。
+- **移动/网络**：390×844 `docSW=innerW=390`、14 卡、回滚按钮 100×33、无横向溢出；抽屉 `aria-expanded=true`/focus closeNav。全流程 console 0、exception 0、Network failed 0；12 requests/12 responses，3 POST（promote 200、rollback 200、rollback 400）。temp 结束 current 回基线、14 版、规则==基线快照。
+- **边界/剩余**：只验证 temp 副本，不等于生产在线；未做屏幕阅读器人工走查；本轮定向重跑 r831+r852 = **20 passed, 3 xfailed（2.12s，`pytest_gap_r880.txt`）**，未跑全仓。EA-05/06/07 与 r870 未合入补丁不变；未 commit、无阻塞。复跑入口 `gui_verify_r880.py` + `gui_probe_r880.mjs`。
 
 ## r870 · EA-06/07 补丁提案（未合入）+ r855 修复复核
 - **本轮**：读 STATUS 发现 r855（他轮，11:30–11:55）已在本目录留 `fix_ea03_r855.md` 并修了 EA-03/04；本轮在最新工作区独立重跑 r831+r852 → **20 passed, 3 xfailed in 1.10s**（`pytest_gap_r870.txt`）；只剩 EA-05/06/07 三个 strict xfail。r855 把 r831 的 EA-03/04 xfail 转普通断言，非本轮改；r831=17 passed，r852=3 passed/3 xfailed。报告 `EVIDENCE_AUDIT_r870.md`。

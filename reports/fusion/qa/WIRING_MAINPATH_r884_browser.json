@@ -1,0 +1,148 @@
+{
+  "schema": "wiring-mainpath-r884-browser-v1",
+  "at": "2026-12-21T10:23:50.421Z",
+  "edge": "Edg/159.0.4402.55",
+  "checks": [
+    {
+      "name": "fail_server_api_unreachable_config",
+      "ok": true,
+      "detail": "http://127.0.0.1:9/v1"
+    },
+    {
+      "name": "fail_headline_says_analysis_incomplete",
+      "ok": true,
+      "detail": "分析未完成：模型调用失败，不能当作“未发现风险”"
+    },
+    {
+      "name": "fail_flags_badge",
+      "ok": true,
+      "detail": "分析失败\n高风险 0\n待复核 1\n需人工复核"
+    },
+    {
+      "name": "fail_banner_lists_errors_and_next_step",
+      "ok": true,
+      "detail": "分析已完成，处理 1 帧。结果仍需人工复核。\n分析未完成（1 个错误）：模型调用失败 / 超时 / 限流或内部错误，本次不能当作“未发现风险”。已生成「分析失败」事件进入人工复核队列。\n场景感知 Agent：结构化感知调用失败：模型调用失败（task=perception_combined；1 个候选均失败：timeout；fallback=human_review）；首错：RuntimeError: 调用模型失败（已重试 1 次）：<urlopen error timed out> 若是 429，说明触发了免费模型的并发/频率限制，可稍等几分钟再跑，或把批量脚本的 --sleep 调大。\n\n怎么办：检查「模型设置」与网络后重试；或人工直接查看原图 / 视频。不要据此判定现场安全。"
+    },
+    {
+      "name": "fail_risk_card_visible",
+      "ok": true,
+      "detail": "1. 分析失败（需人工复核）\n高风险\n证据不足\n分析失败事件\n优先复核\n\n这是什么：模型调用失败 / 超时 / 限流或内部错误，本次没有形成视觉结论。它不是“未发现风险”。该事件已进入人工复核队列。\n\n位置\n整帧\n证据\n本次分析未完成（模型调用失败/超时/限流或内部错误），不能当作「未发现风险」。错误：场景感知 Agent：结构化感知调用失败：模型调用失败（task=perception_combined；1 个候选均失败：timeout；fallback=human_review）；首错：RuntimeError: 调用模型失败（已重试 1 次）：<urlopen error timed out> 若是 429，说明触发了免费模型的并发/频率限制，可稍等几分钟再跑，或把批量脚本的 --sleep 调大。\n建议\n不要据此判定现场安全。请检查模型配置与网络后重试，或人工直接复核原始图片/视频。\n不确定性\n模型未成功返回结论；该条是 r884 失败兜底事件，不是视觉风险结论。\n试剂登记表与相容性提醒\n乙醇 + 丙酮 中风险（同柜）\n\n同类易燃液体积存量过大时，火灾荷载与挥发浓度叠加\n\n建议"
+    },
+    {
+      "name": "fail_technical_decision_routing",
+      "ok": true,
+      "detail": "样本shot\n    报告20261221_182326_590504_shot\n    策略版本v0.9-rules-fast\n    处理帧数1\n    模型调用0 次\n    主链决策需人工复核 · analysis_failed、llm_error、frame_route:human_review_required\n    调度路由模型 fake-browser-model · 策略 auto · 尝试 15 次 · 15 次调用 · 失败 15 次；候选顺序：settings_llm\n    生成时间2026-12-21 18:23:37"
+    },
+    {
+      "name": "fail_summary_urgent_visible",
+      "ok": true,
+      "detail": "result-summary urgent"
+    },
+    {
+      "name": "fail_event_queue_shows_analysis_failed",
+      "ok": true,
+      "detail": "分析失败（需人工复核）\n高风险\n证据不足\n\n样本 shot · 2026-12-21 18:23:37 · 整帧\n\n等待值班处理\n\n为什么需要复核：analysis_failed\n\n画面与证据：本次分析未完成（模型调用失败/超时/限流或内部错误），不能当作「未发现风险」。错误：场景感知 Agent：结构化感知调用失败：模型调用失败（task=perception_combined；1 个候选均失败：timeout；fallback=human_review）；首错：RuntimeError: 调用模型失败（已重试 1 次）：<urlopen error timed out> 若是 429，说明触发了免费模型的并发/频率限制，可稍等几分钟再跑，或把批量脚本的 --sleep 调大。\n\n处理建议：本次模型调用失败，未形成视觉结论。请人工查看原图，或修复模型后重试。\n\n确认成立\n驳回误报\n改类型\n选择正确类型…\n个人防护缺失\n试剂管理异常\n热源附近易燃物\n实验区饮食\n洒漏或通道阻塞\n容器或包装破损\n容器鼓包 / 膨胀\n查看详情\n分析失败（需人工复核）\n高风险\n证据不足\n\n样本 shot · "
+    },
+    {
+      "name": "fail_event_detail_decision_routing",
+      "ok": true,
+      "detail": "事件 ID\nevt_ccdb2635f6a653e58eeb8740\n报告 ID\n20261221_182326_590504_shot\n样本\nshot\n风险 / 等级\n分析失败（需人工复核） · 高风险\n报告原始结论\n证据不足 · 高风险\n事件复核状态\n证据不足\n证据\n本次分析未完成（模型调用失败/超时/限流或内部错误），不能当作「未发现风险」。错误：场景感知 Agent：结构化感知调用失败：模型调用失败（task=perception_combined；1 个候选均失败：timeout；fallback=human_review）；首错：RuntimeError: 调用模型失败（已重试 1 次）：<urlopen error timed out> 若是 429，说明触发了免费模型的并发/频率限制，可稍等几分钟再跑，或把批量脚本的 --sleep 调大。\n复核原因\n本次模型调用失败，未形成视觉结论。请人工查看原图，或修复模型后重试。\n处理建议\n不要据此判定现场安全。请检查模型配置与网络后重试，或人工直接复核原始图片/视频。\n不确定性\n模型未成功返回结论；该条是 r884 失败兜底事件，不是视觉风险结论。\n规则 ID\nanalysis_failed_r884\n主链决策\n需人工复核 · analysis_failed、llm_error · 人审原因 analysis_failed\n调度路由\n模型 fake-browser-model · 策略 auto · 尝试 15 次 · 15 次调用 · 失败 15 次\n调度仲裁\n—\n融合规则\n—\nbbox\n—\n跟踪 / 实例\n— / —"
+    },
+    {
+      "name": "fail_gateway_dispatch_preview_current_model",
+      "ok": true,
+      "detail": "真实调度候选（当前配置优先）\n与 /api/analyze 的 DispatcherLLM 同一构造 · 只看不调用\n当前配置实际调度候选（/api/analyze 走这条）\n首选 settings_llm\n\n策略 auto（先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。） · 候选预算 2 个 · 当前配置模型 fake-browser-model\n\nllm settings 当前模型（本机端点）\n→\n人工复核（全失败兜底）\nllm settings 当前模型（本机端点）（settings_llm · local · fake-browser-model · key 已配置）\n\n没有候选被排除\n\n与 /api/analyze 的 DispatcherLLM 用同一构造：当前生效配置模型优先 + registry enabled 且已配 key；本区块只读候选，不发请求。\n\n注册表路由预览（兼容，仅按 registry last_health）\nauto / local_only × bbox / risk · 未含 .env 当前模型\nauto · bbox\n主候选 DeepSeek V4.1 Flash 视觉主路（CommandCode）\nDeepSeek V4.1 Flash 视觉主路（CommandCode）\n→\n规则兜底 rules\n→\n人工复核 human_review\n\n直接候选 1 个 · 已排除 5 个 · 顺序即优先级\n\n已排除 5 个：coco_yolo_ens、yolo_world、groundin"
+    },
+    {
+      "name": "real_result_headline_has_findings",
+      "ok": true,
+      "detail": "发现 2 项线索，1 项需要复核"
+    },
+    {
+      "name": "real_flag_auto_candidate_not_confirmed",
+      "ok": true,
+      "detail": "高风险 0\n待复核 1\n自动候选（未确认）"
+    },
+    {
+      "name": "real_banner_mainpath_auto_candidate",
+      "ok": true,
+      "detail": "分析已完成，处理 1 帧。结果仍需人工复核。\nAgent 意见分歧 1 处：风险分析 Agent 与证据复核 Agent 结论不一致， 已按保守原则仲裁并记录，详见下方「Agent 意见冲突与仲裁」。\n主链判定：自动候选（未确认）（r781_vlm_reagent_claim_context_not_rewritten、all_candidates_auto_only_after_gate、frame_route:auto_candidate）。自动候选不是已确认结论；模型 glm-4v-flash · 策略 auto · 尝试 4 次 · 4 次调用。\n告警候选（待人工确认）：同一相机连续 2 帧 auto_candidate（阈值 2 帧）→ 已生成 shadow 告警候选 ALERT-e40a214e24e8。不自动确认、不发送真实通知。"
+    },
+    {
+      "name": "real_banner_alert_candidate_pending_confirmation",
+      "ok": true,
+      "detail": "分析已完成，处理 1 帧。结果仍需人工复核。\nAgent 意见分歧 1 处：风险分析 Agent 与证据复核 Agent 结论不一致， 已按保守原则仲裁并记录，详见下方「Agent 意见冲突与仲裁」。\n主链判定：自动候选（未确认）（r781_vlm_reagent_claim_context_not_rewritten、all_candidates_auto_only_after_gate、frame_route:auto_candidate）。自动候选不是已确认结论；模型 glm-4v-flash · 策略 auto · 尝试 4 次 · 4 次调用。\n告警候选（待人工确认）：同一相机连续 2 帧 auto_candidate（阈值 2 帧）→ 已生成 shadow 告警候选 ALERT-e40a214e24e8。不自动确认、不发送真实通知。"
+    },
+    {
+      "name": "real_technical_routing_glm",
+      "ok": true,
+      "detail": "样本risk_044\n    报告20261221_181628_777076_risk_044\n    策略版本v0.9-rules-fast\n    处理帧数1\n    模型调用4 次\n    主链决策自动候选（未确认） · r781_vlm_reagent_claim_context_not_rewritten、all_candidates_auto_only_after_gate、frame_route:auto_candidate\n    调度路由模型 glm-4v-flash · 策略 auto · 尝试 4 次 · 4 次调用；候选顺序：settings_llm\n    生成时间2026-12-21 18:17:18"
+    },
+    {
+      "name": "real_auto_candidate_not_in_human_queue",
+      "ok": true,
+      "detail": "洒漏或通道阻塞\n低风险\n模拟结果\n\n样本 spill_02 · 2026-12-21 17:34:08 · 地面/通道\n\n等待值班处理\n\n为什么需要复核：abstain, low_confidence\n\n画面与证据：模拟：文件名提示该样本涉及洒漏或通道阻塞场景。\n\n处理建议：若无安全隐患，忽略警报。\n\n确认成立\n驳回误报\n改类型\n选择正确类型…\n个人防护缺失\n试剂管理异常\n热源附近易燃物\n实验区饮"
+    },
+    {
+      "name": "real_event_detail_decision_routing",
+      "ok": true,
+      "detail": "事件 ID\nevt_0d90172695e757c79c0175db\n报告 ID\n20261221_181628_777076_risk_044\n样本\nrisk_044\n风险 / 等级\n试剂管理异常 · 中风险\n报告原始结论\n复核确认 · 中风险\n事件复核状态\n复核确认\n证据\n逐容器预检查确认试剂容器标签缺失/脱落，检查完整、无 GHS 反证，且已完成标签区域可见性复核\n复核原因\n复核说明：通过阈值复核\n处理建议\n停止使用该容器，核对登记表和 SDS，并补贴清晰标签。\n不确定性\n复核说明：通过阈值复核\n规则 ID\nRR-REAGENT-LABEL-001\n主链决策\n自动候选（未确认） · r781_vlm_reagent_claim_context_not_rewritten\n调度路由\n模型 glm-4v-flash · 策略 auto · 尝试 4 次 · 4 次调用\n调度仲裁\n复核未改变规则结论，调度保留确定性规则状态与等级（来源：规则）\n融合规则\n—\nbbox\n200.0, 300.0, 400.0, 500.0\n跟踪 / 实例\ninst_69d5b4198b66c9dc / inst_69d5b4198b66c9dc\n最近复核人\n—\n复核说明\n—\n处置记录\n—\n复核历史\n\n还没有人工复核记录。\n\n打开对应识别结果\n框选纠正 YOLO 标签"
+    },
+    {
+      "name": "real_gateway_dispatch_preview_glm_first",
+      "ok": true,
+      "detail": "真实调度候选（当前配置优先）\n与 /api/analyze 的 DispatcherLLM 同一构造 · 只看不调用\n当前配置实际调度候选（/api/analyze 走这条）\n首选 settings_llm\n\n策略 auto（先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。） · 候选预算 2 个 · 当前配置模型 glm-4v-flash\n\nllm settings 当前模型\n→\n人工复核（全失败兜底）\nllm settings 当前模型（settings_llm · api · glm-4v-flash · key 已配置）\n\n没有候选被排除\n\n与 /api/analyze 的 DispatcherLLM 用同一构造：当前生效配置模型优先 + registry enabled 且已配 key；本区块只读候选，不发请求。\n\n注册表路由预览（兼容，仅按 registry last_health）\nauto / local_only × bbox / risk · 未含 .env 当前模型\nauto · bbox\n主候选 DeepSeek V4.1 Flash 视觉主路（CommandCode）\nDeepSeek V4.1 Flash 视觉主路（CommandCode）\n→\nCOCO YOLO 多现成集成（ens_top5 WBF）\n→\nGrounding DINO Tiny 开放词表容器检测\n→\nOWLv2 Base 开放词表容器检测\n→\n规则兜底 rules\n→\n人工复核 human_review\n\n直接候选 4 个 · 已排除 2 个 · 顺序即优先级\n\n已排除 2 个：yolo_world、ctg2_yolo11s\nauto · risk\n主候选 DeepSeek V4.1 Flash 视觉主路（CommandCo"
+    },
+    {
+      "name": "no_page_js_errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no_unexpected_console_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "name": "failure_result_1440",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\wiring_mainpath_r884_shots\\failure_result_1440.png",
+      "bytes": 235003
+    },
+    {
+      "name": "failure_events_1440",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\wiring_mainpath_r884_shots\\failure_events_1440.png",
+      "bytes": 126643
+    },
+    {
+      "name": "failure_event_detail_1440",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\wiring_mainpath_r884_shots\\failure_event_detail_1440.png",
+      "bytes": 110188
+    },
+    {
+      "name": "failure_gateway_1440",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\wiring_mainpath_r884_shots\\failure_gateway_1440.png",
+      "bytes": 216032
+    },
+    {
+      "name": "real_result_1440",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\wiring_mainpath_r884_shots\\real_result_1440.png",
+      "bytes": 245720
+    },
+    {
+      "name": "real_event_detail_1440",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\wiring_mainpath_r884_shots\\real_event_detail_1440.png",
+      "bytes": 98818
+    },
+    {
+      "name": "real_gateway_1440",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\wiring_mainpath_r884_shots\\real_gateway_1440.png",
+      "bytes": 208073
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "passed": 20,
+  "total": 20
+}

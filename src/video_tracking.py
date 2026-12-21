@@ -78,22 +78,26 @@ def run_video_tracking(
         capture.release()
         return _unavailable(video_path, output_path, f"cannot open video: {path}")
 
-    tracking_engine = engine or TrackingEngine(config=config, config_path=config_path)
-    probe = tracking_engine.probe()
-    if probe.status != "ok":
-        capture.release()
-        return _unavailable(video_path, output_path, f"tracking backend unavailable: {probe.reason}")
-
-    fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
-    if fps <= 0.0:
-        fps = 30.0
+    # 从引擎构造开始就要受 try/finally 保护：配置非法、probe 失败或 reset 抛错时，
+    # 已打开的 VideoCapture 也必须 release（否则相机连接/FD 泄漏）。
+    tracking_engine = None
+    fps = 0.0
     frame_index = 0
     events: list[Dict[str, Any]] = []
     track_ids: set[Union[int, str]] = set()
     failure = ""
 
-    tracking_engine.reset()
     try:
+        tracking_engine = engine or TrackingEngine(config=config, config_path=config_path)
+        probe = tracking_engine.probe()
+        if probe.status != "ok":
+            return _unavailable(video_path, output_path, f"tracking backend unavailable: {probe.reason}")
+
+        fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
+        if fps <= 0.0:
+            fps = 30.0
+
+        tracking_engine.reset()
         while True:
             ok, frame = capture.read()
             if not ok:
@@ -127,7 +131,11 @@ def run_video_tracking(
             frame_index += 1
     finally:
         capture.release()
-        tracking_engine.reset()
+        if tracking_engine is not None:
+            try:
+                tracking_engine.reset()
+            except Exception:  # noqa: BLE001 - 清理失败不能掩盖真实结果/异常
+                pass
 
     if not failure and frame_index == 0:
         failure = "no frames decoded"

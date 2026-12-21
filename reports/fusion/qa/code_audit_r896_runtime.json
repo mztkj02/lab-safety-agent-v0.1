@@ -1,0 +1,328 @@
+{
+  "auditor": "audit-runtime",
+  "round": "r896",
+  "generated_at": "2026-12-21 22:13:55 +08:00",
+  "scope": "src/job_runtime_r882.py:1-1698 + src/streaming.py:1-1079（合计 2777 行，100% 逐行通读）",
+  "snapshot": {
+    "src/job_runtime_r882.py": {
+      "lines": 1698,
+      "sha256_16": "3c1a10a4219582a2",
+      "mtime": "2026-12-21 18:03:28",
+      "bytes": 68921
+    },
+    "src/streaming.py": {
+      "lines": 1079,
+      "sha256_16": "68c958dc9ff55439",
+      "mtime": "2026-12-18 09:47:57",
+      "bytes": 48772
+    }
+  },
+  "method": "read 工具按行号顺序分段通读：job_runtime 1-300/301-600/601-900/901-1200/1201-1500/1501-1698；streaming 1-280/281-560/561-840/841-1079。可疑处只读跨文件核对调用方、测试与旧报告；在 D:\\XHHinfo\\tmp 写最小探针复现（未联网、未调模型、未改 app/src/ui/tests、未 commit、未删数据）。",
+  "coverage": {
+    "read": "src/job_runtime_r882.py:1-1698 (全部)；src/streaming.py:1-1079 (全部)；共 2777 行",
+    "not_covered": "app/server.py、ui/index.html 未通读（其它审计员负责）；stream_ingest_r876.py / model_dispatcher_r880.py / sensor_fusion.py / tracking.py 只读相关段；未做 cv2/ffmpeg 实测与接线 API 联调；未跑全量 pytest",
+    "cross_checked": [
+      "model_dispatcher_r880.py:380-449,833-965",
+      "sensor_fusion.py:232-321,603-625",
+      "stream_ingest_r876.py:1111-1257",
+      "video_analyzer_r876.py sample_frames",
+      "tests/test_job_runtime_r882.py",
+      "tests/test_streaming.py",
+      "configs/streaming.json",
+      "reports/streaming/ARCHITECTURE.md:20-139",
+      "reports/fusion/qa/JOB_RUNTIME_r882.md:1-479",
+      "reports/fusion/qa/AUDIT_CODE_r883.md",
+      "reports/fusion/qa/AUDIT_SECURITY_r883.md",
+      "reports/fusion/qa/AUDITFIX_r889.md"
+    ],
+    "wiring_state": "当前 app/server.py 与 ui/index.html 无 job_runtime_r882 / streaming.StreamingAnalyzer 引用（server 只 import stream_ingest_r876）；全部为未接线模块的潜在缺陷"
+  },
+  "counts": {
+    "P0": 0,
+    "P1": 4,
+    "P2": 11,
+    "total": 15,
+    "by_category": {
+      "BUG": 8,
+      "DESIGN": 4,
+      "MISSING": 2,
+      "SECURITY": 1
+    }
+  },
+  "old_audit_checked": [
+    "reports/fusion/qa/AUDIT_CODE_r883.md",
+    "reports/fusion/qa/AUDIT_SECURITY_r883.md",
+    "reports/fusion/qa/AUDITFIX_r889.md"
+  ],
+  "old_audit_summary": "r883 P1-3/P2-1/P2-2 已修不重复；P3-12 未修 → RT-09、RT-10（r883 仍存在）；r883 文字提过 risk_types 字符串拆字符 → 并入 RT-02 子点。AUDIT_SECURITY_r883 只对 job_runtime 做过关键字快扫，未逐行；未提 streaming.py、ST-04。",
+  "baseline_tests": "PYTHONPATH=src .venv\\Scripts\\python.exe -m pytest tests/test_job_runtime_r882.py tests/test_streaming.py -q -p no:cacheprovider → 68 passed in 2.81s",
+  "findings": [
+    {
+      "id": "R896-RT-01",
+      "severity": "P1",
+      "category": "DESIGN",
+      "status": "新",
+      "title": "stale_超时不覆盖「缺失的下一帧」，时间线要等满窗口才推进",
+      "file": "src/job_runtime_r882.py",
+      "line": "381-410,439-459,1266-1282",
+      "evidence": "tick(): `for frame_no in list(self._pending.keys()):` 只遍历已有 pending 的结果，超时后写成 `FrameResult(..., skipped=True, skip_reason=\"stale_timeout\", ...)` 再 `_drain()`；_drain(): `while self.next_frame_no in self._pending:` 只发射下一个号已在 pending 的连续前缀；只有 `if len(self._pending) > self.window: target = min(self._pending); ... self.next_frame_no = target` 才能越过不存在的号。JobRuntime 只在 `_on_result` 里顺带 `self._buffer.tick(now)`。",
+      "trigger": "next_frame_no 本身的结果从未到达（上游漏号/该帧 worker 死亡被丢/任务被取消），后续帧结果持续到达。push(result(1)) 后 tick 把 1 标成 stale，但 _pending 没有 0 的条目；next 仍是 0。",
+      "impact": "文档承诺的槽位超时（默认 5s）对真正缺失的下一帧无效：需要 pending 数超过 window（默认 64）才会强跳。1 FPS 监控流遇到一个永久缺口时界面停更约 64 秒，`lag_seconds` 持续飙升；若没有更多结果则等到 flush。安全监控的时间线推进承诺不成立。",
+      "fix": "为 next_frame_no 也记录「首次等待时间」；tick(now) 时若已等够 stale_after_s 且 next_frame_no 不在 pending，为它（可连续到 min(pending)）生成 skipped=True、skip_reason='stale_timeout'/'gap_timeout' 的占位后 _drain。或在 JobRuntime 加独立定时器定期 tick，并让 tick 能补不存在的号；flush 保持 t_seconds=None 不编造。",
+      "test": "push(result(1)); clock+=stale+epsilon; tick() 应发射 frame 0 的 skip 占位且 next=2；再 push 2..63 应立刻可发射；stale_after_s=None 保持旧行为；真实 JobRuntime 分析帧 0 永不返回、1..N 正常，5s 时限内时间线应推进。",
+      "confidence": "确认（探针 audit_runtime_repro.py B 段：tick@100s emitted=[] next=0 pending=1 stale_skips=1；push 2..63 后 next 仍 0、pending=63）"
+    },
+    {
+      "id": "R896-RT-02",
+      "severity": "P1",
+      "category": "BUG",
+      "status": "新 + r883 仍存在（字符串拆字符 P3）",
+      "title": "dispatcher 适配器不校验 schema：缺字段→ok/no-risk，字符串 risk_types→单字符",
+      "file": "src/job_runtime_r882.py",
+      "line": "1495-1518",
+      "evidence": "`payload = raw.get(\"data\")`；`if not isinstance(payload, Mapping): ... payload = json.loads(text) ... or {}`；`risk_types = list(payload.get(\"predicted_risk_types\") or payload.get(\"risk_types\") or [])`；`status = str(payload.get(\"status\") or (\"yes\" if risk_types else \"no\"))`；返回 `FrameResult(..., ok=True, risk_types=tuple(risk_types), status=status, ...)`。",
+      "trigger": "dispatch_vision(..., expect_json=True) 返回 ok=True 且 data 是任意合法 JSON Mapping（model_dispatcher_r880.py:429-433 只保证 JSON 可解析，不校验字段）；模型输出 {}、{\"foo\":1}、{\"answer\":...} 或 risk_types 是字符串 'spill_or_obstruction'。",
+      "impact": "核心安全结论 fail-open：缺 schema 的空对象/别的字段被当成 ok=True,status='no' 的「确认无风险」并进入 with_risk 计数；字符串 risk_types 被 list() 拆成 ('s','p','i','l',...) 污染 risk_type_counts。r883 已提字符串拆分，这次主问题是缺字段无校验。",
+      "fix": "适配器校验 payload：至少一个可识别判定字段（predicted_risk_types/risk_types/status/confidence），无则返回 FrameResult(ok=False, status='invalid_response', error='dispatcher payload missing schema')。risk_types 必须是 list/tuple（或单个 str 归一成 [str]，不可 list(str)），并做 _normalize_risk_types；status 与 risk_types 冲突时按 invalid 处理。dispatcher 层也可校验 data 是 Mapping。",
+      "test": "data 为空、无关键字段、risk_types 为 str/数字/嵌套 dict、status='yes' 但无 risk、ok=False；断言缺 schema→ok=False；字符串→单元素 tuple，而不是逐字符。",
+      "confidence": "确认（探针 audit_runtime_repro.py D 段：{'foo':1}→True no ()；{}→True no ()；{'risk_types':'spill_or_obstruction'}→('s','p','i','l','_','o','r','b','t','u','c','n')）"
+    },
+    {
+      "id": "R896-RT-03",
+      "severity": "P1",
+      "category": "MISSING",
+      "status": "新（作者已列局限）",
+      "title": "JobRuntime 无在飞超时/取消：stop() 阻塞，run() 的 drain() 可无限等",
+      "file": "src/job_runtime_r882.py",
+      "line": "934-946,966-967,1204-1208,1110-1116",
+      "evidence": "drain(): `deadline = None if timeout is None else ...`；`while self._queue or self._in_flight: if deadline is None: self._cond.wait(0.05); continue`。JobRuntime.run(): `self._feed(reader); self._pool.drain()` 不带 timeout；stop(): `self._pool.stop()` → close(timeout=10) 逐个 join 在飞 worker 到 deadline（961-963）。",
+      "trigger": "analyze_fn 的一次调用卡住（没有客户端超时/HTTP 挂起/本地模型死锁）。stop() 清队列后仍逐个 join 在飞 worker 最长 10s；analyze 永不返回时 stop() 10s 后返回，但 run() 线程永远卡在 _pool.drain() 的 while；没有任何单任务超时/强制取消在飞任务的机制。",
+      "impact": "按停止后调用线程被占（sleep 1.2s 的 analyze 实测 stop() 等 1.2s）；模型挂死时 run() 永远不产出最终 result，任务不能结束也不能开始新任务；window/stale_after_s 只改重排占位，不会让 in_flight 归零/释放 worker。作者 JOB_RUNTIME_r882.md:454 自认 stop 不能强杀在飞调用，60s 模型就等 60s。",
+      "fix": "每帧 analyze 设 deadline（Future/可取消的 worker 包装；超时把该帧记 ok=False,error='timeout' 并释放 worker 槽；线程无法硬杀则依赖客户端超时）。run() 的 drain 在停止后应带有限 timeout，超时令 completed=False、stop_reason='drain_timeout'、summary 记录 aborted/in_flight；stop() 不要在调用线程长时间 join，改异步收尾。",
+      "test": "Event.wait() 永不 set 的 analyze；stop() 应在 1s 内返回且 run() 在超时上限内返回 stopped=True/completed=False；sleep 长于超时的任务应产 failed 并释放 in_flight；断言 progress()['in_flight'] 归零。",
+      "confidence": "确认（audit_runtime_repro.py E 段：sleep 1.2s 时 stop() elapsed 1.20s，run 随后结束；代码路径 drain 无 timeout）"
+    },
+    {
+      "id": "R896-RT-04",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "_latencies deque 在锁外迭代 → RuntimeError，worker 线程可无声死亡",
+      "file": "src/job_runtime_r882.py",
+      "line": "916,671-678,848,858,917-930",
+      "evidence": "`latency = _percentile(self._latencies, 0.5) if self._latencies else None`（916，不在 _cond 内）；`ordered = sorted(float(v) for v in values)`（671，迭代 deque）；worker 在 `with self._cond: self._latencies.append(latency)`（848，锁内）；`self._maybe_scale()`（858）不在 try/except 内。_policy.observe 调用也未串行化（917-930）。",
+      "trigger": "一个 worker 在锁内 append，同时另一线程（另一 worker 完成、submit() 后、或 watcher）执行 _maybe_scale → _percentile 的 generator 遍历同一 deque。CPython 3.12 抛 RuntimeError: deque mutated during iteration；_worker 末行 _maybe_scale() 外层没有捕获，异常冲出 _worker 进入 finally: self._threads.pop(idx)，worker 线程死亡但 _target 未变、不会自动补线程。",
+      "impact": "高并发下偶发 worker 丢失 → 实际并发 < workers/workers_peak 显示的目标值，进一步加剧滞后/积压，且无日志/降级记录；observe() 无锁可让两个线程同一轮按旧 workers 决策（重复决策/decisions 统计重复）；_proxy_lag() 的 list(self._latencies) 也锁外。",
+      "fix": "所有读 _latencies 的快照在 with self._cond 里做 list(...)/percentile；observe+决策+set_workers 串行化（新增 _scale_lock 或都在 _cond 下完成）；_worker 调用 _maybe_scale 处加 try/except 并记录降级，考虑补回线程。",
+      "test": "多线程高频 submit/完成同时高频 stats()（可将 _latencies 放大以放大窗口），断言无 RuntimeError 且 running_workers==workers；mock _percentile 抛错一次断言 worker 不退出；decisions 无同量重复。",
+      "confidence": "确认机制（static + audit_deque_percentile.py 第 802 次调用抛 RuntimeError；真实 AdaptivePool 20k 任务压力探针未命中，属概率触发）"
+    },
+    {
+      "id": "R896-RT-05",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新（r889 修复引入）",
+      "title": "max_frames 会先多取一帧：实时 iterator 到限后仍阻塞等下一帧",
+      "file": "src/job_runtime_r882.py",
+      "line": "1218-1227",
+      "evidence": "`try: item = next(iterator)` 先取；`except StopIteration: break`；之后才 `if self._max_frames is not None and self._submitted >= self._max_frames: self._truncated = True; break`。注释 1222-1224 说明这是 r889 为避免恰好 == 上限误标 truncated 而改成「先确认还有下一帧」。",
+      "trigger": "max_frames=N 且 reader 是实时监控流生成器（或任何 next() 会阻塞的 iterator）。提交完第 N 帧后循环还要 next() 等第 N+1 帧才能发现超限并退出；有下一帧时它被拉取并丢弃，truncated 也要拿到第 N+1 个才为 True。",
+      "impact": "最大帧数限制本应按预算收尾，却可能把已完成批次无限挂起；对监控流/慢速摄像头 max_frames 变成等下一帧的隐性阻塞；上游每拉一帧都可能做抽帧/下载/计数。无限生成器探针显示 max_frames=3 却 pulled=4 [0,1,2,3]，submitted=3。",
+      "fix": "先判 submitted >= max_frames 再 next()；若要区分恰好到限时是否还有更多，用可配置 lookahead（默认关）或把 truncated 改成 limit_reached=True 而不探测下一帧；或取到第 N 帧后立即标达到上限，仅显式要求时 peek。同步更新 P1-3 的测试断言。",
+      "test": "max_frames=3 + 4 帧 list（不阻塞）；+ 无限生成器断言 next 调用次数 3；+ 阻塞 iterator 断言到限后立即返回；+ 正好 3 帧 list（需先明确 truncated 语义）。",
+      "confidence": "确认（audit_runtime_repro.py A：pulled=4 submitted=3；audit_runtime_repro2.py J：0.5s 后 run alive，释放后 after=['next'] elapsed=0.51 truncated=True）"
+    },
+    {
+      "id": "R896-RT-06",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "FrameJob.from_any 的两元组 (t, path) 全部 frame_no=0，后续帧被当重复丢弃",
+      "file": "src/job_runtime_r882.py",
+      "line": "141-154,1235-1264",
+      "evidence": "`if len(raw) == 2:  # (t_seconds, image_path)` → `t, path, frame_no = raw[0], raw[1], 0`；随后 `cls(job_id=job_id or f\"{camera_id}-{frame_no}\", ..., frame_no=int(frame_no), ...)`。_feed 直接 `job = FrameJob.from_any(item, camera_id=self.camera_id)`。对照 jobs_from_frames:1436-1449 用 enumerate 的 position 兜底。",
+      "trigger": "run_stream_jobs([(0.0,'a.jpg'),(1.0,'b.jpg'),(2.0,'c.jpg')], analyze) 或任意 reader 直接 yield 二元组；函数 docstring 明说兼容 list/dict/tuple。所有 job 的 frame_no=0、job_id=cam-0-0；ReorderBuffer 只收第一条，其余 duplicates/dropped。",
+      "impact": "按文档支持的输入形态静默丢帧：analyze 被调 3 次 [0,0,0]，最终 frames=[0]，submitted=3, duplicates=2, dropped=2, pending=0；调用方以为 3 帧做了分析，实际只保留 1 帧、total=3 与 frames=1 对不上。",
+      "fix": "from_any 无法知道位置，删除两元组支持并要求用 jobs_from_frames（enumerate 兜底）；或给 from_any 加 position 参数，让 _feed 在循环里维护序号；同时修 int(frame_no) 对 bool/float 的宽松转换。",
+      "test": "run_stream_jobs 两元组 3 帧应 frames=[0,1,2] 且无 duplicate；或若决定不支持则断言 TypeError 并从 docstring 去掉承诺。",
+      "confidence": "确认（audit_runtime_repro.py C：analyze calls [0,0,0], frames [0], duplicates 2, dropped 2）"
+    },
+    {
+      "id": "R896-RT-07",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "summary.dropped 只算 buffer，stop 清掉的 queue 丢帧不计入；对账缺 9 帧却显示 dropped=0",
+      "file": "src/job_runtime_r882.py",
+      "line": "1324-1342,953-955",
+      "evidence": "`buffer_stats = self._buffer.stats() ...; summary.update({..., \"duplicates\": buffer_stats.get(\"duplicates\", 0), \"gap_skips\": ..., \"stale_skips\": ..., \"dropped\": buffer_stats.get(\"dropped\", 0), ...})`；`pool_stats = self._pool.stats()` 只放在 result['pool']。AdaptivePool.close: `self._dropped += len(self._queue)`。",
+      "trigger": "stop() 中途清掉尚未开始的队列。30 帧、worker=1、analyze 0.08s，0.2s 后 stop：submitted=12, processed=3, pending=0, frames=3, truncated=False, summary.dropped=0，而 pool.dropped=9（running_workers=0）。",
+      "impact": "UI/报表只读 summary.dropped 会以为没有丢帧，实际 stop 清队列丢了 9 帧；submitted/processed/pending 无法解释差额，与「队列与统计一致性」直接冲突。stop() 场景恰恰是用户最常看汇总的时候。",
+      "fix": "给 summary 增加 pool_dropped/buffer_dropped 分项，dropped 取总（buffer.dropped+pool.dropped）或至少带 pool_dropped/abandoned；明确 submitted 是否包含 submit 失败（_accept 先 _submitted+=1 再 submit，stop 竞态虚增 1，1252-1264）；文档写明对账公式。",
+      "test": "stop 中途后断言 submitted == processed + pool_dropped + 仍在飞/待发；summary.dropped == pool.dropped + buffer.dropped；正常完成 summary.dropped 口径不变。",
+      "confidence": "确认（audit_runtime_repro2.py H：summary dropped=0, pool.dropped=9, submitted=12, processed=3, frames=3）"
+    },
+    {
+      "id": "R896-RT-08",
+      "severity": "P2",
+      "category": "DESIGN",
+      "status": "新（作者已声明单次使用）",
+      "title": "同一 JobRuntime 二次 run() 静默返回上一轮 frames，账目混在一起",
+      "file": "src/job_runtime_r882.py",
+      "line": "1198-1210,750-777",
+      "evidence": "run() 只重置 `_run_started_at` 与 `_total`，然后 `self._pool.start()`；AdaptivePool.start(): `if self._started: return self`（close 后 _started 仍 True、_closed 仍 True）；submit 返回 False，_feed 不处理；_emitted/_buffer/_processed/_stop_event 不重置，_finish 把 self._emitted（上一轮）重新当第二轮结果返回。",
+      "trigger": "同一个 JobRuntime 对象调用第二次 run(new_reader)。",
+      "impact": "反人性 API：作者 JOB_RUNTIME_r882.md:461 局限写「run() 单次使用」但代码不抛错；第二轮 3 个新 job 得到 frames=[0,1,2]（全是第一轮），calls=[0,1,2] 第二轮 analyze 一次没调，submitted=4 processed=3。静默错结果且不容易发现。",
+      "fix": "在 run 开头加一次性守卫：if self._result is not None or self._run_started_at is not None: raise RuntimeError('JobRuntime is single-use; construct a new instance')；或完整重置 buffer/pool/统计并让 AdaptivePool 支持复用（同时清 _watch_stop/_closed 等）。推荐前者 + 文档明确。",
+      "test": "同一 instance 二次 run 应抛明确异常（或若选择复用，第二轮帧/计数/停止原因全是新的、不混旧 frames）；重复 run 不增加内存/提交数。",
+      "confidence": "确认（audit_runtime_repro2.py I：run2 frames=[0,1,2] 全旧，calls 只 3 次，submitted=4 processed=3）"
+    },
+    {
+      "id": "R896-RT-09",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "r883 仍存在（P3-12 一部分）",
+      "title": "连续流内存无界：_emitted、_result_times、_seen 全量保留",
+      "file": "src/job_runtime_r882.py",
+      "line": "330,444,1080-1082,1274,1285,1321,1349",
+      "evidence": "`self._emitted: List[FrameResult] = []`（1080，只 append 从不清）；`self._emit_times: Deque[float] = deque()`（1081，progress() 里按 lag_window 裁剪）；`self._result_times: Deque[float] = deque()`（1082，只 append 从未读取/裁剪）；`self._seen: set = set()`（330，只 add 从不清，444）；1274 `_result_times.append(now)`；1285 `_emitted.append(record)`。",
+      "trigger": "长时间监控流（JobRuntime.run(iterator) 持续数小时）或 ReorderBuffer 长时间 push；on_progress 没有单帧结果出口，全量清单只能等 run() 返回。",
+      "impact": "1 FPS 一天 86400 条 FrameResult（含 extras/risk_types），_result_times 无 maxlen，_seen 每个已发射 frame_no 一个 int 永不清；数小时到数天 RSS 无界上涨，无 retain_frames/落盘选项，最终 OOM 或拖慢 GC。r883 AUDIT_CODE P3-12 已指出 _emitted，AUDITFIX_r889.md:66 明确未动；_result_times/_seen 是同类遗漏（_seen 其实冗余：push 已先判 frame_no < next_frame_no，已发射序号必小于 next）。",
+      "fix": "为 _emitted 提供滑窗/计数模式（retain_frames: Optional[int]，长流只留最近 N 条+聚合计数，或流式 on_result 回调）；_result_times 删除或按 lag_window_s 裁剪；_seen 删除；_finish 的 frames 列表同样口径；文档明确是否保留全量。",
+      "test": "长流 fake（如 100000 帧）后断言 len(_emitted)/_result_times/_buffer._seen 有界；retain_frames=None 旧行为保留；统计（frames/ok/with_risk）仍与全量一致。",
+      "confidence": "确认（r883 仍存在 + 代码；AUDITFIX 明确未修）"
+    },
+    {
+      "id": "R896-RT-10",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "r883 仍存在（P3-12 另一部分）",
+      "title": "on_progress 里调 stop() → close() join 当前线程抛 RuntimeError，被吞掉",
+      "file": "src/job_runtime_r882.py",
+      "line": "955-963,1104-1116,853-857,1306-1309",
+      "evidence": "AdaptivePool.close: `for thread in list(self._threads.values()): thread.join(max(0.0, deadline - self._clock()))`（962-963，未跳过 current_thread）；JobRuntime.stop: `self._pool.stop()`（1116）→ close；on_progress 从 worker 的 _on_result → _emit_progress 调用，`except Exception: pass`（1306-1309）吞掉 RuntimeError: cannot join current thread。",
+      "trigger": "在 on_progress(snapshot) 里调用 runtime.stop()（回调里用户点停的常见实现）；当前调用栈是 worker 线程。closed/queue 已部分改，但本次 close 的其余 join 被跳过，等 run 线程最终 close 收尾。",
+      "impact": "r883 仍存在（AUDITFIX_r889.md:66 明确 P3 未动）。静默异常破坏 close 的 bool 契约；直接使用 AdaptivePool（非 JobRuntime.run 主循环）时其他线程可能没被 join 就认为已关闭，调试困难。JobRuntime 路径最终由 run 线程第二次 close 兜底，故 P2。audit_runtime_stop_cb.py 中 on_progress 第 2 次调 stop 后最终 stopped=True frames=2 submitted=9 pool.dropped=7 running_workers=0（异常被吞）。",
+      "fix": "close() join 线程时跳过 threading.current_thread()（当前 worker 继续退出，由外部 join）；stop() 不要跑在 worker 调用栈里，可把实际 close 交给专门线程/事件；_emit_progress 至少记录被吞异常计数不要无日志全吞。",
+      "test": "on_progress 内调 runtime.stop() 不抛错且 pool._threads 最终为空；AdaptivePool.close 在 worker 内调用不抛 cannot join current thread；close() 返回 bool 正确。",
+      "confidence": "确认（r883 仍存在；AUDITFIX 明确未修；回调探针可见 stopped 状态）"
+    },
+    {
+      "id": "R896-RT-11",
+      "severity": "P2",
+      "category": "DESIGN",
+      "status": "新",
+      "title": "on_progress 可在多个 worker 线程并发调用，回调无串行化；快照可乱序",
+      "file": "src/job_runtime_r882.py",
+      "line": "1282,1299-1309,853-857",
+      "evidence": "_on_result 在每个 worker 线程中运行，解锁后 `self._emit_progress()`（1282）；`_emit_progress` 无锁检查/更新 `_last_progress_at`（1303/1305）后直接 `self._on_progress(self.progress())`（1307）。",
+      "trigger": "两个以上 worker 几乎同时完成（默认 4 起步，常见）：多个线程都调用用户 on_progress(snapshot)。progress_interval_s>0 时 _last_progress_at 的检查-更新也非原子。",
+      "impact": "回调必须自己线程安全：SSE 写 socket/写文件/更新 UI 结构可能并发写坏；快照 processed 顺序不保证单调（A 可能在 B 之后到达）；用户回调慢会拖慢该 worker（作者提示过）。文档未承诺线程安全/顺序，容易掉坑。",
+      "fix": "像 streaming 事件 sink 一样加单分发线程 + 有界 latest-wins 槽，或用锁把 _emit_progress 串行化并在锁内取快照；文档明确 callback 可能在任意 worker 线程并发调用；progress_interval_s 的 CAS 放同一锁内。",
+      "test": "多 worker 快速完成后记录 (processed, thread id)，用 Lock 包住回调并 sleep 检测是否并发，断言回调不并发且 processed 单调；progress_interval_s 回调次数不超上限。",
+      "confidence": "确认（静态；线程并发路径明确）"
+    },
+    {
+      "id": "R896-ST-01",
+      "severity": "P1",
+      "category": "MISSING",
+      "status": "新（作者已列 close 局限）",
+      "title": "慢任务无超时：VLM 挂死永久占住 _slow_pending 槽，慢路径可永久停摆且 close() 无限等",
+      "file": "src/streaming.py",
+      "line": "849-863,904-908,850-853,472-495,481-483",
+      "evidence": "`with self._slow_lock: if self._slow_pending >= max_pending: self._count(\"slow_rejected\") ... continue; ... self._slow_pending += 1`；`self._executor.submit(self._run_slow, ...)`；_run_slow 的 finally 才 `self._slow_pending -= 1`（907-908）；close(): `self._worker_thread.join()`（481，无 timeout）与 `self._executor.shutdown(wait=True)`（483）。",
+      "trigger": "注入的 vlm/ocr/chemical_phase 调用挂住（无 HTTP/模型超时）。_slow_pending 在 submit 前已 +1，卡住的 task 永不执行 finally → 槽位永不归还；max_pending 默认 2，两慢任务占满后所有后续关键帧走 slow_rejected，慢路径实质死亡；degradations 只记录无 callable/异常，不记录 hung，status 可能仍 ok。",
+      "impact": "慢路径（VLM/OCR/化学相）是安全判断补充，挂死会永久静默丢失（只剩 slow_rejected，不告警）；用户关闭/切源时 close() 可无限阻塞。实测 sleep 5s 的 vlm 让 close() 阻塞 4.9s。ARCHITECTURE.md:122 只写 detector/sink 卡死 close 会等、生产要设超时，未提 slow executor 槽泄漏/永久拒绝，无内置 watchdog。",
+      "fix": "给慢任务加 deadline：提交 wrapper 记录 started，watchdog 周期把超时 pending 标 failed、_slow_pending-=1、_degrade(name,'timeout')；注入 callable 文档要求客户端 timeout。close() 用 shutdown(wait=False, cancel_futures=True) + 有限 join，超时返回并汇报剩余 in-flight；slow_rejected/pending 持续升高时 status 标 degraded。",
+      "test": "vlm 阻塞在 Event.wait()；断言超 timeout 后 slow_pending 回 0、后续任务可再调度、degradations 含 timeout；close(timeout=...) 有限时间返回且不丢已排队事件；不传 timeout 的旧签名兼容。",
+      "confidence": "确认（audit_runtime_repro2.py K：slow_pending=1，close() elapsed=4.9s 配 5s 阻塞 task）"
+    },
+    {
+      "id": "R896-ST-02",
+      "severity": "P2",
+      "category": "DESIGN",
+      "status": "新（文档承认需监控）",
+      "title": "event_sink 队列 queue.Queue() 无上限：sink 慢时内存无界增长，仅有深度统计",
+      "file": "src/streaming.py",
+      "line": "401,1021-1023,1067,505-519",
+      "evidence": "`self._event_queue: queue.Queue[...] = queue.Queue()`（401，无 maxsize）；`if self.event_sink is not None: ... self._event_queue.put((sink_row, None))`（1021-1023，无界）；stats 只有 `event_sink_queue_depth: self._event_queue.qsize()`（1067）；单 dispatcher 线程 505-519。",
+      "trigger": "event_sink 做慢 IO/下游阻塞（文档建议别做慢 IO，但无硬护栏）；fast worker + 多个 slow worker 持续 _emit_event 而消费跟不上。queue.Queue() 无限增长，每个 sink_row 是完整事件 dict（含 evidence/tracks）。",
+      "impact": "生产接事件总线做慢重试/同步 HTTP 时可 OOM；flush_events()/close() 也会被 sink 拖死（与 ST-01 同源）。ARCHITECTURE.md:121 承认生产应监控 event_sink_queue_depth，但无内置上限/降级策略，属该有但没有的护栏。",
+      "fix": "给事件队列 maxsize（如 10000），队满按策略丢弃最旧/合并同 event_id 或带超时阻塞并计 events_dropped、_degrade('event_sink','queue full')；stats 暴露 dropped；可配置 drop_oldest。",
+      "test": "阻塞 sink + 小 maxsize，连续 _emit_event 多个 → 队列长度不超上限、events_dropped 增加、事件顺序与升级不丢；关闭可完成。",
+      "confidence": "确认（代码；文档已提示但未实现护栏）"
+    },
+    {
+      "id": "R896-ST-03",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "异步慢任务乱序到达时，去重事件的 last_seen_at 可倒退",
+      "file": "src/streaming.py",
+      "line": "996,1000-1004,877-897,963-968",
+      "evidence": "`existing[\"last_seen_at\"] = row.get(\"timestamp\", existing[\"last_seen_at\"])`（996，无条件写）；`existing[\"count\"] = count ... if not upgraded: return []`；升级时 `existing.update(incoming)`（incoming 带旧 timestamp）；_run_slow 异步完成可乱序。",
+      "trigger": "两个异步慢任务命中同一 _dedup_key（source+risk_type+zone+track_id）且时间窗内乱序完成：较新帧结果先到、较旧帧结果后到；非升级路径把 last_seen_at 改成旧 timestamp 并 count+1；升级路径 existing.update(incoming) 也把 timestamp 改旧。",
+      "impact": "事件时间线/排序/告警延迟计算错误：同一事件 last_seen_at 比 timestamp 还早（复现中 timestamp=06:00:10 而 last_seen_at=06:00:00）；下游按 last_seen_at 展示/排序会看到时间倒退。",
+      "fix": "last_seen_at 只增不减（max(parse(existing), parse(row))）；不要用旧 timestamp 覆盖较新时间；升级路径保留 timestamp=max；或把 slow result 的 observed_at 与 finished_at 分开。",
+      "test": "先 _emit_event(t=10) 再 _emit_event(t=0) 同 key，断言 last_seen_at==t10、timestamp 不回退、count 累加；乱序慢任务并发两线程同样断言。",
+      "confidence": "确认（audit_streaming_dedup.py：after newer then older: timestamp=...:10 | last_seen_at=...:00 | count=2）"
+    },
+    {
+      "id": "R896-ST-04",
+      "severity": "P2",
+      "category": "SECURITY",
+      "status": "新",
+      "title": "源 URL 打不开时把含 user:password@ 的 RTSP URL 原样写入 source_error/degradations，stats() 可读",
+      "file": "src/streaming.py",
+      "line": "534-538,601-603,1048-1050,1072",
+      "evidence": "`if not capture.isOpened(): raise RuntimeError(f\"cannot open video source: {source}\")`（538，source 含 userinfo）；`except Exception as exc: self._source_error = f\"{type(exc).__name__}: {exc}\"; self._degrade(\"source\", self._source_error)`（601-603）；stats 返回 `source_error`/`degradations`（1048-1050,1072）。",
+      "trigger": "用户从 UI streamUrl 输入带账号密码的 RTSP URL（ui/index.html:1128 placeholder 示范 rtsp://user:pass@...）；源打不开/读取失败时，本行异常文本把完整 URL 拼进去，_source_error/_degradations['source'] 原样保存，stats() 会通过日志/接口/UI 展示。本模块目前未接 server，属潜在泄漏。",
+      "impact": "摄像头凭据（RTSP basic auth 常写进 URL）进入统计/日志/接口响应，任何能读 stats 的人/日志收集端都拿到明文；与全局「凭据一律不打印、不入日志」纪律冲突。P2：需用户输入带密码 URL 且源失败，且模块当前未接线。",
+      "fix": "把 source 拼进错误文本前脱敏（urllib.parse.urlsplit 后重建 netloc，把 userinfo 换 ***:***@ 或去掉，保留 host/port/path）；_source_error/_degrade 前统一过 _scrub_source；cv2 异常文本同样过滤 URL；不要返回完整 target。",
+      "test": "monkeypatch cv2.VideoCapture 返回 isOpened()==False；source='rtsp://user:secret@127.0.0.1:1/live'；run/start 后 json.dumps(stats()) 不含 'secret'，degradations/source_error 仍保留 host 且标 ***。",
+      "confidence": "确认（静态；异常文本确实原样拼接；未实测 cv2 失败文案）"
+    }
+  ],
+  "low_confidence_notes": [
+    "total 包含 invalid job：`_total = len(reader)`，_feed 只 `_invalid_jobs += 1` 不调整 total；progress() 的 eta=(total-processed)/rate 永远 >0，completed=True 且 eta_s>0。宜改为 total-invalid_jobs 或 ETA 调整。",
+    "AdaptivePool._analyze 只 `except Exception`；analyze_fn 抛 BaseException（KeyboardInterrupt/SystemExit/第三方 CancelledError）时 _in_flight 在自增后不会回退（worker 的 finally 只 pop _threads 不修 _in_flight）→ drain() 永远等。",
+    "AdaptivePool.stats() 的 workers 是 _target 而非 running_workers；worker 竞态死亡后 progress 仍显示目标并发（伪造并发够）。",
+    "streaming._degrade 用 setdefault：首次 detector/sensor 失败后 degradations 和 status='degraded' 永远保留；后续恢复不会回 ok，首个原因不更新，也无 recovered 字段。",
+    "LatestFrameQueue.get() 先从 queue.Queue 取、后拿 _lock 调 _current_frames；与 offer() 的 _lock 临界区存在短竞态，stats()['current'] 可能短暂 > capacity、max 也偏高（只影响统计）。",
+    "stop() 打断 realtime pacing 的 _stop.wait(delay) 后（570-571/595）仍会 offer 当前一帧；随后 read er 循环检查 stop 才退出（该帧多半在 closed queue 被 drop）。",
+    "streaming._reader_loop 的 duration 口径：文件路径先判 source_timestamp >= duration 再 offer（不含边界帧），可迭代源先 offer 再判（含边界帧）；max_frames 对可迭代源看 enumerate index 而非 StreamFrame.index。",
+    "作者已承认的局限（作为背景，不再单独列条）：JOB_RUNTIME_r882.md §8.3 stop 不能强杀在飞调用；§8.4 tick 只在有结果到达时调用；§8.9 frames/_emitted 全量留内存；§8.10 run() 单次使用、on_progress 在 worker 线程；ARCHITECTURE.md:121-122 event sink 队列无界需监控、close 会等卡死 detector/sink。",
+    "r883 已修未重复：P1-3（max_frames/cost 边界）、P2-1（cap 时 idle 降并发）、P2-2（invalid 计数/缺序号 dict 用 position）。RT-05 是 P1-3 修复后新引入的副作用。"
+  ],
+  "tmp_probes": [
+    {
+      "path": "D:\\XHHinfo\\tmp\\audit_runtime_repro.py",
+      "purpose": "A max_frames 多取；B stale 缺口；C 两元组；D adapter schema；E stop 阻塞；F/G deque 迭代"
+    },
+    {
+      "path": "D:\\XHHinfo\\tmp\\audit_runtime_repro2.py",
+      "purpose": "H stop 汇总；I 二次 run；J 阻塞 iterator 的 max_frames；K 慢任务挂死 close"
+    },
+    {
+      "path": "D:\\XHHinfo\\tmp\\audit_runtime_stop_cb.py",
+      "purpose": "on_progress 里 stop"
+    },
+    {
+      "path": "D:\\XHHinfo\\tmp\\audit_deque_gen.py",
+      "purpose": "deque 迭代竞态机制"
+    },
+    {
+      "path": "D:\\XHHinfo\\tmp\\audit_deque_percentile.py",
+      "purpose": "_percentile 遍历 deque 竞态机制（第 802 次抛 RuntimeError）"
+    },
+    {
+      "path": "D:\\XHHinfo\\tmp\\audit_streaming_dedup.py",
+      "purpose": "last_seen_at 倒退"
+    }
+  ],
+  "suggested_fix_order": [
+    "1) RT-02 schema fail-closed；2) RT-01 缺口超时占位；3) ST-01/RT-03 超时/取消（至少让 stop/close 不无限等）",
+    "4) RT-04 锁住 _latencies/串行化 scale；5) RT-07 对账；6) RT-05 max_frames 阻塞；7) ST-04 URL 脱敏",
+    "8) RT-06、ST-03、ST-02、RT-08、RT-09、RT-10、RT-11 与次要观察"
+  ]
+}

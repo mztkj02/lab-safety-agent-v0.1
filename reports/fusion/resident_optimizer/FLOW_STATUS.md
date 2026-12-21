@@ -1,66 +1,69 @@
 # FLOW_STATUS · 常驻优化小队总览（`reports/fusion/resident_optimizer/`）
 
-> 维护：`flow-integration`（本轮 `r871`，**2026-12-21 14:10 Asia/Shanghai** 快照）。
+> 维护：`flow-integration`（本轮 `r896`，**2026-12-21 22:20 Asia/Shanghai** 快照）。
 > 读法：本表只做**导航 + 整链断点**，不替各 area 报数字；各 area 的权威状态以各自 `STATUS.md` 为准。**全部数字 not acceptance**，不 claim 完成。
-> 上一版：12:10（r859）。本轮重读 `risk_recall / fp_gate / data_license / throughput / bbox_detect / evidence_audit` 的 STATUS（12:24–14:10 更新）与主线 `SMALL_GAPS_r861.md`、`COMPLETION_SCORE_r843.md`。
+> 上一版：20:20（r893）。本轮读了新 `HANDOFF_r901.md`（21:12，DSH crash 后交接）、`LEAD_SESSION_r902_LOG.md`、`qa/DEBOUNCE_FIX_r895.md`、`qa/OFFLINE_CACHEGUARD_R895.md`、`qa/UX_REAUDIT_r894.md` 与各 area 最新 STATUS。
 
-## 0. 整链一句话（14:10 真实状态）
+## 0. 整链一句话（22:20 真实状态）
 
-- **本轮 r871 补一个被门控放大的状态错误**：throughput r834 的 CPU 门控用 `neardup_coalesce` 把上一帧的 VLM 结论复用给近重复帧，但 r788 orchestrator 的防抖把这批“复用帧”算成新的连续 auto → 一个独立 AUTO 放大成一个告警（r834：7 次触发全在 coalesce 帧、6 alerts，未门控同流 1）。补丁原型：复用帧标 `evidence_reused=True` 后不计 streak；真实 90 帧重放 **7→0 触发 / 6→0 alerts**，非复用 63 帧零回归，合成探针证明两个**独立** auto 仍能触发。**diff 只在 flow_integration/，src 未改，未合入**。
-- **主线（队友改动）**：r841 复核自动写 case/草案 + 复核+反馈进 hash 链 + undo 级联；r855 GUI 在线开关/权重+回滚、G3 保存视觉模型入融合 runtime、EA-04；r861 小缺口（start_gui.ps1、check_env 等）；evidence-audit r870 已出 EA-06/07 补丁提案（未 apply）。r855 已修 EA-03/04；EA-05/06/07 仍开（r870 提案未合入）。
-- **仍未接进 mainline**：flow-integration 的 r806→r827→r838→r847→r859→r871 全部只是本目录原型/临时 root；r788 主路径未进 server 默认 analyze 路由；告警 ack/resolve/reopen 未挂 server 复核/undo 路由；G4 播种仍需人工/脚本调用。
-- **数据红线（本轮更新）**：**fresh60 与 fresh60b 都已被模型使用**、均无 gold；`data_license` r866：手里已无未使用的 60 张池。要硬线验收必须另采新池并预注册，或取得真正独立人工 GT/验收方。**NO-GO**。
+- **21:57 用户改向（重要）**：停止追准确率指标（84.51% 只是 pilot15 in-sample 探索，不当对外验收），主线改为**逐行代码审查 → 找 bug / 不人道设计 / 缺失功能 → 修高优先级**；22:00 起 15 路只读 code audit 子智能体（报告 `qa/code_audit_r896_*.md`）。硬线仍是独立验收 90%/漏报<10%/1FPS/可追溯可回滚，**整体 62%，NO-GO**。
+- **本轮 r896 = r895 防抖修复的独立复验（通过）**：lead 的 debounce-fix-r895（21:25）与 offline-cacheguard-r895（21:48）已把 r891/r893/r871 的发现落进 mainline（`mainpath_wiring_r884.py`/`server.py`/`mainpath_orchestrator_r788.py`/`autonomous_risk_orchestrator.py`）。我用**自己的原探针**重跑新主线：**28/28 断言过**——上传 scope 隔离（`upload:<report_id>`，两无关上传不再触发；显式同 camera 流仍累计）、并发锁（8 线程×12 轮：streak 全 8、alerts 行全 1，修前 12/12 丢更新）、同 content_hash/independent=False 不计 streak、离线 r834 带 `evidence_reused` 标注 → 0 triggers/0 alerts（修前 7/6），不带标注仍 7/6 且 route/streak 与 r834 存盘 90/90 一致。**不是新修复，是复验**。
+- **修后新观察（待产品确认）**：未传 camera_id 的单图上传每次 scope=`upload:<report_id>` 唯一 → streak 最高 1 → 除非 `high_risk_immediate` 且 high_risk，**单图上传不再产生告警候选**（告警只来自显式 camera_id 的多帧流/视频）。这是修跨样本误报的直接副作用，需确认是否符合预期。
+- **仍未修/仍开**：EA-08/09/10（r900：在线 alerts.jsonl 未入 hash 链、rollback 不回卷告警 state、verify GET 非只读）；EA-05/06/07 提案未 apply；G4 seed 与 r827+r838+r847 alert sync/reopen 未接主线；P0-3 口径未统；视频/监控流新模块与视频不进分析记录仍待接（r902 待办）。**NO-GO**。
 
-## 1. 整链断点清单（14:10 状态）
+## 1. 整链断点清单（22:20 状态）
 
-| # | 断点 | 14:10 状态 |
+| # | 断点 | 22:20 状态 |
 |---|---|---|
-| P0-1 | r788 人审队列/账本只在内存，EventStore→HumanReviewLoop→GUI 无桥 | r806 原型（10 张 → 4 人审临时 GUI）与队友 r839/r841 复核闭环已验证；**mainline 默认 analyze 路由未合入**。 |
-| P0-2 | bbox 只评测未接入；回放丢 confidence/evidence | 原型内已 join 全部 bbox/几何/sha256；mainline 回放入口仍只读 4 列 CSV。 |
-| P0-3 | 规则/政策层分叉（r788 vs `judge_risks`），无唯一路由事实源 | **未裁决**；r838/r847/r859/r871 仍 r788 口径，advisory 只进 evidence。 |
-| P1-4 | 告警 mock、无人 tick、账本无 alert_id、告警不在 GUI | r827 原型已通（tick→reminder/escalation→ack→resolved；audit 8 条；镜像扩展 ledger 19 条；临时 GUI count=5）。**未合入**，mock notifier，合成时钟。 |
-| P1-4b | 复核结论与告警状态不同步 | r838 正向同步（confirm→ack、reject→ack+resolve；sync 前 tick 仍提醒，sync 后静默、幂等）；未挂 server 路由。 |
-| P1-4c | 复核 undo 后告警停在 ack/resolved，永不再提醒 | **r847 原型已修通**：undo 后先复现 stuck，再 `reopen → pending_ack`（manual_reopened audit，时钟重启），tick 再 reminder，重新 confirm→ack；audit 7/8 条 verify ok，扩展 ledger 18/19 条 verify ok。未挂 server 路由。 |
-| G4 | `HumanReviewLoop` 只在 `reports/review_ledger` 已有 queue 项时同步 shadow 队列；生产不播种 r788 snapshot → `shadow_queue.skipped=queue_id_not_in_review_ledger_store` | **r859 原型已修通**：noseed 复现 skipped；seeded（append_run snapshot：ledger 11 + queue 4，幂等）后真实 API confirm → shadow 项 closed、undo → pending、verify_evidence ok（n 12→13，review_mirrors=1）。**mainline 未自动调用 seed**。 |
-| **P1-6b（本轮）** | **防抖把“复用证据”帧（缓存/近重复合并）算成独立确认 → 一个 VLM AUTO 放大成告警** | **r871 原型修通**：`evidence_reused` 契约 + `_emit` neutral 计分；真实 r834 90 帧 baseline 7 triggers/6 alerts → guarded 0/0；非复用 63 帧 route/streak 零回归；合成探针独立 auto 仍触发。`cacheguard_r871.diff`（+6/−1）待评审；throughput 组装脚本尚未设 flag。 |
-| P1-5 / EA | 证据账本只在内存；GUI 回滚 ≠ 证据回滚 | r841 已让复核/反馈同链镜像、undo 级联；r855 修 EA-03 回滚 GUI 列表 / EA-04 文案；r870 复核：r831+r852 20 passed 3 xfailed（只剩 EA-05/06/07）；**EA-06/07 补丁提案 `evidence_audit/proposed_ea06_ea07_r870.diff` 未 apply**（+28/−8）；EA-05 同尾截断需外部锚点/threat model。 |
-| P1-6 | 无真实视频时序回放 | 仍无真实连续视频轨迹（throughput r831–r834 是拼接式测试流，且**排空后批处理提交，arrival→ledger 不可引**）。throughput r834：CPU 门控 90 帧 → VLM 调用 **90→36（−60%）**，36/36 严格有效，延迟均 10.09s / p95 13.55 / max 17.12，排空尾 13.12s；成本 $0.000109/到达帧→$0.398/h @1 FPS offered。**门控发现的防抖放大见 P1-6b**。 |
-| P2-7 | `replay_holdout_r785` 的 `replay.source` 硬编码 r787 路径 | 未改 mainline。 |
-| P2-8 | 两套 orchestrator / 两套 store 并存 | r859 播种是朝合一走的原型；正式合并选型仍待 lead。 |
-| P2-9 | bbox 覆盖/口径 | 71 张 holdout 中 58 张有非空 bbox；r827/r847/r859 选 9 张全带；探索性 AI 框非 GT。bbox r857/r858：热源提示词 v2 .7783 / v3 .7866（pilot15 探索性，平手）；56 AP 1.0 是 in-sample 且只 4 个 GT；**56 heat GT 不全**（commons_308 清晰 Bunsen 被 GT 漏标）。 |
+| ~~P1-新1~~ | 在线 AlertDebouncer 默认 camera 跨上传共用 streak → 跨样本误报 | **已修（r895）+ r896 复验通过**：`upload_debounce_camera(report_id)` → `upload:<report_id>`；两无关上传 upload_B streak1 / triggered=False / alerts 0；显式 camera 流仍共享累计（第二帧 trigger）。副作用见 §0。 |
+| ~~P1-新2~~ | 在线 AlertDebouncer 每请求新建实例 → 实例内锁不互斥，并发丢 streak | **已修（r895）+ r896 复验通过**：模块级 `_DEBOUNCE_LOCKS` + `_shared_debounce_lock`（与我 r893 diff 同法）；8 线程×12 轮：streak 全 8、alerts 行全 1（修前 12/12 丢更新）。 |
+| ~~P1-6b~~ | 防抖把复用证据帧（缓存/近重复合并）算成独立确认 → 放大告警 | **已修（offline-cacheguard r895，落 mainline，两 orchestrator）+ r896 复验**：r834 90 帧带 flag 0 triggers/0 alerts（修前 7/6）；不带 flag 仍 7/6、route/streak 与存盘 90/90；非复用 63 帧零回归。在线 `AlertDebouncer` 也增了 `content_hash`/`independent` 规则。 |
+| **EA-08/09/10（新）** | 在线 r884 告警证据链：alerts.jsonl 未入 hash 链；store rollback 不回卷告警 state；verify GET `recover_tail=True` 非只读 | evidence_audit r900（20:05）strict xfail，**仍未修**（约 22:05 STATUS 未更新）。r900 正常路径 PASS：fake pool 两帧 auto → triggered、ledger 两条 verify ok、alert_id 一致。 |
+| P0-1 | 离线 r788 主路径（union-B/bbox 证据）→ EventStore→HumanReviewLoop→GUI 无桥 | r806/r859/r879 原型已验证；r884 在线链是另一套（pipeline findings + judge_risks），两套口径并存。 |
+| P0-2 | bbox 只评测未接入；离线回放丢 confidence/evidence | 原型内已 join 全部 bbox/几何/sha256；mainline 在线 findings 仍无 bbox 证据链。应用内 benchmark56 内嵌旧 GT v1（r886/r887）→ 应切 GT v2 口径并标注。 |
+| P0-3 | 规则/政策层分叉（r788 保守口径 vs `judge_risks`） | 在线 r884 用 judge_risks 三态；r788 回放 status 口径；两套结论可能不同，未统一。 |
+| P1-4 | 告警 mock、无人 tick、账本无 alert_id、告警不在 GUI | 离线 r827/r879 原型已通；在线 r884 AlertDebouncer 仍 shadow 候选，无 tick/ack/resolve/reopen；r900 EA-08/09。 |
+| P1-4b/c | 复核结论与告警状态不同步；undo 后告警不回退 | r838/r847 原型 + r879 在 r841 复核 API 下复验；未挂 server 复核/undo 回调；在线 alerts_r884 与 EventStore 复核未连（复核不驱动告警；r902 待办含「告警 webhook/升级/ack 未接」）。 |
+| G4 | `review_ledger` 未播种 r788 snapshot → shadow_queue skipped | r859 + r879 复验；正式 run 未自动 seed。 |
+| P1-5 / EA | 证据账本只在内存；GUI 回滚 ≠ 证据回滚 | r841/r855/r880 EA-03/04 已修并真浏览器 PASS；EA-05/06/07 提案未 apply；r900 新增 EA-08/09/10；r879 整链 alert mirror 混入 r841 链 verify ok。 |
+| P1-6 | 视频/监控流真实时序未接进分析记录 | r902 待办：**视频不进分析记录**、监控流没连真 RTSP、告警 webhook/升级/ack 未接、feedback_tuning UI 未接、预算门未接进评测运行器、多模型档案未进 benchmark UI。throughput r835/r836 结果仍有效（3 摄 1 FPS offered 实测；r878 预计 FPS 偏高 1.1–4.5×；alert_lag 非饱和档准；建议 benchmark worker 上限放宽 24–32）。 |
+| P2-7/8 | replay.source 硬编码；两套 orchestrator/store | 未改（r895 在 autonomous_risk_orchestrator 也修了同款 cacheguard）。 |
+| 跨组件过时 | GUI `MODEL_ACCURACY_STATIC` 仍 snapshot 08:42/r838 旧 GT 尺数字；应用内 benchmark56 也旧 GT v1 | 18:20 复核仍如此；bbox r886/r887 给出 GT v2 sidecar 与重评（best .3984、oracle 630/852=73.9%）；data_license r894：两 benchmark 包 license 清单错误（漏 CDC3、LabShield3 误列）、`all_open`≠可发布。 |
 
-## 2. 七个 area 状态（截至 14:10 快照）
+## 2. 七个 area 状态（截至 22:20 快照）
 
 | area | 目录 | 最近 STATUS / 可见产物 | 备注 / 下一步 |
 |---|---|---|---|
-| `flow-integration` | `flow_integration/` | **本轮 r871**（14:09）：`flow_debounce_cacheguard_r871.md/.json`、`mainpath_orchestrator_cacheguard_r871.py`、`cacheguard_r871.diff`；此前 r859/r847/r838/r827/r806 与队友 r855/r841/r839 | 本轮见 §3。待 lead：P0-3 裁决、是否合入各原型与 diff。 |
-| `bbox-detect` | `bbox_detect/` | `STATUS.md` 13:57（r857/r858）：热源首次单遍 VLM 评测：pilot15 v1 .2495→v2 .7783（TP18/23）→v3 .7866（TP19/23，平手）；56 heat AP 1.0000（TP4/4）但 in-sample、仅 4 GT 且 GT 不全；目检 commons_308 漏标、commons_321 疑似 hot plate；container 默认 .4852（+3px 外扩，in-sample） | 热源短板未验证；先补 GT。 |
-| `risk-recall` | `risk_recall/` | `STATUS.md` 12:24（r857–r859）：**全新池 fresh60b（r853）** 冻结应用 v3.1+v3.2→union→gated zoom：v3.1 阳性 25/60、v3.2 39/60、union 40/60（yes2/partial38/no20，packaging35/reagent22/spill14/heat2）；zoom 540 片全解析，门后 0 added（5 flag 中 2 个仅 review_note：freshb_004/047）；**无 gold → 无漏报/召回数字** | fresh60b 现已被使用（data_license r866）；r785 回溯仍 2/31=6.45%（r839 复测稳定）。 |
-| `fp-gate` | `fp_gate/` | `STATUS.md` 12:28（r860）：fresh60b（无 gold）r788 replay auto2/human38/none20 → 门 v3（H1 +14 词 + H2 自含“证据不足”类）→ freshb_053 demote、freshb_059 pass（厚布隔热手套），auto 1/human39/none20；r785 零回归；H1 词表两轮被证脆 | 建议只当人审优先级/影子层，不生产化。 |
-| `throughput` | `throughput/` | `STATUS.md` 13:49（r834）：CPU 门控 90→36 次 VLM（−60%），36/36 stop；延迟均 10.09s、p95 13.55、max 17.12，排空尾 13.12s；gate 开销 1.47ms；**7/7 alerts 触发在 neardup_coalesce 帧 → 告警放大**；r833 paced 90 帧 w24 in-stream 1.000 FPS、含尾 0.817 | 下一步修防抖缓存计数（本轮 r871 给出原型）；真实 RTSP/连续变化画面未验。 |
-| `evidence-audit` | `evidence_audit/` | `STATUS.md` 14:00（r870）：r855 已修 EA-03/04；最新 r831+r852 20 passed 3 xfailed（只剩 EA-05/06/07）；**产出 `proposed_ea06_ea07_r870.diff`（未 apply）**：verify_ledger 末尾验 audit（EA-06）、rollback 先读后写（EA-07）；临时副本验证通过 | 等 lead 评审 apply；EA-05 另定 threat model。 |
-| `data-license` | `data_license/` | `STATUS.md` 13:38（r866）：**fresh60b（r853）也已被使用**（risk r857–r859 冻结跑过 540 片）；当前无未使用的 60 张池；EXIF 隐私修复 r863（20 张改字节、像素逐位一致，原始 sha 保留）；confirm56 叠图 443 框待用户确认 | 要硬线验收必须另采新池并预注册，或取得独立人工 GT。 |
+| `flow-integration` | `flow_integration/` | **本轮 r896**（22:15）：`flow_fix_verify_r896.py/.json/.md`、`r896_verify_work/`；此前 r893/r891/r879/r871/r859/r847/r838/r827/r806 与队友 r855/r841/r839 | 本轮见 §3。待 lead：EA-08/09/10、G4 seed、alert sync/reopen 挂接、单图上传告警副作用确认。 |
+| `bbox-detect` | `bbox_detect/` | `STATUS.md` 21:57：GT v2 重评（best_r837 .3984、oracle 630/852=73.9%、dense4 yolo-world .3071 等）；qwen3-vl:8b 56/56 完成 **GT v2 AP50 .0782（TP115/852）**、旧 GT v1 .1486，已 `ollama stop` | 只作参考；等复核。 |
+| `risk-recall` | `risk_recall/` | `STATUS.md` 20:16（r880 status 契约修复）：zoom 脚本保 union status → `*_statusfixed_r880.csv` yes10/partial32/no29 → r788 replay auto10/human32/none29；r785 gated zoom 2/31=6.45%、FP13/40；fresh60/fresh60b 描述性 | 等独立 GT。 |
+| `fp-gate` | `fp_gate/` | `STATUS.md` 20:29（r881）：复核 r880 statusfix all_pass=True；r873 audit 22/22；门 v3 仅 r785 定向补丁，建议 shadow 优先级 | 除独立 GT 外无遗留。 |
+| `throughput` | `throughput/` | `STATUS.md` 19:58（r836）：r878 评测公式对账（预计 FPS 偏高 1.1–4.5×；alert_lag 非饱和档准；建议 benchmark worker 上限放宽 24–32）；r835 3 摄 1 FPS 实测；缓存放大跨线建议 → **已被 r895 修** | 真实 RTSP/长流未测。 |
+| `evidence-audit` | `evidence_audit/` | `STATUS.md` 20:03（r900）：审计 r884 在线告警证据链；正常路径 PASS；**EA-08 alerts.jsonl 未入 hash 链、EA-09 rollback 不回卷告警 state、EA-10 verify GET 非只读**；EA-05/06/07 提案未 apply | 等 lead 评审修 EA-08/09/10 + r870 EA-06/07。 |
+| `data-license` | `data_license/` | `STATUS.md` 19:40（r894）：benchmark56/benchmark_risk_r785 两包保真通过；license 补充表 71 行；许可清单错误（漏 CDC3、LabShield3 误列）；`all_open` ≠ 可对外发布；GT v2 856 框 AI 重标非 gold，唯一用户确认 bbox 仍 pilot15 | 等用户确认 4 张 changed dense；另采新池/独立人工 GT。 |
 
-> 其他：主线 `SMALL_GAPS_r861.md`（start_gui.ps1、check_env、example config、prelabel guard 修复）；`COMPLETION_SCORE_r843.md`≈62% NO-GO；`RESIDENT_OPTIMIZER_r802_HANDOFF.md` 09:00 §11 仍为最新交接（后续以各 STATUS 为准）。
+> 主线最新：`HANDOFF_r901.md`（21:12，DSH renderer OOM 崩溃后交接）；`LEAD_SESSION_r902_LOG.md`（22:01，含 15 路 code audit 派工与待办）；`qa/UX_REAUDIT_r894.md`（P1=6/P2=8：手机顶栏塌/首屏被提醒占满/两套模型入口打架/打开记录滚回页首/mock 思考块矛盾/判定 vs guard 自相矛盾）；`qa/METRICS_WEAK_r894.md`。HEAD 仍 `9ad232a`（第二次 commit 未做）。
 
-## 3. flow-integration 本轮产出（r871，2026-12-21 14:09）
+## 3. flow-integration 本轮产出（r896，2026-12-21 22:15）
 
-**选的 1 个最小断点 = 防抖把复用证据放大成独立确认**（throughput r834 自报）。`flow_integration/flow_debounce_cacheguard_r871.py`（只写本目录）生成：
-- `mainpath_orchestrator_cacheguard_r871.py`：`src/mainpath_orchestrator_r788.py` 的打补丁副本（**src 未改**）；`cacheguard_r871.diff`：+6/−1 行，仅 `_emit`；
-- 改动：读 `frame["evidence_reused"]`；**reused 且 route=AUTO 的帧不 +1 也不重置 streak**（neutral）；其他帧 revert 原逻辑；`debounce` 增加 `evidence_reused`、`streak_credit`；
-- **真实 r834 90 帧重放**（从 `raw_gated_r834_…jsonl` 36 次 VLM 输出 + `paced90.json` 90 帧决策重建；按 `arrival_index` 映射——注意本流 frame_id 字符串跨 3 段视频重复）：baseline 重建 `record_hash` 与 r834 存盘 `orchestrator_routes` **90/90 相同** → baseline 7 triggers / 6 alerts；guarded **0 triggers / 0 alerts**；路由计数两者相同（auto14/human37/abstain3/none36）；ledger 90 条、audit ok；**非 coalesce 63 帧 route/streak 逐帧相同**；7 个 reused-auto 帧 streak 不增不减且 credit=`not_counted_evidence_reused`；
-- **合成契约探针**（同 track：独立 auto / reused auto / 独立 auto / reused auto / human / 独立 auto）：baseline streak `[1,2,3,4,0,1]`、triggered 在 index1；guarded streak **`[1,1,2,2,0,1]`**、triggered 只在 index2（第二个独立 auto）一次、human 仍重置；18/18 断言通过；
-- **耗时/校验**：122.29 ms 首跑（复跑 132.86/112.64 ms；无模型调用，不是 FPS）；重跑 ledger head 相同；`git apply -p0 --check --ignore-whitespace cacheguard_r871.diff` 通过（源 CRLF）；`src/mainpath_orchestrator_r788.py` sha256 前后不变 `cb9e5a4821ccb26a…`；`pytest tests/test_mainpath_orchestrator_r788.py tests/test_alert_escalation.py -q` → **25 passed**；
-- **边界**：not acceptance；无模型调用、不验精度；r834 门控阈值 in-sample；契约需上游在 gate→orchestrator 组装处设 `evidence_reused=True`（throughput r834 脚本当前未设）——否则补丁对现有调用方不生效；未改 mainline、未 commit、未碰活服务。
+`flow_integration/flow_fix_verify_r896.py` —— **r895 防抖修复的独立复验**（只读 mainline，临时目录 `r896_verify_work/`，无模型/网络调用，不是 FPS）：
+- 快照（sha256/mtime 见 JSON `mainline_snapshot`）：`mainpath_wiring_r884.py`、`app/server.py`、`mainpath_orchestrator_r788.py`、`autonomous_risk_orchestrator.py`。
+- **A 顺序回归**：r1→1；r2→2 trigger；同 report_id 重放 idempotent（counted=False）；r3→3 不再 trigger；non-AUTO→0；r5→1；alerts 1 行；高风险 immediate required=1 首帧触发。
+- **B 上传 scope（r891-B 已修）**：`upload_debounce_camera('upload_A') → 'upload:upload_A'`、`'upload_B' → 'upload:upload_B'`；两无关上传 → upload_B streak=1 / triggered=False / alerts 0（修前 2/True/1）；显式同 camera 的流式帧仍累计（第 2 帧 triggered=True，alerts 1）；长 report_id scope 长 39；空 report_id→default。
+- **C 并发（r891-C / r893 已修）**：8 线程 × 12 轮各自 new AlertDebouncer(同目录).observe(AUTO, 不同 report_id/content_hash) → 各轮 **streak 全 8、alerts 行全 1、无错**（修前 12/12 丢更新、streak 全 1、alerts 全 0）。
+- **D 证据规则**：e1→1；e2 同 content_hash → duplicate=True 不涨；e3 independent=False → 不涨也不 reset；e4 新 hash → 2 触发；e5 non-AUTO → 0；e6 重置后同 hash → 1；e7 新 hash → 2 再次触发（alerts 2 行 = 两个 episode）。
+- **E 离线 r834 90 帧（现 mainline orchestrator）**：带 `evidence_reused` 标注 → **0 triggers / 0 alerts**、verify ok（修前 7/6）；去掉标注 → 仍 7 triggers [29,32,35,38,47,65,68] / 6 alerts，route 与 streak 与 r834 存盘一致 90/90（默认行为未变，guard 只在 flag=True 生效）；63 个非复用帧 route/streak 与无标注全同。
+- **结果**：**28/28 断言通过**；总 216.49 ms（无模型/网络调用）。产物 `flow_fix_verify_r896.py/.json/.md`、`r896_verify_work/`；**未改 mainline、未 commit、未碰活服务**；r893 diff 已被 r895 的实现吸收（不再需要 apply）。
+- **残留观察（待产品确认）**：单图上传（未传 camera_id）scope 每次唯一 → streak 最高 1 → 除非 `high_risk_immediate` 且 high_risk，**单图上传不再产生告警候选**；告警仅来自显式 camera_id 多帧流/视频。若要单图也连续触发，UI 需给连续上传传同一 camera_id。
 
 ## 4. 待 lead 裁决 / 建议合入（flow-integration 不自行动主线）
 
-1. **P0-3 口径裁决**：r788 保守口径 vs `judge_risks` 谁唯一主线路由？未定前所有数字注明口径。
-2. **r871 防抖契约/diff**：评审 `cacheguard_r871.diff`（+6/−1）并在 Gate→orchestrator 组装处设 `evidence_reused`；throughput 在 gated 下复跑；可同时把 `debounce.streak_credit` 写进 ledger 审计。
-3. **G4 播种进主线**：在 race-free 正式 run 提交处调用 `ShadowEvidenceStore(reports/review_ledger, event_db=events.sqlite3).append_run(snapshot)`（r859 原型），否则复核→shadow 队列同步对 r788 产物永远 skipped。
-4. **告警生命周期并入**：r827 镜像/导出 + r838 正向 sync + r847 reopen，挂 `/api/events/<id>/review` 与 `/review/undo` 成功回调。
-5. **证据审计后续**：评审 evidence-audit r870 的 EA-06/07 diff；EA-05 需外部锚点；r855 已修 EA-03/04。
-6. **数据**：fresh60/fresh60b 都已用且无 gold；验收需另采新池预注册或独立人工 GT。
+1. **EA-08/09/10**（evidence_audit r900）：alerts.jsonl 入 hash 链/防篡改；store rollback 级联回卷 alerts_r884 state；verify 只读（`recover_tail=False`）。**（现在最直接的未修缺口）**
+2. **G4 seed / 告警生命周期**：r859 seed 由正式 run 自动调用；r827+r838+r847 alert 镜像/sync/reopen 挂复核/undo 回调（r879 整链已验证兼容 r841；在线 r884 的 alerts 与复核未连）。
+3. **单图上传告警副作用**：r895 后单图上传永不达 2 帧阈值（除非高风险 immediate）——确认是否符合产品预期；若需「连续上传」告警，UI 传同一个 camera_id。
+4. **P0-3 口径**：在线 judge_risks 三态 vs 离线 r788 保守口径。
+5. **新目标**：视频/监控流接 `/api/analyze` 并进分析记录；benchmark56/风险包与 GUI 准确率表换 GT v2 口径并修许可清单；throughput r836 的 r878 公式建议交评测 lane。
+6. 用户 21:57 改向：逐行 code audit（15 路）→ 修高优先 bug/反人性设计/缺功能。
 
 ## 5. 刷新规则
 

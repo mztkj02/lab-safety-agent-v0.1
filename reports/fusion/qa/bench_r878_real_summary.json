@@ -1,0 +1,861 @@
+{
+  "schema": "model-benchmark-r878-real-v1",
+  "model": "glm-4v-flash",
+  "note": "glm-4v-flash 是 .env 当前配置的免费模型；钞票成本 0。bbox 能力差（AP50≈0），延迟/并发数据是真实可用的。",
+  "w1": {
+    "accuracy": {
+      "ap50": 0.0,
+      "tp": 0,
+      "gt": 439,
+      "preds": 44,
+      "recall": 0.0,
+      "precision": 0.0,
+      "parse_ok": 25,
+      "parse_rate": 0.4464,
+      "failed_requests": 0,
+      "n_images": 56,
+      "avg_preds_per_image": 0.79,
+      "detected_scales": {
+        "pixel": 21,
+        "unknown": 18,
+        "norm_0_1000": 4,
+        "out_of_range": 5,
+        "norm_0_1": 1,
+        "empty": 7
+      },
+      "prompt": "r865 PROTOCOL §1 container-only tight（逐字）",
+      "note": "GT 是 AI 预标（r786），非人工确认；诊断用，不是验收"
+    },
+    "latency": {
+      "n": 56,
+      "mean_s": 3.507,
+      "p50_s": 2.59,
+      "p95_s": 7.329,
+      "max_s": 24.848,
+      "min_s": 0.732,
+      "total_s": 196.377,
+      "all_requests": {
+        "n": 56,
+        "mean_s": 3.507,
+        "p50_s": 2.59,
+        "p95_s": 7.329,
+        "max_s": 24.848,
+        "min_s": 0.732,
+        "total_s": 196.377
+      },
+      "unit": "秒/次（单图单请求）"
+    },
+    "tokens": {
+      "prompt_tokens": 37093,
+      "completion_tokens": 6687,
+      "total_tokens": 43780,
+      "n_with_usage": 56,
+      "n_images": 56,
+      "per_image_tokens": 781.8,
+      "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准"
+    },
+    "wall_s": 196.48,
+    "concurrency": {
+      "avg_latency_s": 3.507,
+      "p50_latency_s": 2.59,
+      "p95_latency_s": 7.329,
+      "target_fps": 1.0,
+      "safety": 1.5,
+      "required_workers": 6,
+      "required_workers_uncapped": 6,
+      "recommended_workers": 6,
+      "min_workers_for_1fps": 4,
+      "expected_fps_at_workers": 1.710864,
+      "capped_by_max_workers": false,
+      "note": "平均 3.507s/次 × 1.0FPS × 安全系数 1.5 ≈ 需 5.3 个并发 → 取整到 6"
+    },
+    "recommended_workers": 6,
+    "min_workers_for_1fps": 4,
+    "per_frame_seconds": {
+      "mean": 3.507,
+      "p50": 2.59,
+      "p95": 7.329
+    },
+    "processing_fps_at_workers": 0.285,
+    "alert_lag_seconds": {
+      "workers": 1,
+      "method": "erlang_c_mmN（1FPS 到达，排队等待用 Erlang-C 近似）",
+      "saturated": true,
+      "target_fps": 1.0,
+      "p50_s": null,
+      "p95_s": null,
+      "note": "workers 不足，排队无界，lag 无法收敛；请加大 workers 或降帧率"
+    },
+    "cost_estimate": {
+      "tokens": {
+        "n_images": 56,
+        "in_per_image": 662,
+        "out_per_image_range": [
+          19,
+          219
+        ],
+        "in_total": 37072,
+        "out_total_range": [
+          1064,
+          12264
+        ],
+        "total_range": [
+          38136,
+          49336
+        ],
+        "note": "token 估算按 prompt+图 ≈1000 in、JSON 输出 ≈500–1000 out/张；实际以 provider 账单为准"
+      },
+      "cost": {
+        "price_known": true,
+        "currency": "USD",
+        "usd_low": 0.0,
+        "usd_high": 0.0,
+        "usd_mid": 0.0,
+        "usd_per_image_range": [
+          0.0,
+          0.0
+        ],
+        "basis": "in $0.0/Mtok, out $0.0/Mtok（免费模型，钞票成本 0，只占配额）",
+        "note": "智谱免费模型，钞票成本 0；仍占 token 配额",
+        "disclaimer": "估算仅供参考，最终以 provider 实际账单为准；测前请先告知用户会消耗 token/费用"
+      },
+      "time": {
+        "workers": 1,
+        "avg_latency_s_range": [
+          3.507,
+          3.507
+        ],
+        "latency_basis": "实测单次延迟",
+        "wall_seconds_range": [
+          197,
+          197
+        ],
+        "wall_human_range": [
+          "3.3 分钟",
+          "3.3 分钟"
+        ],
+        "worst_case_seconds": 295,
+        "worst_case_human": "4.9 分钟",
+        "worst_case_note": "最坏情况 = 全部按 3.507s/张 × 安全系数 1.5（超时/重试未计）",
+        "sequential_seconds": 197
+      },
+      "target_fps": 1.0,
+      "model": "glm-4v-flash",
+      "note": "测前告知价：token 是硬成本，钱以账单为准，耗时按 workers 摊"
+    },
+    "human_summary": "当前 workers=1：平均 3.507 秒/次 ≈ 0.285 FPS；你看到的预警约 ? 秒前的画面（最差约 ? 秒前）",
+    "elapsed_s": 196.5
+  },
+  "w4": {
+    "accuracy": {
+      "ap50": 0.0,
+      "tp": 0,
+      "gt": 439,
+      "preds": 40,
+      "recall": 0.0,
+      "precision": 0.0,
+      "parse_ok": 24,
+      "parse_rate": 0.4286,
+      "failed_requests": 0,
+      "n_images": 56,
+      "avg_preds_per_image": 0.71,
+      "detected_scales": {
+        "pixel": 21,
+        "unknown": 17,
+        "norm_0_1000": 5,
+        "out_of_range": 6,
+        "empty": 7
+      },
+      "prompt": "r865 PROTOCOL §1 container-only tight（逐字）",
+      "note": "GT 是 AI 预标（r786），非人工确认；诊断用，不是验收"
+    },
+    "latency": {
+      "n": 56,
+      "mean_s": 3.623,
+      "p50_s": 2.85,
+      "p95_s": 8.247,
+      "max_s": 18.169,
+      "min_s": 0.657,
+      "total_s": 202.893,
+      "all_requests": {
+        "n": 56,
+        "mean_s": 3.623,
+        "p50_s": 2.85,
+        "p95_s": 8.247,
+        "max_s": 18.169,
+        "min_s": 0.657,
+        "total_s": 202.893
+      },
+      "unit": "秒/次（单图单请求）"
+    },
+    "tokens": {
+      "prompt_tokens": 37093,
+      "completion_tokens": 6608,
+      "total_tokens": 43701,
+      "n_with_usage": 56,
+      "n_images": 56,
+      "per_image_tokens": 780.4,
+      "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准"
+    },
+    "wall_s": 53.99,
+    "concurrency": {
+      "avg_latency_s": 3.623,
+      "p50_latency_s": 2.85,
+      "p95_latency_s": 8.247,
+      "target_fps": 1.0,
+      "safety": 1.5,
+      "required_workers": 6,
+      "required_workers_uncapped": 6,
+      "recommended_workers": 6,
+      "min_workers_for_1fps": 4,
+      "expected_fps_at_workers": 1.656086,
+      "capped_by_max_workers": false,
+      "note": "平均 3.623s/次 × 1.0FPS × 安全系数 1.5 ≈ 需 5.4 个并发 → 取整到 6"
+    },
+    "recommended_workers": 6,
+    "min_workers_for_1fps": 4,
+    "per_frame_seconds": {
+      "mean": 0.906,
+      "p50": 0.713,
+      "p95": 2.062
+    },
+    "processing_fps_at_workers": 1.104,
+    "alert_lag_seconds": {
+      "workers": 4,
+      "method": "erlang_c_mmN（1FPS 到达，排队等待用 Erlang-C 近似）",
+      "saturated": true,
+      "target_fps": 1.0,
+      "p50_s": 3.961,
+      "p50_queue_wait_s": 1.111,
+      "p95_s": null,
+      "note": "workers 不足，排队无界，lag 无法收敛；请加大 workers 或降帧率"
+    },
+    "cost_estimate": {
+      "tokens": {
+        "n_images": 56,
+        "in_per_image": 662,
+        "out_per_image_range": [
+          18,
+          218
+        ],
+        "in_total": 37072,
+        "out_total_range": [
+          1008,
+          12208
+        ],
+        "total_range": [
+          38080,
+          49280
+        ],
+        "note": "token 估算按 prompt+图 ≈1000 in、JSON 输出 ≈500–1000 out/张；实际以 provider 账单为准"
+      },
+      "cost": {
+        "price_known": true,
+        "currency": "USD",
+        "usd_low": 0.0,
+        "usd_high": 0.0,
+        "usd_mid": 0.0,
+        "usd_per_image_range": [
+          0.0,
+          0.0
+        ],
+        "basis": "in $0.0/Mtok, out $0.0/Mtok（免费模型，钞票成本 0，只占配额）",
+        "note": "智谱免费模型，钞票成本 0；仍占 token 配额",
+        "disclaimer": "估算仅供参考，最终以 provider 实际账单为准；测前请先告知用户会消耗 token/费用"
+      },
+      "time": {
+        "workers": 4,
+        "avg_latency_s_range": [
+          3.623,
+          3.623
+        ],
+        "latency_basis": "实测单次延迟",
+        "wall_seconds_range": [
+          51,
+          51
+        ],
+        "wall_human_range": [
+          "51 秒",
+          "51 秒"
+        ],
+        "worst_case_seconds": 77,
+        "worst_case_human": "1.3 分钟",
+        "worst_case_note": "最坏情况 = 全部按 3.623s/张 × 安全系数 1.5（超时/重试未计）",
+        "sequential_seconds": 203
+      },
+      "target_fps": 1.0,
+      "model": "glm-4v-flash",
+      "note": "测前告知价：token 是硬成本，钱以账单为准，耗时按 workers 摊"
+    },
+    "human_summary": "当前 workers=4：平均 3.623 秒/次 ≈ 1.104 FPS；你看到的预警约 3.961 秒前的画面（最差约 ? 秒前）",
+    "elapsed_s": 54.0
+  },
+  "subset_sweep": [
+    {
+      "n": 8,
+      "ap50": 0.0,
+      "tp": 0,
+      "gt": 0,
+      "preds": 6,
+      "lat_mean_s": 2.971,
+      "lat_p95_s": 5.537,
+      "recommended_workers": 6,
+      "min_workers_for_1fps": 3,
+      "expected_fps_at_workers": 2.019522
+    },
+    {
+      "n": 12,
+      "ap50": 0.0,
+      "tp": 0,
+      "gt": 0,
+      "preds": 8,
+      "lat_mean_s": 4.644,
+      "lat_p95_s": 14.844,
+      "recommended_workers": 8,
+      "min_workers_for_1fps": 5,
+      "expected_fps_at_workers": 1.722653
+    },
+    {
+      "n": 16,
+      "ap50": 0.0,
+      "tp": 0,
+      "gt": 0,
+      "preds": 9,
+      "lat_mean_s": 4.244,
+      "lat_p95_s": 11.206,
+      "recommended_workers": 8,
+      "min_workers_for_1fps": 5,
+      "expected_fps_at_workers": 1.885014
+    },
+    {
+      "n": 32,
+      "ap50": 0.0,
+      "tp": 0,
+      "gt": 0,
+      "preds": 20,
+      "lat_mean_s": 3.608,
+      "lat_p95_s": 7.805,
+      "recommended_workers": 6,
+      "min_workers_for_1fps": 4,
+      "expected_fps_at_workers": 1.662971
+    },
+    {
+      "n": 56,
+      "ap50": 0.0,
+      "tp": 0,
+      "gt": 0,
+      "preds": 44,
+      "lat_mean_s": 3.507,
+      "lat_p95_s": 7.329,
+      "recommended_workers": 6,
+      "min_workers_for_1fps": 4,
+      "expected_fps_at_workers": 1.710864
+    }
+  ],
+  "per_image_latency_w1": [
+    {
+      "sample_id": "risk_044",
+      "latency_s": 2.042,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 710,
+      "completion_tokens": 56
+    },
+    {
+      "sample_id": "risk_052",
+      "latency_s": 2.021,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 710,
+      "completion_tokens": 52
+    },
+    {
+      "sample_id": "risk_057",
+      "latency_s": 6.659,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 512,
+      "completion_tokens": 386
+    },
+    {
+      "sample_id": "risk_068",
+      "latency_s": 1.657,
+      "n_pred": 1,
+      "scale": "norm_0_1000",
+      "error": null,
+      "prompt_tokens": 512,
+      "completion_tokens": 55
+    },
+    {
+      "sample_id": "risk_074",
+      "latency_s": 2.086,
+      "n_pred": 1,
+      "scale": "out_of_range",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 98
+    },
+    {
+      "sample_id": "risk_066",
+      "latency_s": 2.681,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 764,
+      "completion_tokens": 53
+    },
+    {
+      "sample_id": "risk_104",
+      "latency_s": 3.174,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 377,
+      "completion_tokens": 83
+    },
+    {
+      "sample_id": "commons_072",
+      "latency_s": 3.452,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 710,
+      "completion_tokens": 51
+    },
+    {
+      "sample_id": "commons_245",
+      "latency_s": 24.848,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 530,
+      "completion_tokens": 1024
+    },
+    {
+      "sample_id": "commons_093",
+      "latency_s": 3.007,
+      "n_pred": 0,
+      "scale": "norm_0_1",
+      "error": null,
+      "prompt_tokens": 548,
+      "completion_tokens": 52
+    },
+    {
+      "sample_id": "commons_099",
+      "latency_s": 2.331,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 548,
+      "completion_tokens": 134
+    },
+    {
+      "sample_id": "commons_100",
+      "latency_s": 1.77,
+      "n_pred": 2,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 674,
+      "completion_tokens": 91
+    },
+    {
+      "sample_id": "commons_108",
+      "latency_s": 2.13,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 746,
+      "completion_tokens": 100
+    },
+    {
+      "sample_id": "commons_109",
+      "latency_s": 5.215,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 92
+    },
+    {
+      "sample_id": "commons_115",
+      "latency_s": 2.893,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 548,
+      "completion_tokens": 103
+    },
+    {
+      "sample_id": "commons_308",
+      "latency_s": 1.933,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 710,
+      "completion_tokens": 54
+    },
+    {
+      "sample_id": "commons_331",
+      "latency_s": 2.289,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "error": null,
+      "prompt_tokens": 458,
+      "completion_tokens": 94
+    },
+    {
+      "sample_id": "commons_334",
+      "latency_s": 2.656,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 512,
+      "completion_tokens": 92
+    },
+    {
+      "sample_id": "commons_335",
+      "latency_s": 1.859,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 93
+    },
+    {
+      "sample_id": "commons_141",
+      "latency_s": 1.895,
+      "n_pred": 1,
+      "scale": "out_of_range",
+      "error": null,
+      "prompt_tokens": 512,
+      "completion_tokens": 93
+    },
+    {
+      "sample_id": "commons_345",
+      "latency_s": 3.894,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 160
+    },
+    {
+      "sample_id": "commons_321",
+      "latency_s": 2.788,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 476,
+      "completion_tokens": 88
+    },
+    {
+      "sample_id": "commons_324",
+      "latency_s": 2.126,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 93
+    },
+    {
+      "sample_id": "commons_353",
+      "latency_s": 4.692,
+      "n_pred": 0,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 458,
+      "completion_tokens": 98
+    },
+    {
+      "sample_id": "commons_355",
+      "latency_s": 1.687,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 512,
+      "completion_tokens": 90
+    },
+    {
+      "sample_id": "commons_356",
+      "latency_s": 2.086,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 710,
+      "completion_tokens": 93
+    },
+    {
+      "sample_id": "commons_357",
+      "latency_s": 1.846,
+      "n_pred": 0,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 458,
+      "completion_tokens": 98
+    },
+    {
+      "sample_id": "risk_110",
+      "latency_s": 4.241,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 692,
+      "completion_tokens": 53
+    },
+    {
+      "sample_id": "risk_111",
+      "latency_s": 9.206,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 530,
+      "completion_tokens": 257
+    },
+    {
+      "sample_id": "risk_124",
+      "latency_s": 0.732,
+      "n_pred": 0,
+      "scale": "empty",
+      "error": null,
+      "prompt_tokens": 764,
+      "completion_tokens": 12
+    },
+    {
+      "sample_id": "risk_136",
+      "latency_s": 3.514,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 127
+    },
+    {
+      "sample_id": "commons_167",
+      "latency_s": 2.033,
+      "n_pred": 2,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 91
+    },
+    {
+      "sample_id": "commons_170",
+      "latency_s": 2.272,
+      "n_pred": 2,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 98
+    },
+    {
+      "sample_id": "commons_177",
+      "latency_s": 2.524,
+      "n_pred": 0,
+      "scale": "out_of_range",
+      "error": null,
+      "prompt_tokens": 458,
+      "completion_tokens": 98
+    },
+    {
+      "sample_id": "commons_293",
+      "latency_s": 3.411,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 512,
+      "completion_tokens": 84
+    },
+    {
+      "sample_id": "risk_154",
+      "latency_s": 3.193,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 53
+    },
+    {
+      "sample_id": "risk_163",
+      "latency_s": 1.733,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 764,
+      "completion_tokens": 55
+    },
+    {
+      "sample_id": "commons_095",
+      "latency_s": 16.126,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 512,
+      "completion_tokens": 619
+    },
+    {
+      "sample_id": "risk_164",
+      "latency_s": 1.895,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 99
+    },
+    {
+      "sample_id": "risk_210",
+      "latency_s": 3.183,
+      "n_pred": 0,
+      "scale": "out_of_range",
+      "error": null,
+      "prompt_tokens": 494,
+      "completion_tokens": 94
+    },
+    {
+      "sample_id": "extkimi_001",
+      "latency_s": 0.796,
+      "n_pred": 0,
+      "scale": "empty",
+      "error": null,
+      "prompt_tokens": 413,
+      "completion_tokens": 13
+    },
+    {
+      "sample_id": "extkimi_003",
+      "latency_s": 0.924,
+      "n_pred": 0,
+      "scale": "empty",
+      "error": null,
+      "prompt_tokens": 390,
+      "completion_tokens": 12
+    },
+    {
+      "sample_id": "extkimi_004",
+      "latency_s": 3.13,
+      "n_pred": 0,
+      "scale": "out_of_range",
+      "error": null,
+      "prompt_tokens": 390,
+      "completion_tokens": 56
+    },
+    {
+      "sample_id": "extkimi_005",
+      "latency_s": 0.781,
+      "n_pred": 0,
+      "scale": "empty",
+      "error": null,
+      "prompt_tokens": 390,
+      "completion_tokens": 12
+    },
+    {
+      "sample_id": "extkimi_009",
+      "latency_s": 1.723,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 1240,
+      "completion_tokens": 52
+    },
+    {
+      "sample_id": "extkimi_010",
+      "latency_s": 1.959,
+      "n_pred": 2,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 413,
+      "completion_tokens": 90
+    },
+    {
+      "sample_id": "epa_chemicals_above_utensils",
+      "latency_s": 3.611,
+      "n_pred": 4,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 1277,
+      "completion_tokens": 171
+    },
+    {
+      "sample_id": "epa_mercury_jars_above_sink",
+      "latency_s": 2.697,
+      "n_pred": 2,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 1277,
+      "completion_tokens": 98
+    },
+    {
+      "sample_id": "labshield_164_head",
+      "latency_s": 5.594,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 1055,
+      "completion_tokens": 211
+    },
+    {
+      "sample_id": "epaextra_004",
+      "latency_s": 1.614,
+      "n_pred": 0,
+      "scale": "empty",
+      "error": null,
+      "prompt_tokens": 1277,
+      "completion_tokens": 13
+    },
+    {
+      "sample_id": "epaextra_007",
+      "latency_s": 1.344,
+      "n_pred": 0,
+      "scale": "empty",
+      "error": null,
+      "prompt_tokens": 1277,
+      "completion_tokens": 13
+    },
+    {
+      "sample_id": "epaextra_011",
+      "latency_s": 3.695,
+      "n_pred": 0,
+      "scale": "empty",
+      "error": null,
+      "prompt_tokens": 1277,
+      "completion_tokens": 13
+    },
+    {
+      "sample_id": "epa_big_piney_mercury_spill",
+      "latency_s": 4.101,
+      "n_pred": 0,
+      "scale": "unknown",
+      "error": null,
+      "prompt_tokens": 1277,
+      "completion_tokens": 84
+    },
+    {
+      "sample_id": "labshield_082_head",
+      "latency_s": 4.202,
+      "n_pred": 2,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 1055,
+      "completion_tokens": 91
+    },
+    {
+      "sample_id": "epaextra_002",
+      "latency_s": 3.722,
+      "n_pred": 1,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 669,
+      "completion_tokens": 93
+    },
+    {
+      "sample_id": "labshield_055_head",
+      "latency_s": 6.704,
+      "n_pred": 8,
+      "scale": "pixel",
+      "error": null,
+      "prompt_tokens": 1055,
+      "completion_tokens": 349
+    }
+  ]
+}

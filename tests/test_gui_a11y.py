@@ -220,8 +220,28 @@ try {
         const el = document.querySelector(sel);
         if (el) extra[sel] = rectOf(el);
       }
+      const scrollBefore = Math.round(window.scrollY);
+      // r877：首屏新增「三步开始 / 诚实边界」后，样例区的「换一组」在 1440×1000 视口下落到折叠线以下，
+      // elementFromPoint 在视口外恒为 null。触控热区断言要验的是「命中自身/子节点」，不是「必须首屏可见」：
+      // 把它滚进视口中央再量一次 rect + 命中；布局断言用同一滚动坐标系下的 rect（与 #sampleGrid 一起平移）。
+      const swapEl = document.getElementById('swapSamples');
+      if (swapEl) {
+        swapEl.scrollIntoView({ block: 'center' });
+        const r = swapEl.getBoundingClientRect();
+        boxes.swapSamples = {
+          rect: rectOf(swapEl),
+          hits: [
+            hitAt(swapEl, r.left + r.width / 2, r.top + r.height / 2),
+            hitAt(swapEl, r.left + 2, r.top + 2), hitAt(swapEl, r.right - 2, r.top + 2),
+            hitAt(swapEl, r.left + 2, r.bottom - 2), hitAt(swapEl, r.right - 2, r.bottom - 2),
+          ],
+        };
+        const grid = document.querySelector('#sampleGrid');
+        if (grid) extra['#sampleGrid'] = rectOf(grid);
+        window.scrollTo(0, scrollBefore);
+      }
       return {
-        boxes, extra, scrollY: Math.round(window.scrollY), innerWidth, innerHeight,
+        boxes, extra, scrollY: scrollBefore, innerWidth, innerHeight,
         docScrollWidth: document.documentElement.scrollWidth, docScrollHeight: document.documentElement.scrollHeight,
         bodyScrollWidth: document.body.scrollWidth,
       };

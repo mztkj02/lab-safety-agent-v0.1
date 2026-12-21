@@ -1,0 +1,233 @@
+{
+  "schema": "code-audit-r896-ui2-v1",
+  "auditor": "audit-ui-2",
+  "read_only": true,
+  "snapshot_at": "2026-12-21T22:10:00+08:00",
+  "report_md": "reports/fusion/qa/code_audit_r896_ui2.md",
+  "file": "ui/index.html",
+  "line_range": {"start": 1526, "end": 3050, "inclusive_lines": 1525},
+  "hashes": {
+    "ui/index.html": "67B1D5D27F3E6A63B8DB3F829C3599B0AF0DA1E0D8DC06F73B1E690A3C485ED2",
+    "app/server.py": "69E99D79AF253B5BD18AA0BE3B3AF0BCF863C4AC748895475EC97D05DDAC2AAA"
+  },
+  "counts": {"P0": 0, "P1": 1, "P2": 10, "total": 11},
+  "by_category": {"BUG": 7, "DESIGN": 3, "MISSING": 1, "SECURITY": 0},
+  "findings": [
+    {
+      "id": "UI2-01",
+      "severity": "P1",
+      "category": "BUG",
+      "title": "值班总览「需关注告警」用事件列表数组计数，筛选/分页/加载失败都会让它失真，可为 0 而全库有告警",
+      "file": "ui/index.html",
+      "line": "2344-2361",
+      "evidence": "if (state.eventsLoaded) {\n    alerts = state.events.filter(event => event.severity === 'high' || event.severity === 'uncertain' || event.status === 'uncertain' || event.finding?.needs_human_review).length;\n  }\n...\n$('dutyAlertNote').textContent = alerts == null ? '高风险与证据不足' : alerts ? '优先核对高风险与证据不足' : '当前没有需关注告警';",
+      "trigger": "1) 在事件复核页用 status/q/仅待复核任一筛选后 loadEvents() 把筛选结果写入 state.events（3281-3282）并调用 renderDutyOverview()（3297），值班总览就用筛选后数组算告警数；2) 不筛选时 /api/events 默认 limit=200（app/server.py:3850），只统计最近 200 条；3) loadEvents 失败时 state.eventsLoaded/state.events 保留旧值（3298-3304），告警数照旧显示且没有 stale 提示（state.eventsError 只用于待复核说明，2356）。",
+      "impact": "全库仍有 high/uncertain 事件时，值班台首屏可显示「需关注告警 0 · 当前没有需关注告警」，属对值班人的安全计数误导；计数还会随筛选/翻页无提示变化。",
+      "fix": "后端按全库聚合 duty_alert_count（SQL count，不受 limit/status/q/review_queue 影响）随 /api/events 或新只读端点返回，前端只用该数；至少仅在无筛选时置 eventsLoaded，失败时标 stale，0 时文案写「当前筛选内 N 条」。",
+      "test": "造 1 条 high；切 status=confirmed 筛选（0 命中）后断言 #dutyAlerts 仍为 1 且 note 不是「当前没有需关注告警」；造 201 条断言总数；mock /api/events 失败后断言有 stale/失败提示。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-02",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "融合开关/调权/回滚后网关摘要不刷新，同弹窗两个「已启用 N 路」/权重合计自相矛盾",
+      "file": "ui/index.html",
+      "line": "2970-3043, 2785-2825",
+      "evidence": "if (data.fusion) state.fusionSources = data.fusion;\n（2982/3011/3035 三个成功分支同形，全函数无 loadGatewayStatus 调用）\n...\nout.push(`<div class=\"gw-subhead\"><h4>多路融合摘要</h4><span>已启用 ${enabled.length} 路 · 权重合计 ${esc(Number(fus.enabled_weight_sum || 0).toFixed(2))} · 配置 ${esc(fus.config_source || '—')}</span></div>`);",
+      "trigger": "打开「模型网关 · 准确率与融合来源」弹窗（openModelRef 先 loadGatewayStatus(false)），在下方「本地多路融合 / 我的模型」点开关/保存权重/回滚并成功后：state.fusionSources 更新，state.gatewayStatus 仍是进弹窗时的旧快照。",
+      "impact": "同屏上方「多路融合摘要/路由预览」仍显示旧启用来源与权重合计，下方来源卡已是新值，用户无法判断哪个生效，可能重复点开关；需手动刷新探测或重开弹窗才一致。",
+      "fix": "写操作成功后 await loadGatewayStatus(false) 再 renderModelRef()；或把 data.fusion 同步改写 state.gatewayStatus.fusion（enabled_sources/weight/enabled_weight_sum/summary）后重渲染。",
+      "test": "stub /api/fusion_sources/toggle 返回新 fusion、/api/gateway_status 返回旧值；点击后断言上方「已启用 N 路/权重合计」随新值变化（并断言发出了 gateway_status 请求或本地已重算）。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-03",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "保存设置成功但 fusion_user_model 持久化失败被吞，仍提示「设置已保存」",
+      "file": "ui/index.html",
+      "line": "2438-2450",
+      "evidence": "renderSettings(data.settings);\n$('settingsMsg').innerHTML = `<div class=\"banner info\" role=\"status\">${data.settings.override_env ? '设置已保存，当前分析将使用此页配置（已覆盖环境变量）。' : '设置已保存；环境变量仍优先。如需此页接管，请勾选“允许此页配置覆盖环境变量”后重新保存。'}</div>`;\n// 服务端 app/server.py:1696-1707 返回 fusion_user_model，注释：持久化失败不影响设置本身的保存，但把错误显式带回给 GUI。\n// 异常时 {\"action\": \"error\", \"error\": \"...\"}（server.py:1701-1702）",
+      "trigger": "/api/settings 写入 llm_config.json 成功，但随后 _sync_settings_user_model 抛错（fusion_sources.json 只读/损坏、备份或审计写失败等）；响应 data.fusion_user_model.action === 'error'。",
+      "impact": "页面只显示「设置已保存」，用户以为新模型已进入「我的模型」/多路融合，实际未持久化；服务端特意带回的错误 UI 无任何读取处。",
+      "fix": "保存成功后检查 data.fusion_user_model && data.fusion_user_model.action === 'error'，用 banner/humanErrorHtml 显示「设置已保存，但写入融合来源失败：…」，并让 loadModelRef 呈现真实来源。",
+      "test": "mock _sync_settings_user_model 抛错后 POST /api/settings；走 UI 成功分支断言出现 warning 且含错误文本；正常路径不得出现。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-04",
+      "severity": "P2",
+      "category": "DESIGN",
+      "title": "设置表单无脏保护：切 tab 重新拉设置/迟到的 GET 回填会清掉已输入的 API Key 与模型",
+      "file": "ui/index.html",
+      "line": "2368-2379, 2410-2411, 3193",
+      "evidence": "$('setApiKey').value = '';\n$('setApiKey').placeholder = s.has_api_key ? '已配置 Key（留空保留）' : '请输入 API Key';\n...\nif (tab.dataset.panel === 'settings' && state.live) { loadSettings(); loadAiOverview(); loadProfiles(); loadPreferences(); loadCostSummary(); }",
+      "trigger": "在「模型设置」改了服务商/模型、粘贴了新 Key 未保存，点别的 tab（或顶栏 costPill 等 data-go 按钮）再回来；selectTab 每次都调用 loadSettings()→renderSettings() 无条件清空 Key 框并覆盖字段。另：首次进设置页 GET 未返回就开始输入，响应到达也会覆盖（无脏标记检查）。",
+      "impact": "未保存的 API Key 被整段清掉（密码框，找不回），模型/接口地址修改静默丢失；没有 dirty 提示或「放弃修改？」确认。",
+      "fix": "维护 settingsDirty（input/change 置位）；renderSettings 只在首次加载或用户明确刷新/放弃时回填；切 tab 不重拉或 dirty 时确认；保存成功后才清 Key 输入。",
+      "test": "在 #setApiKey 输入 → 点 [data-go=\"result\"] → 再点 #tab-settings，断言输入仍在（或出现确认框）；GET 延迟返回的用例断言不覆盖用户输入。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-05",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "AI 透明快照加载失败仍显示旧快照且不提示；无并发序号；指引卡一直「正在检测」",
+      "file": "ui/index.html",
+      "line": "2551-2556, 2504, 2513-2540",
+      "evidence": "try {\n    state.aiOverview = await api('/api/ai_overview');\n    state.aiError = '';\n  } catch (err) {\n    state.aiError = err.message;\n  }\n...\nbox.innerHTML = `<div><b>${state.live ? '正在检测当前视觉模型配置…' : '离线演示：无法检测当前视觉模型配置'}</b>...",
+      "trigger": "首次加载成功后，后续刷新失败（503/超时）或 saveSettings 成功后的 loadAiOverview() 失败：state.aiOverview 不清空、不标 stale，renderAiOverview/renderAiVisionStatus 只要有 v 就照旧渲染旧「已检测到…✓」；renderAiGuide 在 live 且无 v 时永远显示「正在检测…」不看 aiError。loadAiOverview 没有 seq 守卫（boot:2260、openAiGuide:2567、openAiOverview:2577、saveSettings:2447 可并发），早发慢响应可覆盖晚到的新结果。",
+      "impact": "用户看到变更前的视觉模型配置/边界快照并被当作当前状态，错误藏在看不见的 state.aiError。",
+      "fix": "给 loadAiOverview 加 aiOverviewSeq 只采纳最新；catch 时保留旧值但渲染「刷新失败，以下为上次快照（快照时间…）」警示；renderAiGuide 在 state.aiError 时显示读取失败。",
+      "test": "第一次 /api/ai_overview 成功、第二次 reject 后点「刷新快照」断言出现失败/stale 文案；用两个可控 Promise 反序 resolve 断言不旧覆盖新。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-06",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "融合写操作忽略 audit_error，界面仍宣称每次改动都记审计",
+      "file": "ui/index.html",
+      "line": "2983, 3013-3015, 3037",
+      "evidence": "fusionSetMsg('info', `${next ? '已启用' : '已停用'}「${name}」；已写入 configs/fusion_sources.json（写前已备份，可点「回滚上次改动」撤销）。${data.warning ? ' ' + data.warning : ''}`);\n（成功文案只拼 data.warning，全文无 audit_error；2918 静态说明「每次改动都记入 configs/fusion_sources_audit.jsonl 审计」）\n// 服务端 app/server.py:1988,2003-2004: 写失败不阻断本地配置保存，返回错误文本；_result 返回 audit_error (2753-2769)",
+      "trigger": "配置写入成功，但 fusion_sources_audit.jsonl 追加失败（磁盘满、文件被占用/ACL 只读）；响应 audit_error 非空。",
+      "impact": "配置已被修改但审计痕迹缺失，界面却给纯成功提示「已写入…已备份」；对需要追责的配置变更入口，审计失败必须让操作者知道。",
+      "fix": "三个成功分支统一检查 data.audit_error，非空则显示「配置已改，但审计写入失败：…」；同时消费 data.note（未写入时）。",
+      "test": "monkeypatch _fusion_audit 返回错误 → 走 toggle/weight/rollback → 断言 UI 出现审计失败提示且不再只说成功。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-07",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "权重保存/展示按 2 位小数，服务端按 4 位存：0.333 实际存 0.333 却显示 0.33",
+      "file": "ui/index.html",
+      "line": "3014-3015, 2616",
+      "evidence": "? `已把「${name}」权重设为 ${Number(w).toFixed(2)}；已写入 configs/fusion_sources.json（写前已备份，可回滚）。${data.warning ? ' ' + data.warning : ''}`\n: `「${name}」权重已是 ${Number(w).toFixed(2)}，未做改动。`);\n...\nconst weight = Number(s.weight != null ? s.weight : 0).toFixed(2);\n// 服务端 app/server.py:2716 return round(parsed, 4)",
+      "trigger": "输入框填 0.333（step=0.05 但 JS 只校验 Number.isFinite 与 0–10，2998 不检查 validity.stepMismatch）→ 保存。",
+      "impact": "实际存 0.333，成功消息与重渲染后权重标签写 0.33；用户意图与回显不一致，0.334/0.335 等在界面无法区分，调参结果不可核对。",
+      "fix": "展示和成功文案用服务端返回的 source.weight（toFixed(4) 或去尾零）；若产品只要 2 位/0.05 步进，就在前端先 round 到步进再提交并提示。",
+      "test": "输入 0.333 保存，断言 POST body 与返回 fusion.sources[].weight=0.333，且界面文本显示 0.333（不是 0.33）；另测 stepMismatch 输入是否被拒/归一。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-08",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "开关值未变（changed=[]/applied=false）时仍提示「已写入…写前已备份」",
+      "file": "ui/index.html",
+      "line": "2983",
+      "evidence": "fusionSetMsg('info', `${next ? '已启用' : '已停用'}「${name}」；已写入 configs/fusion_sources.json（写前已备份，可点「回滚上次改动」撤销）。...`);\n// 服务端 app/server.py:2836-2842: return _result(target, before, after, [], None, None, applied=False)\n// app/server.py:2771-2772: if not applied: out[\"note\"] = \"值与当前一致，未写入、未产生新备份。\"",
+      "trigger": "state.fusionSources 过期（另一标签页/客户端已改，或先前保存响应只更新了 fusion 之外的状态）时点开关：服务端对比 entry.enabled 发现已等于提交的 enabled → changed=[]、applied=false、note 非空；UI 只按 next 拼提示，仍说已写入并备份。",
+      "impact": "向用户谎称发生了写入和备份，误导其认为可回滚/已完成变更。",
+      "fix": "判断 data.changed 是否含 enabled；为空时显示 data.note || '值与当前一致，未写入、未产生新备份'；回滚分支同理查看 changed/restored。",
+      "test": "把 {changed: [], note: '值与当前一致…'} mock 给 fusionToggle，断言不出现「已写入」「写前已备份」。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-09",
+      "severity": "P2",
+      "category": "MISSING",
+      "title": "没有「清除已保存 API Key」入口：留空=保留，撤销凭据只能手改 config",
+      "file": "ui/index.html",
+      "line": "2410-2411",
+      "evidence": "$('setApiKey').value = '';\n$('setApiKey').placeholder = s.has_api_key ? '已配置 Key（留空保留）' : '请输入 API Key';\n// 服务端 app/server.py:1635-1637 _placeholder_api_key: 留空与回显掩码都表示“未重新输入 Key”，不是可提交的新凭据。\n// 1659: settings = validate_llm_settings(data, saved_key if placeholder else \"\"); 页面无任何清空 Key 的按钮/字段。",
+      "trigger": "用户想停用已保存的 API Key（换回环境变量、交还机器、怀疑泄露）→ 只能把输入框留空保存，服务端会沿用旧 Key。",
+      "impact": "凭据无法从产品界面撤销/删除，只能手工改 configs/llm_config.json；「该有但没有」。",
+      "fix": "模型设置 API Key 行加「清除已保存 Key」操作（二次确认）；/api/settings 接受显式 clear_api_key: true 并写回空 key（注意 env 优先级与 override_env 语义，审计不得记录 key 值）。",
+      "test": "保存 key → 点清除 → GET /api/settings 的 has_api_key=false，随后分析请求不带 Authorization；留空保存仍保留旧 key 的既有行为不被破坏。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-10",
+      "severity": "P2",
+      "category": "DESIGN",
+      "title": "loadModelRef 清空 fusionDraft：点刷新/重开弹窗会静默丢未保存的权重输入",
+      "file": "ui/index.html",
+      "line": "2950-2952, 3054, 3819-3821, 3831-3834",
+      "evidence": "const seq = ++state.modelRefSeq;\n  state.fusionMsg = null;\n  state.fusionDraft = {};\n  const [accRes, fusRes] = await Promise.allSettled([api('/api/model_accuracy'), api('/api/fusion_sources')]);\n...\n$('modelRefRefresh').addEventListener('click', async () => {\n    $('modelRefRefresh').disabled = true;\n    try { await Promise.all([loadModelRef(), loadGatewayStatus(true)]); } finally { $('modelRefRefresh').disabled = false; }\n  });",
+      "trigger": "在一个权重输入框里改了数字（还没点「保存权重」），点「刷新」或「刷新探测」（openModelRef 也会重新 loadModelRef）。input 监听把输入存进 fusionDraft（3833），但 loadModelRef 开头无条件清 {}，重渲染输入回旧值；每次整块 box.innerHTML = out.join('')（2937）还会重建 DOM、丢键盘焦点。",
+      "impact": "刚输入的调参值不提示就消失；连续改多个权重时每次刷新都要重输，属反人性易踩坑。",
+      "fix": "不要在 loadModelRef 里清 fusionDraft；仅在成功保存（delete name）、回滚成功或显式放弃修改时清；重渲染时保留焦点或局部更新。",
+      "test": "改输入框值（不保存）→ 点刷新 → 断言草稿值仍在输入框；断言 state.fusionDraft 在请求前后不变。",
+      "confidence": "确认",
+      "prior_status": ""
+    },
+    {
+      "id": "UI2-11",
+      "severity": "P2",
+      "category": "DESIGN",
+      "title": "测试连接/保存设置只禁用被点的按钮，两请求可并发、提示互相覆盖",
+      "file": "ui/index.html",
+      "line": "2429-2431, 3809-3810",
+      "evidence": "async function saveSettings(testOnly = false) {\n    const button = $(testOnly ? 'testSettings' : 'saveSettings');\n    button.disabled = true;\n...\n$('saveSettings').addEventListener('click', () => saveSettings(false));\n  $('testSettings').addEventListener('click', () => saveSettings(true));",
+      "trigger": "点「测试连接」后、15 秒超时内再点「保存设置」（另一个按钮未被禁用）。",
+      "impact": "两个 POST（/api/settings/test 与 /api/settings）并发，谁先返回谁先写 settingsMsg；可能出现「测试连接成功…下一步：点保存设置」或「测试连接失败」盖在已保存结果上（反之亦然），并增加重复保存/旧表单数据覆盖机会。",
+      "fix": "引入 settingsBusy 统一禁用两个按钮（保存成功后重新启用）；发送前快照表单，返回时若表单已变则提示重试。",
+      "test": "mock 两接口分别用不同延迟 resolve，连点两按钮，断言第二个按钮期间 disabled、只允许一个在途请求且最终消息与最后完成操作一致。",
+      "confidence": "确认",
+      "prior_status": ""
+    }
+  ],
+  "coverage": {
+    "read_line_by_line": {"file": "ui/index.html", "start": 1526, "end": 3050, "lines": 1525, "chunks": ["1526-1825", "1826-2125", "2126-2425", "2426-2725", "2726-3050 (read through 3055; 3051-3055 context only)"]},
+    "context_read_for_crosscheck_only": [
+      "ui/index.html:856-1005 (shell/sidebar, inert range)",
+      "ui/index.html:1440-1525 (settings/advanced markup before range)",
+      "ui/index.html:3051-3110 (openModelRef end, preset)",
+      "ui/index.html:3170-3289 (selectTab/loadEvents start)",
+      "ui/index.html:3530-3559",
+      "ui/index.html:3806-3875 (event bindings)",
+      "ui/index.html:4231-4310 (setFile/showMedia)",
+      "ui/index.html:4357-4401 (humanErrorHtml/renderStartGuide)",
+      "ui/index.html:4490-4540 (runAnalysis)",
+      "ui/index.html:5586-5678 (renderReport), 5679-5689",
+      "app/server.py:292-531, 1110-1214, 1598-1807, 1942-2036, 2080-2199, 2363-3002, 3212-3585, 3844-3889, 4490-4506",
+      "src/events.py:235-314; src/llm.py:30-134"
+    ],
+    "not_read_line_by_line": "ui/index.html:1-1525 (ui1) and 3051-6098 (ui3/ui4); context reads above are only for field/trigger confirmation and make no new findings outside the assigned range.",
+    "not_done": [
+      "No browser/UI runtime reproduction, no server start, no network, no pytest",
+      "Only node --check on the extracted inline script (exit 0) and static DOM id/function existence scripts",
+      "Accuracy numbers not audited (per 21:57 direction)"
+    ]
+  },
+  "checks": [
+    {"name": "XSS/HTML injection in range 1610-3050", "result": "no exploitable issue found; dynamic text escaped via esc(); state.aiError uses textContent at 2480; booleans only select classes/labels"},
+    {"name": "API key echo", "result": "renderSettings uses has_api_key/key_source and clears the password field; src/llm.py public_llm_settings returns api_key '********' only"},
+    {"name": "DOM ids", "result": "76 unique $('id') references in range all exist in markup; 369 ids total and no duplicate ids"},
+    {"name": "Sample images", "result": "all 6 ui/examples/*.png files exist and match showSamples names"},
+    {"name": "Helper functions", "result": "28 helper functions called in range all have definitions"},
+    {"name": "Inline JS syntax", "result": "node --check on extracted <script> passed (exit 0)"},
+    {"name": "Server field cross-check", "result": "checked /api/status, /api/settings, /api/settings/test, /api/ai_overview, /api/model_accuracy, /api/fusion_sources (sources/builtin_sources/user_models), /api/gateway_status, fusion toggle/weight/rollback; fusionSources.sources exists (server.py:2658) and is used by fusionToggle"},
+    {"name": "Dialogs/aria", "result": "aria-labelledby targets of dialogs in range resolve"}
+  ],
+  "prior_audit": [
+    {"ref": "AUDIT_CODE_r883 P0-1", "status": "not counted here; current ui/index.html now has analysis_errors rendering at 5392,5513 (outside range; ui3/lead to verify sufficiency)"},
+    {"ref": "AUDIT_CODE_r883 P2-14", "status": "r883 仍存在: ui/index.html still has 0 occurrences of event_error while server.py:3836 returns it; already reported by audit-server-1, not duplicated in findings"},
+    {"ref": "ux_reaudit_r894 UX-11", "status": "still visible in range: AI guide dialog 1559-1580 uses old single-model settings wording; UX prior issue, not re-counted"}
+  ],
+  "post_snapshot_addendum": {
+    "at": "2026-12-21T22:53:00+08:00",
+    "note": "Findings in this report are based on the 6098-line snapshot (SHA-256 67B1...5ED2). audit-ui-4 then applied fix-ui-logic-r896 to ui/index.html; current file is 6195 lines, SHA-256 76DE64F00E5A601B41FC7B44BDFB517ABB7FBFACDB0779250A813558990DB9C2.",
+    "fixed_after_snapshot": [
+      {"id": "UI2-01", "status": "fixed by fix-ui-logic-r896; verified by reading current ui/index.html:2346-2395 (dutyAlertEvent/loadDutyAlertCount/renderDutyOverview; separate /api/events?limit=100000 call, separate dutyAlertsError, stale retained and flagged)", "residual": "still a frontend count over limit=100000 (P2 residual, >100000 events undercount); server SQL aggregate still recommended"}
+    ],
+    "not_reverified": "UI2-02..UI2-11 were not in the fix-ui-logic-r896 list of 9 fixes; current line numbers shifted, so re-locate before editing. Not re-verified individually after the fix."
+  },
+  "limitations": [
+    "Static review only; '确认' means the code path is certain from reading, not runtime repro",
+    "Concurrent edits: no project files changed by this audit during review; hashes recorded",
+    "Did not audit accuracy score numbers"
+  ]
+}

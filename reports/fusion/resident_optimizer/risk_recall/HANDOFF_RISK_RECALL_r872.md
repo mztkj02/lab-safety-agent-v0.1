@@ -21,7 +21,9 @@ VLM 风险**保守漏报** r785 回溯从 v2 **12/31=38.7%** → 双 prompt 并�
 | gated max-vote（r833∪r839，探索性） | 2/31 | 6.45% | 13/40 | 0 | `zoom_r839/predictions_r785_gated_r839_both.csv` |
 
 - 复核命令（不调用模型）：`.venv\Scripts\python.exe -X utf8 reports/fusion/resident_optimizer/risk_recall/risk_recall_audit_r872.py` → 9 行逐项重算，`all_stored_match=True`（对 v2/v3/v3.1/v3.2/union/any-tile/gated834/gated839 的存档数字逐字段一致；max-vote 无存档仅重算）。
+- ⚠ **status 契约修复（r880，感谢 fp-gate r840 发现）**：gated r834 / r839 的预测 CSV 原先写 `prediction_status='partial'`（丢了 statusfilled union 的 10 个 `yes`）→ 下游 r788 replay 会得到 auto 0/human42。**请改用 status 修复版**：`zoom_r834/predictions_r785_union_plus_zoom_gated_r834_statusfixed_r880.csv`、`zoom_r839/predictions_r785_gated_r839_statusfixed_r880.csv`（r834 的评分不变 2/31、FP13；status 分布恢复 yes10/partial32/no29）。详见 `ADDENDUM_r880_status_contract.md`；r840/r853 fresh 池 CSV 的 status 本来就保留 yes（无影响）。
 - per-type（gated r834）：reagent 18/18 TP、heat 3/3、spill 6/6、packaging 3/5（recall .60）；FP：reagent 11、spill 8、packaging 4、heat 0。
+- **统计不确定性（r900 `UNCERTAINTY_r900.md`，别把点估计当显著）**：gated zoom 2/31=6.45% 的 Wilson 95% CI **[1.79%, 20.72%]**（上限 >10%）；n=31，一个样本 = 3.2pp。union→gated 仅 1 个 discordant pair，**exact McNemar p=1.0 不显著**；v3.1→union p=1.0；v2→v3.1 p=0.0215。阴性自动 FP：union 13/40 → gated 13/40（0 变化，p=1.0）；任何「显著优于」的说法都不要写。
 - 剩余 2 漏：`labshield_082_head`（小烧杯口沿，低证据边界）、`epaextra_002`（低清旋转、依赖 caption 外部知识）。
 
 ## 2. gated zoom 是什么（冻结的二次复核层）
@@ -43,6 +45,7 @@ VLM 风险**保守漏报** r785 回溯从 v2 **12/31=38.7%** → 双 prompt 并�
 
 - r853 细节：v3.1 阳性 25/60（partial24/yes1/no35），v3.2 阳性 39/60（partial38/yes2/no20）——v3.2 在 r853 上非常激进，packaging 35/60；r785 union 的 packaging 只有 7/71。r853 是按玻璃器皿/瓶管/热源类别采的池（52 container+8 heat），可能是类别分布 + v3.2 宽松口沿句造成大量 packaging partial。**无 gold 不能判对错**。
 - r853 冻结 zoom 对 union 阳性新增并回 **0 个**（5 个 flag 中 3 个 union 已含对应类型；2 个 union 为空仅 review）→ gated zoom 在 r853 上「没并回任何东西」；这是它在 r785 之外泛化性的第一手负面信号（不是分数）。
+- **r895 一致性诊断**（`zoom_consistency_r895.md`，无 gold）：严格 zoom 也标为 suspect 的 union 阳性比例：r785 spill 8/13、packaging 1/7；**r853 spill 1/14、packaging 2/35** → r853 的 union 阳性（尤其 v3.2 packaging 35/60）很可能有大量误报；r853 的 40/60 不能当召回证据。等独立 GT 时先看 FP/精确率；不要据此现在改阈值。
 - r853 身份：r863 EXIF 无损剥离后 manifest sha 从 `7692d220…` 变 `a4c0ecc3…`（20 张改字节、像素逐位一致；`original_sha256` 保留，见 data-license r866）。我的 r857 预测用的是剥离前读到的同一像素原图 → 预测与现图仍对应；prereg 里记的旧 sha 只作历史。
 
 ## 4. 证据边界（不许越线）

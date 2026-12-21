@@ -1,0 +1,114 @@
+﻿# [修前] 在临时副本 D:\XHHinfo\tmp\w3_exp_prefix 上运行（src 取自 git HEAD 9ad232a，含本任务 5 个 src 文件的修前版本）
+# cmd: cd D:\XHHinfo\tmp\w3_exp_prefix; <venv>\python.exe -m pytest tests\test_fix_w3_exp_r896.py -q
+F.FFFF                                                                   [100%]
+================================== FAILURES ===================================
+_____________ test_w3_exp_01_record_correction_rejects_test_leak ______________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1532/test_w3_exp_01_record_correcti0')
+
+    def test_w3_exp_01_record_correction_rejects_test_leak(tmp_path):
+        _mini_root(tmp_path, [_case("test_leak")])
+>       with pytest.raises(RuntimeError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RuntimeError
+
+tests\test_fix_w3_exp_r896.py:60: Failed
+________ test_w3_exp_02_render_markdown_uses_payload_not_43_constants _________
+
+    def test_w3_exp_02_render_markdown_uses_payload_not_43_constants():
+        payload = _fewshot_payload()
+        md = fs.render_markdown(payload)
+>       assert "测试集 10 张里 normal 占 6 张" in md
+E       AssertionError: assert '测试集 10 张里 normal 占 6 张' in '# 经验注入方式对照实验：经验包 vs 少样本示例\n\n- 生成时间：2026-12-21\n- 测试集：`dataset/eval_test.jsonl`（10 张，全部未进入经验包/示例集）\n- 模型：TestModel\n-...任务说明在同一个语境里，可能削弱「这是背景知识」的边界感。\n\n---\n\n原始数据：`reports/fewshot/fewshot_raw.json`（含每张图的 pred / evidence / usage / 耗时）。\n'
+
+tests\test_fix_w3_exp_r896.py:153: AssertionError
+____________ test_w3_exp_03_miss_rate_counts_failed_risk_as_missed ____________
+
+    def test_w3_exp_03_miss_rate_counts_failed_risk_as_missed():
+        rows = [
+            {"id": "r1", "gold": "ppe_missing", "ok": False, "pred": ""},
+            {"id": "r2", "gold": "normal", "ok": True, "pred": "normal"},
+            {"id": "r3", "gold": "spill_or_obstruction", "ok": True, "pred": "normal"},
+            {"id": "r4", "gold": "ppe_missing", "ok": True, "pred": "ppe_missing"},
+        ]
+        m = ev.score(rows, ["normal", "ppe_missing", "spill_or_obstruction"])
+        # 2 条风险样本没被正确识别：1 条调用失败 + 1 条漏成 normal
+>       assert m["miss_rate"] == pytest.approx(2 / 3, abs=1e-4)
+E       assert 0.3333 == 0.6666666666666666 ± 1.0e-04
+E         
+E         comparison failed
+E         Obtained: 0.3333
+E         Expected: 0.6666666666666666 ± 1.0e-04
+
+tests\test_fix_w3_exp_r896.py:174: AssertionError
+_________ test_w3_exp_04_ablation_full_is_not_truncated_compact_block _________
+
+    def test_w3_exp_04_ablation_full_is_not_truncated_compact_block():
+        exp = json.loads((ROOT / "dataset/experience.json").read_text(encoding="utf-8"))
+        vs = ab.build_variants(exp)
+>       assert vs["full"] == exp["prompt_block_full"]
+E       assert '【实验室安全经验包】\n...tion": "..."}' == '【实验室安全经验包】\n...tion": "..."}'
+E         
+E         Skipping 1717 identical leading characters in diff, use -v to show
+E           料杯，实为合规器材
+E         -   - 烧杯中的清水已用表面皿盖好，旁边试剂瓶标签朝外完整可读
+E         -   - 锥形瓶与试管架，台面清洁
+E           **什么时候才真的算**：化学试剂柜、实验台试剂区、通风橱内
+E           ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\test_fix_w3_exp_r896.py:183: AssertionError
+____________ test_w3_exp_05_read_reports_recursive_and_normalized _____________
+
+tmp_path = WindowsPath('C:/Users/25486/AppData/Local/Temp/pytest-of-25486/pytest-1532/test_w3_exp_05_read_reports_re0')
+
+    def test_w3_exp_05_read_reports_recursive_and_normalized(tmp_path):
+        root = tmp_path / "reports"
+        (root / "multi").mkdir(parents=True)
+        (root / "sessions" / "s1").mkdir(parents=True)
+        (root / "multi" / "n1_report.json").write_text(
+            json.dumps({"sample_id": "sample_a", "findings": [], "analysis_errors": []}),
+            encoding="utf-8")
+        (root / "sessions" / "s1" / "20261221_140426_812753_n2_report.json").write_text(
+            json.dumps({"sample_id": "sample_b", "findings": [], "analysis_errors": []}),
+            encoding="utf-8")
+        # 无 sample_id 字段：应退回文件名并剥掉 YYYYMMDD_HHMMSS_ 前缀 -> "c"
+        (root / "multi" / "20261221_140426_c_report.json").write_text(
+            json.dumps({"findings": [], "analysis_errors": []}), encoding="utf-8")
+    
+        reports = _read_reports(root)
+>       assert set(reports) == {"sample_a", "sample_b", "c"}
+E       AssertionError: assert set() == {'c', 'sample_a', 'sample_b'}
+E         
+E         Extra items in the right set:
+E         'c'
+E         'sample_a'
+E         'sample_b'
+E         Use -v to get more diff
+
+tests\test_fix_w3_exp_r896.py:210: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_fix_w3_exp_r896.py::test_w3_exp_01_record_correction_rejects_test_leak
+FAILED tests/test_fix_w3_exp_r896.py::test_w3_exp_02_render_markdown_uses_payload_not_43_constants
+FAILED tests/test_fix_w3_exp_r896.py::test_w3_exp_03_miss_rate_counts_failed_risk_as_missed
+FAILED tests/test_fix_w3_exp_r896.py::test_w3_exp_04_ablation_full_is_not_truncated_compact_block
+FAILED tests/test_fix_w3_exp_r896.py::test_w3_exp_05_read_reports_recursive_and_normalized
+5 failed, 1 passed in 0.49s
+
+# [修后] 当前工作树（5 个 src + 新增 tests\test_fix_w3_exp_r896.py）
+# cmd: cd D:\XHHinfo\projects\lab-safety-agent-v0.1; .venv\Scripts\python.exe -m pytest tests\test_fix_w3_exp_r896.py tests\test_experience_dataset.py tests\test_iter_forecast_evolution.py tests\test_statistics.py -q
+......................................................                   [100%]
+============================== warnings summary ===============================
+tests/test_iter_forecast_evolution.py::test_reliability_and_risk_coverage_curves
+tests/test_iter_forecast_evolution.py::test_reliability_and_risk_coverage_curves
+tests/test_iter_forecast_evolution.py::test_evaluate_calibration_and_compare_runs
+  D:\XHHinfo\projects\lab-safety-agent-v0.1\src\calibration.py:134: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.
+    return float(np.trapz(np.array(risks), coverage)) if hasattr(np, "trapz") else float(np.trapezoid(np.array(risks), coverage))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+54 passed, 3 warnings in 0.48s
+
+# py_compile: exit 0 (experiment_fewshot, experience_dataset, experience_eval, experience_ablation, evolution_v2, test_fix_w3_exp_r896)
+# W3-EXP-01..05 fixed; W3-EXP-06..12 not in this fix task
+

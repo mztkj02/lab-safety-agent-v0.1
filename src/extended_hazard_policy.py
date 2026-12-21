@@ -810,8 +810,10 @@ def _eval_rule(
     # 7) target object explicitly absent -> suppressed
     if presence_false and not presence_true:
         return suppressed(["target_object_not_visible"])
-    # 8) at least one hazard field explicitly false and none true -> observed no hazard
-    if hazard_false:
+    # 8) only when EVERY hazard field was explicitly observed false -> observed no hazard.
+    # A single false (e.g. overloaded=false) must not clear the other unobserved hazard
+    # fields (damaged / daisy_chained / overheating); those stay fail-closed human_review.
+    if hazard and all(values.get(field) is False for field in hazard):
         return suppressed(["explicit_no_hazard_observed:" + ",".join(hazard_false)])
     # 9) everything else = missing/ambiguous evidence -> human (fail closed)
     reasons = ["missing_or_ambiguous_evidence_fail_closed"]

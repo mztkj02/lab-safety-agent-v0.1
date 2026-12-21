@@ -300,19 +300,27 @@ def event_store_observation(event: Mapping[str, Any]) -> Dict[str, Any]:
     source = _text(event.get("source") or finding.get("source")) or (
         "sensor_fusion" if fusion else "event_store"
     )
-    return {
+    # EventStore rows have no ``lifecycle`` column.  Do not force
+    # ``lifecycle="active"`` here: _observation() derives the lifecycle from
+    # the event status when lifecycle is absent, and review_event("resolve")
+    # only updates events.status (finding_json.status stays at its original
+    # value).  The event-level status is therefore authoritative after review.
+    observation = {
         "event_id": event.get("event_id", ""),
         "risk_type": finding.get("risk_type") or event.get("risk_type", ""),
         "zone": finding.get("location") or finding.get("zone") or event.get("zone") or "unknown",
         "source": source,
         "severity": finding.get("severity") or event.get("severity", "uncertain"),
-        "status": finding.get("status") or event.get("status", "candidate"),
+        "status": event.get("status") or finding.get("status") or "candidate",
         "timestamp": finding.get("created_at") or event.get("created_at") or finding.get("timestamp"),
         "evidence": finding.get("evidence") or event.get("evidence", ""),
         "camera_id": event.get("camera_id") or finding.get("camera_id", ""),
         "kind": "sensor" if "sensor" in _key_text(source) else "visual",
-        "lifecycle": event.get("lifecycle", "active"),
     }
+    lifecycle = _text(event.get("lifecycle"))
+    if lifecycle:
+        observation["lifecycle"] = lifecycle
+    return observation
 
 
 class IncidentService:

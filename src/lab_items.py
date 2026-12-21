@@ -1,8 +1,9 @@
-"""实验室物品识别：仪器开放词汇 + 试剂标签 OCR/登记表确认。
+"""实验室物品识别：仪器开放词汇 + 试剂标签 OCR 确认。
 
 设计边界：
 - 仪器尽量覆盖常见实验室物品，不在词表内的允许输出 other_instrument。
-- 试剂绝不靠颜色/形状猜；只有 OCR 标签或人工登记表命中才能确认名称。
+- 试剂绝不靠颜色/形状猜；只有 OCR 标签或独立人工确认才能确认名称。
+  VLM 自报名（即使库存里也有同名）不是独立证据，不能据此确认。
 - 识别失败不影响主风险分析流程，但会在报告里明确记录。
 """
 from __future__ import annotations
@@ -66,14 +67,67 @@ def _reagent_observation_visible(row: Dict[str, Any]) -> bool:
     return not non_container and (container or bool(label_text))
 
 
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+# OCR 标签常在名称前后带形态/等级描述。这些词可以被安全剥离；
+# 其余未知汉字一律不剥，避免把「硫酸铜」误认成「硫酸」。
+_CN_ALIAS_PREFIX_QUALIFIERS = tuple(sorted({
+    "无水", "工业", "医用", "药用", "分析纯", "化学纯", "优级纯", "色谱纯",
+    "高纯", "实验试剂", "试剂级", "实验室用", "浓", "稀", "纯", "冰", "发烟",
+    "的", "级",
+}, key=len, reverse=True))
+_CN_ALIAS_SUFFIX_QUALIFIERS = tuple(sorted({
+    "水溶液", "标准溶液", "标准品", "标准物质", "溶液", "试剂", "固体",
+    "晶体", "粉末", "液体", "试剂级", "分析纯", "化学纯", "优级纯",
+    "色谱纯", "消毒液", "消毒剂", "原液", "母液", "储存液",
+}, key=len, reverse=True))
+
+
+def _strip_cn_alias_qualifiers(run: str) -> str:
+    """Only strip whitelisted label qualifiers; never strip an unknown chemical suffix."""
+    changed = True
+    while changed:
+        changed = False
+        for prefix in _CN_ALIAS_PREFIX_QUALIFIERS:
+            if len(run) > len(prefix) and run.startswith(prefix):
+                run = run[len(prefix):]
+                changed = True
+                break
+        for suffix in _CN_ALIAS_SUFFIX_QUALIFIERS:
+            if len(run) > len(suffix) and run.endswith(suffix):
+                run = run[:-len(suffix)]
+                changed = True
+                break
+    return run
+
+
+def _chinese_alias_hit(text: str, alias: str) -> bool:
+    """A Chinese alias must be the whole name, allowing only known label qualifiers.
+
+    `硫酸` must not match `无水硫酸铜` (a different substance), while
+    `无水乙醇` / `稀盐酸` / `乙醇溶液` should still match their reagent.
+    """
+    for match in re.finditer(re.escape(alias), text):
+        start, end = match.span()
+        run_start = start
+        while run_start > 0 and _CJK_RE.match(text[run_start - 1]):
+            run_start -= 1
+        run_end = end
+        while run_end < len(text) and _CJK_RE.match(text[run_end]):
+            run_end += 1
+        run = text[run_start:run_end]
+        if _strip_cn_alias_qualifiers(run) == alias:
+            return True
+    return False
+
+
 def _alias_hit(text: str, alias: str) -> bool:
-    """中文用子串；英文/化学式用边界，避免 NaCl 命中无关长词。"""
+    """中文整名（仅剥白名单限定词）；英文/化学式用边界，避免 NaCl 命中无关长词。"""
     alias = _norm(alias)
     text = _norm(text)
     if not alias:
         return False
-    if re.search(r"[\u4e00-\u9fff]", alias):
-        return alias in text
+    if _CJK_RE.search(alias):
+        return _chinese_alias_hit(text, alias)
     return re.search(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])", text) is not None
 
 
@@ -589,22 +643,15 @@ class LabItemRecognizer:
 
             reagent = self._canonical_reagent(name)
             if reagent or category in ("试剂", "实验试剂", "reagent"):
-                inv = self._inventory_match(reagent["name"], reagent.get("aliases", [])) if reagent else None
-                # 严格门控：VLM 自报名 + 登记表命中仍不够，还必须有容器或可读标签证据；
-                # 本地 OCR 标签会在 recognize() 里另行合并确认。
-                if reagent and inv and _reagent_observation_visible(row):
-                    name = reagent["name"]
-                    category = "试剂"
-                    source = "inventory"
-                    inventory_id = str(inv.get("item_id") or "")
-                    if not label_text:
-                        label_text = str(inv.get("name") or "")
-                else:
-                    name = "未确认试剂"
-                    category = "试剂"
-                    source = "vlm_unconfirmed"
-                    inventory_id = ""
-                    uncertainty = (uncertainty + "；" if uncertainty else "") + "试剂名称未经 OCR 标签或登记表确认"
+                # VLM 自报名（乃至自报 label_text）不是独立证据：库存命中只是用
+                # 同一个自报名反查，不能据此确认。名称确认只由本地 OCR 标签或
+                # 独立人工确认完成（OCR 标签在 recognize() 的 fuse 中合并）。
+                # 保留 VLM 自报的 label_text 供人工复核，但绝不用库存名回填。
+                name = "未确认试剂"
+                category = "试剂"
+                source = "vlm_unconfirmed"
+                inventory_id = ""
+                uncertainty = (uncertainty + "；" if uncertainty else "") + "试剂名称未经 OCR 标签或人工确认"
                 items.append(LabItem(
                     name=name, category=category, confidence=confidence,
                     location=location, evidence=evidence, source=source,

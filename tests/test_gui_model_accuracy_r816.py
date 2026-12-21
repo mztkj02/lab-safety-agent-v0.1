@@ -91,7 +91,7 @@ def test_model_accuracy_contract_and_disclaimer(proj):
 
     # 分组：pilot15 探索性 / 56 张 AI GT / r785 风险盲评，不能混为一谈。
     groups = {group["id"]: group for group in data["groups"]}
-    assert list(groups) == ["bbox", "confirmed56", "risk", "throughput"]
+    assert list(groups) == ["bbox", "confirmed56", "single_model", "risk", "throughput"]
     assert "pilot15" in groups["bbox"]["title"]
     assert "56" in groups["confirmed56"]["title"] and "AI 预标 GT" in groups["confirmed56"]["title"]
     assert "r785" in groups["risk"]["title"]
@@ -126,8 +126,16 @@ def test_model_accuracy_required_numbers_all_present(proj):
         # 风险 v2 漏报 38.7%；v3 回溯 16.1%；v3.1 12.9%；union 9.68%；union+zoom 6.45%
         "38.7%（12 / 31）", "16.1%（5 / 31）", "12.9%（4 / 31）",
         "9.68%（3 / 31）", "6.45%（2 / 31）",
-        # v3.1 真实协议 paced 60 帧 @1FPS：w8 60/60；w16 59/60
-        "60/60 · 1.02 FPS", "59/60 · 1.05 FPS",
+        # v3.1 真实协议 paced @1FPS：r833 统一主口径 in_stream（w8/w16 0.980；w24 1.000；w32 1.041）
+        "60/60 · 0.980 FPS（in_stream）", "59/60 · 0.980 FPS（in_stream）",
+        "90/90 · 1.000 FPS（in_stream；含尾 0.817）", "60/60 · 1.041 FPS（in_stream；含尾 0.875）",
+        # r892：GT v2 852 框 .3984 / 旧尺作废；统一 prompt 单模型；glm 当前模型 0.0000
+        "0.3984（TP 446 / 852）", "旧 .4852 → GT v2 0.3032（−9.52pp，不应启用）",
+        "0.4044（TP 220 / 439，845 框）", "0.3049（TP 179 / 439）",
+        "0.1628（TP 102 / 439）", "0.2360（TP 132 / 439，780 框）",
+        "0.0000（TP 0 / 439，44 框）",
+        # GLM-4V-Flash 风险：漏报 38.7% / 阴性自动 FP 80%
+        "漏报 38.7%（12/31）· 阴性自动 FP 80.0%（32/40）",
     )
     for value in expected:
         assert value in blob, f"识别准确率表缺少数字：{value}"
@@ -175,6 +183,7 @@ def test_model_accuracy_kimi_is_authorized_and_tagged(proj):
     assert {row["id"] for row in kimi_rows} == {
         "vlm-kimi-pilot15", "deepseek-kimi-wbf-pilot15",
         "kimi-only-confirmed56", "kimi-fusion-confirmed56",
+        "gtv2-best-confirmed56", "gtv2-kimi-only-confirmed56", "single-kimi-unified56",
     }
     assert all(row.get("kimi_authorized") is True for row in kimi_rows)
 
@@ -637,8 +646,8 @@ def test_gui_has_model_accuracy_and_fusion_dialog_skeleton():
     assert '<div class="dialog-body" id="modelRefBody" aria-live="polite">' in html
     assert 'id="modelRefRefresh"' in html and '识别准确率 / 融合来源' in html
 
-    # 不新增侧栏 tab（仍是 8 个分组 tab + 模型设置，共 9 个）；入口挂到现有 AI 透明/设置里。
-    assert html.count('role="tab"') == 9
+    # r892 第二波新增 模型评测 / 监控流 / 分析记录 3 个侧栏 tab（共 12 个）；入口仍挂到现有 AI 透明/设置里。
+    assert html.count('role="tab"') == 12
     assert html.count('id="openModelRef"') == 0
     assert "$('settingsOpenModelRef').addEventListener('click', openModelRef)" in html
     assert "$('aiOverviewModelRef').addEventListener('click', () => { closeAiOverview(); openModelRef(); })" in html

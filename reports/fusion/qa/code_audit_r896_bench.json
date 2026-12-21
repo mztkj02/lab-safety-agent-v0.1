@@ -1,0 +1,367 @@
+{
+  "schema": "code-audit-r896-bench-v1",
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "auditor": "audit-bench",
+  "project": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+  "scope_files": [
+    {
+      "path": "src/model_benchmark_r878.py",
+      "lines": 1052,
+      "ranges_read": [
+        "1-280",
+        "281-580",
+        "581-840",
+        "841-1052"
+      ],
+      "uncovered": []
+    },
+    {
+      "path": "src/accuracy_estimator_r890.py",
+      "lines": 1041,
+      "ranges_read": [
+        "1-260",
+        "261-520",
+        "521-800",
+        "801-1041"
+      ],
+      "uncovered": []
+    },
+    {
+      "path": "src/risk_benchmark_r887.py",
+      "lines": 718,
+      "ranges_read": [
+        "1-300",
+        "301-600",
+        "601-718"
+      ],
+      "uncovered": []
+    },
+    {
+      "path": "src/cost_tracker_r885.py",
+      "lines": 634,
+      "ranges_read": [
+        "1-320",
+        "321-634"
+      ],
+      "uncovered": []
+    }
+  ],
+  "coverage": {
+    "lines_read": 3445,
+    "lines_total": 3445,
+    "percent": 100.0,
+    "uncovered": []
+  },
+  "method": "read 工具按行号顺序分段通读；跨文件只读抽查调用方/测试；可疑处 D:\\XHHinfo\\tmp 下最小复现；未联网调模型；准确率分数不在本轮目标。",
+  "constraints": "未改 app/src/ui/tests；未读 .env/key；未 commit；未删数据；只写本报告 md/json 与 tmp 复现脚本。",
+  "baseline_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests/test_model_benchmark_r878.py tests/test_prefs_cost_r885.py tests/test_accuracy_estimator_r890.py tests/test_risk_benchmark_r887.py -q",
+    "result": "190 passed in 3.59s"
+  },
+  "snapshot_sha256": {
+    "src/model_benchmark_r878.py": "e2519dfc1d0af28baffca962dfdf6f047bc1e26d77ce4c5d531457590eadf862",
+    "src/accuracy_estimator_r890.py": "fe9d5df85602b7893467bceb5a4790deae8ea65a1efc12f661769ee1aab8e000",
+    "src/risk_benchmark_r887.py": "fc93350e16daf11fd088d140a65485504f113e572846b79c8083c4af0c328e2c",
+    "src/cost_tracker_r885.py": "d8862ad605e8ed731246b5cb27f48d522454be073dcece7b31f8376df6c10ecf"
+  },
+  "counts": {
+    "total": 18,
+    "P0": 0,
+    "P1": 1,
+    "P2": 17,
+    "by_category": {
+      "BUG": 12,
+      "DESIGN": 3,
+      "MISSING": 2,
+      "SECURITY": 1
+    },
+    "r883_still_exists": 1,
+    "r883_ids": [
+      "MB-03"
+    ]
+  },
+  "findings": [
+    {
+      "id": "MB-01",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "像素坐标最大分量落在 900–1000 被误判为 0–1000 归一化",
+      "file_line": "src/model_benchmark_r878.py:154-176,230-231",
+      "evidence": "detect_coordinate_scale: `if 900.0 <= mx <= 1000.0 and longest > 1000: return \"norm_0_1000\"`；parse_boxes 用这一个全局 scale 对所有框 to_pixel_box。",
+      "trigger": "1920×1080 等最长边 >1000 的图，模型像素框全批最大坐标在 900–1000（如 [950,100,990,200]）；反向为 0–1000 归一化坐标最大值 <900 被当 pixel。",
+      "impact": "框被重缩放/位移，IoU 变 0、AP50/TP 与模型排序错误，按图看框也错。",
+      "fix": "以 prompt 固定像素协议为主，只把 x>width 或 y>height 判越界/ambiguous；不要凭 900–1000 的 mx 判 norm；保守规则需归一化证据 x>width 或 y>height，并保留合法像素框。",
+      "test_suggestion": "表驱动：1920×1080 像素 [950,100,990,200] 必须 pixel 且不变；1920×1080 [100,100,500,500] 标 ambiguous；100×100 越界→norm_0_1000；空→empty。",
+      "r883_still_exists": false,
+      "repro": "detect_coordinate_scale([950,100,990,200],1920,1080) → norm_0_1000；to_pixel_box → [1824.0,108.0,1900.8,216.0]。"
+    },
+    {
+      "id": "MB-02",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "合法空框 {\"boxes\":[]} 被判 parse_ok=false，parse_rate 被拉低",
+      "file_line": "src/model_benchmark_r878.py:855,864-868,896-898",
+      "evidence": "`\"parse_ok\": bool(parsed[\"ok\"] and parsed[\"boxes\"])`；`\"parse_error\": parsed[\"raw_error\"] if not parsed[\"boxes\"] else None`；parse_rate 用 parse_ok 计数。",
+      "trigger": "模型正常返回 {\"boxes\": []}，parsed.ok=True、raw_error=None。",
+      "impact": "合法空结果被计为解析失败且 parse_error=None；parse_rate 被拉低，误导用户去修解析或判模型不稳。",
+      "fix": "parse_ok = parsed[\"ok\"]（JSON 可解析且 boxes 字段类型合法）；另设 n_boxes_nonempty 等字段。仅 ok=False 算解析失败。",
+      "test_suggestion": "fake 返回 {\"boxes\":[]} → parse_ok True/parse_error None/parse_rate 1.0；垃圾文本→False 且 json_parse_failed；boxes 非 list→False 且明确 error。",
+      "r883_still_exists": false,
+      "repro": "fake {\"boxes\":[]} usage 10/3 → parse_ok=False, parse_error=None, parse_rate=0.0, parse_ok=0。"
+    },
+    {
+      "id": "MB-03",
+      "priority": "P2",
+      "category": "SECURITY",
+      "confidence": "确认",
+      "title": "跨源 302 会转发 Authorization: Bearer（r883 仍存在）",
+      "file_line": "src/model_benchmark_r878.py:756-768",
+      "evidence": "Request headers 含 `Authorization: Bearer {key}`；`urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=timeout)`（use_proxy=True 还走 urlopen）使用默认 HTTPRedirectHandler，跨 host 302 保留 Authorization。",
+      "trigger": "所配 base_url/代理/网关/SSO 返回跨 scheme 或跨 host 的 302/303；或恶意/被劫持端点重定向。",
+      "impact": "API Key 被带往非目标域，第三方/日志可见并可盗刷。r883 P2-11 用本机双端口验证过 scripts/model_benchmark_r878.py:759 同码；本轮确认 src 副本仍存在，未重复搭服务器。",
+      "fix": "自定义 HTTPRedirectHandler.redirect_request：host/scheme 变即拒绝 redirect，绝不转发 Authorization；对 llm.py 同类 opener 一并修；API 调用最好不跟重定向。",
+      "test_suggestion": "本机双 HTTP server：A 收 Bearer 后 302 到 B，断言 B 没收到 Authorization（或请求被拒）；同 host 允许的 redirect 另测；use_proxy=True/False 两分支都测。",
+      "r883_still_exists": true,
+      "related": "reports/fusion/qa/AUDIT_SECURITY_r883.md:152-153 (P2-11)"
+    },
+    {
+      "id": "MB-04",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "带 error 的响应即使含 usage 也被丢弃，费用估算退回默认 token",
+      "file_line": "src/model_benchmark_r878.py:886-889,908-916; src/risk_benchmark_r887.py:605-627",
+      "evidence": "`ok = [r for r in results if r and not r.get(\"error\")]`；`for r in ok: u = r.get(\"usage\") or {}`。r887 同模式 `for r in ok:`。",
+      "trigger": "调用方/网关返回同时含 error 与 usage 的响应（HTTP 500 但已计费、内容过滤/包装层错误、带 usage 的解析异常等）。",
+      "impact": "token 与费用少算已计费调用；n_with_usage 少计；estimate_cost 因 tk_in=0 退回默认 1000 in / 500–1000 out。",
+      "fix": "usage/token 统计对全部 results 累加（不管 error），ok 只用于成功率/延迟/准确率；可加 billed 标记，但不能把真实 usage 当 0。r887 同步。",
+      "test_suggestion": "fake 返回 error + usage 500/20 → tokens.prompt_tokens=500、completion_tokens=20、n_with_usage=1；混合成功/失败求和；无 usage 错误不拉低 per_image_tokens；r887 同测。",
+      "r883_still_exists": false,
+      "repro": "fake error='HTTP 500' + usage 500/20 → tokens prompt=0 completion=0 n_with_usage=0；items[0].usage 仍 500/20，failed_requests=1。"
+    },
+    {
+      "id": "MB-05",
+      "priority": "P2",
+      "category": "DESIGN",
+      "confidence": "确认",
+      "title": "run_with_pilot 把 pilot 图在全量里重跑，顶层 token 只算全量",
+      "file_line": "src/model_benchmark_r878.py:1012-1026,1037-1041",
+      "evidence": "pilot = run_model_benchmark(..., images=items[:pilot_n], ...)；随后 full = run_model_benchmark(..., images=items, n_images=len(items), ...)。tests/test_model_benchmark_r878.py:365-368 断言 n=5 时 len(calls)==6。",
+      "trigger": "任何 --pilot 全量评测（n>1）；首图被跑两次，实际调用 n+1。",
+      "impact": "用户多付一次调用；n_images=n、tokens/cost_estimate 只来自全量，pilot tokens 只在 pilot.tokens 单独字段，顶层少算，预算与成绩口径被误导。",
+      "fix": "全量只跑 rest 并把 pilot 逐条结果并入 n 条，或保留重跑但返回 calls_made=n+pilot_n、tokens_total/cost 含 pilot 并标口径。",
+      "test_suggestion": "n=5,pilot=1 断言调用总数 5 且 AP 基于 5 张；如保留 6 次则断言 calls_made==6 且总 tokens=6 次之和。",
+      "r883_still_exists": false
+    },
+    {
+      "id": "MB-06",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "extract_json 命中第一个可解析对象就返回，示例块能冒充答案",
+      "file_line": "src/model_benchmark_r878.py:134-148; src/risk_benchmark_r887.py:196-208",
+      "evidence": "`for candidate in [raw] + _balanced_objects(raw): ... if isinstance(obj, dict): return obj`：从左到右，第一个能解析的 dict 就返回；r887 parse_risk_prediction/r878 parse_boxes 都调用它。",
+      "trigger": "模型自由文本先有可解析示例/草稿/格式说明对象，再有最终对象；整段 raw 解析失败后按顶层 {...} 逐个试。",
+      "impact": "静默按示例对象评分（空框/无风险/无误报）且不是 parse error，用户看不到；准确率/风险结论完全错。与 llm.py LLM-02 同模式但独立路径。",
+      "fix": "优先选最后一个能通过任务 schema 校验的对象；或从末尾 raw_decode；至少要求 dict 含 boxes:list / predicted_risk_types 等必需字段；多候选且无有效最终对象就 parse_error。",
+      "test_suggestion": "先示例后答案两段/两围栏 → 取最后答案；前者坏 JSON 后者好 → 取好；只有示例 → parse error；r878/r887 各回归。",
+      "r883_still_exists": false,
+      "repro": "r887 parse_risk_prediction('示例 {\"predicted_risk_types\":[],\"prediction_status\":\"no\"} 最终 {\"predicted_risk_types\":[\"spill_or_obstruction\"],\"prediction_status\":\"yes\"}') → types=[]；r878 parse_boxes('示例 {\"boxes\":[]} 最终 {\"boxes\":[{\"xyxy\":[10,10,50,50]}]}',100,100) → 0 框。"
+    },
+    {
+      "id": "MB-07",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "同一次评测的 cost_estimate 用经验每图单价，台账用假设 token 单价，两个 est. 对不上",
+      "file_line": "src/model_benchmark_r878.py:66-75,544-550,933-938",
+      "evidence": "PRICE_TABLE deepseek 条目 `in:None,out:None,usd_per_image:0.00045`；estimate_cost 在 p_in/p_out 为 None 时走 `elif price.get(\"usd_per_image\") is not None:`，完全忽略调用方传入的实测 in_tokens_per_image/out_tokens_range；run_model_benchmark 把实测 token 传入该函数。",
+      "trigger": "评测 deepseek/deepseek-v4.1-flash 或 -fast 且返回 usage；server 同时把 r878 cost_estimate 写入 benchmark 结果（app/server.py:5194-5226）并用 cost_tracker token 口径记台账。",
+      "impact": "同一轮评测页显示一个 est.、花费面板另一个 est.，差 2.67 倍（实测 2000 in+1000 out：0.00045 vs 0.0012）；用户无法判断哪个可信，预算对照失真。",
+      "fix": "统一价格来源：实测 token 时用同一张 model_prices_r885.json 的 token 单价，PRICE_TABLE 每图经验价只在无实测时使用并标 basis=per_image；或 server 以 cost_tracker.estimate_cost 为唯一结果来源。",
+      "test_suggestion": "同 model 同 usage，mb.estimate_cost(...).cost.usd_mid 与 ct.estimate_cost(...).est_cost_usd 一致（容显示精度）；无实测 token 时才走每图经验价并在 basis 标明。",
+      "r883_still_exists": false,
+      "repro": "2000 in+1000 out: mb usd_mid=0.00045 (per image ±20%)；ct est=0.0012 (.2/.8 per M, source=assumption)。"
+    },
+    {
+      "id": "MB-08",
+      "priority": "P2",
+      "category": "DESIGN",
+      "confidence": "确认",
+      "title": "并发/滞后建议只用成功请求的 latency，失败/超时请求的耗时被排除",
+      "file_line": "src/model_benchmark_r878.py:886-889,927-932",
+      "evidence": "`ok = [... if not r.get(\"error\")]`；`latencies = [r[\"latency_s\"] for r in ok ...]`；注释说失败请求也记延迟但只用于耗时统计，随后 `recommend_concurrency(latencies,...)` 与 `alert_lag(latencies,...)` 只吃成功 latencies；all_requests 只放展示字段。",
+      "trigger": "有超时/HTTP 错/解析失败但耗时的请求（90s 超时、限流重试）。",
+      "impact": "失败越慢越多，平均成功延迟反而越小；推荐并发与“看到几秒前画面”偏乐观，按此扩容仍排队/超时。",
+      "fix": "给并发/滞后两套口径（成功/全部尝试），容量规划用全部尝试与失败率；或在 failed_requests>0 时保守使用 all_requests 并明确警告，不给单一乐观推荐。",
+      "test_suggestion": "一快成功+一慢失败：成功均值语义不变，但同时展示 all_requests 并调整推荐/带失败占比警告；全失败仍返回需重测提示。",
+      "r883_still_exists": false
+    },
+    {
+      "id": "MB-09",
+      "priority": "P2",
+      "category": "MISSING",
+      "confidence": "确认",
+      "title": "pilot 校准后的预估在花完全量钱之后才生成，没有中途确认/停点",
+      "file_line": "src/model_benchmark_r878.py:1011-1042",
+      "evidence": "run_with_pilot 先跑 pilot，然后 `if rest: full = run_model_benchmark(...)` 立即全量；`result[\"pre_run_estimate\"] = estimate_cost(...)` 在全量返回后才赋值。签名只有 on_progress，无 on_pilot/confirm 回调，也无独立 run_pilot 公开入口。",
+      "trigger": "run_with_pilot 或 CLI --pilot --yes：pilot 花钱校准后自动跑全量。",
+      "impact": "文件头需求“测前必须先告知会消耗 token/钱”的校准确认流程缺失；用户不能在花全量钱前看到校准价并决定继续，昂贵 56/71 张评测反人性。",
+      "fix": "拆 run_pilot/run_remaining，或加 before_full 回调在 pilot 后暂停并显示 pre_run_estimate 让 UI/CLI 再次确认；拒绝时不跑全量。",
+      "test_suggestion": "before_full 返回 False→全量调用 0、pilot 结果保留；True→继续；断言回调内可读校准价且与全量前一致；CLI 测 y/n。",
+      "r883_still_exists": false
+    },
+    {
+      "id": "MB-10",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "非数值 latency_s 直接让整轮评测崩溃（r887 同处有保护）",
+      "file_line": "src/model_benchmark_r878.py:843-845; 对照 src/risk_benchmark_r887.py:559-563",
+      "evidence": "`lat = resp.get(\"latency_s\"); lat = float(lat) if lat is not None else wall`，该语句在 _one 的 try（只包 llm_call）之外；r887 用 try/except (TypeError, ValueError) 回退 wall。",
+      "trigger": "注入 llm_call/包装层返回 latency_s='oops'、dict 等非数字。",
+      "impact": "异常穿透 _one，ThreadPoolExecutor.map 整体上抛，整轮无结果；已发请求/已花钱也可能全丢。",
+      "fix": "照 r887 用 try/except 回退 wall 并记 latency_source；同时把 _one 中 llm_call 之外的解析/字段访问做逐项容错，写 error 不上抛。",
+      "test_suggestion": "fake latency_s='oops' → 结果正常、latency_s≈wall_s、带 warning；None 保持现有；w=4 单条坏延迟不影响其他 3 条。",
+      "r883_still_exists": false,
+      "repro": "fake latency_s='oops' → ValueError: could not convert string to float: 'oops' 从 run_model_benchmark 抛出。"
+    },
+    {
+      "id": "MB-11",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "传入 gt 比 images 短时 zip 静默截断样本",
+      "file_line": "src/model_benchmark_r878.py:824-828",
+      "evidence": "`images = [dict(it, gt_container=(...)) for it, g in zip(images, gt)]`，不校验长度。",
+      "trigger": "调用方传 gt 与 images 长度不等（gt 更短）。",
+      "impact": "zip 取短静默丢样：返回 n_images=1 而 bench.n_loaded=2、n_requested=2，前后矛盾；样本截断后 AP/延迟/并发基于更少样本但 run 元数据看不出。",
+      "fix": "发请求前校验 len(images)==len(gt)，不等抛 ValueError；或用 zip_longest 对缺失 gt 显式记 error，不能静默截断。",
+      "test_suggestion": "gt 短/长/相等 3 用例：不等抛 ValueError 且 llm 调用 0 次；相等正常；bench_meta 可加 n_gt。",
+      "r883_still_exists": false,
+      "repro": "images 2 张、gt 1 条、n_images=2 → 返回 n_images=1；bench.n_loaded=2。"
+    },
+    {
+      "id": "AE-01",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "关闭时写下的 not_enabled 标记在重新开启后仍被 load_estimate 返回，页面显示“未开启”",
+      "file_line": "src/accuracy_estimator_r890.py:826-844,769-770; app/server.py:4987-4990; ui/index.html:4807,4833",
+      "evidence": "load_estimate 只在当前 prefs 检查 `if not is_optin(...): return None`，然后 `return doc if isinstance(doc, dict) else None`，不校验 doc.optin/status/schema；server `if not refresh: result = ae.load_estimate(...); if result is None: result = ae.estimate_accuracy(...)`；UI 保存设置后 `loadAccuracyEstimate(false)`，renderAccuracy 对 optin!==true 或 status==='not_enabled' 显示“未开启”。",
+      "trigger": "关闭时运行过 CLI `accuracy_estimator_r890.py run`（写 disabled_status marker）；之后在 UI 勾选开启并保存。服务端保存只在 accuracy_optin is False 时 clear，开启不清旧 marker；load_estimate 当前 opt-in 为 True 就原样返回旧 marker；UI 请求不带 refresh → 不重算。CLI off→on 未重新 run 时也可能展示关闭前旧估算。",
+      "impact": "开关已开但面板说未开启且一直缓存到点刷新；或展示关闭前旧数字。状态机自相矛盾，用户以为功能坏了/数据没更新。",
+      "fix": "load_estimate 验证 schema==SCHEMA、optin is True、status 非 not_enabled，不匹配返回 None；可按 generated_at 与 prefs.updated_at 使切换失效；set_optin(True) 后清 disabled marker，server 无 refresh 遇到 invalid doc 也重算。",
+      "test_suggestion": "disabled marker + prefs on → load_estimate None；旧 opt-in 结果 + off→on → 缓存失效；GET /api/accuracy/estimate(无 refresh) 开启后旧 marker 存在应重算不返回 not_enabled；刷新正常。",
+      "r883_still_exists": false,
+      "repro": "临时 estimate.json 写 disabled_status()；load_estimate({'accuracy_optin':True}, path=...) → status=not_enabled, optin=False；describe_result 回“未开启”。"
+    },
+    {
+      "id": "AE-02",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "疑点",
+      "title": "SQLite 读错误时返回/写入部分结果，describe_result 不提示 diagnostics.error",
+      "file_line": "src/accuracy_estimator_r890.py:644-648,782-799,866-903",
+      "evidence": "`except sqlite3.Error as exc: diag['error'] = ...; finally: conn.close(); return records, diag`；调用侧无条件 `result = compute_estimate(records)`、写入并返回；describe_result 不读 diagnostics['error']，status 只看 n。",
+      "trigger": "连接成功后 HRA/event_reviews/events 查询抛 sqlite3.Error（长锁库、页损坏、schema 不完整等）。异常被吞，之前已 append 的 records 保留：第二阶段失败即部分样本估算仍 status:'ok'；第一阶段失败则 n=0，UI 显示“已开启但还没有人工复核记录”。",
+      "impact": "准确率/纠正率可能基于残缺样本且无错误提示；或数据库错误被误报成无数据，与“诚实范围”冲突。",
+      "fix": "diagnostics.error 提升为硬状态：status='error'、不写/不覆盖旧结果；或至少 result.warning + describe_result 首行显示；查询异常时不返回半截 records（标 partial=True 且 UI 警示）。",
+      "test_suggestion": "monkeypatch 或只读触发器令第二阶段抛错 → status=error/partial、不展示正常百分比；n=0+error 的 describe 输出“读取失败”而非“尚无已复核样本”；正常路径 190 测试保持。",
+      "r883_still_exists": false
+    },
+    {
+      "id": "AE-03",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "describe_result 无论 ci.level 是多少都写死“95% CI”",
+      "file_line": "src/accuracy_estimator_r890.py:882-890,893-899,318-323",
+      "evidence": "describe_result 两处 f-string 固定 `（95% CI {block['low']:.1%}–{block['high']:.1%}）`；compute_estimate 接受任意 level 并写入 ci.level（默认 0.95）。",
+      "trigger": "compute_estimate(records, level=0.90) 或其他公开 API 非默认置信水平后用 describe_result 生成卡片/card。",
+      "impact": "90% 的较窄区间被标成 95%，用户低估不确定性；文本与 ci.level 自相矛盾。默认 UI 级别 0.95 时不触发。",
+      "fix": "从 result.ci.level / per_type block 的 level 读取格式化 int(round(level*100))% CI；没有 level 时用 CI_LEVEL，不写死字面量。",
+      "test_suggestion": "level=.9 → describe_result 含“90% CI”且不含“95% CI”；默认仍 95%；per_type 同改。",
+      "r883_still_exists": false
+    },
+    {
+      "id": "CT-01",
+      "priority": "P1",
+      "category": "MISSING",
+      "confidence": "确认",
+      "title": "max_cost_usd_per_execution 没有消费者，预算门实际不存在",
+      "file_line": "src/cost_tracker_r885.py:4,562-619; app/server.py:4952; ui/index.html:4860",
+      "evidence": "文件头称 per-execution budget guard；check_budget 返回 exceeded/at_risk/budget_status。全仓引用检索：check_budget( 只在 cost_tracker_r885.py:562 定义、app/server.py:4952 的 GET /api/cost/summary 调一次并放进响应；src/app/ui/scripts 没有其它调用或使用 max_cost_usd_per_execution 的拦截分支。UI renderCostPill 只渲染 execution/all/unknown，不读 data.budget；设置项标题是“单次花费上限 USD（0–100，est.）”。",
+      "trigger": "用户在设置页把单次花费上限设 0.5 或 0，然后做真实 /api/analyze、真实模型测试、56/71 张 benchmark 或连续多次 run；所有路径继续调模型，无“超预算停止/拒跑”分支。",
+      "impact": "预算设置完全是装饰，没有硬上限；昂贵模型/多并发评测不受控扣费。与 R896-S4-03 共享 tracker 并发置零是不同问题：即使并发修好，这个门也不存在。（server4 所称“预算保护读到别人或空桶”实际没有保护。）",
+      "fix": "1) 每个模型请求前/benchmark 每个 worker 取下一张前调 check_budget，exceeded 或未知价不允许时停调度并返回可读 budget_exhausted、取消已排队；2) benchmark plan 阶段拒明显超预算的 n 或把上限传进 runner 调度循环；3) UI 显示 budget 剩余/已达/未知不可判断，renderCostPill 消费 data.budget；4) 加预算 0/临界/新一轮执行测试。",
+      "test_suggestion": "budget=0 时 analyze 模型调用次数 0；预算 0.0006 每次 0.0004 → 第 2 次前停止；新一轮 start_execution 才重置；analyze 与两种 benchmark 都覆盖；保存 prefs 0.5 → 请求前计划层读同一 prefs。",
+      "r883_still_exists": false
+    },
+    {
+      "id": "CT-02",
+      "priority": "P2",
+      "category": "DESIGN",
+      "confidence": "确认",
+      "title": "有未知单价调用时 exceeded 永远 False，预算门对未定价模型天然放行",
+      "file_line": "src/cost_tracker_r885.py:588-608",
+      "evidence": "`complete = unknown == 0; exceeded = spent >= budget - 1e-12; at_risk = (not exceeded) and not complete`；tests/test_prefs_cost_r885.py:454-487 把未知价→exceeded=False, at_risk=True 固定为预期。",
+      "trigger": "模型不在 shipped 的少数价格表条目（用户自配模型/自定义 base_url 很常见）→ 每次 est_cost_usd=None，spent 只累计已知（0 或很小），exceeded 永远 False。即使按 CT-01 把门接上，调用方只判 exceeded 时未知价模型无限调用；at_risk 只是建议字段。",
+      "impact": "花真钱但本机无价的模型绕过预算保护；est. 未知本应更保守而非更乐观。当前无门是 CT-01，接门后这会立刻成实际可绕过的 P1。",
+      "fix": "预算门用 ok/blocked/unknown_requires_confirmation 三态；unknown_cost_calls>0 且预算启用时默认 fail-closed（先停、要求确认继续或按保守上界计入），返回 can_proceed=False；不要给看似确定的 remaining 又不阻止继续。可加 budget_policy strict/warn。",
+      "test_suggestion": "未知模型 + 预算 0.000001，spent=0 时 can_proceed=False 或 unknown_blocked；显式允许未知价才放行；已知免费 0 价不误伤；已知/未知混合状态表。",
+      "r883_still_exists": false
+    },
+    {
+      "id": "CT-03",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "合法 JSONL 但 token 字段非整型时 summary(\"all\") 崩溃，累计花费面板 500",
+      "file_line": "src/cost_tracker_r885.py:344-362,372-383,549-556; app/server.py:4936-4962",
+      "evidence": "read_ledger 只跳过 JSON 解析失败/非 dict；_add_to_bucket 直接 `prompt = int(record.get(\"prompt_tokens\") or 0)`、同 completion；summary('all') 对每行调用它。",
+      "trigger": "cost_ledger_r885.jsonl 被手工编辑、旧版本/第三方写入或部分损坏，某行是合法 JSON 但 prompt_tokens='abc'、1.9、list 等。read_ledger 保留该 dict，summary all int() 抛 ValueError（非 OSError）。",
+      "impact": "一条坏行让累计花费/by_model/成本面板整个失败（/api/cost/summary 500），且永久打挂直到手工修文件；read_ledger 的 malformed/partial 跳过只对非 JSON 生效。",
+      "fix": "_add_to_bucket 用 normalize_usage 等容错（只接受有限非负 int，非法则跳过并计 invalid_records 诊断），summary all 逐行 try 继续；可选 strict 参数；负值/NaN 也拒绝。",
+      "test_suggestion": "混合好/坏行（JSON 垃圾、token 字符串、负值、1.9、cost NaN）→ 只计好行且 invalid_records>0；全坏→calls=0,cost=0 不抛；正常台账数字不变。",
+      "r883_still_exists": false,
+      "repro": "临时 ledger 写 {\"model\":\"m\",\"prompt_tokens\":\"abc\",\"completion_tokens\":0,\"est_cost_usd\":0} → summary('all') 抛 ValueError: invalid literal for int() with base 10: 'abc'。"
+    },
+    {
+      "id": "CT-04",
+      "priority": "P2",
+      "category": "BUG",
+      "confidence": "确认",
+      "title": "estimate_cost(prices={}) 忽略调用方显式空表，改读磁盘价格表",
+      "file_line": "src/cost_tracker_r885.py:311,333-340",
+      "evidence": "`table = prices if isinstance(prices, Mapping) and _looks_like_table(prices) else load_price_table(prices_path)`；_looks_like_table 对 {} 的 for 循环无返回→False → load_price_table(None) 读项目默认表。",
+      "trigger": "调用方显式传 prices={}（没有任何单价，“全部按未知/只记 token”）或表所有行非 Mapping。prices 存在表示明确指定了表，不该 fallback。",
+      "impact": "想隔离/禁用报价（测试、审计、部署全标未知）时却得到磁盘另一套价格，无法预测、可能把本应 unknown 的模型报成有价。",
+      "fix": "仅 prices is None 时读文件；prices 是 Mapping 时直接当表（flat row→单行表或参数错），不要因空表回退磁盘；显式空表返回 unknown。同步来源标记。",
+      "test_suggestion": "prices={}+有价模型→price_known False/est None；prices=None 才读 prices_path；{model:row} 正常；flat row 按文档约定。现有测试只测不传 prices 的路径。",
+      "r883_still_exists": false,
+      "repro": "ct.estimate_cost({'prompt_tokens':1000000,'completion_tokens':0},'glm-4v-flash',prices={}) → price_known=True, est=0.0, source='free_tier'（读磁盘默认表），期望 unknown。"
+    }
+  ],
+  "cross_file_notes": [
+    "R896-S4-03（server4）已报共享单例 CostTracker execution bucket 被并发 start_execution 重置；本报告未重复列 CT 并发，但 CT-01 证明 server4 文字中假设的“预算保护”并未接到任何调用路径。",
+    "R896-S4-02（server4）覆盖 benchmark 适配器丢 usage；MB-04 是引擎侧独立缺陷：即便 usage 已传到引擎，带 error 的响应仍被过滤。",
+    "MB-06 与 LLM-02（llm.py 多围栏取最后一个）同模式但不同文件/调用路径；如按根因合并可抽公共 helper。",
+    "r883 AUDIT_CODE/SECURITY 未列这四个 src 文件的其它条目；唯一仍存在是 MB-03（r883 P2-11 同码在 scripts 副本，src 副本仍未修）。"
+  ],
+  "checked_not_reported": [
+    "ap50 贪心匹配/all-point 插值、iou、latency 分位数公式自洽，测试通过，未发现算术 bug。",
+    "risk score_risk 的 missing→abstain、unknown→仅报告、gap 违规、per-type 与 r817 parity 测试通过，未发现独立新 bug。",
+    "accuracy opt-in fail-closed、只读 sqlite、Wilson、auto/simulated 过滤与 undo 语义一致且有测试。",
+    "cost token 单价算术、hints 覆盖、零价、unit 防误缩放、单实例锁正常；set_optin(false) 不删结果文件是 docs/PRIVACY_r890.md:60 明文设计，不报 bug。"
+  ],
+  "repro_scripts": [
+    "D:\\XHHinfo\\tmp\\audit_bench_probe_r896.py",
+    "D:\\XHHinfo\\tmp\\audit_bench_probe2_r896.py",
+    "D:\\XHHinfo\\tmp\\audit_bench_probe3_r896.py"
+  ],
+  "report_md": "reports/fusion/qa/code_audit_r896_bench.md"
+}

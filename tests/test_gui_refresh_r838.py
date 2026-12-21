@@ -93,7 +93,7 @@ def test_accuracy_refresh_has_latest_numbers_and_boundaries(proj):
     data, response = _get(client, "/api/model_accuracy")
 
     assert response.headers.get("Cache-Control") == "no-store"
-    assert data["ok"] is True and data["refresh"] == "r838"
+    assert data["ok"] is True and data["refresh"] == "r892"
     assert data["exploratory"] is True and data["independent_acceptance"] is False
     assert data["badge"] == "仅供参考 · 非验收"
     assert data["kimi_authorized"] is True
@@ -112,8 +112,8 @@ def test_accuracy_refresh_has_latest_numbers_and_boundaries(proj):
     ):
         assert phrase in disclaimer, f"免责声明缺少：{phrase}"
 
-    assert [g["id"] for g in data["groups"]] == ["bbox", "confirmed56", "risk", "throughput"]
-    assert len(data["rows"]) == 23
+    assert [g["id"] for g in data["groups"]] == ["bbox", "confirmed56", "single_model", "risk", "throughput"]
+    assert len(data["rows"]) == 43
     for row in data["rows"]:
         assert row["exploratory"] is True and row["acceptance"] == "参考 · 非验收"
         assert "参考" in row["note"] and ("非验收" in row["note"] or "非独立验收" in row["note"]), row["id"]
@@ -128,8 +128,14 @@ def test_accuracy_refresh_has_latest_numbers_and_boundaries(proj):
         "31.57%（TP 218 / 439）", "47.94% / 60.76%",
         # r785：v3.1 12.9%；union 9.68%；union+zoom 6.45%
         "12.9%（4 / 31）", "9.68%（3 / 31）", "6.45%（2 / 31）",
-        # 吞吐：w8 60/60 1.02 FPS；w16 59/60 1.05 FPS
-        "60/60 · 1.02 FPS", "59/60 · 1.05 FPS",
+        # 吞吐（r892 统一主口径）：w8/w16 60/60·59/60 0.980；w24 90/90 1.000；w32 60/60 1.041
+        "60/60 · 0.980 FPS（in_stream）", "59/60 · 0.980 FPS（in_stream）",
+        "90/90 · 1.000 FPS（in_stream；含尾 0.817）", "60/60 · 1.041 FPS（in_stream；含尾 0.875）",
+        # r892：GT v2 852 框 .3984；统一 prompt 单模型；glm 当前模型；glm 风险 38.7%/80%
+        "0.3984（TP 446 / 852）", "0.4044（TP 220 / 439，845 框）", "0.3049（TP 179 / 439）",
+        "0.1628（TP 102 / 439）", "0.2360（TP 132 / 439，780 框）", "0.0000（TP 0 / 439，44 框）",
+        "漏报 38.7%（12/31）· 阴性自动 FP 80.0%（32/40）",
+        "旧 .4852 → GT v2 0.3032（−9.52pp，不应启用）",
     ):
         assert value in blob, f"准确率表缺少最新数字：{value}"
 
@@ -165,9 +171,14 @@ def test_accuracy_union_zoom_variants_are_distinct_and_traceable(proj):
     assert "auto10 / 人审32 / 无候选29" in gated["note"]
 
     w8 = _row(data, "v31-throughput-w8")
-    assert "60/60" in w8["value"] and "1.02 FPS" in w8["value"]
+    assert "60/60" in w8["value"] and "0.980 FPS" in w8["value"]
+    assert "1.023" in w8["note"], "旧 mid5 窗口 1.023 应保留为对照"
     w16 = _row(data, "v31-throughput-w16")
-    assert "59/60" in w16["value"] and "1.05 FPS" in w16["value"] and "length" in w16["note"]
+    assert "59/60" in w16["value"] and "0.980 FPS" in w16["value"] and "length" in w16["note"]
+    w24 = _row(data, "v31-throughput-w24")
+    assert "90/90" in w24["value"] and "1.000" in w24["value"] and "0.817" in w24["value"]
+    w32 = _row(data, "v31-throughput-w32")
+    assert "1.041" in w32["value"] and "0.875" in w32["value"]
 
 
 def test_accuracy_key_reports_all_exist(proj):

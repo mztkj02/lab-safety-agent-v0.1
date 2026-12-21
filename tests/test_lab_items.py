@@ -330,7 +330,7 @@ def test_missing_bbox_preserves_instances_and_stable_ids(tmp_path):
     assert all(row["frames_seen"] == 2 for row in merged)
 
 
-def test_missing_bbox_inventory_confirmation_uses_unique_reagent_fallback(tmp_path):
+def test_missing_bbox_vlm_self_report_is_not_inventory_confirmed(tmp_path):
     image = tmp_path / "lab.jpg"
     Image.new("RGB", (100, 100), "white").save(image)
 
@@ -345,9 +345,10 @@ def test_missing_bbox_inventory_confirmation_uses_unique_reagent_fallback(tmp_pa
     )
     items, _ = recognizer.recognize(image)
     assert len(items) == 1
-    assert items[0].name == "乙醇"
-    assert items[0].source == "inventory"
-    assert items[0].inventory_id == "item_001"
+    assert items[0].name == "未确认试剂"
+    assert "vlm_unconfirmed" in items[0].source
+    assert items[0].inventory_id == ""
+    assert items[0].label_text == "Ethanol"
 
 
 def test_duplicate_boxes_are_deduplicated(tmp_path):

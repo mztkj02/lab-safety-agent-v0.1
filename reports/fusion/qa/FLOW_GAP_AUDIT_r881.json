@@ -1,0 +1,113 @@
+{
+  "schema": "flow-gap-audit-r881-v1",
+  "auditor": "flowgap-audit-r881",
+  "audited_at": "2026-12-21T17:52:00+08:00",
+  "mode": "read-only (no code changed; this json + md only)",
+  "snapshot": {
+    "app_server_py": {"bytes": 215226, "lines": 4128, "mtime": "2026-12-21T17:35:43", "sha256_16": "FB3E9B1A4256B05E", "note": "concurrently edited by other agents; line numbers may drift"},
+    "src_pipeline_py_unchanged_since": "2026-12-19T01:04:42",
+    "strategy_version": "v0.9-rules-fast",
+    "active_llm": {"mode": "api", "provider": "openai", "protocol": "openai", "base_url": "https://open.bigmodel.cn/api/paas/v4", "model": "glm-4v-flash", "image_format": "base64", "source": ".env SAFETY_LLM_*", "has_api_key": true}
+  },
+  "verdict": {
+    "review": "实（有界）",
+    "dispatch": "虚（route 仅预览；r880 已写未接；analyze 单模型直连）",
+    "mainline_completeness_pct": 60,
+    "range_pct": [55, 65],
+    "one_line": "复核=实但只到写库/账本镜像/草案，不驱动告警或重跑；调度=虚，r880 未接线；主链完整度约 60%（传统单模型分析+人审+版本管理通，调度/失败兜底/告警/检测级账本为 0）。"
+  },
+  "analyze_chain": [
+    {"step": "upload validate", "server_lines": "3259-3293", "status": "wired"},
+    {"step": "save upload", "server_lines": "3302-3309", "status": "wired"},
+    {"step": "PIPELINE_POOL.analyze", "server_lines": "3318-3328", "status": "wired", "strategy": "configs/strategy_current.json (server:1248)"},
+    {"step": "llm construction", "refs": "pipeline:62; llm:1011-1031", "status": "wired_single_model", "detail": "get_llm -> build_vision_llm -> one OpenAI-compatible/Anthropic client; no dispatcher, no route()"},
+    {"step": "per-frame input resolve", "refs": "pipeline:102-125", "status": "wired"},
+    {"step": "lab items YOLO+OCR+VLM + chem phase", "refs": "pipeline:279-303", "status": "wired_if_weights"},
+    {"step": "perception prompt", "refs": "agents:1133-1134 -> 949 _run_combined -> 394-399 _inspect_once -> 310 _combined_prompt", "status": "wired", "detail": "hardcoded combined structured-observation prompt; NOT strategy.prompts.perception, NOT v3.1/v3.2"},
+    {"step": "deterministic risk rules", "refs": "agents:958-961 evaluate_risk; pipeline:340-348", "status": "wired"},
+    {"step": "RiskAnalysisAgent LLM", "refs": "pipeline:352-359; agents:1662/1679", "status": "disabled_by_config", "detail": "strategy.agents.analysis.use_llm=false"},
+    {"step": "EvidenceReviewAgent LLM", "refs": "pipeline:361-364; agents:1962", "status": "disabled_by_config", "detail": "strategy.agents.review.use_llm=false"},
+    {"step": "arbitrate_findings (rules vs review opinion)", "refs": "pipeline:366-382", "status": "wired"},
+    {"step": "evidence_rules R1/R2", "refs": "pipeline:384-420", "status": "wired"},
+    {"step": "optional env gates", "refs": "pipeline:426 SAFETY_RECHECK; 508 SAFETY_FOCUSED_DS_REVIEW; 435-506 ppe_zoom", "status": "wired_default_off", "detail": "ppe_zoom.enabled() default false (ppe_zoom:30-43); no ppe_zoom key in strategy, no SAFETY_PPE_ZOOM in .env"},
+    {"step": "temporal fuse + sensor fusion", "refs": "pipeline:169-181", "status": "wired_when_sensor_events"},
+    {"step": "report build + save", "refs": "pipeline:216-271; server:3343-3410", "status": "wired"},
+    {"step": "r773 PPE exemption", "refs": "server:3346-3373", "status": "wired"},
+    {"step": "r778 coverage-gap gate (online gap guard)", "refs": "server:3377-3387; risk_coverage_policy:38", "status": "wired"},
+    {"step": "pending_review count", "refs": "server:3393-3397", "status": "wired"},
+    {"step": "EventStore.import_report", "refs": "server:3411-3414; events:234-330", "status": "wired", "detail": "reports/events.sqlite3 (server:1235)"},
+    {"step": "HumanReviewLoop during analyze", "refs": "server:1237 only instantiation; submit at 3482 via POST review", "status": "not_wired_in_analyze", "detail": "no auto queue, no mainpath queue_id, no run ledger"},
+    {"step": "response", "refs": "server:3415-3418", "status": "wired", "detail": "ok + full payload incl. findings/traces/analysis_errors/pending_review/report_id/report_dir"}
+  ],
+  "absent_in_online_files": ["mainpath_orchestrator_r788", "risk_judge_mainpath", "alert_escalation", "autonomous_risk_orchestrator", "risk_ledger", "facts_v2_guard", "fact_candidate_gateway", "abstention_confidence_gate", "selective_escalation", "model_dispatcher_r880", "dispatch_vision", "bbox_fusion.fuse_sources", "verify_evidence", "append_run"],
+  "matrix": {
+    "v0.9-rules-fast": "online",
+    "v3.1_v3.2_prompts": "offline_scoring_only (scripts/score_vlm_v31_risk_r817.py, score_vlm_v32_risk_r823.py)",
+    "prompt_templates": "store_only_not_switching (server:1558 note)",
+    "union_B": "offline (flow_integration/e2e_union_r824.*)",
+    "bbox_fusion": "config_only_online (add_user_model/load_sources); inference offline",
+    "zoom_ppe_zoom": "code_wired_default_off (strategy no ppe_zoom; env none); r834 zoom offline",
+    "risk_judge_mainpath": "offline (flow_bridge_r806.py:41)",
+    "gap_guard": "online=risk_coverage_policy r778 (server:3377) + evidence_rules R1/R2; offline=facts_v2_guard/fact_candidate_gateway/abstention_confidence_gate",
+    "confirmation_gate": "online: coverage auto_decision_allowed + PPE toggle + promote gate (reviewer + gate_accepted, server:3785-3805); offline: abstention gate",
+    "alert_debounce": "offline (mainpath_orchestrator_r788:127-150,169; docstring 1-11 says no server/UI/production store)",
+    "alert_escalation_ack_reopen": "offline (alert_escalation; flow_alert_lifecycle_r827, flow_alert_reopen_r847, flow_review_alert_sync_r838); not wired to server routes",
+    "promote": "online (server:3775-3815 -> self_evolution.promote_strategy)",
+    "rollback": "online strategy (server:3817) + fusion config (server:2705); offline evidence rollback (r788:302, shadow_evidence_store:643)",
+    "ledger": "online=human-review mirror ledger only (human_review_loop:128,603; verify_evidence only via /api/review-loop/feedback, not called by GUI); offline=detection-level EvidenceLedger(r788:143)",
+    "dispatch": "preview_only (server:2996,3049,3174,3197); r880 not imported"
+  },
+  "dispatcher_r880": {
+    "path": "src/model_dispatcher_r880.py",
+    "bytes": 48423,
+    "mtime": "2026-12-21T17:32:20",
+    "imported_by": ["tests/test_dispatcher_r880.py", "tmp/dispatcher_r880_smoke.py"],
+    "imported_by_online": false,
+    "api": ["build_backends_from_registry(registry=None, policy=None, *, env=None, timeout=120, max_tokens=1024, require_key=True, include_discovered_local=False) -> (backends, notes)", "Dispatcher(backends, policy, max_attempts=2, *, ledger_path=None, require_vision=True, ledger_meta=None)", "Dispatcher.dispatch_vision(task, image, prompt, *, max_tokens=None, expect_json=False) -> dict", "Dispatcher.candidates()", "Dispatcher.describe()", "append_ledger/read_ledger/verify_ledger", "demo_single_model_mode()"],
+    "adapter_gaps": [
+      "config source mismatch: dispatcher builds from configs/model_registry.json + apiKeyEnv; only API entry deepseek_vlm needs COMMANDCODE_API_KEY which is unset -> zero API backends; live model glm-4v-flash comes from .env SAFETY_LLM_* and is not in registry",
+      "call shape mismatch: pipeline/agents need BaseLLM (analyze_image/analyze_images multi-image, complete_json, calls, mode, model, is_simulated); dispatch_vision is single-image + prompt -> need DispatcherLLM(BaseLLM) adapter",
+      "max_attempts is candidate budget; multi-candidate fallback needs >=2 enabled healthy registry backends"
+    ],
+    "model_benchmark_r878": "also present in src, also not wired to server"
+  },
+  "failure_handling": {
+    "no_key": "OpenAICompatibleVisionLLM.__init__ raises (llm:719-720) -> get_llm bare except -> MockLLM silently (llm:1025-1031); mode=mock; no error to user",
+    "local_model": "none online; discover_local_endpoints only for /api/gateway_status display; LocalBackend(r880:521) not wired",
+    "api_failure": "retries (max_retries=2 + rate_limit_retries=6; 401/403 immediate) then raise; PerceptionAgent catches -> findings=[] + trace.error (agents:1191-1196) -> pipeline analysis_errors (212-214) -> report fields analysis_errors/analysis_error_count (models.py:149,178,210)",
+    "enters_human_review": false,
+    "why": "0 findings -> EventStore.import_report returns 0 rows (events:278-279); no event/queue entry",
+    "gui_shows": false,
+    "gui_evidence": "ui/index.html has no analysis_errors reference (only UX_COPY.errors error-code map at 4095)"
+  },
+  "review_loop_online": {
+    "submit": "POST /api/events/<id>/review -> review_loop.submit (server:3482; human_review_loop:514-611)",
+    "undo": "POST /api/events/<id>/review/undo -> review_loop.undo (server:3499)",
+    "writes": ["events", "event_reviews", "human_review_actions", "reports/review_ledger mirror", "self_evolution draft + case", "optional experience_dataset"],
+    "pending_reasons": "human_review_loop:177-206 (needs_human_review, human_review_reason, abstain, missing/invalid/low confidence)",
+    "shadow_queue": "normally skipped: no_shadow_queue_link (online events lack mainpath.queue_id)",
+    "verify_evidence": "human_review_loop:290; only invoked inside feedback() (802) -> /api/review-loop/feedback; no dedicated route; GUI does not call it"
+  },
+  "gui_online": {
+    "analyze_and_report": true,
+    "events_review": true,
+    "versions_promote_rollback": true,
+    "model_settings_gateway_preview": true,
+    "fusion_sources_config": true,
+    "yolo_corrections_inventory_feedback": true,
+    "evidence_ledger_page": false,
+    "alerts_page": false,
+    "dispatch_ledger_page": false
+  },
+  "minimal_wiring_order": [
+    {"p": "P0", "what": "model failure -> human review + GUI analysis_errors", "where": "server /api/analyze after report.to_dict() (3343) before import_report (3412); ui result page", "rollback": "env SAFETY_FAIL_CLOSED", "test": "mock llm raise -> review-queue contains sample"},
+    {"p": "P1", "what": "DispatcherLLM(BaseLLM) adapter + env switch at pipeline:62", "where": "new src/llm_dispatcher_adapter.py; seeds backend from load_llm_settings(); build_backends_from_registry(); Dispatcher(..., ledger_path=reports/dispatch_ledger.jsonl)", "rollback": "env SAFETY_MODEL_DISPATCH default off", "test": "scripted backends fail->success; same-image findings parity"},
+    {"p": "P1", "what": "routing_log into report.config + all-fail triggers failure->review", "where": "pipeline report.config; adapter last_routing", "rollback": "same env switch", "test": "2 failing backends -> analysis_errors fallback=human_review, review-queue entry"},
+    {"p": "P1", "what": "gateway_status preview -> Dispatcher.candidates/describe", "where": "server:2996", "rollback": "keep old route_preview keys", "test": "registry with 2 models -> candidate order + excluded reasons"},
+    {"p": "P2", "what": "detection/run ledger via existing review_loop.evidence_store (append_ledger_entry / append_run) + queue_id link", "where": "server after import_report; review_loop._mark_shadow_queue_closed", "rollback": "env SAFETY_EVIDENCE_LEDGER", "test": "verify_ledger ok, idempotent, shadow_queue ok"},
+    {"p": "P2", "what": "alert debounce/escalation shadow layer (r788 + alert_escalation, RecordingNotifier only)", "where": "new event->alert layer; confirm/undo sync callbacks", "rollback": "env SAFETY_ALERT_SHADOW; does not touch analyze", "test": "rerun flow_alert_lifecycle_r827 / flow_alert_reopen_r847 assertions in temp root"},
+    {"p": "P2", "what": "expose evidence verify (read-only) + review page badge", "where": "GET /api/review-loop/evidence -> review_loop.verify_evidence(); feedback().evidence already computed", "rollback": "new endpoint removable", "test": "tamper ledger -> ok=false first_bad_index"},
+    {"p": "P3", "what": "adopt bbox/union/zoom/judge_risks online (last)", "where": "judge_risks vs evaluate_risk shadow; bbox_fusion as evidence only; ppe_zoom via strategy key", "rollback": "per-feature env/config toggle", "test": "offline assertions first; online diff list + manual spot check"}
+  ],
+  "not_recommended": "pushing MainpathOrchestrator directly into /api/analyze: its input is replay frames (camera_id/track_id/timestamp_s) and its docstring says it does not touch server/production finding store; wire #2/#3 first, then event->alert layer."
+}

@@ -818,6 +818,8 @@ def record_correction(root: Optional[Path] = None) -> Dict[str, Any]:
     cases = _load_cases(root)
     experience = build_experience(root)
     dev = _load_labels(root, "dev")
+    test_ids = {item["sample_id"] for item in _load_labels(root, "test")}
+    check_no_leakage(experience, test_ids)
 
     (out_dir / "experience.json").write_text(
         json.dumps(experience, ensure_ascii=False, indent=1), encoding="utf-8"

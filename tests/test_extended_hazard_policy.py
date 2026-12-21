@@ -482,10 +482,16 @@ def test_context_merge_and_candidate_precedence():
     assert r["evidence_used"] == {"visible_cable": True, "trip_hazard": True}
     assert r["reasons"] == ["hazard_evidence_observed:trip_hazard"]
 
-    # explicit candidate evidence wins over context
+    # explicit candidate evidence wins over context. EV-01: only ALL hazard fields
+    # observed false may suppress; a single false leaves the rest unobserved -> human.
     r = evaluate_candidate(POLICY, {"risk_type": "cable_management", "trip_hazard": False}, context)
+    assert r["decision"] == HUMAN
+    assert r["evidence_used"]["trip_hazard"] is False
+    assert "missing_or_ambiguous_evidence_fail_closed" in r["reasons"]
+    all_false = {f: False for f in POLICY["rules"]["cable_management"]["params"]["hazard_fields"]}
+    r = evaluate_candidate(POLICY, {"risk_type": "cable_management", **all_false}, context)
     assert r["decision"] == SUPPRESSED
-    assert r["reasons"] == ["explicit_no_hazard_observed:trip_hazard"]
+    assert r["reasons"] == ["explicit_no_hazard_observed:trip_hazard,damaged,unsafe_routing,crosses_walkway"]
     assert candidate == {"risk_type": "cable_management"}
     assert context == {"visible_cable": True, "trip_hazard": True, "risk_type": "dirty_floor"}
 

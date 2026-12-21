@@ -31,6 +31,16 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "streaming.json"
 DEFAULT_TRACKING_CONFIG_PATH = PROJECT_ROOT / "configs" / "tracking.json"
 _STOP = object()
+#: 慢路径单个 callable（VLM/OCR/chemical_phase）的默认超时；<=0/None 关闭超时。
+DEFAULT_SLOW_TASK_TIMEOUT_S = 120.0
+
+
+class _SlowTaskTimeout(TimeoutError):
+    """单个慢任务调用超过 slow_path.task_timeout_seconds。"""
+
+
+class _SlowTaskCancelled(RuntimeError):
+    """close() 主动放弃仍在等待的慢任务（daemon 辅助线程可能仍存活到它自己返回）。"""
 
 
 def _positive_int(name: str, value: Any) -> int:
@@ -92,6 +102,9 @@ def _validate_config(payload: Mapping[str, Any]) -> Dict[str, Any]:
     _positive_int("slow_path.max_workers", slow.get("max_workers", 2))
     _positive_int("slow_path.max_pending", slow.get("max_pending", 2))
     _nonnegative_float("slow_path.cooldown_seconds", slow.get("cooldown_seconds", 10.0))
+    slow_timeout = slow.get("task_timeout_seconds", DEFAULT_SLOW_TASK_TIMEOUT_S)
+    if slow_timeout is not None:
+        _nonnegative_float("slow_path.task_timeout_seconds", slow_timeout)
     tasks = slow.get("tasks", ["vlm", "ocr", "chemical_phase"])
     if not isinstance(tasks, list) or any(task not in {"vlm", "ocr", "chemical_phase"} for task in tasks):
         raise ValueError("slow_path.tasks contains an unknown task")
@@ -364,6 +377,10 @@ class StreamingAnalyzer:
         queue_config = self.config["queue"]
         self._queue = LatestFrameQueue(queue_config["max_frames"])
         slow_config = self.config["slow_path"]
+        slow_timeout = slow_config.get("task_timeout_seconds", DEFAULT_SLOW_TASK_TIMEOUT_S)
+        self._slow_task_timeout_s: Optional[float] = (
+            None if slow_timeout is None or float(slow_timeout) <= 0 else float(slow_timeout)
+        )
         self._executor = ThreadPoolExecutor(
             max_workers=slow_config["max_workers"], thread_name_prefix="stream-slow"
         )
@@ -375,6 +392,7 @@ class StreamingAnalyzer:
         self._slow_lock = threading.Lock()
         self._counter_lock = threading.Lock()
         self._stop = threading.Event()
+        self._slow_abort = threading.Event()
         self._started = False
         self._closed = False
         self._realtime = False
@@ -480,6 +498,9 @@ class StreamingAnalyzer:
             # fast worker can still submit/emit. A stuck detector makes close wait.
             self._worker_thread.join()
             self._reader_thread.join(timeout=1.0)
+        # r896 ST-01: 不再无限等挂死的慢任务；等待中的慢调用立刻放弃，
+        # 排队中的慢任务在 _call_slow_task 开头看到 abort 直接取消。
+        self._slow_abort.set()
         self._executor.shutdown(wait=True)
         if self._event_thread is not None:
             with self._event_state_lock:
@@ -879,7 +900,7 @@ class StreamingAnalyzer:
     ) -> None:
         started = self._clock()
         try:
-            result = task(frame.image, context)
+            result = self._call_slow_task(name, task, frame.image, context)
             with self._lock:
                 self._slow_results.append({
                     "task": name,
@@ -897,6 +918,15 @@ class StreamingAnalyzer:
                 self._emit_event(visual)
             self._count("slow_completed")
             self._count(f"slow_completed_{name}")
+        except _SlowTaskTimeout as exc:
+            self._count("slow_timeouts")
+            self._count(f"slow_timeouts_{name}")
+            self._count("slow_errors")
+            self._count(f"slow_errors_{name}")
+            self._degrade(name, f"timeout: {exc}")
+        except _SlowTaskCancelled:
+            self._count("slow_cancelled")
+            self._count(f"slow_cancelled_{name}")
         except Exception as exc:  # noqa: BLE001 - slow model failure must not affect the fast path
             self._count("slow_errors")
             self._count(f"slow_errors_{name}")
@@ -906,6 +936,52 @@ class StreamingAnalyzer:
                 self._slow_latencies_ms.append((self._clock() - started) * 1000.0)
             with self._slow_lock:
                 self._slow_pending -= 1
+
+    def _call_slow_task(
+        self, name: str, task: Callable[[Any, Dict[str, Any]], Any], image: Any, context: Dict[str, Any]
+    ) -> Any:
+        """调慢任务并等待它完成/超时/被 close 取消。
+
+        r896 ST-01：ThreadPoolExecutor 不能杀掉已经在跑的 callable。把真正调用放进
+        daemon 辅助线程，supervisor（executor 的线程）只做有限等待；超时/close 后
+        supervisor 退出并把 _slow_pending 归还，挂死调用不会永久卡死慢路径。
+        """
+        if self._slow_abort.is_set():
+            raise _SlowTaskCancelled()
+        timeout = self._slow_task_timeout_s
+        done = threading.Event()
+        box: Dict[str, Any] = {}
+
+        def target() -> None:
+            try:
+                box["value"] = task(image, context)
+            except BaseException as exc:  # noqa: BLE001 - 交回 supervisor 走原有异常分支
+                box["exc"] = exc
+            finally:
+                done.set()
+
+        helper = threading.Thread(
+            target=target, name=f"stream-slow-call-{name}", daemon=True
+        )
+        helper.start()
+        deadline = None if timeout is None else time.monotonic() + float(timeout)
+        while True:
+            if done.is_set():
+                break
+            if self._slow_abort.is_set():
+                raise _SlowTaskCancelled()
+            if deadline is None:
+                if done.wait(0.05):
+                    break
+            else:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise _SlowTaskTimeout(f"{name} timed out after {timeout}s")
+                if done.wait(min(remaining, 0.05)):
+                    break
+        if "exc" in box:
+            raise box["exc"]
+        return box.get("value")
 
     @staticmethod
     def _finding_rows(result: Any) -> List[Any]:

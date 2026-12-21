@@ -1,0 +1,264 @@
+{
+  "schema": "dispatcher-r880-smoke-v1",
+  "started_at": "2026-12-21T17:55:35+08:00",
+  "image": {
+    "path": "tmp\\dispatcher_r880\\frame_small.jpg",
+    "bytes": 59339
+  },
+  "ollama_probe": {
+    "backend": "ollama_qwen25vl",
+    "url": "http://127.0.0.1:11434/v1/models",
+    "ok": true,
+    "latency_s": 0.0334,
+    "models": [
+      "qwen3-vl:8b",
+      "qwen2.5vl:3b",
+      "qwen2.5-coder:7b",
+      "qwen3:8b",
+      "qwen3:4b"
+    ],
+    "error": null
+  },
+  "ollama_call": {
+    "ok": true,
+    "latency_s": 7.114,
+    "wall_s": 7.114,
+    "error_kind": null,
+    "error": null,
+    "usage": {
+      "prompt_tokens": 1073,
+      "completion_tokens": 2,
+      "total_tokens": 1075
+    },
+    "text_preview": "没有",
+    "text_chars": 2
+  },
+  "api_backend": {
+    "name": "zhipu_glm4v_flash",
+    "model": "glm-4v-flash",
+    "key_env": "SAFETY_LLM_API_KEY",
+    "key_configured": true
+  },
+  "api_call": {
+    "ok": true,
+    "latency_s": 0.8534,
+    "wall_s": 0.853,
+    "error_kind": null,
+    "error": null,
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 6,
+      "total_tokens": 317
+    },
+    "text_preview": "没有明显的安全隐患。",
+    "text_chars": 10
+  },
+  "api_call_json": {
+    "ok": true,
+    "latency_s": 1.5086,
+    "error_kind": null,
+    "error": null,
+    "data": {
+      "risk_type": "none",
+      "evidence": "图片中没有明显的安全隐患"
+    },
+    "text_preview": "```json\n{\n  \"risk_type\": \"none\",\n  \"evidence\": \"图片中没有明显的安全隐患\"\n}\n```"
+  },
+  "dispatch_auto_plan": [
+    "zhipu_glm4v_flash",
+    "ollama_qwen25vl"
+  ],
+  "dispatch_auto": {
+    "ok": true,
+    "model_used": "zhipu_glm4v_flash",
+    "fallback_used": false,
+    "fallback": null,
+    "reason": "首个候选即成功",
+    "latency_s": 0.6982,
+    "attempts": [
+      {
+        "backend": "zhipu_glm4v_flash",
+        "kind": "api",
+        "model": "glm-4v-flash",
+        "ok": true,
+        "latency_s": 0.6982,
+        "error_kind": null,
+        "error_kind_zh": "",
+        "error": null
+      }
+    ],
+    "routing_log": {
+      "schema": "model-dispatcher-r880-v1",
+      "ts": "2026-12-21T17:55:45+08:00",
+      "task": "risk",
+      "policy": "auto",
+      "candidates": [
+        "zhipu_glm4v_flash",
+        "ollama_qwen25vl"
+      ],
+      "excluded": [],
+      "attempt_budget": 2,
+      "attempts": [
+        {
+          "backend": "zhipu_glm4v_flash",
+          "kind": "api",
+          "model": "glm-4v-flash",
+          "ok": true,
+          "latency_s": 0.6982,
+          "error_kind": null,
+          "error_kind_zh": "",
+          "error": null
+        }
+      ],
+      "tried": [
+        "zhipu_glm4v_flash"
+      ],
+      "error_kinds": [
+        "ok"
+      ],
+      "chosen": "zhipu_glm4v_flash",
+      "reason": "首个候选即成功",
+      "fallback_used": false,
+      "fallback": null,
+      "total_latency_s": 0.6982,
+      "text_chars": 10
+    },
+    "text_preview": "没有明显的安全隐患。"
+  },
+  "dispatch_auto_failover": {
+    "plan": [
+      "dead_api",
+      "ollama_qwen25vl"
+    ],
+    "ok": true,
+    "model_used": "ollama_qwen25vl",
+    "fallback_used": true,
+    "fallback": null,
+    "reason": "第 2 个候选成功（前 1 个失败后降级）",
+    "latency_s": 2.1179,
+    "attempts": [
+      {
+        "backend": "dead_api",
+        "kind": "api",
+        "model": "any-model",
+        "ok": false,
+        "latency_s": 2.0405,
+        "error_kind": "network",
+        "error_kind_zh": "网络不可达/连接被拒",
+        "error": "RuntimeError: 调用模型失败（已重试 1 次）：<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>\n若是 429，说明触发了免费模型的并发/频率限制，可稍等几分钟再跑，或把批量脚本的 --sleep 调大。"
+      },
+      {
+        "backend": "ollama_qwen25vl",
+        "kind": "local",
+        "model": "qwen2.5vl:3b",
+        "ok": true,
+        "latency_s": 0.0774,
+        "error_kind": null,
+        "error_kind_zh": "",
+        "error": null
+      }
+    ],
+    "error_kinds": [
+      "network",
+      "ok"
+    ],
+    "text_preview": "没有"
+  },
+  "dispatch_single_local_only": {
+    "ok": true,
+    "model_used": "ollama_qwen25vl",
+    "attempts": 1,
+    "fallback_used": false,
+    "fallback": null,
+    "reason": "首个候选即成功",
+    "latency_s": 0.0535,
+    "routing_log": {
+      "schema": "model-dispatcher-r880-v1",
+      "ts": "2026-12-21T17:55:47+08:00",
+      "task": "risk",
+      "policy": "local_only",
+      "candidates": [
+        "ollama_qwen25vl"
+      ],
+      "excluded": [],
+      "attempt_budget": 1,
+      "attempts": [
+        {
+          "backend": "ollama_qwen25vl",
+          "kind": "local",
+          "model": "qwen2.5vl:3b",
+          "ok": true,
+          "latency_s": 0.0535,
+          "error_kind": null,
+          "error_kind_zh": "",
+          "error": null
+        }
+      ],
+      "tried": [
+        "ollama_qwen25vl"
+      ],
+      "error_kinds": [
+        "ok"
+      ],
+      "chosen": "ollama_qwen25vl",
+      "reason": "首个候选即成功",
+      "fallback_used": false,
+      "fallback": null,
+      "total_latency_s": 0.0535,
+      "text_chars": 2
+    },
+    "text_preview": "没有"
+  },
+  "ledger": {
+    "path": "tmp\\dispatcher_r880\\dispatcher_ledger_r880_smoke.jsonl",
+    "verify": {
+      "ok": true,
+      "entries": 2,
+      "broken_at": null,
+      "reason": ""
+    },
+    "records": 2,
+    "first_record_keys": [
+      "attempts",
+      "candidates",
+      "chosen",
+      "excluded",
+      "fallback",
+      "fallback_used",
+      "hash",
+      "kind",
+      "meta",
+      "policy",
+      "prev_hash",
+      "reason",
+      "schema",
+      "task",
+      "text_chars",
+      "text_preview",
+      "total_latency_s",
+      "ts"
+    ]
+  },
+  "demo_single_model_mode": {
+    "schema": "model-dispatcher-r880-v1",
+    "single_backend_success": {
+      "ok": true,
+      "model_used": "only_api",
+      "attempts": 1,
+      "fallback_used": false,
+      "routing_log_reason": "首个候选即成功"
+    },
+    "single_backend_429": {
+      "ok": false,
+      "fallback": "human_review",
+      "attempts": 1,
+      "error_kind": "rate_limit",
+      "routing_log_reason": "1 个候选全部失败（rate_limit），转人工复核"
+    },
+    "scenario_ok": true,
+    "scenario_fail": true,
+    "passed": true,
+    "conclusion": "单模型 = 单候选：调通就直接用（不因「只有一个」而判失败）；调不通就带 error_kind 转人工复核，不抛异常、不静默丢。多模型只是多给了几个候选，调度逻辑与单模型完全同一条路径。"
+  },
+  "finished_at": "2026-12-21T17:55:51+08:00"
+}

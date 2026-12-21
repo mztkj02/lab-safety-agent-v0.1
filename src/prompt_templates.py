@@ -5,7 +5,7 @@
 - 内置模板（``templates``）来自 ``configs/prompt_templates.json``，**只读**：
   API 不提供修改/删除内置的入口；用户想改内置，只能「复制为我的模板」另存为
   ``user_*`` 副本再编辑。
-- 用户模板（``user_templates``）可新增、同名覆盖、按 id 更新、删除。
+- 用户模板（``user_templates``）可新增、按 id 更新、删除；新建同名会被拒绝，不静默覆盖。
 - 所有写入为「同目录临时文件 + os.replace」原子替换，替换前把旧文件备份为
   ``prompt_templates.json.bak``。
 - 本模块只负责模板内容的读取、校验与持久化；**不接分析流水线**：GUI/API
@@ -15,8 +15,8 @@
 ID 规则
 -------
 用户模板 id 为 ``user_<slug>``（ASCII 小写 slug；中文名回退为 ``tpl-<hash8>``）。
-同名（忽略首尾空白与大小写）再次保存会更新原条目而不是新增重复项；更新
-已有条目时可传 ``template_id``（改名/改任务也保持 id 不变）。
+新建时同名（忽略首尾空白与大小写）会抛 PromptTemplateError 而不是覆盖旧条目；
+更新已有条目必须传 ``template_id``（改名/改任务也保持 id 不变）。
 """
 
 from __future__ import annotations
@@ -366,6 +366,7 @@ def _upsert_user(
     """在已加载的 store 上插入/更新用户模板，返回 (entry, created)。"""
     users = store["user_templates"]
     existing: dict[str, Any] | None = None
+    key = _name_key(name)
     if template_id is not None:
         tid = validate_template_id(template_id)
         if not tid.startswith("user_"):
@@ -376,16 +377,16 @@ def _upsert_user(
                 break
         if existing is None:
             raise TemplateNotFoundError(f"用户模板不存在：{tid}")
-        key = _name_key(name)
         for entry in users:
             if entry is not existing and _name_key(entry["name"]) == key:
                 raise PromptTemplateError(f"已有同名模板「{entry['name']}」，请换一个名称")
     else:
-        key = _name_key(name)
         for entry in users:
             if _name_key(entry["name"]) == key:
-                existing = entry
-                break
+                raise PromptTemplateError(
+                    f"已有同名模板「{entry['name']}」，请换一个名称；"
+                    "如要修改原模板请传它的 template_id"
+                )
 
     now = _now()
     if existing is not None:
@@ -441,7 +442,7 @@ def save_user_template(
 ) -> dict[str, Any]:
     """保存用户自定义模板。
 
-    - 不传 ``template_id``：同名（忽略大小写/多余空白）覆盖更新，否则新建 ``user_<slug>``；
+    - 不传 ``template_id``：新建 ``user_<slug>``；同名（忽略大小写/多余空白）抛 PromptTemplateError，不覆盖；
     - 传 ``template_id``：更新该 ``user_*`` 条目（可改名/改任务，id 不变）；
       目标不存在 → TemplateNotFoundError；目标是内置/同名冲突 → 报错；
     - 返回保存后的模板（含全文、id、updated_at）。
@@ -519,7 +520,7 @@ def copy_builtin_to_user(
     """复制内置模板为 ``user_*`` 副本（用于编辑）。
 
     不传 ``name`` 时自动命名「原名（副本）」，已存在则顺延「（副本 2）」…，不覆盖旧副本；
-    显式传 ``name`` 时按同名覆盖语义保存。
+    显式传 ``name`` 时若已有同名用户模板则抛 PromptTemplateError，不覆盖。
     """
     tid = validate_template_id(template_id)
     p = _resolve_path(path, project_root)

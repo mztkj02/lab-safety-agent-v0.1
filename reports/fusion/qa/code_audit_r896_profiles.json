@@ -1,0 +1,233 @@
+{
+  "audit": "code_audit_r896_profiles",
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "reviewer": "audit-profiles",
+  "scope": [
+    "src/model_profiles_r888.py",
+    "src/model_gateway.py"
+  ],
+  "read_total_lines": 2587,
+  "snapshot": {
+    "src/model_profiles_r888.py": {
+      "sha256": "2BFF469576B28EE83D407CC87957F89675A13CDE68029158F0119C8D2D23AB0C",
+      "lines": 1448,
+      "bytes": 60512,
+      "mtime": "2026-12-21 18:10:59"
+    },
+    "src/model_gateway.py": {
+      "sha256": "5947F4EB2789D689B0E1D7C0AE8197B27AF0BC697B9CBB3250B11D27416D9E8B",
+      "lines": 1139,
+      "bytes": 46059,
+      "mtime": "2026-12-21 08:42:48"
+    }
+  },
+  "read_coverage": {
+    "src/model_profiles_r888.py": [[1, 300], [301, 600], [601, 900], [901, 1200], [1201, 1448]],
+    "src/model_gateway.py": [[1, 300], [301, 600], [601, 900], [901, 1139]]
+  },
+  "cross_read_partial": [
+    "app/server.py: 1498-1547, 2980-3139, 3130-3209, 3210-3359, 4620-4909",
+    "src/dispatcher_llm_r884.py: 150-409, 420-539",
+    "src/model_dispatcher_r880.py: 340-629, 1010-1039",
+    "src/llm.py: 320-519, 590-749, 850-1009",
+    "ui/index.html: profiles 相关文案（1403-1404 等），仅 grep/核对"
+  ],
+  "uncovered": [
+    "未逐行审 app/server.py、dispatcher_llm_r884.py、model_dispatcher_r880.py、llm.py、ui/index.html 全文（其他审查员负责），只做调用链取证",
+    "未真实联网调用模型/HTTP 服务；R1/R2 只验证分类与构造结果",
+    "未做 DNS 解析、DNS rebinding、代理/企业网络测试",
+    "Windows ACL 只在本机现有 configs/llm_profiles.json 上 icacls 观察；未读该文件内容/真实 Key",
+    "未审 dist/lab-safety-agent-clean 的历史副本与生成产物",
+    "未做多进程 add_user_model/save_registry 复现（只做同进程 12 线程）；未做崩溃中断写测试",
+    "未审计准确率指标"
+  ],
+  "constraints": "未改 app/src/ui/tests，未联网调模型，未读/打印 .env 真实 key，未 commit，未删数据；只新增本报告两份与 D:\\XHHinfo\\tmp\\ 下复现脚本",
+  "baseline_tests": "80 passed in 4.39s (.venv python -m pytest tests/test_model_profiles_r888.py tests/test_profiles_wiring_r893.py tests/test_model_gateway_r816.py -q)",
+  "repro_scripts": [
+    "D:\\XHHinfo\\tmp\\audit_profiles_repro_r896.py（R1-R7；对应输出 D:\\XHHinfo\\tmp\\audit_profiles_repro_r896.log）",
+    "D:\\XHHinfo\\tmp\\audit_profiles_concurrency_r896.py（12 线程 add_user_model 到临时 registry）"
+  ],
+  "summary": {
+    "total": 10,
+    "P0": 0,
+    "P1": 3,
+    "P2": 7,
+    "by_type": {"SECURITY": 4, "BUG": 5, "MISSING": 1},
+    "legacy_r883_still_present": 2
+  },
+  "findings": [
+    {
+      "id": "R896-PF-01",
+      "severity": "P1",
+      "type": "SECURITY",
+      "title": "_is_local_url 用字符串前缀/后缀判本机，127. 开头的公网域名可绕过无 Key 限制并进入 local_only",
+      "file": "src/model_profiles_r888.py",
+      "line": "115-120, 440-462, 1261, 1309-1312（同类 helper 另见 src/model_dispatcher_r880.py:1015-1020）",
+      "evidence": "def _is_local_url ... return host in _LOCAL_HOSTS or host.startswith(\"127.\") or host.endswith(\".local\")（115-120）；\"usable\": bool(enabled and selected and (has_key or local)),（462）；if require_key and not profile.get(\"api_key\") and not _is_local_url(profile[\"base_url\"]): continue（1261）；elif _is_local_url(cand[\"base_url\"]): backend = LocalBackend(name, cand[\"model\"], **{**common, \"api_key\": key or \"ollama\", \"image_format\": \"data_uri\"})（1309-1312）",
+      "trigger": "新增 base_url=https://127.evil.example/v1（或 .local 结尾但实际解析到非回环地址的域名）、不填 Key、勾 risk/recognition；随后用 local_only 或 auto 调度。urlsplit 的 hostname 是 127.evil.example，合法 DNS 名可指向任意外部地址。",
+      "impact": "远程端点被当作本机：require_key 不拦、selected 进入 local_only、LocalBackend(kind=local) 收到图片和 api_key=ollama，界面仍承诺“照片不出本机”。同一 bug 也使 audit-model MD-01 建议的 _is_local_url 兜底不可信。",
+      "fix": "不用 startswith(\"127.\")/通用 .local。用 ipaddress.ip_address(host.strip(\"[]\")) 只接受 is_loopback；hostname 只精确接受 localhost（必要时显式白名单）；若需 DNS 解析后判断则检查所有地址并防 rebinding。两处 helper 合并成严格函数，远程主机 local=False、require_key 生效、auto 用远端后端、local_only 排除。",
+      "test": "https://127.evil.example/v1、https://localhost.evil.example/v1、https://foo.local/v1 应判非本地且 usable=False/require_key 排除/local_only 不选；http://127.0.0.1:11434/v1、http://[::1]:11434/v1、http://localhost:11434/v1 判本地；给 model_dispatcher_r880._is_local_url 同一组表驱动测试。",
+      "confidence": "确认",
+      "repro": "R1：_is_local_url=True；usable=True,warnings=[]；require_key candidates 包含该档案；backends=[('LocalBackend','local','https://127.evil.example/v1')]；Dispatcher(policy=local_only).candidates().selected 包含它（无真实网络发送）"
+    },
+    {
+      "id": "R896-PF-02",
+      "severity": "P1",
+      "type": "SECURITY",
+      "title": "远程 http:// 端点被接受且无警告，API Key 与图片明文出网",
+      "file": "src/model_profiles_r888.py; src/model_gateway.py",
+      "line": "profiles:193-222,445-446,1364-1389；gateway:742-746,433-437",
+      "evidence": "if scheme not in (\"http\", \"https\"): raise ProfileError(\"base_url 必须以 http:// 或 https:// 开头\")（211-213），return urlunsplit((scheme, netloc, path, \"\", \"\"))（222）；public_view 只有 if not has_key and not local: warnings.append(\"未配置 API Key：该档案不可调用\")（445-446）；gateway: if parsed.scheme.lower() not in _ALLOWED_HTTP_SCHEMES ... raise ValueError（742-746），headers[\"Authorization\"] = f\"Bearer {secret}\"（433-435）",
+      "trigger": "保存 http://api.example.com/v1 并填 Key；public_view 返回 usable=True、warnings=[]。probe_profile、build_llm_callable 派生的分析/benchmark 以及 gateway check_health（Bearer）都会走该 http URL。",
+      "impact": "API Key（Authorization: Bearer / x-api-key）和实验照片可被链路嗅探；用户看不到“传输不加密”的警告，测试连接成功还会被误读为安全。",
+      "fix": "非回环地址强制 https（回环可保留 http）；确需内网 http 必须显式 opt-in 并在 public_view.warnings、/api/profiles、测试结果里显著标注“明文传输”；gateway 的 add_user_model/check_health 用同一策略，可拒绝向远程 http 发 Authorization。",
+      "test": "http://api.example.com/v1 无 opt-in 应报错/usable=False 且有 warning；http://127.0.0.1:11434/v1 与 https://api.example.com/v1 可用；gateway 同测；warning 不含 Key 本体。",
+      "confidence": "确认",
+      "repro": "R2：add_profile(..., 'http://api.example.com/v1', api_key='FAKE-AUDIT-KEY-HTTP') 保存成功；base_url=http://api.example.com/v1；usable=True；warnings=[]。"
+    },
+    {
+      "id": "R896-PF-03",
+      "severity": "P1",
+      "type": "SECURITY",
+      "title": "API Key 明文落主文件与 .bak；Windows 下 chmod(0o600) 不设 ACL，本机 Users 可读",
+      "file": "src/model_profiles_r888.py",
+      "line": "9-10, 507-528, 594-596, 664-670",
+      "evidence": "存储：configs/llm_profiles.json（含明文 api_key，已 gitignore，绝不提交/外传）（9-10）；os.chmod(tmp, mode)（521）/os.chmod(target, mode)（526），mode=0o600（511）；_atomic_write_text(backup_path, ...)（594）与 _atomic_write_text(target, _dump_json(normalized))（596）；迁移约定 **不改动原文件**（32,664-670）。本机 icacls：BUILTIN\\Users:(I)(RX)、NT AUTHORITY\\Authenticated Users:(I)(M)，均为继承 ACE。",
+      "trigger": "任何在本机保存过档案 Key 的 Windows 目录。os.chmod 在 Windows 只影响只读位，不建立 DACL；继承 ACL 给 Users 读权限（实测）。同机其他标准用户、同步/打包/备份工具可直接读主文件和 .bak。audit-server-4 的 S4-01（任意 JSON 路径读）也把该文件列为 HTTP 可达路径（已由 fix 接走）。",
+      "impact": "明文 Key 被同机其他用户/脚本/归档读出；.bak 还保留其他档案的明文 Key；迁移不删除旧 llm_config.json，同一条 Key 至少两份明文。gitignore 只能防 git，不是本机访问控制。",
+      "fix": "优先 Windows DPAPI（CryptProtectData，当前用户范围）或 Credential Manager 存 Key；至少不要用 chmod 600 冒充 Windows 权限，应用 icacls 收紧当前用户+SYSTEM 并去继承；备份不写 Key 只存脱敏占位；迁移后按用户选择清空旧 llm_config.json 的 key；S4-01 的任意 JSON 读也需保持已修。",
+      "test": "临时目录保存 fake key 后断言磁盘/ bak 不含明文（若 DPAPI 则密文）；Windows 集成测试用 icacls/Get-Acl 断言 Users/Everyone 无读权限且去继承；迁移测试检查旧配置 Key 处理与 UI 提示；保留 JSON dump 不含 key 的回归。",
+      "confidence": "确认（R3 复现 + 本机 ACL 实测；未读真实 Key 内容）",
+      "repro": "R3（假 Key）：首次 add 后 key_in_store=True；第二次 add 后 key_in_backup=True。icacls 显示 Users:(I)(RX) 与 Authenticated Users:(I)(M)。"
+    },
+    {
+      "id": "R896-PF-04",
+      "severity": "P2",
+      "type": "BUG",
+      "title": "仅补写默认端口 :443 被误判为换源站：旧 Key 被清空并停用，.bak 中旧 Key 也被抹掉",
+      "file": "src/model_profiles_r888.py",
+      "line": "166-175, 962, 982-986, 1029-1030, 1044-1046",
+      "evidence": "port = parts.port（170）；return (parts.scheme.lower(), (parts.hostname or \"\").lower(), port)（173）——None != 443；if origin_changed and not fresh_key_supplied and not clear_requested and old.get(\"api_key\"): new[\"api_key\"] = \"\"（982-984）；warnings.append(\"base_url 源站已变化且未提供新 Key：旧 Key 已清除并停用档案，请重新填写 Key 后启用\")（985）；save_profiles(data, target, redact_ids=[old[\"id\"]] if key_changed else ())（1046）",
+      "trigger": "已有档案 https://api.example.com/v1 + Key；只把地址改成等价的 https://api.example.com:443/v1（或反向去掉 :443），api_key 留空/掩码保存（UI 正常编辑路径）。",
+      "impact": "同源等价 URL 的正常编辑被误判换端点，Key 从主文件和 .bak 都被删除、档案停用；用户只能重新从服务商复制 Key，容易误以为原 Key 失效。http :80、host 尾点同理。",
+      "fix": "origin 归一默认端口：https + port in (None,443)→443，http + port in (None,80)→80；比较前 host 小写、去尾点、IDNA 归一；不要将等价 URL 规范化当换源站。",
+      "test": "https://h/v1 ↔ https://h:443/v1、http://h/v1 ↔ http://h:80/v1、https://h./v1 ↔ https://h/v1 保存后 Key 保留且 enabled 不变；真换 host/scheme/非默认端口仍清 Key+warning；断言误判路径 .bak 的 Key 未被误删。",
+      "confidence": "确认",
+      "repro": "R4：更新后 has_key=False, enabled=False，warning 含“base_url 源站已变化且未提供新 Key…”；key_in_main_after=False，key_in_bak_after=False。"
+    },
+    {
+      "id": "R896-PF-05",
+      "severity": "P2",
+      "type": "BUG",
+      "title": "首次迁移失败也写空档案文件，修好旧配置后永不自动重试",
+      "file": "src/model_profiles_r888.py",
+      "line": "686-690, 699-720",
+      "evidence": "if not force: return {\"migrated\": False, \"reason\": \"store_empty\", ...}（686-690）；def _finish_empty(reason): ... if not existed: save_profiles(data, target, backup=False); return result（699-703）；except (OSError, ValueError): logger.warning(\"profile_migration_skipped reason=invalid_llm_config ...\"); return _finish_empty(\"invalid_llm_config\")（709-711）",
+      "trigger": "第一次加载新版时 llm_profiles.json 不存在，旧 llm_config.json 恰好暂时读不到/JSON 损坏/缺 model。迁移失败却保存空档案；之后修好旧配置，load_profiles 因 store 存在且 profiles=[] 直接 store_empty，不自动迁移；GUI 显示 0 个档案。",
+      "impact": "升级迁移失败后状态卡死，用户以为配置丢失；只能删除档案文件或找到隐藏的 force 选项。旧配置Read-only不破坏，但自动迁移机会被空文件写没。",
+      "fix": "失败时不要落空 store，直接返回 reason，让下次 load 重试；若要记录尝试，应存 migration 状态并在旧配置 mtime/内容变化后重试，而不是用空 profiles.json 当哨兵；store_empty 只在用户主动删空/已明确初始化时生效。",
+      "test": "坏 JSON/缺字段/OSError 后 store 不存在（或标记可重试）；随后写合法配置能自动迁移成功；用户 delete_profile 到空后仍不自动复活；force=True 仍可显式重建。",
+      "confidence": "确认",
+      "repro": "R5：坏 cfg → profiles=0, store_exists=True；写合法 cfg → 仍 profiles=0；force=True → migrated=True。"
+    },
+    {
+      "id": "R896-PF-06",
+      "severity": "P2",
+      "type": "MISSING",
+      "title": "统筹调度 AI / orchestrator 用途只存不用，全生产代码无消费者（UI 已明示暂无消费端）",
+      "file": "src/model_profiles_r888.py",
+      "line": "5-7, 59；ui/index.html:1404；src/feedback_tuning_r891.py:1773-1786；src/dispatcher_llm_r884.py:255-285",
+      "evidence": "模块文档称 orchestrator 用于反馈→prompt 提案、路由/兜底决策（5-7）；TASKS 含第三项（59）。dispatch_llm 只 profiles_for(\"risk\")（255-285）；全 src 无 profiles_for(\"orchestrator\") 生产调用（tests 除外）。feedback_tuning.ai_prompt_draft: if llm_call is None: return {\"skipped\": True, \"reason\": NO_AI_REASON}（1785-1786）。UI: 「统筹调度AI」目前只保存用途，暂无消费端（反馈→ prompt 提案未接）（index.html:1404）。",
+      "trigger": "给档案勾“统筹调度AI”并填 Key，看到 summary.orchestrator 计数；实际 /api/analyze 调度只读 risk，server 也未把 llm_call 传给反馈提案。",
+      "impact": "用途承诺/UI计数与运行行为不一致，为统筹 AI 额外配的 Key 完全无效，只增加 Key 暴露面。UI 有“暂无消费端”免责声明，所以不按核心误导定级，但仍是该有却没有的功能。",
+      "fix": "二选一：① 接线——在 server/feedback 生成 prompt 提案处用 to_dispatcher_candidates(\"orchestrator\")/build_llm_callable 构造 llm_call 传给 ai_prompt_draft，保留已有注入检测/输出校验；路由兜底如需启用要定审核门槛；② 短期不做则去掉勾选框/计数或标成“尚未开放”，避免用户误配 Key。",
+      "test": "勾选 orchestrator 后调用提案入口，stub callable/记录 profile id 断言真的用了该档案；未勾选/无 Key 仍安全 skipped；UI 保留该角色时测试“点击保存后提示尚未消费”或接线后的真实行为。",
+      "confidence": "确认（代码检索 + UI 文案 + 函数分支；无真实网络）",
+      "repro": "生产调用 grep：只见 profiles_for(\"risk\")；feedback_tuning ai_prompt_draft(llm_call=None) 直接 skipped。"
+    },
+    {
+      "id": "R896-PF-07",
+      "severity": "P2",
+      "type": "BUG",
+      "title": "add_user_model(registry=[...]) 不修改调用方列表也不落盘，返回成功却静默丢注册",
+      "file": "src/model_gateway.py",
+      "line": "216-225, 796-816",
+      "evidence": "def _ensure_registry_dict(registry): ... reg = normalize_registry(registry); if isinstance(registry, dict): registry.clear(); registry.update(reg); return registry; return reg（216-225）——list 分支返回新 dict，原 list 不变；else: reg = _ensure_registry_dict(registry); if registry_path is not None: target_path = Path(registry_path)（800-803）；if save and target_path is not None: save_registry(reg, target_path)（814-815）",
+      "trigger": "调用 add_user_model(\"m\", kind=\"api\", base_url=\"https://…\", api_key_env=\"X\", registry=my_list)；函数返回新 entry，但 len(my_list) 不变；未给 registry_path 时也不保存。",
+      "impact": "调用方以为注册成功，下一次 route/列举没有该模型；文档还写“registry 传入时会就地追加（便于测试/批量注册）”，CLI/批量脚本/未来 API 易中招。",
+      "fix": "要么 list 分支显式 type error 并改文档/签名只接受 dict；要么真正实现——返回新规范化 registry+entry 并在无 registry_path 时按约定写默认路径或明确要求接返回值。不要让“成功 entry”而调用方对象不变。",
+      "test": "registry=list + save=False 断言调用方看到或明确报错；list + registry_path=tmp 断言磁盘含；dict（models）/mapping/None 的路径回归；replace True/False 同测。",
+      "confidence": "确认",
+      "repro": "R6：add_user_model(..., registry=reg_list) 返回 id=list_model，但 len(reg_list)=0。"
+    },
+    {
+      "id": "R896-PF-08",
+      "severity": "P2",
+      "type": "SECURITY",
+      "title": "check_health 只擦 detail，恶意 /models 把 Key 回显成模型 id 时进入 endpoint_models / last_health",
+      "file": "src/model_gateway.py",
+      "line": "347-357, 440-452",
+      "evidence": "result[\"detail\"] = _scrub(result.get(\"detail\", \"\"), secrets)（353）——仅 detail；if status is not None and 200 <= status < 300: result[\"status\"]=\"ok\"; result[\"endpoint_models\"] = ids[:20]（440-442）；return _finish_health(result, started, entry, secrets=(secret,))（452）；模块承诺 任何字段都不含 key 值（376）。_parse_model_ids 接受任意字符串 id（278-305）。",
+      "trigger": "check_health 的 /models 响应把 Authorization 对应的 Key 或带 Key 字符串作为 data[].id 返回（恶意代理/被劫持网关/调试代理/异常自定义服务）；_get_models 返回它们，endpoint_models 原样写入结果和 entry[\"last_health\"]。",
+      "impact": "违反“任何字段不含 key”的契约，Key 可经库级返回、日志、导出或 registry 持久化泄露。缓解：server /api/gateway_status 的 _gateway_status_payload 会对整个 payload 递归 _scrub_gateway_secrets（server.py:1424-1432,3532），所以当前 HTTP 响应可能已擦掉；但库返回值/被写入的 last_health/未来其它调用仍带 Key，故 P2。",
+      "fix": "在 _finish_health 对所有外部来源字段递归擦除（endpoint_models/missing_paths/detail/key_env 等任一字符串），endpoint_models 也可只留白名单里模型 id；复用 server 同款递归 scrub。",
+      "test": "假 /models 把 secret 放 id/name/model/detail 多字段，断言 json.dumps(result) 与 entry[\"last_health\"] 均不含 secret；正常模型 id 保留；同时断言 server /api/gateway_status 不含 secret。",
+      "confidence": "确认",
+      "repro": "R7：monkeypatch _get_models 返回 (200,[secret,'m'],'HTTP 200')；check_health 的 endpoint_models=[secret,'m']，secret_in_result=True。"
+    },
+    {
+      "id": "R896-PF-09",
+      "severity": "P2",
+      "type": "BUG",
+      "title": "r883 仍存在：save_registry 固定 .tmp 且无锁；并发 add_user_model 丢注册/报 PermissionError",
+      "file": "src/model_gateway.py",
+      "line": "189-199, 796-815",
+      "legacy": "r883 AUDIT_CODE P3-10 仍存在；旧判 P3，本轮复现丢数据按本次 P0-P2 尺度定 P2",
+      "evidence": "tmp = p.with_name(p.name + \".tmp\")（196）；tmp.write_text(...)（197）；os.replace(tmp, p)（198）；reg = load_registry(target_path)（799）；models.append(entry)（812）；if save and target_path is not None: save_registry(reg, target_path)（814-815）",
+      "trigger": "两个线程/进程同时 add_user_model 同一 registry（或 save_registry 与 add 并发）。共享 .tmp，Windows os.replace 遇另一句柄抛 PermissionError [WinError 32]；即使不报错，read-modify-write 也会丢更新。",
+      "impact": "注册的本地模型条目部分丢失/调用报错，model_registry.json 可能损坏；r883 P3-10 从 P3 边缘升级为可复现数据丢失（P2）。",
+      "fix": "模块级 RLock + 跨进程文件锁；临时文件 mkstemp(prefix=p.name+'.',suffix='.tmp',dir=p.parent) 唯一名，flush+fsync+os.replace；add_user_model 整段 load→append→save 在同一锁内；可在 save 前校验原 registry mtime/sha，冲突重试。",
+      "test": "12 线程 barrier + add_user_model 后断言 12 条都在无异常；ProcessPool 多进程同测；save_registry 与 add 并发；断言不留固定 .tmp。",
+      "confidence": "确认（并发复现）",
+      "repro": "D:\\XHHinfo\\tmp\\audit_profiles_concurrency_r896.py：12 线程 → models_on_disk=1（应 12），8 个 PermissionError [WinError 32] ... model_registry.json.tmp。"
+    },
+    {
+      "id": "R896-PF-10",
+      "severity": "P2",
+      "type": "BUG",
+      "title": "r883 仍存在：_models_url 不处理 query/fragment，带参数 baseURL 拼出错误健康检查 URL",
+      "file": "src/model_gateway.py",
+      "line": "255-275",
+      "legacy": "r883 AUDIT_CODE §6 P3 仍存在（_models_url 对带 query 的 baseURL 直接拼 /models）",
+      "evidence": "base = base.rstrip(\"/\")（269）；if base.endswith(\"/models\"): return base（270-271）；return base + \"/models\"（275）；parts.query/parts.fragment 未检查未剥离（255-275）",
+      "trigger": "注册的 baseURL 带 query，例如 https://h/v1?api-version=1（Azure/代理常用）或 ...?key=...。check_health 请求 .../v1?api-version=1/models，query 被污染、路径也错；正常端点被标 unreachable，某些服务还会把 query 里的 key 写日志。",
+      "impact": "这类 baseURL 的健康检查/路由排除错误；目前快照配置未必有该地址，属边角但确定。旧审计未点名时已提，git 仍为同实现。",
+      "fix": "用 urlsplit 后清空 query/fragment，只取 path 拼接再 urlunsplit；或 _models_url 明确拒绝带 query/fragment 的 baseURL 返回 \"\"（check_health 已有缺合法 baseURL 分支）；同时处理已以 /models 结尾但带 query 的情况。",
+      "test": "https://h/v1?api-version=1、https://h/v1/?token=x、https://h/v1#frag 断言正确 URL 或明确拒绝；无 query 的旧 5 样例通过；check_health detail 不含 query/key。",
+      "confidence": "确认（代码静态路径；未真实请求）",
+      "repro": "静态调用 _models_url('https://h/v1?api-version=1') 返回 'https://h/v1?api-version=1/models'。"
+    }
+  ],
+  "old_audit_review": {
+    "r883_P2_11_redirect": "gateway _SameOriginRedirectHandler 仍阻断跨源重定向，本轮未发现回归",
+    "r883_P3_10_registry_tmp": "仍存在，见 R896-PF-09（复现 12 线程→1 条/8 PermissionError）",
+    "r883_models_url_query": "仍存在，见 R896-PF-10",
+    "r883_key_read_only_env": "gateway apiKeyEnv 仍只读 env 名，未发现回归",
+    "r883_other": "model_profiles_r888.py 为 r888 新增，r883 未覆盖；旧审计其它 gateway 结论本轮未发现回归"
+  },
+  "overlap_notes": [
+    "UI4-05（编辑已停用档案静默重新启用：update_profile tasks_given 1019-1027 / set_tasks 1084）与 UI4-06（protocol auto 死控件）、UI4-16（保存并测试丢 warning）已在 ui4 报告，本报告不重复计数",
+    "S4-01（任意 JSON 路径读可读 llm_profiles.json）：server4 的 P0；本报告 PF-03 讲存储/ACL 根因，不重复计 P0；该问题已由 fix-s4-01 接走",
+    "MD-01（local_only 只信 kind）：本报告 PF-01 是上游 _is_local_url 判定绕过，并指出 MD-01 建议用的 _is_local_url 自身有洞（dispatcher 同款 1015-1020）",
+    "R896-MD-13（audit-model 收到 PF-01 广播后补充，P2 SECURITY）：dispatcher _is_local_url 前缀 bug 与 PF-01 是同一事实，应合并去重只计一次；两处 helper 都需改用 ipaddress.is_loopback 严格判定",
+    "MD-07（registry last_health 在构造后端时丢弃导致健康排序失效）：本报告未重复；LLM-* / extract_json/dispatcher 问题未重复",
+    "UI4-03、UI3-* 等其它 UI/准确率问题不在本范围"
+  ],
+  "top_three": [
+    "R896-PF-01：_is_local_url host.startswith('127.')/.endswith('.local') 把 https://127.evil.example/v1 判本机，绕过 Key 要求并进入 local_only；需同时修 profiles 与 dispatcher 两处 helper",
+    "R896-PF-02：远程 http:// 无告警可用，API Key 与图片明文出网",
+    "R896-PF-03：明文 Key 在 llm_profiles.json 与 .bak，Windows chmod 600 无效（实测 Users:RX）；S4-01 已给 HTTP 读取路径；优先 DPAPI/Credential Manager + 收紧 ACL + 备份不落明文"
+  ]
+}

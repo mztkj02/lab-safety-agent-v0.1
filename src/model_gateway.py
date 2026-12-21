@@ -33,6 +33,7 @@ model_gateway/model_gateway_r816.md``。
 from __future__ import annotations
 
 import copy
+import ipaddress
 import json
 import os
 import re
@@ -252,6 +253,30 @@ class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_SameOriginRedirectHandler())
 
 
+def _is_local_url(base_url: Any) -> bool:
+    """仅把明确的回环地址（及少数显式本机别名）当作本机；不能信域名前缀。"""
+    try:
+        host = (urllib.parse.urlsplit(str(base_url or "")).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    if not host:
+        return False
+    if host in ("localhost", "0.0.0.0", "host.docker.internal"):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _is_insecure_remote_url(base_url: Any) -> bool:
+    try:
+        scheme = urllib.parse.urlsplit(str(base_url or "")).scheme.lower()
+    except ValueError:
+        return False
+    return scheme == "http" and not _is_local_url(base_url)
+
+
 def _models_url(base_url: Any) -> str:
     """baseURL -> GET /models 的完整 URL（纯字符串处理，不发请求）。
 
@@ -313,6 +338,8 @@ def _get_models(
     detail 只含 HTTP 状态码或异常类型，不含 URL / 请求头 / 响应体，避免 key 泄漏。
     跨源重定向会被拦截并当作失败。
     """
+    if _is_insecure_remote_url(url):
+        return None, [], "拒绝向非本机 http 地址发送请求（请改用 https://）"
     request_headers = {"Accept": "application/json", "User-Agent": "lab-safety-model-gateway/1.0"}
     if headers:
         request_headers.update({str(k): str(v) for k, v in headers.items()})
@@ -415,6 +442,9 @@ def check_health(
     url = _models_url(base_url)
     if not url:
         result["detail"] = "缺少合法 baseURL（需 http/https）"
+        return _finish_health(result, started, entry)
+    if _is_insecure_remote_url(base_url):
+        result["detail"] = "拒绝向非本机 http 端点发健康检查（API Key 会明文出网；请改用 https://）"
         return _finish_health(result, started, entry)
 
     env_map: Mapping[str, str] = os.environ if env is None else env
@@ -744,6 +774,11 @@ def add_user_model(
         parsed = urllib.parse.urlsplit(base_url)
         if parsed.scheme.lower() not in _ALLOWED_HTTP_SCHEMES or not parsed.netloc:
             raise ValueError(f"kind={kind} 需要合法的 base_url（http/https）")
+        if _is_insecure_remote_url(base_url):
+            raise ValueError(
+                f"kind={kind} 的远程端点必须使用 https（本机回环地址可用 http）；"
+                "明文 http 会泄露 API Key 与图片"
+            )
         if kind == "api" and not api_key_env:
             raise ValueError("kind=api 需要 api_key_env（环境变量名，不是 key 值）")
     else:  # local_weights

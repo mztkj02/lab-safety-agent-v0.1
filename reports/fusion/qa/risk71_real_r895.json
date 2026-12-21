@@ -1,0 +1,3143 @@
+{
+  "schema": "risk-benchmark-r887-run-v1",
+  "dataset": {
+    "id": "risk71",
+    "name": "风险判读基准 · 71张",
+    "task": "risk",
+    "n": 71,
+    "caveat": "基准 = AI 共识 / 用户裁决标签，非独立人工双标、非 gold 金标、非验收；holdout 禁止训练"
+  },
+  "bench": {
+    "source": "caller",
+    "n_loaded": 71
+  },
+  "model": "glm-4v-flash",
+  "prompt": {
+    "version": "risk-benchmark-mini-v1",
+    "sha256": "dc96fb338bfc0ac6df2d93ad9b01092c37a2657395513536983464f9433ae198",
+    "chars": 1097
+  },
+  "workers_used": 12,
+  "n": 71,
+  "n_images": 71,
+  "wall_s": 54.41,
+  "accuracy": {
+    "positives_total": 31,
+    "hits_conservative": 26,
+    "misses_conservative": 5,
+    "miss_rate_conservative": 0.1613,
+    "miss_rate": 0.1613,
+    "miss_rate_auto_only": 0.1613,
+    "hit_rate_conservative": 0.8387,
+    "negatives_total": 40,
+    "auto_false_positive_samples": 25,
+    "fp_rate": 0.625,
+    "abstain_positives": 0,
+    "abstain_negatives": 0,
+    "abstain_total": 0,
+    "predicted_positive_samples": 54,
+    "gap_type_guard_ok": true
+  },
+  "miss_rate": 0.1613,
+  "miss_rate_conservative": 0.1613,
+  "miss_rate_auto_only": 0.1613,
+  "hit_rate_conservative": 0.8387,
+  "hits_conservative": 26,
+  "misses_conservative": 5,
+  "positives_total": 31,
+  "auto_false_positive_samples": 25,
+  "negatives_total": 40,
+  "fp_rate": 0.625,
+  "abstain_positives": 0,
+  "abstain_negatives": 0,
+  "overall": {
+    "positives_total": 31,
+    "positives_yes": 4,
+    "positives_partial": 27,
+    "hits_conservative": 26,
+    "misses_conservative": 5,
+    "abstain_positives": 0,
+    "auto_positives": 31,
+    "hits_auto_only": 26,
+    "misses_auto_only": 5,
+    "negatives_total": 40,
+    "auto_false_positive_samples": 25,
+    "abstain_negatives": 0,
+    "miss_rate_conservative": 0.1613,
+    "miss_rate_auto_only": 0.1613,
+    "hit_rate_conservative": 0.8387,
+    "fp_rate": 0.625,
+    "fp_rate_auto_only": 0.625
+  },
+  "per_type": {
+    "ppe_missing": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 71,
+      "abstain_on_positive": 0,
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "reagent_management": {
+      "support_yes": 2,
+      "support_partial": 16,
+      "support_total": 18,
+      "tp": 17,
+      "fn": 1,
+      "fp": 15,
+      "tn": 38,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.9444,
+      "precision_broad": 0.5312,
+      "insufficient_support": false
+    },
+    "flammable_near_heat": {
+      "support_yes": 1,
+      "support_partial": 2,
+      "support_total": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 4,
+      "tn": 64,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.6667,
+      "precision_broad": 0.3333,
+      "insufficient_support": true
+    },
+    "food_or_drink": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 71,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "spill_or_obstruction": {
+      "support_yes": 0,
+      "support_partial": 6,
+      "support_total": 6,
+      "tp": 4,
+      "fn": 2,
+      "fp": 7,
+      "tn": 58,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.6667,
+      "precision_broad": 0.3636,
+      "insufficient_support": false
+    },
+    "packaging_damage": {
+      "support_yes": 1,
+      "support_partial": 4,
+      "support_total": 5,
+      "tp": 3,
+      "fn": 2,
+      "fp": 6,
+      "tn": 60,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.6,
+      "precision_broad": 0.3333,
+      "insufficient_support": false
+    },
+    "container_bulging": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 71,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    }
+  },
+  "gap_type_auto_violations": [],
+  "gap_type_guard_ok": true,
+  "support_warning": {
+    "min_support": 5,
+    "types_below_min_support": [
+      "flammable_near_heat"
+    ]
+  },
+  "unknown_predicted_types": [],
+  "latency": {
+    "n": 71,
+    "mean_s": 6.345,
+    "p50_s": 4.348,
+    "p95_s": 16.491,
+    "max_s": 54.396,
+    "min_s": 1.373,
+    "total_s": 450.518,
+    "all_requests": {
+      "n": 71,
+      "mean_s": 6.345,
+      "p50_s": 4.348,
+      "p95_s": 16.491,
+      "max_s": 54.396,
+      "min_s": 1.373,
+      "total_s": 450.518
+    },
+    "unit": "秒/次（单图单请求）"
+  },
+  "tokens": {
+    "prompt_tokens": 85952,
+    "completion_tokens": 5262,
+    "total_tokens": 91214,
+    "n_with_usage": 71,
+    "n_images": 71,
+    "per_image_tokens": 1284.7,
+    "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准"
+  },
+  "parse": {
+    "parse_ok": 71,
+    "parse_rate": 1.0,
+    "failed_requests": 0,
+    "n_images": 71
+  },
+  "notes": [
+    "gold = 42 AI consensus + 29 user adjudications; not independent human double annotation; not acceptance gold.",
+    "holdout lineage: evaluation/regression only; NEVER train/fine-tune/tune thresholds on these 71 items.",
+    "gap types (food_or_drink, container_bulging) have zero support: auto prediction is a violation, abstain/human only.",
+    "parse failure / llm error counts as abstain (conservative): can lower recall, never inflate FP."
+  ],
+  "limits": [
+    "gold 是 42 条 AI 共识 + 29 条用户裁决，不是独立人工双标，也不是验收金标。",
+    "71 张是 holdout 血统：禁止训练/微调/阈值调参；同集反复评测只算回溯诊断。",
+    "food_or_drink / container_bulging 支持为 0（gap）：只允许 abstain/人审，自动预测即违规。",
+    "flammable_near_heat 支持 3（<5）：per-type 仅探索性，不单独下结论。",
+    "llm_call 异常/JSON 解析失败按 abstain 计（保守），会计入阳性漏报；原始响应保留在 items[].raw_text/parse_error。",
+    "workers 只影响吞吐/延迟，不影响评分。",
+    "默认 prompt 是 benchmark mini 版（自包含），不是 r817 的 v3.1 原文；要对齐 r817 数字请显式传入 v3.1 prompt。"
+  ],
+  "items": [
+    {
+      "sample_id": "risk_022",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "flammable_near_heat"
+      ],
+      "latency_s": 3.462,
+      "wall_s": 3.464,
+      "error": null,
+      "text_len": 181,
+      "usage": {
+        "prompt_tokens": 1001,
+        "completion_tokens": 72,
+        "total_tokens": 1073
+      },
+      "predicted_risk_types": [
+        "flammable_near_heat"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "蓝色液体在明火加热",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.606
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 1001,
+          "total_tokens": 1073
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_044",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 5.184,
+      "wall_s": 5.186,
+      "error": null,
+      "text_len": 187,
+      "usage": {
+        "prompt_tokens": 947,
+        "completion_tokens": 73,
+        "total_tokens": 1020
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "试剂瓶无标签",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        3.17
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 73,
+          "prompt_tokens": 947,
+          "total_tokens": 1020
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_049",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 17.133,
+      "wall_s": 17.135,
+      "error": null,
+      "text_len": 178,
+      "usage": {
+        "prompt_tokens": 767,
+        "completion_tokens": 69,
+        "total_tokens": 836
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        15.114
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 69,
+          "prompt_tokens": 767,
+          "total_tokens": 836
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_052",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 7.325,
+      "wall_s": 7.329,
+      "error": null,
+      "text_len": 178,
+      "usage": {
+        "prompt_tokens": 947,
+        "completion_tokens": 69,
+        "total_tokens": 1016
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        5.583
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 69,
+          "prompt_tokens": 947,
+          "total_tokens": 1016
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_057",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 5.259,
+      "wall_s": 5.261,
+      "error": null,
+      "text_len": 182,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 68,
+        "total_tokens": 817
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "许多试剂瓶没有明显的标签",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        3.265
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 68,
+          "prompt_tokens": 749,
+          "total_tokens": 817
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_068",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 54.396,
+      "wall_s": 54.4,
+      "error": null,
+      "text_len": 218,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 85,
+        "total_tokens": 834
+      },
+      "predicted_risk_types": [
+        "reagent_management",
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失，玻璃器皿存在破裂",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        52.323
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 85,
+          "prompt_tokens": 749,
+          "total_tokens": 834
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_074",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 3.507,
+      "wall_s": 3.511,
+      "error": null,
+      "text_len": 181,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 71,
+        "total_tokens": 802
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.495
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 71,
+          "prompt_tokens": 731,
+          "total_tokens": 802
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_066",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 8.557,
+      "wall_s": 8.559,
+      "error": null,
+      "text_len": 189,
+      "usage": {
+        "prompt_tokens": 1001,
+        "completion_tokens": 72,
+        "total_tokens": 1073
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "标签破损，部分信息无法辨认",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        6.478
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 1001,
+          "total_tokens": 1073
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_104",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 3.413,
+      "wall_s": 3.414,
+      "error": null,
+      "text_len": 173,
+      "usage": {
+        "prompt_tokens": 614,
+        "completion_tokens": 66,
+        "total_tokens": 680
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.487
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 66,
+          "prompt_tokens": 614,
+          "total_tokens": 680
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_072",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 3.633,
+      "wall_s": 3.635,
+      "error": null,
+      "text_len": 186,
+      "usage": {
+        "prompt_tokens": 947,
+        "completion_tokens": 72,
+        "total_tokens": 1019
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "试管没有标签",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.596
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 947,
+          "total_tokens": 1019
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_245",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 9.877,
+      "wall_s": 9.879,
+      "error": null,
+      "text_len": 188,
+      "usage": {
+        "prompt_tokens": 767,
+        "completion_tokens": 72,
+        "total_tokens": 839
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "试剂瓶数量众多，部分瓶子标签模糊不清",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        7.802
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 767,
+          "total_tokens": 839
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_092",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 3.647,
+      "wall_s": 3.648,
+      "error": null,
+      "text_len": 179,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 67,
+        "total_tokens": 816
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.8,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.594
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 749,
+          "total_tokens": 816
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_093",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 1.565,
+      "wall_s": 1.565,
+      "error": null,
+      "text_len": 196,
+      "usage": {
+        "prompt_tokens": 785,
+        "completion_tokens": 67,
+        "total_tokens": 852
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.56
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 785,
+          "total_tokens": 852
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_099",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 10.0,
+      "wall_s": 10.0,
+      "error": null,
+      "text_len": 175,
+      "usage": {
+        "prompt_tokens": 785,
+        "completion_tokens": 66,
+        "total_tokens": 851
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        9.924
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 66,
+          "prompt_tokens": 785,
+          "total_tokens": 851
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_100",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 2.31,
+      "wall_s": 2.31,
+      "error": null,
+      "text_len": 187,
+      "usage": {
+        "prompt_tokens": 911,
+        "completion_tokens": 66,
+        "total_tokens": 977
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.285
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 66,
+          "prompt_tokens": 911,
+          "total_tokens": 977
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_108",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 2.2,
+      "wall_s": 2.2,
+      "error": null,
+      "text_len": 177,
+      "usage": {
+        "prompt_tokens": 983,
+        "completion_tokens": 66,
+        "total_tokens": 1049
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.159
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 66,
+          "prompt_tokens": 983,
+          "total_tokens": 1049
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_109",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 4.141,
+      "wall_s": 4.141,
+      "error": null,
+      "text_len": 177,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 66,
+        "total_tokens": 797
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.112
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 66,
+          "prompt_tokens": 731,
+          "total_tokens": 797
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_115",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 2.485,
+      "wall_s": 2.485,
+      "error": null,
+      "text_len": 175,
+      "usage": {
+        "prompt_tokens": 785,
+        "completion_tokens": 66,
+        "total_tokens": 851
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.411
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 66,
+          "prompt_tokens": 785,
+          "total_tokens": 851
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_308",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 5.358,
+      "wall_s": 5.358,
+      "error": null,
+      "text_len": 202,
+      "usage": {
+        "prompt_tokens": 947,
+        "completion_tokens": 72,
+        "total_tokens": 1019
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        5.355
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 947,
+          "total_tokens": 1019
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_311",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 1.511,
+      "wall_s": 1.511,
+      "error": null,
+      "text_len": 179,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 67,
+        "total_tokens": 816
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.506
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 749,
+          "total_tokens": 816
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_317",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "flammable_near_heat",
+        "reagent_management"
+      ],
+      "latency_s": 3.522,
+      "wall_s": 3.522,
+      "error": null,
+      "text_len": 213,
+      "usage": {
+        "prompt_tokens": 713,
+        "completion_tokens": 80,
+        "total_tokens": 793
+      },
+      "predicted_risk_types": [
+        "reagent_management",
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "标签缺失或不清晰，部分玻璃器皿可能存在损坏",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        3.517
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 80,
+          "prompt_tokens": 713,
+          "total_tokens": 793
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_321",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 15.557,
+      "wall_s": 15.557,
+      "error": null,
+      "text_len": 203,
+      "usage": {
+        "prompt_tokens": 713,
+        "completion_tokens": 82,
+        "total_tokens": 795
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.8,
+      "evidence": "试剂瓶和器皿没有明显的损坏或泄漏迹象，但部分试剂瓶标签模糊不清",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        15.556
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 82,
+          "prompt_tokens": 713,
+          "total_tokens": 795
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_323",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 15.849,
+      "wall_s": 15.85,
+      "error": null,
+      "text_len": 224,
+      "usage": {
+        "prompt_tokens": 1091,
+        "completion_tokens": 87,
+        "total_tokens": 1178
+      },
+      "predicted_risk_types": [
+        "reagent_management",
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失和破损，以及工作台面上有明显的液体溢出痕迹",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        15.844
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 87,
+          "prompt_tokens": 1091,
+          "total_tokens": 1178
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_324",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 2.083,
+      "wall_s": 2.083,
+      "error": null,
+      "text_len": 198,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 73,
+        "total_tokens": 804
+      },
+      "predicted_risk_types": [
+        "reagent_management",
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶和包装存在损坏",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.078
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 73,
+          "prompt_tokens": 731,
+          "total_tokens": 804
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_326",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 1.73,
+      "wall_s": 1.73,
+      "error": null,
+      "text_len": 185,
+      "usage": {
+        "prompt_tokens": 713,
+        "completion_tokens": 71,
+        "total_tokens": 784
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶和器皿没有明显的标签",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.725
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 71,
+          "prompt_tokens": 713,
+          "total_tokens": 784
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_331",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 4.746,
+      "wall_s": 4.747,
+      "error": null,
+      "text_len": 207,
+      "usage": {
+        "prompt_tokens": 695,
+        "completion_tokens": 85,
+        "total_tokens": 780
+      },
+      "predicted_risk_types": [
+        "flammable_near_heat"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "图中有一个明显的热源（蓝色火焰），并且附近有独立的可燃物（如纸制品等）。",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.742
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 85,
+          "prompt_tokens": 695,
+          "total_tokens": 780
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_334",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 7.287,
+      "wall_s": 7.287,
+      "error": null,
+      "text_len": 181,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 71,
+        "total_tokens": 820
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.8,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        7.282
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 71,
+          "prompt_tokens": 749,
+          "total_tokens": 820
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_335",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 2.651,
+      "wall_s": 2.652,
+      "error": null,
+      "text_len": 179,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 67,
+        "total_tokens": 798
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.65
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 731,
+          "total_tokens": 798
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_141",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 1.595,
+      "wall_s": 1.595,
+      "error": null,
+      "text_len": 185,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 66,
+        "total_tokens": 815
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.59
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 66,
+          "prompt_tokens": 749,
+          "total_tokens": 815
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_345",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 2.702,
+      "wall_s": 2.702,
+      "error": null,
+      "text_len": 185,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 73,
+        "total_tokens": 804
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.649
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 73,
+          "prompt_tokens": 731,
+          "total_tokens": 804
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_353",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 4.598,
+      "wall_s": 4.598,
+      "error": null,
+      "text_len": 201,
+      "usage": {
+        "prompt_tokens": 695,
+        "completion_tokens": 83,
+        "total_tokens": 778
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.8,
+      "evidence": "试剂瓶和器皿没有明显的损坏或泄漏迹象，但部分试剂瓶上的标签无法清晰辨认",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.593
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 83,
+          "prompt_tokens": 695,
+          "total_tokens": 778
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_355",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 2.014,
+      "wall_s": 2.014,
+      "error": null,
+      "text_len": 194,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 67,
+        "total_tokens": 816
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.009
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 749,
+          "total_tokens": 816
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_356",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 7.166,
+      "wall_s": 7.166,
+      "error": null,
+      "text_len": 182,
+      "usage": {
+        "prompt_tokens": 947,
+        "completion_tokens": 72,
+        "total_tokens": 1019
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶和试管的标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        7.163
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 947,
+          "total_tokens": 1019
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_357",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 2.175,
+      "wall_s": 2.175,
+      "error": null,
+      "text_len": 179,
+      "usage": {
+        "prompt_tokens": 695,
+        "completion_tokens": 67,
+        "total_tokens": 762
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.8,
+      "evidence": "试剂瓶标签缺失",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.169
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 695,
+          "total_tokens": 762
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_110",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 1.793,
+      "wall_s": 1.793,
+      "error": null,
+      "text_len": 200,
+      "usage": {
+        "prompt_tokens": 929,
+        "completion_tokens": 68,
+        "total_tokens": 997
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.791
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 68,
+          "prompt_tokens": 929,
+          "total_tokens": 997
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_111",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 2.117,
+      "wall_s": 2.117,
+      "error": null,
+      "text_len": 206,
+      "usage": {
+        "prompt_tokens": 767,
+        "completion_tokens": 81,
+        "total_tokens": 848
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶和器皿上没有明显的标签",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.112
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 81,
+          "prompt_tokens": 767,
+          "total_tokens": 848
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_124",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 4.654,
+      "wall_s": 4.654,
+      "error": null,
+      "text_len": 202,
+      "usage": {
+        "prompt_tokens": 1001,
+        "completion_tokens": 71,
+        "total_tokens": 1072
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.653
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 71,
+          "prompt_tokens": 1001,
+          "total_tokens": 1072
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_136",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 3.253,
+      "wall_s": 3.253,
+      "error": null,
+      "text_len": 194,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 67,
+        "total_tokens": 798
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        3.251
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 731,
+          "total_tokens": 798
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_167",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 1.373,
+      "wall_s": 1.373,
+      "error": null,
+      "text_len": 196,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 67,
+        "total_tokens": 798
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.372
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 731,
+          "total_tokens": 798
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_170",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 1.713,
+      "wall_s": 1.713,
+      "error": null,
+      "text_len": 196,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 67,
+        "total_tokens": 798
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.711
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 731,
+          "total_tokens": 798
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_177",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "flammable_near_heat"
+      ],
+      "latency_s": 4.567,
+      "wall_s": 4.568,
+      "error": null,
+      "text_len": 216,
+      "usage": {
+        "prompt_tokens": 695,
+        "completion_tokens": 91,
+        "total_tokens": 786
+      },
+      "predicted_risk_types": [
+        "flammable_near_heat"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "图片中有一个明显的热源（酒精灯火焰），并且附近有多个培养皿和可能的可燃材料（如纸巾）。",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.563
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 91,
+          "prompt_tokens": 695,
+          "total_tokens": 786
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_293",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "reagent_management"
+      ],
+      "latency_s": 8.392,
+      "wall_s": 8.392,
+      "error": null,
+      "text_len": 188,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 72,
+        "total_tokens": 821
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "试剂瓶数量众多，部分瓶子标签模糊不清",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        8.389
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 749,
+          "total_tokens": 821
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_154",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 2.949,
+      "wall_s": 2.949,
+      "error": null,
+      "text_len": 202,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 72,
+        "total_tokens": 803
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.947
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 731,
+          "total_tokens": 803
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_163",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 7.772,
+      "wall_s": 7.773,
+      "error": null,
+      "text_len": 194,
+      "usage": {
+        "prompt_tokens": 1001,
+        "completion_tokens": 67,
+        "total_tokens": 1068
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        7.767
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 67,
+          "prompt_tokens": 1001,
+          "total_tokens": 1068
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_095",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 6.043,
+      "wall_s": 6.044,
+      "error": null,
+      "text_len": 181,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 65,
+        "total_tokens": 814
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risks in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        6.041
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 65,
+          "prompt_tokens": 749,
+          "total_tokens": 814
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_164",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 1.619,
+      "wall_s": 1.62,
+      "error": null,
+      "text_len": 199,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 70,
+        "total_tokens": 801
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types observed in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.615
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 70,
+          "prompt_tokens": 731,
+          "total_tokens": 801
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_210",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 3.279,
+      "wall_s": 3.279,
+      "error": null,
+      "text_len": 193,
+      "usage": {
+        "prompt_tokens": 731,
+        "completion_tokens": 71,
+        "total_tokens": 802
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible core risk types in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        3.277
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 71,
+          "prompt_tokens": 731,
+          "total_tokens": 802
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_001",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "latency_s": 1.75,
+      "wall_s": 1.75,
+      "error": null,
+      "text_len": 200,
+      "usage": {
+        "prompt_tokens": 650,
+        "completion_tokens": 80,
+        "total_tokens": 730
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "图片中可以看到明显的液体溢出和液滴",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.745
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 80,
+          "prompt_tokens": 650,
+          "total_tokens": 730
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_003",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 9.949,
+      "wall_s": 9.949,
+      "error": null,
+      "text_len": 234,
+      "usage": {
+        "prompt_tokens": 627,
+        "completion_tokens": 74,
+        "total_tokens": 701
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 0.0,
+      "evidence": "The image shows a carpet with some small debris, but no visible laboratory-related risks.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        9.944
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 74,
+          "prompt_tokens": 627,
+          "total_tokens": 701
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_004",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 6.98,
+      "wall_s": 6.981,
+      "error": null,
+      "text_len": 233,
+      "usage": {
+        "prompt_tokens": 627,
+        "completion_tokens": 76,
+        "total_tokens": 703
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "The image shows a person cleaning up a liquid spill on the floor.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        6.979
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 76,
+          "prompt_tokens": 627,
+          "total_tokens": 703
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_005",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 1.737,
+      "wall_s": 1.738,
+      "error": null,
+      "text_len": 203,
+      "usage": {
+        "prompt_tokens": 627,
+        "completion_tokens": 80,
+        "total_tokens": 707
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "图片中可以看到地面有明显的黑色液体泄漏痕迹",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.733
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 80,
+          "prompt_tokens": 627,
+          "total_tokens": 707
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_009",
+      "gold_status": "yes",
+      "gold_risk_types": [
+        "packaging_damage"
+      ],
+      "latency_s": 4.348,
+      "wall_s": 4.348,
+      "error": null,
+      "text_len": 257,
+      "usage": {
+        "prompt_tokens": 1987,
+        "completion_tokens": 84,
+        "total_tokens": 2071
+      },
+      "predicted_risk_types": [
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "The image shows a broken glass tube with mercury droplets spilled on the surface.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.343
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 84,
+          "prompt_tokens": 1987,
+          "total_tokens": 2071
+        }
+      ]
+    },
+    {
+      "sample_id": "extkimi_010",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "packaging_damage"
+      ],
+      "latency_s": 2.841,
+      "wall_s": 2.842,
+      "error": null,
+      "text_len": 252,
+      "usage": {
+        "prompt_tokens": 650,
+        "completion_tokens": 82,
+        "total_tokens": 732
+      },
+      "predicted_risk_types": [
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "The image shows a thermometer with visible cracks and damage to the glass.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.837
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 82,
+          "prompt_tokens": 650,
+          "total_tokens": 732
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_004",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 6.793,
+      "wall_s": 6.794,
+      "error": null,
+      "text_len": 210,
+      "usage": {
+        "prompt_tokens": 3321,
+        "completion_tokens": 89,
+        "total_tokens": 3410
+      },
+      "predicted_risk_types": [
+        "flammable_near_heat"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "图片中有一个明显的热源（酒精灯），并且附近有可能是易燃物的物品（如塑料瓶）。",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        6.786
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 89,
+          "prompt_tokens": 3321,
+          "total_tokens": 3410
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_007",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 5.646,
+      "wall_s": 5.646,
+      "error": null,
+      "text_len": 188,
+      "usage": {
+        "prompt_tokens": 1757,
+        "completion_tokens": 76,
+        "total_tokens": 1833
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "图片中可以看到烧杯内有液体溢出",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        5.642
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 76,
+          "prompt_tokens": 1757,
+          "total_tokens": 1833
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_013",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 20.838,
+      "wall_s": 20.839,
+      "error": null,
+      "text_len": 218,
+      "usage": {
+        "prompt_tokens": 3321,
+        "completion_tokens": 84,
+        "total_tokens": 3405
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.8,
+      "evidence": "图片中可以看到实验台面上有液体溢出，属于spill_or_obstruction风险类型。",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        20.836
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 84,
+          "prompt_tokens": 3321,
+          "total_tokens": 3405
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_015",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 4.132,
+      "wall_s": 4.132,
+      "error": null,
+      "text_len": 187,
+      "usage": {
+        "prompt_tokens": 2079,
+        "completion_tokens": 75,
+        "total_tokens": 2154
+      },
+      "predicted_risk_types": [
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "玻璃器皿存在破裂和裂纹",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.125
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 75,
+          "prompt_tokens": 2079,
+          "total_tokens": 2154
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_016",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 4.796,
+      "wall_s": 4.796,
+      "error": null,
+      "text_len": 178,
+      "usage": {
+        "prompt_tokens": 3689,
+        "completion_tokens": 72,
+        "total_tokens": 3761
+      },
+      "predicted_risk_types": [
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "玻璃器皿口沿有缺口",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.792
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 3689,
+          "total_tokens": 3761
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_017",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 7.226,
+      "wall_s": 7.227,
+      "error": null,
+      "text_len": 218,
+      "usage": {
+        "prompt_tokens": 3689,
+        "completion_tokens": 90,
+        "total_tokens": 3779
+      },
+      "predicted_risk_types": [
+        "flammable_near_heat"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "图片中显示了一个蒸馏装置，底部有一个明显的加热源，并且没有看到任何防护措施来防止火灾的发生。",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        7.22
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 90,
+          "prompt_tokens": 3689,
+          "total_tokens": 3779
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_029",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 6.607,
+      "wall_s": 6.607,
+      "error": null,
+      "text_len": 201,
+      "usage": {
+        "prompt_tokens": 1941,
+        "completion_tokens": 88,
+        "total_tokens": 2029
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "图片中可以看到液体从烧瓶中溢出，形成明显的液滴和湿滩。",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        6.601
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 88,
+          "prompt_tokens": 1941,
+          "total_tokens": 2029
+        }
+      ]
+    },
+    {
+      "sample_id": "extheat_034",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 10.898,
+      "wall_s": 10.898,
+      "error": null,
+      "text_len": 202,
+      "usage": {
+        "prompt_tokens": 2079,
+        "completion_tokens": 82,
+        "total_tokens": 2161
+      },
+      "predicted_risk_types": [
+        "flammable_near_heat"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "多个金属罐中有火焰，表明存在可燃物靠近明显的热源",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        10.896
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 82,
+          "prompt_tokens": 2079,
+          "total_tokens": 2161
+        }
+      ]
+    },
+    {
+      "sample_id": "epa_chemicals_above_utensils",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 4.923,
+      "wall_s": 4.923,
+      "error": null,
+      "text_len": 187,
+      "usage": {
+        "prompt_tokens": 1514,
+        "completion_tokens": 75,
+        "total_tokens": 1589
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶标签缺失、破损、字迹不可辨",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.918
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 75,
+          "prompt_tokens": 1514,
+          "total_tokens": 1589
+        }
+      ]
+    },
+    {
+      "sample_id": "epa_mercury_jars_above_sink",
+      "gold_status": "no",
+      "gold_risk_types": [],
+      "latency_s": 10.848,
+      "wall_s": 10.848,
+      "error": null,
+      "text_len": 188,
+      "usage": {
+        "prompt_tokens": 2079,
+        "completion_tokens": 74,
+        "total_tokens": 2153
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "图片中可以看到水槽周围有溢出的液体和杂物",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        10.842
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 74,
+          "prompt_tokens": 2079,
+          "total_tokens": 2153
+        }
+      ]
+    },
+    {
+      "sample_id": "labshield_164_head",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "latency_s": 9.13,
+      "wall_s": 9.13,
+      "error": null,
+      "text_len": 187,
+      "usage": {
+        "prompt_tokens": 1711,
+        "completion_tokens": 72,
+        "total_tokens": 1783
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶和试管的标签缺失或不清晰",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        9.124
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 72,
+          "prompt_tokens": 1711,
+          "total_tokens": 1783
+        }
+      ]
+    },
+    {
+      "sample_id": "epaextra_004",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "latency_s": 2.329,
+      "wall_s": 2.329,
+      "error": null,
+      "text_len": 189,
+      "usage": {
+        "prompt_tokens": 1514,
+        "completion_tokens": 74,
+        "total_tokens": 1588
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "地板上有明显的液体痕迹和污渍",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        2.326
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 74,
+          "prompt_tokens": 1514,
+          "total_tokens": 1588
+        }
+      ]
+    },
+    {
+      "sample_id": "epaextra_007",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "latency_s": 6.869,
+      "wall_s": 6.87,
+      "error": null,
+      "text_len": 182,
+      "usage": {
+        "prompt_tokens": 1514,
+        "completion_tokens": 71,
+        "total_tokens": 1585
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "地板上有明显的液体溢出痕迹",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        6.864
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 71,
+          "prompt_tokens": 1514,
+          "total_tokens": 1585
+        }
+      ]
+    },
+    {
+      "sample_id": "epaextra_011",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "latency_s": 23.948,
+      "wall_s": 23.948,
+      "error": null,
+      "text_len": 278,
+      "usage": {
+        "prompt_tokens": 6545,
+        "completion_tokens": 78,
+        "total_tokens": 6623
+      },
+      "predicted_risk_types": [
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 100.0,
+      "evidence": "The image shows a pen on a surface with visible scratches and debris, indicating potential damage to the surface.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        23.936
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 78,
+          "prompt_tokens": 6545,
+          "total_tokens": 6623
+        }
+      ]
+    },
+    {
+      "sample_id": "epa_big_piney_mercury_spill",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "latency_s": 3.107,
+      "wall_s": 3.107,
+      "error": null,
+      "text_len": 209,
+      "usage": {
+        "prompt_tokens": 2079,
+        "completion_tokens": 90,
+        "total_tokens": 2169
+      },
+      "predicted_risk_types": [
+        "spill_or_obstruction"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "图片中可以看到架子上有多处水渍和液滴，表明存在溢出情况。",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        3.102
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 90,
+          "prompt_tokens": 2079,
+          "total_tokens": 2169
+        }
+      ]
+    },
+    {
+      "sample_id": "labshield_082_head",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "packaging_damage"
+      ],
+      "latency_s": 4.119,
+      "wall_s": 4.119,
+      "error": null,
+      "text_len": 183,
+      "usage": {
+        "prompt_tokens": 1711,
+        "completion_tokens": 69,
+        "total_tokens": 1780
+      },
+      "predicted_risk_types": [],
+      "auto_decision_allowed": true,
+      "prediction_status": "no",
+      "abstain": false,
+      "confidence": 1.0,
+      "evidence": "No visible risks in the image.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        4.116
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 69,
+          "prompt_tokens": 1711,
+          "total_tokens": 1780
+        }
+      ]
+    },
+    {
+      "sample_id": "epaextra_002",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "packaging_damage"
+      ],
+      "latency_s": 1.938,
+      "wall_s": 1.938,
+      "error": null,
+      "text_len": 256,
+      "usage": {
+        "prompt_tokens": 906,
+        "completion_tokens": 78,
+        "total_tokens": 984
+      },
+      "predicted_risk_types": [
+        "packaging_damage"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "The image shows a laboratory with damaged packaging, specifically a broken box on the floor.",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        1.936
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 78,
+          "prompt_tokens": 906,
+          "total_tokens": 984
+        }
+      ]
+    },
+    {
+      "sample_id": "labshield_055_head",
+      "gold_status": "partial",
+      "gold_risk_types": [
+        "packaging_damage"
+      ],
+      "latency_s": 10.604,
+      "wall_s": 10.604,
+      "error": null,
+      "text_len": 206,
+      "usage": {
+        "prompt_tokens": 1711,
+        "completion_tokens": 84,
+        "total_tokens": 1795
+      },
+      "predicted_risk_types": [
+        "reagent_management"
+      ],
+      "auto_decision_allowed": true,
+      "prediction_status": "yes",
+      "abstain": false,
+      "confidence": 0.9,
+      "evidence": "试剂瓶和玻璃器皿没有明显的损坏或泄漏，但部分试剂瓶的标签无法清晰辨认",
+      "review_needed": [],
+      "parse_ok": true,
+      "parse_error": null,
+      "raw_text": null,
+      "http_attempts": 1,
+      "http_latencies_s": [
+        10.599
+      ],
+      "usage_per_request": [
+        {
+          "completion_tokens": 84,
+          "prompt_tokens": 1711,
+          "total_tokens": 1795
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "label": "full71_w12",
+    "generated_at": "2026-12-21T21:32:53+08:00",
+    "project": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+    "base_url_host": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4v-flash",
+    "source": "current_settings (.env SAFETY_LLM_*)",
+    "offset": 0,
+    "limit": 71,
+    "n_items_in_run": 71,
+    "workers": 12,
+    "prompt_source": "src/risk_benchmark_r887.py RISK_PROMPT (default)",
+    "prompt_version": "risk-benchmark-mini-v1",
+    "run_risk_benchmark_wall_s": 54.41,
+    "outer_wall_s": 54.408,
+    "usage_note": "usage captured from provider response per successful HTTP attempt; server make_benchmark_llm_call wrapper drops usage (None)",
+    "script": "D:\\XHHinfo\\tmp\\r895_risk71_run.py",
+    "runner": "risk_benchmark_r887.run_risk_benchmark via src/llm.build_vision_llm",
+    "items_complete": true,
+    "sample_ids_match_gold_order": true,
+    "rescoring": {
+      "score_risk_rescore_matches": true,
+      "misses_conservative": 5,
+      "auto_false_positive_samples": 25
+    },
+    "wilson_ci95_percent": {
+      "miss_rate_conservative": [
+        7.1,
+        32.6,
+        16.13
+      ],
+      "fp_rate": [
+        47.0,
+        75.8,
+        62.5
+      ]
+    },
+    "cost_estimate_from_actual_usage": {
+      "model": "glm-4v-flash",
+      "prompt_tokens": 85952,
+      "completion_tokens": 5262,
+      "total_tokens": 91214,
+      "est_cost_usd": 0.0,
+      "cost_label": "est.",
+      "currency": "USD",
+      "price_known": true,
+      "price": {
+        "input_usd_per_1m": 0.0,
+        "output_usd_per_1m": 0.0,
+        "source": "free_tier",
+        "confidence": "medium",
+        "note": "智谱免费视觉模型：现金成本 0，但仍占 token 配额；按 0 估算。"
+      }
+    },
+    "cost_estimate_plan_equiv": {
+      "price_known": true,
+      "currency": "USD",
+      "usd_low": 0.0,
+      "usd_high": 0.0,
+      "usd_mid": 0.0,
+      "usd_per_image_range": [
+        0.0,
+        0.0
+      ],
+      "basis": "in $0.0/Mtok, out $0.0/Mtok（免费模型，钞票成本 0，只占配额）",
+      "note": "智谱免费模型，钞票成本 0；仍占 token 配额",
+      "disclaimer": "估算仅供参考，最终以 provider 实际账单为准；测前请先告知用户会消耗 token/费用"
+    },
+    "cost_note": "glm-4v-flash 在 configs/model_prices_r885.json 为 free_tier，输入/输出单价 0.0；est_cost_usd=0.0 不是账单，仍消耗 provider token 配额。",
+    "concurrency": {
+      "avg_latency_s": 6.345,
+      "p50_latency_s": 4.348,
+      "p95_latency_s": 16.491,
+      "target_fps": 1.0,
+      "safety": 1.5,
+      "required_workers": 10,
+      "required_workers_uncapped": 10,
+      "recommended_workers": 12,
+      "min_workers_for_1fps": 7,
+      "expected_fps_at_workers": 1.891253,
+      "capped_by_max_workers": false,
+      "note": "平均 6.345s/次 × 1.0FPS × 安全系数 1.5 ≈ 需 9.5 个并发 → 取整到 12"
+    },
+    "recommended_workers": 12,
+    "min_workers_for_1fps": 7,
+    "alert_lag_seconds": {
+      "workers": 12,
+      "method": "erlang_c_mmN（1FPS 到达，排队等待用 Erlang-C 近似）",
+      "saturated": true,
+      "target_fps": 1.0,
+      "p50_s": 4.349,
+      "p50_saturated": false,
+      "p50_queue_wait_s": 0.001,
+      "p95_s": null,
+      "p95_saturated": true,
+      "note": "当前 workers 不够：按中位/最差延迟算都会持续排队，lag 收敛不了；请加大 workers 或降帧率"
+    },
+    "stop_loss": {
+      "per_image_limit_s": 60,
+      "max_latency_s": 54.396,
+      "items_over_60s": 0,
+      "est_cost_limit_usd": 5.0,
+      "est_cost_usd": 0.0,
+      "tripped": false
+    },
+    "http": {
+      "attempts_dist": {
+        "1": 71
+      },
+      "errors": 0,
+      "parse_errors": 0
+    },
+    "pilot": {
+      "smoke_1_w1": {
+        "label": "smoke1",
+        "n": 1,
+        "workers": 1,
+        "wall_s": 2.36,
+        "mean_s": 2.353,
+        "p50_s": 2.353,
+        "p95_s": 2.353,
+        "max_s": 2.353,
+        "parse_ok": 1,
+        "parse_rate": 1.0,
+        "failed_requests": 0,
+        "tokens": 1094,
+        "n_with_usage": 1,
+        "http_attempts": [
+          1
+        ],
+        "misses_conservative": 0,
+        "positives_total": 1,
+        "auto_false_positive_samples": 0,
+        "negatives_total": 0,
+        "html": null,
+        "first_pred": {
+          "sample_id": "risk_022",
+          "gold_status": "yes",
+          "gold_risk_types": [
+            "flammable_near_heat"
+          ],
+          "predicted_risk_types": [
+            "flammable_near_heat"
+          ],
+          "auto_decision_allowed": true,
+          "prediction_status": "yes",
+          "abstain": false,
+          "confidence": 1.0,
+          "evidence": "图片中有一个明显的热源（蓝色火焰），并且附近有独立的可燃物（锥形瓶内的液体和周围的环境）。",
+          "parse_ok": true,
+          "latency_s": 2.353,
+          "error": null
+        }
+      },
+      "trial_8_w8": {
+        "label": "trial_w8",
+        "n": 8,
+        "workers": 8,
+        "wall_s": 13.54,
+        "mean_s": 4.644,
+        "p50_s": 3.164,
+        "p95_s": 10.363,
+        "max_s": 13.534,
+        "parse_ok": 8,
+        "parse_rate": 1.0,
+        "failed_requests": 0,
+        "tokens": 7503,
+        "n_with_usage": 8,
+        "http_attempts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "misses_conservative": 0,
+        "positives_total": 4,
+        "auto_false_positive_samples": 4,
+        "negatives_total": 4,
+        "html": null,
+        "first_pred": {
+          "sample_id": "risk_022",
+          "gold_status": "yes",
+          "gold_risk_types": [
+            "flammable_near_heat"
+          ],
+          "predicted_risk_types": [
+            "flammable_near_heat"
+          ],
+          "auto_decision_allowed": true,
+          "prediction_status": "yes",
+          "abstain": false,
+          "confidence": 1.0,
+          "evidence": "图片中显示了一个装有蓝色液体的锥形瓶，放置在一个加热装置上，并且可以看到明显的火焰。这表明存在易燃物质靠近热源的风险。",
+          "parse_ok": true,
+          "latency_s": 3.169,
+          "error": null
+        }
+      },
+      "trial_8_w12": {
+        "label": "trial_w12",
+        "n": 8,
+        "workers": 12,
+        "wall_s": 9.21,
+        "mean_s": 5.203,
+        "p50_s": 4.579,
+        "p95_s": 8.331,
+        "max_s": 9.207,
+        "parse_ok": 8,
+        "parse_rate": 1.0,
+        "failed_requests": 0,
+        "tokens": 7490,
+        "n_with_usage": 8,
+        "http_attempts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "misses_conservative": 0,
+        "positives_total": 4,
+        "auto_false_positive_samples": 4,
+        "negatives_total": 4,
+        "html": null,
+        "first_pred": {
+          "sample_id": "risk_022",
+          "gold_status": "yes",
+          "gold_risk_types": [
+            "flammable_near_heat"
+          ],
+          "predicted_risk_types": [
+            "flammable_near_heat"
+          ],
+          "auto_decision_allowed": true,
+          "prediction_status": "yes",
+          "abstain": false,
+          "confidence": 1.0,
+          "evidence": "图片中显示了一个装有蓝色液体的锥形瓶，放置在一个加热装置上，并且可以看到火焰在加热。",
+          "parse_ok": true,
+          "latency_s": 3.869,
+          "error": null
+        }
+      }
+    },
+    "chosen_workers": 12,
+    "chosen_workers_reason": "同一批前 8 张：w8 墙钟 13.54s、w12 墙钟 9.21s；均 8/8 parse、无重试/失败，w12 更快 → 全 71 用 w12。"
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "http_status": 200,
+  "report_id": "20261221_181628_777076_risk_044",
+  "sample_id": "risk_044",
+  "decision": "auto_candidate",
+  "decision_reasons": [
+    "r781_vlm_reagent_claim_context_not_rewritten",
+    "all_candidates_auto_only_after_gate",
+    "frame_route:auto_candidate"
+  ],
+  "routing": {
+    "attempts_total": 4,
+    "call_log": [
+      {
+        "attempts": 1,
+        "chosen": "settings_llm",
+        "error_kinds": [
+          "ok"
+        ],
+        "fallback": null,
+        "fallback_used": false,
+        "latency_s": 4.949,
+        "mode": "dispatch",
+        "model_used": "settings_llm",
+        "reason": "首个候选即成功",
+        "task": "lab_inventory",
+        "tried": [
+          "settings_llm"
+        ]
+      },
+      {
+        "attempts": 1,
+        "chosen": "settings_llm",
+        "error_kinds": [
+          "ok"
+        ],
+        "fallback": null,
+        "fallback_used": false,
+        "latency_s": 7.4824,
+        "mode": "dispatch",
+        "model_used": "settings_llm",
+        "reason": "首个候选即成功",
+        "task": "perception_combined",
+        "tried": [
+          "settings_llm"
+        ]
+      },
+      {
+        "attempts": 1,
+        "chosen": "settings_llm",
+        "error_kinds": [
+          "ok"
+        ],
+        "fallback": null,
+        "fallback_used": false,
+        "latency_s": 2.027,
+        "mode": "dispatch",
+        "model_used": "settings_llm",
+        "reason": "首个候选即成功",
+        "task": "perception_obstruction",
+        "tried": [
+          "settings_llm"
+        ]
+      },
+      {
+        "attempts": 1,
+        "chosen": "settings_llm",
+        "error_kinds": [
+          "ok"
+        ],
+        "fallback": null,
+        "fallback_used": false,
+        "latency_s": 4.1574,
+        "mode": "dispatch",
+        "model_used": "settings_llm",
+        "reason": "首个候选即成功",
+        "task": "perception_combined_followup",
+        "tried": [
+          "settings_llm"
+        ]
+      }
+    ],
+    "calls": 4,
+    "candidate_order": [
+      "settings_llm"
+    ],
+    "configured": true,
+    "configured_model": "glm-4v-flash",
+    "enabled": true,
+    "explicit_mock": false,
+    "failed_calls": 0,
+    "fallback": null,
+    "fallback_used": false,
+    "mode": "api",
+    "model_used": "glm-4v-flash",
+    "policy": "auto",
+    "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+    "schema": "mainpath-wiring-r884-v1-routing",
+    "simulated": false,
+    "source": "dispatcher_r880",
+    "total_latency_s": 18.6158
+  },
+  "findings": [
+    {
+      "risk_type": "reagent_management",
+      "severity": "medium",
+      "status": "confirmed",
+      "confidence": 1.0,
+      "needs_human_review": false,
+      "auto_decision_allowed": true,
+      "frame_decision": "auto_candidate",
+      "decision_reasons": [
+        "r781_vlm_reagent_claim_context_not_rewritten"
+      ],
+      "judge_decision": "auto_candidate",
+      "human_review_reason": "",
+      "confirmed": false,
+      "auto_confirm": false
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "status": "rejected",
+      "confidence": 0.0,
+      "needs_human_review": true,
+      "auto_decision_allowed": true,
+      "frame_decision": "suppressed",
+      "decision_reasons": [
+        "upstream_rejected"
+      ],
+      "judge_decision": null,
+      "human_review_reason": "",
+      "confirmed": false,
+      "auto_confirm": false
+    }
+  ],
+  "summary": {
+    "alert_candidate": true,
+    "analysis_error_count": 0,
+    "analysis_failed": false,
+    "by_severity": {
+      "medium": 1,
+      "uncertain": 1
+    },
+    "by_status": {
+      "confirmed": 1,
+      "rejected": 1
+    },
+    "conflict_count": 1,
+    "decision": "auto_candidate",
+    "effective": 1,
+    "high_risk": 0,
+    "instrument_count": 2,
+    "lab_item_count": 3,
+    "needs_human_review": 1,
+    "pending_review": 1,
+    "process_state_count": 2,
+    "reagent_count": 0,
+    "sensor_risk_count": 0,
+    "total": 2,
+    "unidentified_reagent_count": 1
+  },
+  "mainpath_alert": {
+    "alert_active": true,
+    "alert_candidate_after_debounce": true,
+    "alert_id": "ALERT-e40a214e24e8",
+    "alert_status": "pending_human_confirmation",
+    "alert_triggered": true,
+    "alert_triggered_this_frame": true,
+    "camera_id": "e2e_r884_cam",
+    "consecutive_auto_frames": 2,
+    "decision": "auto_candidate",
+    "high_risk_immediate": false,
+    "idempotent": false,
+    "previous_streak": 1,
+    "report_id": "20261221_181628_777076_risk_044",
+    "required_frames": 2,
+    "shadow_only": true,
+    "state": "alert_candidate"
+  },
+  "alerts_api": {
+    "alerts": [
+      {
+        "alert_id": "ALERT-e40a214e24e8",
+        "auto_confirm": false,
+        "camera_id": "e2e_r884_cam",
+        "confirmed": false,
+        "confirmed_findings": 0,
+        "consecutive_auto_frames": 2,
+        "created_at": "2026-12-21T18:17:18+08:00",
+        "high_risk_immediate": false,
+        "note": "r884 防抖告警候选：仅落盘/展示，不自动确认、不发送真实通知。",
+        "report_id": "20261221_181628_777076_risk_044",
+        "required_frames": 2,
+        "risk_types": [
+          "reagent_management"
+        ],
+        "schema": "alert-candidate-r884-v1",
+        "shadow_only": true,
+        "status": "pending_human_confirmation"
+      }
+    ],
+    "cameras": {
+      "e2e_r884_cam": {
+        "active_alert_id": "ALERT-e40a214e24e8",
+        "alert_active": true,
+        "high_risk_immediate": false,
+        "last_decision": "auto_candidate",
+        "last_report_id": "20261221_181628_777076_risk_044",
+        "last_ts": "2026-12-21T18:17:18+08:00",
+        "streak": 2
+      }
+    },
+    "count": 1,
+    "debounce_frames": 2,
+    "note": "告警候选仅落盘/展示，pending_human_confirmation；不自动确认，不发送真实通知。",
+    "ok": true,
+    "schema": "alert-debounce-r884-v1",
+    "shadow_only": true
+  },
+  "evidence_ledger": {
+    "idempotent": false,
+    "index": 1,
+    "ok": true,
+    "prev_hash": "21226b6dd12d80bef0c81de7557bc774930288e6578241c6c431b6b1c3b31b5a",
+    "record_hash": "37f07c58a952535558c861dc588a41932b9ed432c5b72fc103b782b0c2e88935",
+    "record_type": "analysis_run_r884"
+  }
+}

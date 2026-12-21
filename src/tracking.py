@@ -452,6 +452,9 @@ class _Zone:
 class _ZoneState:
     entered_at: float
     ppe_since: Optional[float] = None
+    # restricted_area_entry 是边沿事件：条件首次全部满足时只尝试一次（即使被
+    # dedup/cooldown 抑制也算尝试过），避免同一段停留内冷却结束后又误报。
+    entry_reported: bool = False
 
 
 @dataclass
@@ -810,17 +813,15 @@ class TrackingEngine:
             for name in list(state.zones):
                 if name not in inside:
                     del state.zones[name]
-            entered_zones = set()
             for name in inside:
                 if name not in state.zones:
                     state.zones[name] = _ZoneState(entered_at=now)
-                    entered_zones.add(name)
 
             for zone_name, zone_state in state.zones.items():
                 zone = self._zones[zone_name]
                 for event_type in zone.rules:
                     rule = self._rules[event_type]
-                    if event_type == "restricted_area_entry" and zone_name not in entered_zones:
+                    if event_type == "restricted_area_entry" and zone_state.entry_reported:
                         continue
                     if not rule.enabled or state.class_name.casefold() not in rule.classes:
                         continue
@@ -854,6 +855,10 @@ class TrackingEngine:
                         confidence=state.confidence,
                     )
                     emitted = self._emit(event, rule, now)
+                    if event_type == "restricted_area_entry":
+                        # 条件已全部满足；无论 _emit 是否因 dedup/cooldown 返回
+                        # None，这次进入都已被处理，不在此后停留中再补发。
+                        zone_state.entry_reported = True
                     if emitted is not None:
                         events.append(emitted)
 

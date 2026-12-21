@@ -1,0 +1,315 @@
+{
+  "auditor": "audit-pipeline",
+  "round": "r896",
+  "generated_at": "2026-12-21 22:21:04 +08:00",
+  "scope": "src/pipeline.py(1219) + src/mainpath_wiring_r884.py(1052) + src/mainpath_orchestrator_r788.py(395) + src/risk_judge_mainpath.py(289)，共 2955 行，100% 逐行通读",
+  "snapshot": {
+    "src/pipeline.py": {
+      "lines": 1219,
+      "sha256": "e757e1a0c74690cb6f647a91f5b19a4459b6ef1a8e3d5d1f83e1c2cf2489d3a0",
+      "mtime": "2026-12-21 17:56:20"
+    },
+    "src/mainpath_wiring_r884.py": {
+      "lines": 1052,
+      "sha256": "08f648b2d8230f092282af78d2a9d5519f0596166d9f6992cae06d9e098dea90",
+      "mtime": "2026-12-21 21:20:36"
+    },
+    "src/mainpath_orchestrator_r788.py": {
+      "lines": 395,
+      "sha256": "ae6e198237cad7e9f8d143ceeb13fb7cb56882914d516b1bb6d2bab66543af1f",
+      "mtime": "2026-12-21 21:42:56"
+    },
+    "src/risk_judge_mainpath.py": {
+      "lines": 289,
+      "sha256": "7bc1d346a92764714153cb4dd3a00da86c5c4a75b24fa5541fc6755dbe0ced20",
+      "mtime": "2026-12-20 21:02:41"
+    }
+  },
+  "method": "read 工具按行号顺序分段通读（pipeline 1-300/301-600/601-900/901-1219；wiring 1-280/281-580/581-860/861-1052；orchestrator 1-395；risk_judge 1-289）；可疑处跨文件核对调用方/测试/旧审计；在 D:\\XHHinfo\\tmp\\audit_pipeline 写最小只读探针 r1-r6；未联网、未调模型、未改 app/src/ui/tests、未 commit、未删数据。",
+  "coverage": {
+    "read": {
+      "src/pipeline.py": "1-300,301-600,601-900,901-1219 (1219/1219)",
+      "src/mainpath_wiring_r884.py": "1-280,281-580,581-860,861-1052 (1052/1052)",
+      "src/mainpath_orchestrator_r788.py": "1-395 (395/395)",
+      "src/risk_judge_mainpath.py": "1-289 (289/289)"
+    },
+    "total_lines_read": 2955,
+    "cross_checked": [
+      "app/server.py 3600-3840,970-1040,1470-1540 相关段",
+      "src/models.py 1-214",
+      "src/human_review_loop.py 40-74,165-284",
+      "src/events.py 用 grep 查队列 SQL（322-376 相关）",
+      "src/risk_coverage_policy.py 1-82",
+      "src/ppe_exemption_policy.py 60-114",
+      "src/preferences_r885.py 1-130",
+      "src/runtime.py 95-294",
+      "src/dispatcher_llm_r884.py 440-559",
+      "src/lab_memory.py 72-142,178-250",
+      "src/agents.py 41-160,1280-1360,1460-1600,1850-1945,2000-2074",
+      "src/evidence_rules.py 1-125",
+      "src/autonomous_risk_orchestrator.py 305-454",
+      "src/shadow_evidence_store.py 180-299",
+      "tests/test_debounce_r895.py 1-186",
+      "tests/test_wiring_mainpath_r884.py 1-240,325-564",
+      "tests/test_orchestrator_cacheguard_r895.py 1-140"
+    ],
+    "not_covered": [
+      "未跑全量 pytest（只跑 3 文件 46 条，全部通过）",
+      "未联网、未调真实模型、未起浏览器/未做 HTTP 端到端",
+      "agents.py / server.py / ui/index.html 只读相关段（其他审计员负责）",
+      "未追准确率指标（按用户 21:57 改向）"
+    ]
+  },
+  "counts": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 9,
+    "total": 12,
+    "by_category": {
+      "BUG": 10,
+      "DESIGN": 2
+    },
+    "old_r883_still_present": 3,
+    "peer_overlap": 1
+  },
+  "old_audit_checked": [
+    "reports/fusion/qa/AUDIT_CODE_r883.md：r883 P0-1(server 路径)、P1-1、P1-4、P2-3 已修不重复；r883 P3-2→PIPE-11、P3-3→PIPE-10、P3-14→PIPE-12 仍存在",
+    "reports/fusion/qa/AUDIT_CODE_r883.md P2-6/P2-8「待复核」三套口径仍存在（跨 server/events，不重复计数）",
+    "reports/fusion/qa/AUDIT_SECURITY_r883.md：未发现这四文件相关新增 SECURITY 项",
+    "reports/fusion/qa/WIRING_MAINPATH_r884.md、DEBOUNCE_FIX_r895.md：用于确认设计意图与 r895 已知边界",
+    "reports/fusion/qa/code_audit_r896_llm.md LLM-01：与 PIPE-03 同一事实（pipeline 复用 routing/usage 累计）",
+    "reports/fusion/qa/code_audit_r896_server3.md R896-S3-10：与 PIPE-01 相邻但触发条件不同（非法长 camera_id vs 默认 UI 无 camera_id）"
+  ],
+  "baseline_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests/test_debounce_r895.py tests/test_wiring_mainpath_r884.py tests/test_orchestrator_cacheguard_r895.py -q",
+    "result": "46 passed in 12.49s",
+    "probes_dir": "D:\\XHHinfo\\tmp\\audit_pipeline"
+  },
+  "findings": [
+    {
+      "id": "PIPE-01",
+      "severity": "P1",
+      "category": "DESIGN",
+      "status": "新",
+      "title": "r895 上传隔离后，默认 GUI 路径的告警防抖永远到不了阈值（告警候选在界面上不可达）",
+      "file": "src/mainpath_wiring_r884.py; app/server.py; ui/index.html",
+      "line": "mainpath_wiring_r884.py:485-493,862-866; server.py:3736-3739; ui/index.html:4506-4516",
+      "evidence": "def upload_debounce_camera(report_id): ... scope = UPLOAD_SCOPE_PREFIX + rid (wiring 485-490)；scope_camera = str(camera_id or '').strip() or upload_debounce_camera(str(payload.get('report_id') or '')) (866)；server 3736-3739: if (not camera_id or len(camera_id) > 120 or any(ord(ch) < 32 for ch in camera_id)): camera_id = mainpath_wiring.upload_debounce_camera(payload['report_id'])；DEFAULT_DEBOUNCE_FRAMES = 2、DEFAULT_HIGH_RISK_IMMEDIATE = False (wiring 47-48)。ui/index.html:4506-4515 的 FormData 只 append file/scenario/observed_at/sensor_events/no_rules/no_memory/no_review/no_agent_tools/high_risk_experiment；全文件 grep camera_id = 0 命中；测试 test_debounce_r895.py:56-78 断言两次不带 camera_id 的上传各 streak=1、alerts=[]。",
+      "trigger": "默认 GUI 连续上传 2 张及以上 decision=auto_candidate 的不同图片。server 每次 out_dir = sessions_dir / f'{stamp}_{sample_id}'（stamp 到微秒）→ report_id 每次唯一 → scope=upload:<唯一 report_id> → 每个 scope 的 streak 恒为 1；默认 required=2、high_risk_immediate=false → alert_active 恒 False。high_risk_immediate 默认关，不能靠 1 帧触发。",
+      "impact": "r895 修好了「两张无关上传误触发」，但同时把默认 UI 下唯一能产生告警候选的路径关死：reports/alerts_r884/alerts.jsonl 永远不会因 GUI 上传产生候选。只有绕过 UI、由 API 调用方反复传同一个 camera_id 才可能触发（WIRING_MAINPATH_r884.md 的真实 E2E 即手工传 e2e_r884_cam）；UI 没有摄像头/监测会话概念。告警防抖功能对真实用户形同不存在。",
+      "fix": "给前端可持久的「监测会话/摄像头」标识并在 FormData 带 camera_id（跨连续抓拍复用）；或视频按采样帧在 server/pipeline 内逐帧调用 AlertDebouncer.observe；或在 UI 明示告警防抖需 API 指定 camera_id。不能把「每次上传永远独立 scope」当默认唯一行为。",
+      "test": "复现：Flask test client 不带 camera_id 连续 3 次 auto 上传 → /api/alerts count==0、streak 恒 1（现有行为）。修后断言 UI 真实 FormData 带 camera_id、同 camera 第二帧 alert_triggered=true。与 R896-S3-10（非法长 camera_id 被静默换 scope）相邻但不同：本条是默认 UI 无 camera_id。",
+      "confidence": "确认（静态 + 现有测试断言）"
+    },
+    {
+      "id": "PIPE-02",
+      "severity": "P1",
+      "category": "BUG",
+      "status": "新",
+      "title": "CLI main.py analyze 绕过 r884 失败兜底/判官/防抖；模型失败仍显示「未识别到明确风险、待复核 0」",
+      "file": "src/main.py; src/pipeline.py",
+      "line": "main.py:57-76; pipeline.py:211-214,862-1050（906-907,897）",
+      "evidence": "main.py 57-66: pipeline = SafetyAnalysisPipeline(...); report = pipeline.analyze(Path(args.input), args.scenario, out_dir)，没有 wire_analysis；全仓 wire_analysis( 只在 app/server.py:3752 与 tests 中出现。main.py 68-75 只打印 s['total']/s['high_risk']/s['needs_human_review'] 等，不打印 analysis_errors/analysis_failed。_render_markdown: if not effective: lines.extend(['', '未识别到明确风险。注意：这不等于场景安全。']) (906-907)；f'- 需人工优先复核：{s[\"needs_human_review\"]} 条' (897)；全文没有读取 report.analysis_errors。",
+      "trigger": "按 README 文档运行 python src/main.py analyze --input ...（真实模型 429/超时/JSON 失败等）；agents 捕获异常后 findings=[]、trace.error 非空；CLI 直连 pipeline 不经 wire_analysis。",
+      "impact": "r884 的 analysis_failed 伪 finding、判官三态、失败转人审、告警全只在 Flask /api/analyze 接线；CLI 报告主结论仍是 风险条目 0 / 待复核 0 / 「未识别到明确风险」，只在末尾 Agent 执行过程有一句「感知步骤失败，本帧结果不可用」，报错 429 不在报告中；report.summary()['analysis_failed']=True 但 CLI 不打印。r883 P0-1 同类失败-当安全在 CLI 主入口仍存在。",
+      "fix": "把 server 的后处理（wire_analysis、最终 payload 重渲染 MD）抽成共享函数供 main.cmd_analyze 与 Flask 共用；或最低限度在 cmd_analyze 检测 report.analysis_errors 时调用 build_analysis_failed_finding、打印 analysis_failed 并明确写「本次分析未完成」；_render_markdown 增加 report.analysis_errors 醒目标注/analysis_failed 条目。",
+      "test": "fake LLM 抛 429 跑 cmd_analyze 或 pipeline+wire → 断言 stdout 不再只显示 0 条/未识别，断言 MD 出现错误与待复核 1；_render_markdown 在 analysis_errors 非空时不再只输出「未识别到明确风险」。",
+      "confidence": "确认（渲染已跑；CLI 未 wire 为静态 + 全仓 grep）"
+    },
+    {
+      "id": "PIPE-03",
+      "severity": "P1",
+      "category": "BUG",
+      "status": "新·与 audit-llm LLM-01 重叠（应合并去重）",
+      "title": "PipelinePool 复用后 config.dispatch = llm.routing_summary() 是实例累计值，第二次报告串入第一次的 calls/attempts/usage/routing_log",
+      "file": "src/pipeline.py; src/dispatcher_llm_r884.py; src/runtime.py",
+      "line": "pipeline.py:112-114,230,241; dispatcher_llm_r884.py:504-538; runtime.py:168-176（idle_ttl 300 在 108）",
+      "evidence": "pipeline 113 calls_before = int(getattr(self.llm, 'calls', 0)) 与 241 model_calls=... - calls_before 做了 delta；但 230 'dispatch': (self.llm.routing_summary() if hasattr(self.llm, 'routing_summary') else None) 取全量：dispatcher 507 calls = [dict(c) for c in self.routing_logs]、520 calls = len(calls)、533-535 usage 为 _usage_totals 累计。PipelinePool key = (root_key, strategy_key, strategy_digest, _freeze(options)) + (_llm_settings_digest(root),)（runtime 175-176），同一配置复用同一实例。",
+      "trigger": "同一配置连续两次 /api/analyze（默认 global_limit 2、池复用；force_mock 等不变）→ 第二次 report.config.dispatch.routing_log 含第一次的调用记录，calls/attempts_total/total_latency_s/usage 叠加；server 用该值构造响应 routing，并在 _r893_attach_online_cost(payload) 中按 usage 记账，可能重复计费（audit-llm LLM-01 已从 dispatcher 侧复现）。",
+      "impact": "每份报告的「本次调用次数/尝试/降级历史/token 用量」不可信，上次运行混入本次；成本台账可能重复入账；model_calls（正确的本次 delta）与 config.dispatch.calls 自相矛盾。",
+      "fix": "analyze 前记录 len(llm.routing_logs) 与 usage 累计基线，只把本次切片写进 report.config.dispatch / usage / 成本结算（routing_summary 加 since 参数或构造 delta）；或每次报告后 reset（注意锁与并发）。",
+      "test": "脚本化 backend + 真实 PipelinePool 连续 analyze 两次：第二份 config.dispatch.calls == 第二次调用数、routing_log 不含第一次 task；usage.total_tokens 为本次增量；两次 model_calls 与 dispatch.calls 一致。",
+      "confidence": "确认（与 audit-llm LLM-01 同一事实；该报告已复现）"
+    },
+    {
+      "id": "PIPE-04",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "_temporal_fuse 把「2 个不同画面里出现 1 个」当「多数帧持续」加置信度，方向与去重降噪相反",
+      "file": "src/pipeline.py",
+      "line": "770,794-831（794、819-822）",
+      "evidence": "elif unique_seen <= 1 and unique_total >= 3:（794，单帧才降级）；item.persistence = round(unique_seen / unique_total, 3)（770）；elif item.persistence >= 0.5:（819）→ item.confidence = round(min(item.confidence + PERSISTENT_BONUS, 1.0), 3)（821）→ item.uncertainty = _join(item.uncertainty, '该风险在多数帧中持续出现，证据较强')（822）。",
+      "trigger": "视频去重后 unique_total==2（两个不同画面/两帧），某 finding 只在 1 帧出现 → persistence=0.5 命中 >=0.5，跳过瞬态降级（unique_total>=3 不成立）反而 +0.05。",
+      "impact": "1/2 不是「多数」；单帧瞬态风险得到正置信度加成和「证据较强」文字，与整套「去重/单帧瞬态降级」的保守方向相反。复现：两张不同色 32x32 PNG、只有第 1 帧有 flammable_near_heat confirmed/0.8/rule_id='' → frames_seen 1 frames_total 2 persistence 0.5 confidence 0.85；uncertainty「该风险在多数帧中持续出现，证据较强」；arbitration.post_arbitration.source=temporal_fusion:persistent。",
+      "fix": "瞬态条件改为 unique_seen * 2 < unique_total（或 <= 让 1/2 也降级），加成条件改为 unique_seen * 2 > unique_total（严格多数），或加成要求 unique_total >= 3；unique_total==2 单帧不给加成。",
+      "test": "_temporal_fuse 用 2 张内容不同图片、finding 只在第 1 张 → 断言无 temporal_fusion:persistent、无 +0.05；补 2/2、2/3、3/3 边界。",
+      "confidence": "确认（tmp\\audit_pipeline\\r1.py 已复现）"
+    },
+    {
+      "id": "PIPE-05",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "AlertDebouncer 只按 camera 累计、不按 risk_type：跨风险一次性的 auto 候选也能凑成告警；触发记录只存当帧 risk_types",
+      "file": "src/mainpath_wiring_r884.py; src/mainpath_orchestrator_r788.py",
+      "line": "wiring 618-649（619、622、631-632、871-872）; orchestrator 212-216,245-249",
+      "evidence": "wiring 618-619: if decision == AUTO: streak = prev_streak + 1（无 risk_types 比较）；alert_active = bool(decision == AUTO and streak >= required)（622）；record 631-632 'risk_types': risk_types, 而 risk_types 来自 wire_analysis 871-872 的当帧 AUTO findings 集合。orchestrator 同样 state['streak'] += 1（213），risk_types = sorted({c['risk_type'] for c in candidates if c['decision'] == AUTO})（245）。",
+      "trigger": "同一 camera_id（API 监控）第 1 帧 AUTO reagent_management，第 2 帧 AUTO spill_or_obstruction。",
+      "impact": "复现（r2.py）：第 2 帧 streak 2、alert_triggered True；alerts.jsonl 记录 \"risk_types\": [\"spill_or_obstruction\"]，第 1 帧 reagent_management 从告警消失。防抖语义从「连续 N 帧同类告警」变成「连续 N 帧任意 auto」；两个各只出现一次的不同风险被拼成持续证据，复核者看不到第一个风险。",
+      "fix": "按 (camera_id, risk_type) 维护各自 streak，或至少要求当前 AUTO 类型与前帧有交集；触发记录保存 risk_types 并集/逐帧来源(report_id 列表)；wiring 871-872 与 orchestrator 245 同改。",
+      "test": "同 camera 两帧不同类型 → 不得触发；同类型两帧 → 触发且 risk_types 含该类型；三帧 A/B/A 的 record 保留 A、B 历史；orchestrator 同构测试。",
+      "confidence": "确认（r2.py 已复现）"
+    },
+    {
+      "id": "PIPE-06",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "risk_judge_mainpath 对 auto_decision_allowed 不是 fail-closed：spill/packaging_damage 分支无视 False 仍 auto；0/None/'false' 被当允许",
+      "file": "src/risk_judge_mainpath.py",
+      "line": "93,198,241-249,250-262",
+      "evidence": "auto = row.get('auto_decision_allowed', True) is not False（93）；198 同式 requested_auto；spill 分支 247-248 add(risk_type, 'partial', 'auto_candidate', 'r783_visible_spill_or_mercury_partial_without_blockage_requirement')（不看 requested_auto）；packaging 258-259 if _true(f, _DAMAGE) or f.get('empty') is True or specific_text: → add(risk_type, 'partial', 'auto_candidate', ...)。",
+      "trigger": "直接调用 judge_risks 并传 auto_decision_allowed=False（spill_or_obstruction，prediction_status=yes，visible spill；或 packaging_damage 且 _DAMAGE/empty/specific_text 成立）；或上游布尔写成 0/None/''/'false'——x is not False 都算允许。",
+      "impact": "复现（r5.py/r6.py）：spill claim 的 auto_decision_allowed 为 0, None, '', 'false', False 时 judge_risks 全返回 auto_candidate；wiring 的第二次门（auto_gate 严格 bool）把它压回 human_review_required，但 judge_decision 仍 auto_candidate（与 frame_decision 不一致）。纯函数导出契约（docstring：auto_candidate only …）被破坏，直接消费者/离线脚本会错误放行。",
+      "fix": "统一 allowed = row.get('auto_decision_allowed') is True（绝不 is not False）；所有 add(...auto_candidate) 必须 requested_auto and ...；spill/packaging 的「可见证据充分」分支也不能绕过该标志（若需豁免另设显式开关并写理由）。",
+      "test": "对 spill(visible liquid)、packaging_damage(broken) 做 auto_decision_allowed=False/0/None/'false'/'' 表驱动 → 断言 per_type 非 auto_candidate、judge_decision 与 frame_decision 一致；True 时放行。",
+      "confidence": "确认（r5.py/r6.py 已复现）"
+    },
+    {
+      "id": "PIPE-07",
+      "severity": "P2",
+      "category": "DESIGN",
+      "status": "新",
+      "title": "登记表更新后，池复用的 Pipeline 仍用 __init__ 时的 inventory_block 提示词（最长约 5 分钟陈旧）",
+      "file": "src/pipeline.py; src/runtime.py; src/lab_memory.py",
+      "line": "pipeline.py:88,322（对比 133）; runtime.py:168-176,108; lab_memory.py:181-182",
+      "evidence": "pipeline 88 self.inventory_block = self.inventory.prompt_block()（只在构造时读一次）；322 inventory_block=self.inventory_block 传 PerceptionAgent；133 self._inventory_items = self.inventory.items() 每次 analyze 刷新；LabInventory.items() 每次 load() 文件。PipelinePool base_key = (root_key, strategy_key, strategy_digest, _freeze(options)) / key = base_key + (_llm_settings_digest(root),)（runtime 175-176），不含 inventory 文件；idle_ttl 默认 300s。",
+      "trigger": "用户在登记表新增/修改试剂（POST /api/inventory 等），在池实例缓存且 idle_ttl=300s 未过时再分析 → _inventory_items/inventory_hits 是新的，但注入 Perception prompt 的 inventory_block 仍是旧列表/旧危害类别/存放位置。",
+      "impact": "「人工标注一次、以后一直记得」的提示词侧最长约 5 分钟不生效；新登记试剂名/VLM 引导与规则事实矛盾，用户以为登记没用。",
+      "fix": "analyze() 开始处 self.inventory_block = self.inventory.prompt_block()；或把 inventory 文件 mtime/hash 加进 PipelinePool key；compat_rules 同理可考虑。",
+      "test": "构造 pipeline、修改 memory/lab_inventory.json 后再 analyze，截获 PerceptionAgent 的 inventory_block 断言包含新条目；或真实 PipelinePool 两次 analyze 断言第二次 prompt 已更新。",
+      "confidence": "确认（静态）"
+    },
+    {
+      "id": "PIPE-08",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "关闭人审产生的 record_only 线索在重新打开人审后全部回流 /api/events/review-queue",
+      "file": "src/mainpath_wiring_r884.py; src/human_review_loop.py; app/server.py",
+      "line": "wiring 395-400,427-441; human_review_loop 56-59,177-206,208-224; server 3876-3880",
+      "evidence": "关闭人审时 427-435：f2['frame_decision']='record_only'; f2['decision']='record_only'; f2['record_only']=True; f2['needs_human_review']=False; f2['mainpath_human_review']=True，但 finding 的 status 仍为 uncertain。human_review_loop._reasons 180-189 把 finding.status 放进 decision_values，_ABSTAIN_VALUES（56-59）含 'uncertain' → reasons.append('abstain')；list_pending 212-224 只排除 status rejected/resolved 与「confirmed 且已复核」，没排除 record_only。server 只在当前 human_review_enabled=false 时直接返回空。",
+      "trigger": "human_review_enabled=false 时分析一条 status=uncertain 的 finding（record_only），之后改回 true → GET /api/events/review-queue 重新扫库，该历史 record_only 记录作为待复核返回。",
+      "impact": "复现（r4.py）：judge_and_annotate(uncertain, human_review_enabled=False) → frame_decision=record_only、needs_human_review=False；该 finding 的 HumanReviewLoop._reasons → ['abstain','low_confidence'] 非空。用户明确关掉人审「只记录」的历史线索，在重新打开时成批出现，与 preferences_r885.apply_human_review_gate / r884 文档「record_only 不入队」相反。",
+      "fix": "list_pending 显式跳过 finding.get('record_only') is True（_reasons 也不把 record_only 当理由）；或转 record_only 时改 status/去掉可入队理由；_pending_review_count/queue_count 也保持一致。",
+      "test": "临时项目+真 create_app：human_review_enabled=false 注入 uncertain finding → review-queue 空；改回 true 后仍空（record_only 永久不入队）；新分析的人类要求项仍能入队。",
+      "confidence": "确认（_reasons 已复现；list_pending 条件逐行读）"
+    },
+    {
+      "id": "PIPE-09",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "新",
+      "title": "_decision_counts 把 analysis_failed 同时计进 human_review_required，counts 合计大于 findings 数",
+      "file": "src/mainpath_wiring_r884.py",
+      "line": "453-461（关联 851-854）",
+      "evidence": "if f.get('risk_type') == ANALYSIS_FAILED: counts['analysis_failed'] += 1; key = str(f.get('frame_decision') or ''); if key in counts: counts[key] += 1（同一个循环，不 continue/elif）。analysis_failed 伪 finding 的 frame_decision=HUMAN（build 时已设）。",
+      "trigger": "真实模式有 analysis_errors，追加一条 risk_type='analysis_failed' 且 frame_decision=HUMAN 的伪 finding。",
+      "impact": "复现（r2.py）：counts = {'auto_candidate':0,'human_review_required':1,'no_candidate':0,'suppressed':0,'record_only':0,'analysis_failed':1} —— 1 条 finding 被计 2 个 bucket；counts 相加 != findings 总数，任何用 counts 的验收/图表会多 1（目前 UI 未消费，属对外 API/审计数据自相矛盾）。",
+      "fix": "analysis_failed 用 elif 或单独 error_count（不计入互斥 decision bucket）或在计数处 continue；保持各 bucket 互斥。",
+      "test": "sum(_decision_counts([build_analysis_failed_finding(['x'])]).values()) == 1；混入普通 HUMAN 时仍一致。",
+      "confidence": "确认（r2.py 已复现）"
+    },
+    {
+      "id": "PIPE-10",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "r883 仍存在",
+      "title": "_temporal_fuse 按 (risk_type, location, rule_id) 聚合，同帧同类型同位置多实例被并成 1 条（r883 P3-3）",
+      "file": "src/pipeline.py",
+      "line": "749-761（752、757-758）",
+      "evidence": "key = (finding.risk_type, finding.location, getattr(finding, 'rule_id', ''))；buckets.setdefault(key, []).append((frame_index, frame_name, finding))；best = max(items, key=lambda x: x[2].confidence)[2]；item = RiskFinding.from_dict(best.to_dict()) —— 只保留最高置信度那条的 evidence/bbox。",
+      "trigger": "单帧（图片）中同一 risk_type、同 location、同 rule_id 的两条 finding（两处不同位置的洒漏都被归为同 location，或同一规则给两个无标签瓶各一条）；或视频每帧多个实例。不同 evidence/bbox/instance_id 被忽略。",
+      "impact": "多条独立风险证据合并成一条，风险条目数、实例覆盖、审计证据少报；frames_seen/persistence 也按合并后算。",
+      "fix": "同帧内 key 加 instance_id/bbox/evidence 或 rule fact id，只在跨帧按 track/instance 聚合；或把 items 的全部 evidence/bboxes 保留到融合结果。",
+      "test": "同一帧两条 RiskFinding（同 type/location/rule_id，不同 evidence/bbox）→ 断言 _temporal_fuse 返回 2 条；跨帧同实例仍能合并。",
+      "confidence": "确认（静态，旧审计 P3-3 原样）"
+    },
+    {
+      "id": "PIPE-11",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "r883 仍存在",
+      "title": "rule_counts / ppe_zoom_hits / goggles_veto 只在 self 上累加，不重置不落报告（r883 P3-2）",
+      "file": "src/pipeline.py",
+      "line": "400-405,487,508",
+      "evidence": "self.rule_counts = getattr(self, 'rule_counts', {}) ... self.rule_counts[rule] = self.rule_counts.get(rule, 0) + n（402-404）；self.ppe_zoom_hits = getattr(self, 'ppe_zoom_hits', 0) + 1（487）；self.goggles_veto = getattr(self, 'goggles_veto', 0) + 1（508）。无 reset、无读取。",
+      "trigger": "同一 pipeline 实例连续分析多个样本（PipelinePool 正常复用）且命中证据规则/PPE zoom/护目镜否决。",
+      "impact": "跨样本累计的死状态，不进报告不供展示；后续维护者若读取会把上一样本数字当本次。本次未发现它影响结果（r883 P3-2 原样）。",
+      "fix": "删除；或 analyze() 开头清零并写入 report.config。",
+      "test": "同一实例分析两次，若暴露则第二次为本次值。",
+      "confidence": "确认（静态）"
+    },
+    {
+      "id": "PIPE-12",
+      "severity": "P2",
+      "category": "BUG",
+      "status": "r883 仍存在",
+      "title": "_save_report 的 JSON/MD 直接 write_text 非原子（r883 P3-14）",
+      "file": "src/pipeline.py",
+      "line": "862-868",
+      "evidence": "json_path.write_text(json.dumps(report.to_dict(), ensure_ascii=False, indent=2), encoding='utf-8')；md_path.write_text(self._render_markdown(report), encoding='utf-8')。",
+      "trigger": "写 JSON/MD 中进程被杀/磁盘满/并发读取；尤其 CLI 路径（server 之后还会原子重写 JSON 并重渲染 MD，CLI 没有）。",
+      "impact": "留下半截 JSON 或旧 JSON+新 MD；server 启动 sync_reports 会 JSONDecodeError 静默跳过该报告，/api/latest 读半截；CLI 报告直接损失（r883 P3-14 原样）。",
+      "fix": "同目录唯一临时文件 + os.replace（JSON/MD 皆然），失败保留旧版本。",
+      "test": "monkeypatch write 中途抛错，断言旧报告仍在且可解析；并发读取不出现半截。",
+      "confidence": "确认（静态）"
+    }
+  ],
+  "probes": [
+    {
+      "script": "D:\\XHHinfo\\tmp\\audit_pipeline\\r1.py",
+      "finding": "PIPE-04",
+      "result": "frames_seen 1 frames_total 2 persistence 0.5 confidence 0.85; uncertainty '该风险在多数帧中持续出现，证据较强'; arbitration temporal_fusion:persistent"
+    },
+    {
+      "script": "r2.py",
+      "finding": "PIPE-05 / PIPE-09 / PIPE-08",
+      "result": "第 2 帧 streak 2 / alert_triggered True / alerts.jsonl risk_types=['spill_or_obstruction']；counts human_review_required=1 且 analysis_failed=1；record_only needs_human_review=False"
+    },
+    {
+      "script": "r3.py",
+      "finding": "PIPE-02",
+      "result": "_render_markdown: '- 需人工优先复核：0 条' + '未识别到明确风险。注意：这不等于场景安全。'；全文无 429；仅结尾 trace 行"
+    },
+    {
+      "script": "r4.py",
+      "finding": "PIPE-08",
+      "result": "record_only finding 的 HumanReviewLoop._reasons == ['abstain','low_confidence']"
+    },
+    {
+      "script": "r5.py / r6.py",
+      "finding": "PIPE-06",
+      "result": "auto_decision_allowed=0/None/''/'false'/False 的 spill claim 全球 judge_risks decision=auto_candidate；wiring frame_decision=human_review_required 但 judge_decision=auto_candidate"
+    },
+    {
+      "script": "grep camera_id ui/index.html",
+      "finding": "PIPE-01",
+      "result": "0 matches；FormData 字段见 ui/index.html:4506-4515；tests/test_debounce_r895.py:56-78 断言两次默认上传各 streak=1 且 alerts=[]"
+    }
+  ],
+  "suggested_fix_order": [
+    "PIPE-01（默认 UI 告警防抖不可达；先决定产品语义：UI 摄像头/会话 id 或视频逐帧）",
+    "PIPE-02（CLI 绕过 r884 失败兜底：共享 post-process 或 CLI 至少报 analysis_errors）",
+    "PIPE-03（并入 audit-llm LLM-01：routing/usage 只取本次 delta）",
+    "PIPE-06 / PIPE-05 / PIPE-04（判官 auto 标志 fail-closed；防抖按风险类型；1/2 不算多数）",
+    "PIPE-08 / PIPE-07 / PIPE-09（record_only 不入队；登记表提示词每次刷新；counts 互斥）",
+    "PIPE-10/11/12（r883 旧账）"
+  ],
+  "notes": [
+    "PIPE-03 与 audit-llm LLM-01 同一事实；lead 汇总时请去重，避免按 13 条计。",
+    "PIPE-01 与 R896-S3-10 相邻但不同；无需合并为同一条。",
+    "本文件为只读审计；仓库内只新增了 code_audit_r896_pipeline.md 与 .json 两个文件（除此以外探针均在 D:\\XHHinfo\\tmp\\audit_pipeline）。"
+  ]
+}

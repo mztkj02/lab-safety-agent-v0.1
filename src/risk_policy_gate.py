@@ -79,13 +79,29 @@ def _bool_field(c: Mapping[str, Any], name: str) -> bool | None:
     return None  # malformed -> unknown, fail closed downstream
 
 
+def _policy_decision(value: Any) -> str:
+    """Translate a profile decision-policy value into a gate decision.
+
+    The profile validates risk/normal/human_review everywhere a *_policy value
+    is accepted; the gate must honor all three instead of treating "risk" as
+    suppressed. Unknown values fail closed to human review.
+    """
+    if value == "risk":
+        return RISK
+    if value == "normal":
+        return SUPPRESSED
+    return HUMAN
+
+
 # ---------------------------------------------------------------------------
 # per-type evaluators: (policy, candidate, rule_params, policy_hash, audit) -> dict
 # ---------------------------------------------------------------------------
 def _eval_ppe(policy, c, p, ph, audit):
     rt = "ppe_missing"
-    if c.get("case_006") is True and p.get("case_006") == "normal":
-        return _result(rt, SUPPRESSED, ["case_006_user_exception_normal"], {"case_006": True, "present_ppe": c.get("present_ppe")}, ph, audit=audit)
+    if c.get("case_006") is True:
+        pol = p.get("case_006", "normal")
+        return _result(rt, _policy_decision(pol), [f"case_006_user_exception_{pol}"],
+                       {"case_006": True, "present_ppe": c.get("present_ppe")}, ph, audit=audit)
     scene = c.get("scene_mode") or c.get("applies")
     if scene in set(p.get("exemptions", [])):
         return _result(rt, SUPPRESSED, [f"exempt_scene:{scene}"], {"scene_mode": scene, "exemptions": list(p.get("exemptions", []))}, ph, audit=audit)
@@ -127,10 +143,12 @@ def _eval_reagent(policy, c, p, ph, audit):
     # Distant / unclear cabinet label -> human review (policy value normally human_review)
     if visibility in {"distant", "far", "cabinet_unclear", "inside_cabinet_unclear", "unclear", "unknown"}:
         pol = p.get("distant_or_cabinet_unclear_label_policy", "human_review")
-        return _result(rt, HUMAN if pol == "human_review" else SUPPRESSED, [f"label_not_close_or_unclear:{visibility}"], ev, ph, audit=audit)
+        return _result(rt, _policy_decision(pol), [f"label_not_close_or_unclear:{visibility}"], ev, ph, audit=audit)
     # Clearly visible unlabeled bottle inside a cabinet counts per user 2A.
     if in_cabinet is True and label_state in defects:
-        return _result(rt, RISK, ["clearly_visible_unlabeled_or_defective_label_in_cabinet"], ev, ph, audit=audit)
+        if p.get("clearly_visible_unlabeled_bottle_in_cabinet", True) is True:
+            return _result(rt, RISK, ["clearly_visible_unlabeled_or_defective_label_in_cabinet"], ev, ph, audit=audit)
+        return _result(rt, HUMAN, ["cabinet_bottle_excluded_by_policy"], ev, ph, audit=audit)
     if visibility in {"close", "clearly_visible", "near", "visible"} and label_state in defects:
         return _result(rt, RISK, [f"close_visible_label_defect:{label_state}"], ev, ph, audit=audit)
     if label_state in {"intact", "readable", "valid"}:
@@ -144,12 +162,19 @@ def _active_heat(c, p):
     """Return (active, reason, used) for user 3B (residual heat within window counts)."""
     window = float(p.get("residual_heat_active_window_s", 15))
     win_txt = str(int(window)) if window.is_integer() else f"{window:g}"
+    active_option = p.get("active_option", "B")
     heat_active = _bool_field(c, "heat_active")
     residual = _bool_field(c, "residual_heat")
     age = c.get("last_heat_off_age_s")
-    used = {"heat_active": heat_active, "residual_heat": residual, "last_heat_off_age_s": age, "residual_heat_active_window_s": window}
+    used = {"heat_active": heat_active, "residual_heat": residual, "last_heat_off_age_s": age,
+            "residual_heat_active_window_s": window, "active_option": active_option}
     if heat_active is True:
         return True, "heat_active_true", used
+    if active_option == "A":
+        # Option A: only a currently active source counts; residual heat is not active.
+        if heat_active is False:
+            return False, "no_active_heat_option_A", used
+        return None, "heat_activity_unknown_option_A", used
     if residual is True:
         if isinstance(age, (int, float)) and not isinstance(age, bool):
             if age <= window:
@@ -164,30 +189,43 @@ def _active_heat(c, p):
 def _eval_flammable(policy, c, p, ph, audit):
     rt = "flammable_near_heat"
     active, why, used = _active_heat(c, p)
-    if active is None:
+    require_active = p.get("require_active_heat_source", True) is not False
+    used = {**used, "require_active_heat_source": require_active}
+    if active is None and require_active:
         return _result(rt, HUMAN, [why], used, ph, audit=audit)
-    if active is False:
+    if active is False and require_active:
         return _result(rt, SUPPRESSED, [why], used, ph, audit=audit)
-    if p.get("require_active_heat_source", True) is False:
-        pass  # config override: active heat not required
     # distinct identifiable flammable
     flam = _bool_field(c, "distinct_flammable")
-    if flam is None:
-        return _result(rt, HUMAN, [why, "flammable_identity_unknown"], used, ph, audit=audit)
-    if flam is False or c.get("unknown_liquid") is True:
-        return _result(rt, SUPPRESSED, [why, "no_distinct_identifiable_flammable"], used, ph, audit=audit)
+    unknown_liquid = _bool_field(c, "unknown_liquid") is True
+    require_flammable = p.get("require_distinct_identifiable_flammable", True) is not False
+    unknown_liquid_counts = p.get("unknown_liquid_counts_as_flammable", False) is True
+    heat_only_counts = p.get("heat_source_only_counts", False) is True
+    used = {**used, "distinct_flammable": flam, "unknown_liquid": unknown_liquid}
+    if require_flammable:
+        if unknown_liquid and not unknown_liquid_counts:
+            if flam is None:
+                return _result(rt, HUMAN, [why, "flammable_identity_unknown"], used, ph, audit=audit)
+            return _result(rt, SUPPRESSED, [why, "no_distinct_identifiable_flammable"], used, ph, audit=audit)
+        if flam is False and not (unknown_liquid and unknown_liquid_counts) and not heat_only_counts:
+            return _result(rt, SUPPRESSED, [why, "no_distinct_identifiable_flammable"], used, ph, audit=audit)
+        if flam is None and not (unknown_liquid and unknown_liquid_counts):
+            return _result(rt, HUMAN, [why, "flammable_identity_unknown"], used, ph, audit=audit)
     # proximity / same bench / barrier
     same_bench = _bool_field(c, "same_bench")
     dist = c.get("distance_cm")
     barrier = _bool_field(c, "no_barrier")
-    used2 = {**used, "distinct_flammable": flam, "same_bench": same_bench, "distance_cm": dist, "no_barrier": barrier}
-    if same_bench is False:
+    require_same_bench = p.get("require_same_bench", True) is not False
+    require_no_barrier = p.get("require_no_barrier", True) is not False
+    used2 = {**used, "same_bench": same_bench, "distance_cm": dist, "no_barrier": barrier,
+             "require_same_bench": require_same_bench, "require_no_barrier": require_no_barrier}
+    if require_same_bench and same_bench is False:
         return _result(rt, SUPPRESSED, [why, "not_same_bench"], used2, ph, audit=audit)
     if isinstance(dist, (int, float)) and not isinstance(dist, bool) and dist > float(p.get("same_bench_max_distance_cm", 50.0)):
         return _result(rt, SUPPRESSED, [why, "distance_exceeds_same_bench_threshold"], used2, ph, audit=audit)
-    if barrier is False:
+    if require_no_barrier and barrier is False:
         return _result(rt, SUPPRESSED, [why, "effective_barrier_present"], used2, ph, audit=audit)
-    if same_bench is None or barrier is None:
+    if (require_same_bench and same_bench is None) or (require_no_barrier and barrier is None):
         return _result(rt, HUMAN, [why, "same_bench_or_barrier_unknown"], used2, ph, audit=audit)
     return _result(rt, RISK, [why, "active_heat_and_distinct_flammable_same_bench_no_barrier"], used2, ph, audit=audit)
 
@@ -202,7 +240,7 @@ def _eval_food(policy, c, p, ph, audit):
         return _result(rt, RISK, ["food_in_reagent_cabinet_routed"], ev, ph, routed_risk_type=target, audit=audit + [f"route:{rt}->{target}"])
     if c.get("empty_packaging") is True:
         pol = p.get("empty_or_packaging_only_policy", "human_review")
-        return _result(rt, HUMAN if pol == "human_review" else SUPPRESSED, ["empty_or_packaging_only"], ev, ph, audit=audit)
+        return _result(rt, _policy_decision(pol), ["empty_or_packaging_only"], ev, ph, audit=audit)
     if state in set(p.get("qualifying_states", ["opened", "consumed", "exposed"])):
         return _result(rt, RISK, [f"food_or_drink_state:{state}"], ev, ph, audit=audit)
     if state in {"unopened", "sealed", "closed", "intact"}:
@@ -216,10 +254,27 @@ def _eval_spill(policy, c, p, ph, audit):
     block = _bool_field(c, "blocks_aisle_or_exit")
     old = _bool_field(c, "old_stain")
     residue = _bool_field(c, "bio_cabinet_brown_residue")
-    ev = {"visible_liquid_or_leak": liquid, "blocks_aisle_or_exit": block, "old_stain": old, "bio_cabinet_brown_residue": residue}
+    texture = _bool_field(c, "reflection_shadow_texture")
+    tray = _bool_field(c, "liquid_contained_in_tray")
+    ev = {"visible_liquid_or_leak": liquid, "blocks_aisle_or_exit": block, "old_stain": old,
+          "bio_cabinet_brown_residue": residue, "reflection_shadow_texture": texture,
+          "liquid_contained_in_tray": tray}
+    if texture is True and p.get("reflection_shadow_texture_counts", False) is not True:
+        return _result(rt, SUPPRESSED, ["reflection_shadow_texture_excluded"], ev, ph, audit=audit)
+    if tray is True and p.get("liquid_contained_in_tray_counts", False) is not True:
+        return _result(rt, SUPPRESSED, ["liquid_contained_in_tray_excluded"], ev, ph, audit=audit)
+    if texture is True or tray is True:
+        liquid = True  # policy explicitly counts this as visible liquid
+    if p.get("visible_liquid_or_leak_counts", True) is False:
+        liquid = False
+    if p.get("blocks_aisle_or_exit_counts", True) is False:
+        block = False
     if old is True or residue is True:
-        pol = p.get("old_stain_policy", "human_review")
-        return _result(rt, HUMAN if pol == "human_review" else SUPPRESSED, ["old_stain_or_bio_cabinet_residue_not_auto_risk"], ev, ph, audit=audit)
+        if old is True:
+            pol = p.get("old_stain_policy", "human_review")
+        else:
+            pol = p.get("bio_cabinet_brown_residue_policy", "human_review")
+        return _result(rt, _policy_decision(pol), ["old_stain_or_bio_cabinet_residue_policy"], ev, ph, audit=audit)
     if liquid is True and block is True:
         return _result(rt, RISK, ["visible_liquid_or_leak_and_aisle_or_exit_blocked"], ev, ph, audit=audit)
     if liquid is True and block is False:
@@ -242,11 +297,29 @@ def _eval_packaging(policy, c, p, ph, audit):
     if puffy is True:
         target = p.get("puffy_bag_risk_type", "container_bulging")
         return _result(rt, RISK, ["puffy_bag_routed_to_container_bulging"], ev, ph, routed_risk_type=target, audit=audit + [f"route:{rt}->{target}"])
-    if rupture is True and (breach is True or exposed is True):
+    rupture_required = p.get("rupture_required", True) is not False
+    barrier_required = p.get("barrier_breach_or_content_exposed_required", True) is not False
+    rupture_ok = rupture is True or not rupture_required
+    barrier_ok = breach is True or exposed is True or not barrier_required
+    positive = rupture is True or breach is True or exposed is True
+    if positive and rupture_ok and barrier_ok:
         return _result(rt, RISK, ["packaging_rupture_plus_barrier_breach_or_content_exposed"], ev, ph, audit=audit)
-    if rupture is False or any(c.get(k) is True for k in ("crease", "stale", "label_damage_only", "exterior_box_only")):
+    minor_fields = (
+        ("crease", "crease_counts"), ("stale", "stale_counts"),
+        ("label_damage_only", "label_damage_only_counts"),
+        ("exterior_box_only", "exterior_box_only_counts"),
+    )
+    excluded = [key for key, param in minor_fields
+                if c.get(key) is True and p.get(param, False) is not True]
+    if excluded:
         return _result(rt, SUPPRESSED, ["packaging_exclusion_or_no_rupture"], ev, ph, audit=audit)
-    if rupture is True and breach in (False, None) and exposed in (False, None) and breach is False and exposed is False:
+    counted = [key for key, param in minor_fields
+               if c.get(key) is True and p.get(param, False) is True]
+    if counted:
+        return _result(rt, RISK, [f"packaging_{counted[0]}_counts_by_policy"], ev, ph, audit=audit)
+    if rupture_required and rupture is False:
+        return _result(rt, SUPPRESSED, ["packaging_exclusion_or_no_rupture"], ev, ph, audit=audit)
+    if rupture is True and barrier_required and breach is False and exposed is False:
         return _result(rt, SUPPRESSED, ["rupture_without_barrier_breach_or_content_exposed"], ev, ph, audit=audit)
     return _result(rt, HUMAN, ["packaging_evidence_incomplete"], ev, ph, audit=audit)
 
@@ -259,9 +332,37 @@ def _eval_bulging(policy, c, p, ph, audit):
     wrinkle = _bool_field(c, "natural_wrinkle")
     occluded = _bool_field(c, "occluded")
     ev = {"obvious_bulge": bulge, "severe_deformation": deform, "slight_dent": dent, "natural_wrinkle": wrinkle, "occluded": occluded}
+    if _bool_field(c, "commons035_frame") is True:
+        pol = p.get("commons035_frame_policy", "human_review")
+        return _result(rt, _policy_decision(pol), [f"commons035_frame_policy:{pol}"], ev, ph, audit=audit)
     if occluded is True:
-        return _result(rt, HUMAN, ["bulging_occluded_or_unclear"], ev, ph, audit=audit)
-    if bulge is True or deform is True:
+        pol = p.get("unclear_or_occluded_policy", "human_review")
+        return _result(rt, _policy_decision(pol), ["bulging_occluded_or_unclear"], ev, ph, audit=audit)
+    scope = p.get("applies_to", "any_container_or_sealed_package")
+    if scope != "any_container_or_sealed_package":
+        kind = c.get("container_kind") or c.get("container_type")
+        if not isinstance(kind, str) or not kind.strip():
+            if c.get("reagent_or_chemical_container") is True or c.get("reagent_container") is True:
+                kind = "reagent_container"
+            elif c.get("sealed_package") is True:
+                kind = "sealed_package"
+        kind_key = str(kind or "").strip().lower().replace(" ", "_")
+        if not kind_key:
+            return _result(rt, HUMAN, ["bulging_container_scope_unknown"], ev, ph, audit=audit)
+        reagent_scopes = {"reagent", "reagent_container", "chemical", "chemical_container",
+                          "reagent_or_chemical_container", "试剂", "试剂容器", "化学容器"}
+        sealed_scopes = {"sealed_package", "sealed_packages", "sealed_package_only",
+                         "密封包装", "密封袋"}
+        if scope == "reagent_or_chemical_containers_only" and kind_key not in reagent_scopes:
+            return _result(rt, SUPPRESSED, [f"bulging_scope_excluded:{kind_key}"], ev, ph, audit=audit)
+        if scope == "sealed_packages_only" and kind_key not in sealed_scopes:
+            return _result(rt, SUPPRESSED, [f"bulging_scope_excluded:{kind_key}"], ev, ph, audit=audit)
+    bulge_counts = p.get("obvious_bulge_counts", True) is not False
+    deform_counts = p.get("severe_deformation_counts", True) is not False
+    dent_counts = p.get("slight_dent_counts", False) is True
+    wrinkle_counts = p.get("natural_wrinkle_counts", False) is True
+    if ((bulge is True and bulge_counts) or (deform is True and deform_counts)
+            or (dent is True and dent_counts) or (wrinkle is True and wrinkle_counts)):
         return _result(rt, RISK, ["obvious_bulge_or_severe_deformation"], ev, ph, audit=audit)
     if dent is True or wrinkle is True:
         return _result(rt, SUPPRESSED, ["slight_dent_or_natural_wrinkle_excluded"], ev, ph, audit=audit)

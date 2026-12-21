@@ -53,6 +53,8 @@ class AlertEscalationManager:
         self.reminder_interval_s = float(reminder_interval_s if reminder_interval_s is not None else first_reminder_s)
         self.now_fn = now_fn or time.time
         self.max_send_attempts = max(1, int(max_send_attempts))
+        # Alerts are kept by alert_id for their whole lifetime; a resolved alert
+        # must stay readable after the same track raises a new one.
         self._alerts: dict[str, dict[str, Any]] = {}
         self._order: list[str] = []
         self._seq = 0
@@ -129,8 +131,12 @@ class AlertEscalationManager:
                 rts = ["aggregate"]
             risk_key = "+".join(sorted(set(rts)))
             key = f"{cam}::{trk}::{risk_key}"
-            existing = self._alerts.get(key)
-            if existing and existing["status"] not in ("resolved",):
+            existing = next(
+                (a for a in self._alerts.values()
+                 if a.get("alert_key") == key and a["status"] != "resolved"),
+                None,
+            )
+            if existing is not None:
                 existing["last_seen_at"] = t
                 existing["seen_count"] = existing.get("seen_count", 0) + 1
                 self._audit_append("dedup_seen", t, {"alert_id": existing["alert_id"], "count": existing["seen_count"]})
@@ -147,7 +153,7 @@ class AlertEscalationManager:
                      "ledger_index": frame_result.get("ledger_index"), "seen_count": 1,
                      "confirmed": False, "confirmed_findings": 0, "auto_confirm": False,
                      "shadow_only": True, "wired_into_default_pipeline": False}
-            self._alerts[key] = alert; self._order.append(key)
+            self._alerts[aid] = alert; self._order.append(aid)
             self._audit_append("alert_created", t, {"alert_id": aid, "key": key, "source_record_hash": alert["source_record_hash"]})
             return {"ok": True, "events": ["created"], "created": True, "alert_id": aid}
         except Exception as exc:
@@ -163,8 +169,8 @@ class AlertEscalationManager:
                 self.clock_error = "clock_regression_fail_closed"
                 return {"ok": False, "error": self.clock_error, "events": []}
             self._last_now = t
-            for key in self._order:
-                a = self._alerts[key]
+            for alert_id in self._order:
+                a = self._alerts[alert_id]
                 if a["status"] in ("acknowledged", "resolved"):
                     continue
                 age = t - a["created_at"]
@@ -199,7 +205,7 @@ class AlertEscalationManager:
             if self._last_now is not None and t < self._last_now:
                 return {"ok": False, "error": "clock_regression_fail_closed"}
             self._last_now = t
-            a = next((x for x in self._alerts.values() if x["alert_id"] == alert_id), None)
+            a = self._alerts.get(alert_id)
             if a is None:
                 return {"ok": False, "error": "unknown_alert_id"}
             if a["status"] == "resolved":
@@ -219,11 +225,12 @@ class AlertEscalationManager:
 
     # ---- views ------------------------------------------------------------
     def get_alert(self, alert_id: str) -> dict[str, Any] | None:
-        return copy.deepcopy(next((x for x in self._alerts.values() if x["alert_id"] == alert_id), None))
+        a = self._alerts.get(alert_id)
+        return copy.deepcopy(a) if a is not None else None
 
     @property
     def alerts(self) -> list[dict[str, Any]]:
-        return [copy.deepcopy(self._alerts[k]) for k in self._order]
+        return [copy.deepcopy(self._alerts[alert_id]) for alert_id in self._order]
 
     @property
     def audit(self) -> list[dict[str, Any]]:

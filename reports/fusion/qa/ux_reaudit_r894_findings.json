@@ -1,0 +1,114 @@
+[
+  {
+    "id": "UX-01",
+    "severity": "P1",
+    "title": "手机顶栏塌陷：面包屑一字一行、花费/模式药丸被裁、页面横向滚动",
+    "evidence": "43_mobile_390_first_reload.png / 44_narrow390_home.png / 45_narrow390_{benchmark,records,settings,stream}.png / 46_narrow360_home.png / 02_home_first_390.png：390 与 360 宽顶栏“景/分/析”竖排、模式药丸截成“模拟模”，底部横向滚动条。ui/index.html:706 在 max-width:640 只隐藏 .crumb，不隐藏 .page-name（901-903）；#costPill nowrap（825）；topbar 898-909 不换行，min-width 未设 0。",
+    "status": "仍存在",
+    "fix_hint": "在 <=640 隐藏 .page-name（或让顶栏换行/收起模式与花费进菜单），药丸缩成“本次 $0 · 累计 $0”，给 topbar/top-actions 子项 min-width:0；验收 390x844 与 360x800 的 6 个 tab scrollWidth<=innerWidth+1，文字不竖排不裁切；ui/index.html:659-712,825,898-909。"
+  },
+  {
+    "id": "UX-02",
+    "severity": "P1",
+    "title": "场景分析首屏被 5 层提醒/引导占满，1440×900 看不到上传区",
+    "evidence": "01_home_first_1440.png / 20_running_1440.png / 29_expert_top_1440.png / 35_after_run_top_scrolled.png：本地权重黄条→startGuide三步→NO-GO→mockBanner→aiVisionGuide占满首屏，上传区到 scroll_560/1000 才出现；46_narrow360_home 800 高也没有文件入口。ui/index.html:917-955（5 块都在 panel-result 工作区之前）；4377-4396 仅 configured 才允许“收起三步”。",
+    "status": "仍存在",
+    "fix_hint": "未配置态保留 1 个主 CTA 并把三步压缩/可折叠；已配置态默认折叠；localWeightsNotice 降为图标或折叠；把值班总览+分析素材提进首屏。验收 1440x900 且 360x800 首屏可见 #dropzone 或“选择文件”，仍保留一句 NO-GO/模拟警示；ui/index.html:917-1010,4377-4396。"
+  },
+  {
+    "id": "UX-03",
+    "severity": "P1",
+    "title": "两套模型/Key 配置入口并存；首屏“用推荐模型”只导向旧单模型表单，调度优先级埋在长黄框",
+    "evidence": "05_settings_top_from_sidebar_1440.png + 03_settings_scroll_620.png：旧“模型设置→API Key”与新“多模型 / API Key 管理（llm_profiles.json）”同页两套 Key 框；04_recommended_landing_1440.png 点推荐后落在旧表单 preset CommandCode/“保存设置”，不是新档案表单；03_settings_scroll_620 黄框才写 settings→profiles→registry 优先级。ui/index.html:1379-1438,1462-1560,3843-3844,4442-4448,1404。",
+    "status": "仍存在",
+    "fix_hint": "只留一条主路径：startUseRecommended 落到 #profileFormWrap 新档案表单并把旧单模型表单折叠为“高级/兼容 llm_config.json”；在多模型区顶部显示“当前生效模型+来源”；长优先级说明压缩+折叠。验收：一键预填 name/base_url/model/protocol 可见；设置页只一个主 Key 位；保存档案后当前生效状态刷新；ui/index.html:1398-1438,1462-1600,3844,4442-4448。"
+  },
+  {
+    "id": "UX-04",
+    "severity": "P1",
+    "title": "从“分析记录”点「打开」后，桌面端回到场景分析页首，看不到已打开的结果",
+    "evidence": "28_record_opened_1440.png 与 01_home_first_1440.png sha256 完全相同（3f2a534c…）；27_records_1440.png 有“打开”按钮。ui/index.html:5362-5367 openAnalysisRecord→openReport→selectTab(tab-result)→focusResult；switchPage 2070-2073 换页 window.scrollTo(0,0)；focusResult 2091-2093 只在 mobile.matches 时滚 #results。",
+    "status": "仍存在",
+    "fix_hint": "成功打开后桌面也滚到 #resultSummary/#results 并聚焦结果标题（不要滚回页首）；或在桌面把结果作为顶部视图。验收：1440x900 点“打开”后 500ms 内视口可见记录标题与“发现风险/待复核”，加浏览器回归 record_open_shows_result_on_desktop；ui/index.html:5362-5367,2070-2073,2091-2093。"
+  },
+  {
+    "id": "UX-05",
+    "severity": "P1",
+    "title": "mock 分析里思考块写“未降级·尝试 0 次”，时间线却写“风险分析 Agent 的模型调用失败，已回退为规则默认等级”；报告又写“模型调用 3 次”",
+    "evidence": "24_trace_thinking_1440.png：“降级/失败 未降级·尝试 0 次·成功调用 0 次”；25_trace_thinking_scroll_1440.png：“模型调用失败，已回退为规则默认等级”；26_report_1440.png：模式 mock、模型调用 3 次|工具调用 2 次。src/agents.py:1524-1526 在 llm_results is None 且 candidates 时无条件写失败；1676-1693 的 use_llm=false 也返回 None。ui/index.html:5437-5441 仅看 analysis_errors。",
+    "status": "仍存在",
+    "fix_hint": "把 _ask_llm 的 None 分成 skipped_not_enabled/failed_exception/invalid_json；mock/策略路径写“演示：未调用真实模型，按规则默认等级”，不要复用“模型调用失败”；报告 mock 调用次数标“模拟调用（未真实）”，并让思考块失败信息纳入 conflicts。验收：mock 分析过程整页不出现“模型调用失败”，尝试 0 次与时间线/报告一致，真实失败不变；src/agents.py:1524-1526,1657-1693；ui/index.html:5437-5441。"
+  },
+  {
+    "id": "UX-06",
+    "severity": "P1",
+    "title": "同一屏「最终判定：需人工复核」与单条 guard「auto_decision_allowed 是 · needs_human_review 否」并排，没有说明哪个是最终、哪个是闸门前",
+    "evidence": "39_trace_risk_1440.png：最终判定 需人工复核 mock_simulated_output_not_confirmable；同屏 guard auto_decision_allowed 是 / needs_human_review 否 / status simulated / coverage covered_weak。ui/index.html:5405-5416 顶部最终判定与 5431 逐 finding 原始字段并排，无闸门前/生效标注。",
+    "status": "仍存在",
+    "fix_hint": "区分“闸门前原始 guard（仅供排查）”与“最终有效决定”：最终为 human_review_required/record_only 时把该 guard 加灰并写“已被闸门覆盖，原始值 是”，或 UI 用 effective 字段覆盖 auto_decision_allowed=false/needs_human_review=true。验收：该 state 不再出现无说明的“auto_decision_allowed 是”；ui/index.html:5405-5436。"
+  },
+  {
+    "id": "UX-07",
+    "severity": "P2",
+    "title": "花费药丸永远是 6 位小数：本次 est. $0.000000 · 累计 est. $0.000000",
+    "evidence": "所有 1440 宽截图顶栏（01_home_first_1440.png / 15_stream_1440.png / 39_trace_risk_1440.png 等）。ui/index.html:4563-4567 对 <0.01 用 toFixed(6)，4860-4867 renderCostPill 直接拼 r892Usd。",
+    "status": "仍存在",
+    "fix_hint": "r892Usd：0→$0；0<n<0.01→<$0.01；其余 ≤4 位小数；验收 $0/$0.00003/$0.0123 显示 $0/<$0.01/$0.0123，390 宽不撑破顶栏；ui/index.html:4563-4567,4860-4867。"
+  },
+  {
+    "id": "UX-08",
+    "severity": "P2",
+    "title": "模型评测已跑完仍写“评测运行中”，只在进度小字里写（完成）",
+    "evidence": "14_benchmark_mock_result.png（及同 hash 14b）：顶部“评测运行中：bbox56 · n=8…（mock 自检）”，进度“已跑 8 / 8…（完成）”。ui/index.html:5004 一次写入“评测运行中”；5014-5028 done 只改 #benchProgressText，不改标题。",
+    "status": "仍存在",
+    "fix_hint": "done 分支重写 #benchProgress 标题为“评测已完成 · 用时 X 秒 · n=8 · 模型 …”并停止 running 动画。验收：done 后页面文本不含“评测运行中”且含“完成”；ui/index.html:5004,5014-5028。"
+  },
+  {
+    "id": "UX-09",
+    "severity": "P2",
+    "title": "新档案表单：名称未随预设自动填；校验红条“请填写名称。”出现在多模型卡顶部，离名称框很远；换预设后红条仍在",
+    "evidence": "06_profile_add_form_1440.png（预设智谱GLM已填 provider/base_url/model，name空）；07_profile_empty_save_msg.png（红条在“多模型 / API Key 管理”下方，“共1个档案”上方）；08_profile_preset_filled.png（换 CommandCode 后 name仍空、红条还在）。ui/index.html:4675 把错误写到 #profilesMsg（1405，在 profileFormWrap 之外）；4664-4670 applyProfilePreset 不填 profileName。",
+    "status": "仍存在",
+    "fix_hint": "预设给默认名称（如“智谱 GLM-4V-Flash”，可改）；名称错误就地放 #profileName 下方（aria-invalid + aria-describedby），输入/换预设清掉；#profilesMsg 留给保存结果。验收：错误在名称框 24px 内、选预设后名称非空且无错误、focus 仍在 #profileName；ui/index.html:4664-4675,1405,1411。"
+  },
+  {
+    "id": "UX-10",
+    "severity": "P2",
+    "title": "旧单模型空 Key 测连报错叫用户“去「模型设置」把 Key 贴进 API Key 框”，而当前页就是模型设置，且页上有第二个 Key 框",
+    "evidence": "09_test_empty_key_error.png：h1=模型设置、侧栏高亮，红条“测试连接失败：还没填密钥…怎么办：去「模型设置」把 Key 贴进 API Key 框，再点「测试连接」”。ui/index.html:1859-1861 的 action 文案；app/server.py:77-79 同文案。",
+    "status": "仍存在",
+    "fix_hint": "改成“在本页 API Key 框粘贴（或在「多模型 / API Key 管理」新增档案）后再点测试连接”，或按 UX-03 合并入口后删旧表单。验收：报错不再出现“去「模型设置」”，定位词是当前页可见字段标签；ui/index.html:1859-1861；app/server.py:77-79。"
+  },
+  {
+    "id": "UX-11",
+    "severity": "P2",
+    "title": "“接入指引”弹窗仍是旧单模型口径：只讲 configs/llm_config.json /「模型设置 → API Key」，未提多模型档案与 llm_profiles.json",
+    "evidence": "11_ai_guide_dialog_1440.png：三步接入、预填 Kimi/CommandCode/Anthropic、底部“去模型设置填写”，只写 configs/llm_config.json 与 SAFETY_LLM_API_KEY；全文无“多模型 / API Key 管理”或 llm_profiles.json。ui/index.html:1559-1600（尤其 1567-1569），960-961 标题“接入带视觉识图能力的大模型”。",
+    "status": "仍存在",
+    "fix_hint": "指引开头区分推荐的多模型档案（configs/llm_profiles.json，可多用途）与旧单模型快捷设置（configs/llm_config.json）；预填按钮走新档案或标注走旧路径；统一文件路径；标题“视觉识图”可改“视觉识别”。验收：弹窗同时出现两个路径且说明关系；ui/index.html:1559-1600,960-961。"
+  },
+  {
+    "id": "UX-12",
+    "severity": "P2",
+    "title": "“本地权重缺失”黄条在每个 tab 顶部重复，包括与本地 YOLO 权重无关的模型评测、分析记录、分析过程、分析报告页",
+    "evidence": "12_benchmark_1440.png / 16_records_empty_1440.png / 17_trace_empty_1440.png / 18_report_empty_1440.png / 15_stream_1440.png / 24_trace_thinking_1440.png / 39_trace_risk_1440.png 顶部都有同一段“本地权重缺失，已跳过本地 YOLO…”。ui/index.html:917 #localWeightsNotice 位于 <main> 共享顶部、#panel-result 之前，不按 page 隐藏。",
+    "status": "仍存在",
+    "fix_hint": "只在 scene/result 页显示完整黄条，其它页隐藏或收成一行小 badge（可点开详情）；不要改后端。验收：评测/记录/过程/报告/监控流页 #localWeightsNotice 高度为 0 或不在视口，场景分析页仍可见；ui/index.html:917。"
+  },
+  {
+    "id": "UX-13",
+    "severity": "P2",
+    "title": "“试剂登记表与相容性提醒”里的“中风险（同柜）”与图像风险卡同级牌面显示，但不计入摘要计数（发现风险0/高风险1 与 中风险同屏）",
+    "evidence": "21_result_simple_1440.png：发现风险 0、未识别到明确风险，同屏下“乙醇+丙酮 中风险（同柜）”；30_expert_result_1440.png / 36_result_risk_simple_1440.png：高风险1/待复核1，同屏还出现“中风险（同柜）”。该卡脚有“与本次画面无关”小字但字号小、severity 徽标与图像风险同色同级。",
+    "status": "仍存在",
+    "fix_hint": "登记表卡改标题“登记表核对（与本次画面无关）”，severity 徽标换中性灰/蓝色；与图像 finding 用分隔线/灰底隔开；摘要另显“登记表提醒 1 · 不计入画面风险”，或折叠。验收：摘要数字与风险卡一一对应，只看摘要不会被“中风险”误导；ui/index.html 结果渲染的试剂登记表提醒块（renderReport/twinBox 一带）。"
+  },
+  {
+    "id": "UX-14",
+    "severity": "P2",
+    "title": "“无风险”结果同一屏重复 4 次安全声明：未识别到明确风险 ×2 + 无风险候选（不代表安全）+ 模拟不可用警告",
+    "evidence": "21_result_simple_1440.png：绿框“演示：未识别到明确风险”、正文“这不代表现场安全…”、徽标“无风险候选（不代表安全）”、下方“未识别到明确风险。注意：这不等于场景安全。”、黄条“未配置 API Key…不是真实识别，不能用于现场安全判断”。ui/index.html 的 renderReport 摘要/空态渲染。",
+    "status": "仍存在",
+    "fix_hint": "保留标题旁一枚“无风险候选（不代表安全）”徽标 + 一条脚注（含模拟不可用），删掉其余重复整句；验收：结果区 ≤2 处安全声明、0/0 数字仍清晰；ui/index.html renderReport 无风险摘要/空态。"
+  }
+]

@@ -27,10 +27,12 @@ if str(ROOT) not in sys.path:
 from src.evaluate import (  # noqa: E402
     ABSTAIN_STATUSES,
     POSITIVE_STATUSES,
+    _iter_report_data,
     bootstrap_macro_f1,
     evaluate_run,
     load_labels,
     load_predictions,
+    normalize_sample_id,
 )
 
 RISK_TYPES = [
@@ -60,22 +62,19 @@ def _normalize_sample_id(raw: str) -> str:
     sid = str(raw or "").strip()
     if sid.endswith("_report"):
         sid = sid[: -len("_report")]
-    if sid.startswith("web_"):
-        sid = sid[4:]
-    return sid
+    return normalize_sample_id(sid)
 
 
 def _read_reports(reports_dir: Path) -> Dict[str, Dict[str, Any]]:
-    """读取目录下全部 *_report.json，返回 {normalized_sample_id: report}。"""
+    """读取目录下全部 *_report.json（递归），返回 {normalized_sample_id: report}。
+
+    与 evaluate.load_predictions 同一套读取口径：rglob 递归、优先 report.sample_id、
+    normalize_sample_id 同时剥 web_ 与 YYYYMMDD_HHMMSS_ 前缀；重复 id 直接报错。
+    """
     out: Dict[str, Dict[str, Any]] = {}
     if not reports_dir.exists():
         return out
-    for p in sorted(reports_dir.glob("*_report.json")):
-        try:
-            report = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            continue
-        sid = _normalize_sample_id(p.name.replace("_report.json", ""))
+    for _path, report, sid in _iter_report_data(reports_dir):
         out[sid] = report
     return out
 

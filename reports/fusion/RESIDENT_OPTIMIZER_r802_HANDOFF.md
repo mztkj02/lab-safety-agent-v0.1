@@ -2,6 +2,8 @@
 
 > 用户 2026-12-20 23:14 指示：「后续的优化（提升更高准确率）单独挂一个常驻智能体慢慢跑」。
 > 本文件是该常驻会话每次开工先读的交接。**只做增量优化，不要动主线已冻结的证据/权重/状态。**
+>
+> **读法（r895 校订，2026-12-21 晚）**：本文件按时间追加。`§8`（02:40）是 **r836 前旧时点**，已被 `§10`（08:30，Kimi 授权/默认融合）和 `§12`（15:55，GT v2）取代；保留的旧数字只作历史记录。对外数字以 `reports/fusion/HANDOFF_r901.md` 的「权威数字」为准：GT v2 **.3984**（in-sample 诊断、非验收）、旧 GT .4674 仅旧尺、+3px GT v2 **.3032** 不应启用、oracle 6 方法 **66.08%**、风险 2/31=6.45%（Wilson 上限 20.7%，非验收）、吞吐 w24 1.000 / 含尾 .817 / p95 14.86s、整体 **62% / NO-GO**。
 
 ## 0. 工作目录
 `D:\XHHinfo\projects\lab-safety-agent-v0.1`（所有命令先 `cd` 到这里；Python 用 `.venv\Scripts\python.exe`；YOLO venv 在 `D:\XHHinfo\venvs\lab-yolo\Scripts\python.exe`）
@@ -80,10 +82,10 @@ print(r['choices'][0]['message']['content'])
 - 被429打断、**尚未产出**：`risk_miss_analysis_r801`（12漏+18误报归因）、`fresh-testset-scout-r801`（`data/real_ehs_fresh_test_r801/_scout/` 有 exclusion_index/screening/staging 的中间 JSON，但还没有 images/manifest）→ 常驻可从这两件事接手。
 
 
-## 8. 02:40 大更新（当前权威状态，先读这一节！）
-### bbox / 融合（无Kimi、无自训）
+## 8. 02:40 大更新（**r836 前旧时点，仅历史记录**；已被 §10 的 Kimi 授权与 §12 的 GT v2 结果取代；对外权威数字见 `HANDOFF_r901.md`）
+### bbox / 融合（无Kimi、无自训 —— 旧时点；Kimi 已由 §10 授权并进入默认融合）
 - pilot15（用户确认GT，探索性）：VLM三路融合 .6923；+YOLO .7229/.7247；**config默认 .7918 / 搜索上界 .7951**（in-sample调参、阈值极敏感；bootstrap CI宽；对外只标探索性）。
-- 单源：DeepSeek v3 .648｜Kimi .6497（**不进默认融合**）｜COCO YOLO ens .5665｜YOLO-World .534｜GDINO-tiny .5334｜OWLv2 .4761。
+- 单源：DeepSeek v3 .648｜Kimi .6497（**当时旧时点；r836 后已授权并进默认融合，见 §10**）｜COCO YOLO ens .5665｜YOLO-World .534｜GDINO-tiny .5334｜OWLv2 .4761。
 - **自训全排除**：YOLO11n .2199；CTG2.0微调 ep15 .2517（960 .3078）；GLM-4V-flash 56 bbox **0.0**（只可用于语义审计）；Kimi 56 bbox 429 失败（部分落盘不完整）。
 - **56张独立确认（r786 AI GT，未用户确认）**：v3 .3366 → +YOLO .3673 → 最佳4源 .4169（56上调参）。
 - **GT审计（GLM4V+MiniMax+高分复核）**：r786 不能整体当参考GT；**major 4张：commons_293/commons_245/commons_095/risk_164** 建议剔除；minor 3；ok1；14张0框与heat未审。剔除这4张后（52图/284框，事后诊断）：v3 .4794、最佳融合 **.6076**。56张3源oracle覆盖仅67.65%→80覆盖上不可达。
@@ -98,7 +100,7 @@ print(r['choices'][0]['message']['content'])
 ### 吞吐
 - DS V4.1 latest（reasoning_effort=off, max_tokens300, 1024px）：1/2/4/8并发 0.448/0.985/1.545/2.042 FPS；8 workers 1FPS paced 稳态1.0FPS、e2e p95 2.71s；$0.159/h、~$146/mo；`throughput_latest_r817.md`。
 ### 预算/模型规则
-- CommandCode：MOAT已充$20（02:20剩~$19.1）、月余$55.7、5h窗口名义满但credits可用；**只用 deepseek/deepseek-v4.1-flash(latest)**；不用fast/ultrafast。Kimi Code 5h额度已满（429，等重置）；GLM(智谱)/MiniMax 仅评估；Kimi可用但别在融合里用；自训不进融合。
+- CommandCode：MOAT已充$20（02:20剩~$19.1）、月余$55.7、5h窗口名义满但credits可用；**只用 deepseek/deepseek-v4.1-flash(latest)**；不用fast/ultrafast。Kimi Code 5h额度已满（429，等重置）；GLM(智谱)/MiniMax 仅评估；Kimi可用但别在融合里用（**旧时点，已被 §10 的 Kimi 授权并纳入默认融合取代**）；自训不进融合。
 - 常驻：每轮只做1件，读本文件；产出 `reports/fusion/resident_optimizer/<area>/`；不commit；不改主线。
 
 - **02:58 风险 v3.2 结果**：v3.2 单独未胜过 v3.1（漏4/31=12.9% 同、FP 12/40 变差、hit→miss1=risk_044、heat 3/3）。**最佳单套仍是 v3.1（12.9%，FP9）**；**v3.1∪v3.2 双prompt并集 = 漏3/31=9.68%（<10%），FP13/40，gap0**（r785回溯，非独立验收）→ `risk_recall/v312_union_score_r785.json/.md`、`v312_union_predictions_r785.csv`。下一步可做 union 的 E2E replay + 独立集验证。
@@ -110,18 +112,24 @@ print(r['choices'][0]['message']['content'])
 - 已试 junction/ GUI 点击/ web 401 都不行。**需在 DSH 批准该会话，或给常驻会话 danger-full-access**。批准后在原会话里继续即可（它读本文件+最新简报）。
 - 最新成果见 `reports/fusion/MORNING_BRIEFING_r825.md`（v3.2/union/E2E/GT审计/融合/吞吐/网关GUI均已落盘）。
 
-## 10. 08:30 状态更新（先读这节最新）
+## 10. 08:30 状态更新（**08:30 时点历史记录**；Kimi 授权仍有效，数字已被 §12/r895 更新）
 - **Kimi Code 已获用户授权**：可用于识图 + 多路融合（不再剔）。
 - **pilot15 默认配置已含 Kimi**：`deepseek_vlm 1.5 + owlv2 1.0 + vlm_v3 0.6 + kimi_vlm 1.0`，WBF max/CN/iou.46，conf_thr owl.18/v3.45/kimi.45 → **.8451**（TP63/71，preds252）；无Kimi锚点 .7918/.7951 保留。LOO去Kimi .7224(−.1227)。`fusion_kimi_r836.md`。
-- **56张 Kimi票已补齐 56/56（864框）**：`bbox_detect/kimi56_all_r827.json`(54) + `kimi56_last5_r837.json`(5)。Kimi-only 56 **.3157**（TP218）。**56含Kimi搜最佳 .4674**（v3+yoloWBF+owl+kimi，TP255；`fusion/results_kimi56_r837/`，报告 `fusion_kimi_56_r837.md` 待终稿）；无Kimi .4169；52图清洁子集 .6076。pilot15配方直搬56 待报。
-- **风险**：union+zoom **2/31=6.45%**（FP 15/40）；E2E union+zoom auto10/人审34/无候选27，静默2/31=6.45%，触达29/31=93.5%，auto10/10。`flow_integration/e2e_union_zoom_r834.*`。
-- **吞吐**：v3.1真实请求 paced60@1FPS → w8 60/60 strict 中段1.02FPS；w16 59/60 1.05FPS。
+- **56张 Kimi票已补齐 56/56（864框）**：`bbox_detect/kimi56_all_r827.json`(54) + `kimi56_last5_r837.json`(5)。Kimi-only 56 **.3157**（TP218）。**56含Kimi搜最佳 .4674**（旧 GT 439 尺；v3+yoloWBF+owl+kimi，TP255；`fusion/results_kimi56_r837/`，报告 `fusion_kimi_56_r837.md`）。**同一预测 GT v2 852 框重评 .3984（TP 446/852，in-sample 诊断，非验收，见 §12）**；无Kimi .4169（旧 GT）；52图清洁子集 .6076（旧 GT）。pilot15配方直搬56 待报。
+- **风险**：union+zoom **2/31=6.45%**（FP 13/40，r839 复测；Wilson 95% CI 上限 **20.7%**，无独立 gold、非验收）；E2E union+zoom auto10/人审34/无候选27，静默2/31=6.45%，触达29/31=93.5%，auto10/10。`flow_integration/e2e_union_zoom_r834.*`。
+- **吞吐（r833 前旧 mid 窗口径）**：v3.1 真实请求 paced60@1FPS → w8 60/60 strict 中段 1.02FPS；w16 59/60 1.05FPS。**r833 统一重算：w8/w16 in_stream 均 .980；最新主口径 w24 90 帧 in-stream 1.000 / 含尾 .817 / p95 14.86s / max 27.10s；w32 1.041 / .875；r835 3 摄 gated 1.207 VLM 次/s**（`throughput_v31_paced_long_r833.md`）。
 - **fresh60**（`data/real_ehs_fresh_test_r801`，60张，许可干净）：DS bbox 55/60（p2剩5张）；Kimi bbox 60/60（647框）；DS risk v3.1+v3.2 60/60（union 阳性29/60）；Kimi risk 12/60（429）。部分44张跨家族：DS↔Kimi .619/.545。产物 `reports/fusion/fresh60_r835/`。
-- 进行中：tile56 放大检测、SAM精修框、GUI准确率表刷新（新数：.8451/.4674/6.45%）。
+- 进行中：tile56 放大检测、SAM精修框、GUI准确率表刷新（**08:30 时点旧数**：.8451/.4674/6.45%；其中 .4674 是旧 GT，GT v2 为 .3984，r892 已刷新 GUI 表）。
 - 常驻下一轮 **09:55–10:35**；同济积分当前不可用(套餐额度用尽/钱包0)；Kimi 5h额度又满(等重置)；CommandCode ~$19。
 
-## 11. 09:00 定稿（先看这里）
+## 11. 09:00 定稿（**09:00 时点历史记录**；最新见 §12 与 `HANDOFF_r901.md`）
 - 完成度自评 **≈62%**（`reports/fusion/COMPLETION_SCORE_r843.md`）：A独立bbox 30%×30 | B端到端漏报 72%×20 | C 1FPS 70%×10 | D证据/回滚 78%×15 | E全链路 73%×15 | F工程 85%×10。**NO-GO，不claim完成**。
-- 这轮已修/已落：复核闭环3P0（G1自动桥幂等/G2进hash账本+篡改检出/G3 undo级联）→298 passed/3 xfailed；fallback实测（VLM429→本地融合→人审，10/10不丢帧）；用户模型 G1/G2/G4/G6/G7；GUI准确率表23行/4组（含Kimi已授权/.8451/.4674/6.45%）；fresh60 60/60标注（DS↔Kimi互证 .4434/.4339）；tile56 best+tile→.4819(+1.45pt，TP289，增益集中坏GT dense图，不进默认)；SAM精修无收益（纯+2px外扩→.4838，不接）。
+- 这轮已修/已落：复核闭环3P0（G1自动桥幂等/G2进hash账本+篡改检出/G3 undo级联）→298 passed/3 xfailed；fallback实测（VLM429→本地融合→人审，10/10不丢帧）；用户模型 G1/G2/G4/G6/G7；GUI准确率表23行/4组（**09:00 时点旧表**；含 Kimi 已授权/.8451/.4674（旧 GT）/6.45%，r892 已刷新为 GT v2 行）；fresh60 60/60标注（DS↔Kimi互证 .4434/.4339）；tile56 best+tile→.4819(+1.45pt，TP289，增益集中坏GT dense图，不进默认)；SAM精修无收益（纯+2px外扩→.4838，不接）。
 - 仍开：G3(设置保存模型不进融合)/G5(GUI只读)；EA-03/EA-04 xfail；mainline fallback未挂；fresh60无gold；Kimi额度满(risk 12/60)；同济积分不可用。
-- 下一步建议(常驻可接)：①bbox 唯一有信号=**框外扩+2~3px**（.4674→.4838，TP275）→ 在fresh60预注册复验是否泛化；②fresh60 做"DS+Kimi共识GT"再评估/或补人审；③Kimi risk 等额度；④EA-03回滚GUI断链修复；⑤G5/在线开关或改文案。
+- 下一步建议(常驻可接，**r895 校订**)：①**+3px 已作废，不应启用**——GT v2 下 +3px 使最佳融合 .3984→**.3032**（−9.52pp，TP 446→341；旧 GT 的 .4852 是坏 GT 松框红利，`bbox_methods_r871/gt_repair/gt_v2_r871.md` §4）；②fresh60 做"DS+Kimi共识GT"再评估/或补人审；③Kimi risk 等额度；④EA-03回滚GUI断链修复；⑤G5/在线开关或改文案。
+
+## 12. 15:55 今晚 bbox 四法结果（r871）
+- SoM .1934 ✗｜网格 ✗（显式0-1000归一化 .2360 是唯一杠杆）｜本地 qwen3-vl:8b 56/56 已完成（r895）：GT v2 **.0782**（TP115/852，preds368；旧 GT .1486），dense4 .0042，12 张子集 .3032 不可混比｜GT v2 852框 → 最佳 .4674→.3984、oracle 66.08%、dense4 .0596→.2712、+3px红利消失。
+- 结论（r895 校订）：90% 不现实；**对外口径 = GT v2 .3984**（in-sample 诊断，AI 共识 GT、非验收）；旧 GT .4674 仅旧尺；旧 GT +3px .4852 **已作废、不应启用**（GT v2 下 .3032）。详见 `reports/fusion/bbox_methods_r871/SUMMARY_r871.md`。
+- 已 commit 9ad232a（r865–r869，本地，未 push）。
+- 本地 qwen3-vl:8b 已于 r895 跑完（56/56；GT v2 .0782）；等用户新指令。

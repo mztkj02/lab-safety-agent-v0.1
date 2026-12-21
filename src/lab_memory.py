@@ -17,6 +17,9 @@
 """
 
 import json
+import os
+import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
@@ -69,31 +72,118 @@ def _now() -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S")
 
 
+class InventoryDataError(RuntimeError):
+    """登记表文件损坏/不可读。必须让调用方看到错误，不能当空表继续写。"""
+
+
+#: 同一个登记表文件（解析后的绝对路径）共用一把进程内可重入锁。Flask app.run 默认
+#: threaded=True，每个请求都会新建 LabInventory；锁必须挂在模块级而不是实例上。
+_INVENTORY_LOCKS: Dict[str, threading.RLock] = {}
+_INVENTORY_LOCKS_GUARD = threading.Lock()
+
+
+def _inventory_lock(path: Path) -> threading.RLock:
+    try:
+        key = str(Path(path).expanduser().resolve())
+    except OSError:
+        key = str(Path(path).absolute())
+    with _INVENTORY_LOCKS_GUARD:
+        lock = _INVENTORY_LOCKS.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _INVENTORY_LOCKS[key] = lock
+        return lock
+
+
 class LabInventory:
-    """登记表的读写与检索。线程内使用足够，不做并发控制。"""
+    """登记表的读写与检索。
+
+    r896：同一文件的 load→修改→save 必须整段持锁（线程级；Flask 默认多线程）；
+    save 走同目录临时文件 + fsync + os.replace，读者不会看到半截 JSON。
+    文件损坏时 load/upsert/remove 抛 :class:`InventoryDataError` 且**不覆盖原文件**，
+    绝不把损坏当空表再反手用新表盖掉。
+    """
 
     def __init__(self, path: Optional[Path] = None):
         self.path = Path(path or DEFAULT_PATH)
-        if not self.path.exists():
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.save(dict(EMPTY_STORE, updated_at=_now()))
+        with _inventory_lock(self.path):
+            if not self.path.exists():
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                self._save_unlocked(dict(EMPTY_STORE, updated_at=_now()))
 
     # ---------------------------------------------------------------- 读写
     def load(self) -> Dict[str, Any]:
+        with _inventory_lock(self.path):
+            return self._load_unlocked()
+
+    def _load_unlocked(self) -> Dict[str, Any]:
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            data = dict(EMPTY_STORE, updated_at=_now())
+            raw = self.path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            # 初始化后文件被外部删了：按空表读（下一次 upsert 会创建），不算损坏。
+            return dict(EMPTY_STORE, updated_at=_now())
+        except OSError as exc:
+            raise InventoryDataError(
+                f"登记表读取失败（{self.path.name}）：{type(exc).__name__}；"
+                "原文件未改动，请检查权限/占用后重试"
+            ) from exc
+        if not raw.strip():
+            raise InventoryDataError(
+                f"登记表 {self.path.name} 为空或损坏（无法解析为 JSON）；"
+                "原文件未改动，请修复或恢复备份后再保存"
+            )
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise InventoryDataError(
+                f"登记表 {self.path.name} 已损坏：不是合法 JSON（{exc.msg}，第 {exc.lineno} 行）；"
+                "原文件未改动，请修复或恢复备份后再保存"
+            ) from exc
         if not isinstance(data, dict):
-            data = dict(EMPTY_STORE, updated_at=_now())
-        data.setdefault("items", [])
+            raise InventoryDataError(
+                f"登记表 {self.path.name} 内容不是 JSON 对象；"
+                "原文件未改动，请修复或恢复备份后再保存"
+            )
+        if not isinstance(data.get("items"), list):
+            raise InventoryDataError(
+                f"登记表 {self.path.name} 的 items 不是列表（文件损坏）；"
+                "原文件未改动，请修复或恢复备份后再保存"
+            )
         return data
 
     def save(self, data: Dict[str, Any]) -> None:
+        with _inventory_lock(self.path):
+            self._save_unlocked(data)
+
+    def _save_unlocked(self, data: Dict[str, Any]) -> None:
         data["version"] = 1
         data["updated_at"] = _now()
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        payload = json.dumps(data, ensure_ascii=False, indent=2)
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=self.path.name + ".", suffix=".tmp", dir=str(self.path.parent)
+        )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            # Windows 上杀软/索引器可能短暂占用新文件 → os.replace 报 WinError 5/32；
+            # 短重试几次（所有本进程线程已被锁串行化，这里只应对进程外瞬态）。
+            for attempt in range(6):
+                try:
+                    os.replace(tmp_name, self.path)
+                    break
+                except PermissionError:
+                    if attempt >= 5:
+                        raise
+                    time.sleep(0.01 * (attempt + 1))
+        except BaseException:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise
 
     # ---------------------------------------------------------------- 增改
     def upsert(
@@ -121,61 +211,63 @@ class LabInventory:
         if hazard_class not in HAZARD_CLASSES:
             raise ValueError(f"未知危害类别 {hazard_class}，可选：{'、'.join(HAZARD_CLASSES)}")
 
-        data = self.load()
-        alias_list = [a.strip() for a in (aliases or []) if a and a.strip()]
-        item = None
-        for candidate in data["items"]:
-            names = {candidate.get("name", ""), *(candidate.get("aliases") or [])}
-            if name in names or any(a in names for a in alias_list):
-                item = candidate
-                break
+        with _inventory_lock(self.path):
+            data = self.load()
+            alias_list = [a.strip() for a in (aliases or []) if a and a.strip()]
+            item = None
+            for candidate in data["items"]:
+                names = {candidate.get("name", ""), *(candidate.get("aliases") or [])}
+                if name in names or any(a in names for a in alias_list):
+                    item = candidate
+                    break
 
-        if risk_types:
-            risk_list = sorted({str(r).strip() for r in risk_types if str(r).strip()})
-        elif HAZARD_TO_RISK.get(hazard_class):
-            risk_list = [HAZARD_TO_RISK[hazard_class]]
-        else:
-            risk_list = []
+            if risk_types:
+                risk_list = sorted({str(r).strip() for r in risk_types if str(r).strip()})
+            elif HAZARD_TO_RISK.get(hazard_class):
+                risk_list = [HAZARD_TO_RISK[hazard_class]]
+            else:
+                risk_list = []
 
-        merged_aliases = set(alias_list)
-        if item:
-            merged_aliases |= set(item.get("aliases") or [])
-            merged_aliases.add(item.get("name", ""))
-        merged_aliases.discard(name)
+            merged_aliases = set(alias_list)
+            if item:
+                merged_aliases |= set(item.get("aliases") or [])
+                merged_aliases.add(item.get("name", ""))
+            merged_aliases.discard(name)
 
-        payload = {
-            "name": name,
-            "aliases": sorted(a for a in merged_aliases if a),
-            "hazard_class": hazard_class,
-            "state": state,
-            "container": container or (item or {}).get("container", ""),
-            "storage": storage or (item or {}).get("storage", ""),
-            "hazard": hazard or (item or {}).get("hazard", ""),
-            "risk_types": risk_list,
-            "annotated_by": annotated_by or (item or {}).get("annotated_by", ""),
-            "annotated_at": _now(),
-            "notes": notes or (item or {}).get("notes", ""),
-            "times_updated": int((item or {}).get("times_updated", 0)) + 1,
-        }
-        if item is None:
-            payload["item_id"] = f"item_{len(data['items']) + 1:03d}"
-            data["items"].append(payload)
-        else:
-            item.update(payload)
-        self.save(data)
-        return payload
+            payload = {
+                "name": name,
+                "aliases": sorted(a for a in merged_aliases if a),
+                "hazard_class": hazard_class,
+                "state": state,
+                "container": container or (item or {}).get("container", ""),
+                "storage": storage or (item or {}).get("storage", ""),
+                "hazard": hazard or (item or {}).get("hazard", ""),
+                "risk_types": risk_list,
+                "annotated_by": annotated_by or (item or {}).get("annotated_by", ""),
+                "annotated_at": _now(),
+                "notes": notes or (item or {}).get("notes", ""),
+                "times_updated": int((item or {}).get("times_updated", 0)) + 1,
+            }
+            if item is None:
+                payload["item_id"] = f"item_{len(data['items']) + 1:03d}"
+                data["items"].append(payload)
+            else:
+                item.update(payload)
+            self.save(data)
+            return payload
 
     def remove(self, name: str) -> bool:
-        data = self.load()
-        before = len(data["items"])
-        data["items"] = [
-            it for it in data["items"]
-            if name not in {it.get("name", ""), *(it.get("aliases") or [])}
-        ]
-        if len(data["items"]) == before:
-            return False
-        self.save(data)
-        return True
+        with _inventory_lock(self.path):
+            data = self.load()
+            before = len(data["items"])
+            data["items"] = [
+                it for it in data["items"]
+                if name not in {it.get("name", ""), *(it.get("aliases") or [])}
+            ]
+            if len(data["items"]) == before:
+                return False
+            self.save(data)
+            return True
 
     # ---------------------------------------------------------------- 检索
     def items(self) -> List[Dict[str, Any]]:

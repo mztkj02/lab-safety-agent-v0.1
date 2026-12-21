@@ -1,6 +1,31 @@
 # fp-gate STATUS（常驻·误报控制与确认门）
 
-## 最近一轮 r860（2026-12-21 12:25，fresh60b 影子 → 门 v3）
+## 最近一轮 r906（2026-12-21 22:25，交付前卫生检查）
+- 重跑 `audit_fp_gate_r873.py`：**22/22 PASS**；`verify_r880_statusfix_r881.py`：all_pass=True（src/mainpath_orchestrator_r788.py 后来有改动，当前状态重放数字仍一致）。
+- 新增 `handoff_refcheck_r906.py` → `handoff_refcheck_r906.json`：HANDOFF_FP_GATE_r873.md 里引用的 fp_gate/仓内文件 **全部存在**（51 个候选 token，43 个可解析存在，missing=[]；其余为 risk_recall 简写/通配）；audit_all_pass=true。**ok=true**。
+- 本线收尾：无新模型调用、无新精度声明；等独立 risk GT。NO-GO 未变，未改主线、未 commit、未碰活服务。
+
+## 上一轮 r901（2026-12-21 20:28，统计不确定性）
+- 无模型调用：`uncertainty_fp_gate_r901.py` → Wilson 95% CI + Fisher exact。auto 精度 9/12=75% CI [46.8,91.1] → 过门 9/9=100% CI [70.1,100]（区间宽且重叠，不能宣称统计证明提升）；auto FP 3/40=7.5% CI [2.6,19.9] → 0/40 CI [0,8.8]；demote 选择性 FP 3/3 vs TP 0/9 Fisher p=0.0045（同集设计，仅描述）。
+- 人审 P1 17/25=68% CI [48.4,82.8] vs P2 2/7=28.6% CI [8.2,64.1]，Fisher p=0.0906 **不显著** → 仅排序启发式，不能宣称 P1 更准；旧口径 18/40=45% CI [30.7,60.2] 含 partial。
+- 能写的确切事实：r785 上 3 个 auto FP 全移人审、9/9 auto TP 保留，hit19/miss12 不变。HANDOFF §5 已加 CI 说明；NO-GO 未变。
+
+## 上一轮 r896（2026-12-21 18:25，status 契约扫尾）
+- 扫描 reports/ 下 42 个带 `prediction_status` 列的 CSV（35 个为 r785 同 71 张，可与 union statusfilled 对账）：**contract_broken 仅 4 个且全部已知/已解释**——`v312_union_predictions_r785.csv`（设计上未回填、用 statusfilled）、r834 raw、r839 both raw、r839_r839 raw（均已被 r880 `*_statusfixed_r880.csv` 取代，留档勿 replay）。
+- 其余 31 个正常（含 v31/v32/v3/union statusfilled/zoom anytile/3 份 statusfixed/我们的 gated_*）；fresh60 yes4、fresh60b yes2 均保住。**无新的 status 契约崩坏**。
+- 建议：新增派生 CSV 交付前跑 `status_contract_sweep_r896.py` + r788 replay 看 auto/human/none，并断言派生 auto ⊆ 上游 auto（除非显式 demote）。无新精度声明；NO-GO 未变。详见 `REPORT_r896.md`。
+
+## 上一轮 r881（2026-12-21 16:25，r880 statusfix 独立复核 → 关闭）
+- risk_recall r880 已采纳 r840 的 status 契约发现：改了两个 zoom 脚本的 status 赋值 + 新增 `zoom_statusfix_r880.py`，产出 r834/r839/r839-both 三份 `*_statusfixed_r880.csv`；旧 raw 保留作历史，新 replay 用 statusfixed。
+- fp-gate 独立复核 `verify_r880_statusfix_r881.py` → **all_pass=True**：三份均 yes10/partial32/no29；r788 replay 均 **auto10/human32/none29、auto_fp=[]、hits29/miss2、audit ok**；r834 与 r839-both 与我们的 restored CSV **逐行 types+status 完全一致**；raw 仍 auto0/human42（留档未动）。
+- 复跑 `audit_fp_gate_r873.py`：仍 **22/22 PASS**（其余冻结数字未受影响）。HANDOFF §3 已更新为已修复状态；本线除等独立 GT 外无遗留项。NO-GO 未变。
+
+## 上一轮 r873（2026-12-21 14:30，独立复算 + 冻结交接）
+- 写了 `HANDOFF_FP_GATE_r873.md`（一页看完全部 fp-gate 结果）与 `audit_fp_gate_r873.py`：从源 CSV/JSON 独立重算 22 项数字，**22/22 PASS、all_pass=True**（`audit_fp_gate_r873.json`，不调模型）。
+- 复算确认：v2 基线 auto 12（TP9/FP3）→ gate v3 后 auto 9（TP9/FP0）、human 32、none 30，保守 hit19/miss12 不变；v31/v32/v3.0 过门零 demote；r839 原样交付 auto0/human42，回填版 auto10/human32/none29 hit29/miss2；union auto10 TP10/FP0；fresh60 4/25/31，fresh60b 2/38/20 → v3 后 1/39/20。
+- 交接要点：门是 r785 回溯的定向补丁，不是通用门（H1 词表两轮被证脆）；建议只当 shadow 人审优先级；等独立 GT 前不再用 fresh 池调词表。详见 HANDOFF §1–§7。NO-GO 未变。
+
+## 上一轮 r860（2026-12-21 12:25，fresh60b 影子 → 门 v3）
 - risk_recall r857–r859 在新池 fresh60b（r853，60 张，无 gold）冻结输出：yes2/partial38/no20 → r788 replay **auto 2 / human 38 / none 20**；两个 auto 都是 heat：freshb_053、freshb_059。
 - 门 v2 影子：**两个都 H1 demote**。freshb_059 原文「厚布质隔热手套」= 明确独立可燃物，v2 词表漏「手套」→ 误降级；freshb_053 两条 yes 的 check 自写「不够明确 / 证据不足 / 无法确认」→ 降级方向对。
 - 新 `gate_r860.py` v3：H1 锚点+14（手套/隔热手套/布质/围裙/桌布/木板/木质台面等）；新增 H2（per_type_checks 自含 证据不足/不够明确/无法确认 等 → demote）。**r785 零回归**（v2 仍 demote 同 3 个→auto 9 TP9/FP0/human32/none30；v31/v32/v3.0 全 0）；fresh60 4 auto 全 pass；fresh60b → freshb_053 demote（H2）、freshb_059 pass（手套锚点）→ replay auto 1 / human 39 / none 20，audit ok。

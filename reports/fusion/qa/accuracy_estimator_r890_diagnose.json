@@ -1,0 +1,62 @@
+﻿{
+  "sources": {
+    "events_sqlite3": {
+      "path": "reports/events.sqlite3",
+      "exists": true,
+      "used_for_precision": true,
+      "events": 7,
+      "event_reviews": 0,
+      "human_review_actions": 0,
+      "readable": true
+    },
+    "memory_cases_json": {
+      "path": "memory/cases.json",
+      "exists": true,
+      "used_for_precision": false,
+      "reason": "cases 是标注纠错 / 漏报经验，不是对某条自动 finding 的确认/驳回；当前由 auto_dev_loop 生成。",
+      "total": 55,
+      "reviewers": {
+        "auto_dev_loop": 55
+      },
+      "human_like_reviewers": 0
+    },
+    "review_ledger": {
+      "path": "reports/review_ledger",
+      "exists": true,
+      "used_for_precision": false,
+      "reason": "review_ledger 是同一批复核动作的哈希链镜像，计入会与 human_review_actions 重复计数。",
+      "files": {
+        "bindings.json": 149,
+        "human_review_events.jsonl": 0,
+        "human_review_queue.jsonl": 0,
+        "ledger.jsonl": 0,
+        "store_audit.jsonl": 0
+      },
+      "total_bytes": 149
+    }
+  },
+  "review_diagnostics": {
+    "db_exists": true,
+    "db_readable": true,
+    "tables": [
+      "event_reviews",
+      "events",
+      "human_review_actions"
+    ],
+    "events_total": 7,
+    "event_reviews_total": 0,
+    "human_review_actions_total": 0,
+    "human_review_verdicts": 0,
+    "undo_actions": 0,
+    "non_verdict_actions": 0,
+    "unknown_actions": 0,
+    "excluded_simulated": 0,
+    "excluded_auto_reviewer": 0,
+    "source_counts": {
+      "human_review_actions": 0,
+      "event_reviews": 0,
+      "events": 0
+    }
+  },
+  "derived_records": 0
+}

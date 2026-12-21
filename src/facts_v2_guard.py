@@ -146,7 +146,10 @@ def _parse_inventory(raw_obj: Mapping[str, Any], violations: Dict[str, int]) -> 
             bb = _valid_bb(bb_raw)
             if bb is None:
                 violations["invalid_bbox"] += 1
-        evidence_missing = bool((flags or label) and not ev)
+        # Every inventory object needs a visible basis, even when it declares no flags/label:
+        # a candidate_objects binding to a bare object (e.g. category=person with no ev) must
+        # become weak evidence instead of a clean, strong rule_reentry candidate.
+        evidence_missing = not ev
         if evidence_missing:
             violations["evidence_missing"] += 1
         unsupported = _unsupported_properties(

@@ -1,11 +1,11 @@
-# throughput STATUS（最后更新 2026-12-21 13:52 Asia/Shanghai，r834）
+# throughput STATUS（最后更新 2026-12-21 19:58 Asia/Shanghai，r836）
 
-- **本轮（13:45–13:52，r834）**：把 CPU 门控（纯黑跳过 / 近重复合并 / 每 10 s 强制审计）前置到真实 v3.1 协议的 1 FPS paced 90 帧流（16 workers、max_tokens 2600、1024 px、off-peak），并接真 `MainpathOrchestrator`。脚本 `paced_gated_r834.py`，报告 `throughput_v31_gated_r834.md`。
-- **r834 关键数字**：同 90 帧到达，VLM 调用 **90 → 36（−60%，0.405 次/s）**：changed_vlm 30 + audit_vlm 6 + neardup_coalesce 27 + blank_skip 27；**36/36 HTTP 200、stop、严格有效**（最大 completion 1764）。在飞 max 6 / 均 3.56，queue wait 0；门控开销 **均 1.472 ms / p95 2.129 ms**，到达滞后 max 0.6 ms。
-- **延迟没变快**：36 次调用延迟均 **10.09 s**、p50 10.88 / p95 13.55 / max 17.12；changed 帧到达→结果均 **10.50 s** / p95 15.09 / max 17.12；排空尾 13.12 s。送审的都是长输出帧（completion 均 953.6，288–1764）。成本 **$0.000109/到达帧 → $0.398/h @1 FPS offered**（36 次共 $0.009845），较同流 ungated off-peak $0.781/h 约 −49%。
-- **⚠️ 发现缓存/合并被防抖放大**：90 帧 ledger 90、audit_ok、confirmed 0；routes auto 14 / human 37 / abstain 3 / none 36；`alert_triggered_this_frame` **7 次全部发生在 neardup_coalesce 帧**（1 次独立 VLM AUTO 结果被继承成连续 2 帧 → streak=2 触发；alert_manager 去重后 6 个 candidate；ungated 同流仅 1 个）。**上线缓存前须在 orchestrator 让缓存命中帧不计 debounce streak / 标 evidence_independent=false；本轮不改主线，留 evidence-audit/fp-gate/flow 线。** 另：黑帧 skip 在 orchestrator 是 no_candidate，语义应与真 no-risk 区分并计运维告警（可能摄像头断线）。
-- **门控结论边界**：省 60% 调用来自这批拼接式视频 1/3 纯黑转场 + 1/3 近重复（diff 0.1–0.2）——同一 36 帧上定的阈值（in-sample），真实连续画面/病灶缓慢变化是否漏报未验；未 claim 达标。门控买到的是调用量/费用/并发余量，不是低延迟。
-- **仍有效的旧结论**：r833 v3.1 真实协议单帧延迟 6–10 s、p95 12–15 s、max 27 s；1 FPS paced 在飞 5–9 为 Little 定律所限 → 单摄 8–16 workers 足够，24–32 不增吞吐（撤回 r832 的 24–32 建议）；r832 压缩无加速且改判定；`max_tokens=2600` 消除截断（r832/r833/r834 累计 92+150+36 全 stop）。
-- **用量**：r834 36 次 / $0.009845（off-peak）。r831–r834 保留数据 487 次 / ≈$0.138（含 r832 作废预试 ≈$0.143）。key 未泄漏。
-- **下一步**：① 让 orchestrator 修 debounce 缓存计数（跨线建议）并在 gated 下复跑；② 多摄/更高到达率的 paced（门控让 VLM 0.405/s，可按 2–3 摄 offered 1 FPS 测，但需真实不同画面）；③ 更严格门控（运动/变化区域）+ 漏报验证（需金标/risk 线）；④ 黑帧→运维事件语义；⑤ 真实 RTSP/连续变化画面、缩短输出对延迟/召回影响。
-- 产物：本目录 r831–r834 报告/脚本/JSON/JSONL/log；只写本目录，未改 `src/`/`configs/`/主线，未 commit；无阻塞。
+- **本轮（19:45–19:58，r836，零 API）**：读新目标 `GOALS_r879.md` 后，用 r831–r835 真实 paced/批量数据对账 app 新功能（r878 `src/model_benchmark_r878.py`）的「预计 FPS / 预警滞后 p50-p95 / 建议并发」公式。脚本 `check_r878_formulas_r836.py`，报告 `throughput_r878_formula_check_r836.md`。
+- **发现 1（预计 FPS 偏高）**：`processing_fps = workers / 平均延迟` 比实测高 **1.1–4.5×**。1 FPS paced：w8 预测 1.19–1.33 vs 实测 0.98–1.08；w16 预测 2.61–2.85 vs 0.98–1.00；w24 预测 3.15 vs 1.00；w32 预测 4.67 vs 1.04。批量 sweep 也高 ×1.16–1.79（c4/c8/c16/c24/c32），单波 c16 n12 ×2.45。原因：公式假设 worker 全饱和；1 FPS 到达时在飞仅 6–9、其余空转，批量小 n wall≈max latency。**建议：给用户的「约 Y 帧/秒」改用实测 `有效帧数/wall_s`（JSON 已有）；公式值标「理论上限（worker 全忙）」**。
+- **发现 2（alert_lag 非饱和档很准，w8 误报）**：w16/w24/w32 预测 p50/p95 与实测 e2e 差 **≤0.06 s**（r833 w24：7.001/14.212 vs 7.004/14.197；w32：6.774/11.896 vs 6.776/11.898）→ 这两个数可信。w8 时 Erlang-C 给 p95=None(saturated)；实测 e2e p50 6.312/p95 12.206、队列 max 0.543 s、24/24 完成（60 帧轮 5.383/10.001、0.142 s、60/60）→ **UI「会持续排队」徽标在确定性 1s 到达流是保守误报**，建议改「余量低/可能偶发排队」。
+- **发现 3（建议并发/上限）**：`recommend_concurrency(1 FPS, safety 1.5)` 给 12（mean≈9.4 给 16）方向合理（w8 已 ~1.0、w12 未测）；但 `expected_fps_at_workers`（1.58–2.14）同属饱和假设，实测流内都 ~1.0。**batch 实测 c16 1.525 / c24 1.689 / c32 2.705 FPS → 建议把 benchmark 输入上限与 server clamp（现 16）放宽到 24–32**，与 prefWorkers(1–32) 对齐；实时流不需要 >16。
+- **背景（旧数字仍有效）**：r831–r833 v3.1 真实协议单帧 ~3.8–4.0k tokens、延迟 6–10 s、p95 12–15 s、max 27 s；单摄 1 FPS paced in-stream 0.98–1.08（无余量，含尾 0.77–0.93，排空 5.4–21.1 s）；r834 gated 1 摄 VLM 90→36 次（0.405/s，36/36 有效，$0.398/h off-peak，-49%）；r835 gated 3 摄×1 FPS 72 次/1.207 次/s（72/72 有效，在飞 max 13，$0.66/摄·h peak）；max_tokens 2600 消除截断；压缩无加速且改判定。
+- **未修主线问题（跨线建议仍有效）**：缓存/合并帧被 `MainpathOrchestrator` debounce 当新的连续帧 → r834 7 次 trigger 全在 neardup_coalesce 帧、r835 14 次中 13 次在 coalesce（alert candidates 6）；上线缓存前须让缓存命中不计 streak / 标 evidence_independent=false。门控漏报/阈值 in-sample 未验；黑帧 skip 需区分真 no-risk 并计运维告警。
+- **用量**：本轮 0 API；累计保留 r831–r835 559 次 / ≈$0.171（含 r832 作废预试 ≈$0.176）。key 未泄漏。未改 app/src/主线，未 commit；无阻塞。
+- **下一步**：① 跟进主线是否采纳上面 3 条文案/上限建议（可再对账修改后的字段）；② 若 app 接入真实「视频上传→评测」跑分，用真实 API 小样本复核 `measured_fps` 与 recommendation；③ 多摄/真实连续画面 paced、门控漏报金标验证、缩短输出（risk 线）；④ 真实 RTSP + 边到边提交。
+- 产物：本目录 r831–r836 报告/脚本/JSON/JSONL/log；只写本目录。

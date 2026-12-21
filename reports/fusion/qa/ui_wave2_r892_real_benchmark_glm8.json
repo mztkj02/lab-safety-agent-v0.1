@@ -1,0 +1,190 @@
+{
+  "job_id": "48ce0a1f2fd6",
+  "elapsed_s": 6.1,
+  "job": {
+    "cost_recorded": true,
+    "dataset": "bbox56",
+    "done": 8,
+    "error": "",
+    "finished_at": "2026-12-21T19:12:54+08:00",
+    "job_id": "48ce0a1f2fd6",
+    "mock": false,
+    "model": "glm-4v-flash",
+    "n": 8,
+    "result_path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\benchmark_r892\\48ce0a1f2fd6_bbox56.json",
+    "source": "current_settings",
+    "started_at": "2026-12-21T19:12:49+08:00",
+    "status": "done",
+    "total": 8,
+    "updated_at": "2026-12-21T19:12:54+08:00",
+    "workers": 8
+  },
+  "result": {
+    "accuracy": {
+      "ap50": 0.0,
+      "avg_preds_per_image": 1.38,
+      "detected_scales": {
+        "norm_0_1000": 3,
+        "pixel": 5
+      },
+      "failed_requests": 0,
+      "gt": 60,
+      "n_images": 8,
+      "note": "GT 是 AI 预标（r786），非人工确认；诊断用，不是验收",
+      "parse_ok": 8,
+      "parse_rate": 1.0,
+      "precision": 0.0,
+      "preds": 11,
+      "prompt": "r865 PROTOCOL §1 container-only tight（逐字）",
+      "recall": 0.0,
+      "tp": 0
+    },
+    "alert_lag_seconds": {
+      "method": "erlang_c_mmN（1FPS 到达，排队等待用 Erlang-C 近似）",
+      "note": "lag = 单次延迟 + 排队等待",
+      "p50_queue_wait_s": 0.058,
+      "p50_s": 4.047,
+      "p50_saturated": false,
+      "p95_queue_wait_s": 0.207,
+      "p95_s": 4.998,
+      "p95_saturated": false,
+      "saturated": false,
+      "target_fps": 1.0,
+      "workers": 8
+    },
+    "bench": {
+      "is_subset": true,
+      "n_loaded": 8,
+      "n_requested": 8,
+      "n_total_available": 56,
+      "source": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\benchmark56\\benchmark.json",
+      "subset_note": "只用了前 8 张（56 张的子集）；k 越大越准，小样本的 AP50 与延迟统计会波动，推荐用 56 张全测拿稳定的并发建议"
+    },
+    "concurrency": {
+      "avg_latency_s": 3.7,
+      "capped_by_max_workers": false,
+      "expected_fps_at_workers": 1.621622,
+      "min_workers_for_1fps": 4,
+      "note": "平均 3.7s/次 × 1.0FPS × 安全系数 1.5 ≈ 需 5.6 个并发 → 取整到 6",
+      "p50_latency_s": 3.989,
+      "p95_latency_s": 4.791,
+      "recommended_workers": 6,
+      "required_workers": 6,
+      "required_workers_uncapped": 6,
+      "safety": 1.5,
+      "target_fps": 1.0
+    },
+    "cost_estimate": {
+      "cost": {
+        "basis": "in $0.0/Mtok, out $0.0/Mtok（免费模型，钞票成本 0，只占配额）",
+        "currency": "USD",
+        "disclaimer": "估算仅供参考，最终以 provider 实际账单为准；测前请先告知用户会消耗 token/费用",
+        "note": "智谱免费模型，钞票成本 0；仍占 token 配额",
+        "price_known": true,
+        "usd_high": 0.0,
+        "usd_low": 0.0,
+        "usd_mid": 0.0,
+        "usd_per_image_range": [
+          0.0,
+          0.0
+        ]
+      },
+      "model": "glm-4v-flash",
+      "note": "测前告知价：token 是硬成本，钱以账单为准，耗时按 workers 摊",
+      "target_fps": 1.0,
+      "time": {
+        "avg_latency_s_range": [
+          3.7,
+          3.7
+        ],
+        "latency_basis": "实测单次延迟",
+        "sequential_seconds": 30,
+        "wall_human_range": [
+          "4 秒",
+          "4 秒"
+        ],
+        "wall_seconds_range": [
+          4,
+          4
+        ],
+        "workers": 8,
+        "worst_case_human": "6 秒",
+        "worst_case_note": "最坏情况 = 全部按 3.7s/张 × 安全系数 1.5（超时/重试未计）",
+        "worst_case_seconds": 6
+      },
+      "tokens": {
+        "in_per_image": 1000,
+        "in_total": 8000,
+        "n_images": 8,
+        "note": "token 估算按 prompt+图 ≈1000 in、JSON 输出 ≈500–1000 out/张；实际以 provider 账单为准",
+        "out_per_image_range": [
+          500,
+          1000
+        ],
+        "out_total_range": [
+          4000,
+          8000
+        ],
+        "total_range": [
+          12000,
+          16000
+        ]
+      }
+    },
+    "dataset_id": "bbox56",
+    "finished_at": "2026-12-21T19:12:54+08:00",
+    "human_summary": "当前 workers=8：平均每次识别 3.7 秒，摊到每帧约 0.463 秒 ≈ 2.162 FPS；你看到的预警约 4.047 秒前的画面（最差约 4.998 秒前）",
+    "latency": {
+      "all_requests": {
+        "max_s": 5.026,
+        "mean_s": 3.7,
+        "min_s": 2.436,
+        "n": 8,
+        "p50_s": 3.989,
+        "p95_s": 4.791,
+        "total_s": 29.596
+      },
+      "max_s": 5.026,
+      "mean_s": 3.7,
+      "min_s": 2.436,
+      "n": 8,
+      "p50_s": 3.989,
+      "p95_s": 4.791,
+      "total_s": 29.596,
+      "unit": "秒/次（单图单请求）"
+    },
+    "limits": [
+      "GT 是 AI 预标（merged_boxes_r786），非人工确认，也不是验收标准。",
+      "AP50 与 workers 无关；workers 只影响吞吐/排队，测得越接近真实并发越准。",
+      "推荐并发只是建议，用户可自行改（1–16）；改小会排队、改大可能被 provider 限流。",
+      "延迟含网络与 provider 排队；同一模型不同时段会波动。",
+      "token/钱以 provider 实际账单为准。"
+    ],
+    "min_workers_for_1fps": 4,
+    "mock_selfcheck": false,
+    "model": "glm-4v-flash",
+    "n_images": 8,
+    "per_frame_seconds": {
+      "mean": 0.463,
+      "p50": 0.499,
+      "p95": 0.599
+    },
+    "processing_fps_at_workers": 2.162,
+    "recommended_workers": 6,
+    "saved_at": "2026-12-21T19:12:54+08:00",
+    "schema": "model-benchmark-r878-v1",
+    "tokens": {
+      "completion_tokens": 0,
+      "n_images": 8,
+      "n_with_usage": 0,
+      "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准",
+      "per_image_tokens": 0.0,
+      "prompt_tokens": 0,
+      "total_tokens": 0
+    },
+    "wall_human": "5 秒",
+    "wall_s": 5.03,
+    "wall_s_total": 5.04,
+    "workers_used": 8
+  }
+}

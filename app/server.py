@@ -5,7 +5,10 @@
 然后浏览器打开 http://127.0.0.1:8000
 """
 
+import copy
+import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -20,7 +23,7 @@ from urllib.parse import urlparse
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 
 from flask import Flask, jsonify, request, send_file, send_from_directory
 
@@ -33,9 +36,13 @@ from continuous_learning import CorrectionStore  # noqa: E402
 from evaluate import evaluate_run, load_costs, load_labels, load_predictions  # noqa: E402
 from events import EventStore, STATUSES, report_id_for_path  # noqa: E402
 from human_review_loop import HumanReviewLoop  # noqa: E402
-from lab_memory import HAZARD_CLASSES, LabInventory  # noqa: E402
+from lab_memory import HAZARD_CLASSES, InventoryDataError, LabInventory  # noqa: E402
 from llm import (  # noqa: E402
+    anthropic_headers,
+    anthropic_messages_url,
+    build_anthropic_payload,
     describe_backend,
+    is_anthropic_endpoint,
     load_llm_settings,
     public_llm_settings,
     validate_llm_settings,
@@ -56,19 +63,138 @@ from self_evolution import (  # noqa: E402
 import model_gateway  # noqa: E402
 import bbox_fusion  # noqa: E402
 import prompt_templates  # noqa: E402
+import mainpath_wiring_r884 as mainpath_wiring  # noqa: E402
 
 ALLOWED_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
+
+logger = logging.getLogger("labsafety.server")
+
+#: r877：错误码 → 人话（原因 + 怎么办）。
+#: 主表来自 configs/ux_copy_r875.json 的 errors 段（唯一文案源）；下面补 5 条界面/服务端本地码。
+#: 接口返回里 error 字段保持原样（兼容旧测试/旧客户端），另加 error_code / error_hint 给界面直接用。
+_EXTRA_ERROR_HINTS: Dict[str, Dict[str, str]] = {
+    "missing_key": {
+        "label": "还没填密钥",
+        "reason": "这个接口需要 Key，但当前没有可用的 Key。",
+        "action": "去「模型设置」把 Key 贴进 API Key 框，再点「测试连接」。",
+    },
+    "key_change_guard": {
+        "label": "换了接口地址",
+        "reason": "换了接口地址却沿用了旧 Key，程序拒绝把旧 Key 发到新地址。",
+        "action": "在新地址那一栏重新贴一次 Key，再点「测试连接」。",
+    },
+    "bad_request": {
+        "label": "请求内容不对",
+        "reason": "参数或文件不合规，服务端没有受理这次请求。",
+        "action": "换一张 jpg/png 图片重试；持续失败就重启本地服务再看提示。",
+    },
+    "busy": {
+        "label": "分析队列忙",
+        "reason": "同时排队的分析太多，这次没能排上。",
+        "action": "等当前分析跑完再点一次；批量时不要并发提交。",
+    },
+    "internal": {
+        "label": "系统内部出错",
+        "reason": "分析流程里出现了未预期的异常，这次没有产出结果。",
+        "action": "先重试一次；反复失败请把这一条截图发给维护者（详细堆栈只在日志里）。",
+    },
+}
+
+_FALLBACK_ERROR_HINTS: Dict[str, Dict[str, str]] = {
+    "401": {"label": "密钥不被接受", "reason": "接口不认这个密钥：可能是没填、填错、或者被删了。",
+            "action": "去「模型设置」重新贴一次密钥，点「测试连接」确认。"},
+    "403": {"label": "没有权限", "reason": "密钥是对的，但这个账号没有权限用这个模型；也可能是当前网络被拦了。",
+            "action": "先换一个模型名再试；还不行就换服务商，或者换个网络。"},
+    "402": {"label": "额度不足", "reason": "这个账号的余额或额度用完了。",
+            "action": "充值，或者换一个服务商 / 换便宜的模型。"},
+    "404": {"label": "地址或模型名写错了", "reason": "接口地址或模型名写错了，最常见的是地址多了或少了 /v1。",
+            "action": "照服务商文档核对「接口地址」和「模型名」两个框。"},
+    "429": {"label": "请求太快被限流", "reason": "请求太快，被限流了。",
+            "action": "等 1–2 分钟再试；批量跑就把并发调小。"},
+    "timeout": {"label": "超时", "reason": "对方太久没回。大图、网络慢、模型排队都会这样。",
+                "action": "先重试一次；还不行就换更快的模型，或把图片压小一点。"},
+    "network": {"label": "断网", "reason": "本机连不上外网。",
+                "action": "查网络或代理；用本地模型的话，看本地服务起没起。"},
+    "json_parse": {"label": "返回格式不对", "reason": "模型回了话，但不是要求的格式，有时候会夹一句解释文字。",
+                   "action": "重试一次；连续失败就换模型——便宜的小模型更容易这样。"},
+}
+
+
+def _ux_error_hints() -> Dict[str, Dict[str, str]]:
+    """读取 ux_copy 的 errors 段；读不到就用内置兜底（测试/干净包也能工作）。"""
+    hints: Dict[str, Dict[str, str]] = dict(_FALLBACK_ERROR_HINTS)
+    path = PROJECT_ROOT_DEFAULT / "configs" / "ux_copy_r875.json"
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        errors = raw.get("errors") if isinstance(raw, dict) else None
+        if isinstance(errors, dict):
+            for key, entry in errors.items():
+                if isinstance(entry, dict):
+                    hints[str(key)] = {
+                        "label": str(entry.get("label") or ""),
+                        "reason": str(entry.get("reason") or ""),
+                        "action": str(entry.get("action") or ""),
+                    }
+    except (OSError, ValueError, TypeError):
+        pass
+    hints.update(_EXTRA_ERROR_HINTS)
+    return hints
+
+
+_UX_ERROR_HINTS = _ux_error_hints()
+
+
+def llm_error_code(status: Any = None, message: str = "") -> str:
+    """把 HTTP 状态码 / 异常文本归类成 ux_copy 的错误码。"""
+    try:
+        code = int(status) if status is not None else 0
+    except (TypeError, ValueError):
+        code = 0
+    if code in (401, 403, 402, 404, 429):
+        return str(code)
+    if code in (529, 503, 500):
+        return "429" if code == 529 else "internal"
+    text = str(message or "")
+    if "请先填写 API Key" in text:
+        return "missing_key"
+    if "重新输入 API Key" in text:
+        return "key_change_guard"
+    if "API Key" in text:
+        return "missing_key"
+    if "超时" in text or "timed out" in text.lower() or "timeout" in text.lower():
+        return "timeout"
+    if "timeout" in type(message).__name__.lower() or isinstance(message, TimeoutError):
+        return "timeout"
+    if "JSON" in text or "json" in text.lower():
+        return "json_parse"
+    if "Expecting value" in text or "Expecting " in text:
+        return "json_parse"
+    if "Name or service not known" in text or "getaddrinfo" in text or "Connection refused" in text:
+        return "network"
+    if "额度" in text or "余额" in text or "quota" in text.lower():
+        return "402"
+    return "internal"
+
+
+def error_payload(code: str, message: str, detail: str = "", status: str = "") -> Dict[str, Any]:
+    """统一错误响应：error 保持旧文案（兼容），error_code/error_hint 供界面渲染人话。"""
+    hint = dict(_UX_ERROR_HINTS.get(code, _UX_ERROR_HINTS.get("internal", {})))
+    hint["code"] = code
+    if status:
+        hint["status"] = status
+    hint["detail"] = str(detail or message or "")
+    return {"ok": False, "error": message, "error_code": code, "error_hint": hint}
 
 #: 评测标注文件的候选名，按优先级排列。数据集重命名后保留旧名兼容。
 LABEL_FILE_CANDIDATES = ("web_labels_test.csv", "labels_test.csv", "demo_labels_test.csv")
 
 #: GUI「AI 透明」的只读证据快照。数字必须保留原评测口径，不能把探索性结果写成验收。
 AI_OVERVIEW_STATIC: Dict[str, Any] = {
-    "snapshot_at": "2026-12-21T00:42:00+08:00",
+    "snapshot_at": "2026-12-21T18:50:00+08:00",
     "acceptance": {
         "status": "NO-GO",
         "label": "NO-GO · 未独立验收",
-        "summary": "当前结果用于教学、探索和辅助复核，不能宣称准确率达标或验收通过；未识别到风险不代表现场安全。",
+        "summary": "当前结果用于教学、探索和辅助复核，不能宣称准确率达标或验收通过；未识别到风险不代表现场安全。主链完整度 ≈60% 与完成度自评 ≈62% 是两个不同指标，都不是通过率。",
     },
     "sections": [
         {
@@ -77,15 +203,17 @@ AI_OVERVIEW_STATIC: Dict[str, Any] = {
             "items": [
                 {"label": "干净新域 bbox 训练集", "value": "335 图 / 3100 框", "note": "container 2993 + heat_source 107；训练数据，不是独立测试集。"},
                 {"label": "用户确认 bbox pilot15", "value": "15 图 / 94 框", "note": "71 容器 + 23 热源；Kimi 预标后经用户确认，但已用于选择融合权重。"},
-                {"label": "扩大 56 张确认集", "value": "56 图 / 439 容器框", "note": "独立诊断用途；GT 为 Kimi AI 框，尚未经用户确认，不是人工金标。"},
+                {"label": "扩大 56 张确认集", "value": "56 图 · 旧 GT 439 框 → GT v2 852 框", "note": "旧 GT 439（AI 预标）已被 GT v2（AI 重标 852 框）取代，两套不可比；均为 AI 标注、非 gold、非验收。"},
             ],
         },
         {
             "id": "vlm-bbox", "title": "VLM 视觉标框", "badge": "探索性 · 非验收",
-            "source": "reports/fusion/POST_RELEASE_1218NOON.md#L964-L972",
+            "source": "reports/fusion/bbox_methods_r871/gt_repair/gt_v2_r871.md",
             "items": [
-                {"label": "三路融合 · pilot15", "value": "2 类 mAP50 82.44%", "note": "容器 AP50 69.23%，热源 AP50 95.65%；仅 15 图且在同 pilot 选权重，结果偏乐观。"},
-                {"label": "VLM v3 · 56 张独立确认", "value": "容器 AP50 0.3366", "note": "pilot15 的 82.44% 未站住；密集货架、小目标、失焦和遮挡仍会大量漏框。"},
+                {"label": "含 Kimi 融合 · pilot15（当前 config 默认）", "value": "容器 AP50 .8451（TP 63 / 71）", "note": "deepseek_vlm 1.5 + owlv2 1.0 + vlm_v3 0.6 + kimi_vlm 1.0；同一 pilot 上 in-sample 选权重，结果偏乐观、非验收。"},
+                {"label": "56 张 · GT v2 852 框（r871 重评）", "value": "容器 AP50 .3984（TP 446 / 852）", "note": "旧 GT 439 的 .4674 已作废；+3px 旧 .4852 → GT v2 .3032（不应启用）；GT v2 为 AI 重标、非 gold、非验收。"},
+                {"label": "统一 prompt 单模型 · 56 张（r865 / r872）", "value": "Kimi .4044 · Qwen3.8-Omni .3049 · nemotron .2391 · DS-vision .2202 · DS latest .1628（归一化 .2360）· qwen2.5vl:3b .0117", "note": "旧 GT 439 尺、AI 预标 GT；只测 bbox，口径不同不可互比；探索性、非验收。"},
+                {"label": "当前 .env 生效模型 · GLM-4V-Flash", "value": "bbox AP50 0.0000（TP 0 / 439，44 框）", "note": "r878 实测：解析 44.64%（25/56 有有效框）；风险漏报 38.7%、阴性自动 FP 80%（r865）；不能当自动判定引擎。"},
             ],
         },
         {
@@ -99,22 +227,23 @@ AI_OVERVIEW_STATIC: Dict[str, Any] = {
         },
         {
             "id": "vlm-risk", "title": "VLM 风险分析与整链回放", "badge": "探索性 · 仍需人审",
-            "source": "reports/fusion/e2e_replay_dsv2_r799.md",
+            "source": "reports/fusion/vlm_bench_r865/glm4v/REPORT.md",
             "items": [
-                {"label": "保守漏报", "value": "12 / 31 = 38.7%", "note": "DeepSeek v2 在 71 张 holdout 的风险盲评口径，远高于 <10% 目标。"},
-                {"label": "阴性自动误报", "value": "18 / 40 = 45%", "note": "自动误报仍高，不能把模型输出直接当作已确认事件。"},
-                {"label": "端到端路由", "value": "auto / human / none = 12 / 29 / 30", "note": "候选路由不等于风险确认；auto 候选 12 条中 9 条为 gold 阳性。"},
-                {"label": "静默漏报", "value": "9 个 gold 阳性", "note": "no_candidate 中仍有 9 个阳性；没有候选不等于没有风险。"},
+                {"label": "当前 .env 模型 GLM-4V-Flash 风险（r865）", "value": "漏报 38.7%（12 / 31）· 阴性自动 FP 80.0%（32 / 40）", "note": "v3.1 长 prompt；r785 回溯诊断、非独立验收。"},
+                {"label": "union + zoom 切片复核（r785 回溯）", "value": "保守漏报 6.45%（2 / 31）· 阴性自动 FP 15 / 40", "note": "v3.1 ∪ v3.2 + 3×3 切片 any-tile（r833）；r785 已参与设计，回溯诊断、非独立验收；auto10 / 人审34 / 无候选27，静默漏 2/31。"},
+                {"label": "v3.1 单套 / union（r785 回溯）", "value": "12.9%（4 / 31） / 9.68%（3 / 31）", "note": "v3.1 阴性自动 FP 9/40；union FP 13/40；均为回溯，不等于总体漏报率。"},
+                {"label": "gap 类型（零支持）", "value": "food_or_drink / container_bulging → 只允许 abstain / 人审", "note": "自动预测即违规；不能据此宣称召回率，漏报与 FP 是一对权衡。"},
             ],
         },
         {
-            "id": "throughput", "title": "吞吐与延迟（r809 带图 API 探针）", "badge": "离线探针 · 非验收",
-            "source": "reports/fusion/resident_optimizer/throughput/throughput_r809.md",
+            "id": "throughput", "title": "吞吐与延迟（r831–r835 + 视频 r876）", "badge": "离线实测 · 非验收",
+            "source": "reports/fusion/resident_optimizer/throughput/throughput_v31_paced_long_r833.md",
             "items": [
-                {"label": "Kimi k3.1-pro · 8 路带图请求", "value": "0.232 请求/s · 平均延迟 17.78s", "note": "32 次 HTTP 均成功，但仅 28/32 返回完整 JSON；8 路可用 JSON 吞吐 0.203/s。全帧 1 FPS 按线性外推约需 40 路（留 20% 余量约 50 路），是外推不是实测；只建议低比例复核或离线精标。"},
-                {"label": "DeepSeek V4.1 Flash 短风险提示 · 8 路", "value": "2.440 FPS · 平均延迟 2.334s", "note": "1 FPS paced 24 帧抽测：24/24 JSON 成功，含尾完成 0.943 FPS；queue wait p95 0.005s，端到端 p95 3.385s。8 路无积压，但结果仍是秒级延迟。"},
-                {"label": "完整监控链路 ≥1 FPS", "value": "尚未验收", "note": "以上是带图 API 请求吞吐，不含视频到达、检测器、规则、证据账本与 UI。r809 建议每 camera 1 FPS → 本地门控 → 512/768 JPEG → DeepSeek 8 路异步池，接入真实视频后必须重测。"},
-                {"label": "既有 0.33 ms/帧", "value": "不是 FPS", "note": "仅为编排估算（r799 measured_fps=null），不含 VLM / IO，不能用来宣称监控吞吐达标。"},
+                {"label": "VLM v3.1 · 90 帧 / 24 workers（r833）", "value": "in_stream 1.000 FPS · 含尾 0.817 FPS", "note": "p95 14.86s，max 27.10s；in_stream 是 r833 起的统一主口径，含尾是排空后的真实完成速度。"},
+                {"label": "60 帧 · 8 / 16 / 32 workers（r831–r833）", "value": "in_stream 0.980 / 0.980 / 1.041 FPS", "note": "w8/w16 旧 mid5 窗口 1.023/1.046 仅作对照；w16 有 1 次 finish_reason=length 截断并 fail-closed 转人审；w32 含尾 0.875。"},
+                {"label": "3 摄 × 1FPS gated · 16 workers（r835）", "value": "offered 3 FPS · VLM 1.207 次/s · 72 / 72 有效", "note": "多摄并发证据；到达→结果 p95 8.32s；非 SLA、非准确率。"},
+                {"label": "视频上传 1FPS 逐帧（r876 合成视频）", "value": "w8 1.042 · w12 1.247 FPS（24 帧）；60 帧 w12 1.674 FPS", "note": "DS V4.1 Flash；GLM-4V-Flash w8 仅 0.605 FPS；measured_fps 含抽帧；无标注 GT、非准确率、非验收。"},
+                {"label": "完整监控链路 ≥1 FPS", "value": "尚未验收", "note": "以上是带图 API / 视频实测，不含真实摄像头、规则、账本与 UI 全链；0.33 ms/帧 是编排估算（measured_fps=null），不是 FPS。"},
             ],
         },
         {
@@ -128,25 +257,32 @@ AI_OVERVIEW_STATIC: Dict[str, Any] = {
     ],
     "known_issues": [
         "只靠内置 YOLO 会有明显漏检、误报与域差；外接 VLM 也仍会漏报和误报，必须人工复核。",
-        "pilot15 的 82.44% 是探索性结果，56 张确认仅 0.3366，不能宣称稳定达标。",
-        "风险主链的人审队列、证据账本与 GUI 的完整桥接仍有断点；原型通过不等于生产整链通过。",
-        "r809 漏报归因（草案，未重跑）：12 个保守漏报中 10 个为试剂类，7 例把“有标签但小字不可辨”判 no；阴性误报多来自在用器皿、未知液体等过报。",
-        "r809 只测了带图 API 吞吐；接真实视频/检测器/账本的全链 ≥1 FPS、全新独立人工 GT 与多帧时序告警仍待验证。",
+        "pilot15 的 84.51% 是 in-sample 探索性结果；56 张 GT v2 仅 .3984，不能宣称稳定达标；旧 GT .4674 已作废。",
+        "当前 .env 默认 GLM-4V-Flash：bbox AP50 0.0000、风险漏报 38.7% / 阴性自动 FP 80%；不适合作为自动判定引擎。",
+        "风险主链的人审队列、证据账本与 GUI 的完整桥接仍有断点；原型通过不等于生产整链通过。在线主链完整度 ≈60%、完成度自评 ≈62%（两个不同指标，非通过率）。",
+        "r785 风险与 r833/r835 吞吐均为离线 / 回溯，不是独立验收；r878 评测基准 bbox56 仍为旧 GT 439。",
+        "1 FPS 全链（真实视频/多摄 + 规则 + 账本）、全新独立人工 GT 与多帧时序告警仍待验证。",
     ],
     "next_steps": [
-        "在「模型设置」接入带视觉识图能力的大模型（如 Kimi K3.1 Pro、CommandCode DeepSeek V4.1 Flash），测试连接后用带图样例验证，并保留人工复核。",
-        "按 r809 方案接真实视频/检测器/账本做全链路长测：1 FPS 采样 → 本地门控 → 512/768 JPEG → DeepSeek 8 路异步池，加有界队列、短缓存与定期全帧审计；Kimi 仅做低比例复核。",
-        "补充用户确认的独立标注与预注册评测（不在测试集上调参），并对 r809 的试剂小字漏报、器皿/未知液体误报做逐字段校验后重跑。",
+        "接入带视觉识图能力的大模型（如 Kimi K3.1 Pro、CommandCode DeepSeek V4.1 Flash），并先用「模型评测」真跑一小档（8 / 16 张）看 AP50 / 漏报 / 延迟 / 估算花费，再决定用哪个。",
+        "按 r833/r835 的并发建议接真实视频 / 多摄做全链路长测：1 FPS 采样 → 门控 → VLM 池 → 复核。Kimi 已授权纳入默认离线 bbox 融合；实时全帧带图仍慢（mean 88.75s/请求），在线全帧只建议低比例 / 离线精标。",
+        "补充独立未触碰人工 GT 与预注册评测（不在测试集上调参），并对 r785 / fresh60b 的 FP 疑点做人工核查后再改阈值。",
         "补齐人审、证据链、回滚与多帧告警闭环，达到独立验收后再更新 NO-GO。",
     ],
     "key_reports": [
         {"title": "当前优化交接与硬边界", "path": "reports/fusion/RESIDENT_OPTIMIZER_r802_HANDOFF.md"},
+        {"title": "GT v2 重建 852 框 + 全量重评（r871）", "path": "reports/fusion/bbox_methods_r871/gt_repair/gt_v2_r871.md"},
+        {"title": "VLM 单模型横评 · Kimi 统一 prompt（r865）", "path": "reports/fusion/vlm_bench_r865/kimi/REPORT.md"},
+        {"title": "VLM 单模型横评 · DeepSeek（r865）", "path": "reports/fusion/vlm_bench_r865/ds/REPORT.md"},
+        {"title": "CC 视觉专用三模型 · 56 张横评（r872）", "path": "reports/fusion/vlm_bench_r865/cc_vision/TABLE_r872.md"},
+        {"title": "模型评测引擎 56 张基准实测（r878）", "path": "reports/fusion/qa/MODEL_BENCHMARK_r878.md"},
+        {"title": "v3.1 真实请求吞吐与编排 · 90 帧 w24（r833）", "path": "reports/fusion/resident_optimizer/throughput/throughput_v31_paced_long_r833.md"},
+        {"title": "3 摄 × 1FPS 多摄吞吐（r835）", "path": "reports/fusion/resident_optimizer/throughput/throughput_v31_multicam_r835.md"},
+        {"title": "视频上传 1FPS 真分析（r876）", "path": "reports/fusion/qa/VIDEO_ANALYSIS_r876.md"},
+        {"title": "口径 / 一致性审计（r883）", "path": "reports/fusion/qa/AUDIT_CONSISTENCY_r883.md"},
         {"title": "端到端风险回放与证据链", "path": "reports/fusion/e2e_replay_dsv2_r799.md"},
-        {"title": "VLM bbox 与 56 张独立确认", "path": "reports/fusion/POST_RELEASE_1218NOON.md"},
         {"title": "现成 YOLO 融合结果", "path": "reports/fusion/resident_optimizer/yolo_rescue/ensemble_result_r808.md"},
-        {"title": "整链断点审计", "path": "reports/fusion/resident_optimizer/flow_integration/flow_audit_r806.md"},
         {"title": "带图 VLM 吞吐与容量方案（r809）", "path": "reports/fusion/resident_optimizer/throughput/throughput_r809.md"},
-        {"title": "风险漏报/误报归因（r809 草案）", "path": "reports/fusion/resident_optimizer/risk_recall/risk_miss_analysis_r809.md"},
     ],
 }
 
@@ -154,13 +290,16 @@ AI_OVERVIEW_STATIC: Dict[str, Any] = {
 #: 测试集与标注口径不同（pilot15 in-sample / 56 张 AI 预标 GT / r785 回溯 / r831 单时段吞吐），
 #: 不能横向当成验收准确率。r838 刷新：Kimi 已获授权纳入多路融合（2026-12-21）。
 MODEL_ACCURACY_STATIC: Dict[str, Any] = {
-    "snapshot_at": "2026-12-21T08:42:00+08:00",
-    "refresh": "r838",
+    "snapshot_at": "2026-12-21T18:50:00+08:00",
+    "refresh": "r892",
     "title": "识别准确率（参考）",
     "disclaimer": (
         "仅供参考、非验收；测试集/口径不同（pilot15 为 in-sample 探索性结果；"
-        "56 张独立确认为 AI 预标 GT、未经用户确认；r785 为回溯诊断；r831 吞吐为单 key 单时段实测），"
+        "56 张独立确认为 AI 预标 GT、未经用户确认：旧 GT 439 已被 GT v2（852 框，AI 重标、非 gold）取代，"
+        "旧尺与新尺不可比；r785 为回溯诊断；吞吐为单 key 单时段实测，非 SLA），"
         "不能横向比较，也不等于验收准确率；用户自加模型未实测。"
+        "表内 bbox 融合、v3.1/union+zoom、r833/r835 吞吐均为离线评测；当前在线 /api/analyze 用你在「模型设置」"
+        "配置的模型（.env 默认 glm-4v-flash），不代表在线效果；主链完整度 ≈60% 与完成度自评 ≈62% 是不同指标。"
     ),
     "exploratory": True,
     "independent_acceptance": False,
@@ -182,22 +321,27 @@ MODEL_ACCURACY_STATIC: Dict[str, Any] = {
         {
             "id": "bbox",
             "title": "容器标框 · pilot15（15 图 / 94 框）",
-            "note": "同一 pilot 上选权重/方案，in-sample 探索性、结果偏乐观；不是独立测试集，非验收。",
+            "note": "仅供参考；同一 pilot 上选权重/方案，in-sample 探索性、结果偏乐观；不是独立测试集，非验收。",
         },
         {
             "id": "confirmed56",
-            "title": "56 张独立确认（AI 预标 GT，未经用户确认）",
-            "note": "GT 为 Kimi AI 框、不是人工金标；含 Kimi 搜索为同一批 56 图 in-sample 搜参，仅用于诊断，不是验收。",
+            "title": "56 张独立确认（AI 预标 GT：旧 439 尺 → GT v2 852 尺）",
+            "note": "仅供参考；旧 GT 439 已被 GT v2 取代、两套不可比（旧尺 .4674 仅作历史对照）；GT v2 为 AI 重标 852 框、非 gold、非验收；含 Kimi 搜索为同一批 56 图 in-sample 搜参，仅用于诊断，不是验收。",
+        },
+        {
+            "id": "single_model",
+            "title": "统一 prompt 单模型横评 · 56 张（r865/r871/r872；AI 预标 GT，非验收）",
+            "note": "仅供参考；统一 prompt、同一批 56 张（旧 GT 439 尺）；只测 bbox。风险 glm 38.7% / 80% 见 risk 组（r785 回溯、不同 prompt）。",
         },
         {
             "id": "risk",
             "title": "VLM 风险盲评 · r785 holdout（回溯，非独立验收）",
-            "note": "r785 已参与 v3/v3.1/v3.2/并集/zoom 设计，属回溯诊断；保守漏报口径，不等于总体漏报率。",
+            "note": "仅供参考；r785 已参与 v3/v3.1/v3.2/并集/zoom 设计，属回溯诊断；保守漏报口径，不等于总体漏报率。",
         },
         {
             "id": "throughput",
-            "title": "吞吐 · VLM v3.1 真实协议 paced 60 帧 @1FPS（r831；非准确率）",
-            "note": "单 key 单时段实测；测的是 API 请求吞吐 + 真实编排，不是准确率/召回验收，不是 SLA。",
+            "title": "吞吐 · VLM v3.1 真实协议 @1FPS（r831–r835 + 视频 r876；非准确率）",
+            "note": "仅供参考；单 key 单时段实测；r833 起主口径为 in_stream（旧 mid5 窗口 1.023/1.046 仅作对照）；测的是 API 请求吞吐 + 真实编排，不是准确率/召回验收，不是 SLA。",
         },
     ],
     "rows": [
@@ -285,46 +429,46 @@ MODEL_ACCURACY_STATIC: Dict[str, Any] = {
         {
             "id": "vlm-v3-confirmed56", "group": "confirmed56",
             "method": "VLM v3（DeepSeek）",
-            "test_set": "56 张独立确认（AI GT 未经用户确认）",
+            "test_set": "56 张 · 旧 GT 439（已过时；AI GT 未经用户确认）",
             "metric": "容器 AP50",
             "value": "33.66%",
-            "note": "仅供参考；AI GT 非人工金标，pilot15 结论未站住；探索性、非验收。",
+            "note": "旧 GT 439 · 已过时（已被 GT v2 852 框取代，不可与 GT v2 比）；仅供参考；AI GT 非人工金标，pilot15 结论未站住；探索性、非验收。",
             "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
             "id": "vlm-v3-yolo-confirmed56", "group": "confirmed56",
             "method": "VLM v3 + YOLO 融合",
-            "test_set": "56 张独立确认（AI GT 未经用户确认）",
+            "test_set": "56 张 · 旧 GT 439（已过时；AI GT 未经用户确认）",
             "metric": "容器 AP50",
             "value": "36.73%",
-            "note": "仅供参考；AI GT 非人工金标；探索性、非验收。",
+            "note": "旧 GT 439 · 已过时（已被 GT v2 取代）；仅供参考；AI GT 非人工金标；探索性、非验收。",
             "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
             "id": "kimi-only-confirmed56", "group": "confirmed56",
             "method": "Kimi Code 单源（Kimi K3.1 Pro）",
-            "test_set": "56 张独立确认（AI 预标 GT 未经用户确认）",
+            "test_set": "56 张 · 旧 GT 439（已过时；AI 预标 GT 未经用户确认）",
             "metric": "容器 AP50（TP / 439）",
             "value": "31.57%（TP 218 / 439）",
-            "note": "仅供参考；Kimi 已授权纳入融合；Kimi Code 单源 56 张 AI GT（864 框）；AI GT 非人工金标、未经用户确认；探索性、非验收。",
+            "note": "旧 GT 439 · 已过时（GT v2 下 Kimi-only 为 .2732）；仅供参考；Kimi 已授权纳入融合；Kimi Code 单源 56 张 AI GT（864 框）；AI GT 非人工金标、未经用户确认；探索性、非验收。",
             "includes_kimi": True, "kimi_authorized": True, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
             "id": "nokimi-best-confirmed56", "group": "confirmed56",
             "method": "无 Kimi 同预算重搜最佳（r837）",
-            "test_set": "56 张独立确认（AI GT 未经用户确认）",
+            "test_set": "56 张 · 旧 GT 439（已过时；AI GT 未经用户确认）",
             "metric": "容器 AP50（TP / 439）",
             "value": "42.90%（TP 266 / 439）",
-            "note": "仅供参考；r837 同预算无 Kimi 重搜 in-sample 最佳（v3 0.3 + yolo 1.6 + gdino 3.0 + owl 1.0，iou .51 max / 框数归一；3156 框）；r817 旧最佳 41.69%（TP 262 / 3531 框）仍作对照；56 张为 AI GT 未经用户确认；探索性、非验收。",
+            "note": "旧 GT 439 · 已过时（GT v2 下无 Kimi 重搜为 .3654）；仅供参考；r837 同预算无 Kimi 重搜 in-sample 最佳（v3 0.3 + yolo 1.6 + gdino 3.0 + owl 1.0，iou .51 max / 框数归一；3156 框）；r817 旧最佳 41.69%（TP 262 / 3531 框）仍作对照；56 张为 AI GT 未经用户确认；探索性、非验收。",
             "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
             "id": "kimi-fusion-confirmed56", "group": "confirmed56",
             "method": "含 Kimi 多路融合（r837 最新搜索）",
-            "test_set": "56 张独立确认（AI 预标 GT 未经用户确认）",
+            "test_set": "56 张 · 旧 GT 439（已过时；AI 预标 GT 未经用户确认）",
             "metric": "容器 AP50（TP / 439）",
             "value": "46.74%（TP 255 / 439）",
-            "note": "仅供参考；Kimi 已授权；v3 0.45 + yoloWBF 0.4 + owl 0.1 + kimi 1.0，WBF avg / iou .38 / 框数归一，in-sample 搜参（1424 框）；较 r817 无 Kimi 旧最佳 .4169 +5.05pp，较同预算无 Kimi 重搜 .4290 +3.84pp（bootstrap 均差 +4.17pp，95% CI +0.97~+8.26pp，p=0.997）；AI GT 非人工金标、未经用户确认；探索性、非验收。",
+            "note": "旧 GT 439 · 已过时（GT v2 852 框下同配方为 .3984，见 gtv2-best-confirmed56）；仅供参考；Kimi 已授权；v3 0.45 + yoloWBF 0.4 + owl 0.1 + kimi 1.0，WBF avg / iou .38 / 框数归一，in-sample 搜参（1424 框）；较 r817 无 Kimi 旧最佳 .4169 +5.05pp，较同预算无 Kimi 重搜 .4290 +3.84pp（bootstrap 均差 +4.17pp，95% CI +0.97~+8.26pp，p=0.997）；AI GT 非人工金标、未经用户确认；探索性、非验收。",
             "includes_kimi": True, "kimi_authorized": True, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
@@ -334,6 +478,141 @@ MODEL_ACCURACY_STATIC: Dict[str, Any] = {
             "metric": "容器 AP50：v3 / 融合",
             "value": "47.94% / 60.76%",
             "note": "仅供参考；事后剔除 commons_293、commons_245、commons_095、risk_164（52 图 / 284 框）；v3 47.94%（TP157） / 无 Kimi 旧最佳 60.76%（TP229）；非预注册、仅诊断，探索性、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "gtv2-best-confirmed56", "group": "confirmed56",
+            "method": "含 Kimi 多路融合 · GT v2 852 框（r871 重评）",
+            "test_set": "56 张 · GT v2 852 框（AI 重标、非 gold、非验收）",
+            "metric": "容器 AP50（TP / 852）",
+            "value": "0.3984（TP 446 / 852）",
+            "note": "仅供参考；GT v2 为 AI 重标 852 框（r871），非 gold、非验收；同配方旧 GT 439 下 .4674 已作废、两套尺不可比；较 GT v2 无 Kimi 重搜 .3654 高 3.30pp；in-sample 搜参；探索性、非验收。",
+            "includes_kimi": True, "kimi_authorized": True, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "gtv2-v3-confirmed56", "group": "confirmed56",
+            "method": "VLM v3（GT v2 重评）",
+            "test_set": "56 张 · GT v2 852 框（AI 重标）",
+            "metric": "容器 AP50",
+            "value": "0.2167",
+            "note": "仅供参考；GT v2 852 框重评；旧 GT 439 的 33.66% 已作废；AI 重标 GT、非 gold、非验收；探索性。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "gtv2-kimi-only-confirmed56", "group": "confirmed56",
+            "method": "Kimi Code 单源（GT v2 重评）",
+            "test_set": "56 张 · GT v2 852 框（AI 重标）",
+            "metric": "容器 AP50",
+            "value": "0.2732",
+            "note": "仅供参考；GT v2 852 框重评；旧 GT 439 的 31.57% 已作废；AI 重标 GT、非 gold、非验收；探索性。",
+            "includes_kimi": True, "kimi_authorized": True, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "gtv2-nokimi-r817-confirmed56", "group": "confirmed56",
+            "method": "无 Kimi · r817（GT v2 重评）",
+            "test_set": "56 张 · GT v2 852 框（AI 重标）",
+            "metric": "容器 AP50",
+            "value": "0.3390",
+            "note": "仅供参考；GT v2 重评；旧 GT 439 的 r817 无 Kimi 最佳 .4169 已作废；非 gold、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "gtv2-nokimi-research-confirmed56", "group": "confirmed56",
+            "method": "无 Kimi 重搜（GT v2 重评）",
+            "test_set": "56 张 · GT v2 852 框（AI 重标）",
+            "metric": "容器 AP50",
+            "value": "0.3654",
+            "note": "仅供参考；GT v2 重评；旧 GT 439 的 .4290 已作废；非 gold、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "gtv2-plus3px-confirmed56", "group": "confirmed56",
+            "method": "+3px 框外扩（旧坏 GT 红利）",
+            "test_set": "56 张 · 旧 GT 439 .4852 → GT v2 852 框 0.3032",
+            "metric": "容器 AP50",
+            "value": "旧 .4852 → GT v2 0.3032（−9.52pp，不应启用）",
+            "note": "仅供参考；旧 GT 下的 +3px 外扩是坏 GT 红利；GT v2 下从 .3984 跌到 .3032，不应启用；非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "gtv2-oracle-confirmed56", "group": "confirmed56",
+            "method": "Oracle 覆盖（并集 / 方法集）",
+            "test_set": "56 张 · 旧 GT 8 源并集 / 6 方法 / GT v2 6 方法",
+            "metric": "IoU≥.5 覆盖上限（天花板，不是准确率）",
+            "value": "旧 8 源并集 74.26%（326/439）· 旧 6 方法 68.79%（302/439）· GT v2 6 方法 66.08%（563/852）",
+            "note": "仅供参考；oracle 是并集覆盖上限，不是模型结果；旧 GT 8 源并集 74.26% 不能写成 6 源；GT v2 下 6 方法 66.08%；非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-kimi-unified56", "group": "single_model",
+            "method": "Kimi K3.1 Pro（统一 prompt，r865）",
+            "test_set": "56 张 · 旧 GT 439（统一 prompt；非 gold）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.4044（TP 220 / 439，845 框）",
+            "note": "仅供参考；56 张统一 prompt 下最强单模型；严格 JSON 56/56；AI 预标 GT、非 gold、非验收；探索性。",
+            "includes_kimi": True, "kimi_authorized": True, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-qwen38omni-unified56", "group": "single_model",
+            "method": "Qwen3.8-Omni（CC 视觉专用，r872）",
+            "test_set": "56 张 · 旧 GT 439（统一 prompt）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.3049（TP 179 / 439）",
+            "note": "仅供参考；CommandCode 视觉专用；统一 prompt 56 张；AI 预标 GT、非 gold、非验收；探索性。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-nemotron-unified56", "group": "single_model",
+            "method": "nemotron-3.5-super-vl（CC 视觉专用，r872）",
+            "test_set": "56 张 · 旧 GT 439（统一 prompt）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.2391（TP 147 / 439）",
+            "note": "仅供参考；CommandCode 视觉专用；统一 prompt 56 张；AI 预标 GT、非 gold、非验收；探索性。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-dsvision-unified56", "group": "single_model",
+            "method": "DeepSeek-Vision（CC 视觉专用，r872）",
+            "test_set": "56 张 · 旧 GT 439（统一 prompt）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.2202（TP 124 / 439）",
+            "note": "仅供参考；CommandCode 视觉专用；统一 prompt 56 张；AI 预标 GT、非 gold、非验收；探索性。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-ds-latest-unified56", "group": "single_model",
+            "method": "DeepSeek V4.1 latest（统一 prompt，r865）",
+            "test_set": "56 张 · 旧 GT 439（统一 prompt）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.1628（TP 102 / 439）",
+            "note": "仅供参考；统一 prompt（像素措辞）；显式 0–1000 归一化措辞见单列 .2360（TP 132，780 框，r871）；AI 预标 GT、非 gold、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-ds-latest-normalized56", "group": "single_model",
+            "method": "DeepSeek V4.1 latest + 显式 0–1000 归一化措辞（r871）",
+            "test_set": "56 张 · 旧 GT 439（统一 prompt）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.2360（TP 132 / 439，780 框）",
+            "note": "仅供参考；显式 0–1000 归一化措辞把 DS latest 从 .1628 提到 .2360；AI 预标 GT、非 gold、非验收；探索性。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-qwen25vl3b-unified56", "group": "single_model",
+            "method": "本地 qwen2.5vl:3b（统一 prompt）",
+            "test_set": "56 张 · 旧 GT 439（统一 prompt）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.0117（TP 13 / 439）",
+            "note": "仅供参考；本地 ollama 小模型；统一 prompt 56 张；AI 预标 GT、非 gold、非验收；探索性。qwen3-vl:8b 仅小样本尝试 9/12，不作结论。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "single-glm4vflash-bbox56", "group": "single_model",
+            "method": "GLM-4V-Flash（当前 .env 生效模型，r878）",
+            "test_set": "56 张 · 旧 GT 439（r878 基准包）",
+            "metric": "容器 AP50（TP / 439）",
+            "value": "0.0000（TP 0 / 439，44 框）",
+            "note": "仅供参考；当前 .env 生效模型；解析 44.64%（25/56 有有效框）→ 54 张无有效框；AI 预标 GT、非 gold、非验收；探索性。",
             "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
@@ -391,25 +670,83 @@ MODEL_ACCURACY_STATIC: Dict[str, Any] = {
             "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
+            "id": "glm4v-risk-r865", "group": "risk",
+            "method": "GLM-4V-Flash 风险盲评（v3.1 长 prompt，r865；当前 .env 生效模型）",
+            "test_set": "r785 holdout（71 张 / 31 阳性 / 40 阴性）",
+            "metric": "漏报率 / 阴性自动 FP（越低越好）",
+            "value": "漏报 38.7%（12/31）· 阴性自动 FP 80.0%（32/40）",
+            "note": "仅供参考；当前 .env 生效模型；与 v2 同为 38.7% 漏报但阴性自动 FP 80%；r785 回溯诊断、非独立验收；探索性。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
             "id": "v31-throughput-w8", "group": "throughput",
             "method": "VLM v3.1 真实协议 · 8 workers",
-            "test_set": "paced 60 帧 @1FPS（r831）",
-            "metric": "严格完整帧 / 中段 FPS",
-            "value": "60/60 · 1.02 FPS",
-            "note": "单 key 单时段实测；中段窗 45/44s=1.023 FPS，尾帧排空 5.37s，延迟 mean 6.00s / p95 10.00s；吞吐参考、非准确率、非 SLA、非验收。",
+            "test_set": "paced 60 帧 @1FPS（r831；r833 统一主口径 in_stream）",
+            "metric": "严格完整帧 / in_stream FPS",
+            "value": "60/60 · 0.980 FPS（in_stream）",
+            "note": "单 key 单时段实测；in_stream 主口径 0.980 FPS（旧 mid5 窗口 1.023 FPS 仅作对照）；尾帧排空 5.37s，延迟 mean 6.00s / p95 10.00s；吞吐参考、非准确率、非 SLA、非验收。",
             "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
         },
         {
             "id": "v31-throughput-w16", "group": "throughput",
             "method": "VLM v3.1 真实协议 · 16 workers",
-            "test_set": "paced 60 帧 @1FPS（r831）",
-            "metric": "严格完整帧 / 中段 FPS",
-            "value": "59/60 · 1.05 FPS",
-            "note": "单 key 单时段实测；1 次 finish_reason=length 截断 → 严格失败并 fail-closed 转人审；中段 46/44s=1.046 FPS，尾帧排空 8.58s；吞吐参考、非准确率、非 SLA、非验收。",
+            "test_set": "paced 60 帧 @1FPS（r831；r833 统一主口径 in_stream）",
+            "metric": "严格完整帧 / in_stream FPS",
+            "value": "59/60 · 0.980 FPS（in_stream）",
+            "note": "单 key 单时段实测；in_stream 0.980 FPS（旧 mid5 窗口 1.046 仅作对照）；1 次 finish_reason=length 截断 → 严格失败并 fail-closed 转人审；尾帧排空 8.58s；吞吐参考、非准确率、非 SLA、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "v31-throughput-w24", "group": "throughput",
+            "method": "VLM v3.1 真实协议 · 24 workers（90 帧）",
+            "test_set": "paced 90 帧 @1FPS（r833）",
+            "metric": "in_stream FPS / 含尾 FPS",
+            "value": "90/90 · 1.000 FPS（in_stream；含尾 0.817）",
+            "note": "单 key 单时段实测；p95 14.86s，max 27.10s；in_stream 1.000 FPS，含尾排空 0.817 FPS；吞吐参考、非准确率、非 SLA、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "v31-throughput-w32", "group": "throughput",
+            "method": "VLM v3.1 真实协议 · 32 workers（60 帧）",
+            "test_set": "paced 60 帧 @1FPS（r833）",
+            "metric": "in_stream FPS / 含尾 FPS",
+            "value": "60/60 · 1.041 FPS（in_stream；含尾 0.875）",
+            "note": "单 key 单时段实测；in_stream 1.041 FPS，含尾 0.875 FPS；吞吐参考、非准确率、非 SLA、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "multicam-r835-throughput", "group": "throughput",
+            "method": "3 摄 × 1FPS gated · 16 workers（r835 多摄）",
+            "test_set": "3 摄 × 1 FPS · 180 帧（offered 3 FPS）",
+            "metric": "VLM 成功调用 / 到达→结果 p95",
+            "value": "offered 3 FPS · VLM 1.207 次/s · 72/72 有效",
+            "note": "仅供参考；3 摄 × 1FPS、gated、16 workers：VLM 72 次 1.207 次/s，到达→结果 p95 8.32s；非 SLA、非准确率、非验收。",
+            "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
+        },
+        {
+            "id": "video-1fps-r876-throughput", "group": "throughput",
+            "method": "视频上传 1FPS 逐帧（r876 合成视频 24/60 帧）",
+            "test_set": "r876 合成视频 640×640（无标注 GT，行为观测）",
+            "metric": "measured_fps（帧数 / 墙钟，含抽帧）",
+            "value": "DS V4.1 Flash w8 1.042 · w12 1.247 FPS（24 帧）；60 帧 w12 1.674 FPS",
+            "note": "仅供参考；r876 合成视频实测；glm-4v-flash w8 24 帧 0.605 FPS（免费档慢）；measured_fps 含抽帧；无标注 GT、非准确率、非验收。",
             "includes_kimi": False, "exploratory": True, "acceptance": "参考 · 非验收",
         },
     ],
     "key_reports": [
+        {"title": "GT v2 重建 852 框 + 全量重评（r871）", "path": "reports/fusion/bbox_methods_r871/gt_repair/gt_v2_r871.md"},
+        {"title": "VLM 单模型横评 · Kimi 统一 prompt（r865）", "path": "reports/fusion/vlm_bench_r865/kimi/REPORT.md"},
+        {"title": "VLM 单模型横评 · DeepSeek latest / fast（r865）", "path": "reports/fusion/vlm_bench_r865/ds/REPORT.md"},
+        {"title": "VLM 风险盲评 · GLM-4V-Flash（r865）", "path": "reports/fusion/vlm_bench_r865/glm4v/REPORT.md"},
+        {"title": "CC 视觉专用三模型 · 56 张横评（r872）", "path": "reports/fusion/vlm_bench_r865/cc_vision/TABLE_r872.md"},
+        {"title": "DeepSeek 显式 0–1000 归一化措辞（r871）", "path": "reports/fusion/bbox_methods_r871/grid/REPORT.md"},
+        {"title": "模型评测引擎 56 张基准实测（r878）", "path": "reports/fusion/qa/MODEL_BENCHMARK_r878.md"},
+        {"title": "风险判读基准 71 张（r887）", "path": "reports/fusion/qa/BENCHMARK_RISK_r887.md"},
+        {"title": "v3.1 真实请求吞吐与编排 · 90 帧 w24（r833）", "path": "reports/fusion/resident_optimizer/throughput/throughput_v31_paced_long_r833.md"},
+        {"title": "3 摄 × 1FPS 多摄吞吐（r835）", "path": "reports/fusion/resident_optimizer/throughput/throughput_v31_multicam_r835.md"},
+        {"title": "视频上传 1FPS 真分析（r876）", "path": "reports/fusion/qa/VIDEO_ANALYSIS_r876.md"},
+        {"title": "多模型 / API Key 管理（r888）", "path": "reports/fusion/qa/MULTIMODEL_r888.md"},
+        {"title": "口径 / 一致性审计（r883）", "path": "reports/fusion/qa/AUDIT_CONSISTENCY_r883.md"},
         {"title": "Kimi 纳入融合 · pilot15 搜索（r836）", "path": "reports/fusion/resident_optimizer/fusion/fusion_kimi_r836.md"},
         {"title": "56 张含 Kimi 最新搜索 · best recipe（r837）", "path": "reports/fusion/resident_optimizer/fusion/results_kimi56_r837/best_recipe_r837.json"},
         {"title": "56 张含 Kimi 汇总、同预算无 Kimi 对照与 52 图子集（r837）", "path": "reports/fusion/resident_optimizer/fusion/results_kimi56_r837/summary_final_r837.json"},
@@ -662,6 +999,54 @@ def _pending_review_count(findings: Any) -> int:
             continue
         n += 1
     return n
+
+
+def normalize_sample_stem(stem: Any) -> str:
+    """r884 P1-4：把上传文件名 stem 归一成 ``safe_sample_id`` 允许的字符集（``[\\w.-]+``）。
+
+    浏览器/手机常见名 ``IMG_1234 (1)``、``实验 照片 #2`` 里的空格/括号/# 会让
+    sample_id 过不了寻址校验（分析成功但报告/反馈/媒体全 404）。这里只做最小归一：
+    非法字符 → ``_``；折叠连续 ``.``/``_``；去首尾 ``._-``；限制 80 字符。
+    """
+    text = str(stem or "").strip()
+    text = re.sub(r"[^\w.-]+", "_", text, flags=re.UNICODE)
+    text = re.sub(r"_{2,}", "_", text)
+    text = re.sub(r"\.{2,}", ".", text)
+    text = text.strip("._-")
+    if len(text) > 80:
+        text = text[:80].rstrip("._-")
+    return text or "sample"
+
+
+def _analysis_report_from_payload(payload: Dict[str, Any]):
+    """r884 P1-1：用后处理后的 payload 重建 AnalysisReport，供 ``_render_markdown`` 重渲染。
+
+    PPE 豁免 / coverage 标注 / r884 失败事件 / 判官三态都在 pipeline 落盘之后做；
+    之前只重写了 JSON，Markdown 仍是旧结论。这里用同一份最终 findings 重新生成 MD。
+    """
+    from dataclasses import fields
+    from models import AgentTrace, AnalysisReport, RiskFinding
+
+    trace_fields = {f.name for f in fields(AgentTrace)}
+    report_fields = {f.name for f in fields(AnalysisReport)}
+    traces = []
+    for item in payload.get("traces") or []:
+        if isinstance(item, dict):
+            traces.append(AgentTrace(**{k: v for k, v in item.items() if k in trace_fields}))
+    findings = [RiskFinding.from_dict(f) for f in (payload.get("findings") or []) if isinstance(f, dict)]
+    known = {k: v for k, v in payload.items() if k in report_fields and k not in ("findings", "traces")}
+    known.setdefault("sample_id", str(payload.get("sample_id") or "sample"))
+    known.setdefault("input_path", str(payload.get("input_path") or ""))
+    known.setdefault("scenario", str(payload.get("scenario") or ""))
+    known.setdefault("mode", str(payload.get("mode") or "api"))
+    known.setdefault("strategy_version", str(payload.get("strategy_version") or "unknown"))
+    known.setdefault("generated_at", str(payload.get("generated_at") or ""))
+    known.setdefault("disclaimer", str(payload.get("disclaimer") or "本结果用于教学与辅助分析，必须人工复核；未识别到风险不等于场景安全。"))
+    known.setdefault("analysis_mode", str(payload.get("analysis_mode") or "multi_agent"))
+    known.setdefault("config", payload.get("config") if isinstance(payload.get("config"), dict) else {})
+    known["findings"] = findings
+    known["traces"] = traces
+    return AnalysisReport(**{k: v for k, v in known.items() if k in report_fields})
 
 
 def _fusion_status(item: Dict[str, Any], project_root: Path) -> str:
@@ -1296,7 +1681,15 @@ def create_app(project_root: Path | None = None) -> Flask:
                 os.chmod(tmp_path, 0o600)
             tmp_path.replace(llm_config_path)
         except (ValueError, OSError) as err:
-            return jsonify({"ok": False, "error": str(err)}), 400
+            # r877：文案不变（兼容旧断言/旧客户端），额外给人话错误码与「怎么办」。
+            if isinstance(err, OSError):
+                logger.warning("settings save failed: %s", err)
+                code = "internal"
+                detail = ""
+            else:
+                code = llm_error_code(None, str(err))
+                detail = str(err)
+            return jsonify(error_payload(code, str(err), detail=detail)), 400
         # G3（r855）：把刚保存的视觉模型持久化进 configs/fusion_sources.json:user_models，
         # 让 bbox_fusion.load_sources 真正读到（权重默认 .3、untested、同源内置不重复计权）。
         # 持久化失败不影响设置本身的保存，但把错误显式带回给 GUI。
@@ -1346,29 +1739,59 @@ def create_app(project_root: Path | None = None) -> Flask:
             validate_llm_base_url(settings["base_url"])
             if not settings["api_key"]:
                 raise ValueError("请先填写 API Key")
-            payload = json.dumps({
-                "model": settings["model"],
-                "messages": [{"role": "user", "content": "Reply OK"}],
-                "max_tokens": 1,
-                "temperature": 0,
-            }).encode("utf-8")
-            req = urllib.request.Request(
-                settings["base_url"].rstrip("/") + "/chat/completions", data=payload,
-                headers={"Authorization": f"Bearer {settings['api_key']}",
-                         "Content-Type": "application/json"}, method="POST",
-            )
+            # 两条协议共用同一份「测试连接」逻辑，只在端点/鉴权/请求体/响应校验上分支。
+            protocol = ("anthropic" if is_anthropic_endpoint(settings.get("provider"), settings["base_url"])
+                        else "openai")
+            if protocol == "anthropic":
+                url = anthropic_messages_url(settings["base_url"])
+                payload = json.dumps(build_anthropic_payload(
+                    settings["model"],
+                    [{"role": "user", "content": [{"type": "text", "text": "Reply OK"}]}],
+                    max_tokens=1,
+                    temperature=0,
+                )).encode("utf-8")
+                headers = anthropic_headers(settings["api_key"])
+            else:
+                url = settings["base_url"].rstrip("/") + "/chat/completions"
+                payload = json.dumps({
+                    "model": settings["model"],
+                    "messages": [{"role": "user", "content": "Reply OK"}],
+                    "max_tokens": 1,
+                    "temperature": 0,
+                }).encode("utf-8")
+                headers = {"Authorization": f"Bearer {settings['api_key']}",
+                           "Content-Type": "application/json"}
+            req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=15) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
-            if not result.get("choices"):
+            if protocol == "anthropic":
+                blocks = result.get("content")
+                if not isinstance(blocks, list) or not any(
+                        isinstance(block, dict) and block.get("type") == "text" for block in blocks):
+                    raise ValueError(
+                        "接口已连通，但返回结构中没有 content 文本块（这看起来不是 Anthropic Messages 协议）"
+                    )
+            elif not result.get("choices"):
                 raise ValueError("接口已连通，但返回结构中没有 choices")
         except urllib.error.HTTPError as err:
-            return jsonify({"ok": False, "error": f"连接失败（HTTP {err.code}），请检查地址、模型和 Key"}), 400
+            logger.warning("settings test HTTP error %s for %s", err.code, settings.get("base_url", ""))
+            return jsonify(error_payload(
+                llm_error_code(err.code),
+                f"连接失败（HTTP {err.code}），请检查地址、模型和 Key",
+                detail=f"HTTP {err.code} {getattr(err, 'reason', '')}",
+                status=str(err.code),
+            )), 400
         except (ValueError, OSError, urllib.error.URLError) as err:
             message = str(err)
             if settings.get("api_key"):
                 message = message.replace(settings["api_key"], "********")
-            return jsonify({"ok": False, "error": f"连接失败：{message}"}), 400
-        return jsonify({"ok": True, "message": f"连接成功：{settings['model']}"})
+            code = llm_error_code(None, message)
+            if code == "internal":
+                logger.warning("settings test failed: %s: %s", type(err).__name__, message)
+            return jsonify(error_payload(code, f"连接失败：{message}", detail=f"{type(err).__name__}: {message}")), 400
+        suffix = "（Anthropic Messages 协议）" if protocol == "anthropic" else ""
+        return jsonify({"ok": True, "message": f"连接成功：{settings['model']}{suffix}",
+                        "protocol": protocol})
 
     # ------------------------------------------------------------ 提示词模板（r868：内置预设 + 我的模板）
 
@@ -1485,6 +1908,8 @@ def create_app(project_root: Path | None = None) -> Flask:
             "configured_model": model if configured else "",
             "provider": public.get("provider") or "",
             "base_url": public.get("base_url") or "",
+            # 实际协议：anthropic = Messages API，openai = /chat/completions（页面/文档如实展示）
+            "protocol": public.get("protocol") or "openai",
             "has_api_key": has_key,
             "key_source": public.get("key_source") or "config",
             "override_env": bool(public.get("override_env")),
@@ -2895,6 +3320,76 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "健康为 needs_key / unreachable / missing_weights / timeout / error 的条目不会进入候选。",
             ],
         }
+        # r884 D + r893：真实调度候选预览 —— 与 /api/analyze 的 DispatcherLLM 同一构造：
+        # 当前生效配置（load_llm_settings，.env / 模型设置）优先 → 勾了「风险分析 risk」的
+        # 模型档案（profiles_for('risk')，按保存顺序）→ registry 里 enabled 且有 key 的（同
+        # base_url+model 去重）。老的 auto/local_only 注册表预览保留兼容；看「实际会先调谁」请读 dispatch 块。
+        try:
+            from dispatcher_llm_r884 import build_candidate_backends, normalize_policy
+            from model_dispatcher_r880 import Dispatcher as _R880Dispatcher, describe_policy as _describe_policy
+            _disp_policy = normalize_policy(os.getenv("SAFETY_MODEL_DISPATCH_POLICY") or "auto")
+            _disp_backends, _disp_notes = build_candidate_backends(policy=_disp_policy)
+            _disp = _R880Dispatcher(_disp_backends, policy=_disp_policy, max_attempts=2)
+            _plan = _disp.candidates()
+            _sel = list(_plan.get("selected") or [])
+            _order = [b.name for b in _sel]
+            _cand_rows = []
+            _profile_names = {}
+            try:
+                _pdoc = _disp_notes.get("profiles") if isinstance(_disp_notes, dict) else None
+                for _pv in ((_pdoc or {}).get("built") or []):
+                    if isinstance(_pv, dict) and _pv.get("id"):
+                        _profile_names[str(_pv["id"])] = _pv.get("name") or _pv["id"]
+            except Exception:  # noqa: BLE001
+                _profile_names = {}
+            for _idx, _b in enumerate(_sel, 1):
+                _desc = _b.describe()
+                _note = str(getattr(_b, "note", "") or "")
+                if _b.name == "settings_llm":
+                    _src, _pid, _reason = "llm_settings", None, "当前生效配置（.env / 模型设置）"
+                elif _note.startswith("llm_profile:"):
+                    _pid = _note.split(":", 1)[1]
+                    _src = "llm_profile"
+                    _reason = f"模型档案 {_pid}（勾了「风险分析 risk」用途）"
+                else:
+                    _src, _pid, _reason = "registry", None, "registry enabled 且有 key"
+                _cand_rows.append({
+                    "rank": _idx, "id": _b.name,
+                    "display_name": (_profile_names.get(_pid) if _pid else None) or _b.note or _b.name,
+                    "kind": _b.kind, "model": _b.model, "base_url": _b.base_url,
+                    "health_status": _b.health,
+                    "key_configured": bool(_desc.get("key_configured")),
+                    "source": _src, "profile_id": _pid, "reason": _reason,
+                })
+            _settings_candidate = _disp_notes.get("settings_candidate") if isinstance(_disp_notes, dict) else None
+            route_preview["dispatch"] = {
+                "schema": "mainpath-wiring-r884-dispatch-preview",
+                "policy": _disp_policy,
+                "policy_hint": _describe_policy(_disp_policy),
+                "primary": _order[0] if _order else None,
+                "candidates": _cand_rows,
+                "order": _order,
+                "budget": _plan.get("budget", 0),
+                "max_attempts": 2,
+                "excluded": [
+                    {"id": _e.get("backend"), "kind": _e.get("kind"), "model": _e.get("model"),
+                     "reasons": list(_e.get("reasons") or [])}
+                    for _e in (_plan.get("excluded") or []) if isinstance(_e, dict)
+                ],
+                "fallback_chain": _order + ["human_review"],
+                "configured_model": (_settings_candidate or {}).get("model") if isinstance(_settings_candidate, dict) else None,
+                "settings_candidate": _settings_candidate if isinstance(_settings_candidate, dict) else None,
+                "registry": _disp_notes.get("registry") if isinstance(_disp_notes, dict) else None,
+                "profiles": _disp_notes.get("profiles") if isinstance(_disp_notes, dict) else None,
+                "candidate_sources": (_disp_notes.get("candidate_sources") if isinstance(_disp_notes, dict) else None) or [],
+                "note": "与 /api/analyze 的 DispatcherLLM 用同一构造：settings 当前模型 → 勾了「风险分析 risk」的模型档案（按保存顺序）→ registry enabled 且已配 key；同 base_url+model 去重。本区块只读候选，不发请求。",
+            }
+            route_preview["notes"] = list(route_preview.get("notes") or []) + [
+                "dispatch 块是按当前配置（load_llm_settings）+ profiles(risk) + registry 算出的真实调度候选（/api/analyze 实际走这条）；candidate.source=llm_settings / llm_profile（带 profile_id） / registry。auto/local_only 的注册表预览保留兼容。",
+                "旧 route_preview 只按注册表 last_health 排序、未包含 .env 当前模型；看真实候选请读 route_preview.dispatch。",
+            ]
+        except Exception as err:  # noqa: BLE001 - 预览失败不影响网关其它区块
+            route_preview["dispatch"] = {"error": f"真实候选预览失败（{type(err).__name__}）", "candidates": [], "order": []}
 
         # 融合摘要：复用 /api/fusion_sources 的只读逻辑，仅保留 enabled 源与权重。
         try:
@@ -3138,17 +3633,22 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         safe_name = Path(upload.filename).name
-        # 时间戳放目录名，文件名保持原样：pipeline 用文件名 stem 作 sample_id，
+        # r884 P1-4：上传文件名先归一成 [\w.-]+（空格/括号/# → _），并让落盘文件名与
+        # sample_id 用同一个 stem —— 否则 `IMG_1234 (1).jpg` 分析成功但按 ID 寻址全 404。
+        raw_stem = Path(safe_name).stem
+        safe_suffix = Path(safe_name).suffix.lower()
+        sample_id = normalize_sample_stem(raw_stem)
+        saved_name = f"{sample_id}{safe_suffix}"
+        # 时间戳放目录名，文件名用归一后的 stem：pipeline 用文件名 stem 作 sample_id，
         # 加了前缀就会和标注 CSV 对不上（评测全漏报的根因）。
         upload_dir = uploads_dir / stamp
         upload_dir.mkdir(parents=True, exist_ok=True)
-        saved = upload_dir / safe_name
+        saved = upload_dir / saved_name
         upload.save(saved)
 
         # 目录名带时间戳（避免同图多次上传互相覆盖），但 report 里的 sample_id
-        # 必须是原始文件名 stem —— 否则和标注 CSV 对不上，/api/compare 会把
+        # 必须是（归一后的）原始文件名 stem —— 否则和标注 CSV 对不上，/api/compare 会把
         # 每个样本都算成"没有预测"，界面上显示 100% 漏报。
-        sample_id = Path(safe_name).stem
         out_dir = sessions_dir / f"{stamp}_{sample_id}"
 
         try:
@@ -3164,13 +3664,23 @@ def create_app(project_root: Path | None = None) -> Flask:
                 timestamp=observed_at,
             )
         except (PoolTimeoutError, PoolCapacityError, PoolClosedError) as err:
-            return jsonify({"ok": False, "error": str(err)}), 503
+            logger.warning("analyze rejected by pool: %s", err)
+            return jsonify(error_payload("busy", str(err), detail="")), 503
         except ValueError as err:
-            return jsonify({"ok": False, "error": f"分析参数无效：{err}"}), 400
+            return jsonify(error_payload("bad_request", f"分析参数无效：{err}", detail=str(err))), 400
         except Exception as err:  # noqa: BLE001
-            return jsonify({"ok": False, "error": f"分析失败：{err}"}), 500
+            # r877：不把英文堆栈甩给用户；完整 traceback 只进本地日志。
+            logger.exception("analyze failed")
+            return jsonify(error_payload(
+                "internal",
+                "分析失败：内部错误，已记入本地日志",
+                detail="",
+            )), 500
 
         payload = report.to_dict()
+        if safe_name != saved_name:
+            # r884 P1-4：保留原始上传名便于对照；sample_id 用归一后的合法 ID 供寻址。
+            payload["original_filename"] = safe_name
         # r773 PPE exemption (user-controlled high-risk experiment toggle).
         # Apply BEFORE persisting report + importing into event store so everything is consistent.
         ppe_result = apply_ppe_exemption_to_findings(payload.get("findings") or [], experiment_risk_level)
@@ -3215,17 +3725,86 @@ def create_app(project_root: Path | None = None) -> Flask:
             payload["summary"]["needs_human_review"] = sum(1 for _f in payload["findings"] if isinstance(_f, dict) and _f.get("needs_human_review"))
             payload["summary"]["coverage_gap_count"] = cov_result["coverage_gap_count"]
             payload["summary"]["auto_decision_allowed_count"] = cov_result["auto_decision_allowed_count"]
+        # ---- r884：失败不再静默 + 规则判官三态 + 告警防抖 + routing + 检测级账本 ----
+        # 1) 非 mock 且 analysis_errors 非空 → 追加 analysis_failed 伪 finding（随 import_report 进复核队列）；
+        # 2) findings 过 risk_judge_mainpath 判官 → auto_candidate / human_review_required / no_candidate；
+        # 3) 同 camera 连续 N 帧 auto_candidate → shadow 告警候选（不自动确认、不真发通知）；
+        # 4) 响应带 routing（用了哪个模型 / 是否降级 / 每次调用的 routing_log）。
+        payload["report_id"] = out_dir.name
+        # r895: 未显式给 camera_id 的单图上传 → 每次上传独立防抖 scope（不再共用 'default'，
+        # 否则两张无关上传会被算成同一摄像头连续 2 帧）。显式 camera_id（视频/监控多帧）仍共享 debounce。
+        camera_id = request.form.get("camera_id", "").strip()
+        if (not camera_id or len(camera_id) > 120
+                or any(ord(ch) < 32 for ch in camera_id)):
+            camera_id = mainpath_wiring.upload_debounce_camera(payload["report_id"])
+        alerts_dir = app.config.get("ALERT_STATE_DIR") or (project_root / "reports" / "alerts_r884")
+        _prefs_override = app.config.get("UX_PREFERENCES") if isinstance(app.config.get("UX_PREFERENCES"), dict) else None
+        try:
+            _frame_hasher = hashlib.sha256()
+            with saved.open("rb") as _frame_file:
+                for _chunk in iter(lambda: _frame_file.read(1024 * 1024), b""):
+                    _frame_hasher.update(_chunk)
+            _frame_content_hash = _frame_hasher.hexdigest()
+        except OSError:
+            _frame_content_hash = ""
+        try:
+            _has_api_key = bool(describe_backend().get("has_api_key"))
+            mainpath_wiring.wire_analysis(
+                payload,
+                force_mock=force_mock,
+                has_api_key=_has_api_key,
+                camera_id=camera_id,
+                alerts_dir=alerts_dir,
+                preferences=_prefs_override,
+                content_hash=_frame_content_hash,
+                independent=True,
+            )
+        except Exception as err:  # noqa: BLE001 - 接线失败也要 fail-closed，不能把失败静默成 0 findings
+            logger.exception("mainpath wiring failed")
+            _wiring_err = f"{type(err).__name__}: {err}"[:200]
+            _errs = [str(e) for e in (payload.get("analysis_errors") or []) if str(e).strip()]
+            if _errs and payload.get("mode") != "mock":
+                try:
+                    if not any(isinstance(f, dict) and f.get("risk_type") == mainpath_wiring.ANALYSIS_FAILED for f in (payload.get("findings") or [])):
+                        payload.setdefault("findings", []).append(mainpath_wiring.build_analysis_failed_finding(_errs))
+                except Exception:  # noqa: BLE001
+                    pass
+            payload["routing"] = {"enabled": False, "mode": payload.get("mode"), "error": _wiring_err,
+                                  "call_log": [], "attempts_total": 0, "fallback_used": False}
+            payload["decision"] = "human_review_required" if _errs else "no_candidate"
+            payload["frame_decision"] = payload["decision"]
+            payload["decision_reasons"] = ["wiring_error"] + (["analysis_failed"] if _errs else [])
+            payload["mainpath"] = {"schema": mainpath_wiring.SCHEMA, "error": _wiring_err,
+                                   "decision": payload["decision"], "alert": {},
+                                   "human_review_enabled": True}
+            payload["wiring_error"] = _wiring_err
+        # ---- r893：在线 usage → 花费台账（拿不到 usage 时 est_cost_usd=null，不编 0）----
+        try:
+            _r893_attach_online_cost(payload)
+        except Exception as err:  # noqa: BLE001 - 记账失败不影响分析结果
+            logger.exception("online cost attach failed")
+            payload["est_cost_usd"] = None
+            payload["usage"] = None
+            payload["cost"] = {"recorded": False, "error": f"{type(err).__name__}"[:120],
+                               "note": "在线花费记账失败（不影响分析结果）；以 provider 账单为准。"}
+        _hr_enabled = bool((payload.get("mainpath") or {}).get("human_review_enabled", True))
         # r864: unify the 「待复核」 number.  The result card used to read
         # summary.needs_human_review (explicit flag: 1) while the duty overview
         # read the review queue (2: both uncertain findings).  Persist the queue
         # count in the report so both cards and /api/events agree.  The old
         # needs_human_review flag keeps its original per-finding meaning.
-        _pending = _pending_review_count(payload.get("findings"))
+        # r884：人工复核开关关掉时，不再把线索算进待复核队列（decision 见 mainpath）。
+        _pending = _pending_review_count(payload.get("findings")) if _hr_enabled else 0
         payload["pending_review"] = _pending
         if not isinstance(payload.get("summary"), dict):
             payload["summary"] = {}
         payload["summary"]["pending_review"] = _pending
-        payload["report_id"] = out_dir.name
+        # r884 E：检测级账本 —— 同一 review_ledger 哈希链追加一条 run 级记录（含 routing/decision）。
+        try:
+            _run_record = mainpath_wiring.build_run_record(payload, payload["report_id"], payload.get("routing"))
+            payload["evidence_ledger"] = mainpath_wiring.append_run_evidence(review_loop.evidence_store, _run_record)
+        except Exception as err:  # noqa: BLE001 - 账本写失败不影响报告/事件
+            payload["evidence_ledger"] = {"ok": False, "error": f"{type(err).__name__}: {err}"[:200]}
         report_path = out_dir / f"{sample_id}_report.json"
         tmp_report = report_path.with_suffix(".json.tmp")
         tmp_report.write_text(
@@ -3233,11 +3812,24 @@ def create_app(project_root: Path | None = None) -> Flask:
         )
         tmp_report.replace(report_path)
         md_path = report_path.with_suffix(".md")
-        if md_path.exists():
-            md_lines = md_path.read_text(encoding="utf-8").splitlines()
-            if md_lines and not any(line.startswith("- 报告 ID：") for line in md_lines[:5]):
-                md_lines.insert(1, f"- 报告 ID：{payload['report_id']}")
-                md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+        # r884 P1-1：PPE 豁免 / coverage 标注 / r884 失败事件与判官三态之后，用最终 payload
+        # 重新渲染 Markdown，避免「JSON 已豁免、MD 还在报 ppe_missing」的双版本。
+        try:
+            from pipeline import SafetyAnalysisPipeline as _SafetyAnalysisPipeline
+            _md = _SafetyAnalysisPipeline._render_markdown(_analysis_report_from_payload(payload))
+            if _md:
+                _md_lines = _md.splitlines()
+                if not any(line.startswith("- 报告 ID：") for line in _md_lines[:5]):
+                    _md_lines.insert(1, f"- 报告 ID：{payload['report_id']}")
+                md_path.write_text("\n".join(_md_lines) + "\n", encoding="utf-8")
+        except Exception as err:  # noqa: BLE001 - 重渲染失败不能丢已生成的报告
+            logger.exception("markdown re-render failed")
+            payload["markdown_warning"] = f"Markdown 重渲染失败：{type(err).__name__}"
+            if md_path.exists():
+                md_lines = md_path.read_text(encoding="utf-8").splitlines()
+                if md_lines and not any(line.startswith("- 报告 ID：") for line in md_lines[:5]):
+                    md_lines.insert(1, f"- 报告 ID：{payload['report_id']}")
+                    md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
         try:
             event_store.import_report(payload, report_id=payload["report_id"])
         except Exception as err:  # noqa: BLE001 - 事件库故障不应隐藏已生成的分析报告
@@ -3258,15 +3850,20 @@ def create_app(project_root: Path | None = None) -> Flask:
             limit = int(request.args.get("limit", "200"))
         except ValueError:
             return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        review_queue_only = request.args.get("review_queue", "false").lower() == "true"
+        _hr_enabled = bool(mainpath_wiring.effective_prefs().get("human_review_enabled", True))
+        if review_queue_only and not _hr_enabled:
+            return jsonify({"ok": True, "events": [], "count": 0, "queue_count": 0,
+                            "disabled": True, "note": "人工复核已在偏好设置中关闭"})
         events = event_store.list_events(
             status=status,
             sample_id=request.args.get("sample_id", ""),
             severity=request.args.get("severity", ""),
             query=request.args.get("q", ""),
-            review_queue=request.args.get("review_queue", "false").lower() == "true",
+            review_queue=review_queue_only,
             limit=limit,
         )
-        queue_count = len(event_store.list_events(review_queue=True, limit=1000))
+        queue_count = len(event_store.list_events(review_queue=True, limit=1000)) if _hr_enabled else 0
         return jsonify({"ok": True, "events": events, "count": len(events), "queue_count": queue_count})
 
     @app.get("/api/events/review-queue")
@@ -3275,6 +3872,10 @@ def create_app(project_root: Path | None = None) -> Flask:
             limit = int(request.args.get("limit", "200"))
         except ValueError:
             return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        # r884：人工复核可在偏好里关掉（默认开）；关掉后队列为空，线索仍可在全部事件里查看。
+        if not mainpath_wiring.effective_prefs().get("human_review_enabled", True):
+            return jsonify({"ok": True, "events": [], "count": 0, "disabled": True,
+                            "note": "人工复核已在偏好设置中关闭（human_review_enabled=false）"})
         events = review_loop.list_pending(limit=limit)
         return jsonify({"ok": True, "events": events, "count": len(events)})
 
@@ -3293,6 +3894,56 @@ def create_app(project_root: Path | None = None) -> Flask:
         except ValueError:
             return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
         return jsonify({"ok": True, **review_loop.feedback(limit=limit)})
+
+    @app.get("/api/evidence/verify")
+    def api_evidence_verify():
+        """r884 E：只读校验 review_ledger 哈希链 + 与 events 库的绑定（不回传本机绝对路径/密钥）。"""
+        try:
+            result = review_loop.verify_evidence()
+        except Exception as err:  # noqa: BLE001 - 只读诊断接口失败也返回结构化结果
+            result = {"ok": False, "error": f"{type(err).__name__}: {err}"[:300]}
+        if not isinstance(result, dict):
+            result = {"ok": False, "error": "verify_evidence 返回结构异常"}
+
+        def _scrub(obj):
+            if isinstance(obj, dict):
+                return {k: _scrub(v) for k, v in obj.items() if k not in ("event_db", "path", "quarantine_file")}
+            if isinstance(obj, list):
+                return [_scrub(v) for v in obj]
+            return obj
+
+        result = _scrub(result)
+        result["ledger"] = "reports/review_ledger/ledger.jsonl"
+        result["read_only"] = True
+        result["checked_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+        resp = jsonify(result)
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.get("/api/alerts")
+    def api_alerts():
+        """r884 C：告警防抖状态 + 最近 shadow 告警候选（只读；不自动确认、不发送真实通知）。"""
+        try:
+            limit = int(request.args.get("limit", "20"))
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "error": "limit 必须是整数"}), 400
+        if limit < 0:
+            return jsonify({"ok": False, "error": "limit 不能为负数"}), 400
+        limit = min(limit, 200)
+        try:
+            base = app.config.get("ALERT_STATE_DIR") or (project_root / "reports" / "alerts_r884")
+            prefs = mainpath_wiring.effective_prefs()
+            debouncer = mainpath_wiring.AlertDebouncer(base, prefs["alert_debounce_frames"])
+            snap = debouncer.snapshot()
+            # snapshot() 自带的 alerts 固定只取最近 50 条；接口承诺 1..200，必须按 limit 重读。
+            # limit=0 返回空数组（旧代码 max(1, ...) 会静默变成 1）；负值已在上面 400。
+            alerts = debouncer.recent_alerts(limit) if limit > 0 else []
+            return jsonify({"ok": True, "schema": snap.get("schema"), "debounce_frames": snap.get("debounce_frames"),
+                            "cameras": snap.get("cameras") or {}, "alerts": alerts,
+                            "count": len(alerts), "shadow_only": True,
+                            "note": "告警候选仅落盘/展示，pending_human_confirmation；不自动确认，不发送真实通知。"})
+        except Exception as err:  # noqa: BLE001
+            return jsonify({"ok": False, "error": f"告警状态读取失败：{type(err).__name__}"}), 200
 
     @app.post("/api/events/<event_id>/review")
     @app.post("/api/events/<event_id>/<action>")
@@ -3714,10 +4365,18 @@ def create_app(project_root: Path | None = None) -> Flask:
             "hazard_classes": list(HAZARD_CLASSES),
         }
 
+    def _inventory_error(err: InventoryDataError):
+        """登记表文件损坏/不可读：如实报错、保留原文件，不返回 200 空表。"""
+        logger.error("inventory data error: %s", err)
+        return jsonify({"ok": False, "error": str(err), "inventory_corrupt": True}), 500
+
     @app.get("/api/inventory")
     def api_inventory():
         """人工登记的试剂/物品 + 当前所有相容性提醒。"""
-        return jsonify(_inventory_payload())
+        try:
+            return jsonify(_inventory_payload())
+        except InventoryDataError as err:
+            return _inventory_error(err)
 
     @app.post("/api/inventory")
     def api_inventory_add():
@@ -3742,15 +4401,23 @@ def create_app(project_root: Path | None = None) -> Flask:
             )
         except ValueError as err:
             return jsonify({"ok": False, "error": str(err)}), 400
-        payload = _inventory_payload()
+        except InventoryDataError as err:
+            return _inventory_error(err)
+        try:
+            payload = _inventory_payload()
+        except InventoryDataError as err:
+            return _inventory_error(err)
         payload["item"] = item
         return jsonify(payload)
 
     @app.delete("/api/inventory/<path:name>")
     def api_inventory_remove(name: str):
-        if not _inventory().remove(name):
-            return jsonify({"ok": False, "error": f"登记表里没有「{name}」"}), 404
-        return jsonify(_inventory_payload())
+        try:
+            if not _inventory().remove(name):
+                return jsonify({"ok": False, "error": f"登记表里没有「{name}」"}), 404
+            return jsonify(_inventory_payload())
+        except InventoryDataError as err:
+            return _inventory_error(err)
 
     def _current_version() -> str:
         try:
@@ -3879,6 +4546,1306 @@ def create_app(project_root: Path | None = None) -> Flask:
 
     # ------------------------------------------------------------ 错误兜底
 
+    # ============================================================ r892 UI 第二波接线
+    # 多模型档案 / 偏好与花费 / 模型评测 / 视频 1FPS / 监控流 / 分析记录 + PDF / 准确率自评。
+    # 所有新路由都沿用本文件既有约定：只读本地、Host/Origin 守卫、错误不泄 Key/凭据。
+    _R892_BENCH_JOBS: Dict[str, Dict[str, Any]] = {}
+    _R892_VIDEO_JOBS: Dict[str, Dict[str, Any]] = {}
+    _R892_STREAM_JOBS: Dict[str, Dict[str, Any]] = {}
+    _R892_LOCK = threading.Lock()
+    _R892_COST_WRITE_LOCK = threading.Lock()  # 所有独立 tracker 共用：串行化同一 ledger 的 append
+    _R892_MAX_JOBS = 24
+    _r892_profiles_path = project_root / "configs" / "llm_profiles.json"
+    _r892_prefs_path = project_root / "configs" / "ux_preferences.json"
+    _r892_cost_ledger = project_root / "reports" / "cost_ledger_r885.jsonl"
+    _r892_cost_prices = project_root / "configs" / "model_prices_r885.json"
+    #: 最近一次计量（analyze 或 benchmark）的独立 tracker，仅用于 /api/cost/summary 的「本次」。
+    #: 每个请求/评测各自 new 一个 CostTracker（共享 append-only 台账），不再共用 execution bucket。
+    _r892_latest_tracker = None
+
+    def _r892_now() -> str:
+        return datetime.now().astimezone().isoformat(timespec="seconds")
+
+    def _r892_new_tracker():
+        """一次 analyze / benchmark 独占的 CostTracker（ledger 路径相同，execution 分桶独立）。"""
+        import cost_tracker_r885
+
+        class _R892SerializedLedgerTracker(cost_tracker_r885.CostTracker):
+            # 每个 tracker 各有 self._lock；但所有 tracker 追加同一个 ledger 文件，
+            # Windows 上并发 open("a")/write 会丢行（实测 2 个并发 analyze 只剩 2 行）。
+            # HTTP 层共用一把写锁，只在落盘的那一小段串行化，互不阻塞各自的 bucket。
+            def _append(self, record):
+                with _R892_COST_WRITE_LOCK:
+                    return super()._append(record)
+
+        return _R892SerializedLedgerTracker(
+            ledger_path=_r892_cost_ledger, prices_path=_r892_cost_prices
+        )
+
+    def _r892_tracker():
+        """返回最近一次计量的 tracker（没有则返回空 tracker）；仅供 summary 读，不写。"""
+        with _R892_LOCK:
+            current = _r892_latest_tracker
+        return current if current is not None else _r892_new_tracker()
+
+    def _r892_mark_latest_tracker(tracker) -> None:
+        nonlocal _r892_latest_tracker
+        with _R892_LOCK:
+            _r892_latest_tracker = tracker
+
+    def _r892_prune(jobs: Dict[str, Dict[str, Any]]) -> None:
+        with _R892_LOCK:
+            if len(jobs) <= _R892_MAX_JOBS:
+                return
+            finished = sorted(
+                (k for k, v in jobs.items() if v.get("status") in ("done", "error")),
+                key=lambda k: jobs[k].get("created_ts") or 0.0,
+            )
+            for key in finished[: max(0, len(jobs) - _R892_MAX_JOBS)]:
+                jobs.pop(key, None)
+
+    # ---------------------------------------------------------------- r893：在线花费 / 评测按 profile+用途
+    def _r893_attach_online_cost(payload: Dict[str, Any]) -> None:
+        """把本次 analyze 调度层拿到的 token usage 记入 cost_tracker 台账，并在响应里写明 est. 花费。
+
+        数据来源：``report.config.dispatch``（DispatcherLLM.routing_summary）的 ``usage_log`` /
+        ``usage``。mock / 旧直连 / 模型未回传 usage 时不记假账：``est_cost_usd=None``。
+        """
+        config = payload.get("config") if isinstance(payload.get("config"), dict) else {}
+        dispatch = config.get("dispatch") if isinstance(config.get("dispatch"), dict) else {}
+        raw_log = dispatch.get("usage_log") if isinstance(dispatch.get("usage_log"), list) else []
+        entries = [e for e in raw_log if isinstance(e, dict)]
+        try:
+            calls = int(dispatch.get("calls") or 0)
+        except (TypeError, ValueError):
+            calls = 0
+        base: Dict[str, Any] = {
+            "currency": "USD", "cost_label": "est.", "calls": calls,
+            "calls_with_usage": 0, "calls_without_usage": 0, "recorded": False,
+        }
+        if not entries:
+            payload["est_cost_usd"] = None
+            payload["usage"] = None
+            payload["cost"] = {
+                **base, "calls_without_usage": calls,
+                "note": ("本次响应里没有 token usage（mock / 旧直连 / 模型未回传 usage），未记入花费台账；"
+                         "est_cost_usd=null 不是 0。"),
+            }
+            return
+        tracker = _r892_new_tracker()
+        try:
+            execution_id = tracker.start_execution()  # 一次 analyze = 一次执行（「本次」花费）
+            _r892_mark_latest_tracker(tracker)
+        except Exception:  # noqa: BLE001
+            execution_id = None
+        records: List[Dict[str, Any]] = []
+        for entry in entries:
+            usage = {
+                "prompt_tokens": int(entry.get("prompt_tokens") or 0),
+                "completion_tokens": int(entry.get("completion_tokens") or 0),
+            }
+            model = str(entry.get("model") or "unknown")
+            try:
+                rec = tracker.record(usage, model)
+            except Exception as err:  # noqa: BLE001 - 单笔记账失败不中断响应
+                logger.warning("online cost record failed model=%s error_type=%s", model, type(err).__name__)
+                continue
+            records.append({
+                "model": model, "task": entry.get("task"),
+                "prompt_tokens": rec.get("prompt_tokens"),
+                "completion_tokens": rec.get("completion_tokens"),
+                "est_cost_usd": rec.get("est_cost_usd"),
+                "price_known": rec.get("price_known"),
+                "ledger_written": rec.get("ledger_written"),
+            })
+        known = [r["est_cost_usd"] for r in records
+                 if isinstance(r.get("est_cost_usd"), (int, float))
+                 and not isinstance(r.get("est_cost_usd"), bool)]
+        unknown = sum(1 for r in records if r.get("est_cost_usd") is None)
+        est = round(float(sum(known)), 10) if known else None
+        prompt_tokens = sum(int(r.get("prompt_tokens") or 0) for r in records)
+        completion_tokens = sum(int(r.get("completion_tokens") or 0) for r in records)
+        missing = max(0, calls - len(records))
+        payload["usage"] = {
+            "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+            "total_tokens": prompt_tokens + completion_tokens,
+            "calls_with_usage": len(records), "calls": calls, "calls_without_usage": missing,
+        }
+        payload["est_cost_usd"] = est
+        payload["cost"] = {
+            **base, "recorded": bool(records),
+            "ledger_written": bool(records and any(r.get("ledger_written") for r in records)),
+            "execution_id": execution_id, "records": records,
+            "calls_with_usage": len(records), "calls_without_usage": missing,
+            "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+            "est_cost_usd": est, "cost_complete": unknown == 0,
+            "unknown_price_calls": unknown,
+            "note": ("按 configs/model_prices_r885.json 估算（est.，不是账单），已写入 "
+                     "reports/cost_ledger_r885.jsonl；未知单价的调用只记 token、est_cost_usd 为 null。"),
+        }
+
+    def _r893_bench_task(dataset: str) -> str:
+        """基准 → profiles 用途：bbox56=识别(recognition)，risk71=风险分析(risk)。"""
+        return "recognition" if dataset == "bbox56" else "risk"
+
+    def _r893_bench_profile_view(profile_id: str, dataset: str):
+        """校验档案能否用于该基准（存在 / 启用 / 勾了对应用途 / 可调用）。返回 (public view, error)。"""
+        import model_profiles_r888 as mp
+
+        try:
+            view = mp.get_profile(profile_id, path=_r892_profiles_path, config_path=llm_config_path)
+        except Exception:  # noqa: BLE001 - 不存在 / 文件损坏都按不可用返回 400
+            return None, f"未找到模型档案：{str(profile_id)[:64]}"
+        task = _r893_bench_task(dataset)
+        label = "识别（bbox）" if task == "recognition" else "风险分析"
+        name = view.get("name") or str(profile_id)[:64]
+        if not view.get("enabled"):
+            return None, f"模型档案「{name}」已停用，不能用于评测"
+        if not (view.get("tasks") or {}).get(task):
+            return None, (f"模型档案「{name}」未勾选「{label}」用途，不能用于 {dataset} 评测；"
+                          f"请到「多模型 / API Key 管理」勾选对应用途，或改用当前生效模型")
+        if not view.get("usable"):
+            return None, f"模型档案「{name}」不可用（未配置 API Key，或三项任务都未勾选）"
+        return view, None
+
+    def _r893_bench_model_options() -> Dict[str, List[Dict[str, Any]]]:
+        """评测下拉的模型选项：当前 settings 模型 + 全部已启用档案（可用的可选，不可用的置灰并写明原因）。
+
+        每个选项带 ``name`` / ``model`` / ``tasks`` / ``task_label`` / ``usable`` / ``task_match`` /
+        ``selectable`` / ``hint``，供 UI 显示「名字 · 用途 · 是否可用」。
+        不可用原因分三类：未勾所选基准的用途、未配置 API Key、其它不可用。
+        真正的拦截在 ``_r893_bench_profile_view``（plan/run 都校验），这里只是展示层。
+        """
+        import model_profiles_r888 as mp
+
+        settings = _r892_current_settings()
+        cur_model = str(settings.get("model") or "")
+        cur_usable = bool(settings.get("api_key"))
+        try:
+            all_views = mp.list_profiles(path=_r892_profiles_path, config_path=llm_config_path)
+        except Exception:  # noqa: BLE001 - 档案读不到时仍返回当前模型选项
+            all_views = []
+        enabled_views = [v for v in (all_views or []) if isinstance(v, dict) and v.get("enabled")]
+        out: Dict[str, List[Dict[str, Any]]] = {}
+        for dataset, task in (("bbox56", "recognition"), ("risk71", "risk")):
+            task_label = "识别（bbox）" if task == "recognition" else "风险分析"
+            cur_label = (f"当前生效模型 · {cur_model or '未配置'}（模型设置 · "
+                         f"{'可用 · 通用' if cur_usable else '不可用：未配置 API Key，仅 mock 自检'}）")
+            options: List[Dict[str, Any]] = [{
+                "value": "", "profile_id": None,
+                "label": cur_label,
+                "name": "当前生效模型", "model": cur_model, "source": "current_settings",
+                "provider": settings.get("provider") or "", "protocol": None,
+                "tasks": {"recognition": True, "risk": True},
+                "task_label": f"{task_label}（当前模型通用）",
+                # 当前模型始终可选：没有 Key 时仍要能勾 mock 自检（真实 run 由后端 400 拦截）。
+                "usable": cur_usable, "task_match": True, "selectable": True,
+                "hint": ("可用：使用「模型设置」里的当前模型与 Key" if cur_usable else
+                         "不可用：模型设置里没有 API Key；真实评测会被后端拒绝，仅可勾 mock 自检；"
+                         "要真跑请改用已配 Key 的模型档案"),
+                "disabled_reason": "" if cur_usable else "模型设置未配置 API Key",
+            }]
+            for view in enabled_views:
+                pid = str(view.get("id") or "")
+                name = str(view.get("name") or pid)
+                tasks = view.get("tasks") or {}
+                match = bool(tasks.get(task))
+                usable = bool(view.get("usable"))
+                selectable = bool(usable and match)
+                if selectable:
+                    reason = ""
+                elif not match:
+                    reason = f"未勾选「{task_label}」用途"
+                elif not usable:
+                    reason = "未配置 API Key"
+                else:
+                    reason = "档案不可用"
+                label = (f"{name} · {view.get('model') or '—'}（档案 · 可用 · 用于{task_label}）"
+                         if selectable else
+                         f"{name} · {view.get('model') or '—'}（档案 · 不可用：{reason}）")
+                options.append({
+                    "value": pid, "profile_id": pid, "label": label,
+                    "name": name, "model": view.get("model") or "", "source": "llm_profile",
+                    "provider": view.get("provider"), "protocol": view.get("protocol"),
+                    "tasks": tasks, "task_label": task_label,
+                    "usable": usable, "task_match": match, "selectable": selectable,
+                    "hint": (f"可用：用于 {dataset} 评测（用途：{task_label}；模型 {view.get('model') or '—'}）"
+                             if selectable else f"不可用于 {dataset} 评测：{reason}"),
+                    "disabled_reason": reason,
+                })
+            out[dataset] = options
+        return out
+
+    def _r892_current_settings() -> Dict[str, Any]:
+        try:
+            s = _llm_settings()
+        except Exception:  # noqa: BLE001 - 配置坏了也要给「未配置」而不是 500
+            return {}
+        return s if isinstance(s, dict) else {}
+
+    # ---------------------------------------------------------------- 多模型 / API Key 管理
+    def _r892_mutation(payload: Dict[str, Any], status: int = 200):
+        import model_profiles_r888 as mp
+
+        try:
+            payload["summary"] = mp.summary(path=_r892_profiles_path, config_path=llm_config_path)
+        except Exception:  # noqa: BLE001 - 摘要失败不影响已完成的写操作
+            pass
+        payload["ok"] = True
+        return jsonify(payload), status
+
+    @app.get("/api/profiles")
+    def api_profiles_list():
+        import model_profiles_r888 as mp
+
+        try:
+            data = mp.public_state(path=_r892_profiles_path, config_path=llm_config_path)
+        except mp.ProfileError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        except Exception as err:  # noqa: BLE001
+            logger.exception("profiles load failed")
+            return jsonify({"ok": False, "error": f"读取模型档案失败：{type(err).__name__}"}), 500
+        data["ok"] = True
+        return jsonify(data)
+
+    @app.post("/api/profiles")
+    def api_profiles_add():
+        import model_profiles_r888 as mp
+
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        try:
+            view = mp.add_profile(
+                body.get("name"), body.get("provider"), body.get("base_url", ""),
+                body.get("model"), body.get("api_key", "") or "",
+                protocol=body.get("protocol") or None,
+                tasks=body.get("tasks") if isinstance(body.get("tasks"), dict) else None,
+                path=_r892_profiles_path, config_path=llm_config_path,
+            )
+        except mp.ProfileNotFound as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except mp.ProfileError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return _r892_mutation({"profile": view}, 201)
+
+    @app.patch("/api/profiles/<profile_id>")
+    def api_profiles_update(profile_id: str):
+        import model_profiles_r888 as mp
+
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        kwargs: Dict[str, Any] = {}
+        for field in ("name", "provider", "base_url", "model", "protocol", "tasks", "enabled"):
+            if field in body and body[field] is not None:
+                kwargs[field] = body[field]
+        # Key 只从请求体读取，不写日志、不回显；留空 / 掩码 = 不改。
+        if isinstance(body.get("api_key"), str) and body["api_key"].strip() not in ("", "***", "********"):
+            kwargs["api_key"] = body["api_key"]
+        if body.get("clear_key") is True:
+            kwargs["clear_key"] = True
+        if not kwargs:
+            return jsonify({"ok": False, "error": "没有可更新的字段"}), 400
+        try:
+            view = mp.update_profile(profile_id, path=_r892_profiles_path,
+                                     config_path=llm_config_path, **kwargs)
+        except mp.ProfileNotFound as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except mp.ProfileError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return _r892_mutation({"profile": view})
+
+    @app.patch("/api/profiles/<profile_id>/tasks")
+    def api_profiles_tasks(profile_id: str):
+        import model_profiles_r888 as mp
+
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        if "recognition" not in body or "risk" not in body:
+            return jsonify({"ok": False, "error": "tasks 需要同时给出 recognition 与 risk"}), 400
+        try:
+            view = mp.set_tasks(
+                profile_id, body.get("recognition"), body.get("risk"),
+                orchestrator=body.get("orchestrator"),
+                path=_r892_profiles_path, config_path=llm_config_path,
+            )
+        except mp.ProfileNotFound as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except mp.ProfileError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return _r892_mutation({"profile": view})
+
+    @app.delete("/api/profiles/<profile_id>")
+    def api_profiles_delete(profile_id: str):
+        import model_profiles_r888 as mp
+
+        try:
+            view = mp.delete_profile(profile_id, path=_r892_profiles_path, config_path=llm_config_path)
+        except mp.ProfileNotFound as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except mp.ProfileError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return _r892_mutation({"deleted": view})
+
+    @app.post("/api/profiles/<profile_id>/test")
+    def api_profiles_test(profile_id: str):
+        import model_profiles_r888 as mp
+
+        body = request.get_json(silent=True)
+        if body is None:
+            body = {}
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        try:
+            timeout = max(3, min(int(body.get("timeout") or 20), 60))
+        except (TypeError, ValueError):
+            timeout = 20
+        try:
+            result = mp.probe_profile(profile_id, timeout=timeout, path=_r892_profiles_path,
+                                      config_path=llm_config_path)
+        except mp.ProfileError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        # 探活失败 = 200 + ok:false（前端直接显示 error），不是 500。
+        return jsonify(result)
+
+    @app.post("/api/profiles/<profile_id>/activate")
+    def api_profiles_activate(profile_id: str):
+        import model_profiles_r888 as mp
+
+        try:
+            active = mp.set_active_default(profile_id, path=_r892_profiles_path,
+                                           config_path=llm_config_path)
+        except mp.ProfileNotFound as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except mp.ProfileError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return _r892_mutation({"active_default": active})
+
+    # ---------------------------------------------------------------- 偏好 / 花费 / 准确率自评
+    @app.get("/api/preferences")
+    def api_preferences_get():
+        import preferences_r885 as prefs_mod
+
+        try:
+            prefs, warnings = prefs_mod.load_with_warnings(path=_r892_prefs_path)
+        except Exception as err:  # noqa: BLE001
+            logger.exception("preferences load failed")
+            return jsonify({"ok": False, "error": f"读取偏好设置失败：{type(err).__name__}"}), 500
+        return jsonify({"ok": True, "prefs": prefs, "warnings": warnings})
+
+    @app.post("/api/preferences")
+    def api_preferences_save():
+        import preferences_r885 as prefs_mod
+
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        patch = body.get("patch") if isinstance(body.get("patch"), dict) else body
+        patch = {k: v for k, v in patch.items()
+                 if not str(k).startswith("_") and k not in ("ok", "patch")}
+        if not patch:
+            return jsonify({"ok": False, "error": "没有可保存的偏好字段"}), 400
+        try:
+            prefs = prefs_mod.update(patch, path=_r892_prefs_path)
+        except prefs_mod.PreferenceError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        # 关闭 accuracy_optin 时清掉旧的本机估算结果（不留可被误读的旧数字）。
+        if prefs.get("accuracy_optin") is False:
+            try:
+                import accuracy_estimator_r890 as ae
+
+                ae.clear_estimate(path=project_root / "reports" / "accuracy_estimates_r890.json",
+                                  project_root=project_root)
+            except Exception:  # noqa: BLE001 - 清理失败不影响偏好保存
+                pass
+        return jsonify({"ok": True, "prefs": prefs})
+
+    @app.post("/api/preferences/reset")
+    def api_preferences_reset():
+        import preferences_r885 as prefs_mod
+
+        try:
+            prefs = prefs_mod.reset_defaults(path=_r892_prefs_path)
+        except prefs_mod.PreferenceError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        try:
+            import accuracy_estimator_r890 as ae
+
+            ae.clear_estimate(path=project_root / "reports" / "accuracy_estimates_r890.json",
+                              project_root=project_root)
+        except Exception:  # noqa: BLE001
+            pass
+        return jsonify({"ok": True, "prefs": prefs})
+
+    @app.get("/api/cost/summary")
+    def api_cost_summary():
+        import preferences_r885 as prefs_mod
+
+        try:
+            prefs, _warnings = prefs_mod.load_with_warnings(path=_r892_prefs_path)
+        except Exception:  # noqa: BLE001
+            prefs = {}
+        tracker = _r892_tracker()
+        try:
+            execution = tracker.summary("execution")
+            total = tracker.summary("all")
+        except Exception as err:  # noqa: BLE001
+            logger.exception("cost summary failed")
+            return jsonify({"ok": False, "error": f"读取花费台账失败：{type(err).__name__}"}), 500
+        try:
+            budget = tracker.check_budget(prefs)
+        except Exception:  # noqa: BLE001
+            budget = {}
+        return jsonify({
+            "ok": True,
+            "execution": execution,
+            "all": total,
+            "budget": budget,
+            "currency": "USD",
+            "cost_label": "est.",
+            "note": ("est. 为按价格表估算，不是账单；累计来自本地台账 "
+                     "reports/cost_ledger_r885.jsonl。真实模型评测与在线 analyze 的调度层 "
+                     "token usage 都会记入台账；拿不到 usage 的调用（mock / 旧直连）不计费、不编 0。"
+                     "「本次」= 最近一次计量（一次分析或一次评测）。"),
+        })
+
+    @app.get("/api/accuracy/estimate")
+    def api_accuracy_estimate():
+        import accuracy_estimator_r890 as ae
+
+        prefs_file = _r892_prefs_path
+        try:
+            prefs_doc = ae._load_prefs_document(prefs_file)  # noqa: SLF001 - 同仓库内部协作
+        except Exception:  # noqa: BLE001
+            prefs_doc = {}
+        try:
+            optin = ae.is_optin(prefs_doc)
+        except Exception:  # noqa: BLE001
+            optin = False
+        if not optin:
+            return jsonify({"ok": True, **ae.disabled_status()})
+        refresh = str(request.args.get("refresh") or "").strip().lower() in {"1", "true", "yes", "on"}
+        out_path = project_root / "reports" / "accuracy_estimates_r890.json"
+        try:
+            result = None
+            if not refresh:
+                result = ae.load_estimate(prefs_doc, path=out_path, prefs_path=prefs_file)
+            if result is None:
+                result = ae.estimate_accuracy(prefs_doc, project_root=project_root,
+                                              prefs_path=prefs_file, output_path=out_path, write=True)
+        except Exception as err:  # noqa: BLE001
+            logger.exception("accuracy estimate failed")
+            return jsonify({"ok": False, "error": f"本机准确率估算失败：{type(err).__name__}"}), 500
+        if result is None:
+            return jsonify({"ok": True, **ae.disabled_status()})
+        result["ok"] = True
+        try:
+            result["card"] = ae.describe_result(result)
+        except Exception:  # noqa: BLE001
+            result["card"] = ""
+        return jsonify(result)
+
+    # ---------------------------------------------------------------- 模型评测（bbox56 / risk71）
+    def _r892_mock_bench_call(dataset: str):
+        """不联网的评测自检假模型：只用于走通流程，结果不代表任何模型能力。"""
+        import time as _time
+
+        def _call(image_path: str, prompt: str) -> Dict[str, Any]:
+            started = _time.perf_counter()
+            if dataset == "risk71":
+                text = '{"risk_types": [], "status": "no", "confidence": 0.0, "evidence": "mock 自检（未调用真实模型）", "review_needed": []}'
+            else:
+                text = '{"boxes": []}'
+            return {"text": text, "usage": {"prompt_tokens": 100, "completion_tokens": 20},
+                    "latency_s": round(_time.perf_counter() - started, 3), "model": "mock-selfcheck",
+                    "error": None}
+
+        _call.model = "mock-selfcheck"  # type: ignore[attr-defined]
+        return _call
+
+    def _r892_benchmark_datasets() -> Dict[str, Any]:
+        mb = _import_src_r892("model_benchmark_r878")
+        rb = _import_src_r892("risk_benchmark_r887")
+
+        risk_meta = rb.describe_dataset()
+        bbox = {
+            "id": "bbox56", "name": "容器识别基准 · 56张/439框", "task": "recognition", "n": int(mb.N_TOTAL),
+            "n_options": [8, 16, 32, 56], "task_label": "识别（bbox）", "metric": "容器 AP50",
+            "metric_label": "容器 AP50（越高越好）",
+            "caveat": ("GT 为 AI 预标（旧 439 框），非 gold、非人确认、非验收；"
+                       "GT v2 852 框口径见「识别准确率（参考）」表（.3984）。"),
+        }
+        risk = {
+            "id": "risk71", "name": risk_meta.get("name") or "风险判读基准 · 71张", "task": "risk",
+            "n": int(risk_meta.get("n") or rb.N_TOTAL), "n_options": [8, 16, 32, 71],
+            "task_label": "风险判读", "metric": "漏报率 / 阴性自动 FP",
+            "metric_label": "保守漏报率、阴性自动 FP（越低越好）",
+            "caveat": risk_meta.get("caveat") or "基准 = AI 共识 + 用户裁决，非独立人工双标、非 gold、非验收；holdout 禁止训练。",
+        }
+        return {"ok": True, "datasets": [bbox, risk], "by_id": {"bbox56": bbox, "risk71": risk},
+                "default_workers": 8, "workers_max": 16}
+
+    @app.get("/api/benchmark/datasets")
+    def api_benchmark_datasets():
+        try:
+            payload = _r892_benchmark_datasets()
+        except Exception as err:  # noqa: BLE001
+            logger.exception("benchmark datasets failed")
+            return jsonify({"ok": False, "error": f"读取评测基准失败：{type(err).__name__}"}), 500
+        settings = _r892_current_settings()
+        payload["model"] = settings.get("model") or ""
+        payload["model_configured"] = bool(settings.get("api_key"))
+        payload["model_roles"] = {"bbox56": "recognition", "risk71": "risk"}
+        payload["model_options"] = _r893_bench_model_options()
+        payload["notes"] = [
+            "评测会真实调用模型、消耗 token / 费用（按当前模型的单价估算，实际以账单为准）。",
+            "两个基准题集/任务不同：bbox56 看 AP50，risk71 看漏报/FP，不能互相比较或相加。",
+            "结果是诊断参考，非 gold、非验收；holdout 基准禁止训练/调参。",
+            "「用哪个模型评测」默认当前生效模型；也可选模型档案（只列已启用、已配 Key 且勾了对应"
+            "用途的档案：bbox56→识别 recognition，risk71→风险分析 risk）。",
+        ]
+        return jsonify(payload)
+
+    @app.get("/api/benchmark/plan")
+    def api_benchmark_plan():
+        mb = _import_src_r892("model_benchmark_r878")
+
+        dataset = str(request.args.get("dataset") or "bbox56").strip()
+        if dataset not in ("bbox56", "risk71"):
+            return jsonify({"ok": False, "error": "dataset 只能是 bbox56 或 risk71"}), 400
+        total_n = int(mb.N_TOTAL) if dataset == "bbox56" else 71
+        try:
+            n = max(1, min(int(request.args.get("n") or 16), total_n))
+            workers = max(1, min(int(request.args.get("workers") or 8), 16))
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "error": "n / workers 必须是整数"}), 400
+        profile_id = str(request.args.get("profile_id") or "").strip() or None
+        profile_view = None
+        if profile_id:
+            profile_view, _perr = _r893_bench_profile_view(profile_id, dataset)
+            if _perr:
+                return jsonify({"ok": False, "error": _perr}), 400
+            model = str(profile_view.get("model") or "")
+            model_configured = True
+        else:
+            settings = _r892_current_settings()
+            model = str(settings.get("model") or "")
+            model_configured = bool(settings.get("api_key"))
+        estimate = mb.estimate_cost(n_images=n, model=model, workers=workers)
+        return jsonify({"ok": True, "dataset": dataset, "n": n, "workers": workers,
+                        "model": model, "model_configured": model_configured,
+                        "profile_id": profile_id,
+                        "profile_name": (profile_view or {}).get("name"),
+                        "task": _r893_bench_task(dataset),
+                        "source": f"profile:{profile_id}" if profile_id else "current_settings",
+                        **estimate})
+
+    @app.post("/api/benchmark/run")
+    def api_benchmark_run():
+        mb = _import_src_r892("model_benchmark_r878")
+        rb = _import_src_r892("risk_benchmark_r887")
+
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        dataset = str(body.get("dataset") or "").strip()
+        if dataset not in ("bbox56", "risk71"):
+            return jsonify({"ok": False, "error": "dataset 只能是 bbox56 或 risk71"}), 400
+        if body.get("confirm") is not True:
+            return jsonify({"ok": False,
+                            "error": "请先勾选确认：评测会真实调用模型并消耗 token / 费用"}), 400
+        total_n = int(mb.N_TOTAL) if dataset == "bbox56" else int(rb.N_TOTAL)
+        try:
+            n = int(body.get("n") or 16)
+            workers = int(body.get("workers") or 8)
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "error": "n / workers 必须是整数"}), 400
+        if n < 1 or n > total_n:
+            return jsonify({"ok": False, "error": f"n 必须在 1–{total_n} 之间"}), 400
+        workers = max(1, min(workers, 16))
+        mock_flag = body.get("mock") is True
+        bench_root = Path(app.config.get("BENCHMARK_DATA_ROOT") or project_root)
+        profile_id = str(body.get("profile_id") or "").strip() or None
+        profile_view = None
+        # r893：profile 的用途/可用性校验对 mock 同样生效（mock 只跳过真实调用，不跳过传参校验）。
+        if profile_id:
+            profile_view, _perr = _r893_bench_profile_view(profile_id, dataset)
+            if _perr:
+                return jsonify({"ok": False, "error": _perr}), 400
+
+        if mock_flag:
+            call, model, source = _r892_mock_bench_call(dataset), "mock-selfcheck", "mock"
+        else:
+            try:
+                call, model, source = make_benchmark_llm_call(
+                    settings=_r892_current_settings(),
+                    profile_id=profile_id,
+                    profiles_path=_r892_profiles_path, config_path=llm_config_path,
+                )
+            except ValueError as exc:
+                return jsonify({"ok": False, "error": str(exc)}), 400
+
+        job_id = uuid.uuid4().hex[:12]
+        job: Dict[str, Any] = {
+            "job_id": job_id, "dataset": dataset, "status": "running", "done": 0, "total": n,
+            "n": n, "workers": workers, "model": model, "source": source, "mock": mock_flag,
+            "profile_id": profile_id, "profile_name": (profile_view or {}).get("name"),
+            "task": _r893_bench_task(dataset),
+            "created_ts": time.time(), "started_at": _r892_now(), "error": "",
+        }
+        with _R892_LOCK:
+            _R892_BENCH_JOBS[job_id] = job
+        _r892_prune(_R892_BENCH_JOBS)
+        tracker = _r892_new_tracker()
+        try:
+            if not mock_flag:
+                tracker.start_execution()  # 本次评测独占一个 execution bucket
+                _r892_mark_latest_tracker(tracker)  # 「本次花费」= 最近一次真实计量
+        except Exception:  # noqa: BLE001
+            pass
+
+        def _progress(done: int, total: int, _item: Any = None) -> None:
+            with _R892_LOCK:
+                cur = _R892_BENCH_JOBS.get(job_id)
+                if cur is not None:
+                    cur["done"] = int(done)
+                    cur["total"] = int(total)
+                    cur["updated_at"] = _r892_now()
+
+        def _runner() -> None:
+            started = time.perf_counter()
+            try:
+                if dataset == "bbox56":
+                    result = mb.run_model_benchmark(
+                        call, n_images=n, workers=workers, on_progress=_progress,
+                        model_name=model, keep_items=False, root=bench_root,
+                    )
+                else:
+                    doc = rb.load_benchmark(root=bench_root)
+                    items = list(doc.get("items") or [])[:n]
+                    result = rb.run_risk_benchmark(
+                        call, items=items, workers=workers, model_name=model,
+                        on_progress=_progress, keep_items=True, root=bench_root,
+                    )
+                    lats = [float(it["latency_s"]) for it in (result.get("items") or [])
+                            if isinstance(it, dict) and it.get("latency_s") is not None]
+                    conc = mb.recommend_concurrency(lats, target_fps=1.0, safety=1.5,
+                                                    max_workers=mb.MAX_WORKERS_UI)
+                    lag = mb.alert_lag(lats, workers=workers, target_fps=1.0)
+                    result["concurrency"] = conc
+                    result["recommended_workers"] = conc.get("recommended_workers")
+                    result["min_workers_for_1fps"] = conc.get("min_workers_for_1fps")
+                    result["alert_lag_seconds"] = lag
+                    result["cost_estimate"] = mb.estimate_cost(
+                        n_images=int(result.get("n") or n), model=model, workers=workers,
+                        avg_latency_s=(result.get("latency") or {}).get("mean_s"),
+                    )
+                    result.pop("items", None)
+                result["dataset_id"] = dataset
+                result["mock_selfcheck"] = bool(mock_flag)
+                result["profile_id"] = profile_id
+                result["profile_name"] = (profile_view or {}).get("name")
+                result["source"] = source
+                result["task"] = _r893_bench_task(dataset)
+                result["finished_at"] = _r892_now()
+                result["saved_at"] = _r892_now()
+                result["wall_s_total"] = round(time.perf_counter() - started, 2)
+                out_dir = project_root / "reports" / "benchmark_r892"
+                out_dir.mkdir(parents=True, exist_ok=True)
+                result_path = out_dir / f"{job_id}_{dataset}.json"
+                result_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+                                       encoding="utf-8")
+                cost_recorded = False
+                if not mock_flag:
+                    try:
+                        tokens = result.get("tokens") or {}
+                        tk_in = int(tokens.get("prompt_tokens") or 0)
+                        tk_out = int(tokens.get("completion_tokens") or 0)
+                        if tk_in + tk_out <= 0:
+                            est_tokens = (result.get("cost_estimate") or {}).get("tokens") or {}
+                            rng = est_tokens.get("out_total_range") or [0, 0]
+                            tk_in = int(est_tokens.get("in_total") or 0)
+                            tk_out = int((int(rng[0]) + int(rng[1])) / 2) if len(rng) == 2 else 0
+                        if tk_in + tk_out > 0:
+                            tracker.record({"prompt_tokens": tk_in, "completion_tokens": tk_out}, model)
+                            cost_recorded = True
+                    except Exception:  # noqa: BLE001 - 记账失败不影响评测结果
+                        logger.exception("benchmark cost record failed")
+                # 本地评测历史索引（只追加一行摘要；完整结果在上面 result_path 的 JSON 里）
+                try:
+                    acc = result.get("accuracy") or {}
+                    row: Dict[str, Any] = {
+                        "schema": "benchmark-history-r893-v1", "job_id": job_id,
+                        "dataset": dataset, "n": n, "workers": workers, "model": model,
+                        "source": source, "profile_id": profile_id,
+                        "profile_name": (profile_view or {}).get("name"),
+                        "mock": bool(mock_flag), "finished_at": result.get("finished_at"),
+                        "result_path": f"reports/benchmark_r892/{job_id}_{dataset}.json",
+                        "cost_recorded": cost_recorded,
+                        "accuracy": {k: acc.get(k) for k in (
+                            "ap50", "tp", "gt", "preds", "miss_rate_conservative", "fp_rate")
+                            if k in acc},
+                    }
+                    with (out_dir / "history_r893.jsonl").open("a", encoding="utf-8", newline="\n") as fh:
+                        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                except Exception:  # noqa: BLE001 - 历史索引失败不影响评测结果
+                    logger.exception("benchmark history append failed")
+                with _R892_LOCK:
+                    cur = _R892_BENCH_JOBS.get(job_id)
+                    if cur is not None:
+                        cur.update({"status": "done", "done": n, "total": n, "result": result,
+                                    "result_path": str(result_path), "finished_at": _r892_now(),
+                                    "cost_recorded": cost_recorded})
+            except Exception as err:  # noqa: BLE001
+                logger.exception("benchmark run failed")
+                with _R892_LOCK:
+                    cur = _R892_BENCH_JOBS.get(job_id)
+                    if cur is not None:
+                        cur.update({"status": "error",
+                                    "error": f"评测失败：{type(err).__name__}: {str(err)[:200]}"})
+
+        threading.Thread(target=_runner, daemon=True, name=f"r892-bench-{job_id}").start()
+        return jsonify({"ok": True, "job_id": job_id, "job_url": f"/api/benchmark/jobs/{job_id}",
+                        "dataset": dataset, "n": n, "workers": workers, "model": model,
+                        "source": source, "profile_id": profile_id,
+                        "profile_name": (profile_view or {}).get("name"),
+                        "mock": mock_flag, "status": "running"}), 202
+
+    @app.get("/api/benchmark/jobs/<job_id>")
+    def api_benchmark_job(job_id: str):
+        with _R892_LOCK:
+            job = _R892_BENCH_JOBS.get(job_id)
+            if job is None:
+                return jsonify({"ok": False, "error": "找不到这次评测任务"}), 404
+            payload = {k: v for k, v in job.items() if k != "created_ts"}
+        return jsonify({"ok": True, "job": payload})
+
+    # ---------------------------------------------------------------- 视频上传：1FPS 真分析
+    @app.post("/api/video/analyze")
+    def api_video_analyze():
+        upload = request.files.get("file")
+        if not upload or not upload.filename:
+            return jsonify({"ok": False, "error": "请先选择一段视频"}), 400
+        suffix = Path(upload.filename).suffix.lower()
+        if suffix not in ALLOWED_SUFFIXES:
+            return jsonify({"ok": False, "error": f"不支持的文件类型 {suffix}，请上传视频"}), 400
+        try:
+            fps = float(request.form.get("fps") or 1.0)
+            workers = int(request.form.get("workers") or 8)
+            max_frames = int(request.form.get("max_frames") or 120)
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "error": "fps / workers / max_frames 必须是数字"}), 400
+        fps = max(1.0, min(fps, 5.0))
+        workers = max(1, min(workers, 16))
+        max_frames = max(1, min(max_frames, 600))
+        force_mock = str(request.form.get("mock") or "").strip().lower() in ("1", "true", "yes", "on")
+        job_id = uuid.uuid4().hex[:12]
+        job_dir = project_root / "runs" / "video_r892" / job_id
+        job_dir.mkdir(parents=True, exist_ok=True)
+        saved = job_dir / f"input{suffix}"
+        upload.save(saved)
+        try:
+            import video_analyzer_r876 as va
+
+            info = va.probe_video(saved)
+        except Exception as err:  # noqa: BLE001 - 坏文件/缺 opencv 立即 400
+            return jsonify({"ok": False, "error": f"无法读取视频：{type(err).__name__}: {str(err)[:160]}"}), 400
+        job: Dict[str, Any] = {
+            "job_id": job_id, "status": "running", "created_ts": time.time(), "started_at": _r892_now(),
+            "file_name": Path(upload.filename).name, "fps": fps, "workers": workers,
+            "max_frames": max_frames, "force_mock": force_mock, "error": "",
+            "progress": {"processed": 0, "total": 0, "fps": 0.0, "lag_s": 0.0, "elapsed_s": 0.0},
+            "video": {"duration_s": info.get("duration_s"), "width": info.get("width"),
+                      "height": info.get("height"), "native_fps": info.get("native_fps")},
+        }
+        with _R892_LOCK:
+            _R892_VIDEO_JOBS[job_id] = job
+        _r892_prune(_R892_VIDEO_JOBS)
+
+        def _runner() -> None:
+            started = time.perf_counter()
+            try:
+                from llm import MockLLM, build_vision_llm
+                import video_analyzer_r876 as va
+
+                settings = _r892_current_settings()
+                simulated = bool(force_mock or not settings.get("api_key"))
+                if simulated:
+                    llm = MockLLM()
+                else:
+                    llm = build_vision_llm(
+                        settings=settings, api_key=settings.get("api_key"),
+                        base_url=settings.get("base_url"), model=settings.get("model"),
+                        provider=settings.get("provider"),
+                    )
+
+                def _progress(done: int, total: int) -> None:
+                    elapsed = max(0.001, time.perf_counter() - started)
+                    lag = max(0.0, elapsed - float(done) / max(fps, 0.01))
+                    with _R892_LOCK:
+                        cur = _R892_VIDEO_JOBS.get(job_id)
+                        if cur is not None:
+                            cur["progress"] = {
+                                "processed": int(done), "total": int(total),
+                                "fps": round(float(done) / elapsed, 3),
+                                "lag_s": round(lag, 2), "elapsed_s": round(elapsed, 2),
+                            }
+
+                try:
+                    prompt_text = va.load_prompt()
+                except Exception:  # noqa: BLE001 - clean 部署缺 reports/ 里的 prompt 文件时用内置兜底
+                    prompt_text = _R892_FALLBACK_VIDEO_PROMPT
+                result = va.analyze_video(
+                    saved, fps=fps, workers=workers, max_frames=max_frames, llm=llm,
+                    prompt=prompt_text, out_dir=job_dir / "frames", progress=_progress,
+                )
+                result["job_id"] = job_id
+                result["file_name"] = Path(upload.filename).name
+                result["mock_selfcheck"] = simulated
+                (job_dir / "result.json").write_text(
+                    json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                elapsed = max(0.001, time.perf_counter() - started)
+                total = int((result.get("meta") or {}).get("frames_analyzed") or 0)
+                with _R892_LOCK:
+                    cur = _R892_VIDEO_JOBS.get(job_id)
+                    if cur is not None:
+                        cur.update({
+                            "status": "done", "result": result, "finished_at": _r892_now(),
+                            "progress": {
+                                "processed": total, "total": total,
+                                "fps": round(total / elapsed, 3),
+                                "lag_s": round(max(0.0, elapsed - total / max(fps, 0.01)), 2),
+                                "elapsed_s": round(elapsed, 2),
+                            },
+                        })
+            except Exception as err:  # noqa: BLE001
+                logger.exception("video analyze failed")
+                with _R892_LOCK:
+                    cur = _R892_VIDEO_JOBS.get(job_id)
+                    if cur is not None:
+                        cur.update({"status": "error",
+                                    "error": f"视频分析失败：{type(err).__name__}: {str(err)[:200]}"})
+
+        threading.Thread(target=_runner, daemon=True, name=f"r892-video-{job_id}").start()
+        return jsonify({"ok": True, "job_id": job_id, "job_url": f"/api/video/jobs/{job_id}",
+                        "video": job["video"], "fps": fps, "workers": workers,
+                        "max_frames": max_frames}), 202
+
+    def _r892_video_public(job_id: str, job: Dict[str, Any]) -> Dict[str, Any]:
+        payload = {k: v for k, v in job.items() if k != "created_ts"}
+        if isinstance(job.get("result"), dict):
+            res = copy.deepcopy(job["result"])
+            for fr in res.get("frames") or []:
+                if isinstance(fr, dict):
+                    fr.pop("frame_path", None)
+                    fr["frame_url"] = f"/api/video/jobs/{job_id}/frame/{fr.get('index')}"
+            payload["result"] = res
+        return payload
+
+    @app.get("/api/video/jobs/<job_id>")
+    def api_video_job(job_id: str):
+        with _R892_LOCK:
+            job = _R892_VIDEO_JOBS.get(job_id)
+            if job is None:
+                return jsonify({"ok": False, "error": "找不到这次视频分析任务"}), 404
+            payload = _r892_video_public(job_id, job)
+        return jsonify({"ok": True, "job": payload})
+
+    @app.get("/api/video/jobs/<job_id>/frame/<int:index>")
+    def api_video_job_frame(job_id: str, index: int):
+        with _R892_LOCK:
+            job = _R892_VIDEO_JOBS.get(job_id)
+            frames = list((job or {}).get("result", {}).get("frames") or []) if job else []
+        target = None
+        for fr in frames:
+            if isinstance(fr, dict) and int(fr.get("index", -1)) == index:
+                target = fr.get("frame_path")
+                break
+        base = (project_root / "runs" / "video_r892").resolve()
+        if not target:
+            return jsonify({"ok": False, "error": "找不到这一帧"}), 404
+        try:
+            resolved = Path(target).resolve()
+            resolved.relative_to(base)
+        except (OSError, ValueError):
+            return jsonify({"ok": False, "error": "帧路径不合法"}), 404
+        if not resolved.is_file():
+            return jsonify({"ok": False, "error": "帧文件不存在"}), 404
+        return send_file(resolved, mimetype="image/jpeg")
+
+    # ---------------------------------------------------------------- 监控流（stream_ingest_r876）
+    def _r892_stream_url(body: Dict[str, Any]) -> str:
+        import stream_ingest_r876 as si
+
+        url = str(body.get("url") or "").strip()
+        if url:
+            return url
+        vendor = str(body.get("vendor") or "").strip()
+        host = str(body.get("host") or "").strip()
+        if not vendor or not host:
+            raise ValueError("请粘贴监控流 URL，或选择品牌模板并填写主机地址")
+        port = body.get("port")
+        try:
+            port_val = int(port) if str(port or "").strip() else None
+            channel = int(body.get("channel") or 1)
+        except (TypeError, ValueError):
+            raise ValueError("端口 / 通道号必须是正整数")
+        try:
+            return si.build_url(
+                vendor, host, str(body.get("user") or ""), str(body.get("password") or ""),
+                channel=channel, stream=str(body.get("stream") or "main"), port=port_val,
+                path=(str(body.get("path")) if str(body.get("path") or "").strip() else None),
+            )
+        except (ValueError, si.UnsupportedTemplateError) as exc:
+            raise ValueError(str(exc))
+
+    @app.get("/api/stream/templates")
+    def api_stream_templates():
+        import stream_ingest_r876 as si
+
+        try:
+            vendors = si.supported_vendors()
+            protocols = si.supported_protocols()
+        except Exception as err:  # noqa: BLE001
+            logger.exception("stream templates failed")
+            return jsonify({"ok": False, "error": f"读取监控流模板失败：{type(err).__name__}"}), 500
+        return jsonify({"ok": True, "vendors": vendors, "protocols": protocols})
+
+    @app.post("/api/stream/probe")
+    def api_stream_probe():
+        import stream_ingest_r876 as si
+
+        body = request.get_json(silent=True)
+        if body is None:
+            body = {}
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        try:
+            url = _r892_stream_url(body)
+        except ValueError as exc:
+            return jsonify({"ok": False, "reachable": False, "frame_read": False,
+                            "error": str(exc)}), 400
+        try:
+            timeout = max(2.0, min(float(body.get("timeout") or 5.0), 20.0))
+        except (TypeError, ValueError):
+            timeout = 5.0
+        try:
+            result = si.probe(url, timeout=timeout)
+        except Exception as err:  # noqa: BLE001 - 探测失败也走 200 + 中文原因
+            result = {"reachable": False, "frame_read": False, "opened": False,
+                      "error": f"探测失败：{type(err).__name__}", "url": si.mask_url(url)}
+        result["ok"] = bool(result.get("frame_read"))
+        return jsonify(result)
+
+    @app.post("/api/stream/snapshot")
+    def api_stream_snapshot():
+        import stream_ingest_r876 as si
+
+        body = request.get_json(silent=True)
+        if body is None:
+            body = {}
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        try:
+            url = _r892_stream_url(body)
+        except ValueError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        snap_dir = project_root / "tmp" / "stream_r892" / "snapshots"
+        snap_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            timeout = max(2.0, min(float(body.get("timeout") or 8.0), 25.0))
+        except (TypeError, ValueError):
+            timeout = 8.0
+        result = si.pull_once(url, timeout=timeout, out_dir=snap_dir, save=True)
+        path = result.pop("path", None)
+        if result.get("ok") and path:
+            name = Path(path).name
+            try:
+                Path(path).resolve().relative_to(snap_dir.resolve())
+            except (OSError, ValueError):
+                return jsonify({"ok": False, "error": "抓帧路径不合法"}), 500
+            result["frame_url"] = f"/api/stream/snapshots/{name}"
+            result["saved"] = True
+        return jsonify(result)
+
+    @app.get("/api/stream/snapshots/<path:name>")
+    def api_stream_snapshot_file(name: str):
+        snap_dir = project_root / "tmp" / "stream_r892" / "snapshots"
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", name or "") or ".." in name:
+            return jsonify({"ok": False, "error": "文件名不合法"}), 404
+        if not (snap_dir / name).is_file():
+            return jsonify({"ok": False, "error": "快照不存在"}), 404
+        return send_from_directory(snap_dir, name, mimetype="image/jpeg")
+
+    @app.post("/api/stream/start")
+    def api_stream_start():
+        import stream_ingest_r876 as si
+
+        body = request.get_json(silent=True)
+        if body is None:
+            body = {}
+        if not isinstance(body, dict):
+            return jsonify({"ok": False, "error": "请求体必须是 JSON 对象"}), 400
+        try:
+            url = _r892_stream_url(body)
+        except ValueError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        try:
+            max_frames = max(1, min(int(body.get("max_frames") or 12), 60))
+            workers = 1  # 逐帧顺序分析（时间线按序）；采样自带 1 FPS
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "error": "max_frames 必须是整数"}), 400
+        force_mock = body.get("mock") is True or str(body.get("mock") or "").strip().lower() in ("1", "true", "yes", "on")
+        job_id = uuid.uuid4().hex[:12]
+        masked = si.mask_url(url)
+        job: Dict[str, Any] = {
+            "job_id": job_id, "status": "running", "phase": "capturing", "created_ts": time.time(),
+            "started_at": _r892_now(), "masked_url": masked, "max_frames": max_frames,
+            "force_mock": force_mock, "error": "", "frames": [], "timeline": [], "summary": {},
+            "progress": {"processed": 0, "total": max_frames, "fps": 0.0, "lag_s": 0.0, "elapsed_s": 0.0},
+            "stop_requested": False,
+        }
+        with _R892_LOCK:
+            _R892_STREAM_JOBS[job_id] = job
+        _r892_prune(_R892_STREAM_JOBS)
+        job_dir = project_root / "runs" / "stream_r892" / job_id
+
+        def _runner() -> None:
+            started = time.perf_counter()
+            try:
+                from llm import MockLLM, build_vision_llm
+                import video_analyzer_r876 as va
+
+                settings = _r892_current_settings()
+                simulated = bool(force_mock or not settings.get("api_key"))
+                if simulated:
+                    llm = MockLLM()
+                else:
+                    llm = build_vision_llm(
+                        settings=settings, api_key=settings.get("api_key"),
+                        base_url=settings.get("base_url"), model=settings.get("model"),
+                        provider=settings.get("provider"),
+                    )
+                # 1) 采集：按 1 FPS 抓取帧（一条连接内连续采样；失败不抛给界面）
+                grabbed = si.grab_frames(url, n=max_frames, fps=1.0, out_dir=job_dir,
+                                         prefix="s", timeout=10.0)
+                try:
+                    prompt_text = va.load_prompt()
+                except Exception:  # noqa: BLE001
+                    prompt_text = _R892_FALLBACK_VIDEO_PROMPT
+                frames: list = []
+                total = len(grabbed)
+                with _R892_LOCK:
+                    cur = _R892_STREAM_JOBS.get(job_id)
+                    if cur is not None:
+                        cur["phase"] = "analyzing"
+                        cur["progress"].update({"processed": 0, "total": total})
+                for i, g in enumerate(grabbed):
+                    with _R892_LOCK:
+                        cur = _R892_STREAM_JOBS.get(job_id)
+                        if cur is None:
+                            break
+                        if cur.get("stop_requested"):
+                            cur["status"] = "stopped"
+                            break
+                    t = float(g.get("timestamp") or i)
+                    frame = {"index": i, "t": t, "frame_path": g.get("path")}
+                    fprompt = va.build_frame_prompt(prompt_text, video_name="stream",
+                                                    index=i, total=total, t=t)
+                    rec = va._analyze_one_frame(llm, frame, fprompt, simulated)  # noqa: SLF001
+                    rec["t"] = t
+                    frames.append(rec)
+                    timeline = va.build_timeline(frames, step=1.0)
+                    elapsed = max(0.001, time.perf_counter() - started)
+                    prog_elapsed = max(0.001, elapsed - float((grabbed[0].get("_grab_wall") or 0)))
+                    lag = max(0.0, elapsed - float(len(frames)) / 1.0)
+                    with _R892_LOCK:
+                        cur = _R892_STREAM_JOBS.get(job_id)
+                        if cur is not None:
+                            cur["frames"] = frames
+                            cur["timeline"] = timeline
+                            cur["progress"] = {
+                                "processed": len(frames), "total": total,
+                                "fps": round(len(frames) / elapsed, 3),
+                                "lag_s": round(lag, 2), "elapsed_s": round(elapsed, 2),
+                            }
+                elapsed = max(0.001, time.perf_counter() - started)
+                meta = {"simulated": simulated,
+                        "meets_1fps": bool(elapsed > 0 and len(frames) / elapsed >= 1.0),
+                        "frames_analyzed": len(frames), "wall_s": round(elapsed, 3)}
+                summary = va._summarize(frames, timeline, meta)  # noqa: SLF001
+                summary["simulated"] = simulated
+                with _R892_LOCK:
+                    cur = _R892_STREAM_JOBS.get(job_id)
+                    if cur is not None:
+                        if cur.get("status") != "stopped":
+                            cur["status"] = "done"
+                        cur["phase"] = "done"
+                        cur["frames"] = frames
+                        cur["timeline"] = timeline
+                        cur["summary"] = summary
+                        cur["meta"] = {"simulated": simulated, "frames_analyzed": len(frames),
+                                       "fps": round(len(frames) / elapsed, 3),
+                                       "wall_s": round(elapsed, 3),
+                                       "meets_1fps": bool(len(frames) / elapsed >= 1.0)}
+                        cur["finished_at"] = _r892_now()
+            except Exception as err:  # noqa: BLE001
+                logger.exception("stream job failed")
+                with _R892_LOCK:
+                    cur = _R892_STREAM_JOBS.get(job_id)
+                    if cur is not None:
+                        cur.update({"status": "error", "phase": "done",
+                                    "error": f"监控流采集/分析失败：{type(err).__name__}: {str(err)[:200]}"})
+
+        threading.Thread(target=_runner, daemon=True, name=f"r892-stream-{job_id}").start()
+        return jsonify({"ok": True, "job_id": job_id, "job_url": f"/api/stream/jobs/{job_id}",
+                        "masked_url": masked, "max_frames": max_frames}), 202
+
+    def _r892_stream_public(job_id: str, job: Dict[str, Any]) -> Dict[str, Any]:
+        payload = {k: v for k, v in job.items() if k != "created_ts"}
+        frames = []
+        for fr in job.get("frames") or []:
+            if isinstance(fr, dict):
+                item = dict(fr)
+                item.pop("frame_path", None)
+                item["frame_url"] = f"/api/stream/jobs/{job_id}/frame/{item.get('index')}"
+                frames.append(item)
+        payload["frames"] = frames
+        payload["timeline"] = list(job.get("timeline") or [])
+        return payload
+
+    @app.get("/api/stream/jobs/<job_id>")
+    def api_stream_job(job_id: str):
+        with _R892_LOCK:
+            job = _R892_STREAM_JOBS.get(job_id)
+            if job is None:
+                return jsonify({"ok": False, "error": "找不到这次监控流任务"}), 404
+            payload = _r892_stream_public(job_id, job)
+        return jsonify({"ok": True, "job": payload})
+
+    @app.post("/api/stream/jobs/<job_id>/stop")
+    def api_stream_job_stop(job_id: str):
+        with _R892_LOCK:
+            job = _R892_STREAM_JOBS.get(job_id)
+            if job is None:
+                return jsonify({"ok": False, "error": "找不到这次监控流任务"}), 404
+            job["stop_requested"] = True
+            if job.get("status") == "running":
+                job["status"] = "stopping"
+        return jsonify({"ok": True, "job_id": job_id, "note": "会在当前帧分析完后停止（采集阶段需等采集结束）"})
+
+    @app.get("/api/stream/jobs/<job_id>/frame/<int:index>")
+    def api_stream_job_frame(job_id: str, index: int):
+        with _R892_LOCK:
+            job = _R892_STREAM_JOBS.get(job_id)
+            frames = list((job or {}).get("frames") or []) if job else []
+        target = None
+        for fr in frames:
+            if isinstance(fr, dict) and int(fr.get("index", -1)) == index:
+                target = fr.get("frame_path")
+                break
+        base = (project_root / "runs" / "stream_r892").resolve()
+        if not target:
+            return jsonify({"ok": False, "error": "找不到这一帧"}), 404
+        try:
+            resolved = Path(target).resolve()
+            resolved.relative_to(base)
+        except (OSError, ValueError):
+            return jsonify({"ok": False, "error": "帧路径不合法"}), 404
+        if not resolved.is_file():
+            return jsonify({"ok": False, "error": "帧文件不存在"}), 404
+        return send_file(resolved, mimetype="image/jpeg")
+
+    # ---------------------------------------------------------------- 我的分析记录 + PDF
+    def _analysis_record_key(value):
+        """只允许索引里出现的纯 ID/title；路径、盘符、.. 与 .json 文件名一律拒绝。"""
+        key = str(value or "").strip()
+        if not key or len(key) > 240:
+            return ""
+        if any(ch in key for ch in ("/", "\\", ":", "\x00")) or ".." in key:
+            return ""
+        if any(ord(ch) < 32 for ch in key):
+            return ""
+        if ".json" in key.lower():
+            return ""
+        return key
+
+    @app.get("/api/analysis_records")
+    def api_analysis_records():
+        import report_pdf_r875 as rp
+
+        try:
+            limit = max(1, min(int(request.args.get("limit") or 50), 200))
+        except (TypeError, ValueError):
+            limit = 50
+        try:
+            records = rp.list_analysis_records(root=project_root, limit=limit)
+        except Exception as err:  # noqa: BLE001
+            logger.exception("analysis records failed")
+            return jsonify({"ok": False, "error": f"读取分析记录失败：{type(err).__name__}"}), 500
+        safe = []
+        for rec in records:
+            item = dict(rec)
+            item.pop("report_path", None)
+            safe.append(item)
+        return jsonify({"ok": True, "records": safe, "count": len(safe)})
+
+    @app.get("/api/analysis_records/<path:record_id>")
+    def api_analysis_record_detail(record_id: str):
+        import report_pdf_r875 as rp
+
+        rid = _analysis_record_key(record_id)
+        if not rid:
+            return jsonify({"ok": False, "error": "记录 ID 不合法"}), 400
+        try:
+            loaded = rp.load_analysis_record(rid, root=project_root)
+        except KeyError:
+            return jsonify({"ok": False, "error": "找不到这条分析记录"}), 404
+        except Exception as err:  # noqa: BLE001
+            logger.exception("analysis record detail failed")
+            return jsonify({"ok": False, "error": f"读取分析记录失败：{type(err).__name__}"}), 500
+        rec = dict(loaded.get("record") or {})
+        rec.pop("report_path", None)
+        return jsonify({"ok": True, "record": rec, "report": loaded.get("report") or {}})
+
+    @app.get("/api/report/<path:record_key>/pdf")
+    def api_report_pdf(record_key: str):
+        """生成并下载「我的分析记录」一页纸 PDF（report_pdf_r875；Edge headless，本机生成）。"""
+        import hashlib
+        import report_pdf_r875 as rp
+
+        path_key = _analysis_record_key(record_key)
+        query_key_raw = request.args.get("record_id")
+        query_key = _analysis_record_key(query_key_raw) if query_key_raw else ""
+        if not path_key or (query_key_raw and not query_key):
+            return jsonify({"ok": False, "error": "记录 ID 不合法"}), 400
+        rid = query_key or path_key
+        try:
+            loaded = rp.load_analysis_record(rid, root=project_root)
+        except KeyError:
+            return jsonify({"ok": False, "error": "找不到这条分析记录"}), 404
+        out_dir = project_root / "reports" / "pdf_r892"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", rid)[:80] or "report"
+        digest = hashlib.sha1(rid.encode("utf-8")).hexdigest()[:8]
+        out_pdf = out_dir / f"{safe}_{digest}.pdf"
+        try:
+            src_mtime = Path(loaded["record"]["report_path"]).stat().st_mtime
+            stale = (not out_pdf.is_file()) or out_pdf.stat().st_mtime < src_mtime
+            if stale:
+                res = rp.render_record_pdf(rid, out_pdf, root=project_root)
+                if not isinstance(res, dict) or not res.get("ok") or not out_pdf.is_file():
+                    err = (res or {}).get("error") if isinstance(res, dict) else "未知原因"
+                    return jsonify({"ok": False,
+                                    "error": f"PDF 生成失败：{str(err or '未知原因')[:200]}"}), 500
+            return send_file(out_pdf, mimetype="application/pdf", as_attachment=True,
+                             download_name=f"LabScope_{safe}.pdf")
+        except Exception as err:  # noqa: BLE001
+            logger.exception("report pdf failed")
+            return jsonify({"ok": False, "error": f"PDF 生成失败：{type(err).__name__}"}), 500
+
     @app.errorhandler(404)
     def not_found(_):
         return jsonify({"ok": False, "error": "接口不存在"}), 404
@@ -3956,3 +5923,144 @@ def _find_report_json(sessions_dir: Path, sample_id: str, report_id: str = ""):
     )
     matches = [path for path in candidates if path.is_file()]
     return max(matches, key=lambda path: path.stat().st_mtime) if matches else None
+
+
+#: r892：视频/监控流逐帧分析的兜底 prompt（clean 部署缺 reports/ 里的 v3.1 文件时用）。
+#: 正常仓库仍用 video_analyzer_r876.load_prompt() 读 v3.1 全文；这里只保证 JSON 形状可被
+#: normalize_frame_payload 解析，不冒充 v3.1 原文。
+_R892_FALLBACK_VIDEO_PROMPT = (
+    "你是实验室安全风险 reviewer。只看这张图，判断是否存在以下 4 类核心风险："
+    "reagent_management（试剂管理异常）、packaging_damage（容器或包装破损）、"
+    "spill_or_obstruction（洒漏或通道阻塞）、flammable_near_heat（易燃物靠近热源）。"
+    "不要猜化学品身份，不要为了保守而 abstain。"
+    '只输出一个 JSON 对象，不要解释：{"predicted_risk_types": [], "status": "yes|partial|no|abstain", '
+    '"confidence": 0.0, "evidence": "一句话证据", "review_needed": []}。'
+    "没有看到风险时 predicted_risk_types 为空、status=no。"
+)
+
+
+def make_benchmark_llm_call(settings=None, profile_id=None, *, profiles_path=None, config_path=None):
+    """r892：把当前模型设置（或指定的多模型档案）包成 r878/r887 约定的 llm_call(image_path, prompt)。
+
+    返回 ``(callable, model_name, source)``；构造阶段不联网。
+    当前设置没有可用 Key、或档案不可用（缺 Key / 不存在）时抛 ``ValueError``（中文，不含 Key）。
+    """
+    import time as _time
+    from pathlib import Path as _Path
+
+    settings = settings if isinstance(settings, dict) else {}
+    client = None
+    source = "current_settings"
+    if profile_id:
+        try:
+            import model_profiles_r888 as mp
+
+            client = mp.build_llm_callable(
+                profile_id, timeout=120, max_retries=1, rate_limit_retries=2,
+                path=profiles_path, config_path=config_path,
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError(f"模型档案不可用：{exc}")
+        source = f"profile:{profile_id}"
+    else:
+        if not settings.get("api_key"):
+            raise ValueError(
+                "当前没有可用的 API Key：请先在「模型设置」或「多模型 / API Key 管理」里配置，再跑评测。")
+        try:
+            from llm import build_vision_llm
+
+            client = build_vision_llm(
+                settings=settings, api_key=settings.get("api_key"),
+                base_url=settings.get("base_url"), model=settings.get("model"),
+                provider=settings.get("provider"),
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError(f"无法构造当前模型客户端：{type(exc).__name__}")
+    model = str(getattr(client, "model", "") or settings.get("model") or profile_id or "") or "unknown"
+
+    def _bench_usage_from_raw(raw: Any) -> Optional[Dict[str, int]]:
+        """从 provider 原始响应里取 usage（兼容 OpenAI 与 Anthropic 字段）。"""
+        if not isinstance(raw, dict) or not isinstance(raw.get("usage"), dict):
+            return None
+        usage = raw["usage"]
+        prompt_tokens = usage.get("prompt_tokens")
+        if prompt_tokens is None:
+            prompt_tokens = usage.get("input_tokens")
+        completion_tokens = usage.get("completion_tokens")
+        if completion_tokens is None:
+            completion_tokens = usage.get("output_tokens")
+        if prompt_tokens is None and completion_tokens is None:
+            return None
+        try:
+            p = max(0, int(prompt_tokens or 0))
+            c = max(0, int(completion_tokens or 0))
+        except (TypeError, ValueError):
+            return None
+        if p + c <= 0:
+            return None
+        return {"prompt_tokens": p, "completion_tokens": c, "total_tokens": p + c}
+
+    # r896：llm.py 的 analyze_image 只返回解析后的 JSON，provider 的 usage 在 _post
+    # 的原始响应里就被丢掉了。这里在适配器层包装 _post 捕获它。评测引擎用
+    # ThreadPoolExecutor 多 worker 共享同一个 client，所以 sink 必须是 thread-local。
+    _usage_local = threading.local()
+    _post = getattr(client, "_post", None)
+    if callable(_post):
+        def _post_with_usage(*args: Any, **kwargs: Any):
+            raw = _post(*args, **kwargs)
+            try:
+                _usage_local.usage = _bench_usage_from_raw(raw)
+            except Exception:  # noqa: BLE001 - 取 usage 失败不能影响正常调用
+                _usage_local.usage = None
+            return raw
+
+        try:
+            client._post = _post_with_usage
+        except Exception:  # noqa: BLE001 - 只读/无 __dict__ 的客户端才放弃采集
+            pass
+
+    def _call(image_path: str, prompt: str) -> Dict[str, Any]:
+        started = _time.perf_counter()
+        _usage_local.usage = None
+        try:
+            data = client.analyze_image(prompt, _Path(image_path), task="benchmark")
+            text = data if isinstance(data, str) else json.dumps(data, ensure_ascii=False)
+            return {"text": text, "usage": getattr(_usage_local, "usage", None),
+                    "latency_s": round(_time.perf_counter() - started, 3),
+                    "model": model, "error": None}
+        except Exception as err:  # noqa: BLE001 - 单张失败由评测引擎计入失败请求
+            return {"text": "", "usage": getattr(_usage_local, "usage", None),
+                    "latency_s": round(_time.perf_counter() - started, 3),
+                    "model": model, "error": f"{type(err).__name__}: {str(err)[:240]}"}
+
+    _call.model = model  # type: ignore[attr-defined]
+    return _call, model, source
+
+
+_R892_SRC_MODULES: Dict[str, Any] = {}
+
+
+def _import_src_r892(name: str):
+    """从 src/ 按文件路径导入（r892）。
+
+    pytest 的 tests/conftest.py 会把 scripts/ 放在 sys.path 前面；scripts/ 里恰有同名
+    CLI ``model_benchmark_r878.py``，直接 ``import model_benchmark_r878`` 会拿到 CLI 而不是
+    评测引擎（缺 alert_lag 等）。这里按文件路径加载 src 版本并缓存，保证 server 与单测一致。
+    """
+    cached = _R892_SRC_MODULES.get(name)
+    if cached is not None:
+        return cached
+    import importlib.util
+
+    path = SRC_DIR / f"{name}.py"
+    if not path.is_file():
+        raise ImportError(f"找不到 src/{name}.py")
+    private = "_r892_src_" + name
+    spec = importlib.util.spec_from_file_location(private, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"无法加载 src/{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[private] = module
+    spec.loader.exec_module(module)
+    _R892_SRC_MODULES[name] = module
+    return module

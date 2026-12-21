@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-21T18:05:00+08:00",
+  "human_review_enabled": true,
+  "alert_debounce_frames": 2,
+  "high_risk_immediate": false,
+  "workers_default": 8,
+  "max_cost_usd_per_execution": 0.5,
+  "retention_days": 1,
+  "notify_webhook": "",
+  "notify_enabled": false,
+  "model_policy": "auto",
+  "accuracy_optin": false,
+  "_notes": {
+    "human_review_enabled": "人工复核总开关。true=保留复核队列；false=human_review_required 的帧在 apply_human_review_gate 中降为 record_only（只记录、不自动告警、不自动升级为 auto_candidate）。",
+    "alert_debounce_frames": "同一 track 连续多少帧 auto_candidate 才触发告警候选；整数 1-10，默认 2。",
+    "high_risk_immediate": "true=高风险帧不等防抖，按 1 帧立即触发告警候选（仅高风险；普通风险仍用 alert_debounce_frames）。",
+    "workers_default": "流式/批量评测默认并发 worker 数，整数 1-32；默认 8。",
+    "max_cost_usd_per_execution": "单次执行（一个 run / 一次评测）的估算花费上限（USD，est.），0-100；默认 0.5。0 表示不允许任何估算花费。",
+    "retention_days": "reports/ 等运行产物的保留天数，整数 1-365；默认 1。清理脚本默认只预览（dry-run），加 --apply 才删除。",
+    "notify_webhook": "通知 webhook URL；留空=不发。支持 http/https；企业微信/钉钉机器人 URL 含密钥，切勿提交到 git 或发到公开渠道。",
+    "notify_enabled": "通知总开关；默认 false。只有 true 且 notify_webhook 非空时才 POST。",
+    "model_policy": "模型选择策略标签（自由字符串，当前默认 auto；由模型调度/角色层解释，例如 auto / cheap / quality）。",
+    "accuracy_optin": "是否愿意用你自己的复核/反馈在本地估算这套配置的准确率；默认 false（关）。只在本机计算，不上传云端。"
+  },
+  "_disclaimer": "单机单人使用，不要直接暴露公网。本地优先、无遥测：本应用除调用用户自己配置的模型 API（以及用户主动开启并填写 webhook 后的通知 POST）外，不上传任何数据到云端；accuracy_optin 也只在本机估算。花费字段是估算（est.），以模型服务商账单为准；未知单价只统计 token，不编造费用。本文件默认不含任何密钥。"
+}

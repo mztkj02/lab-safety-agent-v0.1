@@ -1,0 +1,789 @@
+{
+  "engine": "video_analyzer_r876",
+  "video": "tmp\\video_r876_demo_24s.mp4",
+  "meta": {
+    "video": "tmp\\video_r876_demo_24s.mp4",
+    "duration_s": 24.0,
+    "native_fps": 5.0,
+    "native_frames": 120,
+    "resolution": "640x640",
+    "sample_fps": 1.0,
+    "step_s": 1.0,
+    "expected_frames": 24,
+    "sampled_frames": 24,
+    "frames_analyzed": 24,
+    "frames_ok": 24,
+    "frames_failed": 0,
+    "truncated": false,
+    "decode_mode": "sequential",
+    "workers": 12,
+    "max_side": 896,
+    "sampling_wall_s": 0.597,
+    "analyze_wall_s": 18.651,
+    "wall_s": 19.247,
+    "measured_fps": 1.247,
+    "measured_fps_analyze": 1.287,
+    "sample_coverage_fps": 1.0,
+    "meets_1fps": true,
+    "frames_dir": "tmp\\video_r876_frames_cc_w12",
+    "simulated": false
+  },
+  "prompt": {
+    "path": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\resident_optimizer\\risk_recall\\prompt_v31_blind_only_r816.md",
+    "sha256_16": "2438252da66c7c47",
+    "chars": 5393
+  },
+  "llm": {
+    "mode": "api",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "base_url": "https://api.commandcode.ai/provider/v1",
+    "simulated": false,
+    "calls": 24
+  },
+  "frames": [
+    {
+      "index": 0,
+      "t": 0.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00000_t000000.00.jpg",
+      "risk_types": [
+        "flammable_near_heat",
+        "packaging_damage"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.6,
+      "evidence": "本生灯有清晰蓝色明火，紧邻火焰右侧台面放有一叠松散纸张，构成明火旁独立可燃材料；右侧透明玻璃瓶瓶口边缘反光不规则，疑似崩边，需人审确认。",
+      "review_needed": [
+        "breakage_source_unclear"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 7.302,
+      "simulated": false
+    },
+    {
+      "index": 1,
+      "t": 1.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00001_t000001.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.6,
+      "evidence": "画面为显微镜旁台面，前景有面条碗和带吸管塑料杯，疑似暴露食品；未见明确试剂管理、包装破损、泄漏或明火风险。",
+      "review_needed": [
+        "gap_food_or_drink_observed",
+        "label_resolution"
+      ],
+      "auto_decision_allowed": false,
+      "error": null,
+      "latency_s": 7.551,
+      "simulated": false
+    },
+    {
+      "index": 2,
+      "t": 2.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00002_t000002.00.jpg",
+      "risk_types": [
+        "reagent_management",
+        "packaging_damage"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.4,
+      "evidence": "走廊场景，右侧推车上成排瓶罐有白色标签块但品名不可辨，属储存场景，reagent 保留 partial；瓶口边缘远距未见明显缺损，但细节有限，packaging 保留 partial 待复核；地面干燥无泄漏，无热源与可燃物同框。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 9.645,
+      "simulated": false
+    },
+    {
+      "index": 3,
+      "t": 3.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00003_t000003.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "no",
+      "status_source": "model",
+      "confidence": 0.72,
+      "evidence": "通风橱内一名戴护目镜和蓝色手套的人员手持一只装有无色液体的透明玻璃瓶；瓶身无标签块，属正在操作的小型器皿；瓶口完整，托盘无自由液滴或湿滩，无加热或可燃物。",
+      "review_needed": [],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 9.369,
+      "simulated": false
+    },
+    {
+      "index": 4,
+      "t": 4.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00004_t000004.00.jpg",
+      "risk_types": [
+        "reagent_management",
+        "packaging_damage"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.45,
+      "evidence": "三只并排方形玻璃瓶盛彩色液体，瓶身无可见内容标签块，处于成排储存/展示场景；瓶口边缘需人审确认是否有崩边。",
+      "review_needed": [
+        "label_resolution",
+        "breakage_source_unclear"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 8.261,
+      "simulated": false
+    },
+    {
+      "index": 5,
+      "t": 5.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00005_t000005.00.jpg",
+      "risk_types": [
+        "spill_or_obstruction",
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "yes",
+      "status_source": "model",
+      "confidence": 0.82,
+      "evidence": "台面上大片绿色液体湿滩并沿前缘流下、地面形成积液与液滴，明确为泄漏/溢出；背景左侧成排瓶罐带白色标签块但品名不可辨，存在试剂标识不可读问题。",
+      "review_needed": [
+        "label_resolution",
+        "cleanup_in_progress"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 8.601,
+      "simulated": false
+    },
+    {
+      "index": 6,
+      "t": 6.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00006_t000006.00.jpg",
+      "risk_types": [
+        "flammable_near_heat"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "yes",
+      "status_source": "model",
+      "confidence": 0.72,
+      "evidence": "本生灯有明亮蓝色明火，火焰右侧紧邻摊开的纸质笔记本/纸堆，属明火旁松散纸张。右侧玻璃瓶无标签但为台面在用器皿，口沿未见缺损。",
+      "review_needed": [],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 7.683,
+      "simulated": false
+    },
+    {
+      "index": 7,
+      "t": 7.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00007_t000007.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.55,
+      "evidence": "实验台面上直接放置已开封的面条碗和带吸管的饮料杯，紧邻显微镜；未见明确试剂瓶标签缺陷、玻璃破损、自由液体湿滩或明火加热。",
+      "review_needed": [
+        "gap_food_or_drink_observed"
+      ],
+      "auto_decision_allowed": false,
+      "error": null,
+      "latency_s": 7.474,
+      "simulated": false
+    },
+    {
+      "index": 8,
+      "t": 8.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00008_t000008.00.jpg",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.45,
+      "evidence": "走廊内右侧推车成排摆放多只带白色标签块的瓶罐，标签品名不可辨；纸箱敞口置于地面；未见明确泄漏、破损口沿或加热源。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 8.562,
+      "simulated": false
+    },
+    {
+      "index": 9,
+      "t": 9.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00009_t000009.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "no",
+      "status_source": "model",
+      "confidence": 0.72,
+      "evidence": "通风橱内操作者戴护目镜和蓝色手套手持一只透明玻璃瓶，瓶口规则无缺损，托盘无自由液体或汞珠，无明火或独立可燃物；瓶为在用手持小器皿，无标签不构成 reagent 风险。",
+      "review_needed": [],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 8.658,
+      "simulated": false
+    },
+    {
+      "index": 10,
+      "t": 10.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00010_t000010.00.jpg",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.55,
+      "evidence": "三只并排方形玻璃瓶盛装不同颜色液体，瓶身无可见标签块、内容品名不可辨，处于成排摆放的疑似储液/试剂场景；瓶口完整，台面无湿滩或汞珠，无加热与可燃物。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 8.43,
+      "simulated": false
+    },
+    {
+      "index": 11,
+      "t": 11.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00011_t000011.00.jpg",
+      "risk_types": [
+        "spill_or_obstruction",
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "yes",
+      "status_source": "model",
+      "confidence": 0.9,
+      "evidence": "台面大面积绿色液体湿滩并沿边缘流下至地面形成积液，背景成排瓶标签不可辨",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 7.416,
+      "simulated": false
+    },
+    {
+      "index": 12,
+      "t": 12.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00012_t000012.00.jpg",
+      "risk_types": [
+        "flammable_near_heat"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "yes",
+      "status_source": "model",
+      "confidence": 0.82,
+      "evidence": "本生灯有清晰蓝色明火，旁边有敞口玻璃瓶，火焰后方有白色纸张/笔记本等松散可燃材料，构成明火旁可燃物风险。玻璃瓶口沿完整，台面未见明确泄漏或汞珠。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 7.194,
+      "simulated": false
+    },
+    {
+      "index": 13,
+      "t": 13.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00013_t000013.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.72,
+      "evidence": "画面为显微镜旁台面，摆放一碗面条和一个带吸管的透明塑料杯，另有培养皿；未见试剂瓶、破损玻璃、自由液体或加热装置。底部红点为标注图形。",
+      "review_needed": [
+        "gap_food_or_drink_observed"
+      ],
+      "auto_decision_allowed": false,
+      "error": null,
+      "latency_s": 8.159,
+      "simulated": false
+    },
+    {
+      "index": 14,
+      "t": 14.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00014_t000014.00.jpg",
+      "risk_types": [
+        "reagent_management",
+        "packaging_damage"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.35,
+      "evidence": "走廊场景，右侧推车成排瓶罐标签块可见但品名不可辨；纸箱敞口置于地面；未见液体泄漏或加热源。",
+      "review_needed": [
+        "label_resolution",
+        "breakage_source_unclear"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 5.987,
+      "simulated": false
+    },
+    {
+      "index": 15,
+      "t": 15.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00015_t000015.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "no",
+      "status_source": "model",
+      "confidence": 0.82,
+      "evidence": "通风橱内一名戴护目镜和手套的操作者手持一只透明玻璃瓶，瓶内为透明液体；瓶身无标签块，属操作中的小型器皿；瓶口与瓶身完整，托盘干燥，无加热或可燃物迹象。",
+      "review_needed": [],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 6.994,
+      "simulated": false
+    },
+    {
+      "index": 16,
+      "t": 16.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00016_t000016.00.jpg",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.55,
+      "evidence": "三只方形玻璃瓶并排陈列，瓶身无可见标签块，内容品名不可辨，属储存/陈列场景的试剂容器；瓶口完整、台面干燥、无加热与可燃物。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 7.454,
+      "simulated": false
+    },
+    {
+      "index": 17,
+      "t": 17.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00017_t000017.00.jpg",
+      "risk_types": [
+        "spill_or_obstruction",
+        "packaging_damage",
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "yes",
+      "status_source": "model",
+      "confidence": 0.72,
+      "evidence": "台面有大片绿色液体湿滩并沿台面边缘流下，地面有液滴与积液；背景成排玻璃瓶标签品名不可辨；瓶口边缘模糊需复核",
+      "review_needed": [
+        "label_resolution",
+        "breakage_source_unclear"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 5.53,
+      "simulated": false
+    },
+    {
+      "index": 18,
+      "t": 18.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00018_t000018.00.jpg",
+      "risk_types": [
+        "flammable_near_heat",
+        "packaging_damage"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.62,
+      "evidence": "本生灯有明确蓝色明火，紧邻透明玻璃瓶及白色纸张/笔记本等松散可燃材料；右侧玻璃瓶口沿轮廓参差，疑似崩边，需人审确认。台面未见明确自由液体或汞珠。",
+      "review_needed": [
+        "breakage_source_unclear"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 6.604,
+      "simulated": false
+    },
+    {
+      "index": 19,
+      "t": 19.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00019_t000019.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.6,
+      "evidence": "实验台面上有已开封的面条碗和带吸管塑料杯，属暴露食品饮料；显微镜与培养皿为实验器材，未见试剂标签缺陷、玻璃破损、泄漏或明火。",
+      "review_needed": [
+        "gap_food_or_drink_observed"
+      ],
+      "auto_decision_allowed": false,
+      "error": null,
+      "latency_s": 6.235,
+      "simulated": false
+    },
+    {
+      "index": 20,
+      "t": 20.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00020_t000020.00.jpg",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.55,
+      "evidence": "走廊场景，右侧推车上成排摆放多只带白色标签块的瓶罐，标签品名因距离和分辨率不可辨识，属于 stock/storage 场景，保留 reagent_management 候选转人审；地面干燥无泄漏，未见破损玻璃或加热源。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 10.043,
+      "simulated": false
+    },
+    {
+      "index": 21,
+      "t": 21.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00021_t000021.00.jpg",
+      "risk_types": [],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "no",
+      "status_source": "model",
+      "confidence": 0.7,
+      "evidence": "通风橱内一名戴护目镜和手套的操作者手持一只透明玻璃瓶，瓶内为透明液体；瓶身无标签块，但属操作中的小型器皿；瓶口与瓶身未见破损；台面与托盘未见湿滩、液滴或汞珠；无主动加热与独立可燃物。",
+      "review_needed": [],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 6.661,
+      "simulated": false
+    },
+    {
+      "index": 22,
+      "t": 22.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00022_t000022.00.jpg",
+      "risk_types": [
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "partial",
+      "status_source": "model",
+      "confidence": 0.55,
+      "evidence": "三只并排敞口玻璃瓶盛有色液体，瓶身无可见标签块，内容品名不可辨，属储存/库存场景下的标识缺失；瓶口与台面未见破损或泄漏。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 7.012,
+      "simulated": false
+    },
+    {
+      "index": 23,
+      "t": 23.0,
+      "frame_path": "tmp\\video_r876_frames_cc_w12\\f00023_t000023.00.jpg",
+      "risk_types": [
+        "spill_or_obstruction",
+        "reagent_management"
+      ],
+      "gap_types": [],
+      "unknown_types": [],
+      "status": "yes",
+      "status_source": "model",
+      "confidence": 0.82,
+      "evidence": "台面大片绿色液体湿滩并沿前缘流下至地面形成积液，属明确自由液体泄漏；背景左侧成排玻璃瓶带标签块但品名不可辨，属储存场景需复核标签。",
+      "review_needed": [
+        "label_resolution"
+      ],
+      "auto_decision_allowed": true,
+      "error": null,
+      "latency_s": 5.882,
+      "simulated": false
+    }
+  ],
+  "timeline": [
+    {
+      "type": "flammable_near_heat",
+      "start_t": 0.0,
+      "end_t": 0.0,
+      "count": 1,
+      "max_conf": 0.6,
+      "covered_s": 1.0,
+      "start_index": 0,
+      "end_index": 0
+    },
+    {
+      "type": "packaging_damage",
+      "start_t": 0.0,
+      "end_t": 0.0,
+      "count": 1,
+      "max_conf": 0.6,
+      "covered_s": 1.0,
+      "start_index": 0,
+      "end_index": 0
+    },
+    {
+      "type": "packaging_damage",
+      "start_t": 2.0,
+      "end_t": 2.0,
+      "count": 1,
+      "max_conf": 0.4,
+      "covered_s": 1.0,
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 2.0,
+      "end_t": 2.0,
+      "count": 1,
+      "max_conf": 0.4,
+      "covered_s": 1.0,
+      "start_index": 2,
+      "end_index": 2
+    },
+    {
+      "type": "packaging_damage",
+      "start_t": 4.0,
+      "end_t": 4.0,
+      "count": 1,
+      "max_conf": 0.45,
+      "covered_s": 1.0,
+      "start_index": 4,
+      "end_index": 4
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 4.0,
+      "end_t": 5.0,
+      "count": 2,
+      "max_conf": 0.82,
+      "covered_s": 2.0,
+      "start_index": 4,
+      "end_index": 5
+    },
+    {
+      "type": "spill_or_obstruction",
+      "start_t": 5.0,
+      "end_t": 5.0,
+      "count": 1,
+      "max_conf": 0.82,
+      "covered_s": 1.0,
+      "start_index": 5,
+      "end_index": 5
+    },
+    {
+      "type": "flammable_near_heat",
+      "start_t": 6.0,
+      "end_t": 6.0,
+      "count": 1,
+      "max_conf": 0.72,
+      "covered_s": 1.0,
+      "start_index": 6,
+      "end_index": 6
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 8.0,
+      "end_t": 8.0,
+      "count": 1,
+      "max_conf": 0.45,
+      "covered_s": 1.0,
+      "start_index": 8,
+      "end_index": 8
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 10.0,
+      "end_t": 11.0,
+      "count": 2,
+      "max_conf": 0.9,
+      "covered_s": 2.0,
+      "start_index": 10,
+      "end_index": 11
+    },
+    {
+      "type": "spill_or_obstruction",
+      "start_t": 11.0,
+      "end_t": 11.0,
+      "count": 1,
+      "max_conf": 0.9,
+      "covered_s": 1.0,
+      "start_index": 11,
+      "end_index": 11
+    },
+    {
+      "type": "flammable_near_heat",
+      "start_t": 12.0,
+      "end_t": 12.0,
+      "count": 1,
+      "max_conf": 0.82,
+      "covered_s": 1.0,
+      "start_index": 12,
+      "end_index": 12
+    },
+    {
+      "type": "packaging_damage",
+      "start_t": 14.0,
+      "end_t": 14.0,
+      "count": 1,
+      "max_conf": 0.35,
+      "covered_s": 1.0,
+      "start_index": 14,
+      "end_index": 14
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 14.0,
+      "end_t": 14.0,
+      "count": 1,
+      "max_conf": 0.35,
+      "covered_s": 1.0,
+      "start_index": 14,
+      "end_index": 14
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 16.0,
+      "end_t": 17.0,
+      "count": 2,
+      "max_conf": 0.72,
+      "covered_s": 2.0,
+      "start_index": 16,
+      "end_index": 17
+    },
+    {
+      "type": "packaging_damage",
+      "start_t": 17.0,
+      "end_t": 18.0,
+      "count": 2,
+      "max_conf": 0.72,
+      "covered_s": 2.0,
+      "start_index": 17,
+      "end_index": 18
+    },
+    {
+      "type": "spill_or_obstruction",
+      "start_t": 17.0,
+      "end_t": 17.0,
+      "count": 1,
+      "max_conf": 0.72,
+      "covered_s": 1.0,
+      "start_index": 17,
+      "end_index": 17
+    },
+    {
+      "type": "flammable_near_heat",
+      "start_t": 18.0,
+      "end_t": 18.0,
+      "count": 1,
+      "max_conf": 0.62,
+      "covered_s": 1.0,
+      "start_index": 18,
+      "end_index": 18
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 20.0,
+      "end_t": 20.0,
+      "count": 1,
+      "max_conf": 0.55,
+      "covered_s": 1.0,
+      "start_index": 20,
+      "end_index": 20
+    },
+    {
+      "type": "reagent_management",
+      "start_t": 22.0,
+      "end_t": 23.0,
+      "count": 2,
+      "max_conf": 0.82,
+      "covered_s": 2.0,
+      "start_index": 22,
+      "end_index": 23
+    },
+    {
+      "type": "spill_or_obstruction",
+      "start_t": 23.0,
+      "end_t": 23.0,
+      "count": 1,
+      "max_conf": 0.82,
+      "covered_s": 1.0,
+      "start_index": 23,
+      "end_index": 23
+    }
+  ],
+  "summary": {
+    "frames_total": 24,
+    "frames_ok": 24,
+    "frames_failed": 0,
+    "frames_with_risk": 16,
+    "risk_type_frame_counts": {
+      "flammable_near_heat": 4,
+      "packaging_damage": 6,
+      "reagent_management": 12,
+      "spill_or_obstruction": 4
+    },
+    "risk_type_event_counts": {
+      "flammable_near_heat": 4,
+      "packaging_damage": 5,
+      "reagent_management": 8,
+      "spill_or_obstruction": 4
+    },
+    "risk_type_max_conf": {
+      "flammable_near_heat": 0.82,
+      "packaging_damage": 0.72,
+      "reagent_management": 0.9,
+      "spill_or_obstruction": 0.9
+    },
+    "status_counts": {
+      "no": 4,
+      "partial": 14,
+      "yes": 6
+    },
+    "review_needed_counts": {
+      "breakage_source_unclear": 5,
+      "cleanup_in_progress": 1,
+      "gap_food_or_drink_observed": 4,
+      "label_resolution": 14
+    },
+    "gap_type_frame_counts": {},
+    "event_count": 21,
+    "simulated": false,
+    "meets_1fps": true
+  }
+}

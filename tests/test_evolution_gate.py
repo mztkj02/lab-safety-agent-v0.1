@@ -35,7 +35,10 @@ def _make_project(tmp_path: Path) -> Path:
     v1 = {
         "version": "v0.1",
         "risk_types": ["food_or_drink"],
-        "change_log": [{"from": "none", "to": "v0.1", "status": "active"}],
+        "change_log": [{
+            "from": "none", "to": "v0.1", "status": "active",
+            "dev_metrics": {"accepted": True},
+        }],
     }
     v2 = {
         "version": "v0.2",
@@ -47,7 +50,10 @@ def _make_project(tmp_path: Path) -> Path:
             "description": "示例描述",
             "keywords": ["杯"],
         }],
-        "change_log": [{"from": "v0.1", "to": "v0.2", "status": "pending_human_confirmation"}],
+        "change_log": [{
+            "from": "v0.1", "to": "v0.2", "status": "pending_human_confirmation",
+            "dev_metrics": {"accepted": True},
+        }],
     }
     (root / "versions" / "strategy_v0.1.json").write_text(
         json.dumps(v1, ensure_ascii=False), encoding="utf-8"
@@ -191,3 +197,108 @@ def test_rollback_without_snapshot_keeps_rules(tmp_path):
     assert before == after, "没有快照就不能乱改规则库"
     current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
     assert current["version"] == "v0.1"
+
+
+# ---------------------------------------------------------------- r889 P1-2 闸门收口
+
+
+def _rewrite_gate(root: Path, metrics) -> None:
+    path = root / "versions" / "strategy_v0.2.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if metrics is None:
+        data["change_log"][0].pop("dev_metrics", None)
+    else:
+        data["change_log"][0]["dev_metrics"] = metrics
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+def test_promote_refuses_missing_dev_metrics(tmp_path):
+    """缺 dev_metrics 不能再当「没拒绝 = 通过」；核心 promote 必须 accepted is True。"""
+    root = _make_project(tmp_path)
+    _rewrite_gate(root, None)
+    rules_before = (root / "rules" / "lab_safety_rules.json").read_text(encoding="utf-8")
+
+    with pytest.raises(ValueError, match="开发集闸门"):
+        promote_strategy(root, "v0.2", approved_by="张三")
+
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.1", "拒绝时不能改当前策略"
+    assert (root / "rules" / "lab_safety_rules.json").read_text(encoding="utf-8") == rules_before, \
+        "拒绝时不能先把新规则写进规则库"
+
+
+@pytest.mark.parametrize("metrics", [
+    {"accepted": None},
+    {"accepted": "true"},
+    {"accepted": 1},
+    {},
+])
+def test_promote_refuses_non_true_accepted(tmp_path, metrics):
+    root = _make_project(tmp_path)
+    _rewrite_gate(root, metrics)
+    with pytest.raises(ValueError, match="开发集闸门"):
+        promote_strategy(root, "v0.2", approved_by="张三")
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.1"
+
+
+def test_promote_allows_accepted_true(tmp_path):
+    root = _make_project(tmp_path)
+    _rewrite_gate(root, {"accepted": True})
+    promote_strategy(root, "v0.2", approved_by="张三")
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.2"
+    entry = [e for e in current["change_log"] if e["to"] == "v0.2"][0]
+    assert entry["status"] == "active"
+    assert not entry.get("gate_override")
+
+
+def test_force_exempts_missing_metrics_and_leaves_override(tmp_path):
+    root = _make_project(tmp_path)
+    _rewrite_gate(root, None)
+    promote_strategy(root, "v0.2", approved_by="张三", force=True)
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.2"
+    entry = [e for e in current["change_log"] if e["to"] == "v0.2"][0]
+    assert entry.get("gate_override"), "缺闸门结论的 force 豁免也要留痕"
+    assert "无开发集闸门结论" in entry["gate_override"][-1]
+
+
+def test_baseline_rollback_whitelist_is_rollback_only(tmp_path):
+    """v0.9-rules-fast 无 dev_metrics：只能作回滚目标，直接 promote 仍拒绝。"""
+    root = _make_project(tmp_path)
+    base = {
+        "version": "v0.9-rules-fast",
+        "risk_types": ["food_or_drink"],
+        "change_log": [{"from": "v0.1", "to": "v0.9-rules-fast", "status": "active"}],
+    }
+    (root / "versions" / "strategy_v0.9-rules-fast.json").write_text(
+        json.dumps(base, ensure_ascii=False), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="开发集闸门"):
+        promote_strategy(root, "v0.9-rules-fast", approved_by="张三")
+
+    rollback_strategy(root, "v0.9-rules-fast", approved_by="李四")
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.9-rules-fast"
+    entry = [e for e in current["change_log"] if e["to"] == "v0.9-rules-fast"][0]
+    assert entry.get("gate_override"), "白名单回滚也要留痕"
+    assert "历史基线回滚白名单" in entry["gate_override"][-1]
+
+
+def test_cli_promote_path_refuses_ungated_draft(tmp_path, monkeypatch):
+    """CLI `main.py promote` 走的是同一个 promote_strategy，闸门同样生效。"""
+    from types import SimpleNamespace
+    import main as cli_main
+
+    root = _make_project(tmp_path)
+    _rewrite_gate(root, None)
+    monkeypatch.setattr(cli_main, "PROJECT_ROOT", root)
+    with pytest.raises(ValueError, match="开发集闸门"):
+        cli_main.cmd_promote(SimpleNamespace(version="v0.2", approved_by="张三", force=False))
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.1"
+
+    cli_main.cmd_promote(SimpleNamespace(version="v0.2", approved_by="张三", force=True))
+    current = json.loads((root / "configs" / "strategy_current.json").read_text(encoding="utf-8"))
+    assert current["version"] == "v0.2"

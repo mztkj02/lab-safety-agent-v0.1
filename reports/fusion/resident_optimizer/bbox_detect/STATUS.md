@@ -1,7 +1,31 @@
-# bbox-detect 常驻状态（更新 2026-12-21 14:10 CST，r858）
+# bbox-detect 常驻状态（更新 2026-12-21 22:05 CST，r896）
+
+- **本轮 r896：heat_source GT 缺框候选 sidecar** → `heat_gt_candidates_r896.json/.md/.py`。
+  - 56 的 heat GT 仍只有 4 框（= GT v2 heat，r871 未改）；预测在 4 框外还有 2 个候选：**commons_308 bunsen_burner [70,480,190,580]**（目检清晰，high）与 **commons_321 白色方盒设备 [333,230,400,285]**（疑似 hot_plate，medium/low 需人判）。
+  - **候选非 GT、未确认、不进任何 AP/验收**；人工确认 commons_308 后 heat GT → 5 框，heat AP 需重算。
+  - 其他线状态：r895 qwen3-vl:8b 56/56 完成（GT v2 AP50 .0782 / TP115）；r886 benchmark56 仍内嵌旧 GT v1（UI r892 已注明并加入 GT v2 .3984；`data/benchmark56/benchmark.json` mtime 仍 17:25）。
+
+> **r895 已完成（qwen3vl-56-resume，21:52）**：qwen3-vl:8b 56 张 bbox **56/56**（42→56，剩 14 张增量续跑 temp0.7/top_p0.8/presence_penalty1.5/seed1，14/14 JSON，wall 32m04s）；**GT v2 AP50 0.0782 / TP 115 / preds 368**（GT v1 对照 .1486 / TP112 / preds368；GT v2 dense4 .0042、clean52 .2316）；已 `ollama stop qwen3-vl:8b`（`ollama ps` 空，模型保留）。详见 `vlm_bench_r865/local_big/REPORT.md` §10；**勿重跑 / 勿重复评测**。
 
 ## 当前状态（先看这里）
-- **本轮 r858（热源续）：`heat_source_r858.md`**
+- **本轮 r887：GT v2 下重评已有候选源** → `gtv2_candidates_r887.md/.json`（不调参、不新跑模型）。
+  - GT v2 全 56 AP50：best_r837 .3984 | r826 .3420 | r817 .3390 | **gdino_base .3233** | owlv2 .2914 | yolo-world .2892 | kimi .2732 | v3 .2167 | tile56 .1181。
+  - **dense4 AP：yolo-world .3071 > gdino_base .2950 > r817 .2782 > r826 .2776 > owlv2 .2758 > best_r837 .2712 > kimi .1298 > v3 .0873** → 开放词表多框源在极小瓶上更能打；旧尺权重可能不适合 GT v2（勿在 56 再调，只作诊断）。
+  - 换尺后 gdino_base .2773→.3233（+4.6pp）而 v3 .3366→.2167；所有已有源并集 oracle GT v2 **630/852=73.9%**（dense4 372/568）。
+  - r886：benchmark56 内嵌旧 GT v1；sidecar `benchmark56_gtv2_addendum_r886.json` 已备（未改 data/src/app）。data/benchmark56 截至 18:00 未变。
+- 队友 TASKLIST_r891（18:08）：方法 1–4 试完未破局；评测 UI、可视化等仍待做。
+- **本轮 r886：benchmark56 / 应用内评测的 GT 口径核对** → `benchmark56_gt_version_r886.md`。
+  - `data/benchmark56/benchmark.json`（新，17:25）内嵌的是 **旧 GT v1（r786）**：439 container + 4 heat，与 r786 逐项一致（已验 == True）；`src/model_benchmark_r878.py` 优先读它 → 应用内 AP50 是旧尺。
+  - 旧尺 vs GT v2：v3 .3366→.2167、Kimi .3157→.2732、r837 best .4674→.3984、+3px .4852→.3032（r871 重评）。→ 应用内若把旧尺 AP50 叫「准确率」会高估 4–12pp；UI 需带口径说明；heat 仅 4 个不全 GT 别展示为 AP。
+  - 交付 sidecar（仅 bbox_detect）：`benchmark56_gtv2_addendum_r886.json`（56 图 container_gt_v2/heat_gt_v2 + changed 标记；439→852）、`build_benchmark56_gtv2_addendum_r886.py`。**未改 data/benchmark56、src、app**。
+- 新目标：`reports/fusion/GOALS_r879.md`（17:45）+ `DESIGN_DECISIONS_r885.md`（用户 9 问答案：单机单人、人工复核可关、workers 默认 8、单次 $0.5、数据保留1天、exe、告警防抖连续2帧可调、没测过只警告）。
+- **⚠ 新尺子：队友 `bbox_methods_r871/gt_repair/gt_v2_56.json`** —— 4 张 dense 图 container GT 被 AI 重标，56 图 **439 → 852** container（dense4 155→568；52 clean 不动；**heat 仍 4 框未变**）。GT v2 是 AI 重标非 gold。**旧尺 .4674/.4852 已过时**：GT v2 下 r837 best **.3984/TP446**、+3px 外扩 **.3032**（崩，不默认开）、六方法并集 oracle 563/852=66.08%（r871 报告 `bbox_methods_r871/gt_repair/gt_v2_r871.md`）。
+- **本轮 r872：Kimi/v3 分解换 GT v2 尺** → `kimi56_decomp_gtv2_r872.md/.json`。
+  - GT v2：both 201、仅 Kimi 165、仅 v3 41、都漏 **445** → Kimi+v3 oracle **407/852 = 47.8%**（旧尺 57.2%）；clean52 仍 75.0%（213/284，未变）；dense4 oracle 194/568=34.2%。
+  - GT v2 的 dense4 里 **95.8%（544/568）是 max side ≤40px 极小瓶**（<20px 141、20–40px 403）；<20px 任一源只命中 38（27%），20–40px 174（37.9%）；Kimi 小框优于 v3（<20px 31 vs 14）。
+  - heat GT 在 gt_v2_56.json 与 r786 坐标完全一致（4 框）→ r857/r858 热源结论不变；commons_308 bunsen 仍无 GT。
+  - 队友 r871 其他新方法都是负结果：grid（.236 best，0–1000 归一化措辞略好但远低于）`bbox_methods_r871/grid/REPORT.md`；SoM `.1934` `bbox_methods_r871/som/REPORT.md`。未重做。
+- **r858（热源续）：`heat_source_r858.md`**
   - 目检 r857 的 2 个 56 "FP"：commons_308 左下清晰 Bunsen burner（r786 heat GT 漏标）；commons_321 白色方盒设备（面板 1010，疑似 hot plate）→ **56 heat GT 不全，AP/FP 不可直接用**。commons_321 源文件扩展名 .jpg 实为 PNG（defect；转换副本 `view_commons_321_r858.png`）。
   - prompt v3（hotplate 底座与上方 mantle/bath 拆开、更紧框、三脚架整组）：pilot15 AP50 **.7866**（TP19/23，25框，R .826）vs v2 .7783（18/23）→ 平手；56 **1.0000（TP4/4，5框）但 in-sample（v3 看过 56 的 v2 结果才写）+ IoU 只 .578–.633 踩线 → 不能叫达标**。
   - v3 用量：pilot15 15 calls / 12,695+1,054 tokens；56 56 calls / 41,470+532 tokens；无错。

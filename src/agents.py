@@ -399,7 +399,13 @@ class PerceptionAgent:
             self._combined_prompt(scenario, observations), images or [image_path],
             task="perception_combined",
         )
-        return data if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            return {}
+        # 可信状态只能由本文件的补检逻辑设置，绝不采信模型原始 JSON。
+        if "reagent_rechecked" in data:
+            data = dict(data)
+            data.pop("reagent_rechecked", None)
+        return data
 
     def _facts_from_result(self, result: Dict[str, Any], image_path: Path, scenario: str) -> Dict[str, Any]:
         base = {row["id"]: row for row in self._base_item_rows()}
@@ -946,6 +952,100 @@ class PerceptionAgent:
                 merged[key] = base
         return merged
 
+    @staticmethod
+    def _fact_row_key(kind: str, row: Dict[str, Any]) -> str:
+        """crop 复检按对象身份合并，避免整份重答造成重复 fact 行。"""
+        if not isinstance(row, dict):
+            return ""
+        if kind == "items":
+            value = row.get("id") or row.get("item_id") or ""
+        elif kind == "relations":
+            left = row.get("left_id") or row.get("a") or ""
+            right = row.get("right_id") or row.get("b") or ""
+            value = f"{left}->{right}" if left and right else ""
+        elif kind == "ppe_checks":
+            value = row.get("person_id") or row.get("id") or ""
+        elif kind == "reagent_checks":
+            value = row.get("item_id") or row.get("container_id") or row.get("id") or ""
+            if value and row.get("check_type"):
+                value = f"{value}:{row.get('check_type')}"
+        else:
+            value = row.get("id") or ""
+        if value not in (None, ""):
+            return str(value)
+        try:
+            return json.dumps(row, sort_keys=True, ensure_ascii=False, default=str)
+        except Exception:  # noqa: BLE001
+            return ""
+
+    @classmethod
+    def _merge_fact_rows(
+        cls, old_rows: Any, new_rows: Any, kind: str,
+    ) -> List[Dict[str, Any]]:
+        """合并同一类结构化事实：新结果覆盖同身份字段，旧结果不缺失则保留。"""
+        merged = [copy.deepcopy(row) for row in (old_rows or []) if isinstance(row, dict)]
+        index: Dict[str, int] = {}
+        for position, row in enumerate(merged):
+            key = cls._fact_row_key(kind, row)
+            if key and key not in index:
+                index[key] = position
+        for raw in new_rows or []:
+            if not isinstance(raw, dict):
+                continue
+            row = copy.deepcopy(raw)
+            key = cls._fact_row_key(kind, row)
+            if key and key in index:
+                current = merged[index[key]]
+                for field, value in row.items():
+                    if value not in (None, "", [], {}):
+                        current[field] = value
+                continue
+            merged.append(row)
+            if key:
+                index[key] = len(merged) - 1
+        return merged
+
+    @classmethod
+    def _merge_facts_after_tool(
+        cls, previous: Dict[str, Any], current: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """工具复检后保留已有事实，同时吸收新结果，避免整包 facts 被覆盖。"""
+        merged = copy.deepcopy(previous) if isinstance(previous, dict) else {}
+        for kind in (
+            "items", "relations", "spills", "obstructions", "chemical_equalities",
+            "ppe_checks", "reagent_checks",
+        ):
+            merged[kind] = cls._merge_fact_rows(
+                previous.get(kind) if isinstance(previous, dict) else [],
+                current.get(kind) if isinstance(current, dict) else [],
+                kind,
+            )
+        old_zones = previous.get("zones") if isinstance(previous, dict) else {}
+        new_zones = current.get("zones") if isinstance(current, dict) else {}
+        zones = dict(old_zones) if isinstance(old_zones, dict) else {}
+        if isinstance(new_zones, dict):
+            zones.update(new_zones)
+        merged["zones"] = zones
+        old_desc = str(previous.get("scene_description") or "").strip() if isinstance(previous, dict) else ""
+        new_desc = str(current.get("scene_description") or "").strip() if isinstance(current, dict) else ""
+        if old_desc and new_desc and old_desc != new_desc:
+            merged["scene_description"] = old_desc + "；局部复核：" + new_desc
+        elif new_desc or old_desc:
+            merged["scene_description"] = new_desc or old_desc
+        for key in ("scene_zone", "source_image"):
+            value = current.get(key) if isinstance(current, dict) else None
+            if value not in (None, "", "unknown"):
+                merged[key] = value
+        merged["inventory"] = (
+            previous.get("inventory") if isinstance(previous, dict) and previous.get("inventory")
+            else (current.get("inventory") if isinstance(current, dict) else [])
+        )
+        merged["reagent_rechecked"] = bool(
+            (previous.get("reagent_rechecked") if isinstance(previous, dict) else False)
+            or (current.get("reagent_rechecked") if isinstance(current, dict) else False)
+        )
+        return merged
+
     def _run_combined(self, image_path: Path, scenario: str) -> Tuple[Dict[str, Any], AgentTrace]:
         started = time.time()
         tool_calls: List[Dict[str, Any]] = []
@@ -1045,7 +1145,12 @@ class PerceptionAgent:
                         if followup:
                             result = self._merge_precheck_results(result, followup)
                             if "reagent" in missing_tasks:
-                                result["reagent_rechecked"] = True
+                                followup_facts = self._facts_from_result(
+                                    followup, image_path, scenario,
+                                )
+                                if any(_usable_precheck(row, {"label", "reagent"})
+                                       for row in followup_facts.get("reagent_checks") or []):
+                                    result["reagent_rechecked"] = True
                             facts = self._facts_from_result(result, image_path, scenario)
                             rule_findings = evaluate_risk(facts)
                             conflicts.append("结构化预检查补漏：" + "、".join(missing_tasks))
@@ -1074,8 +1179,10 @@ class PerceptionAgent:
                     try:
                         followed = self._inspect_once(image_path, scenario, images, observations)
                         if followed:
-                            facts = self._facts_from_result(followed, image_path, scenario)
+                            followed_facts = self._facts_from_result(followed, image_path, scenario)
+                            facts = self._merge_facts_after_tool(facts, followed_facts)
                             rule_findings = evaluate_risk(facts)
+                            conflicts.append("局部复核结果已合并进既有结构化事实")
                     except Exception as err:  # noqa: BLE001
                         conflicts.append(f"局部复核调用失败，保留首次结构化事实：{err}")
             elif requests:
@@ -1090,9 +1197,13 @@ class PerceptionAgent:
                         ["ppe", "reagent", "flammable", "spill", "obstruction"],
                     )
                     if retry:
-                        result = retry
-                        result["reagent_rechecked"] = True
+                        result = dict(retry)
+                        result.pop("reagent_rechecked", None)
                         facts = self._facts_from_result(result, image_path, scenario)
+                        if any(_usable_precheck(row, {"label", "reagent"})
+                               for row in facts.get("reagent_checks") or []):
+                            result["reagent_rechecked"] = True
+                            facts["reagent_rechecked"] = True
                         rule_findings = evaluate_risk(facts)
                         failure = ""
                         conflicts.append("首次结构化感知失败，已用紧凑预检查恢复")
@@ -1529,7 +1640,13 @@ class RiskAnalysisAgent:
         for idx, item in enumerate(candidates):
             ctx = contexts[idx]
             got = llm_results.get(idx, {}) if llm_results else {}
-            severity = got.get("severity") or ctx["default_severity"]
+            raw_severity = got.get("severity")
+            fallback_severity = (
+                ctx["default_severity"] if _valid_severity(ctx["default_severity"]) else "uncertain"
+            )
+            if raw_severity is not None and not _valid_severity(raw_severity):
+                conflicts.append(f"{item.get('risk_type')} 分析 Agent 返回非法 severity，已回退默认等级。")
+            severity = raw_severity if _valid_severity(raw_severity) else fallback_severity
             recommendation = got.get("recommendation") or ctx["default_recommendation"] \
                 or "请人工复核现场情况，并按实验室安全规范处理。"
             uncertainty = got.get("uncertainty") or item.get("uncertainty", "")
@@ -1738,7 +1855,10 @@ def _finalize_rule_arbitration(
     if after.status == "simulated":
         audit["reason"] = "模拟模式不执行真实调度，保留规则候选并标记 simulated"
     elif verdict == "rejected":
-        audit["reason"] = "调度采纳复核驳回：" + (review_reason or "证据不足")
+        if before.status == "rejected":
+            audit["reason"] = "复核维持确定性规则已驳回的结论，无新分歧"
+        else:
+            audit["reason"] = "调度采纳复核驳回：" + (review_reason or "证据不足")
     elif after.review_verdict == "upgrade_blocked":
         audit["reason"] = "复核建议升级，但调度禁止把 uncertain/rejected 升级为 confirmed"
     elif verdict == "uncertain":
@@ -1759,7 +1879,16 @@ def _is_rule_derived(finding: RiskFinding) -> bool:
     )
 
 
+_VALID_SEVERITIES = frozenset({"low", "medium", "high", "uncertain"})
+
+
+def _valid_severity(value: Any) -> bool:
+    return isinstance(value, str) and value in _VALID_SEVERITIES
+
+
 def _severity_rank(severity: str) -> int:
+    if not isinstance(severity, str):
+        return 3
     return {"high": 0, "medium": 1, "low": 2, "uncertain": 3}.get(severity, 3)
 
 
@@ -1876,15 +2005,17 @@ class EvidenceReviewAgent:
                 reason = "复核被逐人核查结果覆盖：" + self.verified[:80]
                 conflicts.append(f"{item.risk_type} 复核意见被已核实事实覆盖")
 
+            already_rejected = item.status == "rejected"
             if v == "rejected":
                 item.status = "rejected"
-                item.disagreement = (
-                    f"风险分析 Agent 判定为 {analysis_view}，证据复核 Agent 认为属误报（{reason}）"
-                )
-                item.uncertainty = _join(item.uncertainty, f"复核判定为误报：{reason}")
-                item.needs_human_review = True
-                disagreements += 1
-                conflicts.append(f"[冲突] {item.risk_type}：{item.disagreement} → 仲裁：采纳复核意见，标记为误报并交人工确认")
+                if not already_rejected:
+                    item.disagreement = (
+                        f"风险分析 Agent 判定为 {analysis_view}，证据复核 Agent 认为属误报（{reason}）"
+                    )
+                    item.uncertainty = _join(item.uncertainty, f"复核判定为误报：{reason}")
+                    item.needs_human_review = True
+                    disagreements += 1
+                    conflicts.append(f"[冲突] {item.risk_type}：{item.disagreement} → 仲裁：采纳复核意见，标记为误报并交人工确认")
             elif v == "confirmed":
                 if item.status in ("uncertain", "rejected") or analysis_view == "uncertain":
                     item.review_verdict = "upgrade_blocked"
@@ -1897,8 +2028,10 @@ class EvidenceReviewAgent:
                 else:
                     item.status = "confirmed"
                     proposed = verdict.get("severity")
-                    if proposed and _severity_rank(proposed) > _severity_rank(item.severity):
+                    if _valid_severity(proposed) and _severity_rank(proposed) > _severity_rank(item.severity):
                         item.severity = proposed
+                    elif proposed not in (None, ""):
+                        conflicts.append(f"{item.risk_type} 复核返回非法 severity，已忽略")
                     if reason:
                         item.uncertainty = _join(item.uncertainty, f"复核说明：{reason}")
             else:

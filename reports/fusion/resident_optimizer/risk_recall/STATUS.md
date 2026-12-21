@@ -1,8 +1,42 @@
 # risk-recall STATUS（常驻·风险漏报）
 
-> 2026-12-21 14:20 更新（… → r857–r859 → **r872 对账+冻结交接**）。只写 `reports/fusion/resident_optimizer/risk_recall/`。r785 数字全是回溯调试，**非独立验收**。
+> 2026-12-21 22:20 更新（… → r900 统计不确定性 → **r905 交接引用核对/状态冻结**）。只写 `reports/fusion/resident_optimizer/risk_recall/`。r785 数字全是回溯调试，**非独立验收**。
 
-## 最新（r872，14:15–14:20）：独立重算对账 + 冻结交接（无模型调用）
+## 最新（r905，22:15–22:20，DSH 新会话）：状态冻结 + 交接链接核对（0 模型调用）
+- 读完 `reports/fusion/HANDOFF_r901.md` 与本目录 STATUS；确认 20:22 之后**无新 risk gold、无新池**（data 目录最新仍是 benchmark_risk_r785 / benchmark56 / r853 / r801）；risk-recall 数字与 r872 audit / r900 uncertainty 一致，无需重算。
+- 新 `handoff_refcheck_r905.py`：`HANDOFF_RISK_RECALL_r872.md` 里 37 个路径引用 → **35 resolvable、0 missing**（2 个 skipped：一条命令串、`scripts/evaluate_holdout_r777.score` 是函数名）。`handoff_refcheck_r905.json`。
+- 看到别的 lane 的 `reports/fusion/qa/risk71_real_r895.md`（glm-4v-flash 跑 risk71：主跑 A 5/31 漏、FP 25/40；API 复跑 7/31、27/40）→ 不同模型/不同 prompt（benchmark mini），**不是本线 DS v3.1/v3.2 的数字，不可混比**；它再次印证同配置两次跑有波动。
+- 仍 NO-GO：本线最终候选 = r834 gated zoom，r785 回溯 **2/31=6.45%（Wilson 95% CI 1.79–20.72%）、FP13/40、gap0**；复现 r839 一致；无独立 GT，无未用池；r853 预测 40/60 无 gold 且 zoom 同标低（见 r895）→ 不能当召回证据。
+- 下一步只有两条（都得别人/用户给资源）：①独立 risk GT → 直接评 r853 冻结预测 `fresh60b_r859/predictions_final_fresh60b_r859.csv`；②另采新池先冻结协议。**不要**在 r785/r853 上继续调 prompt；未改主线、未 commit。
+
+## （r900，20:15–20:22）：统计不确定性（Wilson 95% CI + 配对 exact McNemar；无模型调用）
+- 新脚本 `uncertainty_r900.py` → `UNCERTAINTY_r900.md/.json`（全部 8 个方案；r785 回溯，没有新数据）。
+- **gated zoom r834 2/31=6.45% 的 Wilson 95% CI = [1.79%, 20.72%]**（上限 20.7% > 10%）；union 3/31=9.68% → [3.35%, 24.90%]；v3.1 4/31 → [5.13%, 28.85%]；v2 12/31 → [23.73%, 56.18%]。n=31 很小，1 个样本 = 3.2pp。**点估计 <10% ≠ 统计上证明 <10%**。
+- 配对 exact McNemar（阳性 hit/miss）：v2→v3.1 1 hit→miss / 9 miss→hit p=0.0215；v3.1→v3.2 1/1 p=1.0；v3.1→union 0/1 p=1.0；**union→gated r834 0/1 p=1.0（不显著）**；gated r834→replicate 0/0 p=1.0。
+- 阴性自动 FP：union 13/40（95% CI 20.1–48.0%）→ gated 13/40（0 变化，p=1.0）；any-tile 15/40 比 union +2 → p=0.5；v2→v3.1 18→9 p=0.0352。
+- 给最终报告的措辞：可以说「r785 回溯点估计 6.45%（2/31），Wilson 95% CI 1.8–20.7%；非独立验收」，**不能写「显著优于」或「已证明 <10%」**。已写进 HANDOFF §1。
+- 本轮 0 模型调用；无新池/新 gold（r853 已用，data-license 无未用池）。仍 NO-GO。
+
+## （r895，18:15–18:20）：zoom 严格复核 ↔ union 的类型级一致性诊断（无模型调用、无 gold）
+- 新脚本 `zoom_consistency_r895.py`（只读已有 r833/r853 zoom 结果与 union CSV）→ `zoom_consistency_r895.md/.json`。
+- 问题：union 报某类阳性，有多少同时被 r833 的严格放大切片复核（any-tile suspect）标出？两条线 prompt/视角不同。
+  | 池 | union spill+ → zoom同标 | union packaging+ → zoom同标 |
+  |---|---:|---:|
+  | r785（zoom 在这上面设计过，偏高） | 13 → **8 (61.5%)** | 7 → **1 (14.3%)** |
+  | r853 fresh60b（zoom 未见） | 14 → **1 (7.1%)** 仅 freshb_003 | 35 → **2 (5.7%)** freshb_018/049 |
+- 解读：r853 的 union 阳性（尤其 v3.2 packaging 35/60）绝大多数没得到独立视角的同标 → 很可能大量误报；**r853 的 40/60 不能当召回证据**（本来也无 gold）。zoom 也可能偏严；不是判决，是风险提示。
+- **不要**据此现在改阈值/词表（无标签调参=过拟合）；等独立 GT 后先看 FP/精确率。已写入 HANDOFF §3。
+- r853 union 阳性但 zoom 未同标：spill 13 个、packaging 33 个（名单在 md）→ 未来 GT 的人工核查优先名单。本轮未调用模型、未改任何预测/主线文件。
+
+## （r880，16:15–16:25）：修 gated zoom CSV 的 prediction_status 契约缺陷（接受 fp-gate r840 的发现）
+- 问题：`zoom_gate_r834_score.py` / `zoom_stability_r839_score.py` 写 CSV `status='partial' if ft else 'no'` → 把 statusfilled union 的 **10 个 yes 全写丢**。`evaluate_holdout_r777.score` 不读 status → 我的 2/31、FP13 分数没变，但下游 r788 replay 拿这两份 CSV 会得到 **auto 0 / human42 / none29**（自动分流被整层关）。r833 any-tile CSV 正常（yes10）；r840 fresh60（yes4/partial25/no31）和 r859 fresh60b（yes2/partial38/no20）的最终 CSV 也保留了 yes，**不受影响**。
+- 已改两个脚本的 status 赋值（今后保留 union status）；新增 `zoom_statusfix_r880.py`（0 模型调用）重建修复版：
+  `zoom_r834/predictions_r785_union_plus_zoom_gated_r834_statusfixed_r880.csv`、`zoom_r839/predictions_r785_gated_r839_statusfixed_r880.csv`、`zoom_r839/predictions_r785_gated_r839_both_statusfixed_r880.csv`。
+- 验证 `statusfix_r880.json`：每份修 **10 行** → status 分布 `{yes10, partial32, no29}`（= union statusfilled）；**分数不变**（misses 2、FP 13）；与 fp-gate 的 `zoom_r834_status_restored_r840.csv` / `zoom_r839_status_restored_r840.csv` **逐行 types+status 一致**。
+- 旧 raw CSV 留作历史，**下游 replay/集成请用 `*_statusfixed_r880.csv`**。新增 `ADDENDUM_r880_status_contract.md`，`HANDOFF_RISK_RECALL_r872.md` §1 已加提示。无模型/阈值改动，仍 NO-GO。
+- 另：r853 manifest 在 r863 EXIF scrub 后 sha 变 `a4c0ecc3…`；`fresh60b_r859` 描述计数 40/60 复算一致。
+
+## （r872，14:15–14:20）：独立重算对账 + 冻结交接（无模型调用）
 - `risk_recall_audit_r872.py`：对 9 个方案（v2→gated r839→max-vote）用 `evaluate_holdout_r777.score` + r785 gold 从预测 CSV **逐项重算**并与存档 JSON 比对 → **all_stored_match=True**（8 个有存档的全一致；max-vote 仅重算），gap/abstain 也一致。表见 `HANDOFF_RISK_RECALL_r872.md` §1。
 - `HANDOFF_RISK_RECALL_r872.md`：一页交接（数字表、gated zoom 是什么/证据边界/两个已用池的冻结应用/下一步），给 lead 最终报告入口。
 - 状态确认（14:15 读 data-license r866）：**r853 也已用**（我 r857 + fp-gate 影子）→ data-license 手里**没有未用池**；r801/r853 均无 risk gold。硬线仍未达，**NO-GO**；只有 r785 回溯的 gated zoom 2/31=6.45%、FP13/40（replicate 一致）。

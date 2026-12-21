@@ -1,0 +1,336 @@
+{
+  "schema": "risk-benchmark-r887-run-v1",
+  "dataset": {
+    "id": "risk71",
+    "name": "风险判读基准 · 71张",
+    "task": "risk",
+    "n": 71,
+    "caveat": "基准 = AI 共识 / 用户裁决标签，非独立人工双标、非 gold 金标、非验收；holdout 禁止训练"
+  },
+  "bench": {
+    "source": "caller",
+    "n_loaded": 71
+  },
+  "model": "glm-4v-flash",
+  "prompt": {
+    "version": "risk-benchmark-mini-v1",
+    "sha256": "dc96fb338bfc0ac6df2d93ad9b01092c37a2657395513536983464f9433ae198",
+    "chars": 1097
+  },
+  "workers_used": 12,
+  "n": 71,
+  "n_images": 71,
+  "wall_s": 52.3,
+  "accuracy": {
+    "positives_total": 31,
+    "hits_conservative": 24,
+    "misses_conservative": 7,
+    "miss_rate_conservative": 0.2258,
+    "miss_rate": 0.2258,
+    "miss_rate_auto_only": 0.2258,
+    "hit_rate_conservative": 0.7742,
+    "negatives_total": 40,
+    "auto_false_positive_samples": 27,
+    "fp_rate": 0.675,
+    "abstain_positives": 0,
+    "abstain_negatives": 0,
+    "abstain_total": 0,
+    "predicted_positive_samples": 56,
+    "gap_type_guard_ok": true
+  },
+  "miss_rate": 0.2258,
+  "miss_rate_conservative": 0.2258,
+  "miss_rate_auto_only": 0.2258,
+  "hit_rate_conservative": 0.7742,
+  "hits_conservative": 24,
+  "misses_conservative": 7,
+  "positives_total": 31,
+  "auto_false_positive_samples": 27,
+  "negatives_total": 40,
+  "fp_rate": 0.675,
+  "abstain_positives": 0,
+  "abstain_negatives": 0,
+  "overall": {
+    "positives_total": 31,
+    "positives_yes": 4,
+    "positives_partial": 27,
+    "hits_conservative": 24,
+    "misses_conservative": 7,
+    "abstain_positives": 0,
+    "auto_positives": 31,
+    "hits_auto_only": 24,
+    "misses_auto_only": 7,
+    "negatives_total": 40,
+    "auto_false_positive_samples": 27,
+    "abstain_negatives": 0,
+    "miss_rate_conservative": 0.2258,
+    "miss_rate_auto_only": 0.2258,
+    "hit_rate_conservative": 0.7742,
+    "fp_rate": 0.675,
+    "fp_rate_auto_only": 0.675
+  },
+  "per_type": {
+    "ppe_missing": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 71,
+      "abstain_on_positive": 0,
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "reagent_management": {
+      "support_yes": 2,
+      "support_partial": 16,
+      "support_total": 18,
+      "tp": 16,
+      "fn": 2,
+      "fp": 17,
+      "tn": 36,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.8889,
+      "precision_broad": 0.4848,
+      "insufficient_support": false
+    },
+    "flammable_near_heat": {
+      "support_yes": 1,
+      "support_partial": 2,
+      "support_total": 3,
+      "tp": 2,
+      "fn": 1,
+      "fp": 4,
+      "tn": 64,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.6667,
+      "precision_broad": 0.3333,
+      "insufficient_support": true
+    },
+    "food_or_drink": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 71,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    },
+    "spill_or_obstruction": {
+      "support_yes": 0,
+      "support_partial": 6,
+      "support_total": 6,
+      "tp": 4,
+      "fn": 2,
+      "fp": 9,
+      "tn": 56,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.6667,
+      "precision_broad": 0.3077,
+      "insufficient_support": false
+    },
+    "packaging_damage": {
+      "support_yes": 1,
+      "support_partial": 4,
+      "support_total": 5,
+      "tp": 2,
+      "fn": 3,
+      "fp": 6,
+      "tn": 60,
+      "abstain_on_positive": 0,
+      "recall_broad": 0.4,
+      "precision_broad": 0.25,
+      "insufficient_support": false
+    },
+    "container_bulging": {
+      "support_yes": 0,
+      "support_partial": 0,
+      "support_total": 0,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 71,
+      "abstain_on_positive": 0,
+      "evaluated": false,
+      "note": "coverage gap -> abstain/human; excluded from acceptance claims",
+      "recall_broad": null,
+      "precision_broad": null,
+      "insufficient_support": true
+    }
+  },
+  "gap_type_auto_violations": [],
+  "gap_type_guard_ok": true,
+  "support_warning": {
+    "min_support": 5,
+    "types_below_min_support": [
+      "flammable_near_heat"
+    ]
+  },
+  "unknown_predicted_types": [],
+  "latency": {
+    "n": 71,
+    "mean_s": 6.657,
+    "p50_s": 4.484,
+    "p95_s": 18.825,
+    "max_s": 37.737,
+    "min_s": 1.464,
+    "total_s": 472.679,
+    "all_requests": {
+      "n": 71,
+      "mean_s": 6.657,
+      "p50_s": 4.484,
+      "p95_s": 18.825,
+      "max_s": 37.737,
+      "min_s": 1.464,
+      "total_s": 472.679
+    },
+    "unit": "秒/次（单图单请求）"
+  },
+  "tokens": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "n_with_usage": 0,
+    "n_images": 71,
+    "per_image_tokens": 0.0,
+    "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准"
+  },
+  "parse": {
+    "parse_ok": 71,
+    "parse_rate": 1.0,
+    "failed_requests": 0,
+    "n_images": 71
+  },
+  "notes": [
+    "gold = 42 AI consensus + 29 user adjudications; not independent human double annotation; not acceptance gold.",
+    "holdout lineage: evaluation/regression only; NEVER train/fine-tune/tune thresholds on these 71 items.",
+    "gap types (food_or_drink, container_bulging) have zero support: auto prediction is a violation, abstain/human only.",
+    "parse failure / llm error counts as abstain (conservative): can lower recall, never inflate FP."
+  ],
+  "limits": [
+    "gold 是 42 条 AI 共识 + 29 条用户裁决，不是独立人工双标，也不是验收金标。",
+    "71 张是 holdout 血统：禁止训练/微调/阈值调参；同集反复评测只算回溯诊断。",
+    "food_or_drink / container_bulging 支持为 0（gap）：只允许 abstain/人审，自动预测即违规。",
+    "flammable_near_heat 支持 3（<5）：per-type 仅探索性，不单独下结论。",
+    "llm_call 异常/JSON 解析失败按 abstain 计（保守），会计入阳性漏报；原始响应保留在 items[].raw_text/parse_error。",
+    "workers 只影响吞吐/延迟，不影响评分。",
+    "默认 prompt 是 benchmark mini 版（自包含），不是 r817 的 v3.1 原文；要对齐 r817 数字请显式传入 v3.1 prompt。"
+  ],
+  "concurrency": {
+    "avg_latency_s": 6.657,
+    "p50_latency_s": 4.484,
+    "p95_latency_s": 18.825,
+    "target_fps": 1.0,
+    "safety": 1.5,
+    "required_workers": 10,
+    "required_workers_uncapped": 10,
+    "recommended_workers": 12,
+    "min_workers_for_1fps": 7,
+    "expected_fps_at_workers": 1.802614,
+    "capped_by_max_workers": false,
+    "note": "平均 6.657s/次 × 1.0FPS × 安全系数 1.5 ≈ 需 10.0 个并发 → 取整到 12"
+  },
+  "recommended_workers": 12,
+  "min_workers_for_1fps": 7,
+  "alert_lag_seconds": {
+    "workers": 12,
+    "method": "erlang_c_mmN（1FPS 到达，排队等待用 Erlang-C 近似）",
+    "saturated": true,
+    "target_fps": 1.0,
+    "p50_s": 4.485,
+    "p50_saturated": false,
+    "p50_queue_wait_s": 0.001,
+    "p95_s": null,
+    "p95_saturated": true,
+    "note": "当前 workers 不够：按中位/最差延迟算都会持续排队，lag 收敛不了；请加大 workers 或降帧率"
+  },
+  "cost_estimate": {
+    "tokens": {
+      "n_images": 71,
+      "in_per_image": 1000,
+      "out_per_image_range": [
+        500,
+        1000
+      ],
+      "in_total": 71000,
+      "out_total_range": [
+        35500,
+        71000
+      ],
+      "total_range": [
+        106500,
+        142000
+      ],
+      "note": "token 估算按 prompt+图 ≈1000 in、JSON 输出 ≈500–1000 out/张；实际以 provider 账单为准"
+    },
+    "cost": {
+      "price_known": true,
+      "currency": "USD",
+      "usd_low": 0.0,
+      "usd_high": 0.0,
+      "usd_mid": 0.0,
+      "usd_per_image_range": [
+        0.0,
+        0.0
+      ],
+      "basis": "in $0.0/Mtok, out $0.0/Mtok（免费模型，钞票成本 0，只占配额）",
+      "note": "智谱免费模型，钞票成本 0；仍占 token 配额",
+      "disclaimer": "估算仅供参考，最终以 provider 实际账单为准；测前请先告知用户会消耗 token/费用"
+    },
+    "time": {
+      "workers": 12,
+      "avg_latency_s_range": [
+        6.657,
+        6.657
+      ],
+      "latency_basis": "实测单次延迟",
+      "wall_seconds_range": [
+        40,
+        40
+      ],
+      "wall_human_range": [
+        "40 秒",
+        "40 秒"
+      ],
+      "worst_case_seconds": 60,
+      "worst_case_human": "1.0 分钟",
+      "worst_case_note": "最坏情况 = 全部按 6.657s/张 × 安全系数 1.5（超时/重试未计）",
+      "sequential_seconds": 473
+    },
+    "target_fps": 1.0,
+    "model": "glm-4v-flash",
+    "note": "测前告知价：token 是硬成本，钱以账单为准，耗时按 workers 摊"
+  },
+  "dataset_id": "risk71",
+  "mock_selfcheck": false,
+  "profile_id": null,
+  "profile_name": null,
+  "source": "current_settings",
+  "task": "risk",
+  "finished_at": "2026-12-21T21:36:13+08:00",
+  "saved_at": "2026-12-21T21:36:13+08:00",
+  "wall_s_total": 52.31,
+  "api_e2e": {
+    "how": "isolated tmp copy of repo (D:\\XHHinfo\\tmp\\r895_api_root), real venv python, POST http://127.0.0.1:8162/api/benchmark/run {dataset:risk71,n:71,workers:12,confirm:true}; polled GET /api/benchmark/jobs/<id> to done; server stopped after.",
+    "job_id": "1a5ad1db1704",
+    "status": "done",
+    "done": 71,
+    "total": 71,
+    "model": "glm-4v-flash",
+    "source": "current_settings",
+    "mock": false,
+    "task": "risk",
+    "cost_recorded": true,
+    "result_path_in_copy": "D:\\XHHinfo\\tmp\\r895_api_root\\reports\\benchmark_r892\\1a5ad1db1704_risk71.json",
+    "note": "server make_benchmark_llm_call wrapper returns usage=None, so this API run reports tokens=0 / n_with_usage=0; the server fell back to estimate_cost tokens for the ledger. Actual usage for the primary run is in risk71_real_r895.json.",
+    "variance_note": "same model/prompt/params as primary run but aggregates differ: miss 7/31 vs 5/31, FP 27/40 vs 25/40 (GLM sampling nondeterminism); single-run numbers should not be treated as exact."
+  }
+}

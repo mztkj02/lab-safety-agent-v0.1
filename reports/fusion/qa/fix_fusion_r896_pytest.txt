@@ -1,0 +1,114 @@
+=== BEFORE: tests/test_fusion_audit_r896.py (new failing regressions, before fix) ===
+command: .venv\Scripts\python.exe -m pytest tests\test_fusion_audit_r896.py -q -p no:cacheprovider
+F.FFFF                                                                   [100%]
+================================== FAILURES ===================================
+_________ test_tw01_untriggered_in_window_is_not_reported_as_avoided __________
+
+    def test_tw01_untriggered_in_window_is_not_reported_as_avoided():
+        scene = twin.demo_scene()
+        short = twin.counterfactual(scene, duration_s=2.0, dt=0.1)
+        slow = next(row for row in short["rows"] if row["name"] == "减速（×0.5）")
+    
+        # In the 2 s window it has not triggered, but it triggers at 2.5 s when
+        # allowed to run on. Calling that "avoided" is the TW-01 bug.
+        assert slow["triggered"] is False
+>       assert slow["avoided"] is False
+E       assert True is False
+
+tests\test_fusion_audit_r896.py:77: AssertionError
+________ test_tw02_barrier_midpoint_uses_the_persons_own_target_hazard ________
+
+    def test_tw02_barrier_midpoint_uses_the_persons_own_target_hazard():
+        scene = _two_hazard_scene()
+        assert [p.source_risk_type for p in scene.persons] == ["food_drink", "chemical_spill"]
+        p2 = next(p for p in scene.persons if p.person_id == "P2")
+        h2 = next(h for h in scene.hazards if h.hazard_id == "H2")
+        spec = twin._suggest_barrier(scene)
+    
+        expected = (round((p2.x + h2.x) / 2, 3), round((p2.y + h2.y) / 2, 3))
+>       assert (spec["x"], spec["y"]) == expected == (3.5, 1.3)
+E       assert (6.55, 0.95) == (3.5, 1.3)
+E         
+E         At index 0 diff: 6.55 != 3.5
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:106: AssertionError
+_____ test_tr01_restricted_entry_retries_after_low_first_frame_confidence _____
+
+    def test_tr01_restricted_entry_retries_after_low_first_frame_confidence():
+        config = _tracking_config(global_conf=0.35, rule_conf=0.5)
+        engine = TrackingEngine(
+            config=config,
+            tracker=_FakeTracker([[_det(0.4)], [_det(0.8)], [_det(0.8)]]),
+        )
+    
+        assert engine.update([], timestamp=0).events == []
+        second = engine.update([], timestamp=1)
+>       assert [event.event_type for event in second.events] == ["restricted_area_entry"]
+E       AssertionError: assert [] == ['restricted_area_entry']
+E         
+E         Right contains one more item: 'restricted_area_entry'
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:125: AssertionError
+________ test_tr01_restricted_entry_min_duration_emits_later_not_never ________
+
+    def test_tr01_restricted_entry_min_duration_emits_later_not_never():
+        config = _tracking_config(min_duration=1.0)
+        engine = TrackingEngine(
+            config=config,
+            tracker=_FakeTracker([[_det()], [_det()], [_det()]]),
+        )
+    
+        assert engine.update([], timestamp=0).events == []
+        second = engine.update([], timestamp=1)
+>       assert [event.event_type for event in second.events] == ["restricted_area_entry"]
+E       AssertionError: assert [] == ['restricted_area_entry']
+E         
+E         Right contains one more item: 'restricted_area_entry'
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:140: AssertionError
+___ test_tr01_suppressed_reentry_does_not_fire_mid_stay_when_window_expires ___
+
+    def test_tr01_suppressed_reentry_does_not_fire_mid_stay_when_window_expires():
+        # t=0 emits; t=2 is a re-entry inside the suppressed window, so it must be
+        # consumed as this stay's entry attempt. Staying inside after the window
+        # expires must not produce a second event without leaving/re-entering.
+        config = _tracking_config(cooldown=10.0, dedup=10.0)
+        frames = [
+            [_det()], [], [_det()], [_det()], [_det()], [], [_det()],
+        ]
+        engine = TrackingEngine(config=config, tracker=_FakeTracker(frames))
+        times = [0, 1, 2, 3, 12, 13, 24]
+    
+        assert [event.event_type for event in engine.update([], timestamp=times[0]).events] == ["restricted_area_entry"]
+        assert engine.update([], timestamp=times[1]).events == []
+        assert engine.update([], timestamp=times[2]).events == []
+        assert engine.update([], timestamp=times[3]).events == []
+>       assert engine.update([], timestamp=times[4]).events == []
+E       AssertionError: assert [TrackEvent(t...nfidence=0.9)] == []
+E         
+E         Left contains one more item: TrackEvent(track_id=1, class_name='person', bbox=(40.0, 40.0, 60.0, 60.0), zone='restricted', entered_at='1970-01-01T00:00:12+00:00', duration=0.0, event_type='restricted_area_entry', confidence=0.9)
+E         Use -v to get more diff
+
+tests\test_fusion_audit_r896.py:160: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_fusion_audit_r896.py::test_tw01_untriggered_in_window_is_not_reported_as_avoided
+FAILED tests/test_fusion_audit_r896.py::test_tw02_barrier_midpoint_uses_the_persons_own_target_hazard
+FAILED tests/test_fusion_audit_r896.py::test_tr01_restricted_entry_retries_after_low_first_frame_confidence
+FAILED tests/test_fusion_audit_r896.py::test_tr01_restricted_entry_min_duration_emits_later_not_never
+FAILED tests/test_fusion_audit_r896.py::test_tr01_suppressed_reentry_does_not_fire_mid_stay_when_window_expires
+5 failed, 1 passed in 0.17s
+
+=== AFTER: tests/test_fusion_audit_r896.py (same command) ===
+......                                                                   [100%]
+6 passed in 0.09s
+
+=== AFTER: related regression set (10 test files, one command) ===
+command: .venv\Scripts\python.exe -m pytest tests\test_fusion_audit_r896.py tests\test_twin.py tests\test_tracking.py tests\test_bbox_fusion_r816.py tests\test_video_tracking.py tests\test_zone_registry.py tests\test_streaming.py tests\test_acceptance_runner.py tests\test_benchmark_streaming.py tests\test_risk_registry.py -q -p no:cacheprovider
+........................................................................ [ 46%]
+........................................................................ [ 93%]
+..........                                                               [100%]
+154 passed in 2.79s
+

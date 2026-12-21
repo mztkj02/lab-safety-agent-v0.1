@@ -134,6 +134,10 @@ def _candidate_signals(guard: Mapping[str, Any], rt: str, by_id: Dict[str, Mappi
         obj = by_id.get(str(oid)) or {}
         if obj.get("evidence_missing"):
             reasons.append("evidence_missing")
+        # Defense in depth: persisted/hand-built guards may carry a wrong evidence_missing
+        # flag or omit it; an object with no visible basis is never a strong candidate.
+        if not str(obj.get("evidence") or obj.get("ev") or "").strip():
+            reasons.append("evidence_missing")
         if obj.get("unsupported_properties"):
             reasons.append("unsupported_properties")
     return list(dict.fromkeys(reasons))

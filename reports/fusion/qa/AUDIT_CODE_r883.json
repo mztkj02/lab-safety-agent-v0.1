@@ -1,0 +1,414 @@
+{
+  "schema": "audit-code-r883-v1",
+  "auditor": "audit-code-r883",
+  "read_only": true,
+  "snapshot_at": "2026-12-21T17:54:00+08:00",
+  "report_md": "reports/fusion/qa/AUDIT_CODE_r883.md",
+  "counts": {"P0": 1, "P1": 4, "P2": 14, "P3": 15},
+  "tests_run": {
+    "command": "python -m pytest -q tests/test_anthropic_support_r873.py tests/test_dispatcher_r880.py tests/test_job_runtime_r882.py tests/test_stream_ingest_r876.py tests/test_video_analyzer_r876.py tests/test_report_pdf_r875.py tests/test_ops_r875.py tests/test_ux_frontdoor_r877.py",
+    "result": "221 passed in 44.28s"
+  },
+  "snapshot": {
+    "src/llm.py": "192857F4A630",
+    "src/pipeline.py": "C85ECC422D6D",
+    "app/server.py": "FB3E9B1A4256",
+    "src/human_review_loop.py": "66A1ADB5DF60",
+    "src/self_evolution.py": "6ABC4B53E7A6",
+    "src/shadow_evidence_store.py": "E752611698E7",
+    "src/bbox_fusion.py": "00058DCD6441",
+    "src/model_gateway.py": "5947F4EB2789",
+    "src/model_dispatcher_r880.py": "E60604665784",
+    "src/job_runtime_r882.py": "03162876F4B8",
+    "src/video_analyzer_r876.py": "DC182E6B3C51",
+    "src/stream_ingest_r876.py": "DEE0C7467C03",
+    "src/report_pdf_r875.py": "9BC9F8914E80",
+    "src/prompt_templates.py": "AB3B383F3A25",
+    "src/mainpath_orchestrator_r788.py": "CB9E5A4821CC",
+    "src/risk_judge_mainpath.py": "7BC1D346A927",
+    "ui/index.html": "4414103F582F"
+  },
+  "concurrent_edits_noted": [
+    "src/job_runtime_r882.py last write 17:44:45; boundary findings re-verified on that version",
+    "ui/index.html last write 17:48:50; no analysis_errors match re-checked after edit"
+  ],
+  "findings": [
+    {
+      "id": "P0-1",
+      "severity": "P0",
+      "title": "视觉模型失败被折叠为 0 findings：不进事件库/人审队列，GUI 不显示 analysis_errors",
+      "files": ["src/agents.py:1230-1234", "src/agents.py:1305-1317", "src/pipeline.py:211-214", "src/pipeline.py:242", "src/models.py:178", "src/models.py:210", "app/server.py:3411-3418", "ui/index.html"],
+      "symptom": "PerceptionAgent catches LLM failure into trace.error and returns empty findings; pipeline collects analysis_errors into the JSON but findings=[] makes EventStore.import_report return 0; no event, pending_review=0; ui/index.html has zero matches for analysis_errors/analysis_error_count, so the page renders '未识别到明确风险'.",
+      "why": "A safety tool shows a model outage as 'no risk found'; failure leaves no audit event and never enters the human review queue (silent miss).",
+      "fix": "When analysis_errors is non-empty and there are no valid findings, write an analysis_failed event / placeholder finding routed to human review, count it in pending_review, and surface summary.analysis_error_count as a visible banner; add an end-to-end test (API failure -> queue item + UI warning).",
+      "verified": "code-trace + grep ui/index.html (0 matches); not browser-run"
+    },
+    {
+      "id": "P1-1",
+      "severity": "P1",
+      "title": "report.md 仍是 PPE 豁免/coverage 之前的旧结论（只有 JSON 被重写）",
+      "files": ["app/server.py:3344-3387", "app/server.py:3399-3410", "src/pipeline.py:860-866", "src/pipeline.py:869-925"],
+      "symptom": "pipeline.analyze() writes JSON + MD; /api/analyze then applies PPE exemption and coverage-gap post-processing and rewrites only the JSON; the .md only gets a '报告 ID' line inserted and keeps pre-exemption findings and summary. GET /api/report/<id>?format=md returns the stale markdown.",
+      "why": "Same report has two contradictory versions (JSON waives ppe_missing, MD still reports it as a high-risk finding); downloads show wrong statuses/counts.",
+      "fix": "Re-render MD from the post-processed payload (or move the post-processing into pipeline before _save_report); add a JSON-vs-MD finding/status consistency test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P1-2",
+      "severity": "P1",
+      "title": "promote_strategy 对缺失 dev_metrics/accepted=None 不拦闸门，CLI 可绕过 Web 校验",
+      "files": ["src/self_evolution.py:832-837", "app/server.py:3798-3805", "src/main.py:176-182", "tests/test_evolution_gate.py:161-179"],
+      "symptom": "promote_strategy only rejects gate.accepted is False; a draft with no dev_metrics passes. Web /api/promote separately requires gate_accepted is True, but CLI `main.py promote ... --approved-by` (and any direct call) bypasses it. Reproduced in a temp dir: v0.2 without dev_metrics promoted to active.",
+      "why": "The documented dev-set gate is not enforced in the core function; tests only cover accepted=False, not missing.",
+      "fix": "Require accepted is True (or force=True with recorded gate_override) inside promote_strategy; move the v0.9-rules-fast legacy baseline to an explicit rollback whitelist; add a 'missing dev_metrics must be rejected' test.",
+      "verified": "reproduced against src/self_evolution.py using a temp project dir"
+    },
+    {
+      "id": "P1-3",
+      "severity": "P1",
+      "title": "JobRuntime 边界：帧数恰等于 max_frames 误标 truncated；max_cost_usd 可超一帧且恰好用完也误标超限",
+      "files": ["src/job_runtime_r882.py:1211-1216", "src/job_runtime_r882.py:1340-1342"],
+      "symptom": "run_stream_jobs(5 frames, max_frames=5) -> truncated=True, completed=False. run_stream_jobs(5 frames, max_cost_usd=0.05, cost_per_frame_usd=0.02) -> 3 frames submitted ($0.06), cost_limit_hit=True, completed=False.",
+      "why": "Budget guard is violated by one frame; exact-boundary runs are labeled truncated/incomplete and take the non-completed branch.",
+      "fix": "Fetch next item first / only mark truncated if another item actually exists; check cost with (submitted+1)*unit_price > budget before submitting; add exact-boundary tests.",
+      "verified": "reproduced in-memory on current job_runtime_r882.py"
+    },
+    {
+      "id": "P1-4",
+      "severity": "P1",
+      "title": "上传文件名含空格/括号/# 等字符时 sample_id 过不了寻址正则：报告/媒体/反馈/纠错 404",
+      "files": ["app/server.py:3303-3315", "app/server.py:1032-1037", "app/server.py:4083"],
+      "symptom": "sample_id is Path(safe_name).stem without charset normalization while _find_report_json/safe_sample_id require ^[\\w.-]+$. A file like 'IMG_1234 (1).jpg' or '实验 照片 #2.jpg' analyzes fine and appears in /api/latest, but GET /api/report/<id>, /api/report/<id>/media, /api/feedback and /api/yolo/corrections all 404 with no warning.",
+      "why": "Upload-side validation and lookup-side validation are two different rules; common real-world filenames break re-open/review/feedback and therefore the self-evolution loop.",
+      "fix": "Normalize sample_id at upload to the same safe charset (or relax _find_report_json consistently) and return the effective sample_id; add an end-to-end test with spaces/parens/Chinese filename.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-1",
+      "severity": "P2",
+      "title": "AdaptivePolicy 到 cap 后永远不降并发",
+      "files": ["src/job_runtime_r882.py:626-629", "src/job_runtime_r882.py:647-658"],
+      "symptom": "observe() returns hold/cap at workers >= cap before the idle-decrease branch; reproduced: cap=4, workers=4, 10 idle rounds -> hold/cap.",
+      "why": "Contradicts '可增可减 / 2 轮空闲 -> -1'; long-running streams keep max concurrency forever.",
+      "fix": "Move the cap guard into the increase branch only; allow idle decrease at cap; add a test.",
+      "verified": "reproduced in-memory"
+    },
+    {
+      "id": "P2-2",
+      "severity": "P2",
+      "title": "JobRuntime 静默丢无效帧；jobs_from_frames 无序号时全部 frame_no=0 被去重丢弃",
+      "files": ["src/job_runtime_r882.py:1221-1224", "src/job_runtime_r882.py:1407-1425"],
+      "symptom": "_feed simply continue on FrameJob.from_any errors without counting; jobs_from_frames sets frame_no=0 for dicts lacking index/frame_no, so all collide and ReorderBuffer drops duplicates.",
+      "why": "Silent frame loss not reflected in submitted/dropped/summary.",
+      "fix": "Count invalid jobs + reasons in summary; fall back to position+offset for missing frame_no.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-3",
+      "severity": "P2",
+      "title": "只设 SAFETY_LLM_PROVIDER=anthropic 时仍用 OpenAI 默认 base_url/gpt-4o-mini；ANTHROPIC_DEFAULT_BASE_URL 不可达",
+      "files": ["src/llm.py:39-44", "src/llm.py:94-103", "src/llm.py:884", "src/llm.py:51"],
+      "symptom": "load_llm_settings fills base_url=https://api.openai.com/v1 and model=gpt-4o-mini; AnthropicVisionLLM uses base_url or settings['base_url'] or ANTHROPIC_DEFAULT_BASE_URL, so provider-only config sends x-api-key to api.openai.com/v1/messages with model gpt-4o-mini (404).",
+      "why": "The documented 'provider env is enough to select Anthropic protocol' path is broken; tests always pass base_url explicitly.",
+      "fix": "When provider indicates Anthropic and base_url/model are still the OpenAI defaults, switch to Anthropic defaults (or reject with a clear 'model required' error); add a provider-only test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-4",
+      "severity": "P2",
+      "title": "/api/settings/test 不走 _no_proxy_opener（内网网关测试连接假失败），timeout 固定 15s",
+      "files": ["app/server.py:1503", "src/llm.py:768-774", "src/llm.py:934-940", "src/llm.py:214-222"],
+      "symptom": "The test endpoint calls urllib.request.urlopen directly; real analysis bypasses proxies for intranet hosts via _no_proxy_opener. With a system proxy the test gets 403 '当前网络环境不支持' while analysis succeeds; test timeout 15s vs client 120s.",
+      "why": "The connectivity test can contradict the actual main path; slow models produce false failures.",
+      "fix": "Share _no_proxy_opener and the configured timeout in the test endpoint; add an intranet-host test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-5",
+      "severity": "P2",
+      "title": "Host/Origin 守卫：Origin: null 被放行；request.host.split(':') 破坏 IPv6",
+      "files": ["app/server.py:1260-1264"],
+      "symptom": "origin_host='' when Origin is 'null' so the origin check is skipped; request.host '[::1]:8000'.split(':')[0] == '[' so IPv6 localhost fails even if allowed_hosts includes ::1.",
+      "why": "Write endpoints have no auth; a sandboxed iframe/data page with Origin:null can blind-POST promote/rollback/fusion edits; IPv6 localhost unusable. (Cross-ref AUDIT_SECURITY_r883.)",
+      "fix": "Reject Origin null/empty when the header is present; parse Host via urllib.parse; add tests.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-6",
+      "severity": "P2",
+      "title": "'待复核' 三套口径；list_pending 对 note-only 事件与 queue_count 不一致",
+      "files": ["app/server.py:3439", "src/events.py:375-376", "src/human_review_loop.py:208-224"],
+      "symptom": "queue_count = SQL reviewer='' AND status NOT IN (rejected,resolved); /api/events/review-queue = list_pending which additionally filters by _reasons and only skips confirmed+reviewed; summary.pending_review re-implements SQL. An event with reviewer set by a 'note' remains in list_pending but drops out of queue_count.",
+      "why": "Two '待复核' numbers on the same page disagree; r864 claim that pending_review matches the review queue is only true for SQL count.",
+      "fix": "Pick one definition (list_pending), make queue_count/pending_review reuse it, unify note semantics; add equality test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-7",
+      "severity": "P2",
+      "title": "PDF 首页 '待人工复核' 卡片用 needs_human_review，而非已算出的 pending_review",
+      "files": ["src/report_pdf_r875.py:882-883", "src/report_pdf_r875.py:643", "src/report_pdf_r875.py:1344"],
+      "symptom": "_summary_counts computes pending_review but build_report_html uses counts['needs_review'] (flag semantics); _meta_from_report summary also uses needs_review.",
+      "why": "Contradicts r864 unified pending_review: e.g. 2 uncertain findings -> GUI 2, PDF 1.",
+      "fix": "Use pending_review for the card (and label), keep needs_human_review separately; test with the same report.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-8",
+      "severity": "P2",
+      "title": "_pending_review_count 与 EventStore 的 event_id 去重/reviewer 语义不一致",
+      "files": ["app/server.py:764-787", "src/events.py:254-261", "src/events.py:278-279", "src/events.py:305-329"],
+      "symptom": "Python counts findings row by row; EventStore builds event_id from finding_id/signature and merges duplicate identities via ON CONFLICT; import_report does not copy finding.reviewer, while _pending_review_count skips findings with reviewer.",
+      "why": "summary.pending_review can differ from the actual queue count for duplicate-identity findings or findings carrying reviewer.",
+      "fix": "Reuse the same identity function or count from the DB after import; include reviewer in identity; add duplicate-signature test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-9",
+      "severity": "P2",
+      "title": "stream_ingest _with_deadline 超时后守护线程/VideoCapture 泄漏",
+      "files": ["src/stream_ingest_r876.py:635-652", "src/stream_ingest_r876.py:835", "src/stream_ingest_r876.py:945"],
+      "symptom": "On timeout _with_deadline returns while the runner thread keeps blocking in cv2; read_one's finally never runs, so the opened capture is never released. Repeated probes of unreachable streams accumulate threads/FDs.",
+      "why": "Long-running probe/monitor process leaks resources; caller believes the attempt ended.",
+      "fix": "Register opened captures for forced release on timeout, dedupe in-flight probes per URL, add a fake-blocking-capture release test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-10",
+      "severity": "P2",
+      "title": "_mask_text 不覆盖 query token；ffprobe stderr 经 notes 外露明文 token；to_dict path 带 query",
+      "files": ["src/stream_ingest_r876.py:220-224", "src/stream_ingest_r876.py:725", "src/stream_ingest_r876.py:888", "src/stream_ingest_r876.py:207-216", "src/stream_ingest_r876.py:408"],
+      "symptom": "_mask_text only replaces scheme://user:pass@; query secrets are not masked when ffprobe/OpenCV error text echoes them into error/notes; StreamSource.path includes ?query and to_dict()['path'] exposes it. (Dynamically reproduced by AUDIT_SECURITY_r883.)",
+      "why": "Stream token/password leaks into API/CLI output and logs.",
+      "fix": "Mask URLs found in text via mask_url; drop/mask query in path/to_dict; scrub ffprobe stderr URLs; document argv exposure.",
+      "verified": "code-trace (dynamic reproduction in AUDIT_SECURITY_r883)"
+    },
+    {
+      "id": "P2-11",
+      "severity": "P2",
+      "title": "dispatcher append_ledger 读-改-写无锁；多 worker 并发会断链",
+      "files": ["src/model_dispatcher_r880.py:569-598", "src/job_runtime_r882.py:1430"],
+      "symptom": "append_ledger reads last hash then appends without a lock/CAS. A shared Dispatcher with ledger_path called from AdaptivePool workers (build_dispatcher_analyze_fn) can produce two entries with the same prev_hash -> verify_ledger fails.",
+      "why": "Hash-chain tamper evidence breaks under its natural concurrent use (ledger_path is None in server today, so potential).",
+      "fix": "Lock the read-modify-append (thread + file lock) or serialize via a single writer; add an 8-thread append test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-12",
+      "severity": "P2",
+      "title": "自进化写路径无锁/非原子：cases 丢更新；并发 feedback 可能撞同一新版本号",
+      "files": ["src/self_evolution.py:153-158", "src/self_evolution.py:679-684", "src/self_evolution.py:783-784", "app/server.py:3709-3726"],
+      "symptom": "record_feedback loads cases, appends, write_text() (no lock/tmp); propose_strategy_version computes next_version then writes strategy_vX.Y.json. Concurrent /api/feedback (Flask threaded) or auto review bridge can overwrite cases or produce duplicate version files.",
+      "why": "Audit evidence (cases/drafts) can be lost; duplicate version numbers make rollback/versions ambiguous.",
+      "fix": "Module-level lock around evolution writes, atomic tmp+replace for cases, allocate version inside the lock; server-level evolution_lock.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-13",
+      "severity": "P2",
+      "title": "video_analyzer build_timeline 只按列表相邻判连续：缺帧会把两个风险帧合并成持续事件",
+      "files": ["src/video_analyzer_r876.py:477-519", "src/video_analyzer_r876.py:211-231"],
+      "symptom": "sample_frames skips a frame on imwrite failure (continue) or seek read failure (break); the frame never appears, so t=1 and t=3 are adjacent in `ordered` and merge into one continuous event (covered 3s), contradicting the module's own 'missing second must not join risk persistence'.",
+      "why": "Inflates risk duration/persistence across unanalyzed gaps; missing frame is silent (only expected vs sampled meta).",
+      "fix": "In build_timeline, also require t to be continuous with the previous frame (tolerance ~0.25*step) or close events on gaps; record dropped frame indices/reasons in meta; add a gap test.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P2-14",
+      "severity": "P2",
+      "title": "event 入库失败只回传 event_error：不落盘、UI 不显示、运行期不再 sync_reports",
+      "files": ["app/server.py:3411-3414", "app/server.py:1236", "ui/index.html"],
+      "symptom": "If import_report raises, the response carries event_error (not stored in report JSON, not logged), the UI never reads event_error, and sync_reports only runs at create_app startup; the report is on disk but missing from the event DB/review queue until restart.",
+      "why": "A transient SQLite lock/disk error silently removes just-produced findings from the review desk.",
+      "fix": "Persist/log event_error, show it in UI, retry import or call incremental sync_reports before /api/events; expose 'report exists but not imported' status.",
+      "verified": "code-trace + grep ui (no event_error)"
+    },
+    {
+      "id": "P3-1",
+      "severity": "P3",
+      "title": "get_llm 吞所有异常退 Mock 且无原因；describe_backend 只按 has_key 判 api 的潜在不一致",
+      "files": ["src/llm.py:1025-1031", "src/llm.py:996-1008"],
+      "symptom": "Any constructor exception falls back to MockLLM with no log/reason; describe_backend returns mode=api when has_key. Common missing-key case agrees, but malformed config can disagree; report.mode is still mock so no fake-real conclusion.",
+      "why": "Hard to troubleshoot; potential status/actual mismatch.",
+      "fix": "Record fallback_reason and share the decision; log exception.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-2",
+      "severity": "P3",
+      "title": "pipeline 上 self.rule_counts / ppe_zoom_hits / goggles_veto 跨样本累计且从不读取",
+      "files": ["src/pipeline.py:399-402", "src/pipeline.py:485", "src/pipeline.py:506"],
+      "symptom": "Only ever incremented on self (pool reuses pipeline) and never reset/read.",
+      "why": "Dead state; misleading.",
+      "fix": "Remove or reset per analyze and put into report.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-3",
+      "severity": "P3",
+      "title": "_temporal_fuse 以 (risk_type, location, rule_id) 聚合，可能合并同帧多个不同实例",
+      "files": ["src/pipeline.py:747-758"],
+      "symptom": "Two same-type findings in the same frame/location (different evidence/bbox) merge; only the highest-confidence one's evidence survives.",
+      "why": "Possible undercount of distinct instances; cross-frame merge by type is intended but same-frame instances should not collapse.",
+      "fix": "Include instance/track/bbox in the in-frame key; merge across frames separately.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-4",
+      "severity": "P3",
+      "title": "_box_to_percent 用 max(abs(v))<=1.5 猜归一化：小像素框被画成整图",
+      "files": ["src/report_pdf_r875.py:519-525"],
+      "symptom": "Pixel box [0,0,1,1] in an 896px image is treated as normalized -> 100% overlay.",
+      "why": "Edge-case overlay wrong; common boxes >1.5 unaffected.",
+      "fix": "Prefer explicit bbox_norm_xyxy; require all values in [0,1] for normalized inference; validate pixel box <= size.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-5",
+      "severity": "P3",
+      "title": "report_pdf.resolve_report_image 接受报告内任意绝对路径并嵌进 PDF",
+      "files": ["src/report_pdf_r875.py:380-425"],
+      "symptom": "input_path/source_image/finding.source_image absolute paths are read and base64-embedded without restricting to uploads/root.",
+      "why": "A crafted report JSON can make the PDF generator read arbitrary local images (local CLI; low).",
+      "fix": "Reuse server's uploads/frames boundary; explicit opt-in flag for arbitrary paths.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-6",
+      "severity": "P3",
+      "title": "generate_pdf 先删旧 PDF 再打印；_stamp_page_numbers 固定临时名",
+      "files": ["src/report_pdf_r875.py:1167-1171", "src/report_pdf_r875.py:1123-1126"],
+      "symptom": "Failed/timed-out Edge run leaves no old PDF; concurrent stamping on the same path collides on stem.stamped.pdf.",
+      "why": "Lost previous deliverable; race.",
+      "fix": "Write unique tmp and os.replace on success; keep old file on failure.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-7",
+      "severity": "P3",
+      "title": "mask_url 在无 netloc 时原样返回（畸形 rtsp:user:pass@host 可回显）",
+      "files": ["src/stream_ingest_r876.py:195-196"],
+      "symptom": "Missing // means parts.netloc empty -> return raw, which describe_stream's ValueError may echo.",
+      "why": "Docstring promises '解析失败返回 ***'; leak on malformed URL (also reported by AUDIT_SECURITY_r883).",
+      "fix": "Fallback regex mask ':...@' or return *** when no netloc.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-8",
+      "severity": "P3",
+      "title": "多个端点对非对象 JSON body 会 AttributeError→500，而非 400",
+      "files": ["app/server.py:1285", "app/server.py:3664", "app/server.py:3777", "app/server.py:3820", "app/server.py:3894"],
+      "symptom": "request.get_json(...) or {} then .get on non-empty JSON array/string raises.",
+      "why": "Client error becomes server error.",
+      "fix": "Unify isinstance(data, dict) validation.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-9",
+      "severity": "P3",
+      "title": "_find_report_json 未知 report_id 回退全盘 rglob；/api/latest 每次全盘 rglob",
+      "files": ["app/server.py:4108-4117", "app/server.py:4018"],
+      "symptom": "Full sessions tree scan + JSON parse per call; O(N) synchronous.",
+      "why": "Performance debt as sessions grow (currently 6).",
+      "fix": "Maintain report_id->path index / cache latest.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-10",
+      "severity": "P3",
+      "title": "CorrectionStore / save_registry / add_user_model 固定 .tmp 名且无锁",
+      "files": ["src/continuous_learning.py:130-132", "src/model_gateway.py:196-198", "src/bbox_fusion.py:1052-1054"],
+      "symptom": "Concurrent writers share one tmp path and read-modify-write without lock; server's CorrectionStore is new per request.",
+      "why": "Low-probability clobber/FileNotFoundError; add_user_model is locked only inside server fusion_lock.",
+      "fix": "Unique tmp (pid+thread+uuid) + locks.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-11",
+      "severity": "P3",
+      "title": "shadow evidence：_next_ledger_index 锁外预测；实例级锁；verify 默认 recover 会改写 ledger 尾行",
+      "files": ["src/human_review_loop.py:307-312", "src/shadow_evidence_store.py:80", "src/shadow_evidence_store.py:105-114"],
+      "symptom": "Predicted ledger index can be wrong under concurrency; _lock is per instance so cross-instance/process is unprotected; load_ledger(recover_tail=True) used by verify mutates the ledger.",
+      "why": "Low probability; a wrong index can make rollback_to rewind the queue incorrectly.",
+      "fix": "Append first then backfill real index; use file lock; readonly verify should not rewrite by default.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-12",
+      "severity": "P3",
+      "title": "JobRuntime._emitted 无上限；stop() 在 worker/on_progress 内调用会 join 自身",
+      "files": ["src/job_runtime_r882.py:1077", "src/job_runtime_r882.py:1262-1266", "src/job_runtime_r882.py:945-961", "src/job_runtime_r882.py:1104-1110"],
+      "symptom": "All FrameResults are retained forever; close() joins threads including threading.current_thread() when stop() is called from on_progress worker callback -> RuntimeError swallowed.",
+      "why": "Memory growth on long streams; incomplete shutdown in callback-stop pattern.",
+      "fix": "Optional sliding window/retain_frames=False; skip current_thread in joins.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-13",
+      "severity": "P3",
+      "title": "video_analyzer / stream_ingest 默认输出目录碰撞：同名视频互清帧、同秒抓帧同名覆盖",
+      "files": ["src/video_analyzer_r876.py:40", "src/video_analyzer_r876.py:153-160", "src/stream_ingest_r876.py:897-900", "src/stream_ingest_r876.py:1012"],
+      "symptom": "video_analyzer out_dir=runs/video_r876/<stem> and cleanup deletes prior f*.jpg; stream default dir precision is one second, prefix_001 collides.",
+      "why": "Concurrent/same-name runs delete or overwrite each other's frames.",
+      "fix": "Unique dir with hash/mkdtemp; limit cleanup to current prefix.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-14",
+      "severity": "P3",
+      "title": "pipeline._save_report 非原子写 JSON/MD",
+      "files": ["src/pipeline.py:860-866"],
+      "symptom": "write_text direct; /api/latest/sync_reports may see a partial JSON and silently skip it until next restart.",
+      "why": "Small read window; server subsequently rewrites JSON atomically.",
+      "fix": "tmp+replace for both.",
+      "verified": "code-trace"
+    },
+    {
+      "id": "P3-15",
+      "severity": "P3",
+      "title": "上传文件在 pool 拒单/异常时留下孤儿，uploads 无清理",
+      "files": ["app/server.py:3302-3309", "app/server.py:3329-3333"],
+      "symptom": "upload.save(saved) happens before analyze; on PoolTimeout/Capacity (503) or other exception the saved file remains under reports/uploads/<stamp>/ with no reference; 64MB cap each.",
+      "why": "Repeated rejected uploads consume disk.",
+      "fix": "Delete upload_dir on reject/exception or save after admission; periodic orphan cleanup.",
+      "verified": "code-trace"
+    }
+  ],
+  "positives": [
+    "Key masking in public_llm_settings, settings save migration guards, error-body replace, gateway _scrub_gateway_secrets; secrets/configs ignored by git.",
+    "Path confinements: safe_sample_id + _find_report_json regex; uploads-only report image source; frames direct-child check; fusion rollback backup constrained to configs/; prompt template id regex.",
+    "Anthropic protocol implementation correct and shared between client and /api/settings/test (headers, endpoint, max_tokens, system, image blocks, 429/529 retry, fail-fast 401/403, count only on success); 24 protocol tests pass.",
+    "Retry/backoff: RETRYABLE_STATUS incl 529, Retry-After capped 120s, jitter, 400 response_format downgrade, error body decoding.",
+    "Human review writeback: BEGIN IMMEDIATE, latest-only undo, full-column restore; post-commit bridge failures are reported, resolve also audited.",
+    "Shadow evidence hash chain: idempotent append, per-record verify + live-DB digest binding + action coverage + undo linkage + case/draft digest; rollback refuses broken chain, unique backups.",
+    "EventStore uses a fresh SQLite connection per operation; PipelinePool caps global/project concurrency; prompt_templates has module RLock + unique tmp + fsync + .bak; fusion edits take fusion_lock.",
+    "Mock outputs are clearly marked simulated (MockLLM, report.mode, markdown label, video frame status); get_llm catch-all is P3 only because report.mode still says mock.",
+    "report_pdf HTML escapes every interpolated field via html.escape(quote=True); data URIs; severity colors from fixed map; boundary ** -> <b> only on static constants. Sampled UI innerHTML interpolations all go through esc() (index.html:1813).",
+    "sample_frames uses ceil(usable*fps-1e-9) avoiding the 24s/1fps off-by-one (correct contrast to JobRuntime); compute_ap50 / IoU greedy matching correct; workers_from_bench matches docs; normalize_frame_payload keeps core/gap/unknown explicit.",
+    "221 tests across 8 files pass in 44.28s (but they do not cover P1-2, P1-3, P1-4, P0-1 boundaries)."
+  ],
+  "file_verdicts": {
+    "src/llm.py": "mostly correct; P2-3 anthropic provider-only default; P3-1 get_llm swallow",
+    "src/pipeline.py": "main flow complete; P0-1 failure not escalated; P1-1 md written before post-processing; P3-2 dead state; P3-3 temporal merge; P3-14 non-atomic save",
+    "app/server.py": "path/key/upload boundaries mostly good; P0-1 no event; P1-1 stale md; P1-4 sample_id mismatch; P2-4/5/6/8/14; P3-8/9/15",
+    "src/human_review_loop.py": "transactions/undo/bridge good; P2-6 list_pending vs SQL; P3-11; P2-12",
+    "src/self_evolution.py": "versioning/snapshots/withdraw well designed; P1-2 gate missing None; P2-12 no lock; P3 rollback restore before validation (lines 1017-1024)",
+    "src/shadow_evidence_store.py": "strongest part: chain/idempotency/rollback/binding checks; P3-11 only",
+    "src/bbox_fusion.py": "WBF/UnionNMS/IoU/AP50 math checked, no P1; P3-10 fixed tmp; bool('false') nit in _normalise_entry",
+    "src/model_gateway.py": "key handling/redirect/route consistent; P3-10 tmp; _models_url wrong with query baseURL (P3, not seen in config)",
+    "src/model_dispatcher_r880.py": "good error taxonomy/fallback, never raises; P2-11 ledger concurrency; not wired to server (tests only)",
+    "src/job_runtime_r882.py": "ReorderBuffer correct; P1-3 (reproduced), P2-1 (reproduced), P2-2, P3-12",
+    "src/video_analyzer_r876.py": "sampling ceil correct, per-frame isolation, mock marking; P2-13 gap merge; P3-13 dir collision; not wired",
+    "src/stream_ingest_r876.py": "protocol/vendor/masking mostly complete; P2-9 leak, P2-10 query token, P3-7, P3-13; not wired",
+    "src/report_pdf_r875.py": "escaping/bbox/pages/index good; P2-7 pending count; P3-4/5/6; not wired",
+    "src/prompt_templates.py": "cleanest module; no real issues found (only in-process lock caveat)",
+    "src/mainpath_orchestrator_r788.py": "offline replay only; spot-check ok; not wired",
+    "src/risk_judge_mainpath.py": "pure, no I/O; spot-check ok; not wired"
+  },
+  "limitations": [
+    "Not all 100+ files read line-by-line; offline modules spot-checked at interface level.",
+    "P0-1 GUI invisibility is a grep result (no analysis_errors in index.html), not a browser run.",
+    "settings/test proxy difference, Origin:null, stream query-token are static traces; stream query-token has a dynamic repro in AUDIT_SECURITY_r883.",
+    "Concurrent edits: job_runtime_r882.py (17:44:45) and ui/index.html (17:48:50) changed during audit; line numbers follow the 17:54 snapshot hashes."
+  ]
+}

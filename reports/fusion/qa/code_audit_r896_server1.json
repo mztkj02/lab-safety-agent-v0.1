@@ -1,0 +1,140 @@
+{
+  "auditor": "audit-server-1",
+  "round": "r896",
+  "scope": "app/server.py:1-1500",
+  "method": "按行号顺序分段通读 1-300/301-700/701-1100/1101-1500；跨文件只读核对调用方并在 tmp 做最小探针，未联网调模型、未改 app/src/ui/tests、未 commit。",
+  "coverage": {
+    "read": "app/server.py:1-1500 (连续通读)",
+    "not_covered": "app/server.py:1501-5946（其他 server 审计员）、src/、ui/index.html、tests/ 的逐行审查",
+    "cross_checked": [
+      "src/events.py:136-170,234-303",
+      "src/bbox_fusion.py:700-949",
+      "src/model_gateway.py:745-814",
+      "src/models.py AnalysisReport",
+      "ui/index.html:2619-2653,2898-2940",
+      "tests/test_wiring_mainpath_r884.py:760-800",
+      "tests/test_model_gateway_r816.py 相关断言",
+      "configs/fusion_sources.json, configs/model_registry.json（只读）"
+    ]
+  },
+  "counts": {"P0": 0, "P1": 0, "P2": 7, "total": 7},
+  "old_audit_checked": ["reports/fusion/qa/AUDIT_CODE_r883.md", "reports/fusion/qa/AUDIT_SECURITY_r883.md"],
+  "findings": [
+    {
+      "id": "R896-S1-01",
+      "severity": "P2",
+      "category": "SECURITY",
+      "title": "validate_llm_base_url 仅字面量判断，私网/回环可绕过（r883 P2-15 仍存在）",
+      "file": "app/server.py",
+      "line": "1302-1317",
+      "evidence": "host = (parsed.hostname or \"\").lower(); if host in {\"localhost\", \"127.0.0.1\", \"::1\"} or host.endswith(\".local\"): raise ...; try: ip = ipaddress.ip_address(host) except ValueError: ip = None; if ip is not None and (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved): raise ...; return value —— 未 rstrip(\".\")，未用 getaddrinfo 解析域名，不跟随重定向后的目标再校验。",
+      "trigger": "本地服务可访问时，POST /api/settings/test（或保存设置）传 base_url=http://localhost.:8000/v1、http://2130706433/...，或解析到 127.0.0.1 的域名。",
+      "impact": "用户填自己的 Key 即可借服务端请求本机/内网地址做探测（r883 安全审计已实测 localhost. 被接受并解析到 127.0.0.1）；盲 SSRF，维持 P2。",
+      "fix": "host 先 rstrip(\".\").lower()；用 getaddrinfo 解析并对所有结果检查 loopback/private/link-local/reserved；拒绝整数/十六进制/八进制 IPv4 写法；跟随重定向后对最终地址再校验。",
+      "test": "参数化 localhost.、2130706433、0x7f000001、[::ffff:127.0.0.1]、解析到 127.0.0.1 的域名，均应 400；仅 SAFETY_ALLOW_PRIVATE_LLM=1 放行。",
+      "confidence": "确认（代码未变；绕过为 r883 实测结论）",
+      "legacy": "r883 仍存在（AUDIT_SECURITY P2-15）"
+    },
+    {
+      "id": "R896-S1-02",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "_pending_review_count 与 EventStore 复核队列口径仍不一致（r883 P2-8 仍存在）",
+      "file": "app/server.py",
+      "line": "978-1001",
+      "evidence": "if str(finding.get(\"reviewer\") or \"\").strip(): continue; status=...; if status in {\"rejected\", \"resolved\"}: continue; n += 1。对照 src/events.py:257-260 event_id = uuid5('lab-safety-event:{report_id}:{identity}')，140-142 identity=finding_id 或内容签名，280-296 同 event_id ON CONFLICT 合并；events.py:265-277 的 INSERT 不含 reviewer。",
+      "trigger": "同一报告里两条 finding 的 finding_id 相同，或无 finding_id 且内容签名相同；或 finding 自带 reviewer 字段（import_report 不写 reviewer，事件仍在队列）。",
+      "impact": "summary.pending_review / 结果卡片待复核数 与 /api/events 复核队列条数对不上，用户会以为待办少/多了一条。",
+      "fix": "复用 EventStore._finding_identity 去重后计数，或 import 后回查 DB 队列 count；reviewer 与 import 语义对齐（要么写入事件表，要么别在这里过滤）。",
+      "test": "构造同签名两条 finding 的 mock 报告 → summary.pending_review == /api/events 队列 count；再测带 reviewer 的 finding 导入后的队列数。",
+      "confidence": "确认",
+      "legacy": "r883 仍存在（AUDIT_CODE P2-8）"
+    },
+    {
+      "id": "R896-S1-03",
+      "severity": "P2",
+      "category": "SECURITY",
+      "title": "_sanitize_note 漏打码中文紧邻的盘符路径与 UNC 路径",
+      "file": "app/server.py",
+      "line": "888-895",
+      "evidence": "_LOCAL_PATH_RE = re.compile(r\"(?<![\\w:/])[A-Za-z]:[\\\\/][^\\s，,；;。)\\u4e00-\\u9fff\\\"'<>]+\")；注释称把 notes 里的本机 Windows 绝对路径替换为占位词。中文在 Python 中属于 \\w，lookbehind 不匹配；UNC 路径无盘符，正则从未覆盖。probe_sanitize_r896.py：'模型见D:\\XHHinfo\\secret\\a.txt' 与 '缓存在D:/XHHinfo/secret/a.json里' 原样返回。",
+      "trigger": "notes/protocol 里盘符路径紧跟在中文或其它 \\w 字符之后（无空格），或 notes 含 \\\\server\\share\\... 形式的 UNC 路径。",
+      "impact": "/api/fusion_sources 的 notes 等字段把本机/内网绝对路径原样回给浏览器并显示，违背“不暴露本机绝对路径”的承诺。当前 configs 里 notes 没有这类路径，属潜在泄漏，故 P2。",
+      "fix": "lookbehind 改为只排除 [A-Za-z0-9_:/\\\\]（不把中文当同一词），并新增 UNC 规则 \\\\\\\\[^\\\\/\\s]+[\\\\/][^\\s，,；;。)\\u4e00-\\u9fff\\\"'<>]+，两套斜杠都覆盖。",
+      "test": "断言 '见D:\\\\x\\\\a.txt'、'缓存在D:/x/a.json里'、'\\\\\\\\server\\\\share\\\\w.pt' 被替换；相对路径 weights/a.pt 与 https URL 不被改。",
+      "confidence": "确认（正则探针复现）",
+      "legacy": "新"
+    },
+    {
+      "id": "R896-S1-04",
+      "severity": "P2",
+      "category": "DESIGN",
+      "title": "config 不可读时用户模型仍可编辑（can_toggle=True），点击必然 409",
+      "file": "app/server.py",
+      "line": "1169-1170,1194-1196",
+      "evidence": "can_edit = (is_user or config_loaded) and status != \"excluded\"。2601-2605 在 not config_loaded 时称“仅可浏览；恢复 config 后才能在线开关/调权”；2776-2778 _fusion_load_for_write(auto_init=False) 在 config 缺失/损坏时直接 return ... 409。ui/index.html:2638 的 renderFusionItem 只认 const canEdit = s.can_toggle === true || s.can_edit_weight === true，未用顶层 weights_editable 兜底。",
+      "trigger": "configs/fusion_sources.json 被误删、手改成非法 JSON 或读失败（config_source=static-fallback），同时 model_registry.json 有用户模型，或「模型设置」能合成 user_model:... 行 → _fusion_source_view(..., config_loaded=False) 对 is_user=True 仍返回 can_edit=True。",
+      "impact": "页面顶部写“只读（静态兜底）”，但「我的模型」卡片照常显示「停用 / 保存权重」，点击每次 409 无法在线编辑；自相矛盾、白费操作，也让静态兜底只读约定失效。",
+      "fix": "can_edit = bool(config_loaded) and status != \"excluded\"（用户模型也一样）；若要让 registry 单独可写，则 PATCH 在 config 不可读时也要支持 registry 分支而不是 409。UI 在 weights_editable=False 时强制只读。",
+      "test": "损坏 config + registry 用户模型 → GET /api/fusion_sources 的 user rows can_toggle 为 False，PATCH 返回 409；正常 config 下仍为 True。",
+      "confidence": "确认",
+      "legacy": "新"
+    },
+    {
+      "id": "R896-S1-05",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "「我的模型」未按 runtime 规则过滤 capabilities / fusion_source，纯文本模型被当成融合源",
+      "file": "app/server.py",
+      "line": "1215-1291",
+      "evidence": "_load_registry_user_models 的筛选只有 is_user = user_added is True or source=='user' or origin.startswith('user_')，之后没有任何 capabilities / fusion_source 判断（1234-1245）。而 src/bbox_fusion.py:790-791 if not ({'bbox','vision'} & set(caps_l)): continue；801-802 if raw.get('fusion_source') is False: continue。src/model_gateway.py:770 对纯文本模型写 fusion_source=False（tests/test_model_gateway_r816.py:555 断言“纯文本不进多路”）。探针：临时 registry 放 text_only_model（capabilities=['text'], fusion_source=false）与一个 vision 模型，server 返回 2 条，bbox_fusion.load_sources 只返回后者。",
+      "trigger": "通过 model_gateway.add_user_model(..., capabilities=['text']) 登记纯文本聊天模型，或手工在 model_registry.json 加 fusion_source:false 的用户条目。",
+      "impact": "GET /api/fusion_sources 的 user_models 多出该纯文本模型，UI 显示“我的模型 · 可开关 / 本地多路融合”，可调权重，用户以为它在参与 bbox 融合；运行时 load_sources 却跳过它。我的模型 N 路/已启用 N 路计数虚增。",
+      "fix": "与 runtime 共用一套解析规则：复用 bbox_fusion._registry_entries 或 model_gateway.fusion_sources_from_registry 过滤；至少加 fusion_source is False 跳过与 {'bbox','vision'} & capabilities 判断。",
+      "test": "临时 registry 写 text-only、fusion_source:false、vision 三种用户模型 → /api/fusion_sources.user_models 只应有 vision 那条；名单与 bbox_fusion.load_sources 相等。",
+      "confidence": "确认（探针复现）",
+      "legacy": "新"
+    },
+    {
+      "id": "R896-S1-06",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "registry 用户模型的 kind 被改成 \"user\"、status 另算，可用性与 runtime 相反",
+      "file": "app/server.py",
+      "line": "1270-1284",
+      "evidence": "kind = str(entry.get('kind') or 'local_weights') 之后返回 dict 里写死 \"kind\": \"user\"（1276），\"local\": kind != \"api\"，\"tested\": tested（只读 tested_accuracy_ref.tested，1246-1248），\"status\": \"available\" if tested else \"untested\"。_fusion_source_view 1137 kind_norm 因此永远是 'user'，1139-1150 的 api-key / preds 检查全走 weights_ok is None and preds_ok is None → runtime_available=True；bbox_fusion._is_available 对 kind=='api' 会检查 api_key_env 并要求声明的 preds_path 存在（903-916），tested 还会退到顶层 tested/ref 数值（812-816）。探针：registry 条目 kind=api、capabilities=['vision']、ref.tested=true、api_key_env 指向不存在变量 → server 视图 kind=user/local=False/status=available/runtime_available=True；bbox_fusion.available_sources() 返回 {'api_user_snake': False}。",
+      "trigger": "registry 里有 kind:'api'、capabilities:['vision']、tested_accuracy_ref.tested:true 的用户模型，api_key_env 指向未设置的环境变量，或声明了不存在的 preds_path。",
+      "impact": "页面据 runtime_available 判断是否打“运行时不可用”标签（ui/index.html:2627 仅 false 才打），该路显示可用但 runtime 实际不可用；cache_missing 警告也丢失；kind 字段与实际不符。",
+      "fix": "保留原始 kind（api/local_weights/local_endpoint），用与 _fusion_source_view/_fusion_status 相同的路径判断 runtime_available/cache_missing；tested 兜底与 bbox_fusion 一致（顶层 tested → ref.tested → ref 数值）。",
+      "test": "上例单测断言 view.kind=='api' 且 view.runtime_available == bbox_fusion.available_sources(...)[id]；补 preds_path 缺失时 cache_missing=True。",
+      "confidence": "确认（探针复现）",
+      "legacy": "新"
+    },
+    {
+      "id": "R896-S1-07",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "事件入库失败只在内存响应里，报告写盘后再塞 event_error；仅启动时 sync，重启前不自愈（r883 P2-14 仍存在）",
+      "file": "app/server.py",
+      "line": "1497-1498（联动 3808-3813, 3833-3836）",
+      "evidence": "1497-1498 是 create_app 里唯一一次 event_store.sync_reports(sessions_dir)（grep 全文件仅此一处）。3808-3813 先 report_path.write_text(json.dumps(payload,...)) 写盘；3833-3836 之后才 try event_store.import_report(...)，except 里 payload['event_error'] = f'事件入库失败：{err}' 没有再写回 JSON、没有 logger.exception；ui/index.html grep 不到 event_error。",
+      "trigger": "/api/analyze 已写报告后，import_report 因 SQLite 锁/磁盘抖动/事件库损坏失败。",
+      "impact": "新报告已在磁盘但不在事件库/人审队列；本次响应里的 event_error UI 不读，用户无感；sync_reports 仅启动时跑，重启前不自愈，刚出的风险条目从复核台“消失”。",
+      "fix": "把 event_error 写进报告 JSON 并 logger.exception，UI 展示；import_report 失败后安排重试；/api/events 读取前增量 sync_reports（或维护待入库队列）。",
+      "test": "monkeypatch event_store.import_report 抛异常 → 报告 JSON 和响应都有 event_error；恢复后不重启请求 /api/events 能补上该报告。",
+      "confidence": "确认",
+      "legacy": "r883 仍存在（AUDIT_CODE P2-14）"
+    }
+  ],
+  "low_confidence_notes": [
+    "safe_sample_id 与 _find_report_json 接受 '...'（Windows 上解析到 sessions 目录本身）和 NUL 等保留名；探针已验 exists=True，但上传链路经 normalize_sample_stem 清掉尾点，未找到命中真实报告的利用路径，仅建议加固，未列 P2。",
+    "llm_error_code 在 status=0 时会把含 'json' 子串的任意报错误判为 json_parse（如文案含 llm_config.json）；纯提示文案误差，未列。",
+    "_fusion_status 对 raw=='missing_weights' 等不复查文件是否恢复；当前 config 不用该状态，未列。"
+  ],
+  "tmp_probes": [
+    "D:\\XHHinfo\\tmp\\probe_sanitize_r896.py",
+    "D:\\XHHinfo\\tmp\\probe_sample_id_r896.py",
+    "D:\\XHHinfo\\tmp\\probe_registry_r896.py",
+    "D:\\XHHinfo\\tmp\\probe_registry_snake_r896.py"
+  ]
+}

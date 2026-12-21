@@ -1,0 +1,133 @@
+{
+  "round": "r885",
+  "kind": "launcher QA results (LabScope.bat / desktop .lnk / minimal LabScope.exe)",
+  "observed_date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "host_user": "local QA user (redacted)",
+  "project_root": "<project root>",
+  "desktop": "%USERPROFILE%\\Desktop",
+  "deliverables": [
+    {"path": "LabScope.bat", "bytes": 4462, "sha256": "3D24D76D72B00C60B73052B5B9145662494B3A97BA35A7627AC064D2C17FAD9B"},
+    {"path": "LabScope.exe", "bytes": 8518175, "sha256": "B9D439D266B801CACB1F565784A8010F2EFA09732453BB869E67017BE9A9EAEF"},
+    {"path": "ui/labscope_r885.ico", "bytes": 149713, "sha256": "04B1CECB833C0CD5A667F4A062ADCF74E7BEA26FF908509E2C140DE54C5AE0FA"},
+    {"path": "scripts/launcher_r885.py", "bytes": 9668, "sha256": "823BC831E2654849AF554CD81FBFBEBB3AA1BC1A2848DB5674D0E208AB1BDD06"},
+    {"path": "scripts/fallback_launch_r885.py", "bytes": 3338, "sha256": "BC90EAEF6DD93F6BB90D1FED1893EBC1F4C0AF0B1DCDA06C7B0C023D7F22880A"},
+    {"path": "scripts/make_shortcut_r885.ps1", "bytes": 6241, "sha256": "3C6E59CB2E3B0DE2F4E2E0FF445B190926AF67387E729FF854191F10C222A312"},
+    {"path": "scripts/build_exe_r885.ps1", "bytes": 2994, "sha256": "2B660569B619E6199487FF30AFCB9D143259E31B85DB80FCB89E8BFD8194CE69"},
+    {"path": "%USERPROFILE%\\Desktop\\LabScope.lnk", "bytes": 1065, "sha256": "3BF0AE21AC8BCC7F42B95AD5786089031376296E8D0936190402127000434A6A", "last_write_time": "2026-12-21 18:11:37"}
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "name": "LabScope.bat primary path, auto port, -NoBrowser (real double-click code path)",
+      "result": "PASS",
+      "command": "cmd.exe /c LabScope.bat -NoBrowser  (cwd = project root; 8000 was busy, owned by another process)",
+      "observed": "port 8001 auto-picked; banner '服务已就绪：http://127.0.0.1:8001' + 'Ready: .../api/status (HTTP 200)'; GET /api/status -> HTTP 200 (3589 bytes JSON); GET / -> HTTP 200, 311311 bytes; after stopping the python child, bat/powershell job exited with code 0 and printed '服务已退出。'"
+    },
+    {
+      "id": "T2",
+      "name": "LabScope.bat fallback when start_gui.ps1 exits non-zero",
+      "result": "PASS",
+      "setup": "temporary sandbox root (junctions to real dirs) with a fake start_gui.ps1 that prints a line and exits 3; copied final LabScope.bat",
+      "command": "cmd.exe /c LabScope.bat 8041 -NoBrowser  (cwd = sandbox root)",
+      "observed": "'start_gui.ps1 exited with code 3. Trying the direct Python fallback...' -> scripts/fallback_launch_r885.py -> 'Address: http://127.0.0.1:8041' -> GET /api/status HTTP 200; GET / HTTP 200 (311311 bytes). Sandbox python was force-stopped by the test harness, so the fallback window then reported exit code -1 and paused (expected for a forced kill; not a Ctrl+C stop)."
+    },
+    {
+      "id": "T3",
+      "name": "LabScope.bat fallback when start_gui.ps1 is missing, auto port",
+      "result": "PASS",
+      "setup": "same sandbox root with no start_gui.ps1 at all",
+      "command": "cmd.exe /c LabScope.bat -NoBrowser  (cwd = sandbox root)",
+      "observed": "'start_gui.ps1 not found - using the direct Python fallback.' -> fallback helper chose free port 53716 -> GET /api/status HTTP 200 (3589 bytes); GET / HTTP 200 (311311 bytes). Again force-stopped by test harness afterwards."
+    },
+    {
+      "id": "T4",
+      "name": "LabScope.exe (final, in project root) starts the GUI",
+      "result": "PASS",
+      "command": ".\\LabScope.exe 8043 -NoBrowser  (cwd = project root)",
+      "observed": "exe -> powershell start_gui.ps1 -Port 8043 -NoBrowser -> '服务已就绪：http://127.0.0.1:8043' + 'Ready: ... (HTTP 200)'; GET /api/status HTTP 200 (3589 bytes); GET / HTTP 200 (311311 bytes); when the python child was stopped the exe process exited with code 0 and printed '服务已退出。'"
+    },
+    {
+      "id": "T5",
+      "name": "LabScope.exe --help / -CheckOnly",
+      "result": "PASS",
+      "observed": "--help exit 0, 14 lines of usage; -CheckOnly exit 0 and prints the '将使用地址：http://127.0.0.1:8001' probe block (no service started)."
+    },
+    {
+      "id": "T6",
+      "name": "LabScope.bat -CheckOnly (final bat)",
+      "result": "PASS",
+      "observed": "exit 0; printed the environment-check and '将使用地址：http://127.0.0.1:8001'; did not start a listener."
+    },
+    {
+      "id": "T7",
+      "name": "scripts/make_shortcut_r885.ps1 lifecycle in a temp destination",
+      "result": "PASS",
+      "observed": "create exit 0 -> LabScope.lnk exists; COM readback TargetPath=...\\LabScope.bat, Arguments='', WorkingDirectory=project root, IconLocation=...\\ui\\labscope_r885.ico,0, Description='LabScope - 实验室安全智能复核（本地）'; -WhatIf printed the planned create and did NOT alter/delete; -Remove -WhatIf left the file; -Remove deleted it; second -Remove printed 'nothing to remove' and exited 0."
+    },
+    {
+      "id": "T8",
+      "name": "Real desktop shortcut created and read back",
+      "result": "PASS",
+      "observed": "%USERPROFILE%\\Desktop\\LabScope.lnk exists (1065 bytes, 2026-12-21 18:11:37); COM readback TargetPath=<project root>\\LabScope.bat, WorkingDirectory=<project root>, IconLocation=<project root>\\ui\\labscope_r885.ico,0. The .lnk was NOT launched by the test (would pop the user's browser); its target (LabScope.bat) and cwd were tested directly in T1."
+    },
+    {
+      "id": "T9",
+      "name": "Shortcut -UseExe option (temp destination)",
+      "result": "PASS",
+      "observed": "TargetPath=<project root>\\LabScope.exe, WorkingDirectory=project root, IconLocation=ui\\labscope_r885.ico,0; removed afterwards."
+    },
+    {
+      "id": "T10",
+      "name": "Rebuild LabScope.exe from scripts/build_exe_r885.ps1",
+      "result": "PASS",
+      "observed": "build script exit 0 in 15.6 s; PyInstaller 6.22.3; onefile exe 8,518,175 bytes; output copied to project root LabScope.exe; earlier direct build (build venv first install) succeeded in 8.8 s build time."
+    },
+    {
+      "id": "T11",
+      "name": "Icon generated from ui/examples/flammable_01.png",
+      "result": "PASS",
+      "observed": "ui/labscope_r885.ico 149,713 bytes, multi-size (16/24/32/48/64/128/256), preview at reports/fusion/qa/launcher_r885_work/labscope_icon_preview.png"
+    },
+    {
+      "id": "T12",
+      "name": "LabScope.bat raw -Port flag form",
+      "result": "PASS",
+      "command": "cmd.exe /c LabScope.bat -Port 8044 -NoBrowser  (cwd = project root)",
+      "observed": "[LabScope] start_gui.ps1 -Port 8044 -NoBrowser; port source '-Port'; ready banner; GET /api/status HTTP 200 (3589 bytes); after stopping the child, job exit code 0 and '服务已退出。'"
+    }
+  ],
+  "exe": {
+    "built": true,
+    "tool": "PyInstaller 6.22.3 (build venv Python 3.12.14)",
+    "mode": "onefile, console, icon=ui/labscope_r885.ico",
+    "size_bytes": 8518175,
+    "bundles_app": false,
+    "source": "scripts/launcher_r885.py",
+    "build_script": "scripts/build_exe_r885.ps1",
+    "network_needed_for_rebuild": true,
+    "build_venv_removed_after_qa": true
+  },
+  "shortcut": {
+    "created": true,
+    "path": "%USERPROFILE%\\Desktop\\LabScope.lnk",
+    "target": "<project root>\\LabScope.bat",
+    "working_directory": "<project root>",
+    "icon": "<project root>\\ui\\labscope_r885.ico,0",
+    "remove_command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\make_shortcut_r885.ps1 -Remove"
+  },
+  "not_exercised": [
+    "-Open browser auto-launch branch (all automated runs used -NoBrowser; no browser window was popped on the user's desktop). The branch is the existing start_gui.ps1 -Open code from r875.",
+    "Launching the desktop .lnk itself (equivalent to LabScope.bat with no args -> tested in T1 without -Open; the .lnk target/cwd/icon were read back via WScript.Shell).",
+    "Ctrl+C graceful stop on the fallback path (fallback servers were stopped by Stop-Process in tests; the helper catches KeyboardInterrupt and returns 0).",
+    "Long WaitSeconds / -LogPath / -WaitSeconds options (passed through to start_gui.ps1, not separately retested)."
+  ],
+  "known_issues": [
+    "check_env.py lines can look garbled in a GBK console (pre-existing r875 encoding mix); does not affect startup or the web UI.",
+    "The fallback path writes no reports\\logs file, prints errors in the console, and opens the browser after a fixed 4 s delay (refresh the page if the backend is still loading).",
+    "LabScope.exe is unsigned; SmartScreen/AV may warn if the file is copied from the internet. Keep it in the project root (or set LABSCOPE_ROOT / use --root) since it boots the checkout rather than bundling it.",
+    "The project .venv / dependencies / models are still required; none of the three launchers installs them."
+  ],
+  "untouched": ["app/server.py", "ui/index.html", "start_gui.ps1", "start_gui.bat"],
+  "commit": false
+}

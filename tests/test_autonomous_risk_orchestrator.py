@@ -698,7 +698,7 @@ def test_ledger_rollback_to_prefix_and_reappend():
     assert len(orch.ledger) == 3
     res = orch.rollback_to(1)
     assert res["ok"] is True and res["kept"] == 2 and res["removed"] == 1
-    assert res["runtime_state_rewound"] is False
+    assert res["runtime_state_rewound"] is True
     assert len(orch.ledger) == 2 and orch.verify_ledger()["ok"] is True
     assert orch.ledger.head_hash == out[1]["record_hash"]
     with pytest.raises(ValueError):

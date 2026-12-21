@@ -48,6 +48,17 @@ def _text(value: Any) -> str:
     return str(value or "").strip().lower().replace("-", "_").replace(" ", "_")
 
 
+def _auto_allowed(row: Mapping[str, Any]) -> bool:
+    """auto_decision_allowed 必须显式是布尔 True 才放行（缺省沿用旧默认允许）。
+
+    r896 PIPE-06：原来的 ``x is not False`` 会把 0 / None / "" / "false" 都当允许；
+    下游 wiring 还有一道严格 bool 门，但直接调 judge_risks 的调用方会 fail-open。
+    """
+    if "auto_decision_allowed" not in row:
+        return True
+    return row.get("auto_decision_allowed") is True
+
+
 def _true(facts: Mapping[str, Any], names: Sequence[str]) -> bool:
     return any(facts.get(name) is True for name in names)
 
@@ -90,7 +101,7 @@ def _claims(vlm: Any) -> tuple[list[dict[str, Any]], bool, bool]:
             valid = False
             continue
         status = str(row.get("prediction_status", row.get("visual_status", row.get("status", ""))) or "").lower()
-        auto = row.get("auto_decision_allowed", True) is not False
+        auto = _auto_allowed(row)
         if not types:
             if not auto or status == "abstain":
                 forced_abstain = True
@@ -175,9 +186,16 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         if code not in reasons:
             reasons.append(code)
 
+    requested_auto = True  # 每个 claim 在循环里重设；add() 用它兜底所有 auto 分支
+
     def add(risk_type: str, status: str, decision: str, code: str) -> None:
         if status not in {"yes", "partial"}:
             status = "partial"
+        # r896 PIPE-06：无论上游（spill / packaging_damage / reagent storage 缺失）哪个
+        # 分支产出了 auto_candidate，只要调用方没显式允许 auto，就一律降为人审。
+        if decision == "auto_candidate" and not requested_auto:
+            decision = "human_review"
+            reason("auto_decision_not_allowed")
         reason(code)
         if risk_type not in entries:
             entries[risk_type] = {"status": status, "decision": decision, "reasons": [code]}
@@ -195,7 +213,7 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         risk_type = _text(raw_type)
         status = _status(claim, risk_type)
         original_status = str(claim.get("prediction_status", claim.get("status", "")) or "").lower()
-        requested_auto = claim.get("auto_decision_allowed", True) is not False
+        requested_auto = _auto_allowed(claim)
         if risk_type not in CORE7 or status not in {"yes", "partial"}:
             valid = False
             reason("abstain_unknown_risk_type_or_status")

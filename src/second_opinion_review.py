@@ -66,6 +66,8 @@ UNCERTAIN = "uncertain"
 REJECTED = "rejected"
 
 _SEVERITY_RANK = {"uncertain": 0, "low": 1, "medium": 2, "high": 3}
+#: Conservative conclusion-strength order: rejected (false positive) is the weakest.
+_STATUS_RANK = {REJECTED: 0, UNCERTAIN: 1, WARNING: 2, CONFIRMED: 3}
 _VALID_CANDIDATE_STATUSES = {CONFIRMED, WARNING, UNCERTAIN, REJECTED}
 _ANSWER_VERDICT_ALIASES = {
     "confirm": "confirm",
@@ -129,6 +131,26 @@ def _normalize_severity(value: Any) -> str:
 
 def _severity_rank(value: Any) -> int:
     return _SEVERITY_RANK.get(str(value or "").strip().lower(), 0)
+
+
+def _status_upgrade_reason(original_status: Any, target_status: Any) -> Optional[str]:
+    """Return a blocked_reason when target is stronger than the original status.
+
+    r896 SO-01: without this check, rejected (false positive, weakest) could be
+    "downgraded" to uncertain.  For statuses outside the four-level order, keep
+    the previous conservative rules for confirmed/warning targets.
+    """
+    original = _normalize_status(original_status)
+    target = _normalize_status(target_status)
+    if original in _STATUS_RANK and target in _STATUS_RANK:
+        if _STATUS_RANK[target] > _STATUS_RANK[original]:
+            return f"status_upgrade:{original}->{target}"
+        return None
+    if target == CONFIRMED and original != CONFIRMED:
+        return f"status_upgrade:{original or 'empty'}->confirmed"
+    if target == WARNING and original not in (CONFIRMED, WARNING):
+        return f"status_upgrade:{original or 'empty'}->warning"
+    return None
 
 
 def _orig_confidence(finding: Any) -> float:
@@ -1204,7 +1226,11 @@ def _evaluate_verdict(
         )
 
     target = UNCERTAIN if verdict in ("downgrade", "uncertain") else REJECTED
-    # downgrade / reject / uncertain 永远不会提升 status；只检查属性是否被抬高。
+    # downgrade / reject / uncertain 也绝不能提升 status（r896 SO-01:
+    # rejected 是误报，改回 uncertain 是重新激活，不是弱化）。
+    status_upgrade = _status_upgrade_reason(original_status, target)
+    if status_upgrade:
+        blocked.append(status_upgrade)
     check_attribute_upgrades()
     if blocked:
         audit_reason = (
@@ -1354,13 +1380,9 @@ def _evaluate_facts_only(
     target = candidate["status"]
 
     blocked: List[str] = []
-    if target == CONFIRMED:
-        if original_status != CONFIRMED:
-            blocked.append(f"status_upgrade:{original_status or 'empty'}->confirmed")
-    elif target == WARNING:
-        if original_status not in (CONFIRMED, WARNING):
-            blocked.append(f"status_upgrade:{original_status or 'empty'}->warning")
-    # uncertain / rejected 相对任何原状态都不是升级。
+    status_upgrade = _status_upgrade_reason(original_status, target)
+    if status_upgrade:
+        blocked.append(status_upgrade)
     if candidate["severity"] is not None and _severity_rank(candidate["severity"]) > _severity_rank(original_severity):
         blocked.append(f"severity_upgrade:{original_severity}->{candidate['severity']}")
     if candidate["confidence"] is not None and candidate["confidence"] > original_confidence + _EPS:

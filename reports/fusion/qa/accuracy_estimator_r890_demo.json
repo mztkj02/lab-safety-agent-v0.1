@@ -1,0 +1,131 @@
+{
+  "optin": true,
+  "status": "ok",
+  "n_reviewed": 12,
+  "n_confirmed": 8,
+  "n_rejected": 2,
+  "n_changed_type": 2,
+  "auto_precision": 0.666667,
+  "correction_rate": 0.333333,
+  "per_type": [
+    {
+      "risk_type": "ppe_missing",
+      "n_reviewed": 9,
+      "n_confirmed": 7,
+      "n_rejected": 1,
+      "n_changed_type": 1,
+      "auto_precision": 0.777778,
+      "correction_rate": 0.222222,
+      "ci": {
+        "auto_precision": {
+          "point": 0.777778,
+          "low": 0.452589,
+          "high": 0.936775
+        },
+        "correction_rate": {
+          "point": 0.222222,
+          "low": 0.063225,
+          "high": 0.547411
+        }
+      },
+      "sample_warning": true,
+      "warning": "样本太少，仅供参考（n=9<10）"
+    },
+    {
+      "risk_type": "reagent_management",
+      "n_reviewed": 2,
+      "n_confirmed": 1,
+      "n_rejected": 1,
+      "n_changed_type": 0,
+      "auto_precision": 0.5,
+      "correction_rate": 0.5,
+      "ci": {
+        "auto_precision": {
+          "point": 0.5,
+          "low": 0.094531,
+          "high": 0.905469
+        },
+        "correction_rate": {
+          "point": 0.5,
+          "low": 0.094531,
+          "high": 0.905469
+        }
+      },
+      "sample_warning": true,
+      "warning": "样本太少，仅供参考（n=2<10）"
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "n_reviewed": 1,
+      "n_confirmed": 0,
+      "n_rejected": 0,
+      "n_changed_type": 1,
+      "auto_precision": 0.0,
+      "correction_rate": 1.0,
+      "ci": {
+        "auto_precision": {
+          "point": 0.0,
+          "low": 0.0,
+          "high": 0.793451
+        },
+        "correction_rate": {
+          "point": 1.0,
+          "low": 0.206549,
+          "high": 1.0
+        }
+      },
+      "sample_warning": true,
+      "warning": "样本太少，仅供参考（n=1<10）"
+    }
+  ],
+  "ci": {
+    "method": "wilson",
+    "level": 0.95,
+    "auto_precision": {
+      "point": 0.666667,
+      "low": 0.390622,
+      "high": 0.86188
+    },
+    "correction_rate": {
+      "point": 0.333333,
+      "low": 0.13812,
+      "high": 0.609378
+    }
+  },
+  "min_n": 10,
+  "sample_warning": false,
+  "warning": "",
+  "note": "本地估算、非独立验收：仅基于本机已人工复核的自动判定；未复核样本与漏报不在分母内，不能当作模型泛化准确率或验收结论。",
+  "missed_detections": {
+    "estimable": false,
+    "reason": "未被模型报告的风险无法从未复核数据估计；本估算只覆盖已被人工复核的自动判定，不包含漏报率/召回率。"
+  },
+  "schema": "accuracy-estimate-r890-v1",
+  "generated_at": "2026-12-21T18:11:57+08:00",
+  "db": "DEMO_FIXTURE (temporary sqlite; 12 synthetic review records; not real user data)",
+  "generated_from": "demo_fixture_only",
+  "diagnostics": {
+    "db_exists": true,
+    "db_readable": true,
+    "tables": [
+      "event_reviews",
+      "events",
+      "human_review_actions"
+    ],
+    "events_total": 0,
+    "event_reviews_total": 0,
+    "human_review_actions_total": 12,
+    "human_review_verdicts": 12,
+    "undo_actions": 0,
+    "non_verdict_actions": 0,
+    "unknown_actions": 0,
+    "excluded_simulated": 0,
+    "excluded_auto_reviewer": 0,
+    "source_counts": {
+      "human_review_actions": 12,
+      "event_reviews": 0,
+      "events": 0
+    }
+  },
+  "evidence_note": "演示用合成数据：12 条人工复核判定（8 confirm / 2 reject / 2 change-types），仅用于展示 n>0 时的算法、per-type 与 Wilson CI；不是真实用户反馈，不代表真实准确率。真实库当前 n=0，见 accuracy_estimator_r890_real_n0.json。"
+}

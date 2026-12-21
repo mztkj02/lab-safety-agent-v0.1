@@ -1,0 +1,417 @@
+{
+  "base": "http://127.0.0.1:8160",
+  "edge": "Edg/159.0.4402.55",
+  "ran_at": "2026-12-21T12:50:54.031Z",
+  "total": 22,
+  "passed": 22,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "benchmark_tab_loaded_with_dataset_and_model_options",
+      "ok": true,
+      "detail": {
+        "ds": [
+          "bbox56",
+          "risk71"
+        ],
+        "models": [
+          {
+            "value": "",
+            "text": "当前生效模型 · gpt-4o-mini（模型设置 · 不可用：未配置 API Key，仅 mock 自检）",
+            "disabled": false
+          },
+          {
+            "value": "default",
+            "text": "默认模型（迁移自模型设置） · gpt-4o-mini（档案 · 不可用：未配置 API Key）",
+            "disabled": true
+          }
+        ],
+        "optCounts": {
+          "bbox56": 2,
+          "risk71": 2
+        }
+      }
+    },
+    {
+      "name": "initial_current_option_says_unusable_and_mock_only",
+      "ok": true,
+      "detail": {
+        "value": "",
+        "text": "当前生效模型 · gpt-4o-mini（模型设置 · 不可用：未配置 API Key，仅 mock 自检）",
+        "disabled": false
+      }
+    },
+    {
+      "name": "initial_hint_has_name_usage_state",
+      "ok": true,
+      "detail": "已选：当前生效模型 · 模型 gpt-4o-mini · 用途 识别、风险 · 来源 模型设置（当前生效模型） · 不可用：模型设置未配置 API Key 仅 mock 自检可跑\n不可用：模型设置里没有 API Key；真实评测会被后端拒绝，仅可勾 mock 自检；要真跑请改用已配 Key 的模型档案 评测按所选档案的 base_url / model / key 真跑；用途校验：bbox56 → 识别 recognition，risk71 → 风险分析 risk。不可用项置灰并写明原因。"
+    },
+    {
+      "name": "initial_start_disabled_and_plan_no_profile_id",
+      "ok": true,
+      "detail": {
+        "startDisabled": true,
+        "plans": [
+          "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8",
+          "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8"
+        ]
+      }
+    },
+    {
+      "name": "no_key_real_confirm_disabled_but_mock_enabled",
+      "ok": true,
+      "detail": {
+        "dConfirm": true,
+        "dMock": false
+      }
+    },
+    {
+      "name": "bbox_options_include_current_and_enabled_profiles_not_disabled",
+      "ok": true,
+      "detail": {
+        "ids": {
+          "both": "p_3d081b0c5466",
+          "rec": "p_bfe6f38f6b29",
+          "nokey": "p_fb796cadb884",
+          "disabled": "p_c3f8ea3b3667"
+        },
+        "texts": [
+          {
+            "v": "",
+            "text": "当前生效模型 · gpt-4o-mini（模型设置 · 不可用：未配置 API Key，仅 mock 自检）",
+            "dis": false
+          },
+          {
+            "v": "default",
+            "text": "默认模型（迁移自模型设置） · gpt-4o-mini（档案 · 不可用：未配置 API Key）",
+            "dis": true
+          },
+          {
+            "v": "p_3d081b0c5466",
+            "text": "浏览器双用途VL · browser-both-vl（档案 · 可用 · 用于识别（bbox））",
+            "dis": false
+          },
+          {
+            "v": "p_bfe6f38f6b29",
+            "text": "浏览器仅识别VL · browser-rec-vl（档案 · 可用 · 用于识别（bbox））",
+            "dis": false
+          },
+          {
+            "v": "p_fb796cadb884",
+            "text": "浏览器无KeyVL · browser-nokey-vl（档案 · 不可用：未配置 API Key）",
+            "dis": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "bbox_both_profile_option_has_name_usage_usable",
+      "ok": true,
+      "detail": {
+        "value": "p_3d081b0c5466",
+        "text": "浏览器双用途VL · browser-both-vl（档案 · 可用 · 用于识别（bbox））",
+        "disabled": false
+      }
+    },
+    {
+      "name": "bbox_rec_profile_option_selectable",
+      "ok": true,
+      "detail": {
+        "value": "p_bfe6f38f6b29",
+        "text": "浏览器仅识别VL · browser-rec-vl（档案 · 可用 · 用于识别（bbox））",
+        "disabled": false
+      }
+    },
+    {
+      "name": "bbox_nokey_profile_option_disabled_with_reason",
+      "ok": true,
+      "detail": {
+        "value": "p_fb796cadb884",
+        "text": "浏览器无KeyVL · browser-nokey-vl（档案 · 不可用：未配置 API Key）",
+        "disabled": true
+      }
+    },
+    {
+      "name": "datasets_api_has_no_key_echo",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "select_rec_profile_hint_and_plan_use_it",
+      "ok": true,
+      "detail": {
+        "hint": "已选：浏览器仅识别VL · 模型 browser-rec-vl · 用途 识别 · 来源 模型档案 p_bfe6f38f6b29 · 可用\n可用：用于 bbox56 评测（用途：识别（bbox）；模型 browser-rec-vl） 评测按所选档案的 base_url / model / key 真跑；用途校验：bbox56 → 识别 recognition，risk71 → 风险分析 risk。不可用项置灰并写明原因。",
+        "plan": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8&profile_id=p_bfe6f38f6b29"
+      }
+    },
+    {
+      "name": "risk_rec_only_option_disabled_with_missing_risk_usage",
+      "ok": true,
+      "detail": {
+        "value": "p_bfe6f38f6b29",
+        "text": "浏览器仅识别VL · browser-rec-vl（档案 · 不可用：未勾选「风险分析」用途）",
+        "disabled": true
+      }
+    },
+    {
+      "name": "risk_both_profile_selectable_and_autoselected",
+      "ok": true,
+      "detail": {
+        "value": "p_3d081b0c5466",
+        "text": "浏览器双用途VL · browser-both-vl（档案 · 可用 · 用于风险分析）",
+        "disabled": false
+      }
+    },
+    {
+      "name": "switch_dataset_refetches_plan_with_both_profile",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=risk71&n=16&workers=8&profile_id=p_3d081b0c5466",
+        "method": "GET",
+        "postData": "",
+        "ts": 1797857449468
+      }
+    },
+    {
+      "name": "run1_post_body_carries_selected_profile_id",
+      "ok": true,
+      "detail": {
+        "body": {
+          "dataset": "bbox56",
+          "n": 8,
+          "workers": 4,
+          "confirm": true,
+          "mock": true,
+          "profile_id": "p_bfe6f38f6b29"
+        }
+      }
+    },
+    {
+      "name": "run1_job_and_result_record_profile_and_task",
+      "ok": true,
+      "detail": {
+        "job_id": "b112d7e4fcc3",
+        "profile_id": "p_bfe6f38f6b29",
+        "result_profile_id": "p_bfe6f38f6b29",
+        "task": "recognition",
+        "model": "mock-selfcheck",
+        "source": "mock"
+      }
+    },
+    {
+      "name": "run1_result_dom_shows_profile_badge_mock_note_and_task",
+      "ok": true,
+      "detail": "评测结果 容器识别基准 · 56张/439框 mock-selfcheck 档案 浏览器仅识别VL\nmock 自检（未调用真实模型）：以下数字只验证流程，不代表任何模型能力。\nmock 自检已收到所选档案「浏览器仅识别VL」（profile_id=p_bfe6f38f6b29）：只做用途/可用性校验与传参记录，未按该档案真实调用。\nbbox56 用的是旧 GT 439（AI 预标）；GT v2 852 框口径的 .3984 见「识别准确率（参考）」。非 gold、非验收。\n容器 AP50\n0.0%（TP 0 / GT 60；preds 0）\n解析成功率\n0.0% · 失败请求 0 · 平均框/图 0\n平均 / p50 / p95 延迟\n0.00 / 0.00 / 0.00 秒（n=8）\n建议并发（1 FPS）\n1 workers · 1FPS 最少 1\n预警滞后（p50 / p95）\n0.0 秒 / 0.0 秒\n费用 est.\n未知（只报 token）（mock，不计费）\nn / workers / 墙钟\n8 · 4 · 0.0 秒\ntokens\n960\n评测模型 / 来源\nmock-selfcheck · 档案「浏览器仅识别VL」(p_bfe6f38f6b29) · mock · 用途 recognition\n结果文件\nb112d7e4fcc3_bbox56.json\n\nGT 是 AI 预标（merged_boxes_r786），非人工确认，也不是验收标准。 AP50 与 workers 无关；workers 只影响吞吐/排队，测得越接近真实并发越准。"
+    },
+    {
+      "name": "run2_risk_post_body_carries_both_profile_id",
+      "ok": true,
+      "detail": {
+        "body": {
+          "dataset": "risk71",
+          "n": 16,
+          "workers": 4,
+          "confirm": true,
+          "mock": true,
+          "profile_id": "p_3d081b0c5466"
+        }
+      }
+    },
+    {
+      "name": "run2_risk_result_profile_task_dom",
+      "ok": true,
+      "detail": {
+        "profile_id": "p_3d081b0c5466",
+        "task": "risk",
+        "text": "评测结果 风险判读基准 · 71张 mock-selfcheck 档案 浏览器双用途VL\nmock 自检（未调用真实模型）：以下数字只验证流程，不代表任何模型能力。\nmock 自检已收到所选档案「浏览器双用途VL」（profile_id=p_3d081b0c5466）：只做用途/可用性校验与传参记录，未按该档案真实调用。\nrisk71 = AI 共识 + 用户裁决标签，非独立人工双标、非 gold、非验收；holdout 禁止训练/调参。\n保守漏报率\n100.0%（7 / 7 阳性）\n阴性自动 FP\n0 / 9（0.0%）\n严格 auto 漏报率\n100.0% · gap 守卫 通过\n平均 / p50 / p95 延迟\n0.00 / 0.00 / 0.00 秒（n=16）\n建议并发（1 FPS）\n1 workers · 1FPS 最少 1\n预警滞后（p50 / p95）\n0.0 秒 / 0.0 秒\n费用 est.\n未知（只报 token）（mock，不计费）\nn / workers / 墙钟\n16 · 4 · 0.0 秒\ntokens\n1,920\n评测模型 / 来源\nmock-self"
+      }
+    },
+    {
+      "name": "dropdown_label_and_hint_visible",
+      "ok": true,
+      "detail": {
+        "label": "用哪个模型评测（当前模型 / 模型档案）",
+        "hint": "已选：浏览器双用途VL · 模型 browser-both-vl · 用途 识别、风险 · 来源 模型档案 p_3d081b0c5466 · 可用\n可用：用于 risk71 评测（用途：风险分析；模型 browser-both-vl） 评测按所选档案的 base_url / model / key 真跑；用途校验：bbox56 → 识别 recognition，risk71 → 风险分析 risk。不可用项置灰并写明原因。"
+      }
+    },
+    {
+      "name": "mock_benchmark_does_not_write_cost_ledger",
+      "ok": true,
+      "detail": {
+        "by_model": {},
+        "calls": 0,
+        "completion_tokens": 0,
+        "cost_complete": true,
+        "cost_label": "est.",
+        "currency": "USD",
+        "est_cost_usd": 0,
+        "execution_id": null,
+        "ledger_path": "D:\\XHHinfo\\tmp\\r893_browser\\root\\reports\\cost_ledger_r885.jsonl",
+        "prompt_tokens": 0,
+        "scope": "all",
+        "total_tokens": 0,
+        "unknown_cost_calls": 0
+      }
+    },
+    {
+      "name": "mobile_benchmark_no_horizontal_overflow",
+      "ok": true,
+      "detail": {
+        "sw": 457,
+        "iw": 457
+      }
+    }
+  ],
+  "shots": [
+    {
+      "name": "1440_bench_initial_no_key",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\profiles_wiring_r893_shots\\1440_bench_initial_no_key.png",
+      "bytes": 153078
+    },
+    {
+      "name": "1440_bbox_model_dropdown",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\profiles_wiring_r893_shots\\1440_bbox_model_dropdown.png",
+      "bytes": 153078
+    },
+    {
+      "name": "1440_bbox_rec_profile_selected",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\profiles_wiring_r893_shots\\1440_bbox_rec_profile_selected.png",
+      "bytes": 148880
+    },
+    {
+      "name": "1440_risk71_dropdown",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\profiles_wiring_r893_shots\\1440_risk71_dropdown.png",
+      "bytes": 149881
+    },
+    {
+      "name": "1440_benchmark_mock_bbox_rec_profile",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\profiles_wiring_r893_shots\\1440_benchmark_mock_bbox_rec_profile.png",
+      "bytes": 153301
+    },
+    {
+      "name": "1440_benchmark_mock_risk_both_profile",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\profiles_wiring_r893_shots\\1440_benchmark_mock_risk_both_profile.png",
+      "bytes": 154147
+    },
+    {
+      "name": "390_benchmark_model_dropdown",
+      "file": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\profiles_wiring_r893_shots\\390_benchmark_model_dropdown.png",
+      "bytes": 68010
+    }
+  ],
+  "profile_ids": {
+    "both": "p_3d081b0c5466",
+    "rec": "p_bfe6f38f6b29",
+    "nokey": "p_fb796cadb884",
+    "disabled": "p_c3f8ea3b3667"
+  },
+  "benchmark_requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/datasets",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/datasets",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/datasets",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8&profile_id=p_bfe6f38f6b29",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=risk71&n=16&workers=8&profile_id=p_3d081b0c5466",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8&profile_id=p_3d081b0c5466",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=16&workers=8&profile_id=p_bfe6f38f6b29",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=8&workers=8&profile_id=p_bfe6f38f6b29",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=8&workers=4&profile_id=p_bfe6f38f6b29",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=bbox56&n=8&workers=4&profile_id=p_bfe6f38f6b29",
+      "post": ""
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8160/api/benchmark/run",
+      "post": "{\"dataset\":\"bbox56\",\"n\":8,\"workers\":4,\"confirm\":true,\"mock\":true,\"profile_id\":\"p_bfe6f38f6b29\"}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/jobs/b112d7e4fcc3",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/jobs/b112d7e4fcc3",
+      "post": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/plan?dataset=risk71&n=16&workers=4&profile_id=p_3d081b0c5466",
+      "post": ""
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8160/api/benchmark/run",
+      "post": "{\"dataset\":\"risk71\",\"n\":16,\"workers\":4,\"confirm\":true,\"mock\":true,\"profile_id\":\"p_3d081b0c5466\"}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8160/api/benchmark/jobs/e4d2a2127643",
+      "post": ""
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": []
+}

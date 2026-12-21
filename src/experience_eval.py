@@ -223,7 +223,8 @@ def score(rows: Iterable[Dict[str, Any]], labels: List[str]) -> Dict[str, Any]:
     fpr = len(false_positives) / len(normal_rows) if normal_rows else 0.0
 
     risk_rows = [r for r in rows if r["gold"] != "normal"]
-    missed = [r for r in risk_rows if r["pred"] == "normal"]
+    # 失败调用 pred 为空：与 accuracy/per_class recall 一致，必须算漏报
+    missed = [r for r in risk_rows if (not r.get("ok")) or r["pred"] == "normal"]
     miss_rate = len(missed) / len(risk_rows) if risk_rows else 0.0
 
     confusion = Counter((r["gold"], r["pred"]) for r in rows)
@@ -340,7 +341,7 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     lines.append(f"- 模型：{', '.join(r['model'] for r in payload['results'])}")
     lines.append("")
     lines.append("指标说明：**fpr** = 正常画面被误报成风险的比例；"
-                 "**miss_rate** = 真风险被漏成 normal 的比例；"
+                 "**miss_rate** = 真风险未被正确识别（判 normal 或调用失败）的比例；"
                  "**macro_f1** 对全部 6 类求平均（本测试集 6 类均有样本，无类别被排除）。")
     lines.append("")
     lines.append("> 失败调用按**答错**计入分母，分母恒为 43，因此各行 acc 可直接比较。")

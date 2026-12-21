@@ -1,0 +1,444 @@
+{
+  "audit": "PRIVACY_AUDIT_r860",
+  "auditor": "privacy-audit-r860",
+  "generated_at": "2026-12-21T12:34:19+08:00",
+  "workspace": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+  "branch": "1218noon",
+  "head": "96b4c6a",
+  "server": {
+    "url": "http://127.0.0.1:8000",
+    "listen": "127.0.0.1:8000",
+    "pid": 142436,
+    "debug": false,
+    "launch": "src\\main.py serve --host 127.0.0.1 --port 8000"
+  },
+  "public_remote": {
+    "repo": "github.com/mztkj02/lab-safety-agent-v0.1",
+    "private": false,
+    "visibility": "public",
+    "default_branch": "main",
+    "default_branch_head": "cb75ec76",
+    "remote_1218noon_head": "b8293b34e5",
+    "pushed_at": "2026-12-20T12:50:28Z",
+    "public_branches": [
+      "1211noon",
+      "1211noon-opt",
+      "1218noon",
+      "CCYX",
+      "GUI",
+      "backup/teammate-v0.13-core",
+      "main",
+      "upstream-study"
+    ],
+    "note": "local 1218noon@96b4c6a is ahead of the public branch; ~680 untracked items are not yet public"
+  },
+  "summary": {
+    "p0": 0,
+    "p1": 2,
+    "p2": 9,
+    "verdict": "No P0 blocker: no real API key values leaked (workspace, all 678 local revisions, all live GET responses), no public listener, no path traversal, no confirmed XSS/SSTI, no unauthorised third-party egress. Two P1 findings are privacy leaks via the PUBLIC GitHub repository (Windows account name + absolute paths; EXIF GPS/contact data). The runtime service itself is local-only with a Host/Origin allowlist and no auth (P2 under single-user local assumptions)."
+  },
+  "findings": [
+    {
+      "id": "P1-1",
+      "severity": "P1",
+      "category": "privacy/public-repo",
+      "title": "Public GitHub branches expose the local Windows account name and absolute paths",
+      "evidence": [
+        "GitHub API: private=false, visibility=public; 8 public branches incl. 1218noon @ b8293b34e5 (7390 files) and GUI, 1211noon-opt",
+        "10 tracked files contain C:\\Users\\25486; all 10 were fetched raw from public branch 1218noon",
+        "reports/rfdetr_ab/train_probe_r1.err.log: 814 occurrences of C:\\Users\\25486; also on public branches 1211noon-opt and GUI",
+        "947 locally tracked files contain D:\\XHHinfo; 10 tracked files contain C:\\Users\\25486; reports/audit/audit_script.py contains C:\\Users\\ASUS",
+        "~680 untracked items (incl. configs/fusion_sources.json, configs/model_registry.json, data/real_ehs_fresh_test_r853) are not yet public; a future add+push would publish them"
+      ],
+      "impact": "Local Windows account name and workspace paths are publicly readable; aids spear-phishing and reveals local structure. Not a credential or direct compromise.",
+      "recommendation": "Make the repo private or delete public feature branches first; rewrite history (git filter-repo/BFG) to replace C:\\Users\\<user> and D:\\XHHinfo with placeholders; add a path-scan gate before push; sanitize untracked configs before committing.",
+      "files": [
+        "reports/fusion/a4_normal30_independent_probe.md",
+        "reports/fusion/gui_screenshot_review.md",
+        "reports/fusion/gui_usability_review.md",
+        "reports/fusion/swarm_mobile_rerun.md",
+        "reports/fusion/team_claim_audit.md",
+        "reports/release/GUI_AND_TEAM_CHAT.md",
+        "reports/release/build_week1_pdf.py",
+        "reports/rfdetr_ab/train_probe_r1.err.log",
+        "reports/rfdetr_ab/train_probe_r1.log",
+        "reports/rfdetr_ab/train_resume_e10.log",
+        "reports/audit/audit_script.py"
+      ]
+    },
+    {
+      "id": "P1-2",
+      "severity": "P1",
+      "category": "privacy/image-exif",
+      "title": "Image EXIF leaks GPS coordinates publicly and personal email/phone in fresh60b (not yet tracked)",
+      "evidence": [
+        "EXIF scan of 11,971 images (data/, reports/, tmp/): 432 with EXIF, 8 with GPS, 9 with a personal email, 9 with a phone number, 178 with Artist, 131 with Copyright",
+        "On public branch 1218noon: 3 GPS images — data/real_ehs_expansion_r783/epa_extra/images/epaextra_001.jpg, epaextra_002.jpg, data/real_ehs_independent_holdout_r785/images/epaextra_002.jpg (coordinates not printed)",
+        "Local untracked fresh60b (data/real_ehs_fresh_test_r853): 20/60 have EXIF; freshb_001.jpg and freshb_002.jpg Copyright/Artist contain a personal email + phone; also 2 _work/staging images",
+        "fresh60b 60/60 have Wikimedia Commons 'artist' (51 distinct), fresh60 60/60 (45 distinct): public attribution required by CC BY/BY-SA, not sensitive user PII, keep it",
+        "fresh60b metadata has 5 person/student/scientist keyword hits (e.g. freshb_007 names a student); no face/plate detection was performed",
+        "fresh60 (r801): 10/60 EXIF, no GPS, no email/phone; not tracked"
+      ],
+      "impact": "GPS EXIF exposes where photos were taken; email/phone in EXIF is unnecessary personal data; named individuals appear in descriptions.",
+      "recommendation": "Strip all EXIF (exiftool -all= or PIL re-save) from data/_work images before committing and purge the 3 GPS images from public history; keep licence attribution in manifest/CREDITS; remove personal names from public summaries; ensure fresh60b is sanitized before any commit/push.",
+      "files": [
+        "data/real_ehs_expansion_r783/epa_extra/images/epaextra_001.jpg",
+        "data/real_ehs_expansion_r783/epa_extra/images/epaextra_002.jpg",
+        "data/real_ehs_independent_holdout_r785/images/epaextra_002.jpg",
+        "data/real_ehs_fresh_test_r853/images/freshb_001.jpg",
+        "data/real_ehs_fresh_test_r853/images/freshb_002.jpg",
+        "data/real_ehs_fresh_test_r853/_work/staging"
+      ]
+    },
+    {
+      "id": "P2-1",
+      "severity": "P2",
+      "category": "pii/api-response",
+      "title": "Live API responses return local absolute paths (localhost only)",
+      "evidence": [
+        "GET /api/latest and GET /api/report/synth_ppe_missing_02 → 200, input_path='D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\uploads\\20261211_110058_348889\\synth_ppe_missing_02.jpg'",
+        "GET /api/report/synth_ppe_missing_02?format=md → 200, line 3 contains '- 输入：`D:\\XHHinfo\\...`'",
+        "GET /api/compare → 400, duplicate sample_id error contains two absolute reports/sessions paths",
+        "code: api_analyze returns report_dir=abs (app/server.py:2945); /api/feedback returns memory_path/draft (3225-3229, 3286-3287); /api/report JSON + MD input_path (3519-3535); api_latest (3537-3553)",
+        "all 14 reports/sessions files contain the absolute input_path in JSON and MD line 3"
+      ],
+      "impact": "Local path disclosure through localhost API; low alone, but the same paths are public in tracked reports (P1-1).",
+      "recommendation": "Normalise all outward paths with a helper like _sanitize_note (app/server.py:546-549): return uploads-relative paths; /api/compare errors should mention only sample_id; report_dir/memory_path/draft should be relative."
+    },
+    {
+      "id": "P2-2",
+      "severity": "P2",
+      "category": "auth/csrf",
+      "title": "No authentication on write APIs; Origin: null bypasses the Origin allowlist",
+      "evidence": [
+        "Host evil → 403; Origin http://evil.example → 403; Origin http://localhost:8000 → 200 (guard at app/server.py:994-1006)",
+        "Origin: null → 200 (origin_host is empty so the Origin condition is skipped)",
+        "POST toggle/weight/rollback/promote/rollback/feedback/inventory, DELETE inventory, event review with empty payloads returned 400/404 validation errors, never 401: no auth",
+        "no Access-Control-Allow-Origin on any response; OPTIONS 200 with Allow only",
+        "service listens only on 127.0.0.1:8000 (default src/main.py:513); debug off"
+      ],
+      "impact": "Any local process, extension or same-account user can change fusion config, settings, promote/rollback strategy, write feedback/reviews, add inventory. A file:// or sandboxed iframe (Origin: null) can trigger multipart POST /api/analyze (state change/quota) but cannot read the response. Low under single-user localhost assumptions.",
+      "recommendation": "Reject Origin: null; add a per-session CSRF token/custom header or an optional SAFETY_AUTH_TOKEN; keep 127.0.0.1 binding and document the single-user assumption."
+    },
+    {
+      "id": "P2-3",
+      "severity": "P2",
+      "category": "credential-prefix",
+      "title": "Partial key prefix user_*** appears in an untracked QA report",
+      "evidence": [
+        "reports/fusion/QA_NIGHT_r828.md lines 16, 179, 183, 191 contain user_***; file is untracked and absent from all public branches",
+        "user_*** is the first 9 chars of the HKCU COMMANDCODE_API_KEY (93 chars); full value appears 0 times anywhere",
+        "all other 11 secret values: 0 occurrences in workspace, 0 in 678 revisions / 7823 blobs, 0 in live responses"
+      ],
+      "impact": "Partial credential identifier disclosed in an internal QA report; not usable on its own.",
+      "recommendation": "Replace with user_*** before committing; add reports/fusion/qa to the pre-commit secret scan."
+    },
+    {
+      "id": "P2-4",
+      "severity": "P2",
+      "category": "secrets-hygiene",
+      "title": ".gitignore gaps for backups, audit log and tmp; untracked configs contain absolute weight paths",
+      "evidence": [
+        "git check-ignore returns nothing for configs/fusion_sources.json.bak, configs/backups/x.json, configs/llm_config.json.bak, configs/fusion_sources_audit.jsonl, tmp/_r855_browser.mjs",
+        "tmp/r855_gui_project/configs/llm_config.json and tmp/_r855_browser.mjs contain fake 29-char sk- sentinel values",
+        "configs/fusion_sources.json and configs/model_registry.json are untracked but contain D:/XHHinfo weight paths (XHHinfo 6 and 5 times)",
+        "backups written by _fusion_backup_file (app/server.py:1331-1350) under configs/backups/; audit at configs/fusion_sources_audit.jsonl (1291-1295)"
+      ],
+      "impact": "Future config backups / tmp test files could be committed accidentally; untracked configs would publish local paths when committed.",
+      "recommendation": "Add configs/backups/, configs/*.bak, configs/fusion_sources_audit.jsonl, tmp/ to .gitignore; remove sentinel files from tmp; sanitize weight paths before tracking configs."
+    },
+    {
+      "id": "P2-5",
+      "severity": "P2",
+      "category": "upload-validation",
+      "title": "Upload validation is suffix-only; no magic-byte/pixel limits; original filename kept",
+      "evidence": [
+        "allowed suffixes are jpg/jpeg/png/webp/bmp/gif/tif/tiff and mp4/mov/avi/mkv/webm (src/pipeline.py:37-38; app/server.py:2809-2814)",
+        "MAX_CONTENT_LENGTH = 64 MB (app/server.py:971) — no pixel/decompression-bomb limit",
+        "saved via Path(upload.filename).name → upload.save(saved) with no secure_filename (2849-2855); sample_id = stem (2860)",
+        "svg/html are not allowed; path traversal via filename is neutralised by .name"
+      ],
+      "impact": "A mislabelled or huge image can cause decode errors/resource use; weird filenames can create awkward paths. Local-only tool, low impact.",
+      "recommendation": "Verify magic bytes and decode with Pillow under a pixel cap; randomize stored names while keeping display name; keep the suffix whitelist."
+    },
+    {
+      "id": "P2-6",
+      "severity": "P2",
+      "category": "headers/xss",
+      "title": "Security headers missing; UI escaping looks consistent",
+      "evidence": [
+        "GET / → 200 with no Content-Security-Policy, X-Content-Type-Options, X-Frame-Options or Referrer-Policy",
+        "ui/index.html:1291 defines esc(); 71 innerHTML sites were inspected (renderRisk/renderReport/renderEvents/renderEventDetail/renderAiOverview/renderAccuracyTable/renderFusionItem/renderGateway*/renderInventory/renderVersions/renderBboxCorrection) and variable values are escaped",
+        "twin img/href sources (ui/index.html:3092-3104) and preview blob URL (3163-3165) come from server/local strings",
+        "no render_template/SSTI surface; static files only"
+      ],
+      "impact": "No confirmed XSS; missing headers reduce defence-in-depth if an escaping gap appears later.",
+      "recommendation": "Add CSP (default-src 'self' adjusted for existing inline code), X-Content-Type-Options: nosniff, frame-ancestors 'none', Referrer-Policy: no-referrer."
+    },
+    {
+      "id": "P2-7",
+      "severity": "P2",
+      "category": "egress-transparency",
+      "title": "Default analysis sends full-resolution images to the configured third-party LLM without a prominent notice",
+      "evidence": [
+        ".env: SAFETY_LLM_BASE_URL host open.bigmodel.cn (path /api/paas/v4), model glm-4v-flash, image_format base64; key present → api mode",
+        "src/llm.py:622-628 base64-encodes path.read_bytes() and posts image_url to <base>/chat/completions; key only in Authorization header (547-555)",
+        "gateway health only GETs <base>/models with Bearer, no images (src/model_gateway.py:308-339, 433-452); cross-origin redirects blocked (241-252)",
+        "all runtime URLs: open.bigmodel.cn, api.commandcode.ai, api.kimi.com, api.openai.com, localhost; no telemetry or unknown third party",
+        "no prompt/body logging in llm.py or model_gateway.py; errors scrub the key (app/server.py:1224-1225; src/model_gateway.py:119,313,353)"
+      ],
+      "impact": "Expected BYO-API egress, but uploaded images (incl. any EXIF/PII) leave the machine; users may assume it is local.",
+      "recommendation": "Show the target host and an explicit 'image leaves this machine' notice by the upload control/result; optionally downscale before sending and display the endpoint used for each run."
+    },
+    {
+      "id": "P2-8",
+      "severity": "P2",
+      "category": "pii/session-and-chat",
+      "title": "Public branch contains a DSH session id and sanitised internal team chat; helper script reads the private team chat file",
+      "evidence": [
+        "reports/defense/evolution_gpt/inputs/sources.json and sanitized_chat_log.md (both on public branch 1218noon) contain a DSH session id (session-e30f7eec-…) and workspace name --C-Users-<USER>-.dsh-dsh_wechat--",
+        "scan found no key, no 25486, no email in these defense inputs; <USER> is used as a placeholder",
+        "scripts/team_claim_audit.py:16 reads ~/.dsh/profiles/desktop/team-chat.json (offline script, not called by server)"
+      ],
+      "impact": "Session identifier and internal discussion are publicly readable; could correlate with local session storage; not an auth credential.",
+      "recommendation": "Redact session ids/workspace names before publishing; confirm the sanitised chat is intended for public release; keep team_claim_audit.py out of public branches or make its input path an argument."
+    },
+    {
+      "id": "P2-9",
+      "severity": "P2",
+      "category": "persistence",
+      "title": "User inputs and reviewer notes persist in plaintext local files without retention/cleanup policy",
+      "evidence": [
+        "reports/sessions/<stamp>_<sample>/: report JSON/MD (input_path, observed_at, sensor_events, high_risk_experiment, traces input/output summaries), frames, crops",
+        "reports/uploads/<stamp>/<original name>: original uploads incl. EXIF (7 files / 1.8 MB currently); gitignored",
+        "reports/events.sqlite3: reviewer, review_note, resolution; memory/cases.json and versions/strategy_*.json: feedback note/reviewer/approved_by",
+        "memory/lab_inventory.json: annotated_by, notes; GET /api/events, /api/report, /api/versions, /api/inventory, /api/review-loop/feedback expose them locally",
+        "backups under configs/backups/ and configs/*.bak are NOT web-accessible (routes only serve ui/ + reports/twin/<id>; /configs/llm_config.json and /reports/events.sqlite3 → 404)"
+      ],
+      "impact": "Sensitive review notes and uploaded images remain on disk in plaintext; no retention/deletion UI. Inherent to a local tool, but should be documented.",
+      "recommendation": "Document local data locations and how to clean (reports/sessions, reports/uploads, events.sqlite3, memory/cases.json); avoid shipping these directories; consider a retention hint."
+    }
+  ],
+  "checks": {
+    "key_leak": {
+      "status": "pass",
+      "candidates_checked": 12,
+      "workspace_text_files_scanned": 20402,
+      "git_revisions": 678,
+      "git_objects": 13523,
+      "git_blobs_scanned": 7823,
+      "git_bytes_scanned_mb": 241.0,
+      "exact_secret_hits_workspace": 1,
+      "exact_secret_hit_location": ".env (SAFETY_LLM_API_KEY itself; gitignored, never tracked)",
+      "exact_secret_hits_git_history": 0,
+      "exact_secret_hits_live_api": 0,
+      "staged_changes": 0,
+      "stash": 0,
+      "env_ignored": ".gitignore:17 (.env), .gitignore:24 (configs/llm_config.json)",
+      "env_ever_tracked": false,
+      "llm_config_tracked": false,
+      "credentials_yaml_referenced": false,
+      "dsh_profile_refs": [
+        "scripts/team_claim_audit.py:16 -> ~/.dsh/profiles/desktop/team-chat.json (offline only)"
+      ],
+      "user_***": {
+        "occurrences": 4,
+        "file": "reports/fusion/QA_NIGHT_r828.md",
+        "lines": [
+          16,
+          179,
+          183,
+          191
+        ],
+        "tracked": false,
+        "public": false,
+        "is_prefix_of_COMMANDCODE_API_KEY": true,
+        "prefix_len": 9
+      },
+      "sk_like_real": 0,
+      "sk_like_fake_examples": [
+        "tests sk-SENTINEL/sk-test/sk-r825",
+        "reports/fusion/gui_usability_probe.py:21-22",
+        "schema strings risk-skill-*",
+        "tmp sentinel 29-char sk-..."
+      ],
+      "api_response_fields": {
+        "/api/settings": "api_key='********', has_api_key, key_source",
+        "/api/gateway_status": "key_env name + key_configured boolean only; detail scrubbed",
+        "/api/status": "backend base_url/model/has_api_key only",
+        "other": "no secret value / Bearer / sk- / user_***"
+      }
+    },
+    "pii": {
+      "workspace_text_files_scanned": 20460,
+      "tracked_files_with_C_Users_25486": 10,
+      "tracked_files_with_D_XHHinfo": 947,
+      "tracked_files_with_email": 65,
+      "tracked_username_path_occurrences": {
+        "25486": 12,
+        "ASUS": 1,
+        "alice": 1
+      },
+      "student_id_found": false,
+      "live_api_abs_path_leaks": [
+        "/api/latest",
+        "/api/report/<id>",
+        "/api/report/<id>?format=md",
+        "/api/compare(400)",
+        "/api/analyze.report_dir(code)",
+        "/api/feedback(code)"
+      ],
+      "live_api_no_path_leaks": [
+        "/api/status",
+        "/api/settings",
+        "/api/model_accuracy",
+        "/api/fusion_sources",
+        "/api/gateway_status",
+        "/api/ai_overview",
+        "/api/versions",
+        "/api/events",
+        "/api/events/review-queue",
+        "/api/review-loop/feedback",
+        "/api/yolo/corrections",
+        "/api/inventory"
+      ],
+      "images_scanned": 11971,
+      "images_with_exif": 432,
+      "images_with_gps": 8,
+      "images_with_email": 9,
+      "images_with_phone": 9,
+      "gps_public_1218noon": 3,
+      "email_public_1218noon": 0,
+      "phone_public_1218noon": 0,
+      "fresh60": {
+        "dir": "data/real_ehs_fresh_test_r801",
+        "images": 60,
+        "exif": 10,
+        "gps": 0,
+        "email": 0,
+        "phone": 0,
+        "artist_nonempty": 60,
+        "artist_distinct": 45,
+        "tracked": false
+      },
+      "fresh60b": {
+        "dir": "data/real_ehs_fresh_test_r853",
+        "images": 60,
+        "exif": 20,
+        "gps": 0,
+        "email": 2,
+        "phone": 2,
+        "artist_nonempty": 60,
+        "artist_distinct": 51,
+        "person_keyword_hits": 5,
+        "tracked": false
+      },
+      "artist_verdict": "Public Wikimedia attribution (CC BY/BY-SA/CC0/PD), legally required and not sensitive user PII; keep. Minimise EXIF email/phone/GPS and personal names in descriptions instead.",
+      "session_ids_public": [
+        "reports/defense/evolution_gpt/inputs/sources.json",
+        "reports/defense/evolution_gpt/inputs/sanitized_chat_log.md"
+      ],
+      "internal_chat_public": [
+        "reports/defense/evolution_gpt/inputs/sanitized_chat_log.md"
+      ],
+      "user_input_persisted": [
+        "report JSON: input_path/scenario/observed_at/sensor_events/high_risk_experiment/traces",
+        "events.sqlite3: reviewer/review_note/resolution",
+        "memory/cases.json: feedback note/reviewer",
+        "versions/*.json: change_log approved_by/note",
+        "memory/lab_inventory.json: name/annotated_by/notes",
+        "reports/tool_calls.jsonl: tool args + session_id (gitignored)"
+      ]
+    },
+    "attack_surface": {
+      "bind": "127.0.0.1",
+      "port": 8000,
+      "auth": "none",
+      "host_origin_guard": "127.0.0.1,localhost by default (app/server.py:994-1006); foreign Host/Origin → 403",
+      "origin_null": "accepted (200)",
+      "cors_headers": "none",
+      "security_headers": "CSP/XCTO/XFO/Referrer-Policy absent",
+      "debug": false,
+      "write_endpoints": [
+        "POST /api/twin",
+        "POST /api/settings",
+        "POST /api/settings/test",
+        "POST /api/analyze",
+        "PATCH /api/fusion_sources",
+        "POST /api/fusion_sources/update",
+        "POST /api/fusion_sources/toggle",
+        "POST /api/fusion_sources/weight",
+        "POST /api/fusion_sources/rollback",
+        "POST /api/promote",
+        "POST /api/rollback",
+        "POST /api/feedback",
+        "POST /api/inventory",
+        "DELETE /api/inventory/<name>",
+        "POST /api/events/<id>/review",
+        "POST /api/events/<id>/<action>",
+        "POST /api/events/<id>/review/undo",
+        "POST /api/yolo/corrections",
+        "POST /api/yolo/corrections/<id>/<action>"
+      ],
+      "write_probe": "all empty-payload probes → 400/404 (no 401) => unauthenticated",
+      "path_traversal": "not reproducible; safe_sample_id regex + send_from_directory + uploads-root checks + frame direct-child checks; probes 400/404",
+      "ssti": "not applicable (no templates)",
+      "xss": "not confirmed; esc() helper UI:1291 used across 71 innerHTML sites; twin URLs server-controlled; CSP absent",
+      "upload": "suffix whitelist (8 image + 5 video) + 64MB body limit; no magic-byte/pixel checks; original filename basename used",
+      "ssrf": "/api/settings/test allows arbitrary public http(s) base_url; private/localhost blocked unless SAFETY_ALLOW_PRIVATE_LLM=1"
+    },
+    "egress": {
+      "default_llm": "https://open.bigmodel.cn/api/paas/v4 (glm-4v-flash; image_format=base64; key in Authorization Bearer)",
+      "gateway_health": "GET https://api.commandcode.ai/provider/v1/models with Bearer COMMANDCODE_API_KEY (no images); same-origin redirects only",
+      "other_endpoints": [
+        "https://api.kimi.com/coding/v1",
+        "https://api.openai.com/v1",
+        "http://127.0.0.1:11434 (Ollama discovery only)"
+      ],
+      "key_in": "Authorization header only",
+      "key_logged": false,
+      "image_payload": "full file bytes base64",
+      "telemetry": "none found",
+      "unauthorised_third_party": "none found"
+    },
+    "persistence": {
+      "uploads": "reports/uploads/<stamp>/<original name> (gitignored, 7 files/1.8MB)",
+      "sessions": "reports/sessions/<stamp>_<sample_id>/ (gitignored, 14 files/432KB)",
+      "events": "reports/events.sqlite3 (not tracked, not ignored)",
+      "review_queue": "reports/review_queue.jsonl (not tracked, not ignored)",
+      "cases": "memory/cases.json",
+      "inventory": "memory/lab_inventory.json",
+      "versions": "versions/strategy_*.json",
+      "backups": "configs/fusion_sources.json.bak + configs/backups/*.json + configs/backups/last_edit.json + configs/fusion_sources_audit.jsonl (not gitignored, not web-accessible)",
+      "twin": "reports/twin/<report_id>/... (web-accessible via /twin/<id>/<file>, send_from_directory)",
+      "web_exposure": "only ui/ static and reports/twin via deliberate routes; /configs/* and /reports/* → 404"
+    }
+  },
+  "p0_p1_p2": {
+    "P0": [],
+    "P1": [
+      "P1-1 public repo exposes Windows account name and absolute paths",
+      "P1-2 image EXIF GPS public + fresh60b email/phone pending commit"
+    ],
+    "P2": [
+      "P2-1 API absolute paths",
+      "P2-2 no auth write APIs + Origin:null",
+      "P2-3 user_*** prefix in untracked QA report",
+      "P2-4 .gitignore gaps/tmp/configs",
+      "P2-5 upload content validation",
+      "P2-6 missing security headers",
+      "P2-7 egress notice/full-res images",
+      "P2-8 public DSH session id/internal chat",
+      "P2-9 plaintext local persistence of user input"
+    ]
+  },
+  "limitations": [
+    "No face/licence-plate detection; only EXIF and description text checks. Cannot claim images contain no faces/plates.",
+    "Secret scan covered text files <=8MB and git blobs <=20MB; >20MB binaries/weights and sqlite were not byte-scanned; only 12 known candidate secrets were checked for exact matches.",
+    ".venv, weights and .cache were not scanned by design; historical reports were pattern-scanned, not manually reviewed.",
+    "Public repo state taken from GitHub API via gh-proxy at ~12:30 +08 2026-12-21; local 1218noon@96b4c6a is newer and ~680 untracked items are not public yet.",
+    "No destructive write tests; only empty payloads were used to prove lack of auth. No real key values were printed or written to disk."
+  ],
+  "self_contained_warning": "This report itself contains local path strings (C:\\Users\\25486, D:\\XHHinfo) as evidence. Do NOT commit it verbatim to the public repo; replace them with placeholders first. It contains no real key values."
+}

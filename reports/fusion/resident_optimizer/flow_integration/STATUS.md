@@ -1,15 +1,17 @@
-# flow-integration STATUS（最近轮 r871，2026-12-21 14:10；上一轮 r859 12:10、r847 10:08、r838 08:07、r827 07:25、r806 00:06）
+# flow-integration STATUS（最近轮 r896，2026-12-21 22:15；上一轮 r893 20:08、r891 18:11、r879 16:08、r871 14:10、r859 12:07、r847 10:08、r838 08:07、r827 07:25、r806 00:06）
 
-## 最近一轮 r871（防抖不把“复用证据”记成独立确认，not acceptance）
-- **断点**（throughput r834 自报，跨线建议）：CPU 门控的近重复合并帧（`neardup_coalesce`）复用上一独立 VLM 结论，但 r788 `MainpathOrchestrator` 把它当第二个连续 auto 帧 → 一个独立 AUTO 被放大成一个告警：r834 90 帧流 `alert_triggered_this_frame` **7 次全部发生在 coalesce 帧**，去重后 **6** alerts（未门控同流 1）。
-- **最小补丁（只在本目录，src 未改）**：`flow_debounce_cacheguard_r871.py` 生成 `mainpath_orchestrator_cacheguard_r871.py`（打补丁副本）+ `cacheguard_r871.diff`（+6/−1 行，仅 `_emit`）：约定 `frame['evidence_reused']=True` 表示该帧结论继承自别帧；**reused 的 AUTO 帧既不 +1 也不重置 streak**（neutral），其他帧行为不变；`debounce` 新增 `evidence_reused`、`streak_credit`（`not_counted_evidence_reused` | `counted`）供审计。
-- **真实 r834 90 帧重放（无模型调用）**：从 `raw_gated_r834_…jsonl`（36 次 VLM 输出）+ `…paced90.json`（90 帧决策）重建帧；baseline 重放 90 帧 `record_hash` 与 r834 存盘 `orchestrator_routes` **90/90 一致**（保真）。baseline：7 triggers / 6 alerts；guarded：**0 triggers / 0 alerts**；路由计数两者相同（auto14/human37/abstain3/none36），ledger 90 条、audit ok 均 True；**63 个非 coalesce 帧 route/streak 逐帧相同**；7 个 reused-auto 帧 streak 不增不减、credit 全部正确标出。
-- **合成契约探针**（同 track：独立 auto / reused auto / 独立 auto / reused auto / human / 独立 auto）：baseline streak [1,2,3,4,0,1]、triggered 在 index1；guarded streak **[1,1,2,2,0,1]**、triggered 只在 index2（第 2 个独立 auto 帧）一次、human 仍重置。18/18 断言通过。
-- **耗时/校验**：总 122.29 ms 首跑（复跑 132.86/112.64 ms；无模型/网络调用，不是 FPS）；重跑 baseline/guarded ledger head 相同（确定性）；`git apply -p0 --check --ignore-whitespace cacheguard_r871.diff` 通过（源文件 CRLF）；`src/mainpath_orchestrator_r788.py` sha256 前后不变（`cb9e5a4821ccb26a…`）；`pytest tests/test_mainpath_orchestrator_r788.py tests/test_alert_escalation.py -q` → **25 passed**。
-- **产物**：`flow_debounce_cacheguard_r871.py/.json/.md`、`mainpath_orchestrator_cacheguard_r871.py`、`cacheguard_r871.diff`；已刷新 `../FLOW_STATUS.md`（14:10 快照）。
-- **仍需主线 / 卡点**：评审 diff 并在 gate→orchestrator 组装处（throughput `paced_gated_r834.py` 当前没有设 flag）设置 `evidence_reused`；否则补丁对现有调用方不生效。未改 mainline/未 commit/未碰活服务；not acceptance：r834 门控阈值 in-sample，本探针只验防抖计数语义。
+## 最近一轮 r896（r895 防抖修复的独立复验 — 在线 wiring + 离线 orchestrator；not acceptance）
+- **背景**：lead 的 debounce-fix-r895（21:25）与 offline-cacheguard-r895（21:48）已把我 r891/r893/r871 的发现落进 mainline（`src/mainpath_wiring_r884.py`、`app/server.py`、`src/mainpath_orchestrator_r788.py`、`src/autonomous_risk_orchestrator.py`）。本轮用**我原来的探针逻辑**重跑新主线（只读，临时目录 `r896_verify_work/`，无模型/网络调用），确认是否真修。
+- **快照**：wiring sha `…`、server、orchestrator、autonomous 的 sha256/mtime 见 `flow_fix_verify_r896.json:mainline_snapshot`。
+- **A 顺序状态机回归**：r1 streak1；r2 streak2 trigger；r2 重复 idempotent（counted=False）；r3 streak3 不重复 trigger；non-AUTO → 0；r5 → 1；alerts 1 行；高风险 immediate required=1 首帧触发。通过。
+- **B 上传 scope 隔离（r891-B 已修）**：`upload_debounce_camera('upload_A')→'upload:upload_A'`、`upload_B→'upload:upload_B'`（不同、均 upload: 前缀、非 default）；两次无关上传各 1 帧 auto → upload_B streak=1, triggered=False, alerts 0（修前 2/True/1）；**显式同一 camera 的流式帧仍会累计**（第 2 帧 triggered=True，alerts 1）；长 report_id scope 长度 39（≤120 sha1 截断）；空 report_id → default。
+- **C 并发（r891-C / r893 已修）**：8 线程 × 12 轮各自 new AlertDebouncer(同目录).observe(AUTO, 不同 report_id/content_hash) → **各轮 streak 全 8、alerts 行全 1、无错**（修前 12/12 丢更新、streak 全 1、alerts 全 0）。
+- **D 新证据规则**：e1→1；e2 不同 report_id 同 content_hash → duplicate=True 不涨（streak1）；e3 independent=False → 不涨也不 reset；e4 新 hash → 2 触发；e5 non-AUTO 重置 0；e6 重置后同 hash 重新计到 1；e7 新 hash → 2 再次触发（alerts 共 2 行，两个独立 episode）。通过。
+- **E 离线 r834 90 帧重放（现 mainline）**：带 `evidence_reused` 标注 → **0 triggers / 0 alerts**、verify ok（修前 7/6）；去掉标注（上游未设 flag）→ 仍 7 triggers [29,32,35,38,47,65,68] / 6 alerts，route 与 streak 与 r834 存盘一致 90/90 → **默认行为未变，guard 只在 flag=True 生效**；63 个非复用帧 route/streak 与无标注完全相同。
+- **结果**：**28/28 断言过**；总 216.49 ms（无模型/网络调用，不是 FPS）。产物 `flow_fix_verify_r896.py/.json/.md`、`r896_verify_work/`；已刷新 `../FLOW_STATUS.md`（22:20 快照）。**未改 mainline、未 commit、未碰活服务**。
+- **残留观察（待产品确认，非 bug 断言）**：r895 后未传 camera_id 的**单图上传**每次 scope=`upload:<report_id>` 唯一 → streak 最高 1 → 除非 `high_risk_immediate` 且 high_risk，**单图上传不会再产生告警候选**；告警仅来自显式 camera_id 的多帧流/视频（或把多张图传同一 camera_id）。这是修跨样本误报的直接副作用，需产品确认是否符合预期（若想让单图连续上传告警，可让 UI 传固定 camera_id）。
+- **待办/阻塞**：EA-08/09/10（evidence_audit r900）仍未修（alerts.jsonl 未入 hash 链、rollback 不回卷 alerts state、verify GET 非只读）；G4 seed / alert sync/reopen 未挂主线；P0-3 口径未统一。用户 21:57 改向：停止追准确率，转逐行代码审查找 bug/反人性设计/缺功能（15 路 code audit 22:00 起）。
 
 ## 同目录此前轮次（我）与近期他人产物（导航）
-- r859（12:07）`flow_seed_reviewloop_r859.*`：G4 播种 r788 snapshot 进 mainline review_ledger（noseed skipped → seeded closed/pending，verify_evidence ok）。
-- r847（10:08）`flow_alert_reopen_r847.*`：undo → 告警 reopen（pending_ack，重新提醒）；r838 `flow_review_alert_sync_r838.*`：复核→告警正向同步；r827 `flow_alert_lifecycle_r827.*`：tick/提醒/升级/ack/resolve/audit 镜像；r806 `flow_bridge_r806.py` + `flow_audit_r806.md`。
-- 同目录队友：r855 `gui_controls_r855.md`（GUI 在线开关/权重+回滚、G3、EA-04）；r841 `reviewloop_fix_r841.*`（复核自动桥 G1/G2/G3）；r839 `reviewloop_e2e_r839.*`、`flow_fallback_r839.*`；`gui_refresh_r838.*`。
+- r893 `flow_online_debounce_lockfix_r893.*` + `r893_debounce_lockfix.diff`（+18/−1 锁补丁，idea 已被 r895 吸收，diff 已过时不再 apply）；r891 `flow_online_debounce_r891.*`（探针 A/B/C）；r879 `flow_full_chain_r879.*`；r871 `flow_debounce_cacheguard_r871.*`（已被 r895 落入 mainline）；r859 `flow_seed_reviewloop_r859.*`；r847 `flow_alert_reopen_r847.*`；r838 `flow_review_alert_sync_r838.*`；r827 `flow_alert_lifecycle_r827.*`；r806 `flow_bridge_r806.py` + `flow_audit_r806.md`。
+- 主线最新（队友）：`qa/DEBOUNCE_FIX_r895.md`、`qa/OFFLINE_CACHEGUARD_R895.md`、`HANDOFF_r901.md`（21:12，DSH crash 后交接）、`LEAD_SESSION_r902_LOG.md`、`qa/UX_REAUDIT_r894.md`（21:57，P1=6/P2=8）；evidence_audit r900 EA-08/09/10；throughput r836（r878 公式）；bbox r887（GT v2 重评）；data_license r894。

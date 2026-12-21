@@ -1,0 +1,368 @@
+{
+  "audit": "code_audit_r896_video",
+  "auditor": "audit-video",
+  "generated_at": "2026-12-21T22:31:00+08:00",
+  "scope": [
+    "src/stream_ingest_r876.py",
+    "src/video_analyzer_r876.py",
+    "src/report_pdf_r875.py",
+    "src/video_tracking.py"
+  ],
+  "snapshot": {
+    "src/stream_ingest_r876.py": {
+      "bytes": 54143,
+      "lines": 1363,
+      "sha256_12": "A29F8C988CF9"
+    },
+    "src/video_analyzer_r876.py": {
+      "bytes": 28908,
+      "lines": 693,
+      "sha256_12": "DC182E6B3C51"
+    },
+    "src/report_pdf_r875.py": {
+      "bytes": 63185,
+      "lines": 1538,
+      "sha256_12": "04AFA27FA18F"
+    },
+    "src/video_tracking.py": {
+      "bytes": 5166,
+      "lines": 148,
+      "sha256_12": "1EFD976F8DFC"
+    }
+  },
+  "summary": {
+    "independent_new": {
+      "total": 12,
+      "by_priority": {
+        "P1": 1,
+        "P2": 11
+      },
+      "by_type": {
+        "SECURITY": 2,
+        "BUG": 8,
+        "MISSING": 1,
+        "DESIGN": 1
+      }
+    },
+    "r883_still_or_other_audit": {
+      "total": 7,
+      "by_priority": {
+        "P2": 7
+      },
+      "by_type": {
+        "BUG": 6,
+        "SECURITY": 1
+      }
+    },
+    "total_table_rows": 19,
+    "note": "新增 12 = P1 1 + P2 11；r883_still/duplicate_other 7 不重复计入新增。r883 P1-3/P2-9/P2-10/P3-7 已修；fix-s4-01 已修 R896-S4-01，不再计。"
+  },
+  "coverage": {
+    "files_read": {
+      "src/stream_ingest_r876.py": "1-1363 全读（五段）",
+      "src/video_analyzer_r876.py": "1-693 全读（两段）",
+      "src/report_pdf_r875.py": "初版 1-1490 全读；fix 后重读 1400-1538；当前 1538 行",
+      "src/video_tracking.py": "1-148 全读"
+    },
+    "current_lines_total": 3742,
+    "initial_lines_total": 3694,
+    "cross_files_read": [
+      "app/server.py:1490-1570,5260-5790 (r892 video/stream/records/PDF wiring)",
+      "src/llm.py:500-630,820-900",
+      "src/tracking.py:300-410,700-830",
+      "src/events.py:1-80",
+      "scripts/stream_probe_r876.py, scripts/video_analyze_r876.py, scripts/make_report_pdf_r875.py (call sites)",
+      "tests/test_stream_ingest_r876.py, test_video_analyzer_r876.py, test_report_pdf_r875.py, test_video_tracking.py, test_analysis_record_security_r896.py"
+    ],
+    "tests_run": {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_stream_ingest_r876.py tests\\test_video_analyzer_r876.py tests\\test_report_pdf_r875.py tests\\test_video_tracking.py tests\\test_analysis_record_security_r896.py -q",
+      "result": "125 passed, 1 failed (test_analyze_video_meta_has_measured_fps); single rerun 1 passed",
+      "artifacts": [
+        "D:\\XHHinfo\\tmp\\audit_video_r896_pytest.txt",
+        "D:\\XHHinfo\\tmp\\audit_video_r896_retry.txt"
+      ]
+    },
+    "uncovered": [
+      "未重跑全仓测试；仅相关规定测试",
+      "未接真实摄像头/RTSP/Edge 打印/模型 API（不联网、不调模型）",
+      "server.py 除相关路由外未逐行读；其他文件由其他审计覆盖",
+      "PDF 未做逐页人工目检；仅静态/既有测试与切片复现"
+    ],
+    "reproduction": "D:\\XHHinfo\\tmp\\audit_video_probe_r896.py；临时输出 D:\\XHHinfo\\tmp\\audit_video_r896_*"
+  },
+  "findings": [
+    {
+      "id": "VID-01",
+      "priority": "P1",
+      "type": "SECURITY",
+      "status": "new",
+      "title": "监控流 API 接受任意 URL / 本地路径：内网探测（SSRF）+ 任意本地视频抓帧外读",
+      "location": "src/stream_ingest_r876.py:445-462,464-487,535-546; app/server.py:5435-5437,5470-5489,5492-5516",
+      "evidence": "looks_like_file = Path(raw).is_file() or suffix in VIDEO_EXTS; if looks_like_file: return StreamSource(url=raw, protocol='file', ...); server: url = str(body.get('url') or '').strip(); if url: return url; result = si.pull_once(url, timeout=timeout, out_dir=snap_dir, save=True)",
+      "trigger": "可访问本机 API 者向 /api/stream/snapshot|probe|start 传本地任意 .mp4 路径，或 http://127.0.0.1:<port>/ 等内网地址。实测 pull_once(本地 mp4, timeout=5) -> ok=True, saved=True, width=640, path_exists=True；SSRF 走同一 _open_capture/describe_stream 路径。",
+      "impact": "本机可访问者（及 SAFETY_ALLOWED_HOSTS 放开到局域网时的客户端）可让服务端发起内网请求（可达性/元数据/错误分类可做端口扫描），也可把任意本地视频首帧经 /api/stream/snapshots/ 取回；隐私与 SSRF。",
+      "fix": "HTTP 层做协议+主机 allowlist：只允许 rtsp/rtsps/rtmp/rmtps/http/https；解析主机后用 ipaddress 拒绝 loopback/link-local/元数据地址，摄像头私网用 SAFETY_STREAM_ALLOWED_HOSTS/CIDR 显式放行；HTTP 路由禁止 protocol=file（describe_stream 增加 allow_local=False，CLI 才允许）；DNS 结果同样校验。测试：本地路径、127.0.0.1 listener、169.254.169.254 均被拒，白名单主机放行。",
+      "confidence": "确认",
+      "tests": "Flask test_client 分别 POST 本地视频绝对路径与 http://127.0.0.1:<port>/；断言 400 且无 frame_url、无监听命中；合法 allowlist mock capture 仍 200。"
+    },
+    {
+      "id": "VID-02",
+      "priority": "P2",
+      "type": "SECURITY",
+      "status": "new",
+      "title": "只有用户名（无冒号）的 userinfo token 完全不脱敏；to_dict() 还返回原始 username",
+      "location": "src/stream_ingest_r876.py:277-285,376-390,305-318",
+      "evidence": "user, colon, _secret = userinfo.partition(':'); if colon: netloc = f'{user}:{MASK}@{hostport}' else: netloc = f'{user}@{hostport}'；to_dict 返回 'username': self.username",
+      "trigger": "URL 把 token 放 userinfo 但无密码：rtsp://DummyTokenOnlyX@cam.example/live。实测 redact_url/mask_url 原样返回，describe_stream(...).to_dict() 的 username=DummyTokenOnlyX、url 仍带 token。",
+      "impact": "违反模块顶部“用户名密码不打印/不入日志/不出现在 repr、to_dict、JSON”的承诺；凭据会进 probe 响应、日志与 CLI JSON。",
+      "fix": "无冒号也统一把整个 userinfo 换为 ***（至少 ***:***@）；to_dict 不返回 username，只返回 has_username/has_password；补 rtsp://token@host 与 http://token@host 的回归测试。",
+      "confidence": "确认",
+      "tests": "redact_url('rtsp://FAKE_TOKEN@host/live') 不含 FAKE_TOKEN；to_dict/JSON/repr/probe 响应字符串都不含该值。"
+    },
+    {
+      "id": "VID-03",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "grab_frames 先开 capture、后建目录；mkdir 失败时 capture 永不 release",
+      "location": "src/stream_ingest_r876.py:1200-1202,1212-1264",
+      "evidence": "target_dir = Path(out_dir) ...; target_dir.mkdir(parents=True, exist_ok=True) 在 try 之前；finally: capture.release() 只在后面 try/finally 内",
+      "trigger": "流成功打开后 out_dir 指向已存在的普通文件（FileExistsError）、无权限目录或磁盘满；异常从 mkdir 冒出，已打开的 VideoCapture 不进入 finally。CLI/可传 out_dir 的调用真实可触发。",
+      "impact": "每次失败泄漏摄像头连接/FD 与文件句柄；反复重试累积。",
+      "fix": "把 target_dir 创建移到打开 capture 之前，或把打开后的 mkdir 纳入同一 try/finally；用 fake capture 断言 mkdir 失败时 release 仍被调用。",
+      "confidence": "确认（代码路径）",
+      "tests": "monkeypatch cv2.VideoCapture 为假对象；out_dir 传已存在文件；pytest.raises(FileExistsError) 后断言 release_calls>=1。"
+    },
+    {
+      "id": "VID-04",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "grab_frames(prefix=...) 不净化，../ 前缀可把帧写到 out_dir 外（CLI 暴露 --prefix）",
+      "location": "src/stream_ingest_r876.py:1111-1118,1244; scripts/stream_probe_r876.py:276,183",
+      "evidence": "name = f'{prefix}_{sequence:03d}_{timestamp:09.2f}s.jpg'; path = target_dir / name；argparse: p_grab.add_argument('--prefix', default='frame', help='文件名前缀')",
+      "trigger": "grab_frames(本地/真实流, n=1, out_dir=<tmp>/nested, prefix='../escaped')。实测返回 ...\\nested\\..\\escaped_001_000000.00s.jpg，inside_out=False、exists=True；绝对前缀在 Windows Path 拼接下同样越界。HTTP 路由 prefix 目前固定为 pull/s，故当前是 CLI/公共函数层。",
+      "impact": "帧路径穿越，在输出目录外写 .jpg 后缀任意文件；将来若把 prefix 暴露给 API 会变成写入漏洞。",
+      "fix": "prefix 仅允许 [A-Za-z0-9_.-]、禁止 .. 及 / \\ :；或统一取 Path(prefix).name 后校验 resolved.relative_to(target_dir.resolve())；补 ../x 必须报错且不落盘测试。",
+      "confidence": "确认（已复现写越界）",
+      "tests": "tmp 视频 + prefix='../escaped' -> ValueError；断言目标文件不存在于父目录；正常 prefix 仍写 frame_001_...jpg。"
+    },
+    {
+      "id": "VID-05",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "ffprobe 可读但 cv2 抽不到帧时 error 为空，前端只显示「请求失败（HTTP 200）」",
+      "location": "src/stream_ingest_r876.py:1058-1069,1048-1051; app/server.py:5488; ui/index.html:5257-5260",
+      "evidence": "if fallback is not None and fallback.get('ok'): result.update({... 'reachable': True, ... 'backend': 'ffprobe', 'error': ''})；server: result['ok'] = bool(result.get('frame_read'))；ui: api() 在 data.ok===false 抛 data.error || `请求失败（HTTP ${res.status}）`",
+      "trigger": "流能被 ffprobe 读元数据但 OpenCV 无法解码/抽帧（frame_read=false，走 fallback ok 分支）。返回 reachable=True, frame_read=False, error=''；server ok=False；UI 显示「连接失败：请求失败（HTTP 200）」，notes 不显示。",
+      "impact": "用户只看到自相矛盾的 HTTP 200 失败，丢失真实原因（编码/解码问题），测试连接诊断价值失效。",
+      "fix": "frame_read=false 时保留可操作 error（元数据可达但无法抽帧 + 原因）；或 server 返回 ok=true/reachable=true + warning 并让 UI 展示 notes；api() 空 error 时用 data.error_detail/notes；加 fallback ok 的 mock 测试。",
+      "confidence": "确认（代码路径）",
+      "tests": "monkeypatch _open_capture 返回 (None,'x') + _ffprobe_media 返回 ok=True -> probe.error 非空且 unsupported 文案；构造结果 ok=false 断言不出现 HTTP 200 文字。"
+    },
+    {
+      "id": "VID-06",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "video_tracking 在引擎构造 / probe / reset 抛错时泄漏已打开的 VideoCapture",
+      "location": "src/video_tracking.py:76,81-95,96-130",
+      "evidence": "capture = cv2.VideoCapture(str(path)); tracking_engine = engine or TrackingEngine(config=config, config_path=config_path); probe = tracking_engine.probe(); tracking_engine.reset(); try: ... finally: capture.release()",
+      "trigger": "视频可打开但配置非法（如 rules 含未知键 -> TrackingEngine 抛 ValueError），或自定义 engine 的 probe()/reset() 抛错；本轮 fake capture + reset 抛 RuntimeError('reset boom') 实测 captured.release called: 0。",
+      "impact": "相机连接/FD 泄漏，Windows 文件占用；批量循环处理耗尽句柄。stream_ingest 的 r883 P2-9 修复不覆盖此路径。",
+      "fix": "把引擎构造/probe/reset 全部纳入 try/finally（或失败时先 release capture）；finally 内单独捕获二次 reset 异常，确保 release 先执行；加假 capture + 非法 config/reset 抛错测试。",
+      "confidence": "确认（已最小复现）",
+      "tests": "fake cv2.VideoCapture 记录 release；engine.reset 首次抛错，assert raises 且 release_calls>=1；非法 config 同样断言。"
+    },
+    {
+      "id": "VID-07",
+      "priority": "P2",
+      "type": "MISSING",
+      "status": "new",
+      "title": "离线视频分析没有取消 / 停止 / 总超时；线程池必须等全部帧跑完",
+      "location": "src/video_analyzer_r876.py:560-635,613,623,626; app/server.py:5280-5384",
+      "evidence": "with ThreadPoolExecutor(max_workers=workers, thread_name_prefix='video-r876') as pool: ... future = pool.submit(_analyze_one_frame, ...); for future in as_completed(futures): record = future.result()；/api/video/analyze 只有 jobs/<id> 与 frame/<index> 路由，无 /stop",
+      "trigger": "上传 120 帧视频后模型慢/限流/卡住；UI 仅轮询无停止入口；用户关页/切页无法让后台付费调用停止。ThreadPoolExecutor 退出默认 wait=True，排队 future 不会被跳过。",
+      "impact": "付费模型调用继续、thread pool 被占、输入流程长期不能复用；重复提交叠加。对照监控流已有 stop，离线视频缺同等能力。",
+      "fix": "analyze_video 增加 cancel_event/deadline，提交前与调用前检查，完成后取消 pending futures；新增 /api/video/jobs/<id>/stop 并在 _runner 检查；退出时不无限等待。",
+      "confidence": "确认",
+      "tests": "slow fake LLM + 处理 2 帧后 set cancel_event：断言后续调用数不再增加且 status 为 cancelled；Flask 调 stop 后 job 状态。"
+    },
+    {
+      "id": "VID-08",
+      "priority": "P2",
+      "type": "DESIGN",
+      "status": "new",
+      "title": "PDF 默认只列 8 条发现、6 条建议，截断无任何提示",
+      "location": "src/report_pdf_r875.py:788-789,811-818,921-970",
+      "evidence": "max_findings: Optional[int] = 8 ...; findings, rejected = _select_findings(result, max_findings); advice = _advice_items(... )[: max(1, max_advice)]; 表格/建议节无“仅列前 N 条”说明",
+      "trigger": "一次分析有 10 条有效 finding 或 >6 类风险建议。首页卡片仍显示 summary 的“有效 10 / 共 10 条”，但清单只有 8 行、建议 6 条；只有 rejected 有 note，截断无说明。",
+      "impact": "PDF 是交付物，读者会认为清单完整；第 9–10 条风险与被省略建议被静默隐藏。",
+      "fix": "默认全列（分页自然展开），或保留默认并在表后写明“仅列前 8 条（按级别/置信度排序），另有 N 条未列出”并返回 hidden_count；建议同样标注。",
+      "confidence": "确认",
+      "tests": "构造 10 条 finding、7 类 risk_type：断言行数=10 或文案含“另有 2 条”；断言卡片 total 与列出数量的差量显式一致。"
+    },
+    {
+      "id": "VID-09",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "analyze_video(fps=0) 在参数校验前先 1.0 / fps -> ZeroDivisionError",
+      "location": "src/video_analyzer_r876.py:588-590,136-142; scripts/video_analyze_r876.py:49",
+      "evidence": "workers = max(1, int(workers)); step = 1.0 / float(fps) 在 sample_frames 的 if fps <= 0: raise ValueError 之前；CLI parser.add_argument('--fps', type=float, ...) 无范围校验",
+      "trigger": "CLI --fps 0 或直接调用 analyze_video(..., fps=0)。实测抛 ZeroDivisionError: float division by zero；CLI 打“分析失败：ZeroDivisionError: float division by zero”，不是已有中文 fps 必须>0 提示；负值/NaN 校验也不一致。",
+      "impact": "边角参数报错信息差、校验顺序错误；server clamp 1–5 但公共函数/CLI 不设防。",
+      "fix": "在 analyze_video 顶部与 sample_frames 共用 validate_fps(fps>0 and finite)，并在算 step 前调用；统一 max_frames 整数/上限校验。",
+      "confidence": "确认（已复现）",
+      "tests": "pytest.raises(ValueError, match='fps') for fps=0,-1,nan；CLI 返回非 0 且中文提示。"
+    },
+    {
+      "id": "VID-10",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "容器 native_fps=0 时把帧序号当秒：逐帧取 120 帧却标成 0–119 秒",
+      "location": "src/video_analyzer_r876.py:199-206,170-171",
+      "evidence": "ts = idx / native_fps if native_fps > 0 else float(idx); if native_fps <= 0 and idx > MAX_DECODE_FRAMES: break；duration=0/native_frames=0 时 seek_mode=False",
+      "trigger": ".ts/.mkv/流式容器 CAP_PROP_FPS 返回 0、probe duration_s=0，进入顺序解码；idx 每帧 +1 被当成秒，每帧都满足 1FPS 采样。本轮 stub native_fps=0, duration_s=0、5 帧 30fps 输入实测 timestamps [0.0,1.0,2.0,3.0,4.0]。",
+      "impact": "时间线/事件起止/covered_s 全部虚假，0.17 秒素材被标成 4 秒并采 5 帧；1FPS 覆盖声明误导。",
+      "fix": "native_fps<=0 时不要用帧号当秒：优先 CAP_PROP_POS_MSEC 或墙钟；无法判断时输出 time_unknown 并不得声称 1FPS；先用 ffprobe 读 avg_frame_rate。",
+      "confidence": "确认（stub 复现；需真实容器触发）",
+      "tests": "stub native_fps=0 的 5 帧输入，断言不输出 [0,1,2,3,4] 秒；POS_MSEC 可用时按真实时间采样。"
+    },
+    {
+      "id": "VID-11",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "measured_fps 用未取整 wall 算、wall_s 只留 3 位；快 mock 下两字段对不上且测试偶发失败",
+      "location": "src/video_analyzer_r876.py:638,660-665; tests/test_video_analyzer_r876.py:197",
+      "evidence": "wall_s = analyzed_at - started; 'wall_s': round(wall_s, 3); 'measured_fps': round(frame_count / wall_s, 3) if wall_s > 0 else 0.0",
+      "trigger": "4 帧 mock 约 12ms 完成；wall_s 取整 0.012 -> implied 333.333，但 measured_fps 用 raw ~0.012276 得 325.826，差 2.3%，超过测试 2% 容差。pytest 实跑一次 FAILED: assert 325.826 == 333.333... ± 6.66667；单独重跑 1 passed（flaky）。",
+      "impact": "同一报告两个元数据字段互相矛盾；CI 偶发红灯；演示 UI 反算不一致。不是准确率问题。",
+      "fix": "统一口径：measured_fps 用 rounded wall_s 计算，或保存 wall_s_raw（毫秒/6 位）并用它校验；至少提高 wall_s 精度。测试用 monkeypatch time.perf_counter 固定 wall。",
+      "confidence": "确认（pytest 实跑一次失败、重跑通过）",
+      "tests": "test_analyze_video_meta_has_measured_fps 在快机多次跑不红；assert measured_fps == round(frames / wall_s,3)（或由 wall_s_raw 反算）。"
+    },
+    {
+      "id": "VID-12",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "new",
+      "title": "grab_frames(max_seconds=...) 不是硬上限：read() 可阻塞到 read_timeout，期间不检查 deadline",
+      "location": "src/stream_ingest_r876.py:1136,1146-1148,1205-1221,1260-1264",
+      "evidence": "while len(frames) < n: if time.perf_counter() - started > max_seconds: break ... ok, frame = capture.read()；打开时 read_timeout=max(2.0, timeout)；read() 无 deadline/cancel 包装",
+      "trigger": "grab_frames(url, n=1, fps=1.0, max_seconds=1.0, timeout=10.0)：流打开后第一帧 read() 卡住最多 10s，期间不再检查 max_seconds。pull_once(timeout=8) 同时传 max_seconds=8，open 可能已用 8s 再 read 8s；监控 start 默认 max_seconds=36 也受阻塞 read 影响。与 R896-S4-11 是同一类根因、不同层。",
+      "impact": "调用方把 max_seconds 当硬上界来停止/释放会失败，任务比承诺多挂数秒到十几秒，UI 进度停住。",
+      "fix": "以剩余时间动态限制 read（每次 read 用 _with_deadline + cancel + release，或有支持时设 CAP_PROP_READ_TIMEOUT_MSEC 为剩余预算）；给 grab_frames 加 cancel_event；至少文档不得称硬上限。",
+      "confidence": "确认（代码路径；未跑阻塞计时）",
+      "tests": "fake capture.read sleep 3s、max_seconds=0.2 -> 总耗时应 <1s 且按超时返回/抛错；断言 read 被取消且 release 被调。"
+    },
+    {
+      "id": "VID-13",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "r883_still",
+      "title": "时间线只按列表相邻判断连续；丢帧/时间跳变仍合并成持续风险（r883 P2-13 仍存在）",
+      "location": "src/video_analyzer_r876.py:477-519; src/stream_ingest_r876.py:1257-1258,223-224,184-186",
+      "evidence": "for risk_type in list(open_events): if failed or risk_type not in types: ...；不比较 t 与 event.last_t + step；sample_frames imwrite 失败 continue、seek 读失败 break，丢帧不进 frames",
+      "trigger": "丢帧后 frames 只有 t=1 与 t=3 同 risk -> 一个 start_t=1,end_t=3,count=2,covered_s=3.0 事件；把没看到的那一秒算作风险持续。",
+      "impact": "时间线持续时长虚假，1 个事件而非 2 个。",
+      "fix": "合并前检查 abs(t-(event['last_t']+step)) > 0.25*step 即关闭旧事件；sample_frames/grab_frames 记录 dropped；t=1,3 单测。",
+      "confidence": "确认",
+      "duplicate_ref": "R896-S4-13",
+      "tests": "build_timeline([{index:1,t:1,risk:[x]},{index:3,t:3,risk:[x]}],step=1) -> 2 events。"
+    },
+    {
+      "id": "VID-14",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "r883_still",
+      "title": "PDF「待人工复核」仍用 needs_review，未用 pending_review（r883 P2-7 仍存在）",
+      "location": "src/report_pdf_r875.py:631-643,883,1344,1352-1353",
+      "evidence": "<div class='v ...'>{counts['needs_review']} ...</div>；'needs_human_review': counts['needs_review']；pending_review 已算但未用于展示",
+      "trigger": "2 条 status=uncertain 但只有 1 条 needs_human_review=1；真实报告实测 needs=1, pending=3。PDF 卡片显示 1，队列/工作台显示 3。",
+      "impact": "同一份报告两个待复核数字，漏数、与工作台/反馈队列不一致。",
+      "fix": "卡片与摘要改用 pending_review 并标明“待复核（队列）”；或把 needs_review 改名“需优先人工复核”。做一个 2 uncertain/1 flag 对照测试。",
+      "confidence": "确认",
+      "duplicate_ref": "R896-S4-12",
+      "tests": "summary.pending_review == PDF 卡片数字；needs_human_review 只作“优先复核”展示。"
+    },
+    {
+      "id": "VID-15",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "r883_still",
+      "title": "_box_to_percent 仍以 max<=1.5 猜归一化；小图/退化像素框被画成全图（r883 P3-4 仍存在）",
+      "location": "src/report_pdf_r875.py:519-527",
+      "evidence": "if max(abs(v) for v in box) <= 1.5: left, top, right, bottom = x1, y1, x2, y2（不检查来源/尺寸）",
+      "trigger": "finding bbox [0,0,1,1] 配图 896x896：被当作归一化 0–1 -> 全图 100% 框；小图/退化像素框同样。",
+      "impact": "PDF/HTML 框位置完全错误，误导证据图；边角框。",
+      "fix": "仅 bbox_norm_xyxy/显式 coord_space 才当归一化；普通 bbox 只按像素并校验 <=size；至少 all(0<=v<=1) 且 size 未知/非大图才猜；补 [0,0,1,1],size=(896,896) -> 0.11% 测试。",
+      "confidence": "确认",
+      "duplicate_ref": "R896-S4-14",
+      "tests": "_box_to_percent([0,0,1,1],(896,896)) 的 width≈0.111% 而非 100%。"
+    },
+    {
+      "id": "VID-16",
+      "priority": "P2",
+      "type": "SECURITY",
+      "status": "r883_still",
+      "title": "resolve_report_image 仍接受报告里任意绝对路径图片并嵌入（r883 P3-5 仍存在）",
+      "location": "src/report_pdf_r875.py:390-425,440-489",
+      "evidence": "if path.is_absolute(): candidates.append(path)；之后只检查 is_file() 与 suffix in IMAGE_SUFFIXES；image_data_uri/_raw_data_uri 读 bytes 并 base64",
+      "trigger": "报告 JSON 被改/伪造 input_path='C:/Users/x/Pictures/secret.png'；/api/report/<id>/pdf（r892 已接线）或 CLI 生成时把任意本地图片嵌入 PDF 返回。仍需能改报告 JSON。",
+      "impact": "能改报告的人可让 PDF 读本机任意图片并将其内容带出；旧审计时未接线，现在 HTTP 可达。",
+      "fix": "只允许 reports/uploads 与报告 frames/ 目录内路径（resolved.relative_to）；CLI 显式 --allow-any-path 才放开；拒绝其它绝对路径。",
+      "confidence": "确认",
+      "duplicate_ref": "R896-S4-15",
+      "tests": "tmp 外图片路径生成 HTML/PDF 被拒且不含该图字节；uploads 内图正常。"
+    },
+    {
+      "id": "VID-17",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "r883_still",
+      "title": "generate_pdf 仍先 unlink 旧 PDF 再打印；盖章临时名仍固定（r883 P3-6 仍存在）",
+      "location": "src/report_pdf_r875.py:1166-1171,1123-1127,1093-1135; app/server.py:5755-5788",
+      "evidence": "if pdf_path.exists(): try: pdf_path.unlink() 在 Edge 启动前；tmp = pdf_path.with_name(pdf_path.stem + '.stamped.pdf'); doc.save(tmp); os.replace(tmp,pdf_path)；无按 rid 锁",
+      "trigger": "重渲染时 Edge 缺失/超时/打印失败 -> 旧可用 PDF 已被删；两线程同路径 -> 同时 unlink/写同 out_pdf 与 .stamped.pdf 可损坏/500。半成品被缓存 send 的枝节见 R896-S4-10。",
+      "impact": "原本可用旧 PDF 丢失，并发出坏文件或 500。",
+      "fix": "输出到同目录唯一 .tmp-<uuid>.pdf，校验通过后 os.replace；失败保留旧文件；盖章临时名加 uuid；同 rid 加锁；测试旧 PDF + 启动失败仍存在、两线程均有效。",
+      "confidence": "确认",
+      "duplicate_ref": "R896-S4-16 / S4-10",
+      "tests": "旧 PDF + monkeypatch find_edge None -> 旧文件未被删；两线程 get 同 rid -> 都能打开有效 PDF。"
+    },
+    {
+      "id": "VID-18",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "r883_still",
+      "title": "帧目录默认按 stem / 秒级时间戳共用并 cleanup，同名/并发互删互覆盖（r883 P3-13 仍存在）",
+      "location": "src/video_analyzer_r876.py:153-160,222; src/stream_ingest_r876.py:1095-1098,1201,1244,1300-1301",
+      "evidence": "out = ... DEFAULT_FRAMES_ROOT / path.stem; for stale in out.glob('f?????_t*.jpg'): stale.unlink(); stream: stamp=time.strftime('%Y%m%d_%H%M%S')；name = prefix_sequence_timestamp.jpg",
+      "trigger": "CLI 默认目录分析 a.mp4 后/同时分析 a.mov（同 stem）-> 后者 cleanup 删前者帧；两 grab_frames 同秒启动 -> 同目录同 prefix 序号覆盖。server 的 video/stream 已传唯一 job_dir，故当前主要影响 CLI 默认与 pull 默认；快照同名另见 R896-S4-05。",
+      "impact": "报告 frame_path 失效/串帧/数据丢失；并发任务结果互相污染。",
+      "fix": "默认目录加内容 hash/job id/uuid；cleanup 仅清本轮自己的目录/前缀；grab_frames 默认 tempfile.mkdtemp；不得 unlink 非自己的文件。",
+      "confidence": "确认",
+      "duplicate_ref": "r883 P3-13; 快照同名见 R896-S4-05",
+      "tests": "同 stem 两个文件并发 analyze -> out_dir 不同且两边 frame_path 仍存在；cleanup 不删别人文件的单测。"
+    },
+    {
+      "id": "VID-19",
+      "priority": "P2",
+      "type": "BUG",
+      "status": "duplicate_other",
+      "title": "probe/pull_once 的「不抛异常」契约被畸形 URL / 非正超时打破；snapshot 最终 500",
+      "location": "src/stream_ingest_r876.py:929-930,1282-1283,1298-1303; app/server.py:5496-5506",
+      "evidence": "timeout = _positive_float(...); source = describe_stream(url) 在 try 外；try 只 catch StreamIngestError；server api_stream_snapshot 裸调 si.pull_once(url, ...)",
+      "trigger": "实测 pull_once('http://', timeout=.5)、'rtsp://'、'not a url' 均抛 ValueError；probe 同样。POST /api/stream/snapshot {'url':'http://'} 或端口 abc -> 500 通用错误，而同 URL probe 200 中文错误。",
+      "impact": "API 对无效 URL 返回 500 而非可读 400；文档承诺不抛异常失效；CLI 处理不一致。",
+      "fix": "把 describe_stream/timeout 校验移进 try，返回 structured ok=false+error；server snapshot 捕获 ValueError -> 400；补三组畸形 URL 返回结构化的测试。",
+      "confidence": "确认",
+      "duplicate_ref": "R896-S4-06",
+      "tests": "pull_once/probe 对 'http://','rtsp://','not a url',timeout=0 都不抛且 ok=False/error 非空；Flask POST 返回 400 而非 500。"
+    }
+  ]
+}

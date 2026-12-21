@@ -1,0 +1,23 @@
+﻿W3-LAB-01 / W3-LAB-02 P0 fix - raw pytest output
+Workdir: D:\XHHinfo\projects\lab-safety-agent-v0.1
+Python: .venv\Scripts\python.exe
+Prefixed failing run (new tests only): 11 failed, 8 passed in 0.40s
+
+=== 1) Targeted: new regression + existing test_lab_items ===
+Command: .\.venv\Scripts\python.exe -m pytest tests\test_fix_w3_lab_p0_r896.py tests\test_lab_items.py -q
+
+..........................................                               [100%]
+42 passed in 2.40s
+
+
+=== 2) Related regression group ===
+Command: .\.venv\Scripts\python.exe -m pytest tests\test_fix_w3_lab_p0_r896.py tests\test_lab_items.py tests\test_lab_items_bbox_fail_closed.py tests\test_chemeq25_risk_consumption.py tests\test_speed_pipeline.py tests\test_crop_ocr_reentry.py tests\test_risk_rules.py tests\test_risk_rules_integration.py -q
+
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+..............................................                           [100%]
+334 passed in 4.55s
+
+Exit codes: targeted=0 related=0

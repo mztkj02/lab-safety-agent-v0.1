@@ -1,0 +1,413 @@
+{
+  "schema": "model-benchmark-r878-v1",
+  "model": "glm-4v-flash",
+  "workers_used": 4,
+  "n_images": 8,
+  "bench": {
+    "source": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\benchmark56\\benchmark.json",
+    "n_requested": 8,
+    "n_loaded": 8,
+    "n_total_available": 56,
+    "is_subset": true,
+    "subset_note": "只用了前 8 张（56 张的子集）；k 越大越准，小样本的 AP50 与延迟统计会波动，推荐用 56 张全测拿稳定的并发建议"
+  },
+  "accuracy": {
+    "ap50": 0.0,
+    "tp": 0,
+    "gt": 60,
+    "preds": 9,
+    "recall": 0.0,
+    "precision": 0.0,
+    "parse_ok": 7,
+    "parse_rate": 0.875,
+    "failed_requests": 0,
+    "n_images": 8,
+    "avg_preds_per_image": 1.12,
+    "detected_scales": {
+      "pixel": 5,
+      "unknown": 1,
+      "norm_0_1000": 2
+    },
+    "prompt": "r865 PROTOCOL §1 container-only tight（逐字）",
+    "note": "GT 是 AI 预标（r786），非人工确认；诊断用，不是验收"
+  },
+  "latency": {
+    "n": 8,
+    "mean_s": 2.93,
+    "p50_s": 2.175,
+    "p95_s": 6.144,
+    "max_s": 7.331,
+    "min_s": 1.391,
+    "total_s": 23.44,
+    "all_requests": {
+      "n": 8,
+      "mean_s": 2.93,
+      "p50_s": 2.175,
+      "p95_s": 6.144,
+      "max_s": 7.331,
+      "min_s": 1.391,
+      "total_s": 23.44
+    },
+    "unit": "秒/次（单图单请求）"
+  },
+  "tokens": {
+    "prompt_tokens": 4789,
+    "completion_tokens": 717,
+    "total_tokens": 5506,
+    "n_with_usage": 8,
+    "n_images": 8,
+    "per_image_tokens": 688.2,
+    "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准"
+  },
+  "wall_s": 7.39,
+  "wall_human": "7 秒",
+  "concurrency": {
+    "avg_latency_s": 2.93,
+    "p50_latency_s": 2.175,
+    "p95_latency_s": 6.144,
+    "target_fps": 1.0,
+    "safety": 1.5,
+    "required_workers": 5,
+    "required_workers_uncapped": 5,
+    "recommended_workers": 6,
+    "min_workers_for_1fps": 3,
+    "expected_fps_at_workers": 2.047782,
+    "capped_by_max_workers": false,
+    "note": "平均 2.93s/次 × 1.0FPS × 安全系数 1.5 ≈ 需 4.4 个并发 → 取整到 6"
+  },
+  "recommended_workers": 6,
+  "min_workers_for_1fps": 3,
+  "per_frame_seconds": {
+    "mean": 0.733,
+    "p50": 0.544,
+    "p95": 1.536
+  },
+  "processing_fps_at_workers": 1.365,
+  "alert_lag_seconds": {
+    "workers": 4,
+    "method": "erlang_c_mmN（1FPS 到达，排队等待用 Erlang-C 近似）",
+    "saturated": true,
+    "target_fps": 1.0,
+    "p50_s": 2.437,
+    "p50_saturated": false,
+    "p50_queue_wait_s": 0.262,
+    "p95_s": null,
+    "p95_saturated": true,
+    "note": "当前 workers 不够：按中位/最差延迟算都会持续排队，lag 收敛不了；请加大 workers 或降帧率"
+  },
+  "cost_estimate": {
+    "tokens": {
+      "n_images": 8,
+      "in_per_image": 598,
+      "out_per_image_range": [
+        1,
+        189
+      ],
+      "in_total": 4784,
+      "out_total_range": [
+        8,
+        1512
+      ],
+      "total_range": [
+        4792,
+        6296
+      ],
+      "note": "token 估算按 prompt+图 ≈1000 in、JSON 输出 ≈500–1000 out/张；实际以 provider 账单为准"
+    },
+    "cost": {
+      "price_known": true,
+      "currency": "USD",
+      "usd_low": 0.0,
+      "usd_high": 0.0,
+      "usd_mid": 0.0,
+      "usd_per_image_range": [
+        0.0,
+        0.0
+      ],
+      "basis": "in $0.0/Mtok, out $0.0/Mtok（免费模型，钞票成本 0，只占配额）",
+      "note": "智谱免费模型，钞票成本 0；仍占 token 配额",
+      "disclaimer": "估算仅供参考，最终以 provider 实际账单为准；测前请先告知用户会消耗 token/费用"
+    },
+    "time": {
+      "workers": 4,
+      "avg_latency_s_range": [
+        2.93,
+        2.93
+      ],
+      "latency_basis": "实测单次延迟",
+      "wall_seconds_range": [
+        6,
+        6
+      ],
+      "wall_human_range": [
+        "6 秒",
+        "6 秒"
+      ],
+      "worst_case_seconds": 9,
+      "worst_case_human": "9 秒",
+      "worst_case_note": "最坏情况 = 全部按 2.93s/张 × 安全系数 1.5（超时/重试未计）",
+      "sequential_seconds": 24
+    },
+    "target_fps": 1.0,
+    "model": "glm-4v-flash",
+    "note": "测前告知价：token 是硬成本，钱以账单为准，耗时按 workers 摊"
+  },
+  "human_summary": "当前 workers=4：平均每次识别 2.93 秒，摊到每帧约 0.733 秒 ≈ 1.365 FPS；你看到的预警约 2.437 秒前的画面；最差情况（p95）当前并发扛不住，会排队",
+  "limits": [
+    "GT 是 AI 预标（merged_boxes_r786），非人工确认，也不是验收标准。",
+    "AP50 与 workers 无关；workers 只影响吞吐/排队，测得越接近真实并发越准。",
+    "推荐并发只是建议，用户可自行改（1–16）；改小会排队、改大可能被 provider 限流。",
+    "延迟含网络与 provider 排队；同一模型不同时段会波动。",
+    "token/钱以 provider 实际账单为准。"
+  ],
+  "items": [
+    {
+      "sample_id": "risk_044",
+      "latency_s": 1.938,
+      "wall_s": 1.994,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 56,
+        "prompt_tokens": 710,
+        "total_tokens": 766
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            237.0,
+            316.0,
+            410.0,
+            515.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_052",
+      "latency_s": 2.786,
+      "wall_s": 2.842,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 52,
+        "prompt_tokens": 710,
+        "total_tokens": 762
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            100.0,
+            150.0,
+            300.0,
+            450.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_057",
+      "latency_s": 7.331,
+      "wall_s": 7.386,
+      "error": null,
+      "n_pred": 0,
+      "scale": "unknown",
+      "parse_ok": false,
+      "parse_error": "no_boxes_field",
+      "usage": {
+        "completion_tokens": 259,
+        "prompt_tokens": 512,
+        "total_tokens": 771
+      },
+      "boxes": []
+    },
+    {
+      "sample_id": "risk_068",
+      "latency_s": 3.94,
+      "wall_s": 3.995,
+      "error": null,
+      "n_pred": 1,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 55,
+        "prompt_tokens": 512,
+        "total_tokens": 567
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            1.5,
+            176.25,
+            118.5,
+            255.0
+          ],
+          "confidence": 0.9,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_074",
+      "latency_s": 2.411,
+      "wall_s": 2.411,
+      "error": null,
+      "n_pred": 2,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 92,
+        "prompt_tokens": 494,
+        "total_tokens": 586
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            440.0,
+            200.0,
+            480.0,
+            300.0
+          ],
+          "confidence": 0.9,
+          "type": "烧杯"
+        },
+        {
+          "xyxy": [
+            100.0,
+            150.0,
+            250.0,
+            335.0
+          ],
+          "confidence": 0.8,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_066",
+      "latency_s": 1.391,
+      "wall_s": 1.391,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 53,
+        "prompt_tokens": 764,
+        "total_tokens": 817
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            10.0,
+            10.0,
+            290.0,
+            490.0
+          ],
+          "confidence": 1.0,
+          "type": "试剂瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "risk_104",
+      "latency_s": 1.903,
+      "wall_s": 1.903,
+      "error": null,
+      "n_pred": 2,
+      "scale": "norm_0_1000",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 99,
+        "prompt_tokens": 377,
+        "total_tokens": 476
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            132.0,
+            76.5,
+            144.0,
+            96.9
+          ],
+          "confidence": 0.9,
+          "type": "锥形瓶"
+        },
+        {
+          "xyxy": [
+            150.0,
+            81.6,
+            168.0,
+            102.0
+          ],
+          "confidence": 0.8,
+          "type": "锥形瓶"
+        }
+      ]
+    },
+    {
+      "sample_id": "commons_072",
+      "latency_s": 1.74,
+      "wall_s": 1.74,
+      "error": null,
+      "n_pred": 1,
+      "scale": "pixel",
+      "parse_ok": true,
+      "parse_error": null,
+      "usage": {
+        "completion_tokens": 51,
+        "prompt_tokens": 710,
+        "total_tokens": 761
+      },
+      "boxes": [
+        {
+          "xyxy": [
+            100.0,
+            150.0,
+            250.0,
+            450.0
+          ],
+          "confidence": 0.9,
+          "type": "试管"
+        }
+      ]
+    }
+  ],
+  "cli": {
+    "args": {
+      "model": "glm-4v-flash",
+      "base_url": null,
+      "api_key_env": "SAFETY_LLM_API_KEY",
+      "image_format": null,
+      "n": 8,
+      "all": false,
+      "workers": 4,
+      "target_fps": 1.0,
+      "safety": 1.5,
+      "pilot": false,
+      "yes": true,
+      "max_cost_usd": null,
+      "price_in": null,
+      "price_out": null,
+      "json": "tmp\\bench_r878_bench56_verify.json",
+      "keep_items": false,
+      "no_items": false,
+      "dry_run": false
+    },
+    "elapsed_s": 7.4
+  }
+}

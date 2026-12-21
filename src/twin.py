@@ -1023,14 +1023,23 @@ def _suggest_barrier(scene: Scene) -> Dict[str, Any]:
     为什么是中点：人员从 3 m 外走过来，栏杆放在一半路程处时，人会在离危险源
     约 1.5 m 的地方被挡住，正好落在视距（1.8 m）以内、危险距离以外 ——
     既能显示「栏杆起作用」，又不会因为放得太远而看不出效果。
+
+    每条路径先按人员自己的目标点配对危险源（取离目标最近的；同一目标有多个
+    危险源时取半径最大的），再在这些配对里选最危险的一条。不能先取全局半径
+    最大的危险源，再把某个人的位置和它拼成中点——那可能不在任何人的路径上。
     """
     best = None
     best_danger = -1.0
     for p in scene.persons:
-        for h in scene.hazards:
-            if h.danger_radius > best_danger:
-                best_danger = h.danger_radius
-                best = (p, h)
+        if not scene.hazards:
+            break
+        h = min(
+            scene.hazards,
+            key=lambda hz: (math.hypot(hz.x - p.dest_x, hz.y - p.dest_y), -hz.danger_radius),
+        )
+        if h.danger_radius > best_danger:
+            best_danger = h.danger_radius
+            best = (p, h)
     if best is None:
         return dict(INTERVENTIONS[2])
     p, h = best
@@ -1068,7 +1077,9 @@ def _rows_from_results(results: Dict[str, SimResult]) -> List[Dict[str, Any]]:
     rows = []
     for name, res in results.items():
         delay = None
-        avoided = base.triggered and not res.triggered
+        # 「窗口内没触发」不等于「避免了触发」。这里先只如实记录窗口内结果；
+        # counterfactual() 会对未触发的干预延长推演，确认是延迟还是真的不会触发。
+        avoided = False
         if base.triggered and res.triggered and res.triggered_at_s is not None \
                 and base.triggered_at_s is not None:
             delay = round(res.triggered_at_s - base.triggered_at_s, 2)
@@ -1077,8 +1088,8 @@ def _rows_from_results(results: Dict[str, SimResult]) -> List[Dict[str, Any]]:
             verdict = "基准（未施加干预）"
         elif not base.triggered:
             verdict = "不干预本身就没触发，对照无意义"
-        elif avoided:
-            verdict = "避免了触发"
+        elif not res.triggered:
+            verdict = "在 %.1f s 推演窗口内未触发（是否避免待确认）" % res.duration_s
         elif delay is not None and delay > 0:
             verdict = "推迟 %.2f s 触发" % delay
         elif delay is not None and delay == 0:
@@ -1092,6 +1103,8 @@ def _rows_from_results(results: Dict[str, SimResult]) -> List[Dict[str, Any]]:
             "triggered_at_s": res.triggered_at_s,
             "delay_s": delay,
             "avoided": bool(avoided),
+            "delayed_trigger_at_s": None,
+            "avoidance_horizon_s": round(res.duration_s, 6),
             "min_distance_m": round(res.min_distance, 3),
             "min_distance_at_s": round(res.min_distance_at_s, 3),
             "verdict": verdict,
@@ -1099,15 +1112,61 @@ def _rows_from_results(results: Dict[str, SimResult]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _avoidance_horizon(scene: Scene, duration_s: float, dt: float,
+                       intervention: Optional[Dict[str, Any]]) -> float:
+    """延长到足够覆盖每种干预下人员走完/停下的时间，用于确认「未触发」。"""
+    applied = _normalize_intervention(intervention)
+    horizon = duration_s
+    for person in scene.persons:
+        state = _init_state(person, applied)
+        distance = math.hypot(
+            state["dest"][0] - state["pos"][0],
+            state["dest"][1] - state["pos"][1],
+        )
+        speed = float(state["speed"])
+        if speed <= 0.0:
+            continue
+        enough = distance / speed + REACTION_TIME + speed / BRAKE_DECEL + 2.0 * dt
+        horizon = max(horizon, enough)
+    # 向上取整到 dt 的整数倍，保证 simulate 的 round(...) 不会截短这一步数。
+    steps = max(1, int(math.ceil(horizon / dt - 1e-9)))
+    return max(duration_s, steps * dt)
+
+
+def _confirm_avoidance(scene: Scene, rows: List[Dict[str, Any]], base: Dict[str, Any],
+                       duration_s: float, dt: float) -> None:
+    """对窗口内未触发的行延长推演，只有延长后仍未触发才标 avoided。"""
+    if not base["triggered"]:
+        return
+    for row in rows:
+        if row["triggered"]:
+            continue
+        horizon = _avoidance_horizon(scene, duration_s, dt, row["intervention"])
+        row["avoidance_horizon_s"] = round(horizon, 6)
+        extended = simulate(scene, duration_s=horizon, dt=dt, intervention=row["intervention"])
+        if extended.triggered and extended.triggered_at_s is not None:
+            row["avoided"] = False
+            row["delayed_trigger_at_s"] = extended.triggered_at_s
+            row["delay_s"] = round(extended.triggered_at_s - base["triggered_at_s"], 2)
+            row["verdict"] = (
+                "在 %.1f s 推演窗口内未触发；延长推演后在 %.2f s 触发（推迟 %.2f s）"
+                % (duration_s, extended.triggered_at_s, row["delay_s"])
+            )
+        else:
+            row["avoided"] = True
+            row["verdict"] = "避免了触发（延长推演至 %.1f s 确认）" % horizon
+
+
 def counterfactual(scene: Scene, duration_s: float = 8.0, dt: float = 0.1) -> Dict[str, Any]:
     """跑「不干预」与三种干预，返回可 JSON 序列化的对照表。
 
     对照表每行给出：是否触发、触发时刻、相对不干预推迟了多少秒、最小距离、
-    以及一句结论（避免触发 / 推迟 N 秒 / 没能推迟）。
+    以及一句结论（确认避免 / 推迟 N 秒 / 窗口内未触发）。
     """
     results = simulate_all(scene, duration_s, dt)
     rows = _rows_from_results(results)
     base = rows[0]
+    _confirm_avoidance(scene, rows, base, duration_s, dt)
     parts = []
     if base["triggered"]:
         parts.append("不干预在 %.1f s 触发（距危险源最近 %.2f m）"

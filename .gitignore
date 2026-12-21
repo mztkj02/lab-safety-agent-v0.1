@@ -100,6 +100,8 @@ vision/__pycache__/
 
 # ---- 运行日志 ----
 reports/_*.log
+# r875: start_gui.ps1 -Log 写在这里（reports/logs/gui_<date>.log + .err），不入库
+reports/logs/
 
 # ---- 大体积权重 / 临时目录 / 备份（r861 补）----
 # 只忽略运行产物，不影响 tests/、src/、scripts/ 与 configs/*.example.json。
@@ -111,3 +113,9 @@ reports/fusion/resident_optimizer/openvocab/weights/
 /tmp*/
 # 配置/数据备份（如 configs/fusion_sources.json.bak）
 *.bak*
+
+# ---- r888: 多模型档案（含明文 API Key）绝不入库 ----
+# configs/llm_profiles.json 保存多个 API Key（用户要求 key 写进该文件）。
+# 同时忽略原子写临时文件与 .bak 备份（llm_profiles.json.<rand>.tmp / llm_profiles.json.bak）。
+configs/llm_profiles.json
+configs/llm_profiles.json.*

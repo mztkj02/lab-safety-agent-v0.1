@@ -206,10 +206,27 @@ class MainpathOrchestrator:
         key = f"{camera}::{track}"
         state = self._tracks.setdefault(key, {"last_ts": None, "streak": 0, "alert_active": False})
         previous = {"streak": state["streak"], "alert_active": state["alert_active"]}
-        if route == AUTO and ts is not None:
-            state["streak"] += 1
+        current_auto_types = sorted({c["risk_type"] for c in candidates if c["decision"] == AUTO})
+        prev_types = {str(x) for x in (state.get("streak_risk_types") or []) if str(x).strip()}
+        current_types = set(current_auto_types)
+        evidence_reused = bool(frame.get("evidence_reused"))  # r871 cacheguard: inherited VLM verdict
+        if evidence_reused and route == AUTO:
+            pass  # reused evidence neither extends nor resets the streak
+        elif route == AUTO and ts is not None:
+            # r896 PIPE-05：streak 与本轮风险类型并集绑定；两个互不相交的风险类型
+            # 各自的一次 auto 不能拼成连续 2 帧（空类型按旧调用的通配处理）。
+            if (state["streak"] > 0 and current_types and prev_types
+                    and current_types.isdisjoint(prev_types)):
+                state["streak"] = 1
+                state["streak_risk_types"] = sorted(current_types)
+            else:
+                state["streak"] += 1
+                state["streak_risk_types"] = (
+                    sorted(prev_types | current_types) if state["streak"] > 1 else sorted(current_types)
+                )
         else:
             state["streak"] = 0
+            state["streak_risk_types"] = []
         alert_active = bool(route == AUTO and state["streak"] >= self.debounce_frames)
         triggered = bool(alert_active and not state["alert_active"])
         state["alert_active"] = alert_active
@@ -220,6 +237,8 @@ class MainpathOrchestrator:
             "previous_streak": previous["streak"], "alert_candidate_after_debounce": alert_active,
             "alert_triggered_this_frame": triggered,
             "state": "alert_candidate" if alert_active else ("accumulating" if state["streak"] else "reset"),
+            "evidence_reused": evidence_reused,
+            "streak_credit": "not_counted_evidence_reused" if (evidence_reused and route == AUTO) else "counted",
         }
         trace = [
             self._trace("receive", {"frame_id": frame.get("frame_id"), "n_raw_candidates": len(frame.get("candidates", []))
@@ -237,7 +256,8 @@ class MainpathOrchestrator:
             queue_id = f"mpq-{len(self._queue) + 1:04d}"
         trace.append(self._trace("human_review", {"enqueued": queue_id is not None, "queue_id": queue_id},
                                  self.latency_ms["human_review"] + (0.04 if queue_id else 0.0)))
-        risk_types = sorted({c["risk_type"] for c in candidates if c["decision"] == AUTO})
+        # 告警候选/追踪里带上本轮贡献过的类型并集（不再是只取当帧）。
+        risk_types = sorted(set(state.get("streak_risk_types") or [])) if route == AUTO else []
         alert_candidate = None
         if alert_active:
             alert_candidate = {"status": "pending_human_confirmation", "risk_types": risk_types,

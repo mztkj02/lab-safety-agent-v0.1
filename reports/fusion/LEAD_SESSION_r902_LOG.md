@@ -1,0 +1,79 @@
+# LEAD 会话 r902 日志（2026-12-21 21:13 起）
+
+> 用户指令：继续加油；继承上个会话的关键信息；**这个会话的数据先留着、不要删，之后做总结的时候要用**。
+> 上一个会话 e30f7eec 因上下文过大 renderer OOM 已归档保留（未删）。本会话从 HANDOFF_r901.md 接手，不再引旧会话全文。
+> 纪律：所有历史报告 / 截图 / 数据 / 旧会话全保留；只增不删。
+
+## 21:13 接手状态
+- 读取 `reports/fusion/HANDOFF_r901.md`、`TASKLIST_r891.md`、`GOALS_r879.md`、`qa/METRICS_WEAK_r894.md`。
+- 无 running 子智能体；7 个常驻定时会话仍在（21:55 bbox-detect、22:05 flow、22:15 risk、22:25 fp、22:35 data、22:45 throughput、22:55 evidence）。
+- Git HEAD = 9ad232a，工作区有大量未提交改动（第二次 commit 还没做）。
+- 建 goal：goal-6101f6bd-f2f2-4023-83df-7d453d3380b3（max rounds 60）。
+
+## 21:20 第一批派工（全部 provider=commandcode, model=deepseek/deepseek-v4.1-flash）
+| 名字 | 任务 | 写范围 |
+| --- | --- | --- |
+| ux-reaudit-r894 | 读完 61 张 `ux_reaudit_r894_shots` 截图 → 补写缺失的 `UX_REAUDIT_r894.md` + `ux_reaudit_r894_findings.json` | 只写 qa/ 两个新文件 |
+| qwen3vl-56-resume | 本地 qwen3-vl:8b 42/56 续跑剩 14 张 → AP50/TP/preds → ollama stop → 更新 REPORT | vlm_bench_r865/local_big、bbox_detect/STATUS |
+| debounce-fix-r895 | 修 T4 告警防抖三 bug（跨上传共用 camera、并发丢 streak、缓存/合并帧计 streak）+ 回归测试 | src/mainpath_wiring_r884.py、app/server.py、tests/ |
+| docs-consistency-r895 | r883 D 类旧数字/旧声明清理（只改文档） | README/docs/SOFTWARE_README/GOALS 等 md |
+
+## 21:27 第一批结果
+- ✅ **debounce-fix-r895 完成**：3 处已修（未传 camera_id 上传 → `upload:<report_id>` 独立 scope；模块级按 state.json 共享锁；observe 加 content_hash/independent，同帧/缓存/合并帧不涨 streak；server SHA-256 透传）。新增 `tests/test_debounce_r895.py` 6 条；40 passed / 相邻 109 passed。报告 `qa/DEBOUNCE_FIX_r895.md`。lead 复跑 6 passed in 0.71s。
+  未解决：离线 MainpathOrchestrator / ShadowRiskOrchestrator 的 neardup_coalesce 计数；锁仅进程内；在线无缓存层（independent=False 仅单测）。
+- 🔄 ux-reaudit-r894 / qwen3vl-56-resume（已 47/56）/ docs-consistency-r895 仍在跑（21:26）。
+- 21:28 新派 **risk71-real-r895**：真模型全量跑 71 张风险基准（只写报告/qc，不改代码）。
+- ✅ **docs-consistency-r895 完成（21:29）**：r883 D01–D09 9/9 已改，7 份 md（README、SOFTWARE_README_r855、MODEL_ACCESS_r873、UX_CONTENT_r875、OPS_r875、GOALS_r879、RESIDENT_OPTIMIZER_r802_HANDOFF）；报告 `qa/DOCS_CONSISTENCY_r895.md`。注意：文档中 qwen「42/56 续跑中」待跑完回填；未复跑全量 pytest（文档不写死当前总数）。
+- 21:29 仍跑：ux-reaudit-r894、qwen3vl-56-resume（48/56）、risk71-real-r895。
+- ✅ **risk71-real-r895 完成（21:40）**：真模型 glm-4v-flash（.env 当前生效；CommandCode 无 key、未用 Kimi、无 mock）全 71 张，w=12，默认 RISK_PROMPT：
+  - 主运行 A（直接引擎，逐条明细 `risk71_real_r895.json`）：漏报 5/31=**16.13%**、阴性 auto FP 25/40=**62.50%**、parse 71/71、p50 4.348s / p95 16.491s / max 54.396s、wall 54.41s、tokens 91,214。
+  - API 复跑 B（隔离副本）：7/31=22.58%、FP 27/40=67.5% → 同模型同 prompt 采样波动；`make_benchmark_llm_call` **丢 usage（tokens=0）** 待修。
+  - 报告 `qa/risk71_real_r895.md`。口径：r785 回溯非验收。旧文档 38.7%/80% 是 r865 长 prompt 口径，不可混比。
+- 21:40 新派 **offline-cacheguard-r895**：把 r871 的 evidence_reused neutral 防抖补丁落进 src/mainpath_orchestrator_r788.py（r834 重放 7 次触发→0、alerts 6→0 的原型）+ 测试；补 r834 复用帧标注（新副本，不覆盖旧）。
+- 仍跑：ux-reaudit-r894（21:40 尚无报告）、qwen3vl-56-resume（53/56）、offline-cacheguard-r895。
+- ✅ **offline-cacheguard-r895 完成（21:48）**：`evidence_reused` neutral 语义落进 `src/mainpath_orchestrator_r788.py` + 同款修 `src/autonomous_risk_orchestrator.py`；新增 `tests/test_orchestrator_cacheguard_r895.py` 6 条；相关 62 passed in 1.56s（lead 复跑 6 passed in 0.19s）。r834 90 帧真重放：alert_triggered **7→0**、去重 alerts **6→0**；非复用 63 帧 route/streak 全同。报告 `qa/OFFLINE_CACHEGUARD_R895.md`；gate 新副本 `throughput/paced_gated_r834_r895.py`。未 commit。
+  注意：record_hash 因新增审计字段 0/90 与旧存盘相同（预期）；r835 未重放。
+- ✅ **qwen3vl-56-resume 完成（21:52）**：42→**56/56**（续跑剩 14 张，14/14 JSON；wall 32m04s；旧 42 条未动，备份 .bak_r895.json）。总 368 框。GT v2 主口径 **AP50 0.0782**（TP 115 / GT 852，recall 13.50%，precision 31.25%，32/56 有 TP；dense4 .0042；clean52 .2316）。旧 GT v1 对照 AP50 .1486（TP 112 / 439）。parse 98.21%（json54、regex1、empty1 commons_245）。已 `ollama stop qwen3-vl:8b`（模型仍在）。REPORT.md §10 追加，旧数字保留；STATUS.md 已更。
+- UX 进度（21:48 广播）：61 张已全部读完并对照当前 ui/index.html，正收尾写报告（lead 查子会话记录确认它在写）。
+- ✅ UX 报告落盘 21:57–21:58：`qa/UX_REAUDIT_r894.md` + `ux_reaudit_r894_findings.json`。**P0=0，P1=6，P2=8**。P1：UX-01 手机顶栏塌；UX-02 首屏被5层提醒占满看不到上传；UX-03 两套模型配置入口打架；UX-04 打开分析记录滚回页首看不到结果；UX-05 mock 思考块与时间线/报告矛盾；UX-06 最终判定 vs guard 自相矛盾。待修。
+
+## 21:57 用户改向（重要）
+- 用户：「那些准确率就先不追求了吧，现在加上Kimi有百分之八十几也还行……你就逐行逐行代码地查看看吧，看看有没有什么bug，有没有什么不人道的设计，有没有什么应该有但是没有的功能」
+- 已 update_goal revision 2：停止追准确率指标（84.51% 只是 pilot15 in-sample 探索，不当对外验收），主线改为**逐行代码审查 → 找 bug/反人性设计/缺失功能 → 修高优先级**。
+- 22:00 起派 **15 路代码审查审计**（provider commandcode / deepseek/deepseek-v4.1-flash，全部只读、只写各自 qa/code_audit_r896_<key>.md+.json）：
+  - server.py 4 段：1–1500 / 1501–3000 / 3001–4500 / 4501–5946（audit-server-1..4）
+  - ui/index.html 4 段：1–1525 / 1526–3050 / 3051–4575 / 4576–6098（audit-ui-1..4）
+  - src：llm+dispatcher_llm+prompt_templates（audit-llm）；pipeline+mainpath_wiring+mainpath_orchestrator+risk_judge（audit-pipeline）；agents+risk_policy_gate（audit-agents）；risk_rules+risk_policy_profile（audit-rules）；model_dispatcher+model_roles（audit-model）；job_runtime+streaming（audit-runtime）；feedback_tuning+self_evolution（audit-feedback）。
+  - 报告命名 `reports/fusion/qa/code_audit_r896_{server1..4,ui1..4,llm,pipeline,agents,rules,model,runtime,feedback}.md` + 同名 .json。
+  - 第一波没覆盖的 src（model_profiles_r888、model_gateway、video*/stream_ingest、report_pdf、accuracy_estimator、model_benchmark、risk_benchmark、cost/prefs/notifier、autonomous_risk_orchestrator、second_opinion_review、human_review_loop 及小模块）留第二波。
+- 当天更早已完成：debounce 在线修复、离线 cacheguard 修复、risk71 全量、qwen3-vl 56 全量、D 类文档清理（详见上文）。
+
+## 22:10–22:20 审计结果陆续回来
+- 已收到：server1（P0=0,P1=0,P2=7）、server2（0/1/12）、server4（**P0=1**,P1=1,P2=9）、model（0/2/15）、ui2（0/1/10）、ui3、ui4、等。
+- **🔴 P0 S4-01（server4）**：`GET /api/analysis_records/<path:record_id>` 把 record_id 当路径 → `load_analysis_record` 的 `.json` 绝对路径分支可读任意本机 JSON（实测项目外 marker 200；`configs/llm_profiles.json`/`llm_config.json` 有 api_key 字段）。**22:23 已派 fix-s4-01-path-traversal 修+回归测试**（改 src/report_pdf_r875.py + app/server.py + 新 tests）。
+- P1 已知：S2-01 新建同名提示词模板静默覆盖旧正文；S4-02 benchmark usage 丢失（tokens=0，ledger 把估算当真实 token，cost_recorded=True）；MD-01 local_only 只信 kind 不校验 host（远端地址被当本机端点收图）；MR-01 model_roles 整套角色/预算治理未接运行时；UI2-01 值班总览「需关注告警」用筛选后事件数组计数可误显示 0；UX 6 个 P1（见上）。
+- 还跑着：server3、ui1、ui3、llm、pipeline、agents、rules、runtime、feedback、profiles、video、bench、review、fusion（14?）+ fix。
+- 待办：第二波 src 补漏（twin/fusion 已派、bench、review 已派；剩 preferences/notifier/stream? 已派 video、其余小模块 ~37k 行里还多）、汇总审计报告、按 P0→P1 派修、全量 pytest、commit。
+
+## 待办（下一步）
+- UX 报告出来后：按 P0/P1 派实现 → 真浏览器复验。
+- 其余缺口：视频不进分析记录；risk71 真模型大 n 未跑；监控流未连真 RTSP；告警 webhook/升级/ack 未接；feedback_tuning UI 未接；预算门未接进评测运行器；多模型档案未进 benchmark UI。
+- 收尾：全量 pytest → 第二次 commit → 更新 TASKLIST/README 最终状态；GitHub 转 private（用户侧）。
+- 用户要的总结素材：本文件 + HANDOFF_r901 + reports/fusion/qa 全部 + 旧会话归档；**不要删**。
+
+## 22:10–23:17 审计收尾（r896）
+- 第一波 22 路（server 4、ui 4、src 14）+ 第三波补漏 6 路（w3_exp / w3_shadow / w3_lab / w3_eval / w3_bridge / w3_misc）全部回报；**覆盖 src/server/ui 全量约 73,800 行快照**（tests 未逐行）。
+- **总表：reports/fusion/qa/CODE_AUDIT_r896_MASTER.md**。原始 430 条：P0=5、P1=91、P2=334；P1 有 4 组重复，去重约 87 个独立 P1；另有 UX 复审 14 条（6 P1 / 8 P2）。
+- **5 个 P0 已全部修**：S4-01 任意 JSON 读取；A-01 crop 复检清空已确认 ppe_missing；W3-EXP-01 test 样本泄漏进 experience；W3-LAB-01 中文别名子串误命中；W3-LAB-02 VLM 自报+瓶字+库存=确认试剂。
+- 已修 P1：A-02..06、RULES-01/02、POLICY-01/02、MD-01、PF-01/02、FB-01..03、S3-01/02、S4-02、ORCH-01、SO-01、PIPE-02、TW-01/02、TR-01、LLM-01..04、PT-01、RT-01..03、ST-01、VID-01、PREFS-02、EV-01/04、UI2-01、UI3-01/03/04、UI4-01/02/03/17/19、W3-EXP-02..05、W3-LAB-? (仅 01/02)……外加 UX-01/02/03（5/6 UX P1 已修，剩 UX-05=UI4-18）。
+- 未开工 P1（39 个 ID 原始计数）：W3-SH-01..06、W3-LAB-03..10、W3-MISC-01..04、W3-EV-01..10、W3-BR-01、CT-01、FB-09、MR-01、PF-03、PIPE-01、PREFS-01、UI1-01/02、UI4-18、EV-09 等（总表可查）。
+- 22:48 DSH 崩了一次，用户把「工科导论」会话归档；恢复后把中断的 server/video/UI/第三波补完（数据未删）。updated goal revision 3 rearmed。
+- 进行中：全量 pytest（后台 job pwsh-b20dcbad799e4212 → `full_pytest_r896.txt`）；通过后更新 TASKLIST/README/commit。
+
+## 最终交付索引（给之后的总结）
+- `CODE_AUDIT_r896_MASTER.md`：总表（P0/P1 + 状态 + 每路清点 + 测试证据）。
+- `code_audit_r896_*.md/.json` 28 份：逐行审计明细。
+- `FIX_*_r896.md` + `fix_*_r896_pytest.txt`：每批修复及原始回归。
+- `UX_REAUDIT_r894.md`、`ux_reaudit_r894_findings.json`：61 张截图复扫。
+- 之前（同晚）：debounce、offline cacheguard、risk71 全量、qwen3-vl 56 全量、docs D01–09。
+- 旧会话归档保留（用户已归档「工科导论」）；**不要删**。

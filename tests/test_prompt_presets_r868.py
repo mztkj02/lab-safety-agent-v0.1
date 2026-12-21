@@ -3,7 +3,7 @@
 覆盖：
 - configs/prompt_templates.json：7 个内置模板（v31/v32 全文逐字、统一 bbox prompt、
   r867 四份国产/小模型适配短版）与 user_templates=[] 结构；
-- src/prompt_templates.py：load/save（原子写 + .bak 备份）、list/get、同名覆盖、
+- src/prompt_templates.py：load/save（原子写 + .bak 备份）、list/get、同名冲突拒绝、
   按 id 更新、user_<slug> 生成、删除（仅 user_*）、复制内置、只读内置、校验；
 - API：GET /api/prompt_templates（默认摘要 / ?full=1 全文）、POST 保存/更新、
   DELETE 仅 user_*、POST /<id>/copy；200/400/404 与落盘持久化；
@@ -247,15 +247,31 @@ def test_save_user_template_creates_user_slug_and_atomic_backup(store: Path):
     assert pt.get_template("user_my-lab-prompt", path=store)["text"] == saved["text"]
 
 
-def test_same_name_overwrites_in_place_ignoring_case_and_extra_spaces(store: Path):
+def test_new_same_name_is_rejected_ignoring_case_and_extra_spaces(store: Path):
     first = pt.save_user_template("Lab Reviewer", "risk", "第一版", path=store)
-    second = pt.save_user_template("  lab   reviewer  ", "bbox", "第二版", provider="zhipu", model="glm-4v-flash", path=store)
+    before = store.read_bytes()
+    with pytest.raises(pt.PromptTemplateError) as err:
+        pt.save_user_template(
+            "  lab   reviewer  ", "bbox", "第二版",
+            provider="zhipu", model="glm-4v-flash", path=store,
+        )
+    assert "同名" in str(err.value)
+    assert store.read_bytes() == before, "同名冲突失败不能改盘"
+    users = pt.load_store(path=store)["user_templates"]
+    assert len(users) == 1 and users[0]["text"] == "第一版" and users[0]["task"] == "risk"
+    assert users[0]["created_at"] == first["created_at"]
+
+    # 只有显式带 template_id 才允许更新（名称按新输入归一化）
+    second = pt.save_user_template(
+        "  lab   reviewer  ", "bbox", "第二版",
+        provider="zhipu", model="glm-4v-flash", template_id=first["id"], path=store,
+    )
     assert second["id"] == first["id"]
     assert second["created"] is False
     assert second["name"] == "lab reviewer"  # 名称按新输入更新，但 id 不变
     assert second["task"] == "bbox" and second["text"] == "第二版"
     users = pt.load_store(path=store)["user_templates"]
-    assert len(users) == 1, "同名不应产生重复条目"
+    assert len(users) == 1
     assert users[0]["id"] == first["id"] and users[0]["text"] == "第二版"
     assert users[0]["created_at"] == first["created_at"]
     # 第二次写入后 .bak 是第一次保存的内容
@@ -263,10 +279,14 @@ def test_same_name_overwrites_in_place_ignoring_case_and_extra_spaces(store: Pat
     assert bak["user_templates"][0]["text"] == "第一版"
 
 
-def test_chinese_name_gets_safe_user_slug_and_same_name_updates(store: Path):
+def test_chinese_name_gets_safe_user_slug_and_rejects_duplicate(store: Path):
     a = pt.save_user_template("我的试剂模板", "risk", "第一版正文", path=store)
     assert re.fullmatch(r"user_tpl-[0-9a-f]{8}", a["id"]), a["id"]
-    b = pt.save_user_template("我的试剂模板", "risk", "第二版正文", path=store)
+    before = store.read_bytes()
+    with pytest.raises(pt.PromptTemplateError):
+        pt.save_user_template("我的试剂模板", "risk", "第二版正文", path=store)
+    assert store.read_bytes() == before
+    b = pt.save_user_template("我的试剂模板", "risk", "第二版正文", template_id=a["id"], path=store)
     assert b["id"] == a["id"] and b["created"] is False
     assert len(pt.load_store(path=store)["user_templates"]) == 1
     # 中文 slug 冲突的不同名字也不会撞 id
@@ -306,12 +326,17 @@ def test_update_by_template_id_can_rename_and_guards_duplicates(store: Path):
 
 def test_user_template_count_limit(store: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(pt, "MAX_USER_TEMPLATES", 2)
-    pt.save_user_template("one", "risk", "1", path=store)
+    one = pt.save_user_template("one", "risk", "1", path=store)
     pt.save_user_template("two", "risk", "2", path=store)
     with pytest.raises(pt.PromptTemplateError):
         pt.save_user_template("three", "risk", "3", path=store)
-    # 同名覆盖不占新名额
-    assert pt.save_user_template("one", "risk", "1b", path=store)["id"] == "user_one"
+    # 限额满时同名新建也不能借覆盖绕过；显式 id 更新仍允许
+    with pytest.raises(pt.PromptTemplateError) as err:
+        pt.save_user_template("one", "risk", "1b", path=store)
+    assert "同名" in str(err.value)
+    assert pt.save_user_template(
+        "one", "risk", "1b", template_id=one["id"], path=store,
+    )["id"] == "user_one"
 
 
 def test_text_length_boundary(store: Path):
@@ -395,10 +420,14 @@ def test_copy_builtin_creates_distinct_user_copies(store: Path):
         pt.copy_builtin_to_user("../risk_v31_default", path=store)
 
 
-def test_copy_with_explicit_name_overwrites_same_name(store: Path):
+def test_copy_with_explicit_name_conflict_is_rejected(store: Path):
     first = pt.copy_builtin_to_user("bbox_gemini_norm", name="Gemini 小样本", path=store)
-    second = pt.copy_builtin_to_user("bbox_gemini_norm", name="Gemini 小样本", path=store)
-    assert first["id"] == second["id"] and second["created"] is False
+    before = store.read_bytes()
+    with pytest.raises(pt.PromptTemplateError) as err:
+        pt.copy_builtin_to_user("bbox_gemini_norm", name="Gemini 小样本", path=store)
+    assert "同名" in str(err.value)
+    assert store.read_bytes() == before
+    assert pt.get_template(first["id"], path=store)["text"] == first["text"]
     assert len(pt.load_store(path=store)["user_templates"]) == 1
 
 
@@ -487,13 +516,17 @@ def test_api_post_create_update_and_persist(client, api_project: Path):
     saved = next(t for t in listing["templates"] if t["id"] == tid)
     assert saved["text"] == "只输出 JSON。" and saved["provider"] == "openai"
 
-    # 同名覆盖：不新增，id 不变
+    # 同名新建（无 id）→ 400；原正文、数量、id 均不变，绝不静默覆盖
     resp2 = client.post("/api/prompt_templates", json={
         "name": "实验室自定义", "task": "bbox", "text": "第二版正文",
     })
-    assert resp2.status_code == 200 and resp2.get_json()["id"] == tid
-    assert resp2.get_json()["created"] is False
-    assert client.get("/api/prompt_templates").get_json()["user_count"] == 1
+    assert resp2.status_code == 400
+    conflict = resp2.get_json()
+    assert conflict["ok"] is False and "同名" in conflict["error"]
+    after_conflict = client.get("/api/prompt_templates?full=1").get_json()
+    assert after_conflict["user_count"] == 1
+    same = next(t for t in after_conflict["templates"] if t["id"] == tid)
+    assert same["text"] == "只输出 JSON。" and same["task"] == "risk"
 
     # 带 id 更新：改名 + 改正文，id 不变
     resp3 = client.post("/api/prompt_templates", json={
@@ -605,11 +638,15 @@ def test_api_copy_builtin_then_edit_and_delete(client):
     assert _ids(client) == REQUIRED_IDS
 
 
-def test_api_copy_with_explicit_name_returns_existing_on_conflict(client):
+def test_api_copy_with_explicit_name_conflict_is_400(client):
     a = client.post("/api/prompt_templates/bbox_v3_container/copy", json={"name": "我的容器框"}).get_json()
+    assert a["ok"] is True and a["created"] is True
+    before_text = a["template"]["text"]
     b = client.post("/api/prompt_templates/bbox_v3_container/copy", json={"name": "我的容器框"}).get_json()
-    assert a["id"] == b["id"]
-    assert client.get("/api/prompt_templates").get_json()["user_count"] == 1
+    assert b["ok"] is False and "同名" in b["error"]
+    listing = client.get("/api/prompt_templates?full=1").get_json()
+    assert listing["user_count"] == 1
+    assert next(t for t in listing["templates"] if t["id"] == a["id"])["text"] == before_text
 
 
 def test_api_works_without_template_config_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

@@ -30,7 +30,7 @@ ShadowRiskOrchestrator(policy=None, window_s=None, debounce_frames=2)
     .ledger                                   EvidenceLedger
     .human_review_queue                       list[dict] (deep copy; pending human review only)
     .track_states                             per-track state snapshot
-    .rollback_to(record_index)                ledger-level prefix truncation (explicit, optional)
+    .rollback_to(record_index)                ledger prefix truncation + runtime state restore (optional)
 EvidenceLedger(entries=None)
     .append(record) -> entry                  index/seq, prev_hash, record, record_hash
     .verify() -> dict                         {"ok", "n_records", "head_hash", "errors", "first_bad_index"}
@@ -400,10 +400,10 @@ class EvidenceLedger:
     def rollback_to(self, record_index: int) -> dict[str, Any]:
         """Optional explicit truncation: keep entries[0..record_index] inclusive.
 
-        Refuses unless the kept prefix verifies A cleanly. This is a ledger-level
-        operation only: the orchestrator's heat/debounce/queue state is NOT rewound
-        (``ShadowRiskOrchestrator.rollback_to`` documents the same). Appends after a
-        rollback continue from the kept head hash.
+        Refuses unless the kept prefix verifies A cleanly. This EvidenceLedger method
+        is ledger-level only; ``ShadowRiskOrchestrator.rollback_to`` additionally
+        restores heat/debounce/human-review-queue from its runtime checkpoint.
+        Appends after a rollback continue from the kept head hash.
         """
         if isinstance(record_index, bool) or not isinstance(record_index, int):
             raise TypeError("record_index must be an int")
@@ -605,6 +605,10 @@ class ShadowRiskOrchestrator:
         self._tracks: dict[str, dict[str, Any]] = {}
         self._ledger = EvidenceLedger()
         self._human_review_queue: list[dict[str, Any]] = []
+        # r896 ORCH-01: snapshot of mutable runtime state after each ledger record.
+        # Keyed by ledger index so a ledger rollback can restore heat/debounce/queue
+        # together with the truncated evidence chain.
+        self._runtime_checkpoints: dict[int, dict[str, Any]] = {}
 
     # -- read-only views ---------------------------------------------------- #
     @property
@@ -640,6 +644,54 @@ class ShadowRiskOrchestrator:
     def verify_ledger(self) -> dict[str, Any]:
         return self._ledger.verify()
 
+    # -- runtime checkpoints for rollback ------------------------------------ #
+    def _capture_runtime_state(self) -> dict[str, Any]:
+        """Copy only the mutable per-track/queue fields (not the shared policy)."""
+        tracks: dict[str, dict[str, Any]] = {}
+        for key, track in self._tracks.items():
+            heat_state = track["heat_state"]
+            tracks[key] = {
+                "track_key": track["track_key"],
+                "camera_id": track["camera_id"],
+                "track_id": track["track_id"],
+                "last_frame_ts": track["last_frame_ts"],
+                "consecutive_risk_frames": track["consecutive_risk_frames"],
+                "debounce_state": track["debounce_state"],
+                "alert_candidate_after_debounce": track["alert_candidate_after_debounce"],
+                "heat": {
+                    "last_heat_seen_ts": heat_state.last_heat_seen_ts,
+                    "last_ts": heat_state.last_ts,
+                    "last_state": copy.deepcopy(heat_state.last_state),
+                    "seen_any": heat_state.seen_any,
+                },
+            }
+        return {
+            "tracks": tracks,
+            "human_review_queue": copy.deepcopy(self._human_review_queue),
+        }
+
+    def _restore_runtime_state(self, checkpoint: Mapping[str, Any]) -> None:
+        tracks: dict[str, dict[str, Any]] = {}
+        for key, saved in checkpoint["tracks"].items():
+            heat_state = HeatActivityState(self._policy, window_s=self._window_override)
+            heat = saved["heat"]
+            heat_state.last_heat_seen_ts = heat["last_heat_seen_ts"]
+            heat_state.last_ts = heat["last_ts"]
+            heat_state.last_state = copy.deepcopy(heat["last_state"])
+            heat_state.seen_any = bool(heat["seen_any"])
+            tracks[key] = {
+                "track_key": saved["track_key"],
+                "camera_id": saved["camera_id"],
+                "track_id": saved["track_id"],
+                "heat_state": heat_state,
+                "last_frame_ts": saved["last_frame_ts"],
+                "consecutive_risk_frames": saved["consecutive_risk_frames"],
+                "debounce_state": saved["debounce_state"],
+                "alert_candidate_after_debounce": saved["alert_candidate_after_debounce"],
+            }
+        self._tracks = tracks
+        self._human_review_queue = copy.deepcopy(checkpoint["human_review_queue"])
+
     # -- internal track helpers --------------------------------------------- #
     def _get_track(self, key: str, camera_id: str, track_id: str) -> dict[str, Any]:
         track = self._tracks.get(key)
@@ -657,10 +709,17 @@ class ShadowRiskOrchestrator:
             self._tracks[key] = track
         return track
 
-    def _transition_debounce(self, track: dict[str, Any], frame_decision: str) -> dict[str, Any]:
+    def _transition_debounce(self, track: dict[str, Any], frame_decision: str,
+                             evidence_reused: bool = False) -> dict[str, Any]:
         prev_state = track["debounce_state"]
         prev_alert = track["alert_candidate_after_debounce"]
-        if frame_decision == FRAME_RISK:
+        reused_risk = bool(evidence_reused and frame_decision == FRAME_RISK)
+        if reused_risk:
+            # cache / neardup-coalesced verdict: neutral, neither +1 nor reset
+            count = track["consecutive_risk_frames"]
+            alert = count >= self.debounce_frames
+            state = (DEBOUNCE_ALERT if alert else DEBOUNCE_ACCUMULATING) if count else prev_state
+        elif frame_decision == FRAME_RISK:
             track["consecutive_risk_frames"] += 1
             count = track["consecutive_risk_frames"]
             alert = count >= self.debounce_frames
@@ -685,6 +744,8 @@ class ShadowRiskOrchestrator:
             "previous_debounce_state": prev_state,
             "previous_alert_candidate_after_debounce": prev_alert,
             "alert_triggered_this_frame": bool(alert and not prev_alert),
+            "evidence_reused": bool(evidence_reused),
+            "streak_credit": "not_counted_evidence_reused" if reused_risk else "counted",
         }
 
     # -- projected heat fields (time-aware) ---------------------------------- #
@@ -855,10 +916,11 @@ class ShadowRiskOrchestrator:
         error: str | None = None,
         fail_closed: bool = False,
         heat_state: Mapping[str, Any] | None = None,
+        evidence_reused: bool = False,
     ) -> dict[str, Any]:
         key = f"{camera_id}::{track_id}"
         track = self._get_track(key, camera_id, track_id)
-        debounce = self._transition_debounce(track, frame_decision)
+        debounce = self._transition_debounce(track, frame_decision, evidence_reused)
         alert = bool(debounce["alert_candidate_after_debounce"])
         alert_triggered = bool(debounce["alert_triggered_this_frame"])
         queue_id: str | None = None
@@ -931,6 +993,10 @@ class ShadowRiskOrchestrator:
                 "auto_confirm": False,
             }
             self._human_review_queue.append(queue_entry)
+
+        # Capture AFTER the ledger entry and any queue append so index i describes
+        # the runtime state immediately after record i.
+        self._runtime_checkpoints[entry["index"]] = self._capture_runtime_state()
 
         result: dict[str, Any] = {
             "schema": FRAME_SCHEMA,
@@ -1083,6 +1149,14 @@ class ShadowRiskOrchestrator:
         if heat_obs is not None and not isinstance(heat_obs, Mapping):
             return self._fail_closed(record, "invalid_heat_observation", timestamp_s=ts)
 
+        evidence_reused = record.get("evidence_reused", False)
+        if evidence_reused is None:
+            evidence_reused = False
+        if not isinstance(evidence_reused, bool):
+            # "false"/"0"/1 are not bools; never let a serialization error silence
+            # the debounce counter. r896 ORCH-02.
+            return self._fail_closed(record, "invalid_evidence_reused", timestamp_s=ts)
+
         camera_id = _norm_id(record.get("camera_id"), "unknown_camera")
         track_id = _norm_id(record.get("track_id"), "unknown_track")
         key = f"{camera_id}::{track_id}"
@@ -1127,6 +1201,7 @@ class ShadowRiskOrchestrator:
             error=None,
             fail_closed=False,
             heat_state=heat_state_summary,
+            evidence_reused=evidence_reused,
         )
 
     def process_frame(self, record: Any) -> dict[str, Any]:
@@ -1156,15 +1231,30 @@ class ShadowRiskOrchestrator:
         return self.process_frame(record)
 
     def rollback_to(self, record_index: int) -> dict[str, Any]:
-        """Ledger-level prefix truncation (optional). Runtime state is NOT rewound.
+        """Truncate the ledger to ``record_index`` inclusive AND restore runtime state.
 
-        See EvidenceLedger.rollback_to. The orchestrator's heat/debounce/queue state
-        and next seq remain live (appends after rollback reuse the truncated index
-        range; queue entries keep their original ledger_index values).
+        r896 ORCH-01: heat/debounce/queue are restored from the checkpoint captured
+        after record ``record_index``. Appends after rollback reuse the truncated
+        index range consistently, and removed human-review queue entries no longer
+        keep dangling ledger_index/record_hash anchors.
         """
+        if isinstance(record_index, bool) or not isinstance(record_index, int):
+            raise TypeError("record_index must be an int")
+        if record_index < 0 or record_index >= len(self._ledger):
+            raise ValueError(f"record_index out of range 0..{len(self._ledger) - 1}")
+        checkpoint = self._runtime_checkpoints.get(record_index)
+        if checkpoint is None:
+            raise ValueError(
+                f"no runtime checkpoint for record {record_index}; refusing rollback without state restore"
+            )
         result = self._ledger.rollback_to(record_index)
-        result["runtime_state_rewound"] = False
-        result["runtime_state_note"] = "heat/debounce/human_review_queue state is not rewound by ledger rollback"
+        self._restore_runtime_state(checkpoint)
+        for index in [i for i in self._runtime_checkpoints if i > record_index]:
+            del self._runtime_checkpoints[index]
+        result["runtime_state_rewound"] = True
+        result["runtime_state_note"] = (
+            f"heat/debounce/human_review_queue restored from runtime checkpoint at record {record_index}"
+        )
         result["shadow_only"] = True
         result["confirmed_findings"] = 0
         result["auto_confirm"] = False

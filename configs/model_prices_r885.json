@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "unit": "usd_per_1m_tokens",
+  "updated_at": "2026-12-21T18:05:00+08:00",
+  "disclaimer": "价格是用于预算提示的估算输入（est.），不是账单，也不代表服务商官方报价。单价全部是 USD / 1,000,000 tokens。CommandCode 上 deepseek/deepseek-v4.1-flash 的单价未公开，这里按低价档假设；请按你的实际账单/合同改成真实单价，或把 input_usd_per_1m / output_usd_per_1m 设为 null 表示未知（只报 token、不报钱）。",
+  "how_to_add": "在 models 下加一条：\"你的模型名\": {\"input_usd_per_1m\": 0.2, \"output_usd_per_1m\": 0.8, \"confidence\": \"low|medium|high\", \"source\": \"账单/官网/假设\", \"note\": \"...\"}。模型名大小写不敏感；带 provider 前缀的写法（provider/model）也能匹配到无前缀条目。null = 未知单价。",
+  "models": {
+    "deepseek/deepseek-v4.1-flash": {
+      "input_usd_per_1m": 0.2,
+      "output_usd_per_1m": 0.8,
+      "confidence": "low",
+      "source": "assumption",
+      "note": "CommandCode 额度计费，官方单价未公开；按「便宜档」假设（约 $0.0002/1k input、$0.0008/1k output），仅用于 est. 预算提示，不是账单依据。"
+    },
+    "deepseek/deepseek-v4.1-flash-fast": {
+      "input_usd_per_1m": 0.2,
+      "output_usd_per_1m": 0.8,
+      "confidence": "low",
+      "source": "assumption",
+      "note": "同 deepseek/deepseek-v4.1-flash，fast 档；单价为假设值。"
+    },
+    "glm-4v-flash": {
+      "input_usd_per_1m": 0.0,
+      "output_usd_per_1m": 0.0,
+      "confidence": "medium",
+      "source": "free_tier",
+      "note": "智谱免费视觉模型：现金成本 0，但仍占 token 配额；按 0 估算。"
+    },
+    "zhipu:glm-4v-flash": {
+      "input_usd_per_1m": 0.0,
+      "output_usd_per_1m": 0.0,
+      "confidence": "medium",
+      "source": "free_tier",
+      "note": "同 glm-4v-flash。"
+    },
+    "qwen2.5vl:3b": {
+      "input_usd_per_1m": 0.0,
+      "output_usd_per_1m": 0.0,
+      "confidence": "high",
+      "source": "local",
+      "note": "本地 ollama 模型：无 API 现金费用（耗本机 GPU/电，不计入本表）。"
+    },
+    "qwen3-vl:8b": {
+      "input_usd_per_1m": 0.0,
+      "output_usd_per_1m": 0.0,
+      "confidence": "high",
+      "source": "local",
+      "note": "本地 ollama 模型：无 API 现金费用。"
+    }
+  }
+}

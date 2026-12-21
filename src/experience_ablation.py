@@ -69,7 +69,7 @@ def _render_with_lessons(experience: Dict[str, Any], lessons: List[Dict[str, Any
 
     variant = json.loads(json.dumps(experience))
     variant["confusion_lessons"] = lessons
-    return ds.render_prompt_block(variant, compact=True)
+    return ds.render_prompt_block(variant, compact=False)
 
 
 def _render_stripped(
@@ -100,7 +100,7 @@ def _render_stripped(
         variant["inventory"] = []
     if not keep_compat:
         variant["compatibility"] = {}
-    return ds.render_prompt_block(variant, compact=True)
+    return ds.render_prompt_block(variant, compact=False)
 
 
 def build_variants(experience: Dict[str, Any]) -> Dict[str, str]:
@@ -142,7 +142,7 @@ def build_variants(experience: Dict[str, Any]) -> Dict[str, str]:
             keep_inventory=True,
             keep_compat=True,
         ),
-        "full": experience["prompt_block"],
+        "full": experience.get("prompt_block_full") or experience["prompt_block"],
         "no_misclass": _render_with_lessons(
             experience, [l for l in lessons if l["kind"] != "misclassification"]
         ),

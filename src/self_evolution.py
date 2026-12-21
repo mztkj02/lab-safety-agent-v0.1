@@ -16,8 +16,11 @@
 """
 
 import json
+import os
 import re
+import threading
 import time
+from functools import wraps
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -25,6 +28,44 @@ from typing import Any, Dict, List, Optional, Tuple
 # strategy_vX.Y.json，导致 list_versions() 漏掉带后缀基线，promote 别的版本后
 # /api/versions 列表里没有它，GUI 也就没有回滚到基线的卡片/按钮。
 VERSION_RE = re.compile(r"^strategy_v(\d+)\.(\d+)(-[A-Za-z0-9._-]+)?\.json$")
+
+# r889 (AUDIT_CODE_r883 P2-12): Flask 默认 threaded，/api/feedback 与复核自动建草案
+# 可能同时读改写 cases.json / versions/。整个自进化写路径共用一把可重入锁；
+# 文件落盘统一走同目录唯一 tmp + os.replace，避免半截 JSON / 后写覆盖先写。
+_EVOLUTION_LOCK = threading.RLock()
+
+# r889 (AUDIT_CODE_r883 P1-2): 声明的生产基线从未经过开发集闸门（dev_metrics=None），
+# 但它必须能作为回滚目标恢复。单独白名单只在 rollback_strategy 里生效，普通
+# promote_strategy 调用不放行；/api/promote 也不接受带后缀的版本名。
+ROLLBACK_BASELINE_WHITELIST = frozenset({"v0.9-rules-fast"})
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """同目录唯一临时文件 + os.replace：读者只会看到旧内容或完整新内容。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(
+        f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+    )
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass
+
+
+def _locked(fn):
+    """公开写入口统一串行化（可重入：rollback → promote、undo → withdraw）。"""
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        with _EVOLUTION_LOCK:
+            return fn(*args, **kwargs)
+
+    return wrapper
 
 EVOLUTION_SYSTEM = (
     "你是实验室安全系统的策略进化专家。你的任务是根据人工纠错记录，"
@@ -89,10 +130,11 @@ def _load_cases(project_root: Path) -> List[Dict[str, Any]]:
 def _save_cases(project_root: Path, cases: List[Dict[str, Any]]) -> Path:
     memory_path = project_root / "memory" / "cases.json"
     memory_path.parent.mkdir(parents=True, exist_ok=True)
-    memory_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding="utf-8")
+    _atomic_write_text(memory_path, json.dumps(cases, ensure_ascii=False, indent=2))
     return memory_path
 
 
+@_locked
 def record_feedback(
     project_root: Path,
     report_path: Path,
@@ -179,6 +221,24 @@ REVIEW_ORIGIN = "review_auto_feedback_r841"
 MANUAL_ORIGIN = "manual_feedback_r841"
 FEEDBACK_ORIGINS = (REVIEW_ORIGIN, MANUAL_ORIGIN)
 
+# r896 S3-01: only never-active feedback drafts are withdrawn by rollback.
+# A feedback-origin version that actually passed the gate and was superseded
+# is a historical rollback target, exactly as app/server._version_meta says.
+_FEEDBACK_DRAFT_STATUSES = frozenset({
+    "pending_human_confirmation", "rejected_by_dev_gate", "pending", "draft", "withdrawn",
+})
+
+
+def _is_historical_rollback_target(version: str, entry: Dict[str, Any]) -> bool:
+    """Whether ``version`` was a gate-approved active version (or baseline)."""
+    dev_metrics = entry.get("dev_metrics") if isinstance(entry, dict) else None
+    accepted = dev_metrics.get("accepted") if isinstance(dev_metrics, dict) else None
+    status = entry.get("status") if isinstance(entry, dict) else None
+    return bool(
+        (accepted is True and status in ("active", "superseded", "retired"))
+        or version in ROLLBACK_BASELINE_WHITELIST
+    )
+
 
 def _review_action_text(action: str, original: str, corrected: str) -> str:
     if action == "confirm":
@@ -190,6 +250,7 @@ def _review_action_text(action: str, original: str, corrected: str) -> str:
     return f"人工复核 {action} {original}"
 
 
+@_locked
 def record_review_case(
     project_root: Path,
     event: Dict[str, Any],
@@ -271,6 +332,7 @@ def _now_text() -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S")
 
 
+@_locked
 def withdraw_review_cases(
     project_root: Path, *, review_id: str = "", feedback_ids: Optional[List[str]] = None,
     reviewer: str = "", note: str = "", undo_review_id: str = "",
@@ -310,6 +372,7 @@ def _is_current_version(project_root: Path, version: str) -> bool:
     return bool(current) and version == current
 
 
+@_locked
 def withdraw_feedback_drafts(
     project_root: Path, *, review_id: str = "", feedback_ids: Optional[List[str]] = None,
     reviewer: str = "", note: str = "", undo_review_id: str = "",
@@ -358,7 +421,7 @@ def withdraw_feedback_drafts(
         data["withdrawn_at"] = data.get("withdrawn_at") or _now_text()
         data["withdrawn_by"] = reviewer
         data["undo_review_id"] = undo_review_id
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        _atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
         changed.append({"version": version, "path": str(path), "already_withdrawn": already})
     return changed
 
@@ -379,6 +442,7 @@ def withdraw_review_feedback(
     return {"cases": cases, "drafts": drafts}
 
 
+@_locked
 def withdraw_feedback_draft(project_root: Path, version: str, approved_by: str = "",
                             note: str = "") -> Dict[str, Any]:
     """显式撤回答辩草案（/api/rollback 对反馈草案的非 400 路径）。"""
@@ -408,7 +472,7 @@ def withdraw_feedback_draft(project_root: Path, version: str, approved_by: str =
         data["withdrawn"] = True
         data["withdrawn_at"] = _now_text()
         data["withdrawn_by"] = approved_by
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        _atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
         cases = _load_cases(project_root)
         changed = False
         for case in cases:
@@ -657,6 +721,7 @@ def next_version(project_root: Path) -> str:
 # ---------------------------------------------------------------- 策略生成
 
 
+@_locked
 def propose_strategy_version(
     project_root: Path,
     current_strategy_path: Path,
@@ -781,37 +846,25 @@ def propose_strategy_version(
     versions_dir = project_root / "versions"
     versions_dir.mkdir(parents=True, exist_ok=True)
     out = versions_dir / f"strategy_{new_version}.json"
-    out.write_text(json.dumps(strategy, ensure_ascii=False, indent=2), encoding="utf-8")
+    _atomic_write_text(out, json.dumps(strategy, ensure_ascii=False, indent=2))
     return out
 
 
-def promote_strategy(
-    project_root: Path,
+def _validate_promotion(
     version: str,
+    data: Dict[str, Any],
     approved_by: str = "",
-    note: str = "",
+    *,
     force: bool = False,
-) -> Path:
-    """把某个已确认的草案晋升为当前生效策略，并把新规则写入规则库。
+    allow_ungated_baseline: bool = False,
+) -> Tuple[str, str, Any, bool, Dict[str, Any]]:
+    """Validate confirmation and the dev-set gate; shared by promote and rollback.
 
-    `approved_by` 记录「谁确认的」——课程要求是「经组员确认后更新系统」，
-    没有这个名字就等于没确认过。`auto_dev_loop` 只允许出现在自动化的开发集循环里，
-    评审看到它就知道这一版没有人工介入。
-
-    两道强制检查（早前只在 `--auto-evolve` 脚本路径里做，CLI 与 Web 都能绕过去）：
-    1. 必须有人名，否则 ValueError；
-    2. 开发集闸门判定为 `accepted: false` 的草案不许晋升，除非显式 `force=True`，
-       并在 change_log 里留下「人工豁免」记录。
+    r896 FB-03: rollback restores a rules snapshot before calling promote.  It
+    must run this exact validation first, otherwise a rejected rollback leaves
+    the old snapshot installed while strategy_current still points at the
+    current version.
     """
-    # 允许当前生效版带后缀（如 v0.9-rules-fast）；回滚到它必须能走通。
-    if not re.fullmatch(r"v\d+\.\d+(?:-[A-Za-z0-9._-]+)?", str(version)):
-        raise ValueError("非法策略版本号")
-    source = project_root / "versions" / f"strategy_{version}.json"
-    if not source.exists():
-        raise FileNotFoundError(f"找不到策略版本: {version}")
-    data = json.loads(source.read_text(encoding="utf-8"))
-    data["version"] = version
-
     reviewer = (approved_by or "").strip()
     if not reviewer:
         raise ValueError("晋升必须指定确认人（approved_by），课程要求「经组员确认后更新」")
@@ -826,15 +879,68 @@ def promote_strategy(
         approved_by = reviewer
 
     entry = next(
-        (e for e in data.get("change_log", []) if e.get("to") == version),
+        (e for e in data.get("change_log", [])
+         if isinstance(e, dict) and e.get("to") == version),
         None,
     )
-    gate = (entry or {}).get("dev_metrics") or {}
-    if gate.get("accepted") is False and not force:
+    dev_metrics = (entry or {}).get("dev_metrics")
+    gate = dev_metrics if isinstance(dev_metrics, dict) else {}
+    accepted = gate.get("accepted")
+    baseline_rollback = bool(
+        allow_ungated_baseline
+        and version in ROLLBACK_BASELINE_WHITELIST
+        and accepted is not True
+    )
+    if accepted is not True and not force and not baseline_rollback:
+        if accepted is False:
+            raise ValueError(
+                f"{version} 在开发集闸门上被拒绝（F1 {gate.get('dev_macro_f1_before')} → "
+                f"{gate.get('dev_macro_f1_after')}），不允许晋升；确需人工豁免请加 force=True"
+            )
         raise ValueError(
-            f"{version} 在开发集闸门上被拒绝（F1 {gate.get('dev_macro_f1_before')} → "
-            f"{gate.get('dev_macro_f1_after')}），不允许晋升；确需人工豁免请加 force=True"
+            f"{version} 缺少有效的开发集闸门结论（dev_metrics.accepted 必须为 True），"
+            "不允许晋升；确需人工豁免请加 force=True（会在 change_log 留痕）"
         )
+    return approved_by, reviewer, accepted, baseline_rollback, gate
+
+
+@_locked
+def promote_strategy(
+    project_root: Path,
+    version: str,
+    approved_by: str = "",
+    note: str = "",
+    force: bool = False,
+    allow_ungated_baseline: bool = False,
+) -> Path:
+    """把某个已确认的草案晋升为当前生效策略，并把新规则写入规则库。
+
+    `approved_by` 记录「谁确认的」——课程要求是「经组员确认后更新系统」，
+    没有这个名字就等于没确认过。`auto_dev_loop` 只允许出现在自动化的开发集循环里，
+    评审看到它就知道这一版没有人工介入。
+
+    两道强制检查（早前只在 `--auto-evolve` 脚本路径里做，CLI 与 Web 都能绕过去）：
+    1. 必须有人名，否则 ValueError；
+    2. 开发集闸门结论必须是 ``accepted is True``（r889 / AUDIT_CODE_r883 P1-2）。
+       **缺 dev_metrics、accepted 缺失或为 None 一律拒绝**；只有显式 ``force=True``
+       才豁免，并在 change_log 里留下「人工豁免」记录。
+       ``v0.9-rules-fast`` 这类没有闸门结论的声明基线只能走
+       :func:`rollback_strategy` 的独立白名单（``allow_ungated_baseline=True``），
+       直接调用 promote 仍会被拒。
+    """
+    # 允许当前生效版带后缀（如 v0.9-rules-fast）；回滚到它必须能走通。
+    if not re.fullmatch(r"v\d+\.\d+(?:-[A-Za-z0-9._-]+)?", str(version)):
+        raise ValueError("非法策略版本号")
+    source = project_root / "versions" / f"strategy_{version}.json"
+    if not source.exists():
+        raise FileNotFoundError(f"找不到策略版本: {version}")
+    data = json.loads(source.read_text(encoding="utf-8"))
+    data["version"] = version
+
+    approved_by, reviewer, accepted, baseline_rollback, gate = _validate_promotion(
+        version, data, approved_by, force=force,
+        allow_ungated_baseline=allow_ungated_baseline,
+    )
 
     # 规则库快照：回退时要连带把规则库还原。
     # 早前只回滚 configs/strategy_current.json，规则库里新增的条目会永久留着，
@@ -857,9 +963,19 @@ def promote_strategy(
             entry["approved_at"] = now
             if note:
                 entry["decision_note"] = note
-            if force and gate.get("accepted") is False:
+            if force and accepted is not True:
+                detail = (
+                    "开发集 F1 未提升"
+                    if accepted is False
+                    else "无开发集闸门结论（dev_metrics.accepted≠True）"
+                )
                 entry.setdefault("gate_override", []).append(
-                    f"人工豁免闸门：{reviewer} 于 {now} 晋升（开发集 F1 未提升）"
+                    f"人工豁免闸门：{reviewer} 于 {now} 晋升（{detail}）"
+                )
+            elif baseline_rollback:
+                entry.setdefault("gate_override", []).append(
+                    f"历史基线回滚白名单：{reviewer} 于 {now} 回滚到 {version}"
+                    "（该基线无 dev_metrics 闸门结论）"
                 )
             if applied_rules:
                 entry.setdefault("changes", []).append(
@@ -871,10 +987,10 @@ def promote_strategy(
             entry["status"] = "superseded"
 
     target = project_root / "configs" / "strategy_current.json"
-    target.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    _atomic_write_text(target, json.dumps(data, ensure_ascii=False, indent=2))
     # 草案本身也要同步，否则 versions/ 里那份仍写着 pending_human_confirmation，
     # 而它已经是当前生效版本了。
-    source.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    _atomic_write_text(source, json.dumps(data, ensure_ascii=False, indent=2))
     return target
 
 
@@ -890,7 +1006,7 @@ def _write_rules_snapshot(project_root: Path, version: str) -> Optional[Path]:
     versions_dir = project_root / "versions"
     versions_dir.mkdir(parents=True, exist_ok=True)
     out = versions_dir / f"rules_{version}.json"
-    out.write_text(rules_path.read_text(encoding="utf-8"), encoding="utf-8")
+    _atomic_write_text(out, rules_path.read_text(encoding="utf-8"))
     return out
 
 
@@ -907,10 +1023,11 @@ def _restore_rules_snapshot(project_root: Path, version: str) -> bool:
     snapshot = project_root / "versions" / f"rules_{version}.json"
     if not snapshot.exists():
         return False
-    _rules_path(project_root).write_text(snapshot.read_text(encoding="utf-8"), encoding="utf-8")
+    _atomic_write_text(_rules_path(project_root), snapshot.read_text(encoding="utf-8"))
     return True
 
 
+@_locked
 def record_gate_decision(
     project_root: Path,
     version_path: Path,
@@ -990,38 +1107,73 @@ def record_gate_decision(
             # dev_metrics 直接复用 decision（含 failed_samples），供复盘从 change_log 取用。
             entry["dev_metrics"] = decision
             entry["status"] = "promoted_pending_confirmation" if accepted else "rejected_by_dev_gate"
-    version_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    _atomic_write_text(version_path, json.dumps(data, ensure_ascii=False, indent=2))
     return decision
 
 
+@_locked
 def rollback_strategy(project_root: Path, version: str, approved_by: str = "") -> Path:
     """回退到历史版本：配置 + 规则库一起回退。
 
     r841: 对「由反馈生成、尚未生效」的草案，/api/rollback 不再一律 400，
     而是把它撤回（withdrawn，连带撤回其 case），返回当前生效配置路径。
+
+    r896 S3-01: a feedback-origin version that was gate-approved and later
+    superseded is a *historical* rollback target, not a draft.  Only
+    never-active feedback drafts are withdrawn.
+    r896 FB-03: validate the target before restoring the rules snapshot, and
+    restore the previous rules bytes if promote still raises.
     """
     source = project_root / "versions" / f"strategy_{version}.json"
+    data: Dict[str, Any] = {}
+    entry: Dict[str, Any] = {}
     if source.exists():
         try:
             data = json.loads(source.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             data = {}
+        if not isinstance(data, dict):
+            data = {}
         entries = [e for e in (data.get("change_log") or []) if isinstance(e, dict) and e.get("to") == version]
         entry = entries[-1] if entries else {}
-        if entry.get("origin") in FEEDBACK_ORIGINS and entry.get("status") != "active":
+        dev_metrics = entry.get("dev_metrics")
+        accepted = dev_metrics.get("accepted") if isinstance(dev_metrics, dict) else None
+        historical = _is_historical_rollback_target(version, entry)
+        if (
+            entry.get("origin") in FEEDBACK_ORIGINS
+            and not historical
+            and (accepted is not True or entry.get("status") in _FEEDBACK_DRAFT_STATUSES)
+        ):
             withdraw_feedback_draft(
                 project_root, version, approved_by=approved_by,
                 note=f"/api/rollback 撤回反馈草案 {version}",
             )
             return project_root / "configs" / "strategy_current.json"
+
+    # FB-03: run the same gate validation promote uses *before* touching rules.
+    if source.exists():
+        _validate_promotion(
+            version, data, approved_by or "rollback", allow_ungated_baseline=True,
+        )
+    try:
+        previous_rules: Optional[str] = _rules_path(project_root).read_text(encoding="utf-8")
+    except OSError:
+        previous_rules = None
+
     restored = _restore_rules_snapshot(project_root, version)
-    target = promote_strategy(
-        project_root,
-        version,
-        approved_by=approved_by or "rollback",
-        note=(f"回退到 {version}；规则库"
-              + ("已按快照还原" if restored else "无该版本快照，规则库保持现状")),
-    )
+    try:
+        target = promote_strategy(
+            project_root,
+            version,
+            approved_by=approved_by or "rollback",
+            note=(f"回退到 {version}；规则库"
+                  + ("已按快照还原" if restored else "无该版本快照，规则库保持现状")),
+            allow_ungated_baseline=True,
+        )
+    except Exception:
+        if restored and previous_rules is not None:
+            _atomic_write_text(_rules_path(project_root), previous_rules)
+        raise
     return target
 
 
@@ -1097,5 +1249,5 @@ def _merge_rules_into_library(project_root: Path, new_rules: List[Dict[str, Any]
         known_ids.add(rid)
         applied.append(rid)
     if applied:
-        rules_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+        _atomic_write_text(rules_path, json.dumps(existing, ensure_ascii=False, indent=2))
     return applied

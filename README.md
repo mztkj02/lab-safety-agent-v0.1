@@ -1,15 +1,31 @@
 # 实验室危险场景识别与自进化 Agent
 
-> **软件使用说明（r855 最新）**：[`reports/fusion/SOFTWARE_README_r855.md`](reports/fusion/SOFTWARE_README_r855.md)
-> —— 安装/启动/端口、GUI 九个页面、模型网关与多路融合、复核与回滚、加自己的模型、测试、真实成绩与边界。
-> 下面正文是 2026-12-18 前的开发记录，部分命令/架构/数字已过时，**以新说明为准**；整体状态 **NO-GO**。
+> **文档索引（2026-12-21）**
+> - 当前状态与最新权威数字：本页下方「当前状态（2026-12-21）」+ [`reports/fusion/HANDOFF_r901.md`](reports/fusion/HANDOFF_r901.md)
+> - 装与跑 / GUI / 网关 / 融合 / 复核 / 测试： [`reports/fusion/SOFTWARE_README_r855.md`](reports/fusion/SOFTWARE_README_r855.md)（**r855 时点**，数字已按 r895 校订）
+> - 模型接入：[`docs/MODEL_ACCESS_r873.md`](docs/MODEL_ACCESS_r873.md) · 给非技术用户的文案：[`docs/UX_CONTENT_r875.md`](docs/UX_CONTENT_r875.md) · 运维：[`docs/OPS_r875.md`](docs/OPS_r875.md) · 目标：[`reports/fusion/GOALS_r879.md`](reports/fusion/GOALS_r879.md)
+> - 最新 QA：[`UI_WAVE2_r892.md`](reports/fusion/qa/UI_WAVE2_r892.md)、[`PROFILES_WIRING_r893.md`](reports/fusion/qa/PROFILES_WIRING_r893.md)、[`METRICS_WEAK_r894.md`](reports/fusion/qa/METRICS_WEAK_r894.md)、[`DOCS_CONSISTENCY_r895.md`](reports/fusion/qa/DOCS_CONSISTENCY_r895.md)
+> - 口径审计：[`AUDIT_CONSISTENCY_r883.md`](reports/fusion/qa/AUDIT_CONSISTENCY_r883.md)（D01–D09 文档项已由 r895 清理）
+>
+> 下面正文是 2026-12-18 前的开发记录（**历史记录**），部分命令/架构/数字已过时；当前状态以 12-21 块与上述文档为准。整体状态 **NO-GO**。
 
 工科导论合作课题实现：**基于多模态大模型与自进化智能体的危险场景识别与预警系统**
 
 聚焦场景：**高校化学 / 材料实验室**。系统输入实验室图片或短视频，输出风险类别、位置/时间段、
 风险等级、可见证据、处理建议与不确定性说明，并通过人工纠错持续改进策略。
 
-> ## 当前版本（2026-12-18，持续迭代）
+> ## 当前状态（2026-12-21，持续迭代）
+>
+> - **整体完成度自评 ≈62%，NO-GO**（这是进度自评，不是通过率/准确率）。四条硬线均未达到可 claim 的程度。
+> - **bbox 对外主口径：56 张 GT v2（852 框）.3984**（TP 446/852，preds 1424，in-sample 诊断；AI 共识 GT、非 gold、**非验收**）。旧 GT 439 的 .4674 只是**旧尺**，与 GT v2 不可比；**+3px 旧 .4852 → GT v2 .3032（−9.52pp），不应启用**；pilot15 .8451 是 15 张同集选权的 in-sample 参考。
+> - **oracle**：GT v2 6 方法并集覆盖 **66.08%**（563/852，是覆盖上限、不是 AP）；旧 GT 8 源并集 74.26%（326/439，旧尺）。
+> - **风险**：r785 回溯 union+zoom 漏 **2/31=6.45%**（Wilson 95% CI 上限 **20.7%**，FP 13/40，无独立 gold，**非验收**）。
+> - **吞吐**：w24 90 帧 in-stream **1.000 FPS** / 含尾 **0.817** / p95 **14.86s** / max 27.10s；w32 1.041 / .875；w8/w16 in_stream .980；r835 3 摄 gated 1.207 次/s（非 SLA）。
+> - **单模型**（r865 统一 prompt，旧 GT 439，in-sample）：Kimi .4044 最强；DS latest .1628（显式 0–1000 归一化 .2360）；Qwen3.8-Omni .3049；nemotron .2391；DS-vision .2202；qwen2.5vl:3b .0117；qwen3-vl:8b 56 张 GT v2 .0782（TP 115/852，r895 全量）；glm-4v-flash bbox 0（TP 0/439、44 框、解析 44.64%）/ 风险漏报 38.7%、阴性自动 FP 80%。
+> - **当前 `.env` 生效模型：智谱 glm-4v-flash**（bbox 不可用，必须人工复核）。**Kimi 已于 12-21 授权并纳入离线默认 4 源 bbox 融合**（`deepseek_vlm 1.5 / owlv2 1.0 / vlm_v3 0.6 / kimi_vlm 1.0`）。**在线 ≠ 离线实验**：r884/r893 已把 dispatcher 与模型档案接上主链，但 bbox 多路融合、v3.1 union+zoom 等仍是离线评测，不代表 `/api/analyze` 在线效果。
+> - 证据入口：`reports/fusion/HANDOFF_r901.md`、`reports/fusion/qa/UI_WAVE2_r892.md`、`PROFILES_WIRING_r893.md`、`METRICS_WEAK_r894.md`、`DOCS_CONSISTENCY_r895.md`。
+>
+> ## 旧版当前版本（2026-12-18，**历史记录，已过时**）
 >
 > - 新增 **ChemEq25 YOLO11n / 25 类真实化学器材检测**：独立 test mAP@50 **0.9859**，剔除近重复后 **0.9863**；原 YOLO26m/90 类继续保留用于人员/PPE 等场景。
 > - YOLO、OCR、HeinSight 化学相和 VLM 结果统一为结构化 facts，并做 bbox/IoU/OCR 一对一几何融合，保留同类多实例。
@@ -17,7 +33,7 @@
 > - 已接入 ByteTrack 区域规则、SQLite 事件库、人工复核历史和框选纠错；传感器融合模块已实现但主流程默认关闭。
 > - 流式验收链路实测 **9.711 FPS**、p95 29.67 ms，并可稳定触发 benchmark PPE 事件；该结果使用 benchmark GT，不代表真实 PPE 精度。
 > - 人工纠错支持 approved 硬覆盖、增量导出和带独立测试闸门的轻量微调。
-> - GUI 支持自定义 OpenAI 兼容模型、base_url 和 API Key；Key 不明文回显、不入库。
+> - GUI 支持自定义 **OpenAI 兼容** 与 **Anthropic Messages** 两种协议的视觉模型、base_url 和 API Key；Key 不明文回显、不入库。
 > - 不自动下载 Qwen/Ollama；本地 Ollama 由用户自行配置。
 > - 真实风险盲测 blind_v1 **未达标**（19 张漏报 42.1%），当前版本仅作试用/教学用途；发布说明见 `reports/release/README_RELEASE.md`。
 
@@ -241,8 +257,14 @@ start_gui.bat 8001       :: 参数优先于 SAFETY_GUI_PORT
 
 ## 二、接入真实多模态模型
 
-系统对接任意 **OpenAI 兼容**的视觉模型接口，配置写在 `.env`（推荐）或环境变量中，
-**环境变量优先**。
+系统对接两类视觉模型接口，配置写在 `.env`（推荐）或环境变量中，**环境变量优先**：
+
+- **OpenAI 兼容**（`/chat/completions`）：OpenAI、智谱、Kimi Code、CommandCode、DashScope、DeepSeek 及任意兼容服务；
+- **Anthropic Messages**（`/v1/messages`，`x-api-key` + `anthropic-version`）：Claude 官方与 Anthropic 兼容代理。
+  在 GUI「模型设置 → 服务商预设」选 **Anthropic Claude（Anthropic 兼容）**，或用 `SAFETY_LLM_PROVIDER=anthropic`。
+
+> **完整接入说明（三种接法 / 本地接口 / Key 与隐私边界 / VLM 横评 / 常见问题）**：
+> [`docs/MODEL_ACCESS_r873.md`](docs/MODEL_ACCESS_r873.md)。下面只给最短路径。
 
 `.env` 示例（智谱，国内直连、模型免费）：
 
@@ -255,9 +277,22 @@ SAFETY_LLM_IMAGE_FORMAT=base64
 
 > **`SAFETY_LLM_IMAGE_FORMAT` 是关键开关**：智谱只接受裸 base64，不能带 `data:` 前缀；
 > OpenAI / 通义等平台用 `data_uri`。填错会直接 400。
-> 详见 `docs/模型接入说明.md`。
+> Anthropic 协议固定用 base64 图片块，此项忽略。
+> 详见 [`docs/MODEL_ACCESS_r873.md`](docs/MODEL_ACCESS_r873.md)（旧版：`docs/模型接入说明.md`）。
 
 换平台只改这三行：`BASE_URL`、`MODEL`、`IMAGE_FORMAT`。
+
+Anthropic 示例：
+
+```ini
+SAFETY_LLM_PROVIDER=anthropic
+SAFETY_LLM_API_KEY=你的Key
+SAFETY_LLM_BASE_URL=https://api.anthropic.com/v1
+SAFETY_LLM_MODEL=claude-sonnet-4-5
+```
+
+本地免费接口（Ollama 等）见 `docs/MODEL_ACCESS_r873.md` 第 2 节：需先设
+`SAFETY_ALLOW_PRIVATE_LLM=1` 才允许保存 `http://127.0.0.1:11434/v1` 这类地址。
 
 ```bash
 # 单独验证模型是否通（不跑整个流水线，隔离排查配置问题）

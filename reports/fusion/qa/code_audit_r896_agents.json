@@ -1,0 +1,264 @@
+{
+  "schema": "code-audit-r896-v1",
+  "auditor": "audit-agents",
+  "date": "2026-12-21",
+  "title": "r896 代码审查：src/agents.py / src/risk_policy_gate.py",
+  "scope": {
+    "files": [
+      "src/agents.py",
+      "src/risk_policy_gate.py"
+    ],
+    "line_ranges": {
+      "src/agents.py": "L1-2239 全量逐行（read 分段 1-260,261-560,561-860,861-1160,1161-1460,1461-1760,1761-2060,2061-2239）",
+      "src/risk_policy_gate.py": "L1-351 全量逐行"
+    },
+    "lines_read": 2590,
+    "cross_checked": [
+      "src/pipeline.py L80-479",
+      "src/models.py RiskFinding/to_dict/from_dict",
+      "src/risk_rules.py L1420-1464, L1690-1819",
+      "src/tools.py retrieve_for_finding (L92+)",
+      "src/toolkit.py execute/execute_all",
+      "src/risk_policy_profile.py L1-320",
+      "src/autonomous_risk_orchestrator.py L740-852",
+      "src/mainpath_wiring_r884.py / app/server.py analysis_failed 接线点",
+      "configs/strategy_current.json L1-140",
+      "config/risk_policy_r746.json L1-236",
+      "tests/test_risk_policy_gate.py L1-272",
+      "tests/test_risk_rules_integration.py L1-200, L870-999",
+      "tests/test_risk_rules.py L1140-1209",
+      "tests/test_safety_agent.py 相关用例定位"
+    ],
+    "not_covered": [
+      "未做真实模型/网络端到端调用；未复测 accuracy 指标（按用户 21:57 改向）",
+      "其它 100+ 模块不在本次范围",
+      "未逐条验证 needs_human_review 在所有下游（事件库/PDF/UI/triage）的最终呈现",
+      "未验证上游候选构造是否已代为应用全部 policy params；A-05 按 gate 自身不读取 params 的证据定级"
+    ],
+    "method": "read 按行号顺序分段通读；可疑点用 D:\\XHHinfo\\tmp\\audit_agents_repro*.py 只读最小复现；未改 app/src/ui/tests，未联网调模型，未读 .env/key，未 commit，未删数据。"
+  },
+  "baseline_tests": [
+    {
+      "command": "python -m pytest tests/test_risk_policy_gate.py tests/test_risk_policy_profile.py -q",
+      "result": "130 passed"
+    },
+    {
+      "command": "python -m pytest tests/test_risk_rules_integration.py tests/test_safety_agent.py -q",
+      "result": "88 passed"
+    }
+  ],
+  "r883_relation": "r883 P0-1 指向 agents.py:1230-1234 的感知失败静默，当前已由 r884 mainpath_wiring_r884.wire_analysis（app/server.py:3752 调用）接住 analysis_errors，不重复报；r883 的 CODE/SECURITY 报告没有 risk_policy_gate.py 条目或本报告其它同项。本批 r883 仍存在 = 0，以下均为新发现。",
+  "cross_report_overlap": "A-05/A-06 与 audit-rules 的 POLICY-01/POLICY-02 指向同一问题（26/41 个可调参数无消费者；risk 枚举被 gate 当 suppressed）。请 lead 按唯一问题去重；本报告保留本模块视角的复现与修法，不另行计数。",
+  "summary": {
+    "total": 11,
+    "P0": 1,
+    "P1": 5,
+    "P2": 5,
+    "by_type": {
+      "BUG": 8,
+      "DESIGN": 2,
+      "MISSING": 1,
+      "SECURITY": 0
+    },
+    "r883_still_present": 0,
+    "top3": [
+      "A-01 P0 combined crop 复检清空已确认风险",
+      "A-02 P1 规则已 rejected 项被当新冲突并置人审（默认路径）",
+      "A-03 P1 reagent_rechecked 被任意 truthy 补漏置真，标签不可见仍 confirmed"
+    ]
+  },
+  "findings": [
+    {
+      "id": "A-01",
+      "severity": "P0",
+      "category": "BUG",
+      "title": "combined_precheck 的 crop 工具复检直接重建 facts，已确认风险可被静默清空",
+      "location": "src/agents.py:1066-1080（核心 1075-1078）",
+      "evidence": "followed = self._inspect_once(image_path, scenario, images, observations)\nif followed:\n    facts = self._facts_from_result(followed, image_path, scenario)\n    rule_findings = evaluate_risk(facts)\n同函数其它补检（974-975/1004-1005/1016-1018/1046-1049）都先 result = self._merge_precheck_results(result, x) 再取 facts，唯独 crop 分支没有。",
+      "trigger": "combined_precheck=true（configs/strategy_current.json:42）且非 high_confidence（如 confirmed 0.80 < 阈值 0.85）→ 首轮 tool_requests 含 crop_region → registry 产出新图 → 第二轮 VLM 返回不含此前结构化字段的 JSON。第二轮提示只带首轮输入的 lab_items，不带第一轮 facts。",
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro.py：首轮 ppe_precheck goggles=false confidence=0.80 → 补检前 evaluate_risk 为 [('ppe_missing','confirmed',0.8,'RR-PPE-MISSING-001')]；crop 成功后 facts['ppe_checks'] 长度 0、rule_findings=[]、trace.tool_calls=1、无冲突提示。",
+      "impact": "工具调用本想补证据，却把 items/relations/ppe_checks/reagent_checks/obstructions 全部覆盖重来；已 confirmed 的风险与人工复核线索可静默消失，报告/事件库由此得出“无明显风险”的错误结论。本批唯一 P0。",
+      "fix": "crop 复检后同样走 result = self._merge_precheck_results(result, followed)，再 facts = self._facts_from_result(result, ...)；把当前 facts 的紧凑摘要送回第二轮提示；合并时不可删除已确认事实，只允许补充/解释冲突；至少在 conflicts 记录合并事件。",
+      "test": "仿 tests/test_risk_rules_integration.py:135，但第二轮仅返回最小 JSON；断言首轮 confirmed 的 ppe_missing 仍在、facts 原 relations 仍在、conflicts 说明合并；再测 crop 新事实与旧事实并存。",
+      "confidence": "确认（只读最小复现，前后对照）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-02",
+      "severity": "P1",
+      "category": "BUG",
+      "title": "规则已 rejected 的项被复核 Agent 当成“新的驳回冲突”，默认路径也会写 needs_human_review",
+      "location": "src/agents.py:1879-1887（v == 'rejected' 分支）, 1948-1950（_fallback_verdict）",
+      "evidence": "if _is_rule_derived(item) and item.status in ('uncertain', 'rejected'):\n    return {'verdict': item.status, 'reason': '确定性规则状态不允许升级'}\n…\nif v == 'rejected':\n    item.status = 'rejected'\n    item.disagreement = f'风险分析 Agent 判定为 {analysis_view}，证据复核 Agent 认为属误报（{reason}）'\n    …\n    item.needs_human_review = True\n    disagreements += 1\n    conflicts.append(f'[冲突] {item.risk_type}：{item.disagreement} → 仲裁：采纳复核意见，标记为误报并交人工确认')",
+      "trigger": "默认 agents.review.use_llm=false（configs/strategy_current.json:51）→ verdicts={} → 每个规则候选走 _fallback_verdict；凡规则引擎已给出 status='rejected' 的项（如非实验区食品、非化学操作只缺手套），复核返回同一 rejected，v 与原 status 相同仍被按“新的驳回”处理。",
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro5.py：输入规则派生 status='rejected'，review.use_llm=False、enabled=True；输出 status=rejected 但 needs_human_review=True，disagreement='风险分析 Agent 判定为 uncertain，证据复核 Agent 认为属误报…'，trace.conflicts 出现 [冲突] … 仲裁：采纳复核意见，标记为误报并交人工确认。",
+      "impact": "默认配置即会给所有规则已排除项打 needs_human_review=True 并生成假的 Agent 冲突文案；下游 human_review_loop.py:180、human_triage.py:93、mainpath_wiring_r884.py:237-238 都读取该 flag，使正常/已排除样本进入人审或加权队列、冲突数虚高。",
+      "fix": "若 v=='rejected' 且 _is_rule_derived(item) 且复核前 item.status=='rejected'，按同意处理：只记录 review_verdict/仲裁审阅意见，不改 disagreement、不置 needs_human_review、不 disagreements+=1、不 append [冲突]。或 _fallback_verdict 对规则 rejected 返回专用 agree_rejected。保留“规则 uncertain 被复核驳回”时的人审标记。",
+      "test": "规则派生 rejected finding + 默认/关闭 LLM 复核，断言 needs_human_review is False、disagreement==''、trace 无 [冲突]；再断言 analysis 判 high、review 判 uncertain 仍会置真。",
+      "confidence": "确认（默认配置复现）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-03",
+      "severity": "P1",
+      "category": "BUG",
+      "title": "任意 truthy 补漏结果都会把 reagent_rechecked 置真，标签区域不可见也能 confirmed",
+      "location": "src/agents.py:1044-1048, 1092-1096, 478；下游 src/risk_rules.py:1758, 1799-1801",
+      "evidence": "followup = self._inspect_missing(image_path, scenario, facts, missing_tasks)\nif followup:\n    result = self._merge_precheck_results(result, followup)\n    if 'reagent' in missing_tasks:\n        result['reagent_rechecked'] = True\n…\n'reagent_rechecked': result.get('reagent_rechecked') is True,\n…\nelif not label_region_visible and facts.get('reagent_rechecked') is not True:\n    add_label('uncertain', ...)\n…\nelif checked and ghs_visible is False and (\n    label_region_visible or facts.get('reagent_rechecked') is True\n):\n    add_label('confirmed', 'medium', ...)",
+      "trigger": "某试剂样物品缺 reagent_checks（或缺 open/sealed 且有敞口线索）触发 tasks 中 'reagent'；_inspect_missing 只要返回任意非空 dict（如 {'scene_description':'补充完成'}，即使没有一条 reagent_checks）就使 if followup 为真；之后同帧另一个原先因 label_region_visible=False 只能 uncertain 的标签缺失会被 risk_rules.py:1799 放行成 confirmed。1092-1096 的异常恢复路径同样无条件置真。初始 VLM JSON 自带的 reagent_rechecked:true 也会被 478 采信。",
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro4.py：首轮 bottle label_status=missing, checked=True, ghs_visible=False, label_region_visible=False → reagent_management uncertain；另一试剂样物品触发 reagent 补漏；补漏仅返回 {'scene_description':'补充完成'}；最终 reagent_rechecked=True、bottle 的 label_region_visible 仍 False，但 rule_findings 变为 confirmed。",
+      "impact": "可信度标记被“有响应”冒充“已复核”，证据不足的标签缺失升级为确认风险（假阳性/evidence gate 绕过）；模型还能在 JSON 中自己写 reagent_rechecked=true 直接取得同一放行，没有白名单。",
+      "fix": "仅当本轮 followup 对应字段确含至少一条通过 _usable_precheck 的 reagent_checks 行才置 reagent_rechecked=True（或记录任务有实际新行）；恢复路径 1094 同改；_facts_from_result 不采信模型 JSON 的 reagent_rechecked（合并时 strip）。",
+      "test": "首轮保留 label_region_visible=False 的 uncertain 瓶 + 另一无 check 的试剂瓶；_inspect_missing 只返回 scene_description；断言仍 uncertain 且 reagent_rechecked 不为 True；再测真返回合格 reagent_checks 才 confirmed；再测初始 JSON 带 reagent_rechecked:true 不放行。",
+      "confidence": "确认（最小复现 before/after）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-04",
+      "severity": "P1",
+      "category": "BUG",
+      "title": "复核/分析的 LLM severity 无白名单：任意字符串落地，非字符串可抛 TypeError 崩溃",
+      "location": "src/agents.py:1899-1901, 1762-1763, 1532-1555",
+      "evidence": "proposed = verdict.get('severity')\nif proposed and _severity_rank(proposed) > _severity_rank(item.severity):\n    item.severity = proposed\n…\ndef _severity_rank(severity: str) -> int:\n    return {'high': 0, 'medium': 1, 'low': 2, 'uncertain': 3}.get(severity, 3)",
+      "trigger": "agents.review.use_llm=true 或 legacy analysis.use_llm=true 时模型返回非约定 severity：如 'critical'/'严重'，或 list/dict。前者会覆盖原 high，后者会使 dict.get(非hashable) 抛 TypeError；EvidenceReviewAgent.run 与 pipeline.analyze 对该调用未捕获。",
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro.py 的 review severity whitelist 段：输入 high，输出 critical，status=confirmed。",
+      "impact": "非法等级流入报告、事件库和所有按 high/medium/low 判断的逻辑（统计、排序、升级阻断）；critical 不命中 == 'high' 计数，等级失真；非字符串直接使当前分析崩溃。",
+      "fix": "EvidenceReviewAgent.run 用 VALID={'low','medium','high','uncertain'} 校验 proposed；仅当 str、在集合内且 _severity_rank 确实更低时才赋值，否则忽略并写审计 conflict；_severity_rank 入口加 isinstance(severity, str) 保护；legacy 的 severity = got.get('severity') or ctx['default_severity'] 同样校验。",
+      "test": "参数化 critical/严重/['high']/{'x':1}/None，断言不改原 severity 且不抛异常；正常 medium 仍按预期降级；另加 legacy 分析路径。",
+      "confidence": "确认（字符串用例已复现；崩溃路径由 dict.get 调用直接可得）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-05",
+      "severity": "P1",
+      "category": "DESIGN",
+      "title": "政策“全部可调”名不副实：41 个 params 中 26 个判定参数 gate 根本没读",
+      "location": "src/risk_policy_gate.py:85-268；src/risk_policy_profile.py:257-313；config/risk_policy_r746.json:14,20",
+      "evidence": "if p.get('require_active_heat_source', True) is False:\n    pass  # config override: active heat not required\n该 pass 前已执行 _active_heat 的 if active is None: HUMAN / if active is False: SUPPRESSED，改 false 决策不变。其它参数连引用都没有：obvious_bulge_counts=false 后 if bulge is True or deform is True 仍硬编码 RISK；clearly_visible_unlabeled_bottle_in_cabinet=false 后 if in_cabinet is True and label_state in defects 仍硬编码 RISK。",
+      "trigger": "用户通过 set_param/update_rule/CLI 修改任一未消费参数（校验器全部接受，policy_hash 改变），再交给 evaluate_candidate/evaluate_candidates。",
+      "ignored_params_by_rule": {
+        "reagent_management": ["clearly_visible_unlabeled_bottle_in_cabinet"],
+        "flammable_near_heat": ["active_option", "require_active_heat_source", "require_distinct_identifiable_flammable", "require_same_bench", "require_no_barrier", "unknown_liquid_counts_as_flammable", "heat_source_only_counts"],
+        "spill_or_obstruction": ["visible_liquid_or_leak_counts", "blocks_aisle_or_exit_counts", "bio_cabinet_brown_residue_policy", "reflection_shadow_texture_counts", "liquid_contained_in_tray_counts"],
+        "packaging_damage": ["rupture_required", "barrier_breach_or_content_exposed_required", "crease_counts", "stale_counts", "label_damage_only_counts", "exterior_box_only_counts"],
+        "container_bulging": ["applies_to", "obvious_bulge_counts", "severe_deformation_counts", "slight_dent_counts", "natural_wrinkle_counts", "commons035_frame_policy", "unclear_or_occluded_policy"]
+      },
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro.py gate tunables 段：clearly_visible_unlabeled_bottle_in_cabinet=False 仍 risk_candidate；obvious_bulge_counts=False + obvious_bulge=True 仍 risk_candidate；require_active_heat_source=False（余热年龄未知）仍 human_review；visible_liquid_or_leak_counts=False 且两者皆真仍 risk_candidate；bio_cabinet_brown_residue_policy=risk 与 baseline 同为 human_review。",
+      "impact": "用户按 all_user_tunable 调参、hash 也变，决策却不变，误以为已放宽/收紧，实际背后采用硬编码口径；整个可调 policy profile 的可信度受损。",
+      "fix": "每个 evaluator 从 p 读取并执行对应参数；不支持动态值的参数应只在校验层拒绝修改并明确提示，不允许“可保存但无效”；按参数做改值必须变 decision 的表驱动测试；依赖候选抽取字段的参数（如 reflection counts）应在校验时声明不影响 gate 并从可调集合移除。",
+      "test": "每个参数基线 vs 反转值对照（obvious_bulge_counts=false 时明显鼓胀不得 RISK；require_no_barrier=false 时有隔挡也可 RISK 等）；断言 26 个参数都有测试引用。",
+      "confidence": "确认（逐项静态对照 + 5 个最小复现）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-06",
+      "severity": "P1",
+      "category": "BUG",
+      "title": "政策把 risk 当合法值，gate 却把除 human_review 外的所有值映射成 suppressed",
+      "location": "src/risk_policy_gate.py:128-130, 203-205, 219-222；src/risk_policy_profile.py:82",
+      "evidence": "if old is True or residue is True:\n    pol = p.get('old_stain_policy', 'human_review')\n    return _result(rt, HUMAN if pol == 'human_review' else SUPPRESSED, ...)\n另两处同样写 HUMAN if pol == 'human_review' else SUPPRESSED；而 DECISION_POLICIES = ('risk', 'normal', 'human_review') 被校验器接受。",
+      "trigger": "用户把 old_stain_policy / bio_cabinet_brown_residue_policy / distant_or_cabinet_unclear_label_policy / empty_or_packaging_only_policy 设为合法值 'risk'。",
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro.py：set_param(p,'spill_or_obstruction','old_stain_policy','risk') + old_stain=True, visible_liquid_or_leak=True, blocks_aisle_or_exit=True → suppressed（不是 risk）；base policy 为 human_review。",
+      "impact": "用户选更严格口径反而得到“排除”，方向完全反；比“参数无效”更坏，是可见的错误决策（标签可见性/空包装同样）。",
+      "fix": "统一映射 {'risk': RISK, 'normal': SUPPRESSED, 'human_review': HUMAN}（未知值 fallback 到 HUMAN）；别用 == 'human_review' 二元判断；bio_cabinet_brown_residue_policy 需按 A-05 单独读取，不能复用 old_stain_policy。",
+      "test": "四个 policy 字段各做 risk/normal/human_review 三值决策断言；old_stain_policy=risk 必须 risk_candidate；=normal 才 suppressed。",
+      "confidence": "确认（复现 risk → suppressed）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-07",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "规则检索缓存只按 risk_type 建键，而检索器实际依赖 evidence",
+      "location": "src/agents.py:1450, 1458-1465；src/tools.py:92",
+      "evidence": "cache_key = risk_type\nif cache_key not in self._rule_cache:\n    self._rule_cache[cache_key] = self.rule_retriever.retrieve_for_finding(\n        risk_type, evidence, top_k=2,\n    )\nrules = self._rule_cache[cache_key]\n而 tools.py:92 def retrieve_for_finding(risk_type, evidence='', top_k=2) 会在直配不足时用 f'{risk_type} {evidence}' 检索。",
+      "trigger": "同一帧同一 risk_type 有两条不同 evidence 的候选，且直配不全/无直配需要靠 evidence 补检索；第一条结果被缓存，第二条复用。_collect_context 在 _run_rule_candidates 与 legacy 两条路径都调用。",
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro3.py：stub retriever 计数，同 risk_type 不同 evidence 调两次 _collect_context，只调用 1 次。",
+      "impact": "二次候选拿到别的 evidence 补出的 rules/default_severity/default_recommendation、rule_ids、case_ids；legacy 无明确规则时默认等级可能来自 primary，证据链对不上，审计追溯错位。",
+      "fix": "缓存键改 (risk_type, evidence)（可截断/hash），或 use_rules 时取消缓存；若规则表可变，键里带策略版本。",
+      "test": "stub retriever 对同类型不同 evidence 返回不同规则，断言第二次得到自己的规则；同 evidence 仍只命中缓存一次；断言 rule_ids/default_recommendation 不串。",
+      "confidence": "确认（调用计数复现）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-08",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "障碍物不确定占位只写进 facts 不写进 result，后续任意补漏合并即丢失",
+      "location": "src/agents.py:897-925, 981-982, 1004-1005, 1016-1018, 1044-1050",
+      "evidence": "if path_cue and matched_cue:\n    facts.setdefault('obstructions', []).append({\n        'id': 'obstruction_precheck_unverified',\n        ...\n        'validation_error': 'missing_obstruction_precheck',\n    })\n此后 1004-1005/1016-1018/1044-1050 都经 _merge_precheck_results(result, ...) → _facts_from_result(result, ...) 重建 facts，而 result['obstructions'] 为空，不含占位。",
+      "trigger": "实验场景 scene_description/物品文本同时有通道线索（通道/门口/出口/…）与阻塞物线索（纸箱/推车/…），障碍物专项补检返回空；占位先进入 facts；之后任一补漏分支成功（如 spill 任务返回 truthy 空数组）走过合并重建。",
+      "repro": "D:\\XHHinfo\\tmp\\audit_agents_repro2.py：首轮 scene '通道被纸箱堵死，地面有液体'、items 有纸箱、obstructions=[]、spills=[]；障碍物专项返回 {'obstructions': []}；随后 spill 补漏返回 {'spills': []}（truthy）；最终 facts['obstructions']==[]、rule_findings==[]。单测 test_risk_rules_integration.py:879 只覆盖无后续成功补漏的路径。",
+      "impact": "用于保留不确定候选、让人审知道可能有通道堵塞的占位被悄悄删掉；不是 confirmed 假阴性，但会丢人审线索并产生“规则未产生候选”的提示。",
+      "fix": "占位同步写进 result['obstructions']（及 facts），或在每次 _facts_from_result 前从 facts 补回；_merge_precheck_results 按 id 去重避免重复；或把“无法核实的障碍物线索”存独立字段/冲突，不随 facts 重建丢失。",
+      "test": "在现有单测基础上让 _inspect_missing 返回 truthy 的 {'spills': []}，断言最终 still uncertain 且 facts['obstructions'] 含占位 id；再测多次合并不重复占位。",
+      "confidence": "确认（复现最终 facts/rule_findings 为空）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-09",
+      "severity": "P2",
+      "category": "DESIGN",
+      "title": "legacy 的 PPE 预检查被包在 tools 开关里：关工具就连 ppe_check 一起静默跳过",
+      "location": "src/agents.py:1206-1227 (esp. 1223)；configs/strategy_current.json:41；src/pipeline.py:151",
+      "evidence": "if self.plan_tools and self.registry is not None:\n    ...\n    if not ppe_note and _ppe_check_enabled(self.strategy):\n        ppe_note = self._ppe_check(image_path)\n_ppe_check 是独立 VLM 调用（1164-1195），却只在 registry 存在时执行；pipeline 在 use_agent_tools=false 时传 registry=None（pipeline.py:151）。",
+      "trigger": "legacy 路径（perception.combined_precheck=false，如旧策略/回滚）且 use_agent_tools=false（消融）→ registry=None → 整个分支不进入 → 即使 perception.ppe_check=true，也不调用 _ppe_check，last_verified 为空。",
+      "impact": "不依赖工具注册表的二次 VLM 检查被工具开关无意关闭；“关工具”消融组与“开工具”组除了工具差异还差了 PPE 检查，对比被混淆，legacy 回滚下 PPE 召回路径丢失。",
+      "fix": "把 _ppe_check 从 registry is not None 的块移出，仅在 _ppe_check_enabled 且 plan_tools 时调用；_plan_tools 的合并优化保留，但 registry 缺失时退化到 _ppe_check。",
+      "test": "combined_precheck=false, ppe_check=true, registry=None（或 use_agent_tools=false 的 pipeline）断言 LLM 收到 task='ppe_check' 且 last_verified 非空；ppe_check=false 不调用。",
+      "confidence": "确认（静态条件直接可得）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-10",
+      "severity": "P2",
+      "category": "MISSING",
+      "title": "risk_policy_gate --show-policy-hash 只声明未实现，单独使用还报缺 --candidate-json",
+      "location": "src/risk_policy_gate.py:332-347",
+      "evidence": "ap.add_argument('--candidate-json', required=True, ...)\nap.add_argument('--show-policy-hash', action='store_true')\n...\npolicy = load_policy(args.policy) if args.policy else load_policy()\npayload = json.loads(args.candidate_json)\nmain 里没有 args.show_policy_hash 分支。",
+      "trigger": "python -m risk_policy_gate --show-policy-hash：argparse 报 error: the following arguments are required: --candidate-json 并退出；同时给 candidate 也只打印评估结果，不打印 hash。",
+      "impact": "CLI 公开参数死掉，用户无法按帮助查看/核对当前 policy_hash（该 profile 的审计身份），小 UX 坑。",
+      "fix": "把 --candidate-json 改非 required，在 if args.show_policy_hash 里输出 effective_policy_hash(policy) 后 return 0；或删除该 flag。",
+      "test": "单测 main(['--show-policy-hash'])==0 且 stdout 的 hash == effective_policy_hash(load_policy())；无 candidate 且无该 flag 仍给友好错误。",
+      "confidence": "确认（argparse 行为已验证）",
+      "r883_status": "新发现"
+    },
+    {
+      "id": "A-11",
+      "severity": "P2",
+      "category": "BUG",
+      "title": "主动关闭 analysis LLM 被 legacy 报告成“模型调用失败”，制造假故障审计",
+      "location": "src/agents.py:1524-1526, 1676-1680",
+      "evidence": "if not self.strategy.get('agents', {}).get('analysis', {}).get('use_llm', True):\n    return None\n...\nllm_results = self._ask_llm(payload_candidates)\nif llm_results is None and payload_candidates:\n    conflicts.append('风险分析 Agent 的模型调用失败，已回退为规则默认等级。')",
+      "trigger": "legacy 分析分支（use_risk_rules=false 且无 arbitration）且 agents.analysis.use_llm=false（disabled 而非异常）。默认 use_risk_rules=true，所以主要影响显式关规则消融/旧策略回滚。",
+      "impact": "报告/审计多一条“模型调用失败”，把有意关闭的消融组误读为调用异常，干扰故障排查与消融解读。",
+      "fix": "让 _ask_llm 区分 disabled（return {} 或 sentinel）与 failed（None），或 run 在调用前检查 use_llm 并只记录“已禁用 LLM 定级”；仅真实异常/None 才写失败。",
+      "test": "strategy analysis.use_llm=false + use_risk_rules=false 跑 Result，断言 conflicts 不含“模型调用失败”；llm 强制抛异常时仍出现该审计。",
+      "confidence": "确认（代码路径明确）",
+      "r883_status": "新发现"
+    }
+  ],
+  "suspicions_not_counted": [
+    {
+      "title": "scene_zone 缺省分支只认英文 'lab'",
+      "location": "src/agents.py:462",
+      "evidence": "'wet_lab' if 'lab' in scenario.lower() else 'unknown'",
+      "note": "同文件 965/997 的 lab 判断是 'lab' in scenario.lower() or '实验' in scenario。若传纯中文场景且模型没返回 scene_zone，会落 unknown，risk_rules.py:1455-1457 对未知 zone 只能 uncertain。",
+      "confidence": "疑点"
+    },
+    {
+      "title": "in_cabinet=True + label_state=missing 且 label_visibility 缺失时直接 RISK",
+      "location": "src/risk_policy_gate.py:132-133",
+      "evidence": "if in_cabinet is True and label_state in defects:\n    return _result(rt, RISK, ...)",
+      "note": "policy summary 是“柜内清晰可见的无标签瓶也算”；visibility=None 未被前面 unclear 分支拦下，按模块“missing/ambiguous → human_review”的声明更像应 human_review。是否把 label_state 存在本身当作可见声明需 policy owner 确认。",
+      "confidence": "疑点"
+    }
+  ],
+  "repro_scripts": [
+    {"path": "D:\\XHHinfo\\tmp\\audit_agents_repro.py", "covers": ["A-01", "A-04", "A-05", "A-06"]},
+    {"path": "D:\\XHHinfo\\tmp\\audit_agents_repro2.py", "covers": ["A-08"]},
+    {"path": "D:\\XHHinfo\\tmp\\audit_agents_repro3.py", "covers": ["A-07"]},
+    {"path": "D:\\XHHinfo\\tmp\\audit_agents_repro4.py", "covers": ["A-03"]},
+    {"path": "D:\\XHHinfo\\tmp\\audit_agents_repro5.py", "covers": ["A-02"]}
+  ]
+}
