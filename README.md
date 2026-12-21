@@ -1,5 +1,9 @@
 # 实验室危险场景识别与自进化 Agent
 
+> **软件使用说明（r855 最新）**：[`reports/fusion/SOFTWARE_README_r855.md`](reports/fusion/SOFTWARE_README_r855.md)
+> —— 安装/启动/端口、GUI 九个页面、模型网关与多路融合、复核与回滚、加自己的模型、测试、真实成绩与边界。
+> 下面正文是 2026-12-18 前的开发记录，部分命令/架构/数字已过时，**以新说明为准**；整体状态 **NO-GO**。
+
 工科导论合作课题实现：**基于多模态大模型与自进化智能体的危险场景识别与预警系统**
 
 聚焦场景：**高校化学 / 材料实验室**。系统输入实验室图片或短视频，输出风险类别、位置/时间段、
@@ -202,10 +206,27 @@ https://open.bigmodel.cn/usercenter/proj-mgmt/apikeys
 # 浏览器打开 http://127.0.0.1:8000
 ```
 
+Windows 下也可以直接用启动脚本（先跑 `check_env.py` 自检）：
+
+```bat
+start_gui.bat            :: 默认 8000；也可先 set SAFETY_GUI_PORT=8001
+start_gui.bat 8001       :: 参数优先于 SAFETY_GUI_PORT
+```
+
+`start_gui.ps1 -Port 8001` 同样可用；PowerShell 执行策略受限时加
+`powershell -ExecutionPolicy Bypass -File .\start_gui.ps1 -Port 8001`。
+
 界面里能上传图片/视频、看到三个 Agent 的执行过程和意见冲突、导出报告。
 
 > 直接双击 `ui/index.html` 也能打开：检测不到后端时自动进入**离线演示模式**，
 > 用内置示例展示完整界面流程（数据是示例数据，界面会明确标注）。
+
+> **关于本地权重（r864）**：干净分发包不含 `models/*.pt`。缺少
+> `models/lab_items_yolo.pt` / `models/heinsight_chemical.pt` 时，本地 YOLO 与化学相检测会
+> 被跳过，`/api/status`、`/api/ai_overview` 与页面顶部会明确提示
+> “本地权重缺失，已跳过本地 YOLO（仅 VLM）”；主流程仍走 VLM API + 规则/证据。
+> 需要本地离线检测时，把权重放到 `models/`（融合用权重按 config 的相对路径放到
+> `weights/coco_yolo_ens/` 等目录），再安装可选的 `ultralytics`。
 
 ### 常见问题
 
@@ -633,6 +654,7 @@ python scripts/reset_demo_state.py --yes    # 确认：清掉占位数据产生�
 - 系统用于教学与辅助分析，**结果必须人工复核**。
 - **“未识别到风险”不等于“场景安全”**。
 - 模拟模式的输出不构成任何真实识别结论。
+- **许可**：本仓库未授予开源许可，仅内部使用，详见 `LICENSE`；第三方依赖、预训练权重、数据集与图片仍受各自许可证约束。
 
 > ## main 分支合并内容：本地 ONNX 视觉子模块
 >

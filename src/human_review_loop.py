@@ -1,8 +1,23 @@
-"""Persistent human review queue, verdict writeback, audit, and undo.
+"""Persistent human review queue, verdict writeback, audit, undo, and evidence binding.
 
 The original finding remains the machine output.  Reviewer corrections live in
 the event row and ``finding.reviewed_risk_type(s)`` so report re-imports keep
 their stable identity and cannot overwrite human decisions.
+
+r841 (reviewloop-fix): a successful review is no longer a dead end.
+  * G1: confirm / reject / change-types automatically write a self-evolution
+    case (carrying ``review_id`` + ``event_id``) and propose a strategy draft;
+    the bridge is idempotent per review_id and can be re-run with
+    ``ensure_review_feedback``.
+  * G2: every review / undo / manual feedback appends a mirror record to the
+    hash-chained ``ShadowEvidenceStore`` ledger (same ``sha256(prev+canonical)``
+    chain).  ``verify_evidence()`` cross-checks the live EventStore row, the
+    ``human_review_actions`` audit row, undo linkage, action coverage and the
+    produced case/draft, so tampering a reviewed row makes verify fail.
+  * G3: undo cascades: withdraw the linked case(s), mark the linked draft
+    ``withdrawn`` (change_log gets an addendum), rewind the shadow queue item,
+    and append an undo mirror; ``ShadowEvidenceStore.rollback_to`` rewinds the
+    ledger + queue + queue status events together.
 """
 from __future__ import annotations
 
@@ -13,10 +28,23 @@ import uuid
 from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Iterator, Mapping, Optional
 
 from events import EVENT_COLUMNS, EventStore
 from risk_registry import is_valid_risk_type
+from shadow_evidence_store import (
+    FEEDBACK_MIRROR_TYPE,
+    REVIEW_MIRROR_TYPE,
+    ShadowEvidenceStore,
+    case_core_digest,
+    row_state_digest,
+)
+
+try:  # direct src/ on sys.path (server/tests)
+    import self_evolution as _evo
+except Exception:  # pragma: no cover
+    _evo = None  # type: ignore[assignment]
 
 
 REVIEW_ACTIONS = ("confirm", "reject", "change-types", "note")
@@ -29,6 +57,8 @@ _ABSTAIN_VALUES = {
     "abstain", "abstained", "uncertain", "warning", "human_review",
     "human_review_required", "no_candidate_with_abstention",
 }
+_CORRECTION_ACTIONS = ("reject", "change-types")
+_VERDICT_ACTIONS = ("confirm", "reject", "change-types")
 
 
 def _now() -> str:
@@ -54,18 +84,49 @@ def _flag(value: Any) -> bool:
 
 def _finding(event: Mapping[str, Any]) -> dict[str, Any]:
     value = event.get("finding")
+    if isinstance(value, dict):
+        return value
+    try:
+        value = json.loads(event.get("finding_json") or "{}")
+    except (TypeError, ValueError, json.JSONDecodeError):
+        value = {}
+    return value if isinstance(value, dict) else {}
+
+
+def _mainpath(event: Mapping[str, Any]) -> dict[str, Any]:
+    value = _finding(event).get("mainpath")
     return value if isinstance(value, dict) else {}
 
 
 class HumanReviewLoop:
     """Single-database review writer; each call uses its own SQLite connection."""
 
-    def __init__(self, event_store: EventStore, *, low_confidence_threshold: float = 0.85):
+    def __init__(
+        self,
+        event_store: EventStore,
+        *,
+        low_confidence_threshold: float = 0.85,
+        project_root: str | Path | None = None,
+        evidence_store: ShadowEvidenceStore | None = None,
+        auto_evolve: bool = True,
+        auto_dataset: bool = True,
+    ):
         threshold = float(low_confidence_threshold)
         if not math.isfinite(threshold) or not 0.0 <= threshold <= 1.0:
             raise ValueError("low_confidence_threshold must be in [0, 1]")
         self.event_store = event_store
         self.low_confidence_threshold = threshold
+        self.auto_evolve = bool(auto_evolve)
+        self.auto_dataset = bool(auto_dataset)
+        db_path = Path(event_store.path)
+        if project_root is None:
+            project_root = self._infer_project_root(db_path)
+        self.project_root: Optional[Path] = Path(project_root) if project_root else None
+        if evidence_store is None:
+            # r841 G2: the review/feedback hash ledger lives next to events.sqlite3
+            # (project_root/reports/review_ledger) and is bound to that DB.
+            evidence_store = ShadowEvidenceStore(db_path.parent / "review_ledger", event_db=db_path)
+        self.evidence_store = evidence_store
         with self._connect() as conn:
             conn.execute(
                 """
@@ -89,6 +150,15 @@ class HumanReviewLoop:
                 "CREATE INDEX IF NOT EXISTS idx_human_review_actions_event "
                 "ON human_review_actions(event_id, created_at)"
             )
+
+    @staticmethod
+    def _infer_project_root(db_path: Path) -> Optional[Path]:
+        db_path = Path(db_path)
+        if db_path.parent.name == "reports":
+            root = db_path.parent.parent
+            if (root / "configs" / "strategy_current.json").exists():
+                return root
+        return None
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
@@ -196,6 +266,251 @@ class HumanReviewLoop:
     def _row_json(row: Mapping[str, Any]) -> str:
         return json.dumps(dict(row), ensure_ascii=False, sort_keys=True)
 
+    # ------------------------------------------------------------ r841 evidence / evolution bridge
+    def _append_mirror(self, record: dict[str, Any]) -> dict[str, Any]:
+        try:
+            res = self.evidence_store.append_mirror_record(record)
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        if not res.get("ok"):
+            return {"ok": False, "error": str(res.get("error") or "mirror_append_failed")}
+        return {
+            "ok": True, "ledger_index": res.get("index"), "record_hash": res.get("record_hash"),
+            "idempotent": bool(res.get("idempotent")),
+        }
+
+    @staticmethod
+    def _anchor(row: Mapping[str, Any]) -> dict[str, Any]:
+        mp = _mainpath(row)
+        if not mp:
+            return {}
+        return {key: mp.get(key) for key in ("ledger_index", "record_hash", "queue_id", "alert_id",
+                                             "route_origin") if mp.get(key) is not None}
+
+    def verify_evidence(self, *, event_db: str | Path | None = None) -> dict[str, Any]:
+        """Hash-chain + live-DB binding verification for review/feedback mirrors (r841 G2)."""
+        return self.evidence_store.verify_ledger(
+            event_db=event_db if event_db is not None else self.event_store.path
+        )
+
+    def _shadow_queue_item(self, queue_id: str) -> Optional[dict[str, Any]]:
+        if not queue_id:
+            return None
+        try:
+            for item in self.evidence_store.export_human_review_queue():
+                if item.get("queue_id") == queue_id:
+                    return item
+        except Exception:  # noqa: BLE001
+            return None
+        return None
+
+    def _next_ledger_index(self) -> Optional[int]:
+        """Index the review's own mirror record will occupy (queue marks anchor to it)."""
+        try:
+            return len(self.evidence_store.load_ledger(recover_tail=False)[0])
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _mark_shadow_queue_closed(self, before: Mapping[str, Any], reviewer: str, note: str,
+                                  action: str) -> dict[str, Any]:
+        """Mirror a human verdict onto the shadow queue item referenced by mainpath.queue_id."""
+        qid = str(_mainpath(before).get("queue_id") or "")
+        if not qid:
+            return {"ok": True, "skipped": "no_mainpath_queue_id"}
+        item = self._shadow_queue_item(qid)
+        if item is None:
+            return {"ok": True, "skipped": "queue_id_not_in_review_ledger_store", "queue_id": qid}
+        prev = str(item.get("status") or "pending")
+        try:
+            r = self.evidence_store.mark_human_review_status(
+                qid, "closed", reviewer, f"[review:{action}] {note}".strip()[:300],
+                ledger_index=self._next_ledger_index(),
+            )
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "queue_id": qid, "error": f"{type(exc).__name__}: {exc}"}
+        return {"ok": bool(r.get("ok")), "queue_id": qid, "before_status": prev,
+                "after_status": "closed", "error": r.get("error", "")}
+
+    def _restore_shadow_queue(self, target_id: str, event_id: str, reviewer: str,
+                              note: str) -> dict[str, Any]:
+        """On undo, put the shadow queue item back to the status captured before the review."""
+        qinfo: dict[str, Any] = {}
+        try:
+            entries, _ = self.evidence_store.load_ledger(recover_tail=False)
+            for entry in entries:
+                rec = entry.get("record") or {}
+                if (rec.get("record_type") == REVIEW_MIRROR_TYPE
+                        and rec.get("review_id") == target_id and rec.get("action") != "undo"):
+                    qinfo = rec.get("shadow_queue") or {}
+        except Exception:  # noqa: BLE001
+            qinfo = {}
+        qid = str(qinfo.get("queue_id") or "")
+        if not qid:
+            return {"ok": True, "skipped": "no_shadow_queue_link"}
+        if qinfo.get("skipped") or qinfo.get("error"):
+            return {"ok": True, "skipped": "review_did_not_close_shadow_queue", "queue_id": qid}
+        item = self._shadow_queue_item(qid)
+        if item is None:
+            return {"ok": True, "skipped": "queue_item_not_present", "queue_id": qid}
+        prev = str(qinfo.get("before_status") or "pending")
+        if prev not in ("pending", "in_review", "closed"):
+            prev = "pending"
+        try:
+            r = self.evidence_store.mark_human_review_status(
+                qid, prev, reviewer, f"[review undo] {note}".strip()[:300],
+                ledger_index=self._next_ledger_index(),
+            )
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "queue_id": qid, "error": f"{type(exc).__name__}: {exc}"}
+        return {"ok": bool(r.get("ok")), "queue_id": qid, "restored_status": prev,
+                "error": r.get("error", "")}
+
+    def _apply_review_feedback(self, before: Mapping[str, Any], after: Mapping[str, Any],
+                               action: str, review_id: str, reviewer: str, note: str,
+                               corrected_types: list[str]) -> dict[str, Any]:
+        """G1: auto case + draft for a successful review (idempotent per review_id)."""
+        if action not in _VERDICT_ACTIONS:
+            return {"ok": True, "skipped": True, "reason": "not_a_correction_action"}
+        if _evo is None or self.project_root is None or not self.auto_evolve:
+            return {"ok": True, "skipped": True, "reason": "auto_evolve_disabled_or_no_project_root"}
+        root = self.project_root
+        try:
+            res = _evo.record_review_case(
+                root, dict(after), dict(before), action, review_id, reviewer, note, corrected_types
+            )
+            case = res["case"]
+            case_id = str(res.get("case_id") or "")
+            case_sha = case_core_digest(case)
+            draft = _evo.find_feedback_draft(root, review_id=review_id, case_ids=[case_id])
+            created_draft = False
+            if draft is None:
+                path = _evo.propose_strategy_version(
+                    root, root / "configs" / "strategy_current.json",
+                    str(case.get("note") or f"复核 {action}"),
+                    review_id=review_id, event_id=str(after.get("event_id") or ""),
+                    case_ids=[case_id], origin=_evo.REVIEW_ORIGIN, feedback_kind=action,
+                )
+                try:
+                    version = json.loads(path.read_text(encoding="utf-8")).get("version", "")
+                except (OSError, json.JSONDecodeError):
+                    version = ""
+                draft = {"version": version, "path": str(path), "status": "pending_human_confirmation"}
+                created_draft = True
+            out: dict[str, Any] = {
+                "ok": True, "skipped": False, "case_id": case_id,
+                "created_case": bool(res.get("created")), "case_sha256": case_sha,
+                "case_path": str(res.get("memory_path") or (root / "memory" / "cases.json")),
+                "draft_version": draft.get("version"), "draft_path": str(draft.get("path") or ""),
+                "created_draft": created_draft,
+            }
+            dataset_info: Any = None
+            dataset_error = ""
+            if self.auto_dataset and (root / "dataset").exists():
+                try:
+                    import experience_dataset as _ds  # noqa: PLC0415
+                    dataset_info = _ds.record_correction(root)
+                except Exception as exc:  # noqa: BLE001
+                    dataset_error = f"{type(exc).__name__}: {exc}"
+            out["dataset"] = dataset_info
+            out["dataset_error"] = dataset_error
+            return out
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "skipped": False, "error": f"{type(exc).__name__}: {exc}"}
+
+    def ensure_review_feedback(self, review_id: str) -> dict[str, Any]:
+        """Idempotently (re)apply the G1 self-evolution bridge for an existing review."""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM human_review_actions WHERE action_id=?", (str(review_id),)
+            ).fetchone()
+        if row is None:
+            raise ValueError("找不到该复核记录")
+        action = dict(row)
+        if action.get("undone_at"):
+            return {"ok": True, "skipped": True, "reason": "review_was_undone"}
+        before = json.loads(action.get("before_json") or "{}")
+        after = json.loads(action.get("after_json") or "{}")
+        corrected: list[str] = []
+        if action.get("action") == "change-types":
+            try:
+                corrected = list(json.loads(after.get("finding_json") or "{}").get("reviewed_risk_types") or [])
+            except (TypeError, ValueError, json.JSONDecodeError):
+                corrected = []
+            if not corrected and after.get("risk_type"):
+                corrected = [after["risk_type"]]
+        return self._apply_review_feedback(
+            before, after, str(action.get("action") or ""), str(review_id),
+            str(action.get("reviewer") or ""), str(action.get("note") or ""), corrected,
+        )
+
+    def mirror_feedback(self, *, feedback_id: str, case_id: str = "", sample_id: str = "",
+                        report_id: str = "", original_risk_type: str = "",
+                        correct_risk_type: Any = "", correct_severity: Any = "",
+                        note: str = "", reviewer: str = "", draft_version: str = "",
+                        draft_path: str = "", review_id: str = "",
+                        extra: Optional[Mapping[str, Any]] = None) -> dict[str, Any]:
+        """G2: append a mirror for a manual /api/feedback correction."""
+        case_sha = ""
+        if self.project_root is not None and case_id:
+            try:
+                cases = json.loads(
+                    (self.project_root / "memory" / "cases.json").read_text(encoding="utf-8")
+                )
+                for item in cases:
+                    if isinstance(item, dict) and item.get("case_id") == case_id:
+                        case_sha = case_core_digest(item)
+                        break
+            except (OSError, json.JSONDecodeError):
+                pass
+        record: dict[str, Any] = {
+            "record_type": FEEDBACK_MIRROR_TYPE,
+            "schema": "feedback-evidence-mirror-v1",
+            "feedback_id": feedback_id, "case_id": case_id, "case_sha256": case_sha,
+            "sample_id": sample_id, "report_id": report_id,
+            "original_risk_type": original_risk_type,
+            "correct_risk_type": "" if correct_risk_type is None else str(correct_risk_type),
+            "correct_severity": "" if correct_severity is None else str(correct_severity),
+            "note": note, "reviewer": reviewer,
+            "draft_version": draft_version, "draft_path": str(draft_path or ""),
+            "review_id": review_id,
+            "time": datetime.now().astimezone().isoformat(timespec="seconds"),
+        }
+        if extra:
+            record.update(dict(extra))
+        return self._append_mirror(record)
+
+    def record_draft_withdrawal(self, version: str, reviewer: str, reason: str = "") -> dict[str, Any]:
+        """G2/G3: mirror an /api/rollback withdrawal of a feedback draft into the ledger."""
+        root = self.project_root
+        if root is None:
+            return {"ok": True, "skipped": True, "reason": "no_project_root"}
+        path = root / "versions" / f"strategy_{version}.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            return {"ok": False, "error": f"draft_unreadable:{exc}"}
+        entry = next((e for e in (data.get("change_log") or [])
+                      if isinstance(e, dict) and e.get("to") == version), {})
+        review_id = str(entry.get("review_id") or "")
+        feedback_id = str(entry.get("feedback_id") or "")
+        case_ids = list(entry.get("case_ids") or [])
+        if not review_id and not feedback_id and not case_ids:
+            return {"ok": True, "skipped": True, "reason": "not_a_feedback_draft"}
+        record = {
+            "record_type": REVIEW_MIRROR_TYPE,
+            "schema": "review-evidence-mirror-v1",
+            "action": "withdraw",
+            "review_id": "", "event_id": str(entry.get("event_id") or ""),
+            "feedback_id": feedback_id, "withdrawn_review_id": review_id,
+            "draft_version": version, "case_ids": case_ids,
+            "reviewer": reviewer, "note": reason or f"/api/rollback 撤回反馈草案 {version}",
+            "reviewed_at": _now(),
+            "origin": str(entry.get("origin") or ""),
+            "note_text": "post-hoc mirror of a feedback draft withdrawal into the hash-chained evidence ledger",
+        }
+        return self._append_mirror(record)
+
+    # ------------------------------------------------------------ review writeback
     def submit(
         self,
         event_id: str,
@@ -257,11 +572,111 @@ class HumanReviewLoop:
                 (review_id, event_id, normalized, reviewer, note,
                  self._row_json(before), self._row_json(after), reviewed_at),
             )
-        return {"event": self.event_store.get_event(event_id), "review_id": review_id,
-                "action": normalized}
+
+        # ---- r841: post-commit bridge (never half-written inside the SQLite txn) ----
+        feedback: dict[str, Any] = {"ok": True, "skipped": True, "reason": "note_only"}
+        shadow_queue: dict[str, Any] = {"ok": True, "skipped": "note_only"}
+        if normalized != "note":
+            feedback = self._apply_review_feedback(
+                before, after, normalized, review_id, reviewer, note, corrected_types
+            )
+            try:
+                shadow_queue = self._mark_shadow_queue_closed(before, reviewer, note, normalized)
+            except Exception as exc:  # noqa: BLE001
+                shadow_queue = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        record = {
+            "record_type": REVIEW_MIRROR_TYPE,
+            "schema": "review-evidence-mirror-v1",
+            "action": normalized,
+            "review_id": review_id, "event_id": event_id,
+            "sample_id": after.get("sample_id"), "report_id": after.get("report_id"),
+            "reviewer": reviewer, "note": note, "reviewed_at": reviewed_at,
+            "before_sha256": row_state_digest(before), "after_sha256": row_state_digest(after),
+            "before_status": before.get("status"), "after_status": after.get("status"),
+            "before_risk_type": before.get("risk_type"), "after_risk_type": after.get("risk_type"),
+            "reviewed_risk_types": list(corrected_types),
+            "evidence_anchor": self._anchor(before),
+            "feedback": feedback,
+            "shadow_queue": shadow_queue,
+            "note_text": "post-hoc mirror of a human review action into the hash-chained evidence ledger",
+        }
+        evidence = self._append_mirror(record)
+        result: dict[str, Any] = {
+            "event": self.event_store.get_event(event_id), "review_id": review_id,
+            "action": normalized, "self_evolution": feedback,
+            "shadow_queue": shadow_queue, "evidence": evidence,
+        }
+        if normalized == "change-types":
+            result["reviewed_risk_types"] = corrected_types
+        return result
+
+    def resolve(self, event_id: str, reviewer: Any, note: Any = "", resolution: Any = "") -> Optional[dict[str, Any]]:
+        """Disposition (resolve) via EventStore, mirrored into the same evidence ledger (r841 G2)."""
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM events WHERE event_id=?", (event_id,)).fetchone()
+        if row is None:
+            return None
+        before = dict(row)
+        after_event = self.event_store.review_event(
+            event_id, "resolve", reviewer, note, resolution
+        )
+        if after_event is None:
+            return None
+        with self._connect() as conn:
+            raw_after = conn.execute("SELECT * FROM events WHERE event_id=?", (event_id,)).fetchone()
+            latest = conn.execute(
+                "SELECT * FROM event_reviews WHERE event_id=? ORDER BY reviewed_at DESC, rowid DESC LIMIT 1",
+                (event_id,),
+            ).fetchone()
+        after = dict(raw_after) if raw_after is not None else {
+            column: after_event.get(column) for column in EVENT_COLUMNS
+        }
+        review_id = str(latest["review_id"]) if latest is not None else ""
+        reviewed_at = str(latest["reviewed_at"]) if latest is not None else _now()
+        reviewer_text = str(latest["reviewer"]) if latest is not None else str(reviewer or "").strip()
+        note_text = str(latest["review_note"]) if latest is not None else str(note or "").strip()
+        # r841: keep the unified human_review_actions audit row for resolve too, so the
+        # ledger mirror is covered by the same before/after digest + coverage checks
+        # (and resolve becomes undoable through the same path).
+        action_row_error = ""
+        try:
+            with self._connect() as conn:
+                conn.execute(
+                    "INSERT OR IGNORE INTO human_review_actions (action_id,event_id,action,reviewer,note,"
+                    "before_json,after_json,created_at) VALUES (?,?,?,?,?,?,?,?)",
+                    (review_id, event_id, "resolve", reviewer_text, note_text,
+                     self._row_json(before), self._row_json(after), reviewed_at),
+                )
+        except Exception as exc:  # noqa: BLE001
+            action_row_error = f"{type(exc).__name__}: {exc}"
+        shadow_queue = self._mark_shadow_queue_closed(before, reviewer_text, note_text, "resolve")
+        record = {
+            "record_type": REVIEW_MIRROR_TYPE,
+            "schema": "review-evidence-mirror-v1",
+            "action": "resolve",
+            "review_id": review_id, "event_id": event_id,
+            "sample_id": after.get("sample_id"), "report_id": after.get("report_id"),
+            "reviewer": reviewer_text, "note": note_text, "reviewed_at": reviewed_at,
+            "before_sha256": row_state_digest(before), "after_sha256": row_state_digest(after),
+            "before_status": before.get("status"), "after_status": after.get("status"),
+            "before_risk_type": before.get("risk_type"), "after_risk_type": after.get("risk_type"),
+            "resolution": str(resolution or ""),
+            "evidence_anchor": self._anchor(before),
+            "feedback": {"ok": True, "skipped": True, "reason": "resolve_is_disposition_not_correction"},
+            "shadow_queue": shadow_queue,
+            "note_text": "post-hoc mirror of a human disposition action into the hash-chained evidence ledger",
+        }
+        evidence = self._append_mirror(record)
+        return {"event": after_event, "review_id": review_id, "action": "resolve",
+                "shadow_queue": shadow_queue, "evidence": evidence,
+                "action_row_error": action_row_error}
 
     def undo(self, event_id: str, reviewer: Any, note: Any = "", review_id: Any = "") -> Optional[dict[str, Any]]:
-        """Undo only the latest audit entry, never a review superseded by another action."""
+        """Undo only the latest audit entry, never a review superseded by another action.
+
+        r841 G3: the undo cascades to the review's case(s) / draft(s) / shadow queue
+        state and appends an undo mirror to the evidence ledger.
+        """
         reviewer = _review_text(reviewer, "复核人", 50, required=True)
         note = _review_text(note, "撤销说明", 500)
         requested_id = str(review_id or "").strip()
@@ -286,6 +701,8 @@ class HumanReviewLoop:
             if action is None or action["undone_at"]:
                 raise ValueError("找不到可撤销的复核记录")
             before = json.loads(action["before_json"])
+            current_row = conn.execute("SELECT * FROM events WHERE event_id=?", (event_id,)).fetchone()
+            current = dict(current_row) if current_row is not None else dict(before)
             assignments = ",".join(f"{column}=?" for column in EVENT_COLUMNS)
             conn.execute(
                 f"UPDATE events SET {assignments} WHERE event_id=?",
@@ -301,8 +718,54 @@ class HumanReviewLoop:
                 "UPDATE human_review_actions SET undone_at=?,undone_by=?,undo_review_id=? "
                 "WHERE action_id=?", (undone_at, reviewer, undo_review_id, target_id),
             )
-        return {"event": self.event_store.get_event(event_id), "review_id": undo_review_id,
-                "undone_review_id": target_id}
+        restored_row = {column: before.get(column) for column in EVENT_COLUMNS}
+
+        # ---- r841 G3 cascade (post-commit; failures are reported, not hidden) ----
+        cascade: dict[str, Any] = {"cases": [], "drafts": [], "error": ""}
+        if _evo is not None and self.project_root is not None and self.auto_evolve:
+            try:
+                w = _evo.withdraw_review_feedback(
+                    self.project_root, review_id=target_id, reviewer=reviewer,
+                    note=note, undo_review_id=undo_review_id,
+                )
+                cascade = {"cases": w.get("cases", []), "drafts": w.get("drafts", []), "error": ""}
+            except Exception as exc:  # noqa: BLE001
+                cascade = {"cases": [], "drafts": [], "error": f"{type(exc).__name__}: {exc}"}
+        shadow_queue: dict[str, Any] = {"ok": True, "skipped": True}
+        if self.auto_evolve:
+            try:
+                shadow_queue = self._restore_shadow_queue(target_id, event_id, reviewer, note)
+            except Exception as exc:  # noqa: BLE001
+                shadow_queue = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+        record = {
+            "record_type": REVIEW_MIRROR_TYPE,
+            "schema": "review-evidence-mirror-v1",
+            "action": "undo",
+            "review_id": undo_review_id, "undone_review_id": target_id, "event_id": event_id,
+            "sample_id": restored_row.get("sample_id"), "report_id": restored_row.get("report_id"),
+            "reviewer": reviewer, "note": note, "reviewed_at": undone_at,
+            "before_sha256": row_state_digest(current), "after_sha256": row_state_digest(restored_row),
+            "before_status": current.get("status"), "after_status": restored_row.get("status"),
+            "before_risk_type": current.get("risk_type"), "after_risk_type": restored_row.get("risk_type"),
+            "undo_of_action": action["action"], "undo_of_reviewer": action["reviewer"],
+            "withdrawn_cases": cascade.get("cases", []),
+            "withdrawn_drafts": [
+                {"version": d.get("version"), "path": d.get("path"),
+                 "already_withdrawn": d.get("already_withdrawn", False)}
+                for d in cascade.get("drafts", [])
+            ],
+            "cascade_error": cascade.get("error", ""),
+            "evidence_anchor": self._anchor(restored_row),
+            "shadow_queue": shadow_queue,
+            "note_text": "post-hoc mirror of a human review undo + cascade into the hash-chained evidence ledger",
+        }
+        evidence = self._append_mirror(record)
+        return {
+            "event": self.event_store.get_event(event_id), "review_id": undo_review_id,
+            "undone_review_id": target_id, "cascade": cascade,
+            "shadow_queue": shadow_queue, "evidence": evidence,
+        }
 
     def history(self, event_id: str) -> list[dict[str, Any]]:
         with self._connect() as conn:
@@ -334,10 +797,26 @@ class HumanReviewLoop:
             item["undone"] = bool(item.get("undone_at"))
             item["effective"] = not item["undone"] and item["action"] != "undo"
             records.append(item)
+        evidence_brief: dict[str, Any]
+        try:
+            ev = self.verify_evidence()
+            rb = ev.get("review_bindings") or {}
+            evidence_brief = {
+                "ok": bool(ev.get("ok")),
+                "ledger_records": ev.get("n_records"),
+                "head_hash": ev.get("head_hash"),
+                "review_mirrors": rb.get("review_mirrors"),
+                "feedback_mirrors": rb.get("feedback_mirrors"),
+                "first_bad_index": ev.get("first_bad_index"),
+                "errors": (ev.get("errors") or [])[:5],
+            }
+        except Exception as exc:  # noqa: BLE001
+            evidence_brief = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
         return {"records": records, "count": len(records),
                 "summary": {"by_action": dict(Counter(row["action"] for row in records)),
                             "undone": sum(row["undone"] for row in records),
-                            "effective": sum(row["effective"] for row in records)}}
+                            "effective": sum(row["effective"] for row in records)},
+                "evidence": evidence_brief}
 
 
 __all__ = ["HumanReviewLoop", "REVIEW_ACTIONS"]

@@ -1228,7 +1228,6 @@ def main(argv: list[str] | None = None) -> int:
             if OUT_JSON.resolve() == OUT_MD.resolve():
                 raise RuntimeError("JSON and MD outputs collide")
             before = snapshot_protected()
-            created_existed = {str(p): p.exists() for p in (OUT_JSON, OUT_MD)}
             payload["artifacts_written"] = True
             md_text = render_md(payload) + "\n"
             md_sha = hashlib.sha256(md_text.encode("utf-8")).hexdigest()
@@ -1236,8 +1235,8 @@ def main(argv: list[str] | None = None) -> int:
                 "md_bytes": len(md_text.encode("utf-8")),
                 "md_sha256": md_sha,
                 "protected_old_artifacts_unchanged_after_write": True,
-                "previously_existed": created_existed,
                 "write_allowlist": [OUT_JSON_REL, OUT_MD_REL],
+                "writes_only_to_r761_report_paths": True,
                 "json_self_hash_embedded": False,
                 "note": "JSON cannot embed its own final sha256; compute sha256 of the written JSON file separately if needed.",
             }

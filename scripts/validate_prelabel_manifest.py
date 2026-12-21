@@ -507,6 +507,9 @@ def self_test() -> list[str]:
             "schema_version": "2.0", "artifact_kind": ARTIFACT_KIND,
             "annotation_status": ANNOTATION_STATUS, "is_ground_truth": False,
             "human_verified": False, "project_root": str(project),
+            # 让 train_detector 的 gate 在临时 fixture 上也能重建同一 holdout
+            # （优先于 SAFETY_STRICT_V2_ROOT / 默认路径）。
+            "holdout": {"max_dhash_hamming": 2, "strict_v2_root": str(strict)},
             "images": rows,
         }
         write_candidate_manifest(out, manifest, rows)
@@ -652,9 +655,14 @@ def main() -> int:
             return 1
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         root = Path(str(manifest.get("project_root", SCRIPT_DIR.parent)))
-        max_distance = int(manifest.get("holdout", {}).get("max_dhash_hamming", 2))
+        holdout_cfg = manifest.get("holdout")
+        if not isinstance(holdout_cfg, dict):
+            holdout_cfg = {}
+        max_distance = int(holdout_cfg.get("max_dhash_hamming", 2))
+        strict_root = holdout_cfg.get("strict_v2_root") or None
         try:
-            holdout = build_default_holdout_index(root, max_distance=max_distance)
+            holdout = build_default_holdout_index(
+                root, max_distance=max_distance, strict_v2_root=strict_root)
         except Exception as exc:  # noqa: BLE001
             print(f"FAIL: cannot build holdout index: {exc}")
             return 1

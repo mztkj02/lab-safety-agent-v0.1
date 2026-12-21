@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-21T07:56:03+08:00",
+  "description": "本地多路容器 bbox 融合源注册表。runtime: src/bbox_fusion.py；pilot15 复现/搜索: scripts/fusion_eval_r816.py（无 Kimi 历史锚点）与本目录 results_kimi_r836/fusion_kimi_search_r836.py（r836 含 Kimi 重搜）。r836（2026-12-21 用户授权 Kimi 识图并可纳入多路融合）：默认启用 deepseek_vlm(1.5) + owlv2(1.0, conf>=.18) + vlm_v3(0.6, conf>=.45) + kimi_vlm(1.0, conf>=.45)，WBF max / iou_thr .46 / count_norm true；pilot15 新最佳 AP50=.8451（TP63/71，252 框，in-sample exploratory）。coco_yolo_ens / grounding_dino / yolo_world 暂设 enabled=false（保留权重与 preds 供探索）；ctg2_yolo11s 仍 excluded。无 Kimi 旧锚点保留在 exploratory_pilot15.no_kimi_anchors（config 默认 .7918 / 搜索上界 .7951）。56 张 Kimi 票不完整，未做 56 含 Kimi 融合。用户新增模型写入 user_models[]（或由 model_registry.json 自动发现），enabled 且未被 excluded 即自动加入多路融合。",
+  "defaults": {
+    "method": "wbf",
+    "iou_thr": 0.46,
+    "conf_thr": 0.0,
+    "conf_type": "max",
+    "count_norm": true,
+    "max_det": 300,
+    "user_model_weight": 0.3,
+    "post_expand_px": 0.0
+  },
+  "sources": [
+    {
+      "name": "deepseek_vlm",
+      "label": "DeepSeek VLM 三路自一致集成（③）",
+      "family": "vlm_deepseek",
+      "kind": "api",
+      "tier": "③",
+      "weight": 1.5,
+      "enabled": true,
+      "excluded": false,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.6923,
+      "conf_thr": 0.0,
+      "iou_thr": null,
+      "notes": "pilot15 容器 AP50=0.6923（TP 53/71，94 框；exploratory）。三路集成：v3 终版 + v2*.6 + v1*.6，IoU>=.55 去重；是默认融合的主源与权重锚点（weight 1.0）。api：由主分析链路调用并落缓存预测，本 runtime 不直接发请求；权重路径为空。GT 是用户确认的 Kimi 预标注框，非人画；集成权重在同一 pilot 上选，不是独立验收。 r836（含 Kimi 重搜）：default 配方权重 1.5、WBF max/iou.46/CN；与 owlv2(1.0, conf≥.18) + vlm_v3(0.6, conf≥.45) + kimi_vlm(1.0, conf≥.45) 组成 pilot15 新最佳 AP50=.8451（TP63/71，252 框，in-sample）。 r836（含 Kimi 重搜）：default 配方权重 1.5、WBF max/iou.46/CN；与 owlv2(1.0, conf≥.18) + vlm_v3(0.6, conf≥.45) + kimi_vlm(1.0, conf≥.45) 组成 pilot15 新最佳 AP50=.8451（TP63/71，252 框，in-sample）。 r836（含 Kimi 重搜）：default 配方权重 1.5、WBF max/iou.46/CN；与 owlv2(1.0, conf≥.18) + vlm_v3(0.6, conf≥.45) + kimi_vlm(1.0, conf≥.45) 组成 pilot15 新最佳 AP50=.8451（TP63/71，252 框，in-sample）。",
+      "weights_paths": [],
+      "preds_path": "reports/fusion/vlm_bbox_pilot15_r798/ensemble_boxes_pilot15.json",
+      "local": false,
+      "status": "ready"
+    },
+    {
+      "name": "coco_yolo_ens",
+      "label": "COCO YOLO 集成（①）",
+      "family": "yolo_coco_ens",
+      "kind": "local_weights",
+      "tier": "①",
+      "weight": 0.4,
+      "enabled": false,
+      "excluded": false,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.5665,
+      "conf_thr": 0.0,
+      "iou_thr": null,
+      "notes": "pilot15 容器 AP50=0.5665（TP 58/71，981 框；exploratory）。ens_top5_WBF_max_iou50：coco_yolo26l/26m/26x + yolo11l/11x 的 core5_640 五模型 WBF(max,iou=.50)；单模型最好 coco_yolo26l_core5_640=0.5210。融合默认权重 0.4（落在建议的 0.3–0.5 区间）。5 个权重路径已改为相对仓库根的占位路径（weights/coco_yolo_ens/；默认不随包分发，需自备权重放入该目录或改为本机绝对路径）。 r836：含 Kimi 新最佳配方（≤4 源）不含本源，为让 config 默认 = 该最佳，r836 默认 enabled=false；权重与 preds 保留，可在探索/消融中改回 enabled=true。 r836：含 Kimi 新最佳配方（≤4 源）不含本源，为让 config 默认 = 该最佳，r836 默认 enabled=false；权重与 preds 保留，可在探索/消融中改回 enabled=true。 r836：含 Kimi 新最佳配方（≤4 源）不含本源，为让 config 默认 = 该最佳，r836 默认 enabled=false；权重与 preds 保留，可在探索/消融中改回 enabled=true。",
+      "weights_paths": [
+        "weights/coco_yolo_ens/yolo26l.pt",
+        "weights/coco_yolo_ens/yolo26m.pt",
+        "weights/coco_yolo_ens/yolo26x.pt",
+        "weights/coco_yolo_ens/yolo11l.pt",
+        "weights/coco_yolo_ens/yolo11x.pt"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/yolo_rescue/preds/ens_top5_WBF_max_iou50.json",
+      "local": true,
+      "status": "ready"
+    },
+    {
+      "name": "grounding_dino",
+      "label": "Grounding DINO tiny · short prompt（②）",
+      "family": "grounding_dino",
+      "kind": "local_weights",
+      "tier": "②",
+      "weight": 0.5,
+      "enabled": false,
+      "excluded": false,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.5334,
+      "conf_thr": 0.33,
+      "iou_thr": null,
+      "notes": "pilot15 容器 AP50=0.5334（TP 60/71，全量 4415 框；exploratory）。gdino_tiny_short_800：short prompt（bottle/beaker/flask/test tube/jar/vial/graduated cylinder/Erlenmeyer flask），与 grounded 默认 prompt 的 .3476 波动很大。全量框噪声大；默认只保留 conf>=0.33 的高置信框（约 100 框），低权重 0.5。pilot15 无Kimi搜索：权重 0.5→.7918（config 默认），权重 1.5→.7951（search best，仅作探索上界）。 r836：含 Kimi 新最佳配方（≤4 源）不含本源，默认 enabled=false；权重/preds 保留供探索。 r836：含 Kimi 新最佳配方（≤4 源）不含本源，默认 enabled=false；权重/preds 保留供探索。 r836：含 Kimi 新最佳配方（≤4 源）不含本源，默认 enabled=false；权重/preds 保留供探索。",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/openvocab/weights/hf/IDEA-Research__grounding-dino-tiny"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/openvocab/preds/gdino_tiny_short_800.json",
+      "local": true,
+      "status": "ready"
+    },
+    {
+      "name": "owlv2",
+      "label": "OWLv2 base patch16 ensemble（②）",
+      "family": "owlv2",
+      "kind": "local_weights",
+      "tier": "②",
+      "weight": 1.0,
+      "enabled": true,
+      "excluded": false,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.4761,
+      "conf_thr": 0.18,
+      "iou_thr": null,
+      "notes": "pilot15 容器 AP50=0.4761（TP 58/71，全量 4110 框；exploratory）。owlv2_base_default（8 个默认 prompt）全量框噪声大；默认只保留 conf>=0.19 的高置信框（约 160 框），权重 0.7。pilot15 无Kimi搜索中 OWLv2 加分明显（VLM+YOLO+OWLv2 .7844；再加 GDINO .7951），但属同 pilot 内调参，需独立集复核。 r836（含 Kimi 重搜）：在 pilot15 新最佳配方中 weight=1.0、conf_thr=.18，与 deepseek_vlm 1.5 + vlm_v3 .6 + kimi_vlm 1.0 组合，WBF max/iou.46/CN，AP50=.8451 TP63/71 preds252（in-sample）。 r836（含 Kimi 重搜）：在 pilot15 新最佳配方中 weight=1.0、conf_thr=.18，与 deepseek_vlm 1.5 + vlm_v3 .6 + kimi_vlm 1.0 组合，WBF max/iou.46/CN，AP50=.8451 TP63/71 preds252（in-sample）。 r836（含 Kimi 重搜）：在 pilot15 新最佳配方中 weight=1.0、conf_thr=.18，与 deepseek_vlm 1.5 + vlm_v3 .6 + kimi_vlm 1.0 组合，WBF max/iou.46/CN，AP50=.8451 TP63/71 preds252（in-sample）。",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/openvocab/weights/hf/google__owlv2-base-patch16-ensemble"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/openvocab/preds/owlv2_base_default.json",
+      "local": true,
+      "status": "ready"
+    },
+    {
+      "name": "yolo_world",
+      "label": "YOLO-World world_l · P_coco 640（②）",
+      "family": "yolo_world",
+      "kind": "local_weights",
+      "tier": "②",
+      "weight": 0.15,
+      "enabled": false,
+      "excluded": false,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.534,
+      "conf_thr": 0.4,
+      "iou_thr": null,
+      "accept_any_label": true,
+      "notes": "pilot15 容器 AP50=0.534（TP 55/71，1110 框；exploratory）。取 vision_zoo 最佳：yolov8l-worldv2 + P_coco prompt（world_l__P_coco__full640；原始 preds 的 label 是 COCO 原类名 bottle/wine glass/cup/vase/bowl，由 accept_any_label=true 自动放开标签过滤并归一为 container）。r813 另用过 s 变体 yw_s_640_nms70=.4348，openvocab yw_l_640=.4544。pilot15 多路搜索里未加分（在 .79 配方上加后 .7833 < .7918），故默认 enabled=false，权重 .15 留作开启试验。直接调用 fuse_wbf/fuse_union_nms 时请传 label=None 或 source_params={'yolo_world': {'label': None}}；经 fuse_sources 读取本 config 则自动处理。",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/openvocab/weights/yolov8l-worldv2.pt"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/vision_zoo/openvocab/preds/world_l__P_coco__full640.json",
+      "local": true,
+      "status": "ready"
+    },
+    {
+      "name": "ctg2_yolo11s",
+      "label": "CTG2.0 微调 YOLO11s（①，自训；已排除）",
+      "family": "yolo_ctg2",
+      "kind": "local_weights",
+      "tier": "①",
+      "weight": 0.3,
+      "enabled": false,
+      "excluded": true,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.1531,
+      "conf_thr": 0.0,
+      "iou_thr": null,
+      "notes": "自训 CTG2.0 YOLO11s 微调 ft_ep5：pilot15 容器 AP50=0.1531（TP 46/71，原始 preds 3783 框、FP 高；runtime 有效框 3770，AP 相同）；author baseline .126–.151。太差，按用户拍板 excluded=true、enabled=false，默认不进融合，仅保留记录可复查（权重 best.pt 仍在，训练/评估可追溯）。",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/special_model/runs/ctg2_yolo11s_640/weights/best.pt"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/special_model/preds/ft_ep5_640.json",
+      "local": true,
+      "status": "excluded"
+    },
+    {
+      "name": "vlm_v3",
+      "label": "DeepSeek VLM v3 容器单路（③）",
+      "family": "vlm_deepseek",
+      "kind": "api",
+      "tier": "③",
+      "weight": 0.6,
+      "enabled": true,
+      "excluded": false,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.648,
+      "conf_thr": 0.45,
+      "iou_thr": null,
+      "notes": "pilot15 容器 AP50=0.6480（TP 48/71，69 框；exploratory）。DeepSeek VLM v3 终版单路容器预测（reports/fusion/vlm_bbox_pilot15_r798/boxes_v3_container.json）。r813 搜索池里的 vlm_v3 即此源，此前未写入 fusion_sources.json；r836 含 Kimi 新最佳配方需要它（weight 0.6、conf_thr .45），故补注册并 enabled。",
+      "weights_paths": [],
+      "preds_path": "reports/fusion/vlm_bbox_pilot15_r798/boxes_v3_container.json",
+      "local": false,
+      "status": "ready"
+    },
+    {
+      "name": "kimi_vlm",
+      "label": "Kimi Code 识图容器框（Kimi K3.1 Pro · pilot15 r813）",
+      "family": "kimi",
+      "kind": "api",
+      "tier": "③",
+      "weight": 1.0,
+      "enabled": true,
+      "excluded": false,
+      "tested": true,
+      "tested_on_pilot15_ap50": 0.6497,
+      "conf_thr": 0.45,
+      "iou_thr": null,
+      "notes": "Kimi Code; 用户2026-12-21授权纳入融合。pilot15 容器 AP50=0.6497（TP 57/71，164 框；exploratory；r813）。r836 将 Kimi 重新纳入多路融合：在其 pilot15 缓存框上选出 ≤4 源新最佳（含本源的 4 源配方 AP50=.8451，TP63/71，252 框；本源的权重 1.0、conf_thr .45）；单源 LOO 去 Kimi 掉 .1227。preds 原结构为 {items:[{sample_id,width,height,boxes:[{xyxy,label,confidence,...}]}]}，已转换为 runtime 规范 {items:[{sample_id,boxes:[{xyxy,conf,label}]}]}（confidence→conf，label=container，按 conf 降序），存放于 reports/fusion/resident_optimizer/fusion/results_kimi_r836/kimi_boxes_pilot15_r836.json；原始文件为 reports/fusion/resident_optimizer/bbox_detect/kimi_boxes_pilot15_r813.json。weights_paths 为空（Kimi Code API 的缓存预测，本 runtime 不发请求）。56 张 Kimi 票不完整，未计算 56 含 Kimi 融合。",
+      "weights_paths": [],
+      "preds_path": "reports/fusion/resident_optimizer/fusion/results_kimi_r836/kimi_boxes_pilot15_r836.json",
+      "raw_preds_path": "reports/fusion/resident_optimizer/bbox_detect/kimi_boxes_pilot15_r813.json",
+      "local": false,
+      "status": "ready"
+    }
+  ],
+  "user_models": [],
+  "exploratory_pilot15": {
+    "protocol": "pilot15：15 张图 / 71 个 container GT；全量预测不做置信度截断，按 conf 降序贪心匹配 IoU>=0.5，all-point 插值 AP50。GT 是用户确认的 Kimi 预标注框，非人画；以下均为同 pilot 内探索，不是独立验收。",
+    "singles": {
+      "deepseek_vlm": 0.6923,
+      "coco_yolo_ens": 0.5665,
+      "grounding_dino": 0.5334,
+      "owlv2": 0.4761,
+      "yolo_world": 0.534,
+      "ctg2_yolo11s": 0.1531,
+      "kimi_vlm": 0.6497,
+      "vlm_v3": 0.648
+    },
+    "r813_anchors": {
+      "union_nms_vlm1.0+yolo0.3_iou0.50": 0.7229,
+      "union_nms_vlm1.0+yolo0.7_iou0.55": 0.7246,
+      "wbf_avg_vlm1.0+yolo0.5_iou0.55_cn": 0.7411,
+      "wbf_max_vlm1.0+yolo0.7_iou0.60_cn": 0.7229
+    },
+    "base_pair_best": {
+      "ap50": 0.744,
+      "tp": 61,
+      "preds": 980,
+      "recipe": {
+        "sources": [
+          "deepseek_vlm",
+          "coco_yolo_ens"
+        ],
+        "weights": {
+          "deepseek_vlm": 1.0,
+          "coco_yolo_ens": 0.6
+        },
+        "method": "wbf",
+        "iou_thr": 0.55,
+        "conf_type": "avg",
+        "count_norm": true
+      }
+    },
+    "config_default_ap50": 0.8451,
+    "search_best_ap50": 0.8451,
+    "search_best_recipe": {
+      "sources": [
+        "deepseek_vlm",
+        "owlv2",
+        "vlm_v3",
+        "kimi_vlm"
+      ],
+      "config_sources": [
+        "deepseek_vlm",
+        "owlv2",
+        "vlm_v3",
+        "kimi_vlm"
+      ],
+      "legacy_sources": [
+        "vlm_ens",
+        "owlv2",
+        "vlm_v3",
+        "kimi"
+      ],
+      "weights": {
+        "deepseek_vlm": 1.5,
+        "owlv2": 1.0,
+        "vlm_v3": 0.6,
+        "kimi_vlm": 1.0
+      },
+      "conf_thrs": {
+        "deepseek_vlm": 0.0,
+        "owlv2": 0.18,
+        "vlm_v3": 0.45,
+        "kimi_vlm": 0.45
+      },
+      "method": "wbf",
+      "iou_thr": 0.46,
+      "conf_type": "max",
+      "count_norm": true,
+      "tp": 63,
+      "preds": 252,
+      "fp": 189,
+      "recall": 0.8873,
+      "loo": {
+        "kimi": {
+          "legacy_source": "kimi",
+          "ap50_without": 0.7224,
+          "tp_without": 56,
+          "preds_without": 229,
+          "delta_ap50": 0.1227,
+          "delta_tp": 7,
+          "delta_preds": 23
+        },
+        "vlm_ens": {
+          "legacy_source": "vlm_ens",
+          "ap50_without": 0.7836,
+          "tp_without": 61,
+          "preds_without": 228,
+          "delta_ap50": 0.0615,
+          "delta_tp": 2,
+          "delta_preds": 24
+        },
+        "owlv2": {
+          "legacy_source": "owlv2",
+          "ap50_without": 0.8103,
+          "tp_without": 61,
+          "preds_without": 118,
+          "delta_ap50": 0.0348,
+          "delta_tp": 2,
+          "delta_preds": 134
+        },
+        "vlm_v3": {
+          "legacy_source": "vlm_v3",
+          "ap50_without": 0.8339,
+          "tp_without": 62,
+          "preds_without": 251,
+          "delta_ap50": 0.0112,
+          "delta_tp": 1,
+          "delta_preds": 1
+        }
+      },
+      "kimi_loo_delta_ap50": 0.1227,
+      "gain_vs_no_kimi_config_default": 0.0533,
+      "gain_vs_no_kimi_search_best": 0.05,
+      "note": "r836 含 Kimi 重搜（8 源、≤4 源；WBF + 权重/iou/conf_type/count_norm/逐源 conf_thr；共 69,770 行评测，见 results_kimi_r836/）。in-sample 搜索上界；LOO 为同参数去掉单源。"
+    },
+    "note": "r836（2026-12-21）：Kimi 重新纳入融合并成为 config 默认的一部分；pilot15 含 Kimi 最佳 AP50=.8451（TP63/71，preds252，WBF max/iou.46/CN，deepseek_vlm 1.5 + owlv2 1.0(conf>=.18) + vlm_v3 0.6(conf>=.45) + kimi_vlm 1.0(conf>=.45)），相对无 Kimi 旧默认 .7918 增益 +.0533，相对无 Kimi 搜索上界 .7951 增益 +.0500；去 Kimi 的 LOO 掉 .1227（AP50 .7224）。全部为 pilot15 同集 in-sample 探索，非独立验收。无 Kimi 锚点（.7918/.7951）保留在 no_kimi_anchors。56 张 Kimi 票不完整，未做 56 含 Kimi 融合。",
+    "search_pool_singles_r836": {
+      "vlm_ens": 0.6923,
+      "kimi": 0.6497,
+      "vlm_v3": 0.648,
+      "vlm_v2": 0.5781,
+      "yolo_ens": 0.5665,
+      "yolo_world": 0.534,
+      "gdino": 0.5334,
+      "owlv2": 0.4761,
+      "note": "r836 搜索池 8 源（legacy 名称）；vlm_ens=deepseek_vlm, yolo_ens=coco_yolo_ens, gdino=grounding_dino, kimi=kimi_vlm；vlm_v2 未注册进 config。全部 runtime compute_ap50 复算，与 r813/r816 一致。"
+    },
+    "no_kimi_anchors": {
+      "config_default_ap50": 0.7918,
+      "config_default_tp": 61,
+      "config_default_preds": 904,
+      "config_default_recipe": {
+        "sources": [
+          "deepseek_vlm",
+          "coco_yolo_ens",
+          "owlv2",
+          "grounding_dino"
+        ],
+        "weights": {
+          "deepseek_vlm": 1.0,
+          "coco_yolo_ens": 0.4,
+          "owlv2": 0.7,
+          "grounding_dino": 0.5
+        },
+        "conf_thrs": {
+          "owlv2": 0.19,
+          "grounding_dino": 0.33
+        },
+        "method": "wbf",
+        "iou_thr": 0.46,
+        "conf_type": "avg",
+        "count_norm": true
+      },
+      "search_best_ap50": 0.7951,
+      "search_best_tp": 61,
+      "search_best_preds": 904,
+      "search_best_recipe": {
+        "sources": [
+          "deepseek_vlm",
+          "coco_yolo_ens",
+          "owlv2",
+          "grounding_dino"
+        ],
+        "weights": {
+          "deepseek_vlm": 1.0,
+          "coco_yolo_ens": 0.4,
+          "owlv2": 0.7,
+          "grounding_dino": 1.5
+        },
+        "conf_thrs": {
+          "owlv2": 0.19,
+          "grounding_dino": 0.33
+        },
+        "method": "wbf",
+        "iou_thr": 0.46,
+        "conf_type": "avg",
+        "count_norm": true
+      },
+      "note": "r816/r817 无 Kimi 锚点（runtime_r816_results.json，复算一致：.7918 = config 旧默认，.7951 = 同 pilot 搜索上界）。r836 保留，不再作为默认。"
+    },
+    "config_default": {
+      "sources": [
+        "deepseek_vlm",
+        "owlv2",
+        "vlm_v3",
+        "kimi_vlm"
+      ],
+      "weights": {
+        "deepseek_vlm": 1.5,
+        "owlv2": 1.0,
+        "vlm_v3": 0.6,
+        "kimi_vlm": 1.0
+      },
+      "conf_thrs": {
+        "deepseek_vlm": 0.0,
+        "owlv2": 0.18,
+        "vlm_v3": 0.45,
+        "kimi_vlm": 0.45
+      },
+      "method": "wbf",
+      "iou_thr": 0.46,
+      "conf_type": "max",
+      "count_norm": true,
+      "ap50": 0.8451,
+      "tp": 63,
+      "gt": 71,
+      "preds": 252,
+      "fp": 189,
+      "recall": 0.8873,
+      "precision_at_full": 0.25,
+      "gain_vs_no_kimi_config_default": 0.0533,
+      "note": "r836 含 Kimi 新最佳 = config 默认；由 src/bbox_fusion.load_sources + fuse_sources 复算（见 results_kimi_r836/config_check_r836.json）。pilot15 in-sample exploratory，不是独立验收。"
+    },
+    "r836_kimi_search": {
+      "script": "reports/fusion/resident_optimizer/fusion/results_kimi_r836/fusion_kimi_search_r836.py",
+      "summary": "reports/fusion/resident_optimizer/fusion/results_kimi_r836/summary_kimi_r836.json",
+      "best_preds": "reports/fusion/resident_optimizer/fusion/results_kimi_r836/best_preds_pilot15_kimi_r836.json",
+      "config_check": "reports/fusion/resident_optimizer/fusion/results_kimi_r836/config_check_r836.json",
+      "report": "reports/fusion/resident_optimizer/fusion/fusion_kimi_r836.md",
+      "rows_ranked": 69770,
+      "total_eval_calls": 74637,
+      "coordinate_internal_evals": 4889,
+      "counts": {
+        "pair_grid": 26656,
+        "add3": 32088,
+        "sweep3": 2940,
+        "refine3_evals": 2387,
+        "add4": 5544,
+        "sweep4": 2520,
+        "refine4_evals": 1938,
+        "refine2_evals": 564
+      },
+      "source_order_note": "配置源顺序 [deepseek_vlm, owlv2, vlm_v3, kimi_vlm]；fuse_sources 按传入 predictions 键顺序评估，该顺序与 config 启用顺序一致；24 种顺序扰动 AP50 仅 .8451–.8452（见 config_check）。"
+    },
+    "kimi_56_gap": {
+      "status": "incomplete",
+      "can_compute_56_kimi_fusion": false,
+      "gt_images": 56,
+      "snapshot_at": "2026-12-21T07:56:03+08:00",
+      "covered": 51,
+      "nonempty": 41,
+      "zero_box": 10,
+      "boxes": 606,
+      "missing": [
+        "commons_355",
+        "risk_111",
+        "commons_293",
+        "commons_095",
+        "epa_big_piney_mercury_spill"
+      ],
+      "zero_box_samples": [
+        "commons_093",
+        "risk_124",
+        "risk_163",
+        "extkimi_001",
+        "extkimi_003",
+        "extkimi_005",
+        "extkimi_009",
+        "extkimi_010",
+        "epaextra_007",
+        "epaextra_011"
+      ],
+      "note": "Kimi 56 票仍不完整（快照见 snapshot_at；r827 retry 仍在跑，使用前重读 kimi56_rest_r827.json），r836 不计算 56 含 Kimi 融合数；缺口与补票计划见 fusion_kimi_r836.md §6。"
+    }
+  }
+}

@@ -219,7 +219,12 @@ class LabYoloDetector:
                 classes = {_norm_label(value) for value in spec.get("classes") or []}
                 if not classes:
                     continue
-                weights = Path(spec["weights"])
+                # r864: expert-router weight paths in models/*.expert_router*.json are
+                # repo-relative (portable).  Resolve them against the project root,
+                # not the process CWD, so the GUI / CLI / tests behave the same.
+                weights = Path(spec["weights"]).expanduser()
+                if not weights.is_absolute():
+                    weights = PROJECT_ROOT / weights
                 if spec.get("kind") == "rfdetr":
                     from rfdetr import RFDETRMedium, RFDETRNano, RFDETRSmall
 

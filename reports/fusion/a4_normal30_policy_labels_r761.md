@@ -1,6 +1,6 @@
 # normal30 r761 新标签与 A4 指标（task-137）
 
-- **schema**：`a4-normal30-policy-labels-r761.v1`｜**generated_at**：`2026-12-20T03:17:51+08:00`｜**status**：`complete`（产物完成；非验收）
+- **schema**：`a4-normal30-policy-labels-r761.v1`｜**generated_at**：`2026-12-20T03:18:40+08:00`｜**status**：`complete`（产物完成；非验收）
 - **label_basis**：`user_wechat_2026-12-20_r761`｜**用户决策来源**：`reports/fusion/user_decisions_r761.md` 第3条（“3.按新的算”）
 - **范围**：normal30 30帧全量；有效A4 28帧（commons_054/055 HTTP400无raw，标记invalid并排除出22候选/28槽/全部指标）；历史 original_user_label=normal_confirmed 全量保留。
 - **边界**：用户r761标签更新 + Kimi AI结构化视觉证据（r751/r747）；同dev post-hoc；非人工金标、非验收、非FPR/召回/非劣性证据；不改默认/阈值、不改旧A4 raw/报告/blind/gold；零API、未commit/push。

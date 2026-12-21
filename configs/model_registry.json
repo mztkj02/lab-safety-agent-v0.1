@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-21T01:53:23+08:00",
+  "description": "模型能力网关注册表（r816）：内置 API/本地模型 + 用户自加模型 + 本地端点发现结果。schema 见 reports/fusion/MODEL_GATEWAY_PLAN_r817.md 与 reports/fusion/resident_optimizer/model_gateway/model_gateway_r816.md。内置条的 enabled / weight_for_fusion 与 configs/fusion_sources.json（fusion-runtime-r816 于 2026-12-21 01:50 落盘）对齐；bbox 融合以 fusion_sources.json 为准，本表同步镜像，用户新增源由本表补充。",
+  "key_policy": "apiKeyEnv 只保存环境变量名（如 COMMANDCODE_API_KEY），绝不保存 key 值；key 只从环境变量/设置读取，任何输出/日志/文件都不回显。",
+  "weights_convention": "weights_paths 为相对仓库根目录的路径或本机绝对路径；fusion 权重为相对值（总和不必为 1，默认 0.3）。",
+  "models": [
+    {
+      "id": "deepseek_vlm",
+      "display_name": "DeepSeek V4.1 Flash 视觉主路（CommandCode）",
+      "family": "deepseek",
+      "kind": "api",
+      "baseURL": "https://api.commandcode.ai/provider/v1",
+      "apiKeyEnv": "COMMANDCODE_API_KEY",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "weights_paths": [],
+      "preds_path": "reports/fusion/vlm_bbox_pilot15_r798/ensemble_boxes_pilot15.json",
+      "capabilities": [
+        "vision",
+        "risk",
+        "bbox"
+      ],
+      "cost_tier": "paid_api",
+      "latency_tier": "medium",
+      "enabled": true,
+      "fusion_source": true,
+      "weight_for_fusion": 1.0,
+      "tested": true,
+      "tested_accuracy_ref": {
+        "tested": true,
+        "pilot15_container_ap50": 0.6923,
+        "ref": "reports/fusion/vlm_bbox_pilot15_r798/ensemble_eval_pilot15.md",
+        "note": "探索性：DeepSeek VLM 三路自一致集成（v3 终版 + v2*.6 + v1*.6，IoU>=.55 去重）容器 AP50=0.6923（TP 53/71，recall 74.7%）；pilot15 GT 是用户确认的 Kimi 预标注框，非人画；集成权重在同一 pilot 上选，不是独立验收。"
+      },
+      "last_health": {
+        "status": "needs_key",
+        "latency_ms": 0.04,
+        "at": "2026-12-21T01:53:23+08:00",
+        "http_status": null,
+        "detail": "未配置环境变量 COMMANDCODE_API_KEY，未发送请求",
+        "key_env": "COMMANDCODE_API_KEY",
+        "key_configured": false,
+        "checked_at": "2026-12-21T01:53:23+08:00"
+      },
+      "source": "builtin",
+      "user_added": false,
+      "origin": "builtin",
+      "notes": "auto 策略下的 API 视觉主路候选；融合权重锚点 1.0（与 fusion_sources.json 同步）。apiKeyEnv 只存环境变量名：需在环境/设置里提供 COMMANDCODE_API_KEY（项目 .env 里的 SAFETY_LLM_API_KEY 属于智谱，不是这个）；无 key 时 check_health 返回 needs_key 且不发请求。健康检查只 GET /models，不调用聊天。"
+    },
+    {
+      "id": "coco_yolo_ens",
+      "display_name": "COCO YOLO 多现成集成（ens_top5 WBF）",
+      "family": "local_yolo",
+      "kind": "local_weights",
+      "baseURL": null,
+      "apiKeyEnv": null,
+      "model": "yolo26l+yolo26m+yolo26x+yolo11l+yolo11x（core5 -> container, WBF max, IoU .5）",
+      "weights_paths": [
+        "weights/coco_yolo_ens/yolo26l.pt",
+        "weights/coco_yolo_ens/yolo26m.pt",
+        "weights/coco_yolo_ens/yolo26x.pt",
+        "weights/coco_yolo_ens/yolo11l.pt",
+        "weights/coco_yolo_ens/yolo11x.pt"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/yolo_rescue/preds/ens_top5_WBF_max_iou50.json",
+      "capabilities": [
+        "vision",
+        "bbox"
+      ],
+      "cost_tier": "free_local",
+      "latency_tier": "medium",
+      "enabled": true,
+      "fusion_source": true,
+      "weight_for_fusion": 0.4,
+      "tested": true,
+      "tested_accuracy_ref": {
+        "tested": true,
+        "pilot15_container_ap50": 0.5665,
+        "ref": "reports/fusion/resident_optimizer/yolo_rescue/ensemble_result_r808.md",
+        "note": "探索性：ens_top5_WBF_max_iou50 容器 AP50=0.5665（TP 58/71，981 框）；成员 coco_yolo26l_core5_640、coco_yolo26m_core5_640、coco_yolo26x_core5_640、coco_yolo11x_core5_640、coco_yolo11l_core5_640；单模型最好 coco_yolo26l_core5_640=0.5210。仅作候选/融合补漏，不是验收。"
+      },
+      "last_health": {
+        "status": "ok",
+        "latency_ms": 0.08,
+        "at": "2026-12-21T01:53:23+08:00",
+        "http_status": null,
+        "detail": "5/5 个权重路径存在",
+        "missing_paths": [],
+        "checked_at": "2026-12-21T01:53:23+08:00"
+      },
+      "source": "builtin",
+      "user_added": false,
+      "origin": "builtin",
+      "notes": "5 个权重路径为相对仓库根的占位路径（weights/coco_yolo_ens/，r864 起不再写死本机绝对路径）；默认不随包分发，需自备权重放入该目录，缺失时 health=missing_weights 属预期。health 要求 5 个路径全部存在。enabled/权重 0.4 与 fusion_sources.json 同步。缓存预测见 preds_path。"
+    },
+    {
+      "id": "yolo_world",
+      "display_name": "YOLOv8l-WorldV2 开放词表容器检测",
+      "family": "openvocab",
+      "kind": "local_weights",
+      "baseURL": null,
+      "apiKeyEnv": null,
+      "model": "yolov8l-worldv2（open-vocab, prompt=container）",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/openvocab/weights/yolov8l-worldv2.pt"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/vision_zoo/openvocab/preds/world_l__P_coco__full640.json",
+      "capabilities": [
+        "vision",
+        "bbox"
+      ],
+      "cost_tier": "free_local",
+      "latency_tier": "high",
+      "enabled": false,
+      "fusion_source": true,
+      "weight_for_fusion": 0.15,
+      "tested": true,
+      "tested_accuracy_ref": {
+        "tested": true,
+        "pilot15_container_ap50": 0.534,
+        "ref": "reports/fusion/resident_optimizer/vision_zoo/openvocab/rows.json",
+        "note": "探索性：vision_zoo 最佳 world_l__P_coco__full640（P_coco prompt）容器 AP50=0.534（TP 55/71，1110 框）；r813 曾用 s 变体 yw_s_640_nms70=0.4348，openvocab yw_l_640=0.4544。pilot15 多路搜索里未加分，fusion_sources.json 默认 enabled=false、权重 .15 留作试验；本表跟随停用（仍保留登记，可手动 enabled=true 后参与 route）。非独立验收。"
+      },
+      "last_health": {
+        "status": "ok",
+        "latency_ms": 0.03,
+        "at": "2026-12-21T01:53:23+08:00",
+        "http_status": null,
+        "detail": "1/1 个权重路径存在",
+        "missing_paths": [],
+        "checked_at": "2026-12-21T01:53:23+08:00"
+      },
+      "source": "builtin",
+      "user_added": false,
+      "origin": "builtin",
+      "notes": "同目录还有 yolov8s/m-worldv2.pt 备选。enabled=false 与 fusion_sources.json 同步（默认不进融合）；缓存预测见 preds_path。"
+    },
+    {
+      "id": "grounding_dino",
+      "display_name": "Grounding DINO Tiny 开放词表容器检测",
+      "family": "openvocab",
+      "kind": "local_weights",
+      "baseURL": null,
+      "apiKeyEnv": null,
+      "model": "IDEA-Research/grounding-dino-tiny（prompt=container）",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/openvocab/weights/hf/IDEA-Research__grounding-dino-tiny"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/openvocab/preds/gdino_tiny_short_800.json",
+      "capabilities": [
+        "vision",
+        "bbox"
+      ],
+      "cost_tier": "free_local",
+      "latency_tier": "high",
+      "enabled": true,
+      "fusion_source": true,
+      "weight_for_fusion": 0.5,
+      "tested": true,
+      "tested_accuracy_ref": {
+        "tested": true,
+        "pilot15_container_ap50": 0.5334,
+        "ref": "reports/fusion/resident_optimizer/openvocab/results/openvocab_rows.json",
+        "note": "探索性：pilot15 prompt 扫描中 grounding-dino-tiny 最佳容器 AP50=0.5334（TP 60/71）；同一模型随 prompt 在 0.18-0.53 间波动（另见 0.4994/0.5018 等行），对 prompt 敏感；非独立验收。"
+      },
+      "last_health": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "at": "2026-12-21T01:53:23+08:00",
+        "http_status": null,
+        "detail": "1/1 个权重路径存在",
+        "missing_paths": [],
+        "checked_at": "2026-12-21T01:53:23+08:00"
+      },
+      "source": "builtin",
+      "user_added": false,
+      "origin": "builtin",
+      "notes": "weights_paths 为 HF 本地目录（config+weights）；同目录另有 grounding-dino-base。enabled/权重 0.5 与 fusion_sources.json 同步。缓存预测见 preds_path。"
+    },
+    {
+      "id": "owlv2",
+      "display_name": "OWLv2 Base 开放词表容器检测",
+      "family": "openvocab",
+      "kind": "local_weights",
+      "baseURL": null,
+      "apiKeyEnv": null,
+      "model": "google/owlv2-base-patch16-ensemble（prompt=container）",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/openvocab/weights/hf/google__owlv2-base-patch16-ensemble"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/openvocab/preds/owlv2_base_default.json",
+      "capabilities": [
+        "vision",
+        "bbox"
+      ],
+      "cost_tier": "free_local",
+      "latency_tier": "high",
+      "enabled": true,
+      "fusion_source": true,
+      "weight_for_fusion": 0.7,
+      "tested": true,
+      "tested_accuracy_ref": {
+        "tested": true,
+        "pilot15_container_ap50": 0.4761,
+        "ref": "reports/fusion/resident_optimizer/openvocab/results/openvocab_rows.json",
+        "note": "探索性：pilot15 prompt 扫描中 owlv2-base-patch16-ensemble 最佳容器 AP50=0.4761（TP 58/71）；同目录 owlvit-base 仅 0.2176；非独立验收。"
+      },
+      "last_health": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "at": "2026-12-21T01:53:23+08:00",
+        "http_status": null,
+        "detail": "1/1 个权重路径存在",
+        "missing_paths": [],
+        "checked_at": "2026-12-21T01:53:23+08:00"
+      },
+      "source": "builtin",
+      "user_added": false,
+      "origin": "builtin",
+      "notes": "weights_paths 为 HF 本地目录（config+weights）。enabled/权重 0.7 与 fusion_sources.json 同步。缓存预测见 preds_path。"
+    },
+    {
+      "id": "ctg2_yolo11s",
+      "display_name": "CTG2 专项 YOLO11s（容器，高召回尾巴）",
+      "family": "local_yolo",
+      "kind": "local_weights",
+      "baseURL": null,
+      "apiKeyEnv": null,
+      "model": "ctg2_yolo11s_640（微调 best.pt，container）",
+      "weights_paths": [
+        "reports/fusion/resident_optimizer/special_model/runs/ctg2_yolo11s_640/weights/best.pt"
+      ],
+      "preds_path": "reports/fusion/resident_optimizer/special_model/preds/ft_ep5_640.json",
+      "capabilities": [
+        "vision",
+        "bbox"
+      ],
+      "cost_tier": "free_local",
+      "latency_tier": "low",
+      "enabled": false,
+      "fusion_source": true,
+      "weight_for_fusion": 0.3,
+      "tested": true,
+      "tested_accuracy_ref": {
+        "tested": true,
+        "pilot15_container_ap50": 0.1531,
+        "ref": "reports/fusion/resident_optimizer/special_model/results/ft_ep5_640.json",
+        "note": "探索性：pilot15 容器 AP50=0.1531（TP 46/71；conf .001 时 recall 0.648、precision 0.0122）；高召回但极低精度，只适合做融合尾巴，不宜单独用；r813 融合主 recipe 未纳入。非独立验收。"
+      },
+      "last_health": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "at": "2026-12-21T01:53:23+08:00",
+        "http_status": null,
+        "detail": "1/1 个权重路径存在",
+        "missing_paths": [],
+        "checked_at": "2026-12-21T01:53:23+08:00"
+      },
+      "source": "builtin",
+      "user_added": false,
+      "origin": "builtin",
+      "notes": "fusion_sources.json 标 status=excluded / enabled=false（用户拍板太差，默认不进融合）；本表跟随停用、权重 .3，仅保留登记可复查/手动开启。另有 snapshots/best_ep5.pt 同源快照。缓存预测见 preds_path。"
+    }
+  ]
+}

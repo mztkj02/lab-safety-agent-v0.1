@@ -6,9 +6,9 @@ and append-only human review status events. Never auto-confirms a finding; not w
 into default/default storage; no multi-machine guarantees.
 """
 from __future__ import annotations
-import copy, hashlib, json, os, shutil, threading, time
+import copy, hashlib, json, os, shutil, sqlite3, threading, time, uuid
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Optional
 
 try:
     from .autonomous_risk_orchestrator import verify_ledger as _orch_verify_ledger, compute_record_hash as _orch_compute_record_hash
@@ -22,6 +22,20 @@ except Exception:  # pragma: no cover
 SCHEMA = "shadow-evidence-store-v1"
 GENESIS = "0" * 64
 HR_STATUSES = ("pending", "in_review", "closed")
+# r841: review/feedback mirror record types appended to the SAME hash chain.
+REVIEW_MIRROR_TYPE = "review_action_mirror_r841"
+FEEDBACK_MIRROR_TYPE = "feedback_mirror_r841"
+MIRROR_TYPES = (REVIEW_MIRROR_TYPE, FEEDBACK_MIRROR_TYPE)
+EVENT_STATE_COLUMNS = (
+    "event_id", "report_id", "sample_id", "risk_type", "severity", "status",
+    "evidence", "bbox", "track_id", "created_at", "reviewer", "review_note",
+    "resolution", "finding_json", "reviewed_at",
+)
+CASE_CORE_FIELDS = (
+    "case_id", "report_sample_id", "original_risk_type", "correct_risk_type",
+    "correct_risk_types", "note", "reviewer", "created_at", "source",
+    "review_id", "event_id", "feedback_id", "review_action", "origin",
+)
 
 
 def _canon(v: Any) -> str:
@@ -36,8 +50,19 @@ def _chain_hash(prev: str, body: Mapping[str, Any]) -> str:
     return _sha(prev + _canon(body))
 
 
+def row_state_digest(state: Mapping[str, Any]) -> str:
+    """Canonical digest of the event-row state that a review mirror binds to."""
+    return _sha(_canon({key: state.get(key) for key in EVENT_STATE_COLUMNS}))
+
+
+def case_core_digest(case: Mapping[str, Any]) -> str:
+    """Digest of the stable part of a case (withdrawal bookkeeping excluded)."""
+    return _sha(_canon({key: case.get(key) for key in CASE_CORE_FIELDS}))
+
+
 class ShadowEvidenceStore:
-    def __init__(self, root: str | os.PathLike[str], *, fsync: bool = True):
+    def __init__(self, root: str | os.PathLike[str], *, fsync: bool = True,
+                 event_db: Optional[str | os.PathLike[str]] = None):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.fsync = bool(fsync)
@@ -47,10 +72,34 @@ class ShadowEvidenceStore:
         self.audit_path = self.root / "store_audit.jsonl"
         self.quarantine_dir = self.root / "quarantine"
         self.backup_dir = self.root / "rollback_backups"
+        self.bindings_path = self.root / "bindings.json"
+        self.event_db: Optional[Path] = Path(event_db).resolve() if event_db else None
+        self.project_root: Optional[Path] = (
+            self.event_db.parent.parent if self.event_db is not None else None
+        )
         self._lock = threading.RLock()
         for p in (self.ledger_path, self.queue_path, self.queue_events_path, self.audit_path):
             if not p.exists():
                 p.write_bytes(b"")
+        if self.event_db is not None:
+            try:
+                self.bindings_path.write_text(
+                    json.dumps({"event_db": str(self.event_db),
+                                "project_root": str(self.project_root)}, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+            except OSError:
+                pass
+        elif self.bindings_path.exists():
+            try:
+                binding = json.loads(self.bindings_path.read_text(encoding="utf-8"))
+                bound = binding.get("event_db")
+                if bound:
+                    self.event_db = Path(bound)
+                if binding.get("project_root"):
+                    self.project_root = Path(binding["project_root"])
+            except (OSError, json.JSONDecodeError, AttributeError):
+                pass
 
     # ---------------- low-level append / read -----------------------------
     def _append_line(self, path: Path, obj: Mapping[str, Any]) -> None:
@@ -159,6 +208,48 @@ class ShadowEvidenceStore:
             self._audit("ledger_entry_appended", {"index": expected_idx, "record_hash": rh})
             return {"ok": True, "idempotent": False, "record_hash": rh, "index": expected_idx}
 
+    def append_mirror_record(self, record: Mapping[str, Any]) -> dict[str, Any]:
+        """Append a review/feedback mirror record to the SAME hash chain (r841).
+
+        The record gets ``seq`` = next index so it verifies under the existing
+        ``verify_ledger`` rules; audit entries remember which review/feedback
+        ids were ever mirrored so a later missing mirror is detectable.
+        """
+        with self._lock:
+            if not isinstance(record, Mapping):
+                return {"ok": False, "error": "record_not_mapping"}
+            try:
+                existing, _ = self.load_ledger(recover_tail=False)
+            except Exception as exc:
+                return {"ok": False, "error": f"ledger_corrupt:{exc}"}
+            idx = len(existing)
+            prev = existing[-1]["record_hash"] if existing else GENESIS
+            rec = copy.deepcopy(dict(record))
+            rec["seq"] = idx
+            try:
+                if _orch_compute_record_hash is not None:
+                    rh = _orch_compute_record_hash(prev, rec)
+                else:
+                    rh = _sha(prev + _canon(rec))
+            except Exception as exc:
+                return {"ok": False, "error": f"record_not_canonicalizable:{exc}"}
+            entry = {"index": idx, "prev_hash": prev, "record": rec, "record_hash": rh}
+            res = self.append_ledger_entry(entry)
+            if res.get("ok") and not res.get("idempotent"):
+                rtype = rec.get("record_type")
+                if rtype == REVIEW_MIRROR_TYPE and rec.get("action") not in ("undo", "withdraw"):
+                    self._audit("review_mirror_appended", {
+                        "review_id": rec.get("review_id"), "event_id": rec.get("event_id"),
+                        "action": rec.get("action"), "ledger_index": idx,
+                    })
+                elif rtype == FEEDBACK_MIRROR_TYPE:
+                    self._audit("feedback_mirror_appended", {
+                        "feedback_id": rec.get("feedback_id"), "case_id": rec.get("case_id"),
+                        "ledger_index": idx,
+                    })
+                res.update({"index": idx, "record_hash": rh, "entry": entry})
+            return res
+
     def append_run(self, run_result: Mapping[str, Any]) -> dict[str, Any]:
         """Persist all ledger entries + human_review_queue entries from an orchestrate()/ShadowRiskOrchestrator result."""
         if not isinstance(run_result, Mapping):
@@ -207,7 +298,8 @@ class ShadowEvidenceStore:
             return self.append_queue_entry(q)
         return {"ok": True, "noop": True, "reason": "no_human_review_enqueued"}
 
-    def verify_ledger(self) -> dict[str, Any]:
+    def verify_ledger(self, *, event_db: Optional[str | os.PathLike[str]] = None,
+                      verify_bindings: bool = True) -> dict[str, Any]:
         try:
             entries, info = self.load_ledger(recover_tail=True)
         except Exception as exc:
@@ -215,18 +307,347 @@ class ShadowEvidenceStore:
         if _orch_verify_ledger is not None:
             v = _orch_verify_ledger(entries)
             v["store_recovery"] = info
-            return v
-        # fallback own verification
-        prev = GENESIS
-        for i, e in enumerate(entries):
-            body = {k: v for k, v in e.items() if k not in ("record_hash", "prev_hash")}
-            if e.get("index") != i or e.get("prev_hash") != prev or e.get("record_hash") != _chain_hash(prev, body):
-                return {"ok": False, "n": len(entries), "first_bad_index": i, "store_recovery": info}
-            prev = e["record_hash"]
-        return {"ok": True, "n_records": len(entries), "head_hash": prev, "store_recovery": info}
+        else:
+            # fallback own verification
+            prev = GENESIS
+            v = {"ok": True, "n_records": len(entries), "head_hash": prev,
+                 "errors": [], "first_bad_index": None, "store_recovery": info}
+            for i, e in enumerate(entries):
+                body = {k: val for k, val in e.items() if k not in ("record_hash", "prev_hash")}
+                if e.get("index") != i or e.get("prev_hash") != prev or e.get("record_hash") != _chain_hash(prev, body):
+                    v.update({"ok": False, "first_bad_index": i,
+                              "errors": [{"index": i, "error": "record_hash_mismatch"}]})
+                    break
+                prev = e["record_hash"]
+            v["head_hash"] = prev
+        if verify_bindings:
+            try:
+                rb = self.verify_review_bindings(event_db=event_db, entries=entries)
+            except Exception as exc:  # never let binding check crash verify
+                rb = {"ok": False, "error": f"{type(exc).__name__}: {exc}", "errors": []}
+            v["review_bindings"] = rb
+            if not rb.get("ok"):
+                v["ok"] = False
+                if v.get("first_bad_index") is None and rb.get("first_bad_index") is not None:
+                    v["first_bad_index"] = rb["first_bad_index"]
+                v.setdefault("errors", [])
+                for item in rb.get("errors") or []:
+                    v["errors"].append({**item, "scope": "review_bindings"})
+        return v
+
+    # ---------------- review / feedback binding verification ----------------
+    @staticmethod
+    def _load_event_tables(event_db: Path) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+        uri = event_db.resolve().as_uri() + "?mode=ro"
+        conn = sqlite3.connect(uri, uri=True, timeout=10)
+        conn.row_factory = sqlite3.Row
+        try:
+            events = {row["event_id"]: dict(row) for row in conn.execute("SELECT * FROM events")}
+            actions = {row["action_id"]: dict(row)
+                       for row in conn.execute("SELECT * FROM human_review_actions")}
+        finally:
+            conn.close()
+        return events, actions
+
+    def verify_review_bindings(self, *, event_db: Optional[str | os.PathLike[str]] = None,
+                               entries: Optional[list[dict[str, Any]]] = None) -> dict[str, Any]:
+        """Verify the review/feedback mirror records against the live EventStore.
+
+        Covers: mirror fields, before/after state digests vs ``human_review_actions``,
+        the current ``events`` row digest vs the latest mirror for that event
+        (tampering a reviewed row -> fail), undo linkage, action coverage and
+        existence/linkage of the produced case + strategy draft.
+        """
+        res: dict[str, Any] = {
+            "ok": True, "checked": 0, "review_mirrors": 0, "feedback_mirrors": 0,
+            "events_covered": 0, "errors": [], "first_bad_index": None,
+            "coverage": {}, "event_db": None, "note": "",
+        }
+        if entries is None:
+            try:
+                entries, _ = self.load_ledger(recover_tail=False)
+            except Exception as exc:
+                res.update({"ok": False, "error": f"ledger_corrupt:{exc}"})
+                return res
+        mirrors: list[tuple[int, dict[str, Any]]] = []
+        for e in entries or []:
+            if not isinstance(e, Mapping):
+                continue
+            rec = e.get("record")
+            if isinstance(rec, Mapping) and rec.get("record_type") in MIRROR_TYPES:
+                mirrors.append((int(e.get("index", -1)), dict(rec)))
+        review_mirrors = [(i, r) for i, r in mirrors if r.get("record_type") == REVIEW_MIRROR_TYPE]
+        feedback_mirrors = [(i, r) for i, r in mirrors if r.get("record_type") == FEEDBACK_MIRROR_TYPE]
+        res.update({"checked": len(mirrors), "review_mirrors": len(review_mirrors),
+                    "feedback_mirrors": len(feedback_mirrors)})
+
+        def bad(index: Optional[int], code: str, detail: Any = None) -> None:
+            res["ok"] = False
+            if index is not None and res["first_bad_index"] is None:
+                res["first_bad_index"] = index
+            item: dict[str, Any] = {"index": index, "error": code}
+            if detail is not None:
+                item["detail"] = detail
+            res["errors"].append(item)
+
+        audit_rows: list[dict[str, Any]] = []
+        try:
+            audit_rows, _ = self._read_lines(self.audit_path, recover_tail=False)
+        except Exception:
+            audit_rows = []
+        ever_appended = {str((e.get("data") or {}).get("review_id") or "")
+                         for e in audit_rows if e.get("kind") == "review_mirror_appended"} - {""}
+        ever_fb = {str((e.get("data") or {}).get("feedback_id") or "")
+                   for e in audit_rows if e.get("kind") == "feedback_mirror_appended"} - {""}
+        rolled_back: set[str] = set()
+        rolled_back_fb: set[str] = set()
+        for e in audit_rows:
+            if e.get("kind") == "ledger_rolled_back":
+                data = e.get("data") or {}
+                rolled_back.update(str(x) for x in (data.get("removed_review_ids") or []))
+                rolled_back_fb.update(str(x) for x in (data.get("removed_feedback_ids") or []))
+
+        if not mirrors and not ever_appended and not ever_fb:
+            res["note"] = "no review/feedback mirror records in ledger"
+            return res
+
+        db_path = Path(event_db).resolve() if event_db else self.event_db
+        res["event_db"] = str(db_path) if db_path else None
+        events: Optional[dict[str, dict[str, Any]]] = None
+        actions: Optional[dict[str, dict[str, Any]]] = None
+        if not db_path or not Path(db_path).exists():
+            bad(None, "event_db_missing", detail=str(db_path))
+        else:
+            try:
+                events, actions = self._load_event_tables(db_path)
+            except Exception as exc:
+                bad(None, "event_db_unreadable", detail=f"{type(exc).__name__}: {exc}")
+
+        by_event: dict[str, list[tuple[int, dict[str, Any]]]] = {}
+        for idx, rec in review_mirrors:
+            action = str(rec.get("action") or "")
+            event_id = str(rec.get("event_id") or "")
+            if action == "withdraw":
+                # administrative withdrawal of a feedback draft: touches draft/case files only
+                continue
+            by_event.setdefault(event_id, []).append((idx, rec))
+            for key in ("event_id", "review_id", "action", "before_sha256", "after_sha256", "reviewed_at"):
+                if not rec.get(key):
+                    bad(idx, "mirror_missing_field", detail=key)
+            if actions is None:
+                continue
+            if action == "undo":
+                target = str(rec.get("undone_review_id") or "")
+                act = actions.get(target)
+                if act is None:
+                    bad(idx, "undo_target_action_missing", detail=target)
+                    continue
+                if str(act.get("undo_review_id") or "") != str(rec.get("review_id") or ""):
+                    bad(idx, "undo_review_id_mismatch")
+                if act.get("event_id") != event_id:
+                    bad(idx, "undo_event_mismatch")
+                if act.get("undone_at") != rec.get("reviewed_at"):
+                    bad(idx, "undo_time_mismatch")
+                try:
+                    if row_state_digest(json.loads(act.get("after_json") or "{}")) != rec.get("before_sha256"):
+                        bad(idx, "undo_before_digest_mismatch")
+                    if row_state_digest(json.loads(act.get("before_json") or "{}")) != rec.get("after_sha256"):
+                        bad(idx, "undo_after_digest_mismatch")
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    bad(idx, "undo_action_json_corrupt")
+            else:
+                act = actions.get(str(rec.get("review_id") or ""))
+                if act is None:
+                    bad(idx, "review_action_missing", detail=rec.get("review_id"))
+                    continue
+                if act.get("event_id") != event_id:
+                    bad(idx, "review_event_mismatch")
+                if act.get("action") != action:
+                    bad(idx, "review_action_mismatch")
+                if act.get("reviewer") != rec.get("reviewer"):
+                    bad(idx, "review_reviewer_mismatch")
+                if act.get("created_at") != rec.get("reviewed_at"):
+                    bad(idx, "review_time_mismatch")
+                try:
+                    if row_state_digest(json.loads(act.get("before_json") or "{}")) != rec.get("before_sha256"):
+                        bad(idx, "before_digest_mismatch")
+                    if row_state_digest(json.loads(act.get("after_json") or "{}")) != rec.get("after_sha256"):
+                        bad(idx, "after_digest_mismatch")
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    bad(idx, "action_json_corrupt")
+
+        # current events row must equal the latest mirror's after-state for that event
+        if events is not None:
+            res["events_covered"] = len(by_event)
+            for event_id, items in by_event.items():
+                latest_idx, latest = max(items, key=lambda item: item[0])
+                live = events.get(event_id)
+                if live is None:
+                    bad(latest_idx, "event_missing", detail=event_id)
+                    continue
+                try:
+                    if row_state_digest(live) != latest.get("after_sha256"):
+                        bad(latest_idx, "live_event_digest_mismatch",
+                            detail={"event_id": event_id,
+                                    "message": "events row changed after the last mirrored review"})
+                except Exception as exc:  # noqa: BLE001
+                    bad(latest_idx, "live_event_digest_error", detail=str(exc))
+
+        # action coverage: every human_review_actions row needs a submit mirror,
+        # unless it predates the mirror feature (legacy) or was removed by an
+        # audited ShadowEvidenceStore.rollback_to.
+        if actions is not None:
+            mirror_action_ids = {str(rec.get("review_id") or "") for _, rec in review_mirrors
+                                 if rec.get("action") not in ("undo", "withdraw")}
+            covered, legacy, missing, rolled = 0, [], [], []
+            for aid, act in actions.items():
+                if aid in mirror_action_ids:
+                    covered += 1
+                elif aid in rolled_back:
+                    rolled.append(aid)
+                elif aid in ever_appended:
+                    missing.append(aid)
+                else:
+                    legacy.append(aid)
+            res["coverage"] = {
+                "actions_in_db": len(actions), "actions_covered": covered,
+                "rolled_back_by_store": len(rolled), "legacy_unmirrored": len(legacy),
+                "missing_mirrors": missing,
+            }
+            for aid in missing:
+                bad(None, "action_mirror_missing", detail=aid)
+            # undo mirrors also need to be accounted for: an undo_review_id in
+            # event_reviews that is not in the ledger is suspicious when its
+            # target action is mirrored and not listed as rolled back.
+            try:
+                conn = sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=10)
+                conn.row_factory = sqlite3.Row
+                try:
+                    undo_rows = [dict(r) for r in conn.execute(
+                        "SELECT review_id,event_id,reviewed_at FROM event_reviews WHERE action='undo'")]
+                finally:
+                    conn.close()
+                mirror_undo_ids = {str(rec.get("review_id") or "") for _, rec in review_mirrors
+                                   if rec.get("action") == "undo"}
+                for row in undo_rows:
+                    if row["review_id"] in mirror_undo_ids:
+                        continue
+                    if row["review_id"] in rolled_back:
+                        continue
+                    target = next((a for a in actions.values()
+                                   if a.get("undo_review_id") == row["review_id"]), None)
+                    if target is not None and (target.get("action_id") in mirror_action_ids
+                                               and target.get("action_id") not in rolled_back):
+                        bad(None, "undo_mirror_missing", detail=row["review_id"])
+            except Exception:
+                pass
+
+        # produced assets (case + draft) must still exist and stay linked
+        # assets (cases / versions) live under the bound project root even when the
+        # caller verifies against a COPY of events.sqlite3 from another directory
+        root = self.project_root or (db_path.parent.parent if db_path else None)
+        cases_by_id: dict[str, dict[str, Any]] = {}
+        if root is not None:
+            try:
+                loaded = json.loads((root / "memory" / "cases.json").read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    cases_by_id = {str(c.get("case_id")): c for c in loaded if isinstance(c, dict)}
+            except (OSError, json.JSONDecodeError):
+                pass
+
+            def check_draft(idx: int, version: str, *, review_id: str = "",
+                            feedback_id: str = "", case_id: str = "") -> None:
+                if not version or not (review_id or feedback_id or case_id):
+                    return
+                path = root / "versions" / f"strategy_{version}.json"
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    bad(idx, "feedback_draft_missing", detail={"version": version})
+                    return
+                linked = False
+                for e in (data.get("change_log") or []):
+                    if not isinstance(e, dict) or e.get("to") != version:
+                        continue
+                    if review_id and e.get("review_id") == review_id:
+                        linked = True
+                    if feedback_id and e.get("feedback_id") == feedback_id:
+                        linked = True
+                    if case_id and case_id in (e.get("case_ids") or []):
+                        linked = True
+                    if linked:
+                        break
+                if not linked:
+                    bad(idx, "feedback_draft_link_mismatch", detail={"version": version})
+
+            def check_case(idx: int, case_id: str, review_id: str = "", feedback_id: str = "",
+                           digest: str = "") -> None:
+                if not case_id:
+                    return
+                case = cases_by_id.get(case_id)
+                if case is None:
+                    bad(idx, "feedback_case_missing", detail=case_id)
+                    return
+                if review_id and case.get("review_id") not in (None, "", review_id):
+                    bad(idx, "feedback_case_review_mismatch", detail=case_id)
+                if feedback_id and case.get("feedback_id") not in (None, "", feedback_id):
+                    bad(idx, "feedback_case_id_mismatch", detail=case_id)
+                if digest and case_core_digest(case) != digest:
+                    bad(idx, "feedback_case_digest_mismatch", detail=case_id)
+
+            for idx, rec in review_mirrors:
+                fb = rec.get("feedback")
+                if not isinstance(fb, dict) or not fb.get("ok", True):
+                    continue
+                check_case(idx, str(fb.get("case_id") or ""), review_id=str(rec.get("review_id") or ""),
+                           digest=str(fb.get("case_sha256") or ""))
+                check_draft(idx, str(fb.get("draft_version") or ""),
+                            review_id=str(rec.get("review_id") or ""),
+                            case_id=str(fb.get("case_id") or ""))
+            for idx, rec in review_mirrors:
+                if rec.get("action") != "withdraw":
+                    continue
+                version = str(rec.get("draft_version") or "")
+                path = root / "versions" / f"strategy_{version}.json"
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    bad(idx, "withdraw_draft_missing", detail={"version": version})
+                    data = None
+                if data is not None:
+                    entry = next((e for e in (data.get("change_log") or [])
+                                  if isinstance(e, dict) and e.get("to") == version), {})
+                    if entry.get("status") != "withdrawn":
+                        bad(idx, "withdraw_draft_not_withdrawn", detail={"version": version})
+                for cid in rec.get("case_ids") or []:
+                    case = cases_by_id.get(str(cid))
+                    if case is None or not case.get("withdrawn"):
+                        bad(idx, "withdraw_case_not_withdrawn", detail={"case_id": cid})
+            for idx, rec in feedback_mirrors:
+                for key in ("feedback_id", "case_id"):
+                    if not rec.get(key):
+                        bad(idx, "feedback_mirror_missing_field", detail=key)
+                check_case(idx, str(rec.get("case_id") or ""), feedback_id=str(rec.get("feedback_id") or ""),
+                           digest=str(rec.get("case_sha256") or ""))
+                if rec.get("draft_version"):
+                    check_draft(idx, str(rec.get("draft_version") or ""),
+                                feedback_id=str(rec.get("feedback_id") or ""),
+                                case_id=str(rec.get("case_id") or ""))
+            fb_mirror_ids = {str(rec.get("feedback_id") or "") for _, rec in feedback_mirrors}
+            missing_fb = sorted(x for x in (ever_fb - fb_mirror_ids - rolled_back_fb) if x)
+            for fid in missing_fb:
+                bad(None, "feedback_mirror_missing", detail=fid)
+
+        return res
 
     def rollback_to(self, record_index: int) -> dict[str, Any]:
-        """Keep ledger entries with index <= record_index (inclusive); backup old file; audit rollback."""
+        """Keep ledger entries with index <= record_index (inclusive); backup old file; audit rollback.
+
+        r841 G3: the human-review queue + append-only status events are rewound to
+        the same point (entries/status marks anchored to a ledger index beyond the
+        cut are dropped), and a tampered current ledger is refused instead of
+        being truncated (EA-01). Backups are unique per call (EA-02).
+        """
         with self._lock:
             try:
                 entries, _ = self.load_ledger(recover_tail=True)
@@ -236,14 +657,75 @@ class ShadowEvidenceStore:
                 return {"ok": False, "error": "invalid_record_index"}
             if record_index >= len(entries):
                 return {"ok": False, "error": "record_index_out_of_range", "n": len(entries)}
+            old_head = len(entries) - 1
+            chain = self.verify_ledger(verify_bindings=False)
+            if not chain.get("ok"):
+                # EA-01: never "repair" a broken chain by silently truncating it.
+                return {"ok": False, "error": "ledger_verify_failed", "verify": chain,
+                        "note": "refusing to roll back a ledger that does not verify"}
             self.backup_dir.mkdir(parents=True, exist_ok=True)
-            bak = self.backup_dir / f"ledger_before_rollback_{int(time.time()*1000)}.jsonl"
+            stamp = f"{int(time.time() * 1000)}_{uuid.uuid4().hex[:8]}"
+            bak = self.backup_dir / f"ledger_before_rollback_{stamp}.jsonl"
             shutil.copy2(self.ledger_path, bak)
             keep = [e for e in entries if e.get("index", -1) <= record_index]
+            removed = [e for e in entries if e.get("index", -1) > record_index]
+            removed_review_ids = sorted({
+                str(e["record"].get("review_id")) for e in removed
+                if isinstance(e.get("record"), Mapping)
+                and e["record"].get("record_type") == REVIEW_MIRROR_TYPE
+                and e["record"].get("action") != "undo" and e["record"].get("review_id")
+            })
+            removed_feedback_ids = sorted({
+                str(e["record"].get("feedback_id")) for e in removed
+                if isinstance(e.get("record"), Mapping)
+                and e["record"].get("record_type") == FEEDBACK_MIRROR_TYPE
+                and e["record"].get("feedback_id")
+            })
             tmp = self.ledger_path.with_suffix(".jsonl.tmp")
             tmp.write_bytes(b"".join(_canon(e).encode("utf-8") + b"\n" for e in keep)); os.replace(tmp, self.ledger_path)
-            self._audit("ledger_rolled_back", {"record_index": record_index, "kept": len(keep), "backup": str(bak)})
-            return {"ok": True, "kept": len(keep), "backup": str(bak), "verify": self.verify_ledger()}
+
+            # ---- rewind human-review queue + status events to the same point ----
+            def _anchor(item: Mapping[str, Any], default: int) -> int:
+                for key in ("_ledger_head_index", "ledger_index"):
+                    value = item.get(key)
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        return value
+                return default
+
+            try:
+                q_before, _ = self._read_lines(self.queue_path, recover_tail=True)
+                ev_before, _ = self._read_lines(self.queue_events_path, recover_tail=True)
+            except Exception as exc:
+                return {"ok": False, "error": f"queue_read_failed:{exc}", "verify": chain}
+            q_keep = [q for q in q_before if _anchor(q, old_head) <= record_index]
+            ev_keep = [e for e in ev_before if _anchor(e, old_head) <= record_index]
+            q_bak = self.backup_dir / f"queue_before_rollback_{stamp}.jsonl"
+            ev_bak = self.backup_dir / f"queue_events_before_rollback_{stamp}.jsonl"
+            shutil.copy2(self.queue_path, q_bak)
+            shutil.copy2(self.queue_events_path, ev_bak)
+            for path, rows in ((self.queue_path, q_keep), (self.queue_events_path, ev_keep)):
+                tmp = path.with_suffix(path.suffix + ".tmp")
+                tmp.write_bytes(b"".join(_canon(r).encode("utf-8") + b"\n" for r in rows))
+                os.replace(tmp, path)
+            self._audit("ledger_rolled_back", {
+                "record_index": record_index, "kept": len(keep), "backup": str(bak),
+                "removed_review_ids": removed_review_ids,
+                "removed_feedback_ids": removed_feedback_ids,
+                "queue_before": len(q_before), "queue_kept": len(q_keep),
+                "queue_events_before": len(ev_before), "queue_events_kept": len(ev_keep),
+                "queue_backup": str(q_bak), "queue_events_backup": str(ev_bak),
+            })
+            return {
+                "ok": True, "kept": len(keep), "backup": str(bak),
+                "verify": self.verify_ledger(),
+                "queue": {"before": len(q_before), "kept": len(q_keep),
+                          "dropped": len(q_before) - len(q_keep)},
+                "queue_events": {"before": len(ev_before), "kept": len(ev_keep),
+                                 "dropped": len(ev_before) - len(ev_keep)},
+                "queue_backup": str(q_bak), "queue_events_backup": str(ev_bak),
+                "removed_review_ids": removed_review_ids,
+                "removed_feedback_ids": removed_feedback_ids,
+            }
 
     # ---------------- human review queue -----------------------------------
     def append_queue_entry(self, q: Mapping[str, Any]) -> dict[str, Any]:
@@ -258,6 +740,17 @@ class ShadowEvidenceStore:
             if any(e.get("queue_id") == qid for e in existing):
                 return {"ok": True, "idempotent": True, "queue_id": qid}
             saved = copy.deepcopy(dict(q))
+            # anchor to the frame's ledger index (or current ledger head) so
+            # rollback_to() can rewind queue entries together with the ledger.
+            if "_ledger_head_index" not in saved:
+                sv = saved.get("ledger_index")
+                if isinstance(sv, int) and not isinstance(sv, bool):
+                    saved["_ledger_head_index"] = sv
+                else:
+                    try:
+                        saved["_ledger_head_index"] = len(self.load_ledger(recover_tail=False)[0]) - 1
+                    except Exception:
+                        saved["_ledger_head_index"] = 0
             saved.setdefault("status", "pending")
             if saved.get("status") == "pending_human_review":
                 saved["original_status"] = "pending_human_review"
@@ -284,6 +777,7 @@ class ShadowEvidenceStore:
         out = []
         for q in base:
             item = copy.deepcopy(q)
+            item.pop("_ledger_head_index", None)
             ev = latest.get(item.get("queue_id"))
             if ev:
                 item["status"] = ev.get("status")
@@ -294,7 +788,9 @@ class ShadowEvidenceStore:
             out.append(item)
         return out
 
-    def mark_human_review_status(self, queue_id: str, status: str, reviewer: str, note: str = "", now_s: float | None = None) -> dict[str, Any]:
+    def mark_human_review_status(self, queue_id: str, status: str, reviewer: str, note: str = "",
+                                 now_s: float | None = None,
+                                 ledger_index: int | None = None) -> dict[str, Any]:
         with self._lock:
             if status not in HR_STATUSES:
                 return {"ok": False, "error": "invalid_status", "allowed": list(HR_STATUSES)}
@@ -306,8 +802,16 @@ class ShadowEvidenceStore:
             t = time.time() if now_s is None else float(now_s)
             if t != t:
                 return {"ok": False, "error": "invalid_time"}
+            if isinstance(ledger_index, int) and not isinstance(ledger_index, bool):
+                head_index = ledger_index
+            else:
+                try:
+                    head_index = len(self.load_ledger(recover_tail=False)[0]) - 1
+                except Exception:
+                    head_index = 0
             ev = {"queue_id": queue_id, "status": status, "reviewer": str(reviewer), "note": note, "time": t,
-                  "confirmed": False, "confirmed_findings": 0, "auto_confirm": False}
+                  "confirmed": False, "confirmed_findings": 0, "auto_confirm": False,
+                  "_ledger_head_index": head_index}
             self._append_line(self.queue_events_path, ev)
             self._audit("human_review_status_marked", {"queue_id": queue_id, "status": status, "reviewer": str(reviewer)})
             return {"ok": True, "queue_id": queue_id, "status": status}

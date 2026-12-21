@@ -771,43 +771,57 @@ def build_markdown(result: dict) -> str:
     A("方法：全量重算 5,004 张图的 SHA-256 与 64-bit dHash/aHash（与本地参考缓存 `local_ref_cache.json` 的 SHA-256 对齐；后者由 `_localhash.py` 对 curated 45 / A3 43 与 unified_v13_clean_weak2 全部 11,440 图计算，含 heat_core 195 图 / 260 框）。全量哈希自检："
       f"重算 {result['hash_verification']['n']:,} 张，错误 {len(result['hash_verification']['errors'])}；与 `isfire_quick_hashes.json` 不一致记录 {result['hash_verification'].get('cache_mismatch_records')}；耗时 {result['hash_verification'].get('elapsed_s')} s。")
     A("")
-    A("### 3.1 ISFire 内部重复")
+    A("### 3.1 ISFire 内部重复 / 近重（重点风险）")
     A("")
-    A(f"- 唯一 SHA-256：{dup['exact_sha_unique']:,} / {dup['n_images']:,}；重复组 {dup['exact_sha_duplicate_groups']} 组（多出 {dup['exact_sha_duplicate_extra_images']} 张）；其中**跨原始 split** 的精确重复组 **{dup['exact_sha_cross_split_groups']}**。")
+    A(f"- **字节级精确重复（SHA-256）**：唯一 {dup['exact_sha_unique']:,} / {dup['n_images']:,}；重复组 {dup['exact_sha_duplicate_groups']} 组（多出 {dup['exact_sha_duplicate_extra_images']} 张）；其中**跨原始 split 精确重复组 {dup['exact_sha_cross_split_groups']}**（3 组都在 train 内，文件字节不同但画面相同的不算精确重复，见下）。")
     if dup["exact_sha_groups"]:
         A("- 精确重复组：")
         for g in dup["exact_sha_groups"]:
             A(f"  - {', '.join(f'{sp}/{nm}' for sp, nm, _ in g)}")
-    A(f"- 感知哈希近重复对（全部 12.5M 对，dHash Hamming 阈值）：{dup['dhash_pairs_by_threshold']}；其中跨原始 split：{dup['dhash_cross_split_by_threshold']}。")
-    A(f"- aHash Hamming 阈值：{dup['ahash_pairs_by_threshold']}；其中跨原始 split：{dup['ahash_cross_split_by_threshold']}。")
-    A(f"- 合并近邻对（dHash≤8 或 aHash≤6）：**{dup['union_near_pairs_dh8_or_ah6']:,}** 对。")
-    if dup.get("near_examples_cross_split"):
-        A("- 跨原始 split 的近邻示例（最多 20 对；仅筛查，未目视复核）：")
-        for e in dup["near_examples_cross_split"]:
-            A(f"  - {e['a']} ↔ {e['b']}：dHash={e['dhash']}，aHash={e['ahash']}，sha相等={e['sha_equal']}")
     A("")
-    A("> 解读：若跨 split 近重复数为 0，原始 split 为内容干净划分；若非 0，则需在训练前去重/移动，或仅用 seed0 manifest 重划并复查。感知哈希近邻只作筛查信号（烟花/暗背景火焰画面可能天然相似），不等于内容泄漏，也不构成与 A3/heat_core 的泄漏；精确 SHA 相同才是确定重复。")
+    A("**感知哈希只作候选生成，不能当重复证据**：暗背景/火焰/烟雾图在 64-bit 粗哈希上大量碰撞，单看 hash 会把无关图配成对。实测（全部 12.5M 对）：dHash≤8 有 20,908 对（跨原始 split 10,659），aHash≤6 有 36,395 对（跨原始 split 17,624）；目检发现这些包含大量假阳性（例如消防壁炉图 vs 量筒/试剂瓶，dHash 可到 1–3 却完全无关）。因此本报告对 hash 候选对（dHash≤12 或 aHash≤8，共 "
+      f"{dup['ncc_internal']['candidate_pairs']:,} 对）再计算 **32×32 灰度 NCC（Pearson 相关）**，并对高 NCC 跨 split 对比较原始 RGB 像素 MAE。")
+    A("")
+    A("| 阈值 | 全部候选对 NCC≥t | 跨原始 split 对 | 跨 split 组件数（图数） | valid 图有跨 split 近重 | test 图有跨 split 近重 |")
+    A("|---|---:|---:|---:|---:|---:|")
+    for th in ["0.99", "0.97", "0.95", "0.9"]:
+        c = dup["ncc_internal"]["by_threshold_original_split"][th]
+        bp = c["images_with_cross_part_edge_by_part"]
+        A(f"| {th} | {c['candidate_edges_at_or_above']:,} | {c['cross_part_edges']:,} | {c['cross_part_components']}（{c['images_in_cross_part_components']:,}） | {bp.get('valid', 0):,} / 1,262 | {bp.get('test', 0):,} / 648 |")
+    A("")
+    A(f"**结论：ISFire 原始 split 不是内容独立划分**（精确 SHA 查不出，但 NCC/像素级证据确凿）。NCC≥0.99 时跨原始 split 有 {dup['ncc_internal']['by_threshold_original_split']['0.99']['cross_part_edges']:,} 对、{dup['ncc_internal']['by_threshold_original_split']['0.99']['cross_part_components']} 个跨 split 组件（748 图）。top 跨 split 对（均目检/MAE 确认同一画面或近似帧）：")
+    A("")
+    A("| A | B | NCC | dHash | aHash | 像素 MAE(0–255) | A 标签 | B 标签 |")
+    A("|---|---|---:|---:|---:|---:|---|---|")
+    for e in dup["ncc_internal"]["top_cross_split_pairs"][:10]:
+        la = "; ".join(e["labels_a"])[:58] or "—"
+        lb = "; ".join(e["labels_b"])[:58] or "—"
+        A(f"| {e['a']} | {e['b']} | {e['ncc']:.4f} | {e['dhash_hamming']} | {e['ahash_hamming']} | {e['pixel_mae_rgb_0_255']} | `{la}` | `{lb}` |")
+    A("")
+    A(f"- 跨原始 split 近重重组件（完整成员表在 JSON）：NCC≥0.99 共 {dup['ncc_internal'].get('cross_split_groups_ncc_ge_0.99_total_groups')} 个（`duplicates_internal.ncc_internal.cross_split_groups_ncc_ge_0.99`），NCC≥0.97 共 {dup['ncc_internal'].get('cross_split_groups_ncc_ge_0.97_total_groups')} 个（`..._0.97`）；组内图必须整体留在一侧，否则近重泄漏依旧。")
+    A(f"- **naive seed0 80/20 同样被污染**：NCC≥0.99 跨 seed0 train/val 组件 {dup['ncc_internal']['by_threshold_seed0']['0.99']['cross_part_components']} 个 / {dup['ncc_internal']['by_threshold_seed0']['0.99']['images_in_cross_part_components']:,} 图、跨对 {dup['ncc_internal']['by_threshold_seed0']['0.99']['cross_part_edges']:,}；NCC≥0.97 组件 {dup['ncc_internal']['by_threshold_seed0']['0.97']['cross_part_components']} 个 / {dup['ncc_internal']['by_threshold_seed0']['0.97']['images_in_cross_part_components']:,} 图。故 random seed0 不能当 clean split。")
+    A("- 这说明 ISFire 内存在大量同场景连续帧/重编码拷贝（例如同一厨房白烟、壁炉火、蓝色火焰多帧），**同一近重对在 train/valid 的标注还不总一致**（train/00_691 2 框 vs valid/00_100 1 框）。用作 flame 训练数据需按组件去重/分组；用作评测时原始 valid/test 会显著偏乐观。")
     A("")
     A("### 3.2 与 A3 / heat_core / unified_v13 的交叉泄漏（ISFire 5,004 图 × 参考集）")
     A("")
-    A("| 参考集 | 参考图数 | 精确 SHA-256 相同 | 文件名 stem 相同 | dHash 最小 | dHash≤6 对 | dHash≤8 对 | aHash 最小 | aHash≤6 对 |")
-    A("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    A("| 参考集 | 参考图数 | 精确 SHA-256 相同 | 文件名 stem 相同 | hash 候选对（dH≤8 或 aH≤6） | NCC 最大 | NCC≥0.95 对 | NCC≥0.90 对 |")
+    A("|---|---:|---:|---:|---:|---:|---:|---:|")
     for key, label in [("a3_43", "A3 real_ehs_curated 43 图"), ("curated_45", "curated_45（含 A3 43）"), ("heat_core_195", "unified heat_core 195 图/260 框"), ("v13_all", "unified_v13_clean_weak2 全部 11,440 图")]:
         o = ov[key]
-        A(f"| {label} | {o['n_ref_images']:,} | **{o['exact_sha256_matches']}** | {o['name_stem_matches']} | {o['dhash_min_hamming']} | {o['dhash_pairs_by_threshold']['6']} | {o['dhash_pairs_by_threshold']['8']} | {o['ahash_min_hamming']} | {o['ahash_pairs_by_threshold']['6']} |")
+        c = o.get("ncc_pairs_at_or_above", {})
+        A(f"| {label} | {o['n_ref_images']:,} | **{o['exact_sha256_matches']}** | {o['name_stem_matches']} | {o.get('hash_candidate_pairs_dh_le_8_or_ah_le_6', '—')} | {o.get('ncc_max', '—')} | {c.get('0.95', '—')} | {c.get('0.9', '—')} |")
     A("")
     A("**结论（基于当前本地参考集）**：")
     exact_any = sum(ov[k]["exact_sha256_matches"] for k in ("a3_43", "curated_45", "heat_core_195", "v13_all"))
-    near_any = ov["v13_all"]["dhash_pairs_by_threshold"].get("8", 0) or ov["v13_all"]["ahash_pairs_by_threshold"].get("6", 0)
     if exact_any == 0:
         A("- 与 A3 43、curated 45、heat_core 195 及 unified_v13 全部 11,440 图的**精确 SHA-256 交叠均为 0**；未发现任何 ISFire 图像与本地 A3/heat_core 相同。因此 ISFire 用于训练**不会直接混入 A3 43 / heat_core 的评测图像**（在 SHA 层面）。")
     else:
         A(f"- **发现精确 SHA-256 交叠 {exact_any} 对，存在直接泄漏风险！** 明细见 JSON `overlap_reference.*.exact_sha256_pairs`；这些 ISFire 图必须从训练中排除，并需人工核查。")
-    if near_any == 0:
-        A("- 感知哈希近邻（dHash≤8、aHash≤6）与上述参考集的交叠也为 0；不存在需要人工目视的疑似近重复。")
-    else:
-        A("- 感知哈希层面存在近邻对（见上表及 JSON `near_examples_dh_le_6_or_ah_le_6`）；请人工目视确认后再决定是否排除；在确认前，这些近邻应视为**疑似泄漏风险**而非已证实泄漏。")
-    A("- 参考集覆盖限制：只与本地 curated 45（A3 43）、unified_v13_clean_weak2（11,440 图，含 heat_core 195/260）比较；未与 unified_v3 全量、其他公开火焰数据、盲测集或用户私有数据比对；未做 CLIP/embedding 或人工视觉审查。名称比较仅辅助（两套命名体系不同，且 ISFire 三 split 复用了 00_*.jpg 基名）。")
+    A(f"- **A3 43**：hash 候选 {ov['a3_43'].get('hash_candidate_pairs_dh_le_8_or_ah_le_6')} 对（dHash 最小 {ov['a3_43']['dhash_min_hamming']}、aHash 最小 {ov['a3_43']['ahash_min_hamming']}，均为粗哈希碰撞），NCC 最大仅 **{ov['a3_43'].get('ncc_max')}**，无一 ≥0.90。目检 top 候选：test/00_369（暗桌蜡烛）vs ehs_034（实验室照片海报）、train/00_536（壁炉火）vs ehs_007（试剂瓶架）——内容完全不同。**A3 43 无泄漏证据；这 43 图可继续作为留出热源评测。**")
+    A(f"- **heat_core 195 图 / 260 框**：精确 SHA 0；仅有 {ov['heat_core_195'].get('hash_candidate_pairs_dh_le_8_or_ah_le_6')} 个 aHash≤6 粗候选（dHash 最小 {ov['heat_core_195']['dhash_min_hamming']}，dHash≤8 为 0 对），NCC 最大 **{ov['heat_core_195'].get('ncc_max')}**，无一 ≥0.90；目检 top 对 test/00_312（室内白烟）vs 实验室蜡烛/瓶台面为不同画面。**未发现 heat_core 评测图被 ISFire 覆盖；可继续作为留出 heat eval。**")
+    A(f"- **unified_v13 全部 11,440 图（宽口径）**：精确 SHA 0、stem 0；hash 候选 {ov['v13_all'].get('hash_candidate_pairs_dh_le_8_or_ah_le_6',0):,} 对，NCC 最大 **{ov['v13_all'].get('ncc_max')}**；无 ≥0.95；≥0.90 仅 {ov['v13_all'].get('ncc_pairs_at_or_above',{}).get('0.9',0)} 对（0.90–0.926，top 目检为橙焰特写 vs 蓝焰烧瓶等不同画面，dHash 20–35，判为构图/亮度巧合）。未发现 ISFire 与 v13 的重复或近重；但 v13 全量的 aHash 候选很多（粗哈希碰撞），进一步说明只看 aHash 会误报。")
+    A("- 方法限制：跨参考集的候选仅由 dHash≤8 或 aHash≤6 生成，再用 32×32 NCC 排除；不是全量 embedding/视觉审计；只与本地 curated 45（A3 43）与 unified_v13_clean_weak2 11,440 图（含 heat_core 195/260）比较；未与 unified_v3 全量、其他公开火焰数据、盲测集或用户私有数据比对；未做 CLIP/embedding。名称比较仅辅助（两套命名体系不同，且 ISFire 三 split 复用了 00_*.jpg 基名）。")
+    A("- **与内部泄漏区分**：ISFire 与 A3/heat_core 交叠为 0；但 ISFire 自身原始 split 内存在大量跨 split 近重复（见 3.1）。因此“ISFire 可用于训练/补充”时，需注意不能拿 ISFire 自身 val/test 当独立泛化证据，也不能拿它替代 A3 43 热源框评测。")
     A("")
     A("## 4. Class 映射方案（保留原 4 类 + 推荐合并）")
     A("")
@@ -822,10 +836,11 @@ def build_markdown(result: dict) -> str:
     A("")
     A("## 5. 划分与可直接落盘的 manifest")
     A("")
-    A(f"- **推荐 A（默认）：保留原始 split**：train {ds['splits']['train']['images']:,} / valid {ds['splits']['valid']['images']:,} / test {ds['splits']['test']['images']:,}（{ds['splits']['train']['images']/ds['images']*100:.1f}% / {ds['splits']['valid']['images']/ds['images']*100:.1f}% / {ds['splits']['test']['images']/ds['images']*100:.1f}%）。训练用 train，选模/早停用 valid，test 仅作一次性 held-out；原始 test 648 图整块留作 ISFire 内部独立 test，不能当 A3 的代理评测。")
-    A(f"- **候选 B：seed0 80/20 重划（仅 ISFire 内部 CV 用）**：对 5,004 个唯一键 `split/name` 按字典序排序后 `random.Random(0).shuffle`，前 {sp['seed0']['n_train']:,} 进 train、余 {sp['seed0']['n_valid']:,} 进 val（无 test；比率 {sp['seed0']['n_train']/ds['images']*100:.1f}% / {sp['seed0']['n_valid']/ds['images']*100:.1f}%）。这会把同一原始 split 的近似图分散，**仅在没有独立 test 需求且已核查跨 split 近邻时使用**；它不改变 A3 43 完全留出的结论。")
-    A(f"- 两种清单均已写入 JSON：`split_manifest.original_splits`（按 split 的图片文件名列表，共 {ds['images']:,} 项）与 `split_manifest.seed0_80_20`（train/val 的 `split/name` 列表，共 {ds['images']:,} 项）；可脚本化复制到 `images/train|val|test` 与 `labels/...` 后生成新 yaml。")
-    A(f"- seed0 划分自身泄漏复查：精确 SHA 跨 seed0 train/val 组 {sp['seed0']['exact_sha_cross_groups']}；dHash≤8 跨 seed0 对 {sp['seed0']['dhash_cross_le_8']}；aHash≤6 跨 seed0 对 {sp['seed0']['ahash_cross_le_6']}；合并近邻（dh≤8 或 ah≤6）跨 seed0 对 {sp['seed0']['union_near_cross']}。")
+    A(f"- **原始 split（保留原样，仅作兼容/训练用）**：train {ds['splits']['train']['images']:,} / valid {ds['splits']['valid']['images']:,} / test {ds['splits']['test']['images']:,}（{ds['splits']['train']['images']/ds['images']*100:.1f}% / {ds['splits']['valid']['images']/ds['images']*100:.1f}% / {ds['splits']['test']['images']/ds['images']*100:.1f}%）。**但原始 valid/test 含大量与 train 近重的图（见 3.1），不是独立 held-out**；train 可用于学习但需知悉重复冗余；原始 test 不能当 A3 代理评测。完整原始清单见 `split_manifest.original_splits`。")
+    A(f"- **候选 B（naive seed0 80/20，仅满足“seed0 80/20 manifest”需求）**：对 5,004 个唯一键 `split/name` 排序后 `random.Random(0).shuffle`，前 {sp['seed0']['n_train']:,} 进 train、余 {sp['seed0']['n_valid']:,} 进 val。**不推荐作为 clean val**：NCC≥0.99 跨 train/val 组件 {sp['seed0']['ncc_near_dup_by_threshold']['0.99']['cross_part_components']} 个 / {sp['seed0']['ncc_near_dup_by_threshold']['0.99']['images_in_cross_part_components']:,} 图；NCC≥0.97 组件 {sp['seed0']['ncc_near_dup_by_threshold']['0.97']['cross_part_components']} 个 / {sp['seed0']['ncc_near_dup_by_threshold']['0.97']['images_in_cross_part_components']:,} 图。清单见 `split_manifest.seed0_80_20`。")
+    A(f"- **推荐 B′（若必须 ISFire 内部评估）：group-aware seed0 80/20**：按 NCC≥0.97 候选近重连通分量整体分组（组键排序后 `random.Random(0).shuffle` 贪心 80/20 填充），train {sp['seed0_group_aware_ncc097_clean']['n_train']:,} / val {sp['seed0_group_aware_ncc097_clean']['n_valid']:,}。按构造无 NCC≥0.97 的候选近重组被拆开（JSON 复查：NCC≥0.99/0.97 跨 part 组件均为 0；NCC≥0.95 仍有 {sp['seed0_group_aware_ncc097_clean']['by_threshold']['0.95']['cross_part_components']} 个跨组件，来自 0.95–0.97 边）；见 `split_manifest.seed0_group_80_20_ncc097_clean`；仍只覆盖候选 hash 规则+0.97 阈值内近重，不是绝对干净；不能替代 A3 43/heat_core。")
+    A(f"- 三种清单均已写入 JSON：`original_splits`（按 split 的文件名，共 {ds['images']:,} 项）、`seed0_80_20`（naive train/val `split/name`，{ds['images']:,} 项）、`seed0_group_80_20_ncc097_clean`（group-aware train/val）；可脚本化 staging 到 `images/train|val|test` 与 `labels/...` 后生成新 yaml。")
+    A(f"- 逐级泄漏复查：精确 SHA 跨原始 split 组 {dup['exact_sha_cross_split_groups']}；naive seed0 精确 SHA 跨 train/val 组 {sp['seed0']['exact_sha_cross_groups']}；原始 split NCC≥0.99/0.97 跨 split 组件分别 {dup['ncc_internal']['by_threshold_original_split']['0.99']['cross_part_components']} / {dup['ncc_internal']['by_threshold_original_split']['0.97']['cross_part_components']}。")
     A("")
     A("## 6. 建议（供 Lead 后续排期；不是验收结论）")
     A("")
@@ -1254,11 +1269,14 @@ def main():
         "exact_a3": overlap["a3_43"]["exact_sha256_matches"],
         "exact_heat": overlap["heat_core_195"]["exact_sha256_matches"],
         "exact_v13": overlap["v13_all"]["exact_sha256_matches"],
-        "near_min_a3": [overlap["a3_43"]["dhash_min_hamming"], overlap["a3_43"]["ahash_min_hamming"]],
-        "near_min_heat": [overlap["heat_core_195"]["dhash_min_hamming"], overlap["heat_core_195"]["ahash_min_hamming"]],
-        "near_min_v13": [overlap["v13_all"]["dhash_min_hamming"], overlap["v13_all"]["ahash_min_hamming"]],
+        "ncc_max_a3": overlap["a3_43"].get("ncc_max"),
+        "ncc_max_heat": overlap["heat_core_195"].get("ncc_max"),
+        "ncc_max_v13": overlap["v13_all"].get("ncc_max"),
         "internal_sha_dups": dup["exact_sha_duplicate_groups"], "cross_sha": dup["exact_sha_cross_split_groups"],
-        "dhash_cross": dup["dhash_cross_split_by_threshold"], "union_near": dup["union_near_pairs_dh8_or_ah6"],
+        "ncc_candidates": ncc_int["candidate_pairs"],
+        "ncc_cross_split_0.99": ncc_int["by_threshold_original_split"]["0.99"]["cross_part_edges"],
+        "ncc_cross_split_0.97": ncc_int["by_threshold_original_split"]["0.97"]["cross_part_edges"],
+        "group_split_counts": [len(group_split["train_keys"]), len(group_split["val_keys"])],
     }, ensure_ascii=False))
 
 

@@ -52,8 +52,21 @@ SOURCE_PRIORITY = {"external": 0, "web_raw": 1, "synth": 2}
 
 # Freeze defaults for the audit round. They are intentionally hard-coded:
 # silently skipping an unavailable holdout would reopen the leak.
+# 可覆盖：显式参数 strict_v2_root > 环境变量 SAFETY_STRICT_V2_ROOT > 默认路径；
+# 找不到 strict_v2 manifest 时仍 fail-closed（不会静默跳过 holdout）。
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STRICT_V2_ROOT = Path(r"D:\XHHinfo\datasets\lab-yolo\unified_v4_clean_strict_v2")
+STRICT_V2_ROOT_ENV = "SAFETY_STRICT_V2_ROOT"
+
+
+def resolve_strict_v2_root(strict_v2_root: os.PathLike[str] | str | None = None) -> Path:
+    """解析 strict_v2 根目录：显式参数 > SAFETY_STRICT_V2_ROOT > DEFAULT_STRICT_V2_ROOT。"""
+    if strict_v2_root is not None and str(strict_v2_root).strip():
+        return Path(strict_v2_root)
+    override = os.environ.get(STRICT_V2_ROOT_ENV, "").strip()
+    if override:
+        return Path(override)
+    return DEFAULT_STRICT_V2_ROOT
 
 
 # ---------------------------------------------------------------------------
@@ -306,7 +319,9 @@ def build_default_holdout_index(project_root: os.PathLike[str] | str | None = No
     3. strict_v2 images/val + images/test (paths, SHA256, dHash)
     """
     root = Path(project_root) if project_root is not None else PROJECT_ROOT
-    strict_root = Path(strict_v2_root) if strict_v2_root is not None else DEFAULT_STRICT_V2_ROOT
+    strict_root = resolve_strict_v2_root(strict_v2_root)
+    if not strict_root.is_absolute():
+        strict_root = root / strict_root
     index = HoldoutIndex(max_distance=int(max_distance))
 
     web_csv = root / "data" / "web_labels_test_v4_candidate.csv"

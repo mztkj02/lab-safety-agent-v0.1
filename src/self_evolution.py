@@ -21,7 +21,10 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-VERSION_RE = re.compile(r"^strategy_v(\d+)\.(\d+)\.json$")
+# r855 / EA-03: 版本号允许带后缀（如生产基线 v0.9-rules-fast）。旧正则只认
+# strategy_vX.Y.json，导致 list_versions() 漏掉带后缀基线，promote 别的版本后
+# /api/versions 列表里没有它，GUI 也就没有回滚到基线的卡片/按钮。
+VERSION_RE = re.compile(r"^strategy_v(\d+)\.(\d+)(-[A-Za-z0-9._-]+)?\.json$")
 
 EVOLUTION_SYSTEM = (
     "你是实验室安全系统的策略进化专家。你的任务是根据人工纠错记录，"
@@ -72,6 +75,24 @@ EVOLUTION_PROMPT = """下面是最近的人工纠错聚合结果：
 # ---------------------------------------------------------------- 案例记录
 
 
+def _load_cases(project_root: Path) -> List[Dict[str, Any]]:
+    memory_path = project_root / "memory" / "cases.json"
+    if not memory_path.exists():
+        return []
+    try:
+        cases = json.loads(memory_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    return cases if isinstance(cases, list) else []
+
+
+def _save_cases(project_root: Path, cases: List[Dict[str, Any]]) -> Path:
+    memory_path = project_root / "memory" / "cases.json"
+    memory_path.parent.mkdir(parents=True, exist_ok=True)
+    memory_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding="utf-8")
+    return memory_path
+
+
 def record_feedback(
     project_root: Path,
     report_path: Path,
@@ -80,15 +101,28 @@ def record_feedback(
     correct_severity: Optional[str],
     note: str,
     reviewer: str = "",
+    *,
+    feedback_id: str = "",
+    case_id: str = "",
+    review_id: str = "",
+    event_id: str = "",
+    review_action: str = "",
+    correct_risk_types: Optional[List[str]] = None,
+    origin: str = "",
 ) -> Path:
-    """把一次人工纠错写入 memory/cases.json。"""
+    """把一次人工纠错写入 memory/cases.json。
+
+    r841: 可选带 ``feedback_id`` / ``review_id`` / ``event_id``，把 case 与
+    证据账本里的反馈镜像、复核记录关联起来；同一 ``feedback_id``/``review_id``
+    重复写入不会产生第二条（幂等）。
+    """
     report = json.loads(report_path.read_text(encoding="utf-8"))
     target = next(
         (f for f in report.get("findings", []) if f.get("risk_type") == original_risk_type), {}
     )
 
     case = {
-        "case_id": f"case_{int(time.time() * 1000)}",
+        "case_id": case_id or f"case_{int(time.time() * 1000)}",
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "report_sample_id": report.get("sample_id"),
         "input_path": report.get("input_path"),
@@ -107,13 +141,296 @@ def record_feedback(
         "annotated_by": reviewer or "界面纠错",
         "original_findings": report.get("findings", []),
     }
+    if correct_risk_types is not None:
+        case["correct_risk_types"] = list(correct_risk_types)
+    for key, value in (
+        ("feedback_id", feedback_id), ("review_id", review_id), ("event_id", event_id),
+        ("review_action", review_action), ("origin", origin),
+    ):
+        if value:
+            case[key] = value
 
-    memory_path = project_root / "memory" / "cases.json"
-    memory_path.parent.mkdir(parents=True, exist_ok=True)
-    cases = json.loads(memory_path.read_text(encoding="utf-8")) if memory_path.exists() else []
+    cases = _load_cases(project_root)
+    existing = _find_feedback_case(cases, case_id=case_id, feedback_id=feedback_id, review_id=review_id)
+    if existing is not None:
+        return project_root / "memory" / "cases.json"
     cases.append(case)
-    memory_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding="utf-8")
+    memory_path = _save_cases(project_root, cases)
     return memory_path
+
+
+def _find_feedback_case(
+    cases: List[Dict[str, Any]], *, case_id: str = "", feedback_id: str = "", review_id: str = ""
+) -> Optional[Dict[str, Any]]:
+    """按稳定身份找已有（未撤回）case：feedback_id / case_id / review_id。"""
+    for case in cases:
+        if not isinstance(case, dict) or case.get("withdrawn"):
+            continue
+        if case_id and case.get("case_id") == case_id:
+            return case
+        if feedback_id and case.get("feedback_id") == feedback_id:
+            return case
+        if review_id and case.get("review_id") == review_id:
+            return case
+    return None
+
+
+REVIEW_ORIGIN = "review_auto_feedback_r841"
+MANUAL_ORIGIN = "manual_feedback_r841"
+FEEDBACK_ORIGINS = (REVIEW_ORIGIN, MANUAL_ORIGIN)
+
+
+def _review_action_text(action: str, original: str, corrected: str) -> str:
+    if action == "confirm":
+        return f"人工复核确认 {original} 成立"
+    if action == "reject":
+        return f"人工复核驳回 {original}（判定为误报）"
+    if action == "change-types":
+        return f"人工复核改类 {original} → {corrected}"
+    return f"人工复核 {action} {original}"
+
+
+def record_review_case(
+    project_root: Path,
+    event: Dict[str, Any],
+    before: Dict[str, Any],
+    action: str,
+    review_id: str,
+    reviewer: str,
+    note: str = "",
+    correct_risk_types: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """复核成功后自动写自进化 case（r841 G1）。
+
+    ``review_id`` 是幂等键：同一复核重复调用不会追加第二条 case；
+    undo 后旧 case 变 withdrawn，重提同一事件会写一条新 review_id 的 case，
+    活跃 case 仍只有一条。返回 ``{"case": ..., "created": bool, ...}``。
+    """
+    original = str(before.get("risk_type") or "")
+    finding = before.get("finding") if isinstance(before.get("finding"), dict) else {}
+    if action == "reject":
+        corrected = "normal"
+        corrected_types = ["normal"]
+    elif action == "change-types":
+        corrected_types = list(correct_risk_types or [])
+        corrected = corrected_types[0] if corrected_types else original
+    else:
+        corrected = original
+        corrected_types = [original] if original else []
+    action_text = _review_action_text(action, original, corrected)
+    full_note = f"{note.strip()}（{action_text}）" if str(note or "").strip() else action_text
+    case_id = f"case_{review_id}"
+
+    cases = _load_cases(project_root)
+    existing = _find_feedback_case(cases, review_id=review_id)
+    if existing is not None:
+        return {
+            "ok": True, "created": False, "case_id": existing.get("case_id"),
+            "case": existing, "memory_path": str(project_root / "memory" / "cases.json"),
+        }
+
+    try:
+        strategy_version = json.loads(
+            (project_root / "configs" / "strategy_current.json").read_text(encoding="utf-8")
+        ).get("version", "")
+    except (OSError, json.JSONDecodeError):
+        strategy_version = ""
+    case = {
+        "case_id": case_id,
+        "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "report_sample_id": before.get("sample_id") or "",
+        "input_path": finding.get("input_path") or "",
+        "strategy_version": finding.get("strategy_version") or strategy_version,
+        "original_risk_type": original,
+        "original_severity": finding.get("severity", before.get("severity")),
+        "original_status": finding.get("status"),
+        "original_confidence": finding.get("confidence"),
+        "correct_risk_type": corrected,
+        "correct_risk_types": corrected_types,
+        "correct_severity": None,
+        "note": full_note,
+        "reviewer": reviewer,
+        "source": "manual",
+        "annotated_by": reviewer or "界面复核",
+        "original_findings": [finding] if finding else [],
+        "origin": REVIEW_ORIGIN,
+        "review_id": review_id,
+        "event_id": str(before.get("event_id") or ""),
+        "review_action": action,
+        "withdrawn": False,
+    }
+    cases.append(case)
+    memory_path = _save_cases(project_root, cases)
+    return {
+        "ok": True, "created": True, "case_id": case_id, "case": case,
+        "memory_path": str(memory_path),
+    }
+
+
+def _now_text() -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def withdraw_review_cases(
+    project_root: Path, *, review_id: str = "", feedback_ids: Optional[List[str]] = None,
+    reviewer: str = "", note: str = "", undo_review_id: str = "",
+) -> List[Dict[str, Any]]:
+    """撤回由某条复核/反馈产生的 case（保留 tombstone，不物理删除）。"""
+    if not review_id and not feedback_ids:
+        return []
+    cases = _load_cases(project_root)
+    changed: List[Dict[str, Any]] = []
+    for case in cases:
+        if not isinstance(case, dict) or case.get("withdrawn"):
+            continue
+        matched = bool(review_id and case.get("review_id") == review_id)
+        if feedback_ids and case.get("feedback_id") in set(feedback_ids):
+            matched = True
+        if not matched:
+            continue
+        case["withdrawn"] = True
+        case["withdrawn_at"] = _now_text()
+        case["withdrawn_by"] = reviewer
+        case["undo_review_id"] = undo_review_id
+        case["withdraw_reason"] = note
+        changed.append({"case_id": case.get("case_id"), "review_id": case.get("review_id", ""),
+                        "feedback_id": case.get("feedback_id", "")})
+    if changed:
+        _save_cases(project_root, cases)
+    return changed
+
+
+def _is_current_version(project_root: Path, version: str) -> bool:
+    try:
+        current = json.loads(
+            (project_root / "configs" / "strategy_current.json").read_text(encoding="utf-8")
+        ).get("version", "")
+    except (OSError, json.JSONDecodeError):
+        current = ""
+    return bool(current) and version == current
+
+
+def withdraw_feedback_drafts(
+    project_root: Path, *, review_id: str = "", feedback_ids: Optional[List[str]] = None,
+    reviewer: str = "", note: str = "", undo_review_id: str = "",
+) -> List[Dict[str, Any]]:
+    """把某条复核/反馈产生的策略草案标成 withdrawn（保留文件与 change_log 增补记录）。"""
+    if not review_id and not feedback_ids:
+        return []
+    fb_ids = set(feedback_ids or [])
+    changed: List[Dict[str, Any]] = []
+    versions_dir = project_root / "versions"
+    if not versions_dir.exists():
+        return []
+    for path in sorted(versions_dir.glob("strategy_v*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        version = str(data.get("version") or "")
+        entries = data.get("change_log") if isinstance(data.get("change_log"), list) else []
+        hit: List[Dict[str, Any]] = []
+        for entry in entries:
+            if not isinstance(entry, dict) or entry.get("to") != version:
+                continue
+            matched = bool(review_id and entry.get("review_id") == review_id)
+            if fb_ids and entry.get("feedback_id") in fb_ids:
+                matched = True
+            if matched:
+                hit.append(entry)
+        if not hit:
+            continue
+        if _is_current_version(project_root, version) or any(e.get("status") == "active" for e in hit):
+            # 已生效的版本不能靠撤回草案悄悄失效；要回退请走 /api/rollback 到历史生效版本。
+            continue
+        already = all(e.get("status") == "withdrawn" for e in hit)
+        for entry in hit:
+            if entry.get("status") != "withdrawn":
+                entry["previous_status"] = entry.get("status", "")
+                entry["status"] = "withdrawn"
+                entry["withdrawn_at"] = _now_text()
+                entry["withdrawn_by"] = reviewer
+                entry["undo_review_id"] = undo_review_id
+                entry["withdraw_reason"] = note
+        data["withdrawn"] = True
+        data["withdrawn_at"] = data.get("withdrawn_at") or _now_text()
+        data["withdrawn_by"] = reviewer
+        data["undo_review_id"] = undo_review_id
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        changed.append({"version": version, "path": str(path), "already_withdrawn": already})
+    return changed
+
+
+def withdraw_review_feedback(
+    project_root: Path, *, review_id: str, reviewer: str = "", note: str = "",
+    undo_review_id: str = "",
+) -> Dict[str, Any]:
+    """undo 级联：撤回该复核产生的 case 与草案。"""
+    cases = withdraw_review_cases(
+        project_root, review_id=review_id, reviewer=reviewer, note=note,
+        undo_review_id=undo_review_id,
+    )
+    drafts = withdraw_feedback_drafts(
+        project_root, review_id=review_id, reviewer=reviewer, note=note,
+        undo_review_id=undo_review_id,
+    )
+    return {"cases": cases, "drafts": drafts}
+
+
+def withdraw_feedback_draft(project_root: Path, version: str, approved_by: str = "",
+                            note: str = "") -> Dict[str, Any]:
+    """显式撤回答辩草案（/api/rollback 对反馈草案的非 400 路径）。"""
+    path = project_root / "versions" / f"strategy_{version}.json"
+    if not path.exists():
+        raise FileNotFoundError(f"找不到策略版本: {version}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    entries = [e for e in (data.get("change_log") or []) if isinstance(e, dict) and e.get("to") == version]
+    entry = entries[-1] if entries else {}
+    if entry.get("origin") not in FEEDBACK_ORIGINS:
+        raise ValueError(f"{version} 不是由反馈生成的草案，不能按草案撤回")
+    if entry.get("status") == "active" or _is_current_version(project_root, version):
+        raise ValueError(f"{version} 已是生效版本，不能按草案撤回；请回滚到历史版本")
+    already = entry.get("status") == "withdrawn"
+    feedback_id = str(entry.get("feedback_id") or "")
+    review_id = str(entry.get("review_id") or "")
+    case_ids = list(entry.get("case_ids") or [])
+    withdrawn_cases: List[Dict[str, Any]] = []
+    if not already:
+        for e in entries:
+            if e.get("status") != "withdrawn":
+                e["previous_status"] = e.get("status", "")
+                e["status"] = "withdrawn"
+                e["withdrawn_at"] = _now_text()
+                e["withdrawn_by"] = approved_by
+                e["withdraw_reason"] = note or f"草案 {version} 被撤回"
+        data["withdrawn"] = True
+        data["withdrawn_at"] = _now_text()
+        data["withdrawn_by"] = approved_by
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        cases = _load_cases(project_root)
+        changed = False
+        for case in cases:
+            if not isinstance(case, dict) or case.get("withdrawn"):
+                continue
+            hit = (bool(feedback_id) and case.get("feedback_id") == feedback_id) or (
+                bool(review_id) and case.get("review_id") == review_id
+            ) or (case.get("case_id") in set(case_ids))
+            if not hit:
+                continue
+            case["withdrawn"] = True
+            case["withdrawn_at"] = _now_text()
+            case["withdrawn_by"] = approved_by
+            case["withdraw_reason"] = note or f"草案 {version} 被撤回"
+            withdrawn_cases.append({"case_id": case.get("case_id")})
+            changed = True
+        if changed:
+            _save_cases(project_root, cases)
+    return {
+        "ok": True, "version": version, "status": "withdrawn", "already_withdrawn": already,
+        "withdrawn_cases": withdrawn_cases, "feedback_id": feedback_id, "review_id": review_id,
+    }
 
 
 # ---------------------------------------------------------------- 聚合分析
@@ -128,6 +445,10 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
             cases = json.loads(memory_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             cases = []
+    if not isinstance(cases, list):
+        cases = []
+    withdrawn = sum(1 for c in cases if isinstance(c, dict) and c.get("withdrawn"))
+    cases = [c for c in cases if isinstance(c, dict) and not c.get("withdrawn")]
 
     confusions: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
     severity_fixes: List[Dict[str, Any]] = []
@@ -175,6 +496,7 @@ def analyze_cases(project_root: Path) -> Dict[str, Any]:
 
     return {
         "total_cases": len(cases),
+        "withdrawn_cases": withdrawn,
         "informative_cases": informative,
         "empty_spin_cases": empty_spin,
         "confusion_pairs": rows,
@@ -302,14 +624,16 @@ def list_versions(project_root: Path) -> List[str]:
         for path in versions_dir.glob("strategy_v*.json"):
             m = VERSION_RE.match(path.name)
             if m:
-                found.add(f"v{m.group(1)}.{m.group(2)}")
+                found.add(f"v{m.group(1)}.{m.group(2)}{m.group(3) or ''}")
     current = project_root / "configs" / "strategy_current.json"
     if current.exists():
         try:
             found.add(json.loads(current.read_text(encoding="utf-8")).get("version", ""))
         except json.JSONDecodeError:
             pass
-    return sorted((v for v in found if v), key=_version_key)
+    # 同号带后缀版（v0.9 与 v0.9-rules-fast）共享 _version_key；再用版本串做
+    # 次级键，避免 set 遍历顺序让列表/next_version 结果不稳定。
+    return sorted((v for v in found if v), key=lambda v: (_version_key(v), v))
 
 
 def _version_key(version: str) -> Tuple[int, int]:
@@ -338,8 +662,20 @@ def propose_strategy_version(
     current_strategy_path: Path,
     proposal_note: str,
     llm: Any = None,
+    *,
+    review_id: str = "",
+    event_id: str = "",
+    case_ids: Optional[List[str]] = None,
+    feedback_id: str = "",
+    origin: str = "",
+    feedback_kind: str = "",
 ) -> Path:
-    """由策略进化 Agent 提案，生成一份有实质差异的新策略草案。"""
+    """由策略进化 Agent 提案，生成一份有实质差异的新策略草案。
+
+    r841: ``review_id`` / ``event_id`` / ``feedback_id`` / ``case_ids`` 写进
+    change_log，供审计反查「这版草案是哪条复核/反馈驱动的」；``origin`` 区分
+    人工反馈与复核自动反馈（两者都能被撤回，见 withdraw_feedback_draft）。
+    """
     strategy = json.loads(current_strategy_path.read_text(encoding="utf-8"))
     from_version = strategy.get("version", "v0.1")
     new_version = next_version(project_root)
@@ -415,7 +751,7 @@ def propose_strategy_version(
         changes.append("本轮未发现新的重复误判模式，仅更新案例记忆")
 
     strategy["version"] = new_version
-    strategy.setdefault("change_log", []).append({
+    change_entry = {
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
         "from": from_version,
         "to": new_version,
@@ -431,7 +767,16 @@ def propose_strategy_version(
             "false_positive_count": analysis["false_positive_count"],
         },
         "status": "pending_human_confirmation",
-    })
+    }
+    for key, value in (
+        ("origin", origin), ("review_id", review_id), ("event_id", event_id),
+        ("feedback_id", feedback_id), ("feedback_kind", feedback_kind),
+    ):
+        if value:
+            change_entry[key] = value
+    if case_ids:
+        change_entry["case_ids"] = list(case_ids)
+    strategy.setdefault("change_log", []).append(change_entry)
 
     versions_dir = project_root / "versions"
     versions_dir.mkdir(parents=True, exist_ok=True)
@@ -650,7 +995,25 @@ def record_gate_decision(
 
 
 def rollback_strategy(project_root: Path, version: str, approved_by: str = "") -> Path:
-    """回退到历史版本：配置 + 规则库一起回退。"""
+    """回退到历史版本：配置 + 规则库一起回退。
+
+    r841: 对「由反馈生成、尚未生效」的草案，/api/rollback 不再一律 400，
+    而是把它撤回（withdrawn，连带撤回其 case），返回当前生效配置路径。
+    """
+    source = project_root / "versions" / f"strategy_{version}.json"
+    if source.exists():
+        try:
+            data = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            data = {}
+        entries = [e for e in (data.get("change_log") or []) if isinstance(e, dict) and e.get("to") == version]
+        entry = entries[-1] if entries else {}
+        if entry.get("origin") in FEEDBACK_ORIGINS and entry.get("status") != "active":
+            withdraw_feedback_draft(
+                project_root, version, approved_by=approved_by,
+                note=f"/api/rollback 撤回反馈草案 {version}",
+            )
+            return project_root / "configs" / "strategy_current.json"
     restored = _restore_rules_snapshot(project_root, version)
     target = promote_strategy(
         project_root,
@@ -660,6 +1023,63 @@ def rollback_strategy(project_root: Path, version: str, approved_by: str = "") -
               + ("已按快照还原" if restored else "无该版本快照，规则库保持现状")),
     )
     return target
+
+
+def review_feedback_summary(project_root: Path, review_id: str) -> Dict[str, Any]:
+    """按 review_id 找出已落盘的 case 与草案（给 API 回显 / 幂等探针用）。"""
+    cases = [c for c in _load_cases(project_root) if isinstance(c, dict) and c.get("review_id") == review_id]
+    drafts: List[Dict[str, Any]] = []
+    versions_dir = project_root / "versions"
+    if versions_dir.exists():
+        for path in sorted(versions_dir.glob("strategy_v*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            for entry in data.get("change_log") or []:
+                if isinstance(entry, dict) and entry.get("review_id") == review_id and entry.get("to") == data.get("version"):
+                    drafts.append({
+                        "version": data.get("version"), "status": entry.get("status"),
+                        "withdrawn": entry.get("status") == "withdrawn",
+                        "path": str(path),
+                    })
+    return {
+        "cases": [{"case_id": c.get("case_id"), "withdrawn": bool(c.get("withdrawn"))} for c in cases],
+        "drafts": drafts,
+    }
+
+
+def find_feedback_draft(project_root: Path, *, review_id: str = "",
+                        case_ids: Optional[List[str]] = None) -> Optional[Dict[str, Any]]:
+    """找某条复核/反馈当前仍有效（未撤回）的草案；同一 review 重复调用不会新建。"""
+    if not review_id and not case_ids:
+        return None
+    wanted_cases = set(case_ids or [])
+    versions_dir = project_root / "versions"
+    if not versions_dir.exists():
+        return None
+    for path in sorted(versions_dir.glob("strategy_v*.json"), reverse=True):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        version = str(data.get("version") or "")
+        for entry in data.get("change_log") or []:
+            if not isinstance(entry, dict) or entry.get("to") != version:
+                continue
+            if entry.get("status") == "withdrawn":
+                continue
+            if (review_id and entry.get("review_id") == review_id) or (
+                wanted_cases and wanted_cases.intersection(entry.get("case_ids") or [])
+            ):
+                return {
+                    "version": version, "status": entry.get("status"),
+                    "review_id": entry.get("review_id", ""),
+                    "feedback_id": entry.get("feedback_id", ""),
+                    "case_ids": list(entry.get("case_ids") or []),
+                    "path": str(path),
+                }
+    return None
 
 
 def _merge_rules_into_library(project_root: Path, new_rules: List[Dict[str, Any]]) -> List[str]:

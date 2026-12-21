@@ -100,3 +100,14 @@ vision/__pycache__/
 
 # ---- 运行日志 ----
 reports/_*.log
+
+# ---- 大体积权重 / 临时目录 / 备份（r861 补）----
+# 只忽略运行产物，不影响 tests/、src/、scripts/ 与 configs/*.example.json。
+# 任意层级的 weights/ 目录（含根 weights/ 与 resident_optimizer/openvocab/weights/）
+weights/
+reports/fusion/resident_optimizer/openvocab/weights/
+# 仓库根目录的临时工作目录（tmp/、tmp_chemist_eye_5/、tmp_ds_lowap_a/ …）。
+# 前导 / 锚定到仓库根，避免误伤 reports/.../tmp_png 等已跟踪路径。
+/tmp*/
+# 配置/数据备份（如 configs/fusion_sources.json.bak）
+*.bak*

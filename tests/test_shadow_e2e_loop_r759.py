@@ -49,7 +49,11 @@ def test_human_review_events_append_only_and_reload(tmp_path):
     d = tmp_path / "store"; o = e2e.run_e2e(d)
     from shadow_evidence_store import ShadowEvidenceStore
     s = ShadowEvidenceStore(d)
-    q = s.export_human_review_queue(); assert len(q) == 1 and q[0]["status"] == "closed" and q[0]["reviewer"] == "human-A"
-    ev = s._queue_events(); assert [x["status"] for x in ev] == ["in_review", "closed"]
+    # r841: rollback_to(1) now rewinds the shadow queue/flags together with the ledger.
+    # The only queue item belongs to the human_review frame at ledger index 3 (beyond the
+    # cut), and its in_review/closed marks were anchored to the old head, so both the
+    # queue entry and its status events are dropped -> consistent with the kept ledger.
+    q = s.export_human_review_queue(); assert q == []
+    ev = s._queue_events(); assert ev == []
     assert s.verify_ledger()["ok"] and s.verify_audit()["ok"]
     v = s.verify_ledger(); assert v["n_records"] == 2  # after rollback to prefix 1

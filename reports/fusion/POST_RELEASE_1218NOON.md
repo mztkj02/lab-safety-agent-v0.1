@@ -968,3 +968,5 @@ Base release tag: `v0.1.0-week1-20261218` at 6e26ab2 (1211noon-opt). Branch `121
   * **VLM bbox（DeepSeek直接标框pilot15）**：91框(69c+22h) vs GT94(71c+23h)；**容器AP50 .5461、热源 .3636、mAP .4548**——当前最好；TP40/71、12/23；匹配IoU均值.784/.871。失误主因口径：GT热源含火焰/三脚架整套，VLM只框机身（extheat_034 9v9 TP0、risk_022 1v1 TP0）；commons_092试管GT逐支细框VLM偏移/多画。已开DeepSeek v2按GT口径重标（热源整套含火焰/支架，容器紧贴、试管逐支），等融合。
 
 - **23:05 VLM bbox三路融合 pilot15 首次过80%（探索性）**：DeepSeek三遍（v3容器专项+v2+v1）；容器=v3主+v2*.6+v1*.6（IoU≥.5去重）；热源=v2主+v1*.7。**容器AP50 69.23%（TP53/71，R74.7%）、热源AP50 95.65%（TP22/23）、2类mAP50 82.44%**。`vlm_bbox_pilot15_r798/ensemble_*`。**边界：pilot仅15图（你确认的Kimi预标注框）；融合权重在同pilot上选→偏乐观，不是独立验收；大模型VLM路线非YOLO mAP；硬验收仍NO-GO。** 另：YOLO StageB/C best容器.2199/热源.1776（远低）。GUI修3问题（v0.13回滚拦截、首开版本页加载、test_server_api恢复+3新测试93pass/2skip）。
+
+- **00:06 56张独立确认（AI GT）**：VLM v3 容器 AP50 **.3366**（TP180/439，R41%，preds567）vs pilot15 v3 .648 / 融合 .8244 → **pilot15 82.44% 没站住，今晚未稳定达标**。主因：56张含大量密集历史货架/药柜（commons_293 GT81、245 GT39、095 GT24），v3把太小/失焦/遮挡架瓶留uncertain不框→召回崩；去commons_293 .3957、去LabShield .280。56 GT为Kimi AI框未用户确认。详见 vlm_bbox_expand56_r800/independent_confirmation_r806.md；评测 scripts/eval_vlm_bbox_expand56_r800.py。

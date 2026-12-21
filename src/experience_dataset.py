@@ -123,6 +123,9 @@ def _load_cases(root: Path) -> List[Dict[str, Any]]:
     for item in raw:
         if not isinstance(item, dict):
             continue
+        # r841: undo 撤回的复核准入 case 留 tombstone，但不再进经验包/纠错集。
+        if item.get("withdrawn"):
+            continue
         sid = (item.get("report_sample_id") or "").strip()
         if not sid:
             continue

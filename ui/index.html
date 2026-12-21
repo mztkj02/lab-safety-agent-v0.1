@@ -279,7 +279,7 @@
   pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:12px;
     background:#f7fafb;font:13px/1.85 Consolas,"Microsoft YaHei",monospace;color:#324b5f}
   #versions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr))}
-  .ver{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:62px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px}
+  .ver{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;min-height:62px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px}
   .ver.cur{order:-1;border-color:#8ed4c7;background:#f4fcfa;color:var(--deep);font-weight:600}
   ol.changes{padding-left:20px;font-size:13px}
   .spin{border:2px solid currentColor;border-top-color:transparent;border-radius:50%;width:15px;height:15px;animation:r .7s linear infinite}
@@ -314,6 +314,166 @@
   .compat-item p{margin:6px 0}
   .compat-item .badge{margin-left:8px}
   .compat-item p:last-child{color:#405367}
+  /* AI 透明：首屏视觉模型引导卡 + 接入指引 / 能力边界总览 */
+  #aiVisionGuide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:15px 18px;border:1px solid #f0d49a;border-left:4px solid #c57a17;border-radius:16px;
+    background:linear-gradient(100deg,#fffbf2,#fff 66%);box-shadow:0 3px 7px #223f5704,0 1px 2px #223f5704}
+  .ai-guide-main{display:flex;align-items:flex-start;gap:13px;min-width:0}
+  .ai-guide-ico{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:11px;background:var(--amber-soft);color:#99560a}
+  .ai-guide-ico .ico{width:22px;height:22px}
+  .ai-guide-copy{min-width:0}
+  .ai-guide-kicker{display:block;font-size:11px;font-weight:700;letter-spacing:.7px;color:#99560a;margin-bottom:2px}
+  #aiVisionGuide h2{font-size:16.5px;line-height:1.45;margin-bottom:3px}
+  #aiVisionGuide p{font-size:13px;line-height:1.7;color:#405367;overflow-wrap:anywhere;margin:3px 0}
+  #aiVisionGuide .ai-guide-evidence{color:#6d5a36;font-size:12px}
+  .ai-guide-status{display:inline-block;margin-top:6px!important;padding:3px 9px;border-radius:7px;font-size:12.5px!important;font-weight:600;overflow-wrap:anywhere}
+  .ai-guide-status.ok{background:var(--green-soft);color:var(--green)}
+  .ai-guide-status.warn{background:var(--amber-soft);color:#8c5211}
+  .ai-guide-status.unknown{background:var(--gray-soft);color:var(--muted);font-weight:500}
+  .ai-status-compact{display:none}
+  .ai-guide-actions{display:flex;flex-direction:column;gap:8px;flex:none;min-width:190px}
+  .ai-guide-actions button{min-height:40px;height:auto;white-space:normal;padding:7px 14px;line-height:1.35}
+  dialog.ai-dialog{width:min(730px,94vw)}
+  dialog.ai-overview-dialog{width:min(1000px,96vw)}
+  .ai-dialog .dialog-foot{flex-wrap:wrap}
+  .ai-status-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border-radius:10px;
+    margin:0 0 12px;border:1px solid var(--line);background:var(--gray-soft);min-width:0}
+  .ai-status-panel.ok{background:var(--green-soft);border-color:#bfe7d4;color:#075f53}
+  .ai-status-panel.warn{background:var(--amber-soft);border-color:#f0d49a;color:#7d4a0c}
+  .ai-status-panel>div{min-width:0}
+  .ai-status-panel b{font-size:13.5px;overflow-wrap:anywhere}
+  .ai-status-panel p{margin:2px 0 0;font-size:12.5px;line-height:1.6;color:inherit;opacity:.92;overflow-wrap:anywhere}
+  .ai-status-panel>button{flex:none;min-height:38px;height:auto;padding:6px 13px}
+  .ai-lead{color:#31465a!important;font-size:13.5px;line-height:1.75}
+  .ai-steps{margin:6px 0 10px;padding-left:20px;display:grid;gap:7px;font-size:13px;line-height:1.7;color:#405367}
+  .ai-steps code,.ai-sec-src code,.ai-reports code,.ai-foot code{font:12px/1.5 Consolas,monospace;background:var(--gray-soft);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere;word-break:break-all}
+  .ai-preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+  .ai-preset-row button{min-height:38px;height:auto;padding:6px 13px;white-space:normal}
+  .ai-acceptance{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border-radius:11px;background:var(--red-soft);border:1px solid #efc0bc;color:#7c2f2c;margin-bottom:10px}
+  .ai-acceptance-tag{flex:none;padding:2px 9px;border-radius:6px;background:#bc423f;color:#fff;font-size:12px;font-weight:700;letter-spacing:.4px}
+  .ai-acceptance b{font-size:14px}
+  .ai-acceptance p{margin:2px 0 0;font-size:12.5px;line-height:1.65;color:#7c3a36}
+  .ai-sec{border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-top:9px;background:#fff;min-width:0}
+  .ai-sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ai-sec-head h3{font-size:14.5px;font-weight:650;margin:0;line-height:1.5}
+  .ai-sec-src{font-size:11.5px!important;color:var(--muted);margin:1px 0 7px!important;overflow-wrap:anywhere}
+  .ai-items{display:grid;gap:7px;margin:0}
+  .ai-item{display:grid;grid-template-columns:155px minmax(0,1fr);gap:10px;padding-top:7px;border-top:1px dashed #e6edf1}
+  .ai-item:first-child{padding-top:0;border-top:0}
+  .ai-item dt{color:var(--muted);font-size:12.5px;line-height:1.6;overflow-wrap:anywhere}
+  .ai-item dd{margin:0;min-width:0}
+  .ai-item dd b{font-size:13.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .ai-item dd p{margin:2px 0 0;font-size:12px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
+  .ai-block{margin-top:12px}
+  .ai-block h3{font-size:14.5px;font-weight:650;margin:0 0 4px}
+  .ai-list{margin:4px 0 0;padding-left:19px;display:grid;gap:4px;font-size:12.5px;line-height:1.7;color:#405367}
+  .ai-reports{display:grid;gap:5px;margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.65;color:#405367}
+  .ai-reports b{font-weight:600;color:var(--text)}
+  .ai-foot{font-size:11.5px;color:var(--muted);margin:12px 0 0!important;line-height:1.65;overflow-wrap:anywhere}
+  .ai-soon{font-size:12px;color:var(--muted)}
+  /* 识别准确率（参考）与本地多路融合 / 我的模型 */
+  .modelref{margin-top:18px;padding-top:15px;border-top:1px solid var(--line);min-width:0}
+  .modelref-head2{margin-top:18px}
+  .modelref-body{min-width:0}
+  .acc-disclaimer{font-size:12.5px;line-height:1.7;color:#7d4a0c;background:var(--amber-soft);border:1px solid #f0d49a;border-radius:9px;padding:8px 11px;margin:0 0 8px!important;overflow-wrap:anywhere}
+  .acc-disclaimer b{font-weight:700}
+  .acc-kimi-note{font-size:12px;line-height:1.7;color:#155e75;background:#eff9fd;border:1px solid #bfe3f2;border-radius:9px;padding:7px 11px;margin:0 0 8px!important;overflow-wrap:anywhere}
+  .acc-kimi-note b{font-weight:700}
+  .acc-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .acc-swipe-hint{display:none}
+  .acc-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+  .acc-table th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:650;padding:7px 8px;background:#f7fafb;border-bottom:1px solid var(--line);vertical-align:bottom}
+  .acc-table td{padding:8px;border-top:1px dashed #e6edf1;vertical-align:top;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;color:#33485c}
+  .acc-table .acc-method b{display:block;font-size:12.8px;color:var(--text);line-height:1.55}
+  .acc-table .acc-num{font-weight:650;color:#17384e;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .acc-table .acc-tag{display:inline-block;font-size:10.5px;line-height:1.5;color:#8c5211;background:var(--amber-soft);border-radius:5px;padding:0 5px;margin:0 4px 3px 0;white-space:normal}
+  .acc-table .acc-tag.kimi{color:#155e75;background:#e0f2fe;margin-top:4px}
+  .acc-table tr.acc-kimi td{background:#f6fcff}
+  .acc-table tr.acc-group th{background:#f2f7f8;color:#1d4a55;font-size:12px;font-weight:700;padding:6px 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);line-height:1.55}
+  .acc-table tr.acc-group th span{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:1px}
+  .acc-table tr.acc-group:first-child th{border-top:0}
+  .acc-foot{font-size:11.5px;color:var(--muted);line-height:1.65;margin:7px 0 0!important;overflow-wrap:anywhere}
+  .fusion-summary{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#f8fbfc;margin-bottom:8px;min-width:0}
+  .fusion-summary p{font-size:12.5px;line-height:1.65;margin:2px 0;color:#33485c;overflow-wrap:anywhere}
+  .fusion-summary .fusion-src{color:var(--muted);font-size:11.5px}
+  .fusion-method-note{font-size:12px;line-height:1.7;color:#405367;background:#f5f9fa;border-left:3px solid #9ac9c2;border-radius:0 8px 8px 0;padding:7px 10px;margin:0 0 9px;overflow-wrap:anywhere}
+  .fusion-subhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:10px 0 5px}
+  .fusion-subhead h4{font-size:12.5px;font-weight:650;margin:0;color:#1d3e52}
+  .fusion-subhead span{font-size:11.5px;color:var(--muted);flex:none}
+  .fusion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:7px}
+  .fusion-item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+  .fusion-item.is-user{border-color:#b9d8ef;background:#f7fbff}
+  .fusion-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .fusion-item-head b{font-size:12.8px;line-height:1.5;color:var(--text);overflow-wrap:anywhere;min-width:0}
+  .fusion-badges{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+  .fusion-pill{display:inline-block;font-size:10.5px;line-height:1.55;border-radius:5px;padding:0 5px;white-space:nowrap;background:var(--gray-soft);color:#4b5e76}
+  .fusion-pill.available{background:var(--green-soft);color:var(--green)}
+  .fusion-pill.missing{background:var(--red-soft);color:var(--red)}
+  .fusion-pill.untested{background:var(--amber-soft);color:#8c5211}
+  .fusion-pill.training{background:var(--blue-soft);color:var(--deep)}
+  .fusion-pill.excluded{background:#f1f3f5;color:#55677a}
+  .fusion-pill.user{background:#e8f2fc;color:#1f5d99}
+  .fusion-pill.on{background:#eef7f4;color:#11695d}
+  .fusion-pill.off{background:#f1f3f5;color:#6a7b8c}
+  .fusion-pill.default{background:#f2f6fa;color:#4b5e76}
+  .fusion-meta{font-size:11.5px;color:var(--muted);line-height:1.6;margin:3px 0 0!important;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .fusion-note{font-size:12px;line-height:1.65;color:#405367;margin:3px 0 0!important;overflow-wrap:anywhere}
+  .fusion-empty{font-size:12px;line-height:1.7;margin:4px 0 0!important;overflow-wrap:anywhere}
+  .fusion-foot{font-size:11.5px;color:var(--muted);line-height:1.65;margin:9px 0 0!important;overflow-wrap:anywhere}
+  /* G5（r855）：在线开关 / 权重 / 回滚；390px 下自动换行、不横向溢出 */
+  .fusion-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 8px;min-width:0}
+  .fusion-toolbar .fusion-hint{font-size:11.5px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;min-width:0}
+  .fusion-controls{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:6px 0 0;padding-top:6px;border-top:1px dashed #e2eaf0;min-width:0}
+  .fusion-btn{min-height:32px;height:auto;padding:4px 10px;font-size:12px;flex:none}
+  .fusion-weight-box{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+  .fusion-weight{width:74px!important;min-width:0;max-width:100%;height:32px;padding:3px 7px!important;font-size:12px;font-variant-numeric:tabular-nums}
+  .fusion-controls-note{font-size:11px;color:var(--muted);line-height:1.6;margin:6px 0 0!important;overflow-wrap:anywhere}
+  .fusion-msg{margin:0 0 8px!important}
+  .fusion-msg.banner{padding:7px 10px;font-size:12px;line-height:1.6}
+  .fusion-lastedit{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 7px!important;overflow-wrap:anywhere}
+  /* 模型网关 / 本地模型发现（r825）：auto-fit 网格 + 处处可断行，390px 不横向溢出 */
+  .gw-refresh{flex:none;min-height:34px;height:auto;padding:4px 11px;font-size:12px}
+  .gw-refresh[disabled]{opacity:.6;cursor:default}
+  .gw-summary{font-size:12.5px;line-height:1.7;color:#33485c;margin:2px 0 4px!important;overflow-wrap:anywhere}
+  .gw-summary b{color:#17384e;font-variant-numeric:tabular-nums}
+  .gw-meta{font-size:11.5px;line-height:1.65;color:var(--muted);margin:2px 0 0!important;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .gw-meta code{overflow-wrap:anywhere;word-break:break-word}
+  .gw-subhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 5px;flex-wrap:wrap;min-width:0}
+  .gw-subhead h4{font-size:12.5px;font-weight:650;margin:0;color:#1d3e52}
+  .gw-subhead span{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere;min-width:0}
+  .gw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;min-width:0}
+  .gw-item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+  .gw-item.is-off{background:#fafbfc}
+  .gw-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;min-width:0}
+  .gw-item-head b{font-size:12.8px;line-height:1.5;color:var(--text);overflow-wrap:anywhere;min-width:0}
+  .gw-badges{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
+  .gw-health{display:inline-block;font-size:10.5px;line-height:1.55;border-radius:5px;padding:0 5px;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums}
+  .gw-health.ok{background:var(--green-soft);color:var(--green)}
+  .gw-health.needs_key{background:var(--amber-soft);color:#8c5211}
+  .gw-health.unreachable{background:var(--red-soft);color:var(--red)}
+  .gw-health.missing_weights{background:var(--red-soft);color:var(--red)}
+  .gw-health.timeout{background:#fdeee9;color:#a4401e}
+  .gw-health.error{background:#f1f3f5;color:#55677a}
+  .gw-health-label{font-size:11px;color:var(--muted);align-self:center}
+  .gw-item p{margin:3px 0 0!important;overflow-wrap:anywhere}
+  .gw-item .fusion-meta,.gw-item .fusion-note{overflow-wrap:anywhere}
+  .gw-empty{font-size:12px;line-height:1.7;margin:3px 0 0!important;color:var(--muted);overflow-wrap:anywhere}
+  .gw-route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;min-width:0}
+  .gw-route{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+  .gw-route-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px;min-width:0}
+  .gw-route-head b{font-size:12.5px;color:#17384e;font-variant-numeric:tabular-nums}
+  .gw-route-tag{font-size:10.5px;line-height:1.55;border-radius:5px;padding:0 5px;background:#eef7f4;color:#11695d;white-space:nowrap;max-width:100%;overflow-wrap:anywhere}
+  .gw-route-tag.none{background:#f1f3f5;color:#55677a}
+  .gw-chain{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
+  .gw-hop{display:inline-block;max-width:100%;font-size:11px;line-height:1.6;border-radius:5px;padding:0 5px;background:#f2f6fa;color:#2f4a63;overflow-wrap:anywhere;word-break:break-word}
+  .gw-hop.terminal{background:#f4f1fb;color:#5b4b8a}
+  .gw-hop.first{background:#e8f2fc;color:#1f5d99;font-weight:650}
+  .gw-arrow{color:var(--muted);font-size:11px;flex:none}
+  .gw-excluded{margin:5px 0 0;font-size:11.5px;color:var(--muted);min-width:0}
+  .gw-excluded summary{cursor:pointer;color:#546a7e;overflow-wrap:anywhere}
+  .gw-excluded ul{margin:4px 0 0;padding-left:16px}
+  .gw-excluded li{line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+  .gw-foot{font-size:11.5px;color:var(--muted);line-height:1.65;margin:9px 0 0!important;overflow-wrap:anywhere}
   #risks .table-wrap table{min-width:0}
   #risks .table-wrap td,#risks .table-wrap th{padding:8px 6px!important;white-space:normal!important}
   #risks .table-wrap table tr{vertical-align:top}
@@ -324,6 +484,55 @@
   #fileName{max-width:calc(100% - 75px)}
   #preview .empty{margin:0;background:none;color:white;padding-top:76px}
   .page-head>div{flex:1}
+  /* 提示词模板（r868）：内置预设 + 我的模板。弹窗内列表/全文/编辑器；390px 不横向溢出。 */
+  dialog.pt-dialog{width:min(940px,96vw);max-height:92dvh}
+  .pt-dialog .dialog-body{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .pt-lead{margin:0!important;font-size:12.5px;line-height:1.7}
+  .pt-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+  .pt-filters{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+  .pt-filter{min-height:34px;height:auto;padding:4px 12px;border-radius:999px;border:1px solid #dbe3e9;background:#fff;color:#415267;font-size:12.5px;font-weight:600}
+  .pt-filter[aria-pressed="true"]{background:var(--blue-soft);border-color:#8dd4c9;color:var(--deep)}
+  .pt-toolbar>button{min-height:36px;height:auto;padding:5px 13px;flex:none}
+  .pt-msg.banner{padding:7px 10px;font-size:12px;line-height:1.6;margin:0!important}
+  .pt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;min-width:0}
+  .pt-card{border:1px solid var(--line);border-radius:11px;background:#fff;padding:11px 12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .pt-card.is-open{grid-column:1/-1;border-color:#8ed4c7;box-shadow:0 3px 10px #0c62540f}
+  .pt-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+  .pt-card-title{font-size:13.5px;font-weight:650;color:#17384e;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+  .pt-badges{display:flex;gap:4px;flex-wrap:wrap;flex:none;max-width:52%;justify-content:flex-end}
+  .pt-badge{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;line-height:1.7;font-weight:600;white-space:nowrap}
+  .pt-badge.pt-task-risk{background:var(--amber-soft);color:#8c5211}
+  .pt-badge.pt-task-bbox{background:#e8f2fc;color:#1f5d99}
+  .pt-badge.pt-src-builtin{background:var(--gray-soft);color:#4b5e76}
+  .pt-badge.pt-src-user{background:var(--green-soft);color:var(--green)}
+  .pt-meta{font-size:11.5px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere;min-width:0}
+  .pt-notes{font-size:12px;line-height:1.65;color:#4b5e76;margin:0!important;overflow-wrap:anywhere;word-break:break-word}
+  .pt-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+  .pt-actions button{min-height:34px;height:auto;padding:5px 11px;font-size:12px;border-radius:8px;flex:none}
+  .pt-actions .pt-danger{color:var(--red);border-color:#f1c9c2}
+  .pt-actions .pt-danger[data-armed="1"]{background:var(--red-soft);border-color:#eb9e94;font-weight:650}
+  .pt-full{margin:4px 0 0;padding:11px 12px;max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:9px;background:#f7fafb;font:12px/1.75 Consolas,"Microsoft YaHei",monospace;color:#324b5f;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;tab-size:2}
+  .pt-empty{grid-column:1/-1;margin:0;padding:26px 14px;text-align:center;border:1px dashed #d5e0e8;border-radius:10px;color:var(--muted);font-size:13px;line-height:1.7}
+  .pt-error{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+  .pt-error .banner{margin:0;width:100%}
+  .pt-editor{border:1px solid #a9dcd3;background:#f6fcfb;border-radius:12px;padding:13px 14px;min-width:0}
+  .pt-editor h3{margin:0 0 4px!important;font-size:14px;color:#123c4a}
+  .pt-editor .field{margin:11px 0}
+  .pt-editor .field label{font-size:12.5px;margin-bottom:5px}
+  .pt-editor input,.pt-editor select,.pt-editor textarea{min-width:0;max-width:100%}
+  .pt-editor textarea{min-height:240px;font:12.5px/1.65 Consolas,"Microsoft YaHei",monospace;resize:vertical}
+  .pt-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+  .pt-row2 .field{margin:0}
+  .pt-count{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pt-count .over{color:var(--red);font-weight:650}
+  .pt-editor-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;min-width:0}
+  .pt-editor-actions button{min-height:38px;height:auto;padding:6px 14px;flex:none}
+  .pt-editor-hint{font-size:11.5px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;min-width:0}
+  .pt-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#f7fafb;min-width:0}
+  .pt-entry>div{min-width:0;flex:1 1 240px}
+  .pt-entry b{font-size:13.5px;color:#17384e}
+  .pt-entry p{margin:2px 0 0!important;font-size:12px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
+  .pt-entry button{flex:none;min-height:38px;height:auto;padding:6px 13px}
   @media (min-width: 1001px){
     .collapsed{--nav:74px}
     .collapsed .identity,.collapsed .tab,.collapsed .connection{justify-content:center;padding-left:0;padding-right:0}
@@ -422,6 +631,11 @@
     h2{font-size:16px}
     .tab{min-height:40px}
     .group-title{padding-top:15px}
+    #aiVisionGuide{flex-direction:column;align-items:stretch;gap:8px;padding:11px 13px}
+    #aiVisionGuide p{line-height:1.6}
+    .ai-guide-ico{width:34px;height:34px}
+    .ai-guide-actions{flex-direction:row;flex-wrap:wrap;min-width:0}
+    .ai-guide-actions button{flex:1 1 160px}
   }
   @media (max-width: 640px){
     :root{--pad:13px;--space:15px}
@@ -473,6 +687,34 @@
     .review-actions .type-action{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr)}
     .type-action select{width:100%;height:44px;font-size:16px}
     .review-actions .detail-action{margin-left:0}
+    dialog.ai-dialog,dialog.ai-overview-dialog{width:96vw;max-height:92dvh}
+    .dialog-head,.dialog-foot{padding:13px 16px}
+    #aiVisionGuide .ai-guide-actions button{flex:1 1 150px;min-height:44px}
+    #aiVisionGuide{gap:5px;padding:9px 12px}
+    #aiVisionGuide .ai-guide-kicker,#aiVisionGuide h2,#aiVisionGuide .ai-guide-lead,#aiVisionGuide .ai-guide-evidence,.ai-guide-ico{display:none}
+    #aiVisionGuide .ai-guide-main{gap:0}
+    #aiVisionGuide .ai-guide-status{margin-top:0!important}
+    .ai-status-compact{display:inline}
+    .ai-status-full{display:none}
+    .ai-status-panel{flex-direction:column;align-items:flex-start}
+    .ai-status-panel>button{width:100%}
+    .acc-swipe-hint{display:block!important;text-align:center;font-size:11px;line-height:1.6;color:var(--muted);margin:6px 0 0!important}
+    .ai-item{grid-template-columns:minmax(0,1fr);gap:1px}
+    .ai-acceptance{flex-direction:column;gap:6px}
+    /* 提示词模板：390px 单列、全文/输入框可断行、按钮换行不撑宽 */
+    dialog.pt-dialog{width:96vw;max-height:92dvh}
+    .pt-dialog .dialog-body{padding:13px;gap:8px}
+    .pt-dialog .dialog-head,.pt-dialog .dialog-foot{padding:12px 14px}
+    .pt-grid{grid-template-columns:minmax(0,1fr)}
+    .pt-row2{grid-template-columns:minmax(0,1fr);gap:9px}
+    .pt-editor{padding:11px}
+    .pt-editor textarea{min-height:200px}
+    .pt-toolbar>button{flex:1 1 100%}
+    .pt-card-head{flex-wrap:wrap}
+    .pt-badges{max-width:100%;justify-content:flex-start}
+    .pt-actions button{flex:1 1 auto;min-height:40px}
+    .pt-full{max-height:38vh}
+    .pt-entry button{width:100%}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -560,7 +802,24 @@
       <button class="ghost" id="latestBtn"><svg aria-hidden="true" class="ico"><use href="#ic-history"/></svg><span>最近分析</span></button>
       <button class="ghost" id="returnBtn" data-go="result" hidden><svg aria-hidden="true" class="ico"><use href="#ic-back"/></svg> 返回分析</button>
     </div>
+    <div class="banner warn" id="localWeightsNotice" role="status" aria-live="polite" hidden></div>
     <div id="panel-result" role="tabpanel" aria-labelledby="tab-result" aria-hidden="false" class="panel active" tabindex="0">
+      <section id="aiVisionGuide" aria-labelledby="aiGuideTitle">
+        <div class="ai-guide-main">
+          <span class="ai-guide-ico" aria-hidden="true"><svg class="ico"><use href="#ic-shield"/></svg></span>
+          <div class="ai-guide-copy">
+            <span class="ai-guide-kicker">识别 + 风险分析 · 强烈建议</span>
+            <h2 id="aiGuideTitle">接入带视觉识图能力的大模型，准确率会高很多</h2>
+            <p class="ai-guide-lead">强烈建议接入带视觉识图能力的大模型（如 <b>Kimi K3.1 Pro</b>、<b>CommandCode DeepSeek V4.1 Flash</b>），走项目逻辑链路做识别与风险分析；<b>不接外接模型、只靠内置 YOLO 容易出错</b>（漏检 / 误报 / 域差，自训 YOLO11n 的 pilot15 容器 AP50 仅约 0.22）。</p>
+            <p class="ai-guide-evidence">探索性 / pilot15 / 非验收：VLM 直接标框 容器 AP50 69.2% · 热源 95.7% · mAP50 82.4%；56 张独立确认 0.3366（未站住）；现成 COCO YOLO 集成 0.5665。接入后仍须人工复核。</p>
+            <p class="ai-guide-status unknown" id="aiVisionStatus" role="status" aria-live="polite">正在检测是否已配置视觉模型…</p>
+          </div>
+        </div>
+        <div class="ai-guide-actions">
+          <button type="button" class="primary" id="openAiGuide">查看接入指引 / 配置视觉模型</button>
+          <button type="button" class="ghost" id="openAiOverview"><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg> AI 透明：能力与边界</button>
+        </div>
+      </section>
       <section id="dutyCockpit" aria-label="值班总览">
         <div class="duty-head">
           <div><h2>值班总览</h2><p>先看告警，再处理需要人工判断的记录。</p></div>
@@ -913,12 +1172,25 @@
 
     <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true" tabindex="-1" hidden>
       <p class="hint">API Key 仅保存在本机。默认环境变量优先；只有勾选“覆盖环境变量”后，此页配置才接管分析。</p>
+      <div class="pt-entry" id="settingsPromptEntry">
+        <div><b>提示词模板</b><p>内置 7 套提示词（风险盲评 / 容器框），也可「复制为我的模板」后编辑、保存自己的提示词。模板库仅用于参考与自定义保存，不会自动改变分析流水线实际使用的提示词。</p></div>
+        <button type="button" class="secondary" id="settingsOpenPrompts">查看提示词模板</button>
+      </div>
+      <div class="ai-status-panel warn" id="settingsAiPanel">
+        <div><b id="settingsVisionStatus">视觉模型：正在检测…</b><p>强烈建议接入带视觉识图能力的大模型，走项目逻辑链路做识别 + 风险分析；只靠内置 YOLO 容易出错（漏检 / 误报 / 域差）。</p></div>
+        <button type="button" class="secondary" id="settingsOpenAiOverview">AI 透明总览</button>
+        <button type="button" class="ghost" id="settingsOpenModelRef">识别准确率 / 融合来源</button>
+      </div>
+      <div class="row" style="margin:8px 0 0;">
+        <button type="button" class="ghost" id="settingsOpenGateway">模型网关 / 本地模型发现</button>
+      </div>
       <div class="field" style="margin-top:0;">
         <label for="setProvider">服务商预设</label>
         <select id="setProvider">
           <option value="openai">OpenAI</option>
           <option value="zhipu">智谱 GLM</option>
-          <option value="kimicode">Kimi Code</option>
+          <option value="kimicode">Kimi K3.1 Pro（Kimi Code）</option>
+          <option value="commandcode">CommandCode DeepSeek V4.1 Flash</option>
           <option value="custom">自定义 OpenAI 兼容接口</option>
         </select>
       </div>
@@ -997,6 +1269,55 @@
   </div>
   <div class="dialog-foot"><button class="primary" data-close>知道了</button></div>
 </dialog>
+<dialog id="aiGuide" class="ai-dialog" aria-labelledby="aiGuideTitleDlg">
+  <div class="dialog-head"><h2 id="aiGuideTitleDlg"><svg aria-hidden="true" class="ico"><use href="#ic-shield"/></svg> 接入带视觉识图能力的大模型</h2><button class="icon-only" type="button" data-close aria-label="关闭接入指引"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
+  <div class="dialog-body">
+    <div id="aiGuideStatus" class="ai-status-panel warn" role="status" aria-live="polite"><div><b>正在检测当前视觉模型配置…</b></div></div>
+    <p class="ai-lead"><b>强烈建议</b>接入带视觉识图能力的大模型（如 <b>Kimi K3.1 Pro</b>、<b>CommandCode DeepSeek V4.1 Flash</b>），走项目逻辑链路（视觉识别 → 规则检索 → 证据复核 → 风险分析）。相对只靠内置 YOLO，识别与风险分析的正确率会高很多。</p>
+    <div class="banner warn"><b>不接外接模型、只靠内置 YOLO 容易出错：</b>漏检、误报、域差明显——自训 YOLO11n 的 pilot15 容器 AP50 仅约 0.22；现成 COCO YOLO 集成为 0.5665。此时请把结果仅当辅助提示并逐条人工复核。</div>
+    <h3>三步接入</h3>
+    <ol class="ai-steps">
+      <li><b>选服务商与模型：</b>到「模型设置」的服务商预设，选 <b>Kimi K3.1 Pro（Kimi Code）</b> 或 <b>CommandCode DeepSeek V4.1 Flash</b>；也可用“自定义 OpenAI 兼容接口”。</li>
+      <li><b>填 API Key：</b>填在「模型设置 → API Key」密码框（不回显）。Key 只保存在本机 <code>configs/llm_config.json</code>，也可由环境变量 <code>SAFETY_LLM_API_KEY</code> 提供；本页不显示、不记录 Key。</li>
+      <li><b>测试并保存：</b>先点「测试连接」，成功后点「保存设置」。检测规则：已填 API Key 且模型名非空 = 已配置；本卡与总览会显示“已检测到：模型名 ✓”。是否真支持图片输入，请用带图样例验证。</li>
+    </ol>
+    <div class="ai-preset-row">
+      <button type="button" class="secondary" data-ai-preset="kimicode">预填 Kimi K3.1 Pro</button>
+      <button type="button" class="secondary" data-ai-preset="commandcode">预填 CommandCode DeepSeek V4.1 Flash</button>
+    </div>
+    <p class="ai-soon">点“预填”只会把服务商、接口地址与模型名写入「模型设置」表单，API Key 仍需你自己填写；保存后才会写入配置。</p>
+    <div class="banner info"><b>证据边界（探索性 / pilot15 / 非验收）：</b>VLM 直接标框 pilot15 容器 AP50 69.2%、热源 95.7%、mAP50 82.4%；56 张独立确认 0.3366（未站住）；现成 COCO YOLO 集成 0.5665；VLM 风险回放保守漏报 38.7%、阴性自动误报 45%。接入 VLM 仍会漏报/误报，必须保留人工复核；未识别到风险不代表现场安全。</div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="ghost" id="aiGuideModelRef">识别准确率 / 融合来源</button><button type="button" class="ghost" id="aiGuideOverview">查看 AI 透明总览</button><button type="button" class="ghost" data-close>稍后再说</button><button type="button" class="primary" id="aiGuideGoSettings">去模型设置填写</button></div>
+</dialog>
+<dialog id="aiOverview" class="ai-dialog ai-overview-dialog" aria-labelledby="aiOverviewTitle">
+  <div class="dialog-head"><h2 id="aiOverviewTitle"><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg> AI 透明 · 能力与边界</h2><button class="icon-only" type="button" data-close aria-label="关闭 AI 透明总览"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
+  <div class="dialog-body" id="aiOverviewBody"><p class="hint">正在读取 AI 能力与边界快照…</p></div>
+  <div class="dialog-foot"><button type="button" class="ghost" id="aiOverviewModelRef">识别准确率 / 融合来源</button><button type="button" class="ghost" id="aiOverviewGateway">模型网关 / 本地发现</button><button type="button" class="ghost" id="aiOverviewRefresh"><svg aria-hidden="true" class="ico"><use href="#ic-refresh"/></svg> 刷新快照</button><button type="button" class="secondary" id="aiOverviewGuide">接入视觉模型</button><button type="button" class="primary" data-close>知道了</button></div>
+</dialog>
+<dialog id="modelRef" class="ai-dialog ai-overview-dialog" aria-labelledby="modelRefTitle">
+  <div class="dialog-head"><h2 id="modelRefTitle"><svg aria-hidden="true" class="ico"><use href="#ic-info"/></svg> 模型网关 · 准确率与融合来源</h2><button class="icon-only" type="button" data-close aria-label="关闭识别准确率与融合来源"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
+  <div class="dialog-body" id="modelRefBody" aria-live="polite"><p class="hint">正在读取识别准确率与融合来源…</p></div>
+  <div class="dialog-foot"><button type="button" class="ghost" id="modelRefRefresh"><svg aria-hidden="true" class="ico"><use href="#ic-refresh"/></svg> 刷新</button><button type="button" class="ghost" id="modelRefGoSettings">去模型设置</button><button type="button" class="primary" data-close>知道了</button></div>
+</dialog>
+<dialog id="promptTemplates" class="ai-dialog pt-dialog" aria-labelledby="ptTitle">
+  <div class="dialog-head"><h2 id="ptTitle"><svg aria-hidden="true" class="ico"><use href="#ic-sliders"/></svg> 提示词模板 · 内置预设与我的模板</h2><button class="icon-only" type="button" data-close aria-label="关闭提示词模板"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
+  <div class="dialog-body">
+    <p class="hint pt-lead">内置 7 套提示词（风险盲评 / 容器框）可直接看全文；点「复制为我的模板」会生成可编辑副本，保存后出现在「我的模板」。模板库仅用于参考与自定义保存，不会自动改变分析流水线实际使用的提示词（仍由 configs/strategy_current.json 等决定）。</p>
+    <div class="pt-toolbar">
+      <div class="pt-filters" role="group" aria-label="筛选提示词模板">
+        <button type="button" class="pt-filter" data-pt-filter="all" aria-pressed="true">全部 <span data-pt-count="all">0</span></button>
+        <button type="button" class="pt-filter" data-pt-filter="builtin" aria-pressed="false">内置 <span data-pt-count="builtin">0</span></button>
+        <button type="button" class="pt-filter" data-pt-filter="user" aria-pressed="false">我的模板 <span data-pt-count="user">0</span></button>
+      </div>
+      <button type="button" class="secondary" id="ptNew">＋ 新建我的模板</button>
+    </div>
+    <div id="ptMsg" class="pt-msg" aria-live="polite"></div>
+    <div id="ptList" class="pt-grid" aria-live="polite"><p class="hint">正在读取提示词模板…</p></div>
+    <div id="ptEditor" class="pt-editor" hidden></div>
+  </div>
+  <div class="dialog-foot"><span class="pt-editor-hint">用户模板保存在 configs/prompt_templates.json 的 user_templates 中；内置模板只读。</span><button type="button" class="primary" data-close>完成</button></div>
+</dialog>
 
 <script>
 const state = {
@@ -1004,6 +1325,13 @@ const state = {
   events: [], selectedEvent: null, bbox: null, bboxNatural: null,
   queueCount: null, eventsLoaded: false, eventsError: '', reviewBusy: '',
   bboxFrame: '', bboxDrawing: false, bboxStart: null, bboxCorrection: null, bboxLoadToken: 0,
+  aiOverview: null, aiError: '', pendingAiPreset: null,
+  modelAccuracy: null, fusionSources: null, modelRefError: '', modelRefSeq: 0,
+  fusionBusy: '', fusionDraft: {}, fusionMsg: null,
+  gatewayStatus: null, gatewayError: '', gatewayLoading: false, gatewaySeq: 0,
+  localWeights: null,
+  ptTemplates: [], ptLoaded: false, ptLoading: false, ptError: '', ptFilter: 'all',
+  ptViewId: '', ptEditing: null, ptBusy: false, ptMsg: null, ptDeleteId: '', ptSeq: 0,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -1280,6 +1608,7 @@ async function boot() {
     if (!res.ok) throw new Error('bad status');
     const data = await res.json();
     state.live = true;
+    renderLocalWeightsNotice(data);
     renderEnv(data.backend, true);
     state.currentVersion = data.strategy || '';
     setPill('versionPill', '策略版本 ' + (data.strategy || '—'));
@@ -1296,9 +1625,11 @@ async function boot() {
     loadSettings();
   } catch (e) {
     state.live = false;
+    state.localWeights = { missing: [], warnings: [] };
     renderEnv({ mode: 'offline', base_url: '—', model: '—' }, false);
   }
   lockInput(false);
+  loadAiOverview();
 
   // 带 ?latest=1 打开时自动恢复最近一次分析结果：刷新页面不用重跑，
   // 演示现场断网/重开浏览器也能接着讲。
@@ -1326,6 +1657,7 @@ function renderEnv(backend, live) {
   if (!live) {
     pill.className = 'pill offline';
     pill.textContent = '离线演示模式';
+    renderLocalWeightsNotice();
     $('envKv').innerHTML = '<dt>模式</dt><dd>离线演示（未连接后端）</dd><dt>说明</dt><dd>运行 <code>python src/main.py serve</code> 后刷新，即可使用真实分析</dd>';
     $('envTip').textContent = '当前为离线演示：点击「运行分析」只会展示内置示例流程。';
     renderDutyOverview();
@@ -1344,7 +1676,29 @@ function renderEnv(backend, live) {
     `<dt>模式</dt><dd>${esc(backend.mode === 'api' ? '真实模型 API' : '模拟模式')}</dd>` +
     `<dt>接口地址</dt><dd>${esc(backend.base_url)}</dd>` +
     `<dt>模型</dt><dd>${esc(backend.model)}</dd>`;
+  renderLocalWeightsNotice();
   renderDutyOverview();
+}
+
+/* r864: 干净包不含 models/*.pt —— 本地 YOLO / 化学相检测被跳过时必须明说，不能静默。 */
+function renderLocalWeightsNotice(payload) {
+  const box = $('localWeightsNotice');
+  if (!box) return;
+  if (payload) {
+    state.localWeights = {
+      missing: Array.isArray(payload.local_weights_missing) ? payload.local_weights_missing : [],
+      warnings: Array.isArray(payload.warnings) ? payload.warnings : [],
+    };
+  }
+  const lw = state.localWeights || { missing: [], warnings: [] };
+  if (!state.live || !lw.missing.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const text = lw.warnings[0] || '本地权重缺失，已跳过本地 YOLO（仅 VLM）';
+  box.innerHTML = `<b>${esc(text)}</b> <span>当前不启用本地 YOLO / 化学相检测${state.real ? '' : '；未配置 VLM API 时仅能演示流程'}。请将权重放入 models/ 或改用 VLM API。</span>`;
+  box.hidden = false;
 }
 
 function renderDutyOverview() {
@@ -1370,18 +1724,46 @@ function renderDutyOverview() {
 const setPill = (id, text) => { $(id).textContent = text; };
 
 /* ---------------- 模型设置 ---------------- */
+let settingsLoadSeq = 0;
 async function loadSettings() {
   if (!state.live) return;
+  const seq = ++settingsLoadSeq;
   try {
     const data = await api('/api/settings');
+    if (seq !== settingsLoadSeq) return;
     renderSettings(data.settings);
+    if (state.pendingAiPreset) {
+      const preset = state.pendingAiPreset;
+      state.pendingAiPreset = null;
+      applyAiPresetFields(preset);
+    }
   } catch (err) {
+    if (seq !== settingsLoadSeq) return;
     $('settingsMsg').innerHTML = `<div class="banner err" role="alert">设置读取失败：${esc(err.message)}</div>`;
   }
 }
 
+/* r855：旧配置 provider=openai + bigmodel 地址时按 base_url 推断预设，避免“智谱模型却显示 OpenAI”。 */
+function pickProviderPreset(provider, baseUrl) {
+  const urls = {
+    openai: 'https://api.openai.com/v1',
+    zhipu: 'https://open.bigmodel.cn/api/paas/v4',
+    kimicode: 'https://api.kimi.com/coding/v1',
+    commandcode: 'https://api.commandcode.ai/provider/v1',
+  };
+  const norm = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+  const options = Array.from($('setProvider').options).map(o => o.value);
+  const p = String(provider || '').trim().toLowerCase();
+  const b = norm(baseUrl);
+  if (p && options.includes(p) && urls[p] && norm(urls[p]) === b) return p;
+  for (const [key, url] of Object.entries(urls)) {
+    if (b && norm(url) === b) return key;
+  }
+  return options.includes(p) ? p : 'custom';
+}
+
 function renderSettings(s) {
-  $('setProvider').value = s.provider || 'custom';
+  $('setProvider').value = pickProviderPreset(s.provider, s.base_url);
   $('setBaseUrl').value = s.base_url || '';
   $('setModel').value = s.model || '';
   $('setApiKey').value = '';
@@ -1416,11 +1798,623 @@ async function saveSettings(testOnly = false) {
       renderSettings(data.settings);
       $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.settings.override_env ? '设置已保存，当前分析将使用此页配置（已覆盖环境变量）。' : '设置已保存；环境变量仍优先。如需此页接管，请勾选“允许此页配置覆盖环境变量”后重新保存。'}</div>`;
       const res = await fetch('/api/status');
-      if (res.ok) { const status = await res.json(); renderEnv(status.backend, true); }
+      if (res.ok) {
+        const status = await res.json();
+        renderLocalWeightsNotice(status);
+        renderEnv(status.backend, true);
+      }
+      loadAiOverview();
+      loadModelRef();
+      loadGatewayStatus(false);
     }
   } catch (err) {
     $('settingsMsg').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
   } finally { button.disabled = false; }
+}
+
+/* ---------------- AI 透明 / 视觉模型引导 ---------------- */
+const AI_PRESETS = {
+  kimicode: {
+    provider: 'kimicode', name: 'Kimi K3.1 Pro',
+    base_url: 'https://api.kimi.com/coding/v1', model: 'k3.1-pro', image_format: 'data_uri',
+  },
+  commandcode: {
+    provider: 'commandcode', name: 'CommandCode DeepSeek V4.1 Flash',
+    base_url: 'https://api.commandcode.ai/provider/v1', model: 'deepseek/deepseek-v4.1-flash', image_format: 'data_uri',
+  },
+};
+
+function renderAiVisionStatus() {
+  const card = $('aiVisionStatus');
+  const settingsStatus = $('settingsVisionStatus');
+  const settingsPanel = $('settingsAiPanel');
+  const v = state.aiOverview && state.aiOverview.vision_model;
+  if (!v) {
+    card.className = 'ai-guide-status unknown';
+    card.textContent = state.live
+      ? (state.aiError ? `视觉模型状态读取失败：${state.aiError}` : '正在检测是否已配置视觉模型…')
+      : '离线演示：无法检测本机配置。未接入视觉模型时，只靠内置 YOLO 容易出错。';
+    if (settingsStatus) settingsStatus.textContent = '视觉模型：' + (state.live ? '状态暂不可用' : '离线演示，无法检测');
+    return;
+  }
+  if (v.configured) {
+    card.className = 'ai-guide-status ok';
+    card.innerHTML = `<b>${esc(v.label || `已检测到：${v.model || ''} ✓`)}</b><span class="ai-status-full"> 已读取本机配置 / 环境变量（不显示 Key）；请确认它支持图片输入并已“测试连接”。</span><span class="ai-status-compact"> · 强烈建议接入视觉大模型走完整链路；只靠 YOLO 容易出错。</span>`;
+    if (settingsStatus) settingsStatus.textContent = v.label || `已检测到：${v.model || ''} ✓`;
+    if (settingsPanel) settingsPanel.className = 'ai-status-panel ok';
+  } else {
+    card.className = 'ai-guide-status warn';
+    card.innerHTML = `<b>⚠ ${esc(v.label || '未检测到视觉模型')}</b><span class="ai-status-full">：仅靠内置 YOLO 容易出错。点“查看接入指引”填写 API Key 与视觉模型名。</span><span class="ai-status-compact"> · 强烈建议接入带视觉识图能力的大模型；只靠内置 YOLO 容易出错。</span>`;
+    if (settingsStatus) settingsStatus.textContent = '视觉模型：未检测到（未填写 API Key）';
+    if (settingsPanel) settingsPanel.className = 'ai-status-panel warn';
+  }
+}
+
+function renderAiGuide() {
+  const box = $('aiGuideStatus');
+  if (!box) return;
+  const v = state.aiOverview && state.aiOverview.vision_model;
+  if (!v) {
+    box.className = 'ai-status-panel ' + (state.live ? 'warn' : '');
+    box.innerHTML = `<div><b>${state.live ? '正在检测当前视觉模型配置…' : '离线演示：无法检测当前视觉模型配置'}</b><p>${state.live ? '已配置会显示“已检测到：模型名 ✓”；未配置请按下面三步接入。' : '接入后需启动本地服务（python src/main.py serve），才能检测并让配置生效。'}</p></div>`;
+    return;
+  }
+  box.className = 'ai-status-panel ' + (v.configured ? 'ok' : 'warn');
+  box.innerHTML = v.configured
+    ? `<div><b>${esc(v.label || '已检测到视觉模型 ✓')}</b><p>${esc(v.detection || '')}${v.base_url ? ` 当前接口：${esc(v.base_url)}` : ''}</p></div>`
+    : `<div><b>⚠ ${esc(v.label || '未检测到视觉模型')}</b><p>${esc(v.detection || '')}</p></div>`;
+}
+
+function renderAiOverview() {
+  const box = $('aiOverviewBody');
+  if (!box) return;
+  const data = state.aiOverview;
+  if (!data) {
+    box.innerHTML = `<div class="banner warn">${state.live
+      ? `AI 透明快照读取失败${state.aiError ? '：' + esc(state.aiError) : ''}。可点“刷新快照”重试。`
+      : '离线演示模式无法读取 /api/ai_overview。请运行 <code>python src/main.py serve</code> 并刷新页面后查看完整证据快照。'}</div>`;
+    return;
+  }
+  const v = data.vision_model || {};
+  const acc = data.acceptance || {};
+  const out = [];
+  out.push(`<div class="ai-acceptance"><span class="ai-acceptance-tag">${esc(acc.status || 'NO-GO')}</span><div><b>${esc(acc.label || 'NO-GO · 未独立验收')}</b><p>${esc(acc.summary || '')}</p></div></div>`);
+  out.push(`<div class="ai-status-panel ${v.configured ? 'ok' : 'warn'}"><div><b>${esc(v.configured ? (v.label || '已检测到视觉模型 ✓') : '⚠ 未检测到视觉模型')}</b><p>${esc(v.detection || '')}</p></div><button type="button" class="secondary" data-ai-open-guide>${v.configured ? '查看 / 更换视觉模型' : '查看接入指引'}</button></div>`);
+  const sections = data.sections || [];
+  if (sections.length) {
+    out.push(`<section class="ai-sec"><div class="ai-sec-head"><h3>能力与边界快照</h3><span class="badge medium">探索性 · 非验收</span></div><p class="ai-sec-src">以下数字保留原评测口径：pilot15 / 56 张确认 / 离线探针，不是独立验收结果。</p></section>`);
+    out.push(sections.map(sec => {
+      const items = (sec.items || []).map(it => `<div class="ai-item"><dt>${esc(it.label)}</dt><dd><b>${esc(it.value)}</b>${it.note ? `<p>${esc(it.note)}</p>` : ''}</dd></div>`).join('');
+      return `<section class="ai-sec"><div class="ai-sec-head"><h3>${esc(sec.title)}</h3><span class="badge medium">${esc(sec.badge || '')}</span></div>${sec.source ? `<p class="ai-sec-src">来源：<code>${esc(sec.source)}</code></p>` : ''}<dl class="ai-items">${items}</dl></section>`;
+    }).join(''));
+  }
+  if ((data.known_issues || []).length) out.push(`<div class="ai-block"><h3>已知问题与边界</h3><ul class="ai-list">${data.known_issues.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`);
+  if ((data.next_steps || []).length) out.push(`<div class="ai-block"><h3>下一步</h3><ul class="ai-list">${data.next_steps.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`);
+  if ((data.key_reports || []).length) out.push(`<div class="ai-block"><h3>关键报告</h3><ul class="ai-reports">${data.key_reports.map(r => `<li><b>${esc(r.title || '')}</b> — <code>${esc(r.path || '')}</code></li>`).join('')}</ul></div>`);
+  out.push(`<p class="ai-foot">快照时间：${esc(data.snapshot_at || '—')} · 生成于 ${esc(data.generated_at || '—')}。全部数字为探索性 / pilot15 / 非验收证据，不构成独立验收或安全保证；请保留人工复核。</p>`);
+  box.innerHTML = out.join('');
+}
+
+async function loadAiOverview() {
+  if (!state.live) {
+    state.aiOverview = null;
+    renderAiVisionStatus();
+    renderAiGuide();
+    renderAiOverview();
+    return null;
+  }
+  try {
+    state.aiOverview = await api('/api/ai_overview');
+    state.aiError = '';
+  } catch (err) {
+    state.aiError = err.message;
+  }
+  renderAiVisionStatus();
+  renderAiGuide();
+  renderAiOverview();
+  return state.aiOverview;
+}
+
+async function openAiGuide() {
+  renderAiGuide();
+  const dlg = $('aiGuide');
+  if (!dlg.open) dlg.showModal();
+  loadAiOverview();
+}
+function closeAiGuide() {
+  const dlg = $('aiGuide');
+  if (dlg.open) dlg.close();
+}
+async function openAiOverview() {
+  renderAiOverview();
+  const dlg = $('aiOverview');
+  if (!dlg.open) dlg.showModal();
+  await loadAiOverview();
+  if (dlg.open) $('aiOverviewBody').scrollTop = 0;
+}
+function closeAiOverview() {
+  const dlg = $('aiOverview');
+  if (dlg.open) dlg.close();
+}
+
+/* ---------------- 识别准确率（参考） / 本地多路融合 / 我的模型 ---------------- */
+const FUSION_STATUS_CLASS = { available: 'available', missing_weights: 'missing', cache_missing: 'missing', untested: 'untested', training: 'training', excluded: 'excluded' };
+
+function renderAccuracyTable(data) {
+  const rows = Array.isArray(data.rows) ? data.rows : [];
+  const groups = Array.isArray(data.groups) ? data.groups : [];
+  const columns = Array.isArray(data.columns) && data.columns.length ? data.columns : ['模型/方法', '测试集', '指标', '数字', '备注'];
+  const colgroup = '<colgroup><col style="width:23%"><col style="width:14%"><col style="width:15%"><col style="width:15%"><col style="width:33%"></colgroup>';
+  const head = `<thead><tr>${columns.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>`;
+  const used = new Set();
+  const rowHtml = (r) => {
+    const tags = [];
+    if (r.includes_kimi) tags.push('<span class="acc-tag kimi">含 Kimi · 已授权</span>');
+    if (r.exploratory) tags.push('<span class="acc-tag">探索性</span>');
+    return `<tr${r.includes_kimi ? ' class="acc-kimi"' : ''}><td class="acc-method"><b>${esc(r.method || '')}</b>${tags.join('')}</td><td>${esc(r.test_set || '')}</td><td>${esc(r.metric || '')}</td><td class="acc-num">${esc(r.value || '')}</td><td>${esc(r.note || '')}</td></tr>`;
+  };
+  const body = [];
+  groups.forEach(g => {
+    const items = rows.filter(r => r.group === g.id);
+    if (!items.length) return;
+    items.forEach(r => used.add(r.id));
+    body.push(`<tr class="acc-group"><th colspan="5" scope="rowgroup">${esc(g.title || '')}${g.note ? `<span>${esc(g.note)}</span>` : ''}</th></tr>`);
+    body.push(items.map(rowHtml).join(''));
+  });
+  rows.filter(r => !used.has(r.id)).forEach(r => body.push(rowHtml(r)));
+  return `<p class="acc-swipe-hint">← 左右滑动表格查看完整列（模型 / 测试集 / 指标 / 数字 / 备注）→</p><div class="acc-wrap" role="region" aria-label="识别准确率参考表（可横向滚动）" tabindex="0"><table class="acc-table">${colgroup}${head}<tbody>${body.join('')}</tbody></table></div>`;
+}
+
+function renderFusionItem(s) {
+  const status = FUSION_STATUS_CLASS[s.status] ? s.status : 'untested';
+  const statusLabel = s.status_label || ({ available: '可用', missing_weights: '权重缺失', cache_missing: '缓存缺失·需先跑预测', untested: '未实测', training: '在训', excluded: '已排除' })[status] || '未实测';
+  const weight = Number(s.weight != null ? s.weight : 0).toFixed(2);
+  const ap = typeof s.tested_on_pilot15_ap50 === 'number'
+    ? ` · pilot15 容器 AP50 ${(s.tested_on_pilot15_ap50 * 100).toFixed(2)}%（探索性）` : '';
+  const originText = s.source_type === 'user'
+    ? ({ settings: '来自「模型设置」', model_registry: '来自模型注册表', user_registry: '来自用户注册表' }[s.origin] || '用户自加')
+    : '内置来源';
+  const tags = [
+    `<span class="fusion-pill ${status}">${esc(statusLabel)}</span>`,
+    `<span class="fusion-pill ${s.enabled ? 'on' : 'off'}">${s.enabled ? '已启用' : '已停用'}</span>`,
+    `<span class="fusion-pill default">权重 ${esc(weight)}</span>`,
+  ];
+  if (s.enabled && s.runtime_available === false) tags.push('<span class="fusion-pill missing">运行时不可用</span>');
+  if (s.source_type === 'user') {
+    tags.push('<span class="fusion-pill user">我的模型 · 可开关</span>');
+    if (s.configured_current) tags.push('<span class="fusion-pill on">当前设置</span>');
+  }
+  let meta = `${originText}${s.source_type === 'user' ? '' : (s.family_label ? ' · ' + esc(s.family_label) : '')}${ap}`;
+  if (s.source_type === 'user') meta += ` · 默认权重 ${Number(s.default_weight != null ? s.default_weight : 0.3).toFixed(2)}`;
+  const note = esc(s.notes || '');
+  const nm = s.name || '';
+  const busy = state.fusionBusy;
+  const isBusy = !!busy && (busy === 'toggle:' + nm || busy === 'weight:' + nm || busy === 'rollback');
+  const canEdit = s.can_toggle === true || s.can_edit_weight === true;
+  let controls = '';
+  if (canEdit) {
+    const dis = isBusy ? ' disabled' : '';
+    const draft = Object.prototype.hasOwnProperty.call(state.fusionDraft || {}, nm) ? state.fusionDraft[nm] : weight;
+    controls = `<div class="fusion-controls">
+      <button type="button" class="ghost fusion-btn" data-fusion-toggle="${esc(nm)}" aria-pressed="${s.enabled ? 'true' : 'false'}" aria-label="${s.enabled ? '停用' : '启用'} ${esc(s.label || nm)}"${dis}>${busy === 'toggle:' + nm ? '保存中…' : (s.enabled ? '停用' : '启用')}</button>
+      <span class="fusion-weight-box"><input class="fusion-weight" type="number" inputmode="decimal" min="0" max="10" step="0.05" value="${esc(draft)}" data-fusion-weight="${esc(nm)}" aria-label="${esc(s.label || nm)} 权重（0–10）"${dis} /><button type="button" class="ghost fusion-btn" data-fusion-weight-save="${esc(nm)}"${dis}>${busy === 'weight:' + nm ? '保存中…' : '保存权重'}</button></span>
+    </div>`;
+  } else if (status === 'excluded') {
+    controls = '<p class="fusion-controls-note">已排除来源（excluded）：不可在线启用或调权。</p>';
+  } else {
+    controls = '<p class="fusion-controls-note">当前为静态兜底（config 不可读）：仅只读展示，不能在线修改。</p>';
+  }
+  return `<article class="fusion-item${s.source_type === 'user' ? ' is-user' : ''}" data-source="${esc(nm)}"><div class="fusion-item-head"><b>${esc(s.label || s.name || '')}</b><div class="fusion-badges">${tags.join('')}</div></div><p class="fusion-meta">${meta}</p>${note ? `<p class="fusion-note">${note}</p>` : ''}${controls}</article>`;
+}
+
+/* ---------------- 模型网关 / 本地模型发现（r825） ---------------- */
+const GW_HEALTH_LABELS = {
+  ok: '健康可用', needs_key: '缺少 API Key', unreachable: '端点不可达',
+  missing_weights: '权重缺失', timeout: '健康检查超时', error: '健康检查失败'
+};
+const GW_KIND_LABELS = { api: 'API 模型', local_weights: '本地权重', local_endpoint: '本地端点' };
+const GW_PROVIDER_LABELS = { ollama: 'Ollama', lm_studio: 'LM Studio', vllm: 'vLLM', llama_cpp: 'llama.cpp' };
+const GW_CAP_LABELS = { vision: '视觉', bbox: '标框', risk: '风险', text: '文本' };
+const GW_TERMINAL_LABELS = { rules: '规则兜底 rules', human_review: '人工复核 human_review', local_bbox_fusion: '本地 bbox 多源融合 local_bbox_fusion' };
+
+function gwHealthBadge(health) {
+  const st = String((health && health.status) || 'error');
+  const label = GW_HEALTH_LABELS[st] || '未知状态';
+  return `<span class="gw-health ${esc(st)}" title="${esc(label)}">${esc(st)}</span><span class="gw-health-label">${esc(label)}</span>`;
+}
+
+function renderGatewayEntry(e) {
+  const health = e.health || {};
+  const caps = (Array.isArray(e.capabilities) ? e.capabilities : []).map(c => GW_CAP_LABELS[c] || c).join(' / ') || '未声明';
+  const kindLabel = GW_KIND_LABELS[e.kind] || e.kind || '未知类型';
+  const weight = Number(e.weight_for_fusion != null ? e.weight_for_fusion : 0).toFixed(2);
+  const badges = [
+    gwHealthBadge(health),
+    `<span class="fusion-pill ${e.enabled ? 'on' : 'off'}">${e.enabled ? '已启用' : '已停用'}</span>`,
+  ];
+  if (e.user_added) badges.push('<span class="fusion-pill user">用户自加</span>');
+  if (e.fusion_source) badges.push('<span class="fusion-pill default">融合源</span>');
+  const meta = `${esc(e.id || '')} · ${esc(kindLabel)} · 能力：${esc(caps)} · 融合权重 ${esc(weight)}`;
+  const bits = [];
+  if (health.detail) bits.push(esc(health.detail));
+  if (health.http_status != null && !String(health.detail || '').includes('HTTP')) bits.push(`HTTP ${esc(health.http_status)}`);
+  if (health.latency_ms != null) bits.push(`耗时 ${esc(health.latency_ms)} ms`);
+  if (health.key_env) bits.push(health.key_configured ? `Key 来自环境变量 ${esc(health.key_env)}` : `未配置环境变量 ${esc(health.key_env)}`);
+  if (health.missing_count) bits.push(`缺失 ${esc(health.missing_count)} 个权重路径`);
+  if (health.error_kind) bits.push(`错误类型 ${esc(health.error_kind)}`);
+  const note = bits.join(' · ');
+  return `<article class="gw-item${e.enabled ? '' : ' is-off'}" data-entry="${esc(e.id || '')}"><div class="gw-item-head"><b>${esc(e.display_name || e.id || '')}</b><div class="gw-badges">${badges.join('')}</div></div><p class="fusion-meta">${meta}</p>${note ? `<p class="fusion-note">${note}</p>` : ''}</article>`;
+}
+
+function renderGatewayDiscovery(data) {
+  const found = Array.isArray(data.discovered_local) ? data.discovered_local : [];
+  const disc = data.discovery || {};
+  const probes = (Array.isArray(disc.probes) ? disc.probes : []).map(p => `${GW_PROVIDER_LABELS[p.provider] || p.provider}:${p.port}`).join(' · ');
+  const head = `<div class="gw-subhead"><h4>本地发现</h4><span>${found.length} 个模型${probes ? ' · 已探测 ' + esc(probes) : ''}</span></div>`;
+  if (!found.length) return head + '<p class="gw-empty">未发现本机模型端点。请启动 Ollama / LM Studio / vLLM / llama.cpp 并拉取模型后点「刷新探测」；也可只使用注册表里的模型。</p>';
+  const items = found.map(m => {
+    const caps = (Array.isArray(m.capabilities) ? m.capabilities : []).map(c => GW_CAP_LABELS[c] || c).join(' / ') || '未声明';
+    const tags = [
+      `<span class="fusion-pill ${m.vision ? 'available' : 'default'}">${m.vision ? '视觉候选' : '文本模型'}</span>`,
+      `<span class="fusion-pill default">${esc(m.provider || 'local')}:${esc(m.port != null ? m.port : '?')}</span>`,
+    ];
+    return `<article class="gw-item"><div class="gw-item-head"><b>${esc(m.name || m.id || '')}</b><div class="gw-badges">${tags.join('')}</div></div><p class="fusion-meta">${esc(m.provider || 'local')} · ${esc(m.id || '')} · 能力：${esc(caps)}</p><p class="fusion-note">仅发现，未注册进路由；需要时用 add_user_model 写入 configs/model_registry.json 后再刷新。</p></article>`;
+  }).join('');
+  return head + `<div class="gw-grid">${items}</div>`;
+}
+
+function gwHopLabel(token, node) {
+  const cands = Array.isArray(node.candidates) ? node.candidates : [];
+  const hit = cands.find(c => c.id === token);
+  if (hit) return hit.display_name || hit.id || token;
+  const fus = (Array.isArray(node.local_fusion_sources) ? node.local_fusion_sources : []).find(s => s.id === token);
+  if (fus) return fus.display_name || fus.id || token;
+  return GW_TERMINAL_LABELS[token] || token;
+}
+
+function renderGatewayRoute(data, policy, task) {
+  const rp = data.route_preview || {};
+  const node = (rp[policy] || {})[task] || {};
+  const cands = Array.isArray(node.candidates) ? node.candidates : [];
+  const chain = Array.isArray(node.fallback_chain) ? node.fallback_chain : [];
+  const fus = Array.isArray(node.local_fusion_sources) ? node.local_fusion_sources : [];
+  const primary = node.primary ? cands.find(c => c.id === node.primary) : null;
+  const primaryTag = node.primary
+    ? `<span class="gw-route-tag">主候选 ${esc((primary && primary.display_name) || node.primary)}</span>`
+    : '<span class="gw-route-tag none">无直接候选</span>';
+  const hops = chain.map((token, idx) => {
+    const isTerminal = !cands.some(c => c.id === token) && !fus.some(s => s.id === token);
+    return `<span class="gw-hop${isTerminal ? ' terminal' : ''}${idx === 0 && !isTerminal ? ' first' : ''}" title="${esc(token)}">${esc(gwHopLabel(token, node))}</span>`;
+  }).join('<span class="gw-arrow" aria-hidden="true">→</span>');
+  const excluded = Array.isArray(node.excluded) ? node.excluded : [];
+  const excl = excluded.length
+    ? `<details class="gw-excluded"><summary>已排除 ${excluded.length} 个：${esc(excluded.map(e => e.id).join('、'))}</summary><ul>${excluded.map(e => `<li><b>${esc(e.id || '')}</b>：${esc((Array.isArray(e.reasons) ? e.reasons : []).join('；'))}</li>`).join('')}</ul></details>`
+    : '<p class="gw-meta">已排除 0 个</p>';
+  const err = node.error ? `<p class="fusion-note">${esc(node.error)}</p>` : '';
+  return `<article class="gw-route" data-policy="${esc(policy)}" data-task="${esc(task)}"><div class="gw-route-head"><b>${esc(policy)} · ${esc(task)}</b>${primaryTag}</div><div class="gw-chain" aria-label="${esc(policy)} ${esc(task)} 候选顺序">${hops || '<span class="gw-empty">无候选</span>'}</div><p class="fusion-meta">直接候选 ${cands.length} 个 · 已排除 ${excluded.length} 个${cands.length ? ' · 顺序即优先级' : ''}</p>${excl}${err}</article>`;
+}
+
+function renderGatewaySection() {
+  const out = [];
+  out.push('<section class="modelref modelref-head2" id="gatewaySection" aria-labelledby="gatewayTitle">');
+  out.push(`<div class="ai-sec-head"><h3 id="gatewayTitle">模型网关 / 本地模型发现</h3><span class="badge medium">只读 · 健康探测仅 GET /models</span><button type="button" class="ghost gw-refresh" id="gatewayRefresh" data-gateway-refresh${state.gatewayLoading ? ' disabled' : ''}>${state.gatewayLoading ? '探测中…' : '刷新探测'}</button></div>`);
+  out.push('<p class="acc-disclaimer"><b>边界：</b>网关只做健康探测（只 GET /models，或检查本地权重路径是否存在）与路由顺序预览，<b>不调用聊天/推理、不烧 API 额度</b>；API Key 只从环境变量读取（进程环境缺失时兜底读 Windows 用户环境变量），页面不回显 key 值。健康状态只表示“当前能否连上”，不代表已实际调用或验收通过。</p>');
+  if (!state.live) {
+    out.push('<p class="gw-empty">离线演示模式无法读取 /api/gateway_status。请运行 <code>python src/main.py serve</code> 并刷新页面后查看模型网关、本地模型发现与路由预览。</p>');
+    out.push('</section>');
+    return out.join('');
+  }
+  if (!state.gatewayStatus) {
+    out.push(state.gatewayError
+      ? `<div class="banner warn">模型网关读取失败：${esc(state.gatewayError)}。可点「刷新探测」重试。</div>`
+      : '<p class="gw-empty">正在探测模型网关（只 GET /models，不调用聊天）…</p>');
+    out.push('</section>');
+    return out.join('');
+  }
+  const data = state.gatewayStatus;
+  const sum = data.summary || {};
+  const cache = data.cache || {};
+  const reg = data.registry || {};
+  if (state.gatewayError) out.push(`<div class="banner warn">模型网关刷新失败：${esc(state.gatewayError)}（显示上次结果）。可点「刷新探测」重试。</div>`);
+  if (data.status === 'error') out.push(`<div class="banner err" role="alert"><b>模型网关注册表读取失败：</b>${esc(reg.error || data.error || '未知错误')}。本地发现与融合摘要仍可用；修复 configs/model_registry.json 后点「刷新探测」。</div>`);
+  if (Array.isArray(data.warnings) && data.warnings.length && data.status !== 'error') {
+    out.push(`<div class="banner warn"><b>降级提示：</b>${data.warnings.map(x => esc(x)).join('；')}</div>`);
+  }
+  out.push(`<p class="gw-summary"><b>注册表</b> ${esc(sum.total || 0)} 条（启用 ${esc(sum.enabled || 0)}） · <b>ok</b> ${esc(sum.ok || 0)} · <b>needs_key</b> ${esc(sum.needs_key || 0)} · <b>unreachable</b> ${esc(sum.unreachable || 0)} · <b>missing_weights</b> ${esc(sum.missing_weights || 0)}${sum.timeout ? ` · <b>timeout</b> ${esc(sum.timeout)}` : ''}${sum.error ? ` · <b>error</b> ${esc(sum.error)}` : ''} · 本地发现 <b>${esc(sum.discovered_local || 0)}</b> 个 · 融合已启用 <b>${esc(sum.fusion_enabled || 0)}</b>/${esc(sum.fusion_total || 0)} 路</p>`);
+  out.push(`<p class="gw-meta">注册表 <code>${esc(reg.path || 'configs/model_registry.json')}</code>${reg.present ? '' : '（不存在）'}${reg.updated_at ? ' · 更新于 ' + esc(reg.updated_at) : ''} · 快照 ${esc(data.generated_at || '—')} · ${cache.hit ? '本次命中缓存' : '本次重新探测'}（TTL ${esc(cache.ttl_s != null ? cache.ttl_s : 45)}s）</p>`);
+
+  const entries = Array.isArray(data.entries) ? data.entries : [];
+  out.push(`<div class="gw-subhead"><h4>注册表条目</h4><span>${entries.length} 条 · 徽标即健康状态</span></div>`);
+  out.push(entries.length
+    ? `<div class="gw-grid">${entries.map(renderGatewayEntry).join('')}</div>`
+    : '<p class="gw-empty">注册表里还没有条目。可写入 <code>configs/model_registry.json</code>，或用 add_user_model 登记后再刷新。</p>');
+
+  out.push(renderGatewayDiscovery(data));
+
+  out.push('<div class="gw-subhead"><h4>路由预览（候选顺序）</h4><span>auto / local_only × bbox / risk · 只看不调用</span></div>');
+  const rp = data.route_preview || {};
+  const policies = Array.isArray(rp.policies) ? rp.policies : ['auto', 'local_only'];
+  const tasks = Array.isArray(rp.tasks) ? rp.tasks : ['bbox', 'risk'];
+  const routeCards = [];
+  policies.forEach(policy => tasks.forEach(task => routeCards.push(renderGatewayRoute(data, policy, task))));
+  out.push(`<div class="gw-route-grid">${routeCards.join('')}</div>`);
+
+  const fus = data.fusion || {};
+  const enabled = Array.isArray(fus.enabled_sources) ? fus.enabled_sources : [];
+  const fusNote = enabled.length
+    ? enabled.map(s => `<span class="fusion-pill default">${esc(s.label || s.name || '')} · ${esc(Number(s.weight != null ? s.weight : 0).toFixed(2))}</span>`).join(' ')
+    : '<span class="fusion-empty">当前没有已启用的融合来源</span>';
+  out.push(`<div class="gw-subhead"><h4>多路融合摘要</h4><span>已启用 ${enabled.length} 路 · 权重合计 ${esc(Number(fus.enabled_weight_sum || 0).toFixed(2))} · 配置 ${esc(fus.config_source || '—')}</span></div>`);
+  out.push(`<p class="gw-meta">${fusNote}</p>`);
+  out.push('<p class="gw-foot">失败/超时按条目降级：timeout、error 的条目不会进入路由候选，页面其余区块照常显示；本地发现结果仅展示，不会自动写入注册表或路由。路由预览是候选顺序说明，不代表已实际调用；真实调用仍受运行时策略与人工复核约束。未识别到风险不代表现场安全。</p>');
+  out.push('</section>');
+  return out.join('');
+}
+
+async function loadGatewayStatus(force) {
+  if (!state.live) {
+    state.gatewayStatus = null; state.gatewayError = ''; state.gatewayLoading = false;
+    renderModelRef();
+    return null;
+  }
+  const seq = ++state.gatewaySeq;
+  state.gatewayLoading = true;
+  state.gatewayError = '';
+  renderModelRef();
+  let data = null;
+  let error = '';
+  try {
+    data = await api('/api/gateway_status' + (force ? '?refresh=1' : ''));
+  } catch (err) {
+    error = (err && err.message) || '读取失败';
+  }
+  if (seq !== state.gatewaySeq) return state.gatewayStatus;
+  state.gatewayLoading = false;
+  if (data) { state.gatewayStatus = data; state.gatewayError = ''; }
+  else { state.gatewayError = error; }
+  renderModelRef();
+  return state.gatewayStatus;
+}
+
+function renderModelRef() {
+  const box = $('modelRefBody');
+  if (!box) return;
+  if (!state.live) {
+    box.innerHTML = '<div class="banner warn">离线演示模式无法读取 /api/model_accuracy 与 /api/fusion_sources。请运行 <code>python src/main.py serve</code> 并刷新页面后查看识别准确率参考表与本地多路融合来源。</div>' + renderGatewaySection();
+    return;
+  }
+  const acc = state.modelAccuracy;
+  const fus = state.fusionSources;
+  const keepScroll = box.dataset.wired === '1' ? box.scrollTop : 0;
+  const out = [];
+  out.push(renderGatewaySection());
+  if (!acc && !fus && state.modelRefError) out.push(`<div class="banner warn">读取失败：${esc(state.modelRefError)}。可点“刷新”重试。</div>`);
+  if (acc) {
+    out.push('<section class="modelref" id="modelAccuracySection" aria-labelledby="modelAccuracyTitle">');
+    out.push(`<div class="ai-sec-head"><h3 id="modelAccuracyTitle">${esc(acc.title || '识别准确率（参考）')}</h3><span class="badge medium">${esc(acc.badge || '仅供参考 · 非验收')}</span></div>`);
+    out.push(`<p class="acc-disclaimer"><b>使用边界：</b>${esc(acc.disclaimer || '仅供参考、非验收；测试集/口径不同；用户自加模型未实测。')}</p>`);
+    if (acc.kimi_policy && acc.kimi_policy.authorized) {
+      out.push(`<p class="acc-kimi-note"><b>Kimi Code 已授权纳入多路融合：</b>${esc(acc.kimi_policy.summary || '')} ${esc(acc.kimi_policy.boundary || '')}</p>`);
+    }
+    out.push(renderAccuracyTable(acc));
+    out.push('<p class="acc-foot">表内全部为内部实测 / 探索性结果，来自不同测试集与标注口径，不能横向比较，也不构成独立验收或安全保证。Kimi Code 已于 2026-12-21 获授权纳入多路融合；含 Kimi 的结果为探索性、非验收，不代表验收通过。pilot15 为 in-sample 选权重、56 张为 AI 预标 GT 未经用户确认、r785 为回溯诊断、r831 吞吐为单 key 单时段实测。</p>');
+    if (Array.isArray(acc.key_reports) && acc.key_reports.length) {
+      out.push(`<p class="acc-foot">数据来源：${acc.key_reports.map(r => `<code>${esc(r.path || '')}</code>`).join(' · ')}</p>`);
+    }
+    out.push('</section>');
+  } else if (state.modelRefError && (acc || fus)) {
+    out.push(`<div class="banner warn">识别准确率读取失败：${esc(state.modelRefError)}</div>`);
+  }
+  if (fus) {
+    const builtins = Array.isArray(fus.builtin_sources) ? fus.builtin_sources : [];
+    const users = Array.isArray(fus.user_models) ? fus.user_models : [];
+    const counts = fus.counts || {};
+    const params = (Array.isArray(fus.params) ? fus.params : []).map(p => `<span class="fusion-pill default">${esc(p.label)} ${esc(p.value)}</span>`).join(' ');
+    const srcNote = fus.config_source === 'configs/fusion_sources.json'
+      ? '配置：<code>configs/fusion_sources.json</code>'
+      : '配置：<code>configs/fusion_sources.json</code> 尚不可读，当前为静态兜底（权重为工程默认）';
+    const exp = fus.exploratory_pilot15;
+    let expLine = '';
+    if (exp && typeof exp === 'object' && (exp.config_default_ap50 != null || exp.search_best_ap50 != null)) {
+      const pct = (v) => (typeof v === 'number' ? (v * 100).toFixed(2) + '%' : '—');
+      const tp = (exp.config_default_tp != null && exp.config_default_gt != null) ? `（TP ${exp.config_default_tp} / ${exp.config_default_gt}）` : '';
+      const noKimi = (exp.no_kimi_config_default_ap50 != null || exp.no_kimi_search_best_ap50 != null)
+        ? ` · 无 Kimi 旧锚点 <b>${pct(exp.no_kimi_config_default_ap50)}</b>${exp.no_kimi_search_best_ap50 != null ? ` / 搜索上界 <b>${pct(exp.no_kimi_search_best_ap50)}</b>` : ''}`
+        : '';
+      const loo = exp.kimi_loo_delta_ap50 != null
+        ? ` · LOO 去 Kimi −${(exp.kimi_loo_delta_ap50 * 100).toFixed(2)}pp${exp.kimi_loo_ap50 != null ? `（AP50 ${pct(exp.kimi_loo_ap50)}）` : ''}`
+        : '';
+      const kimiWord = exp.includes_kimi ? '含 Kimi（已授权纳入）；' : '';
+      expLine = `<p><b>融合 pilot15（探索性、非验收）：</b>当前配置容器 AP50 <b>${pct(exp.config_default_ap50)}</b>${tp}${exp.search_best_ap50 != null ? ` · 搜索上界 <b>${pct(exp.search_best_ap50)}</b>` : ''}${noKimi}${loo} <span class="fusion-src">（${kimiWord}同一 pilot 上选权重，in-sample 上界，不是独立验收）</span></p>`;
+    }
+    const editable = fus.weights_editable === true;
+    const actionLabels = {
+      fusion_source_enabled: '开关', fusion_source_weight: '调权', fusion_source_enabled_weight: '开关 + 调权',
+      settings_user_model_added: '保存视觉模型入融合', settings_user_model_updated: '更新视觉模型',
+      rollback: '回滚',
+    };
+    out.push('<section class="modelref modelref-head2" id="fusionSourcesSection" aria-labelledby="fusionSourcesTitle">');
+    out.push(`<div class="ai-sec-head"><h3 id="fusionSourcesTitle">本地多路融合 / 我的模型</h3><span class="badge medium">${editable ? '在线可调 · 仅改本地 config · 探索性 · 非验收' : '只读（静态兜底）· 探索性 · 非验收'}</span></div>`);
+    out.push(`<p class="acc-disclaimer">${esc(fus.disclaimer || '融合来源与权重为工程默认/探索性配置，未独立验收；「我的模型」默认未实测（权重 0.3）；保存视觉模型后会持久化到 user_models 并进入融合运行时，但不代表已实测或验收通过，也不保证推理已跑通。')}</p>`);
+    (Array.isArray(fus.warnings) ? fus.warnings : []).forEach(w => out.push(`<div class="banner warn" role="status">${esc(w)}</div>`));
+    if (!editable) out.push(`<div class="banner warn" role="status">${esc(fus.editable_reason || 'configs/fusion_sources.json 不可读（当前为静态兜底），仅可浏览；恢复 config 后才能在线开关/调权。')}</div>`);
+    if (state.fusionMsg) out.push(`<div class="banner ${state.fusionMsg.kind === 'err' ? 'err' : 'info'} fusion-msg" role="${state.fusionMsg.kind === 'err' ? 'alert' : 'status'}">${esc(state.fusionMsg.text)}</div>`);
+    out.push(`<div class="fusion-toolbar"><button type="button" class="ghost fusion-btn" data-fusion-rollback${(!fus.backup_available || state.fusionBusy) ? ' disabled' : ''}>${state.fusionBusy === 'rollback' ? '回滚中…' : '回滚上次改动'}</button><span class="fusion-hint">开关 / 权重只写本地 <code>configs/fusion_sources.json</code>（registry 用户条目写 <code>configs/model_registry.json</code>）；写前备份（<code>.bak</code> + <code>configs/backups/</code> 时间戳副本），每次改动都记入 <code>configs/fusion_sources_audit.jsonl</code> 审计。已排除（excluded）来源不可在线启用/调权；内置来源允许调整但同样记审计。</span></div>`);
+    if (fus.last_edit && fus.last_edit.at) {
+      out.push(`<p class="fusion-lastedit">上次在线改动：${esc(actionLabels[fus.last_edit.action] || fus.last_edit.action || '在线改动')}${fus.last_edit.source ? ' · ' + esc(fus.last_edit.source) : ''} · ${esc(fus.last_edit.at)}（写前备份 <code>${esc(fus.last_edit.backup || '')}</code>）</p>`);
+    }
+    out.push(`<div class="fusion-summary"><p><b>方法：</b>${esc(fus.method_label || 'WBF（加权框融合）/ union-NMS')} <span class="fusion-src">（method=${esc(fus.method || 'wbf')}）</span>${params ? ' ' + params : ''}</p><p>内置来源 <b>${Number(counts.builtin != null ? counts.builtin : builtins.length)}</b> 路 · 我的模型 <b>${Number(counts.user != null ? counts.user : users.length)}</b> 路 · 已启用 <b>${Number(counts.enabled != null ? counts.enabled : (builtins.concat(users).filter(x => x.enabled).length))}</b> 路；${srcNote}${fus.registry_present ? '；已读取模型注册表 <code>configs/model_registry.json</code>' : ''}</p>${expLine}</div>`);
+    out.push(`<p class="fusion-method-note">${esc(fus.method_note || '')}</p>`);
+    out.push(`<div class="fusion-subhead"><h4>内置来源</h4><span>${builtins.length} 路 · 可用 / 未实测 / 权重 / 启用状态见标签 · 可在线开关/调权</span></div>`);
+    out.push(builtins.length
+      ? `<div class="fusion-grid">${builtins.map(renderFusionItem).join('')}</div>`
+      : '<p class="fusion-empty">暂无内置来源。</p>');
+    out.push(`<div class="fusion-subhead"><h4>我的模型</h4><span>${users.length} 路 · 自加模型默认权重 0.30、未实测 · 可在线开关/调权</span></div>`);
+    out.push(users.length
+      ? `<div class="fusion-grid">${users.map(renderFusionItem).join('')}</div>`
+      : '<p class="fusion-empty">还没有登记「我的模型」。到「模型设置」保存服务商与模型名（或写入 <code>configs/model_registry.json</code>）后，这里会自动出现：默认权重 0.30、未实测、可启用 / 停用。</p>');
+    out.push('<p class="fusion-foot">「我的模型」默认未实测（权重 0.30）；在「模型设置」保存视觉模型后会自动持久化到 <code>configs/fusion_sources.json</code> → <code>user_models[]</code>（<code>bbox_fusion.load_sources</code> 可读，权重 0.30、untested）；与内置源同源时默认停用，避免重复计权。在线开关 / 权重只改本地 config（写前备份 + 审计，可「回滚上次改动」），也可手工编辑 <code>sources[]</code> / <code>user_models[]</code>；registry 来源改 <code>configs/model_registry.json</code> → <code>enabled</code> / <code>weight_for_fusion</code>；registry 与 config 同名时以 config 为准、只显示一行。融合结果仍须人工复核，未识别到风险不代表现场安全。</p>');
+    out.push('</section>');
+  } else if (state.modelRefError && (acc || fus)) {
+    out.push(`<div class="banner warn">融合来源读取失败：${esc(state.modelRefError)}</div>`);
+  }
+  box.innerHTML = out.join('');
+  box.dataset.wired = '1';
+  box.scrollTop = keepScroll;
+}
+
+async function loadModelRef() {
+  if (!state.live) {
+    state.modelAccuracy = null;
+    state.fusionSources = null;
+    state.modelRefError = '';
+    renderModelRef();
+    return null;
+  }
+  const seq = ++state.modelRefSeq;
+  state.fusionMsg = null;
+  state.fusionDraft = {};
+  const [accRes, fusRes] = await Promise.allSettled([api('/api/model_accuracy'), api('/api/fusion_sources')]);
+  if (seq !== state.modelRefSeq) return null;
+  const errors = [];
+  state.modelAccuracy = accRes.status === 'fulfilled' ? accRes.value : null;
+  state.fusionSources = fusRes.status === 'fulfilled' ? fusRes.value : null;
+  if (accRes.status === 'rejected') errors.push('识别准确率：' + ((accRes.reason && accRes.reason.message) || '读取失败'));
+  if (fusRes.status === 'rejected') errors.push('融合来源：' + ((fusRes.reason && fusRes.reason.message) || '读取失败'));
+  state.modelRefError = errors.join('；');
+  renderModelRef();
+  return state.modelAccuracy;
+}
+
+/* ---------------- G5（r855）：在线开关 / 权重 / 回滚（只改本地 config） ---------------- */
+function fusionSetMsg(kind, text) {
+  state.fusionMsg = text ? { kind, text } : null;
+}
+
+async function fusionToggle(name) {
+  if (state.fusionBusy || !name) return;
+  const src = ((state.fusionSources && state.fusionSources.sources) || []).find(s => s.name === name);
+  const next = !(src && src.enabled);
+  state.fusionBusy = 'toggle:' + name;
+  fusionSetMsg('', '');
+  renderModelRef();
+  try {
+    const data = await api('/api/fusion_sources/toggle', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, enabled: next, reviewer: 'gui' }),
+    });
+    if (data.fusion) state.fusionSources = data.fusion;
+    fusionSetMsg('info', `${next ? '已启用' : '已停用'}「${name}」；已写入 configs/fusion_sources.json（写前已备份，可点「回滚上次改动」撤销）。${data.warning ? ' ' + data.warning : ''}`);
+  } catch (err) {
+    fusionSetMsg('err', '修改失败：' + ((err && err.message) || '未知错误'));
+  } finally {
+    state.fusionBusy = '';
+    renderModelRef();
+  }
+}
+
+async function fusionSaveWeight(name) {
+  if (state.fusionBusy || !name) return;
+  const item = Array.from(document.querySelectorAll('#modelRefBody .fusion-item')).find(el => el.dataset.source === name);
+  const input = item && item.querySelector('.fusion-weight');
+  const raw = input ? String(input.value || '').trim() : '';
+  const w = Number(raw);
+  if (raw === '' || !Number.isFinite(w) || w < 0 || w > 10) {
+    fusionSetMsg('err', '权重需为 0–10 之间的数字（例如 0.30）；未提交修改。');
+    renderModelRef();
+    return;
+  }
+  state.fusionBusy = 'weight:' + name;
+  fusionSetMsg('', '');
+  renderModelRef();
+  try {
+    const data = await api('/api/fusion_sources/weight', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, weight: w, reviewer: 'gui' }),
+    });
+    if (data.fusion) state.fusionSources = data.fusion;
+    delete state.fusionDraft[name];
+    fusionSetMsg('info', data.changed && data.changed.length
+      ? `已把「${name}」权重设为 ${Number(w).toFixed(2)}；已写入 configs/fusion_sources.json（写前已备份，可回滚）。${data.warning ? ' ' + data.warning : ''}`
+      : `「${name}」权重已是 ${Number(w).toFixed(2)}，未做改动。`);
+  } catch (err) {
+    fusionSetMsg('err', '保存权重失败：' + ((err && err.message) || '未知错误'));
+  } finally {
+    state.fusionBusy = '';
+    renderModelRef();
+  }
+}
+
+async function fusionRollback() {
+  if (state.fusionBusy) return;
+  if (!confirm('回滚上一次「本地多路融合」的在线改动？将恢复写前备份（只影响本地 configs/fusion_sources.json 或 registry 用户条目）。')) return;
+  state.fusionBusy = 'rollback';
+  fusionSetMsg('', '');
+  renderModelRef();
+  try {
+    const data = await api('/api/fusion_sources/rollback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reviewer: 'gui' }),
+    });
+    if (data.fusion) state.fusionSources = data.fusion;
+    state.fusionDraft = {};
+    fusionSetMsg('info', `已回滚上一次改动${data.restored_from ? '（恢复自 ' + data.restored_from + '）' : ''}；${data.remaining_rollbacks ? '还可继续回滚 ' + data.remaining_rollbacks + ' 次更早的改动。' : '没有更早的在线改动了。'}`);
+  } catch (err) {
+    fusionSetMsg('err', '回滚失败：' + ((err && err.message) || '未知错误'));
+  } finally {
+    state.fusionBusy = '';
+    renderModelRef();
+  }
+}
+
+async function openModelRef(target) {
+  const dlg = $('modelRef');
+  if (!dlg) return;
+  const scrollTarget = typeof target === 'string' ? target : '';
+  if (!dlg.open) dlg.showModal();
+  renderModelRef();
+  if (state.live) {
+    const gwTask = loadGatewayStatus(false);
+    await loadModelRef();
+    if (scrollTarget === 'gatewaySection') await gwTask;
+    if (dlg.open) {
+      const anchor = scrollTarget ? document.getElementById(scrollTarget) : null;
+      if (anchor) anchor.scrollIntoView({ block: 'start' });
+      else $('modelRefBody').scrollTop = 0;
+    }
+  }
+}
+
+function closeModelRef() {
+  const dlg = $('modelRef');
+  if (dlg && dlg.open) dlg.close();
+}
+
+function applyAiPresetFields(preset) {
+  const providerSelect = $('setProvider');
+  if (preset.provider && providerSelect.querySelector(`option[value="${preset.provider}"]`)) {
+    providerSelect.value = preset.provider;
+  }
+  $('setBaseUrl').value = preset.base_url || '';
+  $('setModel').value = preset.model || '';
+  $('setImageFormat').value = preset.image_format || 'data_uri';
+  $('setApiKey').value = '';
+  $('setApiKey').placeholder = '粘贴你的 API Key';
+  $('settingsMsg').innerHTML = `<div class="banner info" role="status">已预选 <b>${esc(preset.name || preset.model || '')}</b>。请粘贴 API Key → 点“测试连接” → 点“保存设置”；保存后本卡会显示“已检测到”。</div>`;
+  $('setApiKey').focus();
+}
+
+function applyAiPreset(key) {
+  const preset = AI_PRESETS[key];
+  if (!preset) return;
+  closeAiGuide();
+  if (!state.live) {
+    selectTab($('tab-settings'));
+    applyAiPresetFields(preset);
+    return;
+  }
+  state.pendingAiPreset = preset;
+  selectTab($('tab-settings'));
 }
 
 /* ---------------- 试剂登记表 ---------------- */
@@ -1520,7 +2514,7 @@ function selectTab(tab) {
   });
   switchPage(tab);
   if (tab.dataset.panel === 'inventory' && state.live) loadInventory();
-  if (tab.dataset.panel === 'settings' && state.live) loadSettings();
+  if (tab.dataset.panel === 'settings' && state.live) { loadSettings(); loadAiOverview(); }
   if (tab.dataset.panel === 'events') loadEvents();
   if (tab.dataset.panel === 'bbox' && state.live) loadBboxSource();
   // r791：首次打开/刷新后版本页必须自己拉 details（闸门/审批人/可回滚），
@@ -2133,16 +3127,370 @@ function bindEvents() {
   $('twinBtn').addEventListener('click', runTwin);
   $('saveSettings').addEventListener('click', () => saveSettings(false));
   $('testSettings').addEventListener('click', () => saveSettings(true));
+  $('openAiGuide').addEventListener('click', openAiGuide);
+  $('openAiOverview').addEventListener('click', openAiOverview);
+  $('settingsOpenAiOverview').addEventListener('click', openAiOverview);
+  $('settingsOpenModelRef').addEventListener('click', openModelRef);
+  $('settingsOpenGateway').addEventListener('click', () => openModelRef('gatewaySection'));
+  bindPromptTemplates();
+  $('aiOverviewModelRef').addEventListener('click', () => { closeAiOverview(); openModelRef(); });
+  $('aiOverviewGateway').addEventListener('click', () => { closeAiOverview(); openModelRef('gatewaySection'); });
+  $('modelRefRefresh').addEventListener('click', async () => {
+    $('modelRefRefresh').disabled = true;
+    try { await Promise.all([loadModelRef(), loadGatewayStatus(true)]); } finally { $('modelRefRefresh').disabled = false; }
+  });
+  $('modelRefBody').addEventListener('click', e => {
+    if (e.target.closest('[data-gateway-refresh]')) loadGatewayStatus(true);
+    const toggleBtn = e.target.closest('[data-fusion-toggle]');
+    if (toggleBtn) { fusionToggle(toggleBtn.dataset.fusionToggle); return; }
+    const weightBtn = e.target.closest('[data-fusion-weight-save]');
+    if (weightBtn) { fusionSaveWeight(weightBtn.dataset.fusionWeightSave); return; }
+    if (e.target.closest('[data-fusion-rollback]')) fusionRollback();
+  });
+  $('modelRefBody').addEventListener('input', e => {
+    const inp = e.target.closest('[data-fusion-weight]');
+    if (inp) state.fusionDraft[inp.dataset.fusionWeight] = inp.value;
+  });
+  $('modelRefBody').addEventListener('keydown', e => {
+    const inp = e.target.closest('[data-fusion-weight]');
+    if (inp && e.key === 'Enter') { e.preventDefault(); fusionSaveWeight(inp.dataset.fusionWeight); }
+  });
+  $('modelRefGoSettings').addEventListener('click', () => { closeModelRef(); selectTab($('tab-settings')); });
+  $('aiGuideModelRef').addEventListener('click', () => { closeAiGuide(); openModelRef(); });
+  $('aiGuideGoSettings').addEventListener('click', () => { closeAiGuide(); selectTab($('tab-settings')); });
+  $('aiGuideOverview').addEventListener('click', () => { closeAiGuide(); openAiOverview(); });
+  $('aiGuide').addEventListener('click', e => {
+    const btn = e.target.closest('[data-ai-preset]');
+    if (btn) applyAiPreset(btn.dataset.aiPreset);
+  });
+  $('aiOverviewRefresh').addEventListener('click', async () => {
+    $('aiOverviewRefresh').disabled = true;
+    try { await loadAiOverview(); } finally { $('aiOverviewRefresh').disabled = false; }
+  });
+  $('aiOverviewGuide').addEventListener('click', () => { closeAiOverview(); openAiGuide(); });
+  $('aiOverviewBody').addEventListener('click', e => {
+    if (e.target.closest('[data-ai-open-guide]')) { closeAiOverview(); openAiGuide(); }
+  });
   $('setProvider').addEventListener('change', () => {
     const presets = {
       openai: ['https://api.openai.com/v1', 'gpt-4o-mini', 'data_uri'],
       zhipu: ['https://open.bigmodel.cn/api/paas/v4', 'glm-4v-flash', 'base64'],
       kimicode: ['https://api.kimi.com/coding/v1', 'k3.1-pro', 'data_uri'],
+      commandcode: ['https://api.commandcode.ai/provider/v1', 'deepseek/deepseek-v4.1-flash', 'data_uri'],
     };
     const preset = presets[$('setProvider').value];
     if (preset) {
       [$('setBaseUrl').value, $('setModel').value, $('setImageFormat').value] = preset;
     }
+  });
+}
+
+/* ---------------- 提示词模板（r868）：内置预设 + 我的模板 ----------------
+ * 仅用于参考与自定义保存：不自动接管分析流水线提示词（后端 pipeline_wired=false）。
+ * 内置只读（查看全文 / 复制为我的模板）；用户模板可编辑/删除，删除需二次确认。
+ */
+const PT_TASK_LABEL = { risk: '风险盲评', bbox: '容器框' };
+const PT_MAX_TEXT_LEN = 20000;
+
+function renderPromptMessages() {
+  const box = $('ptMsg');
+  if (!box) return;
+  if (!state.ptMsg) { box.innerHTML = ''; return; }
+  const kind = state.ptMsg.kind === 'err' ? 'err' : (state.ptMsg.kind === 'warn' ? 'warn' : 'info');
+  box.innerHTML = `<div class="banner ${kind}" role="${kind === 'err' ? 'alert' : 'status'}">${esc(state.ptMsg.text)}</div>`;
+}
+
+function renderPromptTemplates() {
+  const list = $('ptList');
+  if (!list) return;
+  renderPromptMessages();
+  const all = Array.isArray(state.ptTemplates) ? state.ptTemplates : [];
+  const counts = { all: all.length, builtin: all.filter(t => t.builtin).length, user: all.filter(t => !t.builtin).length };
+  document.querySelectorAll('[data-pt-count]').forEach(el => { el.textContent = String(counts[el.dataset.ptCount] ?? 0); });
+  document.querySelectorAll('[data-pt-filter]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.ptFilter === state.ptFilter)));
+  if (state.ptError) {
+    list.innerHTML = `<div class="pt-error"><div class="banner err" role="alert">模板读取失败：${esc(state.ptError)}</div><button type="button" class="secondary" data-pt-action="reload">重试读取</button></div>`;
+    return;
+  }
+  if (state.ptLoading && !all.length) {
+    list.innerHTML = '<p class="hint">正在读取提示词模板…</p>';
+    return;
+  }
+  if (!all.length) {
+    list.innerHTML = '<p class="pt-empty">还没有提示词模板。点「＋ 新建我的模板」写第一条，或确认 configs/prompt_templates.json 中存在内置模板。</p>';
+    return;
+  }
+  const rows = state.ptFilter === 'builtin' ? all.filter(t => t.builtin)
+    : state.ptFilter === 'user' ? all.filter(t => !t.builtin) : all;
+  if (!rows.length) {
+    list.innerHTML = `<p class="pt-empty">${state.ptFilter === 'user' ? '还没有我的模板。点「＋ 新建我的模板」，或在任意内置模板上点「复制为我的模板」。' : '这个筛选下没有模板。'}</p>`;
+    return;
+  }
+  const busy = state.ptBusy ? ' disabled' : '';
+  list.innerHTML = rows.map(t => {
+    const open = state.ptViewId === t.id;
+    const meta = [
+      t.builtin ? '内置只读' : '我的模板 · 可编辑',
+      t.provider ? `服务商 ${esc(t.provider)}` : '',
+      t.model ? `模型 ${esc(t.model)}` : '',
+      `${esc(t.text_len)} 字符`,
+    ].filter(Boolean).join(' · ');
+    const actions = [`<button type="button" class="ghost" data-pt-action="view" data-pt-id="${esc(t.id)}" aria-expanded="${open}">${open ? '收起全文' : '查看全文'}</button>`];
+    if (t.builtin) {
+      actions.push(`<button type="button" class="secondary" data-pt-action="copy" data-pt-id="${esc(t.id)}"${busy}>复制为我的模板</button>`);
+    } else {
+      actions.push(`<button type="button" class="ghost" data-pt-action="edit" data-pt-id="${esc(t.id)}"${busy}>编辑</button>`);
+      const armed = state.ptDeleteId === t.id;
+      actions.push(`<button type="button" class="ghost pt-danger" data-pt-action="delete" data-pt-id="${esc(t.id)}" data-armed="${armed ? '1' : '0'}"${busy}>${armed ? '再点一次确认删除' : '删除'}</button>`);
+    }
+    return `<article class="pt-card${open ? ' is-open' : ''}" data-pt-card="${esc(t.id)}">
+      <div class="pt-card-head"><b class="pt-card-title">${esc(t.name)}</b><span class="pt-badges"><span class="pt-badge pt-task-${esc(t.task)}">${esc(t.task)} · ${esc(PT_TASK_LABEL[t.task] || t.task)}</span><span class="pt-badge ${t.builtin ? 'pt-src-builtin' : 'pt-src-user'}">${t.builtin ? '内置' : '我的'}</span></span></div>
+      <div class="pt-meta">${meta}</div>
+      ${t.notes ? `<p class="pt-notes">${esc(t.notes)}</p>` : ''}
+      <div class="pt-actions">${actions.join('')}</div>
+      ${open ? `<pre class="pt-full" tabindex="0" aria-label="${esc(t.name)} 提示词全文">${esc(t.text)}</pre>` : ''}
+    </article>`;
+  }).join('');
+}
+
+async function loadPromptTemplates(force = false) {
+  if (state.ptLoading) return;
+  if (state.ptLoaded && !force) { renderPromptTemplates(); return; }
+  state.ptLoading = true;
+  state.ptError = '';
+  const seq = ++state.ptSeq;
+  renderPromptTemplates();
+  try {
+    const data = await api('/api/prompt_templates?full=1');
+    if (seq !== state.ptSeq) return;
+    state.ptTemplates = Array.isArray(data.templates) ? data.templates : [];
+    state.ptLoaded = true;
+    if (state.ptViewId && !state.ptTemplates.some(t => t.id === state.ptViewId)) state.ptViewId = '';
+    if (state.ptDeleteId && !state.ptTemplates.some(t => t.id === state.ptDeleteId && !t.builtin)) state.ptDeleteId = '';
+  } catch (err) {
+    if (seq !== state.ptSeq) return;
+    state.ptError = err.message || '读取失败';
+    state.ptLoaded = false;
+  } finally {
+    if (seq === state.ptSeq) state.ptLoading = false;
+  }
+  if (seq === state.ptSeq) renderPromptTemplates();
+}
+
+function openPromptTemplates() {
+  const dlg = $('promptTemplates');
+  if (!dlg) return;
+  if (!dlg.open) dlg.showModal();
+  loadPromptTemplates(false);
+  const body = dlg.querySelector('.dialog-body');
+  if (body) body.scrollTop = 0;
+}
+
+function updatePromptCount() {
+  const ta = $('ptText');
+  const el = $('ptCount');
+  if (!ta || !el) return;
+  const n = ta.value.length;
+  el.textContent = `${n} / ${PT_MAX_TEXT_LEN}`;
+  el.classList.toggle('over', n > PT_MAX_TEXT_LEN);
+}
+
+function closePromptEditor() {
+  state.ptEditing = null;
+  const box = $('ptEditor');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+}
+
+function openPromptEditor(template, opts = {}) {
+  const t = template || {};
+  const isNew = !!opts.isNew;
+  state.ptEditing = {
+    id: isNew ? null : (t.id || null),
+    builtinSource: !!t.builtin,
+    name: isNew ? '' : (t.name || ''),
+    task: t.task === 'bbox' ? 'bbox' : 'risk',
+    provider: t.provider || '',
+    model: t.model || '',
+    notes: t.notes || '',
+    text: t.text || '',
+  };
+  state.ptDeleteId = '';
+  const box = $('ptEditor');
+  if (!box) return;
+  const title = isNew ? '新建我的模板' : (t.builtin ? '编辑模板副本' : '编辑我的模板');
+  const hint = isNew
+    ? '保存后出现在「我的模板」，可随时修改或删除；不会自动改变分析流水线提示词。'
+    : (t.builtin ? '这是内置模板的副本（user_*），可自由修改；原内置模板保持不变。' : '修改后保存会更新当前模板（id 不变）。');
+  box.innerHTML = `<h3>${esc(title)}</h3><p class="hint" style="margin:0 0 8px;font-size:12px;line-height:1.65;">${esc(hint)}</p>
+    <form id="ptForm" novalidate>
+      <div class="pt-row2">
+        <div class="field"><label for="ptName">模板名称</label><input id="ptName" type="text" maxlength="80" autocomplete="off" placeholder="如：我的实验室风险审查提示词" value="${esc(state.ptEditing.name)}" /></div>
+        <div class="field"><label for="ptTask">任务</label><select id="ptTask"><option value="risk"${state.ptEditing.task === 'risk' ? ' selected' : ''}>risk · 风险盲评</option><option value="bbox"${state.ptEditing.task === 'bbox' ? ' selected' : ''}>bbox · 容器框</option></select></div>
+      </div>
+      <div class="pt-row2">
+        <div class="field"><label for="ptProvider">适用服务商（可选）</label><input id="ptProvider" type="text" maxlength="120" autocomplete="off" placeholder="如 commandcode / zhipu / ollama" value="${esc(state.ptEditing.provider)}" /></div>
+        <div class="field"><label for="ptModel">适用模型（可选）</label><input id="ptModel" type="text" maxlength="120" autocomplete="off" placeholder="如 deepseek/deepseek-v4.1-flash" value="${esc(state.ptEditing.model)}" /></div>
+      </div>
+      <div class="field"><label for="ptNotes">备注（可选）</label><input id="ptNotes" type="text" maxlength="500" autocomplete="off" placeholder="来源、适用场景或改了什么" value="${esc(state.ptEditing.notes)}" /></div>
+      <div class="field"><label for="ptText">提示词全文（最多 20000 字符）</label><textarea id="ptText" maxlength="20000" rows="12" spellcheck="false" placeholder="在此粘贴或编写提示词全文…">${esc(state.ptEditing.text)}</textarea><div class="pt-count"><span>最多 20000 字符</span><span id="ptCount">0 / 20000</span></div></div>
+      <div class="pt-editor-actions"><button type="submit" class="primary" id="ptSave">保存到「我的模板」</button><button type="button" class="ghost" id="ptCancel">取消</button><span class="pt-editor-hint" id="ptEditorHint"></span></div>
+    </form>`;
+  box.hidden = false;
+  updatePromptCount();
+  const name = $('ptName');
+  if (name) name.focus();
+  box.scrollIntoView({ block: 'nearest' });
+}
+
+async function submitPromptEditor() {
+  if (!state.ptEditing || state.ptBusy) return;
+  const name = (($('ptName') && $('ptName').value) || '').trim();
+  const task = $('ptTask') ? $('ptTask').value : 'risk';
+  const text = $('ptText') ? $('ptText').value : '';
+  const provider = (($('ptProvider') && $('ptProvider').value) || '').trim();
+  const model = (($('ptModel') && $('ptModel').value) || '').trim();
+  const notes = (($('ptNotes') && $('ptNotes').value) || '').trim();
+  const hintEl = $('ptEditorHint');
+  const fail = (msg, focusId) => {
+    if (hintEl) hintEl.textContent = msg;
+    const target = focusId ? $(focusId) : null;
+    if (target) target.focus();
+  };
+  if (!name) { fail('请填写模板名称', 'ptName'); return; }
+  if (!text.trim()) { fail('请填写提示词全文', 'ptText'); return; }
+  if (text.length > PT_MAX_TEXT_LEN) { fail('提示词全文不能超过 20000 字符', 'ptText'); return; }
+
+  state.ptBusy = true;
+  if ($('ptSave')) $('ptSave').disabled = true;
+  try {
+    const payload = { name, task, text, provider, model, notes };
+    if (state.ptEditing.id) payload.id = state.ptEditing.id;
+    const saved = await api('/api/prompt_templates', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    state.ptBusy = false;
+    state.ptFilter = 'user';
+    state.ptViewId = '';
+    state.ptDeleteId = '';
+    closePromptEditor();
+    state.ptMsg = { kind: 'ok', text: `已保存到「我的模板」：${(saved.template && saved.template.name) || name}（${saved.id}）` };
+    await loadPromptTemplates(true);
+    const card = document.querySelector(`[data-pt-card="${saved.id}"]`);
+    if (card) card.scrollIntoView({ block: 'nearest' });
+  } catch (err) {
+    state.ptBusy = false;
+    if ($('ptEditorHint')) $('ptEditorHint').textContent = `保存失败：${err.message || '未知错误'}`;
+    if ($('ptSave')) $('ptSave').disabled = false;
+  }
+}
+
+async function copyPromptTemplate(id) {
+  if (state.ptBusy || !id) return;
+  state.ptBusy = true;
+  state.ptDeleteId = '';
+  state.ptMsg = null;
+  renderPromptTemplates();
+  try {
+    const data = await api(`/api/prompt_templates/${encodeURIComponent(id)}/copy`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+    });
+    state.ptBusy = false;
+    state.ptFilter = 'user';
+    state.ptViewId = '';
+    state.ptMsg = { kind: 'ok', text: `已复制为我的模板「${(data.template && data.template.name) || data.id}」（${data.id}），可在下方继续编辑后保存。` };
+    await loadPromptTemplates(true);
+    const tpl = (state.ptTemplates || []).find(t => t.id === data.id) || data.template;
+    if (tpl) openPromptEditor(tpl);
+  } catch (err) {
+    state.ptBusy = false;
+    state.ptMsg = { kind: 'err', text: `复制失败：${err.message || '未知错误'}` };
+    await loadPromptTemplates(true);
+  }
+}
+
+async function deletePromptTemplate(id) {
+  if (state.ptBusy || !id) return;
+  if (state.ptDeleteId !== id) {
+    state.ptDeleteId = id;
+    state.ptMsg = { kind: 'warn', text: '再点一次「确认删除」才会删除该用户模板；内置模板不可删除。' };
+    renderPromptTemplates();
+    return;
+  }
+  state.ptBusy = true;
+  state.ptDeleteId = '';
+  renderPromptTemplates();
+  try {
+    await api(`/api/prompt_templates/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    state.ptBusy = false;
+    if (state.ptEditing && state.ptEditing.id === id) closePromptEditor();
+    if (state.ptViewId === id) state.ptViewId = '';
+    state.ptMsg = { kind: 'ok', text: '已删除该用户模板。' };
+    await loadPromptTemplates(true);
+  } catch (err) {
+    state.ptBusy = false;
+    state.ptMsg = { kind: 'err', text: `删除失败：${err.message || '未知错误'}` };
+    await loadPromptTemplates(true);
+  }
+}
+
+function handlePromptAction(action, id) {
+  const tpl = (state.ptTemplates || []).find(t => t.id === id);
+  if (action === 'reload') { state.ptMsg = null; loadPromptTemplates(true); return; }
+  if (action === 'view') {
+    state.ptDeleteId = '';
+    state.ptMsg = null;
+    state.ptViewId = state.ptViewId === id ? '' : id;
+    renderPromptTemplates();
+    return;
+  }
+  if (action === 'copy') { copyPromptTemplate(id); return; }
+  if (action === 'edit') {
+    if (!tpl || tpl.builtin) return;
+    state.ptDeleteId = '';
+    state.ptMsg = null;
+    state.ptViewId = '';
+    renderPromptTemplates();
+    openPromptEditor(tpl);
+    return;
+  }
+  if (action === 'delete') {
+    if (!tpl || tpl.builtin) return;
+    deletePromptTemplate(id);
+  }
+}
+
+function bindPromptTemplates() {
+  const dlg = $('promptTemplates');
+  if (!dlg) return;
+  $('settingsOpenPrompts').addEventListener('click', openPromptTemplates);
+  $('ptNew').addEventListener('click', () => {
+    state.ptDeleteId = '';
+    state.ptMsg = null;
+    state.ptViewId = '';
+    renderPromptTemplates();
+    openPromptEditor({}, { isNew: true });
+  });
+  dlg.addEventListener('click', e => {
+    const filterBtn = e.target.closest('[data-pt-filter]');
+    if (filterBtn) {
+      state.ptFilter = filterBtn.dataset.ptFilter || 'all';
+      state.ptDeleteId = '';
+      renderPromptTemplates();
+      return;
+    }
+    const actionBtn = e.target.closest('[data-pt-action]');
+    if (actionBtn) { handlePromptAction(actionBtn.dataset.ptAction || '', actionBtn.dataset.ptId || ''); return; }
+    if (e.target.closest('#ptCancel')) { closePromptEditor(); state.ptMsg = null; renderPromptTemplates(); }
+  });
+  dlg.addEventListener('submit', e => {
+    if (e.target && e.target.id === 'ptForm') { e.preventDefault(); submitPromptEditor(); }
+  });
+  dlg.addEventListener('input', e => {
+    if (e.target && e.target.id === 'ptText') updatePromptCount();
+  });
+  dlg.addEventListener('close', () => {
+    state.ptDeleteId = '';
+    state.ptMsg = null;
   });
 }
 
@@ -2335,9 +3683,16 @@ async function runAnalysis() {
 
 /* ---------------- 渲染结果 ---------------- */
 function reportReviewCount(data) {
+  const s = data.summary || {};
+  // r864: 与值班总览同一口径 —— 进入复核队列的线索数（无复核人且状态非 rejected/resolved）。
+  // 新报告直接读后端写入的 pending_review；旧报告用同一规则现算；离线演示样例沿用 needs_human_review 标记。
+  if (Number.isFinite(Number(s.pending_review))) return Number(s.pending_review);
   const findings = data.findings || [];
-  const derived = findings.filter(f => f.needs_human_review || ['pending', 'uncertain'].includes(f.status)).length;
-  return Number.isFinite(Number(data.summary?.needs_human_review)) ? Number(data.summary.needs_human_review) : derived;
+  if (String(data.strategy_version || '') === 'offline') {
+    const flagged = findings.filter(f => f.needs_human_review).length;
+    return flagged || (Number.isFinite(Number(s.needs_human_review)) ? Number(s.needs_human_review) : 0);
+  }
+  return findings.filter(f => !f.reviewer && !['rejected', 'resolved'].includes(f.status || 'pending')).length;
 }
 
 function renderResultSummary(data) {
@@ -2355,7 +3710,7 @@ function renderResultSummary(data) {
   $('resultAdvice').textContent = !findings.length ? '这不代表现场安全，请继续按日常巡检要求确认。'
     : priority?.recommendation || '请结合原始画面和现场情况人工核对。';
   $('resultFlags').innerHTML = `<span class="badge ${high.length ? 'high' : 'low'}">高风险 ${high.length}</span>` +
-    `<span class="badge ${reviewCount ? 'pending' : 'confirmed'}">待复核 ${reviewCount}</span>`;
+    `<span class="badge ${reviewCount ? 'pending' : 'confirmed'}" title="进入复核队列的线索数（无复核人且状态非已驳回/已处置），与值班总览同一口径">待复核 ${reviewCount}</span>`;
   $('resultSummary').className = 'result-summary' + (high.length ? ' urgent' : reviewCount ? ' attention' : '');
   $('resultSummary').hidden = false;
   $('mCalls').textContent = reviewCount;
@@ -2596,6 +3951,12 @@ async function submitFeedback() {
     });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '提交失败');
+    // r866 P1：是否可晋升以服务端 version_meta 为准。手动反馈草案没有 dev_metrics，
+    // can_promote=false；不能渲染一个点了必 400 的「确认并晋升」按钮。
+    const fbMeta = data.version_meta || {};
+    const canPromote = fbMeta.can_promote === true;
+    const canWithdraw = fbMeta.can_withdraw === true;
+    const fbVersion = esc(data.version || '');
     $('fbResult').innerHTML = `
       <div class="risk" style="margin-top:14px; border-color:#bfdbfe; background:var(--blue-soft);">
         <h3>已生成策略草案 <span class="badge low">${esc(data.version)}</span></h3>
@@ -2611,11 +3972,22 @@ async function submitFeedback() {
         </dl>
         <p style="margin:8px 0 0;font-size:13px;"><b>本次进化内容：</b></p>
         <ol class="changes">${(data.changes || []).map(c => `<li>${esc(c)}</li>`).join('')}</ol>
-        <div class="row"><button class="secondary" id="promoteInline">确认并晋升为 v${esc((data.version || '').replace('v',''))}</button></div>
+        <div class="row" id="fbDraftActions" style="gap:8px;flex-wrap:wrap;align-items:center;">
+          ${canPromote
+            ? `<button class="secondary" id="promoteInline">确认并晋升为 ${fbVersion}</button>`
+            : '<span class="hint" id="promoteGateHint">该草案需先通过开发集统计闸门（accepted=true）才能晋升；当前仅可撤回/查看。</span>'}
+          ${canWithdraw ? '<button class="ghost" id="withdrawInline">撤回草案</button>' : ''}
+        </div>
       </div>`;
     refreshVersions();
     const inline = $('promoteInline');
     if (inline) inline.addEventListener('click', () => promote(data.version));
+    const withdrawInline = $('withdrawInline');
+    if (withdrawInline) withdrawInline.addEventListener('click', async () => {
+      const done = await withdrawDraft(data.version);
+      if (!done) return;
+      $('fbDraftActions').innerHTML = `<span class="hint" id="withdrawDone">草案 ${fbVersion} 已撤回（确认人：${esc(done.reviewer)}）；其纠错案例已同时撤回，当前策略不变。</span>`;
+    });
   } catch (err) {
     $('fbResult').innerHTML = `<div class="banner err">${esc(err.message)}</div>`;
   } finally {
@@ -2644,14 +4016,14 @@ function renderVersions() {
   box.innerHTML = state.versions.map(v => {
     const cur = v === state.currentVersion;
     const d = byVersion.get(v) || {};
-    const gate = d.gate_accepted === true ? '已过闸门'
-      : d.gate_accepted === false ? '闸门拒绝'
-      : (d.status === 'active' || d.status === 'superseded' || d.status === 'retired') ? '历史版本' : '未评测';
+    const gate = versionGateLabel(d);
     const actions = [];
     if (!cur) {
       if (d.can_promote) actions.push(`<button class="ghost" data-promote="${esc(v)}">晋升为当前策略</button>`);
-      else actions.push('<span class="hint">不可晋升（未过闸门）</span>');
+      else if (!d.withdrawn) actions.push('<span class="hint">不可晋升（未过闸门）</span>');
       if (d.can_rollback) actions.push(`<button class="ghost" data-rollback="${esc(v)}">回滚到此版本</button>`);
+      // r866 P2：r841 反馈/复核自动草案 can_withdraw=true → 走 /api/rollback 的撤回语义。
+      if (d.can_withdraw) actions.push(`<button class="ghost" data-withdraw="${esc(v)}">撤回草案</button>`);
     }
     return `<div class="ver ${cur ? 'cur' : ''}">
       <span>${esc(v)} ${cur ? '<span class="badge low">当前生效</span>' : `<span class="badge simulated">${esc(gate)}</span>`}${d.approved_by ? ` <span class="hint">审批：${esc(d.approved_by)}</span>` : ''}</span>
@@ -2662,6 +4034,26 @@ function renderVersions() {
     b.addEventListener('click', () => promote(b.dataset.promote)));
   box.querySelectorAll('[data-rollback]').forEach(b =>
     b.addEventListener('click', () => rollback(b.dataset.rollback)));
+  box.querySelectorAll('[data-withdraw]').forEach(b =>
+    b.addEventListener('click', () => withdrawDraft(b.dataset.withdraw)));
+}
+
+/* EA-04（r855）：徽标按真实闸门状态显示；active 但 gate=None 的待验收候选（如 v0.13）
+ * 不再被误标成“历史版本”。 */
+function versionGateLabel(d) {
+  // r866 P2：已撤回优先于闸门状态显示（撤回后的 rejected 草案不再叫“闸门拒绝”）。
+  if (d.withdrawn || d.status === 'withdrawn') return '已撤回';
+  if (d.gate_accepted === true) return '已过闸门';
+  if (d.gate_accepted === false) return '闸门拒绝';
+  const status = d.status || '';
+  if (status === 'pending_human_confirmation') return '待人工验收';
+  if (status === 'draft') return '草案';
+  if (status === 'withdrawn') return '已撤回';
+  if (status === 'rejected_by_dev_gate') return '闸门拒绝';
+  if (status === 'active' || status === 'superseded' || status === 'retired') {
+    return String(d.approved_by || '').includes('待人工验收') ? '待人工验收' : '历史生效 · 未过闸门';
+  }
+  return '未评测';
 }
 
 async function promote(version) {
@@ -2697,11 +4089,42 @@ async function rollback(version) {
   } catch (err) { alert(err.message); }
 }
 
+/* r866 P2：撤回尚未生效的反馈/复核自动草案。后端 /api/rollback 对 can_withdraw 草案
+ * 走撤回语义（标 withdrawn + 撤回关联案例 + 写复核账本），不会改变当前策略/规则。 */
+async function withdrawDraft(version) {
+  if (!state.live) return null;
+  const reviewer = (prompt(`撤回草案 ${version}（同时撤回其关联的纠错案例并写入复核账本；当前生效策略不变）。\n请输入确认人姓名：`, '') || '').trim();
+  if (!reviewer) { alert('未填写确认人，已取消撤回。'); return null; }
+  try {
+    const res = await fetch('/api/rollback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version, reviewer })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '撤回失败');
+    if (!data.withdrawn) throw new Error('服务端未确认撤回，请刷新版本列表查看状态。');
+    await refreshVersions();
+    alert(`已撤回草案 ${version}（确认人：${reviewer}）；其纠错案例已同时撤回，当前策略不变。`);
+    return { ok: true, reviewer };
+  } catch (err) { alert(err.message); return null; }
+}
+
 /* ---------------- 报告下载 ---------------- */
+/* r866 P3：report_id 通常已含 sample_id（如 20261211_103051_synth_ppe_missing_01），
+ * 再拼一次会得到 xxx_synth_ppe_missing_01_synth_ppe_missing_01_report.md。 */
+function reportDownloadBaseName(sampleId, reportId) {
+  const sid = String(sampleId || '').trim();
+  const rid = String(reportId || '').trim();
+  if (!rid) return sid || 'report';
+  if (!sid || rid === sid || rid.endsWith('_' + sid) || rid.endsWith(sid)) return rid;
+  return `${rid}_${sid}`;
+}
+
 async function download(kind) {
   if (!state.report) { alert('请先运行一次分析'); return; }
   const sampleId = state.report.sample_id;
   const reportId = state.report.report_id || '';
+  const baseName = reportDownloadBaseName(sampleId, reportId);
   const params = new URLSearchParams();
   if (reportId) params.set('report_id', reportId);
 
@@ -2715,7 +4138,7 @@ async function download(kind) {
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = `${reportId ? reportId + '_' : ''}${sampleId}_report.md`; a.click();
+        a.href = url; a.download = `${baseName}_report.md`; a.click();
         URL.revokeObjectURL(url);
         return;
       }
@@ -2725,11 +4148,11 @@ async function download(kind) {
   let content, name, type;
   if (kind === 'md') {
     content = buildMarkdown(state.report);
-    name = `${reportId ? reportId + '_' : ''}${sampleId}_report.md`;
+    name = `${baseName}_report.md`;
     type = 'text/markdown;charset=utf-8';
   } else {
     content = JSON.stringify(state.report, null, 2);
-    name = `${reportId ? reportId + '_' : ''}${sampleId}_report.json`;
+    name = `${baseName}_report.json`;
     type = 'application/json;charset=utf-8';
   }
   const url = URL.createObjectURL(new Blob([content], { type }));

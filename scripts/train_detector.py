@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -83,11 +84,23 @@ def gate_training_data(data_dir: str | Path) -> tuple[Path, dict, str]:
     project_root = Path(str(manifest.get("project_root", PROJECT)))
     if not project_root.is_absolute():
         project_root = PROJECT / project_root
-    max_distance = int(manifest.get("holdout", {}).get("max_dhash_hamming", 2))
+    holdout_cfg = manifest.get("holdout")
+    if not isinstance(holdout_cfg, dict):
+        holdout_cfg = {}
+    max_distance = int(holdout_cfg.get("max_dhash_hamming", 2))
+    # strict_v2 根可配置：manifest.holdout.strict_v2_root > SAFETY_STRICT_V2_ROOT > 默认路径。
+    strict_root = holdout_cfg.get("strict_v2_root") or os.environ.get("SAFETY_STRICT_V2_ROOT") or None
     try:
-        holdout = build_default_holdout_index(project_root, max_distance=max_distance)
+        holdout = build_default_holdout_index(
+            project_root, max_distance=max_distance, strict_v2_root=strict_root)
     except Exception as exc:  # noqa: BLE001 - fail closed on any holdout lookup error
-        raise GateError(f"cannot build holdout index (refusing to train): {exc}") from exc
+        raise GateError(
+            f"cannot build holdout index (refusing to train): {exc}. "
+            "修复：确认 web test CSV 与 reports/risk_parallel/clean_synthetic_dev*.csv 存在；"
+            "strict_v2 根目录不可用时，设置环境变量 SAFETY_STRICT_V2_ROOT，或在 dataset manifest.json 的 "
+            "holdout.strict_v2_root 写入含 image_manifest.csv 的 strict_v2 目录"
+            "（仍 fail-closed，不会跳过 holdout）。"
+        ) from exc
 
     errors, counts = validate_training_dataset(path, holdout=holdout, check_holdout=True)
     if errors:
