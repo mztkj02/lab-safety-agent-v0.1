@@ -118,7 +118,8 @@ def _positive_int(value: Any, field: str) -> int:
 
 
 def _image_size(image_size: Sequence[Any]) -> Tuple[int, int]:
-    if isinstance(image_size, (str, bytes)) or len(image_size) != 2:
+    if (isinstance(image_size, (str, bytes)) or not isinstance(image_size, Sequence)
+            or len(image_size) != 2):
         raise SidecarError("image_size must contain width and height")
     return (
         _positive_int(image_size[0], "image_size width"),
@@ -194,11 +195,12 @@ def _normalize_observation(
                 raise SidecarError(f"{field} must be a string")
             obs[field] = obs.get(field, "")
         confidence = obs.get("confidence")
-        if (
-            type(confidence) not in (int, float)
-            or not math.isfinite(confidence)
-            or not 0 <= confidence <= 1
-        ):
+        try:
+            _conf_ok = (type(confidence) in (int, float)
+                        and math.isfinite(confidence) and 0 <= confidence <= 1)
+        except OverflowError:  # R2-AUX-04：超大整数 confidence 不能逃出 SidecarError 契约
+            _conf_ok = False
+        if not _conf_ok:
             raise SidecarError("confidence must be a finite number between 0 and 1")
         obs["identity_verified"] = normalize_tri_state(obs.get("identity_verified"))
         for field in ("hazard_class", "inventory_id"):

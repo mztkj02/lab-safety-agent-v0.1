@@ -487,6 +487,9 @@ class RiskForecaster:
             feature_names = list(raw_features)
         else:
             raise ValueError("feature_names must be a non-empty list of strings")
+        if feature_names != list(FEATURE_NAMES):
+            # R2-AUX-05：特征顺序/数量与运行时 FEATURE_NAMES 不一致会静默算错或 matmul 崩。
+            raise ValueError("feature_names must match FEATURE_NAMES (same order and length)")
         models_raw = data.get("models")
         if not isinstance(models_raw, Mapping):
             raise ValueError("models must be a mapping")
@@ -524,7 +527,23 @@ class RiskForecaster:
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        # R2-AUX-06：在线路径每帧都读同一文件，非原子 write_text 可被读到半写内容。
+        import os as _os
+        import tempfile as _tempfile
+        payload = json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
+        fd, tmp = _tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+        try:
+            with _os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(payload)
+                fh.flush()
+                _os.fsync(fh.fileno())
+            _os.replace(tmp, path)
+        except BaseException:
+            try:
+                _os.unlink(tmp)
+            except OSError:
+                pass
+            raise
 
     @classmethod
     def load(cls, path: Path) -> "RiskForecaster":
