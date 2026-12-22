@@ -1280,6 +1280,23 @@ def _fusion_source_view(
     }
 
 
+def _fusion_primary_weight(item: Dict[str, Any], default: float = 0.3) -> float:
+    """Canonical fusion weight: ``weight`` first, then ``weight_for_fusion`` (R2-S2-04).
+
+    与 bbox_fusion._normalise_entry / _load_registry_user_models 同一优先级；
+    网关状态与在线调权的 before/after 都必须用它，不能再优先旧字段。
+    """
+    raw = item.get("weight")
+    if raw is None:
+        raw = item.get("weight_for_fusion")
+    if raw is None:
+        return default
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return default
+
+
 def _builtin_for_settings_model(model: str, provider: str) -> str:
     """当前设置的模型若与某路内置来源同源，返回该内置来源名（仅作提醒，不阻止登记）。"""
     low_model = (model or "").lower()
@@ -1289,6 +1306,20 @@ def _builtin_for_settings_model(model: str, provider: str) -> str:
     if "deepseek" in low_model or low_provider == "commandcode":
         return "deepseek_vlm"
     return ""
+
+
+def _registry_entry_user_eligible(entry: Dict[str, Any]) -> bool:
+    """与 bbox_fusion._registry_entries / model_gateway.fusion_sources_from_registry
+    同一套 eligibility：capabilities 含 bbox/vision 且未显式 fusion_source=false。
+
+    R2-S2-03：视图过滤与写入端（_fusion_find_target）必须共用这一口径。
+    """
+    caps = entry.get("capabilities") or []
+    if isinstance(caps, str):
+        caps = [caps]
+    if not ({"bbox", "vision"} & {str(c).lower() for c in caps}):
+        return False
+    return entry.get("fusion_source") is not False
 
 
 def _load_registry_user_models(project_root: Path, user_weight: float = 0.3) -> tuple:
@@ -1325,16 +1356,12 @@ def _load_registry_user_models(project_root: Path, user_weight: float = 0.3) -> 
         # 与 bbox_fusion._registry_entries / model_gateway.fusion_sources_from_registry 同一套
         # eligibility：capabilities 不含 bbox/vision、或显式 fusion_source=false 的条目不加载。
         # r896 S1-05 / S2-03。
-        caps = entry.get("capabilities") or []
-        if isinstance(caps, str):
-            caps = [caps]
-        if not ({"bbox", "vision"} & {str(c).lower() for c in caps}):
-            continue
-        if entry.get("fusion_source") is False:
+        if not _registry_entry_user_eligible(entry):
             continue
         ref = entry.get("tested_accuracy_ref")
         ref = ref if isinstance(ref, dict) else {}
-        tested = bool(ref.get("tested"))
+        # R2-S1-02：与 model_gateway._is_tested 同口径（ref.tested 优先，否则看顶层 tested）。
+        tested = bool(ref.get("tested")) if "tested" in ref else bool(entry.get("tested"))
         ap = None
         for key in ("pilot15_container_ap50", "pilot15_ap50", "ap50", "container_ap50"):
             if ref.get(key) is not None:
@@ -1380,6 +1407,11 @@ def _load_registry_user_models(project_root: Path, user_weight: float = 0.3) -> 
             "provider": str(entry.get("provider") or entry.get("baseURL") or ""),
             "notes": notes,
             "weights_paths": entry.get("weights_paths") if isinstance(entry.get("weights_paths"), list) else [],
+            # R2-S1-02：runtime (_is_available/_fusion_status) 还需要这些字段；旧投影把它们
+            # 丢掉后，带 api_key_env / 缺失 preds_path 的条目会显示成 runtime_available=True。
+            "preds_path": entry.get("preds_path"),
+            "api_key_env": entry.get("api_key_env"),
+            "requires_env": entry.get("requires_env"),
             "configured_current": False,
         })
     return out, None
@@ -1740,6 +1772,10 @@ def create_app(project_root: Path | None = None) -> Flask:
         If notifications are disabled (or no webhook is configured) the reminder is
         still visible in the in-app alert feed, so return True (accepted by the
         in-app channel).  Never include the webhook URL in the message/audit.
+
+        R2-S1-03：必须返回 webhook 的「实际送达结果」而不是异步入队的 bool。
+        notifier_r885.notify 返回 ok=False（HTTP 500/超时/provider errcode 等）时，
+        EscalationRuntime 会记 notification_failed 并按 max_send_attempts 重试。
         """
         try:
             prefs = mainpath_wiring.effective_prefs()
@@ -1757,10 +1793,15 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "risk_type": risk, "risk_types": [risk] if risk else [],
                 "report_id": str(message.get("source_report_id") or ""), "alert_id": alert_id,
             }
-            return bool(mainpath_wiring._notification_queue().submit(
-                event, {"notify_enabled": True, "notify_webhook": url}))
-        except Exception:  # noqa: BLE001 - a delivery error must not kill the escalation worker
-            return True
+            import notifier_r885
+
+            outcome = notifier_r885.notify(
+                event, {"notify_enabled": True, "notify_webhook": url}
+            )
+            return bool(isinstance(outcome, dict) and outcome.get("ok"))
+        except Exception as err:  # noqa: BLE001 - a delivery error must not kill the escalation worker
+            logger.warning("alert escalation webhook dispatch failed: %s", type(err).__name__)
+            return False
 
     def _escalation_runtime():
         base = Path(app.config.get("ALERT_STATE_DIR") or (project_root / "reports" / "alerts_r884"))
@@ -2111,14 +2152,17 @@ def create_app(project_root: Path | None = None) -> Flask:
             req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
             # r896 S2-11：与 llm.py 一致——内网端点不走系统代理；并且关闭自动重定向，
             # 3xx 会作为 HTTPError 进入原有错误分支（不把 Authorization 带给 Location）。
+            # R2-S1-01：_NoRedirectHandler 必须作为 build_opener 的参数传入；先 build 再
+            # add_handler 只是在默认 HTTPRedirectHandler 后面追加，3xx 仍被默认 handler 先跟随，
+            # 会把 Authorization 带给 Location。内网端点仍显式不走代理（与 _no_proxy_opener 同判断）。
+            handlers = [_NoRedirectHandler()]
             try:
-                from llm import _no_proxy_opener as _test_no_proxy_opener
-                opener = _test_no_proxy_opener(settings["base_url"])
+                from llm import _is_intranet_host
+                if _is_intranet_host(urlparse(settings["base_url"]).hostname or ""):
+                    handlers.append(urllib.request.ProxyHandler({}))
             except Exception:  # noqa: BLE001
-                opener = None
-            if opener is None:
-                opener = urllib.request.build_opener()
-            opener.add_handler(_NoRedirectHandler())
+                pass
+            opener = urllib.request.build_opener(*handlers)
             # 仍调用 urllib.request.urlopen（测试会 monkeypatch 它）；临时替换它使用的全局
             # opener 为已关闭重定向/内网绕过代理的实例，用完恢复。
             with _SETTINGS_TEST_OPENER_LOCK:
@@ -2129,6 +2173,9 @@ def create_app(project_root: Path | None = None) -> Flask:
                         result = json.loads(resp.read().decode("utf-8"))
                 finally:
                     urllib.request._opener = _old_urlopen_opener
+            if not isinstance(result, dict):
+                # R2-S2-05：200 + 数组/null 等非对象 JSON 不能抛 AttributeError 成 500。
+                raise ValueError("接口已连通，但返回的 JSON 不是对象（可能不是兼容的模型端点）")
             if protocol == "anthropic":
                 blocks = result.get("content")
                 if not isinstance(blocks, list) or not any(
@@ -2477,6 +2524,9 @@ def create_app(project_root: Path | None = None) -> Flask:
                     or str(item.get("origin") or "").strip().lower().startswith("user_")
                 )
                 if not is_user:
+                    continue
+                # R2-S2-03：视图已按 eligibility 过滤掉的条目不能被按 id 找到并在线改权/开关。
+                if not _registry_entry_user_eligible(item):
                     continue
                 return {
                     "where": "model_registry", "index": i, "entry": item,
@@ -3319,18 +3369,14 @@ def create_app(project_root: Path | None = None) -> Flask:
                 }, 400
             before = {
                 "enabled": entry.get("enabled", True) is not False,
-                "weight": entry.get("weight_for_fusion", entry.get("weight")),
+                "weight": _fusion_primary_weight(entry),
                 "where": where,
             }
             changed = []
             if new_enabled is not None and (entry.get("enabled", True) is not False) != new_enabled:
                 entry["enabled"] = new_enabled
                 changed.append("enabled")
-            old_weight = entry.get("weight_for_fusion", entry.get("weight"))
-            try:
-                old_weight_f = float(old_weight) if old_weight is not None else 0.3
-            except (TypeError, ValueError):
-                old_weight_f = 0.3
+            old_weight_f = _fusion_primary_weight(entry)
             if new_weight is not None and abs(old_weight_f - new_weight) > 1e-9:
                 entry["weight_for_fusion"] = new_weight
                 # bbox_fusion._normalise_entry 优先读 weight；两字段都在时一起改，避免页面调权
@@ -3340,7 +3386,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 changed.append("weight")
             after = {
                 "enabled": entry.get("enabled", True) is not False,
-                "weight": entry.get("weight_for_fusion", entry.get("weight")),
+                "weight": _fusion_primary_weight(entry),
                 "where": where,
             }
             if not changed:
@@ -3470,6 +3516,20 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "action": "rollback", "actor": actor,
                 "at": datetime.now().astimezone().isoformat(timespec="seconds"),
             }, history=remaining)
+            # R2-S2-02：回滚栈按 target 分开存；剩余次数必须统计全部 target，不能只看本 target。
+            _after = _fusion_last_edit()
+            _remaining_total = 0
+            if isinstance(_after, dict):
+                _hists = _after.get("histories")
+                if isinstance(_hists, dict):
+                    _remaining_total = sum(
+                        len(v) for v in _hists.values() if isinstance(v, list)
+                    )
+                else:
+                    _remaining_total = sum(
+                        1 for h in (_after.get("history") or [])
+                        if isinstance(h, str) and h
+                    )
             payload_out = _fusion_sources_payload()
             return _json_no_store({
                 "ok": True,
@@ -3478,13 +3538,13 @@ def create_app(project_root: Path | None = None) -> Flask:
                 "restored_from": _fus_rel(bp),
                 "backup": current_backup,
                 "backup_copy": current_copy,
-                "remaining_rollbacks": len(remaining),
-                "backup_available": bool(remaining),
+                "remaining_rollbacks": _remaining_total,
+                "backup_available": bool(_remaining_total),
                 "audit_error": audit_err,
                 "fusion": payload_out,
                 "note": (
-                    f"已恢复写前备份；还可继续回滚 {len(remaining)} 次更早的改动。"
-                    if remaining else "已恢复写前备份；没有更早的在线改动了。"
+                    f"已恢复写前备份；还可继续回滚 {_remaining_total} 次更早的改动。"
+                    if _remaining_total else "已恢复写前备份；没有更早的在线改动了。"
                 ),
             })
 
@@ -3678,10 +3738,8 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         entries_view: list = []
         for raw, health in zip(entries_raw, health_results):
-            try:
-                weight = float(raw.get("weight_for_fusion", 0.3))
-            except (TypeError, ValueError):
-                weight = 0.0
+            # R2-S2-04：与融合页/runtime 同优先级（weight 优先，其次 weight_for_fusion）。
+            weight = _fusion_primary_weight(raw, 0.3)
             entries_view.append({
                 "id": str(raw.get("id") or ""),
                 "display_name": str(raw.get("display_name") or raw.get("id") or ""),
@@ -4094,6 +4152,15 @@ def create_app(project_root: Path | None = None) -> Flask:
         observed_at = request.form.get("observed_at", "").strip() or None
         if observed_at and (len(observed_at) > 100 or any(ord(ch) < 32 for ch in observed_at)):
             return jsonify({"ok": False, "error": "observed_at 格式不合法"}), 400
+        # R2-S3-02：camera_id 必须在创建目录/保存上传/任何模型调用之前校验；旧位置在
+        # pipeline 已跑完并写好原始 report 之后才 400，会留下可被 /api/events 导入的未加工报告。
+        raw_camera_id = str(request.form.get("camera_id") or "").strip()
+        if raw_camera_id and (len(raw_camera_id) > 120
+                              or any(ord(ch) < 32 for ch in raw_camera_id)):
+            return jsonify({
+                "ok": False,
+                "error": "camera_id 非法：必须是 1–120 个字符且不能含控制字符；请修正或留空",
+            }), 400
         raw_sensor_events = request.form.get("sensor_events", "").strip()
         sensor_events = None
         if raw_sensor_events:
@@ -4284,15 +4351,6 @@ def create_app(project_root: Path | None = None) -> Flask:
         payload["report_id"] = out_dir.name
         # r895: 未显式给 camera_id 的单图上传 → 每次上传独立防抖 scope（不再共用 'default'，
         # 否则两张无关上传会被算成同一摄像头连续 2 帧）。显式 camera_id（视频/监控多帧）仍共享 debounce。
-        raw_camera_id = str(request.form.get("camera_id") or "").strip()
-        if raw_camera_id and (len(raw_camera_id) > 120
-                              or any(ord(ch) < 32 for ch in raw_camera_id)):
-            # r896 S3-10：显式给了非法 camera_id 就 400，不能悄悄变成「本次上传独立 scope」，
-            # 否则用户以为同一摄像头在连续防抖，实际永远不累计。
-            return jsonify({
-                "ok": False,
-                "error": "camera_id 非法：必须是 1–120 个字符且不能含控制字符；请修正或留空",
-            }), 400
         camera_id = raw_camera_id
         if not camera_id:
             camera_id = mainpath_wiring.upload_debounce_camera(payload["report_id"])
@@ -4521,6 +4579,16 @@ def create_app(project_root: Path | None = None) -> Flask:
                         "has_more": _has_more, "next_offset": _next,
                         "cursor": str(offset),
                         "next_cursor": str(_next) if _next is not None else None})
+
+    @app.get("/api/events/duty-alert-count")
+    def api_duty_alert_count():
+        # R2-DUTY-01：独立全库聚合；不能复用 /api/events 的 1000 行分页上限。
+        try:
+            event_store.sync_reports(sessions_dir)
+        except Exception:  # noqa: BLE001
+            logger.exception("event store sync before duty alert count failed")
+        count = event_store.count_duty_alerts()
+        return jsonify({"ok": True, "count": count, "duty_alert_count": count})
 
     @app.get("/api/events/<event_id>")
     def api_event_detail(event_id: str):
@@ -5225,8 +5293,10 @@ def create_app(project_root: Path | None = None) -> Flask:
             item = _inventory().upsert(
                 name,
                 aliases=aliases,
-                hazard_class=str(data.get("hazard_class") or "inert"),
-                state=str(data.get("state") or "liquid"),
+                # R2F-04：未提供 hazard_class/state 时传 None，由 lab_memory 保留旧值
+                # （旧代码默认传 inert/liquid 会把已登记的易燃属性静默降级）。
+                hazard_class=(str(data["hazard_class"]) if data.get("hazard_class") not in (None, "") else None),
+                state=(str(data["state"]) if data.get("state") not in (None, "") else None),
                 container=str(data.get("container") or ""),
                 storage=str(data.get("storage") or ""),
                 hazard=str(data.get("hazard") or ""),
@@ -5436,7 +5506,10 @@ def create_app(project_root: Path | None = None) -> Flask:
             if len(jobs) <= _R892_MAX_JOBS:
                 return
             finished = sorted(
-                (k for k, v in jobs.items() if v.get("status") in ("done", "error")),
+                # R2-S4-02：stopped 也是终态（video/stream 停止后置 stopped）；之前只淘汰
+                # done/error，停止的任务永不 pop，内存与 runs/ 产物无上限增长。
+                (k for k, v in jobs.items()
+                 if v.get("status") in ("done", "error", "stopped")),
                 key=lambda k: jobs[k].get("created_ts") or 0.0,
             )
             for key in finished[: max(0, len(jobs) - _R892_MAX_JOBS)]:
@@ -5657,12 +5730,14 @@ def create_app(project_root: Path | None = None) -> Flask:
             if not callable(original):
                 continue
 
-            def _make_guarded(original_callable):
+            # R2-S3-01：method_name 必须按值绑定到每一轮的闭包；for 循环结束后它会变成
+            # "complete_json"，导致 analyze_images / analyze_image 少算每图 8192 tokens。
+            def _make_guarded(original_callable, _method_name=method_name):
                 def _budget_guarded(*args, **kwargs):
                     run = getattr(_CT01_BUDGET_LOCAL, "run", None)
                     if run is None or int(getattr(_CT01_BUDGET_LOCAL, "depth", 0) or 0) > 0:
                         return original_callable(*args, **kwargs)
-                    prompt_bound, completion_bound = _ct01_token_bounds(method_name, args, kwargs, llm)
+                    prompt_bound, completion_bound = _ct01_token_bounds(_method_name, args, kwargs, llm)
                     gate = _ct01_reserve_for_llm_call(
                         run["tracker"], llm, prompt_bound, completion_bound
                     )
@@ -7057,35 +7132,43 @@ def create_app(project_root: Path | None = None) -> Flask:
             timeout = max(2.0, min(float(body.get("timeout") or 8.0), 25.0))
         except (TypeError, ValueError):
             timeout = 8.0
+        # R2-S4-01：pull_once 的 prefix="pull"+POS_MSEC=0 每次都会写同一个
+        # snapshots/pull_001_000000.00s.jpg；并发请求共用它会互相覆盖/rename 踩空。
+        # 每次用独立临时子目录，pull 完再原子 rename 到 snap_dir 下的唯一名，最后清理子目录。
+        snap_tmp_dir = snap_dir / f".pull_{uuid.uuid4().hex}"
         try:
-            result = si.pull_once(url, timeout=timeout, out_dir=snap_dir, save=True)
+            result = si.pull_once(url, timeout=timeout, out_dir=snap_tmp_dir, save=True)
         except Exception as err:  # noqa: BLE001 - 非法 URL 的 ValueError 等给结构化 400，不再 500
             # r896 S4-06：pull_once 只 catch StreamIngestError；describe_stream 的 ValueError
             # （如端口非数字）会穿透。与 probe 一样返回可读错误，不回 traceback。
+            shutil.rmtree(snap_tmp_dir, ignore_errors=True)
             msg = str(err)[:160]
             try:
                 msg = msg.replace(url, si.mask_url(url))
             except Exception:  # noqa: BLE001
                 pass
+            # OSError 的消息可能带本机绝对路径；统一打码，不把路径回吐给浏览器。
+            msg = _sanitize_note(msg)
             return jsonify({"ok": False, "error": f"抓帧失败：{type(err).__name__}: {msg}"}), 400
         path = result.pop("path", None)
-        if result.get("ok") and path:
-            name = Path(path).name
-            try:
-                resolved = Path(path).resolve()
-                resolved.relative_to(snap_dir.resolve())
-            except (OSError, ValueError):
-                return jsonify({"ok": False, "error": "抓帧路径不合法"}), 500
-            # r896 S4-05：pull_once 的 prefix="pull"+POS_MSEC=0 让本地/HTTP 文件永远同名，
-            # 第二次抓帧会覆盖第一次且 frame_url 相同。落盘后改成唯一名（旧文件保留不删）。
-            name = f"snap_{uuid.uuid4().hex[:16]}{Path(path).suffix.lower() or '.jpg'}"
-            try:
-                os.replace(resolved, snap_dir / name)
-            except OSError:
-                return jsonify({"ok": False, "error": "快照保存失败"}), 500
-            result["frame_url"] = f"/api/stream/snapshots/{name}"
-            result["saved"] = True
-        return jsonify(result)
+        try:
+            if result.get("ok") and path:
+                try:
+                    resolved = Path(path).resolve()
+                    resolved.relative_to(snap_tmp_dir.resolve())
+                except (OSError, ValueError):
+                    return jsonify({"ok": False, "error": "抓帧路径不合法"}), 500
+                # r896 S4-05 + R2-S4-01：每次落盘后改成唯一名（旧文件保留不删）。
+                name = f"snap_{uuid.uuid4().hex[:16]}{Path(path).suffix.lower() or '.jpg'}"
+                try:
+                    os.replace(resolved, snap_dir / name)
+                except OSError:
+                    return jsonify({"ok": False, "error": "快照保存失败"}), 500
+                result["frame_url"] = f"/api/stream/snapshots/{name}"
+                result["saved"] = True
+            return jsonify(result)
+        finally:
+            shutil.rmtree(snap_tmp_dir, ignore_errors=True)
 
     @app.get("/api/stream/snapshots/<path:name>")
     def api_stream_snapshot_file(name: str):
@@ -7407,16 +7490,20 @@ def create_app(project_root: Path | None = None) -> Flask:
             return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
         try:
             fingerprint = _cache_fingerprint()
-            old_fp = ""
-            try:
-                old_fp = str(json.loads(meta_path.read_text(encoding="utf-8")).get("fingerprint") or "")
-            except (OSError, json.JSONDecodeError, AttributeError, TypeError):
-                old_fp = ""
+            def _meta_fingerprint() -> str:
+                try:
+                    return str(json.loads(meta_path.read_text(encoding="utf-8")).get("fingerprint") or "")
+                except (OSError, json.JSONDecodeError, AttributeError, TypeError):
+                    return ""
+
+            old_fp = _meta_fingerprint()
             stale = (not out_pdf.is_file()) or old_fp != fingerprint
             if stale:
                 with _PDF_RENDER_LOCK:
                     # 并发请求只渲染一次；拿到锁后再确认一次缓存（可能已被前一个请求生成）。
-                    if not out_pdf.is_file() or old_fp != fingerprint:
+                    # R2-S4-03：必须重新读 meta 指纹；复用锁前的 old_fp 会让复核条件恒真，
+                    # 等待中的并发请求又完整渲染一次（不是 single-flight）。
+                    if not out_pdf.is_file() or _meta_fingerprint() != fingerprint:
                         tmp_pdf = out_dir / f".{safe}_{digest}.{uuid.uuid4().hex[:10]}.tmp.pdf"
                         try:
                             res = rp.render_record_pdf(rid, tmp_pdf, root=project_root)
@@ -7450,6 +7537,12 @@ def create_app(project_root: Path | None = None) -> Flask:
     _retention_module_cache: Dict[str, Any] = {}
     _retention_active_lock = threading.Lock()
     _retention_active_paths: set = set()
+    # R2-RET-01：preview → run 的服务端绑定。token 随机、一次性、10 分钟过期；
+    # 记录当前 prefs 指纹 + 本次 preview 的 days/cutoff + 候选清单 hash。
+    _retention_preview_lock = threading.Lock()
+    _retention_previews: Dict[str, Dict[str, Any]] = {}
+    _RETENTION_PREVIEW_TTL_S = 600.0
+    _RETENTION_PREVIEW_MAX = 32
 
     def _retention_module():
         "Load scripts/retention_cleanup_r896.py without relying on scripts/ sys.path order."
@@ -7501,17 +7594,20 @@ def create_app(project_root: Path | None = None) -> Flask:
             val = 3600.0
         return max(0.05, min(val, 86400.0))
 
-    def _retention_execute(*, apply: bool, trigger: str) -> Dict[str, Any]:
+    def _retention_execute(*, apply: bool, trigger: str, now: Optional[float] = None,
+                           expected_delete_paths: Optional[list] = None,
+                           days_override: Optional[int] = None) -> Dict[str, Any]:
         prefs = _retention_prefs_snapshot()
         try:
-            days = int(prefs.get("retention_days", 1))
+            days = int(prefs.get("retention_days", 1) if days_override is None else days_override)
         except (TypeError, ValueError):
             days = 1
         with _retention_active_lock:
             active = list(_retention_active_paths)
         try:
             return _retention_module().run(
-                project_root, days, apply=apply, active_paths=active, trigger=trigger
+                project_root, days, apply=apply, active_paths=active, trigger=trigger,
+                now=now, expected_delete_paths=expected_delete_paths,
             )
         except Exception as err:  # noqa: BLE001 - background cleanup must not break analysis/API
             logger.exception("retention cleanup failed")
@@ -7520,6 +7616,67 @@ def create_app(project_root: Path | None = None) -> Flask:
                     "counts": {}, "deleted": {"sessions": 0, "uploads": 0, "files": 0, "bytes": 0},
                     "protected": [], "skipped": [], "delete": {"sessions": [], "uploads": []},
                     "errors": []}
+
+    def _retention_prefs_fingerprint(prefs: Any) -> str:
+        blob = json.dumps(prefs if isinstance(prefs, dict) else {}, sort_keys=True,
+                          ensure_ascii=False, default=str)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+    def _retention_candidates_fingerprint(res: Dict[str, Any]) -> str:
+        """候选清单 hash：只认 preview 计划里将删除的 sessions/uploads 路径（排序稳定）。"""
+        delete = res.get("delete") if isinstance(res.get("delete"), dict) else {}
+
+        def _paths(rows: Any) -> list:
+            out: list = []
+            for row in rows or []:
+                if isinstance(row, dict):
+                    out.append(str(row.get("path") or ""))
+            return sorted(out)
+
+        blob = json.dumps({
+            "days": res.get("days"),
+            # cutoff 由 token 的 preview_now 固定；不把浮点 cutoff 纳入 hash，避免
+            # cutoff + seconds - seconds 的末位误差把一次正确删除误判成计划变化。
+            "sessions": _paths(delete.get("sessions")),
+            "uploads": _paths(delete.get("uploads")),
+        }, sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+    def _retention_issue_preview(res: Dict[str, Any]) -> Dict[str, Any]:
+        now = time.time()
+        token = uuid.uuid4().hex + uuid.uuid4().hex
+        expires = now + _RETENTION_PREVIEW_TTL_S
+        days = int(res.get("days") or 0)
+        cutoff = float(res.get("cutoff") or 0.0)
+        rec = {
+            "created_at": now, "expires_at": expires,
+            "days": days, "cutoff": cutoff,
+            # 用同一 cutoff 重新算计划所需的时间基准（run 内部用 time.time()-days*86400）。
+            "preview_now": cutoff + days * 86400.0,
+            "prefs_fp": _retention_prefs_fingerprint(_retention_prefs_snapshot()),
+            "candidates_hash": _retention_candidates_fingerprint(res),
+            "delete_paths": sorted(
+                str(row.get("path") or "")
+                for group in ((res.get("delete") or {}).get("sessions") or [],
+                              (res.get("delete") or {}).get("uploads") or [])
+                for row in group if isinstance(row, dict)
+            ),
+        }
+        with _retention_preview_lock:
+            for _k in [k for k, v in _retention_previews.items()
+                       if float(v.get("expires_at") or 0.0) <= now]:
+                _retention_previews.pop(_k, None)
+            while len(_retention_previews) >= _RETENTION_PREVIEW_MAX:
+                _retention_previews.pop(next(iter(_retention_previews)))
+            _retention_previews[token] = rec
+        return {
+            "preview_token": token,
+            "preview_id": token,
+            "preview_expires_at": datetime.fromtimestamp(expires).astimezone().isoformat(timespec="seconds"),
+            "preview_days": days,
+            "preview_cutoff": cutoff,
+            "preview_candidates_hash": rec["candidates_hash"],
+        }
 
     _retention_runtime: Dict[str, Any] = {
         "started": False, "thread": None, "stop": threading.Event(),
@@ -7572,6 +7729,8 @@ def create_app(project_root: Path | None = None) -> Flask:
     def api_retention_preview():
         # Dry-run is always safe and never deletes. It also works while retention_auto=false.
         res = _retention_execute(apply=False, trigger="manual_preview")
+        if res.get("ok"):
+            res.update(_retention_issue_preview(res))
         return jsonify(res), (200 if res.get("ok") else 500)
 
     @app.post("/api/retention/run")
@@ -7580,7 +7739,39 @@ def create_app(project_root: Path | None = None) -> Flask:
         if not isinstance(data, dict) or data.get("confirm") is not True:
             return jsonify({"ok": False,
                             "error": "需要显式确认：请提交 JSON {\"confirm\": true} 后才会执行清理"}), 400
-        res = _retention_execute(apply=True, trigger="manual")
+        # R2-RET-01：删除必须绑定用户实际看到的 preview，**必须显式传 preview_token**。
+        # 不做“只有一份预览就自动绑定”的兼容：另一标签页的新预览会被误当成本次确认。
+        supplied_token = data.get("preview_token", data.get("preview_id"))
+        if not isinstance(supplied_token, str) or not supplied_token:
+            return jsonify({"ok": False, "error": "缺少 preview_token；请先预览并提交预览返回的 token",
+                            "code": "retention_preview_required"}), 409
+        now = time.time()
+        with _retention_preview_lock:
+            for _k in [k for k, v in _retention_previews.items()
+                       if float(v.get("expires_at") or 0.0) <= now]:
+                _retention_previews.pop(_k, None)
+            preview = _retention_previews.pop(supplied_token, None)
+        if preview is None:
+            return jsonify({"ok": False,
+                            "error": "预览不存在、已过期或已使用；请重新预览后再确认清理",
+                            "code": "retention_preview_required"}), 409
+        current_prefs = _retention_prefs_snapshot()
+        if (_retention_prefs_fingerprint(current_prefs) != preview["prefs_fp"]
+                or int(current_prefs.get("retention_days", 1)) != preview["days"]):
+            return jsonify({"ok": False, "error": "清理偏好已变化，请重新预览",
+                            "code": "retention_preview_stale"}), 409
+        # 固定 preview 的 cutoff，随后再算一次候选并比对 hash；任何新增/消失/保护状态
+        # 变化都失败关闭，token 已消费，409 响应绝不会进入删除。
+        res = _retention_execute(apply=True, trigger="manual", now=preview["preview_now"],
+                                 expected_delete_paths=preview["delete_paths"])
+        if (not res.get("ok")
+                or _retention_candidates_fingerprint(res) != preview["candidates_hash"]):
+            if any(int((res.get("deleted") or {}).get(k) or 0)
+                   for k in ("sessions", "uploads", "files")):
+                return jsonify(res), 500
+            return jsonify({"ok": False, "error": "候选清单已变化或预检失败，未删除；请重新预览",
+                            "code": "retention_candidates_changed"}), 409
+        res["preview_candidates_hash"] = preview["candidates_hash"]
         return jsonify(res), (200 if res.get("ok") else 500)
 
     app.extensions["retention_r896"] = _retention_runtime

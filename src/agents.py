@@ -237,6 +237,7 @@ class PerceptionAgent:
         process_states_block: str = "",
         lab_items: Optional[List[Any]] = None,
         inventory_items: Optional[List[Dict[str, Any]]] = None,
+        template_prompt: str = "",
     ):
         self.llm = llm
         self.strategy = strategy
@@ -263,6 +264,9 @@ class PerceptionAgent:
         self.last_rule_findings: List[Dict[str, Any]] = []
         self.last_ppe_checks: List[Dict[str, Any]] = []
         self.last_reagent_checks: List[Dict[str, Any]] = []
+        #: R2-SC-01：PT-04 用户模板正文。默认 combined 路径的硬编码提示词必须真正带上它，
+        #: 否则 UI 选了模板、报告留痕 prompt_template，实际模型 prompt 却完全没变。
+        self.template_prompt = str(template_prompt or "")
 
     def _build_prompt(self, scenario: str) -> str:
         prompt = _format_prompt(
@@ -389,6 +393,15 @@ class PerceptionAgent:
             prompt += "\n\n" + self.registry.manifest()
         if observations:
             prompt += "\n\n【工具观察】\n" + observations
+        # R2-SC-01/SC-02：combined 路径此前完全忽略用户模板、人工纠错与易混淆说明。
+        if self.template_prompt:
+            prompt += "\n\n【本次分析的提示词模板（用户指定，优先遵循；不改变上面的输出 JSON 结构）】\n" + self.template_prompt
+        if self.feedback_block:
+            prompt += "\n\n【人工纠错记录】\n" + self.feedback_block
+        notes = self.strategy.get("risk_type_notes") or {}
+        if notes:
+            prompt += "\n\n历史纠错得到的易混淆说明（务必遵守）：\n" + "\n".join(
+                f"- {k}：{v}" for k, v in notes.items())
         return prompt
 
     def _inspect_once(

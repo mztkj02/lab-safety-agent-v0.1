@@ -237,6 +237,11 @@ def _apply_observation(
     if existing is not None and existing["state"] in _ACTIVE_STATES:
         _touch(existing, observation, now)
         action, changed, reason = "duplicate", False, ""
+        # R2-EV-03：任何 active 分支都要锁存高传感器告警——同 severity 的 sensor 观测
+        # 此前走 duplicate 不置 sensor_alarm，随后视觉 normal 就能把高传感器告警关掉。
+        if observation.get("sensor_alarm") and not existing.get("sensor_alarm"):
+            existing["sensor_alarm"] = True
+            action, changed = "upgraded", True
         if _SEVERITY_RANK[observation["severity"]] > _SEVERITY_RANK[existing["severity"]]:
             previous = existing["severity"]
             existing["severity"] = observation["severity"]
@@ -251,7 +256,7 @@ def _apply_observation(
                 event_id=observation["event_id"], from_severity=previous, to_severity=existing["severity"],
             ))
             action, changed = "upgraded", True
-        elif _STATUS_RANK[observation["status"]] > _STATUS_RANK[existing["observation_status"]]:
+        if _STATUS_RANK[observation["status"]] > _STATUS_RANK[existing["observation_status"]]:
             existing["observation_status"] = observation["status"]
             existing["history"].append(_history(
                 now, "evidence_upgraded", existing["state"], existing["state"],

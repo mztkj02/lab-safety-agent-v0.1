@@ -258,6 +258,19 @@ def paired_gate(a_reports: Path, b_reports: Path, labels_path: Path,
     a_rep = _read_reports(Path(a_reports))
     b_rep = _read_reports(Path(b_reports))
     sids = sorted(set(a_rep) | set(b_rep))
+    # R2F-03：配对闸门必须 A/B 同一 cohort 且都有金标。旧代码取并集，缺 A 报告的样本被当
+    # “A 全错、B 全对”，空目录也能伪造成显著提升。
+    if not sids:
+        raise ValueError("配对闸门没有可比较的报告样本")
+    if set(a_rep) != set(b_rep):
+        only_a = sorted(set(a_rep) - set(b_rep))[:5]
+        only_b = sorted(set(b_rep) - set(a_rep))[:5]
+        raise ValueError(
+            f"配对闸门要求 A/B 覆盖同一批样本：仅A={only_a} 仅B={only_b}"
+        )
+    missing_labels = sorted(sid for sid in sids if sid not in labels)
+    if missing_labels:
+        raise ValueError(f"配对闸门要求每个样本都有金标标签：缺 {missing_labels[:5]}")
     a_correct: List[bool] = []
     b_correct: List[bool] = []
     a_preds: Dict[str, Set[str]] = {}

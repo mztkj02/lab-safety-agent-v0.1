@@ -71,6 +71,7 @@ class SafetyAnalysisPipeline:
             Path(prompt_template_path) if prompt_template_path is not None else None
         )
         self.prompt_template: Optional[Dict[str, Any]] = None
+        self._applied_template_prompt = ""
         self._apply_prompt_template()
         # r896 MR-01：agents.roles 有 enabled 角色时不再静默无效；默认无 agents.roles → None。
         from dispatcher_llm_r884 import build_model_role_runtime
@@ -131,6 +132,11 @@ class SafetyAnalysisPipeline:
         for key in resolved.get("targets") or ():
             prompts[key] = resolved["text"]
         self.strategy = {**self.strategy, "prompts": prompts}
+        # R2-SC-01：默认 combined_precheck 路径用硬编码 _combined_prompt，不读 prompts.perception；
+        # 把模板正文单独存一份，交给 PerceptionAgent 追加到 combined prompt，报告 provenance 才真实。
+        self._applied_template_prompt = (
+            resolved["text"] if "perception" in (resolved.get("targets") or ()) else ""
+        )
         self.prompt_template = {
             key: resolved.get(key)
             for key in ("id", "template_id", "name", "task", "version", "updated_at",
@@ -417,6 +423,7 @@ class SafetyAnalysisPipeline:
             plan_tools=self.analysis_mode != "baseline",
             lab_items=normalize_item_rows([x.to_dict() for x in (lab_items or [])]),
             inventory_items=getattr(self, "_inventory_items", []),
+            template_prompt=getattr(self, "_applied_template_prompt", ""),
         )
         perception, trace = perception_agent.run(image_path, scenario)
         traces.append(trace)

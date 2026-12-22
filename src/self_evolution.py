@@ -234,15 +234,24 @@ EVOLUTION_PROMPT = """下面是最近的人工纠错聚合结果：
 # ---------------------------------------------------------------- 案例记录
 
 
-def _load_cases(project_root: Path) -> List[Dict[str, Any]]:
+def _load_cases(project_root: Path, *, strict: bool = False) -> List[Dict[str, Any]]:
     memory_path = project_root / "memory" / "cases.json"
     if not memory_path.exists():
         return []
     try:
         cases = json.loads(memory_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as exc:
+        # R2F-01：损坏的 cases.json 绝不能当 [] 再写回——那会覆盖掉全部历史案例。
+        if strict:
+            raise ValueError(
+                f"memory/cases.json 损坏，拒绝写回覆盖：{type(exc).__name__}: {exc}"
+            ) from exc
         return []
-    return cases if isinstance(cases, list) else []
+    if not isinstance(cases, list):
+        if strict:
+            raise ValueError("memory/cases.json 顶层不是数组，拒绝写回覆盖")
+        return []
+    return cases
 
 
 def _save_cases(project_root: Path, cases: List[Dict[str, Any]]) -> Path:
@@ -310,7 +319,7 @@ def record_feedback(
         if value:
             case[key] = value
 
-    cases = _load_cases(project_root)
+    cases = _load_cases(project_root, strict=True)
     existing = _find_feedback_case(cases, case_id=case_id, feedback_id=feedback_id, review_id=review_id)
     if existing is not None:
         return project_root / "memory" / "cases.json"
@@ -412,7 +421,7 @@ def record_review_case(
     full_note = f"{note.strip()}（{action_text}）" if str(note or "").strip() else action_text
     case_id = f"case_{review_id}"
 
-    cases = _load_cases(project_root)
+    cases = _load_cases(project_root, strict=True)
     existing = _find_feedback_case(cases, review_id=review_id)
     if existing is not None:
         return {
@@ -470,7 +479,7 @@ def withdraw_review_cases(
     """撤回由某条复核/反馈产生的 case（保留 tombstone，不物理删除）。"""
     if not review_id and not feedback_ids:
         return []
-    cases = _load_cases(project_root)
+    cases = _load_cases(project_root, strict=True)
     changed: List[Dict[str, Any]] = []
     for case in cases:
         if not isinstance(case, dict) or case.get("withdrawn"):
@@ -606,7 +615,7 @@ def withdraw_feedback_draft(project_root: Path, version: str, approved_by: str =
         data["withdrawn_at"] = _now_text()
         data["withdrawn_by"] = approved_by
         _atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
-        cases = _load_cases(project_root)
+        cases = _load_cases(project_root, strict=True)
         changed = False
         for case in cases:
             if not isinstance(case, dict) or case.get("withdrawn"):
@@ -1196,49 +1205,68 @@ def promote_strategy(
     from_version = next(
         (e.get("from") for e in data.get("change_log", []) if e.get("to") == version), ""
     )
-    if from_version:
-        _ensure_rules_snapshot(project_root, from_version)
-
-    applied_rules = _merge_rules_into_library(project_root, data.get("proposed_rules") or [])
-    _write_rules_snapshot(project_root, version)
-
-    now = time.strftime("%Y-%m-%d %H:%M:%S")
-    for entry in data.get("change_log", []):
-        if entry.get("to") == version:
-            entry["status"] = "active"
-            entry["approved_by"] = approved_by or "unspecified"
-            entry["approved_at"] = now
-            if note:
-                entry["decision_note"] = note
-            if force and accepted is not True:
-                detail = (
-                    "开发集 F1 未提升"
-                    if accepted is False
-                    else "无开发集闸门结论（dev_metrics.accepted≠True）"
-                )
-                entry.setdefault("gate_override", []).append(
-                    f"人工豁免闸门：{reviewer} 于 {now} 晋升（{detail}）"
-                )
-            elif baseline_rollback:
-                entry.setdefault("gate_override", []).append(
-                    f"历史基线回滚白名单：{reviewer} 于 {now} 回滚到 {version}"
-                    "（该基线无 dev_metrics 闸门结论）"
-                )
-            if applied_rules:
-                entry.setdefault("changes", []).append(
-                    f"已把 {len(applied_rules)} 条新规则写入规则库：{'、'.join(applied_rules)}"
-                )
-        elif entry.get("status") == "active":
-            # 同一时刻只能有一个 active 版本，否则 change_log 里会出现
-            # v0.2→v0.3 与 v0.3→v0.4 同时生效的自相矛盾记录。
-            entry["status"] = "superseded"
-
     target = project_root / "configs" / "strategy_current.json"
-    _atomic_write_text(target, json.dumps(data, ensure_ascii=False, indent=2))
-    # 草案本身也要同步，否则 versions/ 里那份仍写着 pending_human_confirmation，
-    # 而它已经是当前生效版本了。
-    _atomic_write_text(source, json.dumps(data, ensure_ascii=False, indent=2))
-    return target
+    # R2F-02：晋升是多文件写入（规则库、快照、current、草案）。任何一步失败都必须把已写的
+    # 文件恢复原样，否则会出现“接口报错、current 没变，但正式 rules 已新增规则”的半生效。
+    _backup_paths = [target, source, _rules_path(project_root),
+                     project_root / "versions" / f"rules_{version}.json"]
+    if from_version:
+        _backup_paths.append(project_root / "versions" / f"rules_{from_version}.json")
+    _backups = {p: (p.read_bytes() if p.exists() else None) for p in _backup_paths}
+    try:
+        if from_version:
+            _ensure_rules_snapshot(project_root, from_version)
+
+        applied_rules = _merge_rules_into_library(project_root, data.get("proposed_rules") or [])
+        _write_rules_snapshot(project_root, version)
+
+        now = time.strftime("%Y-%m-%d %H:%M:%S")
+        for entry in data.get("change_log", []):
+            if entry.get("to") == version:
+                entry["status"] = "active"
+                entry["approved_by"] = approved_by or "unspecified"
+                entry["approved_at"] = now
+                if note:
+                    entry["decision_note"] = note
+                if force and accepted is not True:
+                    detail = (
+                        "开发集 F1 未提升"
+                        if accepted is False
+                        else "无开发集闸门结论（dev_metrics.accepted≠True）"
+                    )
+                    entry.setdefault("gate_override", []).append(
+                        f"人工豁免闸门：{reviewer} 于 {now} 晋升（{detail}）"
+                    )
+                elif baseline_rollback:
+                    entry.setdefault("gate_override", []).append(
+                        f"历史基线回滚白名单：{reviewer} 于 {now} 回滚到 {version}"
+                        "（该基线无 dev_metrics 闸门结论）"
+                    )
+                if applied_rules:
+                    entry.setdefault("changes", []).append(
+                        f"已把 {len(applied_rules)} 条新规则写入规则库：{'、'.join(applied_rules)}"
+                    )
+            elif entry.get("status") == "active":
+                # 同一时刻只能有一个 active 版本，否则 change_log 里会出现
+                # v0.2→v0.3 与 v0.3→v0.4 同时生效的自相矛盾记录。
+                entry["status"] = "superseded"
+
+        _atomic_write_text(target, json.dumps(data, ensure_ascii=False, indent=2))
+        # 草案本身也要同步，否则 versions/ 里那份仍写着 pending_human_confirmation，
+        # 而它已经是当前生效版本了。
+        _atomic_write_text(source, json.dumps(data, ensure_ascii=False, indent=2))
+        return target
+    except Exception:
+        for _p, _raw in _backups.items():
+            try:
+                if _raw is None:
+                    if _p.exists():
+                        _p.unlink()
+                else:
+                    _atomic_write_text(_p, _raw.decode("utf-8"))
+            except Exception:  # noqa: BLE001 - best-effort rollback; re-raise original error
+                pass
+        raise
 
 
 def _rules_path(project_root: Path) -> Path:

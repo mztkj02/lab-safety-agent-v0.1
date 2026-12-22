@@ -28,12 +28,30 @@ QUESTIONS = {k: "只看裁剪图：" + v + "看不清答 unknown。只答约定 
     "container_bulging": "容器是否明确鼓胀、变形或渗漏？还是正常形状？",
 }.items()}
 _DEFAULT_QUESTION = "只看裁剪图：框内目标是否清晰可见？请给出与风险类型相关的可见事实与不确定处，看不清答 unknown。只答约定 JSON（facts）。"
+def _flag(value, default=False):
+    """R2F-02：布尔配置严格解析。字符串 "false"/"0"/"off"/"no" 不能被 bool() 当真。"""
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return bool(value)
+    if isinstance(value, str):
+        s = value.strip().lower()
+        if s in ("1", "true", "yes", "on", "y"):
+            return True
+        if s in ("0", "false", "no", "off", "n", ""):
+            return False
+    return default
+_BOOL_KEYS = ("enabled", "trigger_on_uncertain", "trigger_on_low_confidence", "trigger_on_evidence_boundary")
 def _merge_cfg(cfg=None):
     merged = copy.deepcopy(DEFAULT_CFG)
     if isinstance(cfg, Mapping):
         merged.update(cfg)
         if "timeout" in cfg and "timeout_s" not in cfg: merged["timeout_s"] = cfg["timeout"]
         if "max_retries" in cfg and "max_retries_per_request" not in cfg: merged["max_retries_per_request"] = cfg["max_retries"]
+        for _k in _BOOL_KEYS:
+            merged[_k] = _flag(merged.get(_k), bool(DEFAULT_CFG.get(_k)))
     return merged
 def _ref(f, i): return {"rule_id": str(f.get("rule_id") or ""), "risk_type": str(f.get("risk_type") or ""), "index": int(i)}
 def _summary(f):
@@ -86,18 +104,18 @@ def _trigger(f, cfg):
     status = str(f.get("status") or "").lower()
     if status == "rejected": return None, "rejected"
     boundary = _boundary(f)
-    if boundary and cfg.get("trigger_on_evidence_boundary", True): return boundary, ""
-    if status == "uncertain" and cfg.get("trigger_on_uncertain", True): return "uncertain", ""
+    if boundary and _flag(cfg.get("trigger_on_evidence_boundary", True), True): return boundary, ""
+    if status == "uncertain" and _flag(cfg.get("trigger_on_uncertain", True), True): return "uncertain", ""
     try: confidence = float(f.get("confidence"))
     except (TypeError, ValueError): confidence = 0.0
-    if status in {"confirmed", "warning"} and cfg.get("trigger_on_low_confidence", True) and confidence < float(cfg.get("low_confidence_threshold", 0.85)) and str(f.get("severity") or "") in set(cfg.get("low_confidence_severities") or ()): return "low_confidence", ""
+    if status in {"confirmed", "warning"} and _flag(cfg.get("trigger_on_low_confidence", True), True) and confidence < float(cfg.get("low_confidence_threshold", 0.85)) and str(f.get("severity") or "") in set(cfg.get("low_confidence_severities") or ()): return "low_confidence", ""
     return None, "not_triggered"
 def _budget_key(findings, cfg):
     sample = cfg.get("sample_id") or ((findings[0].get("source_image") or findings[0].get("sample_id")) if findings else None)
     return f"{SOURCE}:{sample or 'default'}"
 def plan_active_evidence(findings, image_size, *, cfg=None):
     """纯规划器：不调用模型、不做 IO、不改输入。默认 off；只对配置允许的项出请求。"""
-    cfg, rows = _merge_cfg(cfg), copy.deepcopy(list(findings or [])); enabled = bool(cfg.get("enabled")); key = _budget_key(rows, cfg)
+    cfg, rows = _merge_cfg(cfg), copy.deepcopy(list(findings or [])); enabled = _flag(cfg.get("enabled"), False); key = _budget_key(rows, cfg)
     out = {"source": SOURCE, "enabled": enabled, "budget_key": key, "image_size": list(image_size) if isinstance(image_size, (list, tuple)) and len(image_size) == 2 else None, "requests": [], "skipped": [], "reason_code": "" if enabled else "disabled"}
     if not enabled: return out
     size, cap, allowed = _image_size(None, {"image_size": image_size}), max(0, int(cfg.get("max_requests", 2))), (set(cfg["risk_types"]) if cfg.get("risk_types") else None)

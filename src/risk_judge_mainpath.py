@@ -181,6 +181,9 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
     claims, valid, forced_abstain = _claims(vlm)
     entries: dict[str, dict[str, Any]] = {}
     reasons: list[str] = []
+    # R2-MP-01：按 claim 记录逐条判定。per_type 是按 risk_type 聚合的（一个 suppressed +
+    # 一个 auto 会合并成 human_review/auto），wiring 不能拿聚合结果回填每一条 finding。
+    claim_outcomes: list[dict[str, Any]] = []
 
     def reason(code: str) -> None:
         if code not in reasons:
@@ -188,7 +191,7 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
 
     requested_auto = True  # 每个 claim 在循环里重设；add() 用它兜底所有 auto 分支
 
-    def add(risk_type: str, status: str, decision: str, code: str) -> None:
+    def add(risk_type: str, status: str, decision: str, code: str) -> str:
         if status not in {"yes", "partial"}:
             status = "partial"
         # r896 PIPE-06：无论上游（spill / packaging_damage / reagent storage 缺失）哪个
@@ -199,14 +202,15 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         reason(code)
         if risk_type not in entries:
             entries[risk_type] = {"status": status, "decision": decision, "reasons": [code]}
-            return
-        entry = entries[risk_type]
-        if risk_type != "spill_or_obstruction" and status == "yes":
-            entry["status"] = "yes"
-        decisions = {entry["decision"], decision}
-        entry["decision"] = decisions.pop() if len(decisions) == 1 else "human_review"
-        if code not in entry["reasons"]:
-            entry["reasons"].append(code)
+        else:
+            entry = entries[risk_type]
+            if risk_type != "spill_or_obstruction" and status == "yes":
+                entry["status"] = "yes"
+            decisions = {entry["decision"], decision}
+            entry["decision"] = decisions.pop() if len(decisions) == 1 else "human_review"
+            if code not in entry["reasons"]:
+                entry["reasons"].append(code)
+        return decision
 
     for claim in claims:
         raw_type = claim.get("risk_type")
@@ -217,6 +221,8 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         if risk_type not in CORE7 or status not in {"yes", "partial"}:
             valid = False
             reason("abstain_unknown_risk_type_or_status")
+            claim_outcomes.append({"risk_type": risk_type, "decision": "suppressed",
+                                   "reasons": ["abstain_unknown_risk_type_or_status"]})
             continue
         f = _facts(claim, facts, risk_type)
         evidence = _evidence(claim, risk_type)
@@ -225,11 +231,15 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         # toggle remains outside this pure v2 rubric.
         if risk_type == "ppe_missing":
             reason("r773_ppe_missing_waived")
+            claim_outcomes.append({"risk_type": risk_type, "decision": "waived",
+                                   "reasons": ["r773_ppe_missing_waived"]})
             continue
         if risk_type == "food_or_drink" and (
             f.get("utensils_only") is True or f.get("food_or_drink_present") is False
         ):
             reason("r783_utensils_without_food_or_drink_not_risk")
+            claim_outcomes.append({"risk_type": risk_type, "decision": "suppressed",
+                                   "reasons": ["r783_utensils_without_food_or_drink_not_risk"]})
             continue
         if risk_type == "food_or_drink" and f.get("in_reagent_cabinet") is True:
             risk_type = "reagent_management"
@@ -243,42 +253,67 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         if risk_type in GAP_TYPES:
             if risk_type == "container_bulging" and _true(f, ("slight_dent", "natural_wrinkle")):
                 reason("r746_slight_dent_or_natural_wrinkle_excluded")
+                claim_outcomes.append({"risk_type": risk_type, "decision": "suppressed",
+                                       "reasons": ["r746_slight_dent_or_natural_wrinkle_excluded"]})
             else:
-                add(risk_type, status, "abstain", "r778_coverage_gap_" + risk_type)
+                d = add(risk_type, status, "abstain", "r778_coverage_gap_" + risk_type)
+                claim_outcomes.append({"risk_type": risk_type, "decision": d,
+                                       "reasons": ["r778_coverage_gap_" + risk_type]})
             continue
         if original_status == "abstain":
-            add(risk_type, status, "abstain", "vlm_unjudgeable_abstain")
+            d = add(risk_type, status, "abstain", "vlm_unjudgeable_abstain")
+            claim_outcomes.append({"risk_type": risk_type, "decision": d,
+                                   "reasons": ["vlm_unjudgeable_abstain"]})
             continue
         if risk_type == "reagent_management":
             decision, code = _reagent_decision(f, evidence, requested_auto)
             if decision == "suppressed":
                 reason(code)
+                claim_outcomes.append({"risk_type": risk_type, "decision": "suppressed",
+                                       "reasons": [code]})
             else:
-                add(risk_type, status, decision, code)
+                d = add(risk_type, status, decision, code)
+                claim_outcomes.append({"risk_type": risk_type, "decision": d, "reasons": [code]})
             continue
         if risk_type == "spill_or_obstruction":
             if _true(f, ("old_stain", "bio_cabinet_brown_residue")):
-                add(risk_type, "partial", "human_review", "r746_old_stain_or_residue_requires_review")
+                d = add(risk_type, "partial", "human_review", "r746_old_stain_or_residue_requires_review")
+                claim_outcomes.append({"risk_type": risk_type, "decision": d,
+                                       "reasons": ["r746_old_stain_or_residue_requires_review"]})
             elif any(name in f for name in _VISIBLE_SPILL) and not _true(f, _VISIBLE_SPILL):
-                add(risk_type, "partial", "human_review", "spill_not_visible_requires_review")
+                d = add(risk_type, "partial", "human_review", "spill_not_visible_requires_review")
+                claim_outcomes.append({"risk_type": risk_type, "decision": d,
+                                       "reasons": ["spill_not_visible_requires_review"]})
             else:
                 # r783: visible liquid/mercury is sufficient; aisle blockage is not required.
-                add(risk_type, "partial", "auto_candidate", "r783_visible_spill_or_mercury_partial_without_blockage_requirement")
+                _code = "r783_visible_spill_or_mercury_partial_without_blockage_requirement"
+                d = add(risk_type, "partial", "auto_candidate", _code)
+                claim_outcomes.append({"risk_type": risk_type, "decision": d, "reasons": [_code]})
             continue
         if risk_type == "packaging_damage":
             if _true(f, ("crease", "label_damage_only")) and not _true(f, _DAMAGE):
                 reason("r746_crease_or_label_damage_only_excluded")
+                claim_outcomes.append({"risk_type": risk_type, "decision": "suppressed",
+                                       "reasons": ["r746_crease_or_label_damage_only_excluded"]})
                 continue
             low = evidence.lower()
             specific_text = any(x in low for x in ("chipped", "broken", "cracked", "shattered", "缺口", "碎裂", "破裂", "裂纹", "破碎")) and any(
                 x in low for x in ("beaker", "glass", "thermometer", "container", "烧杯", "玻璃", "温度计", "容器", "瓶")
             )
             if _true(f, _DAMAGE) or f.get("empty") is True or specific_text:
-                add(risk_type, "partial", "auto_candidate", "r783_broken_chipped_glassware_thermometer_container_partial_even_empty")
+                _code = "r783_broken_chipped_glassware_thermometer_container_partial_even_empty"
+                d = add(risk_type, "partial", "auto_candidate", _code)
+                claim_outcomes.append({"risk_type": risk_type, "decision": d, "reasons": [_code]})
             else:
-                add(risk_type, status, "auto_candidate" if requested_auto else "human_review", "r746_packaging_vlm_candidate")
+                d = add(risk_type, status, "auto_candidate" if requested_auto else "human_review",
+                        "r746_packaging_vlm_candidate")
+                claim_outcomes.append({"risk_type": risk_type, "decision": d,
+                                       "reasons": ["r746_packaging_vlm_candidate"]})
             continue
-        add(risk_type, status, "auto_candidate" if requested_auto else "human_review", "vlm_prediction_mapped_" + risk_type)
+        d = add(risk_type, status, "auto_candidate" if requested_auto else "human_review",
+                "vlm_prediction_mapped_" + risk_type)
+        claim_outcomes.append({"risk_type": risk_type, "decision": d,
+                               "reasons": ["vlm_prediction_mapped_" + risk_type]})
 
     if not valid:
         reason("abstain_malformed_or_unjudgeable_vlm_input")
@@ -301,6 +336,7 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         "per_type": entries,
         "reasons": reasons,
         "requires_human": decision != "auto_candidate",
+        "claim_outcomes": claim_outcomes,
     }
 
 

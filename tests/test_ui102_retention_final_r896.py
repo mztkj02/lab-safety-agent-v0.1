@@ -200,7 +200,9 @@ def test_retention_api_preview_requires_confirm_and_status_tracks_last_run(tmp_p
     assert sdir.exists() and udir.exists()
     assert client.post("/api/retention/run", json={}).status_code == 400
     assert sdir.exists(), "missing confirm must not delete"
-    ran = client.post("/api/retention/run", json={"confirm": True})
+    # R2-RET-01：删除必须绑定本次预览 token。
+    ran = client.post("/api/retention/run", json={
+        "confirm": True, "preview_token": pdata["preview_token"]})
     assert ran.status_code == 200, ran.get_data(as_text=True)
     assert ran.get_json()["deleted"]["sessions"] == 1
     assert not sdir.exists() and not udir.exists()

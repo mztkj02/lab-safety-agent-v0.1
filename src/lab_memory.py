@@ -31,6 +31,7 @@ HAZARD_CLASSES = (
     "flammable", "oxidizer", "acid", "base", "toxic",
     "corrosive", "water_reactive", "organic", "inert",
 )
+STATES = ("liquid", "solid", "gas", "unknown")
 
 HAZARD_LABELS = {
     "flammable": "易燃",
@@ -304,8 +305,8 @@ class LabInventory:
         name: str,
         *,
         aliases: Optional[Iterable[str]] = None,
-        hazard_class: str = "inert",
-        state: str = "unknown",
+        hazard_class: Optional[str] = None,
+        state: Optional[str] = None,
         container: str = "",
         storage: str = "",
         hazard: str = "",
@@ -326,8 +327,10 @@ class LabInventory:
         name = (name or "").strip()
         if not name:
             raise ValueError("试剂名称不能为空")
-        if hazard_class not in HAZARD_CLASSES:
+        if hazard_class is not None and hazard_class not in HAZARD_CLASSES:
             raise ValueError(f"未知危害类别 {hazard_class}，可选：{'、'.join(HAZARD_CLASSES)}")
+        if state is not None and state not in STATES:
+            raise ValueError(f"未知形态 {state}，可选：{'、'.join(STATES)}")
 
         clear = {str(field) for field in (clear_fields or ())}
         unknown_clear = clear - set(self._CLEARABLE_FIELDS)
@@ -346,8 +349,19 @@ class LabInventory:
                     item = candidate
                     break
 
+            # R2F-04：部分更新（如只补备注）没给 hazard_class/state/risk_types 时必须保留旧值；
+            # 旧默认 inert/unknown 会把“乙醇 flammable”静默降成低风险并清空 risk_types。
+            existing = item or {}
+            if hazard_class is None:
+                hazard_class = existing.get("hazard_class") or "inert"
+            if state is None:
+                state = existing.get("state") or "unknown"
+            if hazard_class not in HAZARD_CLASSES:
+                raise ValueError(f"未知危害类别 {hazard_class}，可选：{'、'.join(HAZARD_CLASSES)}")
             if risk_types:
                 risk_list = sorted({str(r).strip() for r in risk_types if str(r).strip()})
+            elif risk_types is None and item is not None and existing.get("risk_types"):
+                risk_list = list(existing.get("risk_types") or [])
             elif HAZARD_TO_RISK.get(hazard_class):
                 risk_list = [HAZARD_TO_RISK[hazard_class]]
             else:

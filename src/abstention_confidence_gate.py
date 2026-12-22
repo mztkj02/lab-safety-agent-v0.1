@@ -570,7 +570,13 @@ def apply_confidence_and_abstention(guard_result: Any, gateway_result: Any = Non
                 human_required = True
         else:
             # ---------------- 3) Gate 2：guard ok 且没有任何候选 ----------------
-            if unable_classes:
+            if gateway_unrecognized:
+                # R2-AUX-01：gateway decision 是禁止/未识别值（confirmed/verdict/bogus）且没有任何
+                # 候选时，旧代码直接落进 Gate 2 的 clean no_candidate，把 fail-closed 丢了。
+                frame_decision = F_HUMAN
+                human_required = True
+                r = ["gateway_decision_unrecognized_fail_closed"] + list(guard_flag_reasons)
+            elif unable_classes:
                 frame_decision = F_NO_CANDIDATE_ABSTENTION
                 human_required = True
                 r = [f"unable_to_check:{','.join(unable_classes)}"] + guard_flag_reasons

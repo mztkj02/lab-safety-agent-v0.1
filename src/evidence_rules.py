@@ -94,7 +94,9 @@ def apply_rules(findings: List, enabled=DEFAULT_RULES) -> Tuple[List, Dict[str, 
     counts: Dict[str, int] = {}
     for finding in findings:
         # W3-MISC-03：已被人审/复核判为 rejected 的项不能「降级」复活成 uncertain+人审。
-        if getattr(finding, "status", "") == "rejected":
+        # R2-SRC-RULES-01：simulated（mock/演示结果）也不能被证据规则改成 uncertain+人审，
+        # 否则模拟标记被抹掉、演示结果会混入真实待复核队列。
+        if getattr(finding, "status", "") in ("rejected", "simulated", "resolved"):
             continue
         # W3-MISC-10：本规则已经降过一次的项不再重复追加说明/重复计数。
         if (getattr(finding, "status", "") == "uncertain"

@@ -383,13 +383,49 @@ def judge_and_annotate(
 
     per_type = judge_raw.get("per_type") if isinstance(judge_raw.get("per_type"), Mapping) else {}
     judge_reasons_all = [str(r) for r in (judge_raw.get("reasons") or [])]
+    claim_outcomes = judge_raw.get("claim_outcomes") if isinstance(judge_raw.get("claim_outcomes"), list) else None
 
-    for claim, pos in zip(claims, claim_positions):
+    for claim_index, (claim, pos) in enumerate(zip(claims, claim_positions)):
         f2 = out[pos]
         rt = claim["risk_type"]
-        entry = per_type.get(rt) if isinstance(per_type.get(rt), Mapping) else None
         gates = _gate_reasons(f2)
         auto_gate = bool(claim.get("auto_decision_allowed"))
+        # R2-MP-01：优先用 judge 的逐 claim 结果。per_type 是同 risk_type 的聚合，
+        # 把聚合 entry 回填给每一条会把被 suppressed 的同类 finding 带飞成 auto。
+        claim_outcome = None
+        if claim_outcomes is not None and claim_index < len(claim_outcomes):
+            _co = claim_outcomes[claim_index]
+            if isinstance(_co, Mapping):
+                claim_outcome = _co
+        if claim_outcome is not None:
+            _cd = str(claim_outcome.get("decision") or "")
+            entry = None if _cd in ("suppressed", "waived") else {
+                "decision": _cd,
+                "reasons": [str(x) for x in (claim_outcome.get("reasons") or [])],
+            }
+        else:
+            entry = per_type.get(rt) if isinstance(per_type.get(rt), Mapping) else None
+        if judge_error:
+            # R2-MP-02：判官异常时必须全部 fail-closed 到人审；旧代码在 entry is None 时
+            # 对 ppe_missing 走 waived 分支仍可能 auto_candidate。
+            judge_decision = "judge_error"
+            jr = ["judge_error"]
+            decision = HUMAN
+            reasons = list(jr) + list(gates) + ["judge_failed_closed"]
+            entry = None
+            reasons = _dedupe(reasons)
+            f2["frame_decision"] = decision
+            f2["decision"] = decision
+            f2["decision_reasons"] = reasons
+            f2["judge_decision"] = judge_decision
+            f2["judge_reasons"] = jr
+            f2["auto_confirm"] = False
+            f2["confirmed"] = False
+            if human_review_enabled:
+                f2["mainpath_human_review"] = True
+                if not str(f2.get("human_review_reason") or "").strip():
+                    f2["human_review_reason"] = reasons[0] if reasons else "mainpath_human_review_required"
+            continue
         if entry is not None:
             jd = str(entry.get("decision") or "")
             jr = [str(x) for x in (entry.get("reasons") or [])]

@@ -188,10 +188,12 @@ class AlertEscalationManager:
                         r = self._notify(a, "reminder", t, {"reminder_index": a["reminders"]})
                         events.append(r)
                 if a["status"] not in ("acknowledged", "resolved") and a["escalated_at"] is None and age >= a["escalate_after_s"]:
-                    a["status"] = "escalated"; a["escalated_at"] = t
-                    self._audit_append("alert_escalated", t, {"alert_id": a["alert_id"], "age_s": round(age, 3)})
                     r = self._notify(a, "escalation", t, {"age_s": round(age, 3)})
                     events.append(r)
+                    # R2-EV-04：只有真正送达后才算“已升级”；失败保持 pending，下个 tick 继续重试。
+                    if r.get("ok"):
+                        a["status"] = "escalated"; a["escalated_at"] = t
+                        self._audit_append("alert_escalated", t, {"alert_id": a["alert_id"], "age_s": round(age, 3)})
             return {"ok": True, "events": events, "checked": len(self._order)}
         except Exception as exc:
             return {"ok": False, "error": f"{type(exc).__name__}: {exc}", "events": events}

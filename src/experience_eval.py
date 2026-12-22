@@ -572,12 +572,13 @@ def _verdict(d_acc: float, d_f1: float, d_fpr: float,
     # 过了显著性检验，再看方向和幅度
     if d_fpr > fpr_noise and d_acc < acc_noise:
         return f"⚠ 误报变多（+{d_fpr / fpr_step:.0f} 张），且准确率未升"
+    # R2-EXP-01：准确率显著下降必须优先于任何 F1 单项收益——不能被 OR 的 d_f1 分支压过。
+    if d_acc <= -2 * acc_step:
+        return f"❌ 变差（{d_acc / acc_step:+.0f} 张，统计显著）"
     if d_acc >= 3 * acc_step and d_f1 >= 0.03:
         return f"✅ 明显受益（+{d_acc / acc_step:.0f} 张，统计显著）"
-    if d_acc >= 2 * acc_step or d_f1 >= 0.02:
+    if d_acc >= 2 * acc_step or (d_acc >= 0 and d_f1 >= 0.02):
         return f"✅ 小幅受益（+{d_acc / acc_step:.0f} 张，统计显著）"
-    if d_acc <= -2 * acc_step:
-        return f"❌ 变差（{d_acc / acc_step:.0f} 张，统计显著）"
     return "— 有显著差异但幅度很小"
 
 

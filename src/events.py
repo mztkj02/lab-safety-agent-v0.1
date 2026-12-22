@@ -418,6 +418,23 @@ class EventStore:
             row = conn.execute("SELECT COUNT(*) FROM events" + where, params).fetchone()
         return int(row[0] if row is not None else 0)
 
+    def count_duty_alerts(self) -> int:
+        """R2-DUTY-01：与 UI dutyAlertEvent 同口径的全库 SQL 计数，不分页/不筛选。"""
+        needs_review = """(
+            json_type(finding_json, '$.needs_human_review') = 'true'
+            OR (json_type(finding_json, '$.needs_human_review') IN ('integer', 'real')
+                AND json_extract(finding_json, '$.needs_human_review') != 0)
+            OR (json_type(finding_json, '$.needs_human_review') = 'text'
+                AND json_extract(finding_json, '$.needs_human_review') != '')
+            OR json_type(finding_json, '$.needs_human_review') IN ('array', 'object')
+        )"""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) FROM events WHERE severity IN ('high', 'uncertain') "
+                "OR status = 'uncertain' OR (json_valid(finding_json) AND " + needs_review + ")"
+            ).fetchone()
+        return int(row[0] if row is not None else 0)
+
     def get_event(self, event_id: str) -> Optional[Dict[str, Any]]:
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM events WHERE event_id = ?", (event_id,)).fetchone()

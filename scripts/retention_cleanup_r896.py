@@ -431,7 +431,8 @@ def _delete_one(root: Path, target: Path, expected_rel: str, cutoff: float) -> T
 
 
 def run(root: Any, days: Any, *, apply: bool = False, now: Optional[float] = None,
-        active_paths: Iterable[Any] = (), trigger: str = "manual") -> Dict[str, Any]:
+        active_paths: Iterable[Any] = (), trigger: str = "manual",
+        expected_delete_paths: Optional[Iterable[str]] = None) -> Dict[str, Any]:
     """Preview (apply=False) or apply retention cleanup. Never raises to API callers."""
     root_p = Path(root).resolve()
     try:
@@ -451,6 +452,15 @@ def run(root: Any, days: Any, *, apply: bool = False, now: Optional[float] = Non
                       "counts": {}, "delete": {"sessions": [], "uploads": []},
                       "protected": [], "skipped": []}
             targets = []
+        if apply and public.get("ok") and expected_delete_paths is not None:
+            actual = sorted(x["path"] for x in
+                            public["delete"]["sessions"] + public["delete"]["uploads"])
+            if actual != sorted(str(x) for x in expected_delete_paths):
+                # R2-RET-01：在同一 _RUN_LOCK 内、任何 rename/delete 之前绑定 preview。
+                public["ok"] = False
+                public["error"] = "retention_candidates_changed"
+                public["code"] = "retention_candidates_changed"
+                targets = []
         started = time.time()
         public.update({"dry_run": not apply, "trigger": str(trigger or "manual"),
                        "started_at": _now_iso(now_f), "duration_ms": None,
