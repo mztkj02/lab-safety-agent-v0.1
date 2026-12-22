@@ -227,15 +227,21 @@ def _normalise_entry(raw: Any, *, builtin: bool) -> dict[str, Any] | None:
             return None
     elif not tid.startswith("user_"):
         return None
+    try:  # R3-REP-02：provider/model/notes 的校验也要在容错 try 内，坏条目只跳过它自己
+        provider = _line_field(raw.get("provider") or "", "provider", max_len=MAX_FIELD_LEN)
+        model = _line_field(raw.get("model") or "", "model", max_len=MAX_FIELD_LEN)
+        notes = _line_field(raw.get("notes") or "", "notes", max_len=MAX_NOTES_LEN)
+    except PromptTemplateError:
+        return None
     entry = {
         "id": tid,
         "name": name,
         "task": task,
         "task_label": TASK_LABELS[task],
-        "provider": _line_field(raw.get("provider") or "", "provider", max_len=MAX_FIELD_LEN),
-        "model": _line_field(raw.get("model") or "", "model", max_len=MAX_FIELD_LEN),
+        "provider": provider,
+        "model": model,
         "builtin": bool(builtin),
-        "notes": _line_field(raw.get("notes") or "", "notes", max_len=MAX_NOTES_LEN),
+        "notes": notes,
         "text": text,
         "text_len": len(text),
         "created_at": raw.get("created_at") or None,

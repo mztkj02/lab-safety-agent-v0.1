@@ -205,7 +205,8 @@ class PipelinePool:
                     self._global_semaphore, "全局", self.global_limit, deadline, timeout
                 )
                 global_acquired = True
-                entry, pipeline = self._checkout(key, root, strategy, options, deadline)
+                entry, pipeline = self._checkout(
+                    key, root, strategy, options, deadline, base_key=base_key)
             finally:
                 self._record_wait(self._clock() - wait_started)
 
@@ -310,9 +311,13 @@ class PipelinePool:
         strategy: Path,
         options: Dict[str, Any],
         deadline: float | None,
+        base_key: tuple | None = None,
     ) -> tuple[_Entry, Any]:
         self.prune()
         while True:
+            if base_key is not None:
+                # R3-REP-01：等信号量/实例锁期间 LLM 配置可能已变，每轮重算摘要段。
+                key = base_key + (_llm_settings_digest(root),)
             creator = False
             disposed = []
             with self._condition:
