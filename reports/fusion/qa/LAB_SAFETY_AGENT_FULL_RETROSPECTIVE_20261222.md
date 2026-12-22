@@ -1459,26 +1459,69 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 ---
 
-## 15.7 v2.3 增补：R2–R6 重审与修复（2026-12-22 下午）
+## 15.7 v2.3 增补：R2–R8 重审与修复（2026-12-22 下午）
 
-v2.2（ca4d603，4294 passed）之后，按用户要求「修完再查直到连续两遍找不到 bug」又做了多轮独立逐行复审：
+v2.2（ca4d603，4294 passed）之后，按用户要求「修完再查直到连续两遍找不到 bug」又做了 7 轮**独立逐行复审**
+（R2→R8）：复审员只读、逐 hunk 找新 bug 并给复现探针 → 修复 → 全量回归 → 下一轮复审修复 diff。
+每轮发现与结算在 `reports/fusion/qa/reaudit2..8/`（报告 + `R?_CLOSURE_r896.md`）。
+
+### 15.7.1 轮次与条数
 
 | 轮 | 对象 | 新增 | 修复 |
 |---|---|---:|---:|
-| R2 | server / UI / src 全量 | P1 18、P2 83、P3 25 | P1 全部 + 绝大多数 P2 |
-| R3 | 补审 llm/fusion/reporting + facts/feedback/experience | 48（P2 25、P3 23） | P2 25 + 1 P3 |
-| R4 | 复审 R3 修复 | 15（P2 9、P3 6） | 14 |
-| R5 | 复审 R4 修复 | 9（P2 3、P3 6） | 7 |
-| R6 | 复审 R5 修复 | 7（P2 3、P3 4） | 5 |
-| R7 | 复审 R6 修复 + R2 遗留 P2 | 见 reaudit7/ | — |
+| R2 | server（4 段）/ UI（4 段）/ src 12 分区 | P1 18 / P2 83 / P3 25 | P1 全部 + 绝大多数 P2 |
+| R3 | 补审 llm / fusion / reporting + facts / feedback / experience（29245 行） | 48（P2 25 / P3 23） | P2 25 + 1 P3 |
+| R4 | 复审 R3 修复 | 15（P2 9 / P3 6） | 14 |
+| R5 | 复审 R4 修复 | 9（P2 3 / P3 6） | 7 |
+| R6 | 复审 R5 修复 | 7（P2 3 / P3 4） | 5 |
+| R7 | 复审 R6 修复 + R2 遗留 P2 | 14（P2 6 / P3 8） | P2 6 + 1 P3 |
+| R8 | 复审 R7 修复 | 8（P1 1 / P2 4 / P3 3） | P1 1 + P2 3 |
 
-- R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting（合计 29245 行逐行）。
-- 修完 R2 遗留 P2（stream close/stop、JobRuntime stop/成本护栏、chemical_phase、focused storage 门、
-  external_labels 源、reagent bottle、orchestrator 幂等缓存/checkpoint、UI pending YOLO 纠错多条）。
-- 全量：**4397 passed / 2 skipped**（ull_pytest_r6_after_fixes.txt）。
-- 仍未做：R2-UI4-04（fusion run_artifacts 的 MD 下载 404）；R2F-01 wontfix（既有契约锁定）。
-- 详细说明：REAUDIT_R2_R6_说明_r896.md；每轮报告在 
-eaudit2..7/，closure 文档在各目录 R?_CLOSURE_r896.md。
+R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个分区。R3 之后无 P0。
+
+### 15.7.2 修了什么（按主题）
+
+- **安全/隐私**：远程 `http://` 会明文发 Key/图片 → settings、server、model_roles、registry（api/local_endpoint）、
+  env 覆盖、build_vision_llm、backend_from_llm_settings 全部拒绝（回环与 SAFETY_ALLOW_PRIVATE_LLM=1 仍可）；
+  URL 打码（query token、密码含 `/?#`、数字端口畸形 URL、query/fragment 的 `@` 畸形串，宁可多打码）；
+  设置测试重定向泄漏、retention 预览 token、evidence 锁序与事务、guard 表外 flags、gateway/adapter fail-closed。
+- **正确性/数据**：calibration 空报告 P(风险)=0、RISK_TYPES 补 2 类、load_bench 顶层 list、pilot 实测 token 预估
+  （库 + CLI）、external_agreement 非有限 κ 写 null + `degenerate_kappa`、judge 逐 claim、guard needs_human
+  不被规则升级、withdrawn case 不进反馈、undo 级联撤回、注入样本隔离、temporal 状态优先、inventory 证据去文件名、
+  judge abstain、claim 未解析→人审、local_only host 校验、rules 的 OCR/距离/年龄/PPE 边界、纠错记录三字段
+  （sample_id/report_id/frame）、focused storage 置信度+证据门 + isfinite、chemical_phase 全局贪心、
+  lab_items reagent bottle、knowledge_base external_labels 进 sources。
+- **并发/停止/资源**：streaming close 不再被满队列+sink 阻塞、迭代源 stop 可打断、JobRuntime stop 可打断阻塞
+  reader、成本护栏移到 next() 前、orchestrator 幂等缓存不再逐出、checkpoint 只存 queue 长度（O(n)）、
+  knowledge_base 跨进程文件锁（thread-local 可重入、build() 自身拿锁、无锁前写字节）、stream/job 的
+  credit 信号量零预取 feeder、runtime `_checkout` 重算 LLM 配置摘要、risk_forecast 原子写 + replace 重试。
+- **UI**：duty 告警改读 SQL 端点、retention 预览失效/409、prefsDirty、settings/inventory 迟到 GET 保护、
+  clear-key 刷新状态、bbox 批准失败不清卡、pending YOLO 纠错多条可逐条批准。
+
+### 15.7.3 验证
+
+- 全量：`.venv\Scripts\python.exe -m pytest tests -q --tb=short` → **4397 passed / 2 skipped**
+  （`full_pytest_r6_after_fixes.txt`、`full_pytest_r7_after_fixes.txt`、`full_pytest_r8_after_fixes.txt`）；
+  基线 ca4d603 为 4294 passed。
+- 每轮修复都配回归测试（`tests/test_r2_*`、`tests/test_r3_*`、`tests/test_r4_*` 等）；复审报告含行号/复现/修法。
+- 逐轮探针：`reports/fusion/qa/reaudit2..8/probes/`。
+
+### 15.7.4 仍未闭合 / 已知残余
+
+- **R2-UI4-04**（P2）：fusion run_artifacts 记录的 Markdown 下载仍走 `/api/report/<sample_id>`（只搜
+  reports/sessions）→ 404 退前端简化版。
+- **R8-A-04**（P2）：`process_frames()` 返回 list 每帧仍带全量 human_review_queue 深拷贝 → O(n²) 内存
+  （内部 `_recent_frames` 缓存已 O(n)）。需改返回结构。
+- **R2F-01**：active_evidence_rule_evaluator 的 generic spill 液体自证，既有 6 个契约测试锁定 → wontfix。
+- 若干 P3：SAFETY_ALLOW_PRIVATE_LLM 只在 settings 路径生效、forecast replace 重试挡不住仍开着的句柄、
+  `_is_intranet_host` 不认 `::1`、override_env="false" 当 True、POSIX flock 无超时、锁路径依赖 TEMP、
+  合法 URL 的 path/query 带 @ 被过度打码、close() 2s 超时后 dispatcher 仍存活、duplicate 的 queue 用当前队列、
+  chemical_phase 贪心非最大匹配、storage fallback 固定 0.85 等（逐条见各轮 closure）。
+- 连续两轮零新增尚未达成：R6/R7/R8 都仍有新发现（均已修 P1/P2 部分见上表）。
+
+### 15.7.5 说明文档
+
+`reports/fusion/qa/REAUDIT_R2_R6_说明_r896.md`（含 R7/R8 更新）。
 
 ## 附录 A：r896 审计 430 条完整名录
 

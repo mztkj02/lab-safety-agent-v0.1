@@ -17,7 +17,8 @@ v2.2 的 28 路审计（430 条）修完并全量 4294 passed 后，用户要求
 | R4 | 复审 R3 修复 | 15（P2 9 / P3 6） | 14 | 见 `reaudit4/` |
 | R5 | 复审 R4 修复 | 9（P2 3 / P3 6） | 7 | 见 `reaudit5/` |
 | R6 | 复审 R5 修复 | 7（P2 3 / P3 4） | 5 | 见 `reaudit6/` |
-| R7 | 复审 R6 修复 + R2 遗留 P2 | 进行中 | — | 见 `reaudit7/` |
+| R7 | 复审 R6 修复 + R2 遗留 P2 | 14（P2 6 / P3 8） | P2 6 全修 + 1 P3 | 见 `reaudit7/` |
+| R8 | 复审 R7 修复 | 8（P1 1 / P2 4 / P3 3） | P1 1 + P2 3 | 见 `reaudit8/` |
 
 各轮发现都是 P2/P3 级（R3 之后没有 P0/P1）。R3 起补上了之前因限流没读的 3 个 src 分区
 （llm / fusion / reporting）。
@@ -69,7 +70,7 @@ v2.2 的 28 路审计（430 条）修完并全量 4294 passed 后，用户要求
   e.g. `SAFETY_ALLOW_PRIVATE_LLM` 只在 settings 路径生效、forecast replace 重试挡不住仍开着的句柄、
   `_is_intranet_host` 不认 `::1`、override_env="false" 当 True、main.py evaluate 重名覆盖、
   evolution_v2 gate macro 口径、POSIX flock 无超时、锁路径依赖 TEMP 等。
-- 连续两轮零新增尚未达成：R6 仍发现 3 条 P2（已修），R7 又发现 6 条 P2（已修）+ 8 条 P3（修 1）。
+- 连续两轮零新增尚未达成：R6/R7/R8 都仍有新发现（R8：1 P1 + 3 P2 已修，1 P2 R8-A-04 未修）。
 
 ## 6. 怎么复跑
 
