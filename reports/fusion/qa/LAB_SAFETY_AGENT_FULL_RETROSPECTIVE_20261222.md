@@ -806,7 +806,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 ### 8.1 核心汇总
 
-> ⚠ 本章是 2026-12-22 00:14 首次快照；19:44 最新快照（R11–R14 之后）见 §15.8。
+> ⚠ 本章是 2026-12-22 00:14 首次快照；20:43 最新快照（R11–R17 + GUI 实测之后）见 §15.8。
 
 | 指标 | 值 |
 |---|---:|
@@ -1485,6 +1485,8 @@ v2.2（ca4d603，4294 passed）之后，按用户要求「修完再查直到连�
 | R13 | 闭环复核 R12 修复 | 2（P3 2） | 全部 2 条 |
 | R14 | 闭环复核 R13 + fresh-eyes（eval + scan） | 6（P2 2 / P3 4） | 全部 6 条 |
 | R15 | 闭环复核 R14 修复 | 4（P2 3 / P3 1） | 全部 4 条；另 1 条（R13-EVAL-01 误杀）记为保守取舍（wontfix） |
+| R16 | 闭环复核 R15 修复 | 4（P2 2 / P3 2） | 全部 4 条 |
+| R17 | 闭环复核 R16 修复 | **0 新条目**；2 条同处 P3 残余（R17-01/02）已修 | R16 四条闭合，残余已修 |
 
 R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个分区。R3 之后无 P0。
 
@@ -1536,7 +1538,8 @@ R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个
   最后两轮只剩 P2/P3（多在「否定/后置否定」启发式的边界来回）。R15 起把后置否定豁免**整段移除**（保守启发式，
   宁可误杀安全元陈述也不放行削弱指令）→ R13-EVAL-01 误杀作为 wontfix 取舍记录。
 - 连续两轮零新增仍未达成：R6/R7/R8/R9/R10/R11/R12/R13/R14/R15 都还有新发现（R13/R15 已是单数 P3/P2 级）。
-  见 `reaudit12/`~`reaudit15/` 的 CLOSURE 报告。
+  见 `reaudit12/`~`reaudit17/` 的 CLOSURE 报告。
+- **R17 首次「0 新条目」**（只剩 2 条同处的 P3 残余并已修）；全量 4397 passed / 2 skipped。
 
 ### 15.7.5 说明文档
 
@@ -1547,30 +1550,46 @@ R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个
 - R10 修复后：`full_pytest_r10_after_fixes.txt` → **4397 passed / 2 skipped**。
 - R11 修复后：`full_pytest_r11_after_fixes.txt` → **4397 passed / 2 skipped**（R11-CORE-05 改为
   未知长度到 max_frames 时 `completed=False`、`truncated` 仍 False，与既有 RT-05 契约一致）。
-- R12 / R13 / R14 / R15 修复后：`full_pytest_r12|r13|r14|r15_after_fixes.txt` → 均 **4397 passed / 2 skipped**。
+- R12 / R13 / R14 / R15 / R16 / R17 修复后：`full_pytest_r12|r13|r14|r15|r16|r17_after_fixes.txt` → 均 **4397 passed / 2 skipped**。
   R13 还修了一个既有 flake：`test_integration_r876_sample_frames_with_r880_dispatcher_adapter`
   用 `_ScriptedBackend`（按调用序号回放）配 workers=4，帧-脚本对应不确定 → 改 workers=1。
 
-### 15.8 最新 Token / 子智能体快照（2026-12-22 19:44，R11–R14 后）
+### 15.8 最新 Token / 子智能体快照（2026-12-22 20:43，R11–R17 + GUI 实测后）
 
-同一口径（`retro_tokens_scan.py` → `retro_verify.py` → `retro_scan2.py` → `retro_agg2.py`，快照 19:44:19–19:44:22）：
+同一口径（`retro_tokens_scan.py` → `retro_verify.py` → `retro_scan2.py` → `retro_agg2.py`，快照 20:43:39–20:43:41）：
 
-| 指标 | 00:14 快照 | 19:44 快照 | 增量 |
+| 指标 | 00:14 | 19:44 | **20:43** |
 |---|---:|---:|---:|
-| 扫描会话文件 | 987 | 1,093 | +106 |
-| 相关会话 | 881（主 12 + 子 869） | 987（主 12 + 子 975） | +106 |
-| 去重后 assistant 消息 | 59,748 | 75,663 | +15,915 |
-| inputTokens | 322,424,091 | 409,323,180 | +86,899,089 |
-| cacheReadTokens | 14,666,997,382 | 18,572,384,817 | +3,905,387,435 |
-| outputTokens | 48,143,269 | 57,752,337 | +9,609,068 |
-| **totalTokens** | **15,037,564,742** | **19,039,460,334** | **+4,001,895,592** |
+| 扫描会话文件 | 987 | 1,093 | 1,098 |
+| 相关会话 | 881（主 12 + 子 869） | 987（12 + 975） | **992（12 + 980）** |
+| 去重后 assistant 消息 | 59,748 | 75,663 | **76,178** |
+| inputTokens | 322,424,091 | 409,323,180 | **410,604,917** |
+| cacheReadTokens | 14,666,997,382 | 18,572,384,817 | **18,682,266,545** |
+| outputTokens | 48,143,269 | 57,752,337 | **58,133,696** |
+| **totalTokens** | **15,037,564,742** | **19,039,460,334** | **19,151,005,158** |
 
-- 本轮新增 106 个子智能体会话；按 provider 增量：commandcode +2,793,940,343、tongji +975,692,374、
-  deepseek-account +166,016,748、kimicode +66,246,127。provider/model 组合仍是 22 个。
-- **本对话**（`session-5da7f421…`，12-21 21:12 起）累计：assistant 2,194 条，
-  input 6,562,865 + cacheRead 705,660,418 + output 1,215,157 = **713,438,440** tokens；
-  直接子智能体 141 个（含后代 144）。
-- 最大消息时间 19:44:19；之后仍在增长。§8 的 00:14 数字保留为历史快照，不再是最新值。
+- 19:44→20:43 增量：+111,544,824 tokens（+515 条 assistant 消息，+5 个子智能体会话；R15–R17 复审 + GUI 实测阶段）。
+- **本对话**（`session-5da7f421…`，12-21 21:12 起）累计：assistant 2,309 条，
+  input 6,829,099 + cacheRead 750,182,658 + output 1,285,214 = **758,296,971** tokens；
+  直接子智能体 146 个（含后代 149）。
+- 最大消息时间 20:43:31；之后仍在增长。§8 的 00:14 数字保留为历史快照，不再是最新值。
+
+### 15.9 GUI 空白客户端 + 真人输入 + 真实 API Key E2E（r897，2026-12-22 20:48–20:51）
+
+- 环境：临时项目副本 + 真 Flask；**全新 mkdtemp Edge profile**（导航前 cookies 0，加载后 localStorage []、
+  sessionStorage 0）；`.env` 0 字节，副本配置 key 全清空；真实 Key 只从 Windows User 级
+  `COMMANDCODE_API_KEY` 读入内存。
+- **全部交互为 CDP Input**：11 次 `Input.dispatchMouseEvent` + 5 次 `Input.dispatchKeyEvent`/`Input.insertText`；
+  上传用 fileChooser 拦截 + 鼠标点上传区。脚本无 `.click()`/`.value=`/`dispatchEvent`。
+- 流程：模型设置 → 添加模型（预设 CommandCode，deepseek/deepseek-v4.1-flash）→ 填 Key → 保存并测试
+  （POST /api/profiles 201；test 200，1937 ms）→ 场景分析 → 上传 `risk_104.jpg` → 运行。
+- 结果：**39/39 断言通过，12 张截图，page/console/log error 均 0**；`POST /api/analyze` 200，`mode=api`，
+  `analysis_failed=false`，**11 findings（2 high）**；`routing.model_used=deepseek/deepseek-v4.1-flash`，
+  **3 次模型调用，10,024 prompt + 13,290 completion = 23,314 tokens**（est $0.0126368），点运行到结果 DOM 101.0 s。
+- 报告：`GUI_HUMAN_E2E_r897.md` / `.json`，脚本 `scripts/gui_human_e2e_r897.mjs`。
+- **未修观察（P3 UX）**：真分析成功后顶栏 pill 仍显示「模拟模式」（/api/status 的 describe_backend 仍读旧单模型配置），
+  且「思考过程」1b 把风险分析 Agent 标成 `演示：未调用真实模型；policy_disabled`；与 routing/usage/cost 证据矛盾。
+  已记入 GUI 报告 §5，待下轮。
 
 ## 附录 A：r896 审计 430 条完整名录
 
