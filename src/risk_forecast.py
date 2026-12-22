@@ -489,7 +489,7 @@ class RiskForecaster:
             raise ValueError("feature_names must be a non-empty list of strings")
         if feature_names != list(FEATURE_NAMES):
             # R2-AUX-05：特征顺序/数量与运行时 FEATURE_NAMES 不一致会静默算错或 matmul 崩。
-            raise ValueError("feature_names must match FEATURE_NAMES (same order and length)")
+            raise ValueError("feature_names/weights must match FEATURE_NAMES (same order and length)")
         models_raw = data.get("models")
         if not isinstance(models_raw, Mapping):
             raise ValueError("models must be a mapping")
