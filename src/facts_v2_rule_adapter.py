@@ -101,6 +101,7 @@ _EXCLUDED_OUTCOMES = {
     "empty_patch": True,
     "adapter_unsupported_risk_type": True,
     "guard_blocked_conclusion_field_leak": True,
+    "guard_needs_human_review": True,
 }
 
 
@@ -280,7 +281,10 @@ def run_rule_reentry_shadow(
     reentry: Optional[Dict[str, Any]] = None
     rule_summary: Optional[Dict[str, Any]] = None
     applied = False
-    if outcome not in _EXCLUDED_OUTCOMES:
+    if outcome not in _EXCLUDED_OUTCOMES and guard.get("needs_human_review"):
+        # R3-FACT-05：guard 已标人审（违规/弱证据/dangling）却仍拼出了 patch → 不能权威升级。
+        outcome = "guard_needs_human_review"
+    elif outcome not in _EXCLUDED_OUTCOMES:
         base_facts_arg = dict(base_facts) if isinstance(base_facts, Mapping) else {}
         reentry = apply_rule_reentry(
             base_finding, base_facts_arg, copy.deepcopy(audit["patch"]),

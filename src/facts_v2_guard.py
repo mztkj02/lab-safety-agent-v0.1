@@ -58,7 +58,10 @@ def _num(v: Any) -> bool:
 def _valid_bb(v: Any) -> Optional[List[float]]:
     if not isinstance(v, (list, tuple)) or len(v) != 4 or not all(_num(x) for x in v):
         return None
-    x1, y1, x2, y2 = [float(x) for x in v]
+    try:  # R3-FACT-02：超大整数 float() 会 OverflowError
+        x1, y1, x2, y2 = [float(x) for x in v]
+    except (OverflowError, ValueError, TypeError):
+        return None
     if 0.0 <= x1 < x2 <= 1.0 and 0.0 <= y1 < y2 <= 1.0:
         return [round(x1, 4), round(y1, 4), round(x2, 4), round(y2, 4)]
     return None
@@ -135,7 +138,7 @@ def _parse_inventory(raw_obj: Mapping[str, Any], violations: Dict[str, int]) -> 
         try:
             conf = float(conf_raw)
             conf_valid = math.isfinite(conf) and 0.0 <= conf <= 1.0
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):  # R3-FACT-02：超大整数
             conf, conf_valid = 0.0, False
         if not conf_valid:
             # NaN/Inf/out-of-range/invalid strings must never leak into normalized inventory
@@ -173,7 +176,8 @@ def _parse_inventory(raw_obj: Mapping[str, Any], violations: Dict[str, int]) -> 
             "id": oid, "region": region, "category": category,
             "flags": flags, "label": label, "evidence": ev, "confidence": conf,
             "bb": bb, "evidence_missing": evidence_missing, "unsupported_properties": unsupported,
-            "claimed_flags": _flags_of(row, {}), "claimed_label": _label_of(row),
+            # R3-FACT-01：这里只是记录 claimed_flags，不能再对普通 dict 累加 violation → KeyError
+            "claimed_flags": _flags_of(row, defaultdict(int)), "claimed_label": _label_of(row),
         }
         if row.get("name"):
             obj["name"] = str(row["name"])[:80]
@@ -189,7 +193,12 @@ def _parse_class_checks(raw_obj: Mapping[str, Any], expected: Sequence[str], vio
     elif isinstance(raw, list):
         for row in raw:
             if isinstance(row, Mapping) and row.get("risk_type"):
-                table[str(row["risk_type"])] = row
+                _rt_key = str(row["risk_type"])
+                if _rt_key in table:
+                    violations["duplicate_class_check"] += 1  # R3-FACT-03：重复不能静默 last-wins
+                table[_rt_key] = row
+            else:
+                violations["class_checks_bad_shape"] += 1  # R3-FACT-03：坏行不能静默忽略
     elif raw is not None:
         violations["class_checks_bad_shape"] += 1
     result: Dict[str, Dict[str, Any]] = {}

@@ -136,8 +136,15 @@ def _usable_second(second: Any) -> bool:
 def _candidate_signals(guard: Mapping[str, Any], rt: str, by_id: Dict[str, Mapping[str, Any]]) -> List[str]:
     """弱证据类信号（决定 human_review vs 强候选）；只读，不改 guard。"""
     cell = guard.get("class_checks", {}).get(rt) if isinstance(guard.get("class_checks"), Mapping) else None
-    cell = cell if isinstance(cell, Mapping) else {}
     reasons: List[str] = []
+    if not isinstance(cell, Mapping) or not cell:
+        # R3-FACT-04：guard 自称候选但没有 class_checks cell → 不能拿最强档 rule_reentry。
+        reasons.append("class_check_missing")
+        cell = {}
+    elif cell.get("state") != "candidate_objects":
+        reasons.append("state_not_candidate")
+    elif not _valid_object_ids(cell):
+        reasons.append("binding_missing")
     if cell.get("binding_missing"):
         reasons.append("binding_missing")
     if cell.get("weak_evidence"):
@@ -308,7 +315,11 @@ def _stub(rt: str, guard: Mapping[str, Any], by_id: Dict[str, Mapping[str, Any]]
     for o in _valid_object_ids(cell):
         obj = by_id.get(str(o))
         conf = obj.get("confidence", 0.0) if isinstance(obj, Mapping) else None
-        if isinstance(conf, (int, float)) and not isinstance(conf, bool) and math.isfinite(float(conf)):
+        try:  # R3-FACT-08：超大整数 float() 会 OverflowError
+            _ok_conf = isinstance(conf, (int, float)) and not isinstance(conf, bool) and math.isfinite(float(conf))
+        except OverflowError:
+            _ok_conf = False
+        if _ok_conf:
             confs.append(float(conf))
     caveat = "、".join(reasons + [f"guard_violations:{k}" for k in viol]) or "候选需进一步核实"
     return {"risk_type": rt, "instance_id": f"guard-cand:{rt}", "status": "uncertain",
