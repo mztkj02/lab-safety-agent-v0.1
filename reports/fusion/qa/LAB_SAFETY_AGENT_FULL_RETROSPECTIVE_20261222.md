@@ -1476,6 +1476,7 @@ v2.2（ca4d603，4294 passed）之后，按用户要求「修完再查直到连�
 | R6 | 复审 R5 修复 | 7（P2 3 / P3 4） | 5 |
 | R7 | 复审 R6 修复 + R2 遗留 P2 | 14（P2 6 / P3 8） | P2 6 + 1 P3 |
 | R8 | 复审 R7 修复 | 8（P1 1 / P2 4 / P3 3） | P1 1 + P2 3 |
+| R9 | 复审「全部修好」批次（遗留 + R3 22 P3 + R2-UI4-04） | 17（P2 4 / P3 13） | P2 4 + P3 6 |
 
 R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个分区。R3 之后无 P0。
 
@@ -1506,22 +1507,21 @@ R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个
 - 每轮修复都配回归测试（`tests/test_r2_*`、`tests/test_r3_*`、`tests/test_r4_*` 等）；复审报告含行号/复现/修法。
 - 逐轮探针：`reports/fusion/qa/reaudit2..8/probes/`。
 
-### 15.7.4 仍未闭合 / 已知残余
+### 15.7.4 「全部修好」批次与 R9
 
-- **R2-UI4-04**（P2）：fusion run_artifacts 记录的 Markdown 下载仍走 `/api/report/<sample_id>`（只搜
-  reports/sessions）→ 404 退前端简化版。
-- **R8-A-04**（P2）：`process_frames()` 返回 list 每帧仍带全量 human_review_queue 深拷贝 → O(n²) 内存
-  （内部 `_recent_frames` 缓存已 O(n)）。需改返回结构。
-- **R2F-01**：active_evidence_rule_evaluator 的 generic spill 液体自证，既有 6 个契约测试锁定 → wontfix。
-- 若干 P3：SAFETY_ALLOW_PRIVATE_LLM 只在 settings 路径生效、forecast replace 重试挡不住仍开着的句柄、
-  `_is_intranet_host` 不认 `::1`、override_env="false" 当 True、POSIX flock 无超时、锁路径依赖 TEMP、
-  合法 URL 的 path/query 带 @ 被过度打码、close() 2s 超时后 dispatcher 仍存活、duplicate 的 queue 用当前队列、
-  chemical_phase 贪心非最大匹配、storage fallback 固定 0.85 等（逐条见各轮 closure）。
-- 连续两轮零新增尚未达成：R6/R7/R8 都仍有新发现（均已修 P1/P2 部分见上表）。
+- 用户要求「给我全部修好」后（提交 09f3167）：R8/R7/R6/R5/R4 遗留 + R3 的 22 条 P3 + R2-UI4-04 全部修掉
+  （新增 src/url_safety.py 统一本机 http 名单；懒快照 _QueueSnapshot 让 human_review_queue 快照 O(1) 构造）。
+- R9 复审该批次（3 位复审员）又发现 17 条（P2 4 / P3 13）：已修 P2 4 + P3 6（见 `reaudit9/R9_CLOSURE_r896.md`）。
+- 截至 R9 仍未闭合：
+  - R9-A-06 chemical_phase 的 Kuhn 只最大基数、不最大分数；
+  - R9-B-02..06 逃生门/locality 分类在 profile/gateway/dispatcher 未完全统一（P3）；
+  - R6-B-02 合法 URL 带 @ 被过度打码（防泄密的取舍）；
+  - R2F-01 wontfix（既有契约锁定）。
+- 连续两轮零新增仍未达成：R6/R7/R8/R9 都还有新发现。
 
 ### 15.7.5 说明文档
 
-`reports/fusion/qa/REAUDIT_R2_R6_说明_r896.md`（含 R7/R8 更新）。
+`reports/fusion/qa/REAUDIT_R2_R6_说明_r896.md`（含 R7/R8/R9 更新）。
 
 ## 附录 A：r896 审计 430 条完整名录
 
