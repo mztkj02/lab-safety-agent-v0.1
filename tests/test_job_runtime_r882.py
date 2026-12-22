@@ -1017,7 +1017,9 @@ def test_integration_r876_sample_frames_with_r880_dispatcher_adapter(tmp_path):
     dispatcher = md.Dispatcher([backend], policy="api_only", max_attempts=1)
     analyze = jr.build_dispatcher_analyze_fn(dispatcher, "r882 integration prompt", task="video-frame")
 
-    res = jr.run_stream_jobs(jobs, analyze, workers=4, cap=8, scale_interval_s=10.0, max_retries=0)
+    # R13 flake：_ScriptedBackend 按调用序号回放（无锁，按到达顺序发脚本）；workers=4 下哪个
+    # 帧拿到第 1 条脚本不确定 → 偶发 frames[0].status=="no"。这里用 workers=1 保证脚本-帧对应。
+    res = jr.run_stream_jobs(jobs, analyze, workers=1, cap=8, scale_interval_s=10.0, max_retries=0)
     assert backend.calls == 8, "8 帧应有 8 次 dispatcher 调用"
     assert [f["frame_no"] for f in res["frames"]] == list(range(8))
     assert [f["t_seconds"] for f in res["frames"]] == [j.t_seconds for j in jobs]
