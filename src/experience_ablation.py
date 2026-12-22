@@ -196,7 +196,7 @@ def render_report(payload: Dict[str, Any]) -> str:
     for result in payload["results"]:
         for name in VARIANTS:
             block = result["variants"].get(name)
-            if not block:
+            if not block or block.get("error"):
                 continue
             m = block["metrics"]
             lines.append(
@@ -218,7 +218,7 @@ def render_report(payload: Dict[str, Any]) -> str:
             if name == "full":
                 continue
             block = result["variants"].get(name)
-            if not block:
+            if not block or block.get("error"):
                 continue
             f, b = full["metrics"], block["metrics"]
             lines.append(
@@ -238,7 +238,7 @@ def render_report(payload: Dict[str, Any]) -> str:
     for result in payload["results"]:
         for name in VARIANTS:
             block = result["variants"].get(name)
-            if not block:
+            if not block or block.get("error"):
                 continue
             confusion = block["metrics"]["confusion"]
             fp_total = fp_ppe = 0
@@ -251,6 +251,19 @@ def render_report(payload: Dict[str, Any]) -> str:
             lines.append(
                 f"| {result['model']} | {name} | {fp_total} | {fp_ppe} | {fp_total - fp_ppe} |"
             )
+    lines.append("")
+
+    lines.append("## 失败切法")
+    lines.append("")
+    _any_failed = False
+    for result in payload["results"]:
+        for name in VARIANTS:
+            block = result["variants"].get(name)
+            if isinstance(block, dict) and block.get("error"):
+                _any_failed = True
+                lines.append(f"- {result['model']} / {name}：{block['error']}")
+    if not _any_failed:
+        lines.append("无")
     lines.append("")
 
     lines.append("## 提示块长度")
@@ -343,7 +356,7 @@ def main(argv: List[str] | None = None) -> int:
                 )
             except Exception as err:  # noqa: BLE001
                 print(f"  切法 {name} 失败：{err}", flush=True)
-                entry["variants"][name] = None
+                entry["variants"][name] = {"error": f"{type(err).__name__}: {err}"}  # R3-EXP-03
         results.append(entry)
 
     payload = {

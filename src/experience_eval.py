@@ -136,7 +136,9 @@ def build_system_prompt(record: Dict[str, Any], mode: str, experience: Dict[str,
         return base
     if mode != "with_exp":
         raise ValueError(f"未知模式：{mode}")
-    return base + "\n\n" + experience["prompt_block"]
+    # R3-EXP-01：与 ablation 的 full 同一份完整经验包（W3-EXP-04 修复后 ablation 用 full）。
+    block = experience.get("prompt_block_full") or experience["prompt_block"]
+    return base + "\n\n" + block
 
 
 def build_user_prompt(record: Dict[str, Any]) -> str:
@@ -300,7 +302,8 @@ def run_model(
             with lock:
                 done += 1
                 if progress:
-                    flag = "✓" if row["ok"] else "✗"
+                    # R3-EXP-02：中文 Windows 重定向 stdout（cp936）时 ✓/✗ 会 UnicodeEncodeError。
+                    flag = "OK" if row["ok"] else "FAIL"
                     print(f"  [{model}][{mode}] {done}/{len(records)} {flag} "
                           f"{row['gold']} -> {row['pred'] or row['error'][:60]}",
                           flush=True)
@@ -393,7 +396,7 @@ def render_markdown(payload: Dict[str, Any]) -> str:
                  "而且失败率不同的两个条件就没法比了。")
     lines.append("")
 
-    lines.append("## 经验包带来的变化（with_exp − zero_shot）")
+    lines.append("## 经验包带来的变化（with_exp - zero_shot）")
     lines.append("")
     lines.append("| 模型 | Δacc | 95% CI（acc） | McNemar p | Δmacro-F1 | Δfpr | Δmiss_rate | 结论 |")
     lines.append("|---|---|---|---|---|---|---|---|")
@@ -503,6 +506,16 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     lines.append("## 失败调用")
     lines.append("")
     any_error = False
+    for result in payload["results"]:
+        # R3-EXP-03：整模型失败（run_model 抛错 → modes 为空）必须写进报告，不能只列模型名。
+        top_errors = result.get("errors") or []
+        if top_errors and not result.get("modes"):
+            any_error = True
+            lines.append(f"### {result.get('model', '?')}（整模型失败）")
+            lines.append("")
+            for err in top_errors[:10]:
+                lines.append(f"- {err.get('error') if isinstance(err, dict) else err}")
+            lines.append("")
     for result in payload["results"]:
         for mode in MODES:
             block = result["modes"].get(mode)
@@ -785,6 +798,11 @@ def recompute(json_path: Path) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(errors="replace")  # R3-EXP-02：cp936 重定向不得崩
+        except Exception:
+            pass
     parser = argparse.ArgumentParser(description="跨模型经验继承评测")
     parser.add_argument("--models", default=",".join(DEFAULT_MODELS),
                         help="逗号分隔；all 表示全部默认模型")
@@ -840,7 +858,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "lessons": len(experience.get("confusion_lessons", [])),
             "hard_negatives": len(experience.get("hard_negatives", [])),
             "rules": len(experience.get("rules", [])),
-            "prompt_chars": len(experience.get("prompt_block", "")),
+            "prompt_chars": len(experience.get("prompt_block_full") or experience.get("prompt_block", "")),
             "labels": labels,
             "elapsed_seconds": round(time.time() - started, 1),
         },
