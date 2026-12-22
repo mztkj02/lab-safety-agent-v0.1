@@ -67,3 +67,8 @@ cd reports\fusion\qa\final_report_ppt_r899
 ..\..\..\..\.venv\Scripts\python.exe -X utf8 build_script_docx_r899.py
 # PDF：PowerPoint COM 打开 pptx → SaveAs(pdf, 32)
 ```
+
+## r901 补记（12-23）
+- 体积 44MB 的 COCO yolo26m 已内置为 models/ppe_zoom_yolo26m.pt（sha256 401CEA9A…D0B7）；src/ppe_zoom.py 的 DEFAULT_WEIGHTS 改为仓库相对路径；tests/test_ppe_zoom.py 6 passed；commit 70636d0。
+- 第 20 页底部加「内置权重」一行、该页讲稿补一句；共 34 页。
+- 复盘 §16 补记：全仓扫描结论 + 剩余缺口（expert_router 的 7 个权重缺、仅 env 显式开启才用）。

@@ -2519,4 +2519,32 @@ git show --stat --oneline 2edce92
 - **终审**：Kimi 独立终审 5 项必修已落实（EA 状态统一并注明修复后同口径复跑待补、答辩稿区分单图主链与视频/流旁路、xQc 三层归因、oracle 推论收窄、清理量 119.8GB=旧弱集约 0.7GB+旧池约 119.1GB）；见 `RETRO_FINAL_REVIEW_KIMI_r896.md`。
 - **文档统计**：**216,793 字符（含 Markdown 标记与表格）、2,388 行、汉字 51,736 个**（以 UTF-8 字符数含 Markdown 标记/表格计；v2.2 已并入 §15.6 增补后重算。v2.1 为 213,615 字符 / 2,372 行 / 汉字 51,234 个）。
 
+
+---
+
+## 16 r901 补记：权重内置与剩余缺口（2026-12-23 00:12）
+
+**起因**：用户问「COCO 的那个 YOLO 是内置在我们项目里了没」。查下来 `ppe_zoom` 的默认权重（COCO yolo26m）仍是仓库外绝对路径，是打包漏项，不是「COCO 不如微调」的取舍。
+
+### 16.1 已修：COCO yolo26m 随仓库内置
+
+- `src/ppe_zoom.py`：`DEFAULT_WEIGHTS` 从 `Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")` 改成 `PROJECT_ROOT / "models" / "ppe_zoom_yolo26m.pt"`（`PROJECT_ROOT = Path(__file__).resolve().parents[1]`）。
+- 新增 `models/ppe_zoom_yolo26m.pt`：44,255,705 B，sha256 `401CEA9AB23AD19246FF7744859816BC599F350E93C9DD30367B6F0A0745D0B7`（与 `weights/coco_yolo_ens/yolo26m.pt` 同一文件）。
+- 因为 `models/*.pt` 与 `weights/` 在 `.gitignore`，本次用 `git add -f` 入库；commit **`70636d0`**（已 push 到 `1221night`）。
+- 验证：`python -m pytest tests/test_ppe_zoom.py -q` → **6 passed**。
+- 口径：COCO yolo26m 仍是 `ppe_zoom`（PPE 头部裁剪）的默认权重，不是 `detect_objects` 的默认检测器（那是 `models/lab_items_yolo.pt`）。`ppe_zoom` 的启用开关默认仍为 **false**（策略 `agents.perception.ppe_zoom` 或 `SAFETY_PPE_ZOOM=1` 显式开）。
+- 此前 `docs/实验记录_检测器微调.md` 说的「默认仍用 COCO 权重」：指的就是这个 ppe_zoom 默认权重（COCO yolo26m）；微调 yolo26n 仅作可选（`SAFETY_PPE_ZOOM_WEIGHTS`）。
+
+### 16.2 全仓复查（src/ + configs/ + models/ 字面路径）
+
+- `src/*.py`、`configs/*.json`：除 Windows 浏览器 exe 探测（msedge / Edge）与 `%WINDIR%\Fonts` 外，**没有仓库外绝对路径**。
+- 默认要用的本地权重都在库：`lab_items_yolo.pt`（219,953,263 B，90 类）、`heinsight_chemical.pt`（52,009,878 B）、`chemeq25_yolo11n.pt`（26,646,637 B）、`ppe_zoom_yolo26m.pt`（44,255,705 B）。
+- `models/yolo11n.pt`（5,613,764 B）只是本机 COCO 预训练底模：被 ignore、源码不引用，不算依赖。
+- 剩余缺口（已知，未修）：
+  1. `models/lab_items_yolo.expert_router*.json` 引用的 7 个专家路由权重（`weights/expert_router/runs/...` 的 yolo 与 rfdetr）磁盘上都不存在。该路由只有 `SAFETY_LAB_YOLO_EXPERT_ROUTER=1` 时才启用，打开后会因「专家路由没有可用分支」报错 → 属可选实验路径，默认主链不走。
+  2. `models/lab_items_yolo.meta.json` 的 `weights: runs/lab_yolo26m_v3/weights/best.pt` 只是训练元数据，不参与加载。
+- 结论：默认主链（VLM + `lab_items_yolo` + OCR）与 `ppe_zoom` 的权重现在都在库、拼好就能跑；**专家路由（要环境变量）仍不可用**。
+- 结题汇报同步：第 20 页（一张图看全）加了一行「内置权重」；第 20 页讲稿补了一句。共 34 页不变。
+
 <!-- END -->
+
